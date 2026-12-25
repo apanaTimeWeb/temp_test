@@ -244,6 +244,27 @@
     "SESSION_REVOKE_ERROR": "सत्र समाप्त करने में विफल। कृपया पुनः प्रयास करें।",
     "ERROR_QUOTA_LIMIT_EXCEEDED": "आपके प्लान की स्टाफ सीमा पूरी हो गई है। अधिक स्टाफ जोड़ने के लिए प्लान अपग्रेड करें।",
     "ERROR_SUBSCRIPTION_SUSPENDED": "आपकी सदस्यता निलंबित है। स्टाफ जोड़ने से पहले सहायता टीम से संपर्क करें।",
-    "ERROR_SUBSCRIPTION_EXPIRED": "आपकी सदस्यता समाप्त हो गई है। स्टाफ जोड़ने से पहले अपना प्लान नवीनीकृत करें।"
+    "ERROR_SUBSCRIPTION_EXPIRED": "आपकी सदस्यता समाप्त हो गई है। स्टाफ जोड़ने से पहले अपना प्लान नवीनीकृत करें।",
+    "EMPLOYMENT_SECTION_TITLE": "रोज़गार, वेतन और बैंक विवरण (वैकल्पिक)",
+    "STAFF_CODE": "स्टाफ कोड",
+    "STAFF_CODE_PLACEHOLDER": "जैसे STF-001",
+    "ROLE_LABEL": "पद / भूमिका",
+    "ROLE_LABEL_PLACEHOLDER": "जैसे शाखा प्रबंधक",
+    "BASE_SALARY_MINOR": "मूल वेतन (लघु इकाई)",
+    "BASE_SALARY_PLACEHOLDER": "जैसे 2500000 (पैसे)",
+    "CURRENCY": "मुद्रा (ISO-4217)",
+    "BANK_NAME": "बैंक का नाम",
+    "BANK_NAME_PLACEHOLDER": "जैसे HDFC Bank",
+    "BANK_ACCOUNT_MASKED": "मास्क खाता संख्या",
+    "BANK_ACCOUNT_PLACEHOLDER": "जैसे XXXX1234",
+    "BANK_IFSC": "IFSC कोड",
+    "BANK_IFSC_PLACEHOLDER": "जैसे HDFC0001234",
+    "PROFILE_STAFF_CODE": "स्टाफ कोड",
+    "PROFILE_COMPENSATION": "मासिक मूल वेतन",
+    "PROFILE_BANK_DETAILS": "बैंक विवरण",
+    "VALIDATION_SALARY_MINOR": "केवल अंक दर्ज करें (अधिकतम 18 अंक)।",
+    "VALIDATION_CURRENCY": "3-अक्षरों का बड़ा ISO-4217 मुद्रा कोड दर्ज करें।",
+    "VALIDATION_ACCOUNT_MASKED": "मास्क खाता संख्या दर्ज करें (जैसे XXXX1234)।",
+    "VALIDATION_IFSC": "मान्य 11-अक्षरों का IFSC कोड दर्ज करें (जैसे HDFC0001234)।"
   }
 }

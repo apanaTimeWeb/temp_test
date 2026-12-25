@@ -181,10 +181,14 @@ export class AdminCommunicationComplaintsService {
         if (!(await this.repository.branchBelongsToLibrary(manager, validLibraryId, dto.branchId.toLowerCase()))) {
           throw new AdminCommunicationComplaintsNotFoundException('Referenced branch does not exist for this library');
         }
+        const safeMemberId = anonymous ? null : (dto.memberId?.toLowerCase() ?? null);
+        if (safeMemberId && typeof this.repository.memberBelongsToBranch === 'function' && !(await this.repository.memberBelongsToBranch(manager, validLibraryId, dto.branchId.toLowerCase(), safeMemberId))) {
+          throw new AdminCommunicationComplaintsNotFoundException('Referenced member does not exist in this branch');
+        }
         const row = await this.repository.createComplaint(manager, {
           libraryId: validLibraryId,
           branchId: dto.branchId.toLowerCase(),
-          memberId: anonymous ? null : (dto.memberId?.toLowerCase() ?? null),
+          memberId: safeMemberId,
           anonymous,
           subject,
           description,
@@ -201,13 +205,18 @@ export class AdminCommunicationComplaintsService {
           operation: ADMIN_COMMUNICATION_COMPLAINTS_EVENTS.SUBMITTED,
           resourceId: row.id,
           requestId,
+          detail: `Complaint submitted (${row.id})`,
           oldValue: null,
-          newValue: { status: row.status, priority: row.priority, anonymous: row.anonymous, branchId: row.branchId },
+          newValue: { status: row.status, priority: row.priority, anonymous: row.anonymous, branchId: row.branchId, category: row.category },
         });
         await this.repository.insertOutboxEvent(manager, {
           eventType: ADMIN_COMMUNICATION_COMPLAINTS_EVENTS.SUBMITTED,
           aggregateId: row.id,
-          payload: { libraryId: validLibraryId, branchId: row.branchId, complaintId: row.id, priority: row.priority, anonymous: row.anonymous },
+          libraryId: validLibraryId,
+          branchId: row.branchId,
+          actorId: trustedActor.actorId,
+          requestId,
+          payload: { libraryId: validLibraryId, branchId: row.branchId, complaintId: row.id, priority: row.priority, anonymous: row.anonymous, status: row.status, category: row.category },
         });
         return row;
       });
@@ -235,12 +244,17 @@ export class AdminCommunicationComplaintsService {
       const updated = await this.runInTx(ds, async (manager) => {
         const before = await this.repository.getByIdForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!before) throw new AdminCommunicationComplaintsNotFoundException();
+        if (before.status === AdminComplaintStatus.RESOLVED && dto.status === AdminComplaintStatus.RESOLVED) {
+          throw new AdminCommunicationComplaintsConflictException('Complaint is already resolved; reopen it before modifying resolution');
+        }
         // Server-derived authority: always ignore client-supplied dto.resolvedBy
         const row = await this.repository.updateStatus(manager, validLibraryId, validId, {
           status: dto.status,
           isEscalatedToHq: dto.isEscalatedToHq,
           resolvedBy: dto.status === AdminComplaintStatus.RESOLVED ? trustedActor.actorId : null,
-          resolvedNote: dto.resolvedNote === undefined ? undefined : (dto.resolvedNote.trim() || null),
+          resolvedNote: dto.status === AdminComplaintStatus.RESOLVED
+            ? (dto.resolvedNote === undefined ? undefined : (dto.resolvedNote.trim() || null))
+            : null,
         }, validBranchId);
         if (!row) throw new AdminCommunicationComplaintsNotFoundException();
         await this.repository.insertAuditLog(manager, {
@@ -250,13 +264,18 @@ export class AdminCommunicationComplaintsService {
           operation: ADMIN_COMMUNICATION_COMPLAINTS_EVENTS.STATUS_UPDATED,
           resourceId: row.id,
           requestId,
-          oldValue: { status: before.status, isEscalatedToHq: before.isEscalatedToHq },
-          newValue: { status: row.status, isEscalatedToHq: row.isEscalatedToHq, resolvedBy: row.resolvedBy },
+          detail: `Complaint status updated to ${row.status}`,
+          oldValue: { status: before.status, isEscalatedToHq: before.isEscalatedToHq, resolvedBy: before.resolvedBy, resolvedDate: before.resolvedDate, resolvedNote: before.resolvedNote },
+          newValue: { status: row.status, isEscalatedToHq: row.isEscalatedToHq, resolvedBy: row.resolvedBy, resolvedDate: row.resolvedDate, resolvedNote: row.resolvedNote, anonymous: row.anonymous },
         });
         await this.repository.insertOutboxEvent(manager, {
           eventType: ADMIN_COMMUNICATION_COMPLAINTS_EVENTS.STATUS_UPDATED,
           aggregateId: row.id,
-          payload: { libraryId: validLibraryId, branchId: row.branchId, complaintId: row.id, status: row.status, isEscalatedToHq: row.isEscalatedToHq, actorId: trustedActor.actorId },
+          libraryId: validLibraryId,
+          branchId: row.branchId,
+          actorId: trustedActor.actorId,
+          requestId,
+          payload: { libraryId: validLibraryId, branchId: row.branchId, complaintId: row.id, status: row.status, isEscalatedToHq: row.isEscalatedToHq, anonymous: row.anonymous, actorId: trustedActor.actorId },
         });
         return row;
       });

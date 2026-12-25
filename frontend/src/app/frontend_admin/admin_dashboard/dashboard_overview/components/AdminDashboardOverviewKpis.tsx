@@ -11,10 +11,6 @@ import { TrendingUp } from 'lucide-react';
 
 export type { AdminDashboardExecutiveKpiItem };
 
-function generateSparkline(title: string): string {
-  return `M0,32 Q${15 + (title.length % 10)},${42 - (title.length % 15)} ${35 + (title.length % 10)},22 T${75 + (title.length % 10)},26 T${115 + (title.length % 10)},12 T150,6`;
-}
-
 function getKpiTheme(id: string): AdminDashboardKpiThemeConfig {
   const key = id.toLowerCase();
   if (key.includes('member')) {
@@ -22,7 +18,6 @@ function getKpiTheme(id: string): AdminDashboardKpiThemeConfig {
       cardBorderBg: 'admin-kpi-surface--success',
       iconBox: 'bg-success-bg border-success',
       iconColor: 'text-success-text',
-      strokeColor: 'var(--chart-success)',
       badgeBg: 'bg-success-bg border-success text-success-text',
       trendColor: 'text-success-text',
     };
@@ -32,7 +27,6 @@ function getKpiTheme(id: string): AdminDashboardKpiThemeConfig {
       cardBorderBg: 'admin-kpi-surface--warning',
       iconBox: 'bg-warning-bg border-warning',
       iconColor: 'text-warning-text',
-      strokeColor: 'var(--chart-warning)',
       badgeBg: 'bg-warning-bg border-warning text-warning-text',
       trendColor: 'text-warning-text',
     };
@@ -42,7 +36,6 @@ function getKpiTheme(id: string): AdminDashboardKpiThemeConfig {
       cardBorderBg: 'admin-kpi-surface--info',
       iconBox: 'bg-info-bg border-info',
       iconColor: 'text-info-text',
-      strokeColor: 'var(--chart-info)',
       badgeBg: 'bg-info-bg border-info text-info-text',
       trendColor: 'text-info-text',
     };
@@ -52,7 +45,6 @@ function getKpiTheme(id: string): AdminDashboardKpiThemeConfig {
       cardBorderBg: 'admin-kpi-surface--danger',
       iconBox: 'bg-danger-bg border-danger',
       iconColor: 'text-danger-text',
-      strokeColor: 'var(--chart-danger)',
       badgeBg: 'bg-danger-bg border-danger text-danger-text',
       trendColor: 'text-danger-text',
     };
@@ -61,7 +53,6 @@ function getKpiTheme(id: string): AdminDashboardKpiThemeConfig {
     cardBorderBg: 'admin-kpi-surface--primary',
     iconBox: 'bg-primary-subtle border-border-focus',
     iconColor: 'text-primary-text',
-    strokeColor: 'var(--chart-primary)',
     badgeBg: 'bg-primary-subtle border-border-focus text-primary-text',
     trendColor: 'text-primary-text',
   };
@@ -114,27 +105,12 @@ export function AdminDashboardOverviewKpis({
       {kpis.map((kpi) => {
         const KpiIcon = kpi.Icon;
         const theme = getKpiTheme(kpi.id);
-        const sparklinePath = generateSparkline(kpi.id);
 
         return (
           <article
             key={kpi.id}
             className={`group relative min-h-36 overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-base hover:shadow-popover flex flex-col justify-between ${theme.cardBorderBg}`}
           >
-            <svg
-              aria-hidden="true"
-              className="absolute bottom-0 end-0 w-36 h-20 opacity-20 group-hover:opacity-35 motion-safe:transition-opacity motion-safe:duration-xslow pointer-events-none"
-              viewBox="0 0 150 45"
-            >
-              <path
-                d={sparklinePath}
-                fill="none"
-                stroke={theme.strokeColor}
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-            </svg>
-
             <div className="relative z-10 min-w-0">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex flex-col gap-1.5 min-w-0">

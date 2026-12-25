@@ -21,6 +21,10 @@ export interface AdminFinanceRefundDomain {
   readonly reason: string;
   readonly paymentMethod: string | null;
   readonly rejectionReason: string | null;
+  readonly transactionUtr?: string | null;
+  readonly beneficiaryAccount?: string | null;
+  readonly receiptNumber?: string | null;
+  readonly notes?: string | null;
   readonly processedDate: string | null;
   readonly status: string;
   readonly processedBy: string | null;

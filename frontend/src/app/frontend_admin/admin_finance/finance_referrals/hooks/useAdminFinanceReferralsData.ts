@@ -8,18 +8,17 @@ import {
   buildFinanceReferralsScopeKey,
   type AdminFinanceReferralsQueryScope,
 } from '@/app/frontend_admin/admin_finance/finance_referrals/api/admin_finance_referrals.query_keys';
+import { useAdminFinanceReferralsDeleteMutation } from '@/app/frontend_admin/admin_finance/finance_referrals/hooks/useAdminFinanceReferralsDeleteMutation';
 import { useAdminFinanceReferralsMutations } from '@/app/frontend_admin/admin_finance/finance_referrals/hooks/useAdminFinanceReferralsMutations';
 import type {
   AdminFinanceDemoReferrer,
   ReferralPayoutVoucher,
 } from '@/app/frontend_admin/admin_finance/finance_referrals/types/AdminFinanceReferralsTypes';
-import {
-  buildReferralPayoutVoucher,
-  mapReferrerRow,
-} from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsMapper';
+import { mapReferrerRow } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsMapper';
 import { getCurrentUser } from '@/lib/auth';
+import { toast } from '@/lib/toast';
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 function buildSessionScope(branchId?: string): AdminFinanceReferralsQueryScope {
   const user = getCurrentUser('admin');
@@ -41,6 +40,10 @@ export function useAdminFinanceReferralsData(
   const scope = buildSessionScope(selectedBranchId);
   const scopeKey = buildFinanceReferralsScopeKey(scope);
   const prevScopeKeyRef = useRef(scopeKey);
+  const scopeChanged = prevScopeKeyRef.current !== scopeKey;
+  useEffect(() => {
+    prevScopeKeyRef.current = scopeKey;
+  }, [scopeKey]);
   const queryFilters = useMemo(
     () => ({ dateFrom: dateWindow?.dateFrom, dateTo: dateWindow?.dateTo }),
     [dateWindow?.dateFrom, dateWindow?.dateTo],
@@ -48,13 +51,7 @@ export function useAdminFinanceReferralsData(
 
   const referralsQuery = useQuery({
     queryKey: ADMIN_FINANCE_REFERRALS_QUERY_KEYS.list(scope, queryFilters),
-    placeholderData: (previousData) => {
-      if (prevScopeKeyRef.current !== scopeKey) {
-        prevScopeKeyRef.current = scopeKey;
-        return undefined;
-      }
-      return previousData;
-    },
+    placeholderData: (previousData) => (scopeChanged ? undefined : previousData),
     queryFn: () =>
       fetchAdminReferrals({
         branchId: selectedBranchId,
@@ -88,26 +85,17 @@ export function useAdminFinanceReferralsData(
     onVoucherConfirmed: handleVoucherConfirmed,
   });
 
+  const { isDeleting, handleDeleteReferral } = useAdminFinanceReferralsDeleteMutation(referrerUuidMap);
+
   const handleViewVoucher = (referrer: AdminFinanceDemoReferrer) => {
     const existing = payoutVouchers.find((v) => v.referrerId === referrer.id) ?? referrer.latestVoucher;
     if (existing) {
       setActiveVoucher(existing);
       return;
     }
-    setActiveVoucher(
-      buildReferralPayoutVoucher({
-        voucherId: `PV-REF-${new Date().getFullYear()}-${referrer.id}`,
-        referrerId: referrer.id,
-        target: referrer,
-        selectedBranchName,
-        amountMinor: referrer.redeemed > 0 ? referrer.redeemed : 0,
-        currency: referrer.currency,
-        mode: 'fee_adjustment',
-        subChannel: 'Fee Credit Note',
-        authorizedBy: 'Admin',
-        notes: '',
-      }),
-    );
+    toast.info('No persisted payout voucher record is available for this referral yet.', {
+      id: `admin-referral-voucher-unavailable-${referrer.id}`,
+    });
   };
 
   return {
@@ -116,11 +104,13 @@ export function useAdminFinanceReferralsData(
     isError: referralsQuery.isError,
     error: referralsQuery.error,
     isMutating,
+    isDeleting,
     refetch: referralsQuery.refetch,
     activeVoucher,
     setActiveVoucher,
     payoutVouchers,
     handleConfirmRedeem,
+    handleDeleteReferral,
     handleViewVoucher,
   };
 }

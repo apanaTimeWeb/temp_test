@@ -1,5 +1,8 @@
 import { ADMIN_ACCOUNTS_SEAT_GAP_REPORT_API } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/config/admin_accounts_seat_gap_report.url_config';
-import type { AdminAccountingSeatGapRow } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/types/AdminAccountsSeatGapReportTypes';
+import type {
+  AdminAccountingSeatGapReportResult,
+  AdminAccountingSeatGapRow,
+} from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/types/AdminAccountsSeatGapReportTypes';
 import { apiFetch } from '@/lib/api';
 import { ApiResponseError } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
@@ -14,23 +17,27 @@ const RawSeatGapRowSchema = z.object({
   gapDays: z.coerce.number().finite().optional(),
   estimatedDailyRateMinor: z.coerce.number().finite().optional(),
   revenueLossMinor: z.coerce.number().finite().optional(),
+  currency: z.string().regex(/^[A-Za-z]{3}$/).nullable().optional(),
   status: z.string().nullable().optional(),
+  branchId: z.string().nullable().optional(),
   branchName: z.string().nullable().optional(),
 }).passthrough();
 
 const RawSeatGapPayloadSchema = z.object({
-  currency: z.string().min(3).max(3).optional(),
+  currency: z.string().regex(/^[A-Za-z]{3}$/).optional(),
+  totalMatchingSeats: z.coerce.number().finite().nonnegative().optional(),
+  isTruncated: z.boolean().optional(),
   rows: z.array(RawSeatGapRowSchema).optional(),
 }).passthrough();
 
-export async function fetchAdminSeatGapReport(params?: {
+export async function fetchAdminSeatGapReportWithMeta(params?: {
   branchId?: string;
   shift?: string;
   status?: string;
   search?: string;
   startDate?: string;
   endDate?: string;
-}): Promise<AdminAccountingSeatGapRow[]> {
+}): Promise<AdminAccountingSeatGapReportResult> {
   const qs = new URLSearchParams();
   if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') {
     qs.set('branchId', params.branchId);
@@ -69,12 +76,16 @@ export async function fetchAdminSeatGapReport(params?: {
     throw new Error('Invalid seat gap report payload returned from server.');
   }
 
-  const reportCurrency = parsed.data.currency?.trim().toUpperCase() || 'INR';
+  const rawPayloadCurrency = parsed.data.currency?.trim().toUpperCase();
+  const reportCurrency = rawPayloadCurrency && /^[A-Z]{3}$/.test(rawPayloadCurrency) ? rawPayloadCurrency : 'INR';
 
-  return (parsed.data.rows ?? []).map((r) => {
+  const rows: AdminAccountingSeatGapRow[] = (parsed.data.rows ?? []).map((r) => {
     const lastOcc = String(r.lastOccupiedDate ?? '').slice(0, 10) || '—';
     const revLossMinor = typeof r.revenueLossMinor === 'number' && Number.isFinite(r.revenueLossMinor) ? r.revenueLossMinor : 0;
+    const dailyMinor = typeof r.estimatedDailyRateMinor === 'number' && Number.isFinite(r.estimatedDailyRateMinor) ? Math.round(r.estimatedDailyRateMinor) : undefined;
     const gapDays = typeof r.gapDays === 'number' && Number.isFinite(r.gapDays) ? r.gapDays : 0;
+    const rowCurrencyRaw = r.currency?.trim().toUpperCase();
+    const rowCurrency = rowCurrencyRaw && /^[A-Z]{3}$/.test(rowCurrencyRaw) ? rowCurrencyRaw : reportCurrency;
     return {
       seatId: r.seatId !== undefined ? String(r.seatId) : undefined,
       seatNo: displayValue(r.seatCode ?? r.seatId),
@@ -82,10 +93,33 @@ export async function fetchAdminSeatGapReport(params?: {
       shift: displayValue(r.shiftName, 'Unassigned'),
       lastOccupied: lastOcc,
       gapDays,
+      estimatedDailyRateMinor: dailyMinor,
       revenueLoss: Math.round(revLossMinor),
-      currency: reportCurrency,
+      currency: rowCurrency,
       status: r.status === 'maintenance' ? 'maintenance' : 'vacant',
+      branchId: r.branchId ? String(r.branchId) : undefined,
       branch: r.branchName ? String(r.branchName) : undefined,
     };
   });
+  const totalMatchingSeats = parsed.data.totalMatchingSeats !== undefined
+    ? Math.max(rows.length, Math.trunc(parsed.data.totalMatchingSeats))
+    : rows.length;
+  return {
+    rows,
+    totalMatchingSeats,
+    isTruncated: Boolean(parsed.data.isTruncated || totalMatchingSeats > rows.length),
+    currency: reportCurrency,
+  };
+}
+
+export async function fetchAdminSeatGapReport(params?: {
+  branchId?: string;
+  shift?: string;
+  status?: string;
+  search?: string;
+  startDate?: string;
+  endDate?: string;
+}): Promise<AdminAccountingSeatGapRow[]> {
+  const result = await fetchAdminSeatGapReportWithMeta(params);
+  return result.rows;
 }

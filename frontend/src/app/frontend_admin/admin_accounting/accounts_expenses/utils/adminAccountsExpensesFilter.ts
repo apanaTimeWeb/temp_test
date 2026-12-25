@@ -29,11 +29,8 @@ export function filterAdminExpenses(
   const { isAllBranches, selectedBranch, catFilter, statusFilter, searchQuery, timeRange, customStartDate, customEndDate } = opts;
   return expenses.filter((expense) => {
     if (!isAllBranches && selectedBranch) {
-      const matchesBranchId = Boolean(selectedBranch.id && expense.branchId && expense.branchId.toLowerCase() === selectedBranch.id.toLowerCase());
-      const matchesBranchName = Boolean(expense.branchName && (
-        expense.branchName.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
-        selectedBranch.name.toLowerCase().includes(expense.branchName.toLowerCase())
-      ));
+      const matchesBranchId = Boolean(selectedBranch.id && expense.branchId && expense.branchId.trim().toLowerCase() === selectedBranch.id.trim().toLowerCase());
+      const matchesBranchName = Boolean(expense.branchName && selectedBranch.name && expense.branchName.trim().toLowerCase() === selectedBranch.name.trim().toLowerCase());
       if (!matchesBranchId && !matchesBranchName) return false;
     }
     if (catFilter !== 'all' && expense.category !== catFilter) return false;
@@ -44,11 +41,14 @@ export function filterAdminExpenses(
         expense.description?.toLowerCase().includes(q) ||
         expense.paidBy?.toLowerCase().includes(q) ||
         expense.category?.toLowerCase().includes(q) ||
-        expense.branchName?.toLowerCase().includes(q);
+        expense.branchName?.toLowerCase().includes(q) ||
+        expense.voucherNo?.toLowerCase().includes(q) ||
+        expense.vendorName?.toLowerCase().includes(q);
       if (!match) return false;
     }
     if (timeRange !== 'all' && expense.date) {
-      const d = new Date(expense.date);
+      const parseLocalDate = (raw: string) => (/^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(`${raw}T00:00:00`) : new Date(raw));
+      const d = parseLocalDate(expense.date);
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       if (timeRange === 'today') {
@@ -66,9 +66,9 @@ export function filterAdminExpenses(
         const lme = new Date(today.getFullYear(), today.getMonth(), 0, 23, 59, 59, 999);
         if (d < lms || d > lme) return false;
       } else if (timeRange === 'custom') {
-        if (customStartDate && d < new Date(customStartDate)) return false;
+        if (customStartDate && d < parseLocalDate(customStartDate)) return false;
         if (customEndDate) {
-          const ce = new Date(customEndDate);
+          const ce = parseLocalDate(customEndDate);
           ce.setHours(23, 59, 59, 999);
           if (d > ce) return false;
         }

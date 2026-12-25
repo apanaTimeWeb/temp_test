@@ -81,6 +81,9 @@ describe('AdminFinanceAutoSuspend unit suite', () => {
     await assert.rejects(() => service.upsertRule(LIB_ID, { branchId: BRANCH_ID, overdueGraceDays: 3 }, ACTOR), AdminFinanceAutoSuspendNotFoundException);
 
     branchExists = true;
+    await assert.rejects(() => service.upsertRule(LIB_ID, { branchId: BRANCH_ID, overdueGraceDays: 3, feeOverdueThresholdDays: 10 }, ACTOR), AdminFinanceAutoSuspendValidationException);
+    await assert.rejects(() => service.upsertRule(LIB_ID, { branchId: BRANCH_ID, maxConsecutiveAbsentDays: 5, absenteeThresholdDays: 12 }, ACTOR), AdminFinanceAutoSuspendValidationException);
+    await assert.rejects(() => service.upsertRule(LIB_ID, { branchId: BRANCH_ID, releaseSeatOnSuspend: true, autoReleaseSeat: false }, ACTOR), AdminFinanceAutoSuspendValidationException);
     const saved = await service.upsertRule(LIB_ID, { branchId: BRANCH_ID, overdueGraceDays: 3, maxConsecutiveAbsentDays: 10, releaseSeatOnSuspend: true, enabled: true }, ACTOR);
     assert.equal(saved.data.overdueGraceDays, 3);
     assert.equal(executed.filter((q) => q.sql.includes('INSERT INTO public.audit_logs')).length, 1);
@@ -110,6 +113,9 @@ describe('AdminFinanceAutoSuspend unit suite', () => {
     assert.equal(result.data.suspendedCount, 1);
     const suspSql = executed.find((q) => q.sql.includes('FOR UPDATE OF m'))?.sql ?? '';
     assert.match(suspSql, /bounds\.today/);
+    assert.match(suspSql, /status_changed_at\s*=\s*clock_timestamp\(\)/);
+    assert.match(suspSql, /pp\.expected_date >= bounds\.today/);
+    assert.doesNotMatch(suspSql, /promise_date/);
     assert.match(suspSql, /ORDER BY m\.id ASC/);
     const seatSql = executed.find((q) => q.sql.includes('UPDATE public.admin_seats'))?.sql ?? '';
     assert.match(seatSql, /s\.status::text IN \('OCCUPIED', 'EXPIRING'\)/);
@@ -138,6 +144,8 @@ describe('AdminFinanceAutoSuspend unit suite', () => {
     memberStatus = 'SUSPENDED';
     const restored = await service.restoreMember(LIB_ID, MEMBER_ID, BRANCH_ID, ACTOR);
     assert.equal(restored.data.status, 'ACTIVE');
+    const restoreSql = executed.find((q) => q.sql.includes('UPDATE public.admin_members'))?.sql ?? '';
+    assert.match(restoreSql, /status_changed_at\s*=\s*clock_timestamp\(\)/);
     assert.equal(executed.find((q) => q.sql.includes('INSERT INTO public.outbox_events'))?.params[2], ADMIN_FINANCE_AUTO_SUSPEND_EVENTS.MEMBER_RESTORED);
   });
 

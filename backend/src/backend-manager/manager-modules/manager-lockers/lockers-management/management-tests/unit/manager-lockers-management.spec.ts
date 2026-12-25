@@ -100,13 +100,16 @@ describe('ManagerLockersManagement behavioral suite', () => {
     const dsAllot = makeDs((sql, params) => {
       queries.push({ sql, params });
       if (sql.includes('FROM public.admin_lockers') && sql.includes('FOR UPDATE')) return [{ id: LOCKER_ID, branch_id: BR_A, status: 'FREE', allotted_member_id: null }];
-      if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) return [{ id: MEM_ID, locker_id: null }];
+      if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) return [{ id: MEM_ID, locker_id: null, status: 'ACTIVE' }];
+      if (sql.includes('FROM public.users')) return [{ display_name: 'Priya Manager' }];
       return [sampleRow()];
     });
     await repo.allotLocker(dsAllot.manager, LIB_ID, LOCKER_ID, { memberId: MEM_ID, expiryDate: '2026-12-31', businessDate: '2026-12-21' }, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
     const upd = queries.find((q) => q.sql.includes('UPDATE public.admin_lockers'));
-    assert.ok(upd && upd.sql.includes('revision = revision + 1') && upd.params?.[3] === ACTOR_ID);
+    assert.ok(upd && upd.sql.includes('revision = revision + 1') && upd.params?.[3] === ACTOR_ID && upd.params?.[4] === 'Priya Manager');
     assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params?.[2] === MANAGER_LOCKERS_EVENTS.UPDATED));
+
+    await assert.rejects(() => repo.allotLocker(makeDs((sql) => (sql.includes('FROM public.admin_lockers') ? [{ id: LOCKER_ID, branch_id: BR_A, status: 'FREE', allotted_member_id: null }] : [{ id: MEM_ID, locker_id: null, status: 'SUSPENDED' }])).manager, LIB_ID, LOCKER_ID, { memberId: MEM_ID, expiryDate: null, businessDate: '2026-12-21' }, { actorBranchId: BR_A }), ManagerLockersManagementConflictException);
 
     await assert.rejects(() => repo.allotLocker(makeDs(() => [{ id: LOCKER_ID, branch_id: BR_A, status: 'OCCUPIED', allotted_member_id: MEM_ID }]).manager, LIB_ID, LOCKER_ID, { memberId: MEM_ID, expiryDate: null, businessDate: '2026-12-21' }, { actorBranchId: BR_A }), ManagerLockersManagementConflictException);
     await assert.rejects(() => repo.releaseLocker(makeDs(() => [{ id: LOCKER_ID, branch_id: BR_A, status: 'FREE', allotted_member_id: null }]).manager, LIB_ID, LOCKER_ID, { actorBranchId: BR_A }), ManagerLockersManagementConflictException);
@@ -134,6 +137,13 @@ describe('ManagerLockersManagement behavioral suite', () => {
     });
     await repo.reportLostKey(dsForfeit.manager, LIB_ID, LOCKER_ID, { fineMinor: 20000, deductFromDeposit: true, vacateNow: true, businessDate: '2026-12-21' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_security_deposits') && q.params?.[4] === 'FORFEITED' && q.sql.includes('revision = revision + 1')));
+    const ledgerIns = queries.find((q) => q.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.ok(ledgerIns);
+    assert.match(ledgerIns.sql, /branch_id,\s*source_type,\s*source_id,\s*entry_date/);
+    assert.match(ledgerIns.sql, /'SECURITY_DEPOSIT'/);
+    assert.equal(ledgerIns.params?.[6], BR_A);
+    assert.equal(ledgerIns.params?.[7], DEP_ID);
+    assert.equal(ledgerIns.params?.[8], '2026-12-21');
     assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params?.[2] === MANAGER_LOCKERS_EVENTS.DEPOSIT_SETTLED));
 
     const dsTooMuch = makeDs((sql) => {

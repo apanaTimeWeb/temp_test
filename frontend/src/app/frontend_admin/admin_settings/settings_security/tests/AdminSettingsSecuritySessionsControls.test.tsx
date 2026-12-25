@@ -44,7 +44,7 @@ describe('Admin Settings Security Sessions & Navigation Controls', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('No active device sessions')).toBeDefined();
+      expect(screen.getByText('DEVICE_EMPTY_TITLE')).toBeDefined();
     });
     expect(screen.queryAllByRole('button', { name: 'REVOKE' })).toHaveLength(0);
   });

@@ -6,6 +6,8 @@ import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } fro
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
@@ -19,7 +21,8 @@ import type { AdminMembersDirectoryDomain, AdminMemberLedgerDomain } from '@/bac
 import type { MemberOptionsResult } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-types/admin-members-directory.types.js';
 
 @ApiTags('Admin Members - Directory')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('admin:members-directory')
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
 @Controller('api/v1/admin/members')
 export class AdminMembersDirectoryQueryController {
@@ -29,7 +32,7 @@ export class AdminMembersDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'List enrolled library members' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Members listed' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter query' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
@@ -52,7 +55,7 @@ export class AdminMembersDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'List active plans, shifts, free seats, and free lockers for member forms' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Options listed' })
   @ApiQuery({ name: 'branchId', required: false })
   getOptions(
@@ -67,7 +70,7 @@ export class AdminMembersDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Get member payment, waiver, incident, and audit ledger' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Member ledger returned' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Member not found' })
   @ApiParam({ name: 'id', format: 'uuid' })
@@ -83,7 +86,7 @@ export class AdminMembersDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Get member profile by ID' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Member profile returned' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Member not found' })
   @ApiParam({ name: 'id', format: 'uuid' })

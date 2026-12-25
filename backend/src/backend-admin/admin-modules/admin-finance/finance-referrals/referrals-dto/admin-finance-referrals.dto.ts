@@ -62,7 +62,7 @@ export class AdminFinanceReferralVoucherCreateDto {
   @MaxLength(120)
   declare utrReference?: string;
 
-  @ApiPropertyOptional({ maxLength: 120, description: 'Deprecated client hint; verified JWT actorId is authoritative' })
+  @ApiPropertyOptional({ deprecated: true, maxLength: 120, description: 'Deprecated and ignored; verified JWT actorId is always recorded as authorizedBy' })
   @IsOptional()
   @IsString()
   @MaxLength(120)
@@ -73,6 +73,24 @@ export class AdminFinanceReferralVoucherCreateDto {
   @IsString()
   @MaxLength(500)
   declare notes?: string;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare studentUpi?: string;
+
+  @ApiPropertyOptional({ maxLength: 40 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  declare subChannel?: string;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare invoiceCreditNote?: string;
 }
 
 export class AdminFinanceReferralsListQueryDto extends PaginationQueryDto {
@@ -101,4 +119,16 @@ export class AdminFinanceReferralsListQueryDto extends PaginationQueryDto {
   @IsString()
   @MaxLength(120)
   declare search?: string;
+}
+
+export class AdminFinanceReferralVouchersQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: ADMIN_FINANCE_REFERRALS_FORMAT_VALUES })
+  @IsOptional()
+  @IsIn(ADMIN_FINANCE_REFERRALS_FORMAT_VALUES)
+  declare format?: (typeof ADMIN_FINANCE_REFERRALS_FORMAT_VALUES)[number];
 }

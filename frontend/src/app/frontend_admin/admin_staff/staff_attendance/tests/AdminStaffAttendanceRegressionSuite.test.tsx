@@ -42,7 +42,7 @@ describe('AdminStaffAttendanceRegressionSuite', () => {
     expect(screen.getByText('Attendance Rate')).toBeDefined();
 
     // Vikramaditya Sharma is present by default
-    expect(await screen.findByText('Vikramaditya Sharma')).toBeDefined();
+    expect((await screen.findAllByText('Vikramaditya Sharma')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Branch Manager').length).toBeGreaterThan(0);
   });
 
@@ -53,7 +53,7 @@ describe('AdminStaffAttendanceRegressionSuite', () => {
       </AdminStaffAttendanceHarness>
     );
 
-    const rosterTabBtn = screen.getByRole('button', { name: 'Shift Duty Roster' });
+    const rosterTabBtn = screen.getByRole('tab', { name: 'Shift Duty Roster' });
     fireEvent.click(rosterTabBtn);
 
     // Should display shift definitions
@@ -69,11 +69,11 @@ describe('AdminStaffAttendanceRegressionSuite', () => {
       </AdminStaffAttendanceHarness>
     );
 
-    await screen.findByText('Vikramaditya Sharma');
+    await screen.findAllByText('Vikramaditya Sharma');
     const searchInput = screen.getByPlaceholderText('Search by staff name, ID, or role...');
     fireEvent.change(searchInput, { target: { value: 'Pooja' } });
 
-    expect(screen.getByText('Pooja Verma')).toBeDefined();
+    expect(screen.getAllByText('Pooja Verma').length).toBeGreaterThan(0);
     expect(screen.queryByText('Vikramaditya Sharma')).toBeNull();
   });
 
@@ -103,7 +103,7 @@ describe('AdminStaffAttendanceRegressionSuite', () => {
       </AdminStaffAttendanceHarness>
     );
 
-    const leavesTab = screen.getByRole('button', { name: 'Leave Requests' });
+    const leavesTab = screen.getByRole('tab', { name: 'Leave Requests' });
     fireEvent.click(leavesTab);
 
     expect(await screen.findByText("Attending sister's wedding in Jaipur.")).toBeDefined();

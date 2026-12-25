@@ -5,6 +5,7 @@ export interface AdminDashboardTotalsSqlRow {
   total_revenue_minor: string | number;
   total_expense_minor: string | number;
   total_refund_minor?: string | number | null;
+  total_active_members?: number | string | null;
   currency_code?: string | null;
 }
 

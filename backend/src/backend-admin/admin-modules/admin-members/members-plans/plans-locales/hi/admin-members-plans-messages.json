@@ -1,10 +1,10 @@
 {
   "ADMIN": {
-    "MEMBERS_PLANS_LISTED": "Membership plans successfully mil gaye.",
-    "MEMBERS_PLAN_CREATED": "Membership plan successfully ban gaya.",
-    "MEMBERS_PLAN_UPDATED": "Membership plan successfully update ho gaya.",
-    "MEMBERS_PLAN_DELETED": "Membership plan successfully delete ho gaya.",
-    "MEMBERS_PRICING_RULES_RETRIEVED": "Pricing rules successfully mil gaye.",
-    "MEMBERS_PRICING_RULES_SAVED": "Pricing rules successfully save ho gaye."
+    "MEMBERS_PLANS_LISTED": "सदस्यता योजनाएँ सफलतापूर्वक प्राप्त हुईं।",
+    "MEMBERS_PLAN_CREATED": "सदस्यता योजना सफलतापूर्वक बनाई गई।",
+    "MEMBERS_PLAN_UPDATED": "सदस्यता योजना सफलतापूर्वक अपडेट की गई।",
+    "MEMBERS_PLAN_DELETED": "सदस्यता योजना सफलतापूर्वक हटाई गई।",
+    "MEMBERS_PRICING_RULES_RETRIEVED": "मूल्य निर्धारण नियम सफलतापूर्वक प्राप्त हुए।",
+    "MEMBERS_PRICING_RULES_SAVED": "मूल्य निर्धारण नियम सफलतापूर्वक सहेजे गए।"
   }
 }

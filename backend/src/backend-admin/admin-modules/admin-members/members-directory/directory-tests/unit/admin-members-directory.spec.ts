@@ -23,6 +23,9 @@ import {
 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-exceptions/admin-members-directory.exceptions.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
+import type { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
+
+const ALLOW_QUOTA = { assertCanCreate: async () => undefined } as unknown as CoreQuotaPolicyService;
 
 const LIB_ID = '11111111-1111-4111-8111-111111111111';
 const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
@@ -116,7 +119,7 @@ describe('AdminMembersDirectory unit suite', () => {
         return [sampleMemberRow];
       },
     } as unknown as EntityManager;
-    const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository());
+    const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository(), ALLOW_QUOTA);
 
     await assert.rejects(() => service.listMembers(undefined), AdminMembersDirectoryValidationException);
     const res = await service.listMembers(LIB_ID, undefined, 'ACTIVE', 2, 10, '50%_off');
@@ -140,7 +143,7 @@ describe('AdminMembersDirectory unit suite', () => {
         return [];
       },
     } as unknown as EntityManager;
-    const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository());
+    const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository(), ALLOW_QUOTA);
 
     await assert.rejects(() => service.createMember(LIB_ID, {}), AdminMembersDirectoryUnauthorizedException);
     await assert.rejects(
@@ -172,11 +175,13 @@ describe('AdminMembersDirectory unit suite', () => {
       query: async (sql: string, params: unknown[] = []) => {
         queries.push({ sql, params });
         if (sql.includes('FOR UPDATE OF m')) return [sampleMemberRow];
+        if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) return [{ branch_id: BRANCH_ID, seat_id: SEAT_ID, locker_id: LOCKER_ID, expiry_date: '2026-12-31' }];
+        if (sql.startsWith('UPDATE public.admin_seats')) return [{ id: '99999999-9999-4999-8999-999999999999' }];
         if (sql.startsWith('UPDATE public.admin_members')) return [{ ...sampleMemberRow, status: 'SUSPENDED' }];
         return [];
       },
     } as unknown as EntityManager;
-    const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository());
+    const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository(), ALLOW_QUOTA);
 
     await assert.rejects(() => service.updateMember(LIB_ID, MEMBER_ID, { status: 'SUSPENDED' }), AdminMembersDirectoryUnauthorizedException);
     await assert.rejects(() => service.deleteMember(LIB_ID, MEMBER_ID), AdminMembersDirectoryUnauthorizedException);
@@ -185,22 +190,51 @@ describe('AdminMembersDirectory unit suite', () => {
       AdminMembersDirectoryValidationException,
     );
 
-    const upd = await service.updateMember(LIB_ID, MEMBER_ID, { status: 'SUSPENDED' }, BRANCH_ID, { actorId: ACTOR_ID });
+    const upd = await service.updateMember(LIB_ID, MEMBER_ID, { status: 'SUSPENDED', seatId: '99999999-9999-4999-8999-999999999999' }, BRANCH_ID, { actorId: ACTOR_ID });
     assert.equal(upd.data.status, 'SUSPENDED');
+    const memberUpdSql = queries.find((q) => q.sql.startsWith('UPDATE public.admin_members'))?.sql ?? '';
+    assert.match(memberUpdSql, /status_changed_at\s*=\s*CASE WHEN status IS DISTINCT FROM COALESCE\(\$9::public\.admin_members_status_enum, status\) THEN clock_timestamp\(\) ELSE status_changed_at END/);
+    assert.equal(queries.filter((q) => q.sql.startsWith('UPDATE public.admin_seats')).length, 2);
+    assert.equal(queries.some((q) => q.sql.startsWith('UPDATE public.manager_member_subscriptions') && q.params[6] === 'SUSPENDED'), true);
+    await service.updateMember(LIB_ID, MEMBER_ID, { status: 'BLOCKED', expiryDate: '2027-01-31' }, BRANCH_ID, { actorId: ACTOR_ID });
+    const blockedSync = queries.filter((q) => q.sql.startsWith('UPDATE public.manager_member_subscriptions')).at(-1);
+    assert.equal(blockedSync?.params[5], '2027-01-31');
+    assert.equal(blockedSync?.params[6], 'SUSPENDED');
     const del = await service.deleteMember(LIB_ID, MEMBER_ID, BRANCH_ID, { actorId: ACTOR_ID });
     assert.equal(del.data.deleted, true);
-    assert.equal(queries.filter((q) => q.sql.includes('FOR UPDATE OF m')).length, 3);
+    assert.equal(queries.filter((q) => q.sql.includes('FOR UPDATE OF m')).length, 4);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.MEMBERS_DIRECTORY.UPDATED'), true);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.MEMBERS_DIRECTORY.DELETED'), true);
 
     const missingService = new AdminMembersDirectoryService(
       makeDs({ query: async () => [] } as unknown as EntityManager),
       new AdminMembersDirectoryRepository(),
+      ALLOW_QUOTA,
     );
     await assert.rejects(
       () => missingService.deleteMember(LIB_ID, MEMBER_ID, undefined, { actorId: ACTOR_ID }),
       AdminMembersDirectoryNotFoundException,
     );
+
+    const heldQueries: string[] = [];
+    const heldService = new AdminMembersDirectoryService(
+      makeDs({
+        query: async (sql: string) => {
+          heldQueries.push(sql);
+          if (sql.includes('FOR UPDATE OF m')) return [sampleMemberRow];
+          if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) return [{ seat_id: SEAT_ID }];
+          if (sql.includes('FROM public.admin_security_deposits')) return [{ id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' }];
+          return [];
+        },
+      } as unknown as EntityManager),
+      new AdminMembersDirectoryRepository(),
+      ALLOW_QUOTA,
+    );
+    await assert.rejects(
+      () => heldService.deleteMember(LIB_ID, MEMBER_ID, BRANCH_ID, { actorId: ACTOR_ID }),
+      (e: unknown) => e instanceof AdminMembersDirectoryConflictException && /security deposit/i.test(e.message),
+    );
+    assert.ok(heldQueries.some((q) => q.includes('public.admin_security_deposits') && q.includes("status::text = 'HELD'") && q.includes('FOR UPDATE')));
   });
 
   it('persists waiver with FOR UPDATE, WAV-YYYY-HEX8, GREATEST(0), balanced ledger, audit, and outbox', async () => {
@@ -209,13 +243,14 @@ describe('AdminMembersDirectory unit suite', () => {
       query: async (sql: string, params: unknown[] = []) => {
         queries.push({ sql, params });
         if (sql.includes('FOR UPDATE OF m')) return [sampleMemberRow];
+        if (sql.includes('SELECT due_fee_minor::text')) return [{ due_fee_minor: '100000' }];
         if (sql.startsWith('INSERT INTO public.admin_member_waivers')) {
           return [{ id: '88888888-8888-4888-8888-888888888888', receipt_number: String(params[4]), granted_date: '2026-12-20', category: 'EWS_ASSISTANCE', amount_minor: '50000', currency: 'INR', reason: 'EWS approved', status: 'APPROVED' }];
         }
         return [];
       },
     } as unknown as EntityManager;
-    const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository());
+    const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository(), ALLOW_QUOTA);
 
     await assert.rejects(
       () => service.grantWaiver(LIB_ID, MEMBER_ID, { category: 'EWS_ASSISTANCE', amountMinor: 50000, reason: 'EWS approved' }),
@@ -224,8 +259,13 @@ describe('AdminMembersDirectory unit suite', () => {
     const waiverRes = await service.grantWaiver(
       LIB_ID, MEMBER_ID, { category: 'EWS_ASSISTANCE', amountMinor: 50000, reason: 'EWS approved' }, BRANCH_ID, { actorId: ACTOR_ID },
     );
+    await assert.rejects(
+      () => service.grantWaiver(LIB_ID, MEMBER_ID, { category: 'EWS_ASSISTANCE', amountMinor: 200000, reason: 'Too high' }, BRANCH_ID, { actorId: ACTOR_ID }),
+      AdminMembersDirectoryValidationException,
+    );
     assert.match(waiverRes.data.receiptNumber, /^WAV-\d{4}-[0-9A-F]{8}$/);
     assert.equal(queries.some((q) => q.sql.startsWith('UPDATE public.admin_members') && q.sql.includes('GREATEST(0')), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('UPDATE public.manager_member_subscriptions') && q.sql.includes('discount_minor = discount_minor + $4::bigint') && q.params[3] === '50000'), true);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.ledger_entries')), true);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.audit_logs')), true);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.MEMBERS_DIRECTORY.WAIVER_GRANTED'), true);
@@ -240,7 +280,7 @@ describe('AdminMembersDirectory unit suite', () => {
         return [];
       },
     } as unknown as EntityManager;
-    const failingLedgerSvc = new AdminMembersDirectoryService(makeDs(failingLedgerManager), new AdminMembersDirectoryRepository());
+    const failingLedgerSvc = new AdminMembersDirectoryService(makeDs(failingLedgerManager), new AdminMembersDirectoryRepository(), ALLOW_QUOTA);
     await assert.rejects(() => failingLedgerSvc.getMemberLedger(LIB_ID, MEMBER_ID), AdminMembersDirectoryTransactionFailedException);
 
     const dupSvc = new AdminMembersDirectoryService(
@@ -251,6 +291,7 @@ describe('AdminMembersDirectory unit suite', () => {
         },
       } as unknown as EntityManager),
       new AdminMembersDirectoryRepository(),
+      ALLOW_QUOTA,
     );
     await assert.rejects(
       () => dupSvc.createMember(LIB_ID, {
@@ -263,6 +304,7 @@ describe('AdminMembersDirectory unit suite', () => {
     const badNumSvc = new AdminMembersDirectoryService(
       makeDs({ query: async () => { throw { code: '22003' }; } } as unknown as EntityManager),
       new AdminMembersDirectoryRepository(),
+      ALLOW_QUOTA,
     );
     await assert.rejects(() => badNumSvc.listOptions(LIB_ID, BRANCH_ID), AdminMembersDirectoryValidationException);
   });
@@ -275,12 +317,70 @@ describe('AdminMembersDirectory unit suite', () => {
         return [];
       },
     } as unknown as EntityManager;
-    const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository());
+    const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository(), ALLOW_QUOTA);
     const res = await service.listOptions(LIB_ID, BRANCH_ID);
     assert.deepEqual(res.data, { plans: [], shifts: [], seats: [], lockers: [] });
     assert.equal(queries.length, 4);
     assert.equal(queries.some((q) => q.includes('admin_membership_plans_status_enum')), true);
     assert.equal(queries.some((q) => q.includes('admin_seats_status_enum')), true);
     assert.equal(queries.some((q) => q.includes('admin_lockers_status_enum')), true);
+  });
+
+  it('selects and maps nullable historical payment snapshot columns in getMemberLedger', async () => {
+    const queries: string[] = [];
+    const manager = {
+      query: async (sql: string) => {
+        queries.push(sql);
+        if (sql.includes('FROM public.admin_members m')) return [sampleMemberRow];
+        if (sql.includes('FROM public.admin_payments p')) {
+          return [
+            {
+              id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+              receipt_number: 'REC-2026-0001',
+              payment_date: '2026-04-10',
+              amount_minor: '150000',
+              late_fee_minor: '0',
+              currency: 'INR',
+              mode: 'UPI',
+              txn_id: 'UTR1',
+              status: 'PAID',
+              remark: null,
+              plan_name: 'Old Plan',
+              shift_name: 'Morning',
+              period_start: '2026-04-01',
+              period_end: '2026-04-30',
+            },
+            {
+              id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+              receipt_number: 'REC-2026-0002',
+              payment_date: '2026-03-10',
+              amount_minor: '100000',
+              late_fee_minor: '0',
+              currency: 'INR',
+              mode: 'CASH',
+              txn_id: null,
+              status: 'PAID',
+              remark: null,
+            },
+          ];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository(), ALLOW_QUOTA);
+    const ledger = await service.getMemberLedger(LIB_ID, MEMBER_ID);
+    const paySql = queries.find((q) => q.includes('FROM public.admin_payments p')) ?? '';
+    assert.match(paySql, /p\.plan_name\s+AS\s+plan_name/);
+    assert.match(paySql, /p\.shift_name\s+AS\s+shift_name/);
+    assert.match(paySql, /p\.period_start::text\s+AS\s+period_start/);
+    assert.match(paySql, /p\.period_end::text\s+AS\s+period_end/);
+    assert.equal(ledger.data.payments[0]?.planName, 'Old Plan');
+    assert.equal(ledger.data.payments[0]?.shiftName, 'Morning');
+    assert.equal(ledger.data.payments[0]?.periodStart, '2026-04-01');
+    assert.equal(ledger.data.payments[0]?.periodEnd, '2026-04-30');
+    assert.equal(ledger.data.payments[1]?.planName, null);
+    assert.equal(ledger.data.payments[1]?.shiftName, null);
+    assert.equal(ledger.data.payments[1]?.periodStart, null);
+    assert.equal(ledger.data.payments[1]?.periodEnd, null);
   });
 });

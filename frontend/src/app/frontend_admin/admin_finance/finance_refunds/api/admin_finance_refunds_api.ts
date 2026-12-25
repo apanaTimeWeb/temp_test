@@ -17,8 +17,9 @@ function normalizeRefundStatus(rawStatus: unknown): 'pending' | 'approved' | 'pr
 }
 
 function toNonNegInt(value: unknown): number {
-  const n = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : 0;
-  return Number.isFinite(n) && n >= 0 ? Math.trunc(n) : 0;
+  const n = typeof value === 'number' ? value : typeof value === 'string' && /^\d+$/.test(value.trim()) ? Number(value.trim()) : NaN;
+  const trunc = Number.isFinite(n) && n >= 0 ? Math.trunc(n) : NaN;
+  return Number.isSafeInteger(trunc) ? trunc : 0;
 }
 
 function normalizeRefundsEnvelope(rawPayload: unknown): unknown {
@@ -38,7 +39,7 @@ function normalizeRefundsEnvelope(rawPayload: unknown): unknown {
     data: env.data.map((item) => {
       if (!item || typeof item !== 'object') return item;
       const r = item as Record<string, unknown>;
-      const resolvedName = r.studentName ?? r.memberName ?? r.memberId;
+      const resolvedName = r.studentName ?? r.memberName;
       return {
         ...r,
         studentName: displayValue(typeof resolvedName === 'string' ? resolvedName : resolvedName != null ? String(resolvedName) : null),
@@ -73,23 +74,38 @@ export interface FetchAdminFinanceRefundsParams {
 }
 
 export async function fetchAdminFinanceRefunds(params?: FetchAdminFinanceRefundsParams) {
-  const qs = new URLSearchParams();
-  qs.set('limit', String(params?.limit ?? 100));
-  if (params?.branchId && params.branchId.toUpperCase() !== 'ALL') qs.set('branchId', params.branchId);
-  if (params?.status && params.status.trim().toLowerCase() !== 'all') qs.set('status', params.status.trim().toUpperCase());
-  if (params?.search && params.search.trim()) qs.set('search', params.search.trim());
-  if (params?.dateFrom && params.dateFrom.trim()) qs.set('dateFrom', params.dateFrom.trim());
-  if (params?.dateTo && params.dateTo.trim()) qs.set('dateTo', params.dateTo.trim());
-  const url = qs.toString()
-    ? `${ADMIN_FINANCE_REFUNDS_API.LIST}?${qs.toString()}`
-    : ADMIN_FINANCE_REFUNDS_API.LIST;
-  const payload = await apiFetch<unknown>(url);
-  return parseApiResponseData(normalizeRefundsEnvelope(payload), AdminFinanceRefundsResponseSchema);
+  const limit = params?.limit ?? 100;
+  const fetchOne = async (page: number) => {
+    const qs = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (params?.branchId && params.branchId.toUpperCase() !== 'ALL') qs.set('branchId', params.branchId);
+    if (params?.status && params.status.trim().toLowerCase() !== 'all') qs.set('status', params.status.trim().toUpperCase());
+    if (params?.search && params.search.trim()) qs.set('search', params.search.trim());
+    if (params?.dateFrom && params.dateFrom.trim()) qs.set('dateFrom', params.dateFrom.trim());
+    if (params?.dateTo && params.dateTo.trim()) qs.set('dateTo', params.dateTo.trim());
+    const payload = await apiFetch<unknown>(`${ADMIN_FINANCE_REFUNDS_API.LIST}?${qs.toString()}`);
+    const meta = payload && typeof payload === 'object' && 'meta' in payload ? (payload as { meta?: { total?: number; totalPages?: number } }).meta : undefined;
+    return { items: parseApiResponseData(normalizeRefundsEnvelope(payload), AdminFinanceRefundsResponseSchema), meta };
+  };
+  const first = await fetchOne(1);
+  const byId = new Map(first.items.map((r) => [String(r.id), r]));
+  const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / limit)) || 1));
+  for (let p = 2; p <= totalPages; p++) {
+    for (const r of (await fetchOne(p)).items) byId.set(String(r.id), r);
+  }
+  return Array.from(byId.values());
 }
 
 export async function updateAdminFinanceRefundStatus(
   id: string,
-  payload: { status: 'APPROVED' | 'PROCESSED' | 'REJECTED'; rejectionReason?: string; paymentMethod?: string },
+  payload: {
+    status: 'APPROVED' | 'PROCESSED' | 'REJECTED';
+    rejectionReason?: string;
+    paymentMethod?: string;
+    transactionUtr?: string;
+    beneficiaryAccount?: string;
+    receiptNumber?: string;
+    notes?: string;
+  },
   idempotencyKey: string,
 ) {
   const res = await apiFetch<unknown>(ADMIN_FINANCE_REFUNDS_API.UPDATE_STATUS(id), {
@@ -108,4 +124,38 @@ export async function updateAdminFinanceRefundStatus(
     );
   }
   return res;
+}
+
+export async function createAdminFinanceRefund(
+  payload: {
+    branchId: string;
+    memberId: string;
+    paymentId?: string;
+    securityDepositId?: string;
+    exitDate?: string;
+    depositHeldMinor?: number;
+    deductionAmountMinor?: number;
+    refundAmountMinor: number;
+    currency?: string;
+    reason: string;
+    paymentMethod?: string;
+  },
+  idempotencyKey: string,
+) {
+  const res = await apiFetch<unknown>(ADMIN_FINANCE_REFUNDS_API.LIST, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(payload),
+  });
+  if (!res.success) {
+    throw new ApiResponseError(res.message?.trim() || 'Failed to create refund claim.', {
+      errorCode: res.errorCode,
+      statusCode: res.statusCode,
+      requestId: res.requestId,
+    });
+  }
+  if (!res.data) {
+    throw new ApiResponseError('Failed to create refund claim.', { requestId: res.requestId });
+  }
+  return res.data;
 }

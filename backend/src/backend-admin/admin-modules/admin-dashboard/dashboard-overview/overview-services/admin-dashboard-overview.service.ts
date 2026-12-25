@@ -81,6 +81,11 @@ export class AdminDashboardOverviewService {
     const safeRange = trimmedRange || 'this_month';
     const start = this.assertIsoDate(startDate, 'startDate');
     const end = this.assertIsoDate(endDate, 'endDate');
+    if (safeRange === 'custom' && (!start || !end)) {
+      const missing = [!start && 'startDate', !end && 'endDate'].filter((field): field is string => Boolean(field));
+      throw new AdminDashboardOverviewValidationException('Both dates are required for a custom range',
+        missing.map(field => ({ field, message: 'Required for a custom range' })));
+    }
     if (start && end && start > end) {
       throw new AdminDashboardOverviewValidationException('startDate must be before or equal to endDate', [
         { field: 'startDate', message: 'startDate must be before or equal to endDate' },

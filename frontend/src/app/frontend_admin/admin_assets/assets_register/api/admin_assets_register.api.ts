@@ -1,16 +1,7 @@
 // api/admin_assets_register.api.ts
 import { ADMIN_ASSETS_REGISTER_API } from '@/app/frontend_admin/admin_assets/assets_register/config/admin_assets_register.url_config';
-import {
-AdminAssetRecordSchema,
-AdminAssetsRegisterKpiSummarySchema,
-} from '@/app/frontend_admin/admin_assets/assets_register/schemas/AdminAssetsRegisterSchemas';
-import type {
-AdminAssetRecord,
-AdminAssetsRegisterFilterParams,
-AdminAssetsRegisterKpiSummary,
-CreateAssetPayload,
-UpdateAmcPayload,
-} from '@/app/frontend_admin/admin_assets/assets_register/types/AdminAssetsRegisterTypes';
+import { AdminAssetRecordSchema, AdminAssetsRegisterKpiSummarySchema } from '@/app/frontend_admin/admin_assets/assets_register/schemas/AdminAssetsRegisterSchemas';
+import type { AdminAssetRecord, AdminAssetsRegisterFilterParams, AdminAssetsRegisterKpiSummary, CreateAssetPayload, UpdateAmcPayload, UpdateAssetPayload } from '@/app/frontend_admin/admin_assets/assets_register/types/AdminAssetsRegisterTypes';
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { parseApiResponseData } from '@/lib/apiSchema';
 import { z } from 'zod';
@@ -18,8 +9,15 @@ import { z } from 'zod';
 const AdminAssetListResponseSchema = z.array(AdminAssetRecordSchema);
 
 function toNonNegInt(value: unknown): number {
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (/^\d+$/.test(trimmed)) {
+      const big = BigInt(trimmed);
+      if (big <= BigInt(Number.MAX_SAFE_INTEGER)) return Number(big);
+    }
+  }
   const n = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : 0;
-  return Number.isFinite(n) && n >= 0 ? Math.trunc(n) : 0;
+  return Number.isFinite(n) && n >= 0 ? Math.min(Math.trunc(n), Number.MAX_SAFE_INTEGER) : 0;
 }
 
 function normalizeAssetItem(item: unknown): unknown {
@@ -80,10 +78,21 @@ function buildQueryString(params?: AdminAssetsRegisterFilterParams): string {
 }
 
 /** Fetches full asset register inventory filtered by branch, category, AMC status or keyword */
-export async function fetchAdminAssets(params?: AdminAssetsRegisterFilterParams): Promise<AdminAssetRecord[]> {
-  const url = `${ADMIN_ASSETS_REGISTER_API.list}${buildQueryString(params)}`;
-  const payload = await apiFetch<unknown>(url);
-  return parseApiResponseData(normalizeAssetEnvelope(payload, true), AdminAssetListResponseSchema);
+export async function fetchAdminAssets(params?: AdminAssetsRegisterFilterParams & { page?: number }): Promise<AdminAssetRecord[]> {
+  const limit = params?.limit ?? 100;
+  const fetchOne = async (page: number) => {
+    const baseQs = buildQueryString({ ...params, limit });
+    const sep = baseQs ? '&' : '?';
+    const payload = await apiFetch<unknown>(`${ADMIN_ASSETS_REGISTER_API.list}${baseQs}${sep}page=${page}`);
+    const meta = payload && typeof payload === 'object' && 'meta' in payload ? (payload as { meta?: { total?: number; totalPages?: number } }).meta : undefined;
+    return { items: parseApiResponseData(normalizeAssetEnvelope(payload, true), AdminAssetListResponseSchema), meta };
+  };
+  if (params?.page && params.page > 0) return (await fetchOne(params.page)).items;
+  const first = await fetchOne(1);
+  const byId = new Map(first.items.map((r) => [String(r.id), r]));
+  const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / limit)) || 1));
+  for (let p = 2; p <= totalPages; p++) for (const r of (await fetchOne(p)).items) byId.set(String(r.id), r);
+  return Array.from(byId.values());
 }
 
 /** Fetches single asset by ID */
@@ -155,5 +164,27 @@ export async function updateAdminAssetAmc(payload: UpdateAmcPayload, idempotency
     body: JSON.stringify(dtoBody),
   });
   return parseApiResponseData(normalizeAssetEnvelope(response, false), AdminAssetRecordSchema);
+}
+
+/** Updates core asset attributes via PATCH /api/v1/admin/assets/:id */
+export async function updateAdminAsset(payload: UpdateAssetPayload, idempotencyKey?: string): Promise<AdminAssetRecord> {
+  const resolvedKey = idempotencyKey ?? createIdempotencyKey();
+  const { assetId, ...rest } = payload;
+  const response = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.update(assetId), {
+    method: 'PATCH',
+    idempotencyKey: resolvedKey,
+    body: JSON.stringify(rest),
+  });
+  return parseApiResponseData(normalizeAssetEnvelope(response, false), AdminAssetRecordSchema);
+}
+
+/** Soft-deletes an asset via DELETE /api/v1/admin/assets/:id */
+export async function deleteAdminAsset(assetId: string, idempotencyKey?: string): Promise<{ id: string }> {
+  const resolvedKey = idempotencyKey ?? createIdempotencyKey();
+  const response = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.delete(assetId), {
+    method: 'DELETE',
+    idempotencyKey: resolvedKey,
+  });
+  return parseApiResponseData(response, z.object({ id: z.string() }));
 }
 

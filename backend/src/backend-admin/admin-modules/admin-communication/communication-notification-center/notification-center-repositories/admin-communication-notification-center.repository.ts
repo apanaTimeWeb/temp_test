@@ -29,12 +29,12 @@ import type {
 /** [Scope: TENANT_DB] Thin injectable repository facade for communication-notification-center. */
 @Injectable()
 export class AdminCommunicationNotificationCenterRepository {
-  listNotifications(manager: EntityManager, filter: AdminNotificationListFilter): Promise<{ items: AdminCommunicationNotificationDomain[]; total: number }> {
+  listNotifications(manager: EntityManager, filter: AdminNotificationListFilter): Promise<{ items: AdminCommunicationNotificationDomain[]; total: number; unreadCount: number }> {
     return listAdminNotifications(manager, filter);
   }
 
-  getByIdForUpdate(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<AdminCommunicationNotificationDomain | null> {
-    return getAdminNotificationByIdForUpdate(manager, libraryId, id, branchId);
+  getByIdForUpdate(manager: EntityManager, libraryId: string, id: string, branchId?: string, userId?: string): Promise<AdminCommunicationNotificationDomain | null> {
+    return getAdminNotificationByIdForUpdate(manager, libraryId, id, branchId, userId);
   }
 
   branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
@@ -45,16 +45,16 @@ export class AdminCommunicationNotificationCenterRepository {
     return insertAdminNotification(manager, input);
   }
 
-  markRead(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<AdminCommunicationNotificationDomain | null> {
-    return markAdminNotificationReadRow(manager, libraryId, id, branchId);
+  markRead(manager: EntityManager, libraryId: string, id: string, userId: string, branchId?: string): Promise<AdminCommunicationNotificationDomain | null> {
+    return markAdminNotificationReadRow(manager, libraryId, id, userId, branchId);
   }
 
-  markAllRead(manager: EntityManager, libraryId: string, branchId?: string): Promise<{ updatedCount: number }> {
-    return markAllAdminNotificationsReadRows(manager, libraryId, branchId);
+  markAllRead(manager: EntityManager, libraryId: string, userId: string, branchId?: string): Promise<{ updatedCount: number }> {
+    return markAllAdminNotificationsReadRows(manager, libraryId, userId, branchId);
   }
 
-  dismissNotification(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<{ deleted: true; id: string } | null> {
-    return dismissAdminNotificationRow(manager, libraryId, id, branchId);
+  dismissNotification(manager: EntityManager, libraryId: string, id: string, userId: string, branchId?: string): Promise<{ deleted: true; id: string } | null> {
+    return dismissAdminNotificationRow(manager, libraryId, id, userId, branchId);
   }
 
   insertAuditLog(manager: EntityManager, input: AdminNotificationAuditLogInput): Promise<void> {

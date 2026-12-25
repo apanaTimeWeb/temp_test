@@ -73,3 +73,10 @@ export interface AdminPlanOutboxEventInput {
   readonly aggregateId: string;
   readonly payload: Record<string, unknown>;
 }
+
+export interface AdminPlansKpisSqlRow {
+  readonly total_plans: string | number;
+  readonly active_plans: string | number;
+  readonly inactive_plans: string | number;
+  readonly total_subscribers: string | number;
+}

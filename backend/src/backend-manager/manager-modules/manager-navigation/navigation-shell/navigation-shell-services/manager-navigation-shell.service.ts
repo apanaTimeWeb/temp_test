@@ -81,44 +81,46 @@ export class ManagerNavigationShellService {
     return valid;
   }
 
+  private unwrapRows(raw: unknown): Array<{ id: string }> {
+    return (Array.isArray(raw) && Array.isArray(raw[0]) ? raw[0] : Array.isArray(raw) ? raw : []) as Array<{ id: string }>;
+  }
+
   async listNotifications(
     libraryId: string | undefined,
     branchId: string | undefined,
     requestId?: string,
+    actorId?: string,
   ): Promise<ApiSuccess<ManagerNavigationNotificationItem[]>> {
     const ds = this.assertDb();
     const validLibraryId = this.assertTenantUuid(libraryId);
     const validBranchId = this.normalizeUuid(branchId);
+    const validUserId = this.normalizeUuid(actorId);
+    const userJoin = validUserId ? `LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.user_id = $3::uuid` : '';
+    const isReadExpr = validUserId ? `COALESCE(nr.is_read, false) AS is_read` : `n.is_read`;
+    const dismissedPred = validUserId ? `AND nr.dismissed_at IS NULL` : '';
+    const params = validUserId ? [validLibraryId, validBranchId, validUserId] : [validLibraryId, validBranchId];
 
     const rows = (await ds.query(
-      `SELECT n.id::text AS id, n.title, n.message, n.category, n.priority, n.is_read, n.created_at,
+      `SELECT n.id::text AS id, n.title, n.message, n.category, n.priority, ${isReadExpr}, n.created_at,
               COALESCE(b.name, 'All Branches') AS branch_name
-         FROM public.admin_notifications n
-         LEFT JOIN public.branches b
-           ON b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL
-        WHERE n.library_id = $1::uuid
-          AND ($2::uuid IS NULL OR n.branch_id = $2::uuid)
+         FROM public.admin_notifications n ${userJoin}
+         LEFT JOIN public.branches b ON b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL
+        WHERE n.library_id = $1::uuid AND ($2::uuid IS NULL OR n.branch_id = $2::uuid OR n.branch_id IS NULL)
+          ${dismissedPred} AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb
           AND n.deleted_at IS NULL
-        ORDER BY n.created_at DESC, n.id DESC
-        LIMIT 20`,
-      [validLibraryId, validBranchId],
+        ORDER BY n.created_at DESC, n.id DESC LIMIT 20`,
+      params,
     )) as Array<Record<string, unknown>>;
 
     return {
       success: true,
       message: 'MANAGER.NAVIGATION.NOTIFICATIONS_LISTED',
       data: rows.map((r) => ({
-        id: String(r.id ?? ''),
-        title: String(r.title ?? ''),
-        message: String(r.message ?? ''),
-        description: String(r.message ?? ''),
-        createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at ?? ''),
-        category: String(r.category ?? 'General'),
-        priority: String(r.priority ?? 'info').toLowerCase(),
-        isRead: Boolean(r.is_read),
-        read: Boolean(r.is_read),
-        branchName: String(r.branch_name ?? 'All Branches'),
-        branch: String(r.branch_name ?? 'All Branches'),
+        id: String(r.id ?? ''), title: String(r.title ?? ''), message: String(r.message ?? ''),
+        description: String(r.message ?? ''), createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at ?? ''),
+        category: String(r.category ?? 'General'), priority: String(r.priority ?? 'info').toLowerCase(),
+        isRead: Boolean(r.is_read), read: Boolean(r.is_read),
+        branchName: String(r.branch_name ?? 'All Branches'), branch: String(r.branch_name ?? 'All Branches'),
       })),
       requestId: requestId?.trim() || randomUUID(),
       statusCode: HttpStatus.OK,
@@ -130,32 +132,43 @@ export class ManagerNavigationShellService {
     id: string,
     branchId: string | undefined,
     requestId?: string,
+    actorId?: string,
   ): Promise<ApiSuccess<{ id: string }>> {
     const ds = this.assertDb();
     const validLibraryId = this.assertTenantUuid(libraryId);
     const validId = this.normalizeUuid(id);
     if (!validId) throw new NotFoundException('MANAGER.NAVIGATION.NOTIFICATION_NOT_FOUND');
     const validBranchId = this.normalizeUuid(branchId);
+    const validUserId = this.normalizeUuid(actorId);
 
-    const rowsRaw = await ds.query(
-      `UPDATE public.admin_notifications
-          SET is_read = true, revision = revision + 1, updated_at = NOW()
-        WHERE library_id = $1::uuid
-          AND id = $2::uuid
-          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
-          AND deleted_at IS NULL
-        RETURNING id::text AS id`,
-      [validLibraryId, validId, validBranchId],
-    );
-    const rows = (Array.isArray(rowsRaw) && Array.isArray(rowsRaw[0]) ? rowsRaw[0] : Array.isArray(rowsRaw) ? rowsRaw : []) as Array<{ id: string }>;
+    const rows = this.unwrapRows(validUserId
+      ? await ds.query(
+          `WITH target AS (
+             SELECT n.id, n.library_id FROM public.admin_notifications n
+              WHERE n.library_id = $1::uuid AND n.id = $2::uuid
+                AND ($3::uuid IS NULL OR n.branch_id = $3::uuid OR n.branch_id IS NULL)
+                AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb AND n.deleted_at IS NULL
+           ), upserted AS (
+             INSERT INTO public.admin_notification_reads (library_id, notification_id, user_id, is_read, read_at, dismissed_at)
+             SELECT t.library_id, t.id, $4::uuid, true, NOW(), NULL FROM target t
+             ON CONFLICT (notification_id, user_id) DO UPDATE
+                SET is_read = true, read_at = COALESCE(public.admin_notification_reads.read_at, NOW()), updated_at = NOW()
+             RETURNING notification_id::text AS id
+           ) SELECT id FROM upserted`,
+          [validLibraryId, validId, validBranchId, validUserId],
+        )
+      : await ds.query(
+          `UPDATE public.admin_notifications SET is_read = true, revision = revision + 1, updated_at = NOW()
+            WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+              AND COALESCE(target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb AND deleted_at IS NULL
+            RETURNING id::text AS id`,
+          [validLibraryId, validId, validBranchId],
+        ));
     if (!rows[0]) throw new NotFoundException('MANAGER.NAVIGATION.NOTIFICATION_NOT_FOUND');
 
     return {
-      success: true,
-      message: 'MANAGER.NAVIGATION.NOTIFICATION_MARKED_READ',
-      data: { id: rows[0].id },
-      requestId: requestId?.trim() || randomUUID(),
-      statusCode: HttpStatus.OK,
+      success: true, message: 'MANAGER.NAVIGATION.NOTIFICATION_MARKED_READ',
+      data: { id: rows[0].id }, requestId: requestId?.trim() || randomUUID(), statusCode: HttpStatus.OK,
     };
   }
 
@@ -163,29 +176,38 @@ export class ManagerNavigationShellService {
     libraryId: string | undefined,
     branchId: string | undefined,
     requestId?: string,
+    actorId?: string,
   ): Promise<ApiSuccess<{ cleared: boolean; updatedCount: number }>> {
     const ds = this.assertDb();
     const validLibraryId = this.assertTenantUuid(libraryId);
     const validBranchId = this.normalizeUuid(branchId);
+    const validUserId = this.normalizeUuid(actorId);
 
-    const rowsRaw = await ds.query(
-      `UPDATE public.admin_notifications
-          SET is_read = true, revision = revision + 1, updated_at = NOW()
-        WHERE library_id = $1::uuid
-          AND ($2::uuid IS NULL OR branch_id = $2::uuid)
-          AND is_read = false
-          AND deleted_at IS NULL
-        RETURNING id::text AS id`,
-      [validLibraryId, validBranchId],
-    );
-    const rows = (Array.isArray(rowsRaw) && Array.isArray(rowsRaw[0]) ? rowsRaw[0] : Array.isArray(rowsRaw) ? rowsRaw : []) as Array<{ id: string }>;
+    const rows = this.unwrapRows(validUserId
+      ? await ds.query(
+          `INSERT INTO public.admin_notification_reads (library_id, notification_id, user_id, is_read, read_at, dismissed_at)
+           SELECT n.library_id, n.id, $3::uuid, true, NOW(), NULL
+             FROM public.admin_notifications n
+             LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.user_id = $3::uuid
+            WHERE n.library_id = $1::uuid AND ($2::uuid IS NULL OR n.branch_id = $2::uuid OR n.branch_id IS NULL)
+              AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb
+              AND n.deleted_at IS NULL AND nr.dismissed_at IS NULL AND COALESCE(nr.is_read, false) = false
+           ON CONFLICT (notification_id, user_id) DO UPDATE
+              SET is_read = true, read_at = COALESCE(public.admin_notification_reads.read_at, NOW()), updated_at = NOW()
+           RETURNING notification_id::text AS id`,
+          [validLibraryId, validBranchId, validUserId],
+        )
+      : await ds.query(
+          `UPDATE public.admin_notifications SET is_read = true, revision = revision + 1, updated_at = NOW()
+            WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid)
+              AND COALESCE(target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb
+              AND is_read = false AND deleted_at IS NULL RETURNING id::text AS id`,
+          [validLibraryId, validBranchId],
+        ));
 
     return {
-      success: true,
-      message: 'MANAGER.NAVIGATION.NOTIFICATIONS_CLEARED',
-      data: { cleared: true, updatedCount: rows.length },
-      requestId: requestId?.trim() || randomUUID(),
-      statusCode: HttpStatus.OK,
+      success: true, message: 'MANAGER.NAVIGATION.NOTIFICATIONS_CLEARED',
+      data: { cleared: true, updatedCount: rows.length }, requestId: requestId?.trim() || randomUUID(), statusCode: HttpStatus.OK,
     };
   }
 

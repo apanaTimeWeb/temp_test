@@ -5,7 +5,7 @@ import { ADMIN_COUPONS_EMPTY_FORM } from '@/app/frontend_admin/admin_members/mem
 import { createAdminCouponsFormSchema, type AdminCouponsFormValues } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
 import type { AdminCouponsCreateDialogProps } from '@/app/frontend_admin/admin_members/members_coupons/types/AdminMembersCouponsComponentTypes';
 import { getAdminMembersCouponsCurrencySymbol } from '@/app/frontend_admin/admin_members/members_coupons/utils/formatAdminMembersCouponsCurrency';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
@@ -23,7 +23,6 @@ const COUPON_PRESETS = [
   { label: 'WELCOME50', code: 'WELCOME50', discount: 50, type: 'Percent' as const, maxUses: 100, desc: '50% First Admission' },
   { label: 'FLAT500', code: 'FLAT500', discount: 500, type: 'Flat' as const, maxUses: 50, desc: '500 Off Desk Plan' },
   { label: 'EXAMBOOST', code: 'EXAMBOOST', discount: 20, type: 'Percent' as const, maxUses: 200, desc: '20% Exam Prep Special' },
-  { label: 'WESTSIDE30', code: 'WESTSIDE30', discount: 30, type: 'Percent' as const, maxUses: 80, desc: '30% Westside Launch' },
   { label: 'ANNUAL1000', code: 'ANNUAL1000', discount: 1000, type: 'Flat' as const, maxUses: 30, desc: '1000 Long-Term Discount' },
 ];
 
@@ -124,7 +123,6 @@ export function AdminCouponsDialog({
   const submit = form.handleSubmit((values) => {
     if (intent === 'create') {
       onCreateDemoCoupon(schema.parse(values));
-      onOpenChange(false);
       return;
     }
     toast.info(t('DRAFT_VALIDATED_NO_PERSISTENCE'), { id: 'admin-coupons-validate-draft' });
@@ -137,9 +135,11 @@ export function AdminCouponsDialog({
           <div className="border-b border-border pb-3">
             <DialogTitle className="text-lg font-bold text-text-primary flex items-center gap-2">
               <Building2 size={18} className="text-primary-text" aria-hidden="true" />
-              {intent === 'create' ? t('CREATE_DIALOG_TITLE') : 'Edit Coupon'}
+              {intent === 'create' ? t('CREATE_COUPON') : t('CREATE_DIALOG_TITLE')}
             </DialogTitle>
-            <DialogDescription className="text-xs text-text-secondary mt-1">{t('CREATE_DIALOG_DESCRIPTION')}</DialogDescription>
+            <DialogDescription className="text-xs text-text-secondary mt-1">
+              {intent === 'create' ? 'Create and save a discount coupon for member admissions.' : t('CREATE_DIALOG_DESCRIPTION')}
+            </DialogDescription>
           </div>
 
           <div className="space-y-1.5">
@@ -177,7 +177,7 @@ export function AdminCouponsDialog({
                 <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary" htmlFor="admin-coupon-code">{t('FIELD_CODE')}</label>
                 <span className="text-xs text-danger-text font-bold">*</span>
               </div>
-              <input maxLength={30} id="admin-coupon-code" {...codeRegistration} ref={codeRegistration.ref}
+              <input maxLength={40} id="admin-coupon-code" name={codeRegistration.name} onBlur={codeRegistration.onBlur} ref={codeRegistration.ref}
                 onChange={(e) => { e.target.value = e.target.value.toUpperCase(); void codeRegistration.onChange(e); }}
                 className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm font-mono tracking-wider font-bold text-primary-text uppercase placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary"
                 placeholder="e.g. WELCOME50, DIWALI25" aria-invalid={Boolean(errors.code)} aria-describedby={errors.code ? 'admin-coupon-code-error' : undefined} autoComplete="off" />
@@ -229,7 +229,7 @@ export function AdminCouponsDialog({
                 </div>
                 <div className="relative">
                   <span className="absolute left-3 top-2.5 text-xs font-bold text-text-secondary">{watchedType === 'Percent' ? '%' : currencySymbol}</span>
-                  <input id="admin-coupon-discount" type="number" min="0.01" step="any" {...form.register('discount')}
+                  <input id="admin-coupon-discount" type="number" min="1" step="1" {...form.register('discount')}
                     className="w-full rounded-xl border border-border bg-input pl-7 pr-3 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono"
                     placeholder={watchedType === 'Percent' ? '15' : '500'} aria-invalid={Boolean(errors.discount)} />
                 </div>

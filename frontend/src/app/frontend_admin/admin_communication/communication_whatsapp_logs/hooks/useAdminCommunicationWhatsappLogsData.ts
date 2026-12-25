@@ -9,7 +9,7 @@ import {
   buildWhatsappLogsScopeKey,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/api/admin_communication_whatsapp_logs.query_keys';
 import { resolveAdminCommunicationWhatsappLogsErrorMessage } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/resolveAdminCommunicationWhatsappLogsErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,7 +17,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 export function useAdminCommunicationWhatsappLogsData(
-  showToast: (msg: string) => void,
+  showToast: (msg: string, variant?: 'success' | 'error') => void,
   onRetrySuccess: (id: string) => void,
   filters?: { status?: string; messageType?: string; dispatchMode?: string; dateFrom?: string; dateTo?: string; search?: string }
 ) {
@@ -83,7 +83,7 @@ export function useAdminCommunicationWhatsappLogsData(
         .then(() => {
           clearKey(intent);
           onRetrySuccess(id);
-          showToast(t('WHATSAPP_RETRY_QUEUED', { id }));
+          showToast(t('WHATSAPP_RETRY_QUEUED', { id: id.slice(0, 8) }));
         })
         .catch((err) => {
           showToast(
@@ -92,6 +92,7 @@ export function useAdminCommunicationWhatsappLogsData(
               timeout: t('WHATSAPP_LOG_ERROR_TIMEOUT'),
               generic: t('WHATSAPP_RETRY_FAILED'),
             }),
+            'error',
           );
         });
     },

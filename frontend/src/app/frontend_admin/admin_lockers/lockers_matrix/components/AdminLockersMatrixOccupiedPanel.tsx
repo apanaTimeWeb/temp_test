@@ -2,9 +2,15 @@
 
 import type { AdminLockersLockerMatrixViewModel } from '@/app/frontend_admin/admin_lockers/lockers_matrix/types/AdminLockersMatrixTypes';
 import { formatAdminLockersMatrixCurrency } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/formatAdminLockersMatrixCurrency';
+import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
+import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
+import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
+import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
+import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { displayValue } from '@/lib/display_value';
 import { CheckCircle2, User, Wallet, Wrench, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 interface AdminLockersMatrixOccupiedPanelProps {
   locker: AdminLockersLockerMatrixViewModel;
@@ -23,6 +29,7 @@ export function AdminLockersMatrixOccupiedPanel({
 }: AdminLockersMatrixOccupiedPanelProps) {
   const t = useTranslations('ADMIN_LOCKERS');
   const locale = useLocale();
+  const [confirmAction, setConfirmAction] = useState<'vacate' | 'maintenance' | null>(null);
   if (locker.status === 'maintenance') {
     return (
       <div className="space-y-4">
@@ -40,9 +47,9 @@ export function AdminLockersMatrixOccupiedPanel({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors"
+            className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
           >
-            Close
+            {t('close')}
           </button>
           <button
             type="button"
@@ -96,8 +103,8 @@ export function AdminLockersMatrixOccupiedPanel({
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 mt-2">
         <button
           type="button"
-          onClick={() => onSetMaintenance?.(true)}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
+          onClick={() => setConfirmAction('maintenance')}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity cursor-pointer"
         >
           <Wrench size={13} aria-hidden="true" />
           Mark Maintenance
@@ -106,20 +113,52 @@ export function AdminLockersMatrixOccupiedPanel({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors"
+            className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
           >
-            Close
+            {t('close')}
           </button>
           <button
             type="button"
-            onClick={onVacate}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-4 py-2 text-xs font-bold text-danger-text hover:opacity-90 motion-safe:transition-opacity shadow-card cursor-pointer"
+            onClick={() => setConfirmAction('vacate')}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-4 py-2 text-xs font-bold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity shadow-card cursor-pointer"
           >
             <X size={14} aria-hidden="true" />
             Release Locker (Vacate)
           </button>
         </div>
       </div>
+      {confirmAction && (
+        <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen) setConfirmAction(null); }}>
+          <DialogContent className="relative w-full max-w-md rounded-xl border border-border bg-overlay p-6 shadow-dialog">
+            <DialogTitle className="text-lg font-bold text-text-primary">
+              {confirmAction === 'vacate' ? `Release Locker #${locker.id}?` : `Mark Locker #${locker.id} Maintenance?`}
+            </DialogTitle>
+            <DialogDescription className="mt-1 text-sm text-text-secondary">
+              {confirmAction === 'vacate'
+                ? 'This will unassign the member from this locker. Any recorded lost-key fine remains preserved until explicitly settled.'
+                : 'Release the active member before marking an occupied locker for maintenance.'}
+            </DialogDescription>
+            <DialogFooter className="mt-5 flex justify-end gap-3">
+              <button type="button" onClick={() => setConfirmAction(null)} className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover">
+                Cancel
+              </button>
+              <button
+                type="button"
+                data-testid="admin-lockers-matrix-confirm-action-btn"
+                onClick={() => {
+                  const action = confirmAction;
+                  setConfirmAction(null);
+                  if (action === 'vacate') onVacate?.();
+                  else onSetMaintenance?.(true);
+                }}
+                className="min-h-11 rounded-lg bg-danger px-4 py-2 text-xs font-semibold text-on-primary hover:opacity-90"
+              >
+                {confirmAction === 'vacate' ? 'Release Locker' : 'Confirm'}
+              </button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }

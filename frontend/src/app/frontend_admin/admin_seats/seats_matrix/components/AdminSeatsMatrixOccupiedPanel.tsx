@@ -1,7 +1,13 @@
 'use client';
 
 import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/admin_seats/seats_matrix/types/AdminSeatsMatrixTypes';
+import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
+import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
+import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
+import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
+import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { CheckCircle2, Wrench } from 'lucide-react';
+import { useState } from 'react';
 
 interface AdminSeatsMatrixOccupiedPanelProps {
   selectedSeat: AdminSeatMatrixSeatMatrixViewModel;
@@ -23,6 +29,7 @@ export function AdminSeatsMatrixOccupiedPanel({
   onQuickShiftChange,
 }: AdminSeatsMatrixOccupiedPanelProps) {
   const effectiveShiftOptions = shiftOptions && shiftOptions.length > 0 ? shiftOptions : [];
+  const [confirmAction, setConfirmAction] = useState<'vacate' | 'maintenance' | null>(null);
   const selectValue = selectedSeat.shift || effectiveShiftOptions[0] || '';
   const allShiftChoices = selectValue && !effectiveShiftOptions.includes(selectValue)
     ? [selectValue, ...effectiveShiftOptions]
@@ -83,10 +90,10 @@ export function AdminSeatsMatrixOccupiedPanel({
 
         <div className="flex flex-wrap items-center justify-between gap-2.5 pt-4 border-t border-border">
           <div className="flex items-center gap-2">
-            <button type="button" disabled={isMutating} onClick={onVacate} className="rounded-xl border border-danger bg-danger-bg px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-opacity disabled:opacity-50">
+            <button type="button" disabled={isMutating} onClick={() => setConfirmAction('vacate')} className="rounded-xl border border-danger bg-danger-bg px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-opacity disabled:opacity-50">
               Release Desk (Vacate)
             </button>
-            <button type="button" disabled={isMutating} onClick={() => onToggleMaintenance('maintenance')} className="rounded-xl border border-warning bg-warning-bg px-3.5 py-2 text-xs font-semibold text-warning-text hover:opacity-90 motion-safe:transition-opacity disabled:opacity-50">
+            <button type="button" disabled={isMutating} onClick={() => setConfirmAction('maintenance')} className="rounded-xl border border-warning bg-warning-bg px-3.5 py-2 text-xs font-semibold text-warning-text hover:opacity-90 motion-safe:transition-opacity disabled:opacity-50">
               Maintenance
             </button>
           </div>
@@ -94,6 +101,39 @@ export function AdminSeatsMatrixOccupiedPanel({
             Close
           </button>
         </div>
+        {confirmAction && (
+          <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen && !isMutating) setConfirmAction(null); }}>
+            <DialogContent className="relative w-full max-w-md rounded-xl border border-border bg-overlay p-6 shadow-dialog">
+              <DialogTitle className="text-lg font-bold text-text-primary">
+                {confirmAction === 'vacate' ? 'Release Seat?' : 'Mark Seat Under Maintenance?'}
+              </DialogTitle>
+              <DialogDescription className="mt-1 text-sm text-text-secondary">
+                {confirmAction === 'vacate'
+                  ? `This will unassign ${selectedSeat.student || 'the member'} from seat ${selectedSeat.id}.`
+                  : 'Vacate the active member before placing this seat into maintenance.'}
+              </DialogDescription>
+              <DialogFooter className="mt-5 flex justify-end gap-3">
+                <button type="button" onClick={() => setConfirmAction(null)} disabled={isMutating} className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover">
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isMutating}
+                  data-testid="admin-seats-matrix-confirm-action-btn"
+                  onClick={() => {
+                    const action = confirmAction;
+                    setConfirmAction(null);
+                    if (action === 'vacate') onVacate();
+                    else onToggleMaintenance('maintenance');
+                  }}
+                  className="min-h-11 rounded-lg bg-danger px-4 py-2 text-xs font-semibold text-on-primary hover:opacity-90 disabled:opacity-50"
+                >
+                  {confirmAction === 'vacate' ? 'Release Seat' : 'Confirm Maintenance'}
+                </button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
     );
   }

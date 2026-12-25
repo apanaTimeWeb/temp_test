@@ -160,11 +160,16 @@ export class AdminStaffAttendanceService {
     const verifiedActor = this.assertActor(actor);
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const attendanceDate = this.assertCalendarDate(dto.attendanceDate, 'attendanceDate');
+    const maxAllowedDate = new Date(Date.now() + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    if (attendanceDate > maxAllowedDate) {
+      throw new AdminStaffAttendanceValidationException('attendanceDate cannot be in the future');
+    }
     this.assertTimeAndHours(dto.totalHours, dto.checkInAt, dto.checkOutAt);
     const requestId = randomUUID();
     return this.runTx(async (manager) => {
       const [branchId, staffId] = [dto.branchId.toLowerCase(), dto.staffId.toLowerCase()];
       await this.ensureStaff(manager, validLibraryId, branchId, staffId);
+      const prev = typeof this.readRepository.findAttendanceSnapshot === 'function' ? await this.readRepository.findAttendanceSnapshot(manager, validLibraryId, staffId, attendanceDate) : null;
       const record = await this.writeRepository.upsertAttendance(manager, {
         libraryId: validLibraryId, branchId, staffId, attendanceDate, status: dto.status,
         shiftName: opts.regularizeNote ? null : (dto.shiftName?.trim() ?? null),
@@ -175,6 +180,7 @@ export class AdminStaffAttendanceService {
       await this.recordMutation(manager, {
         libraryId: validLibraryId, actor: verifiedActor, eventType: opts.eventType, resourceType: 'STAFF_ATTENDANCE',
         resourceId: record.id, requestId, reason: opts.regularizeNote ?? `Status ${dto.status} on ${attendanceDate}`,
+        oldValue: prev?.status ? { status: prev.status, totalHours: prev.total_hours ?? null, branchId: prev.branch_id ?? null } : null,
         newValue: { status: record.status, attendanceDate, totalHours: record.totalHours, ...(opts.regularizeNote ? { regularizationNote: record.regularizationNote } : {}) },
         payload: { libraryId: validLibraryId, branchId, staffId, recordId: record.id, status: record.status, attendanceDate, actorId: verifiedActor.actorId, requestId },
       });

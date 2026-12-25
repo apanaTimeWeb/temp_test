@@ -13,6 +13,7 @@ import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.
 
 import {
   ADMIN_FINANCE_REFERRALS_DEFAULT_CURRENCY,
+  ADMIN_FINANCE_REFERRALS_DEFAULT_PAGE_LIMIT,
   ADMIN_FINANCE_REFERRALS_EVENT_SCHEMA_VERSION,
   ADMIN_FINANCE_REFERRALS_EVENTS,
   ADMIN_FINANCE_REFERRALS_MESSAGES,
@@ -129,7 +130,7 @@ export class AdminFinanceReferralsService {
   ): Promise<ApiSuccess<AdminFinanceReferralDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
+    const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), limit: limit ?? ADMIN_FINANCE_REFERRALS_DEFAULT_PAGE_LIMIT });
     const safeDateFrom = this.assertIsoDate(dateFrom, 'dateFrom');
     const safeDateTo = this.assertIsoDate(dateTo, 'dateTo');
     if (safeDateFrom && safeDateTo && safeDateFrom > safeDateTo) {
@@ -139,6 +140,25 @@ export class AdminFinanceReferralsService {
     try {
       const { items, total } = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId, safePage, safeLimit, safeDateFrom, safeDateTo, search?.trim() || undefined);
       return { success: true, message: ADMIN_FINANCE_REFERRALS_MESSAGES.LISTED, data: items, meta: buildPaginationMeta(total, safePage, safeLimit), requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      this.rethrowMappedError(err);
+    }
+  }
+
+  async listReferralVouchers(
+    libraryId: string | undefined,
+    referralId: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<AdminFinanceReferralVoucherDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validReferralId = this.assertUuid(referralId, 'referralId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const referral = await this.repository.findReferralBalance(ds.manager, validLibraryId, validReferralId, validBranchId);
+      if (!referral) throw new AdminFinanceReferralsNotFoundException('Referral account not found');
+      const items = await this.repository.listVouchersByReferralId(ds.manager, validLibraryId, validReferralId, validBranchId);
+      return { success: true, message: ADMIN_FINANCE_REFERRALS_MESSAGES.VOUCHERS_LISTED, data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.rethrowMappedError(err);
     }
@@ -162,11 +182,27 @@ export class AdminFinanceReferralsService {
     const requestId = randomUUID();
     try {
       return await ds.transaction(async (manager) => {
+        const branchId = dto.branchId.toLowerCase();
+        const referrerMemberId = dto.referrerMemberId.toLowerCase();
+        const existing = await this.repository.findActiveReferralForMember(manager, validLibraryId, branchId, referrerMemberId);
+        if (existing) {
+          throw new AdminFinanceReferralsConflictException('Active referral account already exists for this member in this branch');
+        }
+        const seenNames = new Set<string>();
+        const referredMemberNames: string[] = [];
+        for (const raw of dto.referredMemberNames ?? []) {
+          const name = raw.trim();
+          if (!name) continue;
+          const key = name.toLowerCase();
+          if (seenNames.has(key)) throw new AdminFinanceReferralsValidationException('Duplicate entries in referredMemberNames are not allowed', [{ field: 'referredMemberNames', message: 'Duplicate referred member name' }]);
+          seenNames.add(key);
+          referredMemberNames.push(name);
+        }
         const created = await this.repository.createReferral(manager, {
           libraryId: validLibraryId,
-          branchId: dto.branchId.toLowerCase(),
-          referrerMemberId: dto.referrerMemberId.toLowerCase(),
-          referredMemberNames: (dto.referredMemberNames ?? []).map((n) => n.trim()).filter(Boolean),
+          branchId,
+          referrerMemberId,
+          referredMemberNames,
           bonusEarnedMinor: dto.bonusEarnedMinor,
           currency: dto.currency ?? ADMIN_FINANCE_REFERRALS_DEFAULT_CURRENCY,
         });
@@ -197,18 +233,59 @@ export class AdminFinanceReferralsService {
       throw new AdminFinanceReferralsValidationException('Validation failed', errors.map((e) => ({ field: e.property, message: Object.values(e.constraints ?? {})[0] ?? 'Invalid value' })));
     }
 
+    const mode = dto.mode ?? 'FEE_ADJUSTMENT';
+    const utrReference = dto.utrReference?.trim() || null;
+    if (mode === 'CASH_UPI' && !utrReference) {
+      throw new AdminFinanceReferralsValidationException('utrReference is required for CASH_UPI vouchers', [{ field: 'utrReference', message: 'UTR reference is required' }]);
+    }
     const ds = this.assertDb();
     const requestId = randomUUID();
     try {
       return await ds.transaction(async (manager) => {
-        const voucher = await this.repository.issueVoucher(manager, validLibraryId, validReferralId, { amountMinor: dto.amountMinor, mode: dto.mode ?? 'FEE_ADJUSTMENT', utrReference: dto.utrReference?.trim() || null, authorizedBy: verifiedActor.actorId, notes: dto.notes?.trim() || null }, validBranchId);
+        const before = await this.repository.findReferralBalance(manager, validLibraryId, validReferralId, validBranchId);
+        const voucher = await this.repository.issueVoucher(manager, validLibraryId, validReferralId, { amountMinor: dto.amountMinor, mode, utrReference, authorizedBy: verifiedActor.actorId, notes: dto.notes?.trim() || null, studentUpi: dto.studentUpi?.trim() || null, subChannel: dto.subChannel?.trim() || null, invoiceCreditNote: dto.invoiceCreditNote?.trim() || null }, validBranchId);
         if (!voucher) {
-          const existing = await this.repository.findReferralBalance(manager, validLibraryId, validReferralId, validBranchId);
-          if (!existing) throw new AdminFinanceReferralsNotFoundException('Referral account not found');
+          if (!before) throw new AdminFinanceReferralsNotFoundException('Referral account not found');
           throw new AdminFinanceReferralsConflictException('Insufficient referral balance');
         }
-        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_FINANCE_REFERRALS_EVENTS.VOUCHER_ISSUED, resourceId: voucher.id, requestId, oldValue: null, newValue: { referralId: voucher.referralId, branchId: voucher.branchId, amountMinor: voucher.amountMinor, currency: voucher.currency, mode: voucher.mode } });
+        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_FINANCE_REFERRALS_EVENTS.VOUCHER_ISSUED, resourceId: voucher.id, requestId, oldValue: before ? { balanceMinor: before.balanceMinor } : null, newValue: { referralId: voucher.referralId, branchId: voucher.branchId, amountMinor: voucher.amountMinor, currency: voucher.currency, mode: voucher.mode, utrReference: voucher.utrReference } });
         return { success: true, message: ADMIN_FINANCE_REFERRALS_MESSAGES.VOUCHER_ISSUED, data: voucher, requestId, statusCode: HttpStatus.CREATED };
+      });
+    } catch (err) {
+      this.rethrowMappedError(err);
+    }
+  }
+
+  /** Soft-deletes an unredeemed referral under FOR UPDATE lock with balanced ledger reversal & points decrement (AD-U22-B17). */
+  async deleteReferral(
+    libraryId: string | undefined,
+    referralId: string,
+    branchId?: string,
+    trustedActor?: ReferralActorContext | string,
+  ): Promise<ApiSuccess<{ id: string; deleted: boolean; reversedBonusMinor: string }>> {
+    const [validLibraryId, validReferralId] = [this.assertUuid(libraryId, 'libraryId'), this.assertUuid(referralId, 'referralId')];
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const verifiedActor = this.assertActor(trustedActor);
+    const ds = this.assertDb();
+    const requestId = randomUUID();
+    try {
+      return await ds.transaction(async (manager) => {
+        const existing = await this.repository.lockReferralForDelete(manager, validLibraryId, validReferralId, validBranchId);
+        if (!existing) throw new AdminFinanceReferralsNotFoundException('Referral account not found');
+        if (BigInt(existing.redeemedMinor || '0') > 0n || existing.hasVouchers) {
+          throw new AdminFinanceReferralsConflictException('Cannot delete a referral that has redeemed bonus or issued vouchers');
+        }
+        const deleted = await this.repository.softDeleteReferral(manager, {
+          libraryId: validLibraryId, referralId: validReferralId, referrerMemberId: existing.referrerMemberId,
+          bonusEarnedMinor: existing.bonusEarnedMinor, currency: existing.currency, branchId: validBranchId,
+        });
+        if (!deleted) throw new AdminFinanceReferralsConflictException('Referral could not be deleted due to concurrent redemption');
+        await this.writeAuditAndOutbox(manager, {
+          libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_FINANCE_REFERRALS_EVENTS.DELETED, resourceId: validReferralId, requestId,
+          oldValue: { branchId: existing.branchId, referrerMemberId: existing.referrerMemberId, bonusEarnedMinor: existing.bonusEarnedMinor, balanceMinor: existing.balanceMinor, currency: existing.currency },
+          newValue: { deleted: true, reversedBonusMinor: existing.bonusEarnedMinor },
+        });
+        return { success: true, message: ADMIN_FINANCE_REFERRALS_MESSAGES.DELETED, data: { id: validReferralId, deleted: true, reversedBonusMinor: existing.bonusEarnedMinor }, requestId, statusCode: HttpStatus.OK };
       });
     } catch (err) {
       this.rethrowMappedError(err);

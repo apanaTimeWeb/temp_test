@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useId, useState, type ReactNode } from 'react';
-import type { DialogProps, DialogContextValue } from '@/app/frontend_admin/components/ui/dialog/types/AdminUiDialogComponentTypes';
+import type { DialogProps, DialogContextValue } from '@/components/ui/dialog/Dialog.types';
 
 
 const DialogContext = createContext<DialogContextValue>({

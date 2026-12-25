@@ -1,5 +1,6 @@
 import en from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/locales/admin_navigation_sidebar_en.json';
 import { AdminNavigationSidebar } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/components/AdminNavigationSidebar';
+import { ADMIN_NAVIGATION_GROUPS } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/config/admin_navigation_sidebar_navigation_constants';
 import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -87,5 +88,16 @@ describe('AdminNavigationSidebar component', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onMobileClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('appends translated LOCKED_SUFFIX to fully locked collapsed domain links', () => {
+    const lockersGroup = ADMIN_NAVIGATION_GROUPS.find((g) => g.id === 'lockers');
+    expect(lockersGroup).toBeDefined();
+    const lockedHrefs = lockersGroup ? lockersGroup.submodules.map((s) => s.href) : [];
+
+    render(<AdminNavigationSidebar collapsed lockedHrefs={lockedHrefs} />);
+    const lockedLink = screen.getByTitle('Lockers (Locked)');
+    expect(lockedLink.getAttribute('aria-label')).toBe('Lockers (Locked)');
+    expect(lockedLink.getAttribute('data-locked')).toBe('true');
   });
 });

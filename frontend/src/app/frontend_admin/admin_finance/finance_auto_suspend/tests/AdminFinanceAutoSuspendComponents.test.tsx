@@ -1,5 +1,8 @@
 import { fireEvent,render,screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { describe,expect,it,vi } from 'vitest';
+import enMessages from '@/app/frontend_admin/admin_finance/finance_auto_suspend/locales/admin_finance_auto_suspend_en.json';
+import hiMessages from '@/app/frontend_admin/admin_finance/finance_auto_suspend/locales/admin_finance_auto_suspend_hi.json';
 import { AdminFinanceAutoSuspendKioskModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendKioskModal';
 import { AdminFinanceAutoSuspendTable } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendTable';
 import { AdminFinanceAutoSuspendWhatsAppModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendWhatsAppModal';
@@ -39,27 +42,53 @@ describe('AdminFinanceAutoSuspend Components', () => {
     },
   ];
 
-  it('renders turnstile gate simulator and shows ACCESS DENIED for suspended student', () => {
+  it('renders turnstile gate simulator with merged locale keys and shows ACCESS DENIED for suspended student', () => {
     const handleClose = vi.fn();
 
-    render(
-      <AdminFinanceAutoSuspendKioskModal
-        isOpen={true}
-        onClose={handleClose}
-        suspendedStudents={sampleDefaulters}
-        initialStudent={sampleDefaulters[0]}
-      />
+    const { rerender } = render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <AdminFinanceAutoSuspendKioskModal
+          isOpen={true}
+          onClose={handleClose}
+          suspendedStudents={sampleDefaulters}
+          initialStudent={sampleDefaulters[0]}
+        />
+      </NextIntlClientProvider>
     );
 
-    expect(screen.getByText('Entrance Turnstile QR Kiosk Simulator')).toBeInTheDocument();
+    expect(screen.getByText('Test Gate QR Kiosk')).toBeInTheDocument();
+    expect(screen.getByTestId('kiosk-simulation-banner')).toHaveTextContent('Simulation Mode — Local Preview Only');
 
-    const scanBtn = screen.getByRole('button', { name: /Simulate Gate QR Scan/i });
+    const scanBtn = screen.getByTestId('kiosk-simulate-scan-btn');
+    expect(scanBtn).toHaveTextContent('Gate Test');
     fireEvent.click(scanBtn);
 
     const deniedBox = screen.getByTestId('kiosk-access-denied-box');
     expect(deniedBox).toBeInTheDocument();
     expect(screen.getByText(/SEAT ACCESS SUSPENDED/i)).toBeInTheDocument();
     expect(screen.getByText(/14 days unpaid overdue fee/i)).toBeInTheDocument();
+    expect(screen.getByText('Student Details:')).toBeInTheDocument();
+    expect(screen.getByText('Seat & Shift:')).toBeInTheDocument();
+    expect(screen.getByText('Pending Dues:')).toBeInTheDocument();
+    expect(screen.getByText('Branch:')).toBeInTheDocument();
+
+    rerender(
+      <NextIntlClientProvider locale="hi" messages={hiMessages}>
+        <AdminFinanceAutoSuspendKioskModal
+          isOpen={true}
+          onClose={handleClose}
+          suspendedStudents={sampleDefaulters}
+          initialStudent={sampleDefaulters[0]}
+        />
+      </NextIntlClientProvider>
+    );
+    expect(screen.getByText('गेट क्यूआर कियोस्क टेस्ट')).toBeInTheDocument();
+    expect(screen.getByTestId('kiosk-simulation-banner')).toHaveTextContent('सिमुलेशन मोड — केवल स्थानीय पूर्वावलोकन');
+    expect(screen.getByTestId('kiosk-simulate-scan-btn')).toHaveTextContent('गेट परीक्षण');
+    expect(screen.getByText('छात्र विवरण:')).toBeInTheDocument();
+    expect(screen.getByText('सीट और शिफ्ट:')).toBeInTheDocument();
+    expect(screen.getByText('बकाया राशि:')).toBeInTheDocument();
+    expect(screen.getByText('शाखा:')).toBeInTheDocument();
   });
 
   it('renders defaulters table with sortable columns and action triggers', () => {

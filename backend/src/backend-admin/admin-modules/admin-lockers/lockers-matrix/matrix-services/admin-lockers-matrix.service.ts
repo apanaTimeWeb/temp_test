@@ -189,12 +189,18 @@ export class AdminLockersMatrixService {
         const existing = await this.repository.findForUpdate(manager, validLibraryId, validLockerId, validBranchId);
         if (!existing) throw new AdminLockersMatrixNotFoundException('Locker not found');
         if (dto.status === 'OCCUPIED' && existing.status === 'OCCUPIED') throw new AdminLockersMatrixConflictException('Locker is already occupied');
+        if (dto.status === 'MAINTENANCE' && (existing.status === 'OCCUPIED' || existing.allotted_member_id)) {
+          throw new AdminLockersMatrixConflictException('Release locker before marking it under maintenance');
+        }
         let resolvedMemberId = dto.allottedMemberId?.toLowerCase();
         if (resolvedMemberId && !(await this.repository.memberExists(manager, validLibraryId, existing.branch_id, resolvedMemberId))) {
           throw new AdminLockersMatrixNotFoundException('Member not found in locker branch');
         }
         if (dto.status === 'OCCUPIED' && !resolvedMemberId && (dto.smartId?.trim() || dto.studentName?.trim())) {
           resolvedMemberId = await this.repository.findMemberByCodeOrName(manager, validLibraryId, existing.branch_id, dto.smartId?.trim(), dto.studentName?.trim());
+        }
+        if (dto.status === 'OCCUPIED' && !resolvedMemberId && !existing.allotted_member_id) {
+          throw new AdminLockersMatrixValidationException('Active member is required when marking a locker as OCCUPIED');
         }
         if (dto.status === 'OCCUPIED' && resolvedMemberId && (await this.repository.memberHasActiveLocker(manager, validLibraryId, validLockerId, resolvedMemberId))) {
           throw new AdminLockersMatrixConflictException('Member already holds an active locker');
@@ -218,17 +224,49 @@ export class AdminLockersMatrixService {
     }
   }
 
+  /** Soft-deletes an unoccupied locker under FOR UPDATE lock with audit and outbox. */
+  async deleteLocker(libraryId: string | undefined, lockerId: string, branchId?: string, actor?: AdminLockersActorContext): Promise<ApiSuccess<{ id: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validLockerId = this.assertUuid(lockerId, 'lockerId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const { actorId, actorRole } = this.assertActor(actor);
+    const requestId = randomUUID();
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const existing = await this.repository.findForUpdate(manager, validLibraryId, validLockerId, validBranchId);
+        if (!existing) throw new AdminLockersMatrixNotFoundException('Locker not found');
+        if (existing.status === 'OCCUPIED' || existing.allotted_member_id) {
+          throw new AdminLockersMatrixConflictException('Release locker before deleting it');
+        }
+        const deleted = await this.repository.softDeleteLocker(manager, validLibraryId, validLockerId, validBranchId);
+        if (!deleted) throw new AdminLockersMatrixConflictException('Locker could not be deleted');
+        await this.emitAuditAndOutbox(manager, {
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_LOCKERS_MATRIX_EVENTS.DELETED, resourceType: 'admin_locker', resourceId: validLockerId, requestId,
+          oldValue: { status: existing.status, lockerCode: existing.locker_code }, newValue: { deleted: true },
+          payload: { libraryId: validLibraryId, branchId: existing.branch_id, lockerId: validLockerId },
+        });
+        return { success: true, message: ADMIN_LOCKERS_MATRIX_MESSAGES.DELETED, data: { id: validLockerId }, requestId, statusCode: HttpStatus.OK };
+      });
+    } catch (err) {
+      this.mapPgError(err);
+    }
+  }
+
+  /** Read-only active member preview (masked phone + shift) scoped to tenant/branch. */
+  async previewMembers(libraryId?: string, branchId?: string, rawQuery?: string): Promise<ApiSuccess<unknown[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const q = (rawQuery ?? '').trim();
+    if (!q) return { success: true, message: ADMIN_LOCKERS_MATRIX_MESSAGES.LISTED, data: [], requestId: randomUUID(), statusCode: HttpStatus.OK };
+    try { return { success: true, message: ADMIN_LOCKERS_MATRIX_MESSAGES.LISTED, data: await this.repository.previewMembers(this.assertDb().manager, validLibraryId, validBranchId, q), requestId: randomUUID(), statusCode: HttpStatus.OK }; } catch (err) { this.mapPgError(err); }
+  }
+
   /** Fetches branch override or tenant default locker pricing policy. */
   async getPolicy(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminLockerPolicyDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-    const ds = this.assertDb();
-    try {
-      const policy = await this.repository.getPolicy(ds.manager, validLibraryId, validBranchId);
-      return { success: true, message: ADMIN_LOCKERS_MATRIX_MESSAGES.POLICY_FETCHED, data: policy, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      this.mapPgError(err);
-    }
+    try { return { success: true, message: ADMIN_LOCKERS_MATRIX_MESSAGES.POLICY_FETCHED, data: await this.repository.getPolicy(this.assertDb().manager, validLibraryId, validBranchId), requestId: randomUUID(), statusCode: HttpStatus.OK }; } catch (err) { this.mapPgError(err); }
   }
 
   /** Upserts locker pricing policy with verified actor, branch check, audit, and outbox. */

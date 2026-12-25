@@ -10,7 +10,10 @@ import {
   fetchAdminSeats,
   type AdminSeatBackendStatus,
 } from '@/app/frontend_admin/admin_seats/seats_management/api/admin_seats_management.api';
-import { useAdminSeatsManagementMutations } from '@/app/frontend_admin/admin_seats/seats_management/hooks/useAdminSeatsManagementMutations';
+import {
+  useAdminSeatsManagementMutations,
+  type SeatsManagementMutationMessages,
+} from '@/app/frontend_admin/admin_seats/seats_management/hooks/useAdminSeatsManagementMutations';
 import type { Seat, SeatStatus } from '@/app/frontend_admin/admin_seats/seats_management/types/AdminSeatsManagementComponentTypes';
 import { getCurrentUser } from '@/lib/auth';
 import { displayValue } from '@/lib/display_value';
@@ -59,11 +62,12 @@ export function useAdminSeatsManagementData(
   selectedBranchId: string | undefined,
   selectedBranchName: string | undefined,
   branches: readonly { id: string; name: string }[],
+  mutationMessages?: SeatsManagementMutationMessages,
 ) {
   const scope = buildSessionScope(selectedBranchId);
   const scopeKey = buildSeatsManagementScopeKey(scope);
   const prevScopeKeyRef = useRef(scopeKey);
-  const mutations = useAdminSeatsManagementMutations();
+  const mutations = useAdminSeatsManagementMutations(mutationMessages);
 
   const seatsQuery = useQuery({
     queryKey: ADMIN_SEATS_MANAGEMENT_QUERY_KEYS.list(scope),
@@ -84,7 +88,8 @@ export function useAdminSeatsManagementData(
 
   return {
     seats,
-    isLoading: seatsQuery.isLoading,
+    isLoading: seatsQuery.isPending,
+    isPending: seatsQuery.isPending,
     isError: seatsQuery.isError,
     error: seatsQuery.error,
     refetch: seatsQuery.refetch,

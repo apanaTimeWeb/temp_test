@@ -61,6 +61,10 @@ export interface AdminMemberLedgerDomain {
     readonly ref: string | null;
     readonly status: string;
     readonly remark: string | null;
+    readonly planName?: string | null;
+    readonly shiftName?: string | null;
+    readonly periodStart?: string | null;
+    readonly periodEnd?: string | null;
   }>;
   readonly waivers?: AdminMemberWaiverDomain[];
   readonly incidents: Array<{

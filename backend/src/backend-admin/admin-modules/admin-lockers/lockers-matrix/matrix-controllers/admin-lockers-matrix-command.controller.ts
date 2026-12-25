@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for locker creation, bulk generation, allotment, and policy (Rule 48).
 // FLOW: HTTP request -> AdminLockersMatrixCommandController -> AdminLockersMatrixService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -30,7 +30,7 @@ export class AdminLockersMatrixCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Locker created' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid payload' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
@@ -51,7 +51,7 @@ export class AdminLockersMatrixCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Lockers bulk created' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid range or payload' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
@@ -72,7 +72,7 @@ export class AdminLockersMatrixCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Locker updated' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid payload or date range' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
@@ -94,7 +94,25 @@ export class AdminLockersMatrixCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_LOCKERS_MATRIX_RATE_TIER)
+  @ApiOperation({ summary: 'Soft-delete an unoccupied locker' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Locker deleted' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Locker not found' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Locker is currently occupied' })
+  deleteLocker(
+    @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ApiSuccess<{ id: string }>> {
+    return this.service.deleteLocker(libraryId, id, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Locker policy saved' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid policy payload' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })

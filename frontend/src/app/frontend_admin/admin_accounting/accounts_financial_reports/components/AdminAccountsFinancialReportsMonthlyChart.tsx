@@ -3,9 +3,12 @@
 
 import AdminAccountsFinancialReportsChartLoadingState from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/components/AdminAccountsFinancialReportsChartLoadingState';
 import type { AdminAccountsFinancialReportsMonthlyChartProps } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/types/AdminAccountsFinancialReportsTypes';
-import { formatAdminAccountingCurrency } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsFormatCurrency';
+import {
+  formatAdminAccountingCurrency,
+  resolveSafeCurrency,
+} from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsFormatCurrency';
 import type { ApexOptions } from 'apexcharts';
-import { useLocale,useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 
 
@@ -14,10 +17,15 @@ const AdminAccountsFinancialReportsApexChart = dynamic(() => import('react-apexc
   loading: () => <AdminAccountsFinancialReportsChartLoadingState />,
 });
 
-/** Renders the feature-owned income/expense chart with ApexCharts and currency values stored in paise. */
-export function AdminAccountsFinancialReportsMonthlyChart({ rows, period }: AdminAccountsFinancialReportsMonthlyChartProps) {
+/** Renders the feature-owned income/expense chart with ApexCharts and currency values stored in minor units. */
+export function AdminAccountsFinancialReportsMonthlyChart({
+  rows,
+  period,
+  currency = 'INR',
+}: AdminAccountsFinancialReportsMonthlyChartProps) {
   const locale = useLocale();
   const t = useTranslations('ADMIN_ACCOUNTING.FINANCIAL_REPORTS');
+  const safeCurrency = resolveSafeCurrency(currency);
   const periodLabel = period === 'quarterly'
     ? t('TREND_QUARTERLY')
     : period === 'yearly'
@@ -33,10 +41,10 @@ export function AdminAccountsFinancialReportsMonthlyChart({ rows, period }: Admi
     dataLabels: { enabled: false },
     stroke: { show: true, width: 1, colors: ['transparent'] },
     xaxis: { categories: rows.map((row) => row.month), labels: { style: { colors: 'var(--text-secondary)' } } },
-    yaxis: { labels: { formatter: (value) => formatAdminAccountingCurrency(value, locale), style: { colors: 'var(--text-secondary)' } } },
+    yaxis: { labels: { formatter: (value) => formatAdminAccountingCurrency(value, locale, safeCurrency), style: { colors: 'var(--text-secondary)' } } },
     grid: { borderColor: 'var(--chart-grid)' },
     legend: { labels: { colors: 'var(--text-secondary)' } },
-    tooltip: { y: { formatter: (value) => formatAdminAccountingCurrency(value ?? 0, locale) } },
+    tooltip: { y: { formatter: (value) => formatAdminAccountingCurrency(value ?? 0, locale, safeCurrency) } },
     noData: { text: t('CHART_NO_DATA'), style: { color: 'var(--text-secondary)' } },
   };
   const series = [
@@ -55,7 +63,45 @@ export function AdminAccountsFinancialReportsMonthlyChart({ rows, period }: Admi
       <div role="img" aria-label={t('CHART_ARIA')} className="min-h-64">
         <AdminAccountsFinancialReportsApexChart type="bar" options={options} series={series} height={260} width="100%" />
       </div>
-      <p className="mt-2 text-xs text-text-secondary">{t('CHART_PAISE_NOTE')}</p>
+      {safeCurrency === 'INR' && (
+        <p className="mt-2 text-xs text-text-secondary">{t('CHART_PAISE_NOTE')}</p>
+      )}
+      {rows.length > 0 && (
+        <details className="mt-4 rounded-lg border border-border bg-surface-highlight">
+          <summary className="flex min-h-11 cursor-pointer items-center justify-between px-3 py-2 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            <span>{t('CHART_TITLE')} — {periodLabel}</span>
+            <span className="font-mono text-text-secondary">{safeCurrency}</span>
+          </summary>
+          <div className="overflow-x-auto border-t border-border p-3">
+            <table className="w-full text-left text-xs border-collapse" aria-label={`${t('CHART_TITLE')} (${periodLabel})`}>
+              <thead>
+                <tr className="border-b border-border text-text-secondary uppercase tracking-wider">
+                  <th scope="col" className="px-2 py-2 font-semibold">{t('REPORT_PERIOD')}</th>
+                  <th scope="col" className="px-2 py-2 text-right font-semibold">{t('SERIES_INCOME')}</th>
+                  <th scope="col" className="px-2 py-2 text-right font-semibold">{t('SERIES_EXPENSE')}</th>
+                  <th scope="col" className="px-2 py-2 text-right font-semibold">{t('NET_PROFIT')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {rows.map((row) => (
+                  <tr key={row.month} className="text-text-primary">
+                    <th scope="row" className="px-2 py-2 font-medium whitespace-nowrap">{row.month}</th>
+                    <td className="px-2 py-2 text-right font-mono tabular-nums whitespace-nowrap">
+                      {formatAdminAccountingCurrency(row.incomeMinor, locale, safeCurrency)}
+                    </td>
+                    <td className="px-2 py-2 text-right font-mono tabular-nums whitespace-nowrap">
+                      {formatAdminAccountingCurrency(row.expenseMinor, locale, safeCurrency)}
+                    </td>
+                    <td className="px-2 py-2 text-right font-mono tabular-nums whitespace-nowrap">
+                      {formatAdminAccountingCurrency(row.incomeMinor - row.expenseMinor, locale, safeCurrency)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
     </section>
   );
 }

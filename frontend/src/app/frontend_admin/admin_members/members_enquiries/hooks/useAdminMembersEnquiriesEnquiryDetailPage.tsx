@@ -9,7 +9,7 @@ import {
 import { ADMIN_ENQUIRIES_ENQUIRY_STATUS_BADGE } from '@/app/frontend_admin/admin_members/members_enquiries/constants/admin_members_enquiries.constants';
 import type { EnquiryStatus } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import { resolveAdminMembersEnquiriesErrorMessage } from '@/app/frontend_admin/admin_members/members_enquiries/utils/resolveAdminMembersEnquiriesErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';

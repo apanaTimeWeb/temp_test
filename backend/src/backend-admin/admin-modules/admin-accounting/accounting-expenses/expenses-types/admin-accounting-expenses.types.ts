@@ -90,3 +90,38 @@ export interface ExpenseOutboxEventInput {
   readonly aggregateId: string;
   readonly payload: Record<string, unknown>;
 }
+
+export interface DeletedExpenseSnapshot {
+  readonly id: string;
+  readonly branchId: string;
+  readonly status: string;
+  readonly amountMinor: string;
+  readonly currency: string;
+  readonly voucherNo: string | null;
+}
+
+export interface ExpenseKpiFilters {
+  readonly categoryId?: string;
+  readonly categoryName?: string;
+  readonly startDate?: string;
+  readonly endDate?: string;
+  readonly search?: string;
+}
+
+export interface ExpenseKpiCurrencyRow {
+  readonly currency: string;
+  readonly total_count?: number;
+  readonly pending_count?: number;
+  readonly approved_count?: number;
+  readonly rejected_count?: number;
+  readonly category_count?: number;
+  readonly approved_total_minor?: string;
+  readonly pending_total_minor?: string;
+  readonly rejected_total_minor?: string;
+  readonly active_total_minor?: string;
+}
+
+export interface ExpenseKpiSummaryRow extends ExpenseKpiCurrencyRow {
+  readonly business_date?: string;
+  readonly timezone?: string;
+}

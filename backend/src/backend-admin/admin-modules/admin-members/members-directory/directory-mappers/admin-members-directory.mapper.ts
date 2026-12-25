@@ -14,6 +14,11 @@ export function formatMemberDateOnly(val: Date | string | null | undefined): str
   if (val === null || val === undefined) return '';
   if (val instanceof Date) {
     if (Number.isNaN(val.getTime())) return '';
+    const isUtcMidnight = val.getUTCHours() === 0 && val.getUTCMinutes() === 0 && val.getUTCSeconds() === 0 && val.getUTCMilliseconds() === 0;
+    const isLocalMidnight = val.getHours() === 0 && val.getMinutes() === 0 && val.getSeconds() === 0 && val.getMilliseconds() === 0;
+    if (isUtcMidnight && !isLocalMidnight) {
+      return `${String(val.getUTCFullYear()).padStart(4, '0')}-${String(val.getUTCMonth() + 1).padStart(2, '0')}-${String(val.getUTCDate()).padStart(2, '0')}`;
+    }
     return `${String(val.getFullYear()).padStart(4, '0')}-${String(val.getMonth() + 1).padStart(2, '0')}-${String(val.getDate()).padStart(2, '0')}`;
   }
   const trimmed = String(val).trim();

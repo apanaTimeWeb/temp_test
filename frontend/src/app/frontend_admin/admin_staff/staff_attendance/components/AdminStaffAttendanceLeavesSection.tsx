@@ -3,31 +3,38 @@
 import type {
 StaffLeaveRequest,
 } from '@/app/frontend_admin/admin_staff/staff_attendance/schemas/AdminStaffAttendanceSchema';
+import { AdminStaffAttendanceLeaveConfirmDialog } from '@/app/frontend_admin/admin_staff/staff_attendance/components/AdminStaffAttendanceLeaveConfirmDialog';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import {
-ArrowDown,
-ArrowUp,
-ArrowUpDown,
-Check,
-UserX,
-X,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, Loader2, UserX, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
 interface LeavesProps {
   leaveRequests: StaffLeaveRequest[];
   onAction: (leaveId: string, action: 'APPROVE' | 'REJECT') => void;
+  pendingLeaveId?: string | null;
+  isDecidingLeave?: boolean;
 }
 
 type LeaveSortField = 'staffName' | 'branchName' | 'leaveType' | 'daysCount' | 'status';
 
-export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: LeavesProps) {
+export function AdminStaffAttendanceLeavesSection({
+  leaveRequests,
+  onAction,
+  pendingLeaveId = null,
+  isDecidingLeave = false,
+}: LeavesProps) {
   const t = useTranslations('ADMIN_STAFF_ATTENDANCE');
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
+  const leaveTypeLabel = (type: string) => tOr(`LEAVE_TYPE_${type}`, type);
+  const leaveStatusLabel = (status: string) => tOr(`LEAVE_STATUS_${status}`, status);
   const [sortField, setSortField] = useState<LeaveSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+  const [confirmTarget, setConfirmTarget] = useState<{ req: StaffLeaveRequest; action: 'APPROVE' | 'REJECT' } | null>(null);
+  const isBusy = isDecidingLeave || pendingLeaveId !== null;
 
   useEffect(() => {
     setPage(0);
@@ -72,8 +79,8 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
-          aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
+          className="group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
+          aria-label={isActive && sortDirection === 'asc' ? tOr('SORT_DESC_ARIA', `${label}, sort descending`, { label }) : tOr('SORT_ASC_ARIA', `${label}, sort ascending`, { label })}
         >
           <span>{label}</span>
           {isActive ? (
@@ -126,16 +133,16 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
                 <p className="text-xs text-text-secondary">{req.role} · {req.branchName}</p>
               </div>
               <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold border ${statusStyles[req.status]}`}>
-                {req.status}
+                {leaveStatusLabel(req.status)}
               </span>
             </div>
 
             <div className="flex items-center gap-2 text-xs">
               <span className={`rounded px-2 py-0.5 font-medium border ${badgeStyles[req.leaveType]}`}>
-                {req.leaveType}
+                {leaveTypeLabel(req.leaveType)}
               </span>
               <span className="text-text-secondary">
-                {req.startDate} to {req.endDate} ({req.daysCount} days)
+                {req.startDate} {tOr('DATE_TO', 'to')} {req.endDate} ({t('DAYS_UNIT', { count: req.daysCount })})
               </span>
             </div>
 
@@ -147,18 +154,20 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
               <div className="flex gap-2 pt-1">
                 <button
                   type="button"
-                  onClick={() => onAction(req.id, 'APPROVE')}
-                  className="flex-1 inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors"
+                  disabled={isBusy}
+                  onClick={() => setConfirmTarget({ req, action: 'APPROVE' })}
+                  className="flex-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
                 >
-                  <Check size={14} />
+                  {pendingLeaveId === req.id ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
                   {t('ACTION_APPROVE_LEAVE')}
                 </button>
                 <button
                   type="button"
-                  onClick={() => onAction(req.id, 'REJECT')}
-                  className="flex-1 inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-colors"
+                  disabled={isBusy}
+                  onClick={() => setConfirmTarget({ req, action: 'REJECT' })}
+                  className="flex-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
                 >
-                  <X size={14} />
+                  {pendingLeaveId === req.id ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
                   {t('ACTION_REJECT_LEAVE')}
                 </button>
               </div>
@@ -192,11 +201,11 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
                 <td className="px-4 py-3 text-text-secondary">{req.branchName}</td>
                 <td className="px-4 py-3">
                   <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium border ${badgeStyles[req.leaveType]}`}>
-                    {req.leaveType}
+                    {leaveTypeLabel(req.leaveType)}
                   </span>
                 </td>
                 <td className="px-4 py-3 text-text-secondary text-xs">
-                  <div>{req.startDate} to {req.endDate}</div>
+                  <div>{req.startDate} {tOr('DATE_TO', 'to')} {req.endDate}</div>
                   <div className="font-semibold text-text-primary">{t('DAYS_UNIT', { count: req.daysCount })}</div>
                 </td>
                 <td className="px-4 py-3 text-xs text-text-secondary max-w-xs truncate" title={req.reason}>
@@ -204,7 +213,7 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
                 </td>
                 <td className="px-4 py-3">
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold border ${statusStyles[req.status]}`}>
-                    {req.status}
+                    {leaveStatusLabel(req.status)}
                   </span>
                 </td>
                 <td className="px-4 py-3 text-right">
@@ -212,18 +221,20 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
                     <div className="flex justify-end items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => onAction(req.id, 'APPROVE')}
-                        className="inline-flex min-h-8 items-center gap-1 rounded-md bg-primary px-2.5 text-xs font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors"
+                        disabled={isBusy}
+                        onClick={() => setConfirmTarget({ req, action: 'APPROVE' })}
+                        className="inline-flex min-h-11 items-center gap-1 rounded-md bg-primary px-2.5 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
                       >
-                        <Check size={13} />
+                        {pendingLeaveId === req.id ? <Loader2 size={13} className="motion-safe:animate-spin" aria-hidden="true" /> : <Check size={13} aria-hidden="true" />}
                         {t('ACTION_APPROVE_LEAVE')}
                       </button>
                       <button
                         type="button"
-                        onClick={() => onAction(req.id, 'REJECT')}
-                        className="inline-flex min-h-8 items-center gap-1 rounded-md border border-danger bg-danger-bg px-2 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-colors"
+                        disabled={isBusy}
+                        onClick={() => setConfirmTarget({ req, action: 'REJECT' })}
+                        className="inline-flex min-h-11 items-center gap-1 rounded-md border border-danger bg-danger-bg px-2 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
                       >
-                        <X size={13} />
+                        {pendingLeaveId === req.id ? <Loader2 size={13} className="motion-safe:animate-spin" aria-hidden="true" /> : <X size={13} aria-hidden="true" />}
                         {t('ACTION_REJECT_LEAVE')}
                       </button>
                     </div>
@@ -257,6 +268,17 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
           previous: t('PAGINATION_PREVIOUS'),
           next: t('PAGINATION_NEXT'),
           page: t('PAGINATION_PAGE'),
+        }}
+      />
+      <AdminStaffAttendanceLeaveConfirmDialog
+        pendingAction={confirmTarget}
+        isSubmitting={isBusy}
+        onCancel={() => setConfirmTarget(null)}
+        onConfirm={() => {
+          if (!confirmTarget) return;
+          const { req, action } = confirmTarget;
+          setConfirmTarget(null);
+          onAction(req.id, action);
         }}
       />
     </div>

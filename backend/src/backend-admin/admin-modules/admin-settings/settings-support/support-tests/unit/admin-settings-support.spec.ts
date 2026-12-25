@@ -146,7 +146,7 @@ describe('AdminSettingsSupport unit suite', () => {
           s.includes("NOT IN ('ARCHIVED', 'DELETED', 'DRAFT', 'EXPIRED')") &&
           s.includes(`delivery_channels`) &&
           s.includes(`target_roles`) &&
-          s.includes('valid_till::date >=') &&
+          s.includes('SUBSTRING(valid_till FROM 1 FOR 10)::date >=') &&
           s.includes('ORDER BY updated_at DESC, id DESC'),
       ),
     );

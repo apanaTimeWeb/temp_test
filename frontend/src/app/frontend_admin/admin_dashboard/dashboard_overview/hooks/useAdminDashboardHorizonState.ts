@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Manages URL-synced analytics time horizon state (today, this_week, this_month, custom) and validation.
 // DATA FLOW: AdminDashboardOverviewMain -> useAdminDashboardHorizonState -> Next.js URL searchParams.
+import { isAdminDashboardCustomRangeInvalid } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/isAdminDashboardCustomRangeInvalid';
 import {
   ADMIN_DASHBOARD_DEFAULT_TIME_RANGE,
   ADMIN_DASHBOARD_VALID_RANGES,
@@ -86,11 +87,7 @@ export function useAdminDashboardHorizonState() {
     syncUrlParams(timeRange, '', '');
   }, [syncUrlParams, timeRange]);
 
-  const isCustomRangeInvalid =
-    timeRange === 'custom' &&
-    Boolean(customStartDate) &&
-    Boolean(customEndDate) &&
-    customStartDate > customEndDate;
+  const isCustomRangeInvalid = isAdminDashboardCustomRangeInvalid(timeRange, customStartDate, customEndDate);
 
   return {
     timeRange,

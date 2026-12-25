@@ -20,7 +20,7 @@ describe('fetchAdminBlacklist API contract boundary', () => {
     });
     const records = await fetchAdminBlacklist();
     expect(ADMIN_MEMBERS_BLACKLIST_API.LIST).toBe('/api/v1/admin/members/blacklist');
-    expect(apiFetch).toHaveBeenCalledWith(ADMIN_MEMBERS_BLACKLIST_API.LIST);
+    expect(apiFetch).toHaveBeenCalledWith(`${ADMIN_MEMBERS_BLACKLIST_API.LIST}?page=1`);
     expect(records).toHaveLength(1);
     expect(records[0]?.name).toBe('Rohan');
   });
@@ -51,7 +51,7 @@ describe('fetchAdminBlacklist API contract boundary', () => {
       }],
     });
     const records = await fetchAdminBlacklist('branch-1', { limit: 100 });
-    expect(apiFetch).toHaveBeenCalledWith(`${ADMIN_MEMBERS_BLACKLIST_API.LIST}?limit=100&branchId=branch-1`);
+    expect(apiFetch).toHaveBeenCalledWith(`${ADMIN_MEMBERS_BLACKLIST_API.LIST}?limit=100&page=1&branchId=branch-1`);
     expect(records[0]).toMatchObject({
       status: 'Pardoned',
       branch: 'North Wing',

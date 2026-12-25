@@ -11,6 +11,7 @@ export const DailySettlementRecordSchema = z.object({
   shiftName: z.string(),
   managerId: z.string(),
   managerName: z.string(),
+  currency: z.string().trim().regex(/^[A-Z]{3}$/).optional().default('INR'),
   openingCash: z.number().int().nonnegative(),
   cashCollected: z.number().int().nonnegative(),
   upiCollected: z.number().int().nonnegative(),
@@ -31,22 +32,45 @@ export const DailySettlementRecordSchema = z.object({
   approvedBy: z.string().nullable().optional(),
 });
 
+export const DailySettlementCurrencyKpiSchema = z.object({
+  currency: z.string().trim().regex(/^[A-Z]{3}$/),
+  totalSettlements: z.number().int().nonnegative(),
+  pendingApprovalCount: z.number().int().nonnegative(),
+  approvedCount: z.number().int().nonnegative(),
+  discrepancyCount: z.number().int().nonnegative(),
+  expectedCashToday: z.number().int(),
+  clearedCashToday: z.number().int(),
+  pendingHandoverAmount: z.number().int(),
+  discrepancyShortageAmount: z.number().int(),
+  discrepancySurplusAmount: z.number().int(),
+});
+
 export const DailySettlementKpiSummarySchema = z.object({
   expectedCashToday: z.number().int(),
   clearedCashToday: z.number().int(),
   pendingHandoverAmount: z.number().int(),
   discrepancyShortageAmount: z.number().int(),
+  discrepancySurplusAmount: z.number().int().optional(),
   totalPendingCount: z.number().int().nonnegative(),
   totalFlaggedCount: z.number().int().nonnegative(),
+  currency: z.string().trim().regex(/^[A-Z]{3}$/).optional(),
+  byCurrency: z.array(DailySettlementCurrencyKpiSchema).optional(),
+  businessDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  timezone: z.string().optional(),
+  dateScope: z.object({
+    mode: z.enum(['today', 'range']),
+    startDate: z.string().nullable(),
+    endDate: z.string().nullable(),
+  }).optional(),
 });
 
 export const ApproveSettlementFormSchema = z.object({
-  adminNotes: z.string().max(500, 'Notes cannot exceed 500 characters').optional(),
-  verifiedCashAmount: z.number({ required_error: 'Verified cash amount is required' }).nonnegative('Amount must be positive'),
+  adminNotes: z.string().max(2000, 'Notes cannot exceed 2000 characters').optional(),
+  verifiedCashAmount: z.number({ required_error: 'Verified cash amount is required' }).int('Amount must be a whole minor-unit integer').nonnegative('Amount must be non-negative'),
 });
 
 export const FlagDiscrepancyFormSchema = z.object({
-  discrepancyReason: z.string().min(3, 'Reason must be at least 3 characters'),
-  adminNotes: z.string().min(5, 'Detailed audit notes are required for discrepancy flagging'),
+  discrepancyReason: z.string().min(3, 'Reason must be at least 3 characters').max(120, 'Reason cannot exceed 120 characters'),
+  adminNotes: z.string().min(5, 'Detailed audit notes are required for discrepancy flagging').max(2000, 'Notes cannot exceed 2000 characters'),
 });
 

@@ -11,12 +11,12 @@ import {
   type SupportTicketPriority,
 } from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportData';
 import { resolveAdminSettingsSupportErrorMessage } from '@/app/frontend_admin/admin_settings/settings_support/utils/resolveAdminSettingsSupportErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { Clock, Eye, Mail, MessageSquare, PhoneCall, Plus, Search, Ticket } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 const PRIORITY_BADGE_MAP: Record<
   SupportTicketPriority,
@@ -43,15 +43,38 @@ function getStatusLabelKey(ticket: LiveSupportTicketItem) {
 
 export default function AdminSupportTicketsPanel() {
   const t = useTranslations('ADMIN_SUPPORT');
+  const hasKey = (key: string) => typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0]);
   const { selectedBranchId } = useAdminBranch();
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-  const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
+  const [urlSearchQuery, setUrlSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
+  const [searchInput, setSearchInput] = useState(urlSearchQuery);
+  const [debouncedSearch, setDebouncedSearch] = useState(urlSearchQuery);
+  const prevUrlSearchRef = useRef(urlSearchQuery);
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'open' | 'resolved'>('status', 'all', { validValues: ['all', 'open', 'resolved'] });
   const { tickets, isLoading, isError, error, reload } = useAdminSupportTicketsData(selectedBranchId);
-  const { ticket: detailTicket, isLoading: isDetailLoading, isError: isDetailError, error: detailError, reload: reloadDetail } = useAdminSupportTicketDetail(selectedTicketId);
+  const { ticket: detailTicket, isLoading: isDetailLoading, isError: isDetailError, error: detailError, reload: reloadDetail } = useAdminSupportTicketDetail(selectedTicketId, selectedBranchId);
+
+  useEffect(() => {
+    if (prevUrlSearchRef.current !== urlSearchQuery) {
+      prevUrlSearchRef.current = urlSearchQuery;
+      setSearchInput(urlSearchQuery);
+      setDebouncedSearch(urlSearchQuery);
+    }
+  }, [urlSearchQuery]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput);
+      if (searchInput !== prevUrlSearchRef.current) {
+        prevUrlSearchRef.current = searchInput;
+        setUrlSearchQuery(searchInput);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput, setUrlSearchQuery]);
 
   const kpis = useMemo(() => ({
     total: tickets.length,
@@ -60,14 +83,14 @@ export default function AdminSupportTicketsPanel() {
   }), [tickets]);
 
   const filteredTickets = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+    const query = debouncedSearch.trim().toLowerCase();
     return tickets.filter((ticket) =>
       (statusFilter === 'all' || ticket.status === statusFilter) &&
       (query === '' || ticket.id.toLowerCase().includes(query) || ticket.ticketCode.toLowerCase().includes(query) || ticket.subject.toLowerCase().includes(query) || ticket.category.toLowerCase().includes(query)),
     );
-  }, [tickets, searchQuery, statusFilter]);
+  }, [tickets, debouncedSearch, statusFilter]);
 
-  useEffect(() => { setPage(0); }, [searchQuery, statusFilter, selectedBranchId]);
+  useEffect(() => { setPage(0); }, [debouncedSearch, statusFilter, selectedBranchId]);
 
   const paginatedTickets = useMemo(() => filteredTickets.slice(page * pageSize, (page + 1) * pageSize), [filteredTickets, page, pageSize]);
   const activeDetailTicket = detailTicket ?? tickets.find((item) => item.id === selectedTicketId) ?? null;
@@ -96,7 +119,7 @@ export default function AdminSupportTicketsPanel() {
           <button
             type="button"
             data-testid="admin_support-AdminSettingsSupportMain-control-002"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover shadow-card motion-safe:transition-colors cursor-pointer self-start sm:self-auto"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus shadow-card motion-safe:transition-colors cursor-pointer self-start sm:self-auto"
             onClick={() => setShowCreateForm(true)}
           >
             <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
@@ -105,7 +128,7 @@ export default function AdminSupportTicketsPanel() {
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div role="tablist" aria-label={t('TICKETS_TITLE')} className="flex flex-wrap items-center gap-1.5">
             {([
               { id: 'all', label: `${t('FILTER_ALL')} (${kpis.total})`, activeCls: 'bg-primary-subtle border-border-focus text-primary-text' },
               { id: 'open', label: `${t('TICKET_OPEN')} (${kpis.open})`, activeCls: 'bg-warning-bg border-warning text-warning-text' },
@@ -114,8 +137,11 @@ export default function AdminSupportTicketsPanel() {
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={statusFilter === tab.id}
+                data-testid={`admin_support-ticket-tab-${tab.id}`}
                 onClick={() => setStatusFilter(tab.id)}
-                className={`inline-flex min-h-11 items-center rounded-xl px-3.5 py-2 text-xs font-semibold motion-safe:transition-colors cursor-pointer border ${
+                className={`inline-flex min-h-11 items-center rounded-xl px-3.5 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer border ${
                   statusFilter === tab.id ? tab.activeCls : 'bg-surface-highlight border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
@@ -129,10 +155,12 @@ export default function AdminSupportTicketsPanel() {
             <input
               maxLength={100}
               type="text"
+              data-testid="admin_support-ticket-search-input"
+              aria-label={t('SEARCH_TICKETS_PLACEHOLDER')}
               placeholder={t('SEARCH_TICKETS_PLACEHOLDER')}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-border bg-input pl-8 pr-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              className="min-h-11 w-full rounded-xl border border-border bg-input pl-8 pr-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             />
           </div>
         </div>
@@ -140,7 +168,7 @@ export default function AdminSupportTicketsPanel() {
         {isError && (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
             <span>{resolveAdminSettingsSupportErrorMessage(error, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('LOAD_TICKETS_ERROR') })}</span>
-            <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+            <button type="button" data-testid="admin_support-tickets-retry" onClick={() => void reload()} className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
               {t('RETRY')}
             </button>
           </div>
@@ -187,8 +215,9 @@ export default function AdminSupportTicketsPanel() {
                   </span>
                   <button
                     type="button"
+                    data-testid={`admin_support-ticket-view-${ticket.id}`}
                     onClick={() => setSelectedTicketId(ticket.id)}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-border-focus motion-safe:transition-colors cursor-pointer"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
                   >
                     <Eye size={13} aria-hidden="true" />
                     <span>{t('VIEW_TICKET_DETAILS')}</span>
@@ -198,8 +227,10 @@ export default function AdminSupportTicketsPanel() {
             );
           })}
           {!isLoading && filteredTickets.length === 0 && (
-            <div className="p-8 text-center text-xs text-text-secondary rounded-xl border border-dashed border-border">
-              {t('TICKETS_EMPTY')}
+            <div data-testid="admin_support-tickets-empty" className="p-8 text-center text-xs text-text-secondary rounded-xl border border-dashed border-border">
+              {tickets.length === 0 && debouncedSearch.trim() === '' && statusFilter === 'all'
+                ? (hasKey('TICKETS_EMPTY_NONE') ? t('TICKETS_EMPTY_NONE' as Parameters<typeof t>[0]) : 'No support tickets submitted yet.')
+                : t('TICKETS_EMPTY')}
             </div>
           )}
         </div>
@@ -240,7 +271,7 @@ export default function AdminSupportTicketsPanel() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <a href="mailto:support@smartlibrary.com" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors">
+          <a href="mailto:support@smartlibrary.com" data-testid="admin_support-email-desk" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors">
             <Mail size={13} aria-hidden="true" />
             <span>{t('EMAIL_DESK')}</span>
           </a>

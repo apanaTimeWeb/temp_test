@@ -1,7 +1,7 @@
 'use client';
 // Responsibility: AdminSeatsManagementPage view owned by admin_seats_management.
 
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { AdminSeatFormModal } from '@/app/frontend_admin/admin_seats/seats_management/components/AdminSeatFormModal';
 import { AdminSeatsManagementDeleteModal } from '@/app/frontend_admin/admin_seats/seats_management/components/AdminSeatsManagementDeleteModal';
 import { AdminSeatsManagementKpiGrid } from '@/app/frontend_admin/admin_seats/seats_management/components/AdminSeatsManagementKpiGrid';
@@ -41,13 +41,30 @@ function renderBranchCell({ data }: { data: Seat }) {
 }
 
 export function AdminSeatsManagementPage() {
-  const [urlTablePage0, setUrlTablePage0] = useAdminApplicationInfrastructureUrlQueryState<number>('admin-seats-admin-seats-seat-management-page-1-page', 0);
+  const [urlTablePage0, setUrlTablePage0] = useAdminApplicationInfrastructureUrlQueryState<number>('page', 0);
   const t = useTranslations('ADMIN_SEATS');
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
   const { branches, selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
+  const errorDict = useMemo(() => ({
+    network: t('errorNetwork'),
+    timeout: t('errorTimeout'),
+    quotaExceeded: tOr('errorQuotaExceeded', 'Your plan seat limit has been reached. Upgrade your plan to add more seats.'),
+    subscriptionSuspended: tOr('errorSubscriptionSuspended', 'Your subscription is suspended. Please contact support to reactivate.'),
+    subscriptionExpired: tOr('errorSubscriptionExpired', 'Your subscription has expired. Please renew your plan before adding seats.'),
+    generic: t('loadSeatsFailed'),
+  }), [t]);
   const {
-    seats, isLoading, isError, error, refetch, isUpdating,
+    seats, isPending, isError, error, refetch, isUpdating,
     handleToggleMaintenance, handleToggleBroken, createSeat, updateSeat, deleteSeat,
-  } = useAdminSeatsManagementData(selectedBranchId, selectedBranch?.name, branches ?? []);
+  } = useAdminSeatsManagementData(selectedBranchId, selectedBranch?.name, branches ?? [], {
+    ...errorDict,
+    seatCreated: t('seatCreated'),
+    seatUpdated: t('seatUpdated'),
+    statusLabel: (st) => t(ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS.find((o) => o.value === st)?.labelKey ?? 'statusUnknown'),
+    statusUpdated: (seatNo, statusLabel) => tOr('seatStatusUpdated', `Seat ${seatNo} marked ${statusLabel}`, { seatNo, status: statusLabel }),
+    seatDeleted: (seatNo) => tOr('seatDeletedNamed', `Seat ${seatNo} deleted`, { seatNo }),
+  });
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingSeat, setEditingSeat] = useState<Seat | null>(null);
@@ -75,12 +92,24 @@ export function AdminSeatsManagementPage() {
     broken: branchScopedSeats.filter((s) => s.status === 'Broken').length,
   }), [branchScopedSeats]);
 
-  const filtered = branchScopedSeats.filter((seat) => {
+  const filtered = useMemo(() => {
     const q = search.trim().toLocaleLowerCase();
-    return [seat.seatNo, seat.branch, seat.assignedTo].some((v) => v.toLocaleLowerCase().includes(q)) &&
-      matchesAdminSeatsFilter(seat.status, statusFilter);
-  });
+    return branchScopedSeats.filter((seat) => {
+      if (!matchesAdminSeatsFilter(seat.status, statusFilter)) return false;
+      if (!q) return true;
+      const assignedSearch = seat.assignedTo === '—' || seat.assignedTo === '-' ? '' : seat.assignedTo;
+      return [seat.seatNo, seat.branch, assignedSearch].some((v) => v.toLocaleLowerCase().includes(q));
+    });
+  }, [branchScopedSeats, search, statusFilter]);
 
+  const exportLabels = useMemo(() => ({
+    headers: [t('seatNumber'), t('branch'), t('status'), t('assignedTo'), t('lastMaintenance')] as const,
+    csvSuccess: (count: number) => tOr('exportCsvSuccess', `Exported ${count} seats to CSV`, { count }),
+    excelSuccess: (count: number) => tOr('exportExcelSuccess', `Exported ${count} seats to Excel (.xls)`, { count }),
+  }), [t]);
+
+  const handleEdit = (seat: Seat) => { setEditingSeat(seat); setFormOpen(true); };
+  const statusOptions = ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS;
   const colDefs = useMemo<readonly DataGridColumn<Seat>[]>(() => [
     { field: 'seatNo', headerName: t('seatNumber'), flex: 1, sortable: true, cellRenderer: renderSeatNoCell },
     { field: 'branch', headerName: t('branch'), flex: 2, sortable: true, cellRenderer: renderBranchCell },
@@ -88,12 +117,9 @@ export function AdminSeatsManagementPage() {
       field: 'status', headerName: t('status'), flex: 1.2, sortable: true,
       cellRenderer: ({ data }) => {
         const value = data.status;
-        const statusKey = ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS.find((o) => o.value === value)?.labelKey ?? 'statusUnknown';
+        const statusKey = statusOptions.find((o) => o.value === value)?.labelKey ?? 'statusUnknown';
         return (
-          <span
-            data-testid="admin_seats-page-state-001"
-            className={ADMIN_SEATS_SEAT_STATUS_BADGE_CLASS[value as SeatStatus] ?? 'inline-flex min-h-6 items-center gap-1 rounded-full border border-border bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-secondary'}
-          >
+          <span data-testid={`admin_seats-page-state-${data.id}`} className={ADMIN_SEATS_SEAT_STATUS_BADGE_CLASS[value as SeatStatus] ?? 'inline-flex min-h-6 items-center gap-1 rounded-full border border-border bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-secondary'}>
             <span className="mr-1.5 inline-block size-1.5 shrink-0 rounded-full bg-current align-middle" />{t(statusKey)}
           </span>
         );
@@ -105,46 +131,19 @@ export function AdminSeatsManagementPage() {
       headerName: t('actions'), flex: 1.8, sortable: false,
       cellRenderer: ({ data }) => {
         const isAssigned = Boolean(data.assignedTo && data.assignedTo !== '—' && data.assignedTo !== '-');
+        const maintLbl = data.status === 'Working' ? t('markMaintenance') : t('markWorking');
+        const brokenLbl = data.status === 'Broken' ? t('markWorking') : t('markBroken');
         return (
           <div className="flex flex-wrap items-center justify-end gap-1.5">
-            <button
-              type="button" disabled={isUpdating} data-testid="admin_seats-page-control-002"
-              className={`${ACTION_BTN_CLS} hover:text-primary-text disabled:opacity-50`}
-              title={data.status === 'Working' ? t('markMaintenance') : t('markWorking')}
-              aria-label={t('viewMaintenanceLog')} onClick={() => handleToggleMaintenance(data)}
-            >
-              <Wrench size={18} strokeWidth={2} aria-hidden="true" />
-            </button>
-            <button
-              type="button" disabled={isUpdating} data-testid={`admin_seats-page-broken-${data.id}`}
-              className={`${ACTION_BTN_CLS} hover:text-danger-text disabled:opacity-50`}
-              title={data.status === 'Broken' ? t('markWorking') : t('markBroken')}
-              aria-label={data.status === 'Broken' ? t('markWorking') : t('markBroken')}
-              onClick={() => handleToggleBroken(data)}
-            >
-              <AlertOctagon size={18} strokeWidth={2} aria-hidden="true" />
-            </button>
-            <button
-              type="button" disabled={isUpdating} data-testid={`admin_seats-page-edit-${data.id}`}
-              className={`${ACTION_BTN_CLS} hover:text-primary-text disabled:opacity-50`}
-              title={t('editSeat')} aria-label={t('editSeat')}
-              onClick={() => { setEditingSeat(data); setFormOpen(true); }}
-            >
-              <Pencil size={18} strokeWidth={2} aria-hidden="true" />
-            </button>
-            <button
-              type="button" disabled={isUpdating || isAssigned} data-testid={`admin_seats-page-delete-${data.id}`}
-              className={`${ACTION_BTN_CLS} hover:text-danger-text disabled:opacity-40`}
-              title={t('deleteSeat')} aria-label={t('deleteSeat')}
-              onClick={() => setConfirmDeleteSeat(data)}
-            >
-              <Trash2 size={18} strokeWidth={2} aria-hidden="true" />
-            </button>
+            <button type="button" disabled={isUpdating} data-testid={`admin_seats-page-maint-${data.id}`} className={`${ACTION_BTN_CLS} hover:text-primary-text disabled:opacity-50`} title={maintLbl} aria-label={maintLbl} onClick={() => handleToggleMaintenance(data)}><Wrench size={18} strokeWidth={2} aria-hidden="true" /></button>
+            <button type="button" disabled={isUpdating} data-testid={`admin_seats-page-broken-${data.id}`} className={`${ACTION_BTN_CLS} hover:text-danger-text disabled:opacity-50`} title={brokenLbl} aria-label={brokenLbl} onClick={() => handleToggleBroken(data)}><AlertOctagon size={18} strokeWidth={2} aria-hidden="true" /></button>
+            <button type="button" disabled={isUpdating} data-testid={`admin_seats-page-edit-${data.id}`} className={`${ACTION_BTN_CLS} hover:text-primary-text disabled:opacity-50`} title={t('editSeat')} aria-label={t('editSeat')} onClick={() => handleEdit(data)}><Pencil size={18} strokeWidth={2} aria-hidden="true" /></button>
+            <button type="button" disabled={isUpdating || isAssigned} data-testid={`admin_seats-page-delete-${data.id}`} className={`${ACTION_BTN_CLS} hover:text-danger-text disabled:opacity-40`} title={t('deleteSeat')} aria-label={t('deleteSeat')} onClick={() => setConfirmDeleteSeat(data)}><Trash2 size={18} strokeWidth={2} aria-hidden="true" /></button>
           </div>
         );
       },
     },
-  ], [handleToggleBroken, handleToggleMaintenance, isUpdating, t]);
+  ], [handleToggleBroken, handleToggleMaintenance, isUpdating, statusOptions, t]);
 
   const branchLabel = selectedBranch ? selectedBranch.name : t('allBranchesLabel');
 
@@ -171,21 +170,21 @@ export function AdminSeatsManagementPage() {
             <Plus size={14} aria-hidden="true" /><span>{t('addSeatTitle')}</span>
           </button>
           <button
-            type="button" onClick={() => exportMasterSeatsCsv(filtered)} disabled={filtered.length === 0}
+            type="button" onClick={() => exportMasterSeatsCsv(filtered, exportLabels)} disabled={filtered.length === 0}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3.5 py-2 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:opacity-40 disabled:cursor-not-allowed shadow-card"
             title={t('exportCsv')}
           >
             <Download size={14} aria-hidden="true" /><span>{t('exportCsv')}</span>
           </button>
           <button
-            type="button" onClick={() => exportMasterSeatsExcel(filtered)} disabled={filtered.length === 0}
+            type="button" onClick={() => exportMasterSeatsExcel(filtered, exportLabels)} disabled={filtered.length === 0}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:opacity-40 disabled:cursor-not-allowed shadow-card"
             title={t('exportExcel')}
           >
             <FileSpreadsheet size={14} aria-hidden="true" /><span>{t('exportExcel')}</span>
           </button>
           <button
-            type="button" onClick={() => printMasterSeatsRoster(filtered, branchLabel)} disabled={filtered.length === 0}
+            type="button" onClick={() => printMasterSeatsRoster(filtered, branchLabel, { title: t('seatsTitle'), branchLabel: t('branch'), totalLabel: t('totalInventory'), headers: exportLabels.headers })} disabled={filtered.length === 0}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-card"
             title={t('print')}
           >
@@ -232,20 +231,14 @@ export function AdminSeatsManagementPage() {
 
       {isError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>
-            {resolveAdminSeatsManagementErrorMessage(error, {
-              network: t('errorNetwork'),
-              timeout: t('errorTimeout'),
-              generic: t('loadSeatsFailed'),
-            })}
-          </span>
+          <span>{resolveAdminSeatsManagementErrorMessage(error, errorDict)}</span>
           <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
             {t('retry')}
           </button>
         </div>
       )}
 
-      {isLoading && filtered.length === 0 ? (
+      {isPending && filtered.length === 0 ? (
         <div role="status" className="flex min-h-48 items-center justify-center rounded-xl border border-border bg-card p-6 text-sm text-text-secondary">
           {t('loadingSeats')}
         </div>
@@ -267,31 +260,15 @@ export function AdminSeatsManagementPage() {
         isSubmitting={isUpdating} t={t}
         onClose={() => { setFormOpen(false); setEditingSeat(null); }}
         onSubmit={async ({ branchId, seatCode, zoneLabel, status, maintenanceNote }) => {
-          if (editingSeat) {
-            await updateSeat({
-              seatId: editingSeat.id, seatCode, zoneLabel: zoneLabel || undefined,
-              status: mapUiStatusToBackend(status), maintenanceNote: maintenanceNote || undefined,
-              ...(status !== 'Working' ? { lastMaintenanceDate: toLocalCalendarIsoDate() } : {}),
-            });
-          } else {
-            await createSeat({
-              branchId, seatCode, zoneLabel: zoneLabel || undefined,
-              status: mapUiStatusToBackend(status), maintenanceNote: maintenanceNote || undefined,
-            });
-          }
-          setFormOpen(false);
-          setEditingSeat(null);
+          try {
+            if (editingSeat) await updateSeat({ seatId: editingSeat.id, seatCode, zoneLabel: zoneLabel || null, status: mapUiStatusToBackend(status), maintenanceNote: maintenanceNote || null, lastMaintenanceDate: toLocalCalendarIsoDate() });
+            else await createSeat({ branchId, seatCode, zoneLabel: zoneLabel || undefined, status: mapUiStatusToBackend(status), maintenanceNote: maintenanceNote || undefined });
+            setFormOpen(false);
+            setEditingSeat(null);
+          } catch { /* toast handled in hook */ }
         }}
       />
-
-      <AdminSeatsManagementDeleteModal
-        seat={confirmDeleteSeat} isUpdating={isUpdating} t={t}
-        onCancel={() => setConfirmDeleteSeat(null)}
-        onConfirm={async (target) => {
-          await deleteSeat(target);
-          setConfirmDeleteSeat(null);
-        }}
-      />
+      <AdminSeatsManagementDeleteModal seat={confirmDeleteSeat} isUpdating={isUpdating} t={t} onCancel={() => setConfirmDeleteSeat(null)} onConfirm={async (target) => { try { await deleteSeat(target); setConfirmDeleteSeat(null); } catch { /* toast handled in hook */ } }} />
     </div>
   );
 }

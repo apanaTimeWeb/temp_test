@@ -55,15 +55,38 @@ export interface CreateSettlementInput {
   readonly shiftName: string;
   readonly managerId: string;
   readonly managerName: string | null;
-  readonly openingCashMinor: number;
-  readonly cashCollectedMinor: number;
-  readonly upiCollectedMinor: number;
-  readonly expensesPaidMinor: number;
-  readonly actualHandoverCashMinor: number;
+  readonly openingCashMinor: string | number;
+  readonly cashCollectedMinor: string | number;
+  readonly upiCollectedMinor: string | number;
+  readonly expensesPaidMinor: string | number;
+  readonly actualHandoverCashMinor: string | number;
   readonly currency: string;
   readonly bankDepositSlipUrl: string | null;
   readonly bankReferenceNumber: string | null;
   readonly managerNotes: string | null;
+}
+
+export interface SettlementCashbookComparison {
+  readonly clientSubmitted: {
+    readonly openingCashMinor: string;
+    readonly cashCollectedMinor: string;
+    readonly upiCollectedMinor: string;
+    readonly expensesPaidMinor: string;
+    readonly actualHandoverCashMinor: string;
+    readonly currency: string | null;
+  };
+  readonly serverDerived: {
+    readonly cashCollectedMinor: string;
+    readonly upiCollectedMinor: string;
+    readonly digitalCollectedMinor: string;
+    readonly expensesPaidMinor: string;
+    readonly expectedClosingCashMinor: string;
+    readonly differenceMinor: string;
+    readonly currency: string;
+    readonly paymentCount: number;
+    readonly expenseCount: number;
+    readonly hasServerRecords: boolean;
+  };
 }
 
 export interface VerifySettlementInput {
@@ -94,6 +117,28 @@ export interface SettlementOutboxEventInput {
   readonly payload: Record<string, unknown>;
 }
 
+export interface SettlementKpiFilters {
+  readonly startDate?: string;
+  readonly endDate?: string;
+  readonly search?: string;
+}
+
+export interface KpiCurrencyQueryRow {
+  readonly currency: string;
+  readonly total_settlements: number;
+  readonly pending_approval_count: number;
+  readonly approved_count: number;
+  readonly discrepancy_count: number;
+  readonly total_cash_collected_minor: string;
+  readonly total_upi_collected_minor: string;
+  readonly total_difference_minor: string;
+  readonly expected_cash_minor?: string;
+  readonly cleared_cash_minor?: string;
+  readonly pending_handover_minor?: string;
+  readonly discrepancy_shortage_minor?: string;
+  readonly discrepancy_surplus_minor?: string;
+}
+
 export interface KpiQueryRow {
   readonly total_settlements: number;
   readonly pending_approval_count: number;
@@ -106,5 +151,8 @@ export interface KpiQueryRow {
   readonly cleared_cash_minor?: string;
   readonly pending_handover_minor?: string;
   readonly discrepancy_shortage_minor?: string;
+  readonly discrepancy_surplus_minor?: string;
   readonly currency?: string | null;
+  readonly business_date?: string | null;
+  readonly timezone?: string | null;
 }

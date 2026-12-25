@@ -2,7 +2,7 @@
 
 import { ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY } from '@/app/frontend_admin/admin_shifts/shifts_gap/constants/admin_shifts_gap.constants';
 import { formatAdminShiftsGapCurrency } from '@/app/frontend_admin/admin_shifts/shifts_gap/utils/formatAdminShiftsGapCurrency';
-import { Armchair, Clock, IndianRupee, TrendingDown } from 'lucide-react';
+import { Armchair, Banknote, Clock, TrendingDown } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 interface AdminShiftsGapKpiGridProps {
@@ -20,7 +20,7 @@ export function AdminShiftsGapKpiGrid({
   estRevLoss,
   currency = ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY,
 }: AdminShiftsGapKpiGridProps) {
-  const t = useTranslations('ADMIN_SHIFTS');
+  const t = useTranslations('ADMIN_SHIFTS_GAP');
   const locale = useLocale();
 
   const cards = [
@@ -70,7 +70,7 @@ export function AdminShiftsGapKpiGrid({
       iconCls: 'border-danger bg-danger-bg text-danger-text',
       badgeCls: 'border-danger bg-danger-bg text-danger-text',
       stroke: 'var(--chart-danger)',
-      Icon: IndianRupee,
+      Icon: Banknote,
     },
   ];
 

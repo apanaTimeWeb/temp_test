@@ -18,6 +18,7 @@ import { useEffect,useState } from 'react';
 interface RegularizeModalProps {
   record: StaffAttendanceRecord | null;
   isOpen: boolean;
+  isSubmitting?: boolean;
   onClose: () => void;
   onSubmit: (input: RegularizeAttendanceInput) => void;
 }
@@ -25,6 +26,7 @@ interface RegularizeModalProps {
 export function AdminStaffAttendanceMarkModal({
   record,
   isOpen,
+  isSubmitting = false,
   onClose,
   onSubmit,
 }: RegularizeModalProps) {
@@ -34,6 +36,7 @@ export function AdminStaffAttendanceMarkModal({
   const [clockIn, setClockIn] = useState('');
   const [clockOut, setClockOut] = useState('');
   const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState('');
 
   useEffect(() => {
     if (record) {
@@ -41,6 +44,7 @@ export function AdminStaffAttendanceMarkModal({
       setClockIn(record.clockIn ?? '07:00 AM');
       setClockOut(record.clockOut ?? '03:00 PM');
       setReason('');
+      setReasonError('');
     }
   }, [record]);
 
@@ -48,35 +52,41 @@ export function AdminStaffAttendanceMarkModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!reason.trim()) return;
+    if (isSubmitting) return;
+    if (!reason.trim()) {
+      setReasonError(t('FIELD_REASON_PLACEHOLDER'));
+      return;
+    }
+    setReasonError('');
     onSubmit({
       recordId: record.id,
       newStatus,
       clockIn,
       clockOut: clockOut || undefined,
-      reason,
+      reason: reason.trim().slice(0, 255),
     });
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="max-w-md">
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open && !isSubmitting) onClose(); }}>
+      <DialogContent className="max-h-[90vh] max-w-md overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t('MODAL_REGULARIZE_TITLE')}</DialogTitle>
           <DialogDescription>{t('MODAL_REGULARIZE_DESC')}</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="rounded-lg border border-border bg-surface p-3">
             <p className="text-sm font-semibold text-text-primary">{record.staffName}</p>
             <p className="text-xs text-text-secondary">{record.role} · {record.branchName}</p>
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-text-secondary">
+            <label htmlFor="att-reg-status" className="block text-xs font-semibold text-text-secondary">
               {t('FIELD_STATUS')}
             </label>
             <select
+              id="att-reg-status"
               value={newStatus}
               onChange={(e) => setNewStatus(e.target.value as AttendanceStatus)}
               className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
@@ -90,10 +100,11 @@ export function AdminStaffAttendanceMarkModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-text-secondary">
+              <label htmlFor="att-reg-in" className="block text-xs font-semibold text-text-secondary">
                 {t('FIELD_CLOCK_IN')}
               </label>
               <input maxLength={100}
+                id="att-reg-in"
                 type="text"
                 value={clockIn}
                 onChange={(e) => setClockIn(e.target.value)}
@@ -102,10 +113,11 @@ export function AdminStaffAttendanceMarkModal({
               />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-text-secondary">
+              <label htmlFor="att-reg-out" className="block text-xs font-semibold text-text-secondary">
                 {t('FIELD_CLOCK_OUT')}
               </label>
               <input maxLength={100}
+                id="att-reg-out"
                 type="text"
                 value={clockOut}
                 onChange={(e) => setClockOut(e.target.value)}
@@ -116,30 +128,39 @@ export function AdminStaffAttendanceMarkModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-text-secondary">
+            <label htmlFor="att-reg-reason" className="block text-xs font-semibold text-text-secondary">
               {t('FIELD_REASON')}
             </label>
-            <textarea maxLength={1000}
+            <textarea maxLength={255}
+              id="att-reg-reason"
               rows={2}
               value={reason}
-              onChange={(e) => setReason(e.target.value)}
+              onChange={(e) => { setReason(e.target.value); if (reasonError) setReasonError(''); }}
               placeholder={t('FIELD_REASON_PLACEHOLDER')}
-              required
+              aria-invalid={Boolean(reasonError)}
+              aria-describedby={reasonError ? 'att-reg-reason-err' : undefined}
               className="w-full rounded-md border border-border bg-input p-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             />
+            {reasonError && (
+              <p id="att-reg-reason-err" role="alert" className="text-xs font-medium text-danger-text">
+                {reasonError}
+              </p>
+            )}
           </div>
 
           <DialogFooter className="mt-4 flex justify-end gap-2 border-t border-border pt-3">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-10 rounded-md border border-border px-4 text-xs font-medium text-text-primary hover:bg-surface-hover"
+              disabled={isSubmitting}
+              className="min-h-11 rounded-md border border-border px-4 text-xs font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
             >
               {t('BTN_CANCEL')}
             </button>
             <button
               type="submit"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-primary px-4 text-xs font-medium text-on-primary hover:bg-primary-hover disabled:opacity-50"
+              disabled={isSubmitting}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 text-xs font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
             >
               <CheckCircle2 size={15} />
               {t('BTN_CONFIRM_REGULARIZE')}
@@ -163,12 +184,15 @@ export function AdminStaffAttendanceInspectModal({
   onClose,
 }: InspectModalProps) {
   const t = useTranslations('ADMIN_STAFF_ATTENDANCE');
+  const tOr = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
 
   if (!record) return null;
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(record.staffId);
+  const staffDisplay = isUuid ? record.staffName : `${record.staffName} (${record.staffId})`;
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-h-[90vh] max-w-md overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t('MODAL_INSPECT_TITLE')}</DialogTitle>
         </DialogHeader>
@@ -176,7 +200,7 @@ export function AdminStaffAttendanceInspectModal({
         <div className="space-y-3 py-2 text-sm">
           <div className="flex justify-between border-b border-border pb-2">
             <span className="text-text-secondary">{t('COL_STAFF')}</span>
-            <span className="font-semibold text-text-primary">{record.staffName} ({record.staffId})</span>
+            <span className="font-semibold text-text-primary">{staffDisplay}</span>
           </div>
           <div className="flex justify-between border-b border-border pb-2">
             <span className="text-text-secondary">{t('COL_ROLE')}</span>
@@ -188,7 +212,7 @@ export function AdminStaffAttendanceInspectModal({
           </div>
           <div className="flex justify-between border-b border-border pb-2">
             <span className="text-text-secondary">{t('COL_SHIFT')}</span>
-            <span className="font-medium text-text-primary">{record.shiftType} ({record.shiftTiming})</span>
+            <span className="font-medium text-text-primary">{tOr(`SHIFT_${record.shiftType}`, record.shiftType)} ({record.shiftTiming})</span>
           </div>
           <div className="flex justify-between border-b border-border pb-2">
             <span className="text-text-secondary">{t('COL_CLOCK_IN')}</span>
@@ -200,11 +224,11 @@ export function AdminStaffAttendanceInspectModal({
           </div>
           <div className="flex justify-between border-b border-border pb-2">
             <span className="text-text-secondary">{t('COL_STATUS')}</span>
-            <span className="font-semibold text-primary-text">{record.status}</span>
+            <span className="font-semibold text-primary-text">{tOr(`STATUS_${record.status}`, record.status)}</span>
           </div>
           {record.notes && (
             <div className="rounded-md border border-border bg-surface p-2.5 text-xs text-text-secondary">
-              <span className="font-semibold text-text-primary">Notes: </span>
+              <span className="font-semibold text-text-primary">{tOr('NOTES_LABEL', 'Notes:')} </span>
               {record.notes}
             </div>
           )}
@@ -214,7 +238,7 @@ export function AdminStaffAttendanceInspectModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-10 rounded-md bg-primary px-4 text-xs font-medium text-on-primary hover:bg-primary-hover"
+            className="min-h-11 rounded-md bg-primary px-4 text-xs font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             {t('BTN_CLOSE')}
           </button>

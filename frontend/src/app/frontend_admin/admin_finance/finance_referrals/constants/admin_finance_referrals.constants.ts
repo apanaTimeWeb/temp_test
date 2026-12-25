@@ -20,6 +20,7 @@ export const ADMIN_FINANCE_REFERRALS_SKELETON_KPIS = [
   'referral-skel-kpi-1',
   'referral-skel-kpi-2',
   'referral-skel-kpi-3',
+  'referral-skel-kpi-4',
 ] as const;
 
 export const ADMIN_FINANCE_REFERRALS_SKELETON_ROWS = [

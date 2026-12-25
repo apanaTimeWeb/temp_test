@@ -1,8 +1,8 @@
 {
-  "ADMIN.NOTIF.VALIDATION_FAILED": "Notification details invalid hain. Kripya sabhi fields sahi format mein bhejein.",
-  "ADMIN.NOTIF.UNAUTHORIZED": "Authentication required. Valid login session ke saath dobara koshish karein.",
-  "ADMIN.NOTIF.NOT_FOUND": "Requested notification ya branch is library mein nahi mila.",
-  "ADMIN.NOTIF.CONFLICT": "Notification request process karte waqt conflict aaya.",
-  "ADMIN.NOTIF.DATABASE_UNAVAILABLE": "Notifications database abhi unavailable hai. Kripya thodi der baad try karein.",
-  "ADMIN.NOTIF.TRANSACTION_FAILED": "Notification operation save nahi ho saka. Kripya dobara koshish karein."
+  "ADMIN.NOTIF.VALIDATION_FAILED": "अधिसूचना विवरण अमान्य है। कृपया सभी फ़ील्ड सही प्रारूप में भेजें।",
+  "ADMIN.NOTIF.UNAUTHORIZED": "प्रमाणीकरण आवश्यक है। कृपया मान्य लॉगिन सत्र के साथ पुनः प्रयास करें।",
+  "ADMIN.NOTIF.NOT_FOUND": "अनुरोधित अधिसूचना या शाखा इस लाइब्रेरी में नहीं मिली।",
+  "ADMIN.NOTIF.CONFLICT": "अधिसूचना अनुरोध संसाधित करते समय विरोधाभास आया।",
+  "ADMIN.NOTIF.DATABASE_UNAVAILABLE": "अधिसूचना डेटाबेस अस्थायी रूप से अनुपलब्ध है। कृपया थोड़ी देर बाद प्रयास करें।",
+  "ADMIN.NOTIF.TRANSACTION_FAILED": "अधिसूचना कार्य सहेजा नहीं जा सका। कृपया पुनः प्रयास करें।"
 }

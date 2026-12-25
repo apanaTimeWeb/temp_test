@@ -91,6 +91,9 @@ export class ManagerCommunicationWhatsappTemplatesService {
       data: await this.readRepository.previewTemplate(ds.manager, validLibraryId, validId, {
         studentName: sanitizeOptionalTplText(query.studentName, MANAGER_WHATSAPP_TEMPLATES_LIMITS.STUDENT_NAME_MAX),
         amount: sanitizeOptionalTplText(query.amount, MANAGER_WHATSAPP_TEMPLATES_LIMITS.AMOUNT_MAX),
+        dueDate: sanitizeOptionalTplText(query.dueDate, 64),
+        planName: sanitizeOptionalTplText(query.planName, MANAGER_WHATSAPP_TEMPLATES_LIMITS.TITLE_MAX),
+        libraryName: sanitizeOptionalTplText(query.libraryName, MANAGER_WHATSAPP_TEMPLATES_LIMITS.TITLE_MAX),
       }),
       requestId: resolveTplRequestId(actor),
       statusCode: HttpStatus.OK,
@@ -113,7 +116,13 @@ export class ManagerCommunicationWhatsappTemplatesService {
       success: true,
       message: MANAGER_WHATSAPP_TEMPLATES_MESSAGES.UPDATED,
       data: await ds.transaction((em) =>
-        this.repository.updateTemplate(em, validLibraryId, validId, { body, title, dispatchMode: dto.dispatchMode }, actor),
+        this.repository.updateTemplate(
+          em,
+          validLibraryId,
+          validId,
+          { body, title, dispatchMode: dto.dispatchMode, ...(dto.expectedRevision !== undefined ? { expectedRevision: dto.expectedRevision } : {}) },
+          actor,
+        ),
       ),
       requestId: resolveTplRequestId(actor),
       statusCode: HttpStatus.OK,

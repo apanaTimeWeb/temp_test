@@ -1,12 +1,12 @@
 {
   "errors": {
     "admin_members_directory": {
-      "validationFailed": "Member directory request data sahi nahi hai.",
-      "unauthorized": "Login actor ID zaroori hai.",
-      "notFound": "Member record nahi mila.",
-      "conflict": "Member email ya resource pehle se upyog mein hai.",
-      "databaseUnavailable": "Database abhi uplabdh nahi hai.",
-      "transactionFailed": "Member transaction poora nahi ho saka."
+      "validationFailed": "सदस्य निर्देशिका अनुरोध डेटा अमान्य है।",
+      "unauthorized": "प्रमाणीकृत उपयोगकर्ता पहचान आवश्यक है।",
+      "notFound": "सदस्य रिकॉर्ड नहीं मिला।",
+      "conflict": "सदस्य ईमेल या संसाधन आवंटन में टकराव है।",
+      "databaseUnavailable": "डेटाबेस अभी उपलब्ध नहीं है।",
+      "transactionFailed": "सदस्य लेनदेन पूरा नहीं हो सका।"
     }
   }
 }

@@ -1,4 +1,3 @@
-:root,
 html.light .admin-theme,
 :root.light .admin-theme,
 html:not(.dark) .admin-theme {
@@ -21,7 +20,12 @@ html:not(.dark) .admin-theme {
   --color-surface-hover:rgba(79,70,229,.08); --color-surface-highlight:rgba(79,70,229,.05); --color-surface-zebra:#FAFAFA;
   --color-focus-ring:#4f46e5; --color-border:#E4E4E7; --color-border-input:#71717A; --color-border-focus:#4f46e5;
   --color-text-primary:#0f172a; --color-text-secondary:#475569; --color-text-disabled:#94a3b8;
-  --color-text-on-primary:#FFFFFF; --color-on-primary:#FFFFFF; --color-page:#F4F4F5; --color-card:#FFFFFF; --color-sidebar:#FAFAFA; --color-header:#FFFFFF; --color-input:#FFFFFF; --color-overlay:#FAFAFA;
+  --color-text-on-primary:#FFFFFF; --color-on-primary:#FFFFFF; --color-text-on-danger:#FFFFFF; --color-text-on-warning:#111111; --color-text-on-success:#FFFFFF; --color-text-on-info:#FFFFFF;
+  --color-overlay-backdrop:rgba(15,23,42,.5); --color-skeleton-base:#E4E4E7; --color-skeleton-highlight:#F4F4F5;
+  --color-success:#047857; --color-success-text:#065F46; --color-success-bg:#D1FAE5; --color-warning:#F59E0B; --color-warning-text:#92400E; --color-warning-bg:#FEF3C7;
+  --color-danger:#B91C1C; --color-danger-text:#991B1B; --color-danger-bg:#FEE2E2; --color-info:#1D4ED8; --color-info-text:#1E40AF; --color-info-bg:#DBEAFE;
+  --color-purple-text:#7E22CE; --color-purple-bg:#EDE9FE;
+  --color-page:#F4F4F5; --color-card:#FFFFFF; --color-sidebar:#FAFAFA; --color-header:#FFFFFF; --color-input:#FFFFFF; --color-overlay:#FAFAFA;
   --radius-sm:4px; --radius-md:8px; --radius-lg:12px; --radius-xl:16px; --radius-full:999px;
   --layout-header-height:64px; --layout-sidebar-width:240px; --layout-sidebar-width-collapsed:60px; --layout-content-padding:24px; --control-height:40px; --touch-target-min:44px; --table-row-height:48px; --table-row-height-compact:32px; --modal-width:480px; --drawer-width:480px;
   --font-size-page-title:22px; --font-size-section-title:16px; --font-size-badge:11px; --font-size-kpi:28px; --font-size-table-header:12px; --font-size-body:14px; --font-size-caption:12px;
@@ -29,14 +33,13 @@ html:not(.dark) .admin-theme {
   --motion-duration-fast:150ms; --motion-duration-base:200ms; --motion-duration-slow:300ms; --motion-duration-xslow:500ms;
 }
 
-.dark,
 html.dark .admin-theme,
 :root.dark .admin-theme {
   --primary:#6366f1; --primary-text:#a5b4fc; --primary-hover:#4f46e5; --primary-subtle:rgba(99,102,241,.15); --bg-page:#030712; --bg-card:rgba(11,12,32,.85); --bg-sidebar:#050516; --bg-header:rgba(7,7,26,.85);
   --bg-header-translucent:rgba(7,7,26,.8); --bg-input:rgba(10,10,28,.85); --bg-floating:#0e0f2b; --bg-overlay:rgba(3,7,18,.85); --bg-popover:#0e0f2b; --surface-hover:rgba(99,102,241,.1); --surface-highlight:rgba(99,102,241,.06); --surface-zebra:#080918;
   --focus-ring:#6366f1; --border:rgba(99,102,241,.2); --border-input:#71717A; --border-focus:#6366f1; --text-primary:#FFFFFF; --text-secondary:#94a3b8; --text-disabled:#475569;
-  --text-on-primary:#FFFFFF; --text-on-danger:#FFFFFF; --text-on-warning:#111111; --text-on-success:#FFFFFF; --text-on-info:#FFFFFF; --skeleton-base:rgba(11,12,32,.85); --skeleton-highlight:rgba(15,16,42,.9);
-  --success:#10b981; --warning:#F59E0B; --danger:#ef4444; --info:#22d3ee; --success-text:#34d399; --success-bg:rgba(16,185,129,.15); --warning-text:#FBBF24; --warning-bg:rgba(245,158,11,.15); --danger-text:#f87171; --danger-bg:rgba(239,68,68,.15); --info-text:#22d3ee; --info-bg:rgba(34,211,238,.15); --purple-text:#c084fc; --purple-bg:rgba(192,132,252,.15);
+  --text-on-primary:#FFFFFF; --text-on-danger:#FFFFFF; --text-on-warning:#111111; --text-on-success:#111111; --text-on-info:#111111; --skeleton-base:rgba(11,12,32,.85); --skeleton-highlight:rgba(15,16,42,.9);
+  --success:#10b981; --warning:#F59E0B; --danger:#b91c1c; --info:#22d3ee; --success-text:#34d399; --success-bg:rgba(16,185,129,.15); --warning-text:#FBBF24; --warning-bg:rgba(245,158,11,.15); --danger-text:#f87171; --danger-bg:rgba(239,68,68,.15); --info-text:#22d3ee; --info-bg:rgba(34,211,238,.15); --purple-text:#c084fc; --purple-bg:rgba(192,132,252,.15);
   --pay-cash-text:#5EEAD4; --pay-cash-bg:#134E4A; --pay-upi-text:#67E8F9; --pay-upi-bg:#164E63; --pay-card-text:#CBD5E1; --pay-card-bg:#1E293B; --pay-bank-text:#7DD3FC; --pay-bank-bg:#0C4A6E;
   --chart-primary:#6366f1; --chart-success:#34d399; --chart-danger:#f87171; --chart-warning:#FBBF24; --chart-info:#22d3ee; --chart-secondary:#c084fc; --chart-grid:rgba(99,102,241,.1); --chart-tooltip-bg:#0e0f2b;
   --shadow-card:0 4px 20px rgba(0,0,0,.4),0 0 1px rgba(99,102,241,.25); --shadow-popover:0 16px 40px rgba(0,0,0,.6),0 0 20px rgba(99,102,241,.15); --shadow-dialog:0 25px 60px rgba(0,0,0,.7),0 0 30px rgba(99,102,241,.2); --shadow-toast:0 8px 24px rgba(0,0,0,.5);
@@ -45,7 +48,12 @@ html.dark .admin-theme,
   --color-surface-hover:rgba(99,102,241,.1); --color-surface-highlight:rgba(99,102,241,.06); --color-surface-zebra:#080918;
   --color-focus-ring:#6366f1; --color-border:rgba(99,102,241,.2); --color-border-input:#71717A; --color-border-focus:#6366f1;
   --color-text-primary:#FFFFFF; --color-text-secondary:#94a3b8; --color-text-disabled:#475569;
-  --color-text-on-primary:#FFFFFF; --color-on-primary:#FFFFFF; --color-page:#030712; --color-card:rgba(11,12,32,.85); --color-sidebar:#050516; --color-header:rgba(7,7,26,.85); --color-input:rgba(10,10,28,.85); --color-overlay:rgba(3,7,18,.85);
+  --color-text-on-primary:#FFFFFF; --color-on-primary:#FFFFFF; --color-text-on-danger:#FFFFFF; --color-text-on-warning:#111111; --color-text-on-success:#111111; --color-text-on-info:#111111;
+  --color-overlay-backdrop:rgba(3,7,18,.75); --color-skeleton-base:rgba(11,12,32,.85); --color-skeleton-highlight:rgba(15,16,42,.9);
+  --color-success:#10b981; --color-success-text:#34d399; --color-success-bg:rgba(16,185,129,.15); --color-warning:#F59E0B; --color-warning-text:#FBBF24; --color-warning-bg:rgba(245,158,11,.15);
+  --color-danger:#b91c1c; --color-danger-text:#f87171; --color-danger-bg:rgba(239,68,68,.15); --color-info:#22d3ee; --color-info-text:#22d3ee; --color-info-bg:rgba(34,211,238,.15);
+  --color-purple-text:#c084fc; --color-purple-bg:rgba(192,132,252,.15);
+  --color-page:#030712; --color-card:rgba(11,12,32,.85); --color-sidebar:#050516; --color-header:rgba(7,7,26,.85); --color-input:rgba(10,10,28,.85); --color-overlay:rgba(3,7,18,.85);
   --overlay-backdrop:rgba(3,7,18,.75); --radius-sm:6px; --radius-md:8px; --radius-lg:12px; --radius-xl:16px; --radius-full:999px;
   --layout-header-height:64px; --layout-sidebar-width:240px; --layout-sidebar-width-collapsed:60px; --layout-content-padding:24px; --control-height:40px; --touch-target-min:44px; --table-row-height:48px; --table-row-height-compact:32px; --modal-width:480px; --drawer-width:480px;
   --font-size-page-title:22px; --font-size-section-title:16px; --font-size-badge:11px; --font-size-kpi:28px; --font-size-table-header:12px; --font-size-body:14px; --font-size-caption:12px;
@@ -54,7 +62,7 @@ html.dark .admin-theme,
 }
 
 @theme inline {
-  --text-page-title:var(--font-size-page-title); --text-section-title:var(--font-size-section-title); --text-badge:var(--font-size-badge); --text-kpi:var(--font-size-kpi); --text-table-header:var(--font-size-table-header); --text-body:var(--font-size-body); --text-caption:var(--font-size-caption); --text-micro:10px; --text-ui:13px;
+  --text-page-title:var(--font-size-page-title); --text-section-title:var(--font-size-section-title); --text-badge:var(--font-size-badge); --text-kpi:var(--font-size-kpi); --text-table-header:var(--font-size-table-header); --text-body:var(--font-size-body); --text-caption:var(--font-size-caption); --text-ui:13px;
   --color-primary:var(--primary); --color-primary-text:var(--primary-text); --color-primary-hover:var(--primary-hover); --color-primary-subtle:var(--primary-subtle);
   --color-page:var(--bg-page); --color-overlay-backdrop:var(--overlay-backdrop); --color-card:var(--bg-card); --color-sidebar:var(--bg-sidebar); --color-header:var(--bg-header); --color-header-translucent:var(--bg-header-translucent); --color-input:var(--bg-input); --color-floating:var(--bg-floating); --color-overlay:var(--bg-overlay); --color-popover:var(--bg-popover);
   --color-surface-hover:var(--surface-hover); --color-surface-highlight:var(--surface-highlight); --color-surface-zebra:var(--surface-zebra); --color-text-primary:var(--text-primary); --color-text-secondary:var(--text-secondary); --color-text-disabled:var(--text-disabled);
@@ -67,7 +75,7 @@ html.dark .admin-theme,
   --animate-duration-fast:var(--motion-duration-fast); --animate-duration-base:var(--motion-duration-base); --animate-duration-slow:var(--motion-duration-slow); --animate-duration-xslow:var(--motion-duration-xslow);
 }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-body{font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:var(--bg-page);color:var(--text-primary)}
+.admin-theme{font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:var(--bg-page);color:var(--text-primary)}
 
 @layer components {
 /* Zero-business UI primitives retained for legacy call sites; feature rules/text stay feature-owned. */
@@ -118,7 +126,7 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:var(--bg-pa
 .admin-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .admin-form-field{display:grid;min-width:0;gap:.375rem}
 .admin-form-field-full{grid-column:1/-1}
-.admin-modal-overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow-y:auto;background:var(--overlay-backdrop);padding:1rem}
+.admin-modal-overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow-y:auto;background:var(--overlay-backdrop);padding:1rem}
 .admin-modal{width:min(100%,var(--modal-width));max-height:calc(100dvh - 2rem);overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--bg-overlay);padding:1.25rem;box-shadow:var(--shadow-dialog);color:var(--text-primary)}
 .admin-dialog-viewport{width:min(100%,var(--modal-width));max-height:calc(100dvh - 2rem)}
 .admin-dialog-viewport--wide{width:min(100%,40rem)}

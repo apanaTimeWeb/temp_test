@@ -132,6 +132,9 @@
     "DOMAIN_COMMUNICATION_SECTIONS": "Communication sections",
     "DOMAIN_SETTINGS_SECTIONS": "Settings sections",
     "DOMAIN_SEATS_SHIFTS_LOCKERS_SECTIONS": "Seats, shifts and lockers sections",
-    "FEATURE_UPGRADE_BADGE": "Upgrade"
+    "FEATURE_UPGRADE_BADGE": "Upgrade",
+    "LOCKED_SUFFIX": "Locked",
+    "BRAND_PREFIX": "Library",
+    "BRAND_SUFFIX": "OS"
   }
 }

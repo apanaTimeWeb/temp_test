@@ -114,6 +114,24 @@ export class PublicAuthSignInRoleNotAssignedException extends HttpException {
   }
 }
 
+/** Thrown when the client IP address is denied by the tenant's IP allowlist policy. */
+export class PublicAuthSignInIpNotAllowedException extends HttpException {
+  readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.IP_NOT_ALLOWED.errorCode;
+  readonly messageKey = PUBLIC_AUTH_SIGN_IN_ERRORS.IP_NOT_ALLOWED.messageKey;
+
+  constructor() {
+    super(
+      {
+        error: PUBLIC_AUTH_SIGN_IN_ERRORS.IP_NOT_ALLOWED.error,
+        errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.IP_NOT_ALLOWED.errorCode,
+        messageKey: PUBLIC_AUTH_SIGN_IN_ERRORS.IP_NOT_ALLOWED.messageKey,
+        message: 'AUTH.IP_NOT_ALLOWED',
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
 /** Thrown when the master PostgreSQL DataSource is uninitialized or unreachable. */
 export class PublicAuthSignInDatabaseUnavailableException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.DATABASE_UNAVAILABLE.errorCode;

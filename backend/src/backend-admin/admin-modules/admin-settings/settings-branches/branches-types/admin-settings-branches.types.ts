@@ -4,8 +4,8 @@
 export interface UpsertBranchSettingInput {
   readonly libraryId: string;
   readonly branchId: string;
-  readonly managerName: string | null;
-  readonly timingLabel: string | null;
+  readonly managerName?: string | null;
+  readonly timingLabel?: string | null;
   readonly totalCapacity: number | null;
   readonly status: 'ACTIVE' | 'INACTIVE' | null;
   readonly phone?: string | null;

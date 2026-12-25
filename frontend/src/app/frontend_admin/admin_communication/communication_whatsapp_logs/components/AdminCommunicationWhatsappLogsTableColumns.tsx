@@ -5,6 +5,7 @@ import {
   ADMIN_COMMUNICATION_WHATSAPP_LOG_TYPE_LABEL,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/constants/admin_communication_whatsapp_logs.constants';
 import type { AdminCommunicationWhatsappLog, AdminCommunicationWhatsappLogStatus } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/types/AdminCommunicationWhatsappLogsTypes';
+import { maskWhatsappPhone } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/adminCommunicationWhatsappLogsExports';
 import type { DataGridCellParams, DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { AlertCircle, Clock, Eye, MessageSquare, RotateCcw, Server, Smartphone } from 'lucide-react';
 
@@ -28,10 +29,12 @@ const STATUS_CONFIG: Record<
   AdminCommunicationWhatsappLogStatus,
   { bg: string; text: string; border: string; dot: string; icon: string }
 > = {
+  Read: { bg: 'bg-success-bg', text: 'text-success-text', border: 'border-success', dot: 'bg-success shadow-sm', icon: '✓✓' },
   Delivered: { bg: 'bg-success-bg', text: 'text-success-text', border: 'border-success', dot: 'bg-success shadow-sm', icon: '✓✓' },
-  Sent: { bg: 'bg-info-bg', text: 'text-info-text', border: 'border-info', dot: 'bg-info shadow-sm', icon: '✓✓' },
+  Sent: { bg: 'bg-info-bg', text: 'text-info-text', border: 'border-info', dot: 'bg-info shadow-sm', icon: '✓' },
   Pending: { bg: 'bg-warning-bg', text: 'text-warning-text', border: 'border-warning', dot: 'bg-warning motion-safe:animate-pulse', icon: '⏱' },
   Failed: { bg: 'bg-danger-bg', text: 'text-danger-text', border: 'border-danger', dot: 'bg-danger shadow-sm', icon: '✕' },
+  Unknown: { bg: 'bg-surface', text: 'text-text-secondary', border: 'border-border', dot: 'bg-text-secondary', icon: '?' },
 };
 
 function getInitials(name: string): string {
@@ -93,7 +96,7 @@ export function buildAdminCommunicationWhatsappLogColumns(
               <div className="min-w-0">
                 <span className="font-bold text-xs text-text-primary truncate block">{p.data.student}</span>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="font-mono text-xs text-success-text font-medium">{p.data.phone}</span>
+                  <span className="font-mono text-xs text-success-text font-medium">{maskWhatsappPhone(p.data.phone)}</span>
                   {p.data.branch && (
                     <span className="text-xs bg-surface border border-border px-1.5 py-0.5 rounded text-text-secondary truncate max-w-24">
                       {p.data.branch}
@@ -226,7 +229,7 @@ export function buildAdminCommunicationWhatsappLogColumns(
             onClick={(e) => { e.stopPropagation(); onView(params.data); }}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer shadow-card"
             title={t('WHATSAPP_VIEW_ACTION')}
-            aria-label={t('WHATSAPP_VIEW_MESSAGE_FOR', { phone: params.data.phone })}
+            aria-label={t('WHATSAPP_VIEW_MESSAGE_FOR', { phone: maskWhatsappPhone(params.data.phone) })}
           >
             <Eye size={15} strokeWidth={2.2} />
           </button>

@@ -14,20 +14,20 @@ export function resolveComplaintCategory(c: Complaint): {
   icon: LucideIcon;
   badgeClass: string;
 } {
-  const text = `${c.category ?? ''} ${c.title} ${c.description}`.toLowerCase();
-  if (text.includes('ac ') || text.includes('cooling') || text.includes('temperature') || text.includes('cassette')) {
+  const text = `${c.category ?? ''} ${c.title} ${c.description}`;
+  if (/\b(ac|hvac|cooling|temperature|cassette)\b/i.test(text)) {
     return { label: 'HVAC & Cooling', icon: Snowflake, badgeClass: 'text-info-text border-info bg-info-bg' };
   }
-  if (text.includes('wi-fi') || text.includes('wifi') || text.includes('internet') || text.includes('ping') || text.includes('fiber')) {
+  if (/\b(wi-?fi|internet|ping|fiber)\b/i.test(text)) {
     return { label: 'Network & Wi-Fi', icon: Wifi, badgeClass: 'text-warning-text border-warning bg-warning-bg' };
   }
-  if (text.includes('locker') || text.includes('key') || text.includes('lock') || text.includes('cylinder')) {
+  if (/\b(locker|key|lock|cylinder)\b/i.test(text)) {
     return { label: 'Facility & Lockers', icon: KeyRound, badgeClass: 'text-purple-text border-purple-text bg-purple-bg' };
   }
-  if (text.includes('light') || text.includes('led') || text.includes('power') || text.includes('socket') || text.includes('ups')) {
+  if (/\b(light|led|power|socket|ups)\b/i.test(text)) {
     return { label: 'Electrical & Power', icon: Zap, badgeClass: 'text-warning-text border-warning bg-warning-bg' };
   }
-  if (text.includes('whisper') || text.includes('noise') || text.includes('silent') || text.includes('talking')) {
+  if (/\b(whisper|noise|silent|talking)\b/i.test(text)) {
     return { label: 'Discipline & Quiet', icon: Volume2, badgeClass: 'text-danger-text border-danger bg-danger-bg' };
   }
   return { label: c.category || 'General Grievance', icon: Tag, badgeClass: 'text-primary-text border-border-focus bg-primary-subtle' };

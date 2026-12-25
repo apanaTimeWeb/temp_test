@@ -4,6 +4,8 @@
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import {
   AdminTenantId,
@@ -31,7 +33,8 @@ import type { AdminDashboardOverviewDomain } from '@/backend-admin/admin-modules
 import type { AdminDashboardBranchSummaryResult } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-types/admin-dashboard-overview.types.js';
 
 @ApiTags('Admin Dashboard - Overview')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('admin:dashboard-overview')
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
 @Controller('api/v1/admin/dashboard/overview')
 export class AdminDashboardOverviewQueryController {
@@ -44,13 +47,13 @@ export class AdminDashboardOverviewQueryController {
   @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'range', required: false, enum: ADMIN_DASHBOARD_RANGE_VALUES })
-  @ApiQuery({ name: 'startDate', required: false })
-  @ApiQuery({ name: 'endDate', required: false })
+  @ApiQuery({ name: 'startDate', required: false, description: 'Required for a custom range (YYYY-MM-DD)' })
+  @ApiQuery({ name: 'endDate', required: false, description: 'Required for a custom range (YYYY-MM-DD)' })
   @ApiQuery({ name: 'format', required: false, enum: ADMIN_DASHBOARD_FORMAT_VALUES })
   @ApiResponse({ status: HttpStatus.OK, description: 'Dashboard overview KPIs returned' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid query parameters or date range' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
-  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or dashboard entitlement' })
   @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'Database unavailable' })
   async getOverview(
     @AdminTenantId() libraryId?: string,
@@ -78,13 +81,13 @@ export class AdminDashboardOverviewQueryController {
   @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'range', required: false, enum: ADMIN_DASHBOARD_RANGE_VALUES })
-  @ApiQuery({ name: 'startDate', required: false })
-  @ApiQuery({ name: 'endDate', required: false })
+  @ApiQuery({ name: 'startDate', required: false, description: 'Required for a custom range (YYYY-MM-DD)' })
+  @ApiQuery({ name: 'endDate', required: false, description: 'Required for a custom range (YYYY-MM-DD)' })
   @ApiQuery({ name: 'format', required: false, enum: ADMIN_DASHBOARD_FORMAT_VALUES })
   @ApiResponse({ status: HttpStatus.OK, description: 'Branch leaderboard summary returned' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid query parameters or date range' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
-  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or dashboard entitlement' })
   @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'Database unavailable' })
   async getBranchSummary(
     @AdminTenantId() libraryId?: string,

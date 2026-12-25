@@ -151,11 +151,11 @@ export default function AdminSecurityDeviceSessionsPanel() {
       )}
 
       {isLoading && sessions.length === 0 ? (
-        <div role="status" className="mt-6 p-8 text-center text-sm text-text-secondary">Loading active device sessions...</div>
+        <div role="status" className="mt-6 p-8 text-center text-sm text-text-secondary">{t('DEVICE_LOADING')}</div>
       ) : sessions.length === 0 ? (
         <div className="mt-6 flex flex-col items-center justify-center rounded-xl border border-dashed border-border p-10 text-center">
-          <p className="font-medium text-text-primary">No active device sessions</p>
-          <p className="mt-1 text-sm text-text-secondary">All signed-out or revoked devices have been cleared.</p>
+          <p className="font-medium text-text-primary">{t('DEVICE_EMPTY_TITLE')}</p>
+          <p className="mt-1 text-sm text-text-secondary">{t('DEVICE_EMPTY_DESC')}</p>
         </div>
       ) : (
         <>
@@ -190,7 +190,7 @@ export default function AdminSecurityDeviceSessionsPanel() {
           </div>
 
           <div className="w-full mt-4 hidden overflow-x-auto md:block">
-            <table className="w-full min-w-190 text-left text-sm">
+            <table className="w-full min-w-[47.5rem] text-left text-sm">
               <thead>
                 <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
                   {renderSortableHeader('userName', t('COLUMN_MANAGER'))}
@@ -215,7 +215,7 @@ export default function AdminSecurityDeviceSessionsPanel() {
                           data-testid={`admin_security-AdminSettingsSecurityMain-control-revoke-${device.id}`}
                           className="admin-btn-ghost-danger min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 disabled:opacity-50 motion-safe:transition-opacity"
                           onClick={() => void handleRevokeSession(device.id, displayValue(device.device), device.ipAddress)}
-                          title="Force logout this device session"
+                          title={t('DEVICE_REVOKE_TITLE')}
                         >
                           <LogOut size={14} aria-hidden="true" />
                           <span>{t('REVOKE')}</span>

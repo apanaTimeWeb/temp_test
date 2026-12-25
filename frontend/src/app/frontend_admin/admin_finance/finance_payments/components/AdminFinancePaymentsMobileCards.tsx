@@ -5,6 +5,8 @@ import type { AdminFinancePayment } from '@/app/frontend_admin/admin_finance/fin
 import {
   formatAdminFinanceApiAmount,
   formatDate,
+  resolvePaymentStatusBadgeClass,
+  resolvePaymentStatusLabel,
 } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsFormat';
 import { Download, FileText, Mail, MessageSquare, Receipt } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -67,13 +69,9 @@ export function AdminFinancePaymentsMobileCards({
                 <div className="flex flex-col items-end gap-1 shrink-0">
                   <span className={modeBadgeClass[payment.mode]}>{renderModeLabel(payment.mode)}</span>
                   <span
-                    className={`inline-flex min-h-6 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold capitalize whitespace-nowrap ${
-                      payment.status === 'valid'
-                        ? 'border-success bg-success-bg text-success-text'
-                        : 'border-danger bg-danger-bg text-danger-text'
-                    }`}
+                    className={`inline-flex min-h-6 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold capitalize whitespace-nowrap ${resolvePaymentStatusBadgeClass(payment.status)}`}
                   >
-                    {payment.status === 'valid' ? t('VALID') : payment.status === 'deleted' ? t('DELETED') : t('UNKNOWN')}
+                    {resolvePaymentStatusLabel(payment.status, { valid: t('VALID'), deleted: t('DELETED'), unknown: t('UNKNOWN') })}
                   </span>
                 </div>
               </div>
@@ -100,6 +98,12 @@ export function AdminFinancePaymentsMobileCards({
                       : '—'}
                   </dd>
                 </div>
+                {payment.remark ? (
+                  <div className="col-span-2">
+                    <dt className="text-text-secondary">Remark</dt>
+                    <dd className="text-text-primary break-words">{payment.remark}</dd>
+                  </div>
+                ) : null}
               </dl>
               {payment.status === 'valid' ? (
                 <div className="grid grid-cols-5 gap-1.5 pt-2 border-t border-border">

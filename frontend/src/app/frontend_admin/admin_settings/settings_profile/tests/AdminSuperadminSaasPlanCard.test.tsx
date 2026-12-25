@@ -40,6 +40,17 @@ const { toastMock, subMock } = vi.hoisted(() => {
 });
 vi.mock('sonner', () => ({ default: toastMock, toast: toastMock, Toaster: () => null }));
 vi.mock('@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData', () => ({
+  useAdminSettingsProfileQuery: () => ({
+    profile: {
+      saasSubscriptionStatus: 'ACTIVE',
+      licenseKey: 'LIC-LIBOS-2026-X89',
+      currencyCode: 'INR',
+    },
+    isLoading: false,
+    isError: false,
+    error: null,
+    reload: vi.fn(),
+  }),
   useAdminSettingsProfileRecord: () => ({
     saasSubscriptionStatus: 'ACTIVE',
     licenseKey: 'LIC-LIBOS-2026-X89',
@@ -137,7 +148,9 @@ describe('AdminSettingsProfileReadOnlyPanels SuperAdmin SaaS Plan & Branch Entit
     );
 
     expect(screen.queryByTestId('admin-superadmin-plan-section')).toBeNull();
-    expect(screen.getByText('Verified Administrator')).toBeTruthy();
+    expect(screen.queryByText('Verified Administrator')).toBeNull();
+    expect(screen.getByText('ACTIVE')).toBeTruthy();
+    expect(screen.getByText('Admin')).toBeTruthy();
   });
 
   it('places Platform Subscription directly below Profile Overview in navigation items', () => {

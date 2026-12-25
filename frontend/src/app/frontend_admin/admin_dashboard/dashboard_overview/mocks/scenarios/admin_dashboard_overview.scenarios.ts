@@ -40,6 +40,7 @@ export const ADMIN_DASHBOARD_OVERVIEW_SCENARIOS = {
       message: 'ADMIN.DASHBOARD_OVERVIEW_RETRIEVED',
       data: {
         activeMembers: 0,
+        operatingBranches: 0,
         totalMembers: 0,
         expiringMembers: 0,
         occupiedSeats: 0,

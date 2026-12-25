@@ -11,6 +11,7 @@ import {
   escapeComplaintExcelCell,
 } from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsFiles';
 import { resolvePriority } from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsPresentation';
+import { createAdminCommunicationComplaintSchema } from '@/app/frontend_admin/admin_communication/communication_complaints/schemas/AdminCommunicationComplaintsSchema';
 import { resolveAdminCommunicationComplaintsErrorMessage } from '@/app/frontend_admin/admin_communication/communication_complaints/utils/resolveAdminCommunicationComplaintsErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
 import { StatusCodes } from 'http-status-codes';
@@ -126,5 +127,27 @@ describe('Admin Communication Complaints Enhancements', () => {
         date: '2026-12-20', resolvedBy: '—', resolvedDate: '—', resolvedNote: '', priority: 'LOW',
       }).label,
     ).toBe('Standard');
+  });
+
+  it('enforces exact maxLength parity with backend AdminCommunicationComplaintCreateDto', () => {
+    const schema = createAdminCommunicationComplaintSchema({
+      complaintTitleRequired: 'Title required',
+      complaintDescriptionRequired: 'Description required',
+    });
+    const valid = schema.safeParse({
+      student: 'a'.repeat(120),
+      anonymous: false,
+      title: 't'.repeat(160),
+      description: 'd'.repeat(4000),
+      category: 'c'.repeat(64),
+      seatNumber: 's'.repeat(40),
+      studentPhone: '+91 98765-43210   '.padEnd(32, ' '),
+    });
+    expect(valid.success).toBe(true);
+    expect(schema.safeParse({ student: 'a'.repeat(121), anonymous: false, title: 'x', description: 'y' }).success).toBe(false);
+    expect(schema.safeParse({ student: '', anonymous: false, title: 't'.repeat(161), description: 'y' }).success).toBe(false);
+    expect(schema.safeParse({ student: '', anonymous: false, title: 'x', description: 'd'.repeat(4001) }).success).toBe(false);
+    expect(schema.safeParse({ student: '', anonymous: false, title: 'x', description: 'y', category: 'c'.repeat(65) }).success).toBe(false);
+    expect(schema.safeParse({ student: '', anonymous: false, title: 'x', description: 'y', seatNumber: 's'.repeat(41) }).success).toBe(false);
   });
 });

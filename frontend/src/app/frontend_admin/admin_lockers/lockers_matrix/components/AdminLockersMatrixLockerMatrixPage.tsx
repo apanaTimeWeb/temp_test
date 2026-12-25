@@ -13,7 +13,7 @@ import type { AdminLockersLockerMatrixViewModel } from '@/app/frontend_admin/adm
 import { printLockersMatrixRoster } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/adminLockersMatrixPrintHtml';
 import { exportLockersMatrixCsv, exportLockersMatrixExcel } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/adminLockersMatrixSpreadsheet';
 import { resolveAdminLockersMatrixErrorMessage } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/resolveAdminLockersMatrixErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { Search, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -34,7 +34,7 @@ export function AdminLockersLockerMatrixPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { allocateLocker, vacateLocker, setMaintenanceStatus, createLocker, bulkCreateLockers, savePolicy, isCreatingLocker, isBulkGeneratingLockers } = useAdminLockersMatrixMutations();
+  const { allocateLocker, vacateLocker, setMaintenanceStatus, deleteLocker, createLocker, bulkCreateLockers, savePolicy, isCreatingLocker, isBulkGeneratingLockers } = useAdminLockersMatrixMutations();
 
   const { branches, selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
   const [activeBranchFilter, setActiveBranchFilter] = useState('All Branches');
@@ -99,12 +99,12 @@ export function AdminLockersLockerMatrixPage() {
 
   const visibleLockers = useMemo(() => {
     return lockers.filter((locker) => {
-      if (activeBranchFilter !== 'All Branches') {
-        const lBranch = (locker.branchName || '').toLowerCase();
-        const bTarget = activeBranchFilter.toLowerCase();
-        if (!lBranch || (!lBranch.includes(bTarget) && !bTarget.includes(lBranch))) return false;
-      } else if (!isAllBranches && selectedBranch && locker.branchId && locker.branchId !== selectedBranchId) {
-        return false;
+      if (!isAllBranches && selectedBranch) {
+        if (locker.branchId) {
+          if (locker.branchId !== selectedBranchId) return false;
+        } else if ((locker.branchName || '').trim().toLowerCase() !== selectedBranch.name.trim().toLowerCase()) {
+          return false;
+        }
       }
       if (statusFilter !== 'all' && locker.status !== statusFilter) return false;
       if (searchQuery.trim()) {
@@ -127,7 +127,7 @@ export function AdminLockersLockerMatrixPage() {
     unknown: visibleLockers.filter((l) => l.status === 'unknown').length,
   }), [visibleLockers]);
 
-  const handleAllocate = (allocData: { student: string; smartId?: string; phone?: string; shift?: string; expiry?: string; fee?: number }) => {
+  const handleAllocate = (allocData: { allottedMemberId?: string; student: string; smartId?: string; expiry?: string }) => {
     if (!selectedLocker) return;
     allocateLocker(selectedLocker, allocData, () => setSelectedLocker(null));
   };
@@ -240,6 +240,7 @@ export function AdminLockersLockerMatrixPage() {
         onAllocate={handleAllocate}
         onVacate={handleVacate}
         onSetMaintenance={handleSetMaintenance}
+        onDelete={() => { if (selectedLocker) deleteLocker(selectedLocker, () => setSelectedLocker(null)); }}
       />
 
       <div className="rounded-xl border border-border bg-card p-4">
@@ -272,7 +273,7 @@ export function AdminLockersLockerMatrixPage() {
         onClose={() => setIsBulkOpen(false)}
         branches={branches}
         defaultBranchId={selectedBranchId}
-        existingLockerCodes={lockers.map((l) => l.id)}
+        existingLockerCodes={visibleLockers.map((l) => l.id)}
         isSubmitting={isBulkGeneratingLockers}
         onGenerate={(payload) => {
           bulkCreateLockers(payload, () => setIsBulkOpen(false));

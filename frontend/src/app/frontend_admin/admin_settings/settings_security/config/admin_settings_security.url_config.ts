@@ -13,4 +13,8 @@ export const ADMIN_SETTINGS_SECURITY_API = {
   USERS: '/api/v1/admin/settings/security/users',
   UPDATE_USER_STATUS: (userId: string) => `/api/v1/admin/settings/security/users/${encodeURIComponent(userId)}/status`,
   EVENTS: '/api/v1/admin/settings/security/events',
+  MFA_STATUS: '/api/v1/admin/settings/security/mfa/status',
+  MFA_SETUP: '/api/v1/admin/settings/security/mfa/setup',
+  MFA_VERIFY: '/api/v1/admin/settings/security/mfa/verify',
+  MFA_DISABLE: '/api/v1/admin/settings/security/mfa/disable',
 } as const;

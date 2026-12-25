@@ -12,7 +12,10 @@ import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthor
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { ADMIN_SETTINGS_SUPPORT_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-constants/admin-settings-support.constants.js';
-import { AdminSettingsSupportCreateTicketDto } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-dto/admin-settings-support.dto.js';
+import {
+  AdminSettingsSupportCreateTicketDto,
+  AdminSettingsSupportReplyDto,
+} from '@/backend-admin/admin-modules/admin-settings/settings-support/support-dto/admin-settings-support.dto.js';
 import {
   MAX_ADMIN_SUPPORT_ATTACHMENT_BYTES,
   type UploadedAdminSupportFileLike,
@@ -44,7 +47,7 @@ export class AdminSettingsSupportCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
   @ApiOperation({ summary: 'Create a support ticket for HQ escalation' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header; must match authenticated JWT libraryId if provided' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Support ticket created successfully' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid support ticket payload' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
@@ -62,6 +65,29 @@ export class AdminSettingsSupportCommandController {
       actorId: req?.user?.actorId ?? req?.user?.sub,
       actorRole: req?.user?.role ?? req?.user?.roles?.[0] ?? AdminRole.ADMIN,
     });
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post(':id/reply')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiOperation({ summary: 'Append an admin reply to an existing support ticket thread' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Reply appended and mirrored to HQ inbox' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid reply payload' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Support ticket not found' })
+  replyToTicket(
+    @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: AdminSettingsSupportReplyDto,
+    @Req() req?: AuthenticatedSupportRequest,
+  ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
+    return this.service.replyToTicket(libraryId, id, body, {
+      actorId: req?.user?.actorId ?? req?.user?.sub,
+      actorRole: req?.user?.role ?? req?.user?.roles?.[0] ?? AdminRole.ADMIN,
+    }, tenantContext?.branchId);
   }
 
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_ADMIN_SUPPORT_ATTACHMENT_BYTES } }))

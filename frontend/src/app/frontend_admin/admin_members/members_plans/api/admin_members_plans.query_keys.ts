@@ -38,4 +38,6 @@ export const ADMIN_PLANS_QUERY_KEYS = {
     [...ADMIN_PLANS_QUERY_KEYS.details(), normalizeScope(scope), resourceId] as const,
   pricingRules: (scope?: AdminMembersPlansQueryScope) =>
     [...ADMIN_PLANS_QUERY_KEYS.all, 'pricing-rules', normalizeScope(scope)] as const,
+  kpis: (scope?: AdminMembersPlansQueryScope) =>
+    [...ADMIN_PLANS_QUERY_KEYS.all, 'kpis', normalizeScope(scope)] as const,
 } as const;

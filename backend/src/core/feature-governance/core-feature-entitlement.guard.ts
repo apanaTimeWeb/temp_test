@@ -10,6 +10,8 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { InjectDataSource } from '@nestjs/typeorm';
+import type { DataSource } from 'typeorm';
 
 import { uuid } from '@/core/database/database-policy.js';
 import {
@@ -24,6 +26,34 @@ interface TenantScopedRequest {
     readonly libraryId?: unknown;
     readonly branchId?: unknown;
   };
+  readonly query?: Record<string, unknown>;
+  readonly params?: Record<string, unknown>;
+  readonly body?: Record<string, unknown>;
+}
+
+interface EffectiveBranchResolution {
+  readonly branchId: string | null;
+  readonly fromRequest: boolean;
+  readonly invalid: boolean;
+}
+
+function readTrimmedString(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+function resolveEffectiveBranchId(request: TenantScopedRequest): EffectiveBranchResolution {
+  const jwtBranch = request?.tenantContext?.branchId;
+  // Branch-pinned tokens NEVER escape their JWT branchId (Rule 0G).
+  if (uuid(jwtBranch)) return { branchId: jwtBranch, fromRequest: false, invalid: false };
+  const candidate =
+    readTrimmedString(request?.params?.branchId) ??
+    readTrimmedString(request?.query?.branchId) ??
+    readTrimmedString(request?.body?.branchId);
+  if (!candidate) return { branchId: null, fromRequest: false, invalid: false };
+  if (!uuid(candidate)) return { branchId: null, fromRequest: true, invalid: true };
+  return { branchId: candidate, fromRequest: true, invalid: false };
 }
 
 function readRequiredFeature(
@@ -46,7 +76,26 @@ export class CoreFeatureEntitlementGuard implements CanActivate {
   constructor(
     @Optional() private readonly reflector?: Reflector,
     @Optional() @Inject(CoreFeatureEntitlementService) private readonly entitlements?: CoreFeatureEntitlementService,
+    @Optional() @InjectDataSource() private readonly dataSource?: DataSource,
   ) {}
+
+  private async assertBranchBelongsToLibrary(
+    dataSource: DataSource,
+    branchId: string,
+    libraryId: string,
+  ): Promise<void> {
+    const rows = (await dataSource.query(
+      `SELECT 1 FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [branchId, libraryId],
+    )) as Array<Record<string, unknown>>;
+    if (!Array.isArray(rows) || rows.length === 0) {
+      throw new ForbiddenException({
+        errorCode: 'FEATURE.BRANCH_SCOPE.FORBIDDEN',
+        messageKey: 'feature.branch_scope.forbidden',
+        message: 'Requested branch does not belong to this library.',
+      });
+    }
+  }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const moduleId = readRequiredFeature(this.reflector, context);
@@ -83,8 +132,18 @@ export class CoreFeatureEntitlementGuard implements CanActivate {
       });
     }
 
-    const rawBranch = request?.tenantContext?.branchId;
-    const branchId = uuid(rawBranch) ? rawBranch : null;
+    const branchResult = resolveEffectiveBranchId(request);
+    if (branchResult.invalid) {
+      throw new ForbiddenException({
+        errorCode: 'FEATURE.BRANCH_SCOPE.INVALID',
+        messageKey: 'feature.branch_scope.invalid',
+        message: 'Requested branch identifier is invalid.',
+      });
+    }
+    const branchId = branchResult.branchId;
+    if (branchId && branchResult.fromRequest && this.dataSource?.isInitialized) {
+      await this.assertBranchBelongsToLibrary(this.dataSource, branchId, libraryId);
+    }
     const snapshot = await this.entitlements.getPortalSnapshot({
       libraryId,
       portal: entry.portal,

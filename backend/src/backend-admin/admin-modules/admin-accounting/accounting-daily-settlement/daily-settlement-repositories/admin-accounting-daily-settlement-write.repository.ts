@@ -6,11 +6,15 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 
 import { ADMIN_ACCOUNTING_SETTLEMENT_OUTBOX_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-constants/admin-accounting-daily-settlement.constants.js';
-import { AdminAccountingSettlementTransactionFailedException } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-exceptions/admin-accounting-daily-settlement.exceptions.js';
+import {
+  AdminAccountingSettlementConflictException,
+  AdminAccountingSettlementTransactionFailedException,
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-exceptions/admin-accounting-daily-settlement.exceptions.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import { mapSettlementRow } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-mappers/admin-accounting-daily-settlement-row.mapper.js';
+import { AdminDailySettlementStatus } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-record.entity.js';
 
 import type { EntityManager } from 'typeorm';
 import type { AdminAccountingDailySettlementDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-domain/admin-accounting-daily-settlement.domain.js';
@@ -42,15 +46,18 @@ const RETURNING_COLUMNS = `id::text AS id, library_id::text AS library_id, branc
 @Injectable()
 export class AdminAccountingDailySettlementWriteRepository {
   /**
-   * [Scope: TENANT_DB] Creates a daily cash settlement record and computes expected closing & difference server-side with BigInt precision.
+   * [Scope: TENANT_DB] Creates a daily cash settlement with server-side BigInt math and auto-flags discrepancy when difference !== 0n.
    */
   async createSettlement(
     manager: EntityManager,
     input: CreateSettlementInput,
   ): Promise<AdminAccountingDailySettlementDomain> {
-    const expectedClosing =
-      BigInt(input.openingCashMinor) + BigInt(input.cashCollectedMinor) - BigInt(input.expensesPaidMinor);
+    await manager.query(`SELECT pg_advisory_xact_lock(hashtext($1 || ':' || $2 || ':' || $3 || ':' || LOWER($4)))`, [input.libraryId, input.branchId, input.settlementDate, input.shiftName]);
+    const dup = (await manager.query(`SELECT id::text AS id FROM public.admin_daily_settlements WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date AND LOWER(shift_name) = LOWER($4) AND deleted_at IS NULL LIMIT 1`, [input.libraryId, input.branchId, input.settlementDate, input.shiftName])) as Array<{ id: string }>;
+    if (dup[0]) throw new AdminAccountingSettlementConflictException();
+    const expectedClosing = BigInt(input.openingCashMinor) + BigInt(input.cashCollectedMinor) - BigInt(input.expensesPaidMinor);
     const difference = BigInt(input.actualHandoverCashMinor) - expectedClosing;
+    const status = difference === 0n ? AdminDailySettlementStatus.PENDING_APPROVAL : AdminDailySettlementStatus.DISCREPANCY_FLAGGED;
     const rows = extractReturningRows<SettlementRow>(
       await manager.query(
         `INSERT INTO public.admin_daily_settlements
@@ -60,27 +67,14 @@ export class AdminAccountingDailySettlementWriteRepository {
            manager_notes, status, revision)
          VALUES ($1::uuid, $2::uuid, $3::uuid, $4::date, $5, $6::uuid, $7, $8::bigint,
                  $9::bigint, $10::bigint, $11::bigint, $12::bigint,
-                 $13::bigint, $14::bigint, $15, $16, $17, $18, 'PENDING_APPROVAL', 0)
+                 $13::bigint, $14::bigint, $15, $16, $17, $18, $19, 0)
          RETURNING ${RETURNING_COLUMNS}`,
         [
-          randomUUID(),
-          input.libraryId,
-          input.branchId,
-          input.settlementDate,
-          input.shiftName,
-          input.managerId,
-          input.managerName,
-          String(input.openingCashMinor),
-          String(input.cashCollectedMinor),
-          String(input.upiCollectedMinor),
-          String(input.expensesPaidMinor),
-          String(expectedClosing),
-          String(input.actualHandoverCashMinor),
-          String(difference),
-          input.currency,
-          input.bankDepositSlipUrl,
-          input.bankReferenceNumber,
-          input.managerNotes,
+          randomUUID(), input.libraryId, input.branchId, input.settlementDate, input.shiftName,
+          input.managerId, input.managerName, String(input.openingCashMinor),
+          String(input.cashCollectedMinor), String(input.upiCollectedMinor), String(input.expensesPaidMinor),
+          String(expectedClosing), String(input.actualHandoverCashMinor), String(difference),
+          input.currency, input.bankDepositSlipUrl, input.bankReferenceNumber, input.managerNotes, status,
         ],
       ),
     );
@@ -98,17 +92,17 @@ export class AdminAccountingDailySettlementWriteRepository {
     input: VerifySettlementInput,
     branchId?: string,
   ): Promise<AdminAccountingDailySettlementDomain | null> {
-    const hasVerifiedCash = typeof input.verifiedCashAmount === 'number' && Number.isFinite(input.verifiedCashAmount);
-    const verifiedCashMinor = hasVerifiedCash ? Math.round(input.verifiedCashAmount!) : null;
+    const hasVerifiedCash = typeof input.verifiedCashAmount === 'number' && Number.isSafeInteger(input.verifiedCashAmount) && input.verifiedCashAmount >= 0;
+    const verifiedCashMinor = hasVerifiedCash ? input.verifiedCashAmount! : null;
     const rows = extractReturningRows<SettlementRow>(
       await manager.query(
         `UPDATE public.admin_daily_settlements
          SET status = $3,
              resolution_action = COALESCE($4, resolution_action),
              approved_by = $5,
-             approved_at = clock_timestamp(),
+             approved_at = CASE WHEN $3 = 'APPROVED' THEN clock_timestamp() ELSE approved_at END,
              admin_notes = COALESCE($6, admin_notes),
-             discrepancy_reason = COALESCE($8, discrepancy_reason),
+             discrepancy_reason = CASE WHEN $3 = 'APPROVED' THEN NULL ELSE COALESCE($8, discrepancy_reason) END,
              actual_handover_cash_minor = COALESCE($9::bigint, actual_handover_cash_minor),
              difference_minor = CASE
                WHEN $9::bigint IS NOT NULL THEN ($9::bigint - expected_closing_cash_minor)
@@ -135,7 +129,22 @@ export class AdminAccountingDailySettlementWriteRepository {
         ],
       ),
     );
-    return rows[0] ? mapSettlementRow(rows[0]) : null;
+    if (!rows[0]) return null;
+    const mapped = mapSettlementRow(rows[0]);
+    if (input.status === 'APPROVED') {
+      const diff = BigInt(rows[0].difference_minor);
+      if (diff !== 0n) {
+        const absMinor = (diff < 0n ? -diff : diff).toString();
+        const [debitAcc, creditAcc] = diff < 0n ? ['CASH_SHORTAGE_EXPENSE', 'CASH_RECEIPTS'] : ['CASH_RECEIPTS', 'CASH_OVERAGE_INCOME'];
+        await manager.query(
+          `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+           VALUES ($1::uuid, $2::uuid, $9::uuid, 'DAILY_SETTLEMENT', $10::uuid, $11::date, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+                  ($7::uuid, $2::uuid, $9::uuid, 'DAILY_SETTLEMENT', $10::uuid, $11::date, $3::uuid, $8, 'CREDIT', $5::bigint, $6)`,
+          [randomUUID(), libraryId, randomUUID(), debitAcc, absMinor, rows[0].currency, randomUUID(), creditAcc, mapped.branchId, mapped.id, mapped.settlementDate],
+        );
+      }
+    }
+    return mapped;
   }
 
   /**

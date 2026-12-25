@@ -20,7 +20,7 @@ This submodule owns the single canonical route `/admin/admin_dashboard/dashboard
 ## 2. Screen Inventory
 
 Canonical route entries:
-- `page.tsx` — thin route shell owning the `analytics` / `library` view toggle, library search, and metadata-only catalog CSV export (retains `AdminDashboardReportsLibraryView` export).
+- `page.tsx` — thin Server Component route entry rendering `AdminDashboardReportsAnalyticsPanel` (retains `AdminDashboardReportsLibraryView` type export).
 - `loading.tsx` — structural skeleton matching KPI, chart, and branch table layout.
 - `error.tsx` — localized route error boundary with Retry.
 - `not-found.tsx` — localized branded not-found view linking to `ADMIN_ROUTES.DASHBOARD_REPORTS`.
@@ -58,9 +58,9 @@ Executable business source files (15):
 
 ## 4. API Contract
 
-- Verified backend owner: `backend/src/modules/admin_dashboard/dashboard_reports/admin-dashboard-reports.controller.ts` (read-only).
+- Verified backend owner: `backend/src/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-controllers/admin-dashboard-reports-query.controller.ts` (read-only).
 - Endpoint: `GET /api/v1/admin/reports?branchId&range`
-- Guards: `JwtAuthGuard`, `RolesGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`.
+- Guards: `AdminCoreJwtAuthGuard`, `AdminCorePermissionsGuard`, `CoreFeatureEntitlementGuard` (`RequireFeature`).
 - Allowed `range` enum: `'thisMonth' | 'last3Months' | 'thisYear'`.
 - Client adapter: `api/admin_dashboard_reports.api.ts` calling `apiFetch` with `ADMIN_DASHBOARD_REPORTS_API.LIST` and preserving `errorCode`, `statusCode`, and `requestId` on failure envelopes.
 - Mapper: `utils/AdminDashboardReportsMapper.ts` validates integer minor units via `toSafeInt()`, normalizes currency codes, preserves `branchId`, and safely guards optional `netProfitMinor`.
@@ -132,7 +132,7 @@ Executable business source files (15):
 
 - PDF server export and Email report delivery have no backend endpoints yet; UI controls remain preserved and clearly indicate unavailability (`PDF_UNAVAILABLE_TITLE`, `EMAIL_UNAVAILABLE_TITLE`).
 - `ADMIN_DASHBOARD_REPORTS_HTTP_STATUS` now derives from `StatusCodes` (`http-status-codes`) and MSW mocks/scenarios use those constants instead of hardcoded HTTP numbers.
-- Live PostgreSQL `library_os_master` read-only check verified all 7/7 read tables (`libraries`, `branches`, `admin_shifts`, `admin_members`, `admin_seats`, `admin_payments`, `admin_expenses`).
+- Live PostgreSQL `library_os_master` read-only check verified read tables (`libraries`, `branches`, `admin_shifts`, `admin_members`, `admin_seats`, `admin_payments`, `admin_expenses`, `admin_refunds`).
 - Live server/browser/Playwright E2E — `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 19. Rule Compliance Checklist

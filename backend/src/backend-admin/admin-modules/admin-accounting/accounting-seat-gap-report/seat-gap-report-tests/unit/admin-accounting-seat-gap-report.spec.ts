@@ -81,11 +81,20 @@ describe('AdminAccountingSeatGapReport unit suite', () => {
     const c = calls[0];
     assert.ok(c?.sql.includes('WITH tenant_tz AS'));
     assert.ok(c?.sql.includes('currency_ref AS'));
+    assert.ok(c?.sql.includes('shist AS'));
+    assert.ok(c?.sql.includes('public.manager_seat_allocation_history'));
+    assert.ok(c?.sql.includes('s.last_maintenance_date'));
+    assert.ok(c?.sql.includes('s.created_at AT TIME ZONE tenant_tz.tz'));
+    assert.equal(c?.sql.includes('s.updated_at AT TIME ZONE tenant_tz.tz'), false);
     assert.ok(c?.sql.includes('$3::text'));
     assert.equal(c?.sql.includes("'INR'"), false);
     assert.ok(c?.sql.includes('s.status::text = ANY('));
     assert.ok(c?.sql.includes("ESCAPE '\\'"));
     assert.ok(c?.sql.includes('ORDER BY gap_days DESC, s.seat_code ASC, s.id ASC'));
+    assert.ok(c?.sql.includes('AND seat_id IS NOT NULL'));
+    assert.ok(c?.sql.includes('LEAST(lm.max_expiry_date::date, (NOW() AT TIME ZONE tenant_tz.tz)::date)'));
+    assert.ok(c?.sql.includes('LEAST(shist.max_released_date::date, (NOW() AT TIME ZONE tenant_tz.tz)::date)'));
+    assert.equal(c?.params?.filter((p) => p === BRANCH_ID).length, 1);
     assert.ok(c?.params?.includes('INR'));
     assert.ok(c?.params?.includes('morn\\% %'));
     assert.ok(c?.params?.includes('%Floor\\_1%'));
@@ -98,5 +107,27 @@ describe('AdminAccountingSeatGapReport unit suite', () => {
       () => new AdminAccountingSeatGapReportService({ isInitialized: true, manager: rawMgr } as unknown as DataSource, new AdminAccountingSeatGapReportRepository()).getSeatGapReport(LIBRARY_ID),
       (e: unknown) => e instanceof AdminAccountingSeatGapTransactionFailedException && !String(e.getResponse()).includes('secret-leak'),
     );
+  });
+
+  it('groups mixed-currency losses into totalsByCurrency (AD-U27-B05) and resolves week preset in tenant_tz (AD-U27-B14)', async () => {
+    const mixed = AdminAccountingSeatGapReportMapper.toDomain([
+      { seat_id: 's1', seat_code: 'A1', branch_id: BRANCH_ID, branch_name: 'Main', shift_id: null, shift_name: 'Morning', floor_label: 'F1', last_occupied_date: '2026-12-01', gap_days: 10, monthly_price_minor: '90000', seat_status: 'FREE', currency: 'INR' },
+      { seat_id: 's2', seat_code: 'A2', branch_id: BRANCH_ID, branch_name: 'Main', shift_id: null, shift_name: 'Morning', floor_label: 'F1', last_occupied_date: '2026-12-01', gap_days: 10, monthly_price_minor: '60000', seat_status: 'BROKEN', currency: 'USD' },
+    ]);
+    assert.equal(mixed.totalRevenueLossMinor, '30000');
+    assert.equal(mixed.totalsByCurrency?.length, 2);
+    assert.deepEqual(
+      mixed.totalsByCurrency,
+      [
+        { currency: 'INR', totalGapSeats: 1, vacantSeats: 1, maintenanceSeats: 0, totalRevenueLossMinor: '30000' },
+        { currency: 'USD', totalGapSeats: 1, vacantSeats: 0, maintenanceSeats: 1, totalRevenueLossMinor: '20000' },
+      ],
+    );
+
+    const calls: string[] = [];
+    const mgr = { query: async (sql: string) => { calls.push(sql); return []; } } as unknown as EntityManager;
+    const svc = new AdminAccountingSeatGapReportService({ isInitialized: true, manager: mgr } as unknown as DataSource, new AdminAccountingSeatGapReportRepository());
+    await svc.getSeatGapReport(LIBRARY_ID, BRANCH_ID, undefined, undefined, undefined, undefined, undefined, 'week');
+    assert.match(calls[0] ?? '', /date_trunc\('week', \(NOW\(\) AT TIME ZONE tenant_tz\.tz\)::date::timestamp\)::date/);
   });
 });

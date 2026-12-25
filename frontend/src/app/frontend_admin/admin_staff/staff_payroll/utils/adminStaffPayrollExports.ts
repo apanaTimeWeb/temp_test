@@ -51,35 +51,42 @@ export function exportStaffPayrollCsv(records: readonly StaffSalaryRecord[], sel
   toast.success(`Exported ${records.length} payroll records to CSV`, { id: 'admin-staff-payroll-csv' });
 }
 
-export function exportStaffPayrollExcel(records: readonly StaffSalaryRecord[], selectedMonth: string): void {
+function resolvePayrollLocale(locale?: string): string {
+  if (locale === 'hi') return 'hi-IN';
+  if (locale === 'en') return 'en-IN';
+  if (locale) return locale;
+  return typeof document !== 'undefined' && document.documentElement.lang === 'hi' ? 'hi-IN' : 'en-IN';
+}
+
+export function exportStaffPayrollExcel(records: readonly StaffSalaryRecord[], selectedMonth: string, locale?: string): void {
   if (records.length === 0) {
     toast.info('No payroll records to export', { id: 'admin-staff-payroll-empty-excel' });
     return;
   }
-  const tableRows = records.map((r) => `
-    <tr>
-      <td style="padding:6px;border:1px solid #ccc;font-family:monospace;">${escapePayrollExcelCell(r.staffId)}</td>
-      <td style="padding:6px;border:1px solid #ccc;font-weight:bold;">${escapePayrollExcelCell(r.staffName)}</td>
-      <td style="padding:6px;border:1px solid #ccc;">${escapePayrollExcelCell(r.role)}</td>
-      <td style="padding:6px;border:1px solid #ccc;">${escapePayrollExcelCell(r.branchName)}</td>
-      <td style="padding:6px;border:1px solid #ccc;">${escapePayrollExcelCell(r.month)}</td>
-      <td style="padding:6px;border:1px solid #ccc;text-align:right;">₹${r.baseSalary.toLocaleString('en-IN')}</td>
-      <td style="padding:6px;border:1px solid #ccc;text-align:right;color:#059669;">+₹${r.allowances.toLocaleString('en-IN')}</td>
-      <td style="padding:6px;border:1px solid #ccc;text-align:right;color:#dc2626;">-₹${r.deductions.toLocaleString('en-IN')}</td>
-      <td style="padding:6px;border:1px solid #ccc;text-align:right;color:#d97706;">-₹${(r.advanceSalaryDeduction || 0).toLocaleString('en-IN')}</td>
-      <td style="padding:6px;border:1px solid #ccc;text-align:right;font-weight:bold;color:#047857;">₹${r.netPayable.toLocaleString('en-IN')}</td>
-      <td style="padding:6px;border:1px solid #ccc;font-weight:bold;">${escapePayrollExcelCell(r.status)}</td>
-      <td style="padding:6px;border:1px solid #ccc;">${escapePayrollExcelCell(r.bankDetails.bankName)}</td>
-      <td style="padding:6px;border:1px solid #ccc;font-family:monospace;">${escapePayrollExcelCell(r.bankDetails.accountNoMasked)}</td>
-      <td style="padding:6px;border:1px solid #ccc;font-family:monospace;">${escapePayrollExcelCell(r.bankDetails.ifsc)}</td>
-      <td style="padding:6px;border:1px solid #ccc;">${escapePayrollExcelCell(r.paymentMethod || '—')}</td>
-      <td style="padding:6px;border:1px solid #ccc;font-family:monospace;">${escapePayrollExcelCell(r.transactionRef || '—')}</td>
-      <td style="padding:6px;border:1px solid #ccc;">${escapePayrollExcelCell(r.disbursedAt || '—')}</td>
-    </tr>`).join('');
-
-  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta http-equiv="content-type" content="text/plain; charset=UTF-8"/><title>Staff Payroll & Bank Disbursement Register</title><style>table{border-collapse:collapse;width:100%;font-family:sans-serif;font-size:11px;}th{background-color:#0f172a;color:#ffffff;padding:8px;border:1px solid #334155;text-align:left;}td{padding:6px;border:1px solid #cbd5e1;}</style></head><body><h2>Smart Library Network · Staff Payroll Register</h2><p>Disbursement Period: ${escapePayrollExcelCell(selectedMonth)} | Total Records: ${records.length} | Generated: ${escapePayrollExcelCell(new Date().toLocaleString('en-IN'))}</p><table><thead><tr><th>Staff ID</th><th>Name</th><th>Role</th><th>Branch</th><th>Month</th><th>Base Salary</th><th>Allowances</th><th>Deductions</th><th>Advance Settled</th><th>Net Payable</th><th>Status</th><th>Bank Name</th><th>Account No</th><th>IFSC</th><th>Payment Method</th><th>UTR / Ref</th><th>Disbursed At</th></tr></thead><tbody>${tableRows}</tbody></table></body></html>`;
-  triggerDownload(new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }), `admin-staff-payroll-register-${selectedMonth || 'all'}.xls`);
-  toast.success(`Exported ${records.length} payroll records to Excel (.xls)`, { id: 'admin-staff-payroll-excel' });
+  const intlLocale = resolvePayrollLocale(locale);
+  const generatedAt = new Date().toLocaleString(intlLocale);
+  const headers = [
+    'Staff ID', 'Name', 'Role', 'Branch', 'Month',
+    'Base Salary (INR)', 'Allowances (INR)', 'Deductions (INR)', 'Advance Settled (INR)', 'Net Payable (INR)',
+    'Status', 'Bank Name', 'Account No', 'IFSC', 'Payment Method', 'UTR / Ref', 'Disbursed At',
+  ];
+  const rows = records.map((r) => [
+    escapePayrollCsvCell(r.staffId), escapePayrollCsvCell(r.staffName), escapePayrollCsvCell(r.role), escapePayrollCsvCell(r.branchName), escapePayrollCsvCell(r.month),
+    r.baseSalary, r.allowances, r.deductions, r.advanceSalaryDeduction || 0, r.netPayable,
+    escapePayrollCsvCell(r.status), escapePayrollCsvCell(r.bankDetails.bankName), escapePayrollCsvCell(r.bankDetails.accountNoMasked), escapePayrollCsvCell(r.bankDetails.ifsc),
+    escapePayrollCsvCell(r.paymentMethod || '—'), escapePayrollCsvCell(r.transactionRef || '—'),
+    escapePayrollCsvCell(r.disbursedAt && !Number.isNaN(Date.parse(r.disbursedAt)) ? new Date(r.disbursedAt).toLocaleString(intlLocale) : '—'),
+  ]);
+  const lines = [
+    escapePayrollCsvCell('Smart Library Network - Staff Payroll Register'),
+    `${escapePayrollCsvCell('Disbursement Period')},${escapePayrollCsvCell(selectedMonth || 'ALL')},${escapePayrollCsvCell('Generated')},${escapePayrollCsvCell(generatedAt)}`,
+    '',
+    headers.map(escapePayrollCsvCell).join(','),
+    ...rows.map((r) => r.join(',')),
+  ];
+  // Genuine UTF-8 BOM CSV avoids Excel fake-HTML-.xls format/security warnings without unapproved packages.
+  triggerDownload(new Blob([`\uFEFF${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8' }), `admin-staff-payroll-register-${selectedMonth || 'all'}-excel.csv`);
+  toast.success(`Exported ${records.length} payroll records as Excel-compatible CSV`, { id: 'admin-staff-payroll-excel' });
 }
 
 export function sharePayrollSlipWhatsApp(record: StaffSalaryRecord): void {
@@ -91,11 +98,15 @@ export function sharePayrollSlipWhatsApp(record: StaffSalaryRecord): void {
     `• Deductions: -₹${record.deductions.toLocaleString('en-IN')}\n` +
     (record.advanceSalaryDeduction > 0 ? `• Advance Settled: -₹${record.advanceSalaryDeduction.toLocaleString('en-IN')}\n` : '') +
     `---------------------------\n*Net Take-Home: ₹${record.netPayable.toLocaleString('en-IN')}*\n` +
-    `Status: ${record.status}\nBank: ${record.bankDetails.bankName} (${record.bankDetails.accountNoMasked})\n` +
-    (record.transactionRef ? `Ref / UTR: ${record.transactionRef}\n` : '') +
+    `Status: ${record.status}\n` +
+    `For bank transfer & UTR details, please check your salary slip in the portal.\n` +
     `---------------------------\nOfficial system generated salary slip from Smart Library Network Administration.`;
   if (typeof window !== 'undefined') {
     const popup = window.open(`https://wa.me/?text=${encodeURIComponent(slipText)}`, '_blank', 'noopener,noreferrer');
-    if (popup) popup.opener = null;
+    if (!popup) {
+      toast.error('Popup was blocked by the browser. Please allow popups to open WhatsApp.', { id: 'admin-staff-payroll-wa-blocked' });
+      return;
+    }
+    popup.opener = null;
   }
 }

@@ -9,7 +9,7 @@ import {
   createAdminEnquiriesAddEnquirySchema,
   type AddEnquiryFormData,
 } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
@@ -24,6 +24,7 @@ import { toast, Toaster } from '@/lib/toast';
 
 export function AdminEnquiriesAddPage() {
   const t = useTranslations('ADMIN_ENQUIRIES');
+  const tOr = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
   const formSchema = useMemo(() => createAdminEnquiriesAddEnquirySchema((key) => t(key)), [t]);
   const router = useRouter();
   const { branches, selectedBranch } = useAdminBranch();
@@ -147,9 +148,10 @@ export function AdminEnquiriesAddPage() {
                   {...nameRegistration}
                   ref={(node) => { nameRegistration.ref(node); firstFieldRef.current = node; }}
                   aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? 'enq-name-error' : undefined}
                   autoComplete="name"
                 />
-                {errors.name && <p className="text-sm text-danger-text" role="alert">{errors.name.message}</p>}
+                {errors.name && <p id="enq-name-error" className="text-sm text-danger-text" role="alert">{errors.name.message}</p>}
               </div>
 
               <div className="grid min-w-0 gap-1">
@@ -166,22 +168,23 @@ export function AdminEnquiriesAddPage() {
                     className={`min-h-11 w-full min-w-0 rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring${errors.phone ? ' border-danger-text' : ''}`}
                     {...register('phone', { onChange: (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); } })}
                     aria-invalid={Boolean(errors.phone)}
+                    aria-describedby={errors.phone ? 'enq-phone-error' : undefined}
                     autoComplete="tel"
                   />
                 </div>
-                {errors.phone && <p className="text-sm text-danger-text" role="alert">{errors.phone.message}</p>}
+                {errors.phone && <p id="enq-phone-error" className="text-sm text-danger-text" role="alert">{errors.phone.message}</p>}
               </div>
 
               <div className="grid min-w-0 gap-1">
-                <label className="text-sm font-medium text-text-primary">Target Branch</label>
-                <SearchableCombobox options={branchOptions} value={selectedPreferredBranch} onChange={(val) => setValue('preferredBranch', val, { shouldDirty: true })} placeholder="Select branch for enquiry..." searchPlaceholder="Search branches..." />
+                <label htmlFor="enq-target-branch" className="text-sm font-medium text-text-primary">{tOr('TARGET_BRANCH', 'Target Branch')}</label>
+                <SearchableCombobox id="enq-target-branch" options={branchOptions} value={selectedPreferredBranch} onChange={(val) => setValue('preferredBranch', val, { shouldDirty: true })} placeholder={tOr('SELECT_BRANCH_PLACEHOLDER', 'Select branch for enquiry...')} searchPlaceholder={tOr('SEARCH_BRANCHES_PLACEHOLDER', 'Search branches...')} />
               </div>
 
               <div className="grid min-w-0 gap-1">
-                <label className="text-sm font-medium text-text-primary">
+                <label htmlFor="enq-preferred-shift" className="text-sm font-medium text-text-primary">
                   {t('PREFERRED_SHIFT')} <span className="text-caption font-normal text-text-secondary">({t('OPTIONAL')})</span>
                 </label>
-                <SearchableCombobox options={shiftOptions} value={selectedPreferredShift} onChange={(val) => setValue('preferredShift', val, { shouldDirty: true })} placeholder={t('SELECT_SHIFT')} searchPlaceholder="Search shift options..." />
+                <SearchableCombobox id="enq-preferred-shift" options={shiftOptions} value={selectedPreferredShift} onChange={(val) => setValue('preferredShift', val, { shouldDirty: true })} placeholder={t('SELECT_SHIFT')} searchPlaceholder={tOr('SEARCH_SHIFTS_PLACEHOLDER', 'Search shift options...')} />
               </div>
 
               <div className="grid min-w-0 gap-1">
@@ -209,7 +212,7 @@ export function AdminEnquiriesAddPage() {
                   value={watch('handledBy') || ''}
                   onChange={(val) => setValue('handledBy', val, { shouldDirty: true, shouldValidate: true })}
                   placeholder={t('ASSIGN_STAFF')}
-                  searchPlaceholder="Search staff..."
+                  searchPlaceholder={tOr('SEARCH_STAFF_PLACEHOLDER', 'Search staff...')}
                   clearable={true}
                   countLabel="staff"
                 />

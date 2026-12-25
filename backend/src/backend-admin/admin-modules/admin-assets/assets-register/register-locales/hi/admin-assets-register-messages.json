@@ -1,9 +1,9 @@
 {
-  "ADMIN.ASSETS.LISTED": "Assets list successfully fetch ho gayi.",
-  "ADMIN.ASSETS.KPIS_RETRIEVED": "Asset KPI summary successfully fetch ho gaya.",
-  "ADMIN.ASSETS.RETRIEVED": "Asset details successfully fetch ho gayi.",
-  "ADMIN.ASSETS.CREATED": "Naya asset successfully register ho gaya.",
-  "ADMIN.ASSETS.UPDATED": "Asset details successfully update ho gayi.",
-  "ADMIN.ASSETS.AMC_UPDATED": "Asset AMC contract successfully update ho gaya.",
-  "ADMIN.ASSETS.DELETED": "Asset register se successfully remove ho gaya."
+  "ADMIN.ASSETS.LISTED": "संपत्ति सूची सफलतापूर्वक प्राप्त हुई।",
+  "ADMIN.ASSETS.KPIS_RETRIEVED": "संपत्ति प्रमुख संकेतक सारांश सफलतापूर्वक प्राप्त हुआ।",
+  "ADMIN.ASSETS.RETRIEVED": "संपत्ति विवरण सफलतापूर्वक प्राप्त हुआ।",
+  "ADMIN.ASSETS.CREATED": "नई संपत्ति सफलतापूर्वक पंजीकृत हुई।",
+  "ADMIN.ASSETS.UPDATED": "संपत्ति विवरण सफलतापूर्वक अपडेट हुआ।",
+  "ADMIN.ASSETS.AMC_UPDATED": "संपत्ति एएमसी अनुबंध सफलतापूर्वक अपडेट हुआ।",
+  "ADMIN.ASSETS.DELETED": "संपत्ति सफलतापूर्वक हटाई गई।"
 }

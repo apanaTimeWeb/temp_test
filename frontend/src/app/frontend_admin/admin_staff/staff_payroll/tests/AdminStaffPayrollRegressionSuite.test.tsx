@@ -2,7 +2,7 @@ import { AdminStaffPayrollPage } from '@/app/frontend_admin/admin_staff/staff_pa
 import { ADMIN_STAFF_PAYROLL_FIXTURES } from '@/app/frontend_admin/admin_staff/staff_payroll/mocks/fixtures/admin_staff_payroll.fixtures';
 import { AdminStaffPayrollHarness } from '@/app/frontend_admin/admin_staff/staff_payroll/tests/harness/AdminStaffPayrollHarness';
 import { normalizePayrollRecords } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollNormalizer';
-import { disburseAdminStaffPayroll } from '@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.api';
+import { disburseAdminStaffPayroll, updateAdminStaffPayrollStatus } from '@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.api';
 import { fireEvent,render,screen,waitFor } from '@testing-library/react';
 import { afterEach,describe,expect,it,vi } from 'vitest';
 
@@ -11,12 +11,22 @@ vi.mock('@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.
     success: true,
     message: 'OK',
     requestId: 'req-payroll-1',
-    data: ADMIN_STAFF_PAYROLL_FIXTURES.map((r) => ({ ...r, month: new Date().toISOString().slice(0, 7) })),
+    data: ADMIN_STAFF_PAYROLL_FIXTURES.map((r) => {
+      const now = new Date();
+      const localMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      return { ...r, month: localMonth };
+    }),
   })),
   disburseAdminStaffPayroll: vi.fn(async () => ({
     success: true,
     message: 'OK',
     requestId: 'req-payroll-2',
+    data: {},
+  })),
+  updateAdminStaffPayrollStatus: vi.fn(async () => ({
+    success: true,
+    message: 'OK',
+    requestId: 'req-payroll-3',
     data: {},
   })),
 }));
@@ -38,8 +48,8 @@ describe('AdminStaffPayrollRegressionSuite', () => {
     expect(screen.getAllByText('Disbursed').length).toBeGreaterThan(0);
     expect(screen.getByText('Pending')).toBeDefined();
 
-    expect(await screen.findByText('Vikramaditya Sharma')).toBeDefined();
-    expect(screen.getByText('Pooja Verma')).toBeDefined();
+    expect((await screen.findAllByText('Vikramaditya Sharma')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Pooja Verma').length).toBeGreaterThan(0);
   });
 
   it('filters payroll records when searching by name', async () => {
@@ -49,11 +59,11 @@ describe('AdminStaffPayrollRegressionSuite', () => {
       </AdminStaffPayrollHarness>
     );
 
-    await screen.findByText('Vikramaditya Sharma');
+    await screen.findAllByText('Vikramaditya Sharma');
     const searchInput = screen.getByPlaceholderText('Search by staff name, ID, or role...');
     fireEvent.change(searchInput, { target: { value: 'Pooja' } });
 
-    expect(screen.getByText('Pooja Verma')).toBeDefined();
+    expect(screen.getAllByText('Pooja Verma').length).toBeGreaterThan(0);
     expect(screen.queryByText('Vikramaditya Sharma')).toBeNull();
   });
 
@@ -64,7 +74,7 @@ describe('AdminStaffPayrollRegressionSuite', () => {
       </AdminStaffPayrollHarness>
     );
 
-    await screen.findByText('Pooja Verma');
+    await screen.findAllByText('Pooja Verma');
     const disburseButtons = screen.getAllByRole('button', { name: 'Disburse Salary' });
     const activeDisburseBtn = disburseButtons.find((btn) => !btn.hasAttribute('disabled'))!;
     fireEvent.click(activeDisburseBtn);
@@ -86,7 +96,7 @@ describe('AdminStaffPayrollRegressionSuite', () => {
       </AdminStaffPayrollHarness>
     );
 
-    await screen.findByText('Vikramaditya Sharma');
+    await screen.findAllByText('Vikramaditya Sharma');
     const slipButtons = screen.getAllByRole('button', { name: 'View Salary Slip' });
     fireEvent.click(slipButtons[0]);
 
@@ -142,7 +152,7 @@ describe('AdminStaffPayrollRegressionSuite', () => {
       </AdminStaffPayrollHarness>,
     );
 
-    await screen.findByText('Pooja Verma');
+    await screen.findAllByText('Pooja Verma');
 
     const bulkBtn = screen.getByTestId('admin-staff-payroll-bulk-disburse-btn');
     // Fixture has 3 PENDING (pay-002, pay-003, pay-005) and 1 ON_HOLD (pay-006)
@@ -155,7 +165,45 @@ describe('AdminStaffPayrollRegressionSuite', () => {
 
     const statusSelect = screen.getByLabelText('Filter Status');
     fireEvent.change(statusSelect, { target: { value: 'ON_HOLD' } });
-    expect(screen.getByText('Deepak Choudhary')).toBeDefined();
+    expect(screen.getAllByText('Deepak Choudhary').length).toBeGreaterThan(0);
     expect(screen.queryByText('Pooja Verma')).toBeNull();
+  });
+
+  it('toggles ON_HOLD / PENDING via updateAdminStaffPayrollStatus and keeps DISBURSED rows locked', async () => {
+    render(
+      <AdminStaffPayrollHarness>
+        <AdminStaffPayrollPage />
+      </AdminStaffPayrollHarness>,
+    );
+
+    await screen.findAllByText('Pooja Verma');
+
+    // DISBURSED row (pay-001) must have no Hold/Release button
+    expect(screen.queryByTestId('admin_staff_payroll-hold-pay-001')).toBeNull();
+    expect(screen.queryByTestId('admin_staff_payroll-m-hold-pay-001')).toBeNull();
+
+    // PENDING row (pay-002) triggers ON_HOLD
+    const holdBtn = screen.getByTestId('admin_staff_payroll-hold-pay-002');
+    expect(holdBtn.textContent).toContain('Hold');
+    fireEvent.click(holdBtn);
+    await waitFor(() => {
+      expect(updateAdminStaffPayrollStatus).toHaveBeenCalledWith(
+        'pay-002',
+        { status: 'ON_HOLD' },
+        expect.any(String),
+      );
+    });
+
+    // ON_HOLD row (pay-006) triggers PENDING (Release Hold)
+    const releaseBtn = screen.getByTestId('admin_staff_payroll-hold-pay-006');
+    expect(releaseBtn.textContent).toContain('Release');
+    fireEvent.click(releaseBtn);
+    await waitFor(() => {
+      expect(updateAdminStaffPayrollStatus).toHaveBeenCalledWith(
+        'pay-006',
+        { status: 'PENDING' },
+        expect.any(String),
+      );
+    });
   });
 });

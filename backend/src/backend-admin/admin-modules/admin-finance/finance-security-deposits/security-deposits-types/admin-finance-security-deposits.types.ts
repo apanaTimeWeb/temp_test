@@ -47,6 +47,7 @@ export interface DepositCreateInput {
   readonly collectedBy: string;
   readonly collectedDate: string;
   readonly seatCode: string | null;
+  readonly overrideReason?: string | null;
 }
 
 export interface DepositSettleInput {
@@ -54,6 +55,8 @@ export interface DepositSettleInput {
   readonly deductionAmountMinor: number;
   readonly deductionReason: string | null;
   readonly refundedDate: string | null;
+  readonly refundMode?: string | null;
+  readonly transactionRef?: string | null;
 }
 
 export interface DepositAuditLogInput {

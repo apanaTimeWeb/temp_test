@@ -1,12 +1,12 @@
 {
   "errors": {
     "admin_settings_branches": {
-      "validationFailed": "Branch settings request data invalid hai.",
-      "unauthorized": "Authenticated actor ID zaroori hai.",
-      "notFound": "Branch record nahi mila.",
-      "conflict": "Branch settings mein conflict hai.",
-      "databaseUnavailable": "Database abhi unavailable hai.",
-      "transactionFailed": "Branch settings transaction complete nahi ho saka."
+      "validationFailed": "Branch settings request data is invalid.",
+      "unauthorized": "Authenticated actor ID is required.",
+      "notFound": "Branch record not found.",
+      "conflict": "Conflict detected in branch settings.",
+      "databaseUnavailable": "Database is currently unavailable.",
+      "transactionFailed": "Branch settings transaction could not be completed."
     }
   }
 }

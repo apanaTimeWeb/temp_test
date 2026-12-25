@@ -61,6 +61,7 @@
     "REVENUE_TREND_TITLE": "Revenue trend — {range}",
     "SERIES_EXITED": "Students exited",
     "SERIES_EXPENSES": "Expenses",
+  "SERIES_REFUNDS": "Refunds",
     "SERIES_INCOME": "Income",
     "SERIES_JOINED": "Students joined",
     "SERIES_OCCUPANCY": "Occupancy (%)",
@@ -82,7 +83,8 @@
     "KPI_ACTIVE_STUDENTS": "Active students",
     "KPI_SUB_GROSS_FEES": "Gross fees collected",
     "KPI_SUB_RENT_UTILITIES_STAFF": "Rent + utilities + staff",
-    "KPI_SUB_REVENUE_MINUS_EXPENSES": "Revenue minus expenses",
+    "KPI_SUB_REVENUE_MINUS_EXPENSES": "Revenue minus expenses & refunds",
+  "KPI_REFUNDS_SUMMARY": "Processed non-deposit refunds deducted from Net Profit: {amount}",
     "KPI_SUB_CURRENTLY_ENROLLED": "Currently enrolled",
     "KPI_TREND_REVENUE": "12% vs last month",
     "KPI_TREND_EXPENSES": "4% vs last month",
@@ -136,6 +138,10 @@
     "NOT_FOUND_BACK_TO_REPORTS": "Back to reports",
     "ERRORS_NETWORK": "Network unavailable. Check your connection and try again.",
     "ERRORS_TIMEOUT": "The report request timed out. Please try again.",
-    "ERRORS_UNEXPECTED": "An unexpected error occurred while loading reports."
+    "ERRORS_UNEXPECTED": "An unexpected error occurred while loading reports.",
+    "CSV_COL_SECTION": "Section",
+    "CSV_COL_METRIC": "Metric",
+    "CSV_COL_VALUE": "Value",
+    "CSV_COL_UNIT": "Unit"
   }
 }

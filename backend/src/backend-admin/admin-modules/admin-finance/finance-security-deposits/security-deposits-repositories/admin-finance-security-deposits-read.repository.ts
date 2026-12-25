@@ -96,6 +96,23 @@ export async function checkMemberInBranch(
   return Boolean(rows[0]);
 }
 
+export async function findActiveHeldDeposit(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+  memberId: string,
+): Promise<{ id: string } | null> {
+  const rows = (await manager.query(
+    `SELECT id::text AS id
+       FROM public.admin_security_deposits
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+        AND status = 'HELD'::public.admin_security_deposits_status_enum AND deleted_at IS NULL
+      LIMIT 1 FOR UPDATE`,
+    [libraryId, branchId, memberId],
+  )) as Array<{ id: string }>;
+  return rows[0] ?? null;
+}
+
 export async function lockDepositForUpdate(
   manager: EntityManager,
   libraryId: string,

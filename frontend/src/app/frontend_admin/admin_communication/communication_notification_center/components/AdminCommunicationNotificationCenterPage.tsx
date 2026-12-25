@@ -17,7 +17,7 @@ import {
 import { AlertTriangle, Bell, CheckCheck, Loader2, RefreshCw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const VALID_CATEGORIES = new Set<AdminCommunicationNotificationCategory>(ADMIN_COMMUNICATION_NOTIFICATION_CATEGORIES.map((c) => c.id));
 const NOTIFICATION_PAGE_SIZE = 15;
@@ -29,11 +29,24 @@ export function AdminCommunicationNotificationCenterPage() {
   const searchParams = useSearchParams();
 
   const rawCat = searchParams.get('category') as AdminCommunicationNotificationCategory | null;
-  const [cat, setCat] = useState<AdminCommunicationNotificationCategory>(rawCat && VALID_CATEGORIES.has(rawCat) ? rawCat : 'All');
-  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') ?? '');
-  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
+  const urlCat: AdminCommunicationNotificationCategory = rawCat && VALID_CATEGORIES.has(rawCat) ? rawCat : 'All';
+  const urlQ = searchParams.get('q') ?? '';
+  const [cat, setCat] = useState<AdminCommunicationNotificationCategory>(urlCat);
+  const [searchQuery, setSearchQuery] = useState(urlQ);
+  const [debouncedSearch, setDebouncedSearch] = useState(urlQ);
   const [page, setPage] = useState(1);
   const [dismissTargetId, setDismissTargetId] = useState<string | null>(null);
+  const lastPushedUrlRef = useRef<string>(searchParams.toString());
+
+  useEffect(() => {
+    const curStr = searchParams.toString();
+    if (curStr === lastPushedUrlRef.current) return;
+    lastPushedUrlRef.current = curStr;
+    setCat(urlCat);
+    setSearchQuery(urlQ);
+    setDebouncedSearch(urlQ);
+    setPage(1);
+  }, [searchParams, urlCat, urlQ]);
 
   useEffect(() => { const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300); return () => clearTimeout(timer); }, [searchQuery]);
   useEffect(() => {
@@ -41,17 +54,21 @@ export function AdminCommunicationNotificationCenterPage() {
     if (cat !== 'All') next.set('category', cat); else next.delete('category');
     if (debouncedSearch.trim()) next.set('q', debouncedSearch.trim()); else next.delete('q');
     const nextStr = next.toString();
-    if (nextStr !== searchParams.toString()) router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
+    if (nextStr !== searchParams.toString()) {
+      lastPushedUrlRef.current = nextStr;
+      router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
+    }
   }, [cat, debouncedSearch, pathname, router, searchParams]);
 
-  const { notifs, isLoading, isError, errorMessage, isMarkingAll, isDismissing, refetch, selectedBranch, isAllBranches, markAllRead, toggleNotificationRead, dismissNotification } = useAdminCommunicationNotificationCenterData({ category: cat, search: debouncedSearch });
+  const { notifs, unreadCount: serverUnreadCount, isLoading, isFetching, isError, errorMessage, isMarkingAll, pendingMarkReadIds, isDismissing, refetch, selectedBranch, isAllBranches, markAllRead, toggleNotificationRead, dismissNotification } = useAdminCommunicationNotificationCenterData({ category: cat, search: debouncedSearch });
 
-  const branchFiltered = notifs.filter((n) => isAllBranches || !selectedBranch || (n.branchId ? n.branchId === selectedBranch.id : (!n.branch || n.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(n.branch.toLowerCase()))));
-  const filtered = filterAdminCommunicationNotifications(branchFiltered, cat).filter((n) => {
-    if (!debouncedSearch.trim()) return true;
-    const q = debouncedSearch.toLowerCase().trim();
-    return (n.titleText ?? (n.titleKey ? t(n.titleKey) : '')).toLowerCase().includes(q) || (n.descriptionText ?? (n.descriptionKey ? t(n.descriptionKey) : '')).toLowerCase().includes(q) || (n.branch || '').toLowerCase().includes(q) || n.category.toLowerCase().includes(q);
+  const branchFiltered = notifs.filter((n) => {
+    if (isAllBranches || !selectedBranch) return true;
+    if (n.branchId) return n.branchId === selectedBranch.id;
+    const bName = (n.branch ?? '').trim().toLowerCase();
+    return bName === 'all branches' || bName === selectedBranch.name.trim().toLowerCase();
   });
+  const filtered = filterAdminCommunicationNotifications(branchFiltered, cat);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / NOTIFICATION_PAGE_SIZE));
   useEffect(() => {
@@ -59,8 +76,8 @@ export function AdminCommunicationNotificationCenterPage() {
   }, [page, totalPages]);
 
   const paginated = filtered.slice((page - 1) * NOTIFICATION_PAGE_SIZE, page * NOTIFICATION_PAGE_SIZE);
-  const unread = countUnreadAdminCommunicationNotifications(branchFiltered);
-  const highPriorityCount = branchFiltered.filter((n) => n.priority === 'High').length;
+  const unread = serverUnreadCount ?? countUnreadAdminCommunicationNotifications(branchFiltered);
+  const highPriorityCount = branchFiltered.filter((n) => n.priority === 'High' || n.priority === 'Urgent').length;
   const getCategoryCount = (categoryId: AdminCommunicationNotificationCategory): number | null => {
     if (cat !== 'All' && cat !== categoryId) return null;
     if (categoryId === 'All') return branchFiltered.length;
@@ -121,12 +138,12 @@ export function AdminCommunicationNotificationCenterPage() {
           })}
         </div>
         <div className="relative min-w-60 max-w-xs self-stretch sm:self-auto">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={100} type="text" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }} placeholder={t('NOTIFICATION_SEARCH_PLACEHOLDER')} aria-label={t('NOTIFICATION_SEARCH_ARIA')} className="min-h-11 w-full pl-8 pr-3 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus shadow-card" />
+          <Search size={14} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
+          <input maxLength={120} type="text" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }} placeholder={t('NOTIFICATION_SEARCH_PLACEHOLDER')} aria-label={t('NOTIFICATION_SEARCH_ARIA')} className="min-h-11 w-full pl-8 pr-3 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus shadow-card" />
         </div>
       </div>
 
-      <div className="space-y-2.5">
+      <div className={`space-y-2.5 ${isFetching && notifs.length > 0 ? 'opacity-75 motion-safe:transition-opacity' : ''}`} aria-busy={isFetching}>
         {filtered.length === 0 ? (
           <div data-testid="admin_communication-page-state-003" className="flex flex-col items-center justify-center gap-3 p-12 text-center rounded-2xl border border-dashed border-border bg-card">
             <div data-testid="admin_communication-page-state-004" className="h-12 w-12 rounded-2xl bg-surface flex items-center justify-center text-2xl border border-border">🔔</div>
@@ -142,6 +159,7 @@ export function AdminCommunicationNotificationCenterPage() {
               <AdminCommunicationNotificationCard
                 key={n.id}
                 notification={n}
+                isMarking={pendingMarkReadIds.has(n.id)}
                 onMarkRead={(id) => void toggleNotificationRead(id)}
                 onDismiss={(id) => setDismissTargetId(id)}
               />
@@ -197,12 +215,8 @@ export function AdminCommunicationNotificationCenterPage() {
               disabled={isDismissing}
               onClick={async () => {
                 if (!dismissTargetId) return;
-                const idToDismiss = dismissTargetId;
-                try {
-                  await dismissNotification(idToDismiss);
-                } finally {
-                  setDismissTargetId(null);
-                }
+                const ok = await dismissNotification(dismissTargetId);
+                if (ok) setDismissTargetId(null);
               }}
               className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-danger bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer"
             >

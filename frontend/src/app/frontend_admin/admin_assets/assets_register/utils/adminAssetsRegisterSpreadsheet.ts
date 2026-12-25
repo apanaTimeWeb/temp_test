@@ -78,11 +78,13 @@ export function exportAdminAssetsCsv(filteredRecords: AdminAssetRecord[]): void 
   toast.success(`Exported ${filteredRecords.length} asset records to CSV`, { id: 'admin-assets-csv-export' });
 }
 
-export function exportAdminAssetsExcel(filteredRecords: AdminAssetRecord[]): void {
+export function exportAdminAssetsExcel(filteredRecords: AdminAssetRecord[], currency = 'INR', locale = 'en-IN'): void {
+  const resolvedCurrency = /^[A-Z]{3}$/.test(currency.trim().toUpperCase()) ? currency.trim().toUpperCase() : 'INR';
+  const fmt = (minor: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: resolvedCurrency, maximumFractionDigits: 2 }).format(minor / 100);
   const rows = filteredRecords.map((r) => [
     r.assetCode, r.name, r.category, r.branchName, r.locationWithinBranch, r.purchaseDate,
-    `₹${(r.purchaseCost / 100).toLocaleString('en-IN')}`,
-    `₹${(r.currentBookValue / 100).toLocaleString('en-IN')}`,
+    fmt(r.purchaseCost),
+    fmt(r.currentBookValue),
     r.status.replace(/_/g, ' '), r.warrantyExpiryDate, r.amcStatus.replace(/_/g, ' '),
     r.amcVendorName ?? 'None', r.amcExpiryDate ?? '-', r.serialNumber ?? '-',
   ]);

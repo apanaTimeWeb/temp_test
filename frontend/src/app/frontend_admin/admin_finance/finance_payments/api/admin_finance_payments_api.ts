@@ -7,8 +7,9 @@ import { displayValue } from '@/lib/display_value';
 const VALID_PAYMENT_MODES = new Set(['cash', 'upi', 'card', 'bank']);
 
 function toNonNegInt(value: unknown): number {
-  const n = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : 0;
-  return Number.isFinite(n) && n >= 0 ? Math.trunc(n) : 0;
+  const n = typeof value === 'number' ? value : typeof value === 'string' && /^\d+$/.test(value.trim()) ? Number(value.trim()) : NaN;
+  const trunc = Number.isFinite(n) && n >= 0 ? Math.trunc(n) : NaN;
+  return Number.isSafeInteger(trunc) ? trunc : 0;
 }
 
 function normalizePaymentsEnvelope(rawPayload: unknown): unknown {
@@ -29,7 +30,7 @@ function normalizePaymentsEnvelope(rawPayload: unknown): unknown {
       if (!item || typeof item !== 'object') return item;
       const r = item as Record<string, unknown>;
       const rawMode = typeof r.mode === 'string' ? r.mode.trim().toLowerCase() : '';
-      const resolvedName = r.studentName ?? r.memberName ?? r.memberId;
+      const resolvedName = r.studentName ?? r.memberName;
       return {
         ...r,
         date: r.date ?? r.paymentDate ?? '',
@@ -59,14 +60,23 @@ export interface FetchAdminFinancePaymentsParams {
 }
 
 export async function fetchAdminFinancePayments(params?: FetchAdminFinancePaymentsParams) {
-  const qs = new URLSearchParams({ limit: '100' });
-  if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') qs.set('branchId', params.branchId);
-  if (params?.status && params.status.trim().toLowerCase() !== 'all') qs.set('status', params.status.trim().toUpperCase());
-  if (params?.mode && params.mode.trim().toLowerCase() !== 'all') qs.set('mode', params.mode.trim().toUpperCase());
-  if (params?.search && params.search.trim()) qs.set('search', params.search.trim());
-  const url = `${ADMIN_FINANCE_PAYMENTS_API.LIST}?${qs.toString()}`;
-  const payload = await apiFetch<unknown>(url);
-  return parseApiResponseData(normalizePaymentsEnvelope(payload), AdminFinancePaymentsResponseSchema);
+  const fetchOne = async (page: number) => {
+    const qs = new URLSearchParams({ page: String(page), limit: '100' });
+    if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') qs.set('branchId', params.branchId);
+    if (params?.status && params.status.trim().toLowerCase() !== 'all') qs.set('status', params.status.trim().toUpperCase());
+    if (params?.mode && params.mode.trim().toLowerCase() !== 'all') qs.set('mode', params.mode.trim().toUpperCase());
+    if (params?.search && params.search.trim()) qs.set('search', params.search.trim());
+    const payload = await apiFetch<unknown>(`${ADMIN_FINANCE_PAYMENTS_API.LIST}?${qs.toString()}`);
+    const meta = payload && typeof payload === 'object' && 'meta' in payload ? (payload as { meta?: { total?: number; totalPages?: number } }).meta : undefined;
+    return { items: parseApiResponseData(normalizePaymentsEnvelope(payload), AdminFinancePaymentsResponseSchema), meta };
+  };
+  const first = await fetchOne(1);
+  const byId = new Map(first.items.map((r) => [String(r.id), r]));
+  const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / 100)) || 1));
+  for (let p = 2; p <= totalPages; p++) {
+    for (const r of (await fetchOne(p)).items) byId.set(String(r.id), r);
+  }
+  return Array.from(byId.values());
 }
 
 export interface AdminFineWaiverItem {
@@ -90,7 +100,57 @@ export async function fetchAdminFinesAndWaivers(branchId?: string): Promise<Admi
   const query = qs.toString();
   const url = `${ADMIN_FINANCE_PAYMENTS_API.FINES_WAIVERS}${query ? `?${query}` : ''}`;
   const payload = await apiFetch<unknown>(url);
-  const env = payload as { success?: boolean; data?: unknown };
+  const env = payload as { success?: boolean; data?: unknown; message?: string; errorCode?: string; statusCode?: number; requestId?: string };
+  if (env && env.success === false) {
+    throw new ApiResponseError(env.message?.trim() || 'Failed to load fines and waivers.', {
+      errorCode: env.errorCode,
+      statusCode: env.statusCode,
+      requestId: env.requestId,
+    });
+  }
   if (!env?.success || !Array.isArray(env.data)) return [];
   return env.data as AdminFineWaiverItem[];
+}
+
+export interface CreateAdminFinancePaymentPayload {
+  branchId: string;
+  memberId: string;
+  paymentDate: string;
+  amountMinor: number;
+  lateFeeMinor?: number;
+  currency?: string;
+  mode: 'CASH' | 'UPI' | 'CARD' | 'BANK';
+  txnId?: string;
+  remark?: string;
+}
+
+export async function createAdminFinancePayment(payload: CreateAdminFinancePaymentPayload, idempotencyKey: string) {
+  const res = await apiFetch<unknown>(ADMIN_FINANCE_PAYMENTS_API.LIST, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(payload),
+  });
+  if (!res.success || !res.data) {
+    throw new ApiResponseError((res as { message?: string }).message?.trim() || 'Failed to record payment.', {
+      errorCode: (res as { errorCode?: string }).errorCode,
+      statusCode: (res as { statusCode?: number }).statusCode,
+      requestId: (res as { requestId?: string }).requestId,
+    });
+  }
+  return res.data;
+}
+
+export async function reverseAdminFinancePayment(paymentId: string, idempotencyKey: string) {
+  const res = await apiFetch<unknown>(ADMIN_FINANCE_PAYMENTS_API.REVERSE(paymentId), {
+    method: 'PATCH',
+    idempotencyKey,
+  });
+  if (!res.success) {
+    throw new ApiResponseError((res as { message?: string }).message?.trim() || 'Failed to reverse payment.', {
+      errorCode: (res as { errorCode?: string }).errorCode,
+      statusCode: (res as { statusCode?: number }).statusCode,
+      requestId: (res as { requestId?: string }).requestId,
+    });
+  }
+  return res.data;
 }

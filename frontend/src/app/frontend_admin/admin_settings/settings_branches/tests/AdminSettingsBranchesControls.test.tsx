@@ -86,6 +86,8 @@ describe('Admin Settings Branches Controls', () => {
     expect(toggleBtn.textContent).toContain('Deactivate');
 
     fireEvent.click(toggleBtn);
+    const confirmBtn = await screen.findByTestId('admin-branch-confirm-deactivate-btn');
+    fireEvent.click(confirmBtn);
     await waitFor(() => {
       expect(toggleBtn.textContent).toContain('Activate');
     });

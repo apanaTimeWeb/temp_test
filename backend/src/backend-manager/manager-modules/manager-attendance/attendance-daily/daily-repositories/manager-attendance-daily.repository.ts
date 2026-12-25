@@ -11,7 +11,10 @@ import {
   ManagerAttendanceDbCheckInMethod,
   ManagerAttendanceDbStatus,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-constants/manager-attendance-daily.constants.js';
-import { ManagerAttendanceDailyNotFoundException } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-exceptions/manager-attendance-daily.exceptions.js';
+import {
+  ManagerAttendanceDailyConflictException,
+  ManagerAttendanceDailyNotFoundException,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-exceptions/manager-attendance-daily.exceptions.js';
 import { ManagerAttendanceDailyReadRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-repositories/manager-attendance-daily-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
@@ -40,17 +43,35 @@ export class ManagerAttendanceDailyRepository {
     branchId?: string,
   ): Promise<ManagerAttendanceDailyMarkOutcome> {
     const memberRows = (await manager.query(
-      `SELECT id::text AS id, branch_id::text AS branch_id, shift_id::text AS shift_id, seat_id::text AS seat_id
+      `SELECT id::text AS id, branch_id::text AS branch_id, shift_id::text AS shift_id, seat_id::text AS seat_id, status::text AS status, phone
          FROM public.admin_members
         WHERE library_id = $1::uuid AND id = $2::uuid
           AND ($3::uuid IS NULL OR branch_id = $3::uuid)
           AND deleted_at IS NULL
         FOR UPDATE`,
       [libraryId, dto.memberId, branchId ?? null],
-    )) as Array<{ id: string; branch_id: string; shift_id: string | null; seat_id: string | null }>;
+    )) as Array<{ id: string; branch_id: string; shift_id: string | null; seat_id: string | null; status?: string; phone?: string | null }>;
 
     const member = memberRows[0];
     if (!member) throw new ManagerAttendanceDailyNotFoundException('Member not found in tenant/branch scope.');
+    if (['PRESENT', 'LATE', 'CHECKED_IN', 'OVERSTAY'].includes(dto.status)) {
+      if ((member.status ?? '').toUpperCase() === 'BLOCKED') {
+        throw new ManagerAttendanceDailyConflictException('Blacklisted/blocked member cannot be checked in.');
+      }
+      const phoneDigits = String(member.phone ?? '').replace(/\D/g, '').slice(-10);
+      const banRows = (await manager.query(
+        `SELECT id::text AS id FROM public.admin_blacklist_entries
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'BLACKLISTED'
+            AND (ban_valid_until IS NULL OR ban_valid_until >= $4::date)
+            AND (ban_scope::text = 'NETWORK_WIDE' OR branch_id = $2::uuid)
+            AND (member_id = $3::uuid OR ($5::text <> '' AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\\D', '', 'g'), 10) = $5::text))
+          LIMIT 1`,
+        [libraryId, member.branch_id, member.id, targetDate, phoneDigits.length >= 7 ? phoneDigits : ''],
+      )) as Array<{ id: string }>;
+      if (banRows[0]) {
+        throw new ManagerAttendanceDailyConflictException('Blacklisted/blocked member cannot be checked in.');
+      }
+    }
 
     const existingRows = (await manager.query(
       `SELECT id::text AS id, status::text AS status, excused

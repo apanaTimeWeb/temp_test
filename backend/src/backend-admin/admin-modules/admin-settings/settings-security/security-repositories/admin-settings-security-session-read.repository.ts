@@ -40,6 +40,7 @@ export class AdminSettingsSecuritySessionReadRepository {
       AND EXISTS (
         SELECT 1 FROM public.role_user_assignments rua
         WHERE rua.user_id = u.id AND rua.library_id = $1::uuid AND rua.deleted_at IS NULL
+          AND (rua.expires_at IS NULL OR rua.expires_at > NOW())
       )`;
 
     const countRows = (await manager.query(
@@ -74,7 +75,7 @@ export class AdminSettingsSecuritySessionReadRepository {
     return { items: rows.map((r) => this.eventMapper.toSessionDomain(r, currentSessionId)), total };
   }
 
-  /** [Scope: MASTER_DB] Lists recent failed login attempts for users assigned to the tenant library. */
+  /** [Scope: MASTER_DB] Lists recent failed login attempts for this tenant (including tagged unknown-email attempts, zero cross-tenant leak). */
   async listFailedLogins(
     manager: EntityManager,
     libraryId: string,
@@ -82,15 +83,22 @@ export class AdminSettingsSecuritySessionReadRepository {
     offset = 0,
   ): Promise<{ items: AdminSettingsSecurityFailedLoginDomain[]; total: number }> {
     const scopeWhere = `LOWER(la.status) <> 'success'
-      AND EXISTS (
-        SELECT 1 FROM public.role_user_assignments rua
-        WHERE rua.user_id = u.id AND rua.library_id = $1::uuid AND rua.deleted_at IS NULL
+      AND (
+        la.library_id = $1::uuid
+        OR (
+          la.user_id IS NOT NULL
+          AND EXISTS (
+            SELECT 1 FROM public.role_user_assignments rua
+            WHERE rua.user_id = la.user_id AND rua.library_id = $1::uuid AND rua.deleted_at IS NULL
+              AND (rua.expires_at IS NULL OR rua.expires_at > NOW())
+          )
+        )
       )`;
 
     const countRows = (await manager.query(
       `SELECT COUNT(*)::int AS total
        FROM public.user_login_attempts la
-       INNER JOIN public.users u ON u.id = la.user_id AND u.deleted_at IS NULL
+       LEFT JOIN public.users u ON u.id = la.user_id AND u.deleted_at IS NULL
        WHERE ${scopeWhere}`,
       [libraryId],
     )) as Array<{ total: number }>;
@@ -98,10 +106,10 @@ export class AdminSettingsSecuritySessionReadRepository {
 
     const rows = (await manager.query(
       `SELECT la.id::text AS id, la.user_id::text AS user_id,
-              COALESCE(NULLIF(u.email, ''), u.display_name) AS account,
+              COALESCE(NULLIF(u.email, ''), u.display_name, la.attempted_email_masked, 'Unknown account') AS account,
               la.ip_address::text AS ip_address, la.device, la.browser, la.failure_reason, la.occurred_at
        FROM public.user_login_attempts la
-       INNER JOIN public.users u ON u.id = la.user_id AND u.deleted_at IS NULL
+       LEFT JOIN public.users u ON u.id = la.user_id AND u.deleted_at IS NULL
        WHERE ${scopeWhere}
        ORDER BY la.occurred_at DESC, la.id DESC
        LIMIT $2 OFFSET $3`,
@@ -122,6 +130,7 @@ export class AdminSettingsSecuritySessionReadRepository {
       AND EXISTS (
         SELECT 1 FROM public.role_user_assignments rua
         WHERE rua.user_id = u.id AND rua.library_id = $1::uuid AND rua.deleted_at IS NULL
+          AND (rua.expires_at IS NULL OR rua.expires_at > NOW())
       )`;
 
     const countRows = (await manager.query(

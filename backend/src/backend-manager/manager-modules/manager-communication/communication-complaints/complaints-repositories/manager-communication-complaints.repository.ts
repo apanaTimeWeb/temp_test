@@ -12,6 +12,7 @@ import {
   ManagerComplaintDbStatus,
 } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-constants/manager-communication-complaints.constants.js';
 import {
+  ManagerCommunicationComplaintsConflictException,
   ManagerCommunicationComplaintsForbiddenException,
   ManagerCommunicationComplaintsNotFoundException,
   ManagerCommunicationComplaintsValidationException,
@@ -106,7 +107,7 @@ export class ManagerCommunicationComplaintsRepository {
         $10, false, $11, $12, 0
       )`,
       [
-        id, libraryId, resolved.branchId, dto.memberId ?? null, isAnon, resolvedName,
+        id, libraryId, resolved.branchId, isAnon ? null : (dto.memberId ?? null), isAnon, resolvedName,
         dto.subject.trim().slice(0, 160), dto.description.trim(), dbPriority,
         dto.category?.trim() || MANAGER_COMPLAINTS_DEFAULT_CATEGORY, resolvedSeat, resolvedPhone,
       ],
@@ -130,36 +131,54 @@ export class ManagerCommunicationComplaintsRepository {
     scopedBranchId?: string,
   ): Promise<ManagerComplaintResolveOutcome> {
     const existingRows = (await manager.query(
-      `SELECT id::text AS id, branch_id::text AS branch_id, status::text AS status, anonymous
+      `SELECT id::text AS id, branch_id::text AS branch_id, status::text AS status, anonymous,
+              is_escalated_to_hq, resolved_by, resolved_date::text AS resolved_date, resolved_note
          FROM public.admin_complaints
         WHERE library_id = $1::uuid AND id = $2::uuid
           AND ($3::uuid IS NULL OR branch_id = $3::uuid)
           AND deleted_at IS NULL
         FOR UPDATE`,
       [libraryId, id, scopedBranchId ?? null],
-    )) as Array<{ id: string; branch_id: string; status: string; anonymous: boolean }>;
+    )) as Array<{
+      id: string; branch_id: string; status: string; anonymous: boolean;
+      is_escalated_to_hq?: boolean; resolved_by?: string | null; resolved_date?: string | null; resolved_note?: string | null;
+    }>;
 
     const existing = existingRows[0];
     if (!existing) throw new ManagerCommunicationComplaintsNotFoundException('Complaint not found in tenant/branch scope.');
 
     const dbStatus = dto.status === 'ESCALATED' ? ManagerComplaintDbStatus.IN_PROGRESS : dto.status;
+    if (existing.status === ManagerComplaintDbStatus.RESOLVED && dbStatus === ManagerComplaintDbStatus.RESOLVED) {
+      throw new ManagerCommunicationComplaintsConflictException('Complaint is already resolved; reopen it before modifying resolution.');
+    }
     const escalate = dto.status === 'ESCALATED' ? true : (dto.escalateToHq ?? null);
 
     await manager.query(
       `UPDATE public.admin_complaints
           SET status = $3::public.admin_complaints_status_enum,
-              resolved_note = COALESCE($4, resolved_note),
-              resolved_by = CASE WHEN $3::text = 'RESOLVED' THEN $7 ELSE resolved_by END,
-              resolved_date = CASE WHEN $3::text = 'RESOLVED' THEN $5::date ELSE resolved_date END,
+              resolved_note = CASE
+                WHEN $3::text = 'RESOLVED' THEN COALESCE($4, resolved_note)
+                WHEN $9::text = 'RESOLVED' THEN NULL
+                ELSE COALESCE($4, resolved_note)
+              END,
+              resolved_by = CASE WHEN $3::text = 'RESOLVED' THEN $7 ELSE NULL END,
+              resolved_date = CASE WHEN $3::text = 'RESOLVED' THEN $5::date ELSE NULL END,
               is_escalated_to_hq = COALESCE($6::boolean, is_escalated_to_hq),
               revision = revision + 1,
               updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $8::uuid AND deleted_at IS NULL`,
-      [libraryId, id, dbStatus, dto.resolvedNote?.trim() ?? null, businessDate, escalate, actorId.slice(0, 120), existing.branch_id],
+      [libraryId, id, dbStatus, dto.resolvedNote?.trim() ?? null, businessDate, escalate, actorId.slice(0, 120), existing.branch_id, existing.status],
     );
 
     const updated = await this.readRepository.findById(manager, libraryId, id, existing.branch_id);
     if (!updated) throw new ManagerCommunicationComplaintsNotFoundException('Updated complaint could not be reloaded.');
-    return { complaint: updated, previousStatus: existing.status };
+    return {
+      complaint: updated,
+      previousStatus: existing.status,
+      previousIsEscalatedToHq: Boolean(existing.is_escalated_to_hq),
+      previousResolvedBy: existing.resolved_by ?? null,
+      previousResolvedDate: existing.resolved_date ?? null,
+      previousResolvedNote: existing.resolved_note ?? null,
+    };
   }
 }

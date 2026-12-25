@@ -20,7 +20,7 @@ vi.mock('next-intl', () => ({
   },
 }));
 
-vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider', () => ({
+vi.mock('@/app/frontend_admin/lib/adminBranchContext', () => ({
   useAdminBranch: () => ({
     branches: [{ id: BRANCH_ID, name: 'Downtown Central', code: 'DT-01', status: 'Active', isMain: true }],
     selectedBranch: null,

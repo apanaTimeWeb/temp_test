@@ -1,8 +1,8 @@
 {
-  "errors.admin_finance_payments.unauthorized": "Payment record ya reverse karne ke liye login zaroori hai.",
-  "errors.admin_finance_payments.validationFailed": "Kripya payment ki jaankari check karke dobara try karein.",
-  "errors.admin_finance_payments.notFound": "Payment ya member nahi mila.",
-  "errors.admin_finance_payments.conflict": "Yeh payment request maujooda receipt ya payment status se takra rahi hai.",
-  "errors.admin_finance_payments.databaseUnavailable": "Payments service abhi uplabdh nahi hai.",
-  "errors.admin_finance_payments.transactionFailed": "Payment request poori nahi ho saki. Kripya dobara try karein."
+  "errors.admin_finance_payments.unauthorized": "भुगतान दर्ज करने या उलटने के लिए प्रमाणीकरण आवश्यक है।",
+  "errors.admin_finance_payments.validationFailed": "कृपया भुगतान विवरण जाँचकर पुनः प्रयास करें।",
+  "errors.admin_finance_payments.notFound": "भुगतान या सदस्य नहीं मिला।",
+  "errors.admin_finance_payments.conflict": "यह भुगतान अनुरोध वर्तमान रसीद या भुगतान स्थिति के साथ विरोधाभासी है।",
+  "errors.admin_finance_payments.databaseUnavailable": "भुगतान सेवा अस्थायी रूप से अनुपलब्ध है।",
+  "errors.admin_finance_payments.transactionFailed": "भुगतान अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
 }

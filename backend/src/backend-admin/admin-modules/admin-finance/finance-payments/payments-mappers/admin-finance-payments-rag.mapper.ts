@@ -10,28 +10,12 @@ export interface AdminFinancePaymentsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email',
-  'studentName',
-  'studentEmail',
-  'phone',
-  'studentPhone',
-  'mobile',
-  'contact',
-  'smartId',
-  'memberCode',
-  'receivedBy',
-  'password',
-  'passwordHash',
-  'token',
-  'secret',
-  'apiKey',
-  'otp',
-  'aadhaar',
-  'pan',
-  'address',
-  'bankAccount',
-  'upiId',
-  'cardNumber',
+  'email', 'studentName', 'studentEmail', 'phone', 'studentPhone', 'mobile', 'contact',
+  'smartId', 'memberCode', 'receivedBy',
+  'libraryId', 'library_id', 'branchId', 'branch_id', 'tenantId', 'tenant_id',
+  'memberId', 'member_id', 'planId', 'transactionRef', 'utr', 'notes', 'remarks',
+  'password', 'passwordHash', 'token', 'secret', 'apiKey', 'otp', 'aadhaar', 'pan',
+  'address', 'bankAccount', 'upiId', 'cardNumber',
 ]);
 
 export function mapAdminFinancePaymentsToRag(item: unknown, index = 0): AdminFinancePaymentsRagDocument {

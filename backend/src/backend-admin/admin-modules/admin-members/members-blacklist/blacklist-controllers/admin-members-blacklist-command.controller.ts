@@ -29,7 +29,7 @@ export class AdminMembersBlacklistCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Blacklist entry created' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid payload' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
@@ -50,7 +50,7 @@ export class AdminMembersBlacklistCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Blacklist ban revoked' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid payload or UUID' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })

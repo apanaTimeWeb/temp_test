@@ -13,6 +13,8 @@ export interface AdminCommunicationWhatsappTemplateDomain {
   readonly body: string;
   readonly triggerEvent: string | null;
   readonly dispatchMode: AdminWhatsappDispatchModeType;
+  readonly placeholders?: readonly string[];
+  readonly revision?: number;
   readonly createdAt: string;
   readonly updatedAt: string;
 }

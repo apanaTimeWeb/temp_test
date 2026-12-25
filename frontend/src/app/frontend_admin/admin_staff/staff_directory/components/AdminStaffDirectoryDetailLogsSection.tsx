@@ -79,6 +79,11 @@ export default function AdminStaffDirectoryDetailLogsSection({ model }: AdminSta
             <div className="flex items-start gap-3"><Mail size={18} /><div><dt className="text-sm text-text-secondary">{t('PROFILE_EMAIL')}</dt><dd>{manager.email}</dd></div></div>
             <div className="flex items-start gap-3"><Phone size={18} /><div><dt className="text-sm text-text-secondary">{t('PROFILE_PHONE')}</dt><dd>{manager.phone}</dd></div></div>
             <div className="flex items-start gap-3"><Clock3 size={18} /><div><dt className="text-sm text-text-secondary">{t('PROFILE_LAST_ACTIVE')}</dt><dd>{getAdminStaffDirectoryLastActiveLabel(manager.lastActive, t)}</dd></div></div>
+            {manager.staffCode && <div className="flex items-start gap-3"><UserRound size={18} aria-hidden="true" /><div><dt className="text-sm text-text-secondary">{t('PROFILE_STAFF_CODE')}</dt><dd className="font-mono text-text-primary">{manager.staffCode}</dd></div></div>}
+            {manager.baseSalaryMinor && <div className="flex items-start gap-3"><Building2 size={18} aria-hidden="true" /><div><dt className="text-sm text-text-secondary">{t('PROFILE_COMPENSATION')}</dt><dd className="font-mono text-text-primary">{manager.currency ?? 'INR'} {manager.baseSalaryMinor}</dd></div></div>}
+            {manager.bankDetails && (manager.bankDetails.bankName || manager.bankDetails.accountNoMasked || manager.bankDetails.ifsc) && (
+              <div className="flex items-start gap-3"><Building2 size={18} aria-hidden="true" /><div><dt className="text-sm text-text-secondary">{t('PROFILE_BANK_DETAILS')}</dt><dd className="font-mono text-text-primary">{[manager.bankDetails.bankName, manager.bankDetails.accountNoMasked, manager.bankDetails.ifsc].filter(Boolean).join(' · ')}</dd></div></div>
+            )}
           </dl>
         </section>
       )}

@@ -11,6 +11,7 @@ import { RequireFeature } from '@/core/feature-governance/core-require-feature.d
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
+import { SkipIdempotencyPayloadStorage } from '@/backend-admin/admin-core/admin-decorators/admin-skip-idempotency-payload-storage.decorator.js';
 
 import { ADMIN_STAFF_DIRECTORY_RATE_TIER } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
 import { AdminStaffDirectoryCreateDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory.dto.js';
@@ -26,6 +27,9 @@ import type { AdminStaffDirectoryDomain } from '@/backend-admin/admin-modules/ad
 import type { AdminStaffDirectoryActor } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-types/admin-staff-directory.types.js';
 
 interface AuthenticatedDirectoryRequest {
+  readonly ip?: string;
+  readonly headers?: Record<string, string | string[] | undefined>;
+  readonly socket?: { readonly remoteAddress?: string };
   readonly user?: {
     readonly actorId?: string;
     readonly userId?: string;
@@ -37,9 +41,12 @@ interface AuthenticatedDirectoryRequest {
 }
 
 function extractActor(req?: AuthenticatedDirectoryRequest): AdminStaffDirectoryActor {
+  const fwd = req?.headers?.['x-forwarded-for'];
+  const rawIp = typeof fwd === 'string' ? fwd : Array.isArray(fwd) ? fwd[0] : (req?.ip ?? req?.socket?.remoteAddress ?? null);
   return {
     actorId: req?.user?.actorId ?? req?.user?.userId ?? req?.user?.sub ?? req?.user?.id,
     actorRole: req?.user?.role ?? req?.user?.roles?.[0] ?? AdminRole.ADMIN,
+    ipAddress: rawIp,
   };
 }
 
@@ -49,11 +56,12 @@ function extractActor(req?: AuthenticatedDirectoryRequest): AdminStaffDirectoryA
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
 @Controller(['api/v1/admin/staff_users', 'api/v1/admin/staff'])
 export class AdminStaffDirectoryCommandController {
-  constructor(private readonly service: AdminStaffDirectoryService) {}
+  constructor(private readonly service: AdminStaffDirectoryService) { }
 
   @UseInterceptors(IdempotencyInterceptor)
+  @SkipIdempotencyPayloadStorage()
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
@@ -67,7 +75,7 @@ export class AdminStaffDirectoryCommandController {
     @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminStaffDirectoryCreateDto,
     @Req() req?: AuthenticatedDirectoryRequest,
-  ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
+  ): Promise<ApiSuccess<AdminStaffDirectoryDomain & { temporaryPassword?: string; mustChangePassword?: boolean }>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
     return this.service.createStaff(libraryId, payload, extractActor(req));
@@ -75,7 +83,7 @@ export class AdminStaffDirectoryCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
@@ -99,7 +107,7 @@ export class AdminStaffDirectoryCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @Delete('sessions/:sessionId')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
@@ -118,8 +126,9 @@ export class AdminStaffDirectoryCommandController {
   }
 
   @UseInterceptors(IdempotencyInterceptor)
+  @SkipIdempotencyPayloadStorage()
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @Post(':id/reset-password')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
@@ -140,7 +149,7 @@ export class AdminStaffDirectoryCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)

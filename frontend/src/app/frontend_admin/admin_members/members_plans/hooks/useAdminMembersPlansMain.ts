@@ -7,12 +7,13 @@ import {
   createAdminPlan,
   deleteAdminPlan,
   fetchAdminPlans,
+  fetchAdminPlansKpis,
   fetchAdminPricingRules,
   saveAdminPricingRules,
   updateAdminPlan,
 } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans_api';
 import type { LibraryPricingConfig } from '@/app/frontend_admin/admin_members/members_plans/types/AdminMembersPlansComponentTypes';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { createIdempotencyKey } from '@/app/frontend_admin/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -50,11 +51,30 @@ export function useAdminPlans(enabled = true) {
   });
 }
 
+export function useAdminPlansKpis(enabled = true) {
+  const { scope, isSameScope } = usePlansTenantScope();
+  const { selectedBranchId } = useAdminBranch();
+  return useQuery({
+    queryKey: ADMIN_PLANS_QUERY_KEYS.kpis(scope),
+    queryFn: () => fetchAdminPlansKpis(selectedBranchId),
+    placeholderData: (previousData) => (isSameScope ? previousData : undefined),
+    retry: false,
+    enabled,
+  });
+}
+
 export function useAdminPlansMutations() {
   const queryClient = useQueryClient();
   const createKeyRef = useRef<{ sig: string; key: string } | null>(null);
   const updateKeyRef = useRef<{ sig: string; key: string } | null>(null);
   const deleteKeyRef = useRef<{ id: string; key: string } | null>(null);
+
+  const invalidatePlansAndPeers = () => {
+    void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.all });
+    void queryClient.invalidateQueries({ queryKey: ['admin_members_directory'] });
+    void queryClient.invalidateQueries({ queryKey: ['admin_seat_matrix'] });
+    void queryClient.invalidateQueries({ queryKey: ['admin_dashboard_overview'] });
+  };
 
   const createMutation = useMutation({
     mutationFn: (payload: Parameters<typeof createAdminPlan>[0]) => {
@@ -62,10 +82,7 @@ export function useAdminPlansMutations() {
       if (createKeyRef.current?.sig !== sig) createKeyRef.current = { sig, key: createIdempotencyKey() };
       return createAdminPlan(payload, createKeyRef.current.key);
     },
-    onSuccess: () => {
-      createKeyRef.current = null;
-      void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.all });
-    },
+    onSuccess: () => { createKeyRef.current = null; invalidatePlansAndPeers(); },
   });
   const updateMutation = useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: Parameters<typeof updateAdminPlan>[1] }) => {
@@ -73,20 +90,14 @@ export function useAdminPlansMutations() {
       if (updateKeyRef.current?.sig !== sig) updateKeyRef.current = { sig, key: createIdempotencyKey() };
       return updateAdminPlan(id, payload, updateKeyRef.current.key);
     },
-    onSuccess: () => {
-      updateKeyRef.current = null;
-      void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.all });
-    },
+    onSuccess: () => { updateKeyRef.current = null; invalidatePlansAndPeers(); },
   });
   const deleteMutation = useMutation({
     mutationFn: (id: string) => {
       if (deleteKeyRef.current?.id !== id) deleteKeyRef.current = { id, key: createIdempotencyKey() };
       return deleteAdminPlan(id, deleteKeyRef.current.key);
     },
-    onSuccess: () => {
-      deleteKeyRef.current = null;
-      void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.all });
-    },
+    onSuccess: () => { deleteKeyRef.current = null; invalidatePlansAndPeers(); },
   });
   return { createMutation, updateMutation, deleteMutation } as const;
 }
@@ -114,6 +125,7 @@ export function useAdminPricingRulesMutation() {
     onSuccess: () => {
       saveKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.all });
+      void queryClient.invalidateQueries({ queryKey: ['admin_members_directory'] });
     },
   });
 }

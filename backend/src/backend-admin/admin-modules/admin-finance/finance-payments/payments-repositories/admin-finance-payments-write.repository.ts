@@ -10,6 +10,11 @@ import {
 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-exceptions/admin-finance-payments.exceptions.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+import {
+  postCouponDiscountLedger,
+  redeemCouponAndComputeDiscount,
+  reverseCouponAndLedger,
+} from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-repositories/admin-finance-payments-coupon.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -18,6 +23,9 @@ import type {
   AdminFinancePaymentOutboxEventInput,
   AdminPaymentDbRow,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-types/admin-finance-payments.types.js';
+
+const PAYMENT_MODE_LEDGER: Record<string, string> = { CASH: 'CASH_RECEIPTS', UPI: 'UPI_CLEARING', CARD: 'CARD_SETTLEMENT', BANK: 'BANK_SETTLEMENT', BANK_TRANSFER: 'BANK_SETTLEMENT' };
+const resolvePaymentAssetAccount = (mode?: string | null): string => PAYMENT_MODE_LEDGER[(mode ?? 'CASH').trim().toUpperCase()] ?? 'CASH_RECEIPTS';
 
 const RETURNING_PAYMENT_SQL = `RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, receipt_number,
   member_id::text AS member_id,
@@ -28,65 +36,72 @@ const RETURNING_PAYMENT_SQL = `RETURNING id::text AS id, library_id::text AS lib
   (SELECT b.name FROM public.branches b WHERE b.id = public.admin_payments.branch_id AND b.library_id = public.admin_payments.library_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name,
   coupon_id::text AS coupon_id, payment_date::text AS payment_date,
   amount_minor::text AS amount_minor, late_fee_minor::text AS late_fee_minor, currency,
-  mode, txn_id, received_by, status, remark, created_at`;
+  mode, txn_id, received_by, status, remark,
+  plan_name, shift_name, period_start::text AS period_start, period_end::text AS period_end, created_at`;
 
 export async function insertPaymentAndSyncLedger(
   manager: EntityManager,
   input: AdminFinancePaymentCreateInput,
 ): Promise<AdminPaymentDbRow> {
   const receiptNumber = `REC-${input.paymentDate.slice(0, 4)}-${randomBytes(4).toString('hex').toUpperCase()}`;
+  const mRows = (await manager.query(
+    `SELECT m.id::text AS id, m.currency, COALESCE(m.due_fee_minor, 0)::text AS due_fee_minor,
+            mp.name AS plan_name, sh.name AS shift_name,
+            COALESCE(sub.start_date, m.join_date)::text AS period_start,
+            COALESCE(sub.end_date, m.expiry_date)::text AS period_end
+       FROM public.admin_members m
+       LEFT JOIN public.admin_membership_plans mp ON mp.id = m.plan_id AND mp.library_id = m.library_id AND mp.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+       LEFT JOIN LATERAL (
+         SELECT s.start_date, s.end_date FROM public.manager_member_subscriptions s
+          WHERE s.library_id = m.library_id AND s.branch_id = m.branch_id AND s.member_id = m.id
+            AND s.status::text = 'ACTIVE' AND s.deleted_at IS NULL
+          ORDER BY s.end_date DESC, s.created_at DESC LIMIT 1
+       ) sub ON true
+      WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.id = $3::uuid AND m.deleted_at IS NULL
+      FOR UPDATE OF m`,
+    [input.libraryId, input.branchId, input.memberId],
+  )) as Array<{ id: string; currency?: string | null; due_fee_minor?: string | null; plan_name?: string | null; shift_name?: string | null; period_start?: Date | string | null; period_end?: Date | string | null }>;
+  if (mRows[0]?.currency && mRows[0].currency.toUpperCase() !== input.currency.toUpperCase()) {
+    throw new AdminFinancePaymentsConflictException('FINANCE.PAYMENT.CURRENCY_MISMATCH');
+  }
+  const snapPlan = mRows[0]?.plan_name ?? null;
+  const snapShift = mRows[0]?.shift_name ?? null;
+  const snapStart = mRows[0]?.period_start ? String(mRows[0].period_start).slice(0, 10) : null;
+  const snapEnd = mRows[0]?.period_end ? String(mRows[0].period_end).slice(0, 10) : null;
   const rows = extractReturningRows(
     await manager.query(
       `INSERT INTO public.admin_payments
          (id, library_id, branch_id, receipt_number, member_id, coupon_id, payment_date, amount_minor, late_fee_minor,
-          currency, mode, txn_id, received_by, status, remark, revision)
+          currency, mode, txn_id, received_by, status, remark, revision, plan_name, shift_name, period_start, period_end)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::uuid, $7::date, $8::bigint, $9::bigint,
-               $10, $11::public.admin_payments_mode_enum, $12, $13, 'PAID'::public.admin_payments_status_enum, $14, 0)
+               $10, $11::public.admin_payments_mode_enum, $12, $13, 'PAID'::public.admin_payments_status_enum, $14, 0, $15, $16, $17::date, $18::date)
        ${RETURNING_PAYMENT_SQL}`,
-      [randomUUID(), input.libraryId, input.branchId, receiptNumber, input.memberId, input.couponId, input.paymentDate, String(input.amountMinor), String(input.lateFeeMinor), input.currency, input.mode, input.txnId, input.receivedBy, input.remark],
+      [randomUUID(), input.libraryId, input.branchId, receiptNumber, input.memberId, input.couponId, input.paymentDate, String(input.amountMinor), String(input.lateFeeMinor), input.currency, input.mode, input.txnId, input.receivedBy, input.remark, snapPlan, snapShift, snapStart, snapEnd],
     ),
   ) as AdminPaymentDbRow[];
   if (!rows[0]) throw new AdminFinancePaymentsTransactionFailedException();
 
-  await manager.query(
-    `UPDATE public.admin_members
-        SET total_paid_minor = total_paid_minor + $3::bigint,
-            due_fee_minor = GREATEST(0, due_fee_minor - $3::bigint),
-            fee_status = (CASE WHEN GREATEST(0, due_fee_minor - $3::bigint) = 0 THEN 'PAID' ELSE 'DUE' END)::public.admin_members_fee_status_enum,
-            revision = revision + 1,
-            updated_at = CURRENT_TIMESTAMP
-      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-    [input.libraryId, input.memberId, String(input.amountMinor)],
-  );
-
-  if (input.couponId) {
-    const redeemed = extractReturningRows(
-      await manager.query(
-        `UPDATE public.admin_coupons
-            SET used_count = used_count + 1, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-          WHERE library_id = $1::uuid AND id = $2::uuid
-            AND status::text = 'ACTIVE'
-            AND (valid_until IS NULL OR valid_until >= $3::date)
-            AND used_count < max_uses AND deleted_at IS NULL
-          RETURNING id`,
-        [input.libraryId, input.couponId, input.paymentDate],
-      ),
-    ) as Array<{ id: string }>;
-    if (redeemed.length === 0) throw new AdminFinancePaymentsConflictException('FINANCE.COUPON.REDEMPTION_FAILED');
-  }
-
+  const currentDueMinor = mRows[0]?.due_fee_minor != null ? BigInt(mRows[0].due_fee_minor) : null;
+  const couponCreditMinor = await redeemCouponAndComputeDiscount(manager, input, currentDueMinor);
   const totalMinor = BigInt(input.amountMinor) + BigInt(input.lateFeeMinor);
+  const dueReductionMinor = BigInt(input.amountMinor) + couponCreditMinor;
+  await manager.query(`UPDATE public.admin_members SET total_paid_minor = total_paid_minor + $3::bigint, due_fee_minor = GREATEST(0, due_fee_minor - $4::bigint), fee_status = (CASE WHEN GREATEST(0, due_fee_minor - $4::bigint) = 0 THEN 'PAID' ELSE 'DUE' END)::public.admin_members_fee_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $5::uuid AND id = $2::uuid AND deleted_at IS NULL`, [input.libraryId, input.memberId, totalMinor.toString(), dueReductionMinor.toString(), input.branchId]);
+  await manager.query(`UPDATE public.manager_member_subscriptions SET paid_amount_minor = paid_amount_minor + $3::bigint, discount_minor = discount_minor + $5::bigint, due_amount_minor = GREATEST(0, due_amount_minor - ($3::bigint + $5::bigint)), revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid AND status::text = 'ACTIVE' AND deleted_at IS NULL`, [input.libraryId, input.memberId, String(input.amountMinor), input.branchId, couponCreditMinor.toString()]);
+
   if (totalMinor > 0n) {
     const journalId = randomUUID();
+    const assetAccount = resolvePaymentAssetAccount(input.mode);
     await manager.query(
       `INSERT INTO public.ledger_entries
-         (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+         (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
        VALUES
-         ($1::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'DEBIT', $4::bigint, $5),
-         ($6::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $4::bigint, $5)`,
-      [randomUUID(), input.libraryId, journalId, totalMinor.toString(), input.currency, randomUUID()],
+         ($1::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, $6, 'DEBIT', $4::bigint, $5),
+         ($7::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $4::bigint, $5)`,
+      [randomUUID(), input.libraryId, journalId, totalMinor.toString(), input.currency, assetAccount, randomUUID(), input.branchId, rows[0].id, input.paymentDate],
     );
   }
+  await postCouponDiscountLedger(manager, input, rows[0].id, couponCreditMinor);
   return rows[0];
 }
 
@@ -96,6 +111,26 @@ export async function reversePaymentAndPostJournal(
   paymentId: string,
   branchId?: string,
 ): Promise<AdminPaymentDbRow | null> {
+  // Lock payment row first so concurrent refund creation/reversal cannot race (TOCTOU fix).
+  const lockedRows = (await manager.query(
+    `SELECT id::text AS id FROM public.admin_payments
+      WHERE library_id = $1::uuid AND id = $2::uuid
+        AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+        AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL
+      FOR UPDATE`,
+    [libraryId, paymentId, branchId ?? null],
+  )) as Array<{ id: string }>;
+  if (!lockedRows[0]) return null;
+  const activeRefundRows = (await manager.query(
+    `SELECT id::text AS id FROM public.admin_refunds
+      WHERE library_id = $1::uuid AND payment_id = $2::uuid
+        AND status::text IN ('PENDING', 'APPROVED', 'PROCESSED', 'DISBURSED')
+        AND deleted_at IS NULL LIMIT 1`,
+    [libraryId, paymentId],
+  )) as Array<{ id: string }>;
+  if (activeRefundRows[0]) {
+    throw new AdminFinancePaymentsConflictException('FINANCE.PAYMENT.HAS_ACTIVE_REFUND');
+  }
   const rows = extractReturningRows(
     await manager.query(
       `UPDATE public.admin_payments
@@ -112,17 +147,11 @@ export async function reversePaymentAndPostJournal(
   const rev = rows[0];
   if (!rev) return null;
 
+  const reversedDiscountMinor = await reverseCouponAndLedger(manager, libraryId, rev);
+  const dueRestoreMinor = BigInt(rev.amount_minor) + reversedDiscountMinor;
   const totalMinor = BigInt(rev.amount_minor) + BigInt(rev.late_fee_minor ?? '0');
-  await manager.query(
-    `UPDATE public.admin_members
-        SET total_paid_minor = GREATEST(0, total_paid_minor - $3::bigint),
-            due_fee_minor = due_fee_minor + $4::bigint,
-            fee_status = (CASE WHEN due_fee_minor + $4::bigint > 0 THEN 'DUE' ELSE 'PAID' END)::public.admin_members_fee_status_enum,
-            revision = revision + 1,
-            updated_at = CURRENT_TIMESTAMP
-      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-    [libraryId, rev.member_id, totalMinor.toString(), String(rev.amount_minor)],
-  );
+  await manager.query(`UPDATE public.admin_members SET total_paid_minor = GREATEST(0, total_paid_minor - $3::bigint), due_fee_minor = due_fee_minor + $4::bigint, fee_status = (CASE WHEN due_fee_minor + $4::bigint > 0 THEN 'DUE' ELSE 'PAID' END)::public.admin_members_fee_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $5::uuid AND id = $2::uuid AND deleted_at IS NULL`, [libraryId, rev.member_id, totalMinor.toString(), dueRestoreMinor.toString(), rev.branch_id]);
+  await manager.query(`UPDATE public.manager_member_subscriptions SET paid_amount_minor = GREATEST(0, paid_amount_minor - $3::bigint), discount_minor = GREATEST(0, discount_minor - $5::bigint), due_amount_minor = due_amount_minor + ($3::bigint + $5::bigint), revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid AND status::text = 'ACTIVE' AND deleted_at IS NULL`, [libraryId, rev.member_id, String(rev.amount_minor), rev.branch_id, reversedDiscountMinor.toString()]);
 
   await manager.query(
     `UPDATE public.manager_fines
@@ -134,26 +163,16 @@ export async function reversePaymentAndPostJournal(
     [libraryId, rev.id],
   );
 
-  if (rev.coupon_id) {
-    await manager.query(
-      `UPDATE public.admin_coupons
-          SET used_count = GREATEST(0, used_count - 1),
-              revision = revision + 1,
-              updated_at = CURRENT_TIMESTAMP
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, rev.coupon_id],
-    );
-  }
-
   if (totalMinor > 0n) {
     const journalId = randomUUID();
+    const assetAccount = resolvePaymentAssetAccount(rev.mode);
     await manager.query(
       `INSERT INTO public.ledger_entries
-         (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+         (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
        VALUES
-         ($1::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'DEBIT', $4::bigint, $5),
-         ($6::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'CREDIT', $4::bigint, $5)`,
-      [randomUUID(), libraryId, journalId, totalMinor.toString(), rev.currency, randomUUID()],
+         ($1::uuid, $2::uuid, $8::uuid, 'PAYMENT_REVERSAL', $9::uuid, $10::date, $3::uuid, 'MEMBER_FEE_REVENUE', 'DEBIT', $4::bigint, $5),
+         ($6::uuid, $2::uuid, $8::uuid, 'PAYMENT_REVERSAL', $9::uuid, $10::date, $3::uuid, $7, 'CREDIT', $4::bigint, $5)`,
+      [randomUUID(), libraryId, journalId, totalMinor.toString(), rev.currency, randomUUID(), assetAccount, rev.branch_id, rev.id, String(rev.payment_date).slice(0, 10)],
     );
   }
   return rev;
@@ -169,10 +188,11 @@ export async function insertPaymentAuditLog(manager: EntityManager, input: Admin
 }
 
 export async function insertPaymentOutboxEvent(manager: EntityManager, input: AdminFinancePaymentOutboxEventInput): Promise<void> {
+  const eventId = randomUUID();
   await manager.query(
     `INSERT INTO public.outbox_events (
        id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
      ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::integer, NOW(), 0, 'PENDING')`,
-    [randomUUID(), randomUUID(), input.eventType, input.aggregateId, JSON.stringify(input.payload), ADMIN_FINANCE_PAYMENTS_EVENT_SCHEMA_VERSION],
+    [randomUUID(), eventId, input.eventType, input.aggregateId, JSON.stringify({ ...input.payload, eventId }), ADMIN_FINANCE_PAYMENTS_EVENT_SCHEMA_VERSION],
   );
 }

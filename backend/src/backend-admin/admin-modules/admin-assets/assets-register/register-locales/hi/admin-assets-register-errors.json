@@ -1,9 +1,9 @@
 {
-  "ADMIN.ASSETS.VALIDATION_FAILED": "Asset details invalid hain. Kripya sabhi fields sahi format mein bhejein.",
-  "ADMIN.ASSETS.UNAUTHORIZED": "Authentication required. Valid login session ke saath dobara koshish karein.",
-  "ADMIN.ASSETS.FORBIDDEN": "Is asset action ke liye aapke paas zaroori role permission nahi hai.",
-  "ADMIN.ASSETS.NOT_FOUND": "Requested asset ya branch is library mein nahi mila.",
-  "ADMIN.ASSETS.CONFLICT": "Yeh asset code is library mein pehle se exist karta hai.",
-  "ADMIN.ASSETS.DATABASE_UNAVAILABLE": "Asset database abhi unavailable hai. Kripya thodi der baad try karein.",
-  "ADMIN.ASSETS.TRANSACTION_FAILED": "Asset operation save nahi ho saka. Kripya dobara koshish karein."
+  "ADMIN.ASSETS.VALIDATION_FAILED": "संपत्ति अनुरोध विवरण अमान्य हैं। कृपया सभी फ़ील्ड और प्रारूप जांचें।",
+  "ADMIN.ASSETS.UNAUTHORIZED": "यह संपत्ति कार्य करने के लिए प्रमाणीकरण आवश्यक है।",
+  "ADMIN.ASSETS.FORBIDDEN": "इस संपत्ति कार्य को करने की आपके पास अनुमति नहीं है।",
+  "ADMIN.ASSETS.NOT_FOUND": "अनुरोधित संपत्ति या शाखा इस लाइब्रेरी में नहीं मिली।",
+  "ADMIN.ASSETS.CONFLICT": "इस लाइब्रेरी में इस कोड वाली संपत्ति पहले से मौजूद है।",
+  "ADMIN.ASSETS.DATABASE_UNAVAILABLE": "संपत्ति डेटाबेस अस्थायी रूप से अनुपलब्ध है। कृपया कुछ समय बाद पुनः प्रयास करें।",
+  "ADMIN.ASSETS.TRANSACTION_FAILED": "संपत्ति कार्य पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
 }

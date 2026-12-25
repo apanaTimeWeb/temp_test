@@ -2,9 +2,11 @@
 // FLOW: main.ts (SCHEDULER_ENABLED=true) -> CoreBackgroundSchedulerService -> PostgreSQL (single-instance advisory lock)
 
 import { randomUUID } from 'node:crypto';
-import type { DataSource } from 'typeorm';
+import type { DataSource, QueryRunner } from 'typeorm';
 
 import { computeNextCronRunIso, matchesCronMinute } from '@/core/scheduler/core-cron-matcher.helper.js';
+import { runBlacklistExpirySweep } from '@/core/scheduler/core-blacklist-expiry-sweep.helper.js';
+import { runMemberAutoSuspendSweep } from '@/core/scheduler/core-member-auto-suspend-sweep.helper.js';
 
 export interface SchedulerTickReport {
   readonly ranAt: string;
@@ -12,6 +14,8 @@ export interface SchedulerTickReport {
   readonly backupsEvaluated: number;
   readonly dunningRetried: number;
   readonly autoSuspended: number;
+  readonly memberAutoSuspended?: number;
+  readonly blacklistExpired?: number;
   readonly autoInvoicesCreated: number;
   readonly archiveRulesEvaluated: number;
 }
@@ -21,6 +25,7 @@ const ADVISORY_LOCK_KEY = 'libraryos:core_background_scheduler';
 export class CoreBackgroundSchedulerService {
   private timer: NodeJS.Timeout | null = null;
   private running = false;
+  private readonly lastRunUtcDate = new Map<string, string>();
 
   constructor(
     private readonly dataSource: DataSource,
@@ -54,6 +59,19 @@ export class CoreBackgroundSchedulerService {
     }
   }
 
+  private async runOncePerBucket<T>(
+    sweepKey: string,
+    bucket: string,
+    due: boolean,
+    fallback: T,
+    work: () => Promise<T>,
+  ): Promise<T> {
+    if (!due || this.lastRunUtcDate.get(sweepKey) === bucket) return fallback;
+    const result = await work();
+    this.lastRunUtcDate.set(sweepKey, bucket);
+    return result;
+  }
+
   async runTick(now: Date = new Date()): Promise<SchedulerTickReport> {
     const empty: SchedulerTickReport = {
       ranAt: now.toISOString(), skippedLocked: false, backupsEvaluated: 0,
@@ -62,9 +80,12 @@ export class CoreBackgroundSchedulerService {
     if (!this.dataSource?.isInitialized || this.running) return { ...empty, skippedLocked: true };
     this.running = true;
 
+    let lockRunner: QueryRunner | null = null;
     let locked = false;
     try {
-      const lockRows = (await this.dataSource.query(
+      lockRunner = this.dataSource.createQueryRunner();
+      await lockRunner.connect();
+      const lockRows = (await lockRunner.query(
         `SELECT pg_try_advisory_lock(hashtext($1)) AS acquired`,
         [ADVISORY_LOCK_KEY],
       )) as Array<{ acquired?: boolean }>;
@@ -74,25 +95,38 @@ export class CoreBackgroundSchedulerService {
       const backupsEvaluated = await this.evaluateBackupSchedules(now);
       const minute = now.getUTCMinutes();
       const hour = now.getUTCHours();
+      const utcDate = now.toISOString().slice(0, 10);
+      const utcHour = now.toISOString().slice(0, 13);
 
-      let autoInvoicesCreated = 0;
-      if (hour === 0 && minute === 5) autoInvoicesCreated = await this.runAutoInvoiceSweep(now);
+      const autoInvoicesCreated = await this.runOncePerBucket(
+        'auto_invoice', utcDate, hour > 0 || minute >= 5, 0, () => this.runAutoInvoiceSweep(now),
+      );
 
-      let dunningRetried = 0;
-      let autoSuspended = 0;
-      if (minute === 10) {
-        const d = await this.runBillingDunningSweep();
-        dunningRetried = d.retried;
-        autoSuspended = d.suspended;
-      }
+      const dunning = await this.runOncePerBucket(
+        'billing_dunning', utcHour, minute >= 10, { retried: 0, suspended: 0 }, () => this.runBillingDunningSweep(),
+      );
+      const dunningRetried = dunning.retried;
+      const autoSuspended = dunning.suspended;
 
-      let archiveRulesEvaluated = 0;
-      if (hour === 1 && minute === 15) archiveRulesEvaluated = await this.runArchiveRetentionEvaluation();
+      const archiveRulesEvaluated = await this.runOncePerBucket(
+        'archive_retention', utcDate, hour > 1 || (hour === 1 && minute >= 15), 0, () => this.runArchiveRetentionEvaluation(),
+      );
 
-      return { ranAt: now.toISOString(), skippedLocked: false, backupsEvaluated, dunningRetried, autoSuspended, autoInvoicesCreated, archiveRulesEvaluated };
+      const memberAutoSuspended = await this.runOncePerBucket(
+        'member_auto_suspend', utcDate, hour >= 2, 0, () => runMemberAutoSuspendSweep(this.dataSource),
+      );
+
+      const blacklistExpired = await this.runOncePerBucket(
+        'blacklist_expiry', utcDate, hour > 2 || (hour === 2 && minute >= 15), 0, () => runBlacklistExpirySweep(this.dataSource),
+      );
+
+      return { ranAt: now.toISOString(), skippedLocked: false, backupsEvaluated, dunningRetried, autoSuspended, memberAutoSuspended, blacklistExpired, autoInvoicesCreated, archiveRulesEvaluated };
     } finally {
-      if (locked) {
-        await this.dataSource.query(`SELECT pg_advisory_unlock(hashtext($1))`, [ADVISORY_LOCK_KEY]).catch(() => undefined);
+      if (locked && lockRunner) {
+        await lockRunner.query(`SELECT pg_advisory_unlock(hashtext($1))`, [ADVISORY_LOCK_KEY]).catch(() => undefined);
+      }
+      if (lockRunner) {
+        await lockRunner.release().catch(() => undefined);
       }
       this.running = false;
     }

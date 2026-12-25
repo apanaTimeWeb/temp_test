@@ -12,7 +12,7 @@ import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/ad
 import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
 import { ADMIN_LOCKERS_MATRIX_RATE_TIER } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
-import { AdminLockersMatrixListQueryDto, AdminLockersPolicyQueryDto } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix.dto.js';
+import { AdminLockersMatrixListQueryDto, AdminLockersMemberPreviewQueryDto, AdminLockersPolicyQueryDto } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix.dto.js';
 import { mapAdminLockersMatrixListToRag } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-mappers/admin-lockers-matrix-rag.mapper.js';
 import { AdminLockersMatrixService } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-services/admin-lockers-matrix.service.js';
 
@@ -31,7 +31,7 @@ export class AdminLockersMatrixQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_LOCKERS_MATRIX_RATE_TIER)
   @ApiOperation({ summary: 'List lockers for tenant/branch' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Lockers listed' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter query' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
@@ -51,11 +51,28 @@ export class AdminLockersMatrixQueryController {
     return query.format === 'rag' ? mapAdminLockersMatrixListToRag(res) : res;
   }
 
+  @Get('member-preview')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_LOCKERS_MATRIX_RATE_TIER)
+  @ApiOperation({ summary: 'Read-only active member preview (masked phone + shift) for locker allocation' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Matching member previews returned' })
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'q', required: true })
+  async previewMembers(
+    @AdminTenantId() libraryId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @Query() query: AdminLockersMemberPreviewQueryDto = new AdminLockersMemberPreviewQueryDto(),
+  ): Promise<ApiSuccess<unknown[]>> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query.branchId);
+    return this.service.previewMembers(libraryId, authorizedBranchId, query.q);
+  }
+
   @Get('policy')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_LOCKERS_MATRIX_RATE_TIER)
   @ApiOperation({ summary: 'Get locker pricing and key deposit policy for tenant/branch' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Locker policy returned' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid query' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })

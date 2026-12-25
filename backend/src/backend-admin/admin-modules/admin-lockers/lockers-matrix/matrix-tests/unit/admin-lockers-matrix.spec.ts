@@ -137,7 +137,7 @@ describe('AdminLockersMatrix unit suite', () => {
     const ds = makeDs(async (sql, params = []) => {
       calls.push({ sql, params });
       if (sql.includes('FROM public.branches') && !sql.includes('INSERT INTO public.admin_lockers')) return [{ id: BRANCH_ID }];
-      if (sql.includes('locker_code = ANY')) return [{ locker_code: 'L-02' }];
+      if (sql.includes('locker_code) = ANY') || sql.includes('locker_code = ANY')) return [{ locker_code: 'L-02' }];
       if (sql.includes('INSERT INTO public.admin_lockers')) {
         const rows = [];
         for (let i = 2; i < params.length; i += 2) rows.push(sampleLocker({ id: String(params[i]), locker_code: String(params[i + 1]) }));
@@ -165,5 +165,20 @@ describe('AdminLockersMatrix unit suite', () => {
     await assert.rejects(() => new AdminLockersMatrixService(makeDs(async () => { throw { code: '23505' }; }), repo).listLockers(LIB_ID), AdminLockersMatrixConflictException);
     await assert.rejects(() => new AdminLockersMatrixService(makeDs(async () => { throw { code: '22P02' }; }), repo).listLockers(LIB_ID), AdminLockersMatrixValidationException);
     await assert.rejects(() => new AdminLockersMatrixService(makeDs(async () => { throw new Error('boom'); }), repo).listLockers(LIB_ID), AdminLockersMatrixTransactionFailedException);
+  });
+
+  it('returns read-only member preview with masked phone, shift name, and ESCAPE LIKE scoping', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      return [{ id: MEMBER_ID, name: 'Ananya Roy', smart_id: 'SL-505', phone: '9876543210', shift_name: 'Morning' }];
+    });
+    const service = new AdminLockersMatrixService(ds, new AdminLockersMatrixRepository());
+    const res = await service.previewMembers(LIB_ID, BRANCH_ID, 'Ananya%_');
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(res.data, [{ id: MEMBER_ID, name: 'Ananya Roy', smartId: 'SL-505', phoneMasked: '98****3210', shiftName: 'Morning' }]);
+    assert.equal(calls[0]?.sql.includes("ESCAPE '\\'"), true);
+    assert.equal(calls[0]?.params.includes('%Ananya\\%\\_%'), true);
+    assert.equal(calls[0]?.params.includes(BRANCH_ID), true);
   });
 });

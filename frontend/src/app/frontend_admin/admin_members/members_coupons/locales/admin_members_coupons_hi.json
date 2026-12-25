@@ -69,7 +69,7 @@
     "DEMO_DELETE_COUPON_TITLE": "कूपन {code} हटाएँ",
     "DELETE_DEMO_COUPON_LABEL": "कूपन {code} हटाएँ",
     "DELETE_DIALOG_TITLE": "कूपन हटाएँ?",
-    "DELETE_DIALOG_DESCRIPTION": "क्या आप वाकई कूपन {code} को हटाना चाहते हैं?",
+    "DELETE_DIALOG_DESCRIPTION": "क्या आप वाकई कूपन {code} को हटाना चाहते हैं? सदस्य अब इस कोड को रिडीम नहीं कर सकेंगे।",
     "CONFIRM_DEMO_DELETE": "कूपन हटाएँ",
     "UNSAVED_CHANGES_NOTICE": "आपके बदलाव सहेजे नहीं गए हैं।",
     "UNSAVED_CHANGES_TITLE": "बदलाव छोड़ दें?",
@@ -88,6 +88,23 @@
     "NOT_FOUND_BACK_TO_COUPONS": "कूपन पर वापस जाएँ",
     "ERRORS_NETWORK": "नेटवर्क उपलब्ध नहीं है। अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
     "ERRORS_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
-    "LOAD_FAILED": "कूपन लोड करने में विफल। कृपया पुनः प्रयास करें।"
+    "LOAD_FAILED": "कूपन लोड करने में विफल। कृपया पुनः प्रयास करें।",
+    "FLYER_TITLE": "प्रचारात्मक कूपन फ़्लायर एवं हैंडआउट कार्ड",
+    "FLYER_SUBTITLE": "छात्र प्रवेश के लिए डिस्काउंट वाउचर तैयार करें, देखें और प्रिंट करें",
+    "FLYER_PRINT_BTN": "फ़्लायर शीट प्रिंट करें",
+    "FLYER_CLOSE_ARIA": "फ़्लायर मोडल बंद करें",
+    "FLYER_ACTIVE_ONLY": "केवल सक्रिय कूपन",
+    "FLYER_A4_HINT": "बॉर्डर कट मार्क के साथ A4 शीट प्रिंटिंग के लिए तैयार",
+    "FLYER_EMPTY_TITLE": "चयनित फ़िल्टर से कोई कूपन मेल नहीं खाता",
+    "FLYER_EMPTY_DESC": "संग्रहित या समाप्त वाउचर देखने के लिए “केवल सक्रिय कूपन” अनचेक करें",
+    "FLYER_SPECIAL_DISCOUNT": "विशेष प्रवेश छूट",
+    "FLYER_VALID_TILL": "मान्य तिथि:",
+    "FLYER_FOOTER_NOTE": "फ़्रंट डेस्क फ़्लायर और कैंपस वितरण के लिए उच्च गुणवत्ता वाउचर प्रिंट करने हेतु तैयार",
+    "FLYER_CLOSE": "बंद करें",
+    "PREVIEW_MAX_USES": "अधिकतम उपयोग:",
+    "PREVIEW_EXPIRES": "समाप्ति",
+    "PREVIEW_NO_DATE": "तिथि नहीं",
+    "PREVIEW_ALL_BRANCHES": "सभी शाखाएँ",
+    "KPI_DISABLED_EXHAUSTED_COUNT": "{disabled} निष्क्रिय · {exhausted} समाप्त उपयोग"
   }
 }

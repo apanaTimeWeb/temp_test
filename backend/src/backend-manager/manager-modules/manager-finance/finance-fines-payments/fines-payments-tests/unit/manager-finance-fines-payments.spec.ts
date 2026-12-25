@@ -143,6 +143,14 @@ describe('ManagerFinanceFinesPayments unit suite', () => {
     assert.equal(payInsert?.params?.[8], 'BANK');
     assert.equal(payInsert?.params?.[10], ACTOR_ID);
 
+    const ledgerInsert = calls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.ok(ledgerInsert);
+    assert.match(ledgerInsert.sql, /\bbranch_id,\s*source_type,\s*source_id,\s*entry_date\b/);
+    assert.ok(ledgerInsert.sql.includes("'FINE_PAYMENT'"));
+    assert.equal(ledgerInsert.params?.[7], BRANCH_ID);
+    assert.equal(ledgerInsert.params?.[8], payInsert?.params?.[0]);
+    assert.equal(ledgerInsert.params?.[9], '2026-12-21');
+
     const outbox = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
     assert.ok(outbox);
     assert.equal(outbox.params?.[2], MANAGER_FINES_PAYMENTS_EVENTS.PAYMENT_CREATED);

@@ -63,8 +63,8 @@ describe('admin_shifts_gap audit enhancements', () => {
   });
 
   it('maintains EN/HI locale parity including new gapNotFound/gapError keys', () => {
-    const enKeys = Object.keys(enMessages.ADMIN_SHIFTS).sort();
-    const hiKeys = Object.keys(hiMessages.ADMIN_SHIFTS).sort();
+    const enKeys = Object.keys(enMessages.ADMIN_SHIFTS_GAP).sort();
+    const hiKeys = Object.keys(hiMessages.ADMIN_SHIFTS_GAP).sort();
     expect(enKeys).toEqual(hiKeys);
     for (const required of [
       'gapNotFoundTitle',

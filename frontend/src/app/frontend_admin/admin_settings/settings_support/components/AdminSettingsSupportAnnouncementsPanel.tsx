@@ -84,8 +84,8 @@ export default function AdminSettingsSupportAnnouncementsPanel() {
                 )}
               </div>
               <div className="pt-2.5 border-t border-border flex items-center justify-between text-xs text-text-secondary">
-                <span>{announcement.category}</span>
-                <span className="text-success-text font-semibold">{announcement.priority}</span>
+                <span>{announcement.category.toUpperCase() === 'MAINTENANCE' ? t('ANNOUNCEMENT_CAT_MAINTENANCE') : announcement.category.toUpperCase() === 'OPERATIONS' ? t('ANNOUNCEMENT_CAT_OPERATIONS') : announcement.category.toUpperCase() === 'GENERAL' ? t('ANNOUNCEMENT_CAT_GENERAL') : announcement.category}</span>
+                <span className="text-success-text font-semibold">{announcement.priority.toUpperCase() === 'HIGH' ? t('PRIORITY_HIGH') : announcement.priority.toUpperCase() === 'MEDIUM' ? t('PRIORITY_MEDIUM') : announcement.priority.toUpperCase() === 'LOW' ? t('PRIORITY_LOW') : announcement.priority.toUpperCase() === 'CRITICAL' ? t('PRIORITY_CRITICAL') : announcement.priority}</span>
               </div>
             </article>
           ))}

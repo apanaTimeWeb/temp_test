@@ -77,7 +77,7 @@ export function AdminTablePagination({
         <div className="flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
-            className="min-h-9 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover disabled:cursor-not-allowed disabled:text-text-disabled"
+            className="min-h-11 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover disabled:cursor-not-allowed disabled:text-text-disabled"
             disabled={effectivePage <= 0}
             onClick={() => onPageChange(Math.max(0, effectivePage - 1))}
           >
@@ -88,7 +88,7 @@ export function AdminTablePagination({
           </span>
           <button
             type="button"
-            className="min-h-9 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover disabled:cursor-not-allowed disabled:text-text-disabled"
+            className="min-h-11 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover disabled:cursor-not-allowed disabled:text-text-disabled"
             disabled={effectivePage >= pageCount - 1}
             onClick={() => onPageChange(Math.min(pageCount - 1, effectivePage + 1))}
           >

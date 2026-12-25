@@ -72,7 +72,7 @@ export function AdminAccountsExpensesApprovalModal({
               <div>
                 <span className="text-text-secondary">{t('AMOUNT')}:</span>
                 <p className="font-mono text-base font-bold text-text-primary">
-                  {formatAdminAccountingCurrency(expense.amount, locale)}
+                  {formatAdminAccountingCurrency(expense.amount, locale, expense.currency ?? 'INR')}
                 </p>
               </div>
             </div>

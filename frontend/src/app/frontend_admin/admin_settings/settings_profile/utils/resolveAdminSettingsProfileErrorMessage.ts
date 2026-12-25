@@ -56,13 +56,14 @@ export function resolveAdminSettingsProfileErrorMessage(
 }
 
 export function toProfileApiError(
-  res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string },
+  res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string; validationErrors?: { field: string; message: string }[] },
   fallback: string,
 ): ApiResponseError {
   return new ApiResponseError(res.message || fallback, {
     errorCode: res.errorCode,
     statusCode: res.statusCode,
     requestId: res.requestId,
+    validationErrors: res.validationErrors,
   });
 }
 

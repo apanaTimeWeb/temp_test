@@ -6,6 +6,7 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Armchair, CheckCircle, ShieldCheck, Undo2, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 export interface AdminFinanceSecurityDepositsRefundModalProps {
@@ -27,6 +28,8 @@ export function AdminFinanceSecurityDepositsRefundModal({
   onRefundRefChange,
   onConfirmRefund,
 }: AdminFinanceSecurityDepositsRefundModalProps) {
+  const t = useTranslations('ADMIN_FINANCE_SECURITY_DEPOSITS');
+  const tl = (k: string, f: string, v?: Record<string, string | number>) => (typeof t.has === 'function' && t.has(k) ? t(k, v) : f);
   const [checklist, setChecklist] = useState({
     lockerKeyReturned: false,
     idCardReturned: false,
@@ -60,6 +63,7 @@ export function AdminFinanceSecurityDepositsRefundModal({
   const totalDeductions =
     (refundTarget.deductionAmount || 0) + (hasDamageDeduction ? damageAmount : 0);
   const netRefundAmount = Math.max(0, refundTarget.depositAmount - totalDeductions);
+  const netFormatted = formatAdminFinanceSecurityDepositsCurrency(netRefundAmount, 0, currency);
 
   return (
     <Dialog open={Boolean(refundTarget)} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
@@ -74,18 +78,18 @@ export function AdminFinanceSecurityDepositsRefundModal({
             </div>
             <div>
               <DialogTitle className="text-base font-bold text-text-primary">
-                Exit Clearance & Deposit Refund
+                {tl('REFUND_MODAL_TITLE', 'Exit Clearance & Deposit Refund')}
               </DialogTitle>
               <p className="text-xs text-text-secondary">
-                Verify library clearance before releasing escrow deposit.
+                {tl('REFUND_MODAL_SUBTITLE', 'Verify library clearance before releasing escrow deposit.')}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dialog"
-            className="text-text-secondary hover:text-text-primary p-1 rounded-lg hover:bg-surface-hover motion-safe:transition-colors"
+            aria-label={tl('CLOSE_DIALOG', 'Close dialog')}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-colors"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -100,35 +104,35 @@ export function AdminFinanceSecurityDepositsRefundModal({
               </div>
               <span className="inline-flex items-center gap-1 font-mono px-2 py-0.5 rounded bg-card border border-border text-text-primary font-bold">
                 <Armchair size={11} aria-hidden="true" />
-                Seat {refundTarget.seat || 'N/A'}
+                {tl('SEAT_LABEL', 'Seat')} {refundTarget.seat || 'N/A'}
               </span>
             </div>
 
             <div className="flex justify-between pt-2 border-t border-border">
-              <span className="text-text-secondary">Gross Deposit Held:</span>
-              <span className="font-bold text-text-primary">
+              <span className="text-text-secondary">{tl('GROSS_DEPOSIT_HELD', 'Gross Deposit Held:')}</span>
+              <span className="font-bold text-text-primary tabular-nums">
                 {formatAdminFinanceSecurityDepositsCurrency(refundTarget.depositAmount, 0, currency)}
               </span>
             </div>
 
             {refundTarget.deductionAmount > 0 && (
               <div className="flex justify-between text-danger-text">
-                <span>Previous Deductions ({refundTarget.deductionReason}):</span>
-                <span>- {formatAdminFinanceSecurityDepositsCurrency(refundTarget.deductionAmount, 0, currency)}</span>
+                <span>{tl('PREVIOUS_DEDUCTIONS', `Previous Deductions (${refundTarget.deductionReason}):`, { reason: refundTarget.deductionReason || '' })}</span>
+                <span className="tabular-nums">- {formatAdminFinanceSecurityDepositsCurrency(refundTarget.deductionAmount, 0, currency)}</span>
               </div>
             )}
 
             {hasDamageDeduction && (
               <div className="flex justify-between text-danger-text">
-                <span>Inspection Damage Deduction:</span>
-                <span>- {formatAdminFinanceSecurityDepositsCurrency(damageAmount, 0, currency)}</span>
+                <span>{tl('INSPECTION_DAMAGE', 'Inspection Damage Deduction:')}</span>
+                <span className="tabular-nums">- {formatAdminFinanceSecurityDepositsCurrency(damageAmount, 0, currency)}</span>
               </div>
             )}
 
             <div className="flex justify-between text-sm font-extrabold text-success-text pt-1.5 border-t border-border">
-              <span>Net Refund Payable:</span>
-              <span data-testid="net-refund-payable-amount">
-                {formatAdminFinanceSecurityDepositsCurrency(netRefundAmount, 0, currency)}
+              <span>{tl('NET_REFUND_PAYABLE', 'Net Refund Payable:')}</span>
+              <span data-testid="net-refund-payable-amount" className="tabular-nums">
+                {netFormatted}
               </span>
             </div>
           </div>
@@ -137,87 +141,88 @@ export function AdminFinanceSecurityDepositsRefundModal({
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-text-primary flex items-center gap-1.5">
                 <ShieldCheck size={14} className="text-success-text" aria-hidden="true" />
-                Exit Clearance Checklist
+                {tl('EXIT_CHECKLIST_TITLE', 'Exit Clearance Checklist')}
               </span>
               <button
                 type="button"
                 onClick={handleVerifyAll}
-                className="text-xs font-semibold text-primary-text hover:underline cursor-pointer"
+                className="min-h-11 px-2 rounded-lg text-xs font-semibold text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
-                Check All
+                {tl('CHECK_ALL_BTN', 'Check All')}
               </button>
             </div>
 
-            <div className="space-y-2 text-xs text-text-primary">
-              <label className="flex items-center gap-2 cursor-pointer hover:text-primary-text">
+            <div className="space-y-1 text-xs text-text-primary">
+              <label className="flex min-h-11 items-center gap-2.5 px-1 cursor-pointer hover:text-primary-text">
                 <input
                   type="checkbox"
                   checked={checklist.lockerKeyReturned}
                   onChange={() => toggleCheck('lockerKeyReturned')}
-                  className="rounded border-border text-primary-text focus:ring-border-focus w-3.5 h-3.5"
+                  className="rounded border-border text-primary-text focus-visible:ring-2 focus-visible:ring-focus-ring w-4 h-4 shrink-0"
                 />
-                <span>Locker key returned intact</span>
+                <span>{tl('CHECK_LOCKER_KEY', 'Locker key returned intact')}</span>
               </label>
 
-              <label className="flex items-center gap-2 cursor-pointer hover:text-primary-text">
+              <label className="flex min-h-11 items-center gap-2.5 px-1 cursor-pointer hover:text-primary-text">
                 <input
                   type="checkbox"
                   checked={checklist.idCardReturned}
                   onChange={() => toggleCheck('idCardReturned')}
-                  className="rounded border-border text-primary-text focus:ring-border-focus w-3.5 h-3.5"
+                  className="rounded border-border text-primary-text focus-visible:ring-2 focus-visible:ring-focus-ring w-4 h-4 shrink-0"
                 />
-                <span>Smart RFID Member ID card surrendered</span>
+                <span>{tl('CHECK_ID_CARD', 'Smart RFID Member ID card surrendered')}</span>
               </label>
 
-              <label className="flex items-center gap-2 cursor-pointer hover:text-primary-text">
+              <label className="flex min-h-11 items-center gap-2.5 px-1 cursor-pointer hover:text-primary-text">
                 <input
                   type="checkbox"
                   checked={checklist.assetsReturned}
                   onChange={() => toggleCheck('assetsReturned')}
-                  className="rounded border-border text-primary-text focus:ring-border-focus w-3.5 h-3.5"
+                  className="rounded border-border text-primary-text focus-visible:ring-2 focus-visible:ring-focus-ring w-4 h-4 shrink-0"
                 />
-                <span>Borrowed books / chargers / property returned</span>
+                <span>{tl('CHECK_ASSETS', 'Borrowed books / chargers / property returned')}</span>
               </label>
 
-              <label className="flex items-center gap-2 cursor-pointer hover:text-primary-text">
+              <label className="flex min-h-11 items-center gap-2.5 px-1 cursor-pointer hover:text-primary-text">
                 <input
                   type="checkbox"
                   checked={checklist.deskInspected}
                   onChange={() => toggleCheck('deskInspected')}
-                  className="rounded border-border text-primary-text focus:ring-border-focus w-3.5 h-3.5"
+                  className="rounded border-border text-primary-text focus-visible:ring-2 focus-visible:ring-focus-ring w-4 h-4 shrink-0"
                 />
-                <span>Study desk inspected without damage</span>
+                <span>{tl('CHECK_DESK', 'Study desk inspected without damage')}</span>
               </label>
 
-              <label className="flex items-center gap-2 cursor-pointer hover:text-primary-text">
+              <label className="flex min-h-11 items-center gap-2.5 px-1 cursor-pointer hover:text-primary-text">
                 <input
                   type="checkbox"
                   checked={checklist.duesCleared}
                   onChange={() => toggleCheck('duesCleared')}
-                  className="rounded border-border text-primary-text focus:ring-border-focus w-3.5 h-3.5"
+                  className="rounded border-border text-primary-text focus-visible:ring-2 focus-visible:ring-focus-ring w-4 h-4 shrink-0"
                 />
-                <span>All subscription fees & late penalties settled</span>
+                <span>{tl('CHECK_DUES', 'All subscription fees & late penalties settled')}</span>
               </label>
             </div>
           </div>
 
-          <div className="space-y-2">
-            <label className="text-xs font-semibold text-text-secondary block">
-              Refund Disbursement Mode
-            </label>
+          <div className="space-y-2" role="group" aria-labelledby="refund-disbursement-mode-label">
+            <span id="refund-disbursement-mode-label" className="text-xs font-semibold text-text-secondary block">
+              {tl('REFUND_MODE_LABEL', 'Refund Disbursement Mode')}
+            </span>
             <div className="grid grid-cols-3 gap-2">
               {(['upi', 'cash', 'bank'] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"
+                  aria-pressed={refundMode === mode}
                   onClick={() => onRefundModeChange(mode)}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold uppercase motion-safe:transition-colors cursor-pointer border ${
+                  className={`min-h-11 py-2 px-3 rounded-xl text-xs font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer border ${
                     refundMode === mode
                       ? 'bg-primary text-on-primary border-primary shadow-card'
                       : 'bg-card hover:bg-surface-hover text-text-secondary border-border'
                   }`}
                 >
-                  {mode === 'upi' ? 'UPI / GPay' : mode === 'cash' ? 'Cash' : 'Bank Transfer'}
+                  {mode === 'upi' ? tl('MODE_UPI', 'UPI / GPay') : mode === 'cash' ? tl('MODE_CASH', 'Cash') : tl('MODE_BANK', 'Bank Transfer')}
                 </button>
               ))}
             </div>
@@ -225,7 +230,7 @@ export function AdminFinanceSecurityDepositsRefundModal({
 
           <div className="space-y-1">
             <label htmlFor="refund-disbursement-ref" className="text-xs font-semibold text-text-secondary block">
-              Disbursement Transaction Ref / Notes
+              {tl('REFUND_REF_LABEL', 'Disbursement Transaction Ref / Notes')}
             </label>
             <input
               id="refund-disbursement-ref"
@@ -233,30 +238,36 @@ export function AdminFinanceSecurityDepositsRefundModal({
               type="text"
               value={refundRef}
               onChange={(e) => onRefundRefChange(e.target.value)}
-              placeholder="e.g. UPI Ref 4029192482 / Cash voucher signed"
-              className="w-full p-2.5 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
+              placeholder={tl('REFUND_REF_PH', 'e.g. UPI Ref 4029192482 / Cash voucher signed')}
+              className="min-h-11 w-full p-2.5 text-xs rounded-xl border border-border bg-input text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
+
+          {!allCleared && (
+            <p role="status" className="text-xs text-warning-text">
+              {tl('CHECKLIST_INCOMPLETE_HINT', 'Complete all 5 exit clearance checks to enable disbursement.')}
+            </p>
+          )}
 
           <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-colors"
             >
-              Cancel
+              {tl('CANCEL_BTN', 'Cancel')}
             </button>
             <button
               type="submit"
               disabled={!allCleared}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold motion-safe:transition-all ${
+              className={`inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all tabular-nums ${
                 allCleared
-                  ? 'bg-success text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shadow-card motion-safe:active:scale-95'
+                  ? 'bg-success text-on-success hover:opacity-90 cursor-pointer shadow-card motion-safe:active:scale-95'
                   : 'bg-surface-highlight text-text-secondary opacity-60 border border-border cursor-not-allowed'
               }`}
             >
               <CheckCircle size={14} aria-hidden="true" />
-              <span>Confirm & Disburse {formatAdminFinanceSecurityDepositsCurrency(netRefundAmount, 0, currency)}</span>
+              <span>{tl('CONFIRM_DISBURSE_BTN', `Confirm & Disburse ${netFormatted}`, { amount: netFormatted })}</span>
             </button>
           </div>
         </form>

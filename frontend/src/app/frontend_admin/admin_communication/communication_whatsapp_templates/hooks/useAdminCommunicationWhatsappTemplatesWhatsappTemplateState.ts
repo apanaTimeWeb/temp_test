@@ -8,7 +8,7 @@ import {
   buildWhatsappTemplatesScopeKey,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/api/admin_communication_whatsapp_templates.query_keys';
 import { useAdminCommunicationWhatsappTemplatesMutations } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/hooks/useAdminCommunicationWhatsappTemplatesMutations';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { resolveAdminCommunicationWhatsappTemplatesErrorMessage } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/utils/resolveAdminCommunicationWhatsappTemplatesErrorMessage';
 import { getCurrentUser } from '@/lib/auth';
 import { useQuery } from '@tanstack/react-query';
@@ -18,12 +18,24 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 export default function useAdminCommunicationWhatsappTemplateState(filters?: {
   category?: string;
   search?: string;
+  dispatchMode?: string;
 }) {
   const t = useTranslations('ADMIN_COMMUNICATION');
   const { selectedBranch } = useAdminBranch();
   const branchInfo = selectedBranch as { id?: string; libraryId?: string } | null;
-  const currentUser = getCurrentUser('admin');
-  const currentUserTenantId = typeof currentUser?.tenantId === 'string' ? currentUser.tenantId : null;
+  const [currentUser, setCurrentUser] = useState<ReturnType<typeof getCurrentUser>>(null);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setCurrentUser(getCurrentUser('admin'));
+    setIsHydrated(true);
+  }, []);
+
+  const currentUserTenantId = typeof currentUser?.tenantId === 'string'
+    ? currentUser.tenantId
+    : typeof currentUser?.libraryId === 'string'
+      ? currentUser.libraryId
+      : null;
   const currentUserId = typeof currentUser?.id === 'string' ? currentUser.id : typeof currentUser?.userId === 'string' ? currentUser.userId : null;
   const scope = useMemo(
     () => ({
@@ -37,7 +49,7 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
   const scopeKey = buildWhatsappTemplatesScopeKey(scope);
   const prevScopeRef = useRef<string>(scopeKey);
 
-  const [activeId, setActiveId] = useState('welcome');
+  const [activeId, setActiveId] = useState('');
   const [showTest, setShowTest] = useState(false);
   const [testPhone, setTestPhone] = useState('');
   const [toast, setToast] = useState('');
@@ -56,7 +68,9 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
       fetchAdminWhatsappTemplates({
         category: filters?.category,
         search: filters?.search,
+        dispatchMode: filters?.dispatchMode,
       }),
+    enabled: isHydrated && Boolean(scope.libraryId),
     placeholderData: (previousData) => (prevScopeRef.current === scopeKey ? previousData : undefined),
   });
 
@@ -82,6 +96,10 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
       })
     : '';
 
+  const libraryName = typeof currentUser?.libraryName === 'string' && currentUser.libraryName.trim()
+    ? currentUser.libraryName.trim()
+    : (selectedBranch?.name?.trim() || 'Smart Library');
+
   return {
     templates,
     isLoading: query.isLoading,
@@ -89,6 +107,8 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
     isError: query.isError,
     errorMessage,
     isSaving,
+    scopeKey,
+    libraryName,
     refetch: () => query.refetch(),
     activeId,
     setActiveId,

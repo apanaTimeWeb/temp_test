@@ -1,7 +1,4 @@
-import {
-  DEFAULT_LIBRARY_PRICING_CONFIG,
-  LIBRARY_PRICING_STORAGE_KEY,
-} from '@/app/frontend_admin/admin_members/members_plans/constants/admin_members_plans.constants';
+import { DEFAULT_LIBRARY_PRICING_CONFIG } from '@/app/frontend_admin/admin_members/members_plans/constants/admin_members_plans.constants';
 import type {
   BreakdownItem,
   CalculationInput,
@@ -9,27 +6,16 @@ import type {
   DurationTierConfig,
   LibraryPricingConfig,
 } from '@/app/frontend_admin/admin_members/members_plans/types/AdminMembersPlansComponentTypes';
-import { readBrowserStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
 
+/** Returns the default pricing rules; live rules are persisted via the backend API (never localStorage). */
 export function getLibraryPricingConfig(): LibraryPricingConfig {
-  const read = readBrowserStorageItem(LIBRARY_PRICING_STORAGE_KEY);
-  if (read.available && read.value) {
-    try {
-      const parsed = JSON.parse(read.value) as LibraryPricingConfig;
-      if (Array.isArray(parsed.shifts) && Array.isArray(parsed.durationTiers)) return parsed;
-    } catch {
-      // Fallback on corrupt payload
-    }
-  }
   return DEFAULT_LIBRARY_PRICING_CONFIG;
 }
 
+/** Dispatches in-memory update notifications without writing business pricing config to localStorage. */
 export function saveLibraryPricingConfig(config: LibraryPricingConfig): void {
-  try {
-    writeBrowserStorageItem(LIBRARY_PRICING_STORAGE_KEY, JSON.stringify(config));
-    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('library_pricing_updated', { detail: config }));
-  } catch {
-    // Storage quota or SSR fallback
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('library_pricing_updated', { detail: config }));
   }
 }
 

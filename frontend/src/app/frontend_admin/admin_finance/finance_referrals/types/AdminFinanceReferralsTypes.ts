@@ -10,6 +10,7 @@ export interface ReferralPayoutVoucher {
   mode: 'fee_adjustment' | 'cash_upi';
   subChannel?: string;
   utrReference?: string;
+  studentUpi?: string;
   invoiceCreditNote?: string;
   disbursedAt: string;
   authorizedBy: string;

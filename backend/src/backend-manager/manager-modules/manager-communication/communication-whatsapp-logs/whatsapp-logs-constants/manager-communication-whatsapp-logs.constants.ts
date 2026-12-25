@@ -6,7 +6,7 @@ export const MANAGER_WHATSAPP_LOGS_RATE_TIERS = Object.freeze({
   WRITE: 'MANAGER_COMMUNICATION_WRITE',
 });
 
-export const MANAGER_WHATSAPP_LOG_STATUSES = ['QUEUED', 'SENT', 'DELIVERED', 'FAILED'] as const;
+export const MANAGER_WHATSAPP_LOG_STATUSES = ['QUEUED', 'SENT', 'DELIVERED', 'READ', 'FAILED'] as const;
 export type ManagerWhatsappLogStatus = (typeof MANAGER_WHATSAPP_LOG_STATUSES)[number];
 
 export const MANAGER_WHATSAPP_LOG_STATUS_ALIASES: Readonly<Record<string, ManagerWhatsappLogStatus>> = Object.freeze({
@@ -14,6 +14,7 @@ export const MANAGER_WHATSAPP_LOG_STATUS_ALIASES: Readonly<Record<string, Manage
   PENDING: 'QUEUED',
   SENT: 'SENT',
   DELIVERED: 'DELIVERED',
+  READ: 'READ',
   FAILED: 'FAILED',
   ERROR: 'FAILED',
 });

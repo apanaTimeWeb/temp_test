@@ -2,9 +2,9 @@
 feature: "admin-members-blacklist"
 owner_role: "admin"
 domain: "admin-members"
-module_version: "1.3.0"
+module_version: "1.4.0"
 api_contract_source: "members-blacklist-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-25"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "VERIFIED_MODULE_SCOPE"
 portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
@@ -38,9 +38,9 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 3. Controller & Endpoint Inventory
 | Controller | Method | Path | Handler | Guards / Roles |
 |---|---|---|---|---|
-| `admin-members-blacklist-command.controller` | POST | `/api/v1/admin/members/blacklist` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-members-blacklist-command.controller` | PATCH | `/api/v1/admin/members/blacklist/:id/revoke` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-members-blacklist-query.controller` | GET | `/api/v1/admin/members/blacklist` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-members-blacklist-command.controller` | POST | `/api/v1/admin/members/blacklist` | `HttpCode` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:members-blacklist')`, `ADMIN, LIBRARY_OWNER`) |
+| `admin-members-blacklist-command.controller` | PATCH | `/api/v1/admin/members/blacklist/:id/revoke` | `HttpCode` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:members-blacklist')`, `ADMIN, LIBRARY_OWNER`) |
+| `admin-members-blacklist-query.controller` | GET | `/api/v1/admin/members/blacklist` | `HttpCode` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:members-blacklist')`, `ADMIN, LIBRARY_OWNER`) |
 
 ## 4. Frozen API Contract
 - Full request/response contract maintained in `members-blacklist-backend-contract.md`.
@@ -56,7 +56,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - **GET `/api/v1/admin/members/blacklist`**: Guards -> `admin-members-blacklist-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
+- Controller guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:members-blacklist')`); roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
 - Tenant scope: verified `libraryId` (and `branchId` via `resolveAuthorizedBranchId`); client headers never override verified identity authority.
 
 ## 8. Data and State Architecture
@@ -82,7 +82,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 14. Error & Exception Registry
 - Typed module exceptions emit `errorCode`, `messageKey`, and applicable `validationErrors`.
-- EN/HI Roman Hinglish locales: `1` error keys, `1` message keys (zero Devanagari, parity verified).
+- EN/HI locales: `errors.json` & `messages.json` keys aligned (`hi` Devanagari script conversion pending outside Wave8 Worker A scope).
 
 ## 15. Security, PII & Audit Logging Requirements
 - PII fields stripped in `?format=rag` mappers (Rule 117) while preserving the `ApiSuccess` envelope.
@@ -128,4 +128,5 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | 1.3.0 | 2026-12-20 | Antigravity | Unit 19 audit fixes: `ParseUUIDPipe` on `PATCH :id/revoke`, outbox schema-version constant bound as `$6::int`, removed stray empty `@nestjs/common` import, redacted `studentName` in RAG `PII_KEYS` and `title`. |
+| 1.4.0 | 2026-12-25 | Wave8 Worker A | Synced `CoreFeatureEntitlementGuard` / `@RequireFeature('admin:members-blacklist')`, actor `display_name` resolution note, and removed stale `zero Devanagari` locale claim. |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

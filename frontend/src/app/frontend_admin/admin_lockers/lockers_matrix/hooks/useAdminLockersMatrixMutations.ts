@@ -5,130 +5,93 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { toast } from '@/lib/toast';
 import { ADMIN_LOCKERS_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_lockers/lockers_matrix/api/admin_lockers_matrix.query_keys';
-import { updateAdminLockerMatrix } from '@/app/frontend_admin/admin_lockers/lockers_matrix/api/admin_lockers_matrix_api';
+import { deleteAdminLockerMatrix, updateAdminLockerMatrix } from '@/app/frontend_admin/admin_lockers/lockers_matrix/api/admin_lockers_matrix_api';
 import { useAdminLockersMatrixInventoryMutations } from '@/app/frontend_admin/admin_lockers/lockers_matrix/hooks/useAdminLockersMatrixInventoryMutations';
 import type { AdminLockersLockerMatrixViewModel } from '@/app/frontend_admin/admin_lockers/lockers_matrix/types/AdminLockersMatrixTypes';
 import { resolveAdminLockersMatrixErrorMessage } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/resolveAdminLockersMatrixErrorMessage';
 import { createIdempotencyKey } from '@/lib/api';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-/i;
-
-function toLocalCalendarIsoDate(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
+const toLocalIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 export function useAdminLockersMatrixMutations() {
   const queryClient = useQueryClient();
   const intentKeyRef = useRef<{ signature: string; key: string } | null>(null);
   const inventory = useAdminLockersMatrixInventoryMutations();
 
-  const getIntentKey = (signature: string): string => {
-    if (intentKeyRef.current?.signature !== signature) {
-      intentKeyRef.current = { signature, key: createIdempotencyKey() };
-    }
-    return intentKeyRef.current.key;
+  const getKey = (sig: string) => (intentKeyRef.current?.signature === sig ? intentKeyRef.current.key : (intentKeyRef.current = { signature: sig, key: createIdempotencyKey() }).key);
+  const invalidateAll = () => {
+    intentKeyRef.current = null;
+    void queryClient.invalidateQueries({ queryKey: ADMIN_LOCKERS_MATRIX_QUERY_KEYS.all });
+    void queryClient.invalidateQueries({ queryKey: ['admin_seat_matrix'] });
+    void queryClient.invalidateQueries({ queryKey: ['admin_dashboard_overview'] });
+  };
+  const validId = (l: AdminLockersLockerMatrixViewModel, errId: string) => {
+    if (l.uuid && UUID_PATTERN.test(l.uuid)) return l.uuid;
+    toast.error('Unable to resolve locker ID.', { id: errId });
+    return null;
   };
 
   const mutation = useMutation({
-    mutationFn: ({
-      uuid,
-      patch,
-      idempotencyKey,
-    }: {
-      uuid: string;
-      patch: Parameters<typeof updateAdminLockerMatrix>[1];
-      idempotencyKey: string;
-    }) => updateAdminLockerMatrix(uuid, patch, idempotencyKey),
-    onSuccess: () => {
-      intentKeyRef.current = null;
-      void queryClient.invalidateQueries({ queryKey: ADMIN_LOCKERS_MATRIX_QUERY_KEYS.all });
-    },
+    mutationFn: ({ uuid, patch, idempotencyKey }: { uuid: string; patch: Parameters<typeof updateAdminLockerMatrix>[1]; idempotencyKey: string }) =>
+      updateAdminLockerMatrix(uuid, patch, idempotencyKey),
+    onSuccess: invalidateAll,
+  });
+  const deleteMutation = useMutation({
+    mutationFn: ({ uuid, idempotencyKey }: { uuid: string; idempotencyKey: string }) => deleteAdminLockerMatrix(uuid, idempotencyKey),
+    onSuccess: invalidateAll,
   });
 
   const allocateLocker = (
-    selectedLocker: AdminLockersLockerMatrixViewModel,
-    allocData: { student: string; smartId?: string; phone?: string; shift?: string; expiry?: string; fee?: number },
+    locker: AdminLockersLockerMatrixViewModel,
+    data: { allottedMemberId?: string; student: string; smartId?: string; expiry?: string },
     onDone: () => void,
   ) => {
-    const targetId = selectedLocker.id;
-    const today = toLocalCalendarIsoDate();
-    if (!selectedLocker.uuid || !UUID_PATTERN.test(selectedLocker.uuid)) {
-      toast.error('Unable to resolve locker ID for allocation.', { id: 'admin-lockers-allocate-error' });
-      return;
-    }
+    const uuid = validId(locker, 'admin-lockers-allocate-error');
+    if (!uuid) return;
     const patch = {
       status: 'OCCUPIED' as const,
-      studentName: allocData.student.trim(),
-      ...(allocData.smartId?.trim() ? { smartId: allocData.smartId.trim() } : {}),
-      allottedDate: today,
-      ...(allocData.expiry ? { expiryDate: allocData.expiry } : {}),
+      ...(data.allottedMemberId ? { allottedMemberId: data.allottedMemberId } : {}),
+      studentName: data.student.trim(),
+      ...(data.smartId?.trim() ? { smartId: data.smartId.trim() } : {}),
+      allottedDate: toLocalIso(),
+      ...(data.expiry ? { expiryDate: data.expiry } : {}),
     };
-    const idempotencyKey = getIntentKey(JSON.stringify({ op: 'ALLOCATE', uuid: selectedLocker.uuid, patch }));
-    mutation.mutate(
-      {
-        uuid: selectedLocker.uuid,
-        patch,
-        idempotencyKey,
-      },
-      {
-        onSuccess: () => {
-          toast.success(`Locker #${targetId} successfully allocated to ${allocData.student}. Key tag issued.`, { id: 'admin-lockers-allocate' });
-          onDone();
-        },
-        onError: (err) => toast.error(resolveAdminLockersMatrixErrorMessage(err), { id: 'admin-lockers-allocate-error' }),
-      },
-    );
+    mutation.mutate({ uuid, patch, idempotencyKey: getKey(JSON.stringify({ op: 'ALLOCATE', uuid, patch })) }, {
+      onSuccess: () => { toast.success(`Locker #${locker.id} successfully allocated to ${data.student}. Key tag issued.`, { id: 'admin-lockers-allocate' }); onDone(); },
+      onError: (err) => toast.error(resolveAdminLockersMatrixErrorMessage(err), { id: 'admin-lockers-allocate-error' }),
+    });
   };
 
-  const vacateLocker = (selectedLocker: AdminLockersLockerMatrixViewModel, onDone: () => void) => {
-    const targetId = selectedLocker.id;
-    if (!selectedLocker.uuid || !UUID_PATTERN.test(selectedLocker.uuid)) {
-      toast.error('Unable to resolve locker ID to vacate.', { id: 'admin-lockers-vacate-error' });
-      return;
-    }
-    const idempotencyKey = getIntentKey(`VACATE:${selectedLocker.uuid}`);
-    mutation.mutate(
-      { uuid: selectedLocker.uuid, patch: { status: 'FREE' }, idempotencyKey },
-      {
-        onSuccess: () => {
-          toast.success(`Locker #${targetId} vacated and returned to free pool.`, { id: 'admin-lockers-vacate' });
-          onDone();
-        },
-        onError: (err) => toast.error(resolveAdminLockersMatrixErrorMessage(err), { id: 'admin-lockers-vacate-error' }),
-      },
-    );
+  const vacateLocker = (locker: AdminLockersLockerMatrixViewModel, onDone: () => void) => {
+    const uuid = validId(locker, 'admin-lockers-vacate-error');
+    if (!uuid) return;
+    mutation.mutate({ uuid, patch: { status: 'FREE' }, idempotencyKey: getKey(`VACATE:${uuid}`) }, {
+      onSuccess: () => { toast.success(`Locker #${locker.id} vacated and returned to free pool.`, { id: 'admin-lockers-vacate' }); onDone(); },
+      onError: (err) => toast.error(resolveAdminLockersMatrixErrorMessage(err), { id: 'admin-lockers-vacate-error' }),
+    });
   };
 
-  const setMaintenanceStatus = (selectedLocker: AdminLockersLockerMatrixViewModel, isMaintenance: boolean, onDone: () => void) => {
-    const targetId = selectedLocker.id;
-    if (!selectedLocker.uuid || !UUID_PATTERN.test(selectedLocker.uuid)) {
-      toast.error('Unable to resolve locker ID for maintenance update.', { id: 'admin-lockers-maintenance-error' });
-      return;
-    }
-    const idempotencyKey = getIntentKey(`MAINTENANCE:${selectedLocker.uuid}:${String(isMaintenance)}`);
-    mutation.mutate(
-      { uuid: selectedLocker.uuid, patch: { status: isMaintenance ? 'MAINTENANCE' : 'FREE' }, idempotencyKey },
-      {
-        onSuccess: () => {
-          toast.success(
-            isMaintenance ? `Locker #${targetId} marked under maintenance.` : `Locker #${targetId} repaired and marked available for student allocation.`,
-            { id: 'admin-lockers-maintenance' },
-          );
-          onDone();
-        },
-        onError: (err) => toast.error(resolveAdminLockersMatrixErrorMessage(err), { id: 'admin-lockers-maintenance-error' }),
+  const setMaintenanceStatus = (locker: AdminLockersLockerMatrixViewModel, isMaint: boolean, onDone: () => void) => {
+    const uuid = validId(locker, 'admin-lockers-maintenance-error');
+    if (!uuid) return;
+    mutation.mutate({ uuid, patch: { status: isMaint ? 'MAINTENANCE' : 'FREE' }, idempotencyKey: getKey(`MAINTENANCE:${uuid}:${isMaint}`) }, {
+      onSuccess: () => {
+        toast.success(isMaint ? `Locker #${locker.id} marked under maintenance.` : `Locker #${locker.id} repaired and marked available for student allocation.`, { id: 'admin-lockers-maintenance' });
+        onDone();
       },
-    );
+      onError: (err) => toast.error(resolveAdminLockersMatrixErrorMessage(err), { id: 'admin-lockers-maintenance-error' }),
+    });
   };
 
-  return {
-    allocateLocker,
-    vacateLocker,
-    setMaintenanceStatus,
-    ...inventory,
+  const deleteLocker = (locker: AdminLockersLockerMatrixViewModel, onDone: () => void) => {
+    const uuid = validId(locker, 'admin-lockers-delete-error');
+    if (!uuid) return;
+    deleteMutation.mutate({ uuid, idempotencyKey: getKey(`DELETE:${uuid}`) }, {
+      onSuccess: () => { toast.success(`Locker #${locker.id} deleted.`, { id: 'admin-lockers-delete' }); onDone(); },
+      onError: (err) => toast.error(resolveAdminLockersMatrixErrorMessage(err), { id: 'admin-lockers-delete-error' }),
+    });
   };
+
+  return { allocateLocker, vacateLocker, setMaintenanceStatus, deleteLocker, isDeletingLocker: deleteMutation.isPending, ...inventory };
 }

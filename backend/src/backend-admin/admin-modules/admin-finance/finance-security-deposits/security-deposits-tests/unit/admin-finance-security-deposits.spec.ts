@@ -4,8 +4,16 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+
 import { ADMINFINANCESECURITYDEPOSITS_8_STATES } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-tests/fixtures/admin-finance-security-deposits-8states.fixture.js';
 import { createAdminFinanceSecurityDepositsHarness } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-tests/harness/admin-finance-security-deposits.harness.js';
+import {
+  AdminFinanceSecurityDepositCreateDto,
+  AdminFinanceSecurityDepositSettleDto,
+  AdminFinanceSecurityDepositsListQueryDto,
+} from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-dto/admin-finance-security-deposits.dto.js';
 import { mapAdminFinanceSecurityDepositsListToRag } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-mappers/admin-finance-security-deposits-rag.mapper.js';
 import {
   escapeDepositLikePattern,
@@ -73,8 +81,8 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('formats Date-only values with local getters and validates calendar dates & LIKE escaping', () => {
-    assert.equal(formatDepositDateOnly(new Date(2026, 11, 16, 0, 0, 0)), '2026-12-16');
+  it('formats Date-only values with UTC getters and validates calendar dates & LIKE escaping', () => {
+    assert.equal(formatDepositDateOnly(new Date(Date.UTC(2026, 11, 16, 0, 0, 0))), '2026-12-16');
     assert.equal(formatDepositDateOnly('2026-04-12'), '2026-04-12');
     assert.equal(formatDepositDateOnly(null), null);
     assert.equal(isValidDepositCalendarDate('2026-02-28'), true);
@@ -116,8 +124,9 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
     const calls: Array<{ sql: string; params: unknown[] }> = [];
     const ds = makeDs(async (sql, params = []) => {
       calls.push({ sql, params });
-      if (sql.includes('FROM public.admin_members m')) return [{ id: MEMBER_ID }];
       if (sql.includes('INSERT INTO public.admin_security_deposits')) return [[sampleRow()], 1];
+      if (sql.includes('FROM public.users')) return [{ display_name: 'Priya Admin' }];
+      if (sql.includes('FROM public.admin_members m')) return [{ id: MEMBER_ID }];
       return [];
     });
     const service = new AdminFinanceSecurityDepositsService(ds, new AdminFinanceSecurityDepositsRepository());
@@ -134,11 +143,37 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
     );
     assert.equal(created.statusCode, 201);
     const insertCall = calls.find((c) => c.sql.includes('INSERT INTO public.admin_security_deposits'));
-    assert.equal(insertCall?.params[6], ACTOR_ID);
+    assert.equal(insertCall?.params[6], 'Priya Admin');
     assert.equal(insertCall?.sql.includes('public.admin_security_deposits.library_id'), true);
+    const createLedgerCall = calls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.equal(createLedgerCall?.sql.includes("'SECURITY_DEPOSIT'"), true);
+    assert.equal(createLedgerCall?.sql.includes('source_type'), true);
+    assert.equal(createLedgerCall?.sql.includes('branch_id'), true);
+    assert.equal(createLedgerCall?.params[6], BRANCH_ID);
+    assert.equal(createLedgerCall?.params[7], DEPOSIT_ID);
+    assert.equal(createLedgerCall?.params[8], '2026-04-01');
     assert.equal(calls.some((c) => c.sql.includes('SECURITY_DEPOSIT_LIABILITY')), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.SECURITY_DEPOSIT.CREATED') && c.params[5] === 1), true);
+  });
+
+  it('rejects duplicate active HELD deposit with 409 unless overrideReason is provided', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('FROM public.admin_members m')) return [{ id: MEMBER_ID }];
+      if (sql.includes('FROM public.admin_security_deposits') && sql.includes("status = 'HELD'")) return [{ id: DEPOSIT_ID }];
+      if (sql.includes('FROM public.users')) return [{ display_name: 'Priya Admin' }];
+      if (sql.includes('INSERT INTO public.admin_security_deposits')) return [[sampleRow()], 1];
+      return [];
+    });
+    const service = new AdminFinanceSecurityDepositsService(ds, new AdminFinanceSecurityDepositsRepository());
+    const basePayload = { branchId: BRANCH_ID, memberId: MEMBER_ID, depositAmountMinor: 200000, collectedDate: '2026-04-01' };
+
+    await assert.rejects(() => service.createDeposit(LIB_ID, basePayload, { actorId: ACTOR_ID, actorRole: 'ADMIN' }), AdminFinanceDepositsConflictException);
+    const overridden = await service.createDeposit(LIB_ID, { ...basePayload, overrideReason: 'Additional locker key deposit' }, { actorId: ACTOR_ID, actorRole: 'ADMIN' });
+    assert.equal(overridden.statusCode, 201);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs') && String(c.params[8]).includes('Additional locker key deposit')), true);
   });
 
   it('distinguishes 404/409/400 under FOR UPDATE and splits REFUNDED ledger entries cleanly', async () => {
@@ -175,13 +210,18 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
     assert.equal(partial.data.status, 'HELD');
     assert.equal(ledger.length, 0);
 
-    const refunded = await service.settleDeposit(LIB_ID, DEPOSIT_ID, { status: 'REFUNDED', deductionAmountMinor: 50000, refundedDate: '2026-04-12' }, BRANCH_ID, actor);
+    const refunded = await service.settleDeposit(LIB_ID, DEPOSIT_ID, { status: 'REFUNDED', deductionAmountMinor: 50000, refundedDate: '2026-04-12', refundMode: 'UPI', transactionRef: 'UPI-999' }, BRANCH_ID, actor);
     assert.equal(refunded.data.status, 'REFUNDED');
     assert.equal(ledger.length, 3);
     assert.equal(ledger[0].params[3], '200000');
-    assert.equal(ledger[1].params[3], '150000');
+    assert.equal(ledger[0].params[5], BRANCH_ID);
+    assert.equal(ledger[0].params[6], DEPOSIT_ID);
+    assert.equal(ledger[0].params[7], '2026-04-12');
+    assert.equal(ledger[1].params[3], 'UPI_CLEARING');
+    assert.equal(ledger[1].params[4], '150000');
     assert.equal(ledger[2].params[3], '50000');
-    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.SECURITY_DEPOSIT.SETTLED')), true);
+    assert.equal(ledger.every((l) => l.sql.includes("'SECURITY_DEPOSIT'")), true);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.SECURITY_DEPOSIT.SETTLED') && String(c.params[4]).includes('UPI-999')), true);
   });
 
   it('maps PostgreSQL error codes 23505 -> 409, 22P02 -> 400, and unknown -> 500', async () => {
@@ -189,5 +229,33 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
     await assert.rejects(() => new AdminFinanceSecurityDepositsService(makeDs(async () => { throw { code: '23505' }; }), repo).listDeposits(LIB_ID), AdminFinanceDepositsConflictException);
     await assert.rejects(() => new AdminFinanceSecurityDepositsService(makeDs(async () => { throw { code: '22P02' }; }), repo).listDeposits(LIB_ID), AdminFinanceDepositsValidationException);
     await assert.rejects(() => new AdminFinanceSecurityDepositsService(makeDs(async () => { throw new Error('boom'); }), repo).listDeposits(LIB_ID), AdminFinanceDepositsTransactionFailedException);
+  });
+
+  it('validates strict ISO-4217 uppercase currency and real YYYY-MM-DD calendar dates in DTOs', () => {
+    const valid = plainToInstance(AdminFinanceSecurityDepositCreateDto, {
+      branchId: BRANCH_ID, memberId: MEMBER_ID, depositAmountMinor: 150000, currency: ' INR ', collectedDate: ' 2026-02-28 ',
+    });
+    assert.equal(validateSync(valid).length, 0);
+    assert.equal(valid.currency, 'INR');
+    assert.equal(valid.collectedDate, '2026-02-28');
+
+    for (const currency of ['inr', 'ZZZ', 'IN', 'INRR', 123]) {
+      const bad = plainToInstance(AdminFinanceSecurityDepositCreateDto, {
+        branchId: BRANCH_ID, memberId: MEMBER_ID, depositAmountMinor: 150000, currency, collectedDate: '2026-02-28',
+      });
+      assert.ok(validateSync(bad).some((e) => e.property === 'currency'), `Expected currency rejection for ${String(currency)}`);
+    }
+
+    const badCreateDate = plainToInstance(AdminFinanceSecurityDepositCreateDto, {
+      branchId: BRANCH_ID, memberId: MEMBER_ID, depositAmountMinor: 150000, currency: 'USD', collectedDate: '2026-02-29',
+    });
+    assert.ok(validateSync(badCreateDate).some((e) => e.property === 'collectedDate'));
+
+    const badSettleDate = plainToInstance(AdminFinanceSecurityDepositSettleDto, { refundedDate: '2026-13-01' });
+    assert.ok(validateSync(badSettleDate).some((e) => e.property === 'refundedDate'));
+
+    const badListDates = plainToInstance(AdminFinanceSecurityDepositsListQueryDto, { dateFrom: '2026-04-31', dateTo: '2026-00-10' });
+    const listProps = validateSync(badListDates).map((e) => e.property);
+    assert.ok(listProps.includes('dateFrom') && listProps.includes('dateTo'));
   });
 });

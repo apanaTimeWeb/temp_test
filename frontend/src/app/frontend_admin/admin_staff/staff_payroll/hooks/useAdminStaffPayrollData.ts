@@ -6,6 +6,7 @@ import {
   ADMIN_STAFF_PAYROLL_QUERY_KEYS,
   buildStaffPayrollScopeKey,
 } from '@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.query_keys';
+import { useAdminStaffPayrollStatusMutation } from '@/app/frontend_admin/admin_staff/staff_payroll/hooks/useAdminStaffPayrollStatusMutation';
 import type { DisburseSalaryInput, StaffSalaryRecord } from '@/app/frontend_admin/admin_staff/staff_payroll/schemas/AdminStaffPayrollSchema';
 import { normalizePayrollRecords } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollNormalizer';
 import { resolveAdminStaffPayrollErrorMessage, toPayrollApiError } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/resolveAdminStaffPayrollErrorMessage';
@@ -107,21 +108,22 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
   });
 
   const isDisbursing = disburseSingleMutation.isPending || disburseBulkMutation.isPending;
+  const { isUpdatingStatus, toggleHoldStatus } = useAdminStaffPayrollStatusMutation(fmtErr, isDisbursing);
   const disburseSingle = useCallback(async (input: DisburseSalaryInput) => {
-    if (isDisbursing) return false;
+    if (isDisbursing || isUpdatingStatus) return false;
     try { await disburseSingleMutation.mutateAsync(input); return true; } catch { return false; }
-  }, [disburseSingleMutation, isDisbursing]);
+  }, [disburseSingleMutation, isDisbursing, isUpdatingStatus]);
 
   const disburseBulk = useCallback(async (selectedMonth: string) => {
-    if (isDisbursing) return;
+    if (isDisbursing || isUpdatingStatus) return;
     try { await disburseBulkMutation.mutateAsync(selectedMonth); } catch { /* Error toast handled in onError */ }
-  }, [disburseBulkMutation, isDisbursing]);
+  }, [disburseBulkMutation, isDisbursing, isUpdatingStatus]);
 
   const refetch = useCallback(() => { void payrollQuery.refetch(); }, [payrollQuery]);
   const errorMessage = payrollQuery.isError ? fmtErr(payrollQuery.error, 'TOAST_LOAD_ERROR') : null;
 
   return {
     records, isLoading: payrollQuery.isLoading, isFetching: payrollQuery.isFetching, isError: payrollQuery.isError,
-    errorMessage, refetch, isDisbursing, disburseSingle, disburseBulk,
+    errorMessage, refetch, isDisbursing, isUpdatingStatus, disburseSingle, disburseBulk, toggleHoldStatus,
   };
 }

@@ -46,7 +46,7 @@ export async function listAdminComplaints(
   if (filter.search) {
     params.push(`%${escapeLikePattern(filter.search)}%`);
     const idx = `$${params.length}`;
-    filterSql += ` AND (c.subject ILIKE ${idx} ESCAPE '\\' OR c.description ILIKE ${idx} ESCAPE '\\' OR COALESCE(c.seat_number, '') ILIKE ${idx} ESCAPE '\\' OR COALESCE(b.name, '') ILIKE ${idx} ESCAPE '\\' OR (NOT c.anonymous AND (COALESCE(c.student_name, '') ILIKE ${idx} ESCAPE '\\' OR COALESCE(c.student_phone, '') ILIKE ${idx} ESCAPE '\\')))`;
+    filterSql += ` AND (c.id::text ILIKE ${idx} ESCAPE '\\' OR c.subject ILIKE ${idx} ESCAPE '\\' OR c.description ILIKE ${idx} ESCAPE '\\' OR COALESCE(c.seat_number, '') ILIKE ${idx} ESCAPE '\\' OR COALESCE(b.name, '') ILIKE ${idx} ESCAPE '\\' OR (c.anonymous AND 'anonymous' ILIKE ${idx} ESCAPE '\\') OR (NOT c.anonymous AND (COALESCE(c.student_name, '') ILIKE ${idx} ESCAPE '\\' OR COALESCE(c.student_phone, '') ILIKE ${idx} ESCAPE '\\')))`;
   }
 
   const safePage = Number.isSafeInteger(filter.page) && filter.page >= 1 ? filter.page : 1;
@@ -87,6 +87,19 @@ export async function checkComplaintBranchOwnership(
   const rows = (await manager.query(
     `SELECT 1 AS ok FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
     [branchId, libraryId],
+  )) as Array<{ ok: number }>;
+  return rows.length > 0;
+}
+
+export async function checkComplaintMemberOwnership(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+  memberId: string,
+): Promise<boolean> {
+  const rows = (await manager.query(
+    `SELECT 1 AS ok FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+    [libraryId, branchId, memberId],
   )) as Array<{ ok: number }>;
   return rows.length > 0;
 }

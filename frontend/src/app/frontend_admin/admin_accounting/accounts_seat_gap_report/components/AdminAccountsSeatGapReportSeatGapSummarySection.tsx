@@ -1,6 +1,6 @@
 // RESPONSIBILITY: AdminAccountingSeatGapSummarySection component owned by admin_accounting; responsibility folder: admin_accounting_components_cards.
 import type { AdminAccountingSeatGapRow } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/types/AdminAccountsSeatGapReportTypes';
-import { AlertTriangle, Armchair, Clock, Wrench } from 'lucide-react';
+import { AlertTriangle, Armchair, Clock, DoorOpen, Wrench } from 'lucide-react';
 
 export default function AdminAccountingSeatGapSummarySection({
   rows,
@@ -10,10 +10,11 @@ export default function AdminAccountingSeatGapSummarySection({
 }: {
   rows: readonly AdminAccountingSeatGapRow[];
   totalLossLabel: string;
-  labels: { totalGapSeats: string; revenueLoss: string; averageGapDays: string; underMaintenance: string };
+  labels: { totalGapSeats: string; vacantSeats?: string; revenueLoss: string; averageGapDays: string; underMaintenance: string };
   periodBadge?: string;
 }) {
   const averageGapDays = rows.length ? Math.round(rows.reduce((sum, row) => sum + row.gapDays, 0) / rows.length) : 0;
+  const vacantSeatCount = rows.filter((row) => row.status === 'vacant').length;
   const maintenanceSeatCount = rows.filter((row) => row.status === 'maintenance').length;
 
   const cards = [
@@ -25,6 +26,15 @@ export default function AdminAccountingSeatGapSummarySection({
       badgeCls: 'bg-info-bg border-info text-info-text',
       stroke: 'var(--chart-info)',
       Icon: Armchair,
+    },
+    {
+      label: labels.vacantSeats ?? 'Vacant Seats',
+      value: vacantSeatCount,
+      valCls: 'text-warning-text',
+      iconCls: 'border-warning bg-warning-bg text-warning-text',
+      badgeCls: 'bg-warning-bg border-warning text-warning-text',
+      stroke: 'var(--chart-warning)',
+      Icon: DoorOpen,
     },
     {
       label: labels.revenueLoss,
@@ -56,7 +66,7 @@ export default function AdminAccountingSeatGapSummarySection({
   ];
 
   return (
-    <section aria-label={labels.totalGapSeats} className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+    <section aria-label="Seat gap summary" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {cards.map(({ label, value, valCls, iconCls, badgeCls, stroke, Icon }) => (
         <div
           key={label}

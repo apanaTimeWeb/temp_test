@@ -12,10 +12,23 @@ describe("Consolidated from AdminAccountsSeatGapReportSeatGapSummarySection.test
 suite0_afterEach(() => suite0_cleanup());
 
 suite0_describe('AdminAccountingSeatGapSummarySection', () => {
-  suite0_it('renders seat-gap metrics for the current filtered rows', () => {
-    suite0_render(<Suite0_AdminAccountingSeatGapSummarySection rows={suite0_ADMIN_ACCOUNTING_SEAT_GAP_FIXTURES} totalLossLabel="₹5,000.00" labels={{ totalGapSeats: 'Total gap seats', revenueLoss: 'Revenue loss', averageGapDays: 'Average gap days', underMaintenance: 'Under maintenance' }} />);
-        suite0_expect(suite0_screen.getByText('Total gap seats')).toBeTruthy();
-        suite0_expect(suite0_screen.getByText('₹5,000.00')).toBeTruthy();
+  suite0_it('renders seat-gap metrics including vacantSeats KPI card for the current filtered rows', () => {
+    suite0_render(
+      <Suite0_AdminAccountingSeatGapSummarySection
+        rows={[
+          { seatId: 's1', seatNo: 'A-1', shift: 'Morning', floor: 'F1', lastOccupied: '2026-12-01', gapDays: 5, revenueLoss: 2000, status: 'vacant' },
+          { seatId: 's2', seatNo: 'A-2', shift: 'Morning', floor: 'F1', lastOccupied: '2026-12-02', gapDays: 3, revenueLoss: 3000, status: 'maintenance' },
+          { seatId: 's3', seatNo: 'A-3', shift: 'Morning', floor: 'F1', lastOccupied: '2026-12-03', gapDays: 4, revenueLoss: 1000, status: 'vacant' },
+        ]}
+        totalLossLabel="₹5,000.00"
+        labels={{ totalGapSeats: 'Total gap seats', vacantSeats: 'Vacant Seats', revenueLoss: 'Revenue loss', averageGapDays: 'Average gap days', underMaintenance: 'Under maintenance' }}
+      />,
+    );
+    suite0_expect(suite0_screen.getByText('Total gap seats')).toBeTruthy();
+    suite0_expect(suite0_screen.getByText('Vacant Seats')).toBeTruthy();
+    suite0_expect(suite0_screen.getByText('2')).toBeTruthy();
+    suite0_expect(suite0_screen.getByText('₹5,000.00')).toBeTruthy();
+    suite0_expect(suite0_screen.getByText('Under maintenance')).toBeTruthy();
   });
 });
 

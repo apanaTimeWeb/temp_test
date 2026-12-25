@@ -23,7 +23,7 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/admin/admin_shifts/shifts_management',
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider', () => ({
+vi.mock('@/app/frontend_admin/lib/adminBranchContext', () => ({
   useAdminBranch: () => ({
     selectedBranchId: '22222222-2222-4222-8222-222222222222',
     selectedBranch: { id: '22222222-2222-4222-8222-222222222222', name: 'Main Branch', code: 'MAIN' },
@@ -118,13 +118,8 @@ describe('AdminShiftsManagementPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete shift Morning Slot' }));
     await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy());
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Shift' }));
-    await waitFor(() => {
-      expect(vi.mocked(deleteAdminShift)).toHaveBeenCalledWith(
-        '33333333-3333-4333-8333-333333333333',
-        expect.any(String),
-      );
-    });
+    expect(screen.getByRole('button', { name: 'Delete Shift' })).toBeDisabled();
+    expect(vi.mocked(deleteAdminShift)).not.toHaveBeenCalled();
   });
 
   it('creates a new shift with selected branchId UUID and minor-unit fee', async () => {

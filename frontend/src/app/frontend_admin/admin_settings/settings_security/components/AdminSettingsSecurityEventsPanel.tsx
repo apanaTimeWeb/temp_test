@@ -64,7 +64,7 @@ export default function AdminSettingsSecurityEventsPanel() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-52">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
             <input
               type="text"
               maxLength={100}
@@ -104,7 +104,7 @@ export default function AdminSettingsSecurityEventsPanel() {
 
       <div className="mt-4 space-y-3">
         {isLoading && events.length === 0 ? (
-          <p role="status" className="p-4 text-sm text-text-secondary">Loading security events...</p>
+          <p role="status" className="p-4 text-sm text-text-secondary">{t('EVENTS_LOADING')}</p>
         ) : filteredEvents.length === 0 ? (
           <p role="status" className="p-4 text-text-secondary">
             {t('EVENTS_EMPTY')}

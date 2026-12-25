@@ -8,6 +8,7 @@ import { Injectable } from '@nestjs/common';
 import {
   ManagerFinanceCollectFeeForbiddenException,
   ManagerFinanceCollectFeeNotFoundException,
+  ManagerFinanceCollectFeeValidationException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
 import {
   bigIntMinorToSafeNumber,
@@ -74,12 +75,10 @@ export class ManagerFinanceCollectFeeRepository {
     const collectedTotalBig = amountBig + lateFeeBig;
     if (collectedTotalBig > 0n) {
       await manager.query(
-        `INSERT INTO public.ledger_entries
-           (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
-         VALUES
-           ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
-           ($7::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
-        [randomUUID(), libraryId, randomUUID(), input.mode === 'CASH' ? 'CASH_RECEIPTS' : `${input.mode}_RECEIPTS`, collectedTotalBig.toString(), currency, randomUUID()],
+        `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES ($1::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+                ($7::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
+        [randomUUID(), libraryId, randomUUID(), ({ UPI: 'UPI_CLEARING', CARD: 'CARD_SETTLEMENT', BANK: 'BANK_SETTLEMENT', BANK_TRANSFER: 'BANK_SETTLEMENT' } as Record<string, string>)[String(input.mode).toUpperCase()] ?? 'CASH_RECEIPTS', collectedTotalBig.toString(), currency, randomUUID(), member.branch_id, paymentId, input.businessDate],
       );
     }
 
@@ -178,6 +177,9 @@ export class ManagerFinanceCollectFeeRepository {
       { code, memberId: member.id, branchId: member.branch_id, amountMinor: input.amountMinor, businessDate: input.businessDate },
       actor, true,
     );
+    if (validated.discountType === 'FLAT' && member.currency && validated.currency && validated.currency.toUpperCase() !== member.currency.toUpperCase()) {
+      throw new ManagerFinanceCollectFeeValidationException(`Coupon currency (${validated.currency}) does not match member currency (${member.currency})`);
+    }
     await manager.query(
       `UPDATE public.admin_coupons SET used_count = used_count + 1, revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,

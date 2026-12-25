@@ -23,8 +23,13 @@ import type {
   UpdateShiftPatchInput,
 } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-types/admin-shifts-management.types.js';
 
-const SHIFT_RETURNING = `id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, name, start_time, end_time,
+const SHIFT_RETURNING = `id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
+  (SELECT b.name FROM public.branches b WHERE b.id = admin_shifts.branch_id AND b.library_id = admin_shifts.library_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name,
+  name, start_time, end_time,
   monthly_price_minor::text AS monthly_fee_minor, currency, capacity,
+  (SELECT COUNT(*)::int FROM public.admin_members m
+    WHERE m.shift_id = admin_shifts.id AND m.library_id = admin_shifts.library_id AND m.branch_id = admin_shifts.branch_id
+      AND m.status = 'ACTIVE'::public.admin_members_status_enum AND m.deleted_at IS NULL) AS occupancy,
   CASE WHEN active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, created_at`;
 
 @Injectable()
@@ -85,7 +90,19 @@ export class AdminShiftsManagementWriteRepository {
        RETURNING id::text AS id`,
       [libraryId, shiftId, branchId ?? null],
     )) as Array<{ id: string }>;
-    return Boolean(rows[0]);
+    if (!rows[0]) return false;
+    await manager.query(
+      `UPDATE public.admin_seats SET shift_id = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+       WHERE library_id = $1::uuid AND shift_id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, shiftId],
+    );
+    await manager.query(
+      `UPDATE public.admin_members SET shift_id = NULL, updated_at = CURRENT_TIMESTAMP
+       WHERE library_id = $1::uuid AND shift_id = $2::uuid
+         AND status <> 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL`,
+      [libraryId, shiftId],
+    );
+    return true;
   }
 
   /** Writes an audit log record in public.audit_logs within the active transaction. */

@@ -64,7 +64,9 @@ export async function queryPaymentsByLibraryId(
             m.phone AS student_phone, m.email AS student_email, b.name AS branch_name,
             p.coupon_id::text AS coupon_id, p.payment_date::text AS payment_date,
             p.amount_minor::text AS amount_minor, p.late_fee_minor::text AS late_fee_minor, p.currency,
-            p.mode, p.txn_id, p.received_by, p.status, p.remark, p.created_at${fromJoinSql}${whereSql}
+            p.mode, p.txn_id, p.received_by, p.status, p.remark,
+            p.plan_name, p.shift_name, p.period_start::text AS period_start, p.period_end::text AS period_end,
+            p.created_at${fromJoinSql}${whereSql}
      ORDER BY p.payment_date DESC, p.created_at DESC, p.id DESC
      LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
     dataParams,

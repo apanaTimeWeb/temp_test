@@ -5,27 +5,21 @@ export const AdminDashboardRangeSchema = z.enum(['today', 'this_week', 'this_mon
 
 export const AdminDashboardIsoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'INVALID_ISO_DATE');
 
+const minorAmount = z.union([z.string().regex(/^-?\d+$/), z.number().int().safe()]).transform(String);
+
 export const AdminDashboardRawOverviewSchema = z
   .object({
     activeMembers: z.coerce.number().optional(),
+    operatingBranches: z.number().int().nonnegative().optional(),
     totalMembers: z.coerce.number().optional(),
     expiringMembers: z.coerce.number().optional(),
     occupiedSeats: z.coerce.number().optional(),
     totalSeats: z.coerce.number().optional(),
     totalLockers: z.coerce.number().optional(),
     occupiedLockers: z.coerce.number().optional(),
-    monthlyRevenueMinor: z
-      .union([z.string(), z.number()])
-      .transform((value) => String(value))
-      .optional(),
-    monthlyExpenseMinor: z
-      .union([z.string(), z.number()])
-      .transform((value) => String(value))
-      .optional(),
-    pendingDuesMinor: z
-      .union([z.string(), z.number()])
-      .transform((value) => String(value))
-      .optional(),
+    monthlyRevenueMinor: minorAmount.optional(),
+    monthlyExpenseMinor: minorAmount.optional(),
+    pendingDuesMinor: minorAmount.optional(),
     openComplaints: z.coerce.number().optional(),
     openEnquiries: z.coerce.number().optional(),
     unreadNotifications: z.coerce.number().optional(),
@@ -42,14 +36,8 @@ export const AdminDashboardRawBranchSummaryRowSchema = z
     activeMembers: z.coerce.number().optional(),
     occupiedSeats: z.coerce.number().optional(),
     totalSeats: z.coerce.number().optional(),
-    revenueMinor: z
-      .union([z.string(), z.number()])
-      .transform((value) => String(value))
-      .optional(),
-    expensesMinor: z
-      .union([z.string(), z.number()])
-      .transform((value) => String(value))
-      .optional(),
+    revenueMinor: minorAmount.optional(),
+    expensesMinor: minorAmount.optional(),
     renewalRate: z.coerce.number().optional(),
     openComplaints: z.coerce.number().optional(),
   })

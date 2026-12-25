@@ -40,11 +40,7 @@ export class ManagerFinancePaymentPromisesRepository {
     input: ManagerPtpCreateInput,
     actor: ManagerPtpActorContext,
   ): Promise<ManagerFinancePaymentPromiseDomain> {
-    const memberRows = (await manager.query(
-      `SELECT id, branch_id, currency FROM public.admin_members
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, input.memberId],
-    )) as Array<{ id: string; branch_id: string; currency: string }>;
+    const memberRows = (await manager.query(`SELECT id, branch_id, currency FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`, [libraryId, input.memberId])) as Array<{ id: string; branch_id: string; currency: string }>;
     const member = memberRows[0];
     if (!member) throw new ManagerFinancePaymentPromisesNotFoundException('Member not found');
     if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) {
@@ -54,13 +50,8 @@ export class ManagerFinancePaymentPromisesRepository {
     const id = randomUUID();
     const amountBig = BigInt(input.promisedAmountMinor);
     await manager.query(
-      `INSERT INTO public.manager_payment_promises (
-        id, library_id, branch_id, member_id, promised_amount_minor, currency,
-        expected_date, times_changed, status, notes
-      ) VALUES (
-        $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6,
-        $7::date, 0, 'PENDING'::public.manager_payment_promises_status_enum, $8
-      )`,
+      `INSERT INTO public.manager_payment_promises (id, library_id, branch_id, member_id, promised_amount_minor, currency, expected_date, times_changed, status, notes)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6, $7::date, 0, 'PENDING'::public.manager_payment_promises_status_enum, $8)`,
       [id, libraryId, member.branch_id, member.id, amountBig.toString(), member.currency || 'INR', input.expectedDate, input.notes],
     );
 
@@ -91,11 +82,7 @@ export class ManagerFinancePaymentPromisesRepository {
 
     await manager.query(
       `UPDATE public.manager_payment_promises
-          SET expected_date = COALESCE($3::date, expected_date),
-              promised_amount_minor = COALESCE($4::bigint, promised_amount_minor),
-              notes = COALESCE($5, notes),
-              times_changed = times_changed + $6,
-              updated_at = NOW()
+          SET expected_date = COALESCE($3::date, expected_date), promised_amount_minor = COALESCE($4::bigint, promised_amount_minor), notes = COALESCE($5, notes), times_changed = times_changed + $6, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $7::uuid AND deleted_at IS NULL`,
       [libraryId, existing.branch_id, input.expectedDate ?? null, nextAmountStr, input.notes ?? null, dateChanged ? 1 : 0, id],
     );
@@ -130,20 +117,13 @@ export class ManagerFinancePaymentPromisesRepository {
     const receivedBy = actor.actorId?.trim() || 'Manager';
 
     await manager.query(
-      `UPDATE public.manager_payment_promises
-          SET status = 'FULFILLED'::public.manager_payment_promises_status_enum,
-              fulfilled_date = $3::date, updated_at = NOW()
+      `UPDATE public.manager_payment_promises SET status = 'FULFILLED'::public.manager_payment_promises_status_enum, fulfilled_date = $3::date, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $4::uuid AND deleted_at IS NULL`,
       [libraryId, promise.branch_id, businessDate, id],
     );
     await manager.query(
-      `INSERT INTO public.admin_payments (
-        id, library_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
-        late_fee_minor, currency, mode, received_by, status, remark
-      ) VALUES (
-        $1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint,
-        0, $8, 'CASH'::public.admin_payments_mode_enum, $9, 'PAID'::public.admin_payments_status_enum, 'Payment promise fulfilled'
-      )`,
+      `INSERT INTO public.admin_payments (id, library_id, branch_id, receipt_number, member_id, payment_date, amount_minor, late_fee_minor, currency, mode, received_by, status, remark)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint, 0, $8, 'CASH'::public.admin_payments_mode_enum, $9, 'PAID'::public.admin_payments_status_enum, 'Payment promise fulfilled')`,
       [paymentId, libraryId, promise.branch_id, receiptNumber, promise.member_id, businessDate, amountBig.toString(), currency, receivedBy],
     );
     await manager.query(
@@ -171,12 +151,10 @@ export class ManagerFinancePaymentPromisesRepository {
     );
 
     await manager.query(
-      `INSERT INTO public.ledger_entries
-         (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
-       VALUES
-         ($1::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'DEBIT', $4::bigint, $5),
-         ($6::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $4::bigint, $5)`,
-      [randomUUID(), libraryId, randomUUID(), amountBig.toString(), currency, randomUUID()],
+      `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+       VALUES ($1::uuid, $2::uuid, $7::uuid, 'PAYMENT', $8::uuid, $9::date, $3::uuid, 'CASH_RECEIPTS', 'DEBIT', $4::bigint, $5),
+              ($6::uuid, $2::uuid, $7::uuid, 'PAYMENT', $8::uuid, $9::date, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $4::bigint, $5)`,
+      [randomUUID(), libraryId, randomUUID(), amountBig.toString(), currency, randomUUID(), promise.branch_id, paymentId, businessDate],
     );
 
     await upsertMemberTrustScoreTx(manager, libraryId, promise.branch_id, promise.member_id);
@@ -192,18 +170,10 @@ export class ManagerFinancePaymentPromisesRepository {
     return this.readRepo.getById(manager, libraryId, id, businessDate, actor);
   }
 
-  private async lockPromise(
-    manager: EntityManager,
-    libraryId: string,
-    id: string,
-    actor: ManagerPtpActorContext,
-  ): Promise<ManagerPtpLockedRow> {
+  private async lockPromise(manager: EntityManager, libraryId: string, id: string, actor: ManagerPtpActorContext): Promise<ManagerPtpLockedRow> {
     const rows = (await manager.query(
-      `SELECT id, branch_id, member_id, COALESCE(promised_amount_minor, 0)::bigint::text AS promised_amount_minor_text,
-              expected_date::text AS expected_date, currency, status::text AS status
-         FROM public.manager_payment_promises
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        FOR UPDATE`,
+      `SELECT id, branch_id, member_id, COALESCE(promised_amount_minor, 0)::bigint::text AS promised_amount_minor_text, expected_date::text AS expected_date, currency, status::text AS status
+         FROM public.manager_payment_promises WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
       [libraryId, id],
     )) as ManagerPtpLockedRow[];
     const promise = rows[0];

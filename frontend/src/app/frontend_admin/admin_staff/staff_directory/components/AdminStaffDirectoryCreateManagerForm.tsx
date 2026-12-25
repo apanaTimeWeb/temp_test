@@ -1,19 +1,13 @@
 'use client';
 
-import {
-  ADMIN_STAFF_DIRECTORY_INITIAL_STATUS_OPTIONS,
-} from '@/app/frontend_admin/admin_staff/staff_directory/constants/admin_staff_directory.constants';
+import AdminStaffDirectoryEmploymentFields from '@/app/frontend_admin/admin_staff/staff_directory/components/AdminStaffDirectoryEmploymentFields';
+import { ADMIN_STAFF_DIRECTORY_INITIAL_STATUS_OPTIONS } from '@/app/frontend_admin/admin_staff/staff_directory/constants/admin_staff_directory.constants';
 import useAdminStaffDirectoryUnsavedChangesGuard from '@/app/frontend_admin/admin_staff/staff_directory/hooks/useAdminStaffDirectoryUnsavedChangesGuard';
-import {
-  createAdminStaffDirectoryCreateManagerSchema,
-  type AdminStaffDirectoryCreateManagerFormValues,
-} from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
+import { createAdminStaffDirectoryCreateManagerSchema, type AdminStaffDirectoryCreateManagerFormValues } from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
 import type { AdminStaffDirectoryCreateManagerFormProps } from '@/app/frontend_admin/admin_staff/staff_directory/types/AdminStaffDirectoryComponentTypes';
-import {
-  type ManagerAppointmentCreds,
-  printManagerAppointmentLetter,
-} from '@/app/frontend_admin/admin_staff/staff_directory/utils/adminStaffDirectoryExports';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { buildAdminStaffWhatsappUrl } from '@/app/frontend_admin/admin_staff/staff_directory/utils/AdminStaffDirectoryDisplayUtils';
+import { type ManagerAppointmentCreds, printManagerAppointmentLetter } from '@/app/frontend_admin/admin_staff/staff_directory/utils/adminStaffDirectoryExports';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
@@ -29,7 +23,7 @@ import { toast } from '@/lib/toast';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 /** Validates and provisions a branch manager account via live staff directory mutation. */
-export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCreate }: AdminStaffDirectoryCreateManagerFormProps) {
+export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCreate, onDirtyChange }: AdminStaffDirectoryCreateManagerFormProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
   const router = useRouter();
   const { branches } = useAdminBranch();
@@ -54,20 +48,27 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
       phoneTooLong: t('VALIDATION_PHONE_TOO_LONG'),
       branchRequired: t('VALIDATION_BRANCH'),
       passwordInvalid: t('VALIDATION_PASSWORD'),
+      salaryMinorInvalid: t('VALIDATION_SALARY_MINOR'),
+      currencyInvalid: t('VALIDATION_CURRENCY'),
+      accountMaskedInvalid: t('VALIDATION_ACCOUNT_MASKED'),
+      ifscInvalid: t('VALIDATION_IFSC'),
     }),
     [t]
   );
 
   const form = useForm<AdminStaffDirectoryCreateManagerFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { fullName: '', username: '', email: '', phone: '', passwordSetup: 'auto', manualPassword: '', branchId: '' as unknown as 'b1', initialStatus: 'Active' },
+    defaultValues: { fullName: '', username: '', email: '', phone: '', passwordSetup: 'auto', manualPassword: '', branchId: '' as unknown as 'b1', initialStatus: 'Active', staffCode: '', roleLabel: '', baseSalaryMinor: '', currency: 'INR', bankName: '', accountNoMasked: '', ifsc: '' },
     mode: 'onBlur',
   });
   const passwordSetup = form.watch('passwordSetup');
 
   const errors = form.formState.errors;
+  const isDirty = form.formState.isDirty;
+  useEffect(() => { onDirtyChange?.(isDirty); }, [isDirty, onDirtyChange]);
+  useEffect(() => () => { onDirtyChange?.(false); }, [onDirtyChange]);
   const handleBlockedNavigation = useCallback((href: string) => { setPendingHref(href); setShowDiscardDialog(true); }, []);
-  useAdminStaffDirectoryUnsavedChangesGuard(form.formState.isDirty, handleBlockedNavigation, form.formState.isSubmitting);
+  useAdminStaffDirectoryUnsavedChangesGuard(isDirty, handleBlockedNavigation, form.formState.isSubmitting);
   const discardDraft = () => { const destination = pendingHref; form.reset(); setPendingHref(null); setShowDiscardDialog(false); if (destination) router.push(destination); };
 
   return (
@@ -79,14 +80,13 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
       <form
         data-testid="admin_staff_directory-AdminStaffDirectoryCreateManagerForm-form-001"
         onSubmit={form.handleSubmit(async (values) => {
-          const result = await onCreate(values);
+          // AD-U28-B03: the browser never generates a password; the server returns the one-time credential once.
+          const outcome = await onCreate(values);
+          const result = typeof outcome === 'string' ? outcome : outcome.status;
+          const tempPassword = typeof outcome === 'string' ? '' : (outcome.temporaryPassword ?? '');
           if (result === 'created') {
             const rawBranch = values.branchId;
-            const branchName = branches.find((b) => b.id === rawBranch)?.name || branches[0]?.name || '—';
-            const tempPassword =
-              values.passwordSetup === 'manual'
-                ? (values.manualPassword?.trim() ?? '')
-                : `Mgr@${values.username.trim().slice(0, 4).toUpperCase()}2026`;
+            const branchName = branches.find((b) => b.id === rawBranch)?.name || '—';
             setCreatedManagerCreds({
               fullName: values.fullName.trim(), username: values.username.trim(),
               tempPassword, branchName, phone: values.phone.trim(), email: values.email.trim(),
@@ -97,13 +97,15 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
             toast.error(t('CREATE_DUPLICATE_ERROR'), { id: 'admin_staff-staff_directory-components-AdminStaffDirectoryCreateManagerForm-toast-44-2' });
           } else if (!canCreate) {
             toast.info(t('CREATE_BLOCKED_TOAST'), { id: 'admin_staff-staff_directory-components-AdminStaffDirectoryCreateManagerForm-toast-44-3' });
+          } else if (result === 'blocked') {
+            toast.error(branches.length === 0 ? t('VALIDATION_BRANCH') : t('CREATE_BLOCKED_TOAST'), { id: 'admin_staff-staff_directory-components-AdminStaffDirectoryCreateManagerForm-toast-44-4' });
           }
         })}
         noValidate
         className="admin-shared-stack"
       >
         <div className="flex items-center gap-6">
-          <div className="flex h-20 w-20 shrink-0 cursor-pointer items-center justify-center rounded-full border border-dashed border-border bg-floating"><Camera size={18} strokeWidth={2} aria-hidden="true" /></div>
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-dashed border-border bg-floating"><Camera size={18} strokeWidth={2} aria-hidden="true" /></div>
           <div><div className="text-sm font-semibold text-primary-text">{t('PHOTO_TITLE')}</div><div className="text-xs text-text-secondary">{t('PHOTO_UNAVAILABLE')}</div></div>
         </div>
 
@@ -153,6 +155,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
                 id="admin-staff-users-manual-password"
                 type="password"
                 autoComplete="new-password"
+                maxLength={128}
                 className="admin-input"
                 placeholder={t('MANUAL_PASSWORD_PLACEHOLDER')}
                 {...form.register('manualPassword')}
@@ -192,6 +195,8 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
           </select>
         </div>
 
+        <AdminStaffDirectoryEmploymentFields register={form.register} errors={errors} />
+
         <div className="mt-4 flex justify-end">
           <button type="submit" className="admin-btn-primary" disabled={form.formState.isSubmitting}><UserPlus size={18} strokeWidth={2} aria-hidden="true" /> {t('FORM_SUBMIT_ADD')}</button>
         </div>
@@ -203,7 +208,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
           <DialogDescription>{t('UNSAVED_CHANGES_DESCRIPTION')}</DialogDescription>
           <DialogFooter>
             <button type="button" className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" onClick={() => { setShowDiscardDialog(false); setPendingHref(null); }}>{t('UNSAVED_CHANGES_STAY')}</button>
-            <button type="button" className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" onClick={discardDraft}>{t('UNSAVED_CHANGES_LEAVE')}</button>
+            <button type="button" className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" onClick={discardDraft}>{t('UNSAVED_CHANGES_LEAVE')}</button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -238,16 +243,18 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
                   <span className="font-mono font-bold text-info-text bg-info-bg px-2 py-0.5 rounded border border-info">{createdManagerCreds.tempPassword}</span>
                   <button
                     type="button"
-                    onClick={() => {
-                      if (navigator?.clipboard) {
-                        navigator.clipboard.writeText(createdManagerCreds.tempPassword);
+                    onClick={async () => {
+                      if (!navigator?.clipboard) { toast.error('Clipboard access is unavailable in this browser.', { id: 'admin-staff-directory-copy-pwd-err' }); return; }
+                      try {
+                        await navigator.clipboard.writeText(createdManagerCreds.tempPassword);
                         setCopiedKey(true);
                         toast.success(t('CREDS_PASSWORD_COPIED'), { id: 'admin-staff-directory-copy-pwd' });
                         if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
                         copyTimerRef.current = window.setTimeout(() => { setCopiedKey(false); copyTimerRef.current = null; }, 2000);
-                      }
+                      } catch { toast.error('Could not copy password. Please copy it manually.', { id: 'admin-staff-directory-copy-pwd-err' }); }
                     }}
-                    className="p-1 rounded text-text-secondary hover:text-text-primary"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded text-text-secondary hover:text-text-primary"
+                    aria-label={t('CREDS_COPY_PASSWORD')}
                     title={t('CREDS_COPY_PASSWORD')}
                   >
                     {copiedKey ? <Check size={14} className="text-success-text" /> : <Copy size={14} />}
@@ -261,34 +268,9 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
           )}
 
           <DialogFooter className="flex flex-col sm:flex-row gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                if (!createdManagerCreds) return;
-                const cleanPhone = createdManagerCreds.phone.replace(/\D/g, '');
-                const phone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-                const msg = encodeURIComponent(`*Smart Library Management - Manager Credentials*\n\nHello ${createdManagerCreds.fullName},\nYou have been appointed as Operations Manager at *${createdManagerCreds.branchName}*.\n\n*Login URL:* https://smartlibrary.app/manager/login\n*Username:* @${createdManagerCreds.username}\n*Temp Password:* ${createdManagerCreds.tempPassword}\n\nPlease change your password upon your first login.\n- Head Office Administration`);
-                const popup = window.open(`https://wa.me/${phone}?text=${msg}`, '_blank', 'noopener,noreferrer');
-                if (popup) popup.opener = null;
-              }}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-success hover:opacity-90 text-on-primary font-semibold text-xs motion-safe:transition-colors"
-            >
-              <MessageSquare size={14} /> {t('CREDS_SEND_WHATSAPP')}
-            </button>
-            <button
-              type="button"
-              onClick={() => { if (createdManagerCreds) printManagerAppointmentLetter(createdManagerCreds); }}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-card hover:bg-surface-hover text-text-primary font-semibold text-xs motion-safe:transition-colors"
-            >
-              <Printer size={14} /> {t('CREDS_PRINT_LETTER')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setCreatedManagerCreds(null)}
-              className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs motion-safe:transition-colors"
-            >
-              {t('CREDS_DONE')}
-            </button>
+            <button type="button" onClick={() => { if (!createdManagerCreds) return; const loginUrl = typeof window !== 'undefined' && window.location.origin ? `${window.location.origin}/manager` : '/manager'; const waUrl = buildAdminStaffWhatsappUrl(createdManagerCreds.phone, `*Smart Library Management - Manager Appointment*\n\nHello ${createdManagerCreds.fullName},\nYou have been appointed as Operations Manager at *${createdManagerCreds.branchName}*.\n\n*Login URL:* ${loginUrl}\n*Username:* @${createdManagerCreds.username}\n\nYour temporary password is shared separately and is not included in this message.\nPlease change your password upon your first login.\n- Head Office Administration`); if (!waUrl) { toast.error(t('VALIDATION_PHONE'), { id: 'admin-staff-directory-wa-err' }); return; } const popup = window.open(waUrl, '_blank', 'noopener,noreferrer'); if (popup) popup.opener = null; }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-success hover:opacity-90 text-on-success font-semibold text-xs motion-safe:transition-colors"><MessageSquare size={14} /> {t('CREDS_SEND_WHATSAPP')}</button>
+            <button type="button" onClick={() => { if (createdManagerCreds) printManagerAppointmentLetter(createdManagerCreds); }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-card hover:bg-surface-hover text-text-primary font-semibold text-xs motion-safe:transition-colors"><Printer size={14} /> {t('CREDS_PRINT_LETTER')}</button>
+            <button type="button" onClick={() => setCreatedManagerCreds(null)} className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs motion-safe:transition-colors">{t('CREDS_DONE')}</button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

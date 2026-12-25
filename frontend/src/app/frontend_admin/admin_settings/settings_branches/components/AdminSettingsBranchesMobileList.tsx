@@ -18,8 +18,9 @@ export function AdminSettingsBranchesMobileList({
   onToggleStatus,
 }: AdminSettingsBranchesMobileListProps) {
   const t = useTranslations('ADMIN_BRANCHES');
+  const tOr = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
   return (
-    <div className="space-y-3 md:hidden p-4" aria-label="Branches mobile list">
+    <div className="space-y-3 md:hidden p-4" aria-label={tOr('MOBILE_LIST_ARIA', 'Branches mobile list')}>
       {rows.map((branch) => {
         const isActive = branch.status === 'Active';
         return (
@@ -31,7 +32,7 @@ export function AdminSettingsBranchesMobileList({
                   <span className="font-mono text-xs px-2 py-0.5 rounded bg-surface-highlight text-text-secondary border border-border">
                     {branch.code}
                   </span>
-                  {branch.totalCapacity ? (
+                  {branch.totalCapacity !== undefined && branch.totalCapacity !== null ? (
                     <span className="inline-flex items-center gap-1 text-xs text-primary-text font-medium">
                       <Users size={12} aria-hidden="true" /> {branch.totalCapacity} {t('SEATS_SUFFIX')}
                     </span>
@@ -47,9 +48,10 @@ export function AdminSettingsBranchesMobileList({
             <dl className="grid grid-cols-1 gap-2 text-sm text-text-secondary">
               <div>
                 <dt className="text-xs text-text-secondary uppercase tracking-wide">{t('MANAGER_AND_PHONE')}</dt>
-                <dd className="break-words font-medium text-text-primary flex items-center gap-2">
+                <dd className="break-words font-medium text-text-primary flex flex-wrap items-center gap-2">
                   <span>{branch.manager}</span>
                   <span className="text-xs text-text-secondary">({branch.phone})</span>
+                  {branch.email && <span className="text-xs text-text-secondary w-full">{branch.email}</span>}
                 </dd>
               </div>
               <div>

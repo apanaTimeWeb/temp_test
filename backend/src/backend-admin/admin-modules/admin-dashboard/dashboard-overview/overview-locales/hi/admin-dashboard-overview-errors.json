@@ -1,5 +1,5 @@
 {
-  "ADMIN.DASH_OVERVIEW.VALIDATION_FAILED": "Kripya dashboard filter parameters aur date range check karein.",
-  "ADMIN.DASH_OVERVIEW.DATABASE_UNAVAILABLE": "Dashboard overview service abhi uplabdh nahi hai.",
-  "ADMIN.DASH_OVERVIEW.TRANSACTION_FAILED": "Dashboard overview abhi load nahi ho saka. Kripya dobara try karein."
+  "ADMIN.DASH_OVERVIEW.VALIDATION_FAILED": "कृपया डैशबोर्ड फ़िल्टर पैरामीटर और तिथि सीमा जाँचें।",
+  "ADMIN.DASH_OVERVIEW.DATABASE_UNAVAILABLE": "डैशबोर्ड अवलोकन सेवा अस्थायी रूप से अनुपलब्ध है।",
+  "ADMIN.DASH_OVERVIEW.TRANSACTION_FAILED": "डैशबोर्ड अवलोकन अभी लोड नहीं हो सका। कृपया पुनः प्रयास करें।"
 }

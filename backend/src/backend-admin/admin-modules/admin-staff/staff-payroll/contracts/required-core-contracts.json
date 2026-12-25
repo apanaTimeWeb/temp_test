@@ -6,7 +6,8 @@
   "consumedHostContracts": [],
   "emittedEvents": [
     "ADMIN.STAFF_PAYROLL.CREATED",
-    "ADMIN.STAFF_PAYROLL.DISBURSED"
+    "ADMIN.STAFF_PAYROLL.DISBURSED",
+    "ADMIN.STAFF_PAYROLL.UPDATED"
   ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,

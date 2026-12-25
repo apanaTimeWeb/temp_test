@@ -1,7 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for monthly staff salary payroll & disbursal.
 // FLOW: repositories -> AdminStaffPayrollSalaryEntity -> table admin_staff_payrolls
 
-import { Check, Column, Entity, Index, Unique } from 'typeorm';
+import { Check, Column, Entity, Index } from 'typeorm';
 
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
@@ -15,13 +15,16 @@ export enum AdminPayrollDisbursalStatus {
  * TENANT_DB schema for monthly staff salary calculations & payouts.
  */
 @Entity('admin_staff_payrolls')
-@Unique('UQ_adm_stf_pay_staff_mo', ['libraryId', 'staffId', 'payrollMonth'])
+@Index('UQ_adm_stf_pay_staff_mo', ['libraryId', 'staffId', 'payrollMonth'], { unique: true, where: 'deleted_at IS NULL' })
 @Index('IDX_adm_stf_pay_gym_mo_st', ['libraryId', 'payrollMonth', 'status'])
-@Check('CHK_adm_stf_pay_amt_nonneg', 'gross_amount_minor >= 0 AND deductions_minor >= 0 AND net_amount_minor >= 0')
+@Check('CHK_adm_stf_pay_amt_nonneg', 'gross_amount_minor >= 0 AND allowances_minor >= 0 AND deductions_minor >= 0 AND advance_salary_deduction_minor >= 0 AND net_amount_minor >= 0')
 export class AdminStaffPayrollSalaryEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'staff_id', type: 'uuid', comment: 'Staff member FK.' })
   declare staffId: string;
+
+  @Column({ name: 'created_by', type: 'uuid', nullable: true, comment: 'Creator actor UUID for maker-checker verification (AD-U30-B03).' })
+  declare createdBy: string | null;
 
 
   @Column({ name: 'payroll_month', type: 'varchar', length: 7, comment: 'YYYY-MM payroll period.' })

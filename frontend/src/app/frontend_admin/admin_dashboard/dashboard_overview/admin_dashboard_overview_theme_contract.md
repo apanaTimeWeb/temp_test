@@ -8,7 +8,7 @@
 - **Skeletons:** `bg-skeleton-base`, `motion-safe:animate-pulse`
 - **Progress Accents:** `accent-success`, `accent-warning`, `accent-danger` (on native `<progress>`)
 - **Shadows & Focus:** `shadow-card`, `shadow-popover`, `focus-visible:ring-focus-ring`
-- **Charts (decorative SVG sparklines):** `var(--chart-primary)`, `var(--chart-success)`, `var(--chart-warning)`, `var(--chart-info)`, `var(--chart-danger)`
+- Snapshot KPI cards display the measured value. Trend charts require a historical series.
 - **Z-index:** `z-10` sticky table header (`<thead>`)
 - **Motion:** `motion-safe:transition-colors`, `motion-safe:transition-all`, `motion-safe:transition-transform`, `motion-safe:transition-opacity`, `motion-safe:duration-fast`, `motion-safe:duration-base`, `motion-safe:duration-xslow`, `motion-safe:animate-spin`, `motion-reduce:hidden`
 

@@ -17,6 +17,7 @@ import {
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-constants/admin-accounting-expenses.constants.js';
 import {
   AdminAccountingExpensesFormatQueryDto,
+  AdminAccountingExpensesKpisQueryDto,
   AdminAccountingExpensesListQueryDto,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses-query.dto.js';
 import { mapAdminAccountingExpensesListToRag } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-mappers/admin-accounting-expenses-rag.mapper.js';
@@ -26,6 +27,7 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminAccountingExpenseCategoryDomain,
   AdminAccountingExpenseDomain,
+  AdminAccountingExpensesKpisDomain,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-domain/admin-accounting-expenses.domain.js';
 
 @ApiTags('Admin Accounting - Expenses')
@@ -60,6 +62,32 @@ export class AdminAccountingExpensesQueryController {
     @Query() query?: AdminAccountingExpensesListQueryDto,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain[]> | unknown> {
     const res = await this.service.listExpenses(libraryId, resolveAuthorizedBranchId(tenantContext, query?.branchId), query);
+    return query?.format === 'rag' ? mapAdminAccountingExpensesListToRag(res) : res;
+  }
+
+  @Get('kpis')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
+  @ApiOperation({ summary: 'Get currency-grouped expense KPI summary' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Expense KPIs retrieved successfully.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter, date range, or UUID.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
+  @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'Database unavailable.' })
+  @ApiQuery({ name: 'branchId', required: false, format: 'uuid' })
+  @ApiQuery({ name: 'categoryId', required: false, format: 'uuid' })
+  @ApiQuery({ name: 'categoryName', required: false })
+  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'startDate', required: false })
+  @ApiQuery({ name: 'endDate', required: false })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  async getExpenseKpis(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @AdminTenantId() libraryId?: string,
+    @Query() query?: AdminAccountingExpensesKpisQueryDto,
+  ): Promise<ApiSuccess<AdminAccountingExpensesKpisDomain> | unknown> {
+    const res = await this.service.getExpenseKpis(libraryId, resolveAuthorizedBranchId(tenantContext, query?.branchId), query);
     return query?.format === 'rag' ? mapAdminAccountingExpensesListToRag(res) : res;
   }
 

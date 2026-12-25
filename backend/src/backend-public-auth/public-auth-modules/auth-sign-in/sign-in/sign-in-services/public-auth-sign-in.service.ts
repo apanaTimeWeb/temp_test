@@ -20,6 +20,7 @@ import {
   verifySignInPasswordSync,
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-runtime.helper.js';
 import { issueSessionTokenPair } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-session-pair.helper.js';
+import { isIpAllowedByPolicy, maskAttemptedEmail } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-policy.helper.js';
 import { hashSessionSecret } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-token.helper.js';
 import {
   resolveSignInRequestId,
@@ -34,6 +35,7 @@ import {
   PublicAuthSignInDatabaseUnavailableException,
   PublicAuthSignInIdempotencyConflictException,
   PublicAuthSignInInvalidCredentialsException,
+  PublicAuthSignInIpNotAllowedException,
   PublicAuthSignInRoleNotAssignedException,
   PublicAuthSignInTransactionFailedException,
   PublicAuthSignInValidationException,
@@ -93,14 +95,14 @@ export class PublicAuthSignInService {
     return { dto, trimmedKey };
   }
 
-  private async recordFailedAttemptDurably(userId: string | null, failureReason: string, emailSha256: string, requestId: string): Promise<void> {
+  private async recordFailedAttemptDurably(userId: string | null, failureReason: string, emailSha256: string, requestId: string, libraryId?: string | null, attemptedEmailMasked?: string | null): Promise<void> {
     if (!this.dataSource || !this.dataSource.isInitialized) return;
     try {
-      await this.writeRepository.recordAttempt(this.dataSource.manager, { userId, status: 'FAILED', failureReason });
+      await this.writeRepository.recordAttempt(this.dataSource.manager, { userId, libraryId: libraryId ?? null, attemptedEmailMasked: attemptedEmailMasked ?? null, status: 'FAILED', failureReason });
       await this.writeRepository.insertOutboxEvent(this.dataSource.manager, {
         eventType: PUBLIC_AUTH_SIGN_IN_EVENTS.LOGIN_FAILED,
         aggregateId: userId ?? PUBLIC_AUTH_SIGN_IN_ANONYMOUS_AGGREGATE_ID,
-        payload: { userId, emailSha256, failureReason, requestId },
+        payload: { userId, libraryId: libraryId ?? null, emailSha256, failureReason, requestId },
       });
     } catch (err) {
       this.logger.warn(`SIGN_IN.FAILED_ATTEMPT_PERSIST_ERROR requestId=${requestId} type=${err instanceof Error ? err.name : 'UnknownError'}`);
@@ -127,7 +129,8 @@ export class PublicAuthSignInService {
     const requestFingerprint = hashSessionSecret(JSON.stringify({ email: emailKey, passwordDigest: hashSessionSecret(dto.password), role: dto.role }));
     const runtimeConfig = readSignInRuntimeConfig(this.configService);
 
-    let failureToRecord: { userId: string | null; reason: string; error: HttpException } | null = null;
+    let failureToRecord: { userId: string | null; libraryId?: string | null; reason: string; error: HttpException } | null = null;
+    const maskedEmail = maskAttemptedEmail(emailKey);
     let replayed = false;
     let warmPayload: WarmCachePayload | null = null;
     let result: ApiSuccess<PublicAuthSignInResponseDto>;
@@ -156,32 +159,74 @@ export class PublicAuthSignInService {
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
         }
         const recentFailures = await this.readRepository.countRecentFailedAttempts(manager, user.id, PUBLIC_AUTH_SIGN_IN_LOCKOUT_WINDOW_MINUTES);
+        let preloadedPolicy: Awaited<ReturnType<PublicAuthSignInReadRepository['findSecurityPolicy']>> | undefined;
+        let preloadedLibraryId: string | null = null;
         if (recentFailures >= PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS) {
-          failureToRecord = { userId: user.id, reason: 'ACCOUNT_LOCKED', error: new PublicAuthSignInAccountLockedException() };
-          return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
+          let effectivePreCheckLimit = PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS;
+          if (dto.role !== PublicAuthSignInRole.SUPERADMIN && typeof this.readRepository.findAuthorizationClaimsByUserAndRole === 'function' && typeof this.readRepository.findSecurityPolicy === 'function') {
+            const preClaims = await this.readRepository.findAuthorizationClaimsByUserAndRole(manager, user.id, dto.role);
+            preloadedLibraryId = preClaims.libraryId ?? null;
+            if (preClaims.libraryId) {
+              try {
+                preloadedPolicy = await this.readRepository.findSecurityPolicy(manager, preClaims.libraryId);
+                if (preloadedPolicy && preloadedPolicy.maxFailedAttempts >= 1) {
+                  effectivePreCheckLimit = Math.max(3, preloadedPolicy.maxFailedAttempts);
+                }
+              } catch (err) {
+                const pgCode = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
+                if (pgCode !== '42P01') throw err;
+                preloadedPolicy = null;
+              }
+            }
+          }
+          if (recentFailures >= effectivePreCheckLimit) {
+            failureToRecord = { userId: user.id, libraryId: preloadedLibraryId, reason: 'ACCOUNT_LOCKED', error: new PublicAuthSignInAccountLockedException() };
+            return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
+          }
         }
         if (!(user.passwordHash ? await verifySignInPasswordAsync(dto.password, user.passwordHash) : false)) {
-          failureToRecord = { userId: user.id, reason: 'INVALID_CREDENTIALS', error: new PublicAuthSignInInvalidCredentialsException() };
+          failureToRecord = { userId: user.id, libraryId: null, reason: 'INVALID_CREDENTIALS', error: new PublicAuthSignInInvalidCredentialsException() };
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
         }
         if (user.status.toUpperCase() !== 'ACTIVE') {
-          failureToRecord = { userId: user.id, reason: `ACCOUNT_${user.status.toUpperCase()}`, error: new PublicAuthSignInAccountInactiveException(user.status) };
+          failureToRecord = { userId: user.id, libraryId: null, reason: `ACCOUNT_${user.status.toUpperCase()}`, error: new PublicAuthSignInAccountInactiveException(user.status) };
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
         }
 
         const assignedRoles = await this.readRepository.findAssignedRolesByUserId(manager, user.id);
         if (!assignedRoles.includes(dto.role)) {
-          failureToRecord = { userId: user.id, reason: 'ROLE_NOT_ASSIGNED', error: new PublicAuthSignInRoleNotAssignedException() };
+          failureToRecord = { userId: user.id, libraryId: null, reason: 'ROLE_NOT_ASSIGNED', error: new PublicAuthSignInRoleNotAssignedException() };
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
         }
-
         const authClaims =
           typeof this.readRepository.findAuthorizationClaimsByUserAndRole === 'function'
             ? await this.readRepository.findAuthorizationClaimsByUserAndRole(manager, user.id, dto.role)
             : { permissions: [] };
-        if (dto.role !== PublicAuthSignInRole.SUPERADMIN && authClaims.libraryId && !(await this.readRepository.isLibraryActive(manager, authClaims.libraryId))) {
-          failureToRecord = { userId: user.id, reason: 'LIBRARY_INACTIVE', error: new PublicAuthSignInRoleNotAssignedException() };
+        let policy: Awaited<ReturnType<PublicAuthSignInReadRepository['findSecurityPolicy']>> = preloadedPolicy ?? null;
+        if (preloadedPolicy === undefined && dto.role !== PublicAuthSignInRole.SUPERADMIN && authClaims.libraryId && typeof this.readRepository.findSecurityPolicy === 'function') {
+          try {
+            policy = await this.readRepository.findSecurityPolicy(manager, authClaims.libraryId);
+          } catch (err) {
+            const pgCode = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
+            if (pgCode !== '42P01') throw err;
+            this.logger.warn(`SIGN_IN.SECURITY_POLICY_TABLE_MISSING libraryId=${authClaims.libraryId} requestId=${requestId}`);
+          }
+        }
+        const maxAttempts = policy && policy.maxFailedAttempts >= 1 ? Math.max(3, policy.maxFailedAttempts) : PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS;
+        if (recentFailures >= maxAttempts) {
+          failureToRecord = { userId: user.id, libraryId: authClaims.libraryId ?? null, reason: 'ACCOUNT_LOCKED', error: new PublicAuthSignInAccountLockedException() };
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
+        }
+        if (policy && !isIpAllowedByPolicy(options?.ipAddress, policy.ipAllowlist)) {
+          failureToRecord = { userId: user.id, libraryId: authClaims.libraryId ?? null, reason: 'IP_NOT_ALLOWED', error: new PublicAuthSignInIpNotAllowedException() };
+          return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
+        }
+        if (dto.role !== PublicAuthSignInRole.SUPERADMIN && authClaims.libraryId && !(await this.readRepository.isLibraryActive(manager, authClaims.libraryId))) {
+          failureToRecord = { userId: user.id, libraryId: authClaims.libraryId, reason: 'LIBRARY_INACTIVE', error: new PublicAuthSignInRoleNotAssignedException() };
+          return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
+        }
+        if (policy?.mfaRequired) {
+          this.logger.warn(`SIGN_IN.MFA_POLICY_ENROLLMENT_PENDING libraryId=${authClaims.libraryId} requestId=${requestId}`);
         }
 
         const sessionId = randomUUID();
@@ -193,32 +238,38 @@ export class PublicAuthSignInService {
           },
           runtimeConfig,
         );
+        const policyExpiryMs = policy && policy.sessionTimeoutMinutes > 0 ? Date.now() + policy.sessionTimeoutMinutes * 60_000 : Number.POSITIVE_INFINITY;
+        const effectiveExpiryIso = new Date(Math.min(Date.parse(issued.refreshExpiresAt), policyExpiryMs)).toISOString();
 
-        await this.writeRepository.createSession(manager, { sessionId, userId: user.id, expiresAtIso: issued.refreshExpiresAt, sessionTokenHash: issued.sessionTokenHash });
-        await this.writeRepository.recordAttempt(manager, { userId: user.id, status: 'SUCCESS', failureReason: null });
+        await this.writeRepository.createSession(manager, { sessionId, userId: user.id, expiresAtIso: effectiveExpiryIso, sessionTokenHash: issued.sessionTokenHash });
+        await this.writeRepository.recordAttempt(manager, { userId: user.id, libraryId: authClaims.libraryId ?? null, attemptedEmailMasked: maskedEmail, status: 'SUCCESS', failureReason: null });
         await this.writeRepository.insertOutboxEvent(manager, {
           eventType: PUBLIC_AUTH_SIGN_IN_EVENTS.SESSION_CREATED,
           aggregateId: sessionId,
-          payload: { sessionId, userId: user.id, role: dto.role, expiresAt: issued.refreshExpiresAt },
+          payload: { sessionId, userId: user.id, role: dto.role, expiresAt: effectiveExpiryIso },
         });
         await this.writeRepository.insertAuditLog(manager, {
           actorId: user.id, actorRole: dto.role.toUpperCase(), operation: PUBLIC_AUTH_SIGN_IN_AUDIT_ACTIONS.SESSION_CREATED,
           resourceType: 'user_session', resourceId: sessionId, requestId, detail: 'Authenticated user session issued',
-          newValue: { sessionId, role: dto.role, expiresAt: issued.refreshExpiresAt },
+          newValue: { sessionId, role: dto.role, expiresAt: effectiveExpiryIso },
         });
 
         const apiSuccess: ApiSuccess<PublicAuthSignInResponseDto> = {
-          success: true, message: 'AUTH.SIGN_IN_SUCCESS', data: this.mapper.toResponseDto(issued.sessionDomain),
+          success: true, message: 'AUTH.SIGN_IN_SUCCESS', data: this.mapper.toResponseDto({ ...issued.sessionDomain, refreshExpiresAt: effectiveExpiryIso }),
           requestId, statusCode: HttpStatus.OK,
         };
         if (trimmedKey) {
+          const redactedResponse: ApiSuccess<PublicAuthSignInResponseDto> = {
+            ...apiSuccess,
+            data: { ...apiSuccess.data, accessToken: '[REDACTED]', refreshToken: '[REDACTED]' },
+          };
           await this.writeRepository.saveIdempotencyRecord(manager, {
             idempotencyKey: trimmedKey, actorId: user.id, requestFingerprint, responseStatus: HttpStatus.OK,
-            responsePayload: apiSuccess, endpointKey: 'POST:/auth/login',
+            responsePayload: redactedResponse, endpointKey: 'POST:/auth/login',
           });
         }
         warmPayload = {
-          actorId: user.id, sessionId, role: dto.role, expiresAtMs: Date.parse(issued.refreshExpiresAt),
+          actorId: user.id, sessionId, role: dto.role, expiresAtMs: Date.parse(effectiveExpiryIso),
           libraryId: authClaims.libraryId, branchId: authClaims.branchId, permissions: authClaims.permissions,
         };
         return apiSuccess;
@@ -234,8 +285,8 @@ export class PublicAuthSignInService {
     }
 
     if (failureToRecord) {
-      const failure = failureToRecord as { userId: string | null; reason: string; error: HttpException };
-      await this.recordFailedAttemptDurably(failure.userId, failure.reason, emailSha256, requestId);
+      const failure = failureToRecord as { userId: string | null; libraryId?: string | null; reason: string; error: HttpException };
+      await this.recordFailedAttemptDurably(failure.userId, failure.reason, emailSha256, requestId, failure.libraryId ?? null, maskedEmail);
       throw failure.error;
     }
     if (replayed) {

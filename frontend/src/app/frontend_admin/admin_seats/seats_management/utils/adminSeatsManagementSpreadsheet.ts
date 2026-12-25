@@ -4,7 +4,7 @@ import type { Seat } from '@/app/frontend_admin/admin_seats/seats_management/typ
 import { toLocalCalendarIsoDate } from '@/app/frontend_admin/admin_seats/seats_management/utils/AdminSeatsManagementFilterUtils';
 import { toast } from '@/lib/toast';
 
-const FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]/;
+const FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@|]/;
 
 function escapeSeatCsvCell(value: unknown): string {
   const text = String(value ?? '');
@@ -24,15 +24,22 @@ export function escapeSeatExcelCell(value: unknown): string {
     .replaceAll("'", '&#39;');
 }
 
-const HEADERS = ['Seat Number', 'Branch', 'Status', 'Assigned Student', 'Last Maintenance'] as const;
+export interface SeatSpreadsheetLabels {
+  headers?: readonly [string, string, string, string, string];
+  csvSuccess?: (count: number) => string;
+  excelSuccess?: (count: number) => string;
+}
+
+const DEFAULT_HEADERS = ['Seat Number', 'Branch', 'Status', 'Assigned Student', 'Last Maintenance'] as const;
 
 function buildSeatRows(filtered: readonly Seat[]) {
   return filtered.map((s) => [s.seatNo, s.branch, s.status, s.assignedTo || '—', s.lastMaintenance || '—']);
 }
 
-export function exportMasterSeatsCsv(filtered: readonly Seat[]) {
+export function exportMasterSeatsCsv(filtered: readonly Seat[], labels?: SeatSpreadsheetLabels) {
+  const headers = labels?.headers ?? DEFAULT_HEADERS;
   const rows = buildSeatRows(filtered).map((r) => r.map(escapeSeatCsvCell));
-  const csvContent = '\uFEFF' + [HEADERS.map(escapeSeatCsvCell).join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+  const csvContent = '\uFEFF' + [headers.map(escapeSeatCsvCell).join(','), ...rows.map((r) => r.join(','))].join('\r\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -42,10 +49,11 @@ export function exportMasterSeatsCsv(filtered: readonly Seat[]) {
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast.success(`Exported ${filtered.length} seats to CSV`, { id: 'admin-seats-management-export-csv' });
+  toast.success(labels?.csvSuccess ? labels.csvSuccess(filtered.length) : `Exported ${filtered.length} seats to CSV`, { id: 'admin-seats-management-export-csv' });
 }
 
-export function exportMasterSeatsExcel(filtered: readonly Seat[]) {
+export function exportMasterSeatsExcel(filtered: readonly Seat[], labels?: SeatSpreadsheetLabels) {
+  const headers = labels?.headers ?? DEFAULT_HEADERS;
   const rows = buildSeatRows(filtered);
   const html = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
@@ -57,7 +65,7 @@ export function exportMasterSeatsExcel(filtered: readonly Seat[]) {
       </style>
     </head>
     <body><table>
-      <thead><tr>${HEADERS.map((h) => `<th>${escapeSeatExcelCell(h)}</th>`).join('')}</tr></thead>
+      <thead><tr>${headers.map((h) => `<th>${escapeSeatExcelCell(h)}</th>`).join('')}</tr></thead>
       <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeSeatExcelCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
@@ -70,5 +78,5 @@ export function exportMasterSeatsExcel(filtered: readonly Seat[]) {
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast.success(`Exported ${filtered.length} seats to Excel (.xls)`, { id: 'admin-seats-management-export-excel' });
+  toast.success(labels?.excelSuccess ? labels.excelSuccess(filtered.length) : `Exported ${filtered.length} seats to Excel (.xls)`, { id: 'admin-seats-management-export-excel' });
 }

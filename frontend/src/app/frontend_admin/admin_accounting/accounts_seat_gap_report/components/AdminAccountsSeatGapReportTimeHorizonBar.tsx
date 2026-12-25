@@ -64,24 +64,43 @@ export function AdminAccountsSeatGapReportTimeHorizonBar({
           ))}
         </div>
         {timeRange === 'custom' && (
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <input
-              type="date"
-              value={customStartDate}
-              onChange={(e) => setCustomStartDate(e.target.value)}
-              aria-label={t('START_DATE_ARIA')}
-              aria-invalid={isInvalidRange || undefined}
-              className={`min-h-11 rounded-lg border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isInvalidRange ? 'border-danger' : 'border-border'}`}
-            />
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div className="flex items-center gap-1.5">
+              <label htmlFor="seat-gap-custom-start" className="font-medium text-text-secondary">
+                {t('START_DATE_ARIA')}
+              </label>
+              <input
+                id="seat-gap-custom-start"
+                type="date"
+                value={customStartDate}
+                onChange={(e) => setCustomStartDate(e.target.value)}
+                aria-label={t('START_DATE_ARIA')}
+                aria-invalid={isInvalidRange || undefined}
+                aria-describedby={isInvalidRange ? 'seat-gap-custom-range-error' : undefined}
+                className={`min-h-11 rounded-lg border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isInvalidRange ? 'border-danger' : 'border-border'}`}
+              />
+            </div>
             <span className="text-text-secondary">{t('RANGE_TO')}</span>
-            <input
-              type="date"
-              value={customEndDate}
-              onChange={(e) => setCustomEndDate(e.target.value)}
-              aria-label={t('END_DATE_ARIA')}
-              aria-invalid={isInvalidRange || undefined}
-              className={`min-h-11 rounded-lg border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isInvalidRange ? 'border-danger' : 'border-border'}`}
-            />
+            <div className="flex items-center gap-1.5">
+              <label htmlFor="seat-gap-custom-end" className="font-medium text-text-secondary">
+                {t('END_DATE_ARIA')}
+              </label>
+              <input
+                id="seat-gap-custom-end"
+                type="date"
+                value={customEndDate}
+                onChange={(e) => setCustomEndDate(e.target.value)}
+                aria-label={t('END_DATE_ARIA')}
+                aria-invalid={isInvalidRange || undefined}
+                aria-describedby={isInvalidRange ? 'seat-gap-custom-range-error' : undefined}
+                className={`min-h-11 rounded-lg border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isInvalidRange ? 'border-danger' : 'border-border'}`}
+              />
+            </div>
+            {isInvalidRange && (
+              <p id="seat-gap-custom-range-error" role="alert" className="w-full text-xs font-medium text-danger-text">
+                {t('DATE_ORDER_ERROR')}
+              </p>
+            )}
           </div>
         )}
       </div>

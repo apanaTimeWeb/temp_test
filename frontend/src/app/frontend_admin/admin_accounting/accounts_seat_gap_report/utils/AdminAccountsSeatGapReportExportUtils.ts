@@ -1,5 +1,9 @@
 import type { AdminAccountingSeatGapRow } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/types/AdminAccountsSeatGapReportTypes';
-import { formatAdminAccountingCurrency } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportFormatCurrency';
+import {
+  adminAccountingMinorToMajor,
+  formatAdminAccountingCurrency,
+  resolveSafeCurrencyCode,
+} from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportFormatCurrency';
 
 const FORMULA_PREFIX = /^[\u0000-\u0020]*[=+\-@\t\r]/;
 const PLAIN_SIGNED_NUMBER = /^-?\d+(?:\.\d+)?$/;
@@ -12,29 +16,40 @@ export function escapeAdminAccountingCsvCell(value: unknown): string {
   return `"${safeText.replaceAll('"', '""')}"`;
 }
 
-/** Exports the visible seat-gap rows in the same formatted currency units shown by the table. */
+/** Exports seat-gap rows as genuine UTF-8 BOM CSV with Branch, Currency, formatted display, and formula-ready numeric loss. */
 export function buildAdminAccountsSeatGapReportCsv(
   rows: readonly AdminAccountingSeatGapRow[],
-  options?: { locale?: string; currency?: string },
+  options?: { locale?: string; currency?: string; formatShift?: (s: string) => string; formatStatus?: (s: string) => string },
 ): string {
-  const currency = options?.currency?.trim().toUpperCase() || rows[0]?.currency || 'INR';
+  const fallbackCurrency = resolveSafeCurrencyCode(options?.currency ?? rows[0]?.currency);
+  const distinctCurrencies = new Set(rows.map((r) => resolveSafeCurrencyCode(r.currency ?? fallbackCurrency)));
+  const isMixed = distinctCurrencies.size > 1;
+  const headerCurrency = isMixed ? 'Per Currency' : (Array.from(distinctCurrencies)[0] ?? fallbackCurrency);
   const locale = options?.locale ?? 'en-IN';
   const data: readonly (readonly unknown[])[] = [
-    ['Seat No', 'Shift', 'Floor', 'Last Occupied', 'Gap Days', `Revenue Loss (${currency})`, 'Status'],
-    ...rows.map((row) => [
-      row.seatNo,
-      row.shift,
-      row.floor,
-      row.lastOccupied,
-      row.gapDays,
-      formatAdminAccountingCurrency(row.revenueLoss, locale, row.currency ?? currency),
-      row.status,
-    ]),
+    ['Seat No', 'Branch', 'Shift', 'Floor', 'Last Occupied', 'Gap Days', 'Currency', `Revenue Loss (${headerCurrency})`, `Revenue Loss Numeric (${headerCurrency})`, 'Status'],
+    ...rows.map((row) => {
+      const rowCurrency = resolveSafeCurrencyCode(row.currency ?? fallbackCurrency);
+      const formattedShift = options?.formatShift ? options.formatShift(row.shift) : row.shift;
+      const formattedStatus = options?.formatStatus ? options.formatStatus(row.status) : row.status;
+      return [
+        row.seatNo,
+        row.branch ?? '—',
+        formattedShift,
+        row.floor,
+        row.lastOccupied,
+        row.gapDays,
+        rowCurrency,
+        formatAdminAccountingCurrency(row.revenueLoss, locale, rowCurrency),
+        adminAccountingMinorToMajor(row.revenueLoss, rowCurrency, locale),
+        formattedStatus,
+      ];
+    }),
   ];
   return `\uFEFF${data.map((row) => row.map(escapeAdminAccountingCsvCell).join(',')).join('\r\n')}`;
 }
 
-/** Starts a CSV download while preserving the URL until the browser has consumed the Blob. */
+/** Starts a UTF-8 BOM CSV download while preserving the URL until the browser has consumed the Blob. */
 export function downloadAdminAccountingCsv(filename: string, csv: string): void {
   if (typeof window === 'undefined') return;
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));

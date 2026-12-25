@@ -40,7 +40,7 @@ export class AdminSettingsSecurityWriteRepository {
       `INSERT INTO public.admin_security_policies
         (id, library_id, mfa_required, session_timeout_minutes, max_failed_attempts, ip_allowlist, revision)
        VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6::jsonb, 0)
-       ON CONFLICT (library_id)
+       ON CONFLICT (library_id) WHERE deleted_at IS NULL
        DO UPDATE SET
          deleted_at = NULL,
          mfa_required = EXCLUDED.mfa_required,
@@ -61,11 +61,16 @@ export class AdminSettingsSecurityWriteRepository {
     return this.mapper.toPolicyDomain(rows[0]);
   }
 
-  /** [Scope: MASTER_DB] Locks or unlocks a tenant user account using explicit text casts to prevent PG 42P08. */
+  /** [Scope: MASTER_DB] Locks or unlocks a tenant-only non-protected user account with explicit text casts (prevents PG 42P08 & cross-tenant DoS). */
   async updateUserLockStatus(
     manager: EntityManager,
     input: UpdateUserLockStatusInput,
+    actorRole = 'ADMIN',
   ): Promise<AdminSettingsSecurityManagedUserDomain | null> {
+    const canTouchAdmin = actorRole.trim().toUpperCase() === 'LIBRARY_OWNER' || actorRole.trim().toUpperCase() === 'SUPERADMIN';
+    const protectedRoles = canTouchAdmin
+      ? `('superadmin', 'platform_admin', 'platform_superadmin', 'library_owner')`
+      : `('superadmin', 'platform_admin', 'platform_superadmin', 'library_owner', 'admin')`;
     const cleanReason = input.reason?.trim() || (input.status === 'LOCKED' ? 'Locked by administrator' : null);
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.users u
@@ -79,6 +84,14 @@ export class AdminSettingsSecurityWriteRepository {
          AND EXISTS (
            SELECT 1 FROM public.role_user_assignments rua
            WHERE rua.user_id = u.id AND rua.library_id = $1::uuid AND rua.deleted_at IS NULL
+             AND (rua.expires_at IS NULL OR rua.expires_at > NOW())
+         )
+         AND NOT EXISTS (
+           SELECT 1 FROM public.role_user_assignments rua_fx
+           INNER JOIN public.roles r_fx ON r_fx.id = rua_fx.role_id AND r_fx.deleted_at IS NULL
+           WHERE rua_fx.user_id = u.id AND rua_fx.deleted_at IS NULL
+             AND (rua_fx.expires_at IS NULL OR rua_fx.expires_at > NOW())
+             AND (rua_fx.library_id IS DISTINCT FROM $1::uuid OR LOWER(r_fx.name) IN ${protectedRoles})
          )
        RETURNING u.id::text AS id, u.display_name, u.email, u.status, u.locked_at, u.lock_reason,
                  COALESCE(
@@ -86,6 +99,7 @@ export class AdminSettingsSecurityWriteRepository {
                     FROM public.role_user_assignments rua2
                     INNER JOIN public.roles r ON r.id = rua2.role_id AND r.deleted_at IS NULL
                     WHERE rua2.user_id = u.id AND rua2.library_id = $1::uuid AND rua2.deleted_at IS NULL
+                      AND (rua2.expires_at IS NULL OR rua2.expires_at > NOW())
                     ORDER BY rua2.created_at DESC, rua2.id DESC
                     LIMIT 1),
                    'Staff'
@@ -99,13 +113,18 @@ export class AdminSettingsSecurityWriteRepository {
       await manager.query(
         `UPDATE public.user_sessions
          SET status = 'REVOKED', revoked_at = NOW(), updated_at = NOW(), revision = revision + 1
-         WHERE user_id = $1::uuid AND deleted_at IS NULL AND revoked_at IS NULL`,
+         WHERE user_id = $1::uuid AND deleted_at IS NULL AND revoked_at IS NULL
+           AND LOWER(status) = 'active' AND (expires_at IS NULL OR expires_at > NOW())`,
         [input.targetUserId],
       );
     }
 
-    await this.authContext?.invalidateUser(input.targetUserId);
     return this.mapper.toManagedUserDomain(rows[0]);
+  }
+
+  /** Post-commit auth cache invalidation for a locked/unlocked user. */
+  async invalidateUserCache(userId: string): Promise<void> {
+    await this.authContext?.invalidateUser(userId);
   }
 
   /** Writes an audit log record in public.audit_logs within the active transaction. */

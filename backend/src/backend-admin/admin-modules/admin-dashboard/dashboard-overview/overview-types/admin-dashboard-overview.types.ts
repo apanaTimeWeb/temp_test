@@ -8,6 +8,7 @@ export interface DashboardWindowOptions {
 }
 
 export interface AdminDashboardOverviewSqlRow {
+  operating_branches: number | string;
   total_members: number | string;
   active_members: number | string;
   expiring_members: number | string;

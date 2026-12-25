@@ -1,7 +1,7 @@
 'use client';
 
 import type { SelectHTMLAttributes } from 'react';
-import type { SelectTriggerProps } from '@/app/frontend_admin/components/ui/select/types/AdminUiSelectComponentTypes';
+import type { SelectTriggerProps } from '@/components/ui/select/Select.types';
 
 
 /** Slot marker whose native-select attributes are applied by the owning Select primitive. */

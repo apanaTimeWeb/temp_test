@@ -42,8 +42,9 @@ describe('AdminDashboardReports unit suite', () => {
     assert.equal('email' in rag[0].metadata, false);
     assert.equal('managerName' in rag[0].metadata, false);
 
-    const ragDomain = mapAdminDashboardReportsListToRag([{ libraryId: LIB_ID, range: 'last3Months', totalRevenueMinor: '100' }]) as Array<{ id: string; title: string }>;
-    assert.equal(ragDomain[0].id, LIB_ID);
+    const ragDomain = mapAdminDashboardReportsListToRag([{ libraryId: LIB_ID, range: 'last3Months', totalRevenueMinor: '100' }]) as Array<{ id: string; title: string; metadata: Record<string, unknown> }>;
+    assert.notEqual(ragDomain[0].id, LIB_ID);
+    assert.equal('libraryId' in ragDomain[0].metadata, false);
     assert.equal(ragDomain[0].title, 'Dashboard Reports (last3Months)');
   });
 
@@ -89,17 +90,26 @@ describe('AdminDashboardReports unit suite', () => {
     assert.equal(executed.length, 4);
     assert.match(executed[0]?.sql ?? '', /WITH tenant_tz AS/);
     assert.match(executed[0]?.sql ?? '', /status::text = 'APPROVED'/);
+    assert.match(executed[0]?.sql ?? '', /admin_security_deposits/);
+    assert.match(executed[0]?.sql ?? '', /admin_staff_payrolls/);
+    assert.match(executed[0]?.sql ?? '', /admin_refunds/);
+    assert.match(executed[0]?.sql ?? '', /ORDER BY payment_date DESC, created_at DESC, id DESC/);
     assert.match(executed[1]?.sql ?? '', /ORDER BY sh\.name ASC, sh\.id ASC/);
     assert.match(executed[2]?.sql ?? '', /ORDER BY b\.name ASC, b\.id ASC/);
     assert.match(executed[2]?.sql ?? '', /e\.status::text = 'APPROVED'/);
+    assert.match(executed[2]?.sql ?? '', /admin_security_deposits/);
+    assert.match(executed[2]?.sql ?? '', /admin_staff_payrolls/);
     assert.match(executed[3]?.sql ?? '', /AT TIME ZONE bounds\.tz/);
+    assert.match(executed[3]?.sql ?? '', /COALESCE\(m\.status_changed_at, m\.updated_at\) AT TIME ZONE bounds\.tz/);
     assert.match(executed[3]?.sql ?? '', /status::text = 'APPROVED'/);
+    assert.match(executed[3]?.sql ?? '', /admin_security_deposits/);
+    assert.match(executed[3]?.sql ?? '', /admin_staff_payrolls/);
     assert.ok(executed.every((q) => !q.sql.includes("status::text <> 'REJECTED'")));
     assert.ok(executed.every((q) => !q.sql.includes("'Asia/Kolkata'") && !q.sql.includes("'INR'")));
     assert.deepEqual(executed[0]?.params, [LIB_ID, 'Asia/Kolkata', BRANCH_ID, 'INR']);
     assert.deepEqual(executed[1]?.params, [LIB_ID, BRANCH_ID]);
-    assert.deepEqual(executed[2]?.params, [LIB_ID, 'Asia/Kolkata', BRANCH_ID]);
-    assert.deepEqual(executed[3]?.params, [LIB_ID, 'Asia/Kolkata', BRANCH_ID]);
+    assert.deepEqual(executed[2]?.params, [LIB_ID, 'Asia/Kolkata', BRANCH_ID, 'INR']);
+    assert.deepEqual(executed[3]?.params, [LIB_ID, 'Asia/Kolkata', BRANCH_ID, 'INR']);
   });
 
   it('returns zeroed defaults on empty rows and maps DB unavailable/22P02/500 safely', async () => {

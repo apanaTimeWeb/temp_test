@@ -3,9 +3,26 @@
 // RESPONSIBILITY: AdminShellNotificationsMenu component owned by application_infrastructure_components.
 
 import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
-import { Bell, ChevronRight } from 'lucide-react';
+import { AlertTriangle, Bell, ChevronRight, Loader2, RefreshCw } from 'lucide-react';
+import { useLocale } from 'next-intl';
 import Link from 'next/link';
 import type { RefObject } from 'react';
+
+function formatBellTimestamp(raw: string, locale: string): string {
+  if (!raw || !/^\d{4}-\d{2}-\d{2}T/.test(raw)) return raw || '—';
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) return raw;
+  try {
+    return new Intl.DateTimeFormat(locale === 'hi' ? 'hi-IN' : 'en-IN', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(parsed);
+  } catch {
+    return raw;
+  }
+}
 
 export interface AdminShellHeaderNotificationItem {
   id: string;
@@ -16,6 +33,7 @@ export interface AdminShellHeaderNotificationItem {
   priority: 'high' | 'medium' | 'info';
   read: boolean;
   branch: string;
+  actionLink?: string;
 }
 
 interface AdminShellNotificationsMenuLabels {
@@ -27,13 +45,19 @@ interface AdminShellNotificationsMenuLabels {
   markAllRead: string;
   viewAll: string;
   emptyState: string;
+  retryLabel: string;
 }
 
 interface AdminShellNotificationsMenuProps {
   menuRef: RefObject<HTMLDivElement>;
+  triggerRef?: RefObject<HTMLButtonElement>;
   isOpen: boolean;
   notifications: AdminShellHeaderNotificationItem[];
   unreadCount: number;
+  errorMessage?: string;
+  onRetry?: () => void;
+  isMarkingAll?: boolean;
+  pendingIds?: ReadonlySet<string>;
   labels?: Partial<AdminShellNotificationsMenuLabels>;
   onToggleOpen: () => void;
   onClose: () => void;
@@ -43,15 +67,21 @@ interface AdminShellNotificationsMenuProps {
 
 export function AdminShellNotificationsMenu({
   menuRef,
+  triggerRef,
   isOpen,
   notifications,
   unreadCount,
+  errorMessage,
+  onRetry,
+  isMarkingAll = false,
+  pendingIds,
   labels,
   onToggleOpen,
   onClose,
   onMarkAllRead,
   onMarkAsRead,
 }: AdminShellNotificationsMenuProps) {
+  const locale = useLocale();
   const titleLabel = labels?.title ?? 'Notifications';
   const dropdownLabel = labels?.dropdownLabel ?? 'Notifications Dropdown';
   const ariaLabel =
@@ -62,13 +92,15 @@ export function AdminShellNotificationsMenu({
   const markAllReadLabel = labels?.markAllRead ?? 'Mark all read';
   const viewAllLabel = labels?.viewAll ?? 'View All in Notification Center';
   const emptyStateLabel = labels?.emptyState ?? 'No notifications yet';
+  const retryLabel = labels?.retryLabel ?? 'Retry';
 
   return (
     <div ref={menuRef} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         data-testid="admin_header-AdminShellHeader-control-002"
-        className="admin-bell-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
+        className="admin-bell-btn min-h-11 min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
         onClick={onToggleOpen}
         aria-expanded={isOpen}
         aria-haspopup="true"
@@ -104,26 +136,48 @@ export function AdminShellNotificationsMenu({
             {unreadCount > 0 && (
               <button
                 type="button"
+                disabled={isMarkingAll}
                 onClick={onMarkAllRead}
-                className="inline-flex min-h-11 items-center px-2 text-xs font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center gap-1 px-2 text-xs font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors"
               >
-                {markAllReadLabel}
+                {isMarkingAll && <Loader2 size={12} className="motion-safe:animate-spin" aria-hidden="true" />}
+                <span>{markAllReadLabel}</span>
               </button>
             )}
           </div>
 
           <div className="max-h-72 divide-y divide-border overflow-y-auto">
-            {notifications.length === 0 ? (
+            {errorMessage ? (
+              <div className="flex flex-col items-center gap-2 px-4 py-6 text-center text-xs text-danger-text" role="alert" data-testid="admin-notifications-error">
+                <AlertTriangle size={16} aria-hidden="true" />
+                <span>{errorMessage}</span>
+                {onRetry && (
+                  <button
+                    type="button"
+                    onClick={onRetry}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
+                  >
+                    <RefreshCw size={12} aria-hidden="true" />
+                    <span>{retryLabel}</span>
+                  </button>
+                )}
+              </div>
+            ) : notifications.length === 0 ? (
               <div className="px-4 py-8 text-center text-xs text-text-secondary" data-testid="admin-notifications-empty">
                 {emptyStateLabel}
               </div>
             ) : (
-              notifications.map((item) => (
+              notifications.map((item) => {
+                const isItemPending = Boolean(pendingIds?.has(item.id));
+                return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => onMarkAsRead(item.id)}
-                className={`flex w-full cursor-pointer gap-3 p-3.5 text-left hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus motion-safe:transition-colors ${
+                disabled={item.read || isItemPending}
+                onClick={() => {
+                  if (!item.read && !isItemPending) onMarkAsRead(item.id);
+                }}
+                className={`flex min-h-11 w-full cursor-pointer gap-3 p-3.5 text-left hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus disabled:cursor-default disabled:hover:bg-transparent motion-safe:transition-colors ${
                   !item.read ? 'bg-surface-highlight' : ''
                 }`}
               >
@@ -145,7 +199,7 @@ export function AdminShellNotificationsMenu({
                       {item.title}
                     </p>
                     <span className="shrink-0 font-mono text-xs text-text-secondary">
-                      {item.time}
+                      {formatBellTimestamp(item.time, locale)}
                     </span>
                   </div>
                   <p className="line-clamp-2 text-xs leading-relaxed text-text-secondary">
@@ -161,7 +215,8 @@ export function AdminShellNotificationsMenu({
                   </div>
                 </div>
               </button>
-              ))
+                );
+              })
             )}
           </div>
 

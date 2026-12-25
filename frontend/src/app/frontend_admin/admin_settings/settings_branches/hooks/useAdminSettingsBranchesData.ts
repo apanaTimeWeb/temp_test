@@ -5,13 +5,14 @@ import { ADMIN_SETTINGS_BRANCHES_QUERY_KEYS, buildSettingsBranchesScopeKey } fro
 import type { AdminBranchEditFormValues } from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesEditModal';
 import type { AdminSettingsBranchRecord } from '@/app/frontend_admin/admin_settings/settings_branches/types/AdminSettingsBranchesTypes';
 import { resolveAdminSettingsBranchesErrorMessage } from '@/app/frontend_admin/admin_settings/settings_branches/utils/resolveAdminSettingsBranchesErrorMessage';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { createIdempotencyKey } from '@/lib/api';
 import { ApiResponseError } from '@/lib/apiSchema';
 import { getCurrentUser } from '@/lib/auth';
 import { displayValue } from '@/lib/display_value';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
 
 type FingerprintedKey = { sig: string; key: string } | null;
@@ -22,13 +23,14 @@ function resolveIdempotencyKey(ref: { current: FingerprintedKey }, sig: string):
 }
 
 function toApiError(
-  res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string },
+  res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string; validationErrors?: { field: string; message: string }[] },
   fallback: string,
 ): ApiResponseError {
   return new ApiResponseError(res.message || fallback, {
     errorCode: res.errorCode,
     statusCode: res.statusCode,
     requestId: res.requestId,
+    validationErrors: res.validationErrors,
   });
 }
 
@@ -47,10 +49,12 @@ export function useAdminSettingsBranchesData() {
   const queryClient = useQueryClient();
   const saveKeyRef = useRef<FingerprintedKey>(null);
   const toggleKeyRef = useRef<FingerprintedKey>(null);
+  const [serverValidationErrors, setServerValidationErrors] = useState<ReadonlyArray<{ field: string; message: string }>>([]);
+  const { refreshBranches } = useAdminBranch();
   const currentUser = getCurrentUser?.('admin') ?? null;
   const userRole = typeof currentUser?.role === 'string' && currentUser.role ? currentUser.role : 'admin';
-  const libraryId = typeof currentUser?.tenantId === 'string' ? currentUser.tenantId : null;
-  const userId = typeof currentUser?.id === 'string' ? currentUser.id : null;
+  const libraryId = typeof currentUser?.tenantId === 'string' ? currentUser.tenantId : (typeof currentUser?.libraryId === 'string' ? currentUser.libraryId : null);
+  const userId = typeof currentUser?.id === 'string' ? currentUser.id : (typeof currentUser?.userId === 'string' ? currentUser.userId : null);
   const scope = useMemo(() => ({ role: userRole, libraryId, branchId: 'all', userId }), [userRole, libraryId, userId]);
   const scopeKey = buildSettingsBranchesScopeKey(scope);
   const prevScopeRef = useRef<string>(scopeKey);
@@ -77,7 +81,7 @@ export function useAdminSettingsBranchesData() {
       if (!res.success) throw toApiError(res, 'Failed to update branch settings');
       return res.data;
     },
-    onSuccess: async () => { saveKeyRef.current = null; await invalidateLists(); },
+    onSuccess: async () => { saveKeyRef.current = null; await invalidateLists(); await refreshBranches?.(); },
   });
   const toggleMutation = useMutation({
     mutationFn: async (vars: { branchId: string; status: 'ACTIVE' | 'INACTIVE'; idempotencyKey: string }) => {
@@ -85,7 +89,7 @@ export function useAdminSettingsBranchesData() {
       if (!res.success) throw toApiError(res, 'Failed to update branch status');
       return res.data;
     },
-    onSuccess: async () => { toggleKeyRef.current = null; await invalidateLists(); },
+    onSuccess: async () => { toggleKeyRef.current = null; await invalidateLists(); await refreshBranches?.(); },
   });
 
   const isUpdating = saveMutation.isPending || toggleMutation.isPending;
@@ -99,16 +103,20 @@ export function useAdminSettingsBranchesData() {
       managerName: values.manager.trim(), timingLabel: values.timing.trim(),
       totalCapacity: Math.max(0, Math.round(Number(values.totalCapacity) || 0)),
       status: values.status === 'Active' ? 'ACTIVE' : 'INACTIVE',
-      ...(cleanPhone ? { phone: cleanPhone } : {}),
-      ...(cleanEmail ? { email: cleanEmail } : {}),
-      ...(cleanAddress ? { address: cleanAddress } : {}),
+      phone: cleanPhone,
+      email: cleanEmail,
+      address: cleanAddress,
     };
     const idempotencyKey = resolveIdempotencyKey(saveKeyRef, JSON.stringify({ op: 'SAVE', branchId, dtoPayload }));
     try {
+      setServerValidationErrors([]);
       await saveMutation.mutateAsync({ branchId, dtoPayload, idempotencyKey });
       toast.success(t('TOAST_BRANCH_UPDATED', { name: values.name }), { id: `admin-branch-save-${branchId}` });
       onDone();
     } catch (err) {
+      if (err instanceof ApiResponseError && Array.isArray(err.validationErrors)) {
+        setServerValidationErrors(err.validationErrors);
+      }
       toast.error(fmtErr(err, 'TOAST_SAVE_ERROR'), { id: 'admin-branch-save-error' });
     }
   };
@@ -132,5 +140,6 @@ export function useAdminSettingsBranchesData() {
     branches, isLoading: branchesQuery.isLoading, isError: branchesQuery.isError,
     error: branchesQuery.error, errorMessage: branchesQuery.isError ? fmtErr(branchesQuery.error, 'ROUTE_ERROR_TITLE') : '',
     refetch: branchesQuery.refetch, isUpdating, saveBranchEdit, toggleBranchStatus,
+    serverValidationErrors, clearServerValidationErrors: () => setServerValidationErrors([]),
   };
 }

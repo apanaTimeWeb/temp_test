@@ -10,5 +10,6 @@ export const ADMIN_MEMBERS_COUPONS_ROUTES = {
 
 export const ADMIN_MEMBERS_COUPONS_API = {
   LIST: '/api/v1/admin/members/coupons',
+  KPIS: '/api/v1/admin/members/coupons/kpis',
   DETAIL: (id: string): string => `/api/v1/admin/members/coupons/${encodeURIComponent(id)}`,
 } as const;

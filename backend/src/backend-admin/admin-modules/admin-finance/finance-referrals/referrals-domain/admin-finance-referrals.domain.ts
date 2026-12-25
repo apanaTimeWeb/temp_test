@@ -9,6 +9,9 @@ export interface AdminFinanceReferralLatestVoucherSummary {
   readonly utrReference: string | null;
   readonly authorizedBy: string;
   readonly notes: string | null;
+  readonly studentUpi?: string | null;
+  readonly subChannel?: string | null;
+  readonly invoiceCreditNote?: string | null;
   readonly issuedAt: string;
 }
 
@@ -40,5 +43,8 @@ export interface AdminFinanceReferralVoucherDomain {
   readonly utrReference: string | null;
   readonly authorizedBy: string;
   readonly notes: string | null;
+  readonly studentUpi?: string | null;
+  readonly subChannel?: string | null;
+  readonly invoiceCreditNote?: string | null;
   readonly issuedAt: string;
 }

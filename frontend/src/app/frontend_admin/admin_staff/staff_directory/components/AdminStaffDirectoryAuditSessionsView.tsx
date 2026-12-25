@@ -91,7 +91,7 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 border-b border-border">
         <h2 className="text-lg font-semibold text-text-primary">{t('SESSION_TITLE')}</h2>
         <div className="relative min-w-56 max-w-sm">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
             maxLength={100}
             type="text"
@@ -101,7 +101,8 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
               setSessionsPage(0);
             }}
             placeholder={t('SEARCH_SESSIONS_PLACEHOLDER')}
-            className="w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
+            aria-label={t('SEARCH_SESSIONS_PLACEHOLDER')}
+            className="min-h-11 w-full rounded-lg border border-border bg-card py-2 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
           />
         </div>
       </div>
@@ -115,7 +116,38 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
         </div>
       )}
 
-      <div className="w-full overflow-x-auto">
+      <div className="space-y-3 p-3 md:hidden">
+        {isLoading && paginatedSessions.length === 0 ? (
+          <p className="p-4 text-center text-sm text-text-secondary">{t('LOADING_SESSIONS')}</p>
+        ) : paginatedSessions.length === 0 ? (
+          <p className="p-4 text-center text-sm text-text-secondary">{t('EMPTY_SESSIONS')}</p>
+        ) : (
+          paginatedSessions.map((session) => (
+            <article key={`m-${session.id}`} className="rounded-lg border border-border bg-surface-highlight p-3.5 space-y-2 text-sm">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-semibold text-text-primary">{session.managerName}</div>
+                  <div className="text-xs text-text-secondary">{session.operatingSystem}</div>
+                </div>
+                <span className="font-mono text-xs text-text-secondary">{session.ipAddress}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
+                <span className="text-xs text-text-secondary">{formatAdminStaffTimestamp(session.lastSeenAt)}</span>
+                <button
+                  type="button"
+                  disabled={isRevoking}
+                  onClick={() => setPendingRevoke(session)}
+                  className="min-h-11 rounded-md border border-danger bg-danger-bg px-3 py-2 text-xs font-semibold text-danger-text hover:opacity-90 disabled:opacity-50"
+                >
+                  {t('SESSION_REVOKE')}
+                </button>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      <div className="hidden w-full overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="h-12 bg-surface uppercase text-xs text-text-secondary font-semibold border-b border-border">
@@ -204,10 +236,14 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
               disabled={isRevoking}
               onClick={async () => {
                 if (!pendingRevoke) return;
-                await revokeSession(pendingRevoke.id);
-                setPendingRevoke(null);
+                try {
+                  await revokeSession(pendingRevoke.id);
+                  setPendingRevoke(null);
+                } catch {
+                  // Hook surfaces localized error toast; prevent unhandled rejection.
+                }
               }}
-              className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-primary disabled:opacity-50"
+              className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger disabled:opacity-50"
             >
               {isRevoking ? t('REVOKING') : t('SESSION_REVOKE')}
             </button>

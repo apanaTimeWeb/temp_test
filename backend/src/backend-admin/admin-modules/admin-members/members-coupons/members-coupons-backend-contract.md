@@ -1,6 +1,6 @@
 # Admin members-coupons Frozen API & Event Contract
 
-Base path: `/api/v1/admin/members/coupons` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base path: `/api/v1/admin/members/coupons` • Guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` • Feature: `@RequireFeature('admin:members-coupons')` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
 ## Public HTTP Endpoints
 1. `POST /api/v1/admin/members/coupons` — `Idempotency-Key` required, JWT `actorId` required (`401`), normalizes `PERCENTAGE -> PERCENT`, rejects `PERCENT > 100`, strict `YYYY-MM-DD`, `int4` bounds, emits `MEMBER.COUPON.CREATED` + `audit_logs`.

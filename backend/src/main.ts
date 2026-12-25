@@ -37,6 +37,8 @@ import { CoreNoopRedisCommandAdapter } from '@/core/redis/adapters/core-noop-com
 import { createCoreAuthCacheAdapter } from '@/core/authorization/services/core-auth-cache.port.js';
 import { ALL_TENANT_ENTITLEMENTS_CACHE_PREFIX, tenantEntitlementCachePrefix } from '@/core/feature-governance/core-feature-entitlement.service.js';
 import { CoreIdempotencyRedisLeaseService, type RedisLeaseCommandPort } from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
+import { CoreAdminDomainEventConsumerService } from '@/core/event-infrastructure/services/core-admin-domain-event-consumer.service.js';
+import { CoreExternalNotificationDispatcherService } from '@/core/notifications/services/core-external-notification-dispatcher.service.js';
 import { AdminDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-admin-domain-outbox-dispatch.service.js';
 import { AuthDomainOutboxDispatchService } from '@/core/event-infrastructure/services/core-auth-domain-outbox-dispatch.service.js';
 import { CoreResourceChangeOutboxDispatchService } from '@/core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.js';
@@ -118,7 +120,7 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
                 return { redis: redisOk, outboxWorkersActive: Boolean(c.outbox.enabled && worker && adminWorker && authWorker) };
             },
         };
-        app = await NestFactory.create<NestExpressApplication>(AppModule.register(source, plans, readiness, libraries, undefined, undefined, undefined, undefined, authCache, managerIdempotencyLease, managerSystemStatusProbe), { bodyParser: false, abortOnError: false, logger: winstonLogger });
+        app = await NestFactory.create<NestExpressApplication>(AppModule.register(source, plans, readiness, libraries, undefined, undefined, undefined, undefined, authCache, managerIdempotencyLease, managerSystemStatusProbe), { bodyParser: false, rawBody: true, abortOnError: false, logger: winstonLogger });
         app.useLogger(winstonLogger);
         const httpLogger = new Logger('HTTP');
         const slowRequestThresholdMs = resolveSlowRequestThresholdMs();
@@ -156,7 +158,7 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
             });
             next();
         });
-        app.set('trust proxy', false); app.use(helmet());
+        app.set('trust proxy', resolveTrustProxy(process.env.TRUST_PROXY)); app.use(helmet());
         app.use((req: IngressRequest, res: IngressResponse, next: () => void) => { void gate.handle(req, res, next); });
         app.useBodyParser('json', { limit: '128kb', strict: true }); app.useGlobalFilters(new CoreApiExceptionFilter()); app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
         const server = app.getHttpServer() as import('node:http').Server; server.headersTimeout = 10000; server.requestTimeout = 30000; server.keepAliveTimeout = 5000; server.maxHeadersCount = 100;
@@ -176,6 +178,14 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
                 signal => { if (signal !== 'PUBLISHED') logger.warn(`SUPERADMIN_OUTBOX.${signal}`); },
             );
             superadminWorker.start();
+            const adminNotificationDispatcher = new CoreExternalNotificationDispatcherService({
+                dataSource: source,
+                logger: new Logger('ExternalNotificationDispatcher'),
+            });
+            const adminEventConsumer = new CoreAdminDomainEventConsumerService({
+                logger: new Logger('AdminDomainConsumer'),
+                notificationDispatcher: adminNotificationDispatcher,
+            });
             adminWorker = new CoreResourceChangeOutboxWorker(
                 new AdminDomainOutboxDispatchService(source, command, {
                     masterDatabase: c.database.masterDatabase,
@@ -183,7 +193,7 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
                     maxAttempts: c.outbox.maxAttempts,
                     retryBaseMs: c.outbox.retryBaseMs,
                     retryMaxMs: c.outbox.retryMaxMs,
-                }),
+                }, event => adminEventConsumer.consume(event)),
                 c.outbox,
                 signal => { if (signal !== 'PUBLISHED') logger.warn(`ADMIN_OUTBOX.${signal}`); },
             );
@@ -211,3 +221,13 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
     } catch (err) { logger.error(err instanceof Error ? err.stack ?? err.message : String(err)); try { await stop(); } catch { logger.error('HOST.CLEANUP.FAILED'); } throw Error('HOST.STARTUP.FAILED'); }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) { bootstrapPlansHost().then(host => { const stop = () => { void host.stop().then(() => { process.exitCode = 0; }, () => { process.exitCode = 1; }); }; process.once('SIGTERM', stop); process.once('SIGINT', stop); }).catch(() => { new Logger('PlansHost').error('HOST.STARTUP.FAILED'); process.exitCode = 1; }); }
+
+function resolveTrustProxy(raw: string | undefined): boolean | number | string | string[] {
+    const value = (raw ?? '').trim();
+    if (!value || value.toLowerCase() === 'false') return false;
+    if (value.toLowerCase() === 'true') return true;
+    if (/^\d+$/.test(value)) return Number.parseInt(value, 10);
+    if (!value.includes(',')) return value;
+    const entries = value.split(',').map((entry) => entry.trim()).filter(Boolean);
+    return entries.length > 0 ? entries : false;
+}

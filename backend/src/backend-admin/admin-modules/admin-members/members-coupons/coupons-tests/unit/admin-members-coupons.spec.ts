@@ -42,7 +42,7 @@ describe('AdminMembersCoupons unit suite', () => {
   it('provides 8 canonical states, pagination harness, local date formatting, calendar check, and LIKE escaping', () => {
     assert.equal(Object.keys(ADMINMEMBERSCOUPONS_8_STATES).length, 8);
     assert.equal(createAdminMembersCouponsHarness().buildMeta(50, 2, 25).totalPages, 2);
-    assert.equal(formatCouponDateOnly(new Date(2026, 11, 31, 0, 0, 0)), '2026-12-31');
+    assert.equal(formatCouponDateOnly(new Date(Date.UTC(2026, 11, 31, 0, 0, 0))), '2026-12-31');
     assert.equal(isValidCouponCalendarDate('2026-02-28'), true);
     assert.equal(isValidCouponCalendarDate('2026-02-29'), false);
     assert.equal(escapeCouponLikePattern('WIN%_\\'), 'WIN\\%\\_\\\\');
@@ -119,5 +119,36 @@ describe('AdminMembersCoupons unit suite', () => {
     await assert.rejects(() => new AdminMembersCouponsService(makeDs(async () => { throw { code: '23505' }; }), repo).listCoupons(LIB_ID), AdminMembersCouponsConflictException);
     await assert.rejects(() => new AdminMembersCouponsService(makeDs(async () => { throw { code: '22003' }; }), repo).listCoupons(LIB_ID), AdminMembersCouponsValidationException);
     await assert.rejects(() => new AdminMembersCouponsService(makeDs(async () => { throw new Error('boom'); }), repo).listCoupons(LIB_ID), AdminMembersCouponsTransactionFailedException);
+  });
+
+  it('computes tenant-tz coupon KPIs with mutually exclusive FILTER counts and branch scoping', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      return [{ total: '10', active: '4', expired: '3', disabled: '2', exhausted: '1', total_used: '75' }];
+    });
+    const service = new AdminMembersCouponsService(ds, new AdminMembersCouponsRepository());
+
+    await assert.rejects(() => service.getKpis(undefined), AdminMembersCouponsValidationException);
+    await assert.rejects(() => service.getKpis(LIB_ID, 'invalid-branch'), AdminMembersCouponsValidationException);
+
+    const res = await service.getKpis(LIB_ID);
+    assert.deepEqual(res.data, { total: 10, active: 4, expired: 3, disabled: 2, exhausted: 1, totalUsed: 75 });
+    assert.equal(res.statusCode, 200);
+    assert.match(calls[0].sql, /WITH tenant_tz AS/);
+    assert.match(calls[0].sql, /NOW\(\) AT TIME ZONE tenant_tz\.tz/);
+    assert.match(calls[0].sql, /COUNT\(\*\) FILTER/);
+    assert.match(calls[0].sql, /c\.deleted_at IS NULL/);
+    assert.match(calls[0].sql, /admin_coupons_status_enum/);
+    assert.equal(calls[0].sql.includes("'Asia/Kolkata'"), false);
+    assert.deepEqual(calls[0].params, [LIB_ID, 'Asia/Kolkata']);
+
+    const branchId = '66666666-6666-4666-8666-666666666666';
+    await service.getKpis(LIB_ID, branchId);
+    assert.match(calls[1].sql, /public\.branches b/);
+    assert.deepEqual(calls[1].params, [LIB_ID, 'Asia/Kolkata', branchId]);
+
+    await service.getKpis(LIB_ID, undefined, 'North Wing');
+    assert.deepEqual(calls[2].params, [LIB_ID, 'Asia/Kolkata', 'north wing']);
   });
 });

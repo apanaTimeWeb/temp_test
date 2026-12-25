@@ -129,6 +129,17 @@
       "DESCRIPTION": "No physical assets match your active category or filter parameters."
     },
     "ERROR_NETWORK": "Network error. Please check your connection and try again.",
-    "ERROR_TIMEOUT": "Request timed out. Please try again."
+    "ERROR_TIMEOUT": "Request timed out. Please try again.",
+    "KPI_BADGES": {
+      "ACTIVE_UNITS": "{count} Units Active",
+      "CUMULATIVE_CAPEX": "Cumulative CapEx",
+      "AMC_COVERAGE": "{pct}% AMC Coverage",
+      "EXPIRING_30D": "Expiring in 30 Days",
+      "ALL_VALID": "All Warranties Valid"
+    },
+    "TABLE_SORT": {
+      "ASC": "{label}, sort ascending",
+      "DESC": "{label}, sort descending"
+    }
   }
 }

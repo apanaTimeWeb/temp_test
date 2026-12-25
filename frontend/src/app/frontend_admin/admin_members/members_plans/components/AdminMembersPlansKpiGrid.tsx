@@ -1,63 +1,70 @@
 'use client';
 
+import type { AdminPlansKpis } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans_api';
 import { ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/constants/admin_members_plans.constants';
 import type { AdminPlansPlan } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import { CheckCircle, Clock, Layers, Users } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface AdminMembersPlansKpiGridProps {
   plans: readonly AdminPlansPlan[];
+  kpis?: AdminPlansKpis | null;
 }
 
-export function AdminMembersPlansKpiGrid({ plans }: AdminMembersPlansKpiGridProps) {
-  const kpis = [
+export function AdminMembersPlansKpiGrid({ plans, kpis }: AdminMembersPlansKpiGridProps) {
+  const t = useTranslations('ADMIN_PLANS');
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
+  const avgDays = plans.length > 0 ? Math.round(plans.reduce((a, b) => a + (b.durationDays || 30), 0) / plans.length) : 0;
+  const inactiveCount = kpis?.inactivePlans ?? plans.filter((p) => p.status === ADMIN_PLANS_STATUS_VALUES[1]).length;
+  const kpisList = [
     {
-      label: 'Total Plans',
-      value: plans.length,
+      label: tOr('KPI_TOTAL_PLANS', 'Total Plans'),
+      value: kpis?.totalPlans ?? plans.length,
       icon: Layers,
       surfaceCls: 'admin-kpi-surface--info',
       iconBox: 'bg-info-bg border-info text-info-text',
       strokeColor: 'var(--chart-info)',
       badgeBg: 'border-info bg-info-bg text-info-text',
-      trend: 'Catalog Active',
+      trend: tOr('KPI_CATALOG_ACTIVE', 'Catalog Active'),
     },
     {
-      label: 'Active Plans',
-      value: plans.filter((p) => p.status === ADMIN_PLANS_STATUS_VALUES[0]).length,
+      label: tOr('KPI_ACTIVE_PLANS', 'Active Plans'),
+      value: kpis?.activePlans ?? plans.filter((p) => p.status === ADMIN_PLANS_STATUS_VALUES[0]).length,
       icon: CheckCircle,
       surfaceCls: 'admin-kpi-surface--success',
       iconBox: 'bg-success-bg border-success text-success-text',
       strokeColor: 'var(--chart-success)',
       badgeBg: 'border-success bg-success-bg text-success-text',
-      trend: 'Live for Students',
+      trend: inactiveCount > 0
+        ? tOr('KPI_INACTIVE_COUNT', `${inactiveCount} Inactive`, { count: inactiveCount })
+        : tOr('KPI_LIVE_FOR_STUDENTS', 'Live for Students'),
     },
     {
-      label: 'Avg Duration',
-      value:
-        plans.length > 0
-          ? `${Math.round(plans.reduce((a, b) => a + (b.durationDays || 30), 0) / plans.length)} Days`
-          : '—',
+      label: tOr('KPI_AVG_DURATION', 'Avg Duration'),
+      value: plans.length > 0 ? tOr('KPI_DAYS_VALUE', `${avgDays} Days`, { days: avgDays }) : '—',
       icon: Clock,
       surfaceCls: 'admin-kpi-surface--warning',
       iconBox: 'bg-warning-bg border-warning text-warning-text',
       strokeColor: 'var(--chart-warning)',
       badgeBg: 'border-warning bg-warning-bg text-warning-text',
-      trend: 'Standard Term',
+      trend: tOr('KPI_STANDARD_TERM', 'Standard Term'),
     },
     {
-      label: 'Total Subscribers',
-      value: plans.reduce((acc, p) => acc + (p.subscribers || 0), 0),
+      label: tOr('KPI_TOTAL_SUBSCRIBERS', 'Total Subscribers'),
+      value: kpis?.totalSubscribers ?? plans.reduce((acc, p) => acc + (p.subscribers || 0), 0),
       icon: Users,
       surfaceCls: 'admin-kpi-surface--primary',
       iconBox: 'bg-purple-bg border-border text-purple-text',
       strokeColor: 'var(--chart-primary)',
       badgeBg: 'border-border bg-purple-bg text-purple-text',
-      trend: 'Active Students',
+      trend: tOr('KPI_ACTIVE_STUDENTS', 'Active Students'),
     },
   ];
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {kpis.map((kpi) => (
+      {kpisList.map((kpi) => (
         <div
           key={kpi.label}
           className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${kpi.surfaceCls}`}

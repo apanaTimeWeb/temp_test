@@ -65,9 +65,30 @@ test('publishes registered admin/manager events including FINANCE.REFERRAL.DELET
     assert.equal(await svc.dispatchOne(), 'PUBLISHED');
     assert.equal(commands[0][0], 'XADD');
     assert.equal(commands[0][1], 'admin:domain-events');
+    assert.deepEqual(commands[0].slice(2, 6), ['MAXLEN', '~', '10000', '*']);
+    assert.equal(commands[0][7], row.event_id);
     assert.deepEqual(updates, [{ status: 'PUBLISHED', attempt: 1, delayMs: 1000 }]);
     assert.deepEqual(consumed, [eventType]);
   }
+});
+
+test('supports custom streamMaxLen and rejects invalid bounds', async () => {
+  const row = {
+    id: randomUUID(),
+    event_id: randomUUID(),
+    event_type: 'ADMIN.SEATS_MATRIX.SEAT_ALLOCATED',
+    aggregate_id: randomUUID(),
+    schema_version: 1,
+    payload: { seatId: randomUUID() },
+    attempt_count: 0,
+  };
+  const commands = [];
+  const f = createFixture(row, async (cmd) => { commands.push(cmd); return '1700000000000-1'; });
+  const svc = new AdminDomainOutboxDispatchService(f.source, f.redis, { ...config, streamMaxLen: 500 });
+  assert.equal(await svc.dispatchOne(), 'PUBLISHED');
+  assert.deepEqual(commands[0].slice(2, 6), ['MAXLEN', '~', '500', '*']);
+  assert.throws(() => new AdminDomainOutboxDispatchService(f.source, f.redis, { ...config, streamMaxLen: 50 }), /CONFIG_INVALID/);
+  assert.throws(() => new AdminDomainOutboxDispatchService(f.source, f.redis, { ...config, streamMaxLen: 10000001 }), /CONFIG_INVALID/);
 });
 
 test('retries with exponential backoff on Redis failure and dead-letters at maxAttempts', async () => {

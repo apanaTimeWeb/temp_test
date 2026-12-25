@@ -25,34 +25,31 @@ export interface FetchAdminCommunicationNoticesParams {
 }
 
 export async function fetchAdminCommunicationNotices(params?: FetchAdminCommunicationNoticesParams) {
-  const qs = new URLSearchParams();
-  if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') {
-    qs.set('branchId', params.branchId);
-  }
-  if (params?.priority) {
-    qs.set('priority', params.priority);
-  }
-  if (params?.activeOnly !== undefined) {
-    qs.set('activeOnly', params.activeOnly ? 'true' : 'false');
-  }
-  if (params?.search?.trim()) {
-    qs.set('search', params.search.trim());
-  }
-  if (params?.page) {
-    qs.set('page', String(params.page));
-  }
-  qs.set('limit', String(params?.limit ?? 100));
-  const query = qs.toString();
-  const url = query
-    ? `${ADMIN_COMMUNICATION_NOTICES_API.LIST}?${query}`
-    : ADMIN_COMMUNICATION_NOTICES_API.LIST;
-  const payload = await apiFetch<unknown>(url);
-  return parseApiResponseData(normalizeArrayEnvelope(payload), AdminCommunicationNoticeListSchema);
+  const limit = params?.limit ?? 100;
+  const fetchOne = async (page: number) => {
+    const qs = new URLSearchParams();
+    if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') qs.set('branchId', params.branchId);
+    if (params?.priority) qs.set('priority', params.priority);
+    if (params?.activeOnly !== undefined) qs.set('activeOnly', params.activeOnly ? 'true' : 'false');
+    if (params?.search?.trim()) qs.set('search', params.search.trim());
+    qs.set('page', String(page));
+    qs.set('limit', String(limit));
+    const payload = await apiFetch<unknown>(`${ADMIN_COMMUNICATION_NOTICES_API.LIST}?${qs.toString()}`);
+    const meta = payload && typeof payload === 'object' && 'meta' in payload ? (payload as { meta?: { total?: number; totalPages?: number } }).meta : undefined;
+    return { items: parseApiResponseData(normalizeArrayEnvelope(payload), AdminCommunicationNoticeListSchema), meta };
+  };
+  if (params?.page && params.page > 0) return (await fetchOne(params.page)).items;
+  const first = await fetchOne(1);
+  const byId = new Map(first.items.map((r) => [String(r.id), r]));
+  const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / limit)) || 1));
+  for (let p = 2; p <= totalPages; p++) for (const r of (await fetchOne(p)).items) byId.set(String(r.id), r);
+  return Array.from(byId.values());
 }
 
 export async function createAdminCommunicationNotice(
   body: {
-    branchId: string;
+    branchId?: string;
+    audienceScope?: 'ALL_BRANCHES' | 'SINGLE_BRANCH';
     title: string;
     message: string;
     validTill: string;
@@ -74,6 +71,7 @@ export async function updateAdminCommunicationNotice(
   id: string,
   body: {
     branchId?: string;
+    audienceScope?: 'ALL_BRANCHES' | 'SINGLE_BRANCH';
     title?: string;
     message?: string;
     validTill?: string;
@@ -101,6 +99,19 @@ export async function broadcastAdminCommunicationNotice(id: string, idempotencyK
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
   throwNoticeApiError(res, 'Failed to broadcast notice');
+  return res;
+}
+
+export async function markAdminNoticeRead(id: string, idempotencyKey?: string) {
+  const res = await apiFetch<{
+    success?: boolean;
+    message?: string;
+    data?: { id?: string; noticeId?: string; readAt?: string; readCount?: number };
+  }>(ADMIN_COMMUNICATION_NOTICES_API.READ(id), {
+    method: 'POST',
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+  });
+  throwNoticeApiError(res, 'Failed to mark notice as read');
   return res;
 }
 

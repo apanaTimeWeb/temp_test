@@ -35,26 +35,32 @@ export async function fetchAdminSecurityDeposits(
   branchIdOrParams?: string | FetchAdminSecurityDepositsParams,
 ) {
   const params: FetchAdminSecurityDepositsParams =
-    typeof branchIdOrParams === 'string'
-      ? { branchId: branchIdOrParams }
-      : (branchIdOrParams ?? {});
-  const qs = new URLSearchParams();
-  qs.set('limit', String(params.limit ?? 100));
-  if (params.page && params.page > 0) qs.set('page', String(params.page));
-  if (params.branchId && params.branchId.toUpperCase() !== 'ALL') qs.set('branchId', params.branchId);
-  if (params.status && params.status.trim().toLowerCase() !== 'all') qs.set('status', params.status.trim().toUpperCase());
-  if (params.search && params.search.trim()) qs.set('search', params.search.trim());
-  if (params.dateFrom && params.dateFrom.trim()) qs.set('dateFrom', params.dateFrom.trim());
-  if (params.dateTo && params.dateTo.trim()) qs.set('dateTo', params.dateTo.trim());
-  const querySuffix = qs.toString() ? `?${qs.toString()}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_FINANCE_SECURITY_DEPOSITS_API.LIST}${querySuffix}`, { method: 'GET' });
-  const data = assertApiSuccess(res, 'Failed to load security deposits.');
-  const rows = Array.isArray(data)
-    ? data
-    : typeof data === 'object' && data !== null && Array.isArray((data as { items?: unknown }).items)
-      ? (data as { items: unknown[] }).items
-      : [];
-  return z.array(AdminFinanceSecurityDepositApiSchema).parse(rows);
+    typeof branchIdOrParams === 'string' ? { branchId: branchIdOrParams } : (branchIdOrParams ?? {});
+  const limit = params.limit ?? 100;
+  const fetchOne = async (page: number) => {
+    const qs = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (params.branchId && params.branchId.toUpperCase() !== 'ALL') qs.set('branchId', params.branchId);
+    if (params.status && params.status.trim().toLowerCase() !== 'all') qs.set('status', params.status.trim().toUpperCase());
+    if (params.search && params.search.trim()) qs.set('search', params.search.trim());
+    if (params.dateFrom && params.dateFrom.trim()) qs.set('dateFrom', params.dateFrom.trim());
+    if (params.dateTo && params.dateTo.trim()) qs.set('dateTo', params.dateTo.trim());
+    const res = await apiFetch<unknown>(`${ADMIN_FINANCE_SECURITY_DEPOSITS_API.LIST}?${qs.toString()}`, { method: 'GET' });
+    const data = assertApiSuccess(res, 'Failed to load security deposits.');
+    const rows = Array.isArray(data)
+      ? data
+      : typeof data === 'object' && data !== null && Array.isArray((data as { items?: unknown }).items)
+        ? (data as { items: unknown[] }).items
+        : [];
+    return { items: z.array(AdminFinanceSecurityDepositApiSchema).parse(rows), meta: res.success ? res.meta : undefined };
+  };
+  if (params.page && params.page > 0) return (await fetchOne(params.page)).items;
+  const first = await fetchOne(1);
+  const byId = new Map(first.items.map((r) => [String(r.id), r]));
+  const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / limit)) || 1));
+  for (let p = 2; p <= totalPages; p++) {
+    for (const r of (await fetchOne(p)).items) byId.set(String(r.id), r);
+  }
+  return Array.from(byId.values());
 }
 
 export async function settleAdminSecurityDeposit(
@@ -64,6 +70,8 @@ export async function settleAdminSecurityDeposit(
     deductionAmountMinor: number;
     deductionReason?: string;
     refundedDate?: string;
+    refundMode?: 'CASH' | 'UPI' | 'BANK' | 'BANK_TRANSFER';
+    transactionRef?: string;
   },
   idempotencyKey: string,
 ) {
@@ -74,4 +82,16 @@ export async function settleAdminSecurityDeposit(
   });
   const data = assertApiSuccess(res, 'Failed to settle security deposit.');
   return AdminFinanceSecurityDepositSettleApiSchema.parse(data);
+}
+
+export async function collectAdminSecurityDeposit(
+  body: { branchId: string; memberId: string; depositAmountMinor: number; currency?: string; collectedDate: string; seatCode?: string },
+  idempotencyKey: string,
+) {
+  const res = await apiFetch<unknown>(ADMIN_FINANCE_SECURITY_DEPOSITS_API.LIST, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+  return assertApiSuccess(res, 'Failed to collect security deposit.');
 }

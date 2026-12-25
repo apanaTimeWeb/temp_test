@@ -18,20 +18,8 @@ import {
   toAdmUuidOrNull,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-audit.helper.js';
 import { ManagerMembersNewAdmissionRepositoryBase } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-base.repository.js';
-import {
-  SQL_CHECK_ENQUIRY,
-  SQL_CHECK_SHIFT,
-  SQL_INSERT_SEAT_HISTORY,
-  SQL_OCCUPY_LOCKER,
-  SQL_OCCUPY_SEAT,
-  SQL_QUERY_1,
-  SQL_QUERY_2,
-  SQL_QUERY_3,
-} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-sql.constants.js';
-import {
-  addUtcDaysIso,
-  normalizeAdmPaymentMode,
-} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-services/manager-members-new-admission-guard.helper.js';
+import { SQL_CHECK_ENQUIRY, SQL_CHECK_SHIFT, SQL_INSERT_SEAT_HISTORY, SQL_OCCUPY_LOCKER, SQL_OCCUPY_SEAT, SQL_QUERY_1, SQL_QUERY_2, SQL_QUERY_3 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-sql.constants.js';
+import { addUtcDaysIso, normalizeAdmPaymentMode } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-services/manager-members-new-admission-guard.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerNewAdmissionMemberDomain } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-domain/manager-members-new-admission.domain.js';
@@ -53,6 +41,20 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
   private async lockAndValidateAdmission(manager: EntityManager, libraryId: string, dto: CreateManagerNewAdmissionDto) {
     if (!(await this.branchBelongsToLibrary(manager, libraryId, dto.branchId))) {
       throw new ManagerNewAdmissionNotFoundException('Branch not found');
+    }
+    const phoneDigits = String(dto.phone ?? '').replace(/\D/g, '').slice(-10);
+    if (phoneDigits.length >= 7) {
+      const banRows = (await manager.query(
+        `SELECT id::text AS id FROM public.admin_blacklist_entries
+          WHERE library_id = $1::uuid AND deleted_at IS NULL
+            AND status::text = 'BLACKLISTED'
+            AND (ban_valid_until IS NULL OR ban_valid_until >= (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date)
+            AND (ban_scope::text = 'NETWORK_WIDE' OR branch_id = $2::uuid)
+            AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\\D', '', 'g'), 10) = $3
+          LIMIT 1`,
+        [libraryId, dto.branchId, phoneDigits],
+      )) as Array<{ id: string }>;
+      if (banRows[0]) throw new ManagerNewAdmissionConflictException('Applicant is currently blacklisted and cannot be admitted');
     }
     const planRows = (await manager.query(
       `SELECT id, price_minor::text, duration_days, currency FROM public.admin_membership_plans
@@ -76,9 +78,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       const enqRows = (await manager.query(SQL_CHECK_ENQUIRY, [libraryId, dto.enquiryId])) as Array<{ id: string; branch_id: string; status?: string }>;
       if (!enqRows[0]) throw new ManagerNewAdmissionNotFoundException('Enquiry not found');
       if (enqRows[0].branch_id !== dto.branchId) throw new ManagerNewAdmissionForbiddenException('Enquiry belongs to another branch');
-      if (enqRows[0].status === 'CONVERTED') {
-        throw new ManagerNewAdmissionConflictException('Enquiry has already been converted to a member');
-      }
+      if (enqRows[0].status === 'CONVERTED') throw new ManagerNewAdmissionConflictException('Enquiry has already been converted to a member');
     }
     return { plan, seat };
   }

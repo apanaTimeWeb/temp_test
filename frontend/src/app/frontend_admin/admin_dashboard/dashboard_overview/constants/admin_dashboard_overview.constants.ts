@@ -5,7 +5,6 @@ import type {
   AdminDashboardOperationsPulseCard,
   AdminDashboardTimeRange,
 } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/types/admin_dashboard_overview.types';
-import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import { StatusCodes } from 'http-status-codes';
 import {
   AlertTriangle,
@@ -29,20 +28,6 @@ export const ADMIN_DASHBOARD_VALID_RANGES: ReadonlySet<AdminDashboardTimeRange> 
 export const ADMIN_DASHBOARD_ALL_BRANCHES_VALUES: ReadonlySet<string> = new Set(['all', 'ALL']);
 
 export const ADMIN_DASHBOARD_DEFAULT_CURRENCY = 'INR';
-
-export const ADMIN_DASHBOARD_CURRENCY_SUBUNIT_MAP: Readonly<Record<string, number>> = {
-  JPY: 1,
-  KRW: 1,
-  VND: 1,
-  CLP: 1,
-  KWD: 1000,
-  BHD: 1000,
-  OMR: 1000,
-  JOD: 1000,
-  TND: 1000,
-  IQD: 1000,
-  LYD: 1000,
-};
 
 export const ADMIN_DASHBOARD_VIRTUALIZATION_THRESHOLD = 50;
 
@@ -104,7 +89,7 @@ export const ADMIN_OPERATIONS_PULSE_CARDS: readonly AdminDashboardOperationsPuls
     valueKey: 'PULSE_COMPLAINTS_VAL',
     detailKey: 'PULSE_COMPLAINTS_DETAIL',
     actionTextKey: 'PULSE_COMPLAINTS_CTA',
-    actionHref: ADMIN_ROUTES.COMMUNICATION_COMPLAINTS,
+    actionHref: ADMIN_DASHBOARD_OVERVIEW_ROUTES.COMMUNICATION_COMPLAINTS,
     icon: AlertTriangle,
     iconBoxTheme: 'bg-danger-bg border-danger text-danger-text',
     borderTheme: 'admin-kpi-surface--danger',
@@ -118,7 +103,7 @@ export const ADMIN_OPERATIONS_PULSE_CARDS: readonly AdminDashboardOperationsPuls
     valueKey: 'PULSE_SETTLEMENT_VAL',
     detailKey: 'PULSE_SETTLEMENT_DETAIL',
     actionTextKey: 'PULSE_SETTLEMENT_CTA',
-    actionHref: ADMIN_ROUTES.ACCOUNTS_DAILY_SETTLEMENT,
+    actionHref: ADMIN_DASHBOARD_OVERVIEW_ROUTES.MEMBERS_DIRECTORY,
     icon: Receipt,
     iconBoxTheme: 'bg-warning-bg border-warning text-warning-text',
     borderTheme: 'admin-kpi-surface--warning',
@@ -132,7 +117,7 @@ export const ADMIN_OPERATIONS_PULSE_CARDS: readonly AdminDashboardOperationsPuls
     valueKey: 'PULSE_RENEWALS_VAL',
     detailKey: 'PULSE_RENEWALS_DETAIL',
     actionTextKey: 'PULSE_RENEWALS_CTA',
-    actionHref: ADMIN_ROUTES.FINANCE_AUTO_SUSPEND,
+    actionHref: ADMIN_DASHBOARD_OVERVIEW_ROUTES.FINANCE_AUTO_SUSPEND,
     icon: Clock,
     iconBoxTheme: 'bg-primary-subtle border-border-focus text-primary-text',
     borderTheme: 'admin-kpi-surface--primary',
@@ -146,7 +131,7 @@ export const ADMIN_OPERATIONS_PULSE_CARDS: readonly AdminDashboardOperationsPuls
     valueKey: 'PULSE_FACILITY_VAL',
     detailKey: 'PULSE_FACILITY_DETAIL',
     actionTextKey: 'PULSE_FACILITY_CTA',
-    actionHref: ADMIN_ROUTES.STAFF_ATTENDANCE,
+    actionHref: ADMIN_DASHBOARD_OVERVIEW_ROUTES.LOCKERS_MATRIX,
     icon: ShieldCheck,
     iconBoxTheme: 'bg-success-bg border-success text-success-text',
     borderTheme: 'admin-kpi-surface--success',

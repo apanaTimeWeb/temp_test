@@ -36,6 +36,8 @@ export type { AdminEnquiriesEnquiryKanbanCardProps };
 
 export default function AdminEnquiriesPageView() {
   const t = useTranslations('ADMIN_ENQUIRIES');
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
   const model = useEnquiriesPage();
   const { router, view, setView, search, setSearch, statusFilter, setStatusFilter, filtered, importEnquiries, isLoading, isError, error, refetch } = model;
   const [timeRange, setTimeRange] = useState<AdminCrmTimeRange>('all');
@@ -48,9 +50,9 @@ export default function AdminEnquiriesPageView() {
   const handleImportLeads = async (newLeads: Enquiry[]) => {
     try {
       const saved = await importEnquiries(newLeads);
-      toast.success(`Successfully imported ${saved.length} enquiry leads.`, { id: 'admin-enquiries-import-success' });
+      toast.success(tOr('IMPORT_SUCCESS', `Successfully imported ${saved.length} enquiry leads.`, { count: saved.length }), { id: 'admin-enquiries-import-success' });
     } catch (err) {
-      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to import enquiry leads', { id: 'admin-enquiries-import-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : tOr('IMPORT_ERROR', 'Failed to import enquiry leads'), { id: 'admin-enquiries-import-error' });
     }
   };
 
@@ -61,11 +63,21 @@ export default function AdminEnquiriesPageView() {
 
   const timeFiltered = useMemo(() => {
     if (timeRange === 'all') return filtered;
+    const parseLocalDay = (raw: string): Date | null => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw.trim());
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 0, 0, 0, 0);
+      const fallback = new Date(raw);
+      return Number.isNaN(fallback.getTime()) ? null : new Date(fallback.getFullYear(), fallback.getMonth(), fallback.getDate(), 0, 0, 0, 0);
+    };
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const startBound = customStartDate ? parseLocalDay(customStartDate) : null;
+    const endBound = customEndDate ? parseLocalDay(customEndDate) : null;
+    if (endBound) endBound.setHours(23, 59, 59, 999);
     return filtered.filter((enq) => {
-      if (!enq.addedDate) return true;
-      const d = new Date(enq.addedDate);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
+      if (!enq.addedDate) return false;
+      const d = parseLocalDay(enq.addedDate);
+      if (!d) return false;
       if (timeRange === 'today') {
         const end = new Date(today);
         end.setHours(23, 59, 59, 999);
@@ -82,12 +94,8 @@ export default function AdminEnquiriesPageView() {
       }
       if (timeRange === 'custom') {
         let ok = true;
-        if (customStartDate) ok = ok && d >= new Date(customStartDate);
-        if (customEndDate) {
-          const ce = new Date(customEndDate);
-          ce.setHours(23, 59, 59, 999);
-          ok = ok && d <= ce;
-        }
+        if (startBound) ok = ok && d >= startBound;
+        if (endBound) ok = ok && d <= endBound;
         return ok;
       }
       return true;
@@ -97,8 +105,8 @@ export default function AdminEnquiriesPageView() {
   const colTimeFiltered = (status: Enquiry['status']) => timeFiltered.filter((e) => e.status === status);
 
   const timeRangeLabel = useMemo(
-    () => (timeRange === 'all' ? 'All Time' : timeRange === 'today' ? 'Today' : timeRange === 'this_week' ? 'This Week' : timeRange === 'this_month' ? 'This Month' : 'Custom Range'),
-    [timeRange],
+    () => (timeRange === 'all' ? tOr('RANGE_ALL_TIME', 'All Time') : timeRange === 'today' ? tOr('RANGE_TODAY', 'Today') : timeRange === 'this_week' ? tOr('RANGE_THIS_WEEK', 'This Week') : timeRange === 'this_month' ? tOr('RANGE_THIS_MONTH', 'This Month') : tOr('RANGE_CUSTOM_LABEL', 'Custom Range')),
+    [timeRange, t],
   );
 
   const downloadCsv = () => {
@@ -117,7 +125,7 @@ export default function AdminEnquiriesPageView() {
 
   const downloadExcel = () => {
     downloadAdminEnquiriesExcel(timeFiltered, 'admin-crm-enquiries.xls');
-    toast.success(`Exported ${timeFiltered.length} enquiries to Excel (.xls)`, { id: 'admin-enquiries-export-excel' });
+    toast.success(tOr('EXCEL_EXPORT_SUCCESS', `Exported ${timeFiltered.length} enquiries to Excel (.xls)`, { count: timeFiltered.length }), { id: 'admin-enquiries-export-excel' });
   };
 
   return (
@@ -196,24 +204,24 @@ export default function AdminEnquiriesPageView() {
             <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-004" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3.5 py-2 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} title={t('EXPORT_DEMO_TITLE')} onClick={downloadCsv}>
               <Download size={14} strokeWidth={2} aria-hidden="true" /> {t('CSV')}
             </button>
-            <button className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} title="Export Excel spreadsheet (.xls)" onClick={downloadExcel}>
-              <FileSpreadsheet size={14} strokeWidth={2} aria-hidden="true" /> Excel
+            <button className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} title={tOr('EXCEL_EXPORT_TITLE', 'Export Excel spreadsheet (.xls)')} onClick={downloadExcel}>
+              <FileSpreadsheet size={14} strokeWidth={2} aria-hidden="true" /> {tOr('EXCEL_LABEL', 'Excel')}
             </button>
-            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-005" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-medium text-primary-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" onClick={() => printAdminEnquiriesRoster(timeFiltered)}>
+            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-005" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-medium text-primary-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} onClick={() => printAdminEnquiriesRoster(timeFiltered)}>
               <Printer size={14} strokeWidth={2} aria-hidden="true" /> {t('PRINT')}
             </button>
             <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-006" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={timeFiltered.length === 0} title={t('WHATSAPP_TITLE')} onClick={() => setIsBulkWhatsAppOpen(true)}>
               <MessageSquare size={14} strokeWidth={2} aria-hidden="true" />
-              <span>Bulk WhatsApp ({timeFiltered.length})</span>
+              <span>{tOr('BULK_WHATSAPP_BTN', `Bulk WhatsApp (${timeFiltered.length})`, { count: timeFiltered.length })}</span>
             </button>
           </div>
         </div>
 
         {isError && (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-            <span>{error instanceof ApiResponseError ? error.message : 'Failed to load enquiries'}</span>
+            <span>{error instanceof ApiResponseError ? error.message : t('LOAD_FAILED')}</span>
             <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
-              Retry
+              {tOr('RETRY', 'Retry')}
             </button>
           </div>
         )}
@@ -235,7 +243,7 @@ export default function AdminEnquiriesPageView() {
                   <div key={col.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
                     <div className="flex items-center justify-between gap-2 border-b border-border bg-surface-highlight p-3">
                       <div className="flex min-w-0 items-center gap-2">
-                        <span className={`h-2 w-2 shrink-0 rounded-full bg-primary ${ADMIN_ENQUIRIES_ENQUIRY_DOT_CLASSES[col.id]}`} />
+                        <span className={`h-2 w-2 shrink-0 rounded-full ${ADMIN_ENQUIRIES_ENQUIRY_DOT_CLASSES[col.id]}`} />
                         <span className="truncate text-xs font-bold text-text-primary uppercase tracking-wider">{statusLabel(col.label)}</span>
                         <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-card px-2 text-xs font-bold text-text-secondary border border-border">{cards.length}</span>
                       </div>

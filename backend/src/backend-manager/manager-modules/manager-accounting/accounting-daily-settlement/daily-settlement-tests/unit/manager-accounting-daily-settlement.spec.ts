@@ -256,6 +256,19 @@ describe('ManagerAccountingDailySettlement behavioral unit suite', () => {
     const outboxCall = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
     assert.ok(outboxCall);
     assert.equal(outboxCall.params[2], MANAGER_DAILY_SETTLEMENT_EVENTS.DISCREPANCY_FLAGGED);
+    const envelope = JSON.parse(String(outboxCall.params[4])) as Record<string, unknown>;
+    assert.equal(envelope.eventName, MANAGER_DAILY_SETTLEMENT_EVENTS.DISCREPANCY_FLAGGED);
+    assert.equal(envelope.eventVersion, 1);
+    assert.deepEqual(envelope.tenantScope, { libraryId: LIB_ID, branchId: BRANCH_ID });
+    assert.equal(envelope.aggregateId, SETTLEMENT_ID);
+    assert.equal(envelope.settlementId, SETTLEMENT_ID);
+    assert.equal(envelope.libraryId, LIB_ID);
+    assert.equal(envelope.branchId, BRANCH_ID);
+    assert.equal(envelope.actorId, ACTOR_ID);
+    assert.equal(envelope.currency, 'INR');
+    assert.equal(envelope.resolutionAction, null);
+    assert.equal(typeof envelope.occurredAt, 'string');
+    assert.equal(typeof envelope.correlationId, 'string');
   });
 
   it('uses real PG payment/settlement enums in KPI query and exports multi-page formula-safe CSV', async () => {
@@ -281,6 +294,8 @@ describe('ManagerAccountingDailySettlement behavioral unit suite', () => {
     assert.equal(kpis.data.netExpectedCashMinor, 200000);
     assert.match(calls[0].sql, /'PAID', 'COMPLETED'/);
     assert.match(calls[0].sql, /'PENDING_APPROVAL', 'DISCREPANCY_FLAGGED'/);
+    assert.match(calls[0].sql, /WITH currency_ref AS/);
+    assert.equal((calls[0].sql.match(/currency = currency_ref\.code/g) ?? []).length, 3);
 
     const csvRes = await service.exportCsv(LIB_ID, { date: '2026-12-21' }, { actorId: ACTOR_ID });
     assert.equal(csvRes.data.count, 101);

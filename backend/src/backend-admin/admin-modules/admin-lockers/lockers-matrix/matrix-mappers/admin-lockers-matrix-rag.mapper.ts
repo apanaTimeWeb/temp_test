@@ -9,37 +9,46 @@ export interface AdminLockersMatrixRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email',
-  'phone',
-  'mobile',
-  'studentName',
-  'studentPhone',
-  'studentEmail',
-  'smartId',
-  'allottedByManager',
-  'allottedByStaffId',
-  'password',
-  'passwordHash',
-  'token',
-  'secret',
-  'otp',
-  'aadhaar',
-  'pan',
+const PII_KEYS_LOWER = new Set([
+  'email', 'phone', 'mobile', 'studentname', 'studentphone', 'studentemail', 'name',
+  'smartid', 'allottedbymanager', 'allottedbystaffid', 'student_name', 'student_phone',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
+  'allottedmemberid', 'allotted_member_id', 'memberid', 'member_id',
+  'notes', 'keynumber', 'key_number',
+  'password', 'passwordhash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
+const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+const PHONE_RE = /(?:\+?\d[\d\s-]{8,14}\d)/g;
+
+function redactRagString(value: string): string {
+  return value.replace(EMAIL_RE, '[REDACTED_EMAIL]').replace(PHONE_RE, '[REDACTED_PHONE]');
+}
+
+function scrubRagValue(value: unknown, depth = 0): unknown {
+  if (depth > 6) return '[REDACTED]';
+  if (typeof value === 'string') return redactRagString(value);
+  if (Array.isArray(value)) return value.map((entry) => scrubRagValue(entry, depth + 1));
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v, depth + 1);
+    }
+    return out;
+  }
+  return value;
+}
 
 export function mapAdminLockersMatrixToRag(item: unknown, index = 0): AdminLockersMatrixRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
-  }
-  const id = typeof rec.id === 'string' ? rec.id : `admin-lockers-matrix-${String(index)}`;
-  const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
+  const metadata = scrubRagValue(rec) as Record<string, unknown>;
+  const rawId = typeof rec.id === 'string' && rec.id.trim() ? rec.id : `admin-lockers-matrix-${String(index)}`;
+  const id = typeof rec.libraryId === 'string' && rec.id === rec.libraryId ? `admin-lockers-matrix-${String(index)}` : rawId;
+  const rawTitle =
     (typeof rec.lockerCode === 'string' && rec.lockerCode) ||
+    (typeof rec.locker_code === 'string' && rec.locker_code) ||
+    (typeof rec.title === 'string' && rec.title) ||
     id;
+  const title = redactRagString(rawTitle);
   return {
     id,
     source: 'admin-lockers-matrix',

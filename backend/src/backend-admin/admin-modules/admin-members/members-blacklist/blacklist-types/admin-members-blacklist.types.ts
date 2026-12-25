@@ -88,5 +88,9 @@ export interface BlacklistAuditLogInput {
 export interface BlacklistOutboxEventInput {
   readonly eventType: string;
   readonly aggregateId: string;
+  readonly libraryId?: string | null;
+  readonly branchId?: string | null;
+  readonly actorId?: string | null;
+  readonly requestId?: string | null;
   readonly payload: Record<string, unknown>;
 }

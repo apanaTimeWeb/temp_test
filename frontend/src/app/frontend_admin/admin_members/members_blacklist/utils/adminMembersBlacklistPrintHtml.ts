@@ -3,7 +3,7 @@ import { escapeBlacklistHtml } from '@/app/frontend_admin/admin_members/members_
 
 export function printBlacklistRosterHtml(records: readonly AdminBlacklistRecord[]): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'width=900,height=700,noopener,noreferrer');
+  const printWindow = window.open('', '_blank', 'width=900,height=700');
   if (!printWindow) { window.print(); return; }
   printWindow.opener = null;
   const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -38,19 +38,19 @@ export function printBlacklistRosterHtml(records: readonly AdminBlacklistRecord[
   printWindow.document.close();
 }
 
-export function printDisciplinaryMemoHtml(record: AdminBlacklistRecord): void {
+export function printDisciplinaryMemoHtml(record: AdminBlacklistRecord, categoryLabels?: Record<string, string>): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'width=850,height=900,noopener,noreferrer');
+  const printWindow = window.open('', '_blank', 'width=850,height=900');
   if (!printWindow) { window.print(); return; }
   printWindow.opener = null;
   const isNetwork = record.banScope === 'NETWORK_WIDE' || !record.banScope;
-  const catLabels: Record<string, string> = {
-    THEFT_STOLEN_PROPERTY: 'Theft / Stolen Property (चोरी)',
-    INDISCIPLINE_MISCONDUCT: 'Gross Indiscipline & Misconduct (अनुशासनहीनता)',
-    PHYSICAL_ALTERCATION: 'Physical Altercation & Threat (मारपीट/अभद्र व्यवहार)',
-    PROPERTY_VANDALISM: 'Property Damage & Vandalism (संपत्ति तोड़फोड़)',
-    UNAUTHORIZED_OCCUPANCY: 'Unauthorized Seat Occupancy (अवैध कब्जा)',
-    FEE_DEFAULT_FRAUD: 'Severe Fee Fraud & Default (फीस धोखाधड़ी)',
+  const catLabels: Record<string, string> = categoryLabels ?? {
+    THEFT_STOLEN_PROPERTY: 'Theft / Stolen Property',
+    INDISCIPLINE_MISCONDUCT: 'Gross Indiscipline & Misconduct',
+    PHYSICAL_ALTERCATION: 'Physical Altercation & Threat',
+    PROPERTY_VANDALISM: 'Property Damage & Vandalism',
+    UNAUTHORIZED_OCCUPANCY: 'Unauthorized Seat Occupancy',
+    FEE_DEFAULT_FRAUD: 'Severe Fee Fraud & Default',
     OTHER: 'Disciplinary Policy Violation',
   };
   const html = `

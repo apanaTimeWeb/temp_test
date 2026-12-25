@@ -51,12 +51,8 @@ export function exportBlacklistCsv(records: readonly AdminBlacklistRecord[], fil
   const csvContent = '\uFEFF' + [headers.map(escapeBlacklistCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\r\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.append(anchor);
-  anchor.click();
-  anchor.remove();
+  const anchor = Object.assign(document.createElement('a'), { href: url, download: filename });
+  document.body.append(anchor); anchor.click(); anchor.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast.success(`Exported ${records.length} blacklist records to CSV`, { id: 'admin-blacklist-export-csv' });
 }
@@ -67,15 +63,7 @@ export function exportBlacklistExcel(records: readonly AdminBlacklistRecord[], f
     : ['Record ID', 'Student Name', 'Phone', 'Reason', 'Blacklisted By', 'Date', 'Previous Seat', 'Status'];
 
   const rows = records.map((r) => {
-    const base = [
-      r.id,
-      r.name,
-      r.phone || '—',
-      r.reason,
-      r.blacklistedBy || '—',
-      r.blacklistedOn || '—',
-      r.previousSeat || '—',
-    ];
+    const base = [r.id, r.name, r.phone || '—', r.reason, r.blacklistedBy || '—', r.blacklistedOn || '—', r.previousSeat || '—'];
     if (includeBranch) base.push(r.branch || '—');
     base.push(r.status || 'Blacklisted');
     return base;
@@ -97,22 +85,21 @@ export function exportBlacklistExcel(records: readonly AdminBlacklistRecord[], f
   `.trim();
   const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
   const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.append(anchor);
-  anchor.click();
-  anchor.remove();
+  const anchor = Object.assign(document.createElement('a'), { href: url, download: filename });
+  document.body.append(anchor); anchor.click(); anchor.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast.success(`Exported ${records.length} blacklist records to Excel (.xls)`, { id: 'admin-blacklist-export-excel' });
 }
 
-export function openBlacklistWhatsAppNotice(record: AdminBlacklistRecord): void {
+export function openBlacklistWhatsAppNotice(record: AdminBlacklistRecord, opts?: { title?: string; body?: string; scopeAll?: string; scopeBranchFallback?: string; missingPhone?: string }): boolean {
   const phone = (record.phone || '').replace(/\D/g, '');
+  if (phone.length < 10) { toast.error(opts?.missingPhone ?? 'Valid phone number is required to send a WhatsApp notice.', { id: 'admin-blacklist-wa-missing-phone' }); return false; }
   const cleanPhone = phone.length === 10 ? `91${phone}` : phone;
   const isNetwork = record.banScope === 'NETWORK_WIDE' || !record.banScope;
-  const scopeText = isNetwork ? 'ऑल ब्रांचेज नेटवर्क-वाइड (All Branches)' : `${record.branch || 'ब्रांच'}`;
-  const message = `*आधिकारिक निष्कासन एवं ब्लैकलिस्ट सूचना (SMART LIBRARY)*\n\nप्रिय ${record.name},\nआपको सूचित किया जाता है कि अनुशासनहीनता / पुस्तकालय नियमों के उल्लंघन के कारण आपको तत्काल प्रभाव से ब्लैकलिस्ट व निष्कासित कर दिया गया है।\n\n• *कारण:* ${record.reason}\n• *प्रतिबंध का दायरा:* ${scopeText}\n• *सीट आवंटन:* तत्काल निरस्त (Vacated)\n• *बायोमेट्रिक प्रवेश:* ब्लॉक कर दिया गया है\n\nकिसी भी अनधिकृत प्रवेश का प्रयास कानूनी उल्लंघन माना जाएगा। किसी भी औपचारिक अपील के लिए केंद्रीय प्रशासन कार्यालय से संपर्क करें।\n- मुख्य सुरक्षा प्रशासक`;
+  const scopeText = isNetwork ? (opts?.scopeAll ?? 'All Branches (Network-Wide)') : (record.branch || opts?.scopeBranchFallback || 'Branch');
+  const defaultBody = `Dear ${record.name},\nYou are hereby notified that due to disciplinary policy violations you have been blacklisted and expelled with immediate effect.\n\n• Reason: ${record.reason}\n• Ban Scope: ${scopeText}\n• Seat Allocation: Vacated immediately\n• Biometric Access: Blocked\n\nUnauthorized entry will be treated as a policy violation. Contact the central administration office for any formal appeal.\n- Chief Security Administrator`;
+  const message = `*${opts?.title ?? 'OFFICIAL EXPULSION & BLACKLIST NOTICE (SMART LIBRARY)'}*\n\n${opts?.body ?? defaultBody}`;
   const popup = window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   if (popup) popup.opener = null;
+  return true;
 }

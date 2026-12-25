@@ -26,7 +26,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider', () => ({
+vi.mock('@/app/frontend_admin/lib/adminBranchContext', () => ({
   useAdminBranch: () => ({
     selectedBranchId: 'ALL',
     selectedBranch: null,
@@ -79,13 +79,43 @@ describe('AdminAccountsDailySettlement Controls & Discrepancy Resolution', () =>
     const sampleRecord = ADMIN_DAILY_SETTLEMENT_FIXTURES[0];
     printDailySettlementVoucher(sampleRecord);
 
-    expect(window.open).toHaveBeenCalledWith('', '_blank', 'noopener,noreferrer,width=750,height=800');
+    expect(window.open).toHaveBeenCalledWith('', '_blank', 'width=750,height=800');
     expect(writeMock).toHaveBeenCalled();
     const htmlWritten = writeMock.mock.calls[0][0];
-    expect(htmlWritten).toContain('Daily Cash Closing & Handover Voucher');
+    expect(htmlWritten).toContain('Daily Cash Closing &amp; Handover Voucher');
     expect(htmlWritten).toContain(sampleRecord.branchName);
     expect(htmlWritten).toContain(sampleRecord.managerName);
     expect(closeMock).toHaveBeenCalled();
+  });
+
+  it('supports APG roving tabindex and Arrow/Home/End keyboard navigation across status tabs', () => {
+    renderWithProviders(<AdminAccountsDailySettlementPage />);
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs).toHaveLength(4);
+    expect(tabs[0]).toHaveAttribute('tabindex', '0');
+    expect(tabs[1]).toHaveAttribute('tabindex', '-1');
+
+    tabs[0]!.focus();
+    fireEvent.keyDown(tabs[0]!, { key: 'ArrowRight' });
+    expect(tabs[1]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[1]).toHaveAttribute('tabindex', '0');
+    expect(tabs[1]).toHaveFocus();
+
+    fireEvent.keyDown(tabs[1]!, { key: 'End' });
+    expect(tabs[3]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[3]).toHaveFocus();
+
+    fireEvent.keyDown(tabs[3]!, { key: 'ArrowRight' });
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[0]).toHaveFocus();
+
+    fireEvent.keyDown(tabs[0]!, { key: 'ArrowLeft' });
+    expect(tabs[3]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[3]).toHaveFocus();
+
+    fireEvent.keyDown(tabs[3]!, { key: 'Home' });
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[0]).toHaveFocus();
   });
 
   const mockSettlement: DailySettlementRecord = {

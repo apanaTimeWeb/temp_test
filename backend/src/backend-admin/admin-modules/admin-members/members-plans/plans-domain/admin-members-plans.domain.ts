@@ -44,3 +44,10 @@ export interface AdminMembersPricingRulesDomain {
   readonly defaultRegistrationFee: number;
   readonly defaultSecurityDeposit: number;
 }
+
+export interface AdminMembersPlansKpisDomain {
+  readonly totalPlans: number;
+  readonly activePlans: number;
+  readonly inactivePlans: number;
+  readonly totalSubscribers: number;
+}

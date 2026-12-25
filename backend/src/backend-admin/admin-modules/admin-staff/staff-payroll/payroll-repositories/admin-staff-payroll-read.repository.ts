@@ -12,7 +12,10 @@ import {
 } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-mappers/admin-staff-payroll.mapper.js';
 
 import type { EntityManager } from 'typeorm';
-import type { AdminStaffPayrollDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-domain/admin-staff-payroll.domain.js';
+import type {
+  AdminStaffPayrollAttendanceSummary,
+  AdminStaffPayrollDomain,
+} from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-domain/admin-staff-payroll.domain.js';
 
 const PAYROLL_SELECT_COLS = `p.id, p.library_id, p.branch_id, p.staff_id, p.payroll_month,
   p.gross_amount_minor, p.allowances_minor, p.deductions_minor, p.advance_salary_deduction_minor,
@@ -74,39 +77,112 @@ export class AdminStaffPayrollReadRepository {
     return mapAdminPayrollRowToDomain(rows[0]!);
   }
 
-  /** Verifies that the referenced staff member belongs to the tenant library and branch. */
+  /** Verifies that the referenced staff member belongs to the tenant library and active branch. */
   async staffBelongsToBranch(manager: EntityManager, libraryId: string, branchId: string, staffId: string): Promise<boolean> {
     const rows = (await manager.query(
-      `SELECT id FROM public.admin_staff WHERE id = $1::uuid AND library_id = $2::uuid AND branch_id = $3::uuid AND deleted_at IS NULL`,
+      `SELECT s.id
+         FROM public.admin_staff s
+         INNER JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
+        WHERE s.id = $1::uuid AND s.library_id = $2::uuid AND s.branch_id = $3::uuid
+          AND s.status::text = 'ACTIVE' AND s.deleted_at IS NULL`,
       [staffId, libraryId, branchId],
     )) as Array<{ id: string }>;
     return rows.length > 0;
   }
 
-  /** Checks for duplicate payroll entry (including soft-deleted rows for non-partial UQ_adm_stf_pay_staff_mo). */
+  /** Checks for an active (non-soft-deleted) duplicate payroll entry matching partial UQ_adm_stf_pay_staff_mo. */
   async hasDuplicatePayroll(manager: EntityManager, libraryId: string, staffId: string, payrollMonth: string): Promise<boolean> {
     const rows = (await manager.query(
-      `SELECT id FROM public.admin_staff_payrolls WHERE library_id = $1::uuid AND staff_id = $2::uuid AND payroll_month = $3 LIMIT 1`,
+      `SELECT id FROM public.admin_staff_payrolls WHERE library_id = $1::uuid AND staff_id = $2::uuid AND payroll_month = $3 AND deleted_at IS NULL LIMIT 1`,
       [libraryId, staffId, payrollMonth],
     )) as Array<{ id: string }>;
     return rows.length > 0;
   }
 
-  /** Locks a payroll record FOR UPDATE scoped to tenant library and optional branch. */
+  /** Locks a payroll record FOR UPDATE scoped to tenant library and optional branch, returning maker-checker metadata. */
   async findPayrollForUpdate(
     manager: EntityManager,
     libraryId: string,
     payrollId: string,
     branchId?: string,
-  ): Promise<{ id: string; branch_id: string; status: string; net_amount_minor: string; currency: string } | null> {
+  ): Promise<{
+    id: string; branch_id: string; staff_id?: string; status: string;
+    gross_amount_minor?: string; allowances_minor?: string; deductions_minor?: string;
+    advance_salary_deduction_minor?: string; net_amount_minor: string; currency: string;
+    revision?: number; created_by?: string | null; staff_master_user_id?: string | null;
+  } | null> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, branch_id::text AS branch_id, status::text AS status,
-              net_amount_minor::text AS net_amount_minor, currency
-         FROM public.admin_staff_payrolls
-        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
-        FOR UPDATE`,
+      `SELECT p.id::text AS id, p.branch_id::text AS branch_id, p.staff_id::text AS staff_id, p.status::text AS status,
+              p.gross_amount_minor::text AS gross_amount_minor, p.allowances_minor::text AS allowances_minor,
+              p.deductions_minor::text AS deductions_minor, p.advance_salary_deduction_minor::text AS advance_salary_deduction_minor,
+              p.net_amount_minor::text AS net_amount_minor, p.currency, p.revision,
+              p.created_by::text AS created_by, s.master_user_id::text AS staff_master_user_id
+         FROM public.admin_staff_payrolls p
+         LEFT JOIN public.admin_staff s ON s.id = p.staff_id AND s.library_id = p.library_id
+        WHERE p.library_id = $1::uuid AND p.id = $2::uuid AND ($3::uuid IS NULL OR p.branch_id = $3::uuid) AND p.deleted_at IS NULL
+        FOR UPDATE OF p`,
       [libraryId, payrollId, branchId ?? null],
-    )) as Array<{ id: string; branch_id: string; status: string; net_amount_minor: string; currency: string }>;
+    )) as Array<{
+      id: string; branch_id: string; staff_id?: string; status: string;
+      gross_amount_minor?: string; allowances_minor?: string; deductions_minor?: string;
+      advance_salary_deduction_minor?: string; net_amount_minor: string; currency: string;
+      revision?: number; created_by?: string | null; staff_master_user_id?: string | null;
+    }>;
     return rows[0] ?? null;
+  }
+
+  /** Derives read-only attendance & unpaid leave LOP summary using BigInt minor-unit arithmetic (AD-U29-B09). */
+  async getAttendancePayrollSummary(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string,
+    staffId: string,
+    payrollMonth: string,
+    baseGrossMinor: bigint,
+  ): Promise<AdminStaffPayrollAttendanceSummary> {
+    const [yearStr, monthStr] = payrollMonth.split('-');
+    const year = Number(yearStr);
+    const month = Number(monthStr);
+    const calendarDaysInMonth = Number.isInteger(year) && Number.isInteger(month) && month >= 1 && month <= 12
+      ? new Date(Date.UTC(year, month, 0)).getUTCDate()
+      : 30;
+    const monthStart = `${payrollMonth}-01`;
+    const monthEnd = `${payrollMonth}-${String(calendarDaysInMonth).padStart(2, '0')}`;
+    const [attRows, leaveRows] = await Promise.all([
+      manager.query(
+        `SELECT
+           COUNT(*) FILTER (WHERE status = 'PRESENT' AND (total_hours = 0 OR total_hours >= 4.5))::int AS present_days,
+           COUNT(*) FILTER (WHERE status = 'LATE' AND (total_hours = 0 OR total_hours >= 4.5))::int AS late_days,
+           COUNT(*) FILTER (WHERE status = 'ABSENT')::int AS absent_days,
+           COUNT(*) FILTER (WHERE status IN ('PRESENT', 'LATE') AND total_hours > 0 AND total_hours < 4.5)::int AS half_days
+         FROM public.admin_staff_attendance
+         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND staff_id = $3::uuid
+           AND attendance_date BETWEEN $4::date AND $5::date AND deleted_at IS NULL`,
+        [libraryId, branchId, staffId, monthStart, monthEnd],
+      ) as Promise<Array<{ present_days?: number; late_days?: number; absent_days?: number; half_days?: number }>>,
+      manager.query(
+        `SELECT
+           COALESCE(SUM(GREATEST(0, (LEAST(to_date, $5::date) - GREATEST(from_date, $4::date)) + 1))
+             FILTER (WHERE leave_type = 'UNPAID'), 0)::int AS unpaid_leave_days,
+           COALESCE(SUM(GREATEST(0, (LEAST(to_date, $5::date) - GREATEST(from_date, $4::date)) + 1))
+             FILTER (WHERE leave_type <> 'UNPAID'), 0)::int AS paid_leave_days
+         FROM public.admin_staff_leave_requests
+         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND staff_id = $3::uuid
+           AND status = 'APPROVED' AND from_date <= $5::date AND to_date >= $4::date AND deleted_at IS NULL`,
+        [libraryId, branchId, staffId, monthStart, monthEnd],
+      ) as Promise<Array<{ unpaid_leave_days?: number; paid_leave_days?: number }>>,
+    ]);
+    const presentDays = Number(attRows[0]?.present_days ?? 0);
+    const lateDays = Number(attRows[0]?.late_days ?? 0);
+    const absentDays = Number(attRows[0]?.absent_days ?? 0);
+    const halfDays = Number(attRows[0]?.half_days ?? 0);
+    const unpaidLeaveDays = Number(leaveRows[0]?.unpaid_leave_days ?? 0);
+    const approvedPaidLeaveDays = Number(leaveRows[0]?.paid_leave_days ?? 0);
+    const maxHalfUnits = BigInt(calendarDaysInMonth) * 2n;
+    const rawHalfUnits = BigInt(absentDays) * 2n + BigInt(unpaidLeaveDays) * 2n + BigInt(halfDays);
+    const lopHalfUnits = rawHalfUnits > maxHalfUnits ? maxHalfUnits : rawHalfUnits;
+    const safeGross = baseGrossMinor > 0n ? baseGrossMinor : 0n;
+    const suggestedLopMinor = maxHalfUnits > 0n ? ((safeGross * lopHalfUnits) / maxHalfUnits).toString() : '0';
+    return { absentDays, halfDays, unpaidLeaveDays, presentDays, lateDays, approvedPaidLeaveDays, calendarDaysInMonth, suggestedLopMinor };
   }
 }

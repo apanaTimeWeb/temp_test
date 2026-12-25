@@ -1,12 +1,12 @@
 {
   "errors": {
     "admin_settings_support": {
-      "validationFailed": "Support ticket request data sahi nahi hai.",
-      "unauthorized": "Login actor ID zaroori hai.",
-      "notFound": "Support ticket ya branch nahi mila.",
-      "idempotencyConflict": "Support ticket mein takraav hai.",
-      "databaseUnavailable": "Database abhi uplabdh nahi hai.",
-      "transactionFailed": "Support ticket kaam poora nahi ho saka."
+      "validationFailed": "सपोर्ट टिकट अनुरोध का डेटा अमान्य है।",
+      "unauthorized": "प्रमाणित एक्टर आईडी आवश्यक है।",
+      "notFound": "सपोर्ट टिकट या शाखा नहीं मिली।",
+      "idempotencyConflict": "सपोर्ट टिकट में विरोधाभास है।",
+      "databaseUnavailable": "डेटाबेस वर्तमान में उपलब्ध नहीं है।",
+      "transactionFailed": "सपोर्ट टिकट प्रक्रिया पूरी नहीं हो सकी।"
     }
   }
 }

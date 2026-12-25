@@ -26,7 +26,17 @@ export function getAdminStaffDirectoryLastActiveLabel(
   value: string,
   translate: (key: AdminStaffDirectoryLastActiveMessageKey) => string,
 ): string {
-  return translate(LABEL_KEYS[value] ?? 'LAST_ACTIVE_UNKNOWN');
+  const trimmed = (value ?? '').trim();
+  if (!trimmed || trimmed === 'Never' || trimmed === 'Never (synthetic fixture)') {
+    return translate('LAST_ACTIVE_NEVER');
+  }
+  const key = LABEL_KEYS[trimmed];
+  if (key) return translate(key);
+  const parsed = new Date(trimmed);
+  if (!Number.isNaN(parsed.getTime())) {
+    return format(parsed, 'dd MMM yyyy, hh:mm a');
+  }
+  return translate('LAST_ACTIVE_UNKNOWN');
 }
 
 /** Mask sensitive contact details in collection views; reveal full values only in an authorized detail flow. */
@@ -52,5 +62,21 @@ export function formatAdminStaffTimestamp(iso: string | null | undefined): strin
   const parsed = new Date(iso);
   if (Number.isNaN(parsed.getTime())) return '—';
   return format(parsed, 'dd MMM yyyy, hh:mm a');
+}
+
+/** Build an E.164-safe wa.me link without corrupting international numbers with a hardcoded +91 prefix. */
+export function buildAdminStaffWhatsappUrl(phone: string | null | undefined, message: string): string | null {
+  const raw = (phone ?? '').trim();
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length < 10) return null;
+  const target = raw.startsWith('+') ? digits : digits.length === 10 ? `91${digits}` : digits;
+  return `https://wa.me/${target}?text=${encodeURIComponent(message)}`;
+}
+
+/** Build an RFC-safe mailto URI with percent-encoded address and subject. */
+export function buildAdminStaffMailtoUrl(email: string | null | undefined, subject: string): string | null {
+  const trimmed = (email ?? '').trim();
+  if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return null;
+  return `mailto:${encodeURIComponent(trimmed)}?subject=${encodeURIComponent(subject)}`;
 }
 

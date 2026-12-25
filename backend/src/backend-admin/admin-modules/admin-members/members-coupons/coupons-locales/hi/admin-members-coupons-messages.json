@@ -1,10 +1,8 @@
 {
-  "messages": {
-    "admin_members_coupons": {
-      "listed": "Coupons list mil gayi.",
-      "created": "Coupon ban gaya.",
-      "updated": "Coupon update ho gaya.",
-      "deleted": "Coupon delete ho gaya."
-    }
+  "ADMIN": {
+    "MEMBERS_COUPONS_LISTED": "कूपन सूची सफलतापूर्वक लोड हुई।",
+    "MEMBERS_COUPON_CREATED": "कूपन सफलतापूर्वक बनाया गया।",
+    "MEMBERS_COUPON_UPDATED": "कूपन सफलतापूर्वक अपडेट हुआ।",
+    "MEMBERS_COUPON_DELETED": "कूपन सफलतापूर्वक हटाया गया।"
   }
 }

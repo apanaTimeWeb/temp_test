@@ -91,8 +91,11 @@ export async function findMemberIdByCodeOrName(
   const rows = (await manager.query(
     `SELECT id::text AS id FROM public.admin_members
       WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+        AND status = 'ACTIVE'::public.admin_members_status_enum
         AND (($3::text IS NOT NULL AND UPPER(member_code) = UPPER($3))
              OR ($4::text IS NOT NULL AND LOWER(name) = LOWER($4)))
+      ORDER BY CASE WHEN ($3::text IS NOT NULL AND UPPER(member_code) = UPPER($3)) THEN 0 ELSE 1 END,
+               created_at DESC, id DESC
       LIMIT 1`,
     [libraryId, branchId, smartId ?? null, studentName ?? null],
   )) as Array<{ id: string }>;
@@ -120,4 +123,49 @@ export async function lockLockerForUpdate(
     [libraryId, lockerId, branchId ?? null],
   )) as LockerSqlRow[];
   return rows[0] ?? null;
+}
+
+export interface LockerMemberPreviewItem {
+  readonly id: string;
+  readonly name: string;
+  readonly smartId: string | null;
+  readonly phoneMasked: string;
+  readonly shiftName: string | null;
+}
+
+function maskPreviewPhone(raw?: string | null): string {
+  const digits = String(raw ?? '').replace(/\D/g, '');
+  if (digits.length < 6) return '—';
+  return `${digits.slice(0, 2)}****${digits.slice(-4)}`;
+}
+
+/** Read-only member match preview scoped strictly to tenant and optional branch (zero writes). */
+export async function queryLockerMemberPreview(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string | undefined,
+  rawQuery: string,
+): Promise<LockerMemberPreviewItem[]> {
+  const like = `%${escapeLockerLikePattern(rawQuery.trim())}%`;
+  const params: unknown[] = [libraryId, like];
+  const branchSql = branchId ? ` AND m.branch_id = $${params.push(branchId)}::uuid` : '';
+  const rows = (await manager.query(
+    `SELECT m.id::text AS id, m.name, m.member_code AS smart_id, m.phone, sh.name AS shift_name
+       FROM public.admin_members m
+       LEFT JOIN public.admin_shifts sh
+         ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+      WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL
+        AND m.status = 'ACTIVE'::public.admin_members_status_enum${branchSql}
+        AND (m.name ILIKE $2 ESCAPE '\\' OR COALESCE(m.member_code, '') ILIKE $2 ESCAPE '\\')
+      ORDER BY m.name ASC, m.id ASC
+      LIMIT 8`,
+    params,
+  )) as Array<{ id: string; name: string; smart_id: string | null; phone: string | null; shift_name: string | null }>;
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    smartId: r.smart_id ?? null,
+    phoneMasked: maskPreviewPhone(r.phone),
+    shiftName: r.shift_name ?? null,
+  }));
 }

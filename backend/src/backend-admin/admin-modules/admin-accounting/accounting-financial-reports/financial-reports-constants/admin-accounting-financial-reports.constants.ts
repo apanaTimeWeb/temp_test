@@ -1,13 +1,9 @@
-// RESPONSIBILITY: Constants, Rule 50 event names, defaults, and structured error codes for financial reports (Rule 5, Rule 64).
+// RESPONSIBILITY: Constants, defaults, and structured error codes for financial reports (Rule 5, Rule 64).
 // FLOW: controller | service | exceptions -> admin-accounting-financial-reports.constants.ts
 
 export const ADMIN_ACCOUNTING_FINANCIAL_REPORTS_RATE_TIER = 'ADMIN_FINANCE_REPORT_READ' as const;
 export const ADMIN_ACCOUNTING_FINANCIAL_REPORTS_DEFAULT_CURRENCY = 'INR' as const;
 export const ADMIN_ACCOUNTING_FINANCIAL_REPORTS_DEFAULT_TIMEZONE = 'Asia/Kolkata' as const;
-
-export const ADMIN_ACCOUNTING_FINANCIAL_REPORTS_EVENTS = {
-  GENERATED: 'ACCOUNTING.FINANCIAL_REPORT.GENERATED',
-} as const;
 
 export const ADMIN_ACCOUNTING_FINANCIAL_REPORTS_ERRORS = {
   VALIDATION_FAILED: {

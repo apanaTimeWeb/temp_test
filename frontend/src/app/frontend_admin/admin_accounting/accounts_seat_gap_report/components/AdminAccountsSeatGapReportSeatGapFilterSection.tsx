@@ -18,11 +18,19 @@ export default function AdminAccountingSeatGapFilterSection({
   onExport: () => void;
   canExport: boolean;
   exportBlockedLabel: string;
-  labels: { shift: string; status: string; allShifts: string; morning: string; afternoon: string; night: string; twentyFourHour: string; allStatus: string; vacant: string; maintenance: string; export: string };
+  labels: { shift: string; status: string; allShifts: string; morning: string; afternoon: string; night: string; twentyFourHour: string; unassigned?: string; allStatus: string; vacant: string; maintenance: string; export: string };
 }) {
   const t = useTranslations('ADMIN_ACCOUNTING.SEAT_GAP');
+  const shiftLabelMap: Record<string, string> = {
+    Morning: labels.morning,
+    Afternoon: labels.afternoon,
+    Night: labels.night,
+    '24-Hour': labels.twentyFourHour,
+    Unassigned: labels.unassigned ?? t('UNASSIGNED'),
+  };
+  const resolveShiftLabel = (value: string) => shiftLabelMap[value] ?? value;
   return (
-    <section className="flex flex-wrap items-end gap-4" aria-label={labels.status}>
+    <section className="flex flex-wrap items-end gap-4" aria-label={t('FILTERS_ARIA')}>
       {onSearchChange && (
         <div className="relative flex-1 min-w-48 max-w-xs">
           <label className="mb-1.5 block text-sm font-medium text-text-primary" htmlFor="seat-gap-search">
@@ -33,6 +41,7 @@ export default function AdminAccountingSeatGapFilterSection({
             <input
               maxLength={120}
               id="seat-gap-search"
+              data-testid="admin_accounting-seat-gap-search"
               type="text"
               placeholder={t('SEARCH_PLACEHOLDER')}
               className="min-h-11 w-full rounded-md border border-border bg-input pl-9 pr-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
@@ -46,6 +55,7 @@ export default function AdminAccountingSeatGapFilterSection({
         <label className="mb-1.5 block text-sm font-medium text-text-primary" htmlFor="seat-gap-shift">{labels.shift}</label>
         <select
           id="seat-gap-shift"
+          data-testid="admin_accounting-seat-gap-shift"
           className="min-h-11 w-40 rounded-md border border-border bg-input px-3 py-2 pr-8 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           value={shift}
           onChange={(event) => onFilterChange('shift', event.target.value)}
@@ -53,11 +63,11 @@ export default function AdminAccountingSeatGapFilterSection({
           <option value="all">{labels.allShifts}</option>
           {shiftOptions.map((opt) => (
             <option key={opt} value={opt}>
-              {opt === 'Morning' ? labels.morning : opt === 'Afternoon' ? labels.afternoon : opt === 'Night' ? labels.night : opt === '24-Hour' ? labels.twentyFourHour : opt}
+              {resolveShiftLabel(opt)}
             </option>
           ))}
           {shift !== 'all' && !shiftOptions.includes(shift) && (
-            <option value={shift}>{shift}</option>
+            <option value={shift}>{resolveShiftLabel(shift)}</option>
           )}
         </select>
       </div>
@@ -65,6 +75,7 @@ export default function AdminAccountingSeatGapFilterSection({
         <label className="mb-1.5 block text-sm font-medium text-text-primary" htmlFor="seat-gap-status">{labels.status}</label>
         <select
           id="seat-gap-status"
+          data-testid="admin_accounting-seat-gap-status"
           className="min-h-11 w-40 rounded-md border border-border bg-input px-3 py-2 pr-8 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           value={status}
           onChange={(event) => onFilterChange('status', event.target.value)}
@@ -76,6 +87,7 @@ export default function AdminAccountingSeatGapFilterSection({
       </div>
       <button
         type="button"
+        data-testid="admin_accounting-seat-gap-export"
         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border-focus bg-primary-subtle px-4 py-2 text-xs font-bold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-opacity cursor-pointer ml-auto"
         disabled={!canExport}
         title={!canExport ? exportBlockedLabel : undefined}

@@ -1,14 +1,19 @@
 // RESPONSIBILITY: Parameterized read and row-lock SQL queries for admin_coupons.
 // FLOW: AdminMembersCouponsRepository -> read.repository.ts -> PostgreSQL
 
+import { ADMIN_MEMBERS_COUPONS_DEFAULT_TIMEZONE } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
 import {
   escapeCouponLikePattern,
   mapCouponRow,
 } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-mappers/admin-members-coupons.mapper.js';
 
 import type { EntityManager } from 'typeorm';
-import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
 import type {
+  AdminMembersCouponDomain,
+  AdminMembersCouponsKpisDomain,
+} from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
+import type {
+  CouponKpisSqlRow,
   CouponListFilter,
   CouponSqlRow,
 } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-types/admin-members-coupons.types.js';
@@ -30,9 +35,9 @@ export async function queryCouponsList(
     whereSql += ` AND status = $${params.length}::public.admin_coupons_status_enum`;
   }
   if (filter.branchApplicability && !filter.branchApplicability.toLowerCase().startsWith('all')) {
-    params.push(`%${escapeCouponLikePattern(filter.branchApplicability)}%`);
+    params.push(filter.branchApplicability.trim().toLowerCase());
     const idx = params.length;
-    whereSql += ` AND (branch_applicability IS NULL OR branch_applicability ILIKE 'all%' OR branch_applicability ILIKE $${idx} ESCAPE '\\')`;
+    whereSql += ` AND (branch_applicability IS NULL OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches') OR LOWER(BTRIM(branch_applicability)) = $${idx})`;
   }
   if (filter.search) {
     params.push(`%${escapeCouponLikePattern(filter.search)}%`);
@@ -53,6 +58,70 @@ export async function queryCouponsList(
     dataParams,
   )) as CouponSqlRow[];
   return { items: rows.map(mapCouponRow), total };
+}
+
+export async function queryCouponsKpis(
+  manager: EntityManager,
+  libraryId: string,
+  branchId?: string,
+  branchApplicability?: string,
+): Promise<AdminMembersCouponsKpisDomain> {
+  const params: unknown[] = [libraryId, ADMIN_MEMBERS_COUPONS_DEFAULT_TIMEZONE];
+  let whereSql = ` WHERE c.library_id = $1::uuid AND c.deleted_at IS NULL`;
+  if (branchId) {
+    params.push(branchId);
+    const idx = params.length;
+    whereSql += ` AND (c.branch_applicability IS NULL OR LOWER(BTRIM(c.branch_applicability)) IN ('all', 'all branches') OR LOWER(BTRIM(c.branch_applicability)) = $${idx} OR EXISTS (SELECT 1 FROM public.branches b WHERE b.library_id = $1::uuid AND b.id = $${idx}::uuid AND b.deleted_at IS NULL AND LOWER(BTRIM(b.name)) = LOWER(BTRIM(c.branch_applicability))))`;
+  } else if (branchApplicability && !branchApplicability.toLowerCase().startsWith('all')) {
+    params.push(branchApplicability.trim().toLowerCase());
+    const idx = params.length;
+    whereSql += ` AND (c.branch_applicability IS NULL OR LOWER(BTRIM(c.branch_applicability)) IN ('all', 'all branches') OR LOWER(BTRIM(c.branch_applicability)) = $${idx})`;
+  }
+
+  const rows = (await manager.query(
+    `WITH tenant_tz AS (
+       SELECT COALESCE(
+         (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
+         $2::text
+       ) AS tz
+     ),
+     today_cte AS (
+       SELECT (NOW() AT TIME ZONE tenant_tz.tz)::date AS today FROM tenant_tz
+     )
+     SELECT
+       COUNT(*)::text AS total,
+       COUNT(*) FILTER (
+         WHERE c.status = 'ACTIVE'::public.admin_coupons_status_enum
+           AND NOT (c.max_uses > 0 AND c.used_count >= c.max_uses)
+           AND c.valid_until >= today_cte.today
+       )::text AS active,
+       COUNT(*) FILTER (
+         WHERE c.status = 'EXPIRED'::public.admin_coupons_status_enum
+            OR (c.status = 'ACTIVE'::public.admin_coupons_status_enum
+                AND NOT (c.max_uses > 0 AND c.used_count >= c.max_uses)
+                AND c.valid_until < today_cte.today)
+       )::text AS expired,
+       COUNT(*) FILTER (
+         WHERE c.status = 'DISABLED'::public.admin_coupons_status_enum
+       )::text AS disabled,
+       COUNT(*) FILTER (
+         WHERE c.status = 'ACTIVE'::public.admin_coupons_status_enum
+           AND c.max_uses > 0 AND c.used_count >= c.max_uses
+       )::text AS exhausted,
+       COALESCE(SUM(c.used_count), 0)::text AS total_used
+     FROM public.admin_coupons c
+     CROSS JOIN today_cte${whereSql}`,
+    params,
+  )) as CouponKpisSqlRow[];
+  const row = rows[0];
+  return {
+    total: Number.parseInt(String(row?.total ?? '0'), 10) || 0,
+    active: Number.parseInt(String(row?.active ?? '0'), 10) || 0,
+    expired: Number.parseInt(String(row?.expired ?? '0'), 10) || 0,
+    disabled: Number.parseInt(String(row?.disabled ?? '0'), 10) || 0,
+    exhausted: Number.parseInt(String(row?.exhausted ?? '0'), 10) || 0,
+    totalUsed: Number.parseInt(String(row?.total_used ?? '0'), 10) || 0,
+  };
 }
 
 export async function lockCouponForUpdate(

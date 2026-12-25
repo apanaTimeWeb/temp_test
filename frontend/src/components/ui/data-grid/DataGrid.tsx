@@ -5,7 +5,14 @@ import { Inbox } from 'lucide-react';
 import { DataGridMobileCards } from '@/components/ui/data-grid/DataGridMobileCards';
 import { DataGridPaginationFooter } from '@/components/ui/data-grid/DataGridPaginationFooter';
 import { getObjectFallbackIdentity, getStableRowIdentity } from '@/components/ui/data-grid/DataGridIdentity';
-import type { DataGridCellParams, DataGridColumn, DataGridProps, ColDef, AdminUiDataGridLocale, AdminUiDataGridSortDirection } from '@/app/frontend_admin/components/ui/data-grid/types/AdminUiDataGridComponentTypes';
+import type {
+  ColDef,
+  DataGridCellParams,
+  DataGridColumn,
+  DataGridLocale,
+  DataGridProps,
+  DataGridSortDirection,
+} from '@/components/ui/data-grid/DataGrid.types';
 
 
 function readColumnValue<TRow extends object>(row: TRow, field?: Extract<keyof TRow, string>): TRow[keyof TRow] | undefined {
@@ -51,7 +58,7 @@ export function DataGrid<TRow extends object>({
   paginationLabels,
   locale: localeOverride,
 }: DataGridProps<TRow>) {
-  const [documentLocale, setDocumentLocale] = useState<AdminUiDataGridLocale>('en');
+  const [documentLocale, setDocumentLocale] = useState<DataGridLocale>('en');
   useEffect(() => {
     const language = typeof document !== 'undefined' ? document.documentElement.lang.toLowerCase() : 'en';
     setDocumentLocale(language.startsWith('hi') ? 'hi' : 'en');
@@ -68,7 +75,7 @@ export function DataGrid<TRow extends object>({
     ascending: paginationLabels?.ascending ?? labels.ascending, descending: paginationLabels?.descending ?? labels.descending,
   };
   const [sortField, setSortField] = useState<Extract<keyof TRow, string> | null>(null);
-  const [sortDirection, setSortDirection] = useState<AdminUiDataGridSortDirection>('asc');
+  const [sortDirection, setSortDirection] = useState<DataGridSortDirection>('asc');
   const [internalPage, setInternalPage] = useState(0);
   const [internalPageSize, setInternalPageSize] = useState(pageSize);
   const effectivePageSize = internalPageSize;
@@ -179,7 +186,7 @@ export function DataGrid<TRow extends object>({
   return (
     <div ref={scrollContainerRef} className={`admin-data-grid rounded-lg border border-border bg-card ${shouldVirtualize ? 'max-h-[70vh] overflow-auto' : ''} ${className}`}>
       <div className="hidden overflow-x-auto md:block">
-      <table className="w-full min-w-180 border-collapse" aria-label={effectiveTableLabel} aria-rowcount={sortedRows.length + 1}>
+      <table className="w-full min-w-[45rem] border-collapse" aria-label={effectiveTableLabel} aria-rowcount={sortedRows.length + 1}>
         <thead className="bg-surface-highlight">
           <tr>
             {columnDefs.map((column, columnIndex) => (

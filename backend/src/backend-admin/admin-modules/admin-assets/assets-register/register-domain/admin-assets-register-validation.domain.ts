@@ -67,11 +67,23 @@ export function validateAssetDatesAndMoney(fields: {
   if (fields.lastServiceDate && fields.nextScheduledServiceDate && fields.lastServiceDate > fields.nextScheduledServiceDate) {
     errs.push({ field: 'nextScheduledServiceDate', message: 'nextScheduledServiceDate cannot be before lastServiceDate' });
   }
+  if (fields.purchaseDate && fields.warrantyExpiryDate && fields.warrantyExpiryDate < fields.purchaseDate) {
+    errs.push({ field: 'warrantyExpiryDate', message: 'warrantyExpiryDate cannot be before purchaseDate' });
+  }
   if (fields.purchaseCostMinor !== undefined && !isValidNonNegativePgBigInt(fields.purchaseCostMinor)) {
     errs.push({ field: 'purchaseCostMinor', message: 'purchaseCostMinor must be a non-negative BIGINT integer string' });
   }
   if (fields.currentBookValueMinor !== undefined && !isValidNonNegativePgBigInt(fields.currentBookValueMinor)) {
     errs.push({ field: 'currentBookValueMinor', message: 'currentBookValueMinor must be a non-negative BIGINT integer string' });
+  }
+  if (
+    fields.purchaseCostMinor !== undefined &&
+    fields.currentBookValueMinor !== undefined &&
+    isValidNonNegativePgBigInt(fields.purchaseCostMinor) &&
+    isValidNonNegativePgBigInt(fields.currentBookValueMinor) &&
+    BigInt(fields.currentBookValueMinor) > BigInt(fields.purchaseCostMinor)
+  ) {
+    errs.push({ field: 'currentBookValueMinor', message: 'currentBookValueMinor cannot exceed purchaseCostMinor' });
   }
   if (errs.length > 0) {
     throw new AdminAssetsRegisterValidationException('Validation failed', errs);

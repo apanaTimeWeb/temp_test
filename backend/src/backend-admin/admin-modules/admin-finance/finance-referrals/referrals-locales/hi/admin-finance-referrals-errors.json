@@ -1,8 +1,8 @@
 {
-  "errors.admin_finance_referrals.unauthorized": "Referral banane ya payout voucher issue karne ke liye login zaroori hai.",
-  "errors.admin_finance_referrals.validationFailed": "Kripya referral ki jaankari aur date range check karke dobara try karein.",
-  "errors.admin_finance_referrals.notFound": "Referral account ya member nahi mila.",
-  "errors.admin_finance_referrals.conflict": "Referral balance kam hai ya duplicate conflict hai.",
-  "errors.admin_finance_referrals.databaseUnavailable": "Referrals service abhi uplabdh nahi hai.",
-  "errors.admin_finance_referrals.transactionFailed": "Referral request poori nahi ho saki. Kripya dobara try karein."
+  "errors.admin_finance_referrals.unauthorized": "रेफरल बनाने या पेआउट वाउचर जारी करने के लिए प्रमाणीकरण आवश्यक है।",
+  "errors.admin_finance_referrals.validationFailed": "कृपया रेफरल विवरण और तिथि सीमा जांचकर पुनः प्रयास करें।",
+  "errors.admin_finance_referrals.notFound": "रेफरल खाता या सदस्य नहीं मिला।",
+  "errors.admin_finance_referrals.conflict": "रेफरल शेष राशि अपर्याप्त है या डुप्लिकेट टकराव है।",
+  "errors.admin_finance_referrals.databaseUnavailable": "रेफरल सेवा अस्थायी रूप से अनुपलब्ध है।",
+  "errors.admin_finance_referrals.transactionFailed": "रेफरल अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
 }

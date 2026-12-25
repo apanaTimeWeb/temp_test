@@ -17,7 +17,7 @@ const PLANS_PRINT_CSS = `
 
 export function printPlansCatalogHtml(visiblePlans: readonly AdminPlansPlan[], branchName: string | undefined): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'width=900,height=700,noopener,noreferrer');
+  const printWindow = window.open('', '_blank', 'width=900,height=700');
   if (!printWindow) {
     window.print();
     return;

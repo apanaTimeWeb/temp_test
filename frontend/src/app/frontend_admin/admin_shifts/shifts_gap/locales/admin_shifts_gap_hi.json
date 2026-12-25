@@ -1,5 +1,5 @@
 {
-  "ADMIN_SHIFTS": {
+  "ADMIN_SHIFTS_GAP": {
     "exportMatrix": "मैट्रिक्स निर्यात करें",
     "printFloorPlan": "फ़्लोर प्लान प्रिंट करें",
     "notifyStudents": "छात्रों को सूचना दें",
@@ -266,7 +266,7 @@
     "demoActionRequiredApi": "स्वीकृत API और अनुमति अनुबंध मिलने तक यह कार्रवाई बंद है।",
     "viewMaintenanceLog": "रखरखाव लॉग देखें",
     "searchSmartIdAria": "नाम या Smart ID से विद्यार्थियों को खोजें",
-    "maintenanceHistoryUnavailable": "सत्यापित मेंटेनेंस API अनुबंध उपलब्ध नहीं है, इसलिए लाइव मेंटेनेंस इतिहास, सीट पहचान, वर्तमान स्थिति और अतिदेय गणना उपलब्ध नहीं हैं। नमूना रिकॉर्ड छिपाए गए हैं और बदलाव अक्षम हैं।",
+    "maintenanceHistoryUnavailable": "रखरखाव इतिहास अस्थायी रूप से अनुपलब्ध है। कृपया पुनः प्रयास करें।",
     "seatHistoryUnavailable": "लाइव इतिहास API अनुबंध उपलब्ध नहीं है, इसलिए सीट इतिहास के नमूना रिकॉर्ड स्पष्ट डेमो मोड के बाहर छिपाए गए हैं।",
     "statusBeforeLabel": "पहले की स्थिति",
     "statusAfterLabel": "बाद की स्थिति",

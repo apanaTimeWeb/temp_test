@@ -3,6 +3,8 @@
     "SETTINGS_SUPPORT_LISTED": "Support tickets retrieved successfully.",
     "SETTINGS_SUPPORT_RETRIEVED": "Support ticket retrieved successfully.",
     "SETTINGS_SUPPORT_CREATED": "Support ticket created successfully.",
+    "SETTINGS_SUPPORT_REPLIED": "Support ticket reply added successfully.",
+    "SETTINGS_SUPPORT_ATTACHMENT_UPLOADED": "Support ticket attachment uploaded successfully.",
     "SETTINGS_SUPPORT_ANNOUNCEMENTS_LISTED": "Platform announcements retrieved successfully."
   }
 }

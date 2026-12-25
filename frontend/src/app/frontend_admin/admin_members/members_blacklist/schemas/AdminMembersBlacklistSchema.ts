@@ -22,6 +22,9 @@ const ADMIN_BLACKLIST_VALIDATION_ENGLISH: Record<AdminBlacklistValidationKey, st
   VALIDATION_REASON_REQUIRED: 'Reason is required.',
 };
 
+const BLACKLIST_OPTIONAL_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const BLACKLIST_OPTIONAL_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
 export function createAdminBlacklistFormSchema(t: AdminBlacklistTranslate) {
   return z.object({
     name: z.string().trim().min(1, t('VALIDATION_NAME_REQUIRED')),
@@ -29,6 +32,7 @@ export function createAdminBlacklistFormSchema(t: AdminBlacklistTranslate) {
       const digits = value.replace(/\D/g, '');
       return digits.length >= 10 && digits.length <= 15;
     }, t('VALIDATION_PHONE_FORMAT')),
+    memberId: z.string().trim().refine((v) => !v || BLACKLIST_OPTIONAL_UUID_RE.test(v), 'Enter a valid member UUID.').optional(),
     reason: z.string().trim().min(1, t('VALIDATION_REASON_REQUIRED')),
     previousSeat: z.string().trim(),
     category: z.enum([
@@ -48,11 +52,12 @@ export function createAdminBlacklistFormSchema(t: AdminBlacklistTranslate) {
       'TEMPORARY_180_DAYS',
       'TEMPORARY_1_YEAR',
     ]).optional(),
+    banValidUntil: z.string().trim().refine((v) => !v || BLACKLIST_OPTIONAL_DATE_RE.test(v), 'Use YYYY-MM-DD date format.').optional(),
     revokeSeat: z.boolean().optional(),
     revokeLocker: z.boolean().optional(),
     blockBiometric: z.boolean().optional(),
     confiscateDeposit: z.boolean().optional(),
-    incidentDate: z.string().optional(),
+    incidentDate: z.string().trim().refine((v) => !v || BLACKLIST_OPTIONAL_DATE_RE.test(v), 'Use YYYY-MM-DD date format.').optional(),
     incidentLocation: z.string().optional(),
     firRefNo: z.string().optional(),
     incidentNotes: z.string().optional(),

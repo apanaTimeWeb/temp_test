@@ -68,8 +68,10 @@ describe('AdminMembersBlacklist Disciplinary Governance & Network-Wide Ban Suite
     expect(addBtn).toBeTruthy();
     fireEvent.click(addBtn!);
 
-    // Dialog should open
+    // Dialog should open with dynamic subtitle reflecting default BRANCH_SPECIFIC scope
     expect(screen.getByText('FORM_TITLE')).toBeTruthy();
+    expect(screen.getByText(/Branch-Specific Disciplinary Expulsion/i)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/Enforcement Scope/i), { target: { value: 'NETWORK_WIDE' } });
     expect(screen.getByText(/Network-Wide Disciplinary Expulsion/i)).toBeTruthy();
 
     // Form inputs should be present

@@ -38,7 +38,7 @@ export default function AdminBlacklistRecordsSection({
           {errorMessage ?? t('LOAD_ERROR')}
           <button
             type="button"
-            className="ml-3 rounded-xl border border-danger px-3 py-1.5 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-opacity"
+            className="ml-3 inline-flex min-h-11 items-center rounded-xl border border-danger px-3 py-2 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-opacity"
             onClick={onRetry}
           >
             {t('RETRY')}

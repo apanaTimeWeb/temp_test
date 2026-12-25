@@ -2,19 +2,20 @@
 // RESPONSIBILITY: Renders a single branch benchmarking row in the desktop leaderboard table with accessible occupancy meter.
 import type { AdminDashboardBranchLeaderboardRowProps } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/types/admin_dashboard_overview.types';
 import { ShieldAlert } from 'lucide-react';
+import { displayValue } from '@/lib/display_value';
 import { useTranslations } from 'next-intl';
 
 /**
  * Displays one branch row including rank badge, manager metadata, native accessible
- * occupancy progress bar, currency-formatted financials, renewal badge, and bottleneck alert.
+ * occupancy progress bar, currency-formatted financials, active-member share, and bottleneck alert.
  */
 export function AdminDashboardBranchLeaderboardRow({
   item,
   rank,
-  formatRupees,
+  formatAmount,
 }: AdminDashboardBranchLeaderboardRowProps) {
   const t = useTranslations('ADMIN_DASHBOARD');
-  const currentProfit = item.profitDisplay ?? item.netProfitRupees;
+  const currentProfit = item.profitMinor;
   const isProfitPositive = currentProfit > 0;
   const clampedOccupancy = Math.min(100, Math.max(0, Math.round(item.occupancyRate)));
   const progressAccentClass =
@@ -87,41 +88,41 @@ export function AdminDashboardBranchLeaderboardRow({
 
       {/* Revenue */}
       <td className="px-3.5 py-3.5 text-end font-mono font-semibold text-text-primary whitespace-nowrap tabular-nums">
-        {formatRupees(item.revenueDisplay ?? item.revenueMtdRupees)}
+        {formatAmount(item.revenueMinor)}
       </td>
 
       {/* Expenses */}
       <td className="px-3.5 py-3.5 text-end font-mono text-text-secondary whitespace-nowrap tabular-nums">
-        {formatRupees(item.expensesDisplay ?? item.expensesMtdRupees)}
+        {formatAmount(item.expensesMinor)}
       </td>
 
       {/* Net Profit */}
       <td className="px-3.5 py-3.5 text-end font-mono font-bold whitespace-nowrap tabular-nums">
-        <span className={isProfitPositive ? 'text-success-text' : 'text-danger-text'}>
-          {isProfitPositive ? `+${formatRupees(currentProfit)}` : formatRupees(currentProfit)}
+        <span className={isProfitPositive ? 'text-success-text' : item.profitMinor < 0n ? 'text-danger-text' : 'text-text-secondary'}>
+          {isProfitPositive ? `+${formatAmount(currentProfit)}` : formatAmount(currentProfit)}
         </span>
       </td>
 
-      {/* Renewal Conversion Rate */}
+      {/* Active Member Share */}
       <td className="px-3.5 py-3.5 text-center whitespace-nowrap">
         <span
           className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
-            item.renewalRate >= 80
+            item.activeMemberPercent >= 80
               ? 'bg-success-bg text-success-text border border-success'
-              : item.renewalRate >= 60
+              : item.activeMemberPercent >= 60
                 ? 'bg-warning-bg text-warning-text border border-warning'
                 : 'bg-danger-bg text-danger-text border border-danger'
           }`}
         >
-          {item.renewalRate}%
+          {item.activeMemberPercent}%
         </span>
       </td>
 
       {/* Top Loss Reason / Growth Bottleneck */}
       <td className="px-3.5 py-3.5">
         <div className="flex items-center gap-1.5 text-xs text-text-secondary">
-          <ShieldAlert size={18} strokeWidth={2} className="text-warning-text shrink-0" aria-hidden="true" />
-          <span className="font-medium text-text-primary break-words">{item.topBottleneck}</span>
+          {item.topBottleneck && <ShieldAlert size={18} strokeWidth={2} className="text-warning-text shrink-0" aria-hidden="true" />}
+          <span className="font-medium text-text-primary break-words">{displayValue(item.topBottleneck)}</span>
         </div>
       </td>
     </tr>

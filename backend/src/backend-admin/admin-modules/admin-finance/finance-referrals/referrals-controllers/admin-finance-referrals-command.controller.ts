@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin command controller for finance referrals & vouchers with verified actor context and idempotency.
 // FLOW: HTTP request -> AdminFinanceReferralsCommandController -> service -> ApiSuccess
 
-import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
@@ -81,5 +81,26 @@ export class AdminFinanceReferralsCommandController {
     @Body() body: AdminFinanceReferralVoucherCreateDto,
   ): Promise<ApiSuccess<AdminFinanceReferralVoucherDomain>> {
     return this.service.issueVoucher(libraryId, id, body, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
+  }
+
+  @Delete(':id')
+  @UseInterceptors(IdempotencyInterceptor)
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_FINANCE_REFERRALS_RATE_TIER)
+  @ApiOperation({ summary: 'Soft-delete an unredeemed referral and reverse bonus ledger & points' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Referral soft-deleted and bonus reversed' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Referral account not found' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Referral has redeemed bonus or issued vouchers' })
+  deleteReferral(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ApiSuccess<{ id: string; deleted: boolean; reversedBonusMinor: string }>> {
+    return this.service.deleteReferral(libraryId, id, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 }

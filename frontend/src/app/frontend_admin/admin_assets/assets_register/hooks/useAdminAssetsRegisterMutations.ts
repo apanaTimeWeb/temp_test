@@ -2,15 +2,18 @@
 'use client';
 import {
   createAdminAsset,
+  deleteAdminAsset,
+  updateAdminAsset,
   updateAdminAssetAmc,
 } from '@/app/frontend_admin/admin_assets/assets_register/api/admin_assets_register.api';
 import { adminAssetsRegisterQueryKeys } from '@/app/frontend_admin/admin_assets/assets_register/api/admin_assets_register.query_keys';
 import type {
   CreateAssetPayload,
   UpdateAmcPayload,
+  UpdateAssetPayload,
 } from '@/app/frontend_admin/admin_assets/assets_register/types/AdminAssetsRegisterTypes';
 import { resolveAdminAssetsRegisterErrorMessage } from '@/app/frontend_admin/admin_assets/assets_register/utils/resolveAdminAssetsRegisterErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -28,87 +31,110 @@ export function useAdminAssetsRegisterMutations() {
   const userId = currentUser?.userId ?? null;
   const role = currentUser?.role ?? 'admin';
   const scope = useMemo(() => ({ role, libraryId, branchId: branchId ?? null, userId }), [role, libraryId, branchId, userId]);
-
   const keysRef = useRef<Record<string, string>>({});
-  const getKey = useCallback((intent: string) => {
-    if (!keysRef.current[intent]) keysRef.current[intent] = createIdempotencyKey();
-    return keysRef.current[intent];
-  }, []);
-  const clearKey = useCallback((intent: string) => {
-    delete keysRef.current[intent];
-  }, []);
+
+  const invalidate = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: adminAssetsRegisterQueryKeys.all(scope) }),
+    [queryClient, scope],
+  );
+  const runAction = useCallback(
+    async <T,>(
+      intent: string,
+      pending: boolean,
+      exec: (key: string) => Promise<T>,
+      successMsg: string,
+      fallbackErr: string,
+      toastId: string,
+    ): Promise<boolean> => {
+      if (pending) return false;
+      const key = keysRef.current[intent] ?? (keysRef.current[intent] = createIdempotencyKey());
+      try {
+        await exec(key);
+        delete keysRef.current[intent];
+        toast.success(successMsg, { id: toastId });
+        return true;
+      } catch (err) {
+        toast.error(
+          resolveAdminAssetsRegisterErrorMessage(err, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: fallbackErr }),
+          { id: `${toastId}-err` },
+        );
+        return false;
+      }
+    },
+    [t],
+  );
 
   const createMutation = useMutation({
     mutationFn: ({ payload, idempotencyKey }: { payload: CreateAssetPayload; idempotencyKey: string }) =>
       createAdminAsset(payload, idempotencyKey),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: adminAssetsRegisterQueryKeys.all(scope) });
-    },
+    onSuccess: invalidate,
   });
-
   const amcMutation = useMutation({
     mutationFn: ({ payload, idempotencyKey }: { payload: UpdateAmcPayload; idempotencyKey: string }) =>
       updateAdminAssetAmc(payload, idempotencyKey),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: adminAssetsRegisterQueryKeys.all(scope) });
-    },
+    onSuccess: invalidate,
+  });
+  const updateMutation = useMutation({
+    mutationFn: ({ payload, idempotencyKey }: { payload: UpdateAssetPayload; idempotencyKey: string }) =>
+      updateAdminAsset(payload, idempotencyKey),
+    onSuccess: invalidate,
+  });
+  const deleteMutation = useMutation({
+    mutationFn: ({ assetId, idempotencyKey }: { assetId: string; idempotencyKey: string }) =>
+      deleteAdminAsset(assetId, idempotencyKey),
+    onSuccess: invalidate,
   });
 
   const handleCreateAsset = useCallback(
-    async (payload: CreateAssetPayload) => {
-      if (createMutation.isPending) return false;
-      const intent = `create:${JSON.stringify(payload)}`;
-      try {
-        await createMutation.mutateAsync({ payload, idempotencyKey: getKey(intent) });
-        clearKey(intent);
-        toast.success(t('MODAL_ADD.SUCCESS_TOAST', { code: payload.assetCode }), {
-          id: `asset-create-${payload.assetCode}`,
-        });
-        return true;
-      } catch (err) {
-        toast.error(
-          resolveAdminAssetsRegisterErrorMessage(err, {
-            network: t('ERROR_NETWORK'),
-            timeout: t('ERROR_TIMEOUT'),
-            generic: t('MODAL_ADD.ERROR_TOAST'),
-          }),
-          { id: `asset-create-err-${payload.assetCode}` },
-        );
-        return false;
-      }
-    },
-    [clearKey, createMutation, getKey, t]
+    (payload: CreateAssetPayload) => runAction(
+      `create:${JSON.stringify(payload)}`,
+      createMutation.isPending,
+      (idempotencyKey) => createMutation.mutateAsync({ payload, idempotencyKey }),
+      t('MODAL_ADD.SUCCESS_TOAST', { code: payload.assetCode }),
+      t('MODAL_ADD.ERROR_TOAST'),
+      `asset-create-${payload.assetCode}`,
+    ),
+    [createMutation, runAction, t],
   );
-
   const handleUpdateAmc = useCallback(
-    async (payload: UpdateAmcPayload) => {
-      if (amcMutation.isPending) return false;
-      const intent = `amc:${JSON.stringify(payload)}`;
-      try {
-        await amcMutation.mutateAsync({ payload, idempotencyKey: getKey(intent) });
-        clearKey(intent);
-        toast.success(t('MODAL_AMC.SUCCESS_TOAST', { name: payload.amcVendorName }), {
-          id: `asset-amc-${payload.assetId}`,
-        });
-        return true;
-      } catch (err) {
-        toast.error(
-          resolveAdminAssetsRegisterErrorMessage(err, {
-            network: t('ERROR_NETWORK'),
-            timeout: t('ERROR_TIMEOUT'),
-            generic: t('MODAL_AMC.ERROR_TOAST'),
-          }),
-          { id: `asset-amc-err-${payload.assetId}` },
-        );
-        return false;
-      }
-    },
-    [amcMutation, clearKey, getKey, t]
+    (payload: UpdateAmcPayload) => runAction(
+      `amc:${JSON.stringify(payload)}`,
+      amcMutation.isPending,
+      (idempotencyKey) => amcMutation.mutateAsync({ payload, idempotencyKey }),
+      t('MODAL_AMC.SUCCESS_TOAST', { name: payload.amcVendorName }),
+      t('MODAL_AMC.ERROR_TOAST'),
+      `asset-amc-${payload.assetId}`,
+    ),
+    [amcMutation, runAction, t],
+  );
+  const handleUpdateAsset = useCallback(
+    (payload: UpdateAssetPayload) => runAction(
+      `update:${JSON.stringify(payload)}`,
+      updateMutation.isPending,
+      (idempotencyKey) => updateMutation.mutateAsync({ payload, idempotencyKey }),
+      'Asset updated successfully.',
+      'Failed to update asset.',
+      `asset-update-${payload.assetId}`,
+    ),
+    [runAction, updateMutation],
+  );
+  const handleDeleteAsset = useCallback(
+    (assetId: string) => runAction(
+      `delete:${assetId}`,
+      deleteMutation.isPending,
+      (idempotencyKey) => deleteMutation.mutateAsync({ assetId, idempotencyKey }),
+      'Asset removed from register.',
+      'Failed to delete asset.',
+      `asset-delete-${assetId}`,
+    ),
+    [deleteMutation, runAction],
   );
 
   return {
-    isSubmitting: createMutation.isPending || amcMutation.isPending,
+    isSubmitting: createMutation.isPending || amcMutation.isPending || updateMutation.isPending || deleteMutation.isPending,
     handleCreateAsset,
     handleUpdateAmc,
+    handleUpdateAsset,
+    handleDeleteAsset,
   };
 }

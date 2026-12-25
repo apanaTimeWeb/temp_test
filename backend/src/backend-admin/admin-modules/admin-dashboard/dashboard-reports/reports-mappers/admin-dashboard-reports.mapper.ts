@@ -30,7 +30,9 @@ export function mapReportTotalsRow(row: AdminDashboardTotalsSqlRow | undefined):
   currencyCode: string;
   totalRevenueMinor: string;
   totalExpenseMinor: string;
+  totalRefundMinor: string;
   netProfitMinor: string;
+  totalActiveMembers: number;
 } {
   const revStr = toMinorString(row?.total_revenue_minor);
   const expStr = toMinorString(row?.total_expense_minor);
@@ -39,7 +41,9 @@ export function mapReportTotalsRow(row: AdminDashboardTotalsSqlRow | undefined):
     currencyCode: row?.currency_code?.trim() || ADMIN_DASHBOARD_REPORTS_DEFAULT_CURRENCY,
     totalRevenueMinor: revStr,
     totalExpenseMinor: expStr,
+    totalRefundMinor: refStr,
     netProfitMinor: (BigInt(revStr) - BigInt(expStr) - BigInt(refStr)).toString(),
+    totalActiveMembers: toInt(row?.total_active_members),
   };
 }
 
@@ -50,7 +54,7 @@ export function mapShiftOccupancyRow(row: AdminDashboardShiftOccSqlRow): AdminDa
     shiftName: row.shift_name,
     capacity,
     activeMembers,
-    occupancyPct: capacity > 0 ? Math.min(100, Math.round((activeMembers * 100) / capacity)) : 0,
+    occupancyPct: capacity > 0 ? Math.round((activeMembers * 100) / capacity) : 0,
   };
 }
 
@@ -63,6 +67,7 @@ export function mapBranchSummaryReportRow(row: AdminDashboardBranchSumSqlRow): A
     totalSeats: toInt(row.total_seats),
     revenueMinor: toMinorString(row.revenue_minor),
     expenseMinor: toMinorString(row.expense_minor),
+    refundMinor: toMinorString(row.refund_minor),
   };
 }
 
@@ -71,6 +76,7 @@ export function mapMonthlySeriesRow(row: AdminDashboardMonthlySqlRow): AdminDash
     month: row.month_key,
     revenueMinor: toMinorString(row.revenue_minor),
     expenseMinor: toMinorString(row.expense_minor),
+    refundMinor: toMinorString(row.refund_minor),
     newMembers: toInt(row.new_members),
     exitedMembers: toInt(row.exited_members),
   };

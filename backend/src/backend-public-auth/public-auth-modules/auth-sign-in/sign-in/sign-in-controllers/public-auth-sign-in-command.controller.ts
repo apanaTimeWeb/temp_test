@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for public auth sign-in mutations (CQRS Lite Rule 48, Rule 103, Swagger Rule 116).
 // FLOW: HTTP POST /auth/{login,refresh,logout} -> PublicAuthSignInCommandController -> PublicAuthSignInService
 
-import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Res, SetMetadata, UseFilters } from '@nestjs/common';
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Req, Res, SetMetadata, UseFilters } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { Public } from '@/backend-public-auth/public-auth-core/public-auth-decorators/public-auth-public.decorator.js';
@@ -55,11 +55,13 @@ export class PublicAuthSignInCommandController {
     @Body() body: PublicAuthSignInRequestDto,
     @Res({ passthrough: true }) response?: HeaderWriterResponse,
     @Headers('x-request-id') requestIdHeader?: string,
+    @Req() request?: { ip?: string; socket?: { remoteAddress?: string } },
   ): Promise<ApiSuccess<PublicAuthSignInResponseDto>> {
     const effectiveKey = resolveSignInIdempotencyHeaders(idempotencyKey, xIdempotencyKey);
     let replayed = false;
     const result = await this.service.login(body, effectiveKey, {
       requestId: requestIdHeader?.trim(),
+      ipAddress: request?.ip ?? request?.socket?.remoteAddress,
       onReplay: () => {
         replayed = true;
       },

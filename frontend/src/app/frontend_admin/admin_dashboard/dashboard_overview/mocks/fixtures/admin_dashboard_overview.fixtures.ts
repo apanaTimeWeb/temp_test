@@ -39,6 +39,7 @@ export function generateMockBranchSummaryRows(count: number): AdminDashboardBran
 
 export const MOCK_ADMIN_DASHBOARD_OVERVIEW_DATA: AdminDashboardOverviewPayload = {
   activeMembers: 342,
+  operatingBranches: 125,
   totalMembers: 410,
   expiringMembers: 19,
   occupiedSeats: 280,

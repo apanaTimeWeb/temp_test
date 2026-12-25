@@ -166,7 +166,7 @@
     "startTime": "आरंभ समय",
     "endTime": "समाप्ति समय",
     "occupancy": "उपयोग",
-    "studentsCount": "{count} छात्र",
+    "studentsCount": "{count, plural, one {# छात्र} other {# छात्र}}",
     "inactive": "निष्क्रिय",
     "searchSmartId": "नाम या Smart ID से खोजें...",
     "currentDetailsShift": "शिफ्ट:",
@@ -245,7 +245,7 @@
     "demoActionRequiredApi": "स्वीकृत API और अनुमति अनुबंध मिलने तक यह कार्रवाई बंद है।",
     "viewMaintenanceLog": "रखरखाव लॉग देखें",
     "searchSmartIdAria": "नाम या Smart ID से विद्यार्थियों को खोजें",
-    "maintenanceHistoryUnavailable": "सत्यापित मेंटेनेंस API अनुबंध उपलब्ध नहीं है, इसलिए लाइव मेंटेनेंस इतिहास, सीट पहचान, वर्तमान स्थिति और अतिदेय गणना उपलब्ध नहीं हैं। नमूना रिकॉर्ड छिपाए गए हैं और बदलाव अक्षम हैं।",
+    "maintenanceHistoryUnavailable": "रखरखाव इतिहास अस्थायी रूप से अनुपलब्ध है। कृपया पुनः प्रयास करें।",
     "seatHistoryUnavailable": "लाइव इतिहास API अनुबंध उपलब्ध नहीं है, इसलिए सीट इतिहास के नमूना रिकॉर्ड स्पष्ट डेमो मोड के बाहर छिपाए गए हैं।",
     "statusBeforeLabel": "पहले की स्थिति",
     "statusAfterLabel": "बाद की स्थिति",
@@ -306,7 +306,7 @@
     "estimatedFeeAdjustment": "अनुमानित शुल्क समायोजन",
     "migrationSeatChoicesDemoNotice": "उपलब्ध सीट विकल्प केवल डेमो उदाहरण हैं, सत्यापित लाइव ऑक्यूपेंसी नहीं। स्वीकृत माइग्रेशन API अनुबंध के बिना पुष्टि निष्क्रिय है।",
     "shiftAvailabilityRate": "{shift} शिफ्ट में {seats} सीटें उपलब्ध हैं। दर: ₹{rate}/दिन।",
-    "daysCount": "{count} दिन",
+    "daysCount": "{count, plural, one {# दिन} other {# दिन}}",
     "maintenanceCostPlaceholder": "उदा. 350",
     "maintenanceRemarkPlaceholder": "उदा. कुर्सी का पाया ठीक किया",
     "maintenanceLogBlocked": "सत्यापित सीट-मेंटेनेंस API उपलब्ध होने तक मेंटेनेंस लॉग में बदलाव बंद हैं। कोई लॉग प्रविष्टि सहेजी नहीं गई।",
@@ -341,6 +341,13 @@
     "notFoundBackToSeats": "सीट प्रबंधन पर वापस जाएं",
     "errorNetwork": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
     "errorTimeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
-    "errorGeneric": "सीट अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
+    "errorGeneric": "सीट अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।",
+    "errorQuotaExceeded": "आपकी योजना की सीट सीमा पूरी हो गई है। अधिक सीटें जोड़ने के लिए अपनी योजना अपग्रेड करें।",
+    "errorSubscriptionSuspended": "आपकी सदस्यता निलंबित है। पुनः सक्रिय करने के लिए सहायता से संपर्क करें।",
+    "errorSubscriptionExpired": "आपकी सदस्यता समाप्त हो गई है। सीटें जोड़ने से पहले अपनी योजना नवीनीकृत करें।",
+    "seatStatusUpdated": "सीट {seatNo} को {status} चिह्नित किया गया",
+    "seatDeletedNamed": "सीट {seatNo} हटा दी गई",
+    "exportCsvSuccess": "{count} सीटें CSV में निर्यात की गईं",
+    "exportExcelSuccess": "{count} सीटें Excel (.xls) में निर्यात की गईं"
   }
 }

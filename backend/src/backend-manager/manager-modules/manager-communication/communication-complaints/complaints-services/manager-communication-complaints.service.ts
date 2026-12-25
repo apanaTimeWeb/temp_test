@@ -117,9 +117,9 @@ export class ManagerCommunicationComplaintsService {
         const created = await this.repository.createComplaint(em, validLibraryId, dto, scopedBranchId);
         await recordComplaintAuditAndOutbox(em, {
           libraryId: validLibraryId, branchId: created.branchId, actorId: validActorId, actorRole, requestId,
-          operation: 'COMPLAINT_SUBMITTED', eventType: MANAGER_COMPLAINTS_EVENTS.SUBMITTED, complaintId: created.id,
+          operation: MANAGER_COMPLAINTS_EVENTS.SUBMITTED, eventType: MANAGER_COMPLAINTS_EVENTS.SUBMITTED, complaintId: created.id,
           oldValue: null,
-          newValue: { anonymous: created.anonymous, category: created.category, priority: created.priority, status: created.status },
+          newValue: { anonymous: created.anonymous, category: created.category, priority: created.priority, status: created.status, branchId: created.branchId },
           detail: `Complaint submitted (${created.id})`,
         });
         return created;
@@ -147,9 +147,22 @@ export class ManagerCommunicationComplaintsService {
         const outcome = await this.repository.resolveComplaint(em, validLibraryId, validId, dto, validActorId, today, jwtBranchId);
         await recordComplaintAuditAndOutbox(em, {
           libraryId: validLibraryId, branchId: outcome.complaint.branchId, actorId: validActorId, actorRole, requestId,
-          operation: 'COMPLAINT_STATUS_UPDATED', eventType: MANAGER_COMPLAINTS_EVENTS.STATUS_UPDATED, complaintId: outcome.complaint.id,
-          oldValue: { status: outcome.previousStatus },
-          newValue: { status: outcome.complaint.status, isEscalatedToHq: outcome.complaint.isEscalatedToHq, anonymous: outcome.complaint.anonymous },
+          operation: MANAGER_COMPLAINTS_EVENTS.STATUS_UPDATED, eventType: MANAGER_COMPLAINTS_EVENTS.STATUS_UPDATED, complaintId: outcome.complaint.id,
+          oldValue: {
+            status: outcome.previousStatus,
+            isEscalatedToHq: outcome.previousIsEscalatedToHq ?? false,
+            resolvedBy: outcome.previousResolvedBy ?? null,
+            resolvedDate: outcome.previousResolvedDate ?? null,
+            resolvedNote: outcome.previousResolvedNote ?? null,
+          },
+          newValue: {
+            status: outcome.complaint.status,
+            isEscalatedToHq: outcome.complaint.isEscalatedToHq,
+            resolvedBy: outcome.complaint.resolvedBy,
+            resolvedDate: outcome.complaint.resolvedDate,
+            resolvedNote: outcome.complaint.resolvedNote,
+            anonymous: outcome.complaint.anonymous,
+          },
           detail: `Complaint status updated to ${outcome.complaint.status}`,
         });
         return outcome.complaint;

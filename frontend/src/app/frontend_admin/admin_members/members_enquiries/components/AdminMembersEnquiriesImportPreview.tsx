@@ -1,6 +1,7 @@
 'use client';
 
 import { AlertTriangle, Check, CheckCircle2, FileText } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export interface ParsedEnquiryLead {
   name: string;
@@ -21,6 +22,8 @@ interface AdminMembersEnquiriesImportPreviewProps {
   onReset: () => void;
 }
 
+const PREVIEW_ROW_CAP = 50;
+
 export function AdminMembersEnquiriesImportPreview({
   fileName,
   parsedRows,
@@ -28,6 +31,11 @@ export function AdminMembersEnquiriesImportPreview({
   invalidCount,
   onReset,
 }: AdminMembersEnquiriesImportPreviewProps) {
+  const t = useTranslations('ADMIN_ENQUIRIES');
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
+  const visibleRows = parsedRows.slice(0, PREVIEW_ROW_CAP);
+  const isTruncated = parsedRows.length > PREVIEW_ROW_CAP;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface-highlight p-3.5">
@@ -37,49 +45,55 @@ export function AdminMembersEnquiriesImportPreview({
           </div>
           <div>
             <p className="text-xs font-semibold text-text-primary truncate max-w-xs">{fileName || 'Leads File'}</p>
-            <p className="text-xs text-text-secondary">Total detected: {parsedRows.length} prospects</p>
+            <p className="text-xs text-text-secondary">{tOr('IMPORT_DETECTED', `Total detected: ${parsedRows.length} prospects`, { count: parsedRows.length })}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-1 text-xs font-semibold text-success-text">
-            <CheckCircle2 size={13} aria-hidden="true" /> {validCount} Valid Leads
+            <CheckCircle2 size={13} aria-hidden="true" /> {tOr('IMPORT_VALID_LEADS', `${validCount} Valid Leads`, { count: validCount })}
           </span>
           {invalidCount > 0 && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-danger bg-danger-bg px-2.5 py-1 text-xs font-semibold text-danger-text">
-              <AlertTriangle size={13} aria-hidden="true" /> {invalidCount} Invalid Rows
+              <AlertTriangle size={13} aria-hidden="true" /> {tOr('IMPORT_INVALID_ROWS', `${invalidCount} Invalid Rows`, { count: invalidCount })}
             </span>
           )}
           <button
             type="button"
             onClick={onReset}
-            className="text-xs text-text-secondary hover:text-text-primary underline underline-offset-2 ml-2"
+            className="inline-flex min-h-11 items-center rounded-lg px-2 text-xs text-text-secondary hover:text-text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            Change File
+            {tOr('IMPORT_CHANGE_FILE', 'Change File')}
           </button>
         </div>
       </div>
+
+      {isTruncated && (
+        <p role="status" className="rounded-lg border border-warning bg-warning-bg px-3.5 py-2 text-xs font-medium text-warning-text">
+          {tOr('IMPORT_PREVIEW_CAPPED', `Showing first ${PREVIEW_ROW_CAP} of ${parsedRows.length} rows in preview. All ${validCount} valid rows will be imported.`, { shown: PREVIEW_ROW_CAP, total: parsedRows.length, valid: validCount })}
+        </p>
+      )}
 
       <div className="w-full rounded-xl border border-border bg-card max-h-72 overflow-auto">
         <table className="w-full text-left text-xs text-text-secondary">
           <thead className="sticky top-0 bg-surface-highlight border-b border-border font-semibold text-text-secondary z-10 whitespace-nowrap">
             <tr>
-              <th className="px-3.5 py-2.5">Status</th>
-              <th className="px-3.5 py-2.5">Prospect Name</th>
-              <th className="px-3.5 py-2.5">Phone Number</th>
-              <th className="px-3.5 py-2.5">Lead Source</th>
-              <th className="px-3.5 py-2.5">Preferred Shift</th>
-              <th className="px-3.5 py-2.5">Branch</th>
-              <th className="px-3.5 py-2.5">Notes</th>
+              <th className="px-3.5 py-2.5">{t('STATUS')}</th>
+              <th className="px-3.5 py-2.5">{t('NAME')}</th>
+              <th className="px-3.5 py-2.5">{t('PHONE')}</th>
+              <th className="px-3.5 py-2.5">{t('SOURCE')}</th>
+              <th className="px-3.5 py-2.5">{t('PREFERRED_SHIFT')}</th>
+              <th className="px-3.5 py-2.5">{tOr('DETAIL_BRANCH', 'Branch')}</th>
+              <th className="px-3.5 py-2.5">{t('NOTES')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {parsedRows.map((row, idx) => (
+            {visibleRows.map((row, idx) => (
               <tr key={`enq-import-row-${idx}`} className={`hover:bg-surface-hover ${!row.isValid ? 'bg-danger-bg' : ''}`}>
                 <td className="px-3.5 py-2">
                   {row.isValid ? (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text">
-                      <Check size={13} aria-hidden="true" /> Ready
+                      <Check size={13} aria-hidden="true" /> {tOr('IMPORT_READY', 'Ready')}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-danger-text" title={row.validationError}>

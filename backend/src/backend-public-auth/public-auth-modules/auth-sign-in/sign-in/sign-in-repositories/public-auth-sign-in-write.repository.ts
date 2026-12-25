@@ -47,9 +47,18 @@ export class PublicAuthSignInWriteRepository {
   /** Inserts an immutable login attempt record into `public.user_login_attempts`. */
   async recordAttempt(manager: EntityManager, input: RecordSignInAttemptInput): Promise<void> {
     await manager.query(
-      `INSERT INTO public.user_login_attempts (id, user_id, occurred_at, device, browser, status, failure_reason)
-       VALUES ($1::uuid, $2::uuid, clock_timestamp(), $3, $4, $5, $6)`,
-      [randomUUID(), input.userId, 'web-public-auth', 'http-api', input.status, input.failureReason],
+      `INSERT INTO public.user_login_attempts (id, user_id, library_id, attempted_email_masked, occurred_at, device, browser, status, failure_reason)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, clock_timestamp(), $5, $6, $7, $8)`,
+      [
+        randomUUID(),
+        input.userId,
+        input.libraryId ?? null,
+        input.attemptedEmailMasked ?? null,
+        'web-public-auth',
+        'http-api',
+        input.status,
+        input.failureReason,
+      ],
     );
   }
 

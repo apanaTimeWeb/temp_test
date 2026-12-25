@@ -40,12 +40,16 @@ export class AdminAccountingFinancialReportsRepository {
     let payDateFilter = '';
     let expDateFilter = '';
     let refDateFilter = '';
+    let payrollDateFilter = '';
+    let forfeitDateFilter = '';
     if (startDate) {
       sharedParams.push(startDate);
       const idx = `$${sharedParams.length}::date`;
       payDateFilter += ` AND payment_date >= ${idx}`;
       expDateFilter += ` AND expense_date >= ${idx}`;
       refDateFilter += ` AND COALESCE(processed_date, (created_at AT TIME ZONE tenant_tz.tz)::date) >= ${idx}`;
+      payrollDateFilter += ` AND COALESCE((disbursed_at AT TIME ZONE tenant_tz.tz)::date, to_date(payroll_month || '-01', 'YYYY-MM-DD')) >= ${idx}`;
+      forfeitDateFilter += ` AND COALESCE(refunded_date, (updated_at AT TIME ZONE tenant_tz.tz)::date) >= ${idx}`;
     }
     if (endDate) {
       sharedParams.push(endDate);
@@ -53,71 +57,99 @@ export class AdminAccountingFinancialReportsRepository {
       payDateFilter += ` AND payment_date <= ${idx}`;
       expDateFilter += ` AND expense_date <= ${idx}`;
       refDateFilter += ` AND COALESCE(processed_date, (created_at AT TIME ZONE tenant_tz.tz)::date) <= ${idx}`;
+      payrollDateFilter += ` AND COALESCE((disbursed_at AT TIME ZONE tenant_tz.tz)::date, to_date(payroll_month || '-01', 'YYYY-MM-DD')) <= ${idx}`;
+      forfeitDateFilter += ` AND COALESCE(refunded_date, (updated_at AT TIME ZONE tenant_tz.tz)::date) <= ${idx}`;
     }
 
-    const monthlyParams = [
-      ...sharedParams,
-      ADMIN_ACCOUNTING_FINANCIAL_REPORTS_DEFAULT_TIMEZONE,
-    ];
-    const monthlyTzParam = `$${monthlyParams.length}::text`;
-    const summaryParams = [
-      ...monthlyParams,
-      ADMIN_ACCOUNTING_FINANCIAL_REPORTS_DEFAULT_CURRENCY,
-    ];
-    const tzParam = `$${summaryParams.length - 1}::text`;
-    const currencyParam = `$${summaryParams.length}::text`;
+    const monthlyParams = [...sharedParams, ADMIN_ACCOUNTING_FINANCIAL_REPORTS_DEFAULT_TIMEZONE, ADMIN_ACCOUNTING_FINANCIAL_REPORTS_DEFAULT_CURRENCY];
+    const monthlyTzParam = `$${monthlyParams.length - 1}::text`;
+    const monthlyCurrencyParam = `$${monthlyParams.length}::text`;
+    const tzParam = monthlyTzParam;
+    const currencyParam = monthlyCurrencyParam;
+    const currencyCte = `report_currency AS (
+      SELECT COALESCE(
+        (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PAID', 'COMPLETED')${branchFilter} ORDER BY payment_date DESC, created_at DESC, id DESC LIMIT 1),
+        (SELECT currency FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'APPROVED'${branchFilter} ORDER BY expense_date DESC, created_at DESC, id DESC LIMIT 1),
+        (SELECT currency FROM public.admin_staff_payrolls WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'DISBURSED'${branchFilter} ORDER BY COALESCE(disbursed_at, created_at) DESC, id DESC LIMIT 1),
+        (SELECT currency FROM public.admin_security_deposits CROSS JOIN tenant_tz WHERE library_id = $1::uuid AND deleted_at IS NULL AND (status::text = 'FORFEITED' OR (status::text = 'REFUNDED' AND deduction_amount_minor > 0))${branchFilter} ORDER BY COALESCE(refunded_date, (updated_at AT TIME ZONE tenant_tz.tz)::date) DESC, updated_at DESC, id DESC LIMIT 1),
+        (SELECT currency FROM public.admin_refunds CROSS JOIN tenant_tz WHERE library_id = $1::uuid AND deleted_at IS NULL AND security_deposit_id IS NULL AND status::text IN ('PROCESSED', 'DISBURSED')${branchFilter} ORDER BY COALESCE(processed_date, (created_at AT TIME ZONE tenant_tz.tz)::date) DESC, created_at DESC, id DESC LIMIT 1),
+        ${currencyParam}
+      ) AS code
+    )`;
 
     const [summaryRows, monthlyRows, catRows] = await Promise.all([
       manager.query(
         `WITH tenant_tz AS (
-           SELECT COALESCE(
-             (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
-             ${tzParam}
-           ) AS tz
-         )
+           SELECT COALESCE((SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), ${tzParam}) AS tz
+         ), ${currencyCte}
          SELECT
-           (SELECT COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0)::text
-              FROM public.admin_payments
-             WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED')${branchFilter}${payDateFilter}) AS total_income_minor,
-           (SELECT COALESCE(SUM(amount_minor), 0)::text
-              FROM public.admin_expenses
-             WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'APPROVED'${branchFilter}${expDateFilter}) AS total_expense_minor,
+           ((SELECT COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0)
+               FROM public.admin_payments CROSS JOIN report_currency
+              WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code
+                AND status::text IN ('PAID', 'COMPLETED')${branchFilter}${payDateFilter})
+            + (SELECT COALESCE(SUM(CASE WHEN status::text = 'FORFEITED' THEN deposit_amount_minor ELSE deduction_amount_minor END), 0)
+                 FROM public.admin_security_deposits CROSS JOIN tenant_tz CROSS JOIN report_currency
+                WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code
+                  AND (status::text = 'FORFEITED' OR (status::text = 'REFUNDED' AND deduction_amount_minor > 0))${branchFilter}${forfeitDateFilter}))::text AS total_income_minor,
+           ((SELECT COALESCE(SUM(amount_minor), 0)
+               FROM public.admin_expenses CROSS JOIN report_currency
+              WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code
+                AND status::text = 'APPROVED'${branchFilter}${expDateFilter})
+            + (SELECT COALESCE(SUM(net_amount_minor), 0)
+                 FROM public.admin_staff_payrolls CROSS JOIN tenant_tz CROSS JOIN report_currency
+                WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code
+                  AND status::text = 'DISBURSED'${branchFilter}${payrollDateFilter}))::text AS total_expense_minor,
            (SELECT COALESCE(SUM(refund_amount_minor), 0)::text
-              FROM public.admin_refunds CROSS JOIN tenant_tz
-             WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PROCESSED', 'DISBURSED')${branchFilter}${refDateFilter}) AS total_refunds_minor,
-           COALESCE(
-             (SELECT MAX(currency) FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}),
-             (SELECT MAX(currency) FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}),
-             ${currencyParam}
-           ) AS currency`,
-        summaryParams,
+              FROM public.admin_refunds CROSS JOIN tenant_tz CROSS JOIN report_currency
+             WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code
+               AND security_deposit_id IS NULL
+               AND status::text IN ('PROCESSED', 'DISBURSED')${branchFilter}${refDateFilter}) AS total_refunds_minor,
+           (SELECT code FROM report_currency) AS currency`,
+        monthlyParams,
       ) as Promise<FinancialReportSummaryRow[]>,
       manager.query(
         `WITH tenant_tz AS (
-           SELECT COALESCE(
-             (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
-             ${monthlyTzParam}
-           ) AS tz
-         ),
+           SELECT COALESCE((SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), ${monthlyTzParam}) AS tz
+         ), ${currencyCte},
          income_m AS (
-           SELECT to_char(date_trunc('month', payment_date), 'YYYY-MM') AS month_key,
-                  COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0) AS amt
-             FROM public.admin_payments
-            WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED')${branchFilter}${payDateFilter}
-            GROUP BY 1
+           SELECT month_key, SUM(amt) AS amt FROM (
+             SELECT to_char(date_trunc('month', payment_date::timestamp), 'YYYY-MM') AS month_key, COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0) AS amt
+               FROM public.admin_payments CROSS JOIN report_currency
+              WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code
+                AND status::text IN ('PAID', 'COMPLETED')${branchFilter}${payDateFilter}
+              GROUP BY 1
+             UNION ALL
+             SELECT to_char(date_trunc('month', COALESCE(refunded_date, (updated_at AT TIME ZONE tenant_tz.tz)::date)::timestamp), 'YYYY-MM') AS month_key,
+                    COALESCE(SUM(CASE WHEN status::text = 'FORFEITED' THEN deposit_amount_minor ELSE deduction_amount_minor END), 0) AS amt
+               FROM public.admin_security_deposits CROSS JOIN tenant_tz CROSS JOIN report_currency
+              WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code
+                AND (status::text = 'FORFEITED' OR (status::text = 'REFUNDED' AND deduction_amount_minor > 0))${branchFilter}${forfeitDateFilter}
+              GROUP BY 1
+           ) inc GROUP BY 1
          ),
          expense_m AS (
-           SELECT to_char(date_trunc('month', expense_date), 'YYYY-MM') AS month_key,
-                  COALESCE(SUM(amount_minor), 0) AS amt
-             FROM public.admin_expenses
-            WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'APPROVED'${branchFilter}${expDateFilter}
-            GROUP BY 1
+           SELECT month_key, SUM(amt) AS amt FROM (
+             SELECT to_char(date_trunc('month', expense_date::timestamp), 'YYYY-MM') AS month_key, COALESCE(SUM(amount_minor), 0) AS amt
+               FROM public.admin_expenses CROSS JOIN report_currency
+              WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code
+                AND status::text = 'APPROVED'${branchFilter}${expDateFilter}
+              GROUP BY 1
+             UNION ALL
+             SELECT to_char(date_trunc('month', COALESCE((disbursed_at AT TIME ZONE tenant_tz.tz)::date, to_date(payroll_month || '-01', 'YYYY-MM-DD'))::timestamp), 'YYYY-MM') AS month_key,
+                    COALESCE(SUM(net_amount_minor), 0) AS amt
+               FROM public.admin_staff_payrolls CROSS JOIN tenant_tz CROSS JOIN report_currency
+              WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code
+                AND status::text = 'DISBURSED'${branchFilter}${payrollDateFilter}
+              GROUP BY 1
+           ) exp GROUP BY 1
          ),
          refund_m AS (
-           SELECT to_char(date_trunc('month', COALESCE(processed_date, (created_at AT TIME ZONE tenant_tz.tz)::date)), 'YYYY-MM') AS month_key,
+           SELECT to_char(date_trunc('month', COALESCE(processed_date, (created_at AT TIME ZONE tenant_tz.tz)::date)::timestamp), 'YYYY-MM') AS month_key,
                   COALESCE(SUM(refund_amount_minor), 0) AS amt
-             FROM public.admin_refunds CROSS JOIN tenant_tz
-            WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PROCESSED', 'DISBURSED')${branchFilter}${refDateFilter}
+             FROM public.admin_refunds CROSS JOIN tenant_tz CROSS JOIN report_currency
+            WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code
+              AND security_deposit_id IS NULL
+              AND status::text IN ('PROCESSED', 'DISBURSED')${branchFilter}${refDateFilter}
             GROUP BY 1
          )
          SELECT COALESCE(i.month_key, e.month_key, r.month_key) AS month_key,
@@ -131,13 +163,27 @@ export class AdminAccountingFinancialReportsRepository {
         monthlyParams,
       ) as Promise<FinancialReportMonthlyRow[]>,
       manager.query(
-        `SELECT COALESCE(NULLIF(TRIM(category_name), ''), 'Miscellaneous') AS category,
-                COALESCE(SUM(amount_minor), 0)::text AS amount_minor
-           FROM public.admin_expenses
-          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'APPROVED'${branchFilter}${expDateFilter}
-          GROUP BY 1
-          ORDER BY SUM(amount_minor) DESC, category ASC`,
-        sharedParams,
+        `WITH tenant_tz AS (
+           SELECT COALESCE((SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), ${tzParam}) AS tz
+         ), ${currencyCte}
+         SELECT category, SUM(amount_minor)::text AS amount_minor FROM (
+           SELECT COALESCE(NULLIF(TRIM(category_name), ''), 'Miscellaneous') AS category,
+                  COALESCE(SUM(amount_minor), 0) AS amount_minor
+             FROM public.admin_expenses CROSS JOIN report_currency
+            WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code
+              AND status::text = 'APPROVED'${branchFilter}${expDateFilter}
+            GROUP BY 1
+           UNION ALL
+           SELECT 'Staff Payroll' AS category,
+                  COALESCE(SUM(net_amount_minor), 0) AS amount_minor
+             FROM public.admin_staff_payrolls CROSS JOIN tenant_tz CROSS JOIN report_currency
+            WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = report_currency.code
+              AND status::text = 'DISBURSED'${branchFilter}${payrollDateFilter}
+         ) combined
+         WHERE amount_minor > 0
+         GROUP BY category
+         ORDER BY SUM(amount_minor) DESC, category ASC`,
+        monthlyParams,
       ) as Promise<FinancialReportCategoryRow[]>,
     ]);
 

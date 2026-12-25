@@ -1,6 +1,8 @@
 'use client';
 
-import { Building2, Clock, IndianRupee, Sun } from 'lucide-react';
+import { formatAdminShiftsManagementCurrency } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/formatAdminShiftsManagementCurrency';
+import { Banknote, Building2, Clock, Sun } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 export const SHIFT_BRANCH_METADATA: Record<string, { deskCount: number; maxDesksText: string; timingText: string; badgeColor: string }> = {
   'Downtown Central': {
@@ -47,6 +49,7 @@ interface AdminShiftsManagementAddPreviewProps {
   targetBranch: string;
   branchBadgeColor: string;
   timelineSegments: Array<{ left: number; width: number }>;
+  currency?: string;
 }
 
 export function AdminShiftsManagementAddPreview({
@@ -59,13 +62,18 @@ export function AdminShiftsManagementAddPreview({
   targetBranch,
   branchBadgeColor,
   timelineSegments,
+  currency = 'INR',
 }: AdminShiftsManagementAddPreviewProps) {
+  const locale = useLocale();
+  const t = useTranslations('ADMIN_SHIFTS');
+  const getLabel = (key: string, fallback: string) =>
+    typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0]) ? t(key as Parameters<typeof t>[0]) : fallback;
   return (
     <>
       <div className="rounded-xl border border-border bg-surface-highlight p-3 space-y-1.5">
         <div className="flex items-center justify-between text-xs text-text-secondary">
           <span className="font-semibold uppercase tracking-wider flex items-center gap-1">
-            <Sun size={11} className="text-warning-text" aria-hidden="true" /> 24-Hour Day Schedule Placement
+            <Sun size={11} className="text-warning-text" aria-hidden="true" /> {getLabel('previewScheduleTitle', '24-Hour Day Schedule Placement')}
           </span>
           <span className="font-mono text-primary-text">{startTime} → {endTime} ({durationHours} Hours)</span>
         </div>
@@ -108,9 +116,9 @@ export function AdminShiftsManagementAddPreview({
       <div className="rounded-xl border border-border-focus bg-primary-subtle p-3.5 space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1">
-            Live Shift Directory Preview
+            {getLabel('previewDirectoryTitle', 'Live Shift Directory Preview')}
           </span>
-          <span className="text-xs text-text-secondary">Card rendered in student catalog</span>
+          <span className="text-xs text-text-secondary">{getLabel('previewDirectorySub', 'Card rendered in student catalog')}</span>
         </div>
         <div className="rounded-lg border border-border bg-card p-3 flex flex-col gap-2">
           <div className="flex items-center justify-between">
@@ -123,9 +131,9 @@ export function AdminShiftsManagementAddPreview({
               </p>
             </div>
             <div className="text-right">
-              <span className="inline-flex items-center gap-0.5 rounded-md border border-success bg-success-bg px-2 py-0.5 text-xs font-bold text-success-text">
-                <IndianRupee size={11} aria-hidden="true" />
-                <span>{monthlyPrice} / mo</span>
+              <span className="inline-flex items-center gap-1 rounded-md border border-success bg-success-bg px-2 py-0.5 text-xs font-bold tabular-nums text-success-text">
+                <Banknote size={11} aria-hidden="true" />
+                <span>{t('monthlyRatePerMo', { amount: formatAdminShiftsManagementCurrency(monthlyPrice, locale, currency) })}</span>
               </span>
             </div>
           </div>
@@ -135,7 +143,7 @@ export function AdminShiftsManagementAddPreview({
               <span>{targetBranch}</span>
             </span>
             <span className="text-text-secondary font-mono">
-              Capacity: <strong className="text-text-primary">{capacity} Desks</strong>
+              {getLabel('previewCapacityLabel', 'Capacity:')} <strong className="text-text-primary">{capacity}</strong>
             </span>
           </div>
         </div>

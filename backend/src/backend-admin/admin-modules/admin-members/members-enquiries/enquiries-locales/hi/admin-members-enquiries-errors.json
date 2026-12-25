@@ -1,12 +1,12 @@
 {
   "errors": {
     "admin_members_enquiries": {
-      "validationFailed": "Member enquiry request data sahi nahi hai.",
-      "unauthorized": "Login actor ID zaroori hai.",
-      "notFound": "Enquiry ya juda hua record nahi mila.",
-      "conflict": "Enquiry record mein takraav hai.",
-      "databaseUnavailable": "Database abhi uplabdh nahi hai.",
-      "transactionFailed": "Enquiry transaction poora nahi ho saka."
+      "validationFailed": "सदस्य पूछताछ अनुरोध डेटा अमान्य है।",
+      "unauthorized": "प्रमाणीकृत उपयोगकर्ता पहचान आवश्यक है।",
+      "notFound": "पूछताछ या उससे जुड़ा रिकॉर्ड नहीं मिला।",
+      "conflict": "पूछताछ रिकॉर्ड में टकराव पाया गया।",
+      "databaseUnavailable": "डेटाबेस अभी उपलब्ध नहीं है।",
+      "transactionFailed": "पूछताछ लेनदेन पूरा नहीं हो सका।"
     }
   }
 }

@@ -74,6 +74,7 @@
   "TITLE_EXPORT_CSV": "Export Payroll Register (CSV)",
   "BTN_EXPORT_EXCEL": "Excel Sheet",
   "TITLE_EXPORT_EXCEL": "Export Payroll Register for Bank Transfer (.xls)",
+  "TITLE_EXPORT_EXCEL_CSV": "Export Payroll Register as Excel-compatible CSV",
   "KPI_SUB_TOTAL": "Total Gross Budget",
   "KPI_SUB_DISBURSED": "Processed & Paid",
   "KPI_SUB_PENDING": "Awaiting Authorization",
@@ -112,5 +113,13 @@
   "PAGINATION_NEXT": "Next",
   "PAGINATION_PAGE": "Page",
   "PAYROLL_ERROR_NETWORK": "Network error. Please check your connection and try again.",
-  "PAYROLL_ERROR_TIMEOUT": "Request timed out. Please try again."
+  "PAYROLL_ERROR_TIMEOUT": "Request timed out. Please try again.",
+  "ACTION_HOLD": "Put On Hold",
+  "ACTION_HOLD_SHORT": "Hold",
+  "ACTION_RELEASE_HOLD": "Release Hold",
+  "ACTION_RELEASE_SHORT": "Release",
+  "HOLD_DISBURSE_BLOCKED": "Release hold before disbursing salary",
+  "TOAST_HOLD_SUCCESS": "Payroll for {name} placed on hold.",
+  "TOAST_RELEASE_SUCCESS": "Payroll hold released for {name}.",
+  "TOAST_STATUS_ERROR": "Failed to update payroll status."
 }

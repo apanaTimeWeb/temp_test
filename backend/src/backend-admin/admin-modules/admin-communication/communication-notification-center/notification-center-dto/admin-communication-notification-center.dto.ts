@@ -12,9 +12,10 @@ import { ADMIN_NOTIFICATION_PRIORITY_VALUES } from '@/backend-admin/admin-module
 import type { AdminNotificationPriorityType } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-domain/admin-communication-notification-center.domain.js';
 
 export class AdminCommunicationNotificationCreateDto {
-  @ApiProperty({ format: 'uuid' })
+  @ApiPropertyOptional({ format: 'uuid', description: 'Omit for library-wide notifications (admin/owner scope only)' })
+  @IsOptional()
   @IsUUID()
-  branchId!: string;
+  branchId?: string;
 
   @ApiProperty({ example: 'Fee Payment Overdue Alert', maxLength: 160 })
   @IsString()

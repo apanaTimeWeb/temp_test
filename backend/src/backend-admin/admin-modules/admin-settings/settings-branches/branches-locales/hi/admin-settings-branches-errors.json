@@ -1,12 +1,12 @@
 {
   "errors": {
     "admin_settings_branches": {
-      "validationFailed": "Branch settings request data sahi nahi hai.",
-      "unauthorized": "Login actor ID zaroori hai.",
-      "notFound": "Branch record nahi mila.",
-      "conflict": "Branch settings mein takraav hai.",
-      "databaseUnavailable": "Database abhi uplabdh nahi hai.",
-      "transactionFailed": "Branch settings transaction poora nahi ho saka."
+      "validationFailed": "शाखा सेटिंग्स अनुरोध डेटा अमान्य है।",
+      "unauthorized": "प्रमाणीकृत उपयोगकर्ता पहचान आवश्यक है।",
+      "notFound": "शाखा रिकॉर्ड नहीं मिला।",
+      "conflict": "शाखा सेटिंग्स में टकराव उत्पन्न हुआ।",
+      "databaseUnavailable": "डेटाबेस अभी उपलब्ध नहीं है।",
+      "transactionFailed": "शाखा सेटिंग्स लेनदेन पूरा नहीं हो सका।"
     }
   }
 }

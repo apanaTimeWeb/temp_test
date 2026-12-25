@@ -4,6 +4,9 @@
 import type { TabFilter } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/hooks/useAdminAccountsDailySettlementState';
 import { Download, FileSpreadsheet, Printer, RotateCcw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { type KeyboardEvent, useRef } from 'react';
+
+const TAB_ORDER: readonly TabFilter[] = ['ALL', 'PENDING_APPROVAL', 'APPROVED', 'DISCREPANCY_FLAGGED'];
 
 interface AdminAccountsDailySettlementToolbarProps {
   tabFilter: TabFilter;
@@ -35,6 +38,23 @@ export function AdminAccountsDailySettlementToolbar({
   onPrintSummary,
 }: AdminAccountsDailySettlementToolbarProps) {
   const t = useTranslations('ADMIN_ACCOUNTS_DAILY_SETTLEMENT');
+  const tabRefs = useRef<Partial<Record<TabFilter, HTMLButtonElement | null>>>({});
+
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, currentTab: TabFilter) => {
+    const currentIndex = TAB_ORDER.indexOf(currentTab);
+    if (currentIndex === -1) return;
+    let nextIndex = -1;
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % TAB_ORDER.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + TAB_ORDER.length) % TAB_ORDER.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = TAB_ORDER.length - 1;
+    else return;
+    event.preventDefault();
+    const nextTab = TAB_ORDER[nextIndex];
+    if (!nextTab) return;
+    setTabFilter(nextTab);
+    tabRefs.current[nextTab]?.focus();
+  };
 
   const tabCls = (active: boolean) =>
     `min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
@@ -44,10 +64,10 @@ export function AdminAccountsDailySettlementToolbar({
   return (
     <div className="space-y-3">
       <div role="tablist" aria-label={t('TITLE')} className="flex border-b border-border overflow-x-auto gap-2">
-        <button type="button" role="tab" aria-selected={tabFilter === 'ALL'} onClick={() => setTabFilter('ALL')} className={tabCls(tabFilter === 'ALL')}>
+        <button ref={(el) => { tabRefs.current.ALL = el; }} type="button" role="tab" data-testid="admin_accounts_daily_settlement-tab-all" aria-selected={tabFilter === 'ALL'} tabIndex={tabFilter === 'ALL' ? 0 : -1} onKeyDown={(e) => handleTabKeyDown(e, 'ALL')} onClick={() => setTabFilter('ALL')} className={tabCls(tabFilter === 'ALL')}>
           {t('TABS.ALL')} ({allTabCount})
         </button>
-        <button type="button" role="tab" aria-selected={tabFilter === 'PENDING_APPROVAL'} onClick={() => setTabFilter('PENDING_APPROVAL')} className={tabCls(tabFilter === 'PENDING_APPROVAL')}>
+        <button ref={(el) => { tabRefs.current.PENDING_APPROVAL = el; }} type="button" role="tab" data-testid="admin_accounts_daily_settlement-tab-pending" aria-selected={tabFilter === 'PENDING_APPROVAL'} tabIndex={tabFilter === 'PENDING_APPROVAL' ? 0 : -1} onKeyDown={(e) => handleTabKeyDown(e, 'PENDING_APPROVAL')} onClick={() => setTabFilter('PENDING_APPROVAL')} className={tabCls(tabFilter === 'PENDING_APPROVAL')}>
           {t('TABS.PENDING')}
           {pendingCount > 0 && (
             <span className="ml-1.5 rounded-full bg-warning-bg px-2 py-0.5 text-xs font-bold text-warning-text">
@@ -55,10 +75,10 @@ export function AdminAccountsDailySettlementToolbar({
             </span>
           )}
         </button>
-        <button type="button" role="tab" aria-selected={tabFilter === 'APPROVED'} onClick={() => setTabFilter('APPROVED')} className={tabCls(tabFilter === 'APPROVED')}>
+        <button ref={(el) => { tabRefs.current.APPROVED = el; }} type="button" role="tab" data-testid="admin_accounts_daily_settlement-tab-approved" aria-selected={tabFilter === 'APPROVED'} tabIndex={tabFilter === 'APPROVED' ? 0 : -1} onKeyDown={(e) => handleTabKeyDown(e, 'APPROVED')} onClick={() => setTabFilter('APPROVED')} className={tabCls(tabFilter === 'APPROVED')}>
           {t('TABS.APPROVED')}
         </button>
-        <button type="button" role="tab" aria-selected={tabFilter === 'DISCREPANCY_FLAGGED'} onClick={() => setTabFilter('DISCREPANCY_FLAGGED')} className={tabCls(tabFilter === 'DISCREPANCY_FLAGGED')}>
+        <button ref={(el) => { tabRefs.current.DISCREPANCY_FLAGGED = el; }} type="button" role="tab" data-testid="admin_accounts_daily_settlement-tab-flagged" aria-selected={tabFilter === 'DISCREPANCY_FLAGGED'} tabIndex={tabFilter === 'DISCREPANCY_FLAGGED' ? 0 : -1} onKeyDown={(e) => handleTabKeyDown(e, 'DISCREPANCY_FLAGGED')} onClick={() => setTabFilter('DISCREPANCY_FLAGGED')} className={tabCls(tabFilter === 'DISCREPANCY_FLAGGED')}>
           {t('TABS.FLAGGED')}
           {flaggedCount > 0 && (
             <span className="ml-1.5 rounded-full bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger-text">
@@ -75,6 +95,7 @@ export function AdminAccountsDailySettlementToolbar({
             <input
               maxLength={120}
               type="text"
+              data-testid="admin_accounts_daily_settlement-search"
               aria-label={t('FILTERS.SEARCH_PLACEHOLDER')}
               placeholder={t('FILTERS.SEARCH_PLACEHOLDER')}
               value={searchQuery}
@@ -99,6 +120,7 @@ export function AdminAccountsDailySettlementToolbar({
           <div className="flex flex-wrap items-center gap-1.5 pl-2 border-l border-border">
             <button
               type="button"
+              data-testid="admin_accounts_daily_settlement-export-csv"
               onClick={onExportCsv}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
               title={t('EXPORT_CSV_TITLE')}
@@ -108,6 +130,7 @@ export function AdminAccountsDailySettlementToolbar({
             </button>
             <button
               type="button"
+              data-testid="admin_accounts_daily_settlement-export-excel"
               onClick={onExportExcel}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
               title={t('EXPORT_EXCEL_TITLE')}
@@ -117,6 +140,7 @@ export function AdminAccountsDailySettlementToolbar({
             </button>
             <button
               type="button"
+              data-testid="admin_accounts_daily_settlement-print"
               onClick={onPrintSummary}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
               title={t('PRINT_SUMMARY')}

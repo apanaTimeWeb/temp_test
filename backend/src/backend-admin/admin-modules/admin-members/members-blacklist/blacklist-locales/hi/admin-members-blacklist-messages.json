@@ -1,9 +1,9 @@
 {
   "messages": {
     "admin_members_blacklist": {
-      "listed": "Blacklist records mil gaye.",
-      "created": "Member blacklist mein add ho gaya.",
-      "revoked": "Blacklist ban hata diya gaya."
+      "listed": "ब्लैकलिस्ट रिकॉर्ड सफलतापूर्वक लोड हुए।",
+      "created": "सदस्य सफलतापूर्वक ब्लैकलिस्ट में जोड़ा गया।",
+      "revoked": "ब्लैकलिस्ट प्रतिबंध सफलतापूर्वक हटाया गया।"
     }
   }
 }

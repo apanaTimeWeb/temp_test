@@ -42,7 +42,7 @@ export function applyNoticePreset(
     noticeForm.setValue('sendEmail', true, { shouldDirty: true });
     noticeForm.setValue('sendSms', false, { shouldDirty: true });
     noticeForm.setValue('priority', 'URGENT', { shouldDirty: true });
-    noticeForm.setValue('isEmergency', true, { shouldDirty: true });
+    noticeForm.setValue('isEmergency', false, { shouldDirty: true });
   } else if (preset === 'SECURITY') {
     noticeForm.setValue('title', 'Security Advisory: Mandatory ID Badge & Biometric Inspection', { shouldDirty: true });
     noticeForm.setValue('message', 'Security Alert: Surprise administrative inspection in progress. Carrying digital Smart ID card and barcode pass is strictly mandatory for biometric turnstile entry. Non-registered individuals will be barred.', { shouldDirty: true });

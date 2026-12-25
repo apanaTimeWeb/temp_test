@@ -10,6 +10,10 @@ export enum ManagerAssetMaintenanceStatus {
 export const MANAGER_ASSET_MAINTENANCE_STATUSES = ['PENDING', 'OPEN', 'IN_PROGRESS', 'COMPLETED'] as const;
 export type ManagerAssetMaintenanceStatusInput = (typeof MANAGER_ASSET_MAINTENANCE_STATUSES)[number];
 
+export const MANAGER_ASSET_MAINTENANCE_EXPENSE_MODES = ['CASH', 'UPI', 'CARD', 'BANK_TRANSFER', 'BANK'] as const;
+export type ManagerAssetMaintenanceExpenseModeInput = (typeof MANAGER_ASSET_MAINTENANCE_EXPENSE_MODES)[number];
+export type ManagerAssetMaintenancePgExpenseMode = 'CASH' | 'UPI' | 'CARD' | 'BANK';
+
 export const MANAGER_ASSET_MAINTENANCE_STATUS_MAP: Readonly<Record<ManagerAssetMaintenanceStatusInput, ManagerAssetMaintenanceStatus>> = {
   PENDING: ManagerAssetMaintenanceStatus.PENDING,
   OPEN: ManagerAssetMaintenanceStatus.PENDING,

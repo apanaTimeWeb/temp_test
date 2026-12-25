@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 export type AdminCommunicationNotificationCenterScenario = 'ACTIVE' | 'EMPTY' | 'SERVER_500' | 'TIMEOUT' | 'UNAUTHORIZED';
 
 /** Communication-owned types for notification-center data and filter state. */
-export type AdminCommunicationNotificationCategory = 'All' | 'Finance' | 'CRM' | 'Operations' | 'Attendance' | 'High Only';
+export type AdminCommunicationNotificationCategory = 'All' | 'Finance' | 'CRM' | 'Operations' | 'Attendance' | 'General' | 'Platform Notice' | 'High Only';
 export type AdminCommunicationNotificationDomain = Exclude<AdminCommunicationNotificationCategory, 'All' | 'High Only'>;
-export type AdminCommunicationNotificationPriority = 'High' | 'Medium';
+export type AdminCommunicationNotificationPriority = 'Urgent' | 'High' | 'Medium' | 'Low';
 export type AdminCommunicationNotificationMessageKey =
   | 'SAMPLE_SUBSCRIPTIONS_EXPIRE_TITLE' | 'SAMPLE_SUBSCRIPTIONS_EXPIRE_DESCRIPTION'
   | 'SAMPLE_CRM_FOLLOWUP_TITLE' | 'SAMPLE_CRM_FOLLOWUP_DESCRIPTION'

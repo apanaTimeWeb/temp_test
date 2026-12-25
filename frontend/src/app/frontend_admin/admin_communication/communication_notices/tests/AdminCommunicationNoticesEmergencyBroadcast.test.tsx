@@ -18,7 +18,8 @@ const mockNoticesStore: Array<{
 vi.mock('@/app/frontend_admin/admin_communication/communication_notices/api/admin_communication_notices_api', () => ({
   fetchAdminCommunicationNotices: vi.fn(async () => [...mockNoticesStore]),
   createAdminCommunicationNotice: vi.fn(async (body: {
-    branchId: string;
+    branchId?: string;
+    audienceScope?: string;
     title: string;
     message: string;
     validTill: string;
@@ -27,11 +28,14 @@ vi.mock('@/app/frontend_admin/admin_communication/communication_notices/api/admi
   }) => {
     const created = {
       id: `NOTICE-${Date.now()}`,
+      branchId: body.audienceScope === 'ALL_BRANCHES' ? null : (body.branchId ?? null),
+      audienceScope: body.audienceScope ?? 'SINGLE_BRANCH',
+      createdByName: 'Satyam Gupta',
       title: body.title,
       message: body.message,
       createdAt: new Date().toISOString(),
       validTill: body.validTill,
-      branchName: 'All Branches',
+      branchName: body.audienceScope === 'ALL_BRANCHES' ? 'All Branches' : 'Downtown Central',
       channels: body.channels ?? ['WHATSAPP'],
       priority: body.priority ?? 'STANDARD',
     };
@@ -46,8 +50,8 @@ vi.mock('@/app/frontend_admin/admin_communication/communication_notices/api/admi
   })),
 }));
 
-vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider')>();
+vi.mock('@/app/frontend_admin/lib/adminBranchContext', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/app/frontend_admin/lib/adminBranchContext')>();
   return {
     ...actual,
     useAdminBranch: () => ({
@@ -112,14 +116,14 @@ describe('AdminCommunicationNotices Emergency Broadcast & Network-Wide Alerts Su
     fireEvent.click(emergencyBtn);
 
     // Modal should open with Emergency Broadcast title
-    expect(screen.getByText(/Emergency Notice Broadcast/i)).toBeTruthy();
-    expect(screen.getByText(/Quick Broadcast Presets/i)).toBeTruthy();
+    expect(screen.getByText(/NOTICE_EMERGENCY_DIALOG_TITLE/i)).toBeTruthy();
+    expect(screen.getByText(/NOTICE_QUICK_PRESETS_TITLE/i)).toBeTruthy();
 
     // Verify preset buttons exist
-    expect(screen.getByText(/Rain Closure/i)).toBeTruthy();
-    expect(screen.getByText(/Holiday Off/i)).toBeTruthy();
-    expect(screen.getByText(/Power Work/i)).toBeTruthy();
-    expect(screen.getByText(/ID Checking/i)).toBeTruthy();
+    expect(screen.getByText(/NOTICE_PRESET_WEATHER_LABEL/i)).toBeTruthy();
+    expect(screen.getByText(/NOTICE_PRESET_HOLIDAY_LABEL/i)).toBeTruthy();
+    expect(screen.getByText(/NOTICE_PRESET_POWER_LABEL/i)).toBeTruthy();
+    expect(screen.getByText(/NOTICE_PRESET_SECURITY_LABEL/i)).toBeTruthy();
 
     // Verify multi-channel checkboxes are present
     expect(screen.getByLabelText('WhatsApp Broadcast')).toBeTruthy();
@@ -135,7 +139,7 @@ describe('AdminCommunicationNotices Emergency Broadcast & Network-Wide Alerts Su
     fireEvent.click(emergencyBtn);
 
     // Click Holiday Off preset
-    const holidayPresetBtn = screen.getByText(/Holiday Off/i).closest('button');
+    const holidayPresetBtn = screen.getByText(/NOTICE_PRESET_HOLIDAY_LABEL/i).closest('button');
     expect(holidayPresetBtn).toBeTruthy();
     fireEvent.click(holidayPresetBtn!);
 
@@ -144,8 +148,8 @@ describe('AdminCommunicationNotices Emergency Broadcast & Network-Wide Alerts Su
     expect(titleInput.value).toContain('Library Network Closed for Scheduled Holiday');
 
     // Target branch should be All Branches
-    const branchSelect = screen.getByLabelText(/Target Audience \/ Branch/i);
-    expect(branchSelect.textContent).toContain('All Branches');
+    const branchSelect = screen.getByLabelText(/NOTICE_TARGET_BRANCH_LABEL/i);
+    expect(branchSelect.textContent).toContain('NOTICE_TARGET_BRANCH_ALL_OPTION');
 
     // Submit emergency broadcast
     const submitBtn = screen.getByTestId('admin_communication-page-control-007');
@@ -155,8 +159,38 @@ describe('AdminCommunicationNotices Emergency Broadcast & Network-Wide Alerts Su
     const emergencyBadges = await screen.findAllByText(/EMERGENCY/i);
     expect(emergencyBadges.length).toBeGreaterThan(0);
 
+    const { createAdminCommunicationNotice } = await import(
+      '@/app/frontend_admin/admin_communication/communication_notices/api/admin_communication_notices_api'
+    );
+    expect(createAdminCommunicationNotice).toHaveBeenCalledWith(
+      expect.objectContaining({ audienceScope: 'ALL_BRANCHES' }),
+      expect.any(String),
+    );
+    const callArg = vi.mocked(createAdminCommunicationNotice).mock.calls[0]?.[0];
+    expect(callArg?.branchId).toBeUndefined();
+
     // Verify Active Emergency Alert banner appears at top of page
     expect(screen.getByText(/Network-Wide Emergency Alert Active/i)).toBeTruthy();
     expect(screen.getByText('Re-Broadcast Blast')).toBeTruthy();
+  });
+
+  it('AD-U31-B12: disables Re-Broadcast Blast button with aria-busy while mutating', async () => {
+    const { AdminCommunicationNoticesEmergencyBanner } = await import(
+      '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticesEmergencyBanner'
+    );
+    const onRebroadcast = vi.fn();
+    render(
+      <AdminCommunicationNoticesEmergencyBanner
+        title="Storm Alert"
+        message="Closed today"
+        isMutating={true}
+        onRebroadcast={onRebroadcast}
+      />,
+    );
+    const btn = screen.getByRole('button', { name: /Broadcasting/i }) as HTMLButtonElement;
+    expect(btn.disabled).toBe(true);
+    expect(btn.getAttribute('aria-busy')).toBe('true');
+    fireEvent.click(btn);
+    expect(onRebroadcast).not.toHaveBeenCalled();
   });
 });

@@ -17,6 +17,8 @@ import {
   insertEnquiryFollowUpRecord,
   insertEnquiryOutboxEvent,
   insertEnquiryRecord,
+  softDeleteEnquiryRecord,
+  updateEnquiryRecord,
   updateEnquiryStatusRecord,
 } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-repositories/admin-members-enquiries-write.repository.js';
 
@@ -34,6 +36,7 @@ import type {
   AdminEnquiryOutboxEventInput,
   AdminEnquiryShiftOption,
   AdminEnquiryStaffOption,
+  AdminEnquiryUpdatePatch,
 } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-types/admin-members-enquiries.types.js';
 
 @Injectable()
@@ -61,6 +64,14 @@ export class AdminMembersEnquiriesRepository {
   /** Inserts a new enquiry lead with tenant-timezone default enquiry_date. */
   createEnquiry(manager: EntityManager, input: AdminEnquiryCreateInput): Promise<AdminMembersEnquiryDomain> {
     return insertEnquiryRecord(manager, input);
+  }
+  /** Updates editable enquiry profile fields under tenant and optional branch scope. */
+  updateEnquiry(manager: EntityManager, libraryId: string, enquiryId: string, patch: AdminEnquiryUpdatePatch, branchId?: string): Promise<AdminMembersEnquiryDomain | null> {
+    return updateEnquiryRecord(manager, libraryId, enquiryId, patch, branchId);
+  }
+  /** Soft-deletes an enquiry scoped to libraryId and optional branchId. */
+  softDeleteEnquiry(manager: EntityManager, libraryId: string, enquiryId: string, branchId?: string): Promise<boolean> {
+    return softDeleteEnquiryRecord(manager, libraryId, enquiryId, branchId);
   }
   /** Updates enquiry status and clears stale lost_reason outside LOST. */
   updateStatus(manager: EntityManager, libraryId: string, enquiryId: string, status: string, lostReason: string | null, convertedMemberId: string | null, branchId?: string): Promise<AdminMembersEnquiryDomain | null> {

@@ -51,12 +51,15 @@ export async function listAdminAssets(
     filterSql += ` AND a.category = $${params.length}`;
   }
   if (filter.status) {
-    params.push(filter.status);
-    filterSql += ` AND a.status = $${params.length}::public.admin_assets_status_enum`;
+    if (filter.status === 'OPERATIONAL') filterSql += ` AND a.status::text IN ('OPERATIONAL', 'ACTIVE')`;
+    else if (filter.status === 'DISPOSED') filterSql += ` AND a.status::text IN ('DISPOSED', 'RETIRED')`;
+    else { params.push(filter.status); filterSql += ` AND a.status = $${params.length}::public.admin_assets_status_enum`; }
   }
   if (filter.amcStatus) {
-    params.push(toDbAmcStatus(filter.amcStatus));
-    filterSql += ` AND a.amc_status = $${params.length}::public.admin_assets_amc_status_enum`;
+    const mappedAmc = toDbAmcStatus(filter.amcStatus);
+    if (mappedAmc === 'ACTIVE_AMC') filterSql += ` AND a.amc_status::text IN ('ACTIVE_AMC', 'ACTIVE')`;
+    else if (mappedAmc === 'EXPIRED_NO_AMC') filterSql += ` AND a.amc_status::text IN ('EXPIRED_NO_AMC', 'EXPIRED')`;
+    else { params.push(mappedAmc); filterSql += ` AND a.amc_status = $${params.length}::public.admin_assets_amc_status_enum`; }
   }
   if (filter.search) {
     params.push(`%${escapeLikePattern(filter.search)}%`);
@@ -105,22 +108,25 @@ export async function getAdminAssetsKpis(
         LIMIT 1
      )
      SELECT
-       COUNT(*)::int AS total_assets,
+       COUNT(*) FILTER (WHERE a.status::text NOT IN ('DISPOSED', 'RETIRED'))::int AS total_assets,
        COUNT(*) FILTER (WHERE a.status IN ('OPERATIONAL', 'ACTIVE'))::int AS operational_count,
        COUNT(*) FILTER (WHERE a.status = 'MAINTENANCE_REQUIRED')::int AS maintenance_required_count,
        COUNT(*) FILTER (WHERE a.status = 'UNDER_REPAIR')::int AS under_repair_count,
        COUNT(*) FILTER (WHERE a.status IN ('DISPOSED', 'RETIRED'))::int AS disposed_count,
-       COUNT(*) FILTER (WHERE a.amc_status IN ('ACTIVE_AMC', 'ACTIVE'))::int AS active_amc_count,
-       COUNT(*) FILTER (WHERE a.amc_status IN ('EXPIRED_NO_AMC', 'EXPIRED'))::int AS expired_amc_count,
+       COUNT(*) FILTER (WHERE a.status::text NOT IN ('DISPOSED', 'RETIRED') AND a.amc_status IN ('ACTIVE_AMC', 'ACTIVE'))::int AS active_amc_count,
+       COUNT(*) FILTER (WHERE a.status::text NOT IN ('DISPOSED', 'RETIRED') AND a.amc_status IN ('EXPIRED_NO_AMC', 'EXPIRED'))::int AS expired_amc_count,
        COUNT(*) FILTER (
          WHERE a.status NOT IN ('DISPOSED', 'RETIRED')
            AND a.warranty_expiry_date IS NOT NULL
            AND a.warranty_expiry_date >= (NOW() AT TIME ZONE tenant_tz.tz)::date
            AND a.warranty_expiry_date <= (NOW() AT TIME ZONE tenant_tz.tz)::date + $3::int
        )::int AS warranty_expiring_soon_count,
-       COALESCE(SUM(a.purchase_cost_minor), 0)::text AS total_purchase_cost_minor,
-       COALESCE(SUM(a.current_book_value_minor), 0)::text AS total_book_value_minor,
-       COALESCE(MAX(a.currency), $4::text) AS currency
+       CASE WHEN COUNT(DISTINCT a.currency) FILTER (WHERE a.status::text NOT IN ('DISPOSED', 'RETIRED')) > 1 THEN '0'
+            ELSE COALESCE(SUM(a.purchase_cost_minor) FILTER (WHERE a.status::text NOT IN ('DISPOSED', 'RETIRED')), 0)::text END AS total_purchase_cost_minor,
+       CASE WHEN COUNT(DISTINCT a.currency) FILTER (WHERE a.status::text NOT IN ('DISPOSED', 'RETIRED')) > 1 THEN '0'
+            ELSE COALESCE(SUM(a.current_book_value_minor) FILTER (WHERE a.status::text NOT IN ('DISPOSED', 'RETIRED')), 0)::text END AS total_book_value_minor,
+       CASE WHEN COUNT(DISTINCT a.currency) FILTER (WHERE a.status::text NOT IN ('DISPOSED', 'RETIRED')) > 1 THEN 'MIXED'
+            ELSE COALESCE(MAX(a.currency) FILTER (WHERE a.status::text NOT IN ('DISPOSED', 'RETIRED')), $4::text) END AS currency
      FROM public.admin_assets a
      CROSS JOIN tenant_tz
      WHERE a.library_id = $1::uuid AND a.deleted_at IS NULL${branchFilter}`,

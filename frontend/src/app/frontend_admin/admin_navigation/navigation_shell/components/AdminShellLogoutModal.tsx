@@ -53,7 +53,7 @@ export function AdminShellLogoutModal({
       aria-modal="true"
       aria-labelledby="admin-logout-title"
       aria-describedby="admin-logout-desc"
-      className="fixed inset-0 z-30 flex items-center justify-center p-4"
+      className="admin-theme fixed inset-0 z-30 flex items-center justify-center p-4"
       data-testid="admin-logout-overlay"
     >
       <button

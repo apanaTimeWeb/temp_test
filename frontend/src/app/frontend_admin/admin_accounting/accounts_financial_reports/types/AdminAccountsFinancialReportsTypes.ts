@@ -39,11 +39,13 @@ export interface AdminAccountsFinancialReportsKpiCardsProps {
   totalRefundsMinor?: number;
   netProfitMinor?: number;
   period?: AdminAccountingFinancialReportPeriod;
+  currency?: string;
 }
 
 export interface AdminAccountsFinancialReportsMonthlyChartProps {
   rows: readonly AdminAccountingFinancialReportPeriodRow[];
   period?: AdminAccountingFinancialReportPeriod;
+  currency?: string;
 }
 
 export interface AdminAccountsFinancialReportsHarnessProps {

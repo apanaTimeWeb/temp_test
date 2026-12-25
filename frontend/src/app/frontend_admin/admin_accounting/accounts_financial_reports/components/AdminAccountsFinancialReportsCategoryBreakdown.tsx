@@ -23,8 +23,10 @@ const CATEGORY_BAR_COLORS: Record<string, string> = {
 
 export function AdminAccountsFinancialReportsCategoryBreakdown({
   categories,
+  currency = 'INR',
 }: {
   categories?: readonly AdminAccountingFinancialReportCategoryRow[];
+  currency?: string;
 }) {
   const locale = useLocale();
   const t = useTranslations('ADMIN_ACCOUNTING.FINANCIAL_REPORTS');
@@ -48,7 +50,7 @@ export function AdminAccountsFinancialReportsCategoryBreakdown({
               <div className="flex justify-between gap-4 text-xs">
                 <span className="font-semibold text-text-primary">{label}</span>
                 <span className="font-mono text-text-secondary">
-                  {formatAdminAccountingCurrency(category.amountMinor, locale)}{' '}
+                  {formatAdminAccountingCurrency(category.amountMinor, locale, currency)}{' '}
                   <span className="font-bold text-text-primary">({pct}%)</span>
                 </span>
               </div>

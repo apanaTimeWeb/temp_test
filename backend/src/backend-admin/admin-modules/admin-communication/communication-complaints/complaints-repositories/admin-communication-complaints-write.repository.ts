@@ -108,8 +108,8 @@ export async function updateAdminComplaintStatusRow(
 export async function insertComplaintAuditLog(manager: EntityManager, input: AdminComplaintAuditLogInput): Promise<void> {
   await manager.query(
     `INSERT INTO public.audit_logs (
-       id, library_id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, old_value, new_value
-     ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, NOW(), 'SUCCESS', 'admin_complaint', $6, $7::uuid, $8::jsonb, $9::jsonb)`,
+       id, library_id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, old_value, new_value, detail
+     ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, NOW(), 'SUCCESS', 'admin_complaints', $6::text, $7::uuid, $8::jsonb, $9::jsonb, $10)`,
     [
       randomUUID(),
       input.libraryId,
@@ -120,11 +120,25 @@ export async function insertComplaintAuditLog(manager: EntityManager, input: Adm
       input.requestId,
       input.oldValue ? JSON.stringify(input.oldValue) : null,
       input.newValue ? JSON.stringify(input.newValue) : null,
+      input.detail ?? null,
     ],
   );
 }
 
 export async function insertComplaintOutboxEvent(manager: EntityManager, input: AdminComplaintOutboxEventInput): Promise<void> {
+  const envelope = {
+    eventName: input.eventType,
+    eventVersion: ADMIN_COMMUNICATION_COMPLAINTS_OUTBOX_SCHEMA_VERSION,
+    tenantScope: {
+      libraryId: input.libraryId ?? (typeof input.payload.libraryId === 'string' ? input.payload.libraryId : null),
+      branchId: input.branchId ?? (typeof input.payload.branchId === 'string' ? input.payload.branchId : null),
+    },
+    aggregateId: input.aggregateId,
+    actorId: input.actorId ?? (typeof input.payload.actorId === 'string' ? input.payload.actorId : null),
+    occurredAt: new Date().toISOString(),
+    correlationId: input.requestId ?? null,
+    ...input.payload,
+  };
   await manager.query(
     `INSERT INTO public.outbox_events (
        id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
@@ -134,7 +148,7 @@ export async function insertComplaintOutboxEvent(manager: EntityManager, input: 
       randomUUID(),
       input.eventType,
       input.aggregateId,
-      JSON.stringify(input.payload),
+      JSON.stringify(envelope),
       ADMIN_COMMUNICATION_COMPLAINTS_OUTBOX_SCHEMA_VERSION,
     ],
   );

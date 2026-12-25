@@ -2,15 +2,25 @@ import { ADMIN_STAFF_DIRECTORY_INITIAL_STATUS_OPTIONS, ADMIN_STAFF_DIRECTORY_MAN
 import { z } from 'zod';
 
 
+export const AdminStaffDirectoryBankDetailsSchema = z.object({
+  accountNoMasked: z.string().trim().max(32).optional(),
+  ifsc: z.string().trim().max(11).optional(),
+  bankName: z.string().trim().max(80).optional(),
+});
+
 export const AdminStaffDirectoryApiRecordSchema = z.object({
   id: z.union([z.string(), z.number()]),
   branchId: z.string().optional(),
+  staffCode: z.string().nullable().optional(),
   name: z.string().trim().min(1),
   username: z.string().trim().min(1),
   email: z.string().trim().min(1),
   phone: z.string().trim().min(1),
   branch: z.string().trim().min(1),
   role: z.string().optional(),
+  baseSalaryMinor: z.string().optional(),
+  currency: z.string().optional(),
+  bankDetails: AdminStaffDirectoryBankDetailsSchema.nullable().optional(),
   status: z.enum(['Active', 'Suspended', 'Deactivated']),
   lastActive: z.string().trim().min(1),
 });
@@ -23,22 +33,35 @@ export interface AdminStaffDirectoryCreateManagerValidationMessages {
   usernameTooShort: string;
   usernameTooLong: string;
   emailInvalid: string;
+  emailTooLong?: string;
   phoneInvalid: string;
   phoneTooLong: string;
   branchRequired: string;
   passwordInvalid?: string;
+  passwordTooLong?: string;
+  salaryMinorInvalid?: string;
+  currencyInvalid?: string;
+  accountMaskedInvalid?: string;
+  ifscInvalid?: string;
 }
 
 export function createAdminStaffDirectoryCreateManagerSchema(messages: AdminStaffDirectoryCreateManagerValidationMessages) {
   return z.object({
     fullName: z.string().trim().min(1, messages.nameRequired).max(120, messages.nameTooLong),
     username: z.string().trim().min(3, messages.usernameTooShort).max(60, messages.usernameTooLong),
-    email: z.string().trim().email(messages.emailInvalid),
+    email: z.string().trim().max(254, messages.emailTooLong ?? messages.emailInvalid).email(messages.emailInvalid),
     phone: z.string().trim().max(20, messages.phoneTooLong).refine((value) => { const digits = value.replace(/\D/g, ''); return digits.length >= 8 && digits.length <= 15; }, messages.phoneInvalid),
     passwordSetup: z.enum(['auto', 'manual']),
-    manualPassword: z.string().optional(),
+    manualPassword: z.string().max(128, messages.passwordTooLong ?? 'Initial password must be 128 characters or fewer.').optional(),
     branchId: z.string().trim().min(1, messages.branchRequired),
     initialStatus: z.enum(ADMIN_STAFF_DIRECTORY_INITIAL_STATUS_OPTIONS),
+    staffCode: z.string().trim().max(32).optional(),
+    roleLabel: z.string().trim().max(40).optional(),
+    baseSalaryMinor: z.string().trim().refine((v) => !v || /^\d{1,18}$/.test(v), messages.salaryMinorInvalid ?? 'Enter digits only (up to 18 digits).').optional(),
+    currency: z.string().trim().refine((v) => !v || /^[A-Z]{3}$/.test(v), messages.currencyInvalid ?? 'Use a 3-letter uppercase ISO-4217 currency code.').optional(),
+    bankName: z.string().trim().max(80).optional(),
+    accountNoMasked: z.string().trim().max(32).refine((v) => !v || /^(?:[X*]{2,28}[A-Za-z0-9]{2,6}|[A-Za-z0-9]{1,4})$/.test(v), messages.accountMaskedInvalid ?? 'Enter a masked account number (e.g. XXXX1234).').optional(),
+    ifsc: z.string().trim().max(11).refine((v) => !v || /^[A-Z]{4}0[A-Z0-9]{6}$/.test(v), messages.ifscInvalid ?? 'Enter a valid 11-character IFSC code (e.g. HDFC0001234).').optional(),
   }).superRefine((val, ctx) => {
     if (val.passwordSetup === 'manual' && (!val.manualPassword || val.manualPassword.trim().length < 8)) {
       ctx.addIssue({
@@ -90,6 +113,11 @@ export type AdminStaffDirectoryResetPasswordFormValues = z.infer<
 
 export type AdminStaffDirectoryTab = 'all' | 'staff' | 'add' | 'active' | 'suspended' | 'deactivated' | 'sessions' | 'history' | 'activity';
 export type AdminStaffDirectoryManagerStatus = (typeof ADMIN_STAFF_DIRECTORY_MANAGER_STATUS_OPTIONS)[number];
+export interface AdminStaffDirectoryBankDetails {
+  accountNoMasked?: string;
+  ifsc?: string;
+  bankName?: string;
+}
 export interface AdminStaffDirectoryManager {
-  id: string; branchId?: string; name: string; username: string; email: string; phone: string; branch: string; status: AdminStaffDirectoryManagerStatus; lastActive: string; role?: string;
+  id: string; branchId?: string; staffCode?: string | null; name: string; username: string; email: string; phone: string; branch: string; status: AdminStaffDirectoryManagerStatus; lastActive: string; role?: string; baseSalaryMinor?: string; currency?: string; bankDetails?: AdminStaffDirectoryBankDetails | null;
 }

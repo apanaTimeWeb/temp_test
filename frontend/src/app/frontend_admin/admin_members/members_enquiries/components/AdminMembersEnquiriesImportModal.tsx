@@ -6,11 +6,13 @@ import {
   type ParsedEnquiryLead,
 } from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesImportPreview';
 import type { Enquiry, EnquiryStatus } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
+import { parseEnquiriesRfc4180Csv } from '@/app/frontend_admin/admin_members/members_enquiries/utils/parseEnquiriesRfc4180Csv';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { format } from 'date-fns';
 import { Download, Target, Upload, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
 
@@ -27,6 +29,9 @@ export default function AdminMembersEnquiriesImportModal({
   onImport,
   defaultBranch = '',
 }: AdminMembersEnquiriesImportModalProps) {
+  const t = useTranslations('ADMIN_ENQUIRIES');
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
   const [parsedRows, setParsedRows] = useState<ParsedEnquiryLead[]>([]);
   const [fileName, setFileName] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -36,11 +41,11 @@ export default function AdminMembersEnquiriesImportModal({
   const downloadSampleTemplate = () => {
     const headers = ['Full Name', 'Phone Number', 'Lead Source', 'Preferred Shift', 'Preferred Branch', 'Notes'];
     const sampleRows = [
-      ['Aman Gupta', '9811224455', 'Facebook Ads', 'Full Day (24x7)', defaultBranch, 'Interested in UPSC desk reserved'],
-      ['Ritu Sen', '9877665544', 'Google Search', 'Morning (6 AM - 2 PM)', defaultBranch, 'Needs peaceful desk for CA prep'],
+      ['Aman Gupta', '9811224455', 'Facebook', 'Full Day (24x7)', defaultBranch, 'Interested in UPSC desk reserved'],
+      ['Ritu Sen', '9877665544', 'Google Ads', 'Morning (6 AM - 2 PM)', defaultBranch, 'Needs peaceful desk for CA prep'],
       ['Mohit Kumar', '9911002233', 'Walk-in', 'Evening (2 PM - 10 PM)', defaultBranch, 'Visited in person, trial demo given'],
-      ['Sneha Rao', '9722334455', 'Instagram Ads', 'Full Day (24x7)', defaultBranch, 'Preparing for NEET, asked for air-conditioned hall'],
-      ['Kunal Singhania', '9833445566', 'Website', 'Night Owl', defaultBranch, 'Inquired via landing page contact form'],
+      ['Sneha Rao', '9722334455', 'Instagram', 'Full Day (24x7)', defaultBranch, 'Preparing for NEET, asked for air-conditioned hall'],
+      ['Kunal Singhania', '9833445566', 'Other', 'Night Owl', defaultBranch, 'Inquired via landing page contact form'],
     ];
 
     const csvContent = '\uFEFF' + [headers.join(','), ...sampleRows.map((r) => r.map((c) => `"${c}"`).join(','))].join('\r\n');
@@ -57,13 +62,17 @@ export default function AdminMembersEnquiriesImportModal({
   };
 
   const parseCsvContent = (content: string) => {
-    const lines = content.split(/\r?\n/).filter((line) => line.trim().length > 0);
-    if (lines.length < 2) {
+    const parsedRecords = parseEnquiriesRfc4180Csv(content);
+    if (parsedRecords.length < 2) {
       toast.error('CSV file must contain a header row and at least one lead row.', { id: 'admin-enquiries-import-empty' });
       return;
     }
+    if (parsedRecords.length - 1 > 500) {
+      toast.error('CSV file exceeds the 500-row import limit. Split the file and retry.', { id: 'admin-enquiries-import-row-cap' });
+      return;
+    }
 
-    const headerCols = (lines[0] ?? '').split(',').map((h) => h.replace(/^["']|["']$/g, '').trim().toLowerCase());
+    const headerCols = (parsedRecords[0] ?? []).map((h) => h.trim().toLowerCase());
     const nameIdx = headerCols.findIndex((h) => h.includes('name'));
     const phoneIdx = headerCols.findIndex((h) => h.includes('phone') || h.includes('mobile') || h.includes('contact'));
     const sourceIdx = headerCols.findIndex((h) => h.includes('source') || h.includes('channel') || h.includes('campaign'));
@@ -72,28 +81,23 @@ export default function AdminMembersEnquiriesImportModal({
     const notesIdx = headerCols.findIndex((h) => h.includes('note') || h.includes('remark') || h.includes('comment'));
 
     const rows: ParsedEnquiryLead[] = [];
-    for (let i = 1; i < lines.length; i++) {
-      const line = (lines[i] ?? '').trim();
-      if (!line) continue;
-      const values: string[] = [];
-      let currentVal = '';
-      let inQuotes = false;
-      for (let c = 0; c < line.length; c++) {
-        const char = line[c];
-        if (char === '"') inQuotes = !inQuotes;
-        else if (char === ',' && !inQuotes) { values.push(currentVal.trim().replace(/^["']|["']$/g, '')); currentVal = ''; }
-        else currentVal += char;
-      }
-      values.push(currentVal.trim().replace(/^["']|["']$/g, ''));
-
-      const name = nameIdx >= 0 && values[nameIdx] ? values[nameIdx] : (values[0] || '');
-      const phone = phoneIdx >= 0 && values[phoneIdx] ? values[phoneIdx] : (values[1] || '');
-      const source = sourceIdx >= 0 && values[sourceIdx] ? values[sourceIdx] : '';
-      const shift = shiftIdx >= 0 && values[shiftIdx] ? values[shiftIdx] : '';
-      const preferredBranch = branchIdx >= 0 && values[branchIdx] ? values[branchIdx] : defaultBranch;
-      const notes = notesIdx >= 0 && values[notesIdx] ? values[notesIdx] : '';
-      const isValidName = name.length >= 2;
-      const isValidPhone = phone.replace(/\D/g, '').length >= 10;
+    for (let i = 1; i < parsedRecords.length; i++) {
+      const values = parsedRecords[i] ?? [];
+      const name = (nameIdx >= 0 ? values[nameIdx] : values[0]) ?? '';
+      const phone = (phoneIdx >= 0 ? values[phoneIdx] : values[1]) ?? '';
+      const source = (sourceIdx >= 0 ? values[sourceIdx] : '') ?? '';
+      const shift = (shiftIdx >= 0 ? values[shiftIdx] : '') ?? '';
+      const preferredBranch = (branchIdx >= 0 ? values[branchIdx] : '') || defaultBranch;
+      const notes = (notesIdx >= 0 ? values[notesIdx] : '') ?? '';
+      const phoneDigits = phone.replace(/\D/g, '');
+      const validationError =
+        name.length < 2 ? 'Missing lead name'
+        : name.length > 120 ? 'Name exceeds 120 chars'
+        : phone.length > 32 || phoneDigits.length < 10 || phoneDigits.length > 15 ? 'Invalid phone (10-15 digits)'
+        : source.length > 64 ? 'Source exceeds 64 chars'
+        : shift.length > 64 ? 'Shift exceeds 64 chars'
+        : notes.length > 2000 ? 'Notes exceed 2000 chars'
+        : undefined;
 
       rows.push({
         name,
@@ -102,14 +106,18 @@ export default function AdminMembersEnquiriesImportModal({
         shift,
         preferredBranch,
         notes,
-        isValid: isValidName && isValidPhone,
-        validationError: !isValidName ? 'Missing lead name' : !isValidPhone ? 'Invalid phone (min 10 digits)' : undefined,
+        isValid: !validationError,
+        validationError,
       });
     }
 
     setParsedRows(rows);
     const parsedValidCount = rows.filter((r) => r.isValid).length;
-    toast.success(`Parsed ${rows.length} leads (${parsedValidCount} valid leads ready).`, { id: 'admin-enquiries-import-parsed' });
+    if (parsedValidCount === 0) {
+      toast.error(`Parsed ${rows.length} rows, but 0 valid leads were found.`, { id: 'admin-enquiries-import-no-valid' });
+    } else {
+      toast.success(`Parsed ${rows.length} leads (${parsedValidCount} valid leads ready).`, { id: 'admin-enquiries-import-parsed' });
+    }
   };
 
   const readFile = (file: File) => {
@@ -127,23 +135,32 @@ export default function AdminMembersEnquiriesImportModal({
     reader.readAsText(file);
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const validateAndReadFile = (file: File, resetInput?: () => void) => {
     const lower = file.name.toLowerCase();
     const hasAllowedExt = lower.endsWith('.csv') || lower.endsWith('.txt');
-    const hasDangerousDoubleExt = /\.(php|phtml|exe|sh|bat|cmd|ps1|js|mjs|vbs|dll|scr)\./i.test(lower);
+    const hasDangerousDoubleExt = /\.(php|phtml|exe|sh|bat|cmd|ps1|js|mjs|vbs|dll|scr|svg|html|htm)\./i.test(lower);
     if (!hasAllowedExt || hasDangerousDoubleExt) {
-      e.target.value = '';
-      toast.error('Please upload a safe .csv or .txt file.', { id: 'admin-enquiries-import-bad-type' });
+      resetInput?.();
+      toast.error(tOr('IMPORT_BAD_TYPE', 'Please upload a safe .csv or .txt file.'), { id: 'admin-enquiries-import-bad-type' });
       return;
     }
     if (file.size === 0) {
-      e.target.value = '';
-      toast.error('Selected CSV file is empty (0 bytes).', { id: 'admin-enquiries-import-empty' });
+      resetInput?.();
+      toast.error(tOr('IMPORT_EMPTY_FILE', 'Selected CSV file is empty (0 bytes).'), { id: 'admin-enquiries-import-empty' });
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      resetInput?.();
+      toast.error(tOr('IMPORT_FILE_TOO_LARGE', 'CSV file exceeds the 2 MB limit.'), { id: 'admin-enquiries-import-too-large' });
       return;
     }
     readFile(file);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    validateAndReadFile(file, () => { e.target.value = ''; });
   };
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -151,11 +168,7 @@ export default function AdminMembersEnquiriesImportModal({
     setIsDragging(false);
     const file = e.dataTransfer.files?.[0];
     if (!file) return;
-    if (!file.name.endsWith('.csv') && !file.name.endsWith('.txt')) {
-      toast.error('Please upload a .csv file', { id: 'admin-enquiries-import-bad-type' });
-      return;
-    }
-    readFile(file);
+    validateAndReadFile(file);
   };
 
   const handleImportSubmit = () => {
@@ -172,9 +185,9 @@ export default function AdminMembersEnquiriesImportModal({
       shift: r.shift,
       status: 'New' as EnquiryStatus,
       addedDate: format(new Date(), 'yyyy-MM-dd'),
-      source: r.source || 'Facebook Ads',
-      notes: r.notes || 'Imported via CSV',
-      handledBy: 'Admin Operations',
+      source: r.source || 'Other',
+      notes: r.notes || '',
+      handledBy: '',
       preferredBranch: r.preferredBranch || defaultBranch,
       avatar: r.name.trim().slice(0, 2).toUpperCase() || 'EN',
       followUps: [],
@@ -196,14 +209,14 @@ export default function AdminMembersEnquiriesImportModal({
             </div>
             <div>
               <DialogTitle className="text-base sm:text-lg font-bold text-text-primary tracking-tight">
-                Import Leads & Enquiries (CSV)
+                {tOr('IMPORT_MODAL_TITLE', 'Import Leads & Enquiries (CSV)')}
               </DialogTitle>
               <p className="text-xs text-text-secondary">
-                Import campaigns from Facebook Ads, Google Ads, Walk-in registers, or Websites
+                {tOr('IMPORT_MODAL_SUBTITLE', 'Import campaigns from Facebook Ads, Google Ads, Walk-in registers, or Websites')}
               </p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors" title="Close modal" aria-label="Close import modal">
+          <button type="button" onClick={onClose} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors" title={tOr('DETAIL_CLOSE', 'Close modal')} aria-label={tOr('DETAIL_CLOSE_ARIA', 'Close import modal')}>
             <X size={16} aria-hidden="true" />
           </button>
         </div>
@@ -211,12 +224,12 @@ export default function AdminMembersEnquiriesImportModal({
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-warning bg-warning-bg p-4">
             <div className="space-y-0.5">
-              <span className="text-xs font-semibold text-warning-text">Supported Lead Sources</span>
-              <p className="text-xs text-text-primary">Facebook Ads, Instagram Ads, Google Search, Walk-in, Website, or JustDial.</p>
+              <span className="text-xs font-semibold text-warning-text">{tOr('IMPORT_SUPPORTED_TITLE', 'Supported Lead Sources')}</span>
+              <p className="text-xs text-text-primary">{tOr('IMPORT_SUPPORTED_DESC', 'Facebook Ads, Instagram Ads, Google Search, Walk-in, Website, or JustDial.')}</p>
             </div>
-            <button type="button" onClick={downloadSampleTemplate} className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-warning bg-card px-3.5 py-1.5 text-xs font-semibold text-warning-text hover:bg-surface-hover motion-safe:transition-colors shadow-card shrink-0">
+            <button type="button" onClick={downloadSampleTemplate} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-warning bg-card px-3.5 py-2 text-xs font-semibold text-warning-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card shrink-0">
               <Download size={14} aria-hidden="true" />
-              <span>Download Leads CSV Template</span>
+              <span>{tOr('IMPORT_DOWNLOAD_TEMPLATE', 'Download Leads CSV Template')}</span>
             </button>
           </div>
 
@@ -226,7 +239,7 @@ export default function AdminMembersEnquiriesImportModal({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className={`w-full rounded-2xl border-2 border-dashed p-8 text-center motion-safe:transition-colors ${
+                className={`min-h-11 w-full rounded-2xl border-2 border-dashed p-8 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
                   isDragging ? 'border-warning bg-warning-bg' : 'border-border bg-surface-highlight hover:border-border-focus hover:bg-surface-hover'
                 }`}
               >
@@ -235,8 +248,8 @@ export default function AdminMembersEnquiriesImportModal({
                     <Target size={28} aria-hidden="true" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-text-primary">Click or drag & drop Leads CSV file here</p>
-                    <p className="text-xs text-text-secondary mt-1">Accepts CSV files with student prospect names, mobile numbers, and lead channel</p>
+                    <p className="text-sm font-semibold text-text-primary">{tOr('IMPORT_DROP_TITLE', 'Click or drag & drop Leads CSV file here')}</p>
+                    <p className="text-xs text-text-secondary mt-1">{tOr('IMPORT_DROP_DESC', 'Accepts CSV files with student prospect names, mobile numbers, and lead channel')}</p>
                   </div>
                   <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs text-text-secondary">
                     <span>UTF-8 Comma-Separated (.csv)</span>
@@ -257,17 +270,17 @@ export default function AdminMembersEnquiriesImportModal({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-border bg-card px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card px-6 py-4">
           <div className="text-xs text-text-secondary">
-            {parsedRows.length > 0 && <span>Ready to inject <strong className="text-warning-text">{validCount}</strong> leads into the enquiry pipeline</span>}
+            {parsedRows.length > 0 && <span>{tOr('IMPORT_READY_SUMMARY', `Ready to inject ${validCount} leads into the enquiry pipeline`, { count: validCount })}</span>}
           </div>
           <div className="flex items-center gap-2.5">
-            <button type="button" onClick={onClose} className="inline-flex min-h-10 items-center justify-center rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors">
-              Cancel
+            <button type="button" onClick={onClose} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
+              {t('CANCEL')}
             </button>
-            <button type="button" onClick={handleImportSubmit} disabled={validCount === 0 || isProcessing} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+            <button type="button" onClick={handleImportSubmit} disabled={validCount === 0 || isProcessing} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
               <Target size={15} aria-hidden="true" />
-              <span>Import {validCount > 0 ? `${validCount} Leads` : 'Leads'}</span>
+              <span>{validCount > 0 ? tOr('IMPORT_BTN_COUNT', `Import ${validCount} Leads`, { count: validCount }) : tOr('IMPORT_BTN_EMPTY', 'Import Leads')}</span>
             </button>
           </div>
         </div>

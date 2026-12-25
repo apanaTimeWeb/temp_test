@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Query controller for accounting financial P&L reports with RAG projection (Rule 48, Rule 117).
-// FLOW: HTTP Request -> JwtAuthGuard -> RolesGuard -> AdminAccountingFinancialReportsQueryController -> Service
+// FLOW: HTTP Request -> JwtAuthGuard -> RolesGuard -> CoreFeatureEntitlementGuard -> CoreRateLimitTierGuard -> AdminAccountingFinancialReportsQueryController -> Service
 
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
@@ -8,6 +8,7 @@ import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
 import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
+import { CoreRateLimitTierGuard } from '@/core/http/guards/core-rate-limit-tier.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
@@ -20,9 +21,9 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminAccountingFinancialReportDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-domain/admin-accounting-financial-reports.domain.js';
 
 @ApiTags('Admin Accounting - Financial Reports')
-@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard, CoreRateLimitTierGuard)
 @RequireFeature('admin:accounting-financial-reports')
-@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
+@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER, AdminRole.OWNER, AdminRole.LIBRARY_ADMIN)
 @Controller('api/v1/admin/accounting/reports/financial')
 export class AdminAccountingFinancialReportsQueryController {
   constructor(private readonly service: AdminAccountingFinancialReportsService) {}
@@ -51,6 +52,6 @@ export class AdminAccountingFinancialReportsQueryController {
       query?.startDate,
       query?.endDate,
     );
-    return query?.format === 'rag' ? mapAdminAccountingFinancialReportsListToRag([res.data]) : res;
+    return query?.format === 'rag' ? mapAdminAccountingFinancialReportsListToRag(res) : res;
   }
 }

@@ -198,7 +198,7 @@ describe('ManagerAccountingExpenses behavioral unit suite', () => {
       query: async (sql: string, params: unknown[] = []) => {
         calls.push({ sql, params });
         if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
-        if (sql.includes('FROM public.admin_expense_categories')) return [{ ok: 1 }];
+        if (sql.includes('FROM public.admin_expense_categories')) return [{ id: CATEGORY_ID, name: 'Electricity' }];
         if (sql.includes('INSERT INTO public.admin_expenses')) return [mockExpenseRow()];
         return [];
       },
@@ -208,12 +208,16 @@ describe('ManagerAccountingExpenses behavioral unit suite', () => {
     const res = await controller.createExpense(
       LIB_ID,
       { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
-      { categoryId: CATEGORY_ID, categoryName: 'Electricity', description: 'Bill', amountMinor: 250000, mode: ManagerExpensePaymentMode.CASH, expenseDate: '2026-12-21' },
+      { categoryId: CATEGORY_ID, categoryName: 'Client Override', description: 'Bill', amountMinor: 250000, mode: ManagerExpensePaymentMode.CASH, expenseDate: '2026-12-21' },
     );
 
     assert.equal(res.data.amountMinor, 250000);
+    const catSql = calls.find((c) => c.sql.includes('FROM public.admin_expense_categories'));
+    assert.ok(catSql);
+    assert.match(catSql.sql, /COALESCE\(is_active, true\) = true/);
     const ins = calls.find((c) => c.sql.includes('INSERT INTO public.admin_expenses'));
     assert.ok(ins);
+    assert.equal(ins.params[5], 'Electricity');
     assert.match(ins.sql, /::public\.admin_expenses_mode_enum/);
     assert.match(ins.sql, /::public\.admin_expenses_status_enum/);
     assert.match(String(ins.params[12]), /^EXP-20261221-[0-9A-F]{6}$/);
@@ -253,5 +257,30 @@ describe('ManagerAccountingExpenses behavioral unit suite', () => {
 
     const svcDup = makeService({ query: async () => { throw { code: '23505' }; } } as unknown as EntityManager);
     await assert.rejects(() => svcDup.listExpenses(LIB_ID, {}), ManagerAccountingExpensesConflictException);
+
+    const dupVoucherEm = {
+      query: async (sql: string) => {
+        if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+        if (sql.includes('LOWER(BTRIM(voucher_no))')) return [{ ok: 1 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    await assert.rejects(
+      () => makeService(dupVoucherEm).createExpense(LIB_ID, { categoryName: 'Tea', description: 'Tea', amountMinor: 100, mode: ManagerExpensePaymentMode.CASH, voucherNo: 'EXP-DUP-001' }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerAccountingExpensesConflictException,
+    );
+
+    const blankVoucherCalls: Array<{ sql: string; params: unknown[] }> = [];
+    const blankEm = {
+      query: async (sql: string, params: unknown[] = []) => {
+        blankVoucherCalls.push({ sql, params });
+        if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+        if (sql.includes('INSERT INTO public.admin_expenses')) return [mockExpenseRow()];
+        return [];
+      },
+    } as unknown as EntityManager;
+    await makeService(blankEm).createExpense(LIB_ID, { categoryName: 'Tea', description: 'Tea', amountMinor: 100, mode: ManagerExpensePaymentMode.CASH, voucherNo: '   ', expenseDate: '2026-12-21' }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    const blankIns = blankVoucherCalls.find((c) => c.sql.includes('INSERT INTO public.admin_expenses'));
+    assert.match(String(blankIns?.params[12]), /^EXP-20261221-[0-9A-F]{6}$/);
   });
 });

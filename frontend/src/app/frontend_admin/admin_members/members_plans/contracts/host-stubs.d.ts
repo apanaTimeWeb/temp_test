@@ -56,15 +56,6 @@ declare module '@/lib/auth' {
   ): { role?: string; userId?: string; libraryId?: string; [key: string]: unknown } | null;
 }
 
-declare module '@/lib/browserStorage' {
-  export interface BrowserStorageReadResult {
-    available: boolean;
-    value: string | null;
-  }
-  export function readBrowserStorageItem(key: string): BrowserStorageReadResult;
-  export function writeBrowserStorageItem(key: string, value: string): boolean;
-}
-
 declare module '@/lib/display_value' {
   export function displayValue(value: unknown, fallback?: string): string;
 }

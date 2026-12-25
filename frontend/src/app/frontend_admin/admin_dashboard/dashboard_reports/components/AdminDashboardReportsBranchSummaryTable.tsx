@@ -43,6 +43,22 @@ export function AdminDashboardReportsBranchSummaryTable({
     setBranchPage(1);
   };
 
+  const getBranchProfit = (row: AdminDashboardReportsAnalyticsBranchSummary): number =>
+    row.revenueMinor - row.expenseMinor - (row.refundMinor ?? 0);
+
+  const profitRankMap = useMemo(() => {
+    const map = new Map<string, number>();
+    const ranked = [...branches].sort((a, b) => {
+      const diff = getBranchProfit(b) - getBranchProfit(a);
+      if (diff !== 0) return diff;
+      return a.branch.localeCompare(b.branch, locale, { numeric: true, sensitivity: 'base' });
+    });
+    ranked.forEach((row, idx) => {
+      map.set(row.branchId ?? row.branch, idx + 1);
+    });
+    return map;
+  }, [branches, locale]);
+
   const sortedBranches = useMemo(() => {
     return [...branches].sort((a, b) => {
       let diff = 0;
@@ -52,7 +68,7 @@ export function AdminDashboardReportsBranchSummaryTable({
       }
       if (sortField === 'revenueMinor') diff = a.revenueMinor - b.revenueMinor;
       else if (sortField === 'expenseMinor') diff = a.expenseMinor - b.expenseMinor;
-      else if (sortField === 'profit') diff = (a.revenueMinor - a.expenseMinor) - (b.revenueMinor - b.expenseMinor);
+      else if (sortField === 'profit') diff = getBranchProfit(a) - getBranchProfit(b);
       else if (sortField === 'students') diff = a.students - b.students;
       else if (sortField === 'occupancy') diff = a.occupancy - b.occupancy;
       return sortDirection === 'asc' ? diff : -diff;
@@ -103,34 +119,51 @@ export function AdminDashboardReportsBranchSummaryTable({
 
   return (
     <>
-      <div className="grid gap-3 md:hidden">
+      <div className="grid gap-3 md:hidden print:hidden">
         {paginatedBranches.map((row: AdminDashboardReportsAnalyticsBranchSummary, index: number) => {
-          const globalRank = (branchPage - 1) * ADMIN_DASHBOARD_REPORTS_BRANCH_PAGE_SIZE + index + 1;
-          const rowKey = row.branchId ?? `${row.branch}-${globalRank}`;
+          const displayIdx = (branchPage - 1) * ADMIN_DASHBOARD_REPORTS_BRANCH_PAGE_SIZE + index + 1;
+          const profitRank = profitRankMap.get(row.branchId ?? row.branch) ?? displayIdx;
+          const profit = getBranchProfit(row);
+          const clampedOccupancy = Math.min(100, Math.max(0, Math.round(row.occupancy)));
+          const rowKey = row.branchId ?? `${row.branch}-${displayIdx}`;
           return (
             <article key={`mobile-${rowKey}`} className="rounded-xl border border-border bg-surface-highlight p-4 shadow-card">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-bold text-text-primary break-words">{row.branch}</h3>
-                <span className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold border ${getRankBadgeClass(globalRank)}`}>
-                  {globalRank === 1 ? <Trophy size={12} strokeWidth={2} className="text-warning-text" aria-hidden="true" /> : null}
-                  #{globalRank}
+                <span className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold border ${getRankBadgeClass(profitRank)}`}>
+                  {profitRank === 1 ? <Trophy size={12} strokeWidth={2} className="text-warning-text" aria-hidden="true" /> : null}
+                  #{profitRank}
                 </span>
               </div>
               <dl className="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
                 <div><dt className="text-text-secondary font-medium">{t('TABLE_REVENUE')}</dt><dd className="font-semibold text-text-primary mt-0.5 tabular-nums">{adminDashboardReportsAnalyticsFormatCurrency(row.revenueMinor, currencyCode, locale)}</dd></div>
                 <div><dt className="text-text-secondary font-medium">{t('TABLE_EXPENSES')}</dt><dd className="font-semibold text-text-secondary mt-0.5 tabular-nums">{adminDashboardReportsAnalyticsFormatCurrency(row.expenseMinor, currencyCode, locale)}</dd></div>
-                <div><dt className="text-text-secondary font-medium">{t('TABLE_NET_PROFIT')}</dt><dd className={`font-bold mt-0.5 tabular-nums ${(row.revenueMinor - row.expenseMinor) >= 0 ? 'text-success-text' : 'text-danger-text'}`}>{adminDashboardReportsAnalyticsFormatCurrency(row.revenueMinor - row.expenseMinor, currencyCode, locale)}</dd></div>
+                <div><dt className="text-text-secondary font-medium">{t('TABLE_NET_PROFIT')}</dt><dd className={`font-bold mt-0.5 tabular-nums ${profit >= 0 ? 'text-success-text' : 'text-danger-text'}`}>{adminDashboardReportsAnalyticsFormatCurrency(profit, currencyCode, locale)}</dd></div>
                 <div><dt className="text-text-secondary font-medium">{t('TABLE_STUDENTS')}</dt><dd className="font-semibold text-text-primary mt-0.5 tabular-nums">{adminDashboardReportsAnalyticsFormatNumber(row.students, locale)}</dd></div>
-                <div className="sm:col-span-2"><dt className="text-text-secondary font-medium">{t('TABLE_OCCUPANCY')}</dt><dd className="font-bold text-info-text mt-0.5 tabular-nums">{adminDashboardReportsAnalyticsFormatNumber(row.occupancy, locale)}%</dd></div>
+                <div className="sm:col-span-2">
+                  <dt className="text-text-secondary font-medium">{t('TABLE_OCCUPANCY')}</dt>
+                  <dd className="mt-1 flex items-center gap-2">
+                    <progress
+                      value={clampedOccupancy}
+                      max={100}
+                      aria-label={t('OCCUPANCY_PROGRESS_ARIA', { name: row.branch, percent: clampedOccupancy })}
+                      className="block h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-card accent-primary"
+                    />
+                    <span className="font-bold text-info-text tabular-nums">{adminDashboardReportsAnalyticsFormatNumber(row.occupancy, locale)}%</span>
+                  </dd>
+                </div>
               </dl>
             </article>
           );
         })}
       </div>
 
-      <div className="w-full hidden overflow-x-auto md:block rounded-xl border border-border">
+      <div className="w-full hidden overflow-x-auto md:block print:block print:overflow-visible rounded-xl border border-border">
+        <p className="hidden print:block px-3 py-2 text-xs font-semibold text-text-primary border-b border-border">
+          {t('TABLE_BRANCH')} Summary ({currencyCode}) — {new Date().toLocaleDateString(locale)}
+        </p>
         <table className="w-full text-start text-sm">
-          <thead className="sticky top-0 z-10 bg-surface-highlight">
+          <thead className="sticky top-0 z-10 bg-surface-highlight print:static">
             <tr className="h-11 bg-surface-highlight uppercase text-xs text-text-secondary font-bold border-b border-border">
               {renderSortableHeader('branch', t('TABLE_BRANCH'))}
               {renderSortableHeader('revenueMinor', t('TABLE_REVENUE'))}
@@ -142,17 +175,18 @@ export function AdminDashboardReportsBranchSummaryTable({
           </thead>
           <tbody>
             {paginatedBranches.map((row: AdminDashboardReportsAnalyticsBranchSummary, index: number) => {
-              const profit = row.revenueMinor - row.expenseMinor;
-              const globalRank = (branchPage - 1) * ADMIN_DASHBOARD_REPORTS_BRANCH_PAGE_SIZE + index + 1;
+              const profit = getBranchProfit(row);
+              const displayIdx = (branchPage - 1) * ADMIN_DASHBOARD_REPORTS_BRANCH_PAGE_SIZE + index + 1;
+              const profitRank = profitRankMap.get(row.branchId ?? row.branch) ?? displayIdx;
               const clampedOccupancy = Math.min(100, Math.max(0, Math.round(row.occupancy)));
-              const rowKey = row.branchId ?? `${row.branch}-${globalRank}`;
+              const rowKey = row.branchId ?? `${row.branch}-${displayIdx}`;
               return (
                 <tr key={rowKey} className="h-12 border-b border-border text-text-primary hover:bg-surface-hover motion-safe:transition-colors">
                   <th scope="row" className="p-3 font-medium text-text-primary">
                     <div className="flex items-center gap-2.5">
-                      <span className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold border ${getRankBadgeClass(globalRank)}`}>
-                        {globalRank === 1 ? <Trophy size={12} strokeWidth={2} className="text-warning-text" aria-hidden="true" /> : null}
-                        #{globalRank}
+                      <span className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold border ${getRankBadgeClass(profitRank)}`}>
+                        {profitRank === 1 ? <Trophy size={12} strokeWidth={2} className="text-warning-text" aria-hidden="true" /> : null}
+                        #{profitRank}
                       </span>
                       <span className="font-bold text-text-primary break-words">{row.branch}</span>
                     </div>

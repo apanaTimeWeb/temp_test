@@ -198,25 +198,29 @@ export class AdminFinanceSecurityDepositsService {
         const memberId = dto.memberId.toLowerCase();
         const ok = await this.repository.memberExists(manager, validLibraryId, branchId, memberId);
         if (!ok) throw new AdminFinanceDepositsNotFoundException('Member not found in branch');
+        const overrideReason = dto.overrideReason?.trim() || null;
+        if (!overrideReason && (await this.repository.findActiveHeldDeposit(manager, validLibraryId, branchId, memberId))) {
+          throw new AdminFinanceDepositsConflictException('An active held security deposit already exists for this member in this branch');
+        }
+        const actorRows = (await manager.query(
+          `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), ''), 'Administrator') AS display_name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+          [actorId],
+        )) as Array<{ display_name?: string }>;
+        const collectedByName = String(actorRows[0]?.display_name ?? '').trim() || 'Administrator';
         const created = await this.repository.createDeposit(manager, {
           libraryId: validLibraryId,
           branchId,
           memberId,
           depositAmountMinor: dto.depositAmountMinor,
           currency: dto.currency ?? ADMIN_FINANCE_SECURITY_DEPOSITS_DEFAULT_CURRENCY,
-          collectedBy: actorId,
+          collectedBy: collectedByName,
           collectedDate,
           seatCode: dto.seatCode?.trim() ?? null,
+          overrideReason,
         });
         await this.emitAuditAndOutbox(manager, {
-          libraryId: validLibraryId,
-          actorId,
-          actorRole,
-          eventType: ADMIN_FINANCE_SECURITY_DEPOSITS_EVENTS.CREATED,
-          resourceId: created.id,
-          requestId,
-          oldValue: null,
-          newValue: { status: created.status, depositAmountMinor: created.depositAmountMinor, currency: created.currency },
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_FINANCE_SECURITY_DEPOSITS_EVENTS.CREATED, resourceId: created.id, requestId, oldValue: null,
+          newValue: { status: created.status, depositAmountMinor: created.depositAmountMinor, currency: created.currency, ...(overrideReason ? { overrideReason } : {}) },
           payload: { libraryId: validLibraryId, branchId: created.branchId, memberId: created.memberId, status: created.status, depositAmountMinor: created.depositAmountMinor, currency: created.currency },
         });
         return { success: true, message: ADMIN_FINANCE_SECURITY_DEPOSITS_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
@@ -243,7 +247,7 @@ export class AdminFinanceSecurityDepositsService {
     const dto = this.validateDto(AdminFinanceSecurityDepositSettleDto, rawInput);
     const resolvedStatus = dto.status ?? dto.action;
     if (!resolvedStatus) throw new AdminFinanceDepositsValidationException('status or action is required');
-    const deductionAmountMinor = dto.deductionAmountMinor ?? dto.deductedAmountMinor ?? 0;
+    const requestedDeduction = dto.deductionAmountMinor ?? dto.deductedAmountMinor;
     const refundedDate = resolvedStatus === 'HELD' ? null : (this.assertCalendarDate(dto.refundedDate, 'refundedDate') ?? null);
     const requestId = randomUUID();
     const ds = this.assertDb();
@@ -254,27 +258,25 @@ export class AdminFinanceSecurityDepositsService {
         if ((ADMIN_FINANCE_DEPOSIT_FINAL_STATUSES as readonly string[]).includes(existing.status)) {
           throw new AdminFinanceDepositsConflictException('Security deposit has already been settled');
         }
+        const deductionAmountMinor = requestedDeduction !== undefined ? requestedDeduction : Number(existing.deduction_amount_minor ?? 0);
         if (BigInt(deductionAmountMinor) > BigInt(existing.deposit_amount_minor)) {
           throw new AdminFinanceDepositsValidationException('deductionAmountMinor must not exceed depositAmountMinor');
         }
+        const incomingReason = dto.deductionReason?.trim();
+        const deductionReason = incomingReason && incomingReason.length > 0 ? incomingReason : null;
+        const refundMode = resolvedStatus === 'REFUNDED' ? (dto.refundMode ?? 'CASH') : null;
+        const transactionRef = resolvedStatus === 'REFUNDED' ? (dto.transactionRef?.trim() || null) : null;
         const updated = await this.repository.settleDeposit(
-          manager,
-          validLibraryId,
-          validId,
-          { status: resolvedStatus, deductionAmountMinor, deductionReason: dto.deductionReason?.trim() ?? null, refundedDate },
+          manager, validLibraryId, validId,
+          { status: resolvedStatus, deductionAmountMinor, deductionReason, refundedDate, refundMode, transactionRef },
           validBranchId,
         );
         if (!updated) throw new AdminFinanceDepositsConflictException('Security deposit could not be settled');
         await this.emitAuditAndOutbox(manager, {
-          libraryId: validLibraryId,
-          actorId,
-          actorRole,
-          eventType: ADMIN_FINANCE_SECURITY_DEPOSITS_EVENTS.SETTLED,
-          resourceId: updated.id,
-          requestId,
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_FINANCE_SECURITY_DEPOSITS_EVENTS.SETTLED, resourceId: updated.id, requestId,
           oldValue: { status: existing.status, deductionAmountMinor: String(existing.deduction_amount_minor) },
-          newValue: { status: updated.status, deductionAmountMinor: updated.deductionAmountMinor, refundedDate: updated.refundedDate },
-          payload: { libraryId: validLibraryId, branchId: updated.branchId, memberId: updated.memberId, previousStatus: existing.status, status: updated.status, depositAmountMinor: updated.depositAmountMinor, deductionAmountMinor: updated.deductionAmountMinor, currency: updated.currency },
+          newValue: { status: updated.status, deductionAmountMinor: updated.deductionAmountMinor, refundedDate: updated.refundedDate, refundMode, transactionRef },
+          payload: { libraryId: validLibraryId, branchId: updated.branchId, memberId: updated.memberId, previousStatus: existing.status, status: updated.status, depositAmountMinor: updated.depositAmountMinor, deductionAmountMinor: updated.deductionAmountMinor, currency: updated.currency, refundMode, transactionRef },
         });
         return { success: true, message: ADMIN_FINANCE_SECURITY_DEPOSITS_MESSAGES.SETTLED, data: updated, requestId, statusCode: HttpStatus.OK };
       });

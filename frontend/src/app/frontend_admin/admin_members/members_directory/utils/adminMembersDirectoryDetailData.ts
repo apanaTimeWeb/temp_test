@@ -11,6 +11,22 @@ export interface MemberPaymentRecord {
   isWaiver: boolean;
   category: string;
   reason: string;
+  planName?: string | null;
+  shiftName?: string | null;
+  periodStart?: string | null;
+  periodEnd?: string | null;
+}
+
+export function formatHistoricalPaymentPeriod(
+  periodStart?: string | null,
+  periodEnd?: string | null,
+): string {
+  const start = typeof periodStart === 'string' && periodStart.trim().length > 0 ? periodStart.trim() : null;
+  const end = typeof periodEnd === 'string' && periodEnd.trim().length > 0 ? periodEnd.trim() : null;
+  if (start && end) return `${start} – ${end}`;
+  if (start) return `${start} – —`;
+  if (end) return `— – ${end}`;
+  return '—';
 }
 
 export interface WaiverSlipPreview {

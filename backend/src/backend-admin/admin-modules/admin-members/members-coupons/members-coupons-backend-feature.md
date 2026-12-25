@@ -14,7 +14,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 1. Scope and Non-Scope
 - **In-Scope**: 4 HTTP route(s), 1 service file(s), 3 repository file(s), 1 entity file(s) under `admin-members/members-coupons`.
-- **Non-Scope / Delegated**: JWT verification (`JwtAuthGuard`), role gating (`RolesGuard`), durable idempotency interceptor (`AdminCoreIdempotencyInterceptor`), and response envelope are `admin-core` / host concerns. Sibling sub-modules are never imported (Rule 0A.2).
+- **Non-Scope / Delegated**: JWT verification (`JwtAuthGuard`), role gating (`RolesGuard`), feature entitlement gating (`CoreFeatureEntitlementGuard` + `@RequireFeature('admin:members-coupons')`), durable idempotency interceptor (`IdempotencyInterceptor`), and response envelope (`ApiSuccess`) are `admin-core` / host concerns. Sibling sub-modules are never imported (Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
 | File | Role |
@@ -38,10 +38,10 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 3. Controller & Endpoint Inventory
 | Controller | Method | Path | Handler | Guards / Roles |
 |---|---|---|---|---|
-| `admin-members-coupons-command.controller` | POST | `/api/v1/admin/members/coupons` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-members-coupons-command.controller` | PATCH | `/api/v1/admin/members/coupons/:id` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-members-coupons-command.controller` | DELETE | `/api/v1/admin/members/coupons/:id` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-members-coupons-query.controller` | GET | `/api/v1/admin/members/coupons` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-members-coupons-command.controller` | POST | `/api/v1/admin/members/coupons` | `HttpCode` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-members-coupons-command.controller` | PATCH | `/api/v1/admin/members/coupons/:id` | `HttpCode` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-members-coupons-command.controller` | DELETE | `/api/v1/admin/members/coupons/:id` | `HttpCode` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-members-coupons-query.controller` | GET | `/api/v1/admin/members/coupons` | `HttpCode` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`ADMIN, LIBRARY_OWNER`) |
 
 ## 4. Frozen API Contract
 - Full request/response contract maintained in `members-coupons-backend-contract.md`.

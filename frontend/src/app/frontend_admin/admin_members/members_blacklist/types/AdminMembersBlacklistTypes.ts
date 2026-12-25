@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 export type AdminMembersBlacklistScenario = 'ACTIVE' | 'EMPTY' | 'SERVER_500' | 'TIMEOUT' | 'UNAUTHORIZED';
 
-export type AdminBlacklistStatus = typeof ADMIN_BLACKLIST_STATUS_VALUES[number] | 'Pardoned';
+export type AdminBlacklistStatus = typeof ADMIN_BLACKLIST_STATUS_VALUES[number] | 'Pardoned' | 'Expired';
 
 export type DisciplinaryCategory =
   | 'THEFT_STOLEN_PROPERTY'

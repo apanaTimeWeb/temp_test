@@ -13,20 +13,18 @@ export const REFERRAL_SELECT_SQL = `
   r.referred_member_names, r.bonus_earned_minor::text,
   r.redeemed_minor::text, r.balance_minor::text, r.currency, r.created_at::text,
   (SELECT v.mode::text FROM public.admin_referral_payout_vouchers v
-    WHERE v.library_id = r.library_id AND v.branch_id = r.branch_id
-      AND v.referral_id = r.id AND v.deleted_at IS NULL
+    WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL
     ORDER BY v.created_at DESC, v.id DESC LIMIT 1) AS latest_mode,
   (SELECT v.notes FROM public.admin_referral_payout_vouchers v
-    WHERE v.library_id = r.library_id AND v.branch_id = r.branch_id
-      AND v.referral_id = r.id AND v.deleted_at IS NULL
+    WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL
     ORDER BY v.created_at DESC, v.id DESC LIMIT 1) AS latest_notes
 `;
 
 export const REFERRAL_JOIN_SQL = `
   FROM public.admin_referrals r
-  JOIN public.admin_members m
+  LEFT JOIN public.admin_members m
     ON m.id = r.referrer_member_id AND m.library_id = r.library_id
-   AND m.branch_id = r.branch_id AND m.deleted_at IS NULL
+   AND m.deleted_at IS NULL
 `;
 
 function toUuidOrNull(value: string | undefined): string | null {

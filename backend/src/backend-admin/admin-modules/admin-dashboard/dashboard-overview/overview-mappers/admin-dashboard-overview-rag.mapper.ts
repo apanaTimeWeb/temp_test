@@ -27,6 +27,12 @@ const PII_KEYS = new Set([
   'address',
   'bankAccount',
   'upiId',
+  'libraryId',
+  'library_id',
+  'branchId',
+  'branch_id',
+  'tenantId',
+  'tenant_id',
   'cardNumber',
 ]);
 

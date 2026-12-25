@@ -39,13 +39,13 @@ export class AdminCommunicationWhatsappLogCreateDto {
   @IsIn(ADMIN_WA_DELIVERY_STATUS_VALUES)
   status?: AdminWhatsappDeliveryStatusType;
 
-  @ApiPropertyOptional({ example: 'fee_reminder', maxLength: 32 })
+  @ApiPropertyOptional({ example: 'fee_reminder', description: 'Case-insensitive message type filter (e.g., fee_reminder, TEST_TEMPLATE)', maxLength: 32 })
   @IsOptional()
   @IsString()
   @MaxLength(32)
   messageType?: string;
 
-  @ApiPropertyOptional({ example: 'auto_api_single', maxLength: 32 })
+  @ApiPropertyOptional({ example: 'auto_api_single', description: 'Case-insensitive dispatch mode (e.g., AUTO_API_SINGLE, MANUAL_FREE_WEB)', maxLength: 32 })
   @IsOptional()
   @IsString()
   @MaxLength(32)
@@ -93,13 +93,13 @@ export class AdminCommunicationWhatsappLogsListQueryDto extends PaginationQueryD
   @IsIn(ADMIN_WA_DELIVERY_STATUS_VALUES)
   status?: AdminWhatsappDeliveryStatusType;
 
-  @ApiPropertyOptional({ example: 'fee_reminder', maxLength: 32 })
+  @ApiPropertyOptional({ example: 'fee_reminder', description: 'Case-insensitive message type filter (e.g., fee_reminder, TEST_TEMPLATE)', maxLength: 32 })
   @IsOptional()
   @IsString()
   @MaxLength(32)
   messageType?: string;
 
-  @ApiPropertyOptional({ example: 'auto_api_single', maxLength: 32 })
+  @ApiPropertyOptional({ example: 'auto_api_single', description: 'Case-insensitive dispatch mode (e.g., AUTO_API_SINGLE, MANUAL_FREE_WEB)', maxLength: 32 })
   @IsOptional()
   @IsString()
   @MaxLength(32)

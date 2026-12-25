@@ -1,6 +1,9 @@
 import type { AdminAccountingExpense } from '@/app/frontend_admin/admin_accounting/accounts_expenses/schemas/AdminAccountsExpensesSchemas';
 import { escapeExpenseHtml } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/adminAccountsExpensesFilter';
-import { formatAdminAccountingCurrency } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/AdminAccountsExpensesFormatCurrency';
+import {
+  formatAdminAccountingCurrency,
+  resolveSafeExpenseCurrency,
+} from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/AdminAccountsExpensesFormatCurrency';
 
 const VOUCHER_STYLE = `
   @page { size: A5 landscape; margin: 10mm; }
@@ -25,7 +28,11 @@ export function buildExpenseVoucherPrintHtml(
   vendor: string,
   claimant: string,
   isApproved: boolean,
+  locale = 'en-IN',
 ): string {
+  const currency = resolveSafeExpenseCurrency(expense.currency);
+  const resolvedLocale = locale === 'en' ? 'en-IN' : locale === 'hi' ? 'hi-IN' : locale;
+  const formattedAmount = formatAdminAccountingCurrency(expense.amount, resolvedLocale, currency);
   return `
     <!DOCTYPE html><html><head><title>Operational Expense Voucher - ${escapeExpenseHtml(voucherNo)}</title><style>${VOUCHER_STYLE}</style></head>
       <body>
@@ -53,19 +60,19 @@ export function buildExpenseVoucherPrintHtml(
             <div>Branch: <strong>${escapeExpenseHtml(expense.branchName ?? '—')}</strong></div>
           </div>
         </div>
-        <table><thead><tr><th>Expense Item / Purpose</th><th>Category</th><th style="text-align: right;">Amount (INR)</th></tr></thead>
+        <table><thead><tr><th>Expense Item / Purpose</th><th>Category</th><th style="text-align: right;">Amount (${escapeExpenseHtml(currency)})</th></tr></thead>
           <tbody><tr>
             <td><strong>${escapeExpenseHtml(expense.description)}</strong>${expense.notes ? `<div style="font-size: 10px; color: #64748b; margin-top: 2px;">${escapeExpenseHtml(expense.notes)}</div>` : ''}${expense.rejectionReason ? `<div style="font-size: 10px; color: #dc2626; margin-top: 2px;">Rejection Audit: ${escapeExpenseHtml(expense.rejectionReason)}</div>` : ''}</td>
             <td>${escapeExpenseHtml(expense.category)}</td>
-            <td style="text-align: right; font-weight: bold;">${escapeExpenseHtml(formatAdminAccountingCurrency(expense.amount, 'en'))}</td>
+            <td style="text-align: right; font-weight: bold;">${escapeExpenseHtml(formattedAmount)}</td>
           </tr></tbody>
         </table>
-        <div class="net-box"><div style="font-size: 11px; color: #9f1239; font-weight: bold;">TOTAL DISBURSED / AUTHORIZED AMOUNT</div><div style="font-size: 20px; font-weight: 800; color: #be123c;">${escapeExpenseHtml(formatAdminAccountingCurrency(expense.amount, 'en'))}</div></div>
+        <div class="net-box"><div style="font-size: 11px; color: #9f1239; font-weight: bold;">TOTAL DISBURSED / AUTHORIZED AMOUNT (${escapeExpenseHtml(currency)})</div><div style="font-size: 20px; font-weight: 800; color: #be123c;">${escapeExpenseHtml(formattedAmount)}</div></div>
         <div class="grid" style="margin-top: 20px;">
           <div class="seal-box"><div style="height: 30px;"></div><div>Prepared & Claimed By</div><div style="font-weight: bold; color: #1e293b;">${escapeExpenseHtml(claimant)}</div></div>
           <div class="seal-box"><div style="height: 30px;"></div><div>Authorized / Approved By</div><div style="font-weight: bold; color: #1e293b;">${escapeExpenseHtml(expense.approvedBy ?? '—')}</div></div>
         </div>
-        <div class="footer" style="margin-top: 15px;"><span>System Generated Financial Voucher · Valid with official signature</span><span>Printed on: ${escapeExpenseHtml(new Date().toLocaleString('en-IN'))}</span></div>
+        <div class="footer" style="margin-top: 15px;"><span>System Generated Financial Voucher · Valid with official signature</span><span>Printed on: ${escapeExpenseHtml(new Date().toLocaleString(resolvedLocale))}</span></div>
       </body></html>
   `;
 }

@@ -9,8 +9,12 @@ import {
   ADMIN_COMMUNICATION_NOTICES_EVENTS,
   ADMIN_COMMUNICATION_NOTICES_MESSAGES,
 } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-constants/admin-communication-notices.constants.js';
+import { assertRegisteredEvent, isResourceChangeEvent } from '@/core/event-registry.constants.js';
 import {
+  AdminCommunicationNoticesConflictException,
+  AdminCommunicationNoticesForbiddenException,
   AdminCommunicationNoticesNotFoundException,
+  AdminCommunicationNoticesTooManyRequestsException,
   AdminCommunicationNoticesTransactionFailedException,
   AdminCommunicationNoticesUnauthorizedException,
   AdminCommunicationNoticesValidationException,
@@ -22,6 +26,7 @@ import {
 } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-mappers/admin-communication-notices.mapper.js';
 import { mapAdminCommunicationNoticesListToRag } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-mappers/admin-communication-notices-rag.mapper.js';
 import { AdminCommunicationNoticesRepository } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-repositories/admin-communication-notices.repository.js';
+import { AdminCommunicationNoticesCommandController } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-controllers/admin-communication-notices-command.controller.js';
 import { AdminCommunicationNoticesService } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-services/admin-communication-notices.service.js';
 import { ADMINCOMMUNICATIONNOTICES_8_STATES } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-tests/fixtures/admin-communication-notices-8states.fixture.js';
 import { createAdminCommunicationNoticesHarness } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-tests/harness/admin-communication-notices.harness.js';
@@ -91,7 +96,31 @@ describe('AdminCommunicationNotices unit suite', () => {
     assert.ok(calls[0]?.sql.includes('$4::text'));
     assert.equal(calls[0]?.sql.includes("'Asia/Kolkata'"), false);
     assert.ok(calls[1]?.sql.includes("ESCAPE '\\'"));
-    assert.ok(calls[1]?.sql.includes('ORDER BY n.created_at DESC, n.id DESC'));
+    assert.ok(calls[1]?.sql.includes('ORDER BY n.is_pinned DESC, n.created_at DESC, n.id DESC'));
+    assert.ok(calls[1]?.sql.includes('public.admin_notice_reads'));
+    assert.ok(calls[1]?.sql.includes("THEN 'ACTIVE' ELSE 'EXPIRED' END AS status"));
+    assert.equal(calls[1]?.sql.includes("'Asia/Kolkata'"), false);
+  });
+
+  it('maps optional server-computed status ACTIVE/EXPIRED from list query without breaking missing status', async () => {
+    const queries: Array<{ sql: string; params?: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params?: unknown[]) => {
+        queries.push({ sql, params });
+        if (sql.includes('SELECT COUNT(*)::int AS total')) return [{ total: 2 }];
+        return [
+          makeRow({ id: NOTICE_ID, status: 'ACTIVE' }),
+          makeRow({ id: ACTOR_ID, status: 'EXPIRED' }),
+        ];
+      },
+    } as unknown as EntityManager;
+    const service = new AdminCommunicationNoticesService({ isInitialized: true, manager } as unknown as DataSource, new AdminCommunicationNoticesRepository());
+
+    const res = await service.listNotices(LIBRARY_ID);
+    assert.equal(res.data[0]?.status, 'ACTIVE');
+    assert.equal(res.data[1]?.status, 'EXPIRED');
+    assert.equal(queries[1]?.params?.[1], 'Asia/Kolkata');
+    assert.ok(queries[1]?.sql.includes("THEN 'ACTIVE' ELSE 'EXPIRED' END AS status"));
   });
 
   it('validates actor, calendar date, channel allowlist, and empty update patch', async () => {
@@ -122,6 +151,7 @@ describe('AdminCommunicationNotices unit suite', () => {
     const manager = {
       query: async (sql: string, params?: unknown[]) => {
         calls.push({ sql, params });
+        if (sql.includes('AS business_date')) return [{ business_date: '2026-12-25' }];
         if (sql.includes('INSERT INTO public.admin_notices')) return [makeRow()];
         if (sql.includes('FOR UPDATE OF n')) return [makeRow()];
         if (sql.includes('SET branch_id = COALESCE')) return [makeRow({ title: 'Updated Closure' })];
@@ -170,5 +200,233 @@ describe('AdminCommunicationNotices unit suite', () => {
       () => new AdminCommunicationNoticesService(failDs, new AdminCommunicationNoticesRepository()).listNotices(LIBRARY_ID),
       (e: unknown) => e instanceof AdminCommunicationNoticesTransactionFailedException && !e.message.includes('raw sql'),
     );
+
+    const guardDs = {
+      isInitialized: true,
+      manager: {
+        query: async (sql: string) => {
+          if (sql.includes('AS business_date')) return [{ business_date: '2026-12-25' }];
+          if (sql.includes('FOR UPDATE OF n')) return [makeRow({ superadmin_notice_id: ACTOR_ID, valid_till: '2026-12-31' })];
+          return [];
+        },
+      },
+      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(guardDs.manager),
+    } as unknown as DataSource;
+    const guardService = new AdminCommunicationNoticesService(guardDs, new AdminCommunicationNoticesRepository());
+    await assert.rejects(
+      () => guardService.createNotice(LIBRARY_ID, { branchId: BRANCH_ID, superadminNoticeId: ACTOR_ID, title: 'Spoof', message: 'Body', validTill: '2026-12-31' }, ACTOR),
+      (e: unknown) => e instanceof AdminCommunicationNoticesValidationException,
+    );
+    await assert.rejects(
+      () => guardService.createNotice(LIBRARY_ID, { branchId: BRANCH_ID, title: 'Old', message: 'Body', validTill: '2020-01-01' }, ACTOR),
+      (e: unknown) => e instanceof AdminCommunicationNoticesValidationException,
+    );
+    await assert.rejects(
+      () => guardService.updateNotice(LIBRARY_ID, NOTICE_ID, { title: 'Tamper' }, undefined, ACTOR),
+      (e: unknown) => e instanceof AdminCommunicationNoticesForbiddenException,
+    );
+    await assert.rejects(
+      () => guardService.deleteNotice(LIBRARY_ID, NOTICE_ID, undefined, ACTOR),
+      (e: unknown) => e instanceof AdminCommunicationNoticesForbiddenException,
+    );
+
+    const expiredDs = {
+      isInitialized: true,
+      manager: {
+        query: async (sql: string) => {
+          if (sql.includes('AS business_date')) return [{ business_date: '2026-12-25' }];
+          if (sql.includes('FOR UPDATE OF n')) return [makeRow({ valid_till: '2020-01-01' })];
+          return [];
+        },
+      },
+      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(expiredDs.manager),
+    } as unknown as DataSource;
+    await assert.rejects(
+      () => new AdminCommunicationNoticesService(expiredDs, new AdminCommunicationNoticesRepository()).broadcastNotice(LIBRARY_ID, NOTICE_ID, undefined, ACTOR),
+      (e: unknown) => e instanceof AdminCommunicationNoticesConflictException,
+    );
+  });
+
+  it('supports AD-U31-B03 ALL_BRANCHES network-wide notices with RBAC block and AD-U31-B15 full audit snapshots', async () => {
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params?: unknown[]) => {
+        calls.push({ sql, params });
+        if (sql.includes('AS business_date')) return [{ business_date: '2026-12-25' }];
+        if (sql.includes('INSERT INTO public.admin_notices')) return [makeRow({ branch_id: null, branch_name: 'All Branches', message: 'Closed across all centers', created_by_id: ACTOR_ID, created_by_name: 'ADMIN' })];
+        if (sql.includes('FOR UPDATE OF n')) return [makeRow({ branch_id: null, branch_name: 'All Branches' })];
+        if (sql.includes('RETURNING id::text AS id')) return [{ id: NOTICE_ID, branch_id: null, title: 'Network Holiday', channels: ['IN_APP'], updated_at: '2026-06-01T11:00:00.000Z' }];
+        if (sql.includes('INNER JOIN public.branches b')) return [{ total: 120 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(manager) } as unknown as DataSource;
+    const service = new AdminCommunicationNoticesService(ds, new AdminCommunicationNoticesRepository());
+
+    await assert.rejects(
+      () => service.createNotice(LIBRARY_ID, { audienceScope: 'ALL_BRANCHES', title: 'Global', message: 'All', validTill: '2026-12-31' }, { ...ACTOR, scopedBranchId: BRANCH_ID }),
+      AdminCommunicationNoticesForbiddenException,
+    );
+
+    const created = await service.createNotice(LIBRARY_ID, { audienceScope: 'ALL_BRANCHES', title: 'Network Holiday', message: 'Closed across all centers', validTill: '2026-12-31', channels: ['IN_APP'] }, ACTOR);
+    assert.equal(created.data.branchId, null);
+    assert.equal(created.data.audienceScope, 'ALL_BRANCHES');
+    assert.equal(created.data.createdById, ACTOR_ID);
+
+    const auditInsert = calls.find((c) => c.sql.includes('INSERT INTO public.audit_logs'));
+    const newVal = JSON.parse(String(auditInsert?.params?.[8] ?? '{}')) as Record<string, unknown>;
+    assert.equal(newVal.branchId, null);
+    assert.equal(newVal.message, 'Closed across all centers');
+    assert.equal(newVal.createdById, ACTOR_ID);
+
+    const broadcast = await service.broadcastNotice(LIBRARY_ID, NOTICE_ID, undefined, ACTOR);
+    assert.equal(broadcast.data.recipientCount, 120);
+  });
+
+  it('enforces 60s server-side broadcast cooldown (429) and serves GET /:id single-notice detail with ALL_BRANCHES visibility (AD-U31-B12, AD-U31-B21)', async () => {
+    let elapsed = 12;
+    const sqls: string[] = [];
+    const manager = {
+      query: async (sql: string) => {
+        sqls.push(sql);
+        if (sql.includes('AS business_date')) return [{ business_date: '2026-12-25' }];
+        if (sql.includes('FOR UPDATE OF n')) return [makeRow({ valid_till: '2026-12-31' })];
+        if (sql.includes('AS elapsed_seconds')) return [{ elapsed_seconds: elapsed }];
+        if (sql.includes('RETURNING id::text AS id')) return [{ id: NOTICE_ID, branch_id: BRANCH_ID, title: 'Alert', channels: ['WHATSAPP'], updated_at: '2026-12-25T10:00:00.000Z' }];
+        if (sql.includes('FROM public.admin_members')) return [{ total: 5 }];
+        if (sql.includes('FROM public.admin_notices n') && sql.includes('LIMIT 1')) return [makeRow({ branch_id: null, branch_name: 'All Branches', status: 'ACTIVE' })];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(manager) } as unknown as DataSource;
+    const service = new AdminCommunicationNoticesService(ds, new AdminCommunicationNoticesRepository());
+
+    await assert.rejects(
+      () => service.broadcastNotice(LIBRARY_ID, NOTICE_ID, BRANCH_ID, ACTOR),
+      AdminCommunicationNoticesTooManyRequestsException,
+    );
+
+    elapsed = 65;
+    const ok = await service.broadcastNotice(LIBRARY_ID, NOTICE_ID, BRANCH_ID, ACTOR);
+    assert.equal(ok.data.recipientCount, 5);
+
+    const detail = await service.getNoticeById(LIBRARY_ID, NOTICE_ID, BRANCH_ID);
+    assert.equal(detail.message, ADMIN_COMMUNICATION_NOTICES_MESSAGES.RETRIEVED);
+    assert.equal(detail.data.audienceScope, 'ALL_BRANCHES');
+    assert.ok(sqls.some((s) => s.includes('OR n.branch_id IS NULL')));
+
+    await assert.rejects(() => service.getNoticeById(LIBRARY_ID, 'bad-uuid', BRANCH_ID), AdminCommunicationNoticesValidationException);
+    const missingDs = { isInitialized: true, manager: { query: async () => [] } } as unknown as DataSource;
+    await assert.rejects(() => new AdminCommunicationNoticesService(missingDs, new AdminCommunicationNoticesRepository()).getNoticeById(LIBRARY_ID, NOTICE_ID, BRANCH_ID), AdminCommunicationNoticesNotFoundException);
+  });
+
+  it('Admin notice CRUD events are registered in ADMIN_DOMAIN_EVENT_TYPES (never poisoned by resource-change handler)', () => {
+    for (const evt of [
+      ADMIN_COMMUNICATION_NOTICES_EVENTS.CREATED,
+      ADMIN_COMMUNICATION_NOTICES_EVENTS.UPDATED,
+      ADMIN_COMMUNICATION_NOTICES_EVENTS.DELETED,
+    ]) {
+      assert.doesNotThrow(() => assertRegisteredEvent(evt, 1));
+      assert.equal(isResourceChangeEvent(evt), false);
+    }
+  });
+
+  it('skips redundant branchBelongsToLibrary query on PATCH when branch is unchanged, while enforcing 403/404 on branch change (AD-U31-B25)', async () => {
+    const OTHER_BRANCH_ID = '55555555-5555-4555-8555-555555555555';
+    const sqls: string[] = [];
+    const manager = {
+      query: async (sql: string) => {
+        sqls.push(sql);
+        if (sql.includes('FOR UPDATE OF n')) return [makeRow({ branch_id: BRANCH_ID })];
+        if (sql.includes('SELECT 1 AS ok FROM public.branches')) return [];
+        if (sql.includes('UPDATE public.admin_notices')) return [makeRow({ title: 'Title Only Fix' })];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(manager) } as unknown as DataSource;
+    const service = new AdminCommunicationNoticesService(ds, new AdminCommunicationNoticesRepository());
+    const controller = new AdminCommunicationNoticesCommandController(service);
+    const branchCtx = { libraryId: LIBRARY_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['ADMIN'] };
+
+    // Branch-scoped text-only PATCH must NOT trigger SELECT 1 AS ok FROM public.branches lookup
+    const textOnly = await controller.updateNotice(LIBRARY_ID, branchCtx, NOTICE_ID, { title: 'Title Only Fix' });
+    assert.equal(textOnly.data.title, 'Title Only Fix');
+    assert.equal(sqls.some((s) => s.includes('SELECT 1 AS ok FROM public.branches')), false);
+
+    // Explicit unchanged branchId also skips redundant branch ownership lookup
+    await service.updateNotice(LIBRARY_ID, NOTICE_ID, { branchId: BRANCH_ID, title: 'Same Branch' }, BRANCH_ID, ACTOR);
+    assert.equal(sqls.some((s) => s.includes('SELECT 1 AS ok FROM public.branches')), false);
+
+    // Branch-scoped user attempting to move notice to another branch still fails 403
+    assert.throws(
+      () => controller.updateNotice(LIBRARY_ID, branchCtx, NOTICE_ID, { branchId: OTHER_BRANCH_ID, title: 'Move' }),
+      (e: unknown) => typeof e === 'object' && e !== null && 'status' in e && (e as { status: number }).status === 403,
+    );
+
+    // Library-wide user moving notice to nonexistent/foreign branch still validates and returns 404
+    await assert.rejects(
+      () => service.updateNotice(LIBRARY_ID, NOTICE_ID, { branchId: OTHER_BRANCH_ID }, undefined, ACTOR),
+      AdminCommunicationNoticesNotFoundException,
+    );
+    assert.equal(sqls.some((s) => s.includes('SELECT 1 AS ok FROM public.branches')), true);
+  });
+
+  it('supports pinning metadata, readCount subquery, and idempotent POST :id/read receipts (AD-U31-B25)', async () => {
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    let firstInsert = true;
+    const manager = {
+      query: async (sql: string, params?: unknown[]) => {
+        calls.push({ sql, params });
+        if (sql.includes('SELECT COUNT(*)::int AS total')) return [{ total: 1 }];
+        if (sql.includes('INSERT INTO public.admin_notice_reads')) {
+          if (firstInsert) {
+            firstInsert = false;
+            return [{ read_at: '2026-12-25T11:50:00.000Z' }];
+          }
+          return [];
+        }
+        if (sql.includes('FROM public.admin_notices n')) {
+          return [makeRow({
+            is_pinned: true,
+            status: 'PUBLISHED',
+            publish_at: '2026-12-25T09:00:00.000Z',
+            published_at: '2026-12-25T09:05:00.000Z',
+            read_count: 7,
+          })];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(manager) } as unknown as DataSource;
+    const service = new AdminCommunicationNoticesService(ds, new AdminCommunicationNoticesRepository());
+    const controller = new AdminCommunicationNoticesCommandController(service);
+    const ctx = { libraryId: LIBRARY_ID, actorId: ACTOR_ID, roles: ['ADMIN'] };
+
+    const listed = await service.listNotices(LIBRARY_ID);
+    assert.equal(listed.data[0]?.isPinned, true);
+    assert.equal(listed.data[0]?.status, 'PUBLISHED');
+    assert.equal(listed.data[0]?.publishAt, '2026-12-25T09:00:00.000Z');
+    assert.equal(listed.data[0]?.publishedAt, '2026-12-25T09:05:00.000Z');
+    assert.equal(listed.data[0]?.readCount, 7);
+    assert.ok(calls[1]?.sql.includes('ORDER BY n.is_pinned DESC, n.created_at DESC, n.id DESC'));
+    assert.ok(calls[1]?.sql.includes('FROM public.admin_notice_reads nr'));
+
+    const firstRead = await controller.markNoticeRead(LIBRARY_ID, ctx, NOTICE_ID);
+    assert.equal(firstRead.message, ADMIN_COMMUNICATION_NOTICES_MESSAGES.READ);
+    assert.equal(firstRead.data.noticeId, NOTICE_ID);
+    assert.equal(firstRead.data.read, true);
+    assert.equal(firstRead.data.alreadyRead, false);
+    assert.equal(firstRead.data.readAt, '2026-12-25T11:50:00.000Z');
+    const insertCall = calls.find((c) => c.sql.includes('INSERT INTO public.admin_notice_reads'));
+    assert.ok(insertCall?.sql.includes('ON CONFLICT (notice_id, user_id) DO NOTHING'));
+    assert.deepEqual(insertCall?.params, [LIBRARY_ID, NOTICE_ID, ACTOR_ID]);
+
+    const repeatRead = await controller.markNoticeRead(LIBRARY_ID, ctx, NOTICE_ID);
+    assert.equal(repeatRead.data.alreadyRead, true);
+    assert.equal(repeatRead.data.readAt, null);
+
+    await assert.rejects(() => service.markNoticeRead(LIBRARY_ID, NOTICE_ID, undefined, {}), AdminCommunicationNoticesUnauthorizedException);
+    const missingDs = { isInitialized: true, manager: { query: async () => [] }, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(missingDs.manager) } as unknown as DataSource;
+    await assert.rejects(() => new AdminCommunicationNoticesService(missingDs, new AdminCommunicationNoticesRepository()).markNoticeRead(LIBRARY_ID, NOTICE_ID, undefined, ACTOR), AdminCommunicationNoticesNotFoundException);
   });
 });

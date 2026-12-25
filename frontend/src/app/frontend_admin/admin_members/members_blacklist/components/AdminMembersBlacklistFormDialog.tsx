@@ -23,14 +23,17 @@ import { useForm } from 'react-hook-form';
 /** Owns localized blacklist form state and accessible validation; does not perform persistence. */
 export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: AdminBlacklistFormDialogProps) {
   const t = useTranslations('ADMIN_BLACKLIST');
+  const tl = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
   const router = useRouter();
   const schema = useMemo(() => createAdminBlacklistFormSchema((key: AdminBlacklistValidationKey) => t(key)), [t]);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
-  const { register, handleSubmit, reset, formState: { errors, isDirty, isSubmitting } } = useForm<AdminBlacklistFormSchemaType>({
+  const { register, handleSubmit, reset, watch, formState: { errors, isDirty, isSubmitting } } = useForm<AdminBlacklistFormSchemaType>({
     resolver: zodResolver(schema),
     defaultValues: ADMIN_BLACKLIST_EMPTY_FORM,
   });
+  const selectedBanDuration = watch('banDuration');
+  const selectedBanScope = watch('banScope');
 
   useEffect(() => {
     if (!open) reset(ADMIN_BLACKLIST_EMPTY_FORM);
@@ -68,7 +71,11 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: Admin
             </div>
             <div>
               <DialogTitle className="text-base font-semibold text-text-primary">{t('FORM_TITLE')}</DialogTitle>
-              <p className="text-xs text-text-secondary mt-0.5">Network-Wide Disciplinary Expulsion & Blacklist Record</p>
+              <p className="text-xs text-text-secondary mt-0.5">
+                {selectedBanScope === 'BRANCH_SPECIFIC'
+                  ? tl('FORM_SUBTITLE_BRANCH', 'Branch-Specific Disciplinary Expulsion & Blacklist Record')
+                  : tl('FORM_SUBTITLE_NETWORK', 'Network-Wide Disciplinary Expulsion & Blacklist Record')}
+              </p>
             </div>
           </div>
           <button type="button" className="admin-btn-icon min-h-11 min-w-11" aria-label={t('CLOSE_FORM')} onClick={requestClose}>
@@ -77,11 +84,11 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: Admin
         </div>
         <DialogDescription className="mt-2 text-xs text-text-secondary">{t('FORM_DESCRIPTION')}</DialogDescription>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="admin-blacklist-name" className="admin-label">{t('NAME_LABEL')}</label>
-              <input maxLength={120} id="admin-blacklist-name" {...register('name')} placeholder="Student Full Name" className="admin-input" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'admin-blacklist-name-error' : undefined} required autoComplete="name" />
+              <input maxLength={120} id="admin-blacklist-name" {...register('name')} placeholder={tl('NAME_PLACEHOLDER', 'Student Full Name')} className="admin-input" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'admin-blacklist-name-error' : undefined} autoComplete="name" />
               {errors.name && <p id="admin-blacklist-name-error" className="admin-error" role="alert">{errors.name.message}</p>}
             </div>
             <div>
@@ -94,11 +101,10 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: Admin
                   },
                 })}
                 maxLength={15}
-                placeholder="10-15 digit mobile"
+                placeholder={tl('PHONE_PLACEHOLDER', '10-15 digit mobile')}
                 className="admin-input font-mono"
                 aria-invalid={Boolean(errors.phone)}
                 aria-describedby={errors.phone ? 'admin-blacklist-phone-error' : undefined}
-                required
                 inputMode="tel"
                 autoComplete="tel"
               />
@@ -109,95 +115,115 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: Admin
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="admin-blacklist-category" className="admin-label">
-                Disciplinary Violation Category <span className="text-danger-text">*</span>
+                {tl('CATEGORY_LABEL', 'Disciplinary Violation Category')} <span className="text-danger-text">*</span>
               </label>
               <select id="admin-blacklist-category" {...register('category')} className="admin-input">
-                <option value="THEFT_STOLEN_PROPERTY">🚨 Theft / Stolen Property (चोरी)</option>
-                <option value="INDISCIPLINE_MISCONDUCT">⚡ Gross Indiscipline & Misconduct (अनुशासनहीनता)</option>
-                <option value="PHYSICAL_ALTERCATION">⚠️ Physical Altercation / Threat (मारपीट/धमकी)</option>
-                <option value="PROPERTY_VANDALISM">🔨 Property Damage & Vandalism (तोड़फोड़)</option>
-                <option value="UNAUTHORIZED_OCCUPANCY">🚫 Unauthorized Occupancy / Proxy Seating (अवैध कब्जा)</option>
-                <option value="FEE_DEFAULT_FRAUD">💳 Severe Fee Fraud / Fake Receipt (धोखाधड़ी)</option>
-                <option value="OTHER">⚠️ Other Disciplinary Violation</option>
+                <option value="THEFT_STOLEN_PROPERTY">{tl('CAT_OPT_THEFT', 'Theft / Stolen Property')}</option>
+                <option value="INDISCIPLINE_MISCONDUCT">{tl('CAT_OPT_INDISCIPLINE', 'Gross Indiscipline & Misconduct')}</option>
+                <option value="PHYSICAL_ALTERCATION">{tl('CAT_OPT_ALTERCATION', 'Physical Altercation / Threat')}</option>
+                <option value="PROPERTY_VANDALISM">{tl('CAT_OPT_VANDALISM', 'Property Damage & Vandalism')}</option>
+                <option value="UNAUTHORIZED_OCCUPANCY">{tl('CAT_OPT_OCCUPANCY', 'Unauthorized Occupancy / Proxy Seating')}</option>
+                <option value="FEE_DEFAULT_FRAUD">{tl('CAT_OPT_FRAUD', 'Severe Fee Fraud / Fake Receipt')}</option>
+                <option value="OTHER">{tl('CAT_OPT_OTHER', 'Other Disciplinary Violation')}</option>
               </select>
             </div>
 
             <div>
               <label htmlFor="admin-blacklist-scope" className="admin-label">
-                Enforcement Scope (प्रतिबंध का दायरा) <span className="text-danger-text">*</span>
+                {tl('ENFORCEMENT_SCOPE_LABEL', 'Enforcement Scope')} <span className="text-danger-text">*</span>
               </label>
               <select id="admin-blacklist-scope" {...register('banScope')} className="admin-input">
-                <option value="NETWORK_WIDE">🌐 Network-Wide Bar (All Library Branches)</option>
-                <option value="BRANCH_SPECIFIC">🏢 Branch Specific Only (Current Branch)</option>
+                <option value="NETWORK_WIDE">{tl('SCOPE_OPT_NETWORK', 'Network-Wide Bar (All Library Branches)')}</option>
+                <option value="BRANCH_SPECIFIC">{tl('SCOPE_OPT_BRANCH', 'Branch Specific Only (Current Branch)')}</option>
               </select>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="admin-blacklist-duration" className="admin-label">Ban Duration (प्रतिबंध अवधि)</label>
+              <label htmlFor="admin-blacklist-duration" className="admin-label">{tl('BAN_DURATION_LABEL', 'Ban Duration')}</label>
               <select id="admin-blacklist-duration" {...register('banDuration')} className="admin-input">
-                <option value="PERMANENT">Permanent / Indefinite Bar (आजीवन निष्कासन)</option>
-                <option value="TEMPORARY_30_DAYS">Temporary (30 Days Suspension)</option>
-                <option value="TEMPORARY_90_DAYS">Temporary (90 Days / 3 Months)</option>
-                <option value="TEMPORARY_180_DAYS">Temporary (180 Days / 6 Months)</option>
-                <option value="TEMPORARY_1_YEAR">Temporary (1 Year Expulsion)</option>
+                <option value="PERMANENT">{tl('DUR_PERMANENT', 'Permanent / Indefinite Bar')}</option>
+                <option value="TEMPORARY_30_DAYS">{tl('DUR_30_DAYS', 'Temporary (30 Days Suspension)')}</option>
+                <option value="TEMPORARY_90_DAYS">{tl('DUR_90_DAYS', 'Temporary (90 Days / 3 Months)')}</option>
+                <option value="TEMPORARY_180_DAYS">{tl('DUR_180_DAYS', 'Temporary (180 Days / 6 Months)')}</option>
+                <option value="TEMPORARY_1_YEAR">{tl('DUR_1_YEAR', 'Temporary (1 Year Expulsion)')}</option>
               </select>
             </div>
 
             <div>
               <label htmlFor="admin-blacklist-seat" className="admin-label">
-                {t('PREVIOUS_SEAT_LABEL')} <span className="text-caption font-normal text-text-secondary">(Optional)</span>
+                {t('PREVIOUS_SEAT_LABEL')} <span className="text-xs font-normal text-text-secondary">({tl('OPTIONAL', 'Optional')})</span>
               </label>
-              <input maxLength={30} id="admin-blacklist-seat" {...register('previousSeat')} placeholder="e.g. A-04 or Desk 12" className="admin-input" />
+              <input maxLength={30} id="admin-blacklist-seat" {...register('previousSeat')} placeholder={tl('SEAT_PLACEHOLDER', 'e.g. A-04 or Desk 12')} className="admin-input" />
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label htmlFor="admin-blacklist-member-id" className="admin-label">{tl('MEMBER_ID_LABEL', 'Member ID')} <span className="text-xs font-normal text-text-secondary">({tl('OPTIONAL_UUID', 'Optional UUID')})</span></label>
+              <input maxLength={36} id="admin-blacklist-member-id" {...register('memberId')} placeholder={tl('MEMBER_ID_PLACEHOLDER', 'Link exact member UUID')} className="admin-input font-mono" aria-invalid={Boolean(errors.memberId)} aria-describedby={errors.memberId ? 'admin-blacklist-member-id-error' : undefined} />
+              {errors.memberId && <p id="admin-blacklist-member-id-error" className="admin-error" role="alert">{errors.memberId.message}</p>}
+            </div>
+            <div>
+              <label htmlFor="admin-blacklist-incident-date" className="admin-label">{tl('INCIDENT_DATE_LABEL', 'Incident Date')} <span className="text-xs font-normal text-text-secondary">({tl('OPTIONAL', 'Optional')})</span></label>
+              <input type="date" id="admin-blacklist-incident-date" {...register('incidentDate')} className="admin-input" aria-invalid={Boolean(errors.incidentDate)} aria-describedby={errors.incidentDate ? 'admin-blacklist-incident-date-error' : undefined} />
+              {errors.incidentDate && <p id="admin-blacklist-incident-date-error" className="admin-error" role="alert">{errors.incidentDate.message}</p>}
+            </div>
+            {selectedBanDuration && selectedBanDuration !== 'PERMANENT' && (
+              <div>
+                <label htmlFor="admin-blacklist-valid-until" className="admin-label">{tl('BAN_VALID_UNTIL_LABEL', 'Ban Valid Until')} <span className="text-xs font-normal text-text-secondary">({tl('OPTIONAL', 'Optional')})</span></label>
+                <input type="date" id="admin-blacklist-valid-until" {...register('banValidUntil')} className="admin-input" aria-invalid={Boolean(errors.banValidUntil)} aria-describedby={errors.banValidUntil ? 'admin-blacklist-valid-until-error' : undefined} />
+                {errors.banValidUntil && <p id="admin-blacklist-valid-until-error" className="admin-error" role="alert">{errors.banValidUntil.message}</p>}
+              </div>
+            )}
           </div>
 
           <div className="rounded-xl border border-danger bg-danger-bg p-4 space-y-2.5">
             <span className="text-xs font-bold uppercase tracking-wider text-danger-text block">
-              Immediate Disciplinary Enforcement Actions
+              {tl('ENFORCEMENT_ACTIONS_HEADING', 'Immediate Disciplinary Enforcement Actions')}
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <label className="flex items-center gap-2 text-text-primary cursor-pointer">
-                <input type="checkbox" {...register('revokeSeat')} className="rounded accent-danger" />
-                <span>Revoke & vacate assigned seat immediately</span>
+              <label htmlFor="admin-blacklist-revoke-seat" className="flex min-h-11 items-center gap-2 text-text-primary cursor-pointer">
+                <input id="admin-blacklist-revoke-seat" type="checkbox" {...register('revokeSeat')} className="h-4 w-4 shrink-0 rounded accent-danger" />
+                <span>{tl('ENFORCE_REVOKE_SEAT', 'Revoke & vacate assigned seat immediately')}</span>
               </label>
-              <label className="flex items-center gap-2 text-text-primary cursor-pointer">
-                <input type="checkbox" {...register('revokeLocker')} className="rounded accent-danger" />
-                <span>Revoke & reclaim locker allocation</span>
+              <label htmlFor="admin-blacklist-revoke-locker" className="flex min-h-11 items-center gap-2 text-text-primary cursor-pointer">
+                <input id="admin-blacklist-revoke-locker" type="checkbox" {...register('revokeLocker')} className="h-4 w-4 shrink-0 rounded accent-danger" />
+                <span>{tl('ENFORCE_REVOKE_LOCKER', 'Revoke & reclaim locker allocation')}</span>
               </label>
-              <label className="flex items-center gap-2 text-text-primary cursor-pointer">
-                <input type="checkbox" {...register('blockBiometric')} className="rounded accent-danger" />
-                <span>Lock turnstiles & biometric access network-wide</span>
+              <label htmlFor="admin-blacklist-block-biometric" className="flex min-h-11 items-center gap-2 text-text-primary cursor-pointer">
+                <input id="admin-blacklist-block-biometric" type="checkbox" {...register('blockBiometric')} className="h-4 w-4 shrink-0 rounded accent-danger" />
+                <span>{tl('ENFORCE_BLOCK_BIOMETRIC', 'Lock turnstiles & biometric access network-wide')}</span>
               </label>
-              <label className="flex items-center gap-2 text-text-primary cursor-pointer">
-                <input type="checkbox" {...register('confiscateDeposit')} className="rounded accent-danger" />
-                <span>Forfeit caution money towards damages</span>
+              <label htmlFor="admin-blacklist-confiscate-deposit" className="flex min-h-11 items-center gap-2 text-text-primary cursor-pointer">
+                <input id="admin-blacklist-confiscate-deposit" type="checkbox" {...register('confiscateDeposit')} className="h-4 w-4 shrink-0 rounded accent-danger" />
+                <span>{tl('ENFORCE_CONFISCATE_DEPOSIT', 'Forfeit caution money towards damages')}</span>
               </label>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="admin-blacklist-location" className="admin-label">Incident Hall / Location</label>
-              <input maxLength={160} id="admin-blacklist-location" {...register('incidentLocation')} placeholder="e.g. Silent Study Hall A, 2nd Floor" className="admin-input" />
+              <label htmlFor="admin-blacklist-location" className="admin-label">{tl('INCIDENT_LOCATION_LABEL', 'Incident Hall / Location')}</label>
+              <input maxLength={160} id="admin-blacklist-location" {...register('incidentLocation')} placeholder={tl('INCIDENT_LOCATION_PLACEHOLDER', 'e.g. Silent Study Hall A, 2nd Floor')} className="admin-input" />
             </div>
             <div>
-              <label htmlFor="admin-blacklist-fir" className="admin-label">Police Complaint / FIR Ref (Optional)</label>
-              <input maxLength={60} id="admin-blacklist-fir" {...register('firRefNo')} placeholder="e.g. FIR-2026-SEC-092" className="admin-input" />
+              <label htmlFor="admin-blacklist-fir" className="admin-label">{tl('FIR_REF_LABEL', 'Police Complaint / FIR Ref (Optional)')}</label>
+              <input maxLength={60} id="admin-blacklist-fir" {...register('firRefNo')} placeholder={tl('FIR_REF_PLACEHOLDER', 'e.g. FIR-2026-SEC-092')} className="admin-input" />
             </div>
           </div>
 
           <div>
             <label htmlFor="admin-blacklist-reason" className="admin-label">{t('REASON_LABEL')}</label>
-            <textarea maxLength={1000} id="admin-blacklist-reason" {...register('reason')} placeholder="Describe the violation, evidence, or eyewitness reports..." className="admin-textarea" aria-invalid={Boolean(errors.reason)} aria-describedby={errors.reason ? 'admin-blacklist-reason-error' : undefined} rows={3} required />
+            <textarea maxLength={1000} id="admin-blacklist-reason" {...register('reason')} placeholder={tl('REASON_PLACEHOLDER', 'Describe the violation, evidence, or eyewitness reports...')} className="admin-textarea" aria-invalid={Boolean(errors.reason)} aria-describedby={errors.reason ? 'admin-blacklist-reason-error' : undefined} rows={3} />
             {errors.reason && <p id="admin-blacklist-reason-error" className="admin-error" role="alert">{errors.reason.message}</p>}
           </div>
 
           <div className="flex justify-end gap-3 border-t border-border pt-4">
             <button type="button" className="admin-btn-ghost min-h-11" onClick={requestClose}>{t('CANCEL')}</button>
             <button type="submit" className="admin-btn-danger min-h-11 disabled:cursor-not-allowed disabled:opacity-50" disabled={isSubmitting}>
-              <Save size={18} strokeWidth={2} aria-hidden="true" /> Enforce Blacklist & Expel
+              <Save size={18} strokeWidth={2} aria-hidden="true" /> {tl('SUBMIT_ENFORCE', 'Enforce Blacklist & Expel')}
             </button>
           </div>
         </form>

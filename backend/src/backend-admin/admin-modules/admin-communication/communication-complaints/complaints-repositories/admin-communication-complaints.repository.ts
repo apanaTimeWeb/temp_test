@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import {
   checkComplaintBranchOwnership,
+  checkComplaintMemberOwnership,
   getAdminComplaintByIdForUpdate,
   listAdminComplaints,
 } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-repositories/admin-communication-complaints-read.repository.js';
@@ -38,6 +39,10 @@ export class AdminCommunicationComplaintsRepository {
 
   branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
     return checkComplaintBranchOwnership(manager, libraryId, branchId);
+  }
+
+  memberBelongsToBranch(manager: EntityManager, libraryId: string, branchId: string, memberId: string): Promise<boolean> {
+    return checkComplaintMemberOwnership(manager, libraryId, branchId, memberId);
   }
 
   createComplaint(manager: EntityManager, input: AdminComplaintCreateInput): Promise<AdminCommunicationComplaintDomain> {

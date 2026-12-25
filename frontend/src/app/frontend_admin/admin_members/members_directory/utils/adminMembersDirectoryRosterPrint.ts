@@ -34,7 +34,7 @@ const ROSTER_PRINT_CSS = `
 /** Prints a clean, high-resolution roster view with letterhead. */
 export function printAdminMembersRoster(members: readonly AdminMembersMember[], branchName = 'All Branches'): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'noopener,noreferrer,width=900,height=700');
+  const printWindow = window.open('', '_blank', 'width=900,height=700');
   if (!printWindow) {
     window.print();
     return;

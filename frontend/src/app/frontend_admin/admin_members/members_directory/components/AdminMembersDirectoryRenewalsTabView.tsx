@@ -9,7 +9,7 @@ type RenewalSortField = 'member' | 'plan' | 'expiresIn';
 
 interface AdminMembersDirectoryRenewalsTabViewProps {
   demoRenewals: readonly AdminMembersRenewal[];
-  onRecordReminder: (memberName: string) => void;
+  onRecordReminder: (memberIdOrName: string) => void;
 }
 
 export function AdminMembersDirectoryRenewalsTabView({
@@ -75,8 +75,11 @@ export function AdminMembersDirectoryRenewalsTabView({
         <span>{t('RENEWALS_TITLE')}</span>
       </h2>
       <div className="mt-4 grid gap-3 md:hidden" aria-label={t('RENEWALS_TITLE')}>
-        {renewals.map((renewal) => (
-          <article key={`mobile-${renewal.member}`} className="rounded-xl border border-border bg-surface-highlight p-4 shadow-card">
+        {renewals.map((renewal, idx) => {
+          const rowKey = renewal.memberId ?? `${renewal.member}-${idx}`;
+          const reminderKey = renewal.memberId ?? renewal.member;
+          return (
+          <article key={`mobile-${rowKey}`} className="rounded-xl border border-border bg-surface-highlight p-4 shadow-card">
             <h3 className="font-semibold text-text-primary">{renewal.member}</h3>
             <dl className="mt-2 grid gap-2 text-sm">
               <div><dt className="text-text-secondary">{t('RENEWALS_CURRENT_PLAN')}</dt><dd className="text-purple-text font-medium">{renewal.plan}</dd></div>
@@ -87,13 +90,14 @@ export function AdminMembersDirectoryRenewalsTabView({
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-warning bg-warning-bg px-3 py-1.5 text-xs font-semibold text-warning-text hover:opacity-90 motion-safe:transition-opacity disabled:opacity-50 mt-3"
               disabled={renewal.reminderRecorded}
               title={renewal.reminderRecorded ? t('RENEWAL_REMINDER_DISABLED_TITLE') : undefined}
-              onClick={() => onRecordReminder(renewal.member)}
+              onClick={() => onRecordReminder(reminderKey)}
             >
               <RotateCcw size={14} aria-hidden="true" />
               <span>{renewal.reminderRecorded ? t('RENEWAL_REMINDER_RECORDED_LABEL') : t('RENEWAL_SEND_REMINDER')}</span>
             </button>
           </article>
-        ))}
+          );
+        })}
       </div>
       <div className="w-full mt-4 hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
@@ -106,25 +110,29 @@ export function AdminMembersDirectoryRenewalsTabView({
             </tr>
           </thead>
           <tbody>
-            {renewals.map((renewal) => (
-              <tr key={renewal.member} className="h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
+            {renewals.map((renewal, idx) => {
+              const rowKey = renewal.memberId ?? `${renewal.member}-${idx}`;
+              const reminderKey = renewal.memberId ?? renewal.member;
+              return (
+              <tr key={rowKey} className="h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
                 <th scope="row" className="p-3 text-left font-medium text-text-primary">{renewal.member}</th>
                 <td className="p-3 text-purple-text font-medium">{renewal.plan}</td>
                 <td className="p-3 text-danger-text font-medium">{expiryLabel(renewal.expiresIn)}</td>
                 <td className="p-3">
                   <button
                     type="button"
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-1.5 text-xs font-semibold text-warning-text hover:opacity-90 motion-safe:transition-opacity disabled:opacity-50"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity disabled:opacity-50"
                     disabled={renewal.reminderRecorded}
                     title={renewal.reminderRecorded ? t('RENEWAL_REMINDER_DISABLED_TITLE') : undefined}
-                    onClick={() => onRecordReminder(renewal.member)}
+                    onClick={() => onRecordReminder(reminderKey)}
                   >
                     <RotateCcw size={13} aria-hidden="true" />
                     <span>{renewal.reminderRecorded ? t('RENEWAL_REMINDER_RECORDED_LABEL') : t('RENEWAL_SEND_REMINDER')}</span>
                   </button>
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

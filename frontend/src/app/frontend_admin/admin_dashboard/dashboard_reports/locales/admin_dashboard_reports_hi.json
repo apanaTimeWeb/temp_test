@@ -1,8 +1,8 @@
 {
   "ADMIN_SHELL": {
-    "TITLE": "Reports Library",
-    "DESCRIPTION": "Report data and exports require verified source contracts.",
-    "PENDING": "Data contract pending",
+    "TITLE": "रिपोर्ट लाइब्रेरी",
+    "DESCRIPTION": "रिपोर्ट डेटा और निर्यात के लिए सत्यापित स्रोत अनुबंध आवश्यक हैं।",
+    "PENDING": "डेटा अनुबंध लंबित",
     "REPORTS_LIBRARY_TITLE": "रिपोर्ट लाइब्रेरी",
     "REPORTS_LIBRARY_DESCRIPTION": "रिपोर्ट श्रेणी चुनें। सत्यापित स्रोत अनुबंध मिलने तक डेटा और निर्यात उपलब्ध नहीं हैं।",
     "REPORTS_MEMBER_TITLE": "सदस्य निर्देशिका सारांश",
@@ -61,6 +61,7 @@
     "REVENUE_TREND_TITLE": "राजस्व रुझान — {range}",
     "SERIES_EXITED": "छात्र बाहर हुए",
     "SERIES_EXPENSES": "व्यय",
+  "SERIES_REFUNDS": "रिफंड",
     "SERIES_INCOME": "आय",
     "SERIES_JOINED": "नए छात्र",
     "SERIES_OCCUPANCY": "उपयोग (%)",
@@ -82,7 +83,8 @@
     "KPI_ACTIVE_STUDENTS": "सक्रिय छात्र",
     "KPI_SUB_GROSS_FEES": "कुल एकत्रित शुल्क",
     "KPI_SUB_RENT_UTILITIES_STAFF": "किराया + उपयोगिताएँ + स्टाफ",
-    "KPI_SUB_REVENUE_MINUS_EXPENSES": "राजस्व में से व्यय घटाकर",
+    "KPI_SUB_REVENUE_MINUS_EXPENSES": "राजस्व में से व्यय और रिफंड घटाकर",
+  "KPI_REFUNDS_SUMMARY": "शुद्ध लाभ से घटाए गए गैर-जमा रिफंड: {amount}",
     "KPI_SUB_CURRENTLY_ENROLLED": "वर्तमान में नामांकित",
     "KPI_TREND_REVENUE": "पिछले महीने से 12%",
     "KPI_TREND_EXPENSES": "पिछले महीने से 4%",
@@ -136,6 +138,10 @@
     "NOT_FOUND_BACK_TO_REPORTS": "रिपोर्ट पर वापस जाएँ",
     "ERRORS_NETWORK": "नेटवर्क उपलब्ध नहीं है। अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
     "ERRORS_TIMEOUT": "रिपोर्ट अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
-    "ERRORS_UNEXPECTED": "रिपोर्ट लोड करते समय एक अप्रत्याशित त्रुटि हुई।"
+    "ERRORS_UNEXPECTED": "रिपोर्ट लोड करते समय एक अप्रत्याशित त्रुटि हुई।",
+    "CSV_COL_SECTION": "अनुभाग",
+    "CSV_COL_METRIC": "मापदंड",
+    "CSV_COL_VALUE": "मान",
+    "CSV_COL_UNIT": "इकाई"
   }
 }

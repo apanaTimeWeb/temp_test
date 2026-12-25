@@ -46,7 +46,7 @@ Base path: `/api/v1/admin/crm` • Guards: `AdminJwtAuthGuard, AdminRolesGuard` 
 - **Handler**: `AdminMembersEnquiriesCommandController.addFollowUp` → `AdminMembersEnquiriesService.addFollowUp()`
 - **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional)
 - **Body**: `AdminMembersEnquiryFollowUpDto` (`followUpDate`, `remark`, `byStaff`)
-- **Behavior**: Verifies actor (`401`), locks parent enquiry `FOR UPDATE OF e` (`404`), validates calendar `followUpDate`, inserts `admin_enquiry_follow_ups`, writes `audit_logs` + `outbox_events` (`MEMBER.ENQUIRY.FOLLOW_UP_ADDED`).
+- **Behavior**: Verifies actor (`401`), locks parent enquiry `FOR UPDATE OF e` (`404`), validates calendar `followUpDate`, inserts `admin_enquiry_follow_ups`, auto-transitions `NEW -> FOLLOW_UP` in the same transaction with `audit_logs` + `outbox_events` (`MEMBER.ENQUIRY.STATUS_UPDATED`) without overriding `VISITED`/`CONVERTED`/`LOST`, and writes `audit_logs` + `outbox_events` (`MEMBER.ENQUIRY.FOLLOW_UP_ADDED`).
 - **Response**: `201 Created`, `ApiSuccess<AdminMembersEnquiryFollowUpDomain>` (`ADMIN.ENQUIRY_FOLLOWUP_ADDED`).
 
 ## Emitted Domain Events (Rule 50 Outbox)

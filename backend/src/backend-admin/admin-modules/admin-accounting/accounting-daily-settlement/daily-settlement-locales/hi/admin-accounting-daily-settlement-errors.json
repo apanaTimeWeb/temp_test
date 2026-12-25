@@ -1,10 +1,10 @@
 {
-  "errors.admin_accounting_settlement.validationFailed": "Settlement request mein validation galti hai.",
-  "errors.admin_accounting_settlement.branchNotFound": "Is library ke liye authorized branch nahi mili.",
-  "errors.admin_accounting_settlement.actorRequired": "Settlement verify karne ke liye verified actor identity zaroori hai.",
-  "errors.admin_accounting_settlement.notFound": "Daily settlement record nahi mila.",
-  "errors.admin_accounting_settlement.conflict": "Daily settlement pehle se maujood hai ya pehle hi approve ho chuka hai.",
-  "errors.admin_accounting_settlement.invalidDateRange": "startDate hamesha endDate se pehle ya barabar honi chahiye.",
-  "errors.admin_accounting_settlement.databaseUnavailable": "Database service abhi uplabdh nahi hai.",
-  "errors.admin_accounting_settlement.transactionFailed": "Settlement kaam poora nahi ho saka. Kripya dobara koshish karein."
+  "errors.admin_accounting_settlement.validationFailed": "निपटान अनुरोध में सत्यापन त्रुटि है।",
+  "errors.admin_accounting_settlement.branchNotFound": "इस लाइब्रेरी के लिए अधिकृत शाखा नहीं मिली।",
+  "errors.admin_accounting_settlement.actorRequired": "निपटान सत्यापित करने के लिए सत्यापित उपयोगकर्ता पहचान आवश्यक है।",
+  "errors.admin_accounting_settlement.notFound": "दैनिक निपटान रिकॉर्ड नहीं मिला।",
+  "errors.admin_accounting_settlement.conflict": "दैनिक निपटान पहले से मौजूद है या पहले ही स्वीकृत हो चुका है।",
+  "errors.admin_accounting_settlement.invalidDateRange": "प्रारंभ तिथि हमेशा अंतिम तिथि से पहले या उसके बराबर होनी चाहिए।",
+  "errors.admin_accounting_settlement.databaseUnavailable": "डेटाबेस सेवा अस्थायी रूप से अनुपलब्ध है।",
+  "errors.admin_accounting_settlement.transactionFailed": "निपटान कार्य पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
 }

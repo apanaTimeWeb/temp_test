@@ -23,6 +23,6 @@ export function apiFailure(error:unknown,requestId:string):ApiFailure{
  }
  else if(code==='HTTP.BODY.TOO_LARGE'){statusCode=413;category='PAYLOAD_TOO_LARGE';errorCode=code;message='Request body too large';}
  else if(code==='RATE_LIMIT.REQUEST.EXCEEDED'){statusCode=429;category='TOO_MANY_REQUESTS';errorCode=code;message='Too many requests';}
- else if(code==='RATE_LIMIT.BACKEND.UNAVAILABLE'||code==='IDEMPOTENCY.LEASE.UNAVAILABLE'){statusCode=503;category='SERVICE_UNAVAILABLE';errorCode='SYSTEM.DEPENDENCY.UNAVAILABLE';message='Service temporarily unavailable';}
+ else if(code==='RATE_LIMIT.BACKEND.UNAVAILABLE'||code==='IDEMPOTENCY.LEASE.UNAVAILABLE'||code==='SYSTEM.DEPENDENCY.UNAVAILABLE'){statusCode=503;category='SERVICE_UNAVAILABLE';errorCode='SYSTEM.DEPENDENCY.UNAVAILABLE';message='Service temporarily unavailable';}
  return Object.freeze({success:false,message,data:null,error:category,errorCode,statusCode,requestId,...(statusCode===400?{validationErrors:Object.freeze([{field:'request',message:'Invalid request fields or headers'}])}:{})});
 }

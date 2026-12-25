@@ -39,10 +39,13 @@ export function AdminAssetsRegisterAddModal({
   const [branchId, setBranchId] = useState(branches[0]?.id ?? '');
 
   useEffect(() => {
-    if (!branchId && branches[0]?.id) {
-      setBranchId(branches[0].id);
+    if (branches.length > 0 && (!branchId || !branches.some((b) => b.id === branchId))) {
+      setBranchId(branches[0]!.id);
     }
   }, [branchId, branches]);
+  useEffect(() => {
+    if (!isOpen) setValidationError(null);
+  }, [isOpen]);
   const [locationWithinBranch, setLocationWithinBranch] = useState('');
   const [purchaseDate, setPurchaseDate] = useState(() => {
     const d = new Date();

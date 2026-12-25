@@ -21,6 +21,7 @@ export interface AdminWhatsappTemplateSqlRow {
 export interface AdminWhatsappTemplateActorContext {
   readonly actorId?: string;
   readonly actorRole?: string;
+  readonly ipAddress?: string | null;
 }
 
 export interface AdminWhatsappTemplateCreateInput {
@@ -41,6 +42,7 @@ export interface AdminWhatsappTemplateUpdatePatch {
   readonly body?: string;
   readonly triggerEvent?: string | null;
   readonly dispatchMode?: AdminWhatsappDispatchModeType;
+  readonly expectedRevision?: number;
 }
 
 export interface AdminWhatsappTemplateAuditLogInput {
@@ -52,6 +54,8 @@ export interface AdminWhatsappTemplateAuditLogInput {
   readonly requestId: string;
   readonly oldValue?: Readonly<Record<string, unknown>> | null;
   readonly newValue?: Readonly<Record<string, unknown>> | null;
+  readonly detail?: string | null;
+  readonly ipAddress?: string | null;
 }
 
 export interface AdminWhatsappTemplateOutboxEventInput {

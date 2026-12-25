@@ -14,6 +14,32 @@ import type {
   AdminSecurityPolicyDbRow,
 } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-types/admin-settings-security.types.js';
 
+export function maskEmailValue(email: string | null | undefined): string | null {
+  if (!email) return null;
+  const trimmed = email.trim();
+  const atIdx = trimmed.indexOf('@');
+  if (atIdx <= 0) return trimmed;
+  const local = trimmed.slice(0, atIdx);
+  const domain = trimmed.slice(atIdx + 1);
+  if (local.includes('***')) return trimmed;
+  return `${local.slice(0, 1)}***@${domain}`;
+}
+
+export function maskIpValue(ip: string | null | undefined): string | null {
+  if (!ip) return null;
+  const trimmed = ip.trim();
+  if (!trimmed || trimmed.endsWith('.x') || trimmed.endsWith(':****')) return trimmed;
+  const ipv4Parts = trimmed.split('.');
+  if (ipv4Parts.length === 4 && ipv4Parts.every((p) => /^\d{1,3}$/.test(p))) {
+    return `${ipv4Parts[0]}.${ipv4Parts[1]}.${ipv4Parts[2]}.x`;
+  }
+  if (trimmed.includes(':')) {
+    const groups = trimmed.split(':').filter((g) => g.length > 0);
+    return `${groups.slice(0, 3).join(':')}:****`;
+  }
+  return trimmed;
+}
+
 function toIso(value: Date | string): string {
   return value instanceof Date ? value.toISOString() : String(value);
 }
@@ -49,7 +75,7 @@ export class AdminSettingsSecurityMapper {
       managerName: row.manager_name,
       managerRole: row.manager_role,
       justificationNotes: row.justification_notes,
-      ipAddress: row.ip_address,
+      ipAddress: maskIpValue(row.ip_address),
       createdAt: toIso(row.created_at),
     };
   }
@@ -60,7 +86,7 @@ export class AdminSettingsSecurityMapper {
     return {
       id: row.id,
       displayName: row.display_name,
-      email: row.email,
+      email: maskEmailValue(row.email) ?? '',
       role: row.user_role,
       status: normalizedStatus,
       lockedAt: row.locked_at ? toIso(row.locked_at) : null,

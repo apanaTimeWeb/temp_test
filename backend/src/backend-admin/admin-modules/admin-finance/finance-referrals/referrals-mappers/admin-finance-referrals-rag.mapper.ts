@@ -10,26 +10,13 @@ export interface AdminFinanceReferralsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email',
-  'phone',
-  'referrerPhone',
-  'referrerEmail',
-  'referrerCode',
-  'referredMemberNames',
-  'mobile',
-  'contact',
-  'password',
-  'passwordHash',
-  'token',
-  'secret',
-  'apiKey',
-  'otp',
-  'aadhaar',
-  'pan',
-  'address',
-  'bankAccount',
-  'upiId',
-  'cardNumber',
+  'email', 'phone', 'referrerPhone', 'referrerEmail', 'referrerCode', 'referrerName', 'referrer_name',
+  'referredMemberNames', 'mobile', 'contact', 'notes',
+  'libraryId', 'library_id', 'branchId', 'branch_id', 'tenantId', 'tenant_id',
+  'referrerMemberId', 'referrer_member_id', 'referredMemberId', 'referred_member_id',
+  'latestVoucher', 'latest_voucher',
+  'password', 'passwordHash', 'token', 'secret', 'apiKey', 'otp', 'aadhaar', 'pan',
+  'address', 'bankAccount', 'upiId', 'cardNumber',
 ]);
 
 export function mapAdminFinanceReferralsToRag(item: unknown, index = 0): AdminFinanceReferralsRagDocument {
@@ -40,7 +27,6 @@ export function mapAdminFinanceReferralsToRag(item: unknown, index = 0): AdminFi
   }
   const id = typeof rec.id === 'string' && rec.id ? rec.id : `admin-finance-referrals-${String(index)}`;
   const title =
-    (typeof rec.referrerName === 'string' && rec.referrerName) ||
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||

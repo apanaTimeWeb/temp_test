@@ -31,12 +31,17 @@ export class AdminShiftsGapQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SHIFTS_GAP_RATE_TIER)
   @ApiOperation({ summary: 'Compute seat capacity gap per shift' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
-  @ApiQuery({ name: 'branchId', required: false })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiQuery({ name: 'branchId', required: false, format: 'uuid' })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'Shift gap analytics computed successfully' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid tenant, branch, or pagination parameters' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden: role, tenant header mismatch, or feature entitlement denied' })
+  @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'Database unavailable' })
+  @ApiResponse({ status: HttpStatus.INTERNAL_SERVER_ERROR, description: 'Unexpected shift gap query error' })
   async getShiftGaps(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,

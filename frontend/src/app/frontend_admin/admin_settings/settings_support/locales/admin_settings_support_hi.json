@@ -160,6 +160,18 @@
     "ATTACHMENT_REMOVE": "चयनित फ़ाइल हटाएँ",
     "ATTACHMENT_UPLOAD_FAILED": "टिकट बन गया, लेकिन फ़ाइल अपलोड नहीं हो सकी।",
     "ATTACHMENT_DOWNLOAD": "डाउनलोड",
-    "ATTACHMENT_DOWNLOAD_FAILED": "अटैचमेंट डाउनलोड नहीं हो सका।"
+    "ATTACHMENT_DOWNLOAD_FAILED": "अटैचमेंट डाउनलोड नहीं हो सका।",
+    "TICKETS_EMPTY_NONE": "अभी तक कोई सपोर्ट टिकट दर्ज नहीं किया गया है।",
+    "BRANCH_LABEL": "शाखा",
+    "REPLY_LABEL": "उत्तर जोड़ें",
+    "REPLY_PLACEHOLDER": "सपोर्ट टीम के लिए फ़ॉलो-अप संदेश लिखें...",
+    "REPLY_SEND": "उत्तर भेजें",
+    "REPLY_SENDING": "भेजा जा रहा है...",
+    "REPLY_SENT_TOAST": "उत्तर भेजा गया।",
+    "REPLY_FAILED_TOAST": "उत्तर भेजने में विफल।",
+    "ESCALATED_BADGE": "एस्केलेटेड",
+    "ANNOUNCEMENT_CAT_MAINTENANCE": "रखरखाव",
+    "ANNOUNCEMENT_CAT_OPERATIONS": "परिचालन",
+    "ANNOUNCEMENT_CAT_GENERAL": "सामान्य"
   }
 }

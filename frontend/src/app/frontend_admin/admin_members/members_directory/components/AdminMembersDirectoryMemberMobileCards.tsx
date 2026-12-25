@@ -91,13 +91,13 @@ export default function AdminMembersDirectoryMemberMobileCards({
               <Pencil size={14} aria-hidden="true" /> {t('ACTION_EDIT_MEMBER')}
             </button>
             {member.email && (
-              <a href={`mailto:${member.email}?subject=${encodeURIComponent('Smart Library Notice')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="min-h-9 rounded-xl border border-border bg-purple-bg px-3 text-xs font-semibold text-purple-text hover:opacity-90 inline-flex items-center justify-center gap-1.5 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={`Email ${member.name}`} title={`Email ${member.name}`}>
+              <a href={`mailto:${member.email}?subject=${encodeURIComponent('Smart Library Notice')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="min-h-11 rounded-xl border border-border bg-purple-bg px-3 text-xs font-semibold text-purple-text hover:opacity-90 inline-flex items-center justify-center gap-1.5 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={`Email ${member.name}`} title={`Email ${member.name}`}>
                 <Mail size={14} aria-hidden="true" /> Email
               </a>
             )}
             <button
               type="button"
-              className="min-h-9 rounded-xl border border-success bg-success-bg px-3 text-xs font-semibold text-success-text hover:opacity-90 inline-flex items-center justify-center gap-1.5 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded-xl border border-success bg-success-bg px-3 text-xs font-semibold text-success-text hover:opacity-90 inline-flex items-center justify-center gap-1.5 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               aria-label={`Chat with ${member.name} on WhatsApp`}
               onClick={() => {
                 const digits = (member.phone || '').replace(/\D/g, '');

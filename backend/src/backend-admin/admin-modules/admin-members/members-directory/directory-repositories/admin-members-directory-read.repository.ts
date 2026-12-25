@@ -125,7 +125,7 @@ export async function queryMemberFormOptions(
   const branchParams = branchId ? [libraryId, branchId] : [libraryId];
   const branchClause = branchId ? ' AND branch_id = $2::uuid' : '';
   const planBranchClause = branchId
-    ? ` AND (branch_applicability IS NULL OR UPPER(branch_applicability) = 'ALL' OR branch_applicability ILIKE '%' || $2 || '%' ESCAPE '\\')`
+    ? ` AND (branch_applicability IS NULL OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches') OR LOWER(BTRIM(branch_applicability)) = LOWER(BTRIM($2)) OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.library_id = $1::uuid AND b.id = $2::uuid AND b.deleted_at IS NULL LIMIT 1), ''))`
     : '';
   const [plans, shifts, seats, lockers] = await Promise.all([
     manager.query(

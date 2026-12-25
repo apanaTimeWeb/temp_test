@@ -10,15 +10,25 @@ export interface AdminMembersCouponsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'studentPhone', 'studentEmail', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'phone', 'mobile', 'studentphone', 'studentemail', 'password', 'passwordhash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'libraryid', 'tenantid', 'branchid',
 ]);
+
+function scrubRagValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((item) => scrubRagValue(item));
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (!PII_KEYS.has(k.toLowerCase())) out[k] = scrubRagValue(v);
+    }
+    return out;
+  }
+  return value;
+}
 
 export function mapAdminMembersCouponsToRag(item: unknown, index = 0): AdminMembersCouponsRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
-  }
+  const metadata = scrubRagValue(rec) as Record<string, unknown>;
   const id = typeof rec.id === 'string' ? rec.id : 'admin-members-coupons-' + String(index);
   const title =
     (typeof rec.name === 'string' && rec.name) ||

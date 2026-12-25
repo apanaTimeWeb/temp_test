@@ -13,14 +13,15 @@ import {
   exportFinancialReportExcel,
 } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsSpreadsheet';
 import { AlertTriangle, BarChart3, Calendar, Download, FileSpreadsheet, Printer, RefreshCw } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { toast } from '@/lib/toast';
 
 const VALID_PERIODS = new Set<AdminAccountingFinancialReportPeriod>(['monthly', 'quarterly', 'yearly', 'custom']);
 
 export function AdminAccountsFinancialReportsPage() {
+  const locale = useLocale();
   const t = useTranslations('ADMIN_ACCOUNTING.FINANCIAL_REPORTS');
   const router = useRouter();
   const pathname = usePathname();
@@ -32,23 +33,34 @@ export function AdminAccountsFinancialReportsPage() {
   const [customStartDate, setCustomStartDate] = useState(searchParams.get('from') ?? '');
   const [customEndDate, setCustomEndDate] = useState(searchParams.get('to') ?? '');
 
-  useEffect(() => {
-    const next = new URLSearchParams(searchParams.toString());
-    if (period !== 'monthly') next.set('period', period); else next.delete('period');
-    if (period === 'custom' && customStartDate) next.set('from', customStartDate); else next.delete('from');
-    if (period === 'custom' && customEndDate) next.set('to', customEndDate); else next.delete('to');
-    const nextStr = next.toString();
-    const curStr = searchParams.toString();
-    if (nextStr !== curStr) {
-      router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
-    }
-  }, [period, customStartDate, customEndDate, pathname, router, searchParams]);
+  const syncUrl = useCallback(
+    (nextPeriod: AdminAccountingFinancialReportPeriod, nextStart: string, nextEnd: string) => {
+      const next = new URLSearchParams(searchParams.toString());
+      if (nextPeriod !== 'monthly') next.set('period', nextPeriod); else next.delete('period');
+      if (nextPeriod === 'custom' && nextStart) next.set('from', nextStart); else next.delete('from');
+      if (nextPeriod === 'custom' && nextEnd) next.set('to', nextEnd); else next.delete('to');
+      const nextStr = next.toString();
+      if (nextStr !== searchParams.toString()) {
+        router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
+      }
+    },
+    [pathname, router, searchParams],
+  );
+  const handlePeriodChange = (nextPeriod: AdminAccountingFinancialReportPeriod) => {
+    setPeriod(nextPeriod);
+    syncUrl(nextPeriod, customStartDate, customEndDate);
+  };
+  const handleStartChange = (val: string) => { setCustomStartDate(val); syncUrl(period, val, customEndDate); };
+  const handleEndChange = (val: string) => { setCustomEndDate(val); syncUrl(period, customStartDate, val); };
+  const handleClearDates = () => { setCustomStartDate(''); setCustomEndDate(''); syncUrl(period, '', ''); };
 
   const { isLoading, isError, isInvalidCustomRange, errorMessage, refetch, rows, sourceMonthly, sourceCategories, summary } =
     useAdminAccountsFinancialReportsData(period, customStartDate, customEndDate);
 
   const totalIncomeMinor = summary?.totalIncomeMinor ?? rows.reduce((sum, row) => sum + row.incomeMinor, 0);
   const totalExpenseMinor = summary?.totalExpenseMinor ?? rows.reduce((sum, row) => sum + row.expenseMinor, 0);
+  const totalRefundsMinor = summary?.totalRefundsMinor ?? 0;
+  const exportDisabled = isLoading || isError || isInvalidCustomRange || rows.length === 0;
 
   const exportSpec = useMemo(() => ({
     period,
@@ -56,9 +68,12 @@ export function AdminAccountsFinancialReportsPage() {
     categories: sourceCategories,
     totalIncomeMinor,
     totalExpenseMinor,
+    totalRefundsMinor,
     customStartDate,
     customEndDate,
-  }), [period, rows, sourceCategories, totalIncomeMinor, totalExpenseMinor, customStartDate, customEndDate]);
+    currency: summary?.currency ?? 'INR',
+    locale,
+  }), [period, rows, sourceCategories, totalIncomeMinor, totalExpenseMinor, totalRefundsMinor, customStartDate, customEndDate, summary?.currency, locale]);
 
   const handleExportCsv = () => {
     exportFinancialReportCsv(exportSpec);
@@ -67,7 +82,7 @@ export function AdminAccountsFinancialReportsPage() {
 
   const handleExportExcel = () => {
     exportFinancialReportExcel(exportSpec);
-    toast.success(t('TOAST_EXCEL'), { id: 'fin-report-excel' });
+    toast.success(typeof t.has === 'function' && t.has('TOAST_EXCEL_CSV') ? t('TOAST_EXCEL_CSV') : 'Downloaded Financial Statement as Excel-compatible CSV', { id: 'fin-report-excel' });
   };
 
   const handleExportPdf = () => {
@@ -84,6 +99,7 @@ export function AdminAccountsFinancialReportsPage() {
     <div className="space-y-6">
       {isError && (
         <div
+          id={isInvalidCustomRange ? 'custom-report-range-error' : undefined}
           role="alert"
           className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text"
         >
@@ -91,14 +107,16 @@ export function AdminAccountsFinancialReportsPage() {
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{errorMessage || t('LOAD_FAILED')}</span>
           </div>
-          <button
-            type="button"
-            onClick={() => void refetch()}
-            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
-          >
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t('RETRY')}</span>
-          </button>
+          {!isInvalidCustomRange && (
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t('RETRY')}</span>
+            </button>
+          )}
         </div>
       )}
 
@@ -119,8 +137,9 @@ export function AdminAccountsFinancialReportsPage() {
             <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-card p-1 shadow-card">
               <button
                 type="button"
+                disabled={exportDisabled}
                 onClick={handlePrint}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 title={t('PRINT_TITLE')}
               >
                 <Printer className="h-3.5 w-3.5 text-text-secondary" aria-hidden="true" />
@@ -128,8 +147,9 @@ export function AdminAccountsFinancialReportsPage() {
               </button>
               <button
                 type="button"
+                disabled={exportDisabled}
                 onClick={handleExportCsv}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 title={t('CSV_TITLE')}
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 text-success-text" aria-hidden="true" />
@@ -137,17 +157,19 @@ export function AdminAccountsFinancialReportsPage() {
               </button>
               <button
                 type="button"
+                disabled={exportDisabled}
                 onClick={handleExportExcel}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
-                title={t('EXCEL_TITLE')}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                title={typeof t.has === 'function' && t.has('EXCEL_CSV_TITLE') ? t('EXCEL_CSV_TITLE') : 'Export P&L Report as Excel-compatible CSV'}
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 text-success-text" aria-hidden="true" />
                 <span>{t('EXCEL_LABEL')}</span>
               </button>
               <button
                 type="button"
+                disabled={exportDisabled}
                 onClick={handleExportPdf}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 title={t('PDF_TITLE')}
               >
                 <Download className="h-3.5 w-3.5 text-danger-text" aria-hidden="true" />
@@ -161,7 +183,7 @@ export function AdminAccountsFinancialReportsPage() {
                   type="button"
                   aria-pressed={period === nextPeriod}
                   key={nextPeriod}
-                  onClick={() => setPeriod(nextPeriod)}
+                  onClick={() => handlePeriodChange(nextPeriod)}
                   className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
                     period === nextPeriod
                       ? 'border-primary bg-primary text-on-primary shadow-card'
@@ -189,8 +211,9 @@ export function AdminAccountsFinancialReportsPage() {
               type="date"
               aria-label={t('START_DATE_ARIA')}
               aria-invalid={isInvalidCustomRange ? 'true' : 'false'}
+              aria-describedby={isInvalidCustomRange ? 'custom-report-range-error' : undefined}
               value={customStartDate}
-              onChange={(e) => setCustomStartDate(e.target.value)}
+              onChange={(e) => handleStartChange(e.target.value)}
               className={`rounded-lg border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus min-h-11 ${
                 isInvalidCustomRange ? 'border-danger' : 'border-border'
               }`}
@@ -202,8 +225,9 @@ export function AdminAccountsFinancialReportsPage() {
               type="date"
               aria-label={t('END_DATE_ARIA')}
               aria-invalid={isInvalidCustomRange ? 'true' : 'false'}
+              aria-describedby={isInvalidCustomRange ? 'custom-report-range-error' : undefined}
               value={customEndDate}
-              onChange={(e) => setCustomEndDate(e.target.value)}
+              onChange={(e) => handleEndChange(e.target.value)}
               className={`rounded-lg border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus min-h-11 ${
                 isInvalidCustomRange ? 'border-danger' : 'border-border'
               }`}
@@ -212,7 +236,7 @@ export function AdminAccountsFinancialReportsPage() {
           {(customStartDate || customEndDate) && (
             <button
               type="button"
-              onClick={() => { setCustomStartDate(''); setCustomEndDate(''); }}
+              onClick={handleClearDates}
               className="min-h-11 rounded-lg border border-border px-3 py-1.5 text-xs text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               {t('CLEAR')}

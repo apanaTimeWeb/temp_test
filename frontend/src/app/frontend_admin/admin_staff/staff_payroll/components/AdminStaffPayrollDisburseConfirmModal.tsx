@@ -45,8 +45,7 @@ export function AdminStaffPayrollDisburseConfirmModal({
     register,
     handleSubmit,
     reset,
-    watch,
-    formState: { isDirty },
+    formState: { errors, isDirty },
   } = useForm<DisburseConfirmValues>({
     resolver: zodResolver(DisburseConfirmSchema),
     defaultValues: {
@@ -56,15 +55,16 @@ export function AdminStaffPayrollDisburseConfirmModal({
     },
   });
 
+  const recordId = record?.id ?? null;
   useEffect(() => {
-    if (record) {
+    if (isOpen && recordId !== null) {
       reset({
         paymentMethod: 'BANK_TRANSFER',
-        transactionRef: `NEFT${Date.now().toString().slice(-8)}`,
+        transactionRef: '',
         notes: '',
       });
     }
-  }, [record, reset]);
+  }, [isOpen, recordId, reset]);
 
   useEffect(() => {
     if (!isOpen || !isDirty) return;
@@ -77,8 +77,6 @@ export function AdminStaffPayrollDisburseConfirmModal({
   }, [isDirty, isOpen]);
 
   if (!record) return null;
-
-  const transactionRef = watch('transactionRef');
 
   const submitForm = handleSubmit((values) => {
     onConfirm({
@@ -100,14 +98,14 @@ export function AdminStaffPayrollDisburseConfirmModal({
           <DialogDescription>{t('MODAL_DISBURSE_DESC')}</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={submitForm} className="space-y-4">
+        <form onSubmit={submitForm} noValidate className="space-y-4">
           {/* Summary Box */}
-          <div className="rounded-xl border border-warning-border bg-warning-bg p-3.5">
+          <div className="rounded-xl border border-warning bg-warning-bg p-3.5">
             <div className="flex justify-between items-start">
               <div>
                 <p className="text-sm font-bold text-text-primary">{record.staffName}</p>
                 <p className="text-xs text-text-secondary">{record.role} · {record.branchName}</p>
-                <p className="mt-1 text-xs text-text-disabled">
+                <p className="mt-1 text-xs text-text-secondary">
                   {t('LABEL_BANK_SHORT')}: {record.bankDetails.bankName} ({record.bankDetails.accountNoMasked})
                 </p>
               </div>
@@ -119,7 +117,7 @@ export function AdminStaffPayrollDisburseConfirmModal({
               </div>
             </div>
             {record.advanceSalaryDeduction > 0 && (
-              <div className="mt-2.5 pt-2 border-t border-warning-border flex justify-between text-xs text-warning-text font-medium">
+              <div className="mt-2.5 pt-2 border-t border-warning flex justify-between text-xs text-warning-text font-medium">
                 <span>{t('ADVANCE_DEDUCTION_SETTLED')}:</span>
                 <span className="font-mono font-bold">-{formatAdminStaffPayrollCurrency(record.advanceSalaryDeduction)}</span>
               </div>
@@ -145,13 +143,15 @@ export function AdminStaffPayrollDisburseConfirmModal({
               {t('FIELD_TXN_REF')}
             </label>
             <input
-              maxLength={100}
+              maxLength={120}
               type="text"
-              required
+              aria-invalid={Boolean(errors.transactionRef)}
+              aria-describedby={errors.transactionRef ? 'disburse-txn-ref-error' : undefined}
               {...register('transactionRef')}
               placeholder={t('FIELD_TXN_REF_PLACEHOLDER')}
               className="min-h-11 w-full rounded-md border border-border bg-input px-3 font-mono text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             />
+            {errors.transactionRef ? <p id="disburse-txn-ref-error" role="alert" className="text-xs text-danger-text">{errors.transactionRef.message}</p> : null}
           </div>
 
           <p className="text-xs text-danger-text">

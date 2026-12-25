@@ -11,12 +11,14 @@ import { CheckCircle2,FileText,Mail,Phone,User,UserCog } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { toast } from '@/lib/toast';
 
 /** Owns edit-profile draft validation; it never claims to persist without an approved profile API. */
 export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsProfileFormProps) {
   const t = useTranslations('ADMIN_PROFILE');
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting, isDirty } } = useForm<AdminProfileEditFormValues>({
+  const tOr = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
+  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting, isDirty } } = useForm<AdminProfileEditFormValues>({
     resolver: zodResolver(AdminProfileEditSchema),
     mode: 'onBlur',
     defaultValues: {
@@ -59,8 +61,20 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
         email: values.email.trim(),
         bio: trimmedBio,
       });
-      toast.success('Profile settings saved successfully.', { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
+      toast.success(tOr('TOAST_PROFILE_SAVED', 'Profile settings saved successfully.'), { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
     } catch (err) {
+      if (err instanceof ApiResponseError && Array.isArray(err.validationErrors)) {
+        const fieldMap: Record<string, keyof AdminProfileEditFormValues> = {
+          libraryName: 'fullName', fullName: 'fullName',
+          contactPhone: 'phone', phone: 'phone',
+          contactEmail: 'email', email: 'email',
+          bio: 'bio',
+        };
+        for (const item of err.validationErrors) {
+          const target = fieldMap[item.field];
+          if (target) setError(target, { type: 'server', message: item.message });
+        }
+      }
       toast.error(
         resolveAdminSettingsProfileErrorMessage(err, {
           network: t('ERROR_NETWORK'),
@@ -95,7 +109,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
         {isDirty && (
           <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-warning bg-warning-bg px-3 py-1 text-xs font-semibold text-warning-text sm:self-auto">
             <span className="h-1.5 w-1.5 rounded-full bg-warning motion-safe:animate-pulse" />
-            Unsaved Changes
+            {tOr('UNSAVED_CHANGES_BADGE', 'Unsaved Changes')}
           </span>
         )}
       </div>
@@ -122,7 +136,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
                     ? 'border-danger ring-1 ring-danger'
                     : 'border-border hover:border-border-focus focus:border-primary'
                 }`}
-                placeholder="Enter full name"
+                placeholder={tOr('PLACEHOLDER_FULL_NAME', 'Enter full name')}
                 {...register('fullName')}
                 aria-invalid={Boolean(errors.fullName)}
                 aria-describedby={errors.fullName ? 'admin-profile-edit-name-error' : undefined}
@@ -145,11 +159,11 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
               <span className="text-danger-text" aria-hidden="true">*</span>
             </div>
             <div className="relative">
-              <input maxLength={15}
+              <input maxLength={25}
                 id="admin-profile-edit-phone"
                 type="tel"
                 autoComplete="tel"
-                placeholder="Enter contact phone number"
+                placeholder={tOr('PLACEHOLDER_PHONE', 'Enter contact phone number')}
                 className={`w-full rounded-xl border bg-input px-4 py-2.5 text-sm font-mono text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-border-focus ${
                   errors.phone
                     ? 'border-danger ring-1 ring-danger'
@@ -179,7 +193,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
               <span className="text-danger-text" aria-hidden="true">*</span>
             </div>
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-full">
-              Primary System Email
+              {tOr('PRIMARY_SYSTEM_EMAIL', 'Primary System Email')}
             </span>
           </div>
           <div className="relative">
@@ -192,7 +206,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
                   ? 'border-danger ring-1 ring-danger'
                   : 'border-border hover:border-border-focus focus:border-primary'
               }`}
-              placeholder="admin@example.com"
+              placeholder={tOr('PLACEHOLDER_EMAIL', 'admin@example.com')}
               {...register('email')}
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'admin-profile-edit-email-error' : undefined}
@@ -214,7 +228,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
                 {t('FIELD_BIO')}
               </label>
             </div>
-            <span className="text-xs text-text-secondary">Optional</span>
+            <span className="text-xs text-text-secondary">{tOr('FIELD_OPTIONAL', 'Optional')}</span>
           </div>
           <textarea maxLength={500}
             id="admin-profile-edit-bio"
@@ -224,7 +238,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
                 ? 'border-danger ring-1 ring-danger'
                 : 'border-border hover:border-border-focus focus:border-primary'
             }`}
-            placeholder="Tell us a little about your role and responsibilities..."
+            placeholder={tOr('PLACEHOLDER_BIO', 'Tell us a little about your role and responsibilities...')}
             {...register('bio')}
             aria-invalid={Boolean(errors.bio)}
             aria-describedby={errors.bio ? 'admin-profile-edit-bio-error' : undefined}
@@ -239,7 +253,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
         {/* Action Controls Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
           <p className="text-xs text-text-secondary">
-            Changes will update your system display and operational notification preferences.
+            {tOr('EDIT_FOOTER_NOTE', 'Changes will update your system display and operational notification preferences.')}
           </p>
           <div className="flex items-center gap-3">
             {isDirty && (
@@ -248,7 +262,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
                 onClick={() => reset()}
                 className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors"
               >
-                Reset Draft
+                {tOr('BTN_RESET_DRAFT', 'Reset Draft')}
               </button>
             )}
             <button
@@ -258,7 +272,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
               disabled={isSubmitting}
             >
               <CheckCircle2 size={16} strokeWidth={2.2} />
-              <span>Save Profile</span>
+              <span>{tOr('BTN_SAVE_PROFILE', 'Save Profile')}</span>
             </button>
           </div>
         </div>

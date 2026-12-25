@@ -61,21 +61,63 @@ export function mapAdminCouponsApiRecords(records: readonly AdminCouponsApiRecor
 export async function fetchAdminCoupons(options?: { limit?: number; branchApplicability?: string }): Promise<AdminCouponsCoupon[]> {
   const endpoint = ADMIN_MEMBERS_COUPONS_API.LIST;
   if (!endpoint) throw new AdminCouponsApiContractMissingError();
-  const params = new URLSearchParams();
-  if (options?.limit && Number.isInteger(options.limit) && options.limit > 0) {
-    params.set('limit', String(options.limit));
+  const limit = options?.limit && Number.isInteger(options.limit) && options.limit > 0 ? options.limit : 100;
+  const fetchPage = async (page: number) => {
+    const params = new URLSearchParams();
+    params.set('limit', String(limit));
+    params.set('page', String(page));
+    if (options?.branchApplicability && options.branchApplicability.trim().length > 0) {
+      params.set('branchApplicability', options.branchApplicability.trim());
+    }
+    const raw = await apiFetch<unknown>(`${endpoint}?${params.toString()}`);
+    if (raw && typeof raw === 'object' && 'success' in raw && (raw as { success?: boolean }).success === false) {
+      throw toApiError(raw as { message?: unknown; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to load coupons.');
+    }
+    const meta = raw && typeof raw === 'object' && 'meta' in raw ? (raw as { meta?: { totalPages?: number; total?: number } }).meta : undefined;
+    const payload = parseApiResponseData(normalizeArrayEnvelope(raw), AdminCouponsApiResponseSchema);
+    return { items: mapAdminCouponsApiRecords(payload), meta };
+  };
+  const first = await fetchPage(1);
+  const byId = new Map<string, AdminCouponsCoupon>();
+  for (const c of first.items) byId.set(c.id, c);
+  const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / limit)) || 1));
+  for (let page = 2; page <= totalPages; page++) {
+    const next = await fetchPage(page);
+    for (const c of next.items) byId.set(c.id, c);
   }
-  if (options?.branchApplicability && options.branchApplicability.trim().length > 0) {
-    params.set('branchApplicability', options.branchApplicability.trim());
+  return Array.from(byId.values());
+}
+
+export interface AdminCouponsKpis {
+  total: number;
+  active: number;
+  expired: number;
+  disabled: number;
+  exhausted: number;
+  totalUsed: number;
+}
+
+export async function fetchAdminCouponsKpis(branchId?: string): Promise<AdminCouponsKpis | null> {
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  try {
+    const res = await apiFetch<Partial<AdminCouponsKpis>>(`${ADMIN_MEMBERS_COUPONS_API.KPIS}${qs}`, { method: 'GET' });
+    if (!res || typeof res !== 'object' || ('success' in res && res.success === false)) return null;
+    const raw = 'data' in res ? res.data : null;
+    const d = (raw && typeof raw === 'object' && 'data' in raw ? (raw as { data?: Partial<AdminCouponsKpis> }).data : raw) as Partial<AdminCouponsKpis> | null | undefined;
+    if (!d || typeof d.total !== 'number' || typeof d.active !== 'number' || typeof d.expired !== 'number' || typeof d.totalUsed !== 'number') {
+      return null;
+    }
+    return {
+      total: d.total,
+      active: d.active,
+      expired: d.expired,
+      disabled: typeof d.disabled === 'number' ? d.disabled : 0,
+      exhausted: typeof d.exhausted === 'number' ? d.exhausted : 0,
+      totalUsed: d.totalUsed,
+    };
+  } catch {
+    return null;
   }
-  const query = params.toString();
-  const requestUrl = query.length > 0 ? `${endpoint}?${query}` : endpoint;
-  const raw = await apiFetch<unknown>(requestUrl);
-  if (raw && typeof raw === 'object' && 'success' in raw && (raw as { success?: boolean }).success === false) {
-    throw toApiError(raw as { message?: unknown; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to load coupons.');
-  }
-  const payload = parseApiResponseData(normalizeArrayEnvelope(raw), AdminCouponsApiResponseSchema);
-  return mapAdminCouponsApiRecords(payload);
 }
 
 export async function createAdminCoupon(
@@ -132,8 +174,8 @@ export async function deleteAdminCoupon(id: string, idempotencyKey: string): Pro
     method: 'DELETE',
     idempotencyKey,
   });
-  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw toApiError(res, 'Failed to delete coupon');
+  if (!res || typeof res !== 'object' || !('success' in res) || res.success !== true) {
+    throw toApiError(res && typeof res === 'object' ? res : {}, 'Failed to delete coupon');
   }
 }
 

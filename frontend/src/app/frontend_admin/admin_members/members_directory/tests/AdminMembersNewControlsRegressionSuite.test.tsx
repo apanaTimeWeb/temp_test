@@ -9,7 +9,7 @@ import { ADMIN_MEMBERS_FIXTURES } from '@/app/frontend_admin/admin_members/membe
 import adminMembersMessages from '@/app/frontend_admin/admin_members/members_directory/locales/admin_members_directory_en.json';
 import { apiFetch } from '@/lib/api';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -84,10 +84,10 @@ describe('Admin Members Directory - Newly Added Controls Regression Suite', () =
   });
 
   describe('Fee Waiver & Special Concession Governance', () => {
-    it('allows Admin to grant special fee waiver and displays concession credit in payment ledger', () => {
+    it('blocks fake RAM-only waivers for unsynced non-UUID records and persists real waivers via API', async () => {
       const sampleMember = ADMIN_MEMBERS_FIXTURES[0];
       const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-      render(
+      const { rerender } = render(
         <QueryClientProvider client={queryClient}>
           <NextIntlClientProvider locale="en" messages={adminMembersMessages}>
             <AdminMembersDirectoryMemberDetailCard
@@ -99,17 +99,42 @@ describe('Admin Members Directory - Newly Added Controls Regression Suite', () =
       );
 
       expect(screen.getByText(/Admin Exclusive Authority: Fee Concessions & Waivers/i)).toBeTruthy();
-
-      const grantBtn = screen.getByRole('button', { name: /Grant Fee Waiver \/ Discount/i });
-      fireEvent.click(grantBtn);
-
+      fireEvent.click(screen.getByRole('button', { name: /Grant Fee Waiver \/ Discount/i }));
       expect(screen.getByText(/Admin Sanction: Grant Special Fee Waiver/i)).toBeTruthy();
       expect(screen.getByText(/Signing Authority:/i)).toBeTruthy();
 
-      const authorizeBtn = screen.getByRole('button', { name: /Authorize & Credit Memo/i });
-      fireEvent.click(authorizeBtn);
+      fireEvent.click(screen.getByRole('button', { name: /Authorize & Credit Memo/i }));
+      expect(screen.queryByText('Official Concession Order')).toBeNull();
 
-      expect(screen.getByText('Official Concession Order')).toBeTruthy();
+      const uuidMember = { ...sampleMember, id: '33333333-3333-4333-8333-333333333333' };
+      vi.mocked(apiFetch as (...args: unknown[]) => Promise<unknown>).mockImplementation(async (url: unknown, init?: unknown) => {
+        const opts = (init as { method?: string } | undefined) ?? {};
+        if (opts.method === 'POST' && String(url).endsWith('/waivers')) {
+          return {
+            success: true,
+            message: 'OK',
+            requestId: 'req-waiver-ui',
+            data: { id: 'w-ui-1', receiptNumber: 'WAV-2026-2001', date: '2026-12-25', category: 'EWS_ASSISTANCE', amountMinor: '100000', currency: 'INR', reason: 'Fee concession approved by Admin.', status: 'APPROVED' },
+          };
+        }
+        return { success: true, message: 'OK', requestId: 'req-ledger-ui', data: { payments: [], waivers: [], dues: [], attendance: [], auditLogs: [] } };
+      });
+
+      rerender(
+        <QueryClientProvider client={queryClient}>
+          <NextIntlClientProvider locale="en" messages={adminMembersMessages}>
+            <AdminMembersDirectoryMemberDetailCard
+              member={uuidMember}
+              detailTab="paymentHistory"
+            />
+          </NextIntlClientProvider>
+        </QueryClientProvider>,
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: /Authorize & Credit Memo/i }));
+      await waitFor(() => {
+        expect(screen.getByText('Official Concession Order')).toBeTruthy();
+      });
       expect(screen.getByText(/Sanctioned under Executive Admin Power/i)).toBeTruthy();
       expect(screen.getByRole('button', { name: /Print Order Letter/i })).toBeTruthy();
     });

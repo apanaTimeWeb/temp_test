@@ -1,6 +1,6 @@
 # Admin members-blacklist Frozen API & Event Contract
 
-Base path: `/api/v1/admin/members/blacklist` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base path: `/api/v1/admin/members/blacklist` • Guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` • Entitlement: `@RequireFeature('admin:members-blacklist')` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
 ## Public HTTP Endpoints
 1. `POST /api/v1/admin/members/blacklist` — `Idempotency-Key` required, JWT `actorId` required (`401`), ignores spoofed `blacklistedBy`, maps legacy `DISCIPLINE -> INDISCIPLINE_MISCONDUCT` & `TEMPORARY -> TEMPORARY_30_DAYS`, fixes `\\D` phone digit lookup, checks branch/member ownership (`404`), blocks linked member (`::public.admin_members_status_enum`), emits `ADMIN.MEMBERS_BLACKLIST.BLACKLISTED` + `audit_logs`.
@@ -12,4 +12,5 @@ Base path: `/api/v1/admin/members/blacklist` • Guards: `JwtAuthGuard, RolesGua
 - `ADMIN.MEMBERS_BLACKLIST.REVOKED`
 
 ## Notes
-- Frontend `url_config.ts` declares `DETAIL` helper path (`/:id`), currently unused by `admin_members_blacklist_api.ts`; no `GET /:id` route added without contract request.
+- Actor names on create/revoke are resolved from `public.users.display_name` (falling back to email, then `'Administrator'`).
+- Frontend `url_config.ts` declares `DETAIL` helper path (`/:id`), currently unused by `admin_members_blacklist_api.ts`; no `GET /:id` route is part of the current contract.

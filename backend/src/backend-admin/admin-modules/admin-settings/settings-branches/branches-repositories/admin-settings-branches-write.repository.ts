@@ -26,40 +26,52 @@ import type {
 export class AdminSettingsBranchesWriteRepository {
   constructor(private readonly mapper: AdminSettingsBranchesMapper) {}
 
-  /** Upserts branch operational settings with explicit enum cast matching live PostgreSQL. */
+  /** Upserts branch operational settings preserving live public.branches defaults on first write and allowing explicit null clears. */
   async upsertBranchSetting(manager: EntityManager, input: UpsertBranchSettingInput): Promise<AdminSettingsBranchDomain> {
+    const hasManager = input.managerName !== undefined;
+    const hasTiming = input.timingLabel !== undefined;
+    const hasPhone = input.phone !== undefined;
+    const hasEmail = input.email !== undefined;
+    const hasAddress = input.address !== undefined;
     const rows = extractReturningRows(
       await manager.query(
         `INSERT INTO public.admin_branch_settings
            (id, library_id, branch_id, manager_name, timing_label, total_capacity, status, support_phone, support_email, address_override)
-         VALUES (
-           $1::uuid, $2::uuid, $3::uuid, $4, $5, COALESCE($6::integer, 0),
-           COALESCE($7::text::public.admin_branch_settings_status_enum, 'ACTIVE'::public.admin_branch_settings_status_enum),
+         SELECT
+           $1::uuid, b.library_id, b.id, $4, COALESCE($5, b.working_hours), COALESCE($6::integer, b.capacity, 0),
+           COALESCE(
+             $7::text::public.admin_branch_settings_status_enum,
+             CASE WHEN LOWER(COALESCE(b.status, 'active')) = 'active' THEN 'ACTIVE'::public.admin_branch_settings_status_enum ELSE 'INACTIVE'::public.admin_branch_settings_status_enum END
+           ),
            $8, $9, $10
-         )
+         FROM public.branches b
+         WHERE b.library_id = $2::uuid AND b.id = $3::uuid AND b.deleted_at IS NULL
          ON CONFLICT (library_id, branch_id)
          DO UPDATE SET
            deleted_at = NULL,
-           manager_name = COALESCE(EXCLUDED.manager_name, admin_branch_settings.manager_name),
-           timing_label = COALESCE(EXCLUDED.timing_label, admin_branch_settings.timing_label),
+           manager_name = CASE WHEN $11::boolean THEN EXCLUDED.manager_name ELSE admin_branch_settings.manager_name END,
+           timing_label = CASE WHEN $12::boolean THEN $5 ELSE admin_branch_settings.timing_label END,
            total_capacity = CASE WHEN $6::integer IS NOT NULL THEN EXCLUDED.total_capacity ELSE admin_branch_settings.total_capacity END,
-           status = CASE WHEN $7::text IS NOT NULL THEN EXCLUDED.status ELSE admin_branch_settings.status END,
-           support_phone = COALESCE(EXCLUDED.support_phone, admin_branch_settings.support_phone),
-           support_email = COALESCE(EXCLUDED.support_email, admin_branch_settings.support_email),
-           address_override = COALESCE(EXCLUDED.address_override, admin_branch_settings.address_override),
+           status = CASE WHEN $7::text IS NOT NULL THEN $7::text::public.admin_branch_settings_status_enum ELSE admin_branch_settings.status END,
+           support_phone = CASE WHEN $13::boolean THEN EXCLUDED.support_phone ELSE admin_branch_settings.support_phone END,
+           support_email = CASE WHEN $14::boolean THEN EXCLUDED.support_email ELSE admin_branch_settings.support_email END,
+           address_override = CASE WHEN $15::boolean THEN EXCLUDED.address_override ELSE admin_branch_settings.address_override END,
            revision = admin_branch_settings.revision + 1,
            updated_at = CURRENT_TIMESTAMP
-         RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
+         RETURNING branch_id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
                    (SELECT b.name FROM public.branches b WHERE b.id = admin_branch_settings.branch_id AND b.library_id = admin_branch_settings.library_id AND b.deleted_at IS NULL LIMIT 1) AS name,
                    (SELECT b.code FROM public.branches b WHERE b.id = admin_branch_settings.branch_id AND b.library_id = admin_branch_settings.library_id AND b.deleted_at IS NULL LIMIT 1) AS code,
                    (SELECT b.city FROM public.branches b WHERE b.id = admin_branch_settings.branch_id AND b.library_id = admin_branch_settings.library_id AND b.deleted_at IS NULL LIMIT 1) AS city,
                    COALESCE(address_override, (SELECT b.address FROM public.branches b WHERE b.id = admin_branch_settings.branch_id AND b.library_id = admin_branch_settings.library_id AND b.deleted_at IS NULL LIMIT 1)) AS address,
                    COALESCE(support_phone, (SELECT b.phone FROM public.branches b WHERE b.id = admin_branch_settings.branch_id AND b.library_id = admin_branch_settings.library_id AND b.deleted_at IS NULL LIMIT 1)) AS phone,
                    COALESCE(support_email, (SELECT b.email FROM public.branches b WHERE b.id = admin_branch_settings.branch_id AND b.library_id = admin_branch_settings.library_id AND b.deleted_at IS NULL LIMIT 1)) AS email,
-                   manager_name, timing_label, total_capacity, status::text AS status, updated_at`,
+                   manager_name,
+                   COALESCE(timing_label, (SELECT b.working_hours FROM public.branches b WHERE b.id = admin_branch_settings.branch_id AND b.library_id = admin_branch_settings.library_id AND b.deleted_at IS NULL LIMIT 1)) AS timing_label,
+                   total_capacity, status::text AS status, updated_at`,
         [
-          randomUUID(), input.libraryId, input.branchId, input.managerName, input.timingLabel,
+          randomUUID(), input.libraryId, input.branchId, input.managerName ?? null, input.timingLabel ?? null,
           input.totalCapacity, input.status, input.phone ?? null, input.email ?? null, input.address ?? null,
+          hasManager, hasTiming, hasPhone, hasEmail, hasAddress,
         ],
       ),
     ) as AdminSettingsBranchDbRow[];

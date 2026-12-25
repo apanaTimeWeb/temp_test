@@ -71,13 +71,16 @@ export class AdminAccountingDailySettlementQueryController {
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid libraryId or branchId UUID.' })
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Forbidden.' })
   @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'startDate', required: false })
+  @ApiQuery({ name: 'endDate', required: false })
+  @ApiQuery({ name: 'search', required: false })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async getKpis(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
     @Query() query?: AdminAccountingDailySettlementKpisQueryDto,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementKpisDomain> | unknown> {
-    const res = await this.service.getKpis(libraryId, resolveAuthorizedBranchId(tenantContext, query?.branchId));
+    const res = await this.service.getKpis(libraryId, resolveAuthorizedBranchId(tenantContext, query?.branchId), query);
     return query?.format === 'rag' ? mapAdminAccountingDailySettlementListToRag(res) : res;
   }
 

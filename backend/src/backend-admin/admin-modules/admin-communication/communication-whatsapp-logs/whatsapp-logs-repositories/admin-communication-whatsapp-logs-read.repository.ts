@@ -16,7 +16,7 @@ import type {
 
 const BY_ID_FOR_UPDATE_SQL = `SELECT l.*,
   (SELECT b.name FROM public.branches b WHERE b.id = l.branch_id AND b.library_id = l.library_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name,
-  (SELECT m.name FROM public.admin_members m WHERE m.id = l.member_id AND m.library_id = l.library_id AND m.deleted_at IS NULL LIMIT 1) AS student_name
+  (SELECT m.name FROM public.admin_members m WHERE m.id = l.member_id AND m.library_id = l.library_id AND m.branch_id = l.branch_id AND m.deleted_at IS NULL LIMIT 1) AS student_name
   FROM public.admin_whatsapp_logs l
  WHERE l.library_id = $1::uuid AND l.id = $2::uuid AND ($3::uuid IS NULL OR l.branch_id = $3::uuid) AND l.deleted_at IS NULL
  FOR UPDATE OF l`;
@@ -41,7 +41,7 @@ export async function listAdminWhatsappLogs(
   }
   if (filter.dispatchMode) {
     params.push(filter.dispatchMode);
-    whereSql += ` AND COALESCE(l.dispatch_mode, 'manual_free_web') = $${params.length}`;
+    whereSql += ` AND LOWER(COALESCE(l.dispatch_mode, '')) = LOWER($${params.length})`;
   }
   if (filter.dateFrom) {
     params.push(filter.dateFrom);
@@ -60,16 +60,17 @@ export async function listAdminWhatsappLogs(
   const joinSql = `
     CROSS JOIN tenant_tz
     LEFT JOIN public.branches b ON b.id = l.branch_id AND b.library_id = l.library_id AND b.deleted_at IS NULL
-    LEFT JOIN public.admin_members m ON m.id = l.member_id AND m.library_id = l.library_id AND m.deleted_at IS NULL
+    LEFT JOIN public.admin_members m ON m.id = l.member_id AND m.library_id = l.library_id AND m.branch_id = l.branch_id AND m.deleted_at IS NULL
   `;
 
   const countRows = (await manager.query(
     `WITH tenant_tz AS (
-       SELECT COALESCE(NULLIF(BTRIM(lib.timezone), ''), $2::text) AS tz
-         FROM public.libraries lib WHERE lib.id = $1::uuid AND lib.deleted_at IS NULL
-       UNION ALL
-       SELECT $2::text AS tz
-       LIMIT 1
+       SELECT tz FROM (
+         SELECT COALESCE(NULLIF(BTRIM(lib.timezone), ''), $2::text) AS tz, 0 AS prio
+           FROM public.libraries lib WHERE lib.id = $1::uuid AND lib.deleted_at IS NULL
+         UNION ALL
+         SELECT $2::text AS tz, 1 AS prio
+       ) t ORDER BY prio ASC LIMIT 1
      )
      SELECT COUNT(*)::text AS total FROM public.admin_whatsapp_logs l${joinSql}${whereSql}`,
     params,
@@ -81,11 +82,12 @@ export async function listAdminWhatsappLogs(
   const dataParams = [...params, safeLimit, offset];
   const rows = (await manager.query(
     `WITH tenant_tz AS (
-       SELECT COALESCE(NULLIF(BTRIM(lib.timezone), ''), $2::text) AS tz
-         FROM public.libraries lib WHERE lib.id = $1::uuid AND lib.deleted_at IS NULL
-       UNION ALL
-       SELECT $2::text AS tz
-       LIMIT 1
+       SELECT tz FROM (
+         SELECT COALESCE(NULLIF(BTRIM(lib.timezone), ''), $2::text) AS tz, 0 AS prio
+           FROM public.libraries lib WHERE lib.id = $1::uuid AND lib.deleted_at IS NULL
+         UNION ALL
+         SELECT $2::text AS tz, 1 AS prio
+       ) t ORDER BY prio ASC LIMIT 1
      )
      SELECT l.*, b.name AS branch_name, m.name AS student_name
        FROM public.admin_whatsapp_logs l${joinSql}${whereSql}
@@ -114,6 +116,31 @@ export async function checkWhatsappLogBranchOwnership(
   const rows = (await manager.query(
     `SELECT 1 AS ok FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
     [branchId, libraryId],
+  )) as Array<{ ok: number }>;
+  return rows.length > 0;
+}
+
+export async function checkWhatsappLogMemberOwnership(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+  memberId: string,
+): Promise<boolean> {
+  const rows = (await manager.query(
+    `SELECT 1 AS ok FROM public.admin_members WHERE id = $1::uuid AND library_id = $2::uuid AND branch_id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+    [memberId, libraryId, branchId],
+  )) as Array<{ ok: number }>;
+  return rows.length > 0;
+}
+
+export async function checkWhatsappLogTemplateOwnership(
+  manager: EntityManager,
+  libraryId: string,
+  templateId: string,
+): Promise<boolean> {
+  const rows = (await manager.query(
+    `SELECT 1 AS ok FROM public.admin_whatsapp_templates WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+    [templateId, libraryId],
   )) as Array<{ ok: number }>;
   return rows.length > 0;
 }

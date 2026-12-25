@@ -25,6 +25,7 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
   const [urlTablePage0, setUrlTablePage0] = useAdminApplicationInfrastructureUrlQueryState<number>('admin-blacklist-admin-blacklist-records-table-1-page', 0);
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const t = useTranslations('ADMIN_BLACKLIST');
+  const tl = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
 
   const filteredRecords = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -58,41 +59,41 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
               setSearch(e.target.value);
               setUrlTablePage0(0);
             }}
-            placeholder="Search blacklisted members by name, phone, reason..."
-            aria-label="Search blacklisted members"
+            placeholder={tl('SEARCH_PLACEHOLDER', 'Search blacklisted members by name, phone, reason...')}
+            aria-label={tl('SEARCH_ARIA', 'Search blacklisted members')}
             className="min-h-11 w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => exportBlacklistCsv(filteredRecords, 'smart-library-blacklist.csv', false)}
+            onClick={() => exportBlacklistCsv(filteredRecords, 'smart-library-blacklist.csv', true)}
             disabled={filteredRecords.length === 0}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-            title="Export Blacklist to CSV"
+            title={tl('EXPORT_CSV_TITLE', 'Export Blacklist to CSV')}
           >
             <Download size={14} strokeWidth={2} aria-hidden="true" />
-            <span>CSV</span>
+            <span>{tl('CSV_SHORT', 'CSV')}</span>
           </button>
           <button
             type="button"
-            onClick={() => exportBlacklistExcel(filteredRecords, 'smart-library-blacklist.xls', false)}
+            onClick={() => exportBlacklistExcel(filteredRecords, 'smart-library-blacklist.xls', true)}
             disabled={filteredRecords.length === 0}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-            title="Export Blacklist to Excel (.xls)"
+            title={tl('EXPORT_EXCEL_TITLE', 'Export Blacklist to Excel (.xls)')}
           >
             <FileSpreadsheet size={14} strokeWidth={2} aria-hidden="true" />
-            <span>Excel</span>
+            <span>{tl('EXPORT_EXCEL', 'Excel')}</span>
           </button>
           <button
             type="button"
             onClick={() => printBlacklistRosterHtml(filteredRecords)}
             disabled={filteredRecords.length === 0}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-            title="Print Blacklist Roster"
+            title={tl('PRINT_ROSTER_TITLE', 'Print Blacklist Roster')}
           >
             <Printer size={14} strokeWidth={2} aria-hidden="true" />
-            <span>Print</span>
+            <span>{tl('PRINT_SHORT', 'Print')}</span>
           </button>
         </div>
       </div>
@@ -131,6 +132,32 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
             </div>
           </article>
         ))}
+        {filteredRecords.length === 0 ? (
+          <div className="rounded-xl border border-border bg-surface-highlight p-6 text-center text-xs text-text-secondary">
+            {t('EMPTY_TITLE')}
+          </div>
+        ) : null}
+        {filteredRecords.length > 25 ? (
+          <div className="flex items-center justify-between gap-2 pt-2 text-xs text-text-secondary">
+            <button
+              type="button"
+              disabled={effectivePage === 0}
+              onClick={() => setUrlTablePage0(Math.max(0, effectivePage - 1))}
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface-highlight px-3 font-semibold text-text-primary disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              {tl('PAGINATION_PREV', 'Prev')}
+            </button>
+            <span className="tabular-nums">{tl('PAGINATION_PAGE', 'Page')} {effectivePage + 1} / {Math.ceil(filteredRecords.length / 25)}</span>
+            <button
+              type="button"
+              disabled={(effectivePage + 1) * 25 >= filteredRecords.length}
+              onClick={() => setUrlTablePage0(effectivePage + 1)}
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface-highlight px-3 font-semibold text-text-primary disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              {tl('PAGINATION_NEXT', 'Next')}
+            </button>
+          </div>
+        ) : null}
       </div>
 
       <div className="hidden md:block overflow-hidden rounded-xl border border-border bg-surface-highlight">

@@ -1,8 +1,8 @@
 {
-  "ADMIN.WA_LOGS.VALIDATION_FAILED": "WhatsApp log details invalid hain. Kripya sabhi fields aur dates sahi format mein bhejein.",
-  "ADMIN.WA_LOGS.UNAUTHORIZED": "Authentication required. Valid login session ke saath dobara koshish karein.",
-  "ADMIN.WA_LOGS.NOT_FOUND": "Requested WhatsApp log ya branch is library mein nahi mila.",
-  "ADMIN.WA_LOGS.CONFLICT": "WhatsApp log request process karte waqt conflict aaya.",
-  "ADMIN.WA_LOGS.DATABASE_UNAVAILABLE": "WhatsApp logs database abhi unavailable hai. Kripya thodi der baad try karein.",
-  "ADMIN.WA_LOGS.TRANSACTION_FAILED": "WhatsApp log operation save nahi ho saka. Kripya dobara koshish karein."
+  "ADMIN.WA_LOGS.VALIDATION_FAILED": "व्हाट्सऐप लॉग विवरण अमान्य है। कृपया सभी फ़ील्ड और तिथियाँ सही प्रारूप में भेजें।",
+  "ADMIN.WA_LOGS.UNAUTHORIZED": "प्रमाणीकरण आवश्यक है। कृपया मान्य लॉगिन सत्र के साथ पुनः प्रयास करें।",
+  "ADMIN.WA_LOGS.NOT_FOUND": "अनुरोधित व्हाट्सऐप लॉग या शाखा इस लाइब्रेरी में नहीं मिली।",
+  "ADMIN.WA_LOGS.CONFLICT": "व्हाट्सऐप लॉग अनुरोध संसाधित करते समय विरोधाभास आया।",
+  "ADMIN.WA_LOGS.DATABASE_UNAVAILABLE": "व्हाट्सऐप लॉग डेटाबेस अस्थायी रूप से अनुपलब्ध है। कृपया थोड़ी देर बाद प्रयास करें।",
+  "ADMIN.WA_LOGS.TRANSACTION_FAILED": "व्हाट्सऐप लॉग कार्य सहेजा नहीं जा सका। कृपया पुनः प्रयास करें।"
 }

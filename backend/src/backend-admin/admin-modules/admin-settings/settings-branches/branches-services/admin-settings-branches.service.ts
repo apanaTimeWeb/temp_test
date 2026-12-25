@@ -71,6 +71,7 @@ export class AdminSettingsBranchesService {
     const rec = (err && typeof err === 'object' ? err : {}) as { code?: unknown; driverError?: { code?: unknown } };
     const code = typeof rec.code === 'string' ? rec.code : typeof rec.driverError?.code === 'string' ? rec.driverError.code : '';
     if (code === '23505') throw new AdminSettingsBranchesConflictException('Branch settings conflict');
+    if (code === '42704') throw new AdminSettingsBranchesDatabaseUnavailableException();
     if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminSettingsBranchesValidationException('Invalid branch settings reference or constraint');
     throw new AdminSettingsBranchesTransactionFailedException();
   }
@@ -112,9 +113,25 @@ export class AdminSettingsBranchesService {
     if (errors.length > 0) {
       throw new AdminSettingsBranchesValidationException('Validation failed', errors.map((e) => ({ field: e.property, message: Object.values(e.constraints ?? {})[0] ?? 'Invalid value' })));
     }
-    const normalizedEmail = (dto.supportEmail ?? dto.email)?.trim().toLowerCase() || null;
+    const rawEmail = dto.supportEmail !== undefined ? dto.supportEmail : dto.email;
+    const normalizedEmail = rawEmail !== undefined ? (rawEmail.trim().toLowerCase() || null) : undefined;
     if (normalizedEmail && !BRANCH_EMAIL_RE.test(normalizedEmail)) {
       throw new AdminSettingsBranchesValidationException('Invalid support email format', [{ field: 'email', message: 'Invalid email format' }]);
+    }
+    if (dto.supportEmail !== undefined && dto.email !== undefined && dto.supportEmail.trim().toLowerCase() !== dto.email.trim().toLowerCase()) {
+      throw new AdminSettingsBranchesValidationException('Conflicting email and supportEmail values', [{ field: 'email', message: 'Conflicting email and supportEmail values' }]);
+    }
+    const rawPhone = dto.supportPhone !== undefined ? dto.supportPhone : dto.phone;
+    const normalizedPhone = rawPhone !== undefined ? (rawPhone.trim() || null) : undefined;
+    const rawTiming = dto.timingLabel !== undefined ? dto.timingLabel : dto.workingHours;
+    const normalizedTiming = rawTiming !== undefined ? (rawTiming.trim() || null) : undefined;
+    const normalizedManager = dto.managerName !== undefined ? (dto.managerName.trim() || null) : undefined;
+    const normalizedAddress = dto.address !== undefined ? (dto.address.trim() || null) : undefined;
+    const hasAnyField =
+      normalizedManager !== undefined || normalizedTiming !== undefined || dto.totalCapacity !== undefined ||
+      dto.status !== undefined || normalizedPhone !== undefined || normalizedEmail !== undefined || normalizedAddress !== undefined;
+    if (!hasAnyField) {
+      throw new AdminSettingsBranchesValidationException('At least one field is required to update branch settings');
     }
 
     const requestId = randomUUID();
@@ -124,20 +141,27 @@ export class AdminSettingsBranchesService {
         if (!(await this.readRepository.branchExists(manager, validLibraryId, validBranchId))) {
           throw new AdminSettingsBranchesNotFoundException('Branch not found');
         }
+        const prevRows = (await manager.query(
+          `SELECT status::text AS status, total_capacity, manager_name, timing_label FROM public.admin_branch_settings
+            WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL LIMIT 1 FOR UPDATE`,
+          [validLibraryId, validBranchId],
+        )) as Array<{ status?: string; total_capacity?: number; manager_name?: string | null; timing_label?: string | null }>;
+        const prev = prevRows[0] ?? null;
         const saved = await this.writeRepository.upsertBranchSetting(manager, {
           libraryId: validLibraryId, branchId: validBranchId,
-          managerName: dto.managerName?.trim() || null,
-          timingLabel: (dto.timingLabel ?? dto.workingHours)?.trim() || null,
+          managerName: normalizedManager,
+          timingLabel: normalizedTiming,
           totalCapacity: dto.totalCapacity ?? null,
           status: dto.status ?? null,
-          phone: (dto.supportPhone ?? dto.phone)?.trim() || null,
+          phone: normalizedPhone,
           email: normalizedEmail,
-          address: dto.address?.trim() || null,
+          address: normalizedAddress,
         });
         await this.writeRepository.writeAuditLog(manager, {
           libraryId: validLibraryId, actorId, actorRole, operation: ADMIN_SETTINGS_BRANCHES_EVENTS.UPDATED,
-          resourceId: saved.id, requestId, oldValue: null,
-          newValue: { branchId: validBranchId, status: saved.status, totalCapacity: saved.totalCapacity },
+          resourceId: saved.id, requestId,
+          oldValue: prev ? { status: prev.status ?? null, totalCapacity: Number(prev.total_capacity ?? 0), managerName: prev.manager_name ?? null, timingLabel: prev.timing_label ?? null } : null,
+          newValue: { branchId: validBranchId, status: saved.status, totalCapacity: saved.totalCapacity, managerName: saved.managerName, timingLabel: saved.timingLabel },
         });
         await this.writeRepository.writeOutboxEvent(manager, {
           eventType: ADMIN_SETTINGS_BRANCHES_EVENTS.UPDATED, aggregateId: saved.id,

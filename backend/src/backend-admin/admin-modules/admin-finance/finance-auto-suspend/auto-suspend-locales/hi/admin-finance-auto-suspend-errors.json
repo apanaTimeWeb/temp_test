@@ -1,8 +1,8 @@
 {
-  "errors.admin_finance_auto_suspend.unauthorized": "Auto-suspend settings ya member status badalne ke liye login zaroori hai.",
-  "errors.admin_finance_auto_suspend.validationFailed": "Kripya auto-suspend parameters check karke dobara try karein.",
-  "errors.admin_finance_auto_suspend.notFound": "Auto-suspend rule, branch ya member nahi mila.",
-  "errors.admin_finance_auto_suspend.conflict": "Yeh kaam maujooda rule ya member status se takra raha hai.",
-  "errors.admin_finance_auto_suspend.databaseUnavailable": "Auto-suspend service abhi uplabdh nahi hai.",
-  "errors.admin_finance_auto_suspend.transactionFailed": "Auto-suspend request poori nahi ho saki. Kripya dobara try karein."
+  "errors.admin_finance_auto_suspend.unauthorized": "ऑटो-सस्पेंड सेटिंग्स या सदस्य स्थिति बदलने के लिए प्रमाणीकरण आवश्यक है।",
+  "errors.admin_finance_auto_suspend.validationFailed": "कृपया ऑटो-सस्पेंड पैरामीटर जाँचकर पुनः प्रयास करें।",
+  "errors.admin_finance_auto_suspend.notFound": "ऑटो-सस्पेंड नियम, शाखा या सदस्य नहीं मिला।",
+  "errors.admin_finance_auto_suspend.conflict": "यह क्रिया वर्तमान नियम या सदस्य स्थिति के साथ विरोधाभासी है।",
+  "errors.admin_finance_auto_suspend.databaseUnavailable": "ऑटो-सस्पेंड सेवा अस्थायी रूप से अनुपलब्ध है।",
+  "errors.admin_finance_auto_suspend.transactionFailed": "ऑटो-सस्पेंड अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
 }

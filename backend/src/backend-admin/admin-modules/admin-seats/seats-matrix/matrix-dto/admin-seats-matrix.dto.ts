@@ -25,10 +25,10 @@ export class AdminSeatsMatrixCreateSeatDto {
   @IsUUID()
   declare branchId?: string;
 
-  @ApiProperty({ minLength: 1, maxLength: 40 })
+  @ApiProperty({ minLength: 1, maxLength: 32 })
   @IsString()
   @MinLength(1)
-  @MaxLength(40)
+  @MaxLength(32)
   declare seatCode: string;
 
   @ApiPropertyOptional({ maxLength: 60 })
@@ -60,6 +60,7 @@ export class AdminSeatsMatrixAllocateSeatDto {
   @IsOptional()
   @IsString()
   @MaxLength(32)
+  @Matches(/^[0-9+\-\s()]{7,32}$/, { message: 'phone must contain 7 to 32 valid phone characters' })
   declare phone?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })

@@ -1,13 +1,13 @@
 'use client';
 
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { AdminShiftsManagementAddPreview, SHIFT_ADD_PRESETS, SHIFT_BRANCH_METADATA } from '@/app/frontend_admin/admin_shifts/shifts_management/components/AdminShiftsManagementAddPreview';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
+import { AdminShiftsManagementAddPreview, SHIFT_ADD_PRESETS } from '@/app/frontend_admin/admin_shifts/shifts_management/components/AdminShiftsManagementAddPreview';
 import type { AdminShiftsShift } from '@/app/frontend_admin/admin_shifts/shifts_management/types/AdminShiftsManagementTypes';
 import { getAdminShiftsManagementCurrencySymbol } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/formatAdminShiftsManagementCurrency';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { AlertTriangle, Building2, CheckCircle2, Clock, IndianRupee, Info, Moon, ShieldCheck, X } from 'lucide-react';
+import { Banknote, Building2, CheckCircle2, Clock, Info, Moon, ShieldCheck, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -29,6 +29,8 @@ export function AdminShiftsManagementAddModal({
   isOpen, onClose, onAddShift, selectedBranchName,
 }: AdminShiftsManagementAddModalProps) {
   const t = useTranslations('ADMIN_SHIFTS');
+  const getLabel = (key: string, fallback: string) =>
+    typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0]) ? t(key as Parameters<typeof t>[0]) : fallback;
   const currencySymbol = getAdminShiftsManagementCurrencySymbol(useLocale());
   const { branches, selectedBranch } = useAdminBranch();
   const initialBranch = selectedBranch ?? branches[0];
@@ -37,7 +39,7 @@ export function AdminShiftsManagementAddModal({
   const [name, setName] = useState('');
   const [startTime, setStartTime] = useState('06:00');
   const [endTime, setEndTime] = useState('12:00');
-  const [capacity, setCapacity] = useState(() => SHIFT_BRANCH_METADATA[selectedBranchName || 'All Branches']?.deskCount ?? 24);
+  const [capacity, setCapacity] = useState(24);
   const [monthlyPrice, setMonthlyPrice] = useState(700);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -57,15 +59,9 @@ export function AdminShiftsManagementAddModal({
   }, [startTime, endTime]);
 
   const isOvernight = useMemo(
-    () => Boolean(startTime && endTime && parseMinutes(endTime) <= parseMinutes(startTime)),
+    () => Boolean(startTime && endTime && parseMinutes(endTime) < parseMinutes(startTime)),
     [startTime, endTime],
   );
-
-  const fallbackMeta = SHIFT_BRANCH_METADATA['All Branches'] ?? {
-    deskCount: 24, maxDesksText: '24 Physical Desks', timingText: '24/7', badgeColor: 'border-info bg-info-bg text-info-text',
-  };
-  const branchMeta = SHIFT_BRANCH_METADATA[targetBranch] ?? fallbackMeta;
-  const exceedsCapacity = targetBranch !== 'All Branches' && capacity > branchMeta.deskCount;
 
   const timelineSegments = useMemo(() => {
     if (!startTime || !endTime) return [];
@@ -82,7 +78,7 @@ export function AdminShiftsManagementAddModal({
     branches.length > 0
       ? branches.map((b) => ({
           id: b.id, value: b.name, title: b.name,
-          subtitle: `${b.code} · ${SHIFT_BRANCH_METADATA[b.name]?.deskCount ?? 24} Desks`,
+          subtitle: `${b.code}`,
         }))
       : [{ id: '', value: 'All Branches', title: 'All Branches', subtitle: 'Universal Shift Template' }]
   ), [branches]);
@@ -90,14 +86,11 @@ export function AdminShiftsManagementAddModal({
   const handleBranchSelect = (branchValue: string, branchId: string) => {
     setTargetBranch(branchValue);
     setTargetBranchId(branchId);
-    const meta = SHIFT_BRANCH_METADATA[branchValue];
-    if (meta && capacity > meta.deskCount) setCapacity(meta.deskCount);
   };
 
   const handleApplyPreset = (preset: (typeof SHIFT_ADD_PRESETS)[number]) => {
     setName(preset.name); setStartTime(preset.start); setEndTime(preset.end); setMonthlyPrice(preset.price);
-    const meta = SHIFT_BRANCH_METADATA[targetBranch];
-    setCapacity(meta ? Math.min(preset.capacity, meta.deskCount) : preset.capacity);
+    setCapacity(preset.capacity);
   };
 
   const handleClose = () => { onClose(); setFormError(null); };
@@ -105,7 +98,7 @@ export function AdminShiftsManagementAddModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (name.trim().length < 2) {
-      setFormError('Please enter a shift title (at least 2 characters).');
+      setFormError(getLabel('addModalNameError', 'Please enter a shift title (at least 2 characters).'));
       const shiftInput = document.getElementById('shift-name-input');
       if (shiftInput) {
         shiftInput.setAttribute('aria-invalid', 'true');
@@ -131,14 +124,14 @@ export function AdminShiftsManagementAddModal({
           <div>
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
-                <ShieldCheck size={12} aria-hidden="true" /> Admin Authority Only
+                <ShieldCheck size={12} aria-hidden="true" /> {getLabel('addModalAuthorityBadge', 'Admin Authority Only')}
               </span>
-              <span className="text-xs text-text-secondary">Multi-Branch Architecture</span>
+              <span className="text-xs text-text-secondary">{getLabel('addModalArchBadge', 'Multi-Branch Architecture')}</span>
             </div>
-            <DialogTitle className="text-xl font-bold tracking-tight text-text-primary mt-1">Create Library Shift</DialogTitle>
-            <p className="text-xs text-text-secondary mt-0.5">Configure operating hours, physical desk capacity, and pricing for your branches</p>
+            <DialogTitle className="text-xl font-bold tracking-tight text-text-primary mt-1">{getLabel('addModalTitle', 'Create Library Shift')}</DialogTitle>
+            <p className="text-xs text-text-secondary mt-0.5">{getLabel('addModalSubtitle', 'Configure operating hours, physical desk capacity, and pricing for your branches')}</p>
           </div>
-          <button type="button" className="rounded-xl p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors" onClick={handleClose} aria-label="Close">
+          <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors" onClick={handleClose} aria-label={getLabel('close', 'Close')}>
             <X size={18} aria-hidden="true" />
           </button>
         </div>
@@ -151,7 +144,7 @@ export function AdminShiftsManagementAddModal({
               <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
                 <Building2 size={14} className="text-primary-text" aria-hidden="true" /> Step 1: Branch Scope &amp; Physical Desk Allocation
               </span>
-              <span className="text-xs text-primary-text font-mono">{branchMeta.maxDesksText}</span>
+              <span className="text-xs text-primary-text font-mono">1–5000 Desks</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {branchOptionsList.map((branchOpt) => (
@@ -163,14 +156,14 @@ export function AdminShiftsManagementAddModal({
             </div>
             <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs text-text-secondary">
               <Info size={13} className="text-info-text shrink-0" aria-hidden="true" />
-              <span><strong>{targetBranch}:</strong> {branchMeta.timingText}.{targetBranch !== 'All Branches' && ` Maximum physical seating: ${branchMeta.deskCount} desks.`}</span>
+              <span><strong>{targetBranch}:</strong> Branch capacity is validated against active seat inventory on save.</span>
             </div>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Step 2: Quick Shift Presets (1-Click Autofill)</span>
-              <span className="text-xs text-text-secondary">Auto-calibrated timings</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">{getLabel('addModalPresetsLabel', 'Step 2: Quick Shift Presets (1-Click Autofill)')}</span>
+              <span className="text-xs text-text-secondary">{getLabel('addModalPresetsSub', 'Auto-calibrated timings')}</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {SHIFT_ADD_PRESETS.map((p) => (
@@ -183,63 +176,56 @@ export function AdminShiftsManagementAddModal({
           </div>
 
           <div>
-            <label htmlFor="shift-name-input" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">Shift Title <span className="text-danger-text">*</span></label>
-            <input maxLength={80} id="shift-name-input" type="text" required placeholder="e.g. Morning Dedicated Slot / Evening Batch" value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none" />
+            <label htmlFor="shift-name-input" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">{getLabel('addModalTitleLabel', 'Shift Title')} <span className="text-danger-text">*</span></label>
+            <input maxLength={80} id="shift-name-input" type="text" required placeholder={getLabel('addModalNamePlaceholder', 'e.g. Morning Dedicated Slot / Evening Batch')} value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="shift-start-time" className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1 flex items-center gap-1"><Clock size={12} className="text-info-text" aria-hidden="true" /> Start Time</label>
-              <input id="shift-start-time" type="time" required value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono" />
+              <label htmlFor="shift-start-time" className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1 flex items-center gap-1"><Clock size={12} className="text-info-text" aria-hidden="true" /> {getLabel('addModalStartTime', 'Start Time')}</label>
+              <input id="shift-start-time" type="time" required value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus font-mono" />
             </div>
             <div>
               <label htmlFor="shift-end-time" className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1 flex items-center justify-between">
-                <span className="flex items-center gap-1"><Clock size={12} className="text-info-text" aria-hidden="true" /> End Time</span>
+                <span className="flex items-center gap-1"><Clock size={12} className="text-info-text" aria-hidden="true" /> {getLabel('addModalEndTime', 'End Time')}</span>
                 <span className="text-xs text-primary-text font-mono font-bold">{durationHours}h slot</span>
               </label>
-              <input id="shift-end-time" type="time" required value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono" />
+              <input id="shift-end-time" type="time" required value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus font-mono" />
             </div>
           </div>
 
           {isOvernight && (
             <div className="flex items-center gap-2 rounded-lg border border-purple-text bg-purple-bg px-3 py-1.5 text-xs text-purple-text">
               <Moon size={14} className="shrink-0" aria-hidden="true" />
-              <span><strong>Overnight Shift Detected:</strong> This slot spans past midnight into the next calendar day ({startTime} ➜ {endTime}).</span>
+              <span>{getLabel('addModalOvernightDetected', 'Overnight Shift Detected:')} ({startTime} → {endTime})</span>
             </div>
           )}
 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="shift-capacity" className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1 flex items-center justify-between">
-                <span>Desk Capacity</span><span className="text-xs font-mono">Max: {branchMeta.deskCount}</span>
+                <span>{getLabel('addModalCapacity', 'Desk Capacity')}</span><span className="text-xs font-mono">{getLabel('addModalCapacityMax', 'Max: 5000')}</span>
               </label>
               <input id="shift-capacity" type="number" min="1" max="5000" required value={capacity} onChange={(e) => setCapacity(Number(e.target.value))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono" />
             </div>
             <div>
               <label htmlFor="shift-monthly-price" className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1 flex items-center gap-1">
-                <IndianRupee size={12} className="text-success-text" aria-hidden="true" /> {t('baseMonthlyFeeLabel', { currency: currencySymbol })}
+                <Banknote size={12} className="text-success-text" aria-hidden="true" /> {t('baseMonthlyFeeLabel', { currency: currencySymbol })}
               </label>
-              <input id="shift-monthly-price" type="number" min="0" step="50" required value={monthlyPrice} onChange={(e) => setMonthlyPrice(Number(e.target.value))} placeholder="700" className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono" />
+              <input id="shift-monthly-price" type="number" min="0" max="1000000" step="0.01" required value={monthlyPrice} onChange={(e) => setMonthlyPrice(Number(e.target.value))} placeholder="700" className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono" />
             </div>
           </div>
-
-          {exceedsCapacity && (
-            <div className="flex items-center gap-2 rounded-lg border border-warning bg-warning-bg px-3 py-2 text-xs text-warning-text">
-              <AlertTriangle size={14} className="shrink-0" aria-hidden="true" />
-              <span><strong>Physical Desk Advisory:</strong> {targetBranch} only has {branchMeta.deskCount} physical desks. Setting capacity to {capacity} requires floating desks or dual-seat sharing.</span>
-            </div>
-          )}
 
           <AdminShiftsManagementAddPreview
             name={name} startTime={startTime} endTime={endTime} durationHours={durationHours}
             monthlyPrice={monthlyPrice} capacity={capacity} targetBranch={targetBranch}
-            branchBadgeColor={branchMeta.badgeColor} timelineSegments={timelineSegments}
+            branchBadgeColor="border-info bg-info-bg text-info-text" timelineSegments={timelineSegments}
           />
 
           <div className="flex items-center justify-end gap-2.5 border-t border-border pt-4">
-            <button type="button" className="rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors" onClick={handleClose}>Cancel</button>
-            <button type="submit" className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
-              <CheckCircle2 size={15} aria-hidden="true" /> Create Shift
+            <button type="button" className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors" onClick={handleClose}>{t('cancel')}</button>
+            <button type="submit" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+              <CheckCircle2 size={15} aria-hidden="true" /> {getLabel('addModalCreateBtn', 'Create Shift')}
             </button>
           </div>
         </form>

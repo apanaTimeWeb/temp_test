@@ -22,6 +22,46 @@ export function isValidPaymentCalendarDate(value: string): boolean {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
+export function getPaymentCurrencyFactor(currency = 'INR'): bigint {
+  const code = /^[A-Z]{3}$/.test(currency.toUpperCase()) ? currency.toUpperCase() : 'INR';
+  try {
+    const digits = new Intl.NumberFormat('en-US', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2;
+    return 10n ** BigInt(digits);
+  } catch {
+    return 100n;
+  }
+}
+
+/**
+ * Computes minor-unit coupon credit for a payment without divide-by-zero on 100% PERCENT coupons.
+ * FLAT discount_value is stored in major currency units; PERCENT discount_value is integer 1..100.
+ * Result is capped at remaining payable balance (dueFeeMinor - amountMinor when dueFeeMinor is tracked).
+ */
+export function computeCouponCreditMinor(
+  discountType: 'FLAT' | 'PERCENT',
+  discountValue: number,
+  paidAmountMinor: number | bigint,
+  currency = 'INR',
+  currentDueFeeMinor?: bigint | null,
+): bigint {
+  const val = BigInt(Math.max(0, Math.trunc(discountValue)));
+  const paid = typeof paidAmountMinor === 'bigint' ? (paidAmountMinor > 0n ? paidAmountMinor : 0n) : BigInt(Math.max(0, Math.trunc(paidAmountMinor)));
+  if (val <= 0n) return 0n;
+  let raw = 0n;
+  if (discountType === 'FLAT') {
+    raw = val * getPaymentCurrencyFactor(currency);
+  } else {
+    if (val >= 100n) return 0n;
+    const denom = 100n - val;
+    const gross = (paid * 100n + denom / 2n) / denom;
+    raw = gross > paid ? gross - paid : 0n;
+  }
+  const cap = currentDueFeeMinor != null
+    ? (currentDueFeeMinor > paid ? currentDueFeeMinor - paid : 0n)
+    : paid;
+  return raw > cap ? cap : raw;
+}
+
 function formatPaymentDateOnly(val: Date | string): string {
   if (val instanceof Date) {
     const y = val.getFullYear();
@@ -56,6 +96,10 @@ export class AdminFinancePaymentsMapper {
       receivedBy: row.received_by,
       status: row.status,
       remark: row.remark,
+      ...(row.plan_name !== undefined ? { planName: row.plan_name } : {}),
+      ...(row.shift_name !== undefined ? { shiftName: row.shift_name } : {}),
+      ...(row.period_start !== undefined ? { periodStart: row.period_start ? formatPaymentDateOnly(row.period_start) : null } : {}),
+      ...(row.period_end !== undefined ? { periodEnd: row.period_end ? formatPaymentDateOnly(row.period_end) : null } : {}),
       createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
     };
   }

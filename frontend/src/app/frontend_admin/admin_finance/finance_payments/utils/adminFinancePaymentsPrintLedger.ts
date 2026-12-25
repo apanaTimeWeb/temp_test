@@ -31,7 +31,7 @@ export function printFinancePaymentsLedger(
   totalCollected: string,
 ) {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'noopener,noreferrer,width=900,height=700');
+  const printWindow = window.open('', '_blank', 'width=900,height=700');
   if (!printWindow) {
     window.print();
     return;

@@ -72,20 +72,20 @@ export class AdminStaffDirectoryReadRepository {
     return mapAdminStaffRowToDomain(rows[0]!);
   }
 
-  /** Finds a branch name when the branch belongs to the tenant library. */
+  /** Finds an active branch name when the branch belongs to the tenant library. */
   async findBranchName(manager: EntityManager, libraryId: string, branchId: string): Promise<string | null | undefined> {
     const rows = (await manager.query(
-      `SELECT name FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL`,
+      `SELECT name FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL AND UPPER(COALESCE(status::text, 'ACTIVE')) = 'ACTIVE'`,
       [branchId, libraryId],
     )) as Array<{ name: string | null }>;
     return rows.length > 0 ? (rows[0]!.name ?? null) : undefined;
   }
 
-  /** Checks for existing username/email inside the tenant library (including soft-deleted rows for non-partial UQ). */
+  /** Checks for active non-deleted username/email duplicates inside the tenant library (matching partial unique indexes). */
   async hasDuplicateStaff(manager: EntityManager, libraryId: string, username: string, email: string): Promise<boolean> {
     const rows = (await manager.query(
       `SELECT id FROM public.admin_staff
-        WHERE library_id = $1::uuid AND (LOWER(username) = LOWER($2) OR LOWER(email) = LOWER($3))
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND (LOWER(username) = LOWER($2) OR LOWER(email) = LOWER($3))
         LIMIT 1`,
       [libraryId, username, email],
     )) as Array<{ id: string }>;
@@ -98,15 +98,26 @@ export class AdminStaffDirectoryReadRepository {
     libraryId: string,
     id: string,
     branchId?: string,
-  ): Promise<{ id: string; branch_id: string; master_user_id: string | null; name: string; username: string; email: string; phone: string; status: string } | null> {
+  ): Promise<{
+    id: string; branch_id: string; master_user_id: string | null; name: string; username: string;
+    email: string; phone: string; role_label: string; status: string;
+    base_salary_minor: string; currency: string; bank_details: Record<string, unknown> | null;
+    revision?: number;
+  } | null> {
     const rows = (await manager.query(
       `SELECT id::text AS id, branch_id::text AS branch_id, master_user_id::text AS master_user_id,
-              name, username, email, phone, status::text AS status
+              name, username, email, phone, role_label, status::text AS status,
+              base_salary_minor::text AS base_salary_minor, currency, bank_details, revision
          FROM public.admin_staff
         WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
         FOR UPDATE`,
       [libraryId, id, branchId ?? null],
-    )) as Array<{ id: string; branch_id: string; master_user_id: string | null; name: string; username: string; email: string; phone: string; status: string }>;
+    )) as Array<{
+      id: string; branch_id: string; master_user_id: string | null; name: string; username: string;
+      email: string; phone: string; role_label: string; status: string;
+      base_salary_minor: string; currency: string; bank_details: Record<string, unknown> | null;
+      revision?: number;
+    }>;
     return rows[0] ?? null;
   }
 }

@@ -21,8 +21,14 @@ interface Props {
   onRegularize: (record: StaffAttendanceRecord) => void;
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize }: Props) {
   const t = useTranslations('ADMIN_STAFF_ATTENDANCE');
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
+  const shiftLabel = (shiftType: string) => tOr(`SHIFT_${shiftType}`, shiftType);
+  const displayStaffCode = (staffId: string) => (!staffId || UUID_RE.test(staffId) ? null : `#${staffId}`);
   type AttendanceSortField = 'staffName' | 'role' | 'branchName' | 'shiftType' | 'clockIn' | 'clockOut' | 'totalHours' | 'status';
   const [sortField, setSortField] = useState<AttendanceSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -73,7 +79,7 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
           type="button"
           onClick={() => toggleSort(field)}
           className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
-          aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
+          aria-label={isActive && sortDirection === 'asc' ? tOr('SORT_DESC_ARIA', `${label}, sort descending`, { label }) : tOr('SORT_ASC_ARIA', `${label}, sort ascending`, { label })}
         >
           <span>{label}</span>
           {isActive ? (
@@ -102,7 +108,54 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-      <div className="w-full overflow-x-auto">
+      <div className="space-y-3 p-3 md:hidden" aria-label={t('TAB_LOGS')}>
+        {paginatedRecords.map((r) => {
+          const statusBadgeClass = ATTENDANCE_STATUS_VARIANTS[r.status] || 'bg-surface text-text-secondary';
+          return (
+            <article key={`m-${r.id}`} className="rounded-xl border border-border bg-surface-highlight p-4 space-y-2.5 shadow-sm">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="font-semibold text-text-primary">{r.staffName}</div>
+                  <div className="text-xs text-text-secondary">{r.role} · {r.branchName}</div>
+                </div>
+                <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadgeClass}`}>
+                  {t(`STATUS_${r.status}`)}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs text-text-secondary">
+                <div>{shiftLabel(r.shiftType)} ({r.shiftTiming})</div>
+                <div className="text-right font-mono text-text-primary">
+                  {r.clockIn || '—'} → {r.clockOut || '—'}
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
+                <span className="font-mono text-xs text-text-secondary">
+                  {r.totalHours !== null && r.totalHours !== undefined ? t('HOURS_SUFFIX', { hours: r.totalHours }) : '—'}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onInspect(r)}
+                    aria-label={t('ACTION_INSPECT')}
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                  >
+                    <Eye size={16} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onRegularize(r)}
+                    aria-label={t('ACTION_REGULARIZE')}
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-primary bg-info-bg text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                  >
+                    <Edit3 size={16} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <div className="hidden w-full overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border bg-surface text-xs font-semibold uppercase tracking-wider text-text-secondary">
             <tr>
@@ -114,7 +167,7 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
               {renderSortableHeader('clockOut', t('COL_CLOCK_OUT'))}
               {renderSortableHeader('totalHours', t('COL_HOURS'))}
               {renderSortableHeader('status', t('COL_STATUS'))}
-              <th className="px-4 py-3 text-right">{t('COL_ACTIONS')}</th>
+              <th scope="col" className="px-4 py-3 text-right">{t('COL_ACTIONS')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -125,7 +178,9 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
                   <td className="px-4 py-3 font-medium text-text-primary">
                     <div>
                       <span className="font-semibold">{r.staffName}</span>
-                      <span className="block text-xs text-text-secondary">{r.staffId}</span>
+                      {displayStaffCode(r.staffId) && (
+                        <span className="block font-mono text-xs text-text-secondary">{displayStaffCode(r.staffId)}</span>
+                      )}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-text-secondary">
@@ -141,7 +196,7 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
                   </td>
                   <td className="px-4 py-3 text-text-secondary">
                     <div className="text-xs">
-                      <span className="font-medium text-text-primary">{r.shiftType}</span>
+                      <span className="font-medium text-text-primary">{shiftLabel(r.shiftType)}</span>
                       <span className="block text-text-disabled">{r.shiftTiming}</span>
                     </div>
                   </td>
@@ -174,7 +229,7 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
                         onClick={() => onInspect(r)}
                         title={t('ACTION_INSPECT')}
                         aria-label={t('ACTION_INSPECT')}
-                        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all"
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all"
                       >
                         <Eye size={16} />
                       </button>
@@ -183,7 +238,7 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
                         onClick={() => onRegularize(r)}
                         title={t('ACTION_REGULARIZE')}
                         aria-label={t('ACTION_REGULARIZE')}
-                        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-primary bg-info-bg text-primary-text hover:opacity-90 motion-safe:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all"
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-primary bg-info-bg text-primary-text hover:opacity-90 motion-safe:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all"
                       >
                         <Edit3 size={16} />
                       </button>

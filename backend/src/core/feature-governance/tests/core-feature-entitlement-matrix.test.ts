@@ -5,10 +5,10 @@ import test from 'node:test';
 import { ForbiddenException, type ExecutionContext } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 
-import { InMemoryAuthCacheAdapter } from '../../authorization/services/core-auth-cache.port.ts';
-import { CoreFeatureEntitlementGuard } from '../core-feature-entitlement.guard.ts';
-import { CoreFeatureEntitlementService } from '../core-feature-entitlement.service.ts';
-import { RequireFeature } from '../core-require-feature.decorator.ts';
+import { InMemoryAuthCacheAdapter } from '@/core/authorization/services/core-auth-cache.port.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-feature-entitlement.service.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 
 const LIB_A = '00000000-0000-4000-8000-0000000000a1';
 const LIB_B = '00000000-0000-4000-8000-0000000000a2';

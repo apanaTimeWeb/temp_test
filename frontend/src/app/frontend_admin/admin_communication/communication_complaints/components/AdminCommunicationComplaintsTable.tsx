@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminCommunicationComplaintActionButtons } from '@/app/frontend_admin/admin_communication/communication_complaints/components/AdminCommunicationComplaintActionButtons';
 import { ADMIN_COMMUNICATION_COMPLAINT_STATUS } from '@/app/frontend_admin/admin_communication/communication_complaints/constants/admin_communication_complaints.constants';
 import type { CStatus, Complaint } from '@/app/frontend_admin/admin_communication/communication_complaints/types/AdminCommunicationComplaintsComponentTypes';
 import {
@@ -11,8 +12,8 @@ import AdminCommunicationEmptyState from '@/app/frontend_admin/components/ui/adm
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
 import {
-  ArrowDown, ArrowUp, ArrowUpDown, Building2, CheckCircle2, Clock,
-  Eye, MessageCircle, RefreshCw, SearchX, ShieldAlert,
+  ArrowDown, ArrowUp, ArrowUpDown, Building2, Clock,
+  RefreshCw, SearchX, ShieldAlert,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -25,87 +26,15 @@ interface AdminCommunicationComplaintsTableProps {
   errorMessage: string | null;
   tab: CStatus | 'All';
   isDemoMode: boolean;
+  isMutating?: boolean;
   onView: (item: Complaint) => void;
   onMarkInProgress: (id: string) => void;
   onResolve: (item: Complaint) => void;
+  onReopen?: (item: Complaint) => void;
+  onEscalate?: (item: Complaint) => void;
   statusBadge: (s: CStatus) => React.ReactNode;
   formatComplaintDate: (value: string) => string;
   onRetry: () => void;
-}
-
-function buildComplaintWhatsappHref(c: Complaint): string {
-  const cleanDigits = (c.studentPhone ?? '').replace(/\D/g, '');
-  const phone = cleanDigits.length === 10 ? `91${cleanDigits}` : cleanDigits;
-  const waMsg = c.status === ADMIN_COMMUNICATION_COMPLAINT_STATUS.RESOLVED
-    ? `Hello ${c.student}, your library grievance (${c.id}: "${c.title}") has been marked RESOLVED by ${c.resolvedBy || 'Library Admin'}. Note: ${c.resolvedNote || 'Issue has been addressed'}.`
-    : `Hello ${c.student}, regarding your library grievance (${c.id}: "${c.title}"): our administration is actively addressing this issue.`;
-  return phone ? `https://wa.me/${phone}?text=${encodeURIComponent(waMsg)}` : `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
-}
-
-function ComplaintActionButtons({
-  complaint,
-  onView,
-  onMarkInProgress,
-  onResolve,
-  t,
-  includeWhatsApp,
-}: {
-  complaint: Complaint;
-  onView: (item: Complaint) => void;
-  onMarkInProgress: (id: string) => void;
-  onResolve: (item: Complaint) => void;
-  t: (key: string, vars?: Record<string, string>) => string;
-  includeWhatsApp?: boolean;
-}) {
-  return (
-    <div className="flex items-center justify-end gap-1.5">
-      {includeWhatsApp && complaint.studentPhone && (
-        <a
-          href={buildComplaintWhatsappHref(complaint)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
-          title={`Send WhatsApp update to ${complaint.student} (${complaint.studentPhone})`}
-          aria-label={`Send WhatsApp update to ${complaint.student}`}
-        >
-          <MessageCircle size={16} aria-hidden="true" />
-        </a>
-      )}
-      <button
-        type="button"
-        data-testid={includeWhatsApp ? `admin_communication-page-control-010-${complaint.id}` : undefined}
-        onClick={() => onView(complaint)}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:border-border-focus hover:bg-primary-subtle hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
-        title={t('VIEW_DETAILS')}
-      >
-        <Eye size={14} className="text-primary-text" aria-hidden="true" />
-        <span>{t('BUTTON_VIEW')}</span>
-      </button>
-      {complaint.status === ADMIN_COMMUNICATION_COMPLAINT_STATUS.OPEN && (
-        <button
-          type="button"
-          onClick={() => onMarkInProgress(complaint.id)}
-          aria-label={t('COMPLAINT_MARK_IN_PROGRESS_ARIA', { title: complaint.title })}
-          title={t('COMPLAINT_STATUS_IN_PROGRESS')}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-warning bg-warning-bg px-3 text-xs font-semibold text-warning-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
-        >
-          <Clock size={14} aria-hidden="true" />
-          <span>{t('COMPLAINT_STATUS_IN_PROGRESS')}</span>
-        </button>
-      )}
-      {complaint.status !== ADMIN_COMMUNICATION_COMPLAINT_STATUS.RESOLVED && (
-        <button
-          type="button"
-          onClick={() => onResolve(complaint)}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
-          title={t('BUTTON_MARK_RESOLVED')}
-        >
-          <CheckCircle2 size={14} aria-hidden="true" />
-          <span>{t('BUTTON_RESOLVE')}</span>
-        </button>
-      )}
-    </div>
-  );
 }
 
 export function AdminCommunicationComplaintsTable({
@@ -113,9 +42,12 @@ export function AdminCommunicationComplaintsTable({
   isLoading,
   errorMessage,
   tab,
+  isMutating = false,
   onView,
   onMarkInProgress,
   onResolve,
+  onReopen,
+  onEscalate,
   statusBadge,
   formatComplaintDate,
   onRetry,
@@ -209,6 +141,7 @@ export function AdminCommunicationComplaintsTable({
         {paginated.map((c) => {
           const category = resolveComplaintCategory(c);
           const priority = resolvePriority(c);
+          const CategoryIcon = category.icon;
           return (
             <article key={c.id} className="rounded-xl border border-border bg-surface-highlight p-4 space-y-3">
               <div className="flex items-start justify-between gap-2">
@@ -219,13 +152,14 @@ export function AdminCommunicationComplaintsTable({
                 {statusBadge(c.status)}
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold border ${category.badgeClass}`}>{category.label}</span>
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border ${priority.badgeClass}`}>{priority.label}</span>
+                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold border ${category.badgeClass}`}><CategoryIcon size={11} className="shrink-0" aria-hidden="true" /><span>{category.label}</span></span>
+                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border ${priority.badgeClass}`}><span className={`h-1.5 w-1.5 rounded-full ${priority.dotClass}`} aria-hidden="true" /><span>{priority.label}</span></span>
+                {c.isEscalatedToHq && <span className="inline-flex items-center gap-1 rounded-md border border-danger bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger-text"><ShieldAlert size={11} className="shrink-0 text-danger-text" aria-hidden="true" />{t('COMPLAINT_HQ_ESCALATED_BADGE')}</span>}
                 <span className="text-text-secondary">{formatComplaintDate(c.date)}</span>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-xs">
                 <span className="text-text-secondary truncate">{t('TABLE_STUDENT')}: <strong className="text-text-primary">{displayValue(c.student)}</strong></span>
-                <ComplaintActionButtons complaint={c} onView={onView} onMarkInProgress={onMarkInProgress} onResolve={onResolve} t={t} />
+                <AdminCommunicationComplaintActionButtons complaint={c} isMutating={isMutating} onView={onView} onMarkInProgress={onMarkInProgress} onResolve={onResolve} onReopen={onReopen} onEscalate={onEscalate} t={t} includeWhatsApp isMobile />
               </div>
             </article>
           );
@@ -276,7 +210,7 @@ export function AdminCommunicationComplaintsTable({
                     <div className="font-mono text-xs text-text-primary font-semibold">{formatComplaintDate(c.date)}</div>
                     <div className="text-xs text-text-secondary flex items-center gap-1 mt-0.5"><Clock size={10} className="text-text-secondary" aria-hidden="true" /><span>Logged in library</span></div>
                   </td>
-                  <td className="py-4 px-4 text-right whitespace-nowrap"><ComplaintActionButtons complaint={c} onView={onView} onMarkInProgress={onMarkInProgress} onResolve={onResolve} t={t} includeWhatsApp /></td>
+                  <td className="py-4 px-4 text-right whitespace-nowrap"><AdminCommunicationComplaintActionButtons complaint={c} isMutating={isMutating} onView={onView} onMarkInProgress={onMarkInProgress} onResolve={onResolve} onReopen={onReopen} onEscalate={onEscalate} t={t} includeWhatsApp /></td>
                 </tr>
               );
             })}

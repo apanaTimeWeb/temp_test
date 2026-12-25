@@ -1,7 +1,9 @@
 import { ADMIN_LOCKERS_MATRIX_API } from '@/app/frontend_admin/admin_lockers/lockers_matrix/config/admin_lockers_matrix.url_config';
 import {
   AdminLockersLockerListSchema,
+  AdminLockersMemberPreviewListSchema,
   AdminLockersPolicySchema,
+  type AdminLockersMemberPreviewItem,
 } from '@/app/frontend_admin/admin_lockers/lockers_matrix/schemas/AdminLockersMatrixApiSchema';
 import { apiFetch } from '@/lib/api';
 import { ApiResponseError, parseApiResponseData } from '@/lib/apiSchema';
@@ -51,7 +53,7 @@ export async function fetchAdminLockersLockers(branchId?: string) {
   const firstPayload = await apiFetch<unknown>(`${ADMIN_LOCKERS_MATRIX_API.LIST}?${qs.toString()}`);
   const firstItems = parseApiResponseData(normalizeLockersEnvelope(firstPayload), AdminLockersLockerListSchema);
   const meta = (firstPayload as { meta?: { totalPages?: number } } | null)?.meta;
-  const totalPages = Math.min(Number(meta?.totalPages ?? 1) || 1, 5);
+  const totalPages = Math.min(Number(meta?.totalPages ?? 1) || 1, 20);
   if (totalPages <= 1) return firstItems;
 
   const extraPages = await Promise.all(
@@ -127,6 +129,17 @@ export async function updateAdminLockerMatrix(
   return res;
 }
 
+export async function deleteAdminLockerMatrix(lockerId: string, idempotencyKey: string) {
+  const res = await apiFetch<{ success?: boolean; message?: string; data?: { id: string } }>(
+    ADMIN_LOCKERS_MATRIX_API.BY_ID(lockerId),
+    { method: 'DELETE', idempotencyKey },
+  );
+  if (!res.success) {
+    throwLockerApiError(res, 'Failed to delete locker');
+  }
+  return res;
+}
+
 export async function fetchAdminLockerPolicy(branchId?: string) {
   const qs = branchId && branchId.toUpperCase() !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   const payload = await apiFetch<unknown>(`${ADMIN_LOCKERS_MATRIX_API.POLICY}${qs}`);
@@ -150,4 +163,16 @@ export async function saveAdminLockerPolicy(
     body: JSON.stringify(payload),
   });
   return parseApiResponseData(res, AdminLockersPolicySchema);
+}
+
+export async function fetchAdminLockerMemberPreview(
+  branchId: string | undefined,
+  query: string,
+): Promise<AdminLockersMemberPreviewItem[]> {
+  const trimmed = query.trim();
+  if (trimmed.length < 2) return [];
+  const qs = new URLSearchParams({ q: trimmed });
+  if (branchId && branchId.toUpperCase() !== 'ALL') qs.set('branchId', branchId);
+  const payload = await apiFetch<unknown>(`${ADMIN_LOCKERS_MATRIX_API.MEMBER_PREVIEW}?${qs.toString()}`);
+  return parseApiResponseData(payload, AdminLockersMemberPreviewListSchema);
 }

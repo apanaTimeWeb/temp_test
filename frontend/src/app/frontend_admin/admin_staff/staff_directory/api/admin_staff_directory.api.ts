@@ -12,14 +12,8 @@ import { parseApiResponseData } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
 
 const STAFF_DIRECTORY_STATUS_MAP: Record<string, 'Active' | 'Suspended' | 'Deactivated'> = {
-  ACTIVE: 'Active',
-  Active: 'Active',
-  SUSPENDED: 'Suspended',
-  Suspended: 'Suspended',
-  DEACTIVATED: 'Deactivated',
-  Deactivated: 'Deactivated',
+  ACTIVE: 'Active', Active: 'Active', SUSPENDED: 'Suspended', Suspended: 'Suspended', DEACTIVATED: 'Deactivated', Deactivated: 'Deactivated',
 };
-
 function normalizeStaffDirectoryEnvelope(rawPayload: unknown): unknown {
   if (!rawPayload || typeof rawPayload !== 'object') return rawPayload;
   const envelope = rawPayload as Record<string, unknown>;
@@ -33,7 +27,11 @@ function normalizeStaffDirectoryEnvelope(rawPayload: unknown): unknown {
       return {
         ...rec,
         ...(typeof rec.branchId === 'string' && rec.branchId.trim() ? { branchId: rec.branchId } : {}),
+        ...(typeof rec.staffCode === 'string' && rec.staffCode.trim() ? { staffCode: rec.staffCode } : {}),
         ...(typeof (rec.role ?? rec.roleLabel) === 'string' ? { role: String(rec.role ?? rec.roleLabel) } : {}),
+        ...(typeof rec.baseSalaryMinor === 'string' && rec.baseSalaryMinor.trim() ? { baseSalaryMinor: rec.baseSalaryMinor } : {}),
+        ...(typeof rec.currency === 'string' && rec.currency.trim() ? { currency: rec.currency } : {}),
+        ...(rec.bankDetails && typeof rec.bankDetails === 'object' ? { bankDetails: rec.bankDetails } : {}),
         branch: displayValue(rec.branch ?? rec.branchName),
         status: STAFF_DIRECTORY_STATUS_MAP[rawStatus] ?? rec.status,
         lastActive: displayValue(rec.lastActive ?? rec.lastActiveAt),
@@ -44,49 +42,79 @@ function normalizeStaffDirectoryEnvelope(rawPayload: unknown): unknown {
 
 /** Typed feature-owned transport boundary. Exact backend fields are constrained by the current supplied frontend scope. */
 export async function fetchAdminStaffDirectory(branchId?: string): Promise<AdminStaffDirectoryManager[]> {
-  const qs = new URLSearchParams({ page: '1', limit: '100' });
-  if (branchId && branchId !== 'all' && branchId !== 'ALL') {
-    qs.set('branchId', branchId);
+  const fetchOne = async (page: number) => {
+    const qs = new URLSearchParams({ page: String(page), limit: '100' });
+    if (branchId && branchId !== 'all' && branchId !== 'ALL') qs.set('branchId', branchId);
+    const raw = await apiFetch<unknown>(`${ADMIN_STAFF_DIRECTORY_API.LIST}?${qs.toString()}`);
+    const meta = raw && typeof raw === 'object' && 'meta' in raw ? (raw as { meta?: { total?: number; totalPages?: number } }).meta : undefined;
+    return { items: parseApiResponseData(normalizeStaffDirectoryEnvelope(raw), AdminStaffDirectoryApiResponseSchema).map((m) => ({ ...m, id: String(m.id) })), meta };
+  };
+  const first = await fetchOne(1);
+  const byId = new Map(first.items.map((m) => [m.id, m]));
+  const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / 100)) || 1));
+  for (let p = 2; p <= totalPages; p++) for (const m of (await fetchOne(p)).items) byId.set(m.id, m);
+  return Array.from(byId.values());
+}
+
+interface StaffDirectoryEnvelope {
+  success?: boolean;
+  data?: unknown;
+  message?: string;
+  errorCode?: string;
+  statusCode?: number;
+  requestId?: string;
+}
+
+function assertStaffDirectorySuccess(rawPayload: unknown, fallbackError: string): StaffDirectoryEnvelope | unknown {
+  if (rawPayload && typeof rawPayload === 'object' && 'success' in rawPayload && (rawPayload as StaffDirectoryEnvelope).success === false) {
+    throw toStaffDirectoryApiError(rawPayload as StaffDirectoryEnvelope, fallbackError);
   }
-  const rawPayload = await apiFetch<unknown>(`${ADMIN_STAFF_DIRECTORY_API.LIST}?${qs.toString()}`);
-  const payload = parseApiResponseData(normalizeStaffDirectoryEnvelope(rawPayload), AdminStaffDirectoryApiResponseSchema);
-  return payload.map((manager) => ({ ...manager, id: String(manager.id) }));
+  return rawPayload;
+}
+
+export interface AdminStaffCreateResult {
+  manager: AdminStaffDirectoryManager;
+  temporaryPassword: string;
+  mustChangePassword: boolean;
 }
 
 export async function createAdminStaffMember(
   payload: {
-    branchId: string;
-    name: string;
-    username: string;
-    email: string;
-    phone: string;
-    password?: string;
-    status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
+    branchId: string; name: string; username: string; email: string; phone: string;
+    password?: string; status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
+    staffCode?: string; roleLabel?: string; baseSalaryMinor?: string; currency?: string;
+    bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string };
   },
   idempotencyKey: string,
-): Promise<AdminStaffDirectoryManager> {
-  const rawPayload = await apiFetch<{ success?: boolean; data?: unknown; message?: string; errorCode?: string; statusCode?: number; requestId?: string }>(ADMIN_STAFF_DIRECTORY_API.LIST, {
-    method: 'POST',
-    idempotencyKey,
-    body: JSON.stringify(payload),
-  });
-  if (rawPayload && typeof rawPayload === 'object' && 'success' in rawPayload && rawPayload.success === false) {
-    throw toStaffDirectoryApiError(rawPayload, 'Failed to create staff member');
-  }
-  const data = rawPayload && typeof rawPayload === 'object' && 'data' in rawPayload ? rawPayload.data : rawPayload;
+): Promise<AdminStaffCreateResult> {
+  const rawPayload = assertStaffDirectorySuccess(
+    await apiFetch<StaffDirectoryEnvelope>(ADMIN_STAFF_DIRECTORY_API.LIST, { method: 'POST', idempotencyKey, body: JSON.stringify(payload) }),
+    'Failed to create staff member',
+  );
+  const data = rawPayload && typeof rawPayload === 'object' && 'data' in rawPayload ? (rawPayload as StaffDirectoryEnvelope).data : rawPayload;
   const r = (data ?? {}) as Record<string, unknown>;
   const rawStatus = typeof r.status === 'string' ? r.status : 'ACTIVE';
-  return {
+  const manager: AdminStaffDirectoryManager = {
     id: String(r.id ?? ''),
     ...(typeof r.branchId === 'string' && r.branchId.trim() ? { branchId: r.branchId } : { branchId: payload.branchId }),
+    ...(typeof r.staffCode === 'string' && r.staffCode.trim() ? { staffCode: r.staffCode } : payload.staffCode ? { staffCode: payload.staffCode } : {}),
     name: String(r.name ?? payload.name),
     username: String(r.username ?? payload.username),
     email: String(r.email ?? payload.email),
     phone: String(r.phone ?? payload.phone),
     branch: displayValue(r.branchName ?? r.branch),
-    ...(typeof (r.roleLabel ?? r.role) === 'string' ? { role: String(r.roleLabel ?? r.role) } : {}),
+    ...(typeof (r.roleLabel ?? r.role) === 'string' ? { role: String(r.roleLabel ?? r.role) } : payload.roleLabel ? { role: payload.roleLabel } : {}),
+    ...(typeof r.baseSalaryMinor === 'string' && r.baseSalaryMinor.trim() ? { baseSalaryMinor: r.baseSalaryMinor } : payload.baseSalaryMinor ? { baseSalaryMinor: payload.baseSalaryMinor } : {}),
+    ...(typeof r.currency === 'string' && r.currency.trim() ? { currency: r.currency } : payload.currency ? { currency: payload.currency } : {}),
+    ...(r.bankDetails && typeof r.bankDetails === 'object' ? { bankDetails: r.bankDetails as AdminStaffDirectoryManager['bankDetails'] } : payload.bankDetails ? { bankDetails: payload.bankDetails } : {}),
     status: STAFF_DIRECTORY_STATUS_MAP[rawStatus] ?? 'Active',
     lastActive: displayValue(r.lastActiveAt ?? r.lastActive),
+  };
+  // AD-U28-B03: the one-time temporary credential is generated server-side and returned exactly once.
+  return {
+    manager,
+    temporaryPassword: typeof r.temporaryPassword === 'string' ? r.temporaryPassword : '',
+    mustChangePassword: Boolean(r.mustChangePassword ?? true),
   };
 }
 
@@ -95,48 +123,23 @@ export async function updateAdminStaffMember(
   payload: { status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'; name?: string; phone?: string },
   idempotencyKey: string,
 ): Promise<void> {
-  const rawPayload = await apiFetch<{ success?: boolean; message?: string; errorCode?: string; statusCode?: number; requestId?: string }>(ADMIN_STAFF_DIRECTORY_API.DETAIL(id), {
-    method: 'PATCH',
-    idempotencyKey,
-    body: JSON.stringify(payload),
-  });
-  if (rawPayload && typeof rawPayload === 'object' && 'success' in rawPayload && rawPayload.success === false) {
-    throw toStaffDirectoryApiError(rawPayload, 'Failed to update staff member');
-  }
+  const rawPayload = await apiFetch<StaffDirectoryEnvelope>(ADMIN_STAFF_DIRECTORY_API.DETAIL(id), { method: 'PATCH', idempotencyKey, body: JSON.stringify(payload) });
+  assertStaffDirectorySuccess(rawPayload, 'Failed to update staff member');
 }
 
-export interface AdminStaffResetPasswordPayload {
-  mode: 'auto' | 'manual';
-  password?: string;
-  requirePasswordChange: boolean;
-}
-
-export interface AdminStaffResetPasswordResult {
-  staffId: string;
-  name: string;
-  username: string;
-  email: string;
-  temporaryPassword: string;
-  mustChangePassword: boolean;
-}
+export interface AdminStaffResetPasswordPayload { mode: 'auto' | 'manual'; password?: string; requirePasswordChange: boolean; }
+export interface AdminStaffResetPasswordResult { staffId: string; name: string; username: string; email: string; temporaryPassword: string; mustChangePassword: boolean; }
 
 export async function resetAdminStaffPassword(
   id: string,
   payload: AdminStaffResetPasswordPayload,
   idempotencyKey: string,
 ): Promise<AdminStaffResetPasswordResult> {
-  const rawPayload = await apiFetch<{ success?: boolean; data?: unknown; message?: string; errorCode?: string; statusCode?: number; requestId?: string }>(
-    ADMIN_STAFF_DIRECTORY_API.RESET_PASSWORD(id),
-    {
-      method: 'POST',
-      idempotencyKey,
-      body: JSON.stringify(payload),
-    },
+  const rawPayload = assertStaffDirectorySuccess(
+    await apiFetch<StaffDirectoryEnvelope>(ADMIN_STAFF_DIRECTORY_API.RESET_PASSWORD(id), { method: 'POST', idempotencyKey, body: JSON.stringify(payload) }),
+    'Failed to reset staff password',
   );
-  if (rawPayload && typeof rawPayload === 'object' && 'success' in rawPayload && rawPayload.success === false) {
-    throw toStaffDirectoryApiError(rawPayload, 'Failed to reset staff password');
-  }
-  const data = rawPayload && typeof rawPayload === 'object' && 'data' in rawPayload ? rawPayload.data : rawPayload;
+  const data = rawPayload && typeof rawPayload === 'object' && 'data' in rawPayload ? (rawPayload as StaffDirectoryEnvelope).data : rawPayload;
   const r = (data ?? {}) as Record<string, unknown>;
   return {
     staffId: String(r.staffId ?? id),
@@ -149,13 +152,8 @@ export async function resetAdminStaffPassword(
 }
 
 export async function deleteAdminStaffMember(id: string, idempotencyKey: string): Promise<void> {
-  const rawPayload = await apiFetch<{ success?: boolean; message?: string; errorCode?: string; statusCode?: number; requestId?: string }>(ADMIN_STAFF_DIRECTORY_API.DETAIL(id), {
-    method: 'DELETE',
-    idempotencyKey,
-  });
-  if (rawPayload && typeof rawPayload === 'object' && 'success' in rawPayload && rawPayload.success === false) {
-    throw toStaffDirectoryApiError(rawPayload, 'Failed to remove staff member');
-  }
+  const rawPayload = await apiFetch<StaffDirectoryEnvelope>(ADMIN_STAFF_DIRECTORY_API.DETAIL(id), { method: 'DELETE', idempotencyKey });
+  assertStaffDirectorySuccess(rawPayload, 'Failed to remove staff member');
 }
 
 function buildAuditQueryString(branchId?: string, staffId?: string): string {
@@ -167,8 +165,7 @@ function buildAuditQueryString(branchId?: string, staffId?: string): string {
 
 function unwrapAuditArray<T>(rawPayload: unknown, fallbackError: string): T[] {
   if (!rawPayload || typeof rawPayload !== 'object') return [];
-  const env = rawPayload as { success?: boolean; data?: unknown; message?: string; errorCode?: string; statusCode?: number; requestId?: string };
-  if (env.success === false) throw toStaffDirectoryApiError(env, fallbackError);
+  const env = assertStaffDirectorySuccess(rawPayload, fallbackError) as StaffDirectoryEnvelope;
   return Array.isArray(env.data) ? (env.data as T[]) : [];
 }
 
@@ -178,13 +175,8 @@ export async function fetchAdminStaffSessions(branchId?: string, staffId?: strin
 }
 
 export async function revokeAdminStaffSession(sessionId: string, idempotencyKey: string): Promise<void> {
-  const raw = await apiFetch<{ success?: boolean; message?: string; errorCode?: string; statusCode?: number; requestId?: string }>(ADMIN_STAFF_DIRECTORY_API.REVOKE_SESSION(sessionId), {
-    method: 'DELETE',
-    idempotencyKey,
-  });
-  if (raw && typeof raw === 'object' && raw.success === false) {
-    throw toStaffDirectoryApiError(raw, 'Failed to revoke session');
-  }
+  const raw = await apiFetch<StaffDirectoryEnvelope>(ADMIN_STAFF_DIRECTORY_API.REVOKE_SESSION(sessionId), { method: 'DELETE', idempotencyKey });
+  assertStaffDirectorySuccess(raw, 'Failed to revoke session');
 }
 
 export async function fetchAdminStaffLoginHistory(branchId?: string, staffId?: string): Promise<AdminStaffLoginHistoryRecord[]> {

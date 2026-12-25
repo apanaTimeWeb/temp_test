@@ -13,23 +13,29 @@ export interface AdminMemberWaiverResponse {
   status: string;
 }
 
+export interface AdminMemberLedgerPayment {
+  id: string;
+  receiptNumber: string;
+  date: string;
+  amountMinor: string;
+  lateFeeMinor: string;
+  currency: string;
+  mode: string;
+  ref: string | null;
+  status: string;
+  remark: string | null;
+  planName?: string | null;
+  shiftName?: string | null;
+  periodStart?: string | null;
+  periodEnd?: string | null;
+}
+
 export interface AdminMemberLedgerResponse {
   memberId: string;
   totalPaidMinor: string;
   dueFeeMinor: string;
   currency: string;
-  payments: Array<{
-    id: string;
-    receiptNumber: string;
-    date: string;
-    amountMinor: string;
-    lateFeeMinor: string;
-    currency: string;
-    mode: string;
-    ref: string | null;
-    status: string;
-    remark: string | null;
-  }>;
+  payments: AdminMemberLedgerPayment[];
   waivers?: AdminMemberWaiverResponse[];
   incidents: Array<{
     id: string;

@@ -4,8 +4,16 @@ import { AdminFinanceReferralsRedeemModal } from '@/app/frontend_admin/admin_fin
 import { AdminFinanceReferralsTable } from '@/app/frontend_admin/admin_finance/finance_referrals/components/AdminFinanceReferralsTable';
 import type { AdminFinanceDemoReferrer, ReferralPayoutVoucher } from '@/app/frontend_admin/admin_finance/finance_referrals/types/AdminFinanceReferralsTypes';
 import { mapReferrerRow } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsMapper';
+import { buildReferralVoucherPrintHtml } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsPrintHtml';
+import { toast } from '@/lib/toast';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+
+const getCurrentUserMock = vi.fn<() => { libraryName?: string } | null>(() => ({ libraryName: 'Apex Study Hub' }));
+
+vi.mock('@/lib/auth', () => ({
+  getCurrentUser: () => getCurrentUserMock(),
+}));
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
@@ -253,5 +261,67 @@ describe('AdminFinanceReferrals Controls & Payout Flows', () => {
       />,
     );
     expect(screen.queryByText('6')).toBeNull();
+  });
+
+  it('uses dynamic libraryName branding, honest manual-share notice, and honest credit-note copy in voucher modal & print HTML', () => {
+    const popup = { opener: {} as Window | null } as unknown as Window;
+    const openSpy = vi.spyOn(window, 'open').mockReturnValue(popup);
+    const toastSuccessSpy = vi.spyOn(toast, 'success');
+    getCurrentUserMock.mockReturnValueOnce({ libraryName: 'Apex Study Hub' });
+
+    const creditNoteVoucher: ReferralPayoutVoucher = {
+      voucherId: 'PV-REF-2026-9900',
+      referrerId: 202,
+      studentName: 'Neha Joshi',
+      smartId: 'SL-2026-202',
+      studentPhone: '+919876543210',
+      branch: 'North Wing',
+      amountMinor: 50000,
+      mode: 'fee_adjustment',
+      invoiceCreditNote: 'CR-REF-2026-ABC123',
+      disbursedAt: '20 Nov 2026',
+      authorizedBy: 'Desk Admin',
+      notes: 'Manual credit note issued',
+    };
+
+    try {
+      render(
+        <AdminFinanceReferralPayoutVoucherModal
+          voucher={creditNoteVoucher}
+          isOpen={true}
+          onClose={vi.fn()}
+        />,
+      );
+
+      expect(screen.getByTestId('referral-voucher-manual-share-notice')).toHaveTextContent(/manual sending/i);
+      expect(screen.getByText(/Fee Credit Note \(Manual Apply\)/i)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: /WhatsApp Voucher/i }));
+      expect(openSpy).toHaveBeenCalledTimes(1);
+      const waUrl = String(openSpy.mock.calls[0]?.[0] ?? '');
+      const decodedText = decodeURIComponent(waUrl.split('text=')[1] ?? '');
+      expect(decodedText).toContain('APEX STUDY HUB');
+      expect(decodedText).toContain('Apex Study Hub');
+      expect(decodedText).toContain('apply manually on next fee receipt');
+      expect(decodedText).not.toMatch(/Smart Library/i);
+      expect(decodedText).not.toMatch(/LibraryOS/i);
+      expect(decodedText).not.toMatch(/automatically applied/i);
+      expect(toastSuccessSpy).toHaveBeenCalledWith(
+        expect.stringMatching(/WhatsApp draft opened/i),
+        { id: 'admin-referral-voucher-wa-opened' },
+      );
+
+      const printHtml = buildReferralVoucherPrintHtml(creditNoteVoucher, 500, 'Apex Study Hub');
+      expect(printHtml).toContain('Apex Study Hub');
+      expect(printHtml).not.toMatch(/SMART LIBRARY/i);
+      expect(printHtml).toContain('apply manually on next fee receipt');
+
+      const neutralHtml = buildReferralVoucherPrintHtml(creditNoteVoucher, 500);
+      expect(neutralHtml).toContain('Library');
+      expect(neutralHtml).not.toMatch(/SMART LIBRARY/i);
+    } finally {
+      openSpy.mockRestore();
+      toastSuccessSpy.mockRestore();
+    }
   });
 });

@@ -81,15 +81,16 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
     }
     const appRaw = (coupon.branch_applicability ?? '').trim().toLowerCase();
     const isGlobal = !appRaw || appRaw === 'all' || appRaw === 'all branches';
-    if (!isGlobal && resolvedBranchName && !appRaw.split(',').map((s) => s.trim()).filter(Boolean).includes(resolvedBranchName.trim().toLowerCase())) {
+    if (!isGlobal && (!resolvedBranchName || !appRaw.split(',').map((s) => s.trim()).filter(Boolean).includes(resolvedBranchName.trim().toLowerCase()))) {
       throw new ManagerNewAdmissionValidationException(`Coupon "${coupon.code}" is only valid for ${coupon.branch_applicability}`);
     }
     const discountType = coupon.discount_type === 'PERCENT' ? 'PERCENT' : 'FLAT';
     const discountValue = Number(coupon.discount_value);
-    const discountMinor = computeCouponDiscountMinorBigInt(discountType, discountValue, Number(query.amountMinor ?? 0));
+    const couponCurrency = coupon.currency || 'INR';
+    const discountMinor = computeCouponDiscountMinorBigInt(discountType, discountValue, Number(query.amountMinor ?? 0), couponCurrency);
     return {
       couponId: coupon.id, code: coupon.code, discountType, discountValue, discountMinor,
-      currency: coupon.currency || 'INR', branchApplicability: coupon.branch_applicability, validUntil: coupon.valid_until,
+      currency: couponCurrency, branchApplicability: coupon.branch_applicability, validUntil: coupon.valid_until,
     };
   }
 

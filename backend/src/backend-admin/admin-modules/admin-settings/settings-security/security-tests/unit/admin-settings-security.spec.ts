@@ -59,10 +59,24 @@ describe('AdminSettingsSecurity unit suite', () => {
         data: { id: LIB_ID, libraryId: LIB_ID, mfaRequired: true, ipAllowlist: ['10.0.0.1'], sessionTimeoutMinutes: 60 },
       }),
     } as unknown as AdminSettingsSecurityService);
-    const envRes = (await ctrl.getPolicy(LIB_ID, { format: 'rag' })) as { success: boolean; format: string; data: { metadata: Record<string, unknown> } };
+    const envRes = (await ctrl.getPolicy(LIB_ID, { format: 'rag' })) as { success: boolean; format: string; data: { id: string; metadata: Record<string, unknown> } };
     assert.equal(envRes.success, true);
     assert.equal(envRes.format, 'rag');
+    assert.notEqual(envRes.data.id, LIB_ID);
     assert.equal('ipAllowlist' in envRes.data.metadata, false);
+    assert.equal('libraryId' in envRes.data.metadata, false);
+
+    const listCtrl = new AdminSettingsSecurityQueryController({
+      listFraudAlerts: async () => ({
+        success: true, statusCode: 200, message: 'OK', requestId: ACTOR_ID,
+        data: [{ id: 'a1', title: 'Alert', details: 'from user@example.com 9876543210', libraryId: LIB_ID, branchId: BRANCH_ID }],
+      }),
+    } as unknown as AdminSettingsSecurityService);
+    const listRag = (await listCtrl.listFraudAlerts(LIB_ID, undefined, { format: 'rag' })) as { success: boolean; format: string; data: Array<{ metadata: Record<string, unknown> }> };
+    assert.equal(listRag.success, true);
+    assert.equal(listRag.format, 'rag');
+    assert.equal('details' in listRag.data[0].metadata, false);
+    assert.equal('libraryId' in listRag.data[0].metadata, false);
   });
 
   it('upsertPolicy enforces actor, FOR UPDATE lock, IP/CIDR validation, audit/outbox, and maps PG 23505 to 409', async () => {
@@ -140,7 +154,7 @@ describe('AdminSettingsSecurity unit suite', () => {
       ds, {} as AdminSettingsSecurityReadRepository, writeRepo, {} as AdminSettingsSecuritySessionReadRepository,
       {
         revokeSession: async () => ({ id: SESSION_ID, userId: USER_ID }),
-        revokeOtherSessions: async () => ({ revokedCount: 2 }),
+        revokeOtherSessions: async () => ({ revokedCount: 2, sessions: [{ id: SESSION_ID, userId: USER_ID }] }),
       } as unknown as AdminSettingsSecuritySessionWriteRepository,
     );
     await okSvc.revokeSession(LIB_ID, SESSION_ID, ACTOR);
@@ -187,14 +201,15 @@ describe('AdminSettingsSecurity unit suite', () => {
 
     await writeRepo.upsertPolicy(manager, { libraryId: LIB_ID, mfaRequired: true, sessionTimeoutMinutes: 60, maxFailedAttempts: 5, ipAllowlist: [] });
     await writeRepo.updateUserLockStatus(manager, { libraryId: LIB_ID, targetUserId: USER_ID, status: 'LOCKED', reason: 'x' });
-    await sessWriteRepo.revokeOtherSessions(manager, LIB_ID);
+    const bulkRes = await sessWriteRepo.revokeOtherSessions(manager, LIB_ID);
     await readRepo.listFraudAlerts(manager, LIB_ID);
     await readRepo.listSecurityEvents(manager, LIB_ID, 'account');
 
-    assert.ok(sqls[0].includes('ON CONFLICT (library_id)'));
-    assert.equal(sqls[0].includes('ON CONFLICT (library_id) WHERE deleted_at IS NULL'), false);
+    assert.ok(sqls[0].includes('ON CONFLICT (library_id) WHERE deleted_at IS NULL'));
     assert.ok(sqls[1].includes('$3::text') && sqls[1].includes('$4::text'));
     assert.equal(globalWipeCalled, false);
+    assert.deepEqual(invalidated, []);
+    await sessWriteRepo.invalidateSessionsCache(bulkRes.sessions);
     assert.deepEqual(invalidated, [`${USER_ID}:${SESSION_ID}`]);
     assert.ok(sqls.some((s) => s.includes('fa.severity::text') && s.includes('b.library_id = fa.library_id') && s.includes('fa.created_at DESC, fa.id DESC')));
     const outboxCalls: Array<{ sql: string; params: unknown[] }> = [];
@@ -209,5 +224,44 @@ describe('AdminSettingsSecurity unit suite', () => {
     assert.equal(outboxCalls[0].sql.includes('$6::int'), true);
     assert.equal(outboxCalls[0].params[5], 1);
     assert.ok(sqls.some((s) => s.includes("NOT ILIKE '%TWO_FACTOR%'") && s.includes("NOT ILIKE '%POLICY%'") && s.includes('a.occurred_at DESC, a.id DESC')));
+  });
+
+  it('masks email and IP PII across managed users, fraud alerts, sessions, failed logins, and events mappers', () => {
+    const mapper = new AdminSettingsSecurityMapper();
+    const eventMapper = new AdminSettingsSecurityEventMapper();
+    const now = '2026-12-10T10:00:00.000Z';
+
+    const user = mapper.toManagedUserDomain({
+      id: USER_ID, display_name: 'Aarav', email: 'aarav@library.org', user_role: 'Manager', status: 'ACTIVE', locked_at: null, lock_reason: null,
+    });
+    assert.equal(user.email, 'a***@library.org');
+
+    const alert = mapper.toFraudAlertDomain({
+      id: SESSION_ID, library_id: LIB_ID, branch_id: BRANCH_ID, branch_name: 'Main', severity: 'HIGH', entity_type: 'PAYMENT',
+      action_title: 'Override', target_entity: 'PAY-1', old_value: null, new_value: null, manager_name: 'Aarav', manager_role: 'Manager',
+      justification_notes: null, ip_address: '203.0.113.42', created_at: now,
+    });
+    assert.equal(alert.ipAddress, '203.0.113.x');
+
+    const session = eventMapper.toSessionDomain({
+      id: SESSION_ID, user_id: USER_ID, user_name: 'Aarav', user_email: 'aarav@library.org', user_role: 'Manager',
+      device: 'Laptop', browser: 'Chrome', location: 'Pune', ip_address: '203.0.113.42', last_seen_at: now, started_at: now,
+    });
+    assert.equal(session.userEmail, 'a***@library.org');
+    assert.equal(session.ipAddress, '203.0.113.x');
+
+    const failed = eventMapper.toFailedLoginDomain({
+      id: SESSION_ID, user_id: null, account: 'unknown@library.org', ip_address: '2001:0db8:85a3:0000:0000:8a2e:0370:7334',
+      device: 'Phone', browser: 'Safari', failure_reason: 'BAD_PASSWORD', occurred_at: now,
+    });
+    assert.equal(failed.account, 'u***@library.org');
+    assert.equal(failed.ipAddress, '2001:0db8:85a3:****');
+
+    const ev = eventMapper.toSecurityEventDomain({
+      id: SESSION_ID, operation: 'SESSION_REVOKED', outcome: 'SUCCESS', actor_name: 'Admin', actor_email: 'admin@library.org',
+      resource_type: 'USER_SESSION', resource_id: SESSION_ID, reason: 'Compromised', ip_address: '10.0.0.15', occurred_at: now,
+    });
+    assert.equal(ev.actorEmail, 'a***@library.org');
+    assert.equal(ev.ipAddress, '10.0.0.x');
   });
 });

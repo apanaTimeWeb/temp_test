@@ -14,9 +14,9 @@ export function formatDepositDateOnly(val: Date | string | null | undefined): st
   if (val === null || val === undefined) return null;
   if (val instanceof Date) {
     if (Number.isNaN(val.getTime())) return null;
-    const yyyy = String(val.getFullYear()).padStart(4, '0');
-    const mm = String(val.getMonth() + 1).padStart(2, '0');
-    const dd = String(val.getDate()).padStart(2, '0');
+    const yyyy = String(val.getUTCFullYear()).padStart(4, '0');
+    const mm = String(val.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(val.getUTCDate()).padStart(2, '0');
     return `${yyyy}-${mm}-${dd}`;
   }
   const trimmed = String(val).trim();

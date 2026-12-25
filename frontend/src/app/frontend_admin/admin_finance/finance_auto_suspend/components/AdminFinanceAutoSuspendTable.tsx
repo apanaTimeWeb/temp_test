@@ -9,6 +9,7 @@ import {
   AlertTriangle, Armchair, ArrowDown, ArrowUp, ArrowUpDown, Building,
   Calendar, Check, Clock, MessageCircle, QrCode, RotateCcw,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 function maskPhone(phone: string): string {
   const digits = phone.replace(/\s+/g, '');
@@ -34,6 +35,7 @@ export interface AdminFinanceAutoSuspendTableProps {
   onSendReminder: (student: AdminFinanceAutoSuspendSuspendedStudent) => void;
   onRestoreStudent: (student: AdminFinanceAutoSuspendSuspendedStudent) => void;
   onTestKioskScan: (student: AdminFinanceAutoSuspendSuspendedStudent) => void;
+  isMutating?: boolean;
   remindedStudents?: Record<number, string>;
   shiftLabels: Record<string, string>;
   labels: {
@@ -77,6 +79,7 @@ function AutoSuspendRowActions({
   onTestKioskScan,
   onSendReminder,
   onRestoreStudent,
+  isMutating = false,
 }: {
   student: AdminFinanceAutoSuspendSuspendedStudent;
   wasReminded?: string;
@@ -88,6 +91,7 @@ function AutoSuspendRowActions({
   onTestKioskScan: (s: AdminFinanceAutoSuspendSuspendedStudent) => void;
   onSendReminder: (s: AdminFinanceAutoSuspendSuspendedStudent) => void;
   onRestoreStudent: (s: AdminFinanceAutoSuspendSuspendedStudent) => void;
+  isMutating?: boolean;
 }) {
   return (
     <div className={mobile ? 'flex flex-wrap items-center gap-2 pt-2 border-t border-border' : 'flex items-center justify-end gap-1.5'}>
@@ -98,7 +102,7 @@ function AutoSuspendRowActions({
         {wasReminded ? <Check size={mobile ? 14 : 12} aria-hidden="true" /> : <MessageCircle size={mobile ? 14 : 12} aria-hidden="true" />}
         <span className={mobile ? '' : 'hidden sm:inline'}>{wasReminded ? `${sentPrefix} ${wasReminded}` : whatsappLabel}</span>
       </button>
-      <button type="button" onClick={() => onRestoreStudent(student)} className={`inline-flex min-h-11 ${mobile ? 'flex-1 justify-center gap-1.5 px-3 py-2' : 'items-center gap-1 px-2.5 py-1.5'} rounded-lg text-xs font-semibold bg-card hover:bg-surface-hover border border-border text-text-primary cursor-pointer motion-safe:transition-colors`} title={restoreLabel}>
+      <button type="button" disabled={isMutating} onClick={() => onRestoreStudent(student)} className={`inline-flex min-h-11 ${mobile ? 'flex-1 justify-center gap-1.5 px-3 py-2' : 'items-center gap-1 px-2.5 py-1.5'} rounded-lg text-xs font-semibold bg-card hover:bg-surface-hover border border-border text-text-primary cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors`} title={restoreLabel}>
         <RotateCcw size={mobile ? 14 : 12} className="text-text-secondary" aria-hidden="true" />
         <span className={mobile ? '' : 'hidden sm:inline'}>{restoreLabel}</span>
       </button>
@@ -121,10 +125,13 @@ export function AdminFinanceAutoSuspendTable({
   onSendReminder,
   onRestoreStudent,
   onTestKioskScan,
+  isMutating = false,
   remindedStudents = {},
   shiftLabels,
   labels,
 }: AdminFinanceAutoSuspendTableProps) {
+  const t = useTranslations('ADMIN_FINANCE_AUTO_SUSPEND');
+  const tl = (k: string, f: string) => (typeof t.has === 'function' && t.has(k) ? t(k) : f);
   const renderSortableHeader = (field: SuspendSortField, label: string) => {
     const isActive = sortField === field;
     return (
@@ -184,6 +191,7 @@ export function AdminFinanceAutoSuspendTable({
                 onTestKioskScan={onTestKioskScan}
                 onSendReminder={onSendReminder}
                 onRestoreStudent={onRestoreStudent}
+                isMutating={isMutating}
               />
             </article>
           ))
@@ -242,6 +250,7 @@ export function AdminFinanceAutoSuspendTable({
                       onTestKioskScan={onTestKioskScan}
                       onSendReminder={onSendReminder}
                       onRestoreStudent={onRestoreStudent}
+                      isMutating={isMutating}
                     />
                   </td>
                 </tr>
@@ -265,6 +274,15 @@ export function AdminFinanceAutoSuspendTable({
           else onPrevPage();
         }}
         onPageSizeChange={onPageSizeChange}
+        labels={{
+          showing: tl('PAG_SHOWING', 'Showing'),
+          of: tl('PAG_OF', 'of'),
+          results: tl('PAG_RESULTS', 'defaulters'),
+          rowsPerPage: tl('ROWS_PER_PAGE', 'Rows per page:'),
+          previous: tl('PREV_PAGE', 'Previous Page'),
+          next: tl('NEXT_PAGE', 'Next Page'),
+          page: tl('PAG_PAGE', 'Page'),
+        }}
       />
     </div>
   );

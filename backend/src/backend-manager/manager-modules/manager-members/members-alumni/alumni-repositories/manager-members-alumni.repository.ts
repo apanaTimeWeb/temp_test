@@ -83,13 +83,21 @@ export class ManagerMembersAlumniRepository {
                 deduction_reason = COALESCE(deduction_reason, 'Settled upon alumni archival'), revision = revision + 1, updated_at = NOW()
           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $4::uuid
             AND status = 'HELD'::public.admin_security_deposits_status_enum AND deleted_at IS NULL
-          RETURNING id`,
+          RETURNING id, COALESCE(deposit_amount_minor, 0)::bigint::text AS dep_text, COALESCE(deduction_amount_minor, 0)::bigint::text AS ded_text, currency`,
         [libraryId, member.branch_id, input.leftDate, member.id],
       );
       // TypeORM PostgresQueryRunner returns [rows, affectedCount] for UPDATE ... RETURNING.
-      const settledDeps = (Array.isArray(rawSettled) && Array.isArray(rawSettled[0]) ? rawSettled[0] : Array.isArray(rawSettled) ? rawSettled : []) as Array<{ id?: string }>;
+      const settledDeps = (Array.isArray(rawSettled) && Array.isArray(rawSettled[0]) ? rawSettled[0] : Array.isArray(rawSettled) ? rawSettled : []) as Array<{ id?: string; dep_text?: string; ded_text?: string; currency?: string }>;
       for (const dep of settledDeps) {
         if (dep?.id) {
+          const depBig = BigInt(dep.dep_text ?? '0'); const rawDed = BigInt(dep.ded_text ?? '0');
+          const dedBig = rawDed > depBig ? depBig : rawDed > 0n ? rawDed : 0n; const netRef = depBig - dedBig; const cur = dep.currency || member.currency || 'INR';
+          if (depBig > 0n) {
+            const jId = randomUUID();
+            await manager.query(`INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency) VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $4::bigint, $5)`, [randomUUID(), libraryId, jId, depBig.toString(), cur, member.branch_id, dep.id, input.leftDate]);
+            if (netRef > 0n) await manager.query(`INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency) VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'CASH_RECEIPTS', 'CREDIT', $4::bigint, $5)`, [randomUUID(), libraryId, jId, netRef.toString(), cur, member.branch_id, dep.id, input.leftDate]);
+            if (dedBig > 0n) await manager.query(`INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency) VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'DEPOSIT_FORFEIT_INCOME', 'CREDIT', $4::bigint, $5)`, [randomUUID(), libraryId, jId, dedBig.toString(), cur, member.branch_id, dep.id, input.leftDate]);
+          }
           outboxEvents.push({ eventType: MANAGER_MEMBERS_ALUMNI_EVENTS.DEPOSIT_SETTLED, aggregateId: dep.id, payload: { memberId: member.id, branchId: member.branch_id, outcome: 'REFUNDED' } });
         }
       }

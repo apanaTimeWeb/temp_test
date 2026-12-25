@@ -3,7 +3,9 @@
 
 import AdminAssetsRegisterAddModal from '@/app/frontend_admin/admin_assets/assets_register/components/AdminAssetsRegisterAddModal';
 import AdminAssetsRegisterAmcModal from '@/app/frontend_admin/admin_assets/assets_register/components/AdminAssetsRegisterAmcModal';
+import { AdminAssetsRegisterDeleteDialog } from '@/app/frontend_admin/admin_assets/assets_register/components/AdminAssetsRegisterDeleteDialog';
 import AdminAssetsRegisterDetailModal from '@/app/frontend_admin/admin_assets/assets_register/components/AdminAssetsRegisterDetailModal';
+import AdminAssetsRegisterEditModal from '@/app/frontend_admin/admin_assets/assets_register/components/AdminAssetsRegisterEditModal';
 import AdminAssetsRegisterKpis from '@/app/frontend_admin/admin_assets/assets_register/components/AdminAssetsRegisterKpis';
 import AdminAssetsRegisterTable from '@/app/frontend_admin/admin_assets/assets_register/components/AdminAssetsRegisterTable';
 import { ADMIN_ASSET_CATEGORIES } from '@/app/frontend_admin/admin_assets/assets_register/constants/admin_assets_register.constants';
@@ -14,7 +16,7 @@ import {
   exportAdminAssetsCsv,
   exportAdminAssetsExcel,
 } from '@/app/frontend_admin/admin_assets/assets_register/utils/adminAssetsRegisterSpreadsheet';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { AlertTriangle, Building, FileSpreadsheet, PlusCircle, RefreshCw, RotateCcw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -46,7 +48,9 @@ export function AdminAssetsRegisterPage() {
   } = useAdminAssetsRegisterState();
 
   const [activeDetailAsset, setActiveDetailAsset] = useState<AdminAssetRecord | null>(null);
-  const { isSubmitting, handleCreateAsset, handleUpdateAmc } = useAdminAssetsRegisterMutations();
+  const [activeEditAsset, setActiveEditAsset] = useState<AdminAssetRecord | null>(null);
+  const [confirmDeleteAsset, setConfirmDeleteAsset] = useState<AdminAssetRecord | null>(null);
+  const { isSubmitting, handleCreateAsset, handleUpdateAmc, handleUpdateAsset, handleDeleteAsset } = useAdminAssetsRegisterMutations();
   const { branches, selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
 
   useEffect(() => {
@@ -54,10 +58,7 @@ export function AdminAssetsRegisterPage() {
       setBranchFilter('ALL');
     } else {
       const matched = availableBranches.find(
-        (b) =>
-          b.id.toLowerCase() === selectedBranchId.toLowerCase() ||
-          b.name.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
-          selectedBranch.name.toLowerCase().includes(b.name.toLowerCase())
+        (b) => b.id.toLowerCase() === selectedBranchId.toLowerCase(),
       );
       setBranchFilter(matched ? matched.id : selectedBranchId);
     }
@@ -112,8 +113,9 @@ export function AdminAssetsRegisterPage() {
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <button
             type="button"
+            disabled={isLoading || isError || filteredRecords.length === 0}
             onClick={() => exportAdminAssetsCsv(filteredRecords)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs sm:text-sm font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs sm:text-sm font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card disabled:opacity-50 disabled:cursor-not-allowed"
             title={t('ACTIONS.EXPORT_CSV_TITLE')}
           >
             <FileSpreadsheet className="h-4 w-4 text-success-text" aria-hidden="true" />
@@ -121,8 +123,9 @@ export function AdminAssetsRegisterPage() {
           </button>
           <button
             type="button"
+            disabled={isLoading || isError || filteredRecords.length === 0}
             onClick={() => exportAdminAssetsExcel(filteredRecords)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs sm:text-sm font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs sm:text-sm font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card disabled:opacity-50 disabled:cursor-not-allowed"
             title={t('ACTIONS.EXPORT_EXCEL_TITLE')}
           >
             <FileSpreadsheet className="h-4 w-4 text-info-text" aria-hidden="true" />
@@ -181,6 +184,17 @@ export function AdminAssetsRegisterPage() {
               </span>
             )}
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tabFilter === 'WARRANTY_ALERT'}
+            onClick={() => setTabFilter('WARRANTY_ALERT')}
+            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ${
+              tabFilter === 'WARRANTY_ALERT' ? 'border-primary text-primary-text font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
+            }`}
+          >
+            {t('TABS.WARRANTY_ALERT')}
+          </button>
         </div>
 
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
@@ -226,19 +240,41 @@ export function AdminAssetsRegisterPage() {
         </div>
       </div>
 
-      <AdminAssetsRegisterTable
-        records={filteredRecords}
-        onManageAmc={(asset) => setActiveAmcAsset(asset)}
-        onViewDetail={(asset) => setActiveDetailAsset(asset)}
-        onResetFilters={handleResetFilters}
-      />
+      {!isError && (
+        <AdminAssetsRegisterTable
+          records={filteredRecords}
+          onManageAmc={(asset) => setActiveAmcAsset(asset)}
+          onViewDetail={(asset) => setActiveDetailAsset(asset)}
+          onResetFilters={handleResetFilters}
+        />
+      )}
 
       <AdminAssetsRegisterDetailModal
         asset={activeDetailAsset}
         isOpen={activeDetailAsset !== null}
         onClose={() => setActiveDetailAsset(null)}
         onManageAmc={(asset) => { setActiveDetailAsset(null); setActiveAmcAsset(asset); }}
+        onEdit={(asset) => { setActiveDetailAsset(null); setActiveEditAsset(asset); }}
+        onDelete={(asset) => { setActiveDetailAsset(null); setConfirmDeleteAsset(asset); }}
       />
+
+      <AdminAssetsRegisterEditModal
+        asset={activeEditAsset}
+        isOpen={activeEditAsset !== null}
+        isSubmitting={isSubmitting}
+        onClose={() => setActiveEditAsset(null)}
+        onSubmit={handleUpdateAsset}
+      />
+
+      {confirmDeleteAsset && (
+        <AdminAssetsRegisterDeleteDialog
+          assetCode={confirmDeleteAsset.assetCode}
+          assetName={confirmDeleteAsset.name}
+          isSubmitting={isSubmitting}
+          onCancel={() => setConfirmDeleteAsset(null)}
+          onConfirm={() => { const id = confirmDeleteAsset.id; setConfirmDeleteAsset(null); void handleDeleteAsset(id); }}
+        />
+      )}
 
       <AdminAssetsRegisterAddModal
         isOpen={isAddModalOpen}

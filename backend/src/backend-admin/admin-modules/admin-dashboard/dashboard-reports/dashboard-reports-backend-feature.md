@@ -1,12 +1,12 @@
 ---
 feature: "admin-dashboard-reports"
 owner_role: "admin"
-module_version: "1.2.0"
+module_version: "1.3.0"
 api_contract_source: "dashboard-reports-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-25"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "UPDATED_AFTER_UNIT12_AUDIT"
-portability_score: "4/7_CORE_CONTRACT_SLOTS_VERIFIED_WITH_HOST_ENV_FOLLOWUPS"
+documentation_status: "UPDATED_AFTER_WAVE8_SYNC"
+portability_score: "7/7_CORE_CONTRACT_SLOTS_VERIFIED"
 ---
 
 # Admin dashboard-reports Backend Feature Map
@@ -19,7 +19,7 @@ portability_score: "4/7_CORE_CONTRACT_SLOTS_VERIFIED_WITH_HOST_ENV_FOLLOWUPS"
 
 ## 2. Sub-Module Directory & Component Inventory
 - `dashboard-reports.module.ts`
-- `contracts/core-contracts.stub.ts` & `contracts/required-core-contracts.json` (4/7 host slots)
+- `contracts/core-contracts.stub.ts` & `contracts/required-core-contracts.json` (7/7 host slots)
 - `reports-constants/admin-dashboard-reports.constants.ts`
 - `reports-controllers/admin-dashboard-reports.controller.ts`
 - `reports-domain/admin-dashboard-reports.domain.ts`
@@ -40,7 +40,7 @@ Non-test, non-migration TypeScript source files: **13** (Rule 0I target `5–20`
 ## 3. Controller & Endpoint Inventory
 | Controller | Method | Path | Guards / Roles | Idempotency |
 |---|---|---|---|---|
-| `AdminDashboardReportsQueryController.getReports` | GET | `/api/v1/admin/reports` | `JwtAuthGuard, RolesGuard` / `ADMIN, LIBRARY_OWNER` | Read-only |
+| `AdminDashboardReportsQueryController.getReports` | GET | `/api/v1/admin/reports` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` / `ADMIN, LIBRARY_OWNER` (`@RequireFeature('admin:dashboard-reports')`) | Read-only |
 
 ## 4. Frozen API Contract
 See `dashboard-reports-backend-contract.md` for DTO, response fields, RAG projection, and error codes.
@@ -57,7 +57,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_dashboar
 - Pure typed mappers preserve exact `BigInt` minor-unit strings and compute `netProfitMinor = totalRevenueMinor - totalExpenseMinor`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-- Guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
+- Guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:dashboard-reports')`); roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
 - Tenant predicate `library_id = $1::uuid` + `deleted_at IS NULL` (except historical `exited` branch which intentionally counts soft-deleted members) applied across every query.
 
 ## 8. Data and State Architecture
@@ -72,8 +72,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_dashboar
 - Not applicable (no Redis/cache layer in submodule).
 
 ## 11. Event Emitter & Consumer Registry
-- Declared constant: `DASHBOARD.REPORTS.GENERATED` (Rule 50). No outbox write on read-only GET.
-- Host registry sync (`src/core/event-registry.constants.ts`) tracked as host follow-up (`⚠️`).
+- Declared constant: `DASHBOARD.REPORTS.GENERATED` (Rule 50), registered in `src/core/event-registry.constants.ts`. No outbox write on read-only GET.
 
 ## 12. Background Jobs & Distributed Queue Tasks
 - Not applicable (no BullMQ queue or cron job).
@@ -90,7 +89,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_dashboar
 - RAG mapper redacts PII/secret keys (`email`, `phone`, `mobile`, `contact`, `managerName`, `password`, `token`, `secret`, `apiKey`, `otp`, `aadhaar`, `pan`, etc.).
 
 ## 16. Approved External & Infrastructure Dependencies
-- 4/7 host slots declared in `contracts/required-core-contracts.json`.
+- 7/7 host slots declared in `contracts/required-core-contracts.json`.
 - Sibling submodule imports: **0** (Rule 0A.2).
 
 ## 17. File Responsibility Map & Architecture Exceptions
@@ -100,14 +99,14 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_dashboar
 ## 18. ADR & Known Contract Gaps
 - **ADR-001 (Resolved 2026-12-20):** `admin_expenses` strictly includes `status::text = 'APPROVED'` only, matching Units 03 & 11.
 - `⚠️` Live PG `admin_payments_status_enum` lacks `SUCCESS`/`VERIFIED`/`SETTLED` labels (SQL uses safe `::text`).
-- `⚠️` Host follow-ups: `event-registry.constants.ts` registration, global filter forwarding `validationErrors`/`messageKey`, CI scanners (`eslint`/SAST/SCA/`gitleaks`).
+- `⚠️` Host follow-ups: global filter forwarding `validationErrors`/`messageKey`, CI scanners (`eslint`/SAST/SCA/`gitleaks`).
 
 ## 19. Rule Compliance Checklist
 - Rule 0A.2 (isolation & no sibling imports): PASS
 - Rule 0I (13 non-test non-migration TS files, target 5–20): PASS
 - Rule 7 / 75 / 89 (split repo, <=200L, real typed BigInt mappers): PASS
 - Rule 29 (soft-delete filtering; intentional exited-member history preserved): PASS
-- Rule 50 (`DASHBOARD.REPORTS.GENERATED` constant): PASS (`⚠️` host registry)
+- Rule 50 (`DASHBOARD.REPORTS.GENERATED` constant, registered in `event-registry.constants.ts`): PASS
 - Rule 71 / 124 (tenant-timezone `buildReportsBoundsCte`): PASS
 - Rule 82A (read-only frontend parity 1:1): PASS
 - Rule 83 (RBAC + `resolveAuthorizedBranchId`): PASS
@@ -122,10 +121,11 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_dashboar
 1. Keep folder at `src/backend-admin/admin-modules/admin-dashboard/dashboard-reports/`.
 2. Register `DashboardReportsModule` in `admin-dashboard.module.ts` (already wired).
 3. No migrations required (read-only module).
-4. Provide 4 host contracts declared in `contracts/required-core-contracts.json`.
+4. Provide 7 host contracts declared in `contracts/required-core-contracts.json`.
 
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-10 | AI Architect | Initial static-scan documentation. |
 | 1.1.0 | 2026-12-20 | AI Auditor | Unit 12 audit & fixes: tenant-timezone `buildReportsBoundsCte` + `AT TIME ZONE bounds.tz` for `monthlySeries`, `Promise.all` parallelization, Rule 7/75 split (`215L` repo → `sql.helpers` + `read.repo` + facade + `types`), real BigInt mappers, deterministic `, sh.id ASC` / `, b.id ASC` tie-breakers, strict `@IsIn` `format`, Rule 50 event constant, EN/HI Roman Hinglish locales, `4/7` contracts, expanded tests, live PG read-only verification. |
+| 1.3.0 | 2026-12-25 | Wave8 Worker A | Synced `CoreFeatureEntitlementGuard` / `@RequireFeature('admin:dashboard-reports')`, updated `required-core-contracts.json` to `7/7`, and removed stale `event-registry.constants.ts` pending note (already registered). |

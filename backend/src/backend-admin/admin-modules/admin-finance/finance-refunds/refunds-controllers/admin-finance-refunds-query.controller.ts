@@ -31,7 +31,7 @@ export class AdminFinanceRefundsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_REFUNDS_RATE_TIER)
   @ApiOperation({ summary: 'List member refunds' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Refunds listed' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter query' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })

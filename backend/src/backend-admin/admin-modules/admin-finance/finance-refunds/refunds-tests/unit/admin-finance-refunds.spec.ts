@@ -125,8 +125,8 @@ describe('AdminFinanceRefunds unit suite', () => {
     const calls: Array<{ sql: string; params: unknown[] }> = [];
     const ds = makeDs(async (sql, params = []) => {
       calls.push({ sql, params });
-      if (sql.includes('FROM public.admin_members')) return [{ id: MEMBER_ID }];
       if (sql.includes('INSERT INTO public.admin_refunds')) return [[sampleRow()], 1];
+      if (sql.includes('FROM public.admin_members')) return [{ id: MEMBER_ID }];
       return [];
     });
     const service = new AdminFinanceRefundsService(ds, new AdminFinanceRefundsRepository());
@@ -144,6 +144,12 @@ describe('AdminFinanceRefunds unit suite', () => {
     assert.equal(created.statusCode, 201);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.REFUND.CREATED') && c.params[5] === 1), true);
+    const createdOutbox = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
+    const createdPayload = JSON.parse(String(createdOutbox?.params[4] ?? '{}')) as Record<string, unknown>;
+    assert.equal(createdPayload.eventName, 'FINANCE.REFUND.CREATED');
+    assert.equal(typeof createdPayload.eventId, 'string');
+    assert.equal(createdPayload.actorId, ACTOR_ID);
+    assert.deepEqual(createdPayload.tenantScope, { libraryId: LIB_ID, branchId: BRANCH_ID });
   });
 
   it('distinguishes 404 vs 409 under FOR UPDATE, ignores spoofed processedBy, and posts balanced ledger+audit+outbox', async () => {
@@ -193,5 +199,35 @@ describe('AdminFinanceRefunds unit suite', () => {
     await assert.rejects(() => new AdminFinanceRefundsService(err23505, repo).listRefunds(LIB_ID), AdminFinanceRefundsConflictException);
     await assert.rejects(() => new AdminFinanceRefundsService(err22P02, repo).listRefunds(LIB_ID), AdminFinanceRefundsValidationException);
     await assert.rejects(() => new AdminFinanceRefundsService(errOther, repo).listRefunds(LIB_ID), AdminFinanceRefundsTransactionFailedException);
+  });
+
+  it('groups PENDING/REQUESTED and PROCESSED/DISBURSED status filters, searches branch name, and keeps count/data parity (AD-U20-B21)', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('COUNT(*)')) return [{ total: '3' }];
+      return [sampleRow({ branch_name: 'Karol Bagh' })];
+    });
+    const service = new AdminFinanceRefundsService(ds, new AdminFinanceRefundsRepository());
+
+    const reqRes = await service.listRefunds(LIB_ID, undefined, 'REQUESTED', 1, 20, 'Karol%_Bagh');
+    assert.equal(reqRes.meta?.total, 3);
+    assert.equal(calls.length, 2);
+    for (const c of calls) {
+      assert.match(c.sql, /r\.status::text IN \('PENDING', 'REQUESTED'\)/);
+      assert.match(c.sql, /LEFT JOIN public\.branches b/);
+      assert.match(c.sql, /COALESCE\(b\.name, ''\) ILIKE \$\d+ ESCAPE '\\'/);
+    }
+    assert.deepEqual(calls[0].params, calls[1].params.slice(0, calls[0].params.length));
+    assert.equal(calls[0].params.includes('%Karol\\%\\_Bagh%'), true);
+
+    calls.length = 0;
+    await service.listRefunds(LIB_ID, undefined, 'DISBURSED', 1, 10, 'Downtown');
+    assert.equal(calls.length, 2);
+    for (const c of calls) {
+      assert.match(c.sql, /r\.status::text IN \('PROCESSED', 'DISBURSED'\)/);
+      assert.match(c.sql, /COALESCE\(b\.name, ''\) ILIKE \$\d+ ESCAPE '\\'/);
+    }
+    assert.deepEqual(calls[0].params, calls[1].params.slice(0, calls[0].params.length));
   });
 });

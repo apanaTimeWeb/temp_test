@@ -8,7 +8,7 @@ export function filterAdminCommunicationNotifications(
   category: AdminCommunicationNotificationCategory,
 ): AdminCommunicationNotification[] {
   if (category === 'All') return [...notifications];
-  if (category === 'High Only') return notifications.filter((notification) => notification.priority === 'High');
+  if (category === 'High Only') return notifications.filter((notification) => notification.priority === 'High' || notification.priority === 'Urgent');
   return notifications.filter((notification) => notification.category === category);
 }
 
@@ -43,4 +43,23 @@ export function getAdminCommunicationNoticeStatus(validTill: string, now = new D
   const expiryDate = parseISO(datePart);
   if (datePart.length !== 10 || !isValid(expiryDate) || format(expiryDate, 'yyyy-MM-dd') !== datePart) return 'Unknown';
   return isBefore(expiryDate, startOfDay(now)) ? 'Expired' : 'Active';
+}
+
+/** Formats an ISO timestamp into local date and time without truncating UTC calendar dates. */
+export function formatAdminNotificationDateTime(raw: unknown, locale = 'en-IN'): string {
+  const text = String(raw ?? '').trim();
+  if (!text) return '—';
+  const parsed = new Date(text);
+  if (Number.isNaN(parsed.getTime())) return text.slice(0, 10) || '—';
+  try {
+    return new Intl.DateTimeFormat(locale === 'hi' ? 'hi-IN' : 'en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(parsed);
+  } catch {
+    return text.slice(0, 10) || '—';
+  }
 }

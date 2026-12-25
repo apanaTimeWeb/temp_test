@@ -98,7 +98,7 @@ export class AdminCommunicationWhatsappLogsService {
     const e = err as { code?: string; driverError?: { code?: string } };
     const code = e?.code ?? e?.driverError?.code;
     if (code === '23505') throw new AdminWhatsappLogsConflictException('WhatsApp log conflict');
-    if (code === '22P02' || code === '22001' || code === '22003' || code === '23503') {
+    if (code === '22P02' || code === '22001' || code === '22003' || code === '22023' || code === '23503' || code === '23514') {
       throw new AdminWhatsappLogsValidationException('Invalid input value or reference');
     }
     throw new AdminWhatsappLogsTransactionFailedException();
@@ -155,14 +155,23 @@ export class AdminCommunicationWhatsappLogsService {
     const requestId = randomUUID();
     try {
       const created = await this.runInTx(ds, async (manager) => {
-        if (!(await this.repository.branchBelongsToLibrary(manager, validLibraryId, dto.branchId.toLowerCase()))) {
+        const targetBranchId = dto.branchId.toLowerCase();
+        if (!(await this.repository.branchBelongsToLibrary(manager, validLibraryId, targetBranchId))) {
           throw new AdminWhatsappLogsNotFoundException('Referenced branch does not exist for this library');
         }
+        const safeMemberId = dto.memberId?.toLowerCase() ?? null;
+        if (safeMemberId && !(await this.repository.memberBelongsToBranch(manager, validLibraryId, targetBranchId, safeMemberId))) {
+          throw new AdminWhatsappLogsNotFoundException('Referenced member does not exist in this branch');
+        }
+        const safeTemplateId = dto.templateId?.toLowerCase() ?? null;
+        if (safeTemplateId && !(await this.repository.templateBelongsToLibrary(manager, validLibraryId, safeTemplateId))) {
+          throw new AdminWhatsappLogsNotFoundException('Referenced WhatsApp template does not exist for this library');
+        }
         const row = await this.repository.createLog(manager, {
-          libraryId: validLibraryId, branchId: dto.branchId.toLowerCase(), memberId: dto.memberId?.toLowerCase() ?? null,
-          templateId: dto.templateId?.toLowerCase() ?? null, recipientPhone, status: dto.status ?? AdminWhatsappDeliveryStatus.QUEUED,
+          libraryId: validLibraryId, branchId: targetBranchId, memberId: safeMemberId,
+          templateId: safeTemplateId, recipientPhone, status: AdminWhatsappDeliveryStatus.QUEUED,
           messageType: dto.messageType?.trim() ?? null, dispatchMode: dto.dispatchMode?.trim() ?? null,
-          messageContent: dto.messageContent?.trim() ?? null, providerMessageId: dto.providerMessageId?.trim() ?? null,
+          messageContent: dto.messageContent?.trim() ?? null, providerMessageId: null,
         });
         const maskedPhone = maskPhoneForAudit(row.recipientPhone);
         await this.writeAuditAndOutbox(manager, validLibraryId, trustedActor, ADMIN_WA_LOGS_EVENTS.DISPATCHED, row.id, requestId, null,
@@ -191,6 +200,15 @@ export class AdminCommunicationWhatsappLogsService {
       const updated = await this.runInTx(ds, async (manager) => {
         const before = await this.repository.getByIdForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!before) throw new AdminWhatsappLogsNotFoundException();
+        const allowedTransitions: Readonly<Record<string, ReadonlyArray<string>>> = {
+          QUEUED: ['SENT', 'FAILED'],
+          SENT: ['DELIVERED', 'FAILED'],
+          DELIVERED: [],
+          FAILED: [],
+        };
+        if (before.status !== dto.status && !(allowedTransitions[before.status] ?? []).includes(dto.status)) {
+          throw new AdminWhatsappLogsConflictException(`Invalid WhatsApp delivery status transition: ${before.status} -> ${dto.status}`);
+        }
         const row = await this.repository.updateStatus(manager, validLibraryId, validId, dto.status, dto.errorMessage?.trim(), dto.providerMessageId?.trim(), validBranchId);
         if (!row) throw new AdminWhatsappLogsNotFoundException();
         await this.writeAuditAndOutbox(manager, validLibraryId, trustedActor, ADMIN_WA_LOGS_EVENTS.STATUS_UPDATED, row.id, requestId,

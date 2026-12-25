@@ -5,6 +5,11 @@ import assert from 'node:assert/strict';
 
 import { ADMINCOMMUNICATIONWHATSAPPTEMPLATES_8_STATES } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-tests/fixtures/admin-communication-whatsapp-templates-8states.fixture.js';
 import { createAdminCommunicationWhatsappTemplatesHarness } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-tests/harness/admin-communication-whatsapp-templates.harness.js';
+import {
+  extractWhatsappTemplateTokens,
+  mapAdminWhatsappTemplateRow,
+  normalizeWhatsappTemplateCategory,
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-mappers/admin-communication-whatsapp-templates.mapper.js';
 import { mapAdminCommunicationWhatsappTemplatesListToRag } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-mappers/admin-communication-whatsapp-templates-rag.mapper.js';
 import { AdminCommunicationWhatsappTemplatesRepository } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-repositories/admin-communication-whatsapp-templates.repository.js';
 import { AdminCommunicationWhatsappTemplatesService } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-services/admin-communication-whatsapp-templates.service.js';
@@ -92,8 +97,20 @@ describe('AdminCommunicationWhatsappTemplates unit suite', () => {
     assert.equal(queries[0]?.params[0], LIB_ID);
     assert.equal(queries[0]?.params[3], '%50\\%\\_off\\\\now%');
     assert.match(queries[0]?.sql ?? '', /ESCAPE '\\'/);
+    assert.match(queries[0]?.sql ?? '', /COALESCE\(NULLIF\(BTRIM\(category\), ''\), 'GENERAL'\)/);
     assert.match(queries[1]?.sql ?? '', /ORDER BY created_at ASC, id ASC/);
     assert.match(queries[0]?.sql ?? '', /::public\.admin_whatsapp_templates_dispatch_mode_enum/);
+
+    assert.equal(normalizeWhatsappTemplateCategory('   '), null);
+    assert.equal(normalizeWhatsappTemplateCategory(undefined), null);
+    assert.equal(normalizeWhatsappTemplateCategory('  Finance  '), 'Finance');
+    assert.deepEqual(
+      extractWhatsappTemplateTokens('Hi {name}, {libraryname} {planname} fee {amount} due on {duedate} ({DUEDATE})'),
+      ['name', 'libraryname', 'planname', 'amount', 'duedate'],
+    );
+    const mapped = mapAdminWhatsappTemplateRow({ ...BASE_ROW, category: '   ', body: 'Hi {name}, {planname} due {duedate} at {libraryname}.' });
+    assert.equal(mapped.category, null);
+    assert.deepEqual(mapped.placeholders, ['name', 'planname', 'duedate', 'libraryname']);
   });
 
   it('requires verified actor UUID (401) for all mutations', async () => {
@@ -139,7 +156,7 @@ describe('AdminCommunicationWhatsappTemplates unit suite', () => {
       },
     } as unknown as DataSource;
     const service = new AdminCommunicationWhatsappTemplatesService(ds, new AdminCommunicationWhatsappTemplatesRepository());
-    const actor = { actorId: ACTOR_ID, actorRole: 'LIBRARY_OWNER' };
+    const actor = { actorId: ACTOR_ID, actorRole: 'LIBRARY_OWNER', ipAddress: '203.0.113.10, 10.0.0.1' };
 
     const created = await service.createTemplate(
       LIB_ID,
@@ -148,8 +165,19 @@ describe('AdminCommunicationWhatsappTemplates unit suite', () => {
     );
     assert.equal(created.data.dispatchMode, 'AUTO_API_SINGLE');
 
-    const updated = await service.updateTemplate(LIB_ID, TPL_ID, { dispatchMode: 'MANUAL_FREE_WEB' }, actor);
+    const updated = await service.updateTemplate(LIB_ID, TPL_ID, { dispatchMode: 'MANUAL_FREE_WEB', expectedRevision: 0 }, actor);
     assert.equal(updated.data.dispatchMode, 'MANUAL_FREE_WEB');
+    assert.equal(updated.data.revision, 1);
+
+    const staleService = (() => {
+      const m = { query: async (sql: string) => (sql.includes('FOR UPDATE') ? [{ ...BASE_ROW, revision: 3 }] : []) } as unknown as EntityManager;
+      const d = { isInitialized: true, manager: m, transaction: async <T>(cb: (em: EntityManager) => Promise<T>) => cb(m) } as unknown as DataSource;
+      return new AdminCommunicationWhatsappTemplatesService(d, new AdminCommunicationWhatsappTemplatesRepository());
+    })();
+    await assert.rejects(
+      () => staleService.updateTemplate(LIB_ID, TPL_ID, { title: 'Race', expectedRevision: 1 }, actor),
+      AdminWhatsappTemplatesConflictException,
+    );
 
     const deleted = await service.deleteTemplate(LIB_ID, TPL_ID, actor);
     assert.equal(deleted.data.id, TPL_ID);
@@ -163,6 +191,12 @@ describe('AdminCommunicationWhatsappTemplates unit suite', () => {
       ADMIN_WA_TEMPLATES_EVENTS.UPDATED,
       ADMIN_WA_TEMPLATES_EVENTS.DELETED,
     ]);
+    const firstOutbox = executed.find((q) => q.sql.includes('INSERT INTO public.outbox_events'));
+    const firstPayload = JSON.parse(String(firstOutbox?.params[4] ?? '{}')) as Record<string, unknown>;
+    assert.equal(firstPayload.eventName, ADMIN_WA_TEMPLATES_EVENTS.CREATED);
+    assert.equal(typeof firstPayload.eventId, 'string');
+    assert.deepEqual(firstPayload.tenantScope, { libraryId: LIB_ID });
+    assert.equal(firstPayload.correlationId, firstPayload.requestId);
     const auditOps = executed
       .filter((q) => q.sql.includes('INSERT INTO public.audit_logs'))
       .map((q) => q.params[4]);
@@ -171,7 +205,28 @@ describe('AdminCommunicationWhatsappTemplates unit suite', () => {
       ADMIN_WA_TEMPLATES_EVENTS.UPDATED,
       ADMIN_WA_TEMPLATES_EVENTS.DELETED,
     ]);
+    const auditLogs = executed.filter((q) => q.sql.includes('INSERT INTO public.audit_logs'));
+    assert.ok(auditLogs.every((q) => q.sql.includes(', detail, ip_address') && q.sql.includes('$11::inet')));
+    assert.ok(auditLogs.every((q) => q.params[10] === '203.0.113.10'));
+    assert.match(String(auditLogs[0]?.params[9] ?? ''), /Created WhatsApp template/);
+    assert.match(String(auditLogs[1]?.params[9] ?? ''), /Updated WhatsApp template/);
+    assert.match(String(auditLogs[2]?.params[9] ?? ''), /Deleted WhatsApp template/);
     assert.equal(executed.filter((q) => q.sql.includes('FOR UPDATE')).length, 2);
+
+    // Invalid/spoofed IP must fail closed to null rather than crashing ::inet cast
+    const badIpAudit: unknown[] = [];
+    const badIpMgr = {
+      query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('INSERT INTO public.admin_whatsapp_templates')) return [BASE_ROW];
+        if (sql.includes('INSERT INTO public.audit_logs')) { badIpAudit.push(params[10]); return []; }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const badIpDs = { isInitialized: true, manager: badIpMgr, transaction: async <T>(cb: (em: EntityManager) => Promise<T>) => cb(badIpMgr) } as unknown as DataSource;
+    await new AdminCommunicationWhatsappTemplatesService(badIpDs, new AdminCommunicationWhatsappTemplatesRepository()).createTemplate(
+      LIB_ID, { templateKey: 'safe_ip', title: 'Safe IP', body: 'Hello' }, { actorId: ACTOR_ID, actorRole: 'ADMIN', ipAddress: 'not-an-ip; DROP TABLE' },
+    );
+    assert.equal(badIpAudit[0], null);
   });
 
   it('rejects empty update patch, blank title, duplicate key (409), missing row (404), and maps PG errors safely', async () => {

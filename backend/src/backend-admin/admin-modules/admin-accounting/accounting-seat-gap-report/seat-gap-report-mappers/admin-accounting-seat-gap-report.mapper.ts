@@ -8,6 +8,7 @@ import {
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-constants/admin-accounting-seat-gap-report.constants.js';
 
 import type {
+  AdminAccountingSeatGapCurrencyTotal,
   AdminAccountingSeatGapRowDomain,
   AdminAccountingSeatGapStatus,
   AdminAccountingSeatGapSummaryDomain,
@@ -24,8 +25,8 @@ export class AdminAccountingSeatGapReportMapper {
   static toDomain(rawRows: readonly SeatGapSqlRow[]): AdminAccountingSeatGapSummaryDomain {
     let vacantSeats = 0;
     let maintenanceSeats = 0;
-    let totalLoss = 0n;
     const currency = rawRows[0]?.currency ?? ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_CURRENCY;
+    const currencyBuckets = new Map<string, { totalGapSeats: number; vacantSeats: number; maintenanceSeats: number; loss: bigint }>();
 
     const rows: AdminAccountingSeatGapRowDomain[] = rawRows.map((row) => {
       const normalizedStatus: AdminAccountingSeatGapStatus =
@@ -35,10 +36,17 @@ export class AdminAccountingSeatGapReportMapper {
       if (normalizedStatus === AdminSeatGapReportStatus.VACANT) vacantSeats += 1;
       else maintenanceSeats += 1;
 
+      const rowCurrency = (row.currency ?? currency).trim().toUpperCase() || ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_CURRENCY;
       const monthlyMinor = BigInt(row.monthly_price_minor ?? '0');
+      const gapDays = Math.max(0, row.gap_days);
       const dailyMinor = monthlyMinor > 0n ? monthlyMinor / 30n : 0n;
-      const lossMinor = dailyMinor * BigInt(Math.max(0, row.gap_days));
-      totalLoss += lossMinor;
+      const lossMinor = monthlyMinor > 0n && gapDays > 0 ? (monthlyMinor * BigInt(gapDays)) / 30n : 0n;
+      const bucket = currencyBuckets.get(rowCurrency) ?? { totalGapSeats: 0, vacantSeats: 0, maintenanceSeats: 0, loss: 0n };
+      bucket.totalGapSeats += 1;
+      if (normalizedStatus === AdminSeatGapReportStatus.VACANT) bucket.vacantSeats += 1;
+      else bucket.maintenanceSeats += 1;
+      bucket.loss += lossMinor;
+      currencyBuckets.set(rowCurrency, bucket);
 
       return {
         seatId: row.seat_id,
@@ -52,16 +60,32 @@ export class AdminAccountingSeatGapReportMapper {
         gapDays: row.gap_days,
         estimatedDailyRateMinor: dailyMinor.toString(),
         revenueLossMinor: lossMinor.toString(),
+        currency: rowCurrency,
         status: normalizedStatus,
       };
     });
 
+    const totalsByCurrency: AdminAccountingSeatGapCurrencyTotal[] = [...currencyBuckets.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([cur, b]) => ({
+        currency: cur,
+        totalGapSeats: b.totalGapSeats,
+        vacantSeats: b.vacantSeats,
+        maintenanceSeats: b.maintenanceSeats,
+        totalRevenueLossMinor: b.loss.toString(),
+      }));
+    const primaryLoss = currencyBuckets.get(currency.trim().toUpperCase())?.loss ?? 0n;
+    const rawTotal = rawRows[0]?.total_count;
+    const totalMatchingSeats = rawTotal !== undefined && rawTotal !== null && Number.isFinite(Number(rawTotal)) ? Math.max(rows.length, Number(rawTotal)) : rows.length;
     return {
       totalGapSeats: rows.length,
+      totalMatchingSeats,
+      isTruncated: totalMatchingSeats > rows.length,
       vacantSeats,
       maintenanceSeats,
-      totalRevenueLossMinor: totalLoss.toString(),
+      totalRevenueLossMinor: primaryLoss.toString(),
       currency,
+      totalsByCurrency,
       rows,
     };
   }

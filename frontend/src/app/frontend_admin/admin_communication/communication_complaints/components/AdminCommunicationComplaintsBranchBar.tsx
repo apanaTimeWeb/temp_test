@@ -2,7 +2,7 @@
 
 import { ADMIN_COMMUNICATION_COMPLAINT_STATUS } from '@/app/frontend_admin/admin_communication/communication_complaints/constants/admin_communication_complaints.constants';
 import type { CStatus, Complaint } from '@/app/frontend_admin/admin_communication/communication_complaints/types/AdminCommunicationComplaintsComponentTypes';
-import type { AdminBranchItem } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants';
+import type { AdminBranchItem } from '@/app/frontend_admin/lib/adminBranchContext';
 import { AlertCircle, CheckCircle2, FileSpreadsheet, MessageSquare, Printer, RefreshCw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -92,7 +92,7 @@ export function AdminCommunicationComplaintsBranchBar({
               >
                 <Icon size={13} className={isSelected ? 'text-on-primary' : 'text-text-secondary'} aria-hidden="true" />
                 <span>{label}</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-xs font-bold ${isSelected ? 'bg-card text-primary-text' : badgeColor}`}>
+                <span className={`px-1.5 py-0.5 rounded-full text-xs font-bold ${isSelected ? 'bg-card text-primary-text' : badgeColor}`}>
                   {count}
                 </span>
               </button>

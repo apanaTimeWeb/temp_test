@@ -1,18 +1,13 @@
 import { ADMIN_ACCOUNTS_EXPENSES_API } from '@/app/frontend_admin/admin_accounting/accounts_expenses/config/admin_accounts_expenses.url_config';
-import { ADMIN_ACCOUNTING_EXPENSE_CATEGORIES } from '@/app/frontend_admin/admin_accounting/accounts_expenses/constants/admin_accounts_expenses.constants';
 import type { AdminAccountingExpense } from '@/app/frontend_admin/admin_accounting/accounts_expenses/schemas/AdminAccountsExpensesSchemas';
 import { AdminAccountingExpenseRecordSchema } from '@/app/frontend_admin/admin_accounting/accounts_expenses/schemas/AdminAccountsExpensesSchemas';
+import { parseSafeExpenseMinor, resolveSafeExpenseCurrency } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/AdminAccountsExpensesFormatCurrency';
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { ApiResponseError, type ApiFailure } from '@/lib/apiSchema';
 import { z } from 'zod';
 
 function throwExpenseApiError(res: ApiFailure, fallback: string): never {
-  throw new ApiResponseError(res.message || fallback, {
-    errorCode: res.errorCode,
-    statusCode: res.statusCode,
-    requestId: res.requestId,
-    validationErrors: res.validationErrors,
-  });
+  throw new ApiResponseError(res.message || fallback, { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId, validationErrors: res.validationErrors });
 }
 
 const RawBackendExpenseRowSchema = z.record(z.unknown());
@@ -21,11 +16,9 @@ const RawBackendExpenseListPayloadSchema = z.union([
   z.object({ items: z.array(RawBackendExpenseRowSchema) }).passthrough(),
 ]);
 
-const VALID_CATEGORIES = new Set<string>(ADMIN_ACCOUNTING_EXPENSE_CATEGORIES);
-
-function normalizeCategory(raw: unknown): AdminAccountingExpense['category'] {
-  const val = String(raw ?? 'Miscellaneous');
-  return VALID_CATEGORIES.has(val) ? (val as AdminAccountingExpense['category']) : 'Miscellaneous';
+function normalizeCategory(raw: unknown): string {
+  const val = typeof raw === 'string' ? raw.trim() : '';
+  return val || 'Miscellaneous';
 }
 
 function normalizeMode(raw: unknown): AdminAccountingExpense['mode'] {
@@ -51,8 +44,9 @@ export function normalizeBackendExpenseRow(row: Record<string, unknown>, idx: nu
   const rawStatus = String(row.status ?? 'APPROVED');
   const status: AdminAccountingExpense['status'] =
     rawStatus === 'PENDING_APPROVAL' || rawStatus === 'REJECTED' ? rawStatus : 'APPROVED';
-  const amountMinor = Number(row.amountMinor ?? row.amount ?? 0);
-  if (!Number.isFinite(amountMinor) || amountMinor <= 0) return null;
+  const amountMinor = parseSafeExpenseMinor(row.amountMinor ?? row.amount);
+  if (amountMinor === null) return null;
+  const currency = resolveSafeExpenseCurrency(typeof row.currency === 'string' ? row.currency : undefined);
 
   const candidate: AdminAccountingExpense = {
     id: numericId,
@@ -60,8 +54,11 @@ export function normalizeBackendExpenseRow(row: Record<string, unknown>, idx: nu
     branchId: typeof row.branchId === 'string' ? row.branchId : undefined,
     date: normalizeDate(row.expenseDate ?? row.date),
     category: normalizeCategory(row.categoryName ?? row.category),
+    categoryId: typeof row.categoryId === 'string' && row.categoryId.trim() ? row.categoryId.trim() : null,
+    categoryColor: typeof row.categoryColor === 'string' && row.categoryColor.trim() ? row.categoryColor.trim() : null,
     description: String(row.description ?? '').trim() || 'Operational Expense',
-    amount: Math.round(amountMinor),
+    amount: amountMinor,
+    currency,
     paidBy: String(row.paidBy ?? row.requestedBy ?? '').trim() || '—',
     mode: normalizeMode(row.mode),
     notes: String(row.notes ?? ''),
@@ -90,7 +87,7 @@ export async function fetchAdminExpenses(params?: {
   endDate?: string;
   page?: number;
   limit?: number;
-}): Promise<{ expenses: AdminAccountingExpense[]; backendIdsByRowId: Record<number, string> }> {
+}): Promise<{ expenses: AdminAccountingExpense[]; backendIdsByRowId: Record<number, string>; droppedRowCount: number }> {
   const sp = new URLSearchParams();
   if (params?.branchId && params.branchId !== 'all') sp.set('branchId', params.branchId);
   if (params?.status && params.status !== 'all') sp.set('status', params.status);
@@ -98,38 +95,46 @@ export async function fetchAdminExpenses(params?: {
   if (params?.search?.trim()) sp.set('search', params.search.trim());
   if (params?.startDate) sp.set('startDate', params.startDate);
   if (params?.endDate) sp.set('endDate', params.endDate);
-  if (params?.page) sp.set('page', String(params.page));
-  if (params?.limit) sp.set('limit', String(params.limit));
-  const qs = sp.toString() ? `?${sp.toString()}` : '';
-
-  const res = await apiFetch<unknown>(`${ADMIN_ACCOUNTS_EXPENSES_API.LIST}${qs}`, { method: 'GET' });
-  if (!res.success) throwExpenseApiError(res, 'Failed to load expenses');
-
-  const parsedPayload = RawBackendExpenseListPayloadSchema.safeParse(res.data);
-  if (!parsedPayload.success) {
-    throw new Error('Invalid expense ledger response format from server.');
+  const limit = params?.limit ?? 100;
+  const fetchOne = async (page: number) => {
+    const pSp = new URLSearchParams(sp);
+    pSp.set('page', String(page));
+    pSp.set('limit', String(limit));
+    const res = await apiFetch<unknown>(`${ADMIN_ACCOUNTS_EXPENSES_API.LIST}?${pSp.toString()}`, { method: 'GET' });
+    if (!res.success) throwExpenseApiError(res, 'Failed to load expenses');
+    const parsedPayload = RawBackendExpenseListPayloadSchema.safeParse(res.data);
+    if (!parsedPayload.success) throw new Error('Invalid expense ledger response format from server.');
+    return { rows: Array.isArray(parsedPayload.data) ? parsedPayload.data : parsedPayload.data.items, meta: res.meta };
+  };
+  const first = await fetchOne(params?.page && params.page > 0 ? params.page : 1);
+  const rawRows = [...first.rows];
+  if (!params?.page) {
+    const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? rawRows.length) / limit)) || 1));
+    for (let p = 2; p <= totalPages; p++) rawRows.push(...(await fetchOne(p)).rows);
   }
-
-  const rawRows = Array.isArray(parsedPayload.data)
-    ? parsedPayload.data
-    : parsedPayload.data.items;
-
+  const seen = new Set<string>();
   const expenses: AdminAccountingExpense[] = [];
   const backendIdsByRowId: Record<number, string> = {};
+  let droppedRowCount = 0;
   rawRows.forEach((row, idx) => {
+    const rawKey = row.id != null ? String(row.id) : '';
+    if (rawKey && seen.has(rawKey)) return;
+    if (rawKey) seen.add(rawKey);
     const normalized = normalizeBackendExpenseRow(row, idx);
     if (normalized) {
       expenses.push(normalized.expense);
       backendIdsByRowId[normalized.expense.id] = normalized.backendId;
+    } else {
+      droppedRowCount += 1;
     }
   });
-
-  return { expenses, backendIdsByRowId };
+  return { expenses, backendIdsByRowId, droppedRowCount };
 }
 
 export interface CreateAdminExpenseInput {
   branchId: string;
   expenseDate: string;
+  categoryId?: string;
   categoryName: string;
   description: string;
   amountMinor: number;
@@ -140,50 +145,37 @@ export interface CreateAdminExpenseInput {
   isPettyCashRequest?: boolean;
 }
 
-export async function createAdminExpense(
-  body: CreateAdminExpenseInput,
-  idempotencyKey?: string,
-) {
+export async function createAdminExpense(body: CreateAdminExpenseInput, idempotencyKey?: string) {
   const res = await apiFetch<Record<string, unknown>>(ADMIN_ACCOUNTS_EXPENSES_API.CREATE, {
-    method: 'POST',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
-    body: JSON.stringify(body),
+    method: 'POST', idempotencyKey: idempotencyKey ?? createIdempotencyKey(), body: JSON.stringify(body),
   });
   if (!res.success) throwExpenseApiError(res, 'Failed to save expense');
   return res.data;
 }
 
 export async function updateAdminExpenseApproval(
-  id: string,
-  body: { status: 'APPROVED' | 'REJECTED'; rejectionReason?: string },
-  idempotencyKey?: string,
+  id: string, body: { status: 'APPROVED' | 'REJECTED'; rejectionReason?: string }, idempotencyKey?: string,
 ) {
   const res = await apiFetch<unknown>(ADMIN_ACCOUNTS_EXPENSES_API.APPROVAL(id), {
-    method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
-    body: JSON.stringify(body),
+    method: 'PATCH', idempotencyKey: idempotencyKey ?? createIdempotencyKey(), body: JSON.stringify(body),
   });
   if (!res.success) throwExpenseApiError(res, 'Failed to update expense approval');
   return res.data;
 }
 
-export async function deleteAdminExpense(
-  id: string,
-  idempotencyKey?: string,
-) {
+export async function deleteAdminExpense(id: string, idempotencyKey?: string) {
   const res = await apiFetch<{ id: string }>(ADMIN_ACCOUNTS_EXPENSES_API.DELETE(id), {
-    method: 'DELETE',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    method: 'DELETE', idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
   if (!res.success) throwExpenseApiError(res, 'Failed to delete expense');
   return res.data;
 }
 
 export async function fetchAdminExpenseCategories(): Promise<Array<{ id: string; libraryId: string; name: string; color: string }>> {
-  const res = await apiFetch<Array<{ id: string; libraryId: string; name: string; color: string }>>(
-    ADMIN_ACCOUNTS_EXPENSES_API.CATEGORIES,
-    { method: 'GET' },
-  );
+  const res = await apiFetch<Array<{ id: string; libraryId: string; name: string; color: string }>>(ADMIN_ACCOUNTS_EXPENSES_API.CATEGORIES, { method: 'GET' });
   if (!res.success) throwExpenseApiError(res, 'Failed to load expense categories');
-  return Array.isArray(res.data) ? res.data : [];
+  if (!Array.isArray(res.data)) return [];
+  return res.data
+    .filter((c) => Boolean(c && typeof c.name === 'string' && c.name.trim()))
+    .map((c) => ({ id: String(c.id ?? '').trim(), libraryId: String(c.libraryId ?? '').trim(), name: c.name.trim(), color: typeof c.color === 'string' ? c.color.trim() : '' }));
 }

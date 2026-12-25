@@ -11,6 +11,7 @@ import {
   ADMIN_COUPONS_UNKNOWN_STATUS,
 } from '@/app/frontend_admin/admin_members/members_coupons/constants/admin_members_coupons.constants';
 import {
+  useAdminCouponsKpisQuery,
   useAdminCouponsListQuery,
   useAdminCouponsMutations,
   useAdminMembersCouponsState,
@@ -23,7 +24,7 @@ import type {
   AdminCouponsCreateDialogIntent,
   AdminCouponsCreateDialogProps,
 } from '@/app/frontend_admin/admin_members/members_coupons/types/AdminMembersCouponsComponentTypes';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import type { DataGridCellParams, DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { displayValue } from '@/lib/display_value';
 import { Building2, Power, Trash2 } from 'lucide-react';
@@ -45,16 +46,16 @@ export default function AdminCouponsPage() {
   const { createMutation, updateMutation, deleteMutation } = useAdminCouponsMutations();
   const coupons = couponsQuery.data ?? [];
   const { selectedBranch, isAllBranches } = useAdminBranch();
+  const couponsKpisQuery = useAdminCouponsKpisQuery(isAllBranches ? undefined : selectedBranch?.id);
 
   const visibleCoupons = useMemo(() => {
     if (isAllBranches || !selectedBranch) return coupons;
-    return coupons.filter(
-      (c) =>
-        !c.branchApplicability ||
-        c.branchApplicability.toLowerCase().includes('all') ||
-        c.branchApplicability.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
-        selectedBranch.name.toLowerCase().includes(c.branchApplicability.toLowerCase()),
-    );
+    const sName = selectedBranch.name.trim().toLowerCase();
+    const sId = selectedBranch.id.trim().toLowerCase();
+    return coupons.filter((c) => {
+      const b = (c.branchApplicability ?? '').trim().toLowerCase();
+      return !b || b === 'all' || b === 'all branches' || b === sName || b === sId;
+    });
   }, [coupons, isAllBranches, selectedBranch]);
 
   const handleCreateDemoCoupon = useCallback(
@@ -71,18 +72,19 @@ export default function AdminCouponsPage() {
         {
           onSuccess: (created) => {
             toast.success(t('DEMO_COUPON_CREATED', { code: created.code }), { id: 'admin-coupons-created' });
+            setShowForm(false);
           },
           onError: (err) => {
-            toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
+            toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'Failed to create coupon.'), { id: 'admin-coupons-mutations-unavailable' });
           },
         }
       );
     },
-    [createMutation, t],
+    [createMutation, setShowForm, t],
   );
 
   const confirmDeleteCoupon = useCallback(() => {
-    if (!couponToDelete) return;
+    if (!couponToDelete || deleteMutation.isPending) return;
     const target = couponToDelete;
     deleteMutation.mutate(target.id, {
       onSuccess: () => {
@@ -90,8 +92,7 @@ export default function AdminCouponsPage() {
         setCouponToDelete(null);
       },
       onError: (err) => {
-        toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
-        setCouponToDelete(null);
+        toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'Failed to delete coupon.'), { id: 'admin-coupons-mutations-unavailable' });
       },
     });
   }, [couponToDelete, deleteMutation, t]);
@@ -131,14 +132,8 @@ export default function AdminCouponsPage() {
       sortable: true,
       cellRenderer: ({ data }) => {
         const branch = data.branchApplicability || 'All Branches';
-        const lower = branch.toLowerCase();
-        const badgeClass = lower.includes('downtown')
-          ? 'border-success bg-success-bg text-success-text'
-          : lower.includes('westside')
-            ? 'border-warning bg-warning-bg text-warning-text'
-            : lower.includes('north')
-              ? 'border-border-focus bg-primary-subtle text-primary-text'
-              : 'border-info bg-info-bg text-info-text';
+        const isGlobal = !branch || branch.toLowerCase().startsWith('all');
+        const badgeClass = isGlobal ? 'border-info bg-info-bg text-info-text' : 'border-border-focus bg-primary-subtle text-primary-text';
         return (
           <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badgeClass}`}>
             <Building2 size={12} aria-hidden="true" />
@@ -179,14 +174,15 @@ export default function AdminCouponsPage() {
       minWidth: 135,
       sortable: false,
       cellRenderer: ({ data }) => {
+        const canToggle = data.status === 'Active' || data.status === 'Disabled';
         const nextApiStatus = data.status === 'Active' ? 'DISABLED' : 'ACTIVE';
         return (
           <div className="flex items-center justify-end gap-1">
             <button
               type="button"
-              title={data.status === 'Active' ? `Disable ${data.code}` : `Activate ${data.code}`}
+              title={canToggle ? (data.status === 'Active' ? `Disable ${data.code}` : `Activate ${data.code}`) : `${data.status} coupons cannot be toggled`}
               aria-label={data.status === 'Active' ? `Disable coupon ${data.code}` : `Activate coupon ${data.code}`}
-              disabled={updateMutation.isPending}
+              disabled={updateMutation.isPending || !canToggle}
               onClick={() => {
                 updateMutation.mutate(
                   { id: data.id, payload: { status: nextApiStatus } },
@@ -232,6 +228,7 @@ export default function AdminCouponsPage() {
           isError={couponsQuery.isError}
           isPending={couponsQuery.isPending}
           onRetry={() => { void couponsQuery.refetch(); }}
+          kpis={couponsKpisQuery.data}
         />
       </div>
       <AdminCouponsDialog

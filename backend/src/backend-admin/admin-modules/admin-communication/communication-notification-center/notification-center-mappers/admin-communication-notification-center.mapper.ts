@@ -11,17 +11,12 @@ export function escapeLikePattern(raw: string): string {
   return raw.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
 }
 
-/** Allows relative app paths (single leading slash) or http/https URLs; blocks javascript:/data:/protocol-relative. */
+/** Allows internal relative app paths only; blocks protocol-relative, backslash, traversal, and external URLs. */
 export function isSafeActionLink(value: string): boolean {
   const trimmed = value.trim();
-  if (!trimmed) return false;
-  if (/^\/(?!\/)/.test(trimmed)) return true;
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-  } catch {
-    return false;
-  }
+  if (!trimmed || !/^\/(?!\/|\\)/.test(trimmed) || trimmed.includes('\\')) return false;
+  const pathOnly = trimmed.split(/[?#]/, 1)[0] ?? '';
+  return !pathOnly.split('/').some((seg) => seg === '..');
 }
 
 export function mapAdminNotificationRow(row: AdminNotificationSqlRow): AdminCommunicationNotificationDomain {

@@ -56,6 +56,8 @@ export function AdminMembersDirectoryDetailModals({
   onCloseWaiverSlip,
 }: AdminMembersDirectoryDetailModalsProps) {
   const t = useTranslations('ADMIN_MEMBERS');
+  const getLabel = (key: string, fallback: string) =>
+    typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0]) ? t(key as Parameters<typeof t>[0]) : fallback;
   const currencySymbol = getAdminMembersDirectoryCurrencySymbol(useLocale(), member.currencyCode ?? 'INR');
   return (
     <>
@@ -134,10 +136,10 @@ export function AdminMembersDirectoryDetailModals({
                 }}
                 className="w-full rounded-lg border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
-                <option value="EWS_ASSISTANCE">EWS Financial Hardship Concession (आर्थिक रूप से कमजोर छात्र)</option>
-                <option value="MERIT_SCHOLARSHIP">Merit Scholarship Concession (मेधावी छात्र छात्रवृत्ति)</option>
-                <option value="LATE_FEE_WAIVER">Late Fee Penalty Full/Partial Waive-Off (विलंब शुल्क माफी)</option>
-                <option value="SPECIAL_ADMIN_DISCRETION">Admin Discretion Special Discount (विशेष एडमिन छूट)</option>
+                <option value="EWS_ASSISTANCE">{getLabel('WAIVER_TYPE_EWS', 'EWS Financial Hardship Concession')}</option>
+                <option value="MERIT_SCHOLARSHIP">{getLabel('WAIVER_TYPE_MERIT', 'Merit Scholarship Concession')}</option>
+                <option value="LATE_FEE_WAIVER">{getLabel('WAIVER_TYPE_LATE_FEE', 'Late Fee Penalty Full/Partial Waive-Off')}</option>
+                <option value="SPECIAL_ADMIN_DISCRETION">{getLabel('WAIVER_TYPE_ADMIN', 'Admin Discretion Special Discount')}</option>
               </select>
             </div>
             <div>

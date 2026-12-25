@@ -139,6 +139,14 @@ describe('ManagerFinanceCollectFee unit suite', () => {
     assert.equal(payInsert.params?.[10], 'BANK');
     assert.equal(payInsert.params?.[12], ACTOR_ID);
 
+    const ledgerInsert = executed.find((e) => e.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.ok(ledgerInsert);
+    assert.match(ledgerInsert.sql, /\bbranch_id,\s*source_type,\s*source_id,\s*entry_date\b/);
+    assert.ok(ledgerInsert.sql.includes("'PAYMENT'"));
+    assert.equal(ledgerInsert.params?.[7], BRANCH_ID);
+    assert.equal(ledgerInsert.params?.[8], payInsert.params?.[0]);
+    assert.equal(ledgerInsert.params?.[9], '2026-12-21');
+
     const memberUpdate = executed.find((e) => e.sql.includes('UPDATE public.admin_members'));
     assert.ok(memberUpdate?.sql.includes('revision = revision + 1'));
     assert.ok(memberUpdate?.sql.includes('::public.admin_members_fee_status_enum'));

@@ -11,4 +11,5 @@ export const ADMIN_LOCKERS_MATRIX_API = {
   BULK: `${LOCKERS_API_BASE}/bulk`,
   BY_ID: (lockerId: string) => `${LOCKERS_API_BASE}/${encodeURIComponent(lockerId)}`,
   POLICY: `${LOCKERS_API_BASE}/policy`,
+  MEMBER_PREVIEW: `${LOCKERS_API_BASE}/member-preview`,
 } as const;

@@ -2,12 +2,15 @@ import {
   ADMIN_PLANS_QUERY_KEYS,
   buildPlansScopeKey,
 } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans.query_keys';
+import { AdminMembersPlansKpiGrid } from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansKpiGrid';
 import * as urlConfig from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
 import enMessages from '@/app/frontend_admin/admin_members/members_plans/locales/admin_members_plans_en.json';
 import hiMessages from '@/app/frontend_admin/admin_members/members_plans/locales/admin_members_plans_hi.json';
 import { escapePlanHtml } from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansSpreadsheet';
 import { resolveAdminMembersPlansErrorMessage } from '@/app/frontend_admin/admin_members/members_plans/utils/resolveAdminMembersPlansErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
+import { render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 
 const tEn = (key: string) => {
@@ -81,5 +84,28 @@ describe('Unit 6 — members_plans enhancements & regressions', () => {
     expect(Object.keys(hiMessages.ADMIN_PLANS).sort()).toEqual(
       Object.keys(enMessages.ADMIN_PLANS).sort(),
     );
+  });
+
+  it('prefers server KPI counts in AdminMembersPlansKpiGrid and falls back when null (AD-U14-B11)', () => {
+    const samplePlans = [
+      { id: 'p1', name: 'Monthly', price: 1000, currencyCode: 'INR', amountUnit: 'major' as const, duration: '1 Month', durationDays: 30, features: [], status: 'Active' as const, subscribers: 5 },
+    ];
+    const { rerender } = render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <AdminMembersPlansKpiGrid plans={samplePlans} kpis={{ totalPlans: 12, activePlans: 9, inactivePlans: 3, totalSubscribers: 245 }} />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('12')).toBeTruthy();
+    expect(screen.getByText('9')).toBeTruthy();
+    expect(screen.getByText('245')).toBeTruthy();
+    expect(screen.getByText('3 Inactive')).toBeTruthy();
+
+    rerender(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <AdminMembersPlansKpiGrid plans={samplePlans} kpis={null} />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getAllByText('1').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('5')).toBeTruthy();
   });
 });

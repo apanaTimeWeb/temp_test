@@ -17,9 +17,10 @@ function BranchSwitchProbe() {
 }
 
 describe('Admin Navigation Shell Enhancements', () => {
-  it('clears TanStack Query cache when switching active branch', () => {
+  it('invalidates branch-scoped TanStack Query caches without wiping unrelated caches on branch switch', () => {
     const client = new QueryClient();
     const clearSpy = vi.spyOn(client, 'clear');
+    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
 
     render(
       <QueryClientProvider client={client}>
@@ -30,7 +31,8 @@ describe('Admin Navigation Shell Enhancements', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'branch:all' }));
-    expect(clearSpy).toHaveBeenCalledTimes(1);
+    expect(invalidateSpy).toHaveBeenCalledTimes(1);
+    expect(clearSpy).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'branch:br-2' })).toBeTruthy();
   });
 

@@ -4,16 +4,23 @@ import AdminSecurityBlockedUsersPanel from '@/app/frontend_admin/admin_settings/
 import AdminSecurityDeviceSessionsPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityDeviceSessionsPanel';
 import AdminSettingsSecurityEventsPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityEventsPanel';
 import AdminSecurityFailedLoginsPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityFailedLoginsPanel';
+import AdminSettingsSecurityMfaPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityMfaPanel';
 import AdminSettingsSecurityPolicyPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityPolicyPanel';
 import { ADMIN_SECURITY_NAV_ITEMS } from '@/app/frontend_admin/admin_settings/settings_security/constants/admin_settings_security.constants';
 import { useAdminSecuritySessions } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecuritySessions';
 import useAdminSecurityTabState from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityTabState';
 import { resolveAdminSettingsSecurityErrorMessage } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
 import AdminErrorBoundary from '@/app/frontend_admin/components/ui/admin-primitives/AdminPrimitiveErrorBoundary';
+import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
+import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
+import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
+import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
+import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { displayValue } from '@/lib/display_value';
 import { format } from 'date-fns';
 import { Loader2, LogOut, MonitorSmartphone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { toast } from '@/lib/toast';
 
 // RESPONSIBILITY: Owns security-tab selection and delegates each security view to its live backend panel.
@@ -38,6 +45,16 @@ export default function AdminSecurityPage() {
     revokeSession,
     revokeSessions,
   } = useAdminSecuritySessions();
+
+  const [pendingRevoke, setPendingRevoke] = useState<{ mode: 'single'; id: string; userName: string; ip: string | null } | { mode: 'other' } | null>(null);
+
+  const handleConfirmRevoke = async () => {
+    if (!pendingRevoke) return;
+    const target = pendingRevoke;
+    setPendingRevoke(null);
+    if (target.mode === 'single') await handleForceLogoutSession(target.id, target.userName, target.ip);
+    else await handleTerminateOtherSessions();
+  };
 
   const handleForceLogoutSession = async (sessionId: string, userName: string, ip: string | null) => {
     try {
@@ -108,7 +125,12 @@ export default function AdminSecurityPage() {
         </nav>
 
         <div className="min-w-0">
-          {activeTab === 'login-security' && <AdminSettingsSecurityPolicyPanel />}
+          {activeTab === 'login-security' && (
+            <div className="space-y-4">
+              <AdminSettingsSecurityPolicyPanel />
+              <AdminSettingsSecurityMfaPanel />
+            </div>
+          )}
 
           {activeTab === 'active-sessions' && (
             <section className="admin-card p-6" aria-labelledby="admin-security-active-sessions-title">
@@ -122,7 +144,7 @@ export default function AdminSecurityPage() {
                   <button
                     type="button"
                     disabled={isRevoking}
-                    onClick={() => void handleTerminateOtherSessions()}
+                    onClick={() => setPendingRevoke({ mode: 'other' })}
                     data-testid="admin-security-revoke-all-other-sessions-btn"
                     className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-danger bg-danger-bg px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90 disabled:opacity-50 motion-safe:transition-opacity shadow-card"
                   >
@@ -143,10 +165,10 @@ export default function AdminSecurityPage() {
 
               <div className="mt-4 space-y-3">
                 {sessionsLoading && activeSessions.length === 0 ? (
-                  <div role="status" className="p-6 text-center text-sm text-text-secondary">Loading active sessions...</div>
+                  <div role="status" className="p-6 text-center text-sm text-text-secondary">{t('SESSIONS_LOADING')}</div>
                 ) : activeSessions.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-text-secondary">
-                    No active sessions found for this tenant.
+                    {t('SESSIONS_EMPTY')}
                   </div>
                 ) : (
                   activeSessions.map((session) => (
@@ -172,8 +194,8 @@ export default function AdminSecurityPage() {
                           disabled={isRevoking}
                           data-testid={`admin_security-AdminSettingsSecurityMain-control-revoke-${session.id}`}
                           className="admin-btn-ghost-danger inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 py-1.5 text-danger-text hover:opacity-90 disabled:opacity-50 motion-safe:transition-opacity"
-                          onClick={() => void handleForceLogoutSession(session.id, session.userName, session.ipAddress)}
-                          title="Force logout this active session"
+                          onClick={() => setPendingRevoke({ mode: 'single', id: session.id, userName: session.userName, ip: session.ipAddress })}
+                          title={t('SESSIONS_REVOKE_TITLE')}
                         >
                           <LogOut size={16} strokeWidth={2} aria-hidden="true" />
                           <span>{t('FORCE_LOGOUT')}</span>
@@ -193,6 +215,28 @@ export default function AdminSecurityPage() {
           {activeTab === 'audit-trail' && <AdminSettingsSecurityAuditTrailPanel />}
         </div>
       </div>
+      {pendingRevoke && (
+        <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen && !isRevoking) setPendingRevoke(null); }}>
+          <DialogContent className="relative w-full max-w-md rounded-xl border border-border bg-overlay p-6 shadow-dialog">
+            <DialogTitle className="text-lg font-bold text-text-primary">
+              {pendingRevoke.mode === 'other' ? t('TERMINATE_OTHER_SESSIONS') : t('FORCE_LOGOUT')}
+            </DialogTitle>
+            <DialogDescription className="mt-1 text-sm text-text-secondary">
+              {pendingRevoke.mode === 'other'
+                ? t('SESSIONS_REVOKE_OTHER_DESC')
+                : t('SESSIONS_REVOKE_SINGLE_DESC', { userName: pendingRevoke.userName, ip: displayValue(pendingRevoke.ip) })}
+            </DialogDescription>
+            <DialogFooter className="mt-5 flex justify-end gap-3">
+              <button type="button" onClick={() => setPendingRevoke(null)} disabled={isRevoking} className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover">
+                {t('CANCEL')}
+              </button>
+              <button type="button" onClick={() => void handleConfirmRevoke()} disabled={isRevoking} data-testid="admin_security-confirm-revoke-session-btn" className="min-h-11 rounded-lg bg-danger px-4 py-2 text-xs font-semibold text-on-primary hover:opacity-90 disabled:opacity-50">
+                {pendingRevoke.mode === 'other' ? t('TERMINATE_OTHER_SESSIONS') : t('FORCE_LOGOUT')}
+              </button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
     </AdminErrorBoundary>
   );

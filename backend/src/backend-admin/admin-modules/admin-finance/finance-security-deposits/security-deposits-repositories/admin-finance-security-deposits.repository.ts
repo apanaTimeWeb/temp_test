@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import {
   checkMemberInBranch,
+  findActiveHeldDeposit,
   lockDepositForUpdate,
   queryDepositsList,
 } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-repositories/admin-finance-security-deposits-read.repository.js';
@@ -43,6 +44,11 @@ export class AdminFinanceSecurityDepositsRepository {
    */
   memberExists(manager: EntityManager, libraryId: string, branchId: string, memberId: string): Promise<boolean> {
     return checkMemberInBranch(manager, libraryId, branchId, memberId);
+  }
+
+  /** Checks whether member already holds an active HELD security deposit in this branch. */
+  findActiveHeldDeposit(manager: EntityManager, libraryId: string, branchId: string, memberId: string): Promise<{ id: string } | null> {
+    return findActiveHeldDeposit(manager, libraryId, branchId, memberId);
   }
 
   /**

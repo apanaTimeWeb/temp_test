@@ -1,6 +1,6 @@
 import type { AdminProfileNavigationItem } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
 import { StatusCodes } from 'http-status-codes';
-import { Clock, Crown, Edit3, Key, MonitorSmartphone, User } from 'lucide-react';
+import { Clock, Crown, Edit3, Key, MonitorSmartphone, ShieldAlert, User } from 'lucide-react';
 
 // RESPONSIBILITY: HTTP status, navigation metadata, and structural skeleton constants owned by admin_settings / settings_profile.
 
@@ -30,4 +30,5 @@ export const ADMIN_PROFILE_NAVIGATION_ITEMS: readonly AdminProfileNavigationItem
   { id: 'password', labelKey: 'NAV_PASSWORD', label: 'Change Password', icon: Key },
   { id: 'sessions', labelKey: 'NAV_SESSIONS', label: 'Active Sessions', icon: MonitorSmartphone },
   { id: 'history', labelKey: 'NAV_HISTORY', label: 'Login History', icon: Clock },
+  { id: 'security', labelKey: 'NAV_SECURITY', label: 'Security', icon: ShieldAlert },
 ] as const;

@@ -7,7 +7,7 @@ import { AdminMembersPlansKpiGrid } from '@/app/frontend_admin/admin_members/mem
 import { AdminMembersPlansPlanCard } from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansPlanCard';
 import { AdminMembersPlansPricingRuleSettings } from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansPricingRuleSettings';
 import { ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/constants/admin_members_plans.constants';
-import { useAdminPlans, useAdminPlansMutations } from '@/app/frontend_admin/admin_members/members_plans/hooks/useAdminMembersPlansMain';
+import { useAdminPlans, useAdminPlansKpis, useAdminPlansMutations } from '@/app/frontend_admin/admin_members/members_plans/hooks/useAdminMembersPlansMain';
 import type { AdminPlansFormValues, AdminPlansPlan } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import type { AdminPlansEmptyStateProps } from '@/app/frontend_admin/admin_members/members_plans/types/AdminMembersPlansComponentTypes';
 import { printPlansCatalogHtml } from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansPrintHtml';
@@ -18,7 +18,7 @@ import {
   removeAdminPlansDemoPlan,
   upsertAdminPlansDemoPlan,
 } from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansSpreadsheet';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { Download, FileSpreadsheet, Plus, Printer, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -27,11 +27,19 @@ import { toast } from '@/lib/toast';
 
 export { formatAdminPlansPrice, upsertAdminPlansDemoPlan, removeAdminPlansDemoPlan };
 
+function getCurrencyMinorDivisor(currencyCode?: string): number {
+  const safe = currencyCode && /^[A-Z]{3}$/.test(currencyCode) ? currencyCode : 'INR';
+  const digits = new Intl.NumberFormat('en-IN', { style: 'currency', currency: safe }).resolvedOptions().maximumFractionDigits ?? 2;
+  return 10 ** digits;
+}
+
 export default function AdminPlansPage() {
   const t = useTranslations('ADMIN_PLANS');
+  const tOr = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
   const locale = useLocale();
   const { selectedBranch, isAllBranches } = useAdminBranch();
   const plansQuery = useAdminPlans(true);
+  const plansKpisQuery = useAdminPlansKpis(true);
   const { createMutation, updateMutation, deleteMutation } = useAdminPlansMutations();
   const plans: AdminPlansPlan[] = plansQuery.data ?? [];
   const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
@@ -41,9 +49,10 @@ export default function AdminPlansPage() {
     () =>
       plans.filter((plan) => {
         if (!isAllBranches && selectedBranch && plan.branchApplicability && plan.branchApplicability !== 'All Branches' && plan.branchApplicability !== 'ALL') {
-          const bName = plan.branchApplicability.toLowerCase();
-          const sName = selectedBranch.name.toLowerCase();
-          if (!bName.includes(sName) && !sName.includes(bName)) return false;
+          const bVal = plan.branchApplicability.trim().toLowerCase();
+          const sName = selectedBranch.name.trim().toLowerCase();
+          const sId = selectedBranch.id.trim().toLowerCase();
+          if (bVal !== sName && bVal !== sId) return false;
         }
         if (statusFilter !== 'all' && plan.status !== statusFilter) return false;
         if (searchQuery.trim()) {
@@ -74,21 +83,23 @@ export default function AdminPlansPage() {
 
   const handleValidatePlan = (values: AdminPlansFormValues) => {
     const editing = editingId !== null;
+    const planCurrency = editingPlan?.currencyCode ?? 'INR';
+    const divisor = getCurrencyMinorDivisor(planCurrency);
     const shiftRatesMinor: Record<string, number> = {};
-    if (values.morningRate?.trim() && Number.isFinite(Number(values.morningRate))) shiftRatesMinor.morning = Math.round(Number(values.morningRate) * 100);
-    if (values.afternoonRate?.trim() && Number.isFinite(Number(values.afternoonRate))) shiftRatesMinor.afternoon = Math.round(Number(values.afternoonRate) * 100);
-    if (values.eveningRate?.trim() && Number.isFinite(Number(values.eveningRate))) shiftRatesMinor.evening = Math.round(Number(values.eveningRate) * 100);
-    if (values.nightRate?.trim() && Number.isFinite(Number(values.nightRate))) shiftRatesMinor.night = Math.round(Number(values.nightRate) * 100);
-    if (values.fullDayRate?.trim() && Number.isFinite(Number(values.fullDayRate))) shiftRatesMinor.fullDay = Math.round(Number(values.fullDayRate) * 100);
+    if (values.morningRate?.trim() && Number.isFinite(Number(values.morningRate))) shiftRatesMinor.morning = Math.round(Number(values.morningRate) * divisor);
+    if (values.afternoonRate?.trim() && Number.isFinite(Number(values.afternoonRate))) shiftRatesMinor.afternoon = Math.round(Number(values.afternoonRate) * divisor);
+    if (values.eveningRate?.trim() && Number.isFinite(Number(values.eveningRate))) shiftRatesMinor.evening = Math.round(Number(values.eveningRate) * divisor);
+    if (values.nightRate?.trim() && Number.isFinite(Number(values.nightRate))) shiftRatesMinor.night = Math.round(Number(values.nightRate) * divisor);
+    if (values.fullDayRate?.trim() && Number.isFinite(Number(values.fullDayRate))) shiftRatesMinor.fullDay = Math.round(Number(values.fullDayRate) * divisor);
 
     const payload = {
       name: values.name.trim(),
-      priceMinor: Math.round(Number(values.price) * 100),
+      priceMinor: Math.round(Number(values.price) * divisor),
       durationLabel: values.duration.trim(),
       durationDays: Number(values.durationDays),
       features: values.features.split('\n').map((feature) => feature.trim()).filter(Boolean),
       ...(Object.keys(shiftRatesMinor).length > 0 ? { shiftRatesMinor } : {}),
-      ...(values.multiShiftDiscount?.trim() ? { multiShiftDiscount: values.multiShiftDiscount.trim() } : {}),
+      ...(editing ? { multiShiftDiscount: values.multiShiftDiscount?.trim() ?? '' } : values.multiShiftDiscount?.trim() ? { multiShiftDiscount: values.multiShiftDiscount.trim() } : {}),
       branchApplicability: values.branchApplicability || 'All Branches',
     };
 
@@ -136,7 +147,6 @@ export default function AdminPlansPage() {
       },
       onError: (err) => {
         toast.error(resolveAdminMembersPlansErrorMessage(err, (k) => t(k), 'DELETE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-53-3' });
-        setDeleteId(null);
       },
     });
   };
@@ -162,7 +172,7 @@ export default function AdminPlansPage() {
         </div>
       </div>
 
-      <AdminMembersPlansKpiGrid plans={visiblePlans} />
+      <AdminMembersPlansKpiGrid plans={visiblePlans} kpis={!searchQuery.trim() && statusFilter === 'all' ? plansKpisQuery.data : null} />
 
       <AdminMembersPlansPricingRuleSettings />
 
@@ -174,7 +184,7 @@ export default function AdminPlansPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search plans by name, feature, duration, or branch..."
+            placeholder={tOr('SEARCH_PLACEHOLDER', 'Search plans by name, feature, duration, or branch...')}
             className="min-h-11 w-full rounded-xl border border-border bg-input py-2 pl-9 pr-3 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
@@ -189,19 +199,19 @@ export default function AdminPlansPage() {
                   statusFilter === status ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
-                {status === 'all' ? 'All Plans' : status}
+                {status === 'all' ? tOr('FILTER_ALL_PLANS', 'All Plans') : status === 'Active' ? t('STATUS_ACTIVE') : t('STATUS_INACTIVE')}
               </button>
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => exportPlansCsv(visiblePlans)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3.5 py-2 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title="Export Plans to CSV">
+            <button type="button" onClick={() => exportPlansCsv(visiblePlans)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3.5 py-2 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title={tOr('EXPORT_CSV_TITLE', 'Export Plans to CSV')}>
               <Download size={14} strokeWidth={2} aria-hidden="true" /><span>CSV</span>
             </button>
-            <button type="button" onClick={() => exportPlansExcel(visiblePlans)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title="Export Plans to Excel (.xls)">
+            <button type="button" onClick={() => exportPlansExcel(visiblePlans)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title={tOr('EXPORT_EXCEL_TITLE', 'Export Plans to Excel (.xls)')}>
               <FileSpreadsheet size={14} strokeWidth={2} aria-hidden="true" /><span>Excel</span>
             </button>
-            <button type="button" onClick={() => printPlansCatalogHtml(visiblePlans, selectedBranch?.name)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-medium text-primary-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title="Print Plans Roster">
-              <Printer size={14} strokeWidth={2} aria-hidden="true" /><span>Print</span>
+            <button type="button" onClick={() => printPlansCatalogHtml(visiblePlans, selectedBranch?.name)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-medium text-primary-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title={tOr('EXPORT_PRINT_TITLE', 'Print Plans Roster')}>
+              <Printer size={14} strokeWidth={2} aria-hidden="true" /><span>{tOr('EXPORT_PRINT', 'Print')}</span>
             </button>
           </div>
         </div>
@@ -234,6 +244,7 @@ export default function AdminPlansPage() {
 /** Standardized empty state component for lists/tables in the admin_plans module. */
 export function AdminPlansEmptyState({ title, description }: AdminPlansEmptyStateProps) {
   const t = useTranslations('ADMIN_PLANS');
+  const tOr = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
   return (
     <div className="flex flex-col items-center justify-center p-12 text-center text-text-secondary border border-dashed border-border rounded-lg">
       <p className="font-medium text-text-primary">{title ?? t('EMPTY_STATE_TITLE')}</p>

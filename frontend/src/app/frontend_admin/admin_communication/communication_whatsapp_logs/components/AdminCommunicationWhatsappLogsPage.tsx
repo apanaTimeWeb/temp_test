@@ -11,15 +11,9 @@ import {
   exportWhatsappLogsToCsv,
   exportWhatsappLogsToExcel,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/adminCommunicationWhatsappLogsExports';
-import {
-  filterAdminCommunicationWhatsappLogs,
-  parseWhatsappLogDispatchModeFilter,
-  parseWhatsappLogStatusFilter,
-  parseWhatsappLogTypeFilter,
-} from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/AdminCommunicationWhatsappLogsFilterUtils';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
-import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, MessageSquare, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, Download, FileSpreadsheet, MessageSquare, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -28,24 +22,24 @@ export function AdminCommunicationWhatsappLogsPage() {
 
   const [typeFilter, setTypeFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('typeFilter', 'All');
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('statusFilter', 'All');
-  const [dispatchModeFilter, setDispatchModeFilter] = useState<string>('All');
+  const [dispatchModeFilter, setDispatchModeFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('dispatchModeFilter', 'All');
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('search', '');
   const [searchInput, setSearchInput] = useState(search);
   const [dateFrom, setDateFrom] = useAdminApplicationInfrastructureUrlQueryState<string>('dateFrom', '');
   const [dateTo, setDateTo] = useAdminApplicationInfrastructureUrlQueryState<string>('dateTo', '');
   const [urlTablePage, setUrlTablePage] = useAdminApplicationInfrastructureUrlQueryState<string>('tablePage', '0');
 
-  const [toast, setToast] = useState<string>('');
+  const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error' } | null>(null);
   const toastTimeoutRef = useRef<number | null>(null);
   const [viewLog, setViewLog] = useState<AdminCommunicationWhatsappLog | null>(null);
 
   useEffect(() => () => { if (toastTimeoutRef.current !== null) window.clearTimeout(toastTimeoutRef.current); }, []);
 
-  const showToast = useCallback((msg: string) => {
+  const showToast = useCallback((message: string, variant: 'success' | 'error' = 'success') => {
     if (toastTimeoutRef.current !== null) window.clearTimeout(toastTimeoutRef.current);
-    setToast(msg);
+    setToast({ message, variant });
     toastTimeoutRef.current = window.setTimeout(() => {
-      setToast('');
+      setToast(null);
       toastTimeoutRef.current = null;
     }, 3000);
   }, []);
@@ -54,7 +48,7 @@ export function AdminCommunicationWhatsappLogsPage() {
     setViewLog((prev) => (prev?.id === id ? { ...prev, status: 'Sent', error: '' } : prev));
   }, []);
 
-  const { logs, isLoading, isError, errorMessage, refetch, selectedBranch, isAllBranches, handleRetry } =
+  const { logs, isLoading, isError, isRetrying, errorMessage, refetch, selectedBranch, isAllBranches, handleRetry } =
     useAdminCommunicationWhatsappLogsData(showToast, handleRetrySuccess, {
       status: statusFilter,
       messageType: typeFilter,
@@ -78,42 +72,34 @@ export function AdminCommunicationWhatsappLogsPage() {
 
   const branchFilteredLogs = useMemo(() => {
     if (isAllBranches || !selectedBranch) return logs;
-    return logs.filter(
-      (l) =>
-        l.branchId
-          ? l.branchId === selectedBranch.id
-          : !l.branch ||
-            l.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
-            selectedBranch.name.toLowerCase().includes(l.branch.toLowerCase())
+    const selectedName = selectedBranch.name.trim().toLowerCase();
+    return logs.filter((l) =>
+      l.branchId ? l.branchId === selectedBranch.id : l.branch?.trim().toLowerCase() === selectedName,
     );
   }, [isAllBranches, selectedBranch, logs]);
 
-  const visibleLogs = useMemo(
-    () => filterAdminCommunicationWhatsappLogs(branchFilteredLogs, {
-      type: parseWhatsappLogTypeFilter(typeFilter),
-      status: parseWhatsappLogStatusFilter(statusFilter),
-      dispatchMode: parseWhatsappLogDispatchModeFilter(dispatchModeFilter),
-      search,
-      dateFrom,
-      dateTo,
-    }),
-    [branchFilteredLogs, typeFilter, statusFilter, dispatchModeFilter, search, dateFrom, dateTo]
-  );
+  const visibleLogs = branchFilteredLogs;
 
   const totalPages = Math.max(1, Math.ceil(visibleLogs.length / 10));
   useEffect(() => {
-    if (urlTablePage0 >= totalPages) {
+    if (!isLoading && urlTablePage0 >= totalPages) {
       setUrlTablePage0(0);
     }
-  }, [urlTablePage0, totalPages, setUrlTablePage0]);
+  }, [isLoading, urlTablePage0, totalPages, setUrlTablePage0]);
 
   const copyToClipboard = (text: string) => {
-    if (navigator?.clipboard?.writeText) {
-      void navigator.clipboard
-        .writeText(text)
-        .then(() => showToast(t('WHATSAPP_COPIED_TOAST')))
-        .catch(() => undefined);
+    const translator = t as ((key: string) => string) & { has?: (key: string) => boolean };
+    const copyFailedMsg = typeof translator.has === 'function' && translator.has('WHATSAPP_COPY_FAILED')
+      ? translator('WHATSAPP_COPY_FAILED')
+      : 'Failed to copy message text to clipboard.';
+    if (!navigator?.clipboard?.writeText) {
+      showToast(copyFailedMsg, 'error');
+      return;
     }
+    void navigator.clipboard
+      .writeText(text)
+      .then(() => showToast(t('WHATSAPP_COPIED_TOAST'), 'success'))
+      .catch(() => showToast(copyFailedMsg, 'error'));
   };
 
   const handleExportCsv = () => {
@@ -131,7 +117,7 @@ export function AdminCommunicationWhatsappLogsPage() {
   const hasActiveFilters = typeFilter !== 'All' || statusFilter !== 'All' || dispatchModeFilter !== 'All' || search !== '' || dateFrom !== '' || dateTo !== '';
   const clearAllFilters = () => {
     setTypeFilter('All'); setStatusFilter('All'); setDispatchModeFilter('All');
-    setSearch(''); setSearchInput(''); setDateFrom(''); setDateTo('');
+    setSearch(''); setSearchInput(''); setDateFrom(''); setDateTo(''); setUrlTablePage0(0);
   };
 
   const colDefs = useMemo(
@@ -152,6 +138,7 @@ export function AdminCommunicationWhatsappLogsPage() {
           </div>
           <button
             type="button"
+            data-testid="admin_communication-whatsapp-retry-load"
             onClick={() => void refetch()}
             className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
           >
@@ -161,21 +148,23 @@ export function AdminCommunicationWhatsappLogsPage() {
         </div>
       )}
 
-      {isLoading && logs.length === 0 && (
-        <div role="status" aria-label={t('WHATSAPP_LOADING_ARIA')} className="h-24 w-full rounded-xl border border-border bg-card motion-safe:animate-pulse" />
-      )}
       {toast && (
         <div
-          className="fixed bottom-6 right-6 z-50 rounded-xl border border-success bg-card px-4 py-3 text-xs font-bold text-text-primary shadow-toast flex items-center gap-2"
-          role="status"
-          aria-live="polite"
+          data-testid="admin_communication-whatsapp-toast"
+          className={`fixed bottom-6 right-6 z-50 rounded-xl border bg-card px-4 py-3 text-xs font-bold shadow-toast flex items-center gap-2 ${toast.variant === 'error' ? 'border-danger text-danger-text' : 'border-success text-text-primary'}`}
+          role={toast.variant === 'error' ? 'alert' : 'status'}
+          aria-live={toast.variant === 'error' ? 'assertive' : 'polite'}
         >
-          <CheckCircle2 size={16} className="text-success-text shrink-0" />
-          <span>{toast}</span>
+          {toast.variant === 'error' ? (
+            <AlertCircle size={16} className="text-danger-text shrink-0" aria-hidden="true" />
+          ) : (
+            <CheckCircle2 size={16} className="text-success-text shrink-0" aria-hidden="true" />
+          )}
+          <span>{toast.message}</span>
         </div>
       )}
 
-      <AdminCommunicationWhatsappLogsViewModal viewLog={viewLog} onClose={() => setViewLog(null)} onCopy={copyToClipboard} onRetry={handleRetry} />
+      <AdminCommunicationWhatsappLogsViewModal viewLog={viewLog} isRetrying={isRetrying} onClose={() => setViewLog(null)} onCopy={copyToClipboard} onRetry={handleRetry} />
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -242,9 +231,11 @@ export function AdminCommunicationWhatsappLogsPage() {
       />
 
       <div className="overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-xl">
-        {visibleLogs.length === 0 ? (
+        {isLoading && visibleLogs.length === 0 ? (
+          <div data-testid="admin_communication-whatsapp-loading" role="status" aria-busy="true" aria-label={t('WHATSAPP_LOADING_ARIA')} className="h-48 w-full rounded-xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
+        ) : visibleLogs.length === 0 ? (
           <div data-testid="admin_communication-page-state-011" className="gap-3 py-16 flex flex-col items-center justify-center text-center">
-            <div data-testid="admin_communication-page-state-012" className="text-4xl p-4 rounded-2xl bg-surface border border-border mb-2">
+            <div data-testid="admin_communication-page-state-012" aria-hidden="true" className="text-4xl p-4 rounded-2xl bg-surface border border-border mb-2">
               📱
             </div>
             <p data-testid="admin_communication-page-state-013" className="text-base font-bold text-text-primary max-w-sm">
@@ -254,6 +245,7 @@ export function AdminCommunicationWhatsappLogsPage() {
             {hasActiveFilters && (
               <button
                 type="button"
+                data-testid="admin_communication-whatsapp-empty-reset"
                 onClick={clearAllFilters}
                 className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer"
               >
@@ -265,10 +257,20 @@ export function AdminCommunicationWhatsappLogsPage() {
         ) : (
           <>
             <AdminCommunicationWhatsappLogsMobileCards
-              logs={visibleLogs}
+              logs={visibleLogs.slice(urlTablePage0 * 10, (urlTablePage0 + 1) * 10)}
+              isRetrying={isRetrying}
               onView={setViewLog}
               onRetry={handleRetry}
             />
+            {totalPages > 1 && (
+              <div className="mt-3 flex items-center justify-between pt-3 border-t border-border md:hidden">
+                <span className="text-xs text-text-secondary tabular-nums">{urlTablePage0 + 1} / {totalPages}</span>
+                <div className="flex items-center gap-2">
+                  <button type="button" data-testid="admin_communication-whatsapp-mobile-prev" disabled={urlTablePage0 <= 0} onClick={() => setUrlTablePage0(Math.max(0, urlTablePage0 - 1))} aria-label={typeof t.has === 'function' && t.has('WHATSAPP_PREV_PAGE') ? t('WHATSAPP_PREV_PAGE') : 'Previous page'} className="min-h-11 min-w-11 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 cursor-pointer">‹</button>
+                  <button type="button" data-testid="admin_communication-whatsapp-mobile-next" disabled={urlTablePage0 + 1 >= totalPages} onClick={() => setUrlTablePage0(Math.min(totalPages - 1, urlTablePage0 + 1))} aria-label={typeof t.has === 'function' && t.has('WHATSAPP_NEXT_PAGE') ? t('WHATSAPP_NEXT_PAGE') : 'Next page'} className="min-h-11 min-w-11 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 cursor-pointer">›</button>
+                </div>
+              </div>
+            )}
             <div className="hidden md:block min-w-0 overflow-x-auto rounded-xl border border-border bg-surface">
               <DataGrid rowData={visibleLogs} columnDefs={colDefs} rowHeight={48} pagination={true} pageSize={10} page={urlTablePage0} onPageChange={setUrlTablePage0} />
             </div>

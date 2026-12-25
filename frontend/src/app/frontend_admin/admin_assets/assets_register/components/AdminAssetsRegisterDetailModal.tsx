@@ -1,5 +1,10 @@
 'use client';
 
+import {
+  ADMIN_ASSET_AMC_STATUSES,
+  ADMIN_ASSET_CATEGORIES,
+  ADMIN_ASSET_STATUSES,
+} from '@/app/frontend_admin/admin_assets/assets_register/constants/admin_assets_register.constants';
 import type { AdminAssetRecord } from '@/app/frontend_admin/admin_assets/assets_register/types/AdminAssetsRegisterTypes';
 import {
   formatAssetDate,
@@ -11,32 +16,41 @@ import { buildAssetDetailPrintHtml } from '@/app/frontend_admin/admin_assets/ass
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
+import { displayValue } from '@/lib/display_value';
 import {
-  Building2, Clock, Cpu, IndianRupee, MapPin, Phone, Printer,
-  Share2, ShieldCheck, Tag, Wrench, X,
+  Building2, Clock, Cpu, IndianRupee, MapPin, Pencil, Phone, Printer,
+  Share2, ShieldCheck, Tag, Trash2, Wrench, X,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+
+const CATEGORY_SET = new Set<string>(ADMIN_ASSET_CATEGORIES);
+const STATUS_SET = new Set<string>(ADMIN_ASSET_STATUSES);
+const AMC_STATUS_SET = new Set<string>(ADMIN_ASSET_AMC_STATUSES);
 
 interface AdminAssetsRegisterDetailModalProps {
   asset: AdminAssetRecord | null;
   isOpen: boolean;
   onClose: () => void;
   onManageAmc?: (asset: AdminAssetRecord) => void;
+  onEdit?: (asset: AdminAssetRecord) => void;
+  onDelete?: (asset: AdminAssetRecord) => void;
 }
 
 export function AdminAssetsRegisterDetailModal({
-  asset,
-  isOpen,
-  onClose,
-  onManageAmc,
+  asset, isOpen, onClose, onManageAmc, onEdit, onDelete,
 }: AdminAssetsRegisterDetailModalProps) {
+  const t = useTranslations('ADMIN_ASSETS_REGISTER');
   if (!isOpen || !asset) return null;
 
   const expiringSoon = isExpiringSoon(asset.warrantyExpiryDate);
   const daysLeft = getDaysUntilExpiry(asset.warrantyExpiryDate);
+  const categoryLabel = CATEGORY_SET.has(asset.category) ? t(`CATEGORIES.${asset.category}`) : displayValue(asset.category);
+  const statusLabel = STATUS_SET.has(asset.status) ? t(`STATUS.${asset.status}`) : displayValue(asset.status);
+  const amcStatusLabel = AMC_STATUS_SET.has(asset.amcStatus) ? t(`AMC_STATUS.${asset.amcStatus}`) : displayValue(asset.amcStatus);
 
   const handlePrint = () => {
     if (typeof window === 'undefined') return;
-    const printWindow = window.open('', '_blank', 'noopener,noreferrer,width=750,height=800');
+    const printWindow = window.open('', '_blank', 'width=750,height=800');
     if (!printWindow) {
       window.print();
       return;
@@ -45,15 +59,12 @@ export function AdminAssetsRegisterDetailModal({
     printWindow.document.write(buildAssetDetailPrintHtml(asset));
     printWindow.document.close();
     printWindow.focus();
-    setTimeout(() => {
-      printWindow.print();
-      printWindow.close();
-    }, 250);
+    setTimeout(() => { printWindow.print(); printWindow.close(); }, 250);
   };
 
   const handleShareWhatsApp = () => {
     const text = encodeURIComponent(
-      `*Library Capital Asset Spec Sheet*\nAsset: ${asset.name}\nTag: ${asset.assetCode}\nBranch: ${asset.branchName} (${asset.locationWithinBranch})\nCategory: ${asset.category}\nPurchase Cost: ${formatPaiseToRupees(asset.purchaseCost)}\nWarranty Expiry: ${formatAssetDate(asset.warrantyExpiryDate)}\nAMC Status: ${asset.amcStatus}\nVendor: ${asset.vendorName} (${asset.vendorContact})\nStatus: ${asset.status}`
+      `*Library Capital Asset Spec Sheet*\nAsset: ${displayValue(asset.name)}\nTag: ${displayValue(asset.assetCode)}\nBranch: ${displayValue(asset.branchName)} (${displayValue(asset.locationWithinBranch)})\nCategory: ${categoryLabel}\nPurchase Cost: ${formatPaiseToRupees(asset.purchaseCost)}\nWarranty Expiry: ${formatAssetDate(asset.warrantyExpiryDate)}\nAMC Status: ${amcStatusLabel}\nLast Serviced: ${formatAssetDate(asset.lastServiceDate)}\nVendor: ${displayValue(asset.vendorName)} (${displayValue(asset.vendorContact)})\nStatus: ${statusLabel}`
     );
     const popup = window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
@@ -65,15 +76,6 @@ export function AdminAssetsRegisterDetailModal({
       : asset.status === 'MAINTENANCE_REQUIRED' || asset.status === 'UNDER_REPAIR'
         ? 'border-warning bg-warning-bg text-warning-text'
         : 'border-border bg-surface-highlight text-text-secondary';
-
-  const statusLabel =
-    asset.status === 'OPERATIONAL'
-      ? 'Operational'
-      : asset.status === 'MAINTENANCE_REQUIRED'
-        ? 'Service Overdue'
-        : asset.status === 'UNDER_REPAIR'
-          ? 'Under Repair'
-          : 'Disposed';
 
   return (
     <Dialog open={isOpen} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
@@ -87,7 +89,7 @@ export function AdminAssetsRegisterDetailModal({
               <div className="flex items-center gap-2">
                 <DialogTitle className="text-base font-bold text-text-primary">Asset Specification Card</DialogTitle>
                 <span className="rounded bg-primary-subtle border border-border-focus px-2 py-0.5 text-xs font-mono font-bold text-primary-text">
-                  {asset.assetCode}
+                  {displayValue(asset.assetCode)}
                 </span>
               </div>
               <p className="text-xs text-text-secondary mt-0.5">Central Asset Registry &amp; Warranty Management</p>
@@ -109,18 +111,18 @@ export function AdminAssetsRegisterDetailModal({
               <div>
                 <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-xs font-semibold text-text-secondary mb-1.5">
                   <Tag className="h-3 w-3 text-primary-text" aria-hidden="true" />
-                  {asset.category}
+                  {categoryLabel}
                 </span>
-                <h2 className="text-lg font-bold text-text-primary">{asset.name}</h2>
+                <h2 className="text-lg font-bold text-text-primary">{displayValue(asset.name)}</h2>
                 {asset.serialNumber && (
                   <p className="text-xs font-mono text-text-secondary mt-0.5">
-                    Serial No: <span className="text-text-primary font-semibold">{asset.serialNumber}</span>
+                    Serial No: <span className="text-text-primary font-semibold">{displayValue(asset.serialNumber)}</span>
                   </p>
                 )}
               </div>
               <div className="self-start sm:self-center">
                 <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border ${statusCls}`}>
-                  <span className="h-2 w-2 rounded-full bg-current motion-safe:animate-pulse" />
+                  <span className="h-2 w-2 rounded-full bg-current motion-safe:animate-pulse" aria-hidden="true" />
                   {statusLabel}
                 </span>
               </div>
@@ -133,7 +135,7 @@ export function AdminAssetsRegisterDetailModal({
                 <IndianRupee className="h-3 w-3 text-success-text" aria-hidden="true" />
                 Original Purchase
               </span>
-              <p className="text-lg font-mono font-bold text-text-primary">{formatPaiseToRupees(asset.purchaseCost)}</p>
+              <p className="text-lg font-mono font-bold tabular-nums text-text-primary">{formatPaiseToRupees(asset.purchaseCost)}</p>
               <p className="text-xs text-text-secondary">Date: {formatAssetDate(asset.purchaseDate)}</p>
             </div>
 
@@ -142,7 +144,7 @@ export function AdminAssetsRegisterDetailModal({
                 <IndianRupee className="h-3 w-3 text-info-text" aria-hidden="true" />
                 Current Book Value
               </span>
-              <p className="text-lg font-mono font-bold text-text-primary">{formatPaiseToRupees(asset.currentBookValue)}</p>
+              <p className="text-lg font-mono font-bold tabular-nums text-text-primary">{formatPaiseToRupees(asset.currentBookValue)}</p>
               <p className="text-xs text-text-secondary">Post-depreciation value</p>
             </div>
 
@@ -151,16 +153,18 @@ export function AdminAssetsRegisterDetailModal({
                 <ShieldCheck className="h-3 w-3 text-warning-text" aria-hidden="true" />
                 Warranty Status
               </span>
-              <p className="text-sm font-mono font-bold text-text-primary">{formatAssetDate(asset.warrantyExpiryDate)}</p>
+              <p className="text-sm font-mono font-bold tabular-nums text-text-primary">{formatAssetDate(asset.warrantyExpiryDate)}</p>
               {expiringSoon ? (
                 <span className="inline-flex items-center gap-1 rounded bg-warning-bg border border-warning px-1.5 py-0.5 text-xs font-bold text-warning-text">
                   <Clock className="h-3 w-3" aria-hidden="true" />
-                  Expires in {daysLeft} days!
+                  {t('TABLE.EXPIRES_IN', { days: daysLeft ?? 0 })}
                 </span>
-              ) : daysLeft !== null && daysLeft < 0 ? (
-                <span className="text-xs text-danger-text font-semibold">Warranty Expired</span>
+              ) : daysLeft === null ? (
+                <span className="text-xs text-text-secondary font-medium">—</span>
+              ) : daysLeft < 0 ? (
+                <span className="text-xs text-danger-text font-semibold">{t('TABLE.EXPIRED')}</span>
               ) : (
-                <span className="text-xs text-success-text font-semibold">Valid Warranty</span>
+                <span className="text-xs text-success-text font-semibold">{t('TABLE.VALID')}</span>
               )}
             </div>
           </div>
@@ -174,13 +178,13 @@ export function AdminAssetsRegisterDetailModal({
               <div className="space-y-1.5 text-xs">
                 <div>
                   <span className="text-text-secondary">Branch:</span>
-                  <p className="font-bold text-text-primary text-sm">{asset.branchName}</p>
+                  <p className="font-bold text-text-primary text-sm">{displayValue(asset.branchName)}</p>
                 </div>
                 <div>
                   <span className="text-text-secondary">Location Within Branch:</span>
                   <p className="font-semibold text-text-primary flex items-center gap-1">
                     <MapPin className="h-3 w-3 text-success-text" aria-hidden="true" />
-                    {asset.locationWithinBranch}
+                    {displayValue(asset.locationWithinBranch)}
                   </p>
                 </div>
               </div>
@@ -194,49 +198,53 @@ export function AdminAssetsRegisterDetailModal({
               <div className="space-y-1.5 text-xs">
                 <div>
                   <span className="text-text-secondary">Supplier Name:</span>
-                  <p className="font-bold text-text-primary text-sm">{asset.vendorName}</p>
+                  <p className="font-bold text-text-primary text-sm">{displayValue(asset.vendorName)}</p>
                 </div>
                 <div>
                   <span className="text-text-secondary">Direct Support Contact:</span>
-                  <p className="font-mono font-bold text-text-primary text-sm mt-0.5">{asset.vendorContact}</p>
+                  <p className="font-mono font-bold text-text-primary text-sm mt-0.5">{displayValue(asset.vendorContact)}</p>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-secondary">
                 <Wrench className="h-3.5 w-3.5 text-warning-text" aria-hidden="true" />
                 Annual Maintenance Contract (AMC) &amp; Service
               </div>
               <span className="rounded-full px-2.5 py-0.5 text-xs font-bold border border-border bg-surface-highlight text-text-primary">
-                {asset.amcStatus}
+                {amcStatusLabel}
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs pt-1">
               <div>
                 <span className="text-text-secondary">AMC Service Provider:</span>
-                <p className="font-semibold text-text-primary">{asset.amcVendorName ?? 'Not Contracted'}</p>
+                <p className="font-semibold text-text-primary">{displayValue(asset.amcVendorName, 'Not Contracted')}</p>
                 {asset.amcVendorContact && (
-                  <p className="font-mono text-text-secondary text-xs">{asset.amcVendorContact}</p>
+                  <p className="font-mono text-text-secondary text-xs">{displayValue(asset.amcVendorContact)}</p>
                 )}
               </div>
               <div>
                 <span className="text-text-secondary">Contract Renewal Due:</span>
-                <p className="font-semibold text-text-primary">{formatAssetDate(asset.amcExpiryDate)}</p>
+                <p className="font-semibold tabular-nums text-text-primary">{formatAssetDate(asset.amcExpiryDate)}</p>
+              </div>
+              <div>
+                <span className="text-text-secondary">Last Serviced:</span>
+                <p className="font-semibold tabular-nums text-text-primary">{displayValue(asset.lastServiceDate ? formatAssetDate(asset.lastServiceDate) : null)}</p>
               </div>
               <div>
                 <span className="text-text-secondary">Next Scheduled Service:</span>
-                <p className="font-semibold text-text-primary">{formatAssetDate(asset.nextScheduledServiceDate)}</p>
+                <p className="font-semibold tabular-nums text-text-primary">{formatAssetDate(asset.nextScheduledServiceDate)}</p>
               </div>
             </div>
 
             {asset.notes && (
               <div className="rounded-lg bg-surface-highlight p-3 text-xs border border-border text-text-secondary mt-2">
                 <strong className="text-text-primary">Maintenance Notes: </strong>
-                {asset.notes}
+                {displayValue(asset.notes)}
               </div>
             )}
           </div>
@@ -244,42 +252,33 @@ export function AdminAssetsRegisterDetailModal({
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-highlight px-6 py-4">
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handlePrint}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
-            >
+            <button type="button" onClick={handlePrint} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors">
               <Printer className="h-4 w-4" aria-hidden="true" />
               Print Spec Card
             </button>
-            <button
-              type="button"
-              onClick={handleShareWhatsApp}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity"
-            >
+            <button type="button" onClick={handleShareWhatsApp} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity">
               <Share2 className="h-4 w-4" aria-hidden="true" />
               WhatsApp
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
-            {onManageAmc && (
-              <button
-                type="button"
-                onClick={() => { onClose(); onManageAmc(asset); }}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
-              >
-                <Wrench className="h-4 w-4" aria-hidden="true" />
-                Manage AMC Contract
+          <div className="flex flex-wrap items-center gap-2">
+            {onEdit && (
+              <button type="button" data-testid="admin-asset-edit-btn" onClick={() => { onClose(); onEdit(asset); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors">
+                <Pencil className="h-4 w-4" aria-hidden="true" /> Edit
               </button>
             )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
-            >
-              Close
-            </button>
+            {onDelete && (
+              <button type="button" data-testid="admin-asset-delete-btn" onClick={() => { onClose(); onDelete(asset); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity">
+                <Trash2 className="h-4 w-4" aria-hidden="true" /> Delete
+              </button>
+            )}
+            {onManageAmc && (
+              <button type="button" onClick={() => { onClose(); onManageAmc(asset); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card">
+                <Wrench className="h-4 w-4" aria-hidden="true" /> Manage AMC Contract
+              </button>
+            )}
+            <button type="button" onClick={onClose} className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors">Close</button>
           </div>
         </div>
       </DialogContent>

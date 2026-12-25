@@ -96,7 +96,7 @@ export class AdminSettingsProfileSubscriptionRepository {
          (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL) AS used_seats,
          (SELECT COUNT(*)::int FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL) AS used_lockers,
          (SELECT COUNT(*)::int FROM public.admin_staff WHERE library_id = $1::uuid AND deleted_at IS NULL) AS used_staff,
-         (SELECT COUNT(*)::int FROM public.admin_whatsapp_logs WHERE library_id = $1::uuid) AS used_messages`,
+         (SELECT COUNT(*)::int FROM public.admin_whatsapp_logs WHERE library_id = $1::uuid AND deleted_at IS NULL AND UPPER(status::text) IN ('SENT', 'DELIVERED', 'READ')) AS used_messages`,
       [libraryId],
     )) as QuotaCountsRow[];
     const counts = countRows[0];

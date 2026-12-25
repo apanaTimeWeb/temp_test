@@ -10,7 +10,7 @@ export const TENANT_TODAY_CTE = `WITH tenant_tz AS (
   ) AS tz
 ),
 bounds AS (
-  SELECT (NOW() AT TIME ZONE tenant_tz.tz)::date AS today FROM tenant_tz
+  SELECT tenant_tz.tz, (NOW() AT TIME ZONE tenant_tz.tz)::date AS today FROM tenant_tz
 )`;
 
 export interface ResolvedDateWindowBindings {

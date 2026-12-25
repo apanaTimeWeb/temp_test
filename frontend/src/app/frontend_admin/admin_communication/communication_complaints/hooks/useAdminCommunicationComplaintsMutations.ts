@@ -29,6 +29,9 @@ export function useAdminCommunicationComplaintsMutations() {
       description: string;
       anonymous?: boolean;
       studentName?: string;
+      studentPhone?: string;
+      category?: string;
+      seatNumber?: string;
       priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
     }) => {
       const intent = `create:${JSON.stringify(body)}`;

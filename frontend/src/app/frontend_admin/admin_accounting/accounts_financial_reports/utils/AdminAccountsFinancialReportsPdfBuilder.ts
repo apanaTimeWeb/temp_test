@@ -4,36 +4,38 @@ import type { FinancialReportExportSpec } from '@/app/frontend_admin/admin_accou
 import { buildFinancialReportPdfStream } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsPdfStream';
 
 export function buildFinancialReportPdfBlob(spec: FinancialReportExportSpec): Blob {
+  const encoder = new TextEncoder();
+  const byteLen = (s: string) => encoder.encode(s).length;
   const stream = buildFinancialReportPdfStream(spec);
   const header = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
   const offsets: number[] = [];
-  let currentOffset = header.length;
+  let currentOffset = byteLen(header);
 
   const obj1 = '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
   offsets.push(currentOffset);
-  currentOffset += obj1.length;
+  currentOffset += byteLen(obj1);
 
   const obj2 = '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n';
   offsets.push(currentOffset);
-  currentOffset += obj2.length;
+  currentOffset += byteLen(obj2);
 
   const obj3 =
     '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n';
   offsets.push(currentOffset);
-  currentOffset += obj3.length;
+  currentOffset += byteLen(obj3);
 
   const obj4 = '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n';
   offsets.push(currentOffset);
-  currentOffset += obj4.length;
+  currentOffset += byteLen(obj4);
 
   const obj5 = '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n';
   offsets.push(currentOffset);
-  currentOffset += obj5.length;
+  currentOffset += byteLen(obj5);
 
-  const streamBytesLen = new TextEncoder().encode(stream).length;
+  const streamBytesLen = byteLen(stream);
   const obj6 = `6 0 obj\n<< /Length ${streamBytesLen} >>\nstream\n${stream}\nendstream\nendobj\n`;
   offsets.push(currentOffset);
-  currentOffset += obj6.length;
+  currentOffset += byteLen(obj6);
 
   const startXref = currentOffset;
   let xref = 'xref\n0 7\n0000000000 65535 f \n';
@@ -43,7 +45,7 @@ export function buildFinancialReportPdfBlob(spec: FinancialReportExportSpec): Bl
   const trailer = `trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n${startXref}\n%%EOF\n`;
 
   const fullPdfString = header + obj1 + obj2 + obj3 + obj4 + obj5 + obj6 + xref + trailer;
-  return new Blob([new TextEncoder().encode(fullPdfString)], { type: 'application/pdf' });
+  return new Blob([encoder.encode(fullPdfString)], { type: 'application/pdf' });
 }
 
 function toLocalCalendarIsoDate(date: Date = new Date()): string {

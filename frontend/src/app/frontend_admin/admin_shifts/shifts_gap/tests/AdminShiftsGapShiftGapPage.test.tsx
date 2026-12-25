@@ -12,7 +12,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider', () => ({
+vi.mock('@/app/frontend_admin/lib/adminBranchContext', () => ({
   useAdminBranch: () => ({
     selectedBranchId: '22222222-2222-4222-8222-222222222222',
     selectedBranch: { id: '22222222-2222-4222-8222-222222222222', name: 'Main Branch' },
@@ -86,12 +86,13 @@ describe('AdminShiftsShiftGapPage', () => {
       '22222222-2222-4222-8222-222222222222',
       1,
       100,
+      expect.any(AbortSignal),
     );
 
     expect(screen.getAllByText(/05:30\s+–\s+09:30/).length).toBeGreaterThan(0);
 
     const filterSelect = screen.getByTestId('admin_shifts-page-control-001') as HTMLSelectElement;
-    fireEvent.change(filterSelect, { target: { value: 'Early Bird Batch' } });
+    fireEvent.change(filterSelect, { target: { value: 'shift-1' } });
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Early Bird Batch Shift' })).toBeTruthy();

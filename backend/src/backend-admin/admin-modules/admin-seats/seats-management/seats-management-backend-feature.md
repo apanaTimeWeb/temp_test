@@ -2,9 +2,9 @@
 feature: "admin-seats-management"
 owner_role: "admin"
 domain: "admin-seats"
-module_version: "1.3.0"
+module_version: "1.4.0"
 api_contract_source: "seats-management-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-25"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "VERIFIED_MODULE_SCOPE"
 portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
@@ -84,7 +84,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 14. Error & Exception Registry
 - Typed module exceptions emit `errorCode`, `messageKey`, and applicable `validationErrors`.
-- EN/HI Roman Hinglish locales: `1` error keys, `1` message keys (zero Devanagari, parity verified).
+- EN/HI locales: `en/` clean English, `hi/` clean Devanagari Hindi (`errors` + `messages`, exact key parity verified, zero Roman Hinglish).
 
 ## 15. Security, PII & Audit Logging Requirements
 - PII fields stripped in `?format=rag` mappers (Rule 117) while preserving the `ApiSuccess` envelope.
@@ -130,4 +130,5 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | 1.3.0 | 2026-12-20 | Antigravity | Unit 24 audit fixes: `ParseUUIDPipe` on `PATCH :id` & `DELETE :id`, outbox schema-version constant (`$6::int`). |
+| 1.4.0 | 2026-12-25 | Wave8 Worker A | Converted `hi/` locales to clean Devanagari Hindi, added empty-`PATCH` guard (`400`), enriched `oldValue`/`newValue` audit metadata on create/update/delete, and synced entitlement/quota notes in contract docs. |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

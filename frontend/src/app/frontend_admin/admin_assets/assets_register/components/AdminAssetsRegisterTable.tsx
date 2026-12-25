@@ -80,7 +80,11 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
           type="button"
           onClick={() => toggleSort(field)}
           className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 ${align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : ''}`}
-          aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
+          aria-label={
+            typeof t.has === 'function' && t.has((isActive && sortDirection === 'asc' ? 'TABLE_SORT.DESC' : 'TABLE_SORT.ASC') as Parameters<typeof t.has>[0])
+              ? t((isActive && sortDirection === 'asc' ? 'TABLE_SORT.DESC' : 'TABLE_SORT.ASC') as Parameters<typeof t>[0], { label })
+              : `${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`
+          }
         >
           <span>{label}</span>
           {isActive ? (
@@ -131,7 +135,9 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                   <span className="inline-flex items-center gap-1 rounded-full border border-warning bg-warning-bg px-2 py-0.5 font-bold text-warning-text">
                     {t('TABLE.EXPIRES_IN', { days: daysLeft ?? 0 })}
                   </span>
-                ) : daysLeft !== null && daysLeft < 0 ? (
+                ) : daysLeft === null ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2 py-0.5 font-medium text-text-secondary">—</span>
+                ) : daysLeft < 0 ? (
                   <span className="inline-flex items-center gap-1 rounded-full border border-danger bg-danger-bg px-2 py-0.5 font-semibold text-danger-text">
                     {t('TABLE.EXPIRED')}
                   </span>
@@ -223,7 +229,7 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                   <td className="px-4 py-3.5 text-right whitespace-nowrap">
                     <p className="font-mono font-bold text-text-primary text-sm">{formatPaiseToRupees(asset.purchaseCost)}</p>
                     <p className="text-xs text-text-secondary mt-0.5">{formatAssetDate(asset.purchaseDate)}</p>
-                    {asset.currentBookValue && <p className="text-xs text-text-secondary mt-0.5">Book: {formatPaiseToRupees(asset.currentBookValue)}</p>}
+                    {asset.currentBookValue > 0 && <p className="text-xs text-text-secondary mt-0.5">Book: {formatPaiseToRupees(asset.currentBookValue)}</p>}
                   </td>
                   <td className="px-4 py-3.5 whitespace-nowrap min-w-36">
                     <div className="flex items-center gap-1.5">
@@ -236,7 +242,9 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                           <Clock className="h-3 w-3" aria-hidden="true" />
                           {t('TABLE.EXPIRES_IN', { days: daysLeft ?? 0 })}
                         </span>
-                      ) : daysLeft !== null && daysLeft < 0 ? (
+                      ) : daysLeft === null ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-secondary">—</span>
+                      ) : daysLeft < 0 ? (
                         <span className="inline-flex items-center gap-1 rounded-full border border-danger bg-danger-bg px-2 py-0.5 text-xs font-semibold text-danger-text">{t('TABLE.EXPIRED')}</span>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success-bg px-2 py-0.5 text-xs font-semibold text-success-text">

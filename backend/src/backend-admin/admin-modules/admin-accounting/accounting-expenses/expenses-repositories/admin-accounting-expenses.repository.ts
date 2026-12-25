@@ -10,10 +10,13 @@ import type { EntityManager } from 'typeorm';
 import type {
   AdminAccountingExpenseCategoryDomain,
   AdminAccountingExpenseDomain,
+  AdminAccountingExpensesKpisDomain,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-domain/admin-accounting-expenses.domain.js';
 import type {
   CreateExpenseInput,
+  DeletedExpenseSnapshot,
   ExpenseAuditLogInput,
+  ExpenseKpiFilters,
   ExpenseListFilters,
   ExpenseListResult,
   ExpenseOutboxEventInput,
@@ -52,6 +55,11 @@ export class AdminAccountingExpensesRepository {
     return this.readRepo.listExpenses(manager, libraryId, branchId, filters);
   }
 
+  /** Aggregates currency-grouped BigInt expense KPIs in tenant_tz. */
+  getExpenseKpis(manager: EntityManager, libraryId: string, branchId?: string, filters?: ExpenseKpiFilters): Promise<AdminAccountingExpensesKpisDomain> {
+    return this.readRepo.getExpenseKpis(manager, libraryId, branchId, filters);
+  }
+
   /** Loads a single non-deleted expense by ID. */
   getExpenseById(manager: EntityManager, libraryId: string, expenseId: string, branchId?: string): Promise<AdminAccountingExpenseDomain | null> {
     return this.readRepo.getExpenseById(manager, libraryId, expenseId, branchId);
@@ -80,8 +88,8 @@ export class AdminAccountingExpensesRepository {
     return this.writeRepo.approveOrReject(manager, libraryId, expenseId, status, approvedBy, rejectionReason, branchId);
   }
 
-  /** Soft-deletes an expense record. */
-  softDeleteExpense(manager: EntityManager, libraryId: string, expenseId: string, branchId?: string): Promise<{ id: string } | null> {
+  /** Soft-deletes an expense record and returns its audit snapshot. */
+  softDeleteExpense(manager: EntityManager, libraryId: string, expenseId: string, branchId?: string): Promise<DeletedExpenseSnapshot | null> {
     return this.writeRepo.softDeleteExpense(manager, libraryId, expenseId, branchId);
   }
 

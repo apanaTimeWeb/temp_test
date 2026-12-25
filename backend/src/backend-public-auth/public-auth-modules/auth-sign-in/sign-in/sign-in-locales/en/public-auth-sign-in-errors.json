@@ -5,6 +5,7 @@
     "ACCOUNT_LOCKED": "Account temporarily locked due to too many failed attempts.",
     "ACCOUNT_INACTIVE": "Account is not active.",
     "ROLE_NOT_ASSIGNED": "Requested workspace role is not assigned to this account.",
+    "IP_NOT_ALLOWED": "Sign-in is not allowed from this IP address.",
     "IDEMPOTENCY_CONFLICT": "Idempotency-Key was already used with a different sign-in payload.",
     "DATABASE_UNAVAILABLE": "Authentication service database is unavailable.",
     "SIGN_IN_TRANSACTION_FAILED": "Unable to complete sign-in right now. Please try again.",

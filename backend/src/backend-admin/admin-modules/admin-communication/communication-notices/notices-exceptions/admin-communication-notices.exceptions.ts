@@ -43,6 +43,22 @@ export class AdminCommunicationNoticesUnauthorizedException extends HttpExceptio
   }
 }
 
+export class AdminCommunicationNoticesForbiddenException extends HttpException {
+  readonly errorCode = ADMIN_COMMUNICATION_NOTICES_ERRORS.FORBIDDEN.errorCode;
+  readonly messageKey = ADMIN_COMMUNICATION_NOTICES_ERRORS.FORBIDDEN.messageKey;
+  constructor(detail?: string) {
+    super(
+      {
+        error: ADMIN_COMMUNICATION_NOTICES_ERRORS.FORBIDDEN.error,
+        errorCode: ADMIN_COMMUNICATION_NOTICES_ERRORS.FORBIDDEN.errorCode,
+        messageKey: ADMIN_COMMUNICATION_NOTICES_ERRORS.FORBIDDEN.messageKey,
+        message: detail ?? ADMIN_COMMUNICATION_NOTICES_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
 export class AdminCommunicationNoticesNotFoundException extends HttpException {
   readonly errorCode = ADMIN_COMMUNICATION_NOTICES_ERRORS.NOT_FOUND.errorCode;
   readonly messageKey = ADMIN_COMMUNICATION_NOTICES_ERRORS.NOT_FOUND.messageKey;
@@ -71,6 +87,22 @@ export class AdminCommunicationNoticesConflictException extends HttpException {
         message: detail ?? ADMIN_COMMUNICATION_NOTICES_ERRORS.CONFLICT.messageKey,
       },
       HttpStatus.CONFLICT,
+    );
+  }
+}
+
+export class AdminCommunicationNoticesTooManyRequestsException extends HttpException {
+  readonly errorCode = ADMIN_COMMUNICATION_NOTICES_ERRORS.BROADCAST_COOLDOWN.errorCode;
+  readonly messageKey = ADMIN_COMMUNICATION_NOTICES_ERRORS.BROADCAST_COOLDOWN.messageKey;
+  constructor(detail?: string) {
+    super(
+      {
+        error: ADMIN_COMMUNICATION_NOTICES_ERRORS.BROADCAST_COOLDOWN.error,
+        errorCode: ADMIN_COMMUNICATION_NOTICES_ERRORS.BROADCAST_COOLDOWN.errorCode,
+        messageKey: ADMIN_COMMUNICATION_NOTICES_ERRORS.BROADCAST_COOLDOWN.messageKey,
+        message: detail ?? ADMIN_COMMUNICATION_NOTICES_ERRORS.BROADCAST_COOLDOWN.messageKey,
+      },
+      HttpStatus.TOO_MANY_REQUESTS,
     );
   }
 }

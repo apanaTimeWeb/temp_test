@@ -82,6 +82,8 @@ describe('AdminAccountingFinancialReports unit suite', () => {
     assert.ok(calls.some((c) => c.sql.includes('ORDER BY SUM(amount_minor) DESC, category ASC')));
     assert.ok(calls.every((c) => !c.sql.includes("status::text <> 'REJECTED'")));
     assert.ok(calls.every((c) => c.sql.includes("status::text = 'APPROVED'")));
+    assert.ok(calls.every((c) => c.sql.includes("report_currency AS") && c.sql.includes("admin_staff_payrolls") && c.sql.includes("admin_security_deposits")));
+    assert.ok(calls.every((c) => c.sql.includes("ORDER BY payment_date DESC, created_at DESC, id DESC")));
     assert.ok(calls.filter((c) => c.sql.includes('FROM public.admin_refunds')).every((c) => c.sql.includes("status::text IN ('PROCESSED', 'DISBURSED')")));
     assert.equal(calls[0]?.params?.[0], LIBRARY_ID);
     assert.equal(calls[0]?.params?.[1], BRANCH_ID);
@@ -93,5 +95,23 @@ describe('AdminAccountingFinancialReports unit suite', () => {
       () => new AdminAccountingFinancialReportsService({ isInitialized: true, manager: rawMgr } as unknown as DataSource, new AdminAccountingFinancialReportsRepository()).getFinancialReport(LIBRARY_ID),
       (e: unknown) => e instanceof AdminAccountingFinancialReportsTransactionFailedException && !String(e.getResponse()).includes('secret-leak'),
     );
+  });
+
+  it('uses session-TZ-safe ::timestamp date_trunc with tenant_tz and zero non-canonical statuses (AD-U26-B19, AD-U26-B22)', async () => {
+    const calls: string[] = [];
+    const manager = {
+      query: async (sql: string) => {
+        calls.push(sql);
+        if (sql.includes('total_income_minor')) return [{ total_income_minor: '0', total_expense_minor: '0', total_refunds_minor: '0', currency: 'INR' }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const svc = new AdminAccountingFinancialReportsService({ isInitialized: true, manager } as unknown as DataSource, new AdminAccountingFinancialReportsRepository());
+    await svc.getFinancialReport(LIBRARY_ID, BRANCH_ID);
+    const monthlySql = calls.find((s) => s.includes('FULL OUTER JOIN')) ?? '';
+    assert.match(monthlySql, /date_trunc\('month', payment_date::timestamp\)/);
+    assert.match(monthlySql, /date_trunc\('month', expense_date::timestamp\)/);
+    assert.match(monthlySql, /AT TIME ZONE tenant_tz\.tz\)::date\)::timestamp\)/);
+    assert.doesNotMatch(calls.join('\n'), /'(SUCCESS|VERIFIED|SETTLED)'/);
   });
 });

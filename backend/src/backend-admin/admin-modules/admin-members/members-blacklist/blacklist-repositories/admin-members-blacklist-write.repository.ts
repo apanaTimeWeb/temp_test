@@ -65,9 +65,16 @@ export async function insertBlacklistAndBlockMember(
   if (!rows[0]) throw new AdminMembersBlacklistTransactionFailedException();
 
   if (input.memberId) {
+    const prevRows = (await manager.query(
+      `SELECT seat_id::text AS seat_id FROM public.admin_members
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL FOR UPDATE`,
+      [input.libraryId, input.memberId, input.branchId],
+    )) as Array<{ seat_id?: string | null }>;
+    const prevSeatId = prevRows[0]?.seat_id ?? null;
     await manager.query(
       `UPDATE public.admin_members
           SET status = 'BLOCKED'::public.admin_members_status_enum,
+              status_changed_at = CASE WHEN status::text IS DISTINCT FROM 'BLOCKED' THEN clock_timestamp() ELSE status_changed_at END,
               seat_id = CASE WHEN $3::boolean THEN NULL ELSE seat_id END,
               locker_id = CASE WHEN $4::boolean THEN NULL ELSE locker_id END,
               revision = revision + 1,
@@ -76,6 +83,25 @@ export async function insertBlacklistAndBlockMember(
           AND ($5::uuid IS NULL OR branch_id = $5::uuid) AND deleted_at IS NULL`,
       [input.libraryId, input.memberId, input.revokedSeat, input.revokedLocker, input.branchId],
     );
+    // Release physical seat/locker rows using pre-update seat_id (RETURNING after SET NULL would be NULL in PG).
+    if (input.revokedSeat && prevSeatId) {
+      await manager.query(
+        `UPDATE public.admin_seats s
+            SET status = 'FREE'::public.admin_seats_status_enum, revision = s.revision + 1, updated_at = CURRENT_TIMESTAMP
+          WHERE s.library_id = $1::uuid AND s.status::text IN ('OCCUPIED', 'EXPIRING') AND s.deleted_at IS NULL
+            AND s.id = $2::uuid`,
+        [input.libraryId, prevSeatId],
+      );
+    }
+    if (input.revokedLocker) {
+      await manager.query(
+        `UPDATE public.admin_lockers
+            SET status = 'FREE'::public.admin_lockers_status_enum, allotted_member_id = NULL,
+                allotted_date = NULL, expiry_date = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+          WHERE library_id = $1::uuid AND allotted_member_id = $2::uuid AND deleted_at IS NULL`,
+        [input.libraryId, input.memberId],
+      );
+    }
   }
   return mapBlacklistRow(rows[0]);
 }
@@ -109,7 +135,8 @@ export async function revokeBlacklistAndRestoreMember(
   if (updated.member_id) {
     await manager.query(
       `UPDATE public.admin_members m
-          SET status = 'ACTIVE'::public.admin_members_status_enum,
+          SET status = (CASE WHEN m.expiry_date IS NOT NULL AND m.expiry_date < ${TENANT_TODAY_SQL} THEN 'EXPIRED' ELSE 'ACTIVE' END)::public.admin_members_status_enum,
+              status_changed_at = clock_timestamp(),
               revision = m.revision + 1,
               updated_at = CURRENT_TIMESTAMP
         WHERE m.library_id = $1::uuid AND m.id = $2::uuid
@@ -138,10 +165,25 @@ export async function insertBlacklistAuditLog(manager: EntityManager, input: Bla
 
 export async function insertBlacklistOutboxEvent(manager: EntityManager, input: BlacklistOutboxEventInput): Promise<void> {
   const eventId = randomUUID();
+  const libraryId = input.libraryId ?? (typeof input.payload.libraryId === 'string' ? input.payload.libraryId : null);
+  const branchId = input.branchId ?? (typeof input.payload.branchId === 'string' ? input.payload.branchId : null);
+  const actorId = input.actorId ?? (typeof input.payload.actorId === 'string' ? input.payload.actorId : null);
+  const envelope = {
+    ...input.payload,
+    eventId,
+    eventName: input.eventType,
+    eventVersion: ADMIN_MEMBERS_BLACKLIST_EVENT_SCHEMA_VERSION,
+    libraryId,
+    tenantScope: { libraryId, branchId },
+    aggregateId: input.aggregateId,
+    occurredAt: new Date().toISOString(),
+    correlationId: input.requestId ?? null,
+    actorId,
+  };
   await manager.query(
     `INSERT INTO public.outbox_events (
        id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
      ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, NOW(), 0, 'PENDING')`,
-    [randomUUID(), eventId, input.eventType, input.aggregateId, JSON.stringify({ ...input.payload, eventId }), ADMIN_MEMBERS_BLACKLIST_EVENT_SCHEMA_VERSION],
+    [randomUUID(), eventId, input.eventType, input.aggregateId, JSON.stringify(envelope), ADMIN_MEMBERS_BLACKLIST_EVENT_SCHEMA_VERSION],
   );
 }

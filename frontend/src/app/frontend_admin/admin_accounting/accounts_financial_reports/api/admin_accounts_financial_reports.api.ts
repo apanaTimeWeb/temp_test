@@ -7,27 +7,38 @@ import { apiFetch } from '@/lib/api';
 import { ApiResponseError } from '@/lib/apiSchema';
 import { z } from 'zod';
 
+const SafeMinorSchema = z.union([z.string().regex(/^-?\d+$/), z.number().int().finite()]);
+
 const RawMonthlyRowSchema = z.object({
-  month: z.union([z.string(), z.number()]).optional(),
-  incomeMinor: z.coerce.number().finite().optional(),
-  expenseMinor: z.coerce.number().finite().optional(),
+  month: z.union([z.string(), z.number()]),
+  incomeMinor: SafeMinorSchema,
+  expenseMinor: SafeMinorSchema,
 }).passthrough();
 
 const RawCategoryRowSchema = z.object({
-  category: z.string().optional(),
-  amountMinor: z.coerce.number().finite().optional(),
-  pct: z.coerce.number().finite().optional(),
+  category: z.string(),
+  amountMinor: SafeMinorSchema,
+  pct: z.number().finite(),
 }).passthrough();
 
 const RawFinancialReportPayloadSchema = z.object({
-  totalIncomeMinor: z.union([z.string(), z.number()]).optional(),
-  totalExpenseMinor: z.union([z.string(), z.number()]).optional(),
-  totalRefundsMinor: z.union([z.string(), z.number()]).optional(),
-  netProfitMinor: z.union([z.string(), z.number()]).optional(),
-  currency: z.string().optional(),
+  totalIncomeMinor: SafeMinorSchema.optional(),
+  totalExpenseMinor: SafeMinorSchema.optional(),
+  totalRefundsMinor: SafeMinorSchema.optional(),
+  netProfitMinor: SafeMinorSchema.optional(),
+  currency: z.string().regex(/^[A-Z]{3}$/).optional(),
   monthly: z.array(RawMonthlyRowSchema).optional(),
   expenseByCategory: z.array(RawCategoryRowSchema).optional(),
 }).passthrough();
+
+function parseSafeMinor(value: string | number, field: string): number {
+  const big = typeof value === 'number' ? BigInt(Math.trunc(value)) : BigInt(value);
+  const num = Number(big);
+  if (!Number.isSafeInteger(num)) {
+    throw new Error(`Financial report field "${field}" exceeds safe integer precision.`);
+  }
+  return num;
+}
 
 export interface AdminFinancialReportSummary {
   totalIncomeMinor: number;
@@ -78,38 +89,38 @@ export async function fetchAdminFinancialReports(params?: {
   }
 
   const monthlyRows: AdminAccountingFinancialReportPeriodRow[] = (parsed.data.monthly ?? []).map((m) => ({
-    month: String(m.month ?? ''),
-    incomeMinor: Number(m.incomeMinor ?? 0),
-    expenseMinor: Number(m.expenseMinor ?? 0),
+    month: String(m.month),
+    incomeMinor: parseSafeMinor(m.incomeMinor, 'monthly.incomeMinor'),
+    expenseMinor: parseSafeMinor(m.expenseMinor, 'monthly.expenseMinor'),
   }));
 
   const categories: AdminAccountingFinancialReportCategoryRow[] = (parsed.data.expenseByCategory ?? []).map((c) => ({
-    category: String(c.category ?? 'Miscellaneous'),
-    amountMinor: Number(c.amountMinor ?? 0),
-    pct: Number(c.pct ?? 0),
+    category: String(c.category),
+    amountMinor: parseSafeMinor(c.amountMinor, 'expenseByCategory.amountMinor'),
+    pct: c.pct,
   }));
 
   const derivedIncome = monthlyRows.reduce((sum, item) => sum + item.incomeMinor, 0);
   const derivedExpense = monthlyRows.reduce((sum, item) => sum + item.expenseMinor, 0);
   const totalIncomeMinor =
-    parsed.data.totalIncomeMinor !== undefined ? Number(parsed.data.totalIncomeMinor) : derivedIncome;
+    parsed.data.totalIncomeMinor !== undefined ? parseSafeMinor(parsed.data.totalIncomeMinor, 'totalIncomeMinor') : derivedIncome;
   const totalExpenseMinor =
-    parsed.data.totalExpenseMinor !== undefined ? Number(parsed.data.totalExpenseMinor) : derivedExpense;
+    parsed.data.totalExpenseMinor !== undefined ? parseSafeMinor(parsed.data.totalExpenseMinor, 'totalExpenseMinor') : derivedExpense;
   const totalRefundsMinor =
-    parsed.data.totalRefundsMinor !== undefined ? Number(parsed.data.totalRefundsMinor) : 0;
+    parsed.data.totalRefundsMinor !== undefined ? parseSafeMinor(parsed.data.totalRefundsMinor, 'totalRefundsMinor') : 0;
   const netProfitMinor =
     parsed.data.netProfitMinor !== undefined
-      ? Number(parsed.data.netProfitMinor)
+      ? parseSafeMinor(parsed.data.netProfitMinor, 'netProfitMinor')
       : totalIncomeMinor - totalExpenseMinor - totalRefundsMinor;
 
   return {
     monthlyRows,
     categories,
     summary: {
-      totalIncomeMinor: Number.isFinite(totalIncomeMinor) ? totalIncomeMinor : derivedIncome,
-      totalExpenseMinor: Number.isFinite(totalExpenseMinor) ? totalExpenseMinor : derivedExpense,
-      totalRefundsMinor: Number.isFinite(totalRefundsMinor) ? totalRefundsMinor : 0,
-      netProfitMinor: Number.isFinite(netProfitMinor) ? netProfitMinor : derivedIncome - derivedExpense,
+      totalIncomeMinor,
+      totalExpenseMinor,
+      totalRefundsMinor,
+      netProfitMinor,
       currency: parsed.data.currency ?? 'INR',
     },
   };

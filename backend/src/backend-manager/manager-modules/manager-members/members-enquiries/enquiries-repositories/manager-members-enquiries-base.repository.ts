@@ -91,8 +91,9 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
       where += ` AND status = $${params.length}`;
     }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (name ILIKE $${params.length} OR phone ILIKE $${params.length})`;
+      const escaped = filters.search.replace(/[\\%_]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (name ILIKE $${params.length} ESCAPE '\\' OR phone ILIKE $${params.length} ESCAPE '\\' OR COALESCE(source, '') ILIKE $${params.length} ESCAPE '\\')`;
     }
 
     const page = Math.max(1, Number(filters.page ?? 1));

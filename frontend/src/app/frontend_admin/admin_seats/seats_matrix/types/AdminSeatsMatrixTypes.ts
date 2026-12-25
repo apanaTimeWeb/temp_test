@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 export type AdminSeatsMatrixScenario = 'ACTIVE' | 'EMPTY' | 'SERVER_500' | 'TIMEOUT' | 'UNAUTHORIZED';
 
-export type AdminSeatMatrixSeatMatrixStatus = 'free' | 'occupied' | 'expiring' | 'maintenance' | 'unknown';
+export type AdminSeatMatrixSeatMatrixStatus = 'free' | 'occupied' | 'expiring' | 'expired' | 'maintenance' | 'unknown';
 export interface AdminSeatMatrixSeatMatrixViewModel {
   id: string;
   uuid?: string;

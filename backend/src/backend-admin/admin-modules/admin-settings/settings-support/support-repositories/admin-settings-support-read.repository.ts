@@ -93,13 +93,18 @@ export class AdminSettingsSupportReadRepository {
          AND UPPER(COALESCE(status, 'ACTIVE')) NOT IN ('ARCHIVED', 'DELETED', 'DRAFT', 'EXPIRED')
          AND COALESCE(delivery_channels, '["IN_APP"]'::jsonb) @> '["IN_APP"]'::jsonb
          AND COALESCE(target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["ADMIN"]'::jsonb
-         AND valid_till ~ '^\\d{4}-\\d{2}-\\d{2}$'
-         AND valid_till::date >= (
-           NOW() AT TIME ZONE COALESCE(
-             (SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $2::uuid AND l.deleted_at IS NULL LIMIT 1),
-             $3::text
+         AND (
+           NULLIF(BTRIM(COALESCE(valid_till, '')), '') IS NULL
+           OR (
+             valid_till ~ '^\\d{4}-\\d{2}-\\d{2}'
+             AND SUBSTRING(valid_till FROM 1 FOR 10)::date >= (
+               NOW() AT TIME ZONE COALESCE(
+                 (SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $2::uuid AND l.deleted_at IS NULL LIMIT 1),
+                 $3::text
+               )
+             )::date
            )
-         )::date
+         )
          AND (
            COALESCE(audience_scope, 'ALL_LIBRARIES') = 'ALL_LIBRARIES'
            OR COALESCE(target_library_ids, '[]'::jsonb) @> jsonb_build_array($2::text)

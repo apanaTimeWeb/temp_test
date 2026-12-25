@@ -87,6 +87,7 @@ describe('AdminMembersBlacklist unit suite', () => {
       calls.push({ sql, params });
       if (sql.startsWith('SELECT id::text AS id FROM public.branches')) return [{ id: BRANCH_ID }];
       if (sql.includes('REGEXP_REPLACE')) return [{ id: MEMBER_ID }];
+      if (sql.includes('FROM public.users')) return [{ display_name: 'Priya Admin' }];
       if (sql.startsWith('INSERT INTO public.admin_blacklist_entries')) return [[sampleEntry()], 1];
       return [];
     });
@@ -104,10 +105,22 @@ describe('AdminMembersBlacklist unit suite', () => {
     const insertCall = calls.find((c) => c.sql.startsWith('INSERT INTO public.admin_blacklist_entries'));
     assert.equal(insertCall?.params[7], 'INDISCIPLINE_MISCONDUCT');
     assert.equal(insertCall?.params[9], 'TEMPORARY_30_DAYS');
-    assert.equal(insertCall?.params[10], ACTOR_ID);
+    assert.equal(insertCall?.params[10], 'Priya Admin');
+    const blockMemberSql = calls.find((c) => c.sql.startsWith('UPDATE public.admin_members'))?.sql ?? '';
+    assert.match(blockMemberSql, /status_changed_at\s*=\s*CASE WHEN status::text IS DISTINCT FROM 'BLOCKED' THEN clock_timestamp\(\) ELSE status_changed_at END/);
     assert.equal(calls.some((c) => c.sql.includes('public.admin_blacklist_entries.library_id')), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
-    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('ADMIN.MEMBERS_BLACKLIST.BLACKLISTED') && c.params[5] === 1), true);
+    const createdOutbox = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('ADMIN.MEMBERS_BLACKLIST.BLACKLISTED'));
+    assert.equal(createdOutbox?.params[5], 1);
+    const createdPayload = JSON.parse(String(createdOutbox?.params[4])) as Record<string, unknown>;
+    assert.equal(createdPayload.libraryId, LIB_ID);
+    assert.deepEqual(createdPayload.tenantScope, { libraryId: LIB_ID, branchId: BRANCH_ID });
+    assert.equal(createdPayload.eventName, 'ADMIN.MEMBERS_BLACKLIST.BLACKLISTED');
+    assert.equal(createdPayload.eventVersion, 1);
+    assert.equal(createdPayload.aggregateId, ENTRY_ID);
+    assert.equal(createdPayload.actorId, ACTOR_ID);
+    assert.equal(typeof createdPayload.occurredAt, 'string');
+    assert.equal(typeof createdPayload.correlationId, 'string');
   });
 
   it('locks row FOR UPDATE, distinguishes 404 vs 409 on revoke, ignores spoofed pardonedBy, restores member, and maps PG errors', async () => {
@@ -120,6 +133,7 @@ describe('AdminMembersBlacklist unit suite', () => {
         if (scenario === 'revoked') return [sampleEntry({ status: 'REVOKED' })];
         return [sampleEntry({ status: 'BLACKLISTED' })];
       }
+      if (sql.includes('FROM public.users')) return [{ display_name: 'Priya Admin' }];
       if (sql.startsWith('UPDATE public.admin_blacklist_entries')) return [[sampleEntry({ status: 'REVOKED', pardon_reason: params[3], pardoned_by: params[4], pardon_date: '2026-12-20' })], 1];
       return [];
     });
@@ -134,9 +148,21 @@ describe('AdminMembersBlacklist unit suite', () => {
     scenario = 'active';
     const revoked = await service.revokeEntry(LIB_ID, ENTRY_ID, BRANCH_ID, { pardonReason: 'Written apology', pardonedBy: 'spoofed' }, actor);
     assert.equal(revoked.data.status, 'REVOKED');
-    assert.equal(revoked.data.pardonedBy, ACTOR_ID);
-    assert.equal(calls.some((c) => c.sql.includes("status = 'ACTIVE'::public.admin_members_status_enum")), true);
-    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('ADMIN.MEMBERS_BLACKLIST.REVOKED')), true);
+    assert.equal(revoked.data.pardonedBy, 'Priya Admin');
+    const restoreMemberSql = calls.find((c) => c.sql.includes('UPDATE public.admin_members m'))?.sql ?? '';
+    assert.match(restoreMemberSql, /status_changed_at\s*=\s*clock_timestamp\(\)/);
+    assert.equal(calls.some((c) => c.sql.includes("THEN 'EXPIRED' ELSE 'ACTIVE' END")), true);
+    const revokedOutbox = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('ADMIN.MEMBERS_BLACKLIST.REVOKED'));
+    assert.ok(revokedOutbox);
+    const revokedPayload = JSON.parse(String(revokedOutbox.params[4])) as Record<string, unknown>;
+    assert.equal(revokedPayload.libraryId, LIB_ID);
+    assert.deepEqual(revokedPayload.tenantScope, { libraryId: LIB_ID, branchId: BRANCH_ID });
+    assert.equal(revokedPayload.eventName, 'ADMIN.MEMBERS_BLACKLIST.REVOKED');
+    assert.equal(revokedPayload.eventVersion, 1);
+    assert.equal(revokedPayload.aggregateId, ENTRY_ID);
+    assert.equal(revokedPayload.actorId, ACTOR_ID);
+    assert.equal(typeof revokedPayload.occurredAt, 'string');
+    assert.equal(typeof revokedPayload.correlationId, 'string');
 
     const repo = new AdminMembersBlacklistRepository();
     await assert.rejects(() => new AdminMembersBlacklistService(makeDs(async () => { throw { code: '23505' }; }), repo).listEntries(LIB_ID), AdminMembersBlacklistConflictException);

@@ -67,9 +67,28 @@ test('publishes registered superadmin domain event to Redis Stream and invokes c
   assert.equal(commands.length, 1);
   assert.equal(commands[0][0], 'XADD');
   assert.equal(commands[0][1], 'superadmin:domain-events');
-  assert.equal(commands[0][4], row.event_id);
+  assert.deepEqual(commands[0].slice(2, 6), ['MAXLEN', '~', '10000', '*']);
+  assert.equal(commands[0][7], row.event_id);
   assert.deepEqual(updates, [{ status: 'PUBLISHED', attempt: 1, delayMs: 1000 }]);
   assert.deepEqual(consumed, ['BILLING.INVOICE.CREATED']);
+});
+
+test('supports custom streamMaxLen and rejects invalid bounds', async () => {
+  const row = {
+    id: randomUUID(),
+    event_id: randomUUID(),
+    event_type: 'BILLING.INVOICE.CREATED',
+    aggregate_id: randomUUID(),
+    schema_version: 1,
+    payload: { invoiceId: 'INV-102', amount: 500 },
+    attempt_count: 0,
+  };
+  const commands = [];
+  const f = createFixture(row, async (cmd) => { commands.push(cmd); return '1700000000000-2'; });
+  const svc = new SuperadminDomainOutboxDispatchService(f.source, f.redis, { ...config, streamMaxLen: 2000 });
+  assert.equal(await svc.dispatchOne(), 'PUBLISHED');
+  assert.deepEqual(commands[0].slice(2, 6), ['MAXLEN', '~', '2000', '*']);
+  assert.throws(() => new SuperadminDomainOutboxDispatchService(f.source, f.redis, { ...config, streamMaxLen: 10 }), /CONFIG_INVALID/);
 });
 
 test('retries with backoff on Redis failure and dead-letters at maxAttempts', async () => {

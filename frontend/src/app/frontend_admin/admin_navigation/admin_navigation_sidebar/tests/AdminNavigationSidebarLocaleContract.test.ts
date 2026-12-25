@@ -37,6 +37,8 @@ describe('admin navigation locale ownership', () => {
     expect(new Set(hiKeys).size).toBe(hiKeys.length);
 
     const requiredKeys = [
+      'FEATURE_UPGRADE_BADGE',
+      'LOCKED_SUFFIX',
       ...ADMIN_SIDEBAR_NAV.map((item) => ('labelKey' in item && item.labelKey ? item.labelKey : '')).filter(Boolean),
       ...ADMIN_NAVIGATION_GROUPS.flatMap((group) => [group.labelKey, ...group.submodules.map((sub) => sub.labelKey)]),
     ];
@@ -44,5 +46,7 @@ describe('admin navigation locale ownership', () => {
       expect(en.ADMIN_NAVIGATION).toHaveProperty(key);
       expect(hi.ADMIN_NAVIGATION).toHaveProperty(key);
     }
+    expect(en.ADMIN_NAVIGATION.LOCKED_SUFFIX).toBe('Locked');
+    expect(hi.ADMIN_NAVIGATION.LOCKED_SUFFIX).toBe('लॉक');
   });
 });

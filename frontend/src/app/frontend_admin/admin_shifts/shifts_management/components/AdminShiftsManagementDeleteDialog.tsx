@@ -40,8 +40,10 @@ export function AdminShiftsManagementDeleteDialog({
           </button>
           <button
             type="button"
-            onClick={() => { if (shift) onConfirm(shift.id); }}
-            className="inline-flex min-h-11 items-center rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger shadow-card hover:opacity-90 cursor-pointer"
+            disabled={Boolean(shift && shift.occupancy > 0)}
+            title={shift && shift.occupancy > 0 ? t('deleteShiftOccupiedWarning', { count: shift.occupancy }) : undefined}
+            onClick={() => { if (shift && shift.occupancy === 0) onConfirm(shift.id); }}
+            className="inline-flex min-h-11 items-center rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger shadow-card hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             {t('deleteConfirmBtn')}
           </button>

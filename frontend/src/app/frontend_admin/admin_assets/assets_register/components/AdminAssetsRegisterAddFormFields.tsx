@@ -167,7 +167,7 @@ export function AdminAssetsRegisterAddFormFields({
             id="modal-asset-cost"
             type="number"
             step="any"
-            min="1"
+            min="0.01"
             required
             value={purchaseCostRupees}
             onChange={(e) => setPurchaseCostRupees(e.target.value)}
@@ -227,7 +227,7 @@ export function AdminAssetsRegisterAddFormFields({
           <label htmlFor="modal-asset-vcontact" className="font-semibold text-text-primary">
             {tModal('VENDOR_CONTACT_LABEL')} *
           </label>
-          <input maxLength={60}
+          <input maxLength={64}
             id="modal-asset-vcontact"
             type="text"
             required
@@ -262,7 +262,7 @@ export function AdminAssetsRegisterAddFormFields({
           <label htmlFor="modal-asset-serial" className="font-semibold text-text-primary">
             {tModal('SERIAL_LABEL')}
           </label>
-          <input maxLength={60}
+          <input maxLength={120}
             id="modal-asset-serial"
             type="text"
             value={serialNumber}

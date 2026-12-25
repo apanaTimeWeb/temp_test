@@ -9,24 +9,34 @@ export interface AdminStaffDirectoryRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email', 'contactEmail', 'contact_email', 'userEmail', 'user_email', 'actorEmail', 'actor_email',
-  'phone', 'phoneNumber', 'phone_number', 'mobile', 'mobileNumber', 'mobile_number', 'contactPhone', 'contact_phone',
-  'username', 'password', 'passwordHash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
-  'bankDetails', 'bank_details', 'accountNoMasked', 'ifsc', 'ipAddress', 'ip_address',
+const PII_KEYS_LOWER = new Set([
+  'email', 'contactemail', 'contact_email', 'useremail', 'user_email', 'actoremail', 'actor_email',
+  'phone', 'phonenumber', 'phone_number', 'mobile', 'mobilenumber', 'mobile_number', 'contactphone', 'contact_phone',
+  'username', 'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'bankdetails', 'bank_details', 'accountnomasked', 'ifsc', 'ipaddress', 'ip_address',
+  'name', 'fullname', 'full_name', 'managername', 'manager_name', 'staffname', 'staff_name', 'actorname', 'actor_name',
+  'basesalaryminor', 'base_salary_minor', 'salaryminor', 'salary_minor', 'monthlysalary',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
+  'userid', 'user_id', 'actorid', 'actor_id', 'staffid', 'staff_id', 'managerid', 'manager_id',
+  'authuserid', 'auth_user_id', 'masteruserid', 'master_user_id',
 ]);
+
+function scrubRagValue(value: unknown, depth = 0): unknown {
+  if (depth > 4 || value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v, depth + 1);
+  }
+  return out;
+}
 
 export function mapAdminStaffDirectoryToRag(item: unknown, index = 0): AdminStaffDirectoryRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
-  }
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-staff-directory-' + String(index);
+  const metadata = scrubRagValue(rec) as Record<string, unknown>;
+  const id = typeof rec.id === 'string' && rec.id ? rec.id : 'admin-staff-directory-' + String(index);
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.managerName === 'string' && rec.managerName) ||
-    (typeof rec.actorName === 'string' && rec.actorName) ||
+    (typeof rec.role === 'string' && rec.role) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||
     id;

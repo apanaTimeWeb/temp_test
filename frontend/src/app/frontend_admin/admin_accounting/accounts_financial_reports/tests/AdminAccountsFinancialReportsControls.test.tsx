@@ -21,7 +21,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider', () => ({
+vi.mock('@/app/frontend_admin/lib/adminBranchContext', () => ({
   useAdminBranch: () => ({
     selectedBranchId: 'ALL',
     selectedBranch: null,
@@ -72,7 +72,7 @@ describe('Admin Accounts Financial Reports Controls', () => {
 
     expect(screen.getByTitle('Print A4 Financial Statement Report')).toBeInTheDocument();
     expect(screen.getByTitle('Export P&L Report as CSV')).toBeInTheDocument();
-    expect(screen.getByTitle('Export P&L Report as Formatted Excel (.xls)')).toBeInTheDocument();
+    expect(screen.getByTitle('Export P&L Report as Excel-compatible CSV')).toBeInTheDocument();
     expect(screen.getByTitle('Download Financial Audit Statement as PDF')).toBeInTheDocument();
   });
 
@@ -118,6 +118,8 @@ describe('Admin Accounts Financial Reports Controls', () => {
 
     exportFinancialReportExcel(spec);
     expect(clickSpy).toHaveBeenCalledTimes(2);
+    const createdBlob = (URL.createObjectURL as ReturnType<typeof vi.fn>).mock.calls[1]?.[0] as Blob;
+    expect(createdBlob?.type).toBe('text/csv;charset=utf-8');
   });
 
   it('prints A4 styled financial statement report', () => {
@@ -139,7 +141,7 @@ describe('Admin Accounts Financial Reports Controls', () => {
       totalExpenseMinor: 13600000,
     });
 
-    expect(window.open).toHaveBeenCalledWith('', '_blank', 'noopener,noreferrer,width=900,height=800');
+    expect(window.open).toHaveBeenCalledWith('', '_blank', 'width=900,height=800');
     expect(writeMock).toHaveBeenCalled();
     const htmlWritten = writeMock.mock.calls[0]?.[0];
     expect(htmlWritten).toContain('Official Executive Financial Statement & P&L Audit');
@@ -177,7 +179,7 @@ describe('Admin Accounts Financial Reports Controls', () => {
       '@/app/frontend_admin/admin_accounting/accounts_financial_reports/api/admin_accounts_financial_reports.api'
     );
     const { groupFinancialMonthlyRowsByPeriod } = await import(
-      '@/app/frontend_admin/admin_accounting/accounts_financial_reports/hooks/useAdminAccountsFinancialReportsData'
+      '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/groupFinancialMonthlyRowsByPeriod'
     );
 
     const res = await fetchAdminFinancialReports({ startDate: '2026-01-01' });
@@ -198,5 +200,55 @@ describe('Admin Accounts Financial Reports Controls', () => {
       { month: '2026 Q4', incomeMinor: 50000, expenseMinor: 15000 },
     ]);
     vi.doUnmock('@/lib/api');
+  });
+
+  it('wires aria-describedby on invalid custom date range, renders details table fallback, and hides INR note for non-INR currency', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const first = render(
+      <QueryClientProvider client={queryClient}>
+        <NextIntlClientProvider locale="en" messages={financialReportsMessages}>
+          <AdminAccountsFinancialReportsPage />
+        </NextIntlClientProvider>
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Custom Range/i }));
+    const startInput = screen.getByLabelText('Report start date');
+    const endInput = screen.getByLabelText('Report end date');
+    fireEvent.change(startInput, { target: { value: '2026-10-10' } });
+    fireEvent.change(endInput, { target: { value: '2026-09-01' } });
+
+    expect(startInput).toHaveAttribute('aria-invalid', 'true');
+    expect(startInput).toHaveAttribute('aria-describedby', 'custom-report-range-error');
+    expect(endInput).toHaveAttribute('aria-describedby', 'custom-report-range-error');
+    expect(screen.getByRole('alert')).toHaveTextContent('Start date must not be after end date.');
+    first.unmount();
+
+    const { AdminAccountsFinancialReportsMonthlyChart } = await import(
+      '@/app/frontend_admin/admin_accounting/accounts_financial_reports/components/AdminAccountsFinancialReportsMonthlyChart'
+    );
+    const { container, rerender } = render(
+      <NextIntlClientProvider locale="en-IN" messages={financialReportsMessages}>
+        <AdminAccountsFinancialReportsMonthlyChart
+          rows={[{ month: '2026-01', incomeMinor: 100000, expenseMinor: 40000 }]}
+          period="monthly"
+          currency="INR"
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(container.querySelector('details table')).toBeTruthy();
+    expect(screen.getByText(/Indian rupees/i)).toBeInTheDocument();
+
+    rerender(
+      <NextIntlClientProvider locale="en-US" messages={financialReportsMessages}>
+        <AdminAccountsFinancialReportsMonthlyChart
+          rows={[{ month: '2026-01', incomeMinor: 100000, expenseMinor: 40000 }]}
+          period="monthly"
+          currency="USD"
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.queryByText(/Indian rupees/i)).not.toBeInTheDocument();
+    expect(screen.getByText('$1,000.00')).toBeInTheDocument();
   });
 });

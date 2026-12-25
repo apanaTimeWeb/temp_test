@@ -8,7 +8,9 @@
     "JwtAuthGuard",
     "RolesGuard",
     "AdminTenantScope",
-    "ApiSuccess"
+    "ApiSuccess",
+    "CoreFeatureEntitlementGuard",
+    "RequireFeature"
   ],
   "contracts": [
     {
@@ -30,6 +32,16 @@
       "id": "ApiSuccess",
       "path": "@/core/types/api-response.types.js",
       "kind": "type"
+    },
+    {
+      "id": "CoreFeatureEntitlementGuard",
+      "path": "@/core/feature-governance/core-feature-entitlement.guard.js",
+      "kind": "guard"
+    },
+    {
+      "id": "RequireFeature",
+      "path": "@/core/feature-governance/core-require-feature.decorator.js",
+      "kind": "decorator"
     }
   ],
   "emittedEvents": [

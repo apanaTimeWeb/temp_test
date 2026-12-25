@@ -85,7 +85,15 @@ export class AdminMembersBlacklistService {
     p: { libraryId: string; actorId: string; actorRole: string | null; eventType: string; resourceId: string; requestId: string; oldValue: Record<string, unknown> | null; newValue: Record<string, unknown>; payload: Record<string, unknown> },
   ): Promise<void> {
     await this.repository.writeAuditLog(manager, { libraryId: p.libraryId, actorId: p.actorId, actorRole: p.actorRole, operation: p.eventType, resourceId: p.resourceId, requestId: p.requestId, oldValue: p.oldValue, newValue: p.newValue });
-    await this.repository.writeOutboxEvent(manager, { eventType: p.eventType, aggregateId: p.resourceId, payload: p.payload });
+    await this.repository.writeOutboxEvent(manager, {
+      eventType: p.eventType,
+      aggregateId: p.resourceId,
+      libraryId: p.libraryId,
+      branchId: typeof p.payload.branchId === 'string' ? p.payload.branchId : null,
+      actorId: p.actorId,
+      requestId: p.requestId,
+      payload: p.payload,
+    });
   }
 
   /** Lists tenant-scoped blacklist entries with escaped search and deterministic sorting. */
@@ -115,13 +123,16 @@ export class AdminMembersBlacklistService {
     const category = dto.category === 'DISCIPLINE' ? 'INDISCIPLINE_MISCONDUCT' : (dto.category ?? 'OTHER');
     const banDuration = dto.banDuration === 'TEMPORARY' ? 'TEMPORARY_30_DAYS' : (dto.banDuration ?? 'PERMANENT');
     const banScope = dto.banScope ?? 'BRANCH_SPECIFIC';
+    if (banScope === 'BRANCH_SPECIFIC' && !branchId) {
+      throw new AdminMembersBlacklistValidationException('branchId is required for BRANCH_SPECIFIC bans');
+    }
     const requestId = randomUUID();
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
         if (branchId && !(await this.repository.branchExists(manager, validLibraryId, branchId))) throw new AdminMembersBlacklistNotFoundException('Branch not found');
         let resolvedMemberId = dto.memberId?.toLowerCase() ?? null;
-        if (resolvedMemberId && !(await this.repository.memberExists(manager, validLibraryId, resolvedMemberId, branchId))) {
+        if (resolvedMemberId && !(await this.repository.memberExists(manager, validLibraryId, resolvedMemberId, banScope === 'BRANCH_SPECIFIC' ? branchId : null))) {
           throw new AdminMembersBlacklistNotFoundException('Member not found');
         }
         if (!resolvedMemberId) {
@@ -130,10 +141,30 @@ export class AdminMembersBlacklistService {
             resolvedMemberId = await this.repository.findMemberByPhone(manager, validLibraryId, digits, banScope === 'BRANCH_SPECIFIC' ? branchId : null);
           }
         }
+        const actorRows = (await manager.query(
+          `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), ''), 'Administrator') AS display_name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+          [actorId],
+        )) as Array<{ display_name?: string }>;
+        const actorDisplayName = String(actorRows[0]?.display_name ?? '').trim() || 'Administrator';
+        let prevMemberSnapshot: Record<string, unknown> | null = null;
+        if (resolvedMemberId) {
+          const prevMemberRows = (await manager.query(
+            `SELECT status::text AS status, seat_id::text AS seat_id, locker_id::text AS locker_id FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+            [validLibraryId, resolvedMemberId],
+          )) as Array<{ status?: string | null; seat_id?: string | null; locker_id?: string | null }>;
+          if (prevMemberRows[0]) {
+            prevMemberSnapshot = {
+              memberId: resolvedMemberId,
+              status: prevMemberRows[0].status ?? null,
+              seatId: prevMemberRows[0].seat_id ?? null,
+              lockerId: prevMemberRows[0].locker_id ?? null,
+            };
+          }
+        }
         const created = await this.repository.createBlacklistEntry(manager, {
           libraryId: validLibraryId, memberId: resolvedMemberId, branchId,
           studentName: dto.studentName.trim(), phone: dto.phone.replace(/\s+/g, ''), reason: dto.reason.trim(),
-          category, banScope, banDuration, blacklistedBy: actorId,
+          category, banScope, banDuration, blacklistedBy: actorDisplayName,
           previousSeat: dto.previousSeat?.trim() ?? null, banValidUntil, incidentDate,
           incidentLocation: dto.incidentLocation?.trim() ?? null, firRefNo: dto.firRefNo?.trim() ?? null,
           revokedSeat: dto.revokedSeat ?? false, revokedLocker: dto.revokedLocker ?? false,
@@ -142,7 +173,7 @@ export class AdminMembersBlacklistService {
         });
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_BLACKLIST_EVENTS.CREATED, resourceId: created.id, requestId,
-          oldValue: null, newValue: { status: created.status, category: created.category, banScope: created.banScope, memberId: created.memberId },
+          oldValue: prevMemberSnapshot, newValue: { status: created.status, category: created.category, banScope: created.banScope, memberId: created.memberId, banValidUntil: created.banValidUntil, incidentDate: created.incidentDate },
           payload: { libraryId: validLibraryId, branchId: created.branchId, memberId: created.memberId, status: created.status, banScope: created.banScope },
         });
         return { success: true, message: ADMIN_MEMBERS_BLACKLIST_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
@@ -166,14 +197,20 @@ export class AdminMembersBlacklistService {
         const existing = await this.repository.findForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!existing) throw new AdminMembersBlacklistNotFoundException('Blacklist entry not found');
         if (existing.status === 'REVOKED') throw new AdminMembersBlacklistConflictException('Blacklist entry has already been revoked');
+        const pardonActorRows = (await manager.query(
+          `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), ''), 'Administrator') AS display_name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+          [actorId],
+        )) as Array<{ display_name?: string }>;
+        const pardonActorName = String(pardonActorRows[0]?.display_name ?? '').trim() || 'Administrator';
         const updated = await this.repository.revokeBlacklistEntry(manager, validLibraryId, validId, {
           pardonReason: dto?.pardonReason?.trim() || 'Administrative pardon',
-          pardonedBy: actorId,
+          pardonedBy: pardonActorName,
         }, validBranchId);
         if (!updated) throw new AdminMembersBlacklistConflictException('Blacklist entry could not be revoked');
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_BLACKLIST_EVENTS.REVOKED, resourceId: updated.id, requestId,
-          oldValue: { status: existing.status }, newValue: { status: updated.status, pardonReason: updated.pardonReason, pardonDate: updated.pardonDate },
+          oldValue: { status: existing.status, pardonReason: existing.pardon_reason ?? null, pardonedBy: existing.pardoned_by ?? null, pardonDate: existing.pardon_date ?? null, memberId: existing.member_id ?? null },
+          newValue: { status: updated.status, pardonReason: updated.pardonReason, pardonedBy: updated.pardonedBy, pardonDate: updated.pardonDate, memberId: updated.memberId },
           payload: { libraryId: validLibraryId, branchId: updated.branchId, memberId: updated.memberId, previousStatus: existing.status, status: updated.status },
         });
         return { success: true, message: ADMIN_MEMBERS_BLACKLIST_MESSAGES.REVOKED, data: updated, requestId, statusCode: HttpStatus.OK };

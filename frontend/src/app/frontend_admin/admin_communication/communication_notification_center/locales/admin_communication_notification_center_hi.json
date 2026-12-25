@@ -132,7 +132,7 @@
     "WHATSAPP_LOGS_DEMO_SUBTITLE": "केवल इंटरफ़ेस पूर्वावलोकन के लिए नमूना संदेश इतिहास।",
     "WHATSAPP_LOGS_LIVE_SUBTITLE": "स्वीकृत API अनुबंध मिलने तक लाइव डिलीवरी इतिहास उपलब्ध नहीं है।",
     "WHATSAPP_LOG_DETAILS_TITLE": "संदेश विवरण",
-    "WHATSAPP_LOG_DETAILS_DESCRIPTION": "चुने गए नमूना WhatsApp संदेश का विवरण। लाइव डिलीवरी लॉग जुड़े नहीं हैं।",
+    "WHATSAPP_LOG_DETAILS_DESCRIPTION": "चुने गए WhatsApp डिस्पैच लॉग रिकॉर्ड का विवरण।",
     "WHATSAPP_CLOSE_DETAILS_ARIA": "संदेश विवरण संवाद बंद करें",
     "WHATSAPP_TO": "प्राप्तकर्ता",
     "WHATSAPP_STUDENT": "छात्र",
@@ -167,7 +167,7 @@
     "WHATSAPP_STATUS_FAILED": "विफल",
     "WHATSAPP_STATUS_UNKNOWN": "अज्ञात स्थिति",
     "WHATSAPP_LOGS_EMPTY_DEMO": "वर्तमान फ़िल्टर से मेल खाने वाले कोई नमूना संदेश नहीं हैं।",
-    "WHATSAPP_LOGS_EMPTY_LIVE": "डिलीवरी लॉग इंटीग्रेशन जुड़ा नहीं है, इसलिए कोई लाइव संदेश उपलब्ध नहीं है।",
+    "WHATSAPP_LOGS_EMPTY_LIVE": "कोई WhatsApp डिलीवरी लॉग नहीं मिला।",
     "WHATSAPP_VIEW_ACTION": "संदेश देखें",
     "NOTICE_PAGE_TITLE": "सूचना बोर्ड",
     "NOTICE_PAGE_SUBTITLE": "छात्रों के लिए लाइब्रेरी की सूचनाएँ पोस्ट करें और प्रबंधित करें।",
@@ -268,7 +268,7 @@
     "NOTICE_DEMO_DELETED": "सूचना \"{title}\" इस स्थानीय पेज सत्र से हटाई गई।",
     "DEMO_AUTHOR": "डेमो सत्र",
     "COMPLAINT_DEMO_BANNER": "डेमो मोड: शिकायतें और स्थिति परिवर्तन इसी पेज पर रहेंगे। कोई बाहरी सूचना नहीं भेजी जाती।",
-    "COMPLAINT_DEMO_FORM_NOTICE": "यह शिकायत केवल स्थानीय पेज स्थिति में जोड़ी जाएगी; लाइव सेवा को नहीं भेजी जाएगी。",
+    "COMPLAINT_DEMO_FORM_NOTICE": "यह शिकायत केवल स्थानीय पेज स्थिति में जोड़ी जाएगी; लाइव सेवा को नहीं भेजी जाएगी।",
     "COMPLAINT_SUBMIT_DEMO": "डेमो में शिकायत जोड़ें",
     "COMPLAINT_DEMO_CREATED": "शिकायत \"{title}\" इस स्थानीय डेमो सत्र में जोड़ी गई।",
     "COMPLAINT_DEMO_STATUS_UPDATED": "शिकायत की स्थिति इस स्थानीय डेमो सत्र में अपडेट की गई।",
@@ -276,6 +276,8 @@
     "COMPLAINT_ANONYMOUS": "गुमनाम",
     "COMPLAINT_UNKNOWN_STUDENT": "विद्यार्थी निर्दिष्ट नहीं",
     "NOTIFICATION_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
-    "NOTIFICATION_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
+    "NOTIFICATION_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+    "PRIORITY_URGENT": "अत्यावश्यक",
+    "PRIORITY_LOW": "निम्न"
   }
 }

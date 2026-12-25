@@ -2,11 +2,10 @@
 
 import type { Notice } from '@/app/frontend_admin/admin_communication/communication_notices/types/AdminCommunicationNoticesComponentTypes';
 import type { DataGridCellParams, DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
-import { Building2, Edit2, Send, Trash2 } from 'lucide-react';
+import { Building2, Edit2, Eye, Pin, Send, Trash2 } from 'lucide-react';
 
 interface BuildNoticeColumnsParams {
   t: (key: string, values?: Record<string, string | number | Date>) => string;
-  isDemoMode: boolean;
   onEdit: (notice: Notice) => void;
   onBroadcast: (notice: Notice) => void;
   onDelete: (notice: Notice) => void;
@@ -14,7 +13,6 @@ interface BuildNoticeColumnsParams {
 
 export function buildAdminCommunicationNoticeColumns({
   t,
-  isDemoMode,
   onEdit,
   onBroadcast,
   onDelete,
@@ -27,12 +25,25 @@ export function buildAdminCommunicationNoticeColumns({
       sortable: true,
       cellRenderer: (p: DataGridCellParams<Notice>) => {
         const isEmerg = p.data.priority === 'EMERGENCY' || p.data.isEmergency;
+        const showReadCount = p.data.readCount != null && p.data.readCount > 0;
         return (
           <div className="flex items-center gap-1.5 flex-wrap mt-2">
+            {p.data.isPinned === true && (
+              <span data-testid={`admin_communication-notice-pinned-${p.data.id}`} className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold bg-info-bg text-primary-text border border-primary whitespace-nowrap">
+                <Pin size={12} aria-hidden="true" />
+                {t('NOTICE_PINNED_BADGE')}
+              </span>
+            )}
             <span className={`font-semibold ${isEmerg ? 'text-danger-text font-bold' : 'text-primary-text'}`}>{p.data.title}</span>
             {isEmerg && (
               <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-extrabold bg-danger-bg text-danger-text border border-danger motion-safe:animate-pulse">
-                🚨 EMERGENCY
+                EMERGENCY
+              </span>
+            )}
+            {showReadCount && (
+              <span data-testid={`admin_communication-notice-read-count-${p.data.id}`} className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-surface-highlight text-text-secondary border border-border whitespace-nowrap">
+                <Eye size={12} aria-hidden="true" />
+                {t('NOTICE_READ_COUNT_LABEL', { count: p.data.readCount! })}
               </span>
             )}
           </div>
@@ -57,9 +68,10 @@ export function buildAdminCommunicationNoticeColumns({
       width: 130,
       sortable: false,
       cellRenderer: (p: DataGridCellParams<Notice>) => {
-        const channels = p.data.channels ?? ['whatsapp', 'email'];
+        const channels = p.data.channels ?? [];
+        const hasExt = channels.includes('whatsapp') || channels.includes('email') || channels.includes('sms');
         return (
-          <div className="flex items-center gap-1 mt-2">
+          <div className="flex items-center gap-1 mt-2 flex-wrap">
             {channels.includes('whatsapp') && (
               <span className="rounded px-1.5 py-0.5 text-xs font-bold bg-success-bg text-success-text border border-success" title="WhatsApp Broadcast">
                 WA
@@ -75,8 +87,10 @@ export function buildAdminCommunicationNoticeColumns({
                 SMS
               </span>
             )}
-            {channels.length === 0 && (
-              <span className="text-xs text-text-secondary">Portal</span>
+            {(channels.includes('in_app') || channels.includes('push') || !hasExt) && (
+              <span className="rounded px-1.5 py-0.5 text-xs font-medium bg-surface-highlight text-text-secondary border border-border">
+                Portal
+              </span>
             )}
           </div>
         );

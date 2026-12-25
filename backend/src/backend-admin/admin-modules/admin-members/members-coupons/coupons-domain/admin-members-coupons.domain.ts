@@ -17,3 +17,12 @@ export interface AdminMembersCouponDomain {
   readonly status: string;
   readonly createdAt: string;
 }
+
+export interface AdminMembersCouponsKpisDomain {
+  readonly total: number;
+  readonly active: number;
+  readonly expired: number;
+  readonly disabled: number;
+  readonly exhausted: number;
+  readonly totalUsed: number;
+}

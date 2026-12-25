@@ -80,7 +80,9 @@ export class AdminAccountingFinancialReportsService {
       };
     } catch (err) {
       if (err instanceof HttpException) throw err;
-      if ((err as { code?: string })?.code === '22P02') {
+      const rec = err as { code?: unknown; driverError?: { code?: unknown } } | null;
+      const code = typeof rec?.code === 'string' ? rec.code : typeof rec?.driverError?.code === 'string' ? rec.driverError.code : undefined;
+      if (code === '22P02' || code === '22003' || code === '22007' || code === '22008') {
         throw new AdminAccountingFinancialReportsValidationException('Invalid identifier or date parameter');
       }
       throw new AdminAccountingFinancialReportsTransactionFailedException();

@@ -100,7 +100,7 @@ export default function AdminSecurityFailedLoginsPanel() {
           </p>
         </div>
         <div className="relative min-w-56 max-w-sm">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
             maxLength={100}
             type="text"
@@ -109,8 +109,8 @@ export default function AdminSecurityFailedLoginsPanel() {
               setSearchQuery(e.target.value);
               setPage(0);
             }}
-            placeholder="Search by account or IP..."
-            className="min-h-11 w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
+            placeholder={t('FAILED_SEARCH_PLACEHOLDER')}
+            className="min-h-11 w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
           />
         </div>
       </div>
@@ -125,12 +125,12 @@ export default function AdminSecurityFailedLoginsPanel() {
       )}
 
       {isLoading && failedLogins.length === 0 ? (
-        <div role="status" className="mt-4 p-6 text-center text-sm text-text-secondary">Loading failed login records...</div>
+        <div role="status" className="mt-4 p-6 text-center text-sm text-text-secondary">{t('FAILED_LOADING')}</div>
       ) : (
         <>
           <div className="mt-4 space-y-3 md:hidden">
             {paginatedLogins.length === 0 ? (
-              <p className="py-4 text-center text-sm text-text-secondary">No failed logins found.</p>
+              <p className="py-4 text-center text-sm text-text-secondary">{t('FAILED_EMPTY')}</p>
             ) : (
               paginatedLogins.map((event) => (
                 <article key={event.id} className="rounded-lg border border-border p-4">
@@ -146,7 +146,7 @@ export default function AdminSecurityFailedLoginsPanel() {
           </div>
 
           <div className="w-full mt-4 hidden overflow-x-auto md:block">
-            <table className="w-full min-w-155 text-left text-sm">
+            <table className="w-full min-w-[38.75rem] text-left text-sm">
               <thead>
                 <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
                   {renderSortableHeader('occurredAt', t('COLUMN_TIME'))}
@@ -159,7 +159,7 @@ export default function AdminSecurityFailedLoginsPanel() {
                 {paginatedLogins.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="p-6 text-center text-sm text-text-secondary">
-                      No failed logins matching search query.
+                      {t('FAILED_EMPTY_SEARCH')}
                     </td>
                   </tr>
                 ) : (
@@ -176,19 +176,19 @@ export default function AdminSecurityFailedLoginsPanel() {
                 )}
               </tbody>
             </table>
-            {sortedLogins.length > 0 && (
-              <AdminTablePagination
-                page={page}
-                pageSize={pageSize}
-                totalCount={sortedLogins.length}
-                onPageChange={setPage}
-                onPageSizeChange={(newSize: number) => {
-                  setPageSize(newSize);
-                  setPage(0);
-                }}
-              />
-            )}
           </div>
+          {sortedLogins.length > 0 && (
+            <AdminTablePagination
+              page={page}
+              pageSize={pageSize}
+              totalCount={sortedLogins.length}
+              onPageChange={setPage}
+              onPageSizeChange={(newSize: number) => {
+                setPageSize(newSize);
+                setPage(0);
+              }}
+            />
+          )}
         </>
       )}
     </section>

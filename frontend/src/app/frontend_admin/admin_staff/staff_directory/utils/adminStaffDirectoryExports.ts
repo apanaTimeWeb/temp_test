@@ -30,7 +30,7 @@ export function escapeStaffExcelCell(value: unknown): string {
 
 export function printManagerAppointmentLetter(creds: ManagerAppointmentCreds): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'width=800,height=650,noopener,noreferrer');
+  const printWindow = window.open('', '_blank', 'width=800,height=650');
   if (!printWindow) return;
   printWindow.opener = null;
   printWindow.document.open?.();
@@ -102,7 +102,7 @@ export function exportStaffDirectoryExcel(sortedManagers: readonly AdminStaffDir
 
 export function printStaffDirectoryRoster(sortedManagers: readonly AdminStaffDirectoryManager[]): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'width=900,height=700,noopener,noreferrer');
+  const printWindow = window.open('', '_blank', 'width=900,height=700');
   if (!printWindow) { window.print(); return; }
   printWindow.opener = null;
   const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });

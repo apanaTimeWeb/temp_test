@@ -8,10 +8,8 @@ import Suite0_AdminProfilePage from "@/app/frontend_admin/admin_settings/setting
 import { AdminProfileEditSchema as Suite0_AdminProfileEditSchema,AdminProfilePasswordSchema as Suite0_AdminProfilePasswordSchema,getAdminProfileValidationMessageKey as suite0_getAdminProfileValidationMessageKey } from "@/app/frontend_admin/admin_settings/settings_profile/schemas/AdminSettingsProfileSchema";
 import { AdminSettingsProfileHarness as Suite0_HarnessScenarioComponent } from "@/app/frontend_admin/admin_settings/settings_profile/tests/harness/AdminSettingsProfileHarness";
 import { AdminSettingsProfileScenarioLabel as Suite0_AdminSettingsProfileScenarioLabel,AdminSettingsProfileScenarios as Suite0_HarnessScenarioList } from "@/app/frontend_admin/admin_settings/settings_profile/tests/harness/bootstrap";
-import adminSecurityEn from '@/app/frontend_admin/admin_settings/settings_security/locales/admin_settings_security_en.json';
-import adminSecurityHi from '@/app/frontend_admin/admin_settings/settings_security/locales/admin_settings_security_hi.json';
-import adminShellEn from '@/app/frontend_admin/admin_navigation/navigation_shell/locales/admin_shell_en.json';
-import adminShellHi from '@/app/frontend_admin/admin_navigation/navigation_shell/locales/admin_shell_hi.json';
+import adminMergedEn from '@/lib/locales/admin_merged_en.json';
+import adminMergedHi from '@/lib/locales/admin_merged_hi.json';
 import { fetchAdminProfileLoginHistory, fetchAdminProfileSessions, updateAdminProfile } from "@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api";
 import { QueryClient as Suite0_QueryClient, QueryClientProvider as Suite0_QueryClientProvider } from '@tanstack/react-query';
 import * as Suite0_HarnessTestingLibrary from "@testing-library/react";
@@ -90,8 +88,8 @@ suite0_describe("Consolidated: AdminSettingsProfileRegressionSuite", () => {
         });
     });
     suite0_describe('Original suite: AdminSettingsProfileResponsivePanels.test.tsx', () => {
-        const enMessages = { ...suite0_adminProfileEn, ...adminShellEn, ...adminSecurityEn };
-        const hiMessages = { ...suite0_adminProfileHi, ...adminShellHi, ...adminSecurityHi };
+        const enMessages = { ...suite0_adminProfileEn, ADMIN_SHELL: adminMergedEn.ADMIN_SHELL, ADMIN_SECURITY: adminMergedEn.ADMIN_SECURITY };
+        const hiMessages = { ...suite0_adminProfileHi, ADMIN_SHELL: adminMergedHi.ADMIN_SHELL, ADMIN_SECURITY: adminMergedHi.ADMIN_SECURITY };
         function renderProfile(locale: 'en' | 'hi' = 'en') {
             const client = new Suite0_QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
             return suite0_render(<Suite0_QueryClientProvider client={client}><Suite0_NextIntlClientProvider locale={locale} messages={locale === 'en' ? enMessages : hiMessages}><Suite0_AdminProfilePage /></Suite0_NextIntlClientProvider></Suite0_QueryClientProvider>);
@@ -159,10 +157,11 @@ suite0_describe("Consolidated: AdminSettingsProfileRegressionSuite", () => {
                 suite0_expect(Suite0_AdminProfileEditSchema.safeParse({ ...base, phone: 'call me maybe' }).success).toBe(false);
                 suite0_expect(Suite0_AdminProfileEditSchema.safeParse({ ...base, phone: '1234567' }).success).toBe(false);
             });
-            suite0_it('requires matching password confirmation', () => {
-                const base = { currentPassword: 'old', newPassword: 'new', confirmPassword: 'other' };
+            suite0_it('requires matching password confirmation and strong password policy', () => {
+                const base = { currentPassword: 'old', newPassword: 'NewPassword1', confirmPassword: 'other' };
                 suite0_expect(Suite0_AdminProfilePasswordSchema.safeParse(base).success).toBe(false);
-                suite0_expect(Suite0_AdminProfilePasswordSchema.safeParse({ ...base, confirmPassword: 'new' }).success).toBe(true);
+                suite0_expect(Suite0_AdminProfilePasswordSchema.safeParse({ ...base, newPassword: 'weak', confirmPassword: 'weak' }).success).toBe(false);
+                suite0_expect(Suite0_AdminProfilePasswordSchema.safeParse({ ...base, confirmPassword: 'NewPassword1' }).success).toBe(true);
             });
         });
     });
@@ -194,7 +193,9 @@ suite0_describe('getAdminProfileValidationMessageKey', () => {
 
   suite0_it('distinguishes required password fields from confirmation mismatch', () => {
     suite0_expect(suite0_getAdminProfileValidationMessageKey('currentPassword', 'too_small')).toBe('ERROR_CURRENT_PASSWORD_REQUIRED');
-    suite0_expect(suite0_getAdminProfileValidationMessageKey('newPassword', 'too_small')).toBe('ERROR_NEW_PASSWORD_REQUIRED');
+    suite0_expect(suite0_getAdminProfileValidationMessageKey('newPassword', 'too_small')).toBe('ERROR_NEW_PASSWORD_TOO_SHORT');
+    suite0_expect(suite0_getAdminProfileValidationMessageKey('newPassword', 'invalid_string', 'New password must contain at least one uppercase letter.')).toBe('ERROR_NEW_PASSWORD_UPPERCASE');
+    suite0_expect(suite0_getAdminProfileValidationMessageKey('newPassword', 'invalid_string', 'New password must contain at least one number.')).toBe('ERROR_NEW_PASSWORD_NUMBER');
     suite0_expect(suite0_getAdminProfileValidationMessageKey('confirmPassword', 'too_small')).toBe('ERROR_CONFIRM_PASSWORD_REQUIRED');
     suite0_expect(suite0_getAdminProfileValidationMessageKey('confirmPassword', 'custom')).toBe('ERROR_PASSWORD_MISMATCH');
   });

@@ -7,13 +7,14 @@ import { ApiResponseError } from '@/lib/apiSchema';
 export type AdminSeatBackendStatus = 'FREE' | 'OCCUPIED' | 'EXPIRING' | 'MAINTENANCE' | 'BROKEN';
 
 function toApiError(
-  res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string },
+  res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string; validationErrors?: unknown },
   fallbackMessage: string,
 ): ApiResponseError {
   return new ApiResponseError(res.message || fallbackMessage, {
     errorCode: res.errorCode,
     statusCode: res.statusCode,
     requestId: res.requestId,
+    validationErrors: Array.isArray(res.validationErrors) ? res.validationErrors : undefined,
   });
 }
 
@@ -49,7 +50,7 @@ export async function fetchAdminSeats(branchId?: string): Promise<Array<Record<s
         : 1;
     totalPages = metaTotalPages;
     page += 1;
-  } while (page <= totalPages && page <= 20);
+  } while (page <= totalPages && page <= 100);
   return allRows;
 }
 
@@ -58,6 +59,8 @@ export async function createAdminSeat(
     branchId: string;
     seatCode: string;
     zoneLabel?: string;
+    floorLabel?: string;
+    shiftId?: string;
     status?: AdminSeatBackendStatus;
     maintenanceNote?: string;
   },
@@ -78,9 +81,11 @@ export async function updateAdminSeatStatus(
   seatId: string,
   body: {
     seatCode?: string;
-    zoneLabel?: string;
+    zoneLabel?: string | null;
+    floorLabel?: string | null;
+    shiftId?: string | null;
     status?: AdminSeatBackendStatus;
-    maintenanceNote?: string;
+    maintenanceNote?: string | null;
     lastMaintenanceDate?: string;
   },
   idempotencyKey: string,

@@ -10,9 +10,18 @@ export const ADMIN_FINANCE_SECURITY_DEPOSITS_EVENT_SCHEMA_VERSION = 1 as const;
 export const ADMIN_FINANCE_DEPOSIT_STATUSES = ['HELD', 'REFUNDED', 'FORFEITED'] as const;
 export const ADMIN_FINANCE_DEPOSIT_FINAL_STATUSES = ['REFUNDED', 'FORFEITED'] as const;
 export const ADMIN_FINANCE_DEPOSIT_FORMATS = ['json', 'rag'] as const;
+export const ADMIN_FINANCE_DEPOSIT_REFUND_MODES = ['CASH', 'UPI', 'BANK', 'BANK_TRANSFER'] as const;
+
+export const ADMIN_FINANCE_DEPOSIT_REFUND_LEDGER_ACCOUNT: Record<string, string> = {
+  CASH: 'CASH_RECEIPTS',
+  UPI: 'UPI_CLEARING',
+  BANK: 'BANK_SETTLEMENT',
+  BANK_TRANSFER: 'BANK_SETTLEMENT',
+};
 
 export const DEPOSIT_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const DEPOSIT_ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+export const DEPOSIT_ISO_CURRENCY_RE = /^[A-Z]{3}$/;
 
 export const ADMIN_FINANCE_SECURITY_DEPOSITS_EVENTS = {
   CREATED: 'FINANCE.SECURITY_DEPOSIT.CREATED',

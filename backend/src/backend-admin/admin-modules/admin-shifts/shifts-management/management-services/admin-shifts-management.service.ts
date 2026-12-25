@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -40,6 +40,7 @@ import type { AdminShiftsManagementActor } from '@/backend-admin/admin-modules/a
 
 @Injectable()
 export class AdminShiftsManagementService {
+  private readonly logger = new Logger(AdminShiftsManagementService.name);
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminShiftsManagementReadRepository,
@@ -68,10 +69,11 @@ export class AdminShiftsManagementService {
   private mapPgError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = extractShiftPgErrorCode(err);
-    if (code === '23505') throw new AdminShiftsManagementConflictException('A shift with this name already exists in the branch');
-    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') {
+    if (code === '23505') throw new AdminShiftsManagementConflictException('Shift unique constraint conflict in this branch');
+    if (code === '22001' || code === '22P02' || code === '22003' || code === '23503' || code === '23514') {
       throw new AdminShiftsManagementValidationException('Invalid database input or constraint violation');
     }
+    this.logger.error(`Shift operation failed (pgCode=${code ?? 'unknown'})`, err instanceof Error ? err.stack : undefined);
     throw new AdminShiftsManagementTransactionFailedException();
   }
 
@@ -178,7 +180,10 @@ export class AdminShiftsManagementService {
     const validShiftId = this.assertUuid(shiftId, 'shiftId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const dto = this.validateDto(AdminShiftsUpdateRequestDto, rawInput, 'Invalid shift update payload');
-    if (dto.name !== undefined && dto.name.trim().length === 0) throw new AdminShiftsManagementValidationException('Shift name must not be blank');
+    if (dto.name === undefined && dto.startTime === undefined && dto.endTime === undefined && dto.monthlyFeeMinor === undefined && dto.capacity === undefined && dto.status === undefined) {
+      throw new AdminShiftsManagementValidationException('At least one field must be provided for update');
+    }
+    if (dto.name !== undefined && dto.name.trim().length < 2) throw new AdminShiftsManagementValidationException('Shift name must be at least 2 characters');
     const requestId = randomUUID();
     try {
       return await this.assertDb().transaction(async (manager) => {
@@ -187,6 +192,14 @@ export class AdminShiftsManagementService {
         const nextStart = dto.startTime ?? existing.startTime;
         const nextEnd = dto.endTime ?? existing.endTime;
         if (nextStart === nextEnd) throw new AdminShiftsManagementValidationException('Shift startTime and endTime must differ');
+        if (dto.status === 'INACTIVE' && existing.status === 'ACTIVE') {
+          if (await this.readRepository.hasActiveMembers(manager, validLibraryId, validShiftId)) {
+            throw new AdminShiftsManagementConflictException('Cannot deactivate a shift with active assigned members');
+          }
+        }
+        if (dto.capacity !== undefined && existing.occupancy !== undefined && dto.capacity < existing.occupancy) {
+          throw new AdminShiftsManagementConflictException(`Cannot shrink shift capacity (${dto.capacity}) below active occupancy (${existing.occupancy})`);
+        }
         const updated = await this.writeRepository.updateShift(
           manager, validLibraryId, validShiftId,
           { name: dto.name?.trim(), startTime: dto.startTime, endTime: dto.endTime, monthlyFeeMinor: dto.monthlyFeeMinor, capacity: dto.capacity, status: dto.status },
@@ -196,8 +209,8 @@ export class AdminShiftsManagementService {
         await this.recordMutation(manager, {
           libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_SHIFTS_MANAGEMENT_EVENTS.UPDATED,
           resourceId: updated.id, requestId, reason: `Updated shift ${updated.name} (status=${updated.status}, capacity=${updated.capacity})`,
-          oldValue: { name: existing.name, startTime: existing.startTime, endTime: existing.endTime, capacity: existing.capacity, status: existing.status },
-          newValue: { name: updated.name, startTime: updated.startTime, endTime: updated.endTime, capacity: updated.capacity, status: updated.status },
+          oldValue: { name: existing.name, startTime: existing.startTime, endTime: existing.endTime, capacity: existing.capacity, status: existing.status, monthlyFeeMinor: existing.monthlyFeeMinor, currency: existing.currency },
+          newValue: { name: updated.name, startTime: updated.startTime, endTime: updated.endTime, capacity: updated.capacity, status: updated.status, monthlyFeeMinor: updated.monthlyFeeMinor, currency: updated.currency },
           payload: { libraryId: validLibraryId, branchId: updated.branchId, shiftId: updated.id, actorId: verifiedActor.actorId, requestId },
         });
         return { success: true, message: ADMIN_SHIFTS_MANAGEMENT_MESSAGES.UPDATED, data: updated, requestId, statusCode: HttpStatus.OK };

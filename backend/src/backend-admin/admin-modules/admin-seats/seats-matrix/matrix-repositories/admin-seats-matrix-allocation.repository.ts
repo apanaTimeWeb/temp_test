@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import { ADMIN_SEATS_MATRIX_DEFAULT_TIMEZONE } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
-import { AdminSeatsMatrixConflictException } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-exceptions/admin-seats-matrix.exceptions.js';
+import { AdminSeatsMatrixConflictException, AdminSeatsMatrixValidationException } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-exceptions/admin-seats-matrix.exceptions.js';
 import { checkMatrixSeatActiveMember } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
@@ -34,20 +34,22 @@ export async function allocateMatrixSeatRecord(
   if (!resolvedShiftId && input.shiftName?.trim()) {
     const shRows = (await manager.query(
       `SELECT id::text AS id FROM public.admin_shifts
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND LOWER(name) = LOWER($3) AND deleted_at IS NULL LIMIT 1`,
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND LOWER(name) = LOWER($3) AND active = true AND deleted_at IS NULL LIMIT 1`,
       [libraryId, seat.branch_id, input.shiftName.trim()],
     )) as Array<{ id: string }>;
-    resolvedShiftId = shRows[0]?.id ?? null;
+    if (!shRows[0]) throw new AdminSeatsMatrixValidationException(`Shift '${input.shiftName.trim()}' not found in this branch`);
+    resolvedShiftId = shRows[0].id;
   }
 
   let resolvedPlanId: string | null = input.planId ?? null;
   if (!resolvedPlanId && input.planName?.trim()) {
     const plRows = (await manager.query(
       `SELECT id::text AS id FROM public.admin_membership_plans
-        WHERE library_id = $1::uuid AND LOWER(name) = LOWER($2) AND deleted_at IS NULL LIMIT 1`,
+        WHERE library_id = $1::uuid AND LOWER(name) = LOWER($2) AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL LIMIT 1`,
       [libraryId, input.planName.trim()],
     )) as Array<{ id: string }>;
-    resolvedPlanId = plRows[0]?.id ?? null;
+    if (!plRows[0]) throw new AdminSeatsMatrixValidationException(`Plan '${input.planName.trim()}' not found or inactive`);
+    resolvedPlanId = plRows[0].id;
   }
 
   let resolvedLockerId: string | null = null;
@@ -68,20 +70,42 @@ export async function allocateMatrixSeatRecord(
   const tenantTodayExpr = `COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), $13::text))::date FROM public.libraries l WHERE l.id = $2::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE)`;
   const expiryExpr = `COALESCE($10::date, (${tenantTodayExpr} + 30))`;
 
-  let existingMemberId: string | null = null;
-  if (cleanCode || cleanPhone) {
+  let existingMember: { id: string; status: string; seat_id: string | null; locker_id: string | null } | null = null;
+  if (cleanCode) {
     const memRows = (await manager.query(
-      `SELECT id::text AS id FROM public.admin_members
+      `SELECT id::text AS id, status::text AS status, seat_id::text AS seat_id, locker_id::text AS locker_id
+         FROM public.admin_members
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
-          AND (($3::text IS NOT NULL AND UPPER(member_code) = UPPER($3)) OR ($4::text IS NOT NULL AND phone = $4))
-        ORDER BY created_at DESC, id DESC LIMIT 1`,
-      [libraryId, seat.branch_id, cleanCode, cleanPhone],
-    )) as Array<{ id: string }>;
-    existingMemberId = memRows[0]?.id ?? null;
+          AND UPPER(member_code) = UPPER($3)
+        ORDER BY created_at DESC, id DESC LIMIT 1 FOR UPDATE`,
+      [libraryId, seat.branch_id, cleanCode],
+    )) as Array<{ id: string; status: string; seat_id: string | null; locker_id: string | null }>;
+    existingMember = memRows[0] ?? null;
   }
 
-  let memberId = existingMemberId;
-  if (memberId) {
+  let memberId = existingMember?.id ?? null;
+  if (existingMember && memberId) {
+    const upperStatus = (existingMember.status ?? '').toUpperCase();
+    if (upperStatus === 'BLOCKED' || upperStatus === 'SUSPENDED' || upperStatus === 'BANNED') {
+      throw new AdminSeatsMatrixConflictException(`Member account is ${upperStatus} and cannot be allocated a seat`);
+    }
+    if (existingMember.seat_id && existingMember.seat_id !== seat.id) {
+      await manager.query(
+        `UPDATE public.admin_seats
+            SET status = CASE WHEN status IN ('MAINTENANCE'::public.admin_seats_status_enum, 'BROKEN'::public.admin_seats_status_enum) THEN status ELSE 'FREE'::public.admin_seats_status_enum END,
+                revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
+        [libraryId, seat.branch_id, existingMember.seat_id],
+      );
+    }
+    if (resolvedLockerId && existingMember.locker_id && existingMember.locker_id !== resolvedLockerId) {
+      await manager.query(
+        `UPDATE public.admin_lockers
+            SET status = 'FREE'::public.admin_lockers_status_enum, allotted_member_id = NULL, seat_number = NULL, updated_at = CURRENT_TIMESTAMP
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
+        [libraryId, seat.branch_id, existingMember.locker_id],
+      );
+    }
     await manager.query(
       `UPDATE public.admin_members
           SET name = $3, member_code = COALESCE($4, member_code), phone = COALESCE($5, phone),
@@ -97,6 +121,7 @@ export async function allocateMatrixSeatRecord(
       await quotaPolicy.assertCanCreate({ executor: manager, libraryId, resource: 'MEMBERS', delta: 1 });
     }
     memberId = randomUUID();
+    const generatedCode = (cleanCode ?? `SL-${seat.seat_code}-${memberId.slice(0, 6)}`).slice(0, 32);
     const generatedEmail = `member-${memberId.slice(0, 12)}@library.local`;
     await manager.query(
       `INSERT INTO public.admin_members (
@@ -105,12 +130,12 @@ export async function allocateMatrixSeatRecord(
        ) VALUES (
          $1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7,
          $8::uuid, $9::uuid, $12::uuid, $11::uuid,
-         'ACTIVE'::public.admin_members_status_enum, 'PAID'::public.admin_members_fee_status_enum,
+         'ACTIVE'::public.admin_members_status_enum, 'PENDING'::public.admin_members_fee_status_enum,
          ${tenantTodayExpr}, ${expiryExpr}
        )`,
       [
-        memberId, libraryId, seat.branch_id, cleanCode ?? `SL-${seat.seat_code}`,
-        input.studentName.trim(), generatedEmail, cleanPhone ?? '0000000000',
+        memberId, libraryId, seat.branch_id, generatedCode,
+        input.studentName.trim(), generatedEmail, cleanPhone ?? '',
         resolvedPlanId, resolvedShiftId, input.expiryDate?.trim() || null, resolvedLockerId, seat.id, ADMIN_SEATS_MATRIX_DEFAULT_TIMEZONE,
       ],
     );

@@ -9,11 +9,9 @@ import { CoreAuthorizationContextService } from '@/core/authorization/services/c
 import { MANAGER_SECURITY_EVENTS } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-constants/manager-settings-security.constants.js';
 import { extractSecurityReturningRows } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-mappers/manager-settings-security.mapper.js';
 import { recordSecurityAuditAndOutbox } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-repositories/manager-settings-security-audit.helper.js';
+import { syncActorMfaState } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-repositories/manager-settings-security-mfa.helper.js';
 import { readSecurityOverview } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-repositories/manager-settings-security-read.repository.js';
-import {
-  assertSecurityBranchBelongsToLibrary,
-  generateRandomBase32TotpSecret,
-} from '@/backend-manager/manager-modules/manager-settings/settings-security/security-services/manager-settings-security-guard.helper.js';
+import { assertSecurityBranchBelongsToLibrary } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-services/manager-settings-security-guard.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerSettingsSecurityOverviewDomain } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-domain/manager-settings-security.domain.js';
@@ -67,38 +65,22 @@ export class ManagerSettingsSecurityRepository {
         );
       } else {
         policyId = randomUUID();
-        await manager.query(
-          `INSERT INTO public.admin_security_policies (id, library_id, mfa_required, session_timeout_minutes, max_failed_attempts, ip_allowlist)
-           VALUES ($1::uuid, $2::uuid, $3, $4, 5, '[]'::jsonb)`,
-          [policyId, libraryId, requestedMfa ?? false, dto.sessionTimeoutMinutes ?? 60],
-        );
+        const upserted = extractSecurityReturningRows<{ id: string }>(await manager.query(
+          `INSERT INTO public.admin_security_policies (id, library_id, mfa_required, session_timeout_minutes, max_failed_attempts, ip_allowlist, revision)
+           VALUES ($1::uuid, $2::uuid, COALESCE($3::boolean, false), COALESCE($4::int, 60), 5, '[]'::jsonb, 0)
+           ON CONFLICT (library_id) WHERE deleted_at IS NULL DO UPDATE SET
+             mfa_required = COALESCE($3::boolean, admin_security_policies.mfa_required),
+             session_timeout_minutes = COALESCE($4::int, admin_security_policies.session_timeout_minutes),
+             revision = admin_security_policies.revision + 1, updated_at = NOW()
+           RETURNING id::text AS id`,
+          [policyId, libraryId, requestedMfa ?? null, dto.sessionTimeoutMinutes ?? null],
+        ));
+        policyId = upserted[0]?.id ?? policyId;
       }
     }
 
     if (actor.actorId && requestedMfa !== undefined) {
-      const existingMfa = (await manager.query(
-        `SELECT id FROM public.user_mfa_enrollments WHERE user_id = $1::uuid AND method = 'TOTP' AND deleted_at IS NULL ORDER BY created_at DESC, id DESC LIMIT 1 FOR UPDATE`,
-        [actor.actorId],
-      )) as Array<{ id: string }>;
-      const nextStatus = requestedMfa ? 'ACTIVE' : 'DISABLED';
-
-      if (existingMfa[0]) {
-        await manager.query(
-          `UPDATE public.user_mfa_enrollments
-              SET status = $2,
-                  enrolled_at = CASE WHEN $2 = 'ACTIVE' THEN COALESCE(enrolled_at, NOW()) ELSE enrolled_at END,
-                  last_verified_at = CASE WHEN $2 = 'ACTIVE' THEN NOW() ELSE last_verified_at END,
-                  updated_at = NOW()
-            WHERE id = $1::uuid`,
-          [existingMfa[0].id, nextStatus],
-        );
-      } else {
-        await manager.query(
-          `INSERT INTO public.user_mfa_enrollments (id, user_id, method, status, enrolled_at, last_verified_at, secret_ref)
-           VALUES ($1::uuid, $2::uuid, 'TOTP', $3, CASE WHEN $3 = 'ACTIVE' THEN NOW() ELSE NULL END, CASE WHEN $3 = 'ACTIVE' THEN NOW() ELSE NULL END, $4)`,
-          [randomUUID(), actor.actorId, nextStatus, generateRandomBase32TotpSecret()],
-        );
-      }
+      await syncActorMfaState(manager, actor.actorId, requestedMfa);
     }
 
     const aggId = policyId ?? randomUUID();

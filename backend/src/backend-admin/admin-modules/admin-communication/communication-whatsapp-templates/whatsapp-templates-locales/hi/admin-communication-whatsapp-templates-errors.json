@@ -1,8 +1,8 @@
 {
-  "ADMIN.WA_TPL.UNAUTHORIZED": "WhatsApp template badalne ke liye login zaroori hai.",
-  "ADMIN.WA_TPL.VALIDATION_FAILED": "Kripya WhatsApp template ki jaankari check karke dobara try karein.",
-  "ADMIN.WA_TPL.NOT_FOUND": "WhatsApp template nahi mila.",
-  "ADMIN.WA_TPL.CONFLICT": "Is template key ke saath WhatsApp template pehle se maujood hai.",
-  "ADMIN.WA_TPL.DATABASE_UNAVAILABLE": "WhatsApp templates service abhi uplabdh nahi hai.",
-  "ADMIN.WA_TPL.TRANSACTION_FAILED": "WhatsApp template request poori nahi ho saki. Kripya dobara try karein."
+  "ADMIN.WA_TPL.UNAUTHORIZED": "व्हाट्सऐप टेम्पलेट बदलने के लिए लॉगिन आवश्यक है।",
+  "ADMIN.WA_TPL.VALIDATION_FAILED": "कृपया व्हाट्सऐप टेम्पलेट की जानकारी जाँचकर पुनः प्रयास करें।",
+  "ADMIN.WA_TPL.NOT_FOUND": "व्हाट्सऐप टेम्पलेट नहीं मिला।",
+  "ADMIN.WA_TPL.CONFLICT": "इस टेम्पलेट कुंजी के साथ व्हाट्सऐप टेम्पलेट पहले से मौजूद है।",
+  "ADMIN.WA_TPL.DATABASE_UNAVAILABLE": "व्हाट्सऐप टेम्पलेट सेवा अस्थायी रूप से अनुपलब्ध है।",
+  "ADMIN.WA_TPL.TRANSACTION_FAILED": "व्हाट्सऐप टेम्पलेट अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
 }

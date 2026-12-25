@@ -12,13 +12,14 @@ export interface DailySettlementRecord {
   shiftName: string;
   managerId: string;
   managerName: string;
-  openingCash: number; // in paise
-  cashCollected: number; // in paise
-  upiCollected: number; // in paise
-  expensesPaid: number; // in paise
-  expectedClosingCash: number; // in paise
-  actualHandoverCash: number; // in paise
-  difference: number; // in paise (actual - expected)
+  currency?: string;
+  openingCash: number; // in minor units
+  cashCollected: number; // in minor units
+  upiCollected: number; // in minor units
+  expensesPaid: number; // in minor units
+  expectedClosingCash: number; // in minor units
+  actualHandoverCash: number; // in minor units
+  difference: number; // in minor units (actual - expected)
   bankDepositSlipUrl?: string | null;
   bankReferenceNumber?: string | null;
   managerNotes?: string | null;
@@ -32,13 +33,45 @@ export interface DailySettlementRecord {
   approvedBy?: string | null;
 }
 
+export interface DailySettlementCurrencyKpi {
+  currency: string;
+  totalSettlements: number;
+  pendingApprovalCount: number;
+  approvedCount: number;
+  discrepancyCount: number;
+  expectedCashToday: number;
+  clearedCashToday: number;
+  pendingHandoverAmount: number;
+  discrepancyShortageAmount: number;
+  discrepancySurplusAmount: number;
+}
+
+export interface DailySettlementKpiDateScope {
+  mode: 'today' | 'range';
+  startDate: string | null;
+  endDate: string | null;
+}
+
 export interface DailySettlementKpiSummary {
-  expectedCashToday: number; // in paise
-  clearedCashToday: number; // in paise
-  pendingHandoverAmount: number; // in paise
-  discrepancyShortageAmount: number; // in paise
+  expectedCashToday: number; // in minor units
+  clearedCashToday: number; // in minor units
+  pendingHandoverAmount: number; // in minor units
+  discrepancyShortageAmount: number; // in minor units
+  discrepancySurplusAmount?: number; // in minor units
   totalPendingCount: number;
   totalFlaggedCount: number;
+  currency?: string;
+  byCurrency?: DailySettlementCurrencyKpi[];
+  businessDate?: string;
+  timezone?: string;
+  dateScope?: DailySettlementKpiDateScope;
+}
+
+export interface DailySettlementKpiFilterParams {
+  branchId?: string;
+  startDate?: string;
+  endDate?: string;
+  search?: string;
 }
 
 export interface DailySettlementFilterParams {

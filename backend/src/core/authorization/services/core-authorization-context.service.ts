@@ -28,6 +28,7 @@ export interface AuthorizeRequestInput {
   readonly role: string;
   readonly libraryId?: string;
   readonly branchId?: string;
+  readonly allowSuspendedLibrary?: boolean;
 }
 
 export interface VerifiedAuthorizationContext {
@@ -113,6 +114,7 @@ export class CoreAuthorizationContextService {
     role: string;
     libraryId?: string;
     branchId?: string;
+    allowSuspendedLibrary?: boolean;
   }): Promise<CachedPermissionState> {
     const key = this.permissionCacheKey(input.actorId, input.role, input.libraryId, input.branchId);
     const cached = await this.cache.getJson<CachedPermissionState>(key);
@@ -127,6 +129,7 @@ export class CoreAuthorizationContextService {
       isPlatformRole,
       libraryId: input.libraryId,
       branchId: input.branchId,
+      allowSuspendedLibrary: input.allowSuspendedLibrary,
     });
 
     const state: CachedPermissionState = {
@@ -136,7 +139,9 @@ export class CoreAuthorizationContextService {
       permissions,
     };
 
-    await this.cache.setJson(key, state, PERMISSION_CACHE_TTL_SECONDS);
+    if (!input.allowSuspendedLibrary) {
+      await this.cache.setJson(key, state, PERMISSION_CACHE_TTL_SECONDS);
+    }
     return state;
   }
 
@@ -166,6 +171,7 @@ export class CoreAuthorizationContextService {
       role: normalizedRole,
       libraryId,
       branchId,
+      allowSuspendedLibrary: input.allowSuspendedLibrary,
     });
 
     return {

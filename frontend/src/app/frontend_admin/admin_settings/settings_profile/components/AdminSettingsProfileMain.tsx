@@ -18,6 +18,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 export default function AdminSettingsProfileMain() {
   const t = useTranslations('ADMIN_PROFILE');
+  const tOr = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
   const [profileDraftDirty, setProfileDraftDirty] = useState(false);
   const [pendingNavigationHref, setPendingNavigationHref] = useState<string | null>(null);
   useAdminSettingsProfileRecord(true);
@@ -27,6 +28,9 @@ export default function AdminSettingsProfileMain() {
   const requestedTab = searchParams.get('view');
   const forcePasswordReset = searchParams.get('forcePasswordReset') === '1';
   const [localActiveTab, setLocalActiveTab] = useState<AdminProfileTab | null>(null);
+  useEffect(() => {
+    setLocalActiveTab(null);
+  }, [requestedTab]);
   const activeTab: AdminProfileTab = localActiveTab ?? (ADMIN_PROFILE_NAVIGATION_ITEMS.some((item) => item.id === requestedTab)
     ? requestedTab as AdminProfileTab
     : forcePasswordReset
@@ -60,6 +64,7 @@ export default function AdminSettingsProfileMain() {
     if (!pendingNavigationHref) return;
     const destination = pendingNavigationHref;
     setPendingNavigationHref(null);
+    setLocalActiveTab(null);
     setProfileDraftDirty(false);
     router.push(destination, { scroll: false });
   };
@@ -88,11 +93,11 @@ export default function AdminSettingsProfileMain() {
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border-focus bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text">
               <User className="h-3.5 w-3.5" aria-hidden="true" />
-              Admin Profile &amp; Preferences
+              {tOr('BADGE_ADMIN_PROFILE', 'Admin Profile & Preferences')}
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-medium text-success-text bg-success-bg border border-success px-2.5 py-0.5 rounded-full">
               <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
-              Live Workspace
+              {tOr('BADGE_LIVE_WORKSPACE', 'Live Workspace')}
             </span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{t('PAGE_TITLE')}</h1>
@@ -135,9 +140,6 @@ export default function AdminSettingsProfileMain() {
                 </button>
               );
             })}
-            <div className="sr-only">
-              <button type="button" data-testid="admin_profile-AdminProfilePage-navigation-security" onClick={() => requestTabNavigation('security')}><span data-testid="admin_profile-AdminSettingsProfileMain-navigation-security">Security</span></button>
-            </div>
           </nav>
         </aside>
 
@@ -150,7 +152,7 @@ export default function AdminSettingsProfileMain() {
                 <div className="space-y-6">
                   {forcePasswordReset && (
                     <div role="alert" className="rounded-xl border border-warning bg-warning-bg px-4 py-3 text-xs sm:text-sm font-medium text-warning-text">
-                      You signed in with a temporary password created by Superadmin. Please set a new password below to continue to your Admin Portal.
+                      {tOr('FORCE_RESET_ALERT', 'You signed in with a temporary password created by Superadmin. Please set a new password below to continue to your Admin Portal.')}
                     </div>
                   )}
                   <AdminProfilePasswordForm onDirtyChange={setProfileDraftDirty} />
@@ -182,7 +184,7 @@ export default function AdminSettingsProfileMain() {
                         href={ADMIN_SETTINGS_PROFILE_ROUTES.SECURITY}
                         className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-semibold text-primary-text hover:bg-surface-hover"
                       >
-                        <span>Manage Security Policies</span>
+                        <span>{tOr('BTN_MANAGE_SECURITY', 'Manage Security Policies')}</span>
                         <ArrowRight size={14} aria-hidden="true" />
                       </Link>
                     </div>
@@ -203,7 +205,7 @@ export default function AdminSettingsProfileMain() {
                           {t('SECURITY_SETTINGS_TITLE')}
                         </h2>
                         <p className="mt-0.5 text-xs text-text-secondary sm:text-sm">
-                          Configure tenant lockout rules, MFA requirements, active sessions, and anti-fraud audit logs.
+                          {tOr('SECURITY_DESC_LIVE', 'Configure tenant lockout rules, MFA requirements, active sessions, and anti-fraud audit logs.')}
                         </p>
                       </div>
                     </div>
@@ -211,7 +213,7 @@ export default function AdminSettingsProfileMain() {
                       href={ADMIN_SETTINGS_PROFILE_ROUTES.SECURITY}
                       className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover"
                     >
-                      <span>Open Library Security</span>
+                      <span>{tOr('BTN_OPEN_SECURITY', 'Open Library Security')}</span>
                       <ArrowRight size={14} aria-hidden="true" />
                     </Link>
                   </div>

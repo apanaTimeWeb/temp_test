@@ -59,9 +59,10 @@ export function AdminFinanceSecurityDepositsFilterBar({
           {searchQuery ? (
             <button
               type="button"
-              aria-label={t('RESET_FILTERS')}
+              aria-label="Clear search"
+              title="Clear search"
               onClick={() => onSearchChange('')}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 rounded-r-xl text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               <X size={13} aria-hidden="true" />
             </button>

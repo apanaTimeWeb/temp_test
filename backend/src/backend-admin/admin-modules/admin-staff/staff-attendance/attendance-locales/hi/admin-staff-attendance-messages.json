@@ -1,10 +1,10 @@
 {
-  "ADMIN.STAFF_ATTENDANCE_LISTED": "Staff attendance records safaltapoorvak aa gaye.",
-  "ADMIN.STAFF_ATTENDANCE_RECORDED": "Staff attendance darj ho gayi.",
-  "ADMIN.STAFF_ATTENDANCE_REGULARIZED": "Staff attendance regularize ho gayi.",
-  "ADMIN.STAFF_ROSTER_LISTED": "Staff roster slots safaltapoorvak aa gaye.",
-  "ADMIN.STAFF_ROSTER_CREATED": "Staff roster slot ban gaya.",
-  "ADMIN.STAFF_LEAVES_LISTED": "Staff leave requests safaltapoorvak aa gayi.",
-  "ADMIN.STAFF_LEAVE_CREATED": "Staff leave request submit ho gayi.",
-  "ADMIN.STAFF_LEAVE_DECIDED": "Staff leave ka faisla save ho gaya."
+  "ADMIN.STAFF_ATTENDANCE_LISTED": "कर्मचारी उपस्थिति रिकॉर्ड सफलतापूर्वक प्राप्त हुए।",
+  "ADMIN.STAFF_ATTENDANCE_RECORDED": "कर्मचारी उपस्थिति सफलतापूर्वक दर्ज की गई।",
+  "ADMIN.STAFF_ATTENDANCE_REGULARIZED": "कर्मचारी उपस्थिति सफलतापूर्वक नियमित की गई।",
+  "ADMIN.STAFF_ROSTER_LISTED": "कर्मचारी रोस्टर स्लॉट सफलतापूर्वक प्राप्त हुए।",
+  "ADMIN.STAFF_ROSTER_CREATED": "कर्मचारी रोस्टर स्लॉट सफलतापूर्वक बनाया गया।",
+  "ADMIN.STAFF_LEAVES_LISTED": "कर्मचारी अवकाश अनुरोध सफलतापूर्वक प्राप्त हुए।",
+  "ADMIN.STAFF_LEAVE_CREATED": "कर्मचारी अवकाश अनुरोध सफलतापूर्वक जमा हुआ।",
+  "ADMIN.STAFF_LEAVE_DECIDED": "कर्मचारी अवकाश निर्णय सफलतापूर्वक सहेजा गया।"
 }

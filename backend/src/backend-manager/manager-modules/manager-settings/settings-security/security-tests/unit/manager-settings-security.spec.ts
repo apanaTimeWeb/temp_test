@@ -79,7 +79,7 @@ describe('ManagerSettingsSecurity behavioral unit suite', () => {
       query: async (sql: string) => {
         if (sql.includes('FROM public.branches')) return [{ id: BR_A }];
         if (sql.includes('FROM public.admin_security_policies')) return [{ mfaRequired: true, sessionTimeoutMinutes: 60, maxFailedAttempts: 5, ipAllowlist: [] }];
-        if (sql.includes('FROM public.user_mfa_enrollments')) return [];
+        if (sql.includes('LEFT JOIN public.user_mfa_enrollments')) return [];
         return [];
       },
     };
@@ -113,6 +113,7 @@ describe('ManagerSettingsSecurity behavioral unit suite', () => {
         if (sql.includes('FROM public.branches')) return [{ id: BR_A }];
         if (sql.includes('FROM public.admin_security_policies') && sql.includes('FOR UPDATE')) return [{ id: POL_ID, mfa_required: false, session_timeout_minutes: 60 }];
         if (sql.includes('UPDATE public.user_sessions')) return [{ id: SESS_ID }];
+        if (sql.includes('UPDATE public.users') && sql.includes('RETURNING id::text AS id')) return [{ id: USER_ID }];
         if (sql.includes('FROM public.users') && sql.includes('FOR UPDATE')) return [{ id: USER_ID, password_hash: hashScryptPassword('OldPass123') }];
         return [];
       },
@@ -145,5 +146,74 @@ describe('ManagerSettingsSecurity behavioral unit suite', () => {
     assert.equal(JSON.stringify(pwAudit.params).includes('NewPass456'), false);
     assert.equal(JSON.stringify(pwAudit.params).includes('OldPass123'), false);
     assert.equal(queries.some((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params.includes(MANAGER_SECURITY_EVENTS.PASSWORD_CHANGED)), true);
+  });
+
+  it('synchronizes public.users and public.user_mfa_enrollments on enable/disable and reconciles Admin-enrolled MFA reads', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const repo = new ManagerSettingsSecurityRepository();
+    let userExists = true;
+    const fakeEm = {
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        if (sql.includes('FROM public.branches')) return [{ id: BR_A }];
+        if (sql.includes('FROM public.admin_security_policies') && sql.includes('FOR UPDATE')) {
+          return [{ id: POL_ID, mfa_required: false, session_timeout_minutes: 60 }];
+        }
+        if (sql.includes('UPDATE public.users') && sql.includes('RETURNING id::text AS id')) {
+          return userExists ? [{ id: USER_ID }] : [];
+        }
+        if (sql.includes('LEFT JOIN public.user_mfa_enrollments')) {
+          return [{ status: 'ACTIVE', secret_ref: null, last_verified_at: '2026-01-10T00:00:00.000Z', mfa_enabled: true }];
+        }
+        return [];
+      },
+    };
+    const fakeDs = { isInitialized: true, manager: fakeEm, transaction: async (fn: (em: typeof fakeEm) => Promise<unknown>) => fn(fakeEm) };
+    const service = new ManagerSettingsSecurityService(fakeDs as never, repo);
+
+    // Enable: updates public.users first (no fake mfa_secret_encrypted) + upserts ACTIVE enrollment
+    await service.updateSecurityPolicy(LIB_ID, { branchId: BR_A, mfaRequired: true }, { actorId: USER_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
+    const enableUserQ = queries.find((q) => q.sql.includes('UPDATE public.users') && q.sql.includes('mfa_enabled = true'));
+    const enableEnrollQ = queries.find((q) => q.sql.includes('INSERT INTO public.user_mfa_enrollments') && q.params.includes('ACTIVE'));
+    assert.ok(enableUserQ);
+    assert.equal(enableUserQ.sql.includes('COALESCE(mfa_enrolled_at, clock_timestamp())'), true);
+    assert.equal(enableUserQ.sql.includes('revision = revision + 1'), true);
+    assert.equal(enableUserQ.sql.includes('mfa_secret_encrypted'), false);
+    assert.ok(enableEnrollQ);
+    assert.equal(enableEnrollQ.sql.includes('ON CONFLICT (user_id, method) DO UPDATE'), true);
+    assert.equal(enableEnrollQ.sql.includes("IN ('ACTIVE', 'VERIFIED', 'ENROLLED')"), true);
+    assert.equal(queries.indexOf(enableUserQ) < queries.indexOf(enableEnrollQ), true);
+
+    // Read: Admin-enrolled MFA (mfa_enabled=true, secret_ref=null) is visible without crashing
+    const adminRead = await service.getSecurityOverview(LIB_ID, BR_A, { actorBranchId: BR_A, actorId: USER_ID });
+    const readJoinQ = queries.find((q) => q.sql.includes('LEFT JOIN public.user_mfa_enrollments'));
+    assert.ok(readJoinQ);
+    assert.equal(readJoinQ.sql.includes('COALESCE(u.mfa_enabled, false)'), true);
+    assert.equal(readJoinQ.sql.includes("IN ('ACTIVE', 'VERIFIED', 'ENROLLED')"), true);
+    assert.equal(readJoinQ.sql.includes("IN ('RESET', 'DISABLED')"), true);
+    assert.equal(adminRead.data.twoFactor?.enabled, true);
+    assert.equal(adminRead.data.twoFactor?.secretKey, '');
+    assert.equal(adminRead.data.twoFactor?.qrPayload, '');
+    assert.equal(adminRead.data.mfaRequired, true);
+
+    // Disable: clears users.mfa_enabled/mfa_secret_encrypted/mfa_enrolled_at + bumps revision + upserts DISABLED with null secret_ref
+    queries.length = 0;
+    await service.updateSecurityPolicy(LIB_ID, { branchId: BR_A, mfaRequired: false }, { actorId: USER_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
+    const disableUserQ = queries.find((q) => q.sql.includes('UPDATE public.users') && q.sql.includes('mfa_enabled = false'));
+    const disableEnrollQ = queries.find((q) => q.sql.includes('INSERT INTO public.user_mfa_enrollments') && q.params.includes('DISABLED'));
+    assert.ok(disableUserQ);
+    assert.equal(disableUserQ.sql.includes('mfa_secret_encrypted = NULL'), true);
+    assert.equal(disableUserQ.sql.includes('mfa_enrolled_at = NULL'), true);
+    assert.equal(disableUserQ.sql.includes('revision = revision + 1'), true);
+    assert.equal(disableUserQ.sql.includes('updated_at = CURRENT_TIMESTAMP'), true);
+    assert.equal(disableUserQ.sql.includes('WHERE id = $1::uuid AND deleted_at IS NULL'), true);
+    assert.ok(disableEnrollQ);
+    assert.equal(disableEnrollQ.params[3], null);
+
+    // Missing user row: skips orphaned user_mfa_enrollments write
+    queries.length = 0;
+    userExists = false;
+    await service.updateSecurityPolicy(LIB_ID, { branchId: BR_A, mfaRequired: true }, { actorId: USER_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
+    assert.equal(queries.some((q) => q.sql.includes('INSERT INTO public.user_mfa_enrollments')), false);
   });
 });

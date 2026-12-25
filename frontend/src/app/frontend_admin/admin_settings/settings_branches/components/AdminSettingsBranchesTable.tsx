@@ -27,15 +27,20 @@ export function AdminSettingsBranchesTable({
   onToggleStatus,
 }: AdminSettingsBranchesTableProps) {
   const t = useTranslations('ADMIN_BRANCHES');
+  const tOr = (key: string, fallback: string, values?: Record<string, string>) =>
+    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
   const renderSortableHeader = (field: AdminBranchSortField, label: string) => {
     const isActive = sortField === field;
+    const sortAria = isActive && sortDirection === 'asc'
+      ? tOr('SORT_DESC_ARIA', `${label}, sort descending`, { label })
+      : tOr('SORT_ASC_ARIA', `${label}, sort ascending`, { label });
     return (
       <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className="px-4 py-3 whitespace-nowrap text-left">
         <button
           type="button"
           onClick={() => onToggleSort(field)}
           className="group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
-          aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
+          aria-label={sortAria}
         >
           <span>{label}</span>
           {isActive ? (
@@ -103,7 +108,7 @@ export function AdminSettingsBranchesTable({
                       <Phone size={12} className="text-text-secondary shrink-0" aria-hidden="true" />
                       {branch.phone}
                     </span>
-                    {branch.totalCapacity ? (
+                    {branch.totalCapacity !== undefined && branch.totalCapacity !== null ? (
                       <div>
                         <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-border-focus">
                           <Users size={11} aria-hidden="true" /> {branch.totalCapacity} {t('SEATS_SUFFIX')}

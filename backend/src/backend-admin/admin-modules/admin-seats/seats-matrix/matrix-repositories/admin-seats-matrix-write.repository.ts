@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import { ADMIN_SEATS_MATRIX_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
-import { AdminSeatsMatrixQueryFailedException } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-exceptions/admin-seats-matrix.exceptions.js';
+import { AdminSeatsMatrixConflictException, AdminSeatsMatrixQueryFailedException, AdminSeatsMatrixValidationException } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-exceptions/admin-seats-matrix.exceptions.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -32,19 +32,24 @@ export async function vacateMatrixSeatRecord(manager: EntityManager, libraryId: 
   const seatRows = extractReturningRows(
     await manager.query(
       `UPDATE public.admin_seats
-          SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+          SET status = CASE
+                WHEN status IN ('MAINTENANCE'::public.admin_seats_status_enum, 'BROKEN'::public.admin_seats_status_enum) THEN status
+                ELSE 'FREE'::public.admin_seats_status_enum
+              END,
+              revision = revision + 1, updated_at = CURRENT_TIMESTAMP
         WHERE library_id = $1::uuid AND id = $2::uuid
           AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
-        RETURNING id::text AS id`,
+        RETURNING id::text AS id, branch_id::text AS branch_id`,
       [libraryId, seatId, branchId ?? null],
     ),
-  ) as Array<{ id: string }>;
+  ) as Array<{ id: string; branch_id: string }>;
   if (!seatRows[0]) return false;
 
   await manager.query(
     `UPDATE public.admin_members SET seat_id = NULL, updated_at = CURRENT_TIMESTAMP
-      WHERE library_id = $1::uuid AND seat_id = $2::uuid AND deleted_at IS NULL`,
-    [libraryId, seatId],
+      WHERE library_id = $1::uuid AND branch_id = $3::uuid AND seat_id = $2::uuid
+        AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL`,
+    [libraryId, seatId, seatRows[0].branch_id],
   );
   return true;
 }
@@ -62,28 +67,27 @@ export async function updateMatrixSeatShiftRecord(
   if (!resolvedShiftId) {
     const shRows = (await manager.query(
       `SELECT id::text AS id, name FROM public.admin_shifts
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND LOWER(name) = LOWER($3) AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND LOWER(name) = LOWER($3) AND active = true AND deleted_at IS NULL
         LIMIT 1`,
       [libraryId, seatBranchId, resolvedShiftName],
     )) as Array<{ id: string; name: string }>;
-    if (shRows[0]) {
-      resolvedShiftId = shRows[0].id;
-      resolvedShiftName = shRows[0].name;
+    if (!shRows[0]) {
+      throw new AdminSeatsMatrixValidationException(`Shift '${resolvedShiftName}' not found in this branch`);
     }
+    resolvedShiftId = shRows[0].id;
+    resolvedShiftName = shRows[0].name;
   }
-  if (resolvedShiftId) {
-    await manager.query(
-      `UPDATE public.admin_seats SET shift_id = $3::uuid, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, seatId, resolvedShiftId],
-    );
-    await manager.query(
-      `UPDATE public.admin_members SET shift_id = $3::uuid, updated_at = CURRENT_TIMESTAMP
-        WHERE library_id = $1::uuid AND seat_id = $2::uuid
-          AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL`,
-      [libraryId, seatId, resolvedShiftId],
-    );
-  }
+  await manager.query(
+    `UPDATE public.admin_seats SET shift_id = $3::uuid, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+    [libraryId, seatId, resolvedShiftId],
+  );
+  await manager.query(
+    `UPDATE public.admin_members SET shift_id = $3::uuid, updated_at = CURRENT_TIMESTAMP
+      WHERE library_id = $1::uuid AND branch_id = $4::uuid AND seat_id = $2::uuid
+        AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL`,
+    [libraryId, seatId, resolvedShiftId, seatBranchId],
+  );
   return { id: seatId, shiftId: resolvedShiftId, shiftName: resolvedShiftName };
 }
 

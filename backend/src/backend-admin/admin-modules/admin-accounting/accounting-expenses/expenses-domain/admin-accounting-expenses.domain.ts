@@ -33,3 +33,37 @@ export interface AdminAccountingExpenseDomain {
   readonly notes: string | null;
   readonly createdAt: string;
 }
+
+export interface AdminAccountingExpenseCurrencyKpi {
+  readonly currency: string;
+  readonly totalCount: number;
+  readonly pendingCount: number;
+  readonly approvedCount: number;
+  readonly rejectedCount: number;
+  readonly categoryCount: number;
+  readonly approvedTotalMinor: string;
+  readonly pendingTotalMinor: string;
+  readonly rejectedTotalMinor: string;
+  readonly activeTotalMinor: string;
+}
+
+export interface AdminAccountingExpensesKpisDomain {
+  readonly totalCount: number;
+  readonly pendingCount: number;
+  readonly approvedCount: number;
+  readonly rejectedCount: number;
+  readonly categoryCount: number;
+  readonly approvedTotalMinor: string;
+  readonly pendingTotalMinor: string;
+  readonly rejectedTotalMinor: string;
+  readonly activeTotalMinor: string;
+  readonly currency: string;
+  readonly byCurrency: AdminAccountingExpenseCurrencyKpi[];
+  readonly businessDate?: string;
+  readonly timezone: string;
+  readonly dateScope: {
+    readonly mode: 'all' | 'range';
+    readonly startDate: string | null;
+    readonly endDate: string | null;
+  };
+}

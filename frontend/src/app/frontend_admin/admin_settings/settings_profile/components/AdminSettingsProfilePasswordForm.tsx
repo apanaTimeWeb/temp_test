@@ -12,18 +12,20 @@ import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect,useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { toast } from '@/lib/toast';
 
 /** Submits password change to the authenticated Admin Portal password endpoint. */
 export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSettingsProfileFormProps) {
   const t = useTranslations('ADMIN_PROFILE');
+  const tOr = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
   const router = useRouter();
   const searchParams = useSearchParams();
   const forcePasswordReset = searchParams.get('forcePasswordReset') === '1';
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting, isDirty } } = useForm<AdminProfilePasswordFormValues>({
+  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting, isDirty } } = useForm<AdminProfilePasswordFormValues>({
     resolver: zodResolver(AdminProfilePasswordSchema),
     mode: 'onBlur',
     defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
@@ -36,13 +38,24 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
       await changePassword(values);
       reset({ currentPassword: '', newPassword: '', confirmPassword: '' });
       onDirtyChange(false);
-      toast.success('Password updated successfully!', {
+      toast.success(tOr('TOAST_PASSWORD_SAVED', 'Password updated successfully!'), {
         id: 'admin_settings-settings_profile-components-AdminSettingsProfilePasswordForm-toast-21-1',
       });
       if (forcePasswordReset) {
         router.replace(ADMIN_SETTINGS_PROFILE_ROUTES.DASHBOARD);
       }
     } catch (err) {
+      if (err instanceof ApiResponseError && Array.isArray(err.validationErrors)) {
+        const fieldMap: Record<string, keyof AdminProfilePasswordFormValues> = {
+          currentPassword: 'currentPassword',
+          newPassword: 'newPassword',
+          confirmPassword: 'confirmPassword',
+        };
+        for (const item of err.validationErrors) {
+          const target = fieldMap[item.field];
+          if (target) setError(target, { type: 'server', message: item.message });
+        }
+      }
       toast.error(
         resolveAdminSettingsProfileErrorMessage(err, {
           network: t('ERROR_NETWORK'),
@@ -76,7 +89,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
         </div>
         <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-border bg-surface-highlight px-3 py-1 text-xs font-semibold text-text-secondary sm:self-auto">
           <ShieldCheck size={14} className="text-primary-text" aria-hidden="true" />
-          End-to-End Encrypted
+          {tOr('BADGE_ENCRYPTED', 'End-to-End Encrypted')}
         </span>
       </div>
 
@@ -100,7 +113,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
                   ? 'border-danger ring-1 ring-danger'
                   : 'border-border hover:border-border-focus focus:border-primary'
               }`}
-              placeholder="Enter existing account password"
+              placeholder={tOr('PLACEHOLDER_CURRENT_PASSWORD', 'Enter existing account password')}
               {...register('currentPassword')}
               aria-invalid={Boolean(errors.currentPassword)}
               aria-describedby={errors.currentPassword ? 'admin-profile-current-password-error' : undefined}
@@ -143,7 +156,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
                     ? 'border-danger ring-1 ring-danger'
                     : 'border-border hover:border-border-focus focus:border-primary'
                 }`}
-                placeholder="Choose new strong password"
+                placeholder={tOr('PLACEHOLDER_NEW_PASSWORD', 'Choose new strong password')}
                 {...register('newPassword')}
                 aria-invalid={Boolean(errors.newPassword)}
                 aria-describedby={errors.newPassword ? 'admin-profile-new-password-error' : undefined}
@@ -160,7 +173,9 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
             </div>
             {errors.newPassword && (
               <p id="admin-profile-new-password-error" className="flex items-center gap-1 text-xs font-medium text-danger-text" role="alert">
-                {t(getAdminProfileValidationMessageKey('newPassword', errors.newPassword.type))}
+                {errors.newPassword.type === 'server' && errors.newPassword.message
+                  ? errors.newPassword.message
+                  : t(getAdminProfileValidationMessageKey('newPassword', errors.newPassword.type, errors.newPassword.message))}
               </p>
             )}
           </div>
@@ -184,7 +199,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
                     ? 'border-danger ring-1 ring-danger'
                     : 'border-border hover:border-border-focus focus:border-primary'
                 }`}
-                placeholder="Re-enter new password"
+                placeholder={tOr('PLACEHOLDER_CONFIRM_PASSWORD', 'Re-enter new password')}
                 {...register('confirmPassword')}
                 aria-invalid={Boolean(errors.confirmPassword)}
                 aria-describedby={errors.confirmPassword ? 'admin-profile-confirm-password-error' : undefined}
@@ -209,23 +224,23 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
 
         {/* Security Guidelines Box */}
         <div className="rounded-xl border border-border bg-surface-highlight p-4">
-          <p className="text-xs font-semibold text-text-primary">Password Security Recommendations:</p>
+          <p className="text-xs font-semibold text-text-primary">{tOr('PASSWORD_REQS_TITLE', 'Password Security Requirements:')}</p>
           <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-text-secondary">
             <li className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              Minimum 8 characters in length
+              {tOr('PASSWORD_REQ_LENGTH', 'Minimum 8 characters (max 128)')}
             </li>
             <li className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              Must contain both letters and numbers
+              {tOr('PASSWORD_REQ_UPPER', 'At least one uppercase letter (A-Z)')}
             </li>
             <li className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              Include at least one special character
+              {tOr('PASSWORD_REQ_NUMBER', 'At least one number (0-9)')}
             </li>
             <li className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              Cannot match previous passwords
+              {tOr('PASSWORD_REQ_SPECIAL', 'Special character recommended')}
             </li>
           </ul>
         </div>
@@ -233,7 +248,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
         {/* Action Controls Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
           <p className="text-xs text-text-secondary">
-            Ensure you store your password in a secure password manager.
+            {tOr('PASSWORD_FOOTER_NOTE', 'Ensure you store your password in a secure password manager.')}
           </p>
           <div className="flex items-center gap-3">
             {isDirty && (
@@ -242,7 +257,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
                 onClick={() => reset()}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors"
               >
-                Clear Fields
+                {tOr('BTN_CLEAR_FIELDS', 'Clear Fields')}
               </button>
             )}
             <button
@@ -252,7 +267,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
               disabled={isSubmitting}
             >
               <CheckCircle2 size={16} strokeWidth={2.2} />
-              <span>{isSubmitting ? 'Updating Password...' : 'Update Password'}</span>
+              <span>{isSubmitting ? tOr('BTN_UPDATING_PASSWORD', 'Updating Password...') : tOr('BTN_UPDATE_PASSWORD', 'Update Password')}</span>
             </button>
           </div>
         </div>

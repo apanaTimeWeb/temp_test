@@ -40,7 +40,7 @@ export class AdminSettingsSecurityQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
   @ApiOperation({ summary: 'Get tenant security policy' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsSecurityPolicyResponseDto })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid libraryId UUID' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
@@ -60,75 +60,85 @@ export class AdminSettingsSecurityQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
   @ApiOperation({ summary: 'List fraud alerts and critical audit events' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'Fraud alerts listed successfully' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid tenant or pagination parameters' })
-  listFraudAlerts(
+  async listFraudAlerts(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query() query?: AdminSettingsSecurityListQueryDto,
-  ): Promise<ApiSuccess<AdminSettingsSecurityFraudAlertDomain[]>> {
+  ): Promise<ApiSuccess<AdminSettingsSecurityFraudAlertDomain[]> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query?.branchId);
-    return this.service.listFraudAlerts(libraryId, authorizedBranchId, query);
+    const res = await this.service.listFraudAlerts(libraryId, authorizedBranchId, query);
+    return query?.format === 'rag' ? mapAdminSettingsSecurityListToRag(res) : res;
   }
 
   @Get('sessions')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
   @ApiOperation({ summary: 'List active staff/admin sessions scoped to tenant' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'Active sessions listed successfully' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid tenant or pagination parameters' })
-  listSessions(
+  async listSessions(
     @AdminTenantId() libraryId?: string,
     @Req() req?: { user?: { sessionId?: unknown; sid?: unknown } },
     @Query() query?: AdminSettingsSecurityListQueryDto,
-  ): Promise<ApiSuccess<AdminSettingsSecuritySessionDomain[]>> {
+  ): Promise<ApiSuccess<AdminSettingsSecuritySessionDomain[]> | unknown> {
     const rawSid = req?.user?.sessionId ?? req?.user?.sid;
     const currentSessionId = typeof rawSid === 'string' ? rawSid : undefined;
-    return this.service.listSessions(libraryId, currentSessionId, query);
+    const res = await this.service.listSessions(libraryId, currentSessionId, query);
+    return query?.format === 'rag' ? mapAdminSettingsSecurityListToRag(res) : res;
   }
 
   @Get('failed-logins')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
   @ApiOperation({ summary: 'List failed login attempts scoped to tenant' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'Failed login attempts listed successfully' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid tenant or pagination parameters' })
-  listFailedLogins(
+  async listFailedLogins(
     @AdminTenantId() libraryId?: string,
     @Query() query?: AdminSettingsSecurityListQueryDto,
-  ): Promise<ApiSuccess<AdminSettingsSecurityFailedLoginDomain[]>> {
-    return this.service.listFailedLogins(libraryId, query);
+  ): Promise<ApiSuccess<AdminSettingsSecurityFailedLoginDomain[]> | unknown> {
+    const res = await this.service.listFailedLogins(libraryId, query);
+    return query?.format === 'rag' ? mapAdminSettingsSecurityListToRag(res) : res;
   }
 
   @Get('users')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
   @ApiOperation({ summary: 'List tenant staff accounts with lock status' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'Managed tenant users listed successfully' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid tenant or pagination parameters' })
-  listManagedUsers(
+  async listManagedUsers(
     @AdminTenantId() libraryId?: string,
     @Query() query?: AdminSettingsSecurityListQueryDto,
-  ): Promise<ApiSuccess<AdminSettingsSecurityManagedUserDomain[]>> {
-    return this.service.listManagedUsers(libraryId, query);
+  ): Promise<ApiSuccess<AdminSettingsSecurityManagedUserDomain[]> | unknown> {
+    const res = await this.service.listManagedUsers(libraryId, query);
+    return query?.format === 'rag' ? mapAdminSettingsSecurityListToRag(res) : res;
   }
 
   @Get('events')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
   @ApiOperation({ summary: 'List security audit events for tenant' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'Security events listed successfully' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid tenant or filter parameters' })
-  listEvents(
+  async listEvents(
     @AdminTenantId() libraryId?: string,
     @Query() query?: AdminSettingsSecurityEventsQueryDto,
-  ): Promise<ApiSuccess<AdminSettingsSecurityEventDomain[]>> {
-    return this.service.listEvents(libraryId, query);
+  ): Promise<ApiSuccess<AdminSettingsSecurityEventDomain[]> | unknown> {
+    const res = await this.service.listEvents(libraryId, query);
+    return query?.format === 'rag' ? mapAdminSettingsSecurityListToRag(res) : res;
   }
 }

@@ -208,8 +208,8 @@ export function AdminNavigationSidebar({
               </span>
               <div className="flex flex-col min-w-0 justify-center">
                 <span className="admin-sidebar-brand-name flex items-center leading-none">
-                  <span className="text-text-primary font-extrabold tracking-tight">Library</span>
-                  <span className="text-primary-text font-black ml-0.5">OS</span>
+                  <span className="text-text-primary font-extrabold tracking-tight">{t('BRAND_PREFIX')}</span>
+                  <span className="text-primary-text font-black ml-0.5">{t('BRAND_SUFFIX')}</span>
                 </span>
                 <span className="text-xs font-bold uppercase tracking-normal text-primary-text leading-none mt-1 truncate">
                   {t('ADMINISTRATOR') ?? 'Admin'}

@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -36,12 +36,15 @@ import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminMembersPlanDomain,
+  AdminMembersPlansKpisDomain,
   AdminMembersPricingRulesDomain,
 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
 import type { AdminPlanActorContext } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-types/admin-members-plans.types.js';
 
 @Injectable()
 export class AdminMembersPlansService {
+  private readonly logger = new Logger(AdminMembersPlansService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminMembersPlansRepository,
@@ -85,12 +88,22 @@ export class AdminMembersPlansService {
     }
   }
 
-  private mapPgError(err: unknown): never {
+  private mapPgError(err: unknown, context: 'plan' | 'pricing_rules' | 'read' = 'plan'): never {
     if (err instanceof HttpException) throw err;
-    const rec = (err && typeof err === 'object' ? err : {}) as { code?: unknown; driverError?: { code?: unknown } };
+    const rec = (err && typeof err === 'object' ? err : {}) as { code?: unknown; constraint?: unknown; name?: unknown; driverError?: { code?: unknown; constraint?: unknown } };
     const code = typeof rec.code === 'string' ? rec.code : typeof rec.driverError?.code === 'string' ? rec.driverError.code : '';
-    if (code === '23505') throw new AdminMembersPlansConflictException('Membership plan with this name already exists');
+    const constraint = typeof rec.constraint === 'string' ? rec.constraint : typeof rec.driverError?.constraint === 'string' ? rec.driverError.constraint : '';
+    if (code === '23505') {
+      const msg = context === 'pricing_rules' || constraint.includes('pricing_rules')
+        ? 'Pricing rules already exist for this library'
+        : context === 'plan' || constraint.includes('membership_plans')
+          ? 'Membership plan with this name already exists'
+          : 'A duplicate membership plan record already exists';
+      throw new AdminMembersPlansConflictException(msg);
+    }
     if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminMembersPlansValidationException('Invalid plan data reference or constraint');
+    const errName = typeof rec.name === 'string' ? rec.name : 'UnknownError';
+    this.logger.error(`Unexpected members-plans DB error (context=${context}, code=${code || 'NONE'}, name=${errName})`);
     throw new AdminMembersPlansTransactionFailedException();
   }
 
@@ -102,16 +115,34 @@ export class AdminMembersPlansService {
     await this.repository.writeOutboxEvent(manager, { eventType: p.eventType, aggregateId: p.resourceId, payload: p.payload });
   }
 
+  /** Returns tenant-scoped plan KPI counts (optional branchId scopes active subscribers). */
+  async getKpis(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminMembersPlansKpisDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    try {
+      const data = await this.repository.getKpis(this.assertDb().manager, validLibraryId, validBranchId);
+      return { success: true, message: ADMIN_MEMBERS_PLANS_MESSAGES.KPIS_RETRIEVED, data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) { this.mapPgError(err, 'read'); }
+  }
+
   /** Lists tenant-scoped membership plans with escaped search and subscriber counts. */
   async listPlans(libraryId?: string, status?: string, page?: number, limit?: number, search?: string): Promise<ApiSuccess<AdminMembersPlanDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
+    let safePage = 1;
+    let safeLimit = 100;
+    try {
+      const parsed = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
+      safePage = parsed.page;
+      safeLimit = parsed.limit;
+    } catch {
+      throw new AdminMembersPlansValidationException('Invalid pagination parameters', [{ field: 'page', message: 'page (1-100000) and limit (1-100) must be positive integers' }]);
+    }
     const ds = this.assertDb();
     try {
       const { items, total } = await this.repository.listByLibraryId(ds.manager, { libraryId: validLibraryId, status: status?.trim().toUpperCase() || undefined, page: safePage, limit: safeLimit, search: search?.trim() || undefined });
       return { success: true, message: ADMIN_MEMBERS_PLANS_MESSAGES.LISTED, data: items, meta: buildPaginationMeta(total, safePage, safeLimit), requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      this.mapPgError(err);
+      this.mapPgError(err, 'read');
     }
   }
 
@@ -191,6 +222,9 @@ export class AdminMembersPlansService {
       return await ds.transaction(async (manager) => {
         const existing = await this.repository.findForUpdate(manager, validLibraryId, validPlanId);
         if (!existing) throw new AdminMembersPlansNotFoundException('Membership plan not found');
+        if (await this.repository.hasActiveSubscribers(manager, validLibraryId, validPlanId)) {
+          throw new AdminMembersPlansConflictException('Cannot delete a plan with active subscribers; deactivate it instead');
+        }
         const deleted = await this.repository.softDeletePlan(manager, validLibraryId, validPlanId);
         if (!deleted) throw new AdminMembersPlansNotFoundException('Membership plan not found');
         await this.emitAuditAndOutbox(manager, {
@@ -236,14 +270,30 @@ export class AdminMembersPlansService {
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_PLANS_EVENTS.PRICING_RULES_UPDATED,
           resourceType: 'admin_library_pricing_rules', resourceId: saved.id, requestId,
-          oldValue: previous ? { shiftCount: previous.shifts.length, tierCount: previous.durationTiers.length } : null,
-          newValue: { shiftCount: saved.config.shifts.length, tierCount: saved.config.durationTiers.length },
+          oldValue: previous ? {
+            shiftCount: previous.shifts.length,
+            tierCount: previous.durationTiers.length,
+            lockerMonthlyFee: previous.lockerMonthlyFee,
+            reservedSeatMonthlyFee: previous.reservedSeatMonthlyFee,
+            multiShiftDiscountPercent: previous.multiShiftDiscountPercent,
+            defaultRegistrationFee: previous.defaultRegistrationFee,
+            defaultSecurityDeposit: previous.defaultSecurityDeposit,
+          } : null,
+          newValue: {
+            shiftCount: saved.config.shifts.length,
+            tierCount: saved.config.durationTiers.length,
+            lockerMonthlyFee: saved.config.lockerMonthlyFee,
+            reservedSeatMonthlyFee: saved.config.reservedSeatMonthlyFee,
+            multiShiftDiscountPercent: saved.config.multiShiftDiscountPercent,
+            defaultRegistrationFee: saved.config.defaultRegistrationFee,
+            defaultSecurityDeposit: saved.config.defaultSecurityDeposit,
+          },
           payload: { libraryId: validLibraryId, pricingRulesId: saved.id },
         });
         return { success: true, message: ADMIN_MEMBERS_PLANS_MESSAGES.PRICING_RULES_SAVED, data: saved.config, requestId, statusCode: HttpStatus.OK };
       });
     } catch (err) {
-      this.mapPgError(err);
+      this.mapPgError(err, 'pricing_rules');
     }
   }
 }

@@ -22,6 +22,9 @@ export interface ReferralSqlRow {
   latest_voucher_utr?: string | null;
   latest_voucher_authorized_by?: string | null;
   latest_voucher_notes?: string | null;
+  latest_voucher_student_upi?: string | null;
+  latest_voucher_sub_channel?: string | null;
+  latest_voucher_invoice_credit_note?: string | null;
   latest_voucher_issued_at?: Date | string | null;
   created_at: Date | string;
 }
@@ -36,6 +39,9 @@ export interface VoucherSqlRow {
   utr_reference: string | null;
   authorized_by: string;
   notes: string | null;
+  student_upi?: string | null;
+  sub_channel?: string | null;
+  invoice_credit_note?: string | null;
   created_at: Date | string;
 }
 
@@ -54,6 +60,9 @@ export interface ReferralVoucherCreateInput {
   readonly utrReference: string | null;
   readonly authorizedBy: string;
   readonly notes: string | null;
+  readonly studentUpi?: string | null;
+  readonly subChannel?: string | null;
+  readonly invoiceCreditNote?: string | null;
 }
 
 export interface ReferralActorContext {
@@ -81,4 +90,15 @@ export interface ReferralOutboxEventInput {
 export interface ReferralValidationError {
   readonly field: string;
   readonly message: string;
+}
+
+export interface LockedReferralForDelete {
+  readonly id: string;
+  readonly branchId: string;
+  readonly referrerMemberId: string;
+  readonly bonusEarnedMinor: string;
+  readonly redeemedMinor: string;
+  readonly balanceMinor: string;
+  readonly currency: string;
+  readonly hasVouchers: boolean;
 }

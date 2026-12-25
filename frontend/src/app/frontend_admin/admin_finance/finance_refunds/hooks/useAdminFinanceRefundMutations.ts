@@ -14,7 +14,7 @@ import { toast } from '@/lib/toast';
 
 interface UpdateRefundVars {
   idStr: string;
-  payload: { status: 'APPROVED' | 'PROCESSED' | 'REJECTED'; rejectionReason?: string; paymentMethod?: string };
+  payload: { status: 'APPROVED' | 'PROCESSED' | 'REJECTED'; rejectionReason?: string; paymentMethod?: string; transactionUtr?: string; beneficiaryAccount?: string; receiptNumber?: string; notes?: string };
   idempotencyKey: string;
 }
 
@@ -33,11 +33,7 @@ export function useAdminFinanceRefundMutations() {
   };
 
   const resolveError = (err: unknown, fallback: string) =>
-    resolveAdminFinanceRefundsErrorMessage(err, {
-      network: t('REFUND_ERROR_NETWORK'),
-      timeout: t('REFUND_ERROR_TIMEOUT'),
-      generic: fallback,
-    });
+    resolveAdminFinanceRefundsErrorMessage(err, { network: t('REFUND_ERROR_NETWORK'), timeout: t('REFUND_ERROR_TIMEOUT'), generic: fallback });
 
   const statusMutation = useMutation({
     mutationFn: ({ idStr, payload, idempotencyKey }: UpdateRefundVars) =>
@@ -91,14 +87,7 @@ export function useAdminFinanceRefundMutations() {
   ) => {
     if (statusMutation.isPending) return;
     const idStr = String(refundId);
-    const idempotencyKey = getIntentKey(
-      JSON.stringify({
-        op: 'DISBURSE',
-        idStr,
-        paymentMethod: payload.paymentMethod,
-        transactionUtr: payload.transactionUtr ?? '',
-      }),
-    );
+    const idempotencyKey = getIntentKey(JSON.stringify({ op: 'DISBURSE', idStr, paymentMethod: payload.paymentMethod, transactionUtr: payload.transactionUtr ?? '' }));
     const applyDisbursed = () => {
       setStatusOverrides((prev) => ({ ...prev, [idStr]: 'processed' }));
       setRefundDetailsOverrides((prev) => ({
@@ -115,7 +104,18 @@ export function useAdminFinanceRefundMutations() {
       onConfirmed?.();
     };
     statusMutation.mutate(
-      { idStr, payload: { status: 'PROCESSED', paymentMethod: payload.paymentMethod }, idempotencyKey },
+      {
+        idStr,
+        payload: {
+          status: 'PROCESSED',
+          paymentMethod: payload.paymentMethod,
+          ...(payload.transactionUtr?.trim() ? { transactionUtr: payload.transactionUtr.trim() } : {}),
+          ...(payload.beneficiaryAccount?.trim() ? { beneficiaryAccount: payload.beneficiaryAccount.trim() } : {}),
+          ...(payload.receiptNumber?.trim() ? { receiptNumber: payload.receiptNumber.trim() } : {}),
+          ...(payload.notes?.trim() ? { notes: payload.notes.trim() } : {}),
+        },
+        idempotencyKey,
+      },
       {
         onSuccess: () => {
           applyDisbursed();

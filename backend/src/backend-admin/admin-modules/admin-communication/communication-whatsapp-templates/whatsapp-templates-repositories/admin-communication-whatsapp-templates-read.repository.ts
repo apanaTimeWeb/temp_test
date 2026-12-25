@@ -25,7 +25,7 @@ export async function queryAdminWhatsappTemplatesList(
   let whereSql = ` WHERE library_id = $1::uuid AND deleted_at IS NULL`;
   if (category) {
     params.push(category);
-    whereSql += ` AND LOWER(COALESCE(category, '')) = LOWER($${params.length})`;
+    whereSql += ` AND LOWER(COALESCE(NULLIF(BTRIM(category), ''), 'GENERAL')) = LOWER($${params.length})`;
   }
   if (dispatchMode) {
     params.push(dispatchMode);
@@ -34,7 +34,7 @@ export async function queryAdminWhatsappTemplatesList(
   if (search) {
     params.push(`%${escapeWhatsappTemplateLikePattern(search)}%`);
     const idx = params.length;
-    whereSql += ` AND (template_key ILIKE $${idx} ESCAPE '\\' OR title ILIKE $${idx} ESCAPE '\\' OR body ILIKE $${idx} ESCAPE '\\')`;
+    whereSql += ` AND (template_key ILIKE $${idx} ESCAPE '\\' OR title ILIKE $${idx} ESCAPE '\\' OR body ILIKE $${idx} ESCAPE '\\' OR COALESCE(trigger_event, '') ILIKE $${idx} ESCAPE '\\')`;
   }
 
   const countRows = (await manager.query(

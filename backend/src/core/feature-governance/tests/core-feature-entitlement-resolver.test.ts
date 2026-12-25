@@ -6,17 +6,17 @@ import {
   ADMIN_FEATURE_CATALOG,
   MANAGER_FEATURE_CATALOG,
   PORTAL_FEATURE_CATALOG,
-} from '../core-feature-entitlement.catalog.ts';
+} from '@/core/feature-governance/core-feature-entitlement.catalog.js';
 import {
   isOverrideExpired,
   normalizePlanTier,
   resolveFeatureEntitlement,
   resolvePortalEntitlements,
-} from '../core-feature-entitlement-resolver.ts';
+} from '@/core/feature-governance/core-feature-entitlement-resolver.js';
 import type {
   FeatureModuleStateEntry,
   FeatureOverrideEntry,
-} from '../core-feature-entitlement.types.ts';
+} from '@/core/feature-governance/core-feature-entitlement.types.js';
 
 const NOW_MS = Date.parse('2026-12-22T12:00:00.000Z');
 const LIB_A = '00000000-0000-4000-8000-0000000000a1';

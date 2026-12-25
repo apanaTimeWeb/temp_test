@@ -31,7 +31,7 @@ describe('security responsive panels', () => {
       </QueryClientProvider>,
     );
     await waitFor(() => {
-      expect(screen.getByText('No active device sessions')).toBeDefined();
+      expect(screen.getByText('DEVICE_EMPTY_TITLE')).toBeDefined();
     });
   });
 });

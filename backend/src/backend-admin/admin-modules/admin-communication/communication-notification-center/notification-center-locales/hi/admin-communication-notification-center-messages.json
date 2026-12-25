@@ -1,7 +1,7 @@
 {
-  "ADMIN.NOTIF.LISTED": "Notifications successfully fetch ho gaye.",
-  "ADMIN.NOTIF.CREATED": "Naya notification successfully ban gaya.",
-  "ADMIN.NOTIF.MARKED_READ": "Notification read mark ho gaya.",
-  "ADMIN.NOTIF.ALL_READ": "Sabhi unread notifications read mark ho gaye.",
-  "ADMIN.NOTIF.DISMISSED": "Notification successfully dismiss ho gaya."
+  "ADMIN.NOTIF.LISTED": "अधिसूचनाएँ सफलतापूर्वक प्राप्त हुईं।",
+  "ADMIN.NOTIF.CREATED": "नई अधिसूचना सफलतापूर्वक बनाई गई।",
+  "ADMIN.NOTIF.MARKED_READ": "अधिसूचना पठित चिह्नित की गई।",
+  "ADMIN.NOTIF.ALL_READ": "सभी अपठित अधिसूचनाएँ पठित चिह्नित की गईं।",
+  "ADMIN.NOTIF.DISMISSED": "अधिसूचना सफलतापूर्वक खारिज की गई।"
 }

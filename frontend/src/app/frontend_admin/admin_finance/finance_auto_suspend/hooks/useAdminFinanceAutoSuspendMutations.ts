@@ -22,23 +22,15 @@ interface AutoSuspendMutationArgs {
   scope: AdminFinanceAutoSuspendQueryScope;
   selectedBranchId: string | undefined;
   fallbackBranchId: string | undefined;
+  enabled: boolean;
   daysBeforeSuspend: number;
   maxConsecutiveAbsentDays?: number;
   releaseSeatOnSuspend?: boolean;
   memberUuidMap: Record<number, string>;
-  onManualRestore: () => void;
+  onManualRestore: (student: AdminFinanceAutoSuspendSuspendedStudent) => void;
 }
 
-export function useAdminFinanceAutoSuspendMutations({
-  scope,
-  selectedBranchId,
-  fallbackBranchId,
-  daysBeforeSuspend,
-  maxConsecutiveAbsentDays,
-  releaseSeatOnSuspend,
-  memberUuidMap,
-  onManualRestore,
-}: AutoSuspendMutationArgs) {
+export function useAdminFinanceAutoSuspendMutations({ scope, selectedBranchId, fallbackBranchId, enabled, daysBeforeSuspend, maxConsecutiveAbsentDays, releaseSeatOnSuspend, memberUuidMap, onManualRestore }: AutoSuspendMutationArgs) {
   const t = useTranslations('ADMIN_FINANCE_AUTO_SUSPEND');
   const queryClient = useQueryClient();
   const restoreKeyRef = useRef<{ targetId: string; key: string } | null>(null);
@@ -58,7 +50,7 @@ export function useAdminFinanceAutoSuspendMutations({
       restoreAdminSuspendedMember(memberUuid, idempotencyKey),
     onSuccess: (_data, variables) => {
       restoreKeyRef.current = null;
-      onManualRestore();
+      onManualRestore(variables.student);
       invalidateAll();
       toast.success(t('STUDENT_RESTORED_SUCCESS', { name: variables.student.studentName, smartId: variables.student.smartId }), { id: 'admin-auto-suspend-restore' });
     },
@@ -66,15 +58,9 @@ export function useAdminFinanceAutoSuspendMutations({
   });
 
   const graceMutation = useMutation({
-    mutationFn: ({ branchId, nextDays, idempotencyKey }: { branchId: string; nextDays: number; idempotencyKey: string }) =>
+    mutationFn: ({ branchId, nextDays, nextMaxAbsentDays, nextEnabled, nextReleaseSeat, idempotencyKey }: { branchId: string; nextDays: number; nextMaxAbsentDays?: number; nextEnabled: boolean; nextReleaseSeat?: boolean; idempotencyKey: string }) =>
       upsertAdminAutoSuspendRules(
-        {
-          branchId,
-          overdueGraceDays: nextDays,
-          ...(maxConsecutiveAbsentDays !== undefined ? { maxConsecutiveAbsentDays } : {}),
-          ...(releaseSeatOnSuspend !== undefined ? { releaseSeatOnSuspend } : {}),
-          enabled: true,
-        },
+        { branchId, overdueGraceDays: nextDays, ...(nextMaxAbsentDays !== undefined ? { maxConsecutiveAbsentDays: nextMaxAbsentDays } : maxConsecutiveAbsentDays !== undefined ? { maxConsecutiveAbsentDays } : {}), ...(nextReleaseSeat !== undefined ? { releaseSeatOnSuspend: nextReleaseSeat } : {}), enabled: nextEnabled },
         idempotencyKey,
       ),
     onSuccess: (_data, variables) => {
@@ -112,34 +98,30 @@ export function useAdminFinanceAutoSuspendMutations({
   const resolveTargetBranchId = () =>
     selectedBranchId && selectedBranchId.toUpperCase() !== 'ALL' ? selectedBranchId : fallbackBranchId;
 
-  const handleToggleGraceDays = () => {
+  const savePolicy = (patch: { nextDays?: number; nextMaxAbsentDays?: number; nextEnabled?: boolean; nextReleaseSeat?: boolean }) => {
     if (isMutating) return;
-    const nextDays = daysBeforeSuspend === 7 ? 3 : 7;
     const targetBranchId = resolveTargetBranchId();
-    if (!targetBranchId) {
-      toast.error(t('SELECT_BRANCH_TO_RUN'), { id: 'admin-auto-suspend-rule-error' });
-      return;
-    }
-    const cacheKey = `${targetBranchId}:${nextDays}:${maxConsecutiveAbsentDays ?? ''}:${releaseSeatOnSuspend ?? ''}`;
+    if (!targetBranchId) { toast.error(t('SELECT_BRANCH_TO_RUN'), { id: 'admin-auto-suspend-rule-error' }); return; }
+    const nextDays = patch.nextDays ?? daysBeforeSuspend;
+    const nextMaxAbsentDays = patch.nextMaxAbsentDays ?? maxConsecutiveAbsentDays;
+    const nextEnabled = patch.nextEnabled ?? enabled;
+    const nextReleaseSeat = patch.nextReleaseSeat ?? releaseSeatOnSuspend;
+    const cacheKey = `${targetBranchId}:${nextDays}:${nextEnabled}:${nextReleaseSeat ?? ''}:${nextMaxAbsentDays ?? ''}`;
     if (graceKeyRef.current?.cacheKey !== cacheKey) graceKeyRef.current = { cacheKey, key: createIdempotencyKey() };
-    graceMutation.mutate({ branchId: targetBranchId, nextDays, idempotencyKey: graceKeyRef.current.key });
+    graceMutation.mutate({ branchId: targetBranchId, nextDays, nextMaxAbsentDays, nextEnabled, nextReleaseSeat, idempotencyKey: graceKeyRef.current.key });
   };
+  const handleToggleGraceDays = () => savePolicy({ nextDays: daysBeforeSuspend === 7 ? 3 : 7 });
+  const handleToggleEnabled = () => savePolicy({ nextEnabled: !enabled });
+  const handleToggleReleaseSeat = () => savePolicy({ nextReleaseSeat: !releaseSeatOnSuspend });
+  const handleSavePolicyThresholds = (nextDays: number, nextMaxAbsentDays: number) => savePolicy({ nextDays, nextMaxAbsentDays });
 
   const handleRunAutoSuspend = () => {
     if (isMutating) return;
     const targetBranchId = resolveTargetBranchId();
-    if (!targetBranchId) {
-      toast.error(t('SELECT_BRANCH_TO_RUN'), { id: 'admin-auto-suspend-run-error' });
-      return;
-    }
+    if (!targetBranchId) { toast.error(t('SELECT_BRANCH_TO_RUN'), { id: 'admin-auto-suspend-run-error' }); return; }
     if (executeKeyRef.current?.branchId !== targetBranchId) executeKeyRef.current = { branchId: targetBranchId, key: createIdempotencyKey() };
     executeMutation.mutate({ branchId: targetBranchId, idempotencyKey: executeKeyRef.current.key });
   };
 
-  return {
-    handleRestoreStudent,
-    handleToggleGraceDays,
-    handleRunAutoSuspend,
-    isMutating,
-  };
+  return { handleRestoreStudent, handleToggleGraceDays, handleToggleEnabled, handleToggleReleaseSeat, handleSavePolicyThresholds, handleRunAutoSuspend, isMutating };
 }

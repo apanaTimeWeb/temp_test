@@ -1,12 +1,8 @@
 'use client';
 // DATA FLOW: AdminShiftsShiftGapPage -> useAdminShiftsGapData -> admin_shifts_gap.api -> backend.
 
-import { fetchAdminShiftsGap } from '@/app/frontend_admin/admin_shifts/shifts_gap/api/admin_shifts_gap.api';
-import {
-  ADMIN_SHIFTS_GAP_QUERY_KEYS,
-  buildShiftsGapScopeKey,
-  type AdminShiftsGapQueryScope,
-} from '@/app/frontend_admin/admin_shifts/shifts_gap/api/admin_shifts_gap.query_keys';
+import { fetchAdminShiftsGap, type AdminShiftsGapDto } from '@/app/frontend_admin/admin_shifts/shifts_gap/api/admin_shifts_gap.api';
+import { ADMIN_SHIFTS_GAP_QUERY_KEYS, buildShiftsGapScopeKey, type AdminShiftsGapQueryScope } from '@/app/frontend_admin/admin_shifts/shifts_gap/api/admin_shifts_gap.query_keys';
 import { ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY } from '@/app/frontend_admin/admin_shifts/shifts_gap/constants/admin_shifts_gap.constants';
 import type {
   AdminShiftsShiftGapFixture,
@@ -20,9 +16,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
 
 function parseHour(timeStr: string, fallback: number): number {
-  const m = /^(\d{1,2})/.exec(String(timeStr ?? '').trim());
-  const h = m ? Number(m[1]) : fallback;
-  return Number.isFinite(h) ? h : fallback;
+  const m = /^(\d{1,2})(?::(\d{1,2}))?/.exec(String(timeStr ?? '').trim());
+  if (!m) return fallback;
+  const h = Number(m[1]);
+  const mins = m[2] ? Number(m[2]) : 0;
+  return Number.isFinite(h) && Number.isFinite(mins) ? h + mins / 60 : fallback;
 }
 
 function getRecommendationTier(gapPercent: number): ShiftGapRecommendationTier {
@@ -37,6 +35,11 @@ function buildGapRecommendation(gapPercent: number): string {
   return 'Utilization is healthy; monitor waitlist before adjusting pricing.';
 }
 
+function getSubunitDivisor(currency: string): number {
+  const code = /^[A-Z]{3}$/.test(currency.trim().toUpperCase()) ? currency.trim().toUpperCase() : ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY;
+  return 10 ** (new Intl.NumberFormat('en', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2);
+}
+
 function mapShiftGapRow(raw: unknown): AdminShiftsShiftGapFixture {
   const r = raw as Record<string, unknown>;
   const startTime = typeof r.startTime === 'string' && r.startTime.trim() ? r.startTime.trim() : '';
@@ -46,8 +49,8 @@ function mapShiftGapRow(raw: unknown): AdminShiftsShiftGapFixture {
   const capacity = Math.max(0, Number(r.capacity ?? 0));
   const occupied = Math.max(0, Number(r.occupiedSeats ?? 0));
   const vacant = Math.max(0, Number(r.vacantSeats ?? capacity - occupied));
-  const monthlyMajorPerSeat = Math.round(Number(r.monthlyPriceMinor ?? 0) / 100);
-  const dailyLoss = Math.round((vacant * monthlyMajorPerSeat) / 30);
+  const currency = typeof r.currency === 'string' && r.currency.trim() ? r.currency.trim().toUpperCase() : ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY;
+  const dailyLoss = Math.round(((vacant * Number(r.monthlyPriceMinor ?? 0)) / 30 / getSubunitDivisor(currency)) * 100) / 100;
   return {
     id: String(r.shiftId ?? ''),
     branchId: typeof r.branchId === 'string' ? r.branchId : undefined,
@@ -55,7 +58,7 @@ function mapShiftGapRow(raw: unknown): AdminShiftsShiftGapFixture {
     name: displayValue(r.shiftName),
     startTime: startTime || undefined,
     endTime: endTime || undefined,
-    currency: typeof r.currency === 'string' && r.currency.trim() ? r.currency.trim() : ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY,
+    currency,
     occupied,
     capacity,
     booked: occupied > 0 ? [{ startH, endH, label: String(occupied) }] : [],
@@ -69,9 +72,11 @@ function mapShiftGapAuditRow(raw: unknown): ShiftGapAuditRecord {
   const occupied = Math.max(0, Number(r.occupiedSeats ?? 0));
   const vacant = Math.max(0, Number(r.vacantSeats ?? capacity - occupied));
   const gapPercent = capacity > 0 ? Math.min(100, Math.round((vacant / capacity) * 100)) : 0;
-  const monthlyMajorPerSeat = Math.round(Number(r.monthlyPriceMinor ?? 0) / 100);
-  const monthlyLeakage = vacant * monthlyMajorPerSeat;
-  const dailyGapLoss = Math.round(monthlyLeakage / 30);
+  const currency = typeof r.currency === 'string' && r.currency.trim() ? r.currency.trim().toUpperCase() : ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY;
+  const divisor = getSubunitDivisor(currency);
+  const monthlyPriceMinor = Number(r.monthlyPriceMinor ?? 0);
+  const monthlyLeakage = Math.round(((vacant * monthlyPriceMinor) / divisor) * 100) / 100;
+  const dailyGapLoss = Math.round(((vacant * monthlyPriceMinor) / 30 / divisor) * 100) / 100;
   const startTime = displayValue(r.startTime);
   const endTime = displayValue(r.endTime);
 
@@ -107,8 +112,8 @@ export function useAdminShiftsGapData(selectedBranchId: string | undefined) {
   const scopeKey = buildShiftsGapScopeKey(scope);
   const prevScopeKeyRef = useRef(scopeKey);
 
-  const gapsQuery = useQuery({
-    queryKey: ADMIN_SHIFTS_GAP_QUERY_KEYS.list(scope),
+  const gapsQuery = useQuery<{ gaps: AdminShiftsShiftGapFixture[]; auditRecords: ShiftGapAuditRecord[] }>({
+    queryKey: [...ADMIN_SHIFTS_GAP_QUERY_KEYS.list(scope), { page: 1, limit: 100 }],
     placeholderData: (previousData) => {
       if (prevScopeKeyRef.current !== scopeKey) {
         prevScopeKeyRef.current = scopeKey;
@@ -116,23 +121,26 @@ export function useAdminShiftsGapData(selectedBranchId: string | undefined) {
       }
       return previousData;
     },
-    queryFn: async () => {
-      const res = await fetchAdminShiftsGap(selectedBranchId, 1, 100);
-      if (!res.success) {
-        throw toShiftsGapApiError(res, 'Failed to load shift gap analytics');
+    queryFn: async ({ signal }): Promise<{ gaps: AdminShiftsShiftGapFixture[]; auditRecords: ShiftGapAuditRecord[] }> => {
+      const first = await fetchAdminShiftsGap(selectedBranchId, 1, 100, signal);
+      if (!first.success) throw toShiftsGapApiError(first, 'Failed to load shift gap analytics');
+      const byId = new Map<string, AdminShiftsGapDto>();
+      for (const row of Array.isArray(first.data) ? first.data : []) byId.set(`${row.branchId}:${row.shiftId}`, row);
+      const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / 100)) || 1));
+      for (let p = 2; p <= totalPages; p++) {
+        const next = await fetchAdminShiftsGap(selectedBranchId, p, 100, signal);
+        if (!next.success) throw toShiftsGapApiError(next, 'Failed to load shift gap analytics');
+        for (const row of Array.isArray(next.data) ? next.data : []) byId.set(`${row.branchId}:${row.shiftId}`, row);
       }
-      const rows = Array.isArray(res.data) ? res.data : [];
-      return {
-        gaps: rows.map(mapShiftGapRow),
-        auditRecords: rows.map(mapShiftGapAuditRow),
-      };
+      const rows = Array.from(byId.values());
+      return { gaps: rows.map(mapShiftGapRow), auditRecords: rows.map(mapShiftGapAuditRow) };
     },
   });
 
   return {
     gaps: gapsQuery.data?.gaps ?? [],
     auditRecords: gapsQuery.data?.auditRecords ?? [],
-    isLoading: gapsQuery.isLoading,
+    isLoading: gapsQuery.isPending,
     isError: gapsQuery.isError,
     error: gapsQuery.error,
     refetch: gapsQuery.refetch,

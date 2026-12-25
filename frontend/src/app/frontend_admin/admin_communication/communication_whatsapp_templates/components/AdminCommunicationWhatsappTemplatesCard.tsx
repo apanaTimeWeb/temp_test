@@ -3,8 +3,7 @@
 import { ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/constants/AdminCommunicationWhatsappTemplatesConstants';
 import type { AdminCommunicationWhatsappTemplate } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/types/AdminCommunicationWhatsappTemplatesWhatsappTemplateTypes';
 import { resolveAdminWhatsappTemplateLabel } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/utils/AdminCommunicationWhatsappTemplatesWhatsappPhoneUtils';
-import { ADMIN_BRAND_CONFIG } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBrandConfig';
-import { CheckCheck, Clock, Copy, Edit2, Send, Server, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
+import { Clock, Copy, Edit2, FileText, Send, Server, Smartphone, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export interface AdminCommunicationWhatsappTemplatesCardProps {
@@ -15,6 +14,7 @@ export interface AdminCommunicationWhatsappTemplatesCardProps {
   onTest: (id: string) => void;
   onDelete?: (template: AdminCommunicationWhatsappTemplate) => void;
   formatPreview: (body: string) => string;
+  libraryName?: string;
 }
 
 export function AdminCommunicationWhatsappTemplatesCard({
@@ -25,12 +25,14 @@ export function AdminCommunicationWhatsappTemplatesCard({
   onTest,
   onDelete,
   formatPreview,
+  libraryName = 'Smart Library',
 }: AdminCommunicationWhatsappTemplatesCardProps) {
   const t = useTranslations('ADMIN_COMMUNICATION');
 
   const label = resolveAdminWhatsappTemplateLabel(template, t);
   const templatePreview = formatPreview(template.body);
   const isAutoApi = template.dispatchMode === 'auto_api_single';
+  const tokenCount = (template.body.match(/\{\{[^}]+\}\}/g) ?? []).length;
 
   return (
     <div
@@ -40,15 +42,14 @@ export function AdminCommunicationWhatsappTemplatesCard({
       }`}
     >
       <div className="p-4 border-b border-border space-y-2.5">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="text-xl p-2 rounded-xl bg-surface border border-border shrink-0">{template.icon}</span>
-            <div>
-              <h3 className="text-sm font-bold text-text-primary flex items-center gap-1.5">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="text-xl p-2 rounded-xl bg-surface border border-border shrink-0" aria-hidden="true">{template.icon}</span>
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-text-primary flex items-center gap-1.5 break-words">
                 <span>{label}</span>
-                <ShieldCheck size={14} className="text-success-text shrink-0" />
               </h3>
-              <div className="flex items-center gap-2 mt-0.5">
+              <div className="flex flex-wrap items-center gap-2 mt-0.5">
                 {template.category && (
                   <span className="text-xs font-semibold text-success-text uppercase tracking-wider">
                     {template.category}
@@ -69,8 +70,8 @@ export function AdminCommunicationWhatsappTemplatesCard({
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-full shrink-0">
-            Approved
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-text-secondary bg-surface-highlight border border-border px-2 py-0.5 rounded-full shrink-0">
+            Local Template
           </span>
         </div>
 
@@ -85,19 +86,15 @@ export function AdminCommunicationWhatsappTemplatesCard({
       <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
         <div className="rounded-2xl border border-border bg-surface p-3.5 shadow-inner">
           <div className="flex items-center justify-between pb-2 mb-2 border-b border-border text-xs text-text-secondary">
-            <span className="font-semibold text-success-text flex items-center gap-1">
-              <ShieldCheck size={12} />
-              {ADMIN_BRAND_CONFIG.displayName || 'Smart Library'}
+            <span className="font-semibold text-text-primary flex items-center gap-1 truncate">
+              <FileText size={12} aria-hidden="true" />
+              {libraryName}
             </span>
-            <span className="font-mono text-text-secondary">Official Account</span>
+            <span className="font-mono text-text-secondary shrink-0">Preview</span>
           </div>
 
           <div className="max-h-60 overflow-y-auto pr-1 text-xs leading-relaxed text-text-primary">
             <p className="whitespace-pre-wrap font-sans break-words">{templatePreview}</p>
-            <div className="mt-2 flex items-center justify-end gap-1 text-xs text-success-text">
-              <span>10:42 AM</span>
-              <CheckCheck size={13} className="text-info-text" />
-            </div>
           </div>
         </div>
 
@@ -106,7 +103,7 @@ export function AdminCommunicationWhatsappTemplatesCard({
             {template.body.length} / {ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS} chars
           </span>
           <span className="text-xs px-1.5 py-0.5 rounded-md bg-surface border border-border font-mono text-info-text">
-            7 Tokens
+            {tokenCount} {tokenCount === 1 ? 'Token' : 'Tokens'}
           </span>
         </div>
       </div>
@@ -114,16 +111,17 @@ export function AdminCommunicationWhatsappTemplatesCard({
       <div className="p-3 bg-surface border-t border-border flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
+          data-testid={`admin_communication-copy-template-${template.id}`}
           onClick={() => onCopy(template.body, label)}
           className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer"
           title={t('WHATSAPP_COPY_TEMPLATE')}
           aria-label={t('WHATSAPP_COPY_TEMPLATE')}
         >
-          <Copy size={13} />
+          <Copy size={13} aria-hidden="true" />
           <span>{t('WHATSAPP_COPY_TEMPLATE')}</span>
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             data-testid={`admin_communication-edit-template-${template.id}`}
@@ -148,10 +146,11 @@ export function AdminCommunicationWhatsappTemplatesCard({
           )}
           <button
             type="button"
+            data-testid={`admin_communication-test-template-${template.id}`}
             onClick={() => onTest(template.id)}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-1.5 text-xs font-semibold text-on-success shadow-sm hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer"
           >
-            <Send size={13} />
+            <Send size={13} aria-hidden="true" />
             <span>{t('WHATSAPP_TEST_DISPATCH')}</span>
           </button>
         </div>

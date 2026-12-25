@@ -6,7 +6,7 @@ import AdminErrorBoundary from '@/app/frontend_admin/components/ui/admin-primiti
 import { useTranslations } from 'next-intl';
 
 export default function AdminShiftsGapMain() {
-  const t = useTranslations('ADMIN_SHIFTS');
+  const t = useTranslations('ADMIN_SHIFTS_GAP');
   return (
     <AdminErrorBoundary
       title={t('errorTitle')}

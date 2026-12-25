@@ -137,3 +137,13 @@ export class AdminLockersMatrixListQueryDto extends PaginationQueryDto {
   @IsOptional() @IsString() @MaxLength(120)
   search?: string;
 }
+
+export class AdminLockersMemberPreviewQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional() @IsUUID()
+  declare branchId?: string;
+
+  @ApiProperty({ example: 'Aarav', minLength: 1, maxLength: 80 })
+  @IsString() @MinLength(1) @MaxLength(80)
+  declare q: string;
+}

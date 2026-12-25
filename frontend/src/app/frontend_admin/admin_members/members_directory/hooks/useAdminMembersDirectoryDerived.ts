@@ -1,6 +1,8 @@
 'use client';
 // DATA FLOW: liveMembers + branches -> useAdminMembersDirectoryDerived -> secondary directory views.
 
+import type { AdminMembersDirectoryQueryScope } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory.query_keys';
+import { useAdminMembersDirectoryMetadata } from '@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryMetadata';
 import type {
   AdminMembersCategory,
   AdminMembersDemoMutationResult,
@@ -9,7 +11,7 @@ import type {
   AdminMembersRenewal,
 } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { toast } from '@/lib/toast';
 
 const CATEGORY_COLORS = ['primary', 'purple', 'warning'] as const;
@@ -17,11 +19,14 @@ const CATEGORY_COLORS = ['primary', 'purple', 'warning'] as const;
 export function useAdminMembersDirectoryDerived(
   liveMembers: readonly AdminMembersMember[],
   branches: ReadonlyArray<{ id: string; name: string }>,
+  scope?: AdminMembersDirectoryQueryScope,
+  isSameScope = true,
 ) {
   const t = useTranslations('ADMIN_MEMBERS');
-  const [remindedMembers, setRemindedMembers] = useState<ReadonlySet<string>>(() => new Set());
-  const [customCategories, setCustomCategories] = useState<AdminMembersCategory[]>([]);
-  const [customDepartments, setCustomDepartments] = useState<AdminMembersDepartment[]>([]);
+  const {
+    customCategories, customDepartments, remindedMembers,
+    persistOption, deleteMetadataOption, persistRenewalReminder,
+  } = useAdminMembersDirectoryMetadata(scope, isSameScope);
 
   const categories = useMemo<readonly AdminMembersCategory[]>(() => {
     const counts = new Map<string, number>();
@@ -59,18 +64,19 @@ export function useAdminMembersDirectoryDerived(
   const renewals = useMemo<readonly AdminMembersRenewal[]>(() => {
     const nowMs = Date.now();
     return liveMembers
-      .map((m) => {
+      .map((m): AdminMembersRenewal | null => {
         const expMs = m.expiryDate ? new Date(m.expiryDate).getTime() : NaN;
         const diffDays = Number.isFinite(expMs) ? Math.ceil((expMs - nowMs) / 86_400_000) : 0;
-        if (!Number.isFinite(expMs) || diffDays > 30) return null;
-        const absDays = Math.max(1, Math.abs(diffDays));
+        if (!Number.isFinite(expMs) || diffDays > 30 || diffDays < 0) return null;
+        const safeDays = Math.max(1, diffDays);
         const expiresIn: AdminMembersRenewal['expiresIn'] =
-          absDays >= 14 ? { unit: 'week', value: Math.round(absDays / 7) } : { unit: 'day', value: absDays };
+          safeDays >= 14 ? { unit: 'week', value: Math.round(safeDays / 7) } : { unit: 'day', value: safeDays };
         return {
+          memberId: m.id,
           member: m.name,
           plan: m.plan,
           expiresIn,
-          reminderRecorded: remindedMembers.has(m.name),
+          reminderRecorded: remindedMembers.has(m.id),
         };
       })
       .filter((r): r is AdminMembersRenewal => r !== null);
@@ -80,7 +86,7 @@ export function useAdminMembersDirectoryDerived(
     const trimmed = name.trim();
     if (!trimmed) return 'invalid';
     if (categories.some((c) => c.name.toLowerCase() === trimmed.toLowerCase())) return 'duplicate';
-    setCustomCategories((prev) => [...prev, { name: trimmed, members: 0, color: 'primary' }]);
+    persistOption('CATEGORY', trimmed);
     return 'created';
   };
 
@@ -89,18 +95,31 @@ export function useAdminMembersDirectoryDerived(
     const tHead = head.trim();
     if (!tName || !tHead) return 'invalid';
     if (departments.some((d) => d.name.toLowerCase() === tName.toLowerCase())) return 'duplicate';
-    setCustomDepartments((prev) => [...prev, { name: tName, head: tHead, members: 0 }]);
+    persistOption('DEPARTMENT', tName, tHead);
     return 'created';
   };
 
-  const recordRenewalReminder = (memberName: string): boolean => {
-    const target = liveMembers.find((m) => m.name === memberName);
-    setRemindedMembers((prev) => new Set(prev).add(memberName));
-    if (target?.phone) {
-      const digits = target.phone.replace(/\D/g, '');
-      const clean = digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
-      const phone = clean.length === 10 ? `91${clean}` : clean;
-      if (typeof window !== 'undefined' && phone.length >= 10) {
+  const deleteCategory = (name: string): void => {
+    const trimmed = name.trim();
+    if (trimmed) deleteMetadataOption('CATEGORY', trimmed);
+  };
+
+  const deleteDepartment = (name: string): void => {
+    const trimmed = name.trim();
+    if (trimmed) deleteMetadataOption('DEPARTMENT', trimmed);
+  };
+
+  const recordRenewalReminder = (memberIdOrName: string): boolean => {
+    const target = liveMembers.find((m) => m.id === memberIdOrName) ?? liveMembers.find((m) => m.name === memberIdOrName);
+    const key = target?.id ?? memberIdOrName;
+    const displayName = target?.name ?? memberIdOrName;
+    const digits = target?.phone ? target.phone.replace(/\D/g, '') : '';
+    const clean = digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
+    const phone = clean.length === 10 ? `91${clean}` : clean;
+    const hasWhatsAppPhone = phone.length >= 10;
+    persistRenewalReminder(key, hasWhatsAppPhone ? 'WHATSAPP' : 'IN_APP');
+    if (hasWhatsAppPhone && target) {
+      if (typeof window !== 'undefined') {
         const popup = window.open(
           `https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${target.name}, your ${target.plan} membership is due for renewal. Please renew soon.`)}`,
           '_blank',
@@ -109,10 +128,19 @@ export function useAdminMembersDirectoryDerived(
         if (popup) popup.opener = null;
       }
     } else {
-      toast.success(t('RENEWAL_REMINDER_QUEUED', { name: memberName }), { id: 'admin-members-renewal-reminder' });
+      toast.success(t('RENEWAL_REMINDER_QUEUED', { name: displayName }), { id: 'admin-members-renewal-reminder' });
     }
     return true;
   };
 
-  return { categories, departments, renewals, createCategory, createDepartment, recordRenewalReminder };
+  return {
+    categories,
+    departments,
+    renewals,
+    createCategory,
+    createDepartment,
+    deleteCategory,
+    deleteDepartment,
+    recordRenewalReminder,
+  };
 }

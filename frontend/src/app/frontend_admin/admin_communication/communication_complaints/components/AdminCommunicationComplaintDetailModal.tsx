@@ -17,6 +17,7 @@ export interface AdminCommunicationComplaintDetailModalProps {
   resolveItem: Complaint | null;
   resolveNote: string;
   isDemoMode: boolean;
+  isMutating?: boolean;
   onCloseView: () => void;
   onCloseResolve: () => void;
   onChangeResolveNote: (note: string) => void;
@@ -29,6 +30,7 @@ export function AdminCommunicationComplaintDetailModal({
   viewItem,
   resolveItem,
   resolveNote,
+  isMutating = false,
   onCloseView,
   onCloseResolve,
   onChangeResolveNote,
@@ -40,11 +42,7 @@ export function AdminCommunicationComplaintDetailModal({
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    };
-  }, []);
+  useEffect(() => () => { if (copyTimerRef.current) clearTimeout(copyTimerRef.current); }, []);
 
   const category = viewItem ? resolveComplaintCategory(viewItem) : null;
   const priority = viewItem ? resolvePriority(viewItem) : null;
@@ -53,19 +51,22 @@ export function AdminCommunicationComplaintDetailModal({
   const handleCopyTicket = () => {
     if (!viewItem) return;
     const text = `Library Grievance Ticket #${viewItem.id}\nBranch: ${displayValue(viewItem.branchName)}\nStudent: ${viewItem.student}\nSubject: ${viewItem.title}\nStatus: ${viewItem.status}\nDetails: ${viewItem.description}`;
-    navigator.clipboard?.writeText(text);
-    setCopied(true);
-    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = setTimeout(() => {
-      copyTimerRef.current = null;
-      setCopied(false);
-    }, 2000);
+    const copy = navigator.clipboard?.writeText(text);
+    if (copy) {
+      void copy.then(() => {
+        setCopied(true);
+        if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = setTimeout(() => { copyTimerRef.current = null; setCopied(false); }, 2000);
+      }).catch(() => undefined);
+    }
   };
 
   const handleShareWhatsApp = () => {
-    if (!viewItem) return;
+    const digits = (viewItem?.studentPhone ?? '').replace(/\D/g, '');
+    if (!viewItem || !digits) return;
+    const phoneParam = digits.length === 10 ? `91${digits}` : digits;
     const msg = `*Library Grievance Update - Ticket #${viewItem.id}*\nHello ${viewItem.student}, regarding your ticket: "${viewItem.title}".\nCurrent Status: ${viewItem.status}\nBranch: ${displayValue(viewItem.branchName)}\n${viewItem.resolvedNote ? `Resolution: ${viewItem.resolvedNote}` : 'Our facility engineering team is actively investigating.'}`;
-    const popup = window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    const popup = window.open(`https://api.whatsapp.com/send?phone=${encodeURIComponent(phoneParam)}&text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
   };
 
@@ -73,7 +74,7 @@ export function AdminCommunicationComplaintDetailModal({
     <>
       {viewItem && (
         <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen) onCloseView(); }}>
-          <DialogContent className="relative w-full max-w-2xl rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog space-y-5">
+          <DialogContent className="print-target relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog space-y-5">
             <div className="flex items-start justify-between border-b border-border pb-4">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
@@ -174,14 +175,14 @@ export function AdminCommunicationComplaintDetailModal({
               </p>
             </div>
 
-            {viewItem.resolvedNote ? (
+            {viewItem.status === 'Resolved' && viewItem.resolvedNote ? (
               <div className="rounded-xl border border-success bg-success-bg p-4 space-y-1.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-success-text">
                     <CheckCircle2 size={15} aria-hidden="true" />
                     <span>Resolution Summary (Official Action Log)</span>
                   </div>
-                  {viewItem.resolvedDate && (
+                  {viewItem.resolvedDate && viewItem.resolvedDate !== '—' && (
                     <span className="text-xs font-mono text-success-text">Resolved: {formatComplaintDate(viewItem.resolvedDate)}</span>
                   )}
                 </div>
@@ -189,7 +190,7 @@ export function AdminCommunicationComplaintDetailModal({
                   {viewItem.resolvedNote}
                 </p>
                 <p className="text-xs text-text-secondary font-mono">
-                  Closed by: <span className="text-text-primary font-semibold">{displayValue(viewItem.resolvedBy)}</span>
+                  Closed by: <span className="text-text-primary font-semibold">{/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(viewItem.resolvedBy) ? 'Staff Member' : displayValue(viewItem.resolvedBy)}</span>
                 </p>
               </div>
             ) : (
@@ -205,8 +206,9 @@ export function AdminCommunicationComplaintDetailModal({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  disabled={!viewItem.studentPhone?.replace(/\D/g, '')}
                   onClick={handleShareWhatsApp}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity shadow-card"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-opacity shadow-card"
                 >
                   <Share2 size={13} aria-hidden="true" />
                   <span>Notify via WhatsApp</span>
@@ -234,7 +236,7 @@ export function AdminCommunicationComplaintDetailModal({
 
       {resolveItem && (
         <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen) onCloseResolve(); }}>
-          <DialogContent className="relative w-full max-w-lg rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog space-y-4">
+          <DialogContent className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog space-y-4">
             <div className="flex items-start justify-between border-b border-border pb-3">
               <div>
                 <DialogTitle className="text-lg font-bold text-text-primary flex items-center gap-2">
@@ -280,7 +282,7 @@ export function AdminCommunicationComplaintDetailModal({
               <button
                 type="button"
                 onClick={onConfirmResolve}
-                disabled={!resolveNote.trim()}
+                disabled={isMutating || !resolveNote.trim()}
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity disabled:opacity-40"
               >
                 <CheckCircle2 size={14} aria-hidden="true" />

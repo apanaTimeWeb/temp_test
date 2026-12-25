@@ -42,6 +42,11 @@ export class AdminAccountingSeatGapReportQueryDto {
   @Matches(ISO_DATE_RE, { message: 'endDate must be formatted as YYYY-MM-DD.' })
   declare endDate?: string;
 
+  @ApiPropertyOptional({ enum: ['today', 'week', 'month', 'last_30_days'], description: 'Preset range resolved in tenant_tz with Monday-start ISO week (ignored if startDate/endDate supplied).' })
+  @IsOptional()
+  @IsIn(['today', 'week', 'month', 'last_30_days'])
+  declare range?: 'today' | 'week' | 'month' | 'last_30_days';
+
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
   @IsIn(['json', 'rag'])

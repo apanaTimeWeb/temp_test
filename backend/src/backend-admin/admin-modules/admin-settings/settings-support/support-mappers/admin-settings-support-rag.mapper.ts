@@ -10,29 +10,14 @@ export interface AdminSettingsSupportRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email',
-  'contactEmail',
-  'contact_email',
-  'userEmail',
-  'user_email',
-  'actorEmail',
-  'actor_email',
-  'requesterEmail',
-  'phone',
-  'mobile',
-  'phoneNumber',
-  'mobileNumber',
-  'contactPhone',
-  'contact_phone',
-  'ipAddress',
-  'ip_address',
-  'password',
-  'passwordHash',
-  'token',
-  'secret',
-  'otp',
-  'aadhaar',
-  'pan',
+  'email', 'contactEmail', 'contact_email', 'userEmail', 'user_email',
+  'actorEmail', 'actor_email', 'requesterEmail',
+  'phone', 'mobile', 'phoneNumber', 'mobileNumber', 'contactPhone', 'contact_phone',
+  'libraryId', 'library_id', 'branchId', 'branch_id', 'tenantId', 'tenant_id',
+  'userId', 'user_id', 'memberId', 'member_id', 'assigneeId', 'assignee_id',
+  'messages', 'description', 'body', 'notes', 'internalNotes', 'attachments',
+  'ipAddress', 'ip_address',
+  'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
 
 export function mapAdminSettingsSupportToRag(item: unknown, index = 0): AdminSettingsSupportRagDocument {

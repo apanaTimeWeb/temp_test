@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { ArrayMaxSize, IsArray, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsISO8601, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -15,14 +15,15 @@ import {
 import type { AdminNoticePriorityType } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-domain/admin-communication-notices.domain.js';
 
 export class AdminCommunicationNoticeCreateDto {
-  @ApiProperty({ format: 'uuid' })
-  @IsUUID()
-  branchId!: string;
-
-  @ApiPropertyOptional({ format: 'uuid' })
+  @ApiPropertyOptional({ format: 'uuid', description: 'Omit or set audienceScope=ALL_BRANCHES for network-wide notices' })
   @IsOptional()
   @IsUUID()
-  superadminNoticeId?: string;
+  branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['ALL_BRANCHES', 'SINGLE_BRANCH'] })
+  @IsOptional()
+  @IsIn(['ALL_BRANCHES', 'SINGLE_BRANCH'])
+  audienceScope?: 'ALL_BRANCHES' | 'SINGLE_BRANCH';
 
   @ApiProperty({ example: 'Holiday Notice - Independence Day', maxLength: 160 })
   @IsString()
@@ -50,6 +51,11 @@ export class AdminCommunicationNoticeCreateDto {
   @IsString({ each: true })
   @MaxLength(24, { each: true })
   channels?: string[];
+
+  @ApiPropertyOptional({ type: Boolean }) @IsOptional() @IsBoolean() isPinned?: boolean;
+  @ApiPropertyOptional({ maxLength: 32 }) @IsOptional() @IsString() @MaxLength(32) status?: string;
+  @ApiPropertyOptional({ nullable: true }) @IsOptional() @IsISO8601() publishAt?: string | null;
+  @ApiPropertyOptional({ nullable: true }) @IsOptional() @IsISO8601() publishedAt?: string | null;
 }
 
 export class AdminCommunicationNoticeUpdateDto {
@@ -57,6 +63,11 @@ export class AdminCommunicationNoticeUpdateDto {
   @IsOptional()
   @IsUUID()
   branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['ALL_BRANCHES', 'SINGLE_BRANCH'] })
+  @IsOptional()
+  @IsIn(['ALL_BRANCHES', 'SINGLE_BRANCH'])
+  audienceScope?: 'ALL_BRANCHES' | 'SINGLE_BRANCH';
 
   @ApiPropertyOptional({ maxLength: 160 })
   @IsOptional()
@@ -87,6 +98,11 @@ export class AdminCommunicationNoticeUpdateDto {
   @IsString({ each: true })
   @MaxLength(24, { each: true })
   channels?: string[];
+
+  @ApiPropertyOptional({ type: Boolean }) @IsOptional() @IsBoolean() isPinned?: boolean;
+  @ApiPropertyOptional({ maxLength: 32 }) @IsOptional() @IsString() @MaxLength(32) status?: string;
+  @ApiPropertyOptional({ nullable: true }) @IsOptional() @IsISO8601() publishAt?: string | null;
+  @ApiPropertyOptional({ nullable: true }) @IsOptional() @IsISO8601() publishedAt?: string | null;
 }
 
 export class AdminCommunicationNoticesListQueryDto extends PaginationQueryDto {

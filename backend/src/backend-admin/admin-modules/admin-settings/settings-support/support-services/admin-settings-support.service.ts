@@ -17,6 +17,7 @@ import {
 import {
   AdminSettingsSupportCreateTicketDto,
   AdminSettingsSupportListQueryDto,
+  AdminSettingsSupportReplyDto,
 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-dto/admin-settings-support.dto.js';
 import {
   AdminSettingsSupportDatabaseUnavailableException,
@@ -207,6 +208,47 @@ export class AdminSettingsSupportService {
       return { success: true, message: ADMIN_SETTINGS_SUPPORT_MESSAGES.ATTACHMENT_UPLOADED, data: ticket, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       await deleteAdminSupportAttachmentQuietly(validLibraryId, savedMeta.storageKey);
+      this.mapPgError(err);
+    }
+  }
+
+  /** Appends an authenticated admin reply to an existing support ticket atomically. */
+  async replyToTicket(
+    libraryId: string | undefined,
+    ticketId: string,
+    rawInput: unknown,
+    actor?: AdminSettingsSupportActor,
+    branchId?: string,
+  ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
+    const verifiedActor = this.assertActor(actor);
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validTicketId = this.assertUuid(ticketId, 'ticketId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminSettingsSupportValidationException('Invalid reply payload');
+    const dto = plainToInstance(AdminSettingsSupportReplyDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0 || dto.message.trim().length < 2) {
+      throw new AdminSettingsSupportValidationException('Reply message must be 2–4000 characters');
+    }
+    const requestId = randomUUID();
+    try {
+      return await this.assertDb().transaction(async (manager) => {
+        const updated = await this.writeRepository.addReplyToTicket(
+          manager, validLibraryId, validTicketId, validBranchId, verifiedActor.actorId, dto.message.trim(),
+        );
+        await this.writeRepository.writeAuditLog(manager, {
+          libraryId: validLibraryId, actorId: verifiedActor.actorId, actorRole: verifiedActor.actorRole,
+          operation: ADMIN_SETTINGS_SUPPORT_EVENTS.TICKET_REPLIED, resourceId: updated.id, requestId,
+          reason: `Reply added to ${updated.ticketCode}`,
+          newValue: { ticketCode: updated.ticketCode, repliesCount: updated.repliesCount },
+        });
+        await this.writeRepository.writeOutboxEvent(manager, {
+          eventType: ADMIN_SETTINGS_SUPPORT_EVENTS.TICKET_REPLIED, aggregateId: updated.id,
+          payload: { libraryId: validLibraryId, ticketId: updated.id, ticketCode: updated.ticketCode, actorId: verifiedActor.actorId, requestId },
+        });
+        return { success: true, message: ADMIN_SETTINGS_SUPPORT_MESSAGES.REPLIED, data: updated, requestId, statusCode: HttpStatus.OK };
+      });
+    } catch (err) {
       this.mapPgError(err);
     }
   }

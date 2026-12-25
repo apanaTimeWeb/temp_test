@@ -1,9 +1,9 @@
-import {
-  ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API,
-  ADMIN_COMMUNICATION_NOTIFICATION_CENTER_ROUTES,
-} from '@/app/frontend_admin/admin_communication/communication_notification_center/config/admin_communication_notification_center.url_config';
+import { ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API } from '@/app/frontend_admin/admin_communication/communication_notification_center/config/admin_communication_notification_center.url_config';
 import type { AdminCommunicationNotification } from '@/app/frontend_admin/admin_communication/communication_notification_center/types/AdminCommunicationNotificationCenterTypes';
-import { isSafeAdminNotificationLink } from '@/app/frontend_admin/admin_communication/communication_notification_center/utils/AdminCommunicationNotificationCenterUtils';
+import {
+  formatAdminNotificationDateTime,
+  isSafeAdminNotificationLink,
+} from '@/app/frontend_admin/admin_communication/communication_notification_center/utils/AdminCommunicationNotificationCenterUtils';
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { ApiResponseError, type ApiFailure } from '@/lib/apiSchema';
 import { z } from 'zod';
@@ -38,12 +38,18 @@ const RawNotificationPayloadSchema = z.union([
   z.object({ items: z.array(RawNotificationRowSchema) }).passthrough(),
 ]);
 
-export async function fetchAdminNotifications(params?: {
+export interface FetchAdminNotificationsResult {
+  items: AdminCommunicationNotification[];
+  unreadCount: number | null;
+  total: number | null;
+}
+
+export async function fetchAdminNotificationsWithMeta(params?: {
   branchId?: string;
   category?: string;
   search?: string;
   limit?: number;
-}): Promise<AdminCommunicationNotification[]> {
+}): Promise<FetchAdminNotificationsResult> {
   const sp = new URLSearchParams();
   if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') {
     sp.set('branchId', params.branchId);
@@ -57,30 +63,49 @@ export async function fetchAdminNotifications(params?: {
   if (params?.search?.trim()) {
     sp.set('search', params.search.trim());
   }
-  sp.set('limit', String(params?.limit ?? 100));
-  const qs = sp.toString() ? `?${sp.toString()}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.LIST}${qs}`, { method: 'GET' });
-  if (!res.success) throwNotificationApiError(res, 'Failed to load notifications');
-
-  const parsed = RawNotificationPayloadSchema.safeParse(res.data);
-  if (!parsed.success) {
-    throw new Error('Invalid notifications payload returned from server.');
+  const limit = params?.limit ?? 100;
+  const fetchOne = async (page: number) => {
+    const pSp = new URLSearchParams(sp);
+    pSp.set('page', String(page));
+    pSp.set('limit', String(limit));
+    const res = await apiFetch<unknown>(`${ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.LIST}?${pSp.toString()}`, { method: 'GET' });
+    if (!res.success) throwNotificationApiError(res, 'Failed to load notifications');
+    const parsed = RawNotificationPayloadSchema.safeParse(res.data);
+    if (!parsed.success) throw new Error('Invalid notifications payload returned from server.');
+    return { rows: Array.isArray(parsed.data) ? parsed.data : parsed.data.items, meta: res.meta };
+  };
+  const first = await fetchOne(1);
+  const byId = new Map<string, (typeof first.rows)[number]>();
+  first.rows.forEach((r, i) => byId.set(String(r.id ?? `0-${i}`), r));
+  const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / limit)) || 1));
+  for (let p = 2; p <= totalPages; p++) {
+    const next = await fetchOne(p);
+    next.rows.forEach((r, i) => byId.set(String(r.id ?? `${p}-${i}`), r));
   }
-
-  const rows = Array.isArray(parsed.data) ? parsed.data : parsed.data.items;
-  return rows.map((r) => {
-    const catRaw = String(r.category ?? 'Operations');
-    const category =
-      catRaw === 'Finance' || catRaw === 'CRM' || catRaw === 'Operations' || catRaw === 'Attendance'
+  const rows = Array.from(byId.values());
+  const rawMeta = first.meta as { unreadCount?: unknown; total?: unknown } | undefined;
+  const unreadCount = typeof rawMeta?.unreadCount === 'number' && Number.isFinite(rawMeta.unreadCount) && rawMeta.unreadCount >= 0
+    ? Math.trunc(rawMeta.unreadCount)
+    : null;
+  const total = typeof rawMeta?.total === 'number' && Number.isFinite(rawMeta.total) && rawMeta.total >= 0
+    ? Math.trunc(rawMeta.total)
+    : null;
+  const items: AdminCommunicationNotification[] = rows.map((r) => {
+    const catRaw = String(r.category ?? '').trim();
+    const catUpper = catRaw.toUpperCase();
+    const category: AdminCommunicationNotification['category'] =
+      catRaw === 'Finance' || catRaw === 'CRM' || catRaw === 'Operations' || catRaw === 'Attendance' || catRaw === 'General' || catRaw === 'Platform Notice'
         ? catRaw
-        : 'Operations';
+        : catUpper === 'FINANCE' ? 'Finance'
+          : catUpper === 'CRM' ? 'CRM'
+            : catUpper === 'OPERATIONS' ? 'Operations'
+              : catUpper === 'ATTENDANCE' ? 'Attendance'
+                : catUpper === 'PLATFORM NOTICE' || catUpper === 'PLATFORM' ? 'Platform Notice'
+                  : 'General';
     const prio = String(r.priority ?? 'MEDIUM').toUpperCase();
+    const priority: AdminCommunicationNotification['priority'] = prio === 'URGENT' ? 'Urgent' : prio === 'HIGH' ? 'High' : prio === 'LOW' ? 'Low' : 'Medium';
     const rawLink = typeof r.actionLink === 'string' ? r.actionLink.trim() : '';
-    const safeLink = !rawLink
-      ? ADMIN_COMMUNICATION_NOTIFICATION_CENTER_ROUTES.DASHBOARD_OVERVIEW
-      : isSafeAdminNotificationLink(rawLink)
-        ? rawLink
-        : '';
+    const safeLink = rawLink && isSafeAdminNotificationLink(rawLink) ? rawLink : '';
     return {
       id: String(r.id ?? ''),
       branchId: r.branchId ? String(r.branchId) : undefined,
@@ -88,13 +113,23 @@ export async function fetchAdminNotifications(params?: {
       icon: String(r.icon ?? 'bell'),
       titleText: String(r.title ?? '').trim() || 'Notification',
       descriptionText: String(r.message ?? ''),
-      timeText: String(r.createdAt ?? '').slice(0, 10) || '—',
-      priority: prio === 'HIGH' || prio === 'URGENT' ? 'High' : 'Medium',
+      timeText: formatAdminNotificationDateTime(r.createdAt),
+      priority,
       link: safeLink,
       read: Boolean(r.isRead),
       branch: r.branchName ? String(r.branchName) : undefined,
     };
   });
+  return { items, unreadCount, total };
+}
+
+export async function fetchAdminNotifications(params?: {
+  branchId?: string;
+  category?: string;
+  search?: string;
+  limit?: number;
+}): Promise<AdminCommunicationNotification[]> {
+  return (await fetchAdminNotificationsWithMeta(params)).items;
 }
 
 export async function markAllAdminNotificationsRead(branchId?: string, idempotencyKey?: string) {

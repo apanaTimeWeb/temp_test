@@ -12,7 +12,7 @@ function escapeHtml(value: string): string {
 
 export function printMemberDossierHtml(member: AdminMembersMember): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'width=900,height=700,noopener,noreferrer');
+  const printWindow = window.open('', '_blank', 'width=900,height=700');
   if (!printWindow) { window.print(); return; }
   printWindow.opener = null;
   const html = `
@@ -45,7 +45,7 @@ export function printMemberDossierHtml(member: AdminMembersMember): void {
 
 export function printWaiverSlipHtml(member: AdminMembersMember, slip: WaiverSlipPreview): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'width=800,height=600,noopener,noreferrer');
+  const printWindow = window.open('', '_blank', 'width=800,height=600');
   if (!printWindow) return;
   printWindow.opener = null;
   printWindow.document.open?.();

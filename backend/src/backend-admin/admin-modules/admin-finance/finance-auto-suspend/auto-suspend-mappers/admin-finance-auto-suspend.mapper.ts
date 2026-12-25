@@ -18,12 +18,25 @@ export function mapAutoSuspendRuleRow(r: AutoSuspendRuleSqlRow): AdminFinanceAut
     overdueGraceDays: Number(r.overdue_grace_days ?? 0),
     maxConsecutiveAbsentDays: Number(r.max_consecutive_absent_days ?? 0),
     releaseSeatOnSuspend: Boolean(r.release_seat_on_suspend),
+    ...(r.send_whatsapp_warning !== undefined ? { sendWhatsappWarning: Boolean(r.send_whatsapp_warning) } : {}),
     updatedAt: r.updated_at instanceof Date ? r.updated_at.toISOString() : String(r.updated_at),
   };
 }
 
+function resolveCurrencyMinorDivisor(currencyCode: string): number {
+  const code = /^[A-Z]{3}$/.test(currencyCode) ? currencyCode : ADMIN_FINANCE_AUTO_SUSPEND_DEFAULT_CURRENCY;
+  try {
+    const digits = new Intl.NumberFormat('en-US', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2;
+    return 10 ** digits;
+  } catch {
+    return 100;
+  }
+}
+
 export function mapSuspendedMemberRow(r: SuspendedMemberSqlRow): SuspendedMemberItem {
+  const currency = r.currency?.trim().toUpperCase() || ADMIN_FINANCE_AUTO_SUSPEND_DEFAULT_CURRENCY;
   const minor = Number(r.due_fee_minor ?? '0');
+  const divisor = resolveCurrencyMinorDivisor(currency);
   return {
     id: r.id,
     name: r.name,
@@ -34,10 +47,11 @@ export function mapSuspendedMemberRow(r: SuspendedMemberSqlRow): SuspendedMember
     planName: r.plan_name,
     seatNumber: r.seat_number,
     shiftName: r.shift_name,
-    duesAmount: Number.isFinite(minor) ? Math.round(minor / 100) : 0,
-    currency: r.currency?.trim() || ADMIN_FINANCE_AUTO_SUSPEND_DEFAULT_CURRENCY,
+    duesAmount: Number.isFinite(minor) ? minor / divisor : 0,
+    currency,
     daysOverdue: Number(r.days_overdue ?? 0),
     status: r.status,
+    ...(r.suspended_since !== undefined ? { suspendedSince: r.suspended_since instanceof Date ? r.suspended_since.toISOString() : r.suspended_since ? String(r.suspended_since) : null } : {}),
     createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
     updatedAt: r.updated_at instanceof Date ? r.updated_at.toISOString() : String(r.updated_at),
   };

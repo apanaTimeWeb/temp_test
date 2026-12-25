@@ -118,7 +118,7 @@ export function AdminMembersDirectoryMemberTableToolbar({
 
           <div className="relative flex items-center">
             <IndianRupee size={13} className="absolute left-2.5 text-success-text pointer-events-none" aria-hidden="true" />
-            <select value={feeFilter} onChange={(e) => onFeeFilterChange(e.target.value as 'all' | 'Paid' | 'Due')} aria-label="Filter by fee status" className="rounded-xl border border-border bg-input pl-7 pr-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none motion-safe:transition-colors">
+            <select value={feeFilter} onChange={(e) => onFeeFilterChange(e.target.value as 'all' | 'Paid' | 'Due')} aria-label="Filter by fee status" className="min-h-11 rounded-xl border border-border bg-input pl-7 pr-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
               <option value="all">All Fees</option>
               <option value="Paid">Paid</option>
               <option value="Due">Due Fee</option>
@@ -126,7 +126,7 @@ export function AdminMembersDirectoryMemberTableToolbar({
           </div>
 
           {isFilterActive && (
-            <button type="button" onClick={onResetFilters} className="inline-flex items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-2.5 py-1.5 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-opacity">
+            <button type="button" onClick={onResetFilters} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-3 py-2 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity">
               <RotateCcw size={12} aria-hidden="true" /> Reset
             </button>
           )}

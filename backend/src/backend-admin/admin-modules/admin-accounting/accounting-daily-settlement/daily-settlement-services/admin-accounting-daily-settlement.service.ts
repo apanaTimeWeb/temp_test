@@ -17,7 +17,7 @@ import {
   ADMIN_ACCOUNTING_SETTLEMENT_MESSAGES,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-constants/admin-accounting-daily-settlement.constants.js';
 import { AdminAccountingDailySettlementCreateDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-dto/admin-accounting-daily-settlement-create.dto.js';
-import { AdminAccountingDailySettlementListQueryDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-dto/admin-accounting-daily-settlement-query.dto.js';
+import { AdminAccountingDailySettlementListQueryDto, type AdminAccountingDailySettlementKpisQueryDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-dto/admin-accounting-daily-settlement-query.dto.js';
 import { AdminAccountingDailySettlementVerifyDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-dto/admin-accounting-daily-settlement-verify.dto.js';
 import {
   AdminAccountingSettlementActorRequiredException,
@@ -29,6 +29,11 @@ import {
   AdminAccountingSettlementTransactionFailedException,
   AdminAccountingSettlementValidationException,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-exceptions/admin-accounting-daily-settlement.exceptions.js';
+import {
+  buildSettlementAuditSnapshot,
+  buildSettlementCashbookComparison,
+  buildSettlementOutboxPayload,
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-audit.helper.js';
 import { AdminDailySettlementStatus } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-record.entity.js';
 import { AdminAccountingDailySettlementRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement.repository.js';
 
@@ -75,9 +80,10 @@ export class AdminAccountingDailySettlementService {
 
   private mapUnexpectedError(err: unknown): never {
     if (err instanceof HttpException) throw err;
-    const code = (err as { code?: string })?.code;
+    const rec = err as { code?: unknown; driverError?: { code?: unknown } } | null;
+    const code = typeof rec?.code === 'string' ? rec.code : typeof rec?.driverError?.code === 'string' ? rec.driverError.code : undefined;
     if (code === '23505') throw new AdminAccountingSettlementConflictException();
-    if (code === '22P02') throw new AdminAccountingSettlementValidationException('Invalid identifier or input format');
+    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminAccountingSettlementValidationException('Invalid identifier or input format');
     throw new AdminAccountingSettlementTransactionFailedException();
   }
 
@@ -126,7 +132,8 @@ export class AdminAccountingDailySettlementService {
     actorRole?: string,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : null;
+    if (!trustedActorId?.trim()) throw new AdminAccountingSettlementActorRequiredException();
+    const validActorId = this.assertUuid(trustedActorId, 'actorId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminAccountingSettlementValidationException('Invalid settlement payload');
     const dto = plainToInstance(AdminAccountingDailySettlementCreateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -138,32 +145,37 @@ export class AdminAccountingDailySettlementService {
       const executeCreate = async (manager: EntityManager): Promise<AdminAccountingDailySettlementDomain> => {
         const branchOk = await this.repository.branchBelongsToLibrary(manager, validLibraryId, dto.branchId.toLowerCase());
         if (!branchOk) throw new AdminAccountingSettlementBranchNotFoundException();
-        const created = await this.repository.createSettlement(manager, {
+        const resolvedCurrency = (dto.currency ?? ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_CURRENCY).trim().toUpperCase();
+        const settlementDate = dto.settlementDate.slice(0, 10);
+        const serverCashbook = await this.repository.getServerCashbookSummary(manager, validLibraryId, dto.branchId.toLowerCase(), settlementDate, resolvedCurrency, dto);
+        const comparison = buildSettlementCashbookComparison(dto, serverCashbook);
+        const createdRaw = await this.repository.createSettlement(manager, {
           libraryId: validLibraryId,
           branchId: dto.branchId.toLowerCase(),
-          settlementDate: dto.settlementDate.slice(0, 10),
+          settlementDate,
           shiftName: dto.shiftName.trim(),
-          managerId: dto.managerId.toLowerCase(),
+          managerId: validActorId,
           managerName: dto.managerName?.trim() ?? null,
           openingCashMinor: dto.openingCashMinor,
-          cashCollectedMinor: dto.cashCollectedMinor,
-          upiCollectedMinor: dto.upiCollectedMinor,
-          expensesPaidMinor: dto.expensesPaidMinor,
+          cashCollectedMinor: serverCashbook.cashCollectedMinor,
+          upiCollectedMinor: serverCashbook.upiCollectedMinor,
+          expensesPaidMinor: serverCashbook.cashExpensesMinor,
           actualHandoverCashMinor: dto.actualHandoverCashMinor,
-          currency: dto.currency ?? ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_CURRENCY,
+          currency: serverCashbook.currency,
           bankDepositSlipUrl: dto.bankDepositSlipUrl?.trim() ?? null,
           bankReferenceNumber: dto.bankReferenceNumber?.trim() ?? null,
           managerNotes: dto.managerNotes?.trim() ?? null,
         });
+        const created: AdminAccountingDailySettlementDomain = { ...createdRaw, serverCashbook };
         await this.repository.insertAuditLog(manager, {
           libraryId: validLibraryId, actorId: validActorId, actorRole: actorRole ?? 'ADMIN',
           operation: 'DAILY_SETTLEMENT_CREATED', resourceId: created.id, requestId, oldValue: null,
-          newValue: { branchId: created.branchId, settlementDate: created.settlementDate, shiftName: created.shiftName, status: created.status, expectedClosingCashMinor: created.expectedClosingCashMinor, actualHandoverCashMinor: created.actualHandoverCashMinor, differenceMinor: created.differenceMinor, currency: created.currency },
+          newValue: buildSettlementAuditSnapshot(created, comparison),
           detail: 'Daily branch cash settlement submitted',
         });
         await this.repository.insertOutboxEvent(manager, {
           eventId: randomUUID(), eventType: ADMIN_ACCOUNTING_DAILY_SETTLEMENT_EVENTS.CREATED, aggregateId: created.id,
-          payload: { libraryId: validLibraryId, branchId: created.branchId, settlementId: created.id, status: created.status, differenceMinor: created.differenceMinor, currency: created.currency },
+          payload: buildSettlementOutboxPayload({ eventType: ADMIN_ACCOUNTING_DAILY_SETTLEMENT_EVENTS.CREATED, libraryId: validLibraryId, actorId: validActorId, requestId, settlement: created, comparison }),
         });
         return created;
       };
@@ -175,14 +187,25 @@ export class AdminAccountingDailySettlementService {
   }
 
   /**
-   * Returns complete daily settlement KPI summary scoped to the authenticated library/branch.
+   * Returns complete daily settlement KPI summary scoped to the authenticated library/branch and optional date/search filters.
    */
-  async getKpis(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminAccountingDailySettlementKpisDomain>> {
+  async getKpis(
+    libraryId?: string,
+    branchId?: string,
+    rawQuery?: AdminAccountingDailySettlementKpisQueryDto,
+  ): Promise<ApiSuccess<AdminAccountingDailySettlementKpisDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const startDate = rawQuery?.startDate?.slice(0, 10);
+    const endDate = rawQuery?.endDate?.slice(0, 10);
+    if (startDate && endDate && startDate > endDate) throw new AdminAccountingSettlementInvalidDateRangeException();
     const ds = this.assertDb();
     try {
-      const kpis = await this.repository.getKpis(ds.manager, validLibraryId, validBranchId);
+      const kpis = await this.repository.getKpis(ds.manager, validLibraryId, validBranchId, {
+        startDate,
+        endDate,
+        search: rawQuery?.search?.trim() || undefined,
+      });
       return { success: true, message: ADMIN_ACCOUNTING_SETTLEMENT_MESSAGES.KPIS, data: kpis, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.mapUnexpectedError(err);
@@ -228,6 +251,9 @@ export class AdminAccountingDailySettlementService {
     if (errors.length > 0) throw new AdminAccountingSettlementValidationException('Validation failed', flattenValidationErrors(errors));
     const resolvedStatus = dto.status;
     if (!resolvedStatus) throw new AdminAccountingSettlementValidationException('status is required');
+    if (resolvedStatus === AdminDailySettlementStatus.DISCREPANCY_FLAGGED && !dto.discrepancyReason?.trim()) {
+      throw new AdminAccountingSettlementValidationException('discrepancyReason is required when flagging discrepancy');
+    }
 
     const requestId = randomUUID();
     const ds = this.assertDb();
@@ -236,9 +262,11 @@ export class AdminAccountingDailySettlementService {
         const existing = await this.repository.getByIdForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!existing) throw new AdminAccountingSettlementNotFoundException();
         if (existing.status === AdminDailySettlementStatus.APPROVED) throw new AdminAccountingSettlementConflictException();
+        const actorRows = (await manager.query(`SELECT NULLIF(TRIM(display_name), '') AS name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`, [validActorId])) as Array<{ name?: string | null }>;
+        const approverDisplay = actorRows[0]?.name ?? validActorId;
         const updated = await this.repository.verifySettlement(
           manager, validLibraryId, validId,
-          { status: resolvedStatus, resolutionAction: dto.resolutionAction ?? null, approvedBy: validActorId, adminNotes: dto.adminNotes?.trim() ?? null, discrepancyReason: dto.discrepancyReason?.trim() ?? null, verifiedCashAmount: dto.verifiedCashAmount },
+          { status: resolvedStatus, resolutionAction: dto.resolutionAction ?? null, approvedBy: approverDisplay, adminNotes: dto.adminNotes?.trim() ?? null, discrepancyReason: dto.discrepancyReason?.trim() ?? null, verifiedCashAmount: dto.verifiedCashAmount },
           validBranchId,
         );
         if (!updated) throw new AdminAccountingSettlementConflictException();
@@ -247,13 +275,13 @@ export class AdminAccountingDailySettlementService {
           libraryId: validLibraryId, actorId: validActorId, actorRole: actorRole ?? 'ADMIN',
           operation: resolvedStatus === AdminDailySettlementStatus.APPROVED ? 'DAILY_SETTLEMENT_APPROVED' : 'DAILY_SETTLEMENT_DISCREPANCY_FLAGGED',
           resourceId: updated.id, requestId,
-          oldValue: { status: existing.status, actualHandoverCashMinor: existing.actualHandoverCashMinor, differenceMinor: existing.differenceMinor },
-          newValue: { status: updated.status, resolutionAction: updated.resolutionAction, discrepancyReason: updated.discrepancyReason ?? null, actualHandoverCashMinor: updated.actualHandoverCashMinor, differenceMinor: updated.differenceMinor },
+          oldValue: buildSettlementAuditSnapshot(existing),
+          newValue: buildSettlementAuditSnapshot(updated),
           detail: resolvedStatus === AdminDailySettlementStatus.APPROVED ? 'Daily settlement approved' : 'Daily settlement discrepancy flagged',
         });
         await this.repository.insertOutboxEvent(manager, {
           eventId: randomUUID(), eventType, aggregateId: updated.id,
-          payload: { libraryId: validLibraryId, branchId: updated.branchId, settlementId: updated.id, status: updated.status, resolutionAction: updated.resolutionAction, differenceMinor: updated.differenceMinor, currency: updated.currency },
+          payload: buildSettlementOutboxPayload({ eventType, libraryId: validLibraryId, actorId: validActorId, requestId, settlement: updated }),
         });
         return updated;
       };

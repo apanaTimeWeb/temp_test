@@ -21,6 +21,7 @@ import { AdminAccountingSeatGapReportRepository } from '@/backend-admin/admin-mo
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
+  AdminAccountingSeatGapRangePreset,
   AdminAccountingSeatGapStatus,
   AdminAccountingSeatGapSummaryDomain,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-domain/admin-accounting-seat-gap-report.domain.js';
@@ -68,6 +69,7 @@ export class AdminAccountingSeatGapReportService {
     search?: string,
     startDate?: string,
     endDate?: string,
+    range?: AdminAccountingSeatGapRangePreset,
   ): Promise<ApiSuccess<AdminAccountingSeatGapSummaryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -75,6 +77,9 @@ export class AdminAccountingSeatGapReportService {
     const validSearch = search?.trim() || undefined;
     const validStartDate = this.assertDate(startDate, 'startDate');
     const validEndDate = this.assertDate(endDate, 'endDate');
+    if (range !== undefined && !['today', 'week', 'month', 'last_30_days'].includes(range)) {
+      throw new AdminAccountingSeatGapValidationException('range must be today, week, month, or last_30_days');
+    }
     if (validStartDate && validEndDate && validStartDate > validEndDate) {
       throw new AdminAccountingSeatGapInvalidDateRangeException();
     }
@@ -91,7 +96,7 @@ export class AdminAccountingSeatGapReportService {
     const ds = this.assertDb();
     try {
       const report = await this.repository.getSeatGapReport(
-        ds.manager, validLibraryId, validBranchId, validShift, validStatus, validSearch, validStartDate, validEndDate,
+        ds.manager, validLibraryId, validBranchId, validShift, validStatus, validSearch, validStartDate, validEndDate, range,
       );
       return {
         success: true,
@@ -102,7 +107,9 @@ export class AdminAccountingSeatGapReportService {
       };
     } catch (err) {
       if (err instanceof HttpException) throw err;
-      if ((err as { code?: string })?.code === '22P02') {
+      const rec = err as { code?: unknown; driverError?: { code?: unknown } } | null;
+      const code = typeof rec?.code === 'string' ? rec.code : typeof rec?.driverError?.code === 'string' ? rec.driverError.code : undefined;
+      if (code === '22P02' || code === '22003' || code === '22007' || code === '22008') {
         throw new AdminAccountingSeatGapValidationException('Invalid identifier or date parameter');
       }
       throw new AdminAccountingSeatGapTransactionFailedException();

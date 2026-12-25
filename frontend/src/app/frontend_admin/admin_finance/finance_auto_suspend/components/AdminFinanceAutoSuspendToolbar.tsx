@@ -1,11 +1,15 @@
 'use client';
 // RESPONSIBILITY: Renders policy configuration banner and student filter toolbar for Auto-Suspend.
 
+import { useEffect, useState } from 'react';
 import { Ban, RotateCcw, Search, ShieldAlert, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface AdminFinanceAutoSuspendToolbarProps {
+  enabled?: boolean;
+  releaseSeatOnSuspend?: boolean;
   daysBeforeSuspend: number;
+  maxConsecutiveAbsentDays?: number;
   isMutating: boolean;
   filteredCount: number;
   searchQuery: string;
@@ -13,6 +17,9 @@ interface AdminFinanceAutoSuspendToolbarProps {
   overdueFilter: string;
   hasActiveFilters: boolean;
   onToggleGraceDays: () => void;
+  onToggleEnabled?: () => void;
+  onToggleReleaseSeat?: () => void;
+  onSavePolicyThresholds?: (nextDays: number, nextMaxAbsentDays: number) => void;
   onRunAutoSuspend: () => void;
   onSearchChange: (q: string) => void;
   onShiftFilterChange: (shift: string) => void;
@@ -22,7 +29,10 @@ interface AdminFinanceAutoSuspendToolbarProps {
 }
 
 export function AdminFinanceAutoSuspendToolbar({
+  enabled = true,
+  releaseSeatOnSuspend = false,
   daysBeforeSuspend,
+  maxConsecutiveAbsentDays = 14,
   isMutating,
   filteredCount,
   searchQuery,
@@ -30,6 +40,9 @@ export function AdminFinanceAutoSuspendToolbar({
   overdueFilter,
   hasActiveFilters,
   onToggleGraceDays,
+  onToggleEnabled,
+  onToggleReleaseSeat,
+  onSavePolicyThresholds,
   onRunAutoSuspend,
   onSearchChange,
   onShiftFilterChange,
@@ -38,6 +51,13 @@ export function AdminFinanceAutoSuspendToolbar({
   children,
 }: AdminFinanceAutoSuspendToolbarProps) {
   const t = useTranslations('ADMIN_FINANCE_AUTO_SUSPEND');
+  const [graceDraft, setGraceDraft] = useState(String(daysBeforeSuspend));
+  const [absentDraft, setAbsentDraft] = useState(String(maxConsecutiveAbsentDays));
+  useEffect(() => { setGraceDraft(String(daysBeforeSuspend)); }, [daysBeforeSuspend]);
+  useEffect(() => { setAbsentDraft(String(maxConsecutiveAbsentDays)); }, [maxConsecutiveAbsentDays]);
+  const parsedGrace = Number(graceDraft);
+  const parsedAbsent = Number(absentDraft);
+  const validThresholds = Number.isInteger(parsedGrace) && parsedGrace >= 0 && parsedGrace <= 90 && Number.isInteger(parsedAbsent) && parsedAbsent >= 1 && parsedAbsent <= 90;
 
   return (
     <>
@@ -57,11 +77,45 @@ export function AdminFinanceAutoSuspendToolbar({
           <span className="text-xs font-semibold text-text-secondary">
             {t('GRACE_PERIOD')}: <strong className="text-text-primary font-bold">{t('DAYS_UNIT', { days: daysBeforeSuspend })}</strong>
           </span>
+          {onToggleEnabled ? (
+            <button
+              type="button"
+              disabled={isMutating}
+              aria-pressed={enabled}
+              onClick={onToggleEnabled}
+              className={`inline-flex min-h-11 items-center rounded-xl border px-3 py-1.5 text-xs font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer ${enabled ? 'border-success bg-success-bg text-success-text' : 'border-warning bg-warning-bg text-warning-text'}`}
+            >
+              {enabled ? t('POLICY_ACTIVE') : t('POLICY_PAUSED')}
+            </button>
+          ) : null}
+          {onToggleReleaseSeat ? (
+            <button
+              type="button"
+              disabled={isMutating}
+              aria-pressed={releaseSeatOnSuspend}
+              onClick={onToggleReleaseSeat}
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface-highlight px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer"
+            >
+              {releaseSeatOnSuspend ? t('RELEASE_SEAT_ON') : t('RELEASE_SEAT_OFF')}
+            </button>
+          ) : null}
+          {onSavePolicyThresholds ? (
+            <form
+              onSubmit={(e) => { e.preventDefault(); if (validThresholds && !isMutating) onSavePolicyThresholds(parsedGrace, parsedAbsent); }}
+              className="flex items-center gap-1.5 flex-wrap"
+            >
+              <label htmlFor="auto-suspend-grace-input" className="text-xs text-text-secondary">{t('GRACE_LABEL')}</label>
+              <input id="auto-suspend-grace-input" type="number" min={0} max={90} value={graceDraft} onChange={(e) => setGraceDraft(e.target.value)} className="w-16 min-h-11 rounded-xl border border-border bg-input px-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" aria-label={t('GRACE_DAYS_ARIA')} />
+              <label htmlFor="auto-suspend-absent-input" className="text-xs text-text-secondary">{t('ABSENT_LABEL')}</label>
+              <input id="auto-suspend-absent-input" type="number" min={1} max={90} value={absentDraft} onChange={(e) => setAbsentDraft(e.target.value)} className="w-16 min-h-11 rounded-xl border border-border bg-input px-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" aria-label={t('ABSENT_DAYS_ARIA')} />
+              <button type="submit" disabled={isMutating || !validThresholds} className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer">{t('SAVE_POLICY')}</button>
+            </form>
+          ) : null}
           <button
             type="button"
             disabled={isMutating}
             onClick={onToggleGraceDays}
-            className="inline-flex min-h-11 items-center rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary-text hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-11 items-center rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer"
           >
             {t('TOGGLE_GRACE', { days: daysBeforeSuspend === 7 ? 3 : 7 })}
           </button>
@@ -69,7 +123,7 @@ export function AdminFinanceAutoSuspendToolbar({
             type="button"
             disabled={isMutating}
             onClick={onRunAutoSuspend}
-            className="inline-flex min-h-11 items-center rounded-xl bg-danger px-3 py-1.5 text-xs font-semibold text-on-danger hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-11 items-center rounded-xl bg-danger px-3 py-1.5 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer"
           >
             {t('RUN_AUTO_SUSPEND')}
           </button>
@@ -94,6 +148,7 @@ export function AdminFinanceAutoSuspendToolbar({
             <input
               maxLength={100}
               type="text"
+              aria-label={t('SEARCH_PLACEHOLDER')}
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={t('SEARCH_PLACEHOLDER')}
@@ -141,7 +196,7 @@ export function AdminFinanceAutoSuspendToolbar({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex min-h-11 items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-danger-text bg-danger-bg border border-danger cursor-pointer motion-safe:transition-opacity hover:opacity-90"
+              className="inline-flex min-h-11 items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-danger-text bg-danger-bg border border-danger cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity hover:opacity-90"
             >
               <RotateCcw size={12} aria-hidden="true" />
               <span>{t('RESET_FILTERS')}</span>

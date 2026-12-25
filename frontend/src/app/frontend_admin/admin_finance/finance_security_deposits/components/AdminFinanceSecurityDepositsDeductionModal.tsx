@@ -6,6 +6,7 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { CheckCircle, Minus, Wallet, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export interface AdminFinanceSecurityDepositsDeductionModalProps {
   deductionTarget: AdminFinanceSecurityDeposit | null;
@@ -26,10 +27,13 @@ export function AdminFinanceSecurityDepositsDeductionModal({
   onDeductionAmountChange,
   onConfirmDeduction,
 }: AdminFinanceSecurityDepositsDeductionModalProps) {
+  const t = useTranslations('ADMIN_FINANCE_SECURITY_DEPOSITS');
+  const tl = (k: string, f: string, v?: Record<string, string | number>) => (typeof t.has === 'function' && t.has(k) ? t(k, v) : f);
   if (!deductionTarget) return null;
 
   const currency = deductionTarget.currency ?? 'INR';
   const currentAvailable = deductionTarget.depositAmount - (deductionTarget.deductionAmount || 0);
+  const appliedFormatted = formatAdminFinanceSecurityDepositsCurrency(Number(deductionAmount) || 0, 0, currency);
 
   return (
     <Dialog open={Boolean(deductionTarget)} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
@@ -41,16 +45,16 @@ export function AdminFinanceSecurityDepositsDeductionModal({
             </div>
             <div>
               <DialogTitle className="text-base font-bold text-text-primary">
-                Log Penalty / Damage Deduction
+                {tl('DEDUCT_MODAL_TITLE', 'Log Penalty / Damage Deduction')}
               </DialogTitle>
-              <p className="text-xs text-text-secondary">Apply deduction from student&apos;s active deposit.</p>
+              <p className="text-xs text-text-secondary">{tl('DEDUCT_MODAL_SUBTITLE', "Apply deduction from student's active deposit.")}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dialog"
-            className="text-text-secondary hover:text-text-primary p-1 rounded-lg hover:bg-surface-hover motion-safe:transition-colors"
+            aria-label={tl('CLOSE_DIALOG', 'Close dialog')}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-colors"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -58,13 +62,13 @@ export function AdminFinanceSecurityDepositsDeductionModal({
 
         <form onSubmit={onConfirmDeduction} className="space-y-4">
           <div className="p-3.5 bg-surface-highlight rounded-xl border border-border text-xs space-y-1">
-            <p className="text-text-secondary">Student Name</p>
+            <p className="text-text-secondary">{tl('STUDENT_NAME_LABEL', 'Student Name')}</p>
             <p className="font-bold text-text-primary text-sm">
               {deductionTarget.studentName} ({deductionTarget.smartId})
             </p>
             <div className="flex justify-between pt-1 border-t border-border mt-1">
-              <span className="text-text-secondary">Available Escrow Deposit:</span>
-              <span className="font-bold text-success-text">
+              <span className="text-text-secondary">{tl('AVAILABLE_ESCROW', 'Available Escrow Deposit:')}</span>
+              <span className="font-bold text-success-text tabular-nums">
                 {formatAdminFinanceSecurityDepositsCurrency(currentAvailable, 0, currency)}
               </span>
             </div>
@@ -72,7 +76,7 @@ export function AdminFinanceSecurityDepositsDeductionModal({
 
           <div className="space-y-1.5">
             <label htmlFor="deduction-reason-select" className="text-xs font-semibold text-text-secondary block">
-              Deduction Reason *
+              {tl('DEDUCTION_REASON_LABEL', 'Deduction Reason')} *
             </label>
             <select
               id="deduction-reason-select"
@@ -84,19 +88,19 @@ export function AdminFinanceSecurityDepositsDeductionModal({
                 if (r === 'Desk or Chair Damage') onDeductionAmountChange('300');
                 if (r === 'Lost Library RFID Smart ID') onDeductionAmountChange('100');
               }}
-              className="w-full p-2.5 rounded-xl border border-border bg-input text-text-primary text-xs focus:outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"
+              className="min-h-11 w-full p-2.5 rounded-xl border border-border bg-input text-text-primary text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
-              <option value="Locker Key Lost">Locker Key Lost ({formatAdminFinanceSecurityDepositsCurrency(150, 0, currency)})</option>
-              <option value="Desk or Chair Damage">Desk or Chair Damage ({formatAdminFinanceSecurityDepositsCurrency(300, 0, currency)})</option>
-              <option value="Lost Library RFID Smart ID">Lost Library RFID Smart ID ({formatAdminFinanceSecurityDepositsCurrency(100, 0, currency)})</option>
-              <option value="Unpaid Late Overstay Fee">Unpaid Late Overstay Fee</option>
-              <option value="Other">Other Specific Deduction</option>
+              <option value="Locker Key Lost">{tl('REASON_LOCKER_KEY', 'Locker Key Lost')} ({formatAdminFinanceSecurityDepositsCurrency(150, 0, currency)})</option>
+              <option value="Desk or Chair Damage">{tl('REASON_DESK_DAMAGE', 'Desk or Chair Damage')} ({formatAdminFinanceSecurityDepositsCurrency(300, 0, currency)})</option>
+              <option value="Lost Library RFID Smart ID">{tl('REASON_LOST_ID', 'Lost Library RFID Smart ID')} ({formatAdminFinanceSecurityDepositsCurrency(100, 0, currency)})</option>
+              <option value="Unpaid Late Overstay Fee">{tl('REASON_OVERSTAY', 'Unpaid Late Overstay Fee')}</option>
+              <option value="Other">{tl('REASON_OTHER', 'Other Specific Deduction')}</option>
             </select>
           </div>
 
           <div className="space-y-1.5">
             <label htmlFor="deduction-amount-input" className="text-xs font-semibold text-text-secondary block">
-              Deduction Amount ({currency}) *
+              {tl('DEDUCTION_AMOUNT_LABEL', 'Deduction Amount')} ({currency}) *
             </label>
             <div className="relative">
               <Wallet
@@ -107,12 +111,13 @@ export function AdminFinanceSecurityDepositsDeductionModal({
               <input
                 id="deduction-amount-input"
                 type="number"
-                min="1"
+                min="0.01"
+                step="0.01"
                 max={currentAvailable}
                 required
                 value={deductionAmount}
                 onChange={(e) => onDeductionAmountChange(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 text-xs font-bold rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
+                className="min-h-11 w-full pl-9 pr-4 py-2.5 text-xs font-bold rounded-xl border border-border bg-input text-text-primary tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
           </div>
@@ -121,16 +126,16 @@ export function AdminFinanceSecurityDepositsDeductionModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-colors"
             >
-              Cancel
+              {tl('CANCEL_BTN', 'Cancel')}
             </button>
             <button
               type="submit"
-              className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-danger text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card cursor-pointer motion-safe:transition-transform motion-safe:active:scale-95"
+              className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-danger text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card cursor-pointer motion-safe:transition-transform motion-safe:active:scale-95 tabular-nums"
             >
               <CheckCircle size={14} aria-hidden="true" />
-              <span>Apply {formatAdminFinanceSecurityDepositsCurrency(Number(deductionAmount) || 0, 0, currency)} Deduction</span>
+              <span>{tl('APPLY_DEDUCTION_BTN', `Apply ${appliedFormatted} Deduction`, { amount: appliedFormatted })}</span>
             </button>
           </div>
         </form>

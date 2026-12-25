@@ -51,7 +51,7 @@ export function AdminMembersDirectoryBulkImportPreview({
               <AlertTriangle size={13} aria-hidden="true" /> {invalidCount} Issues
             </span>
           )}
-          <button type="button" onClick={onReset} className="text-xs text-text-secondary hover:text-text-primary underline underline-offset-2 ml-2">
+          <button type="button" onClick={onReset} className="inline-flex min-h-11 items-center rounded-lg px-2 text-xs text-text-secondary hover:text-text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
             Change File
           </button>
         </div>

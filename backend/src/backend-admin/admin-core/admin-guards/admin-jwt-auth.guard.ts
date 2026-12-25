@@ -9,6 +9,7 @@ import {
   Inject,
   Injectable,
   Optional,
+  ServiceUnavailableException,
   UnauthorizedException,
   type CanActivate,
   type ExecutionContext,
@@ -16,11 +17,26 @@ import {
 import { ConfigService } from '@nestjs/config';
 
 import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
+import { isBillingRecoveryModuleId } from '@/core/feature-governance/core-feature-entitlement.catalog.js';
+import { REQUIRE_FEATURE_METADATA_KEY } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { uuid } from '@/core/database/database-policy.js';
 import { parseBearer } from '@/core/http/services/core-platform-request.service.js';
 
 import type { DataSource } from 'typeorm';
 import type { AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+
+const BILLING_RECOVERY_PATH_RE = /^\/api\/v1\/admin\/(?:navigation\/(?:entitlements|branches)|settings\/(?:profile|support|security))(?:\/|\?|$)/i;
+
+function isBillingRecoveryContext(context: ExecutionContext, rawUrl?: string): boolean {
+  const handler = typeof context.getHandler === 'function' ? context.getHandler() : undefined;
+  const cls = typeof context.getClass === 'function' ? context.getClass() : undefined;
+  const handlerMeta = handler ? (Reflect.getMetadata(REQUIRE_FEATURE_METADATA_KEY, handler) as string | undefined) : undefined;
+  const classMeta = cls ? (Reflect.getMetadata(REQUIRE_FEATURE_METADATA_KEY, cls) as string | undefined) : undefined;
+  const featureKey = handlerMeta ?? classMeta;
+  if (featureKey && isBillingRecoveryModuleId(featureKey)) return true;
+  const path = (rawUrl ?? '').split('?')[0] ?? '';
+  return BILLING_RECOVERY_PATH_RE.test(path);
+}
 
 interface VerifiedJwtPayload {
   sub?: unknown;
@@ -80,6 +96,7 @@ export class AdminCoreJwtAuthGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<{
+      url?: string;
       headers?: Record<string, string | string[] | undefined>;
       user?: Record<string, unknown>;
       tenantContext?: AdminTenantContext;
@@ -137,6 +154,7 @@ export class AdminCoreJwtAuthGuard implements CanActivate {
     const sessionId = typeof rawSessionId === 'string' ? rawSessionId : undefined;
     const primaryRole = typeof payload.role === 'string' ? payload.role : roles[0] ?? 'ADMIN';
 
+    const allowSuspendedLibrary = isBillingRecoveryContext(context, request?.url);
     let permissions: string[] = [];
     if (this.authContext) {
       const verified = await this.authContext.authorizeRequest({
@@ -145,6 +163,7 @@ export class AdminCoreJwtAuthGuard implements CanActivate {
         role: primaryRole,
         libraryId: libraryIdRaw,
         branchId,
+        allowSuspendedLibrary,
       });
       permissions = [...verified.permissions];
     } else if (this.dataSource?.isInitialized) {
@@ -156,12 +175,14 @@ export class AdminCoreJwtAuthGuard implements CanActivate {
         throw new UnauthorizedException('AUTH.ACTOR.INVALID');
       }
       const libs = (await this.dataSource.query(
-        "SELECT id FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL AND status <> 'SUSPENDED' LIMIT 1",
-        [libraryIdRaw],
+        "SELECT id FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL AND ($2::boolean = TRUE OR UPPER(COALESCE(status, '')) <> 'SUSPENDED') LIMIT 1",
+        [libraryIdRaw, allowSuspendedLibrary],
       )) as { id: string }[];
       if (libs.length === 0) {
         throw new ForbiddenException('AUTH.TENANT_CONTEXT.FORBIDDEN');
       }
+    } else {
+      throw new ServiceUnavailableException('AUTH.VERIFICATION_UNAVAILABLE');
     }
 
     const reqIdRaw = request?.headers?.['x-request-id'];

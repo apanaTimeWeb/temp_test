@@ -64,7 +64,7 @@ declare module '@/app/frontend_admin/admin_navigation/navigation_shell/constants
 }
 
 declare module '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider' {
-  import type { AdminBranchItem } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants';
+  import type { AdminBranchItem } from '@/app/frontend_admin/lib/adminBranchContext';
   export interface AdminBranchContextValue {
     branches: readonly AdminBranchItem[];
     selectedBranchId: string;

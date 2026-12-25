@@ -73,7 +73,11 @@ export async function updateLockerRecord(
   branchId?: string,
 ): Promise<AdminLockersMatrixDomain | null> {
   const clearAllotment = patch.status === 'FREE';
-  const occupyGuard = patch.status === 'OCCUPIED' ? ` AND status::text <> 'OCCUPIED'` : '';
+  const occupyGuard = patch.status === 'OCCUPIED'
+    ? ` AND status::text <> 'OCCUPIED' AND allotted_member_id IS NULL`
+    : patch.status === 'MAINTENANCE'
+      ? ` AND status::text <> 'OCCUPIED'`
+      : '';
   const rows = extractReturningRows(
     await manager.query(
       `UPDATE public.admin_lockers
@@ -85,8 +89,8 @@ export async function updateLockerRecord(
               expiry_date = CASE WHEN $9::boolean THEN NULL ELSE COALESCE($7::date, expiry_date) END,
               key_number = CASE WHEN $9::boolean THEN NULL ELSE COALESCE($10, key_number) END,
               seat_number = CASE WHEN $9::boolean THEN NULL ELSE COALESCE($11, seat_number) END,
-              lost_key_reported = CASE WHEN $9::boolean THEN false ELSE COALESCE($12::boolean, lost_key_reported) END,
-              lost_key_fine_minor = CASE WHEN $9::boolean THEN 0 ELSE COALESCE($13::bigint, lost_key_fine_minor) END,
+              lost_key_reported = CASE WHEN $12::boolean IS NOT NULL THEN $12::boolean WHEN $9::boolean THEN lost_key_reported ELSE lost_key_reported END,
+              lost_key_fine_minor = CASE WHEN $13::bigint IS NOT NULL THEN $13::bigint WHEN $9::boolean THEN lost_key_fine_minor ELSE lost_key_fine_minor END,
               revision = revision + 1,
               updated_at = CURRENT_TIMESTAMP
         WHERE library_id = $1::uuid AND id = $2::uuid
@@ -110,7 +114,47 @@ export async function updateLockerRecord(
       ],
     ),
   ) as LockerSqlRow[];
-  return rows[0] ? mapLockerRow(rows[0]) : null;
+  const updated = rows[0];
+  if (!updated) return null;
+
+  if (clearAllotment) {
+    await manager.query(
+      `UPDATE public.admin_members
+          SET locker_id = NULL, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND locker_id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, lockerId],
+    );
+  } else if (patch.status === 'OCCUPIED' && updated.allotted_member_id) {
+    await manager.query(
+      `UPDATE public.admin_members
+          SET locker_id = $3::uuid, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, updated.allotted_member_id, lockerId],
+    );
+  }
+
+  return mapLockerRow(updated);
+}
+
+export async function softDeleteLockerRecord(
+  manager: EntityManager,
+  libraryId: string,
+  lockerId: string,
+  branchId?: string,
+): Promise<boolean> {
+  const rows = extractReturningRows(
+    await manager.query(
+      `UPDATE public.admin_lockers
+          SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP, revision = revision + 1
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+          AND status::text <> 'OCCUPIED' AND allotted_member_id IS NULL
+          AND deleted_at IS NULL
+        RETURNING id::text AS id`,
+      [libraryId, lockerId, branchId ?? null],
+    ),
+  ) as Array<{ id: string }>;
+  return Boolean(rows[0]);
 }
 
 export async function insertLockerAuditLog(manager: EntityManager, input: LockerAuditLogInput): Promise<void> {

@@ -160,6 +160,18 @@
     "ATTACHMENT_REMOVE": "Remove selected attachment",
     "ATTACHMENT_UPLOAD_FAILED": "Ticket created, but attachment upload failed. Please retry from ticket details.",
     "ATTACHMENT_DOWNLOAD": "Download",
-    "ATTACHMENT_DOWNLOAD_FAILED": "Unable to download attachment."
+    "ATTACHMENT_DOWNLOAD_FAILED": "Unable to download attachment.",
+    "TICKETS_EMPTY_NONE": "No support tickets submitted yet.",
+    "BRANCH_LABEL": "Branch",
+    "REPLY_LABEL": "Add Reply",
+    "REPLY_PLACEHOLDER": "Write a follow-up message for the support team...",
+    "REPLY_SEND": "Send Reply",
+    "REPLY_SENDING": "Sending...",
+    "REPLY_SENT_TOAST": "Reply sent.",
+    "REPLY_FAILED_TOAST": "Failed to send reply.",
+    "ESCALATED_BADGE": "Escalated",
+    "ANNOUNCEMENT_CAT_MAINTENANCE": "Maintenance",
+    "ANNOUNCEMENT_CAT_OPERATIONS": "Operations",
+    "ANNOUNCEMENT_CAT_GENERAL": "General"
   }
 }

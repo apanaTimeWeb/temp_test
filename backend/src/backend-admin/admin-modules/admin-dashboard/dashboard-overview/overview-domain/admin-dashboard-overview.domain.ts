@@ -4,6 +4,7 @@
 export interface AdminDashboardOverviewDomain {
   readonly libraryId: string;
   readonly branchId: string | null;
+  readonly operatingBranches: number;
   readonly totalMembers: number;
   readonly activeMembers: number;
   readonly expiringMembers: number;

@@ -9,11 +9,13 @@ import type {
 export interface AdminStaffDirectoryActor {
   readonly actorId?: string;
   readonly actorRole?: string;
+  readonly ipAddress?: string | null;
 }
 
 export interface VerifiedStaffDirectoryActor {
   readonly actorId: string;
   readonly actorRole: string;
+  readonly ipAddress?: string | null;
 }
 
 export interface CreateStaffInput {
@@ -45,6 +47,7 @@ export interface UpdateStaffPatchInput {
 
 export interface ProvisionMasterUserInput {
   readonly libraryId: string;
+  readonly branchId: string;
   readonly name: string;
   readonly email: string;
   readonly username: string;
@@ -78,6 +81,7 @@ export interface DirectoryAuditLogEntry {
   readonly resourceId: string;
   readonly requestId: string;
   readonly reason: string;
+  readonly ipAddress?: string | null;
   readonly oldValue?: Record<string, unknown> | null;
   readonly newValue?: Record<string, unknown> | null;
 }

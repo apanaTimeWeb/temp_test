@@ -44,7 +44,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
   const statusChips = [
     {
       id: 'All',
-      label: 'All Statuses',
+      label: t('WHATSAPP_STATUS_ALL'),
       count: visibleLogs.length,
       icon: MessageSquare,
       selectedBox: 'bg-primary border-primary text-on-primary shadow-md',
@@ -55,7 +55,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
     },
     {
       id: 'Delivered',
-      label: 'Delivered',
+      label: t('WHATSAPP_STATUS_DELIVERED'),
       count: visibleLogs.filter((l) => l.status === 'Delivered').length,
       icon: CheckCheck,
       selectedBox: 'bg-success border-success text-on-success shadow-md',
@@ -66,7 +66,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
     },
     {
       id: 'Sent',
-      label: 'Sent',
+      label: t('WHATSAPP_STATUS_SENT'),
       count: visibleLogs.filter((l) => l.status === 'Sent').length,
       icon: Send,
       selectedBox: 'bg-info border-info text-on-info shadow-md',
@@ -77,7 +77,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
     },
     {
       id: 'Pending',
-      label: 'Pending',
+      label: t('WHATSAPP_STATUS_PENDING'),
       count: visibleLogs.filter((l) => l.status === 'Pending').length,
       icon: Clock,
       selectedBox: 'bg-warning border-warning text-on-warning shadow-md',
@@ -88,7 +88,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
     },
     {
       id: 'Failed',
-      label: 'Failed',
+      label: t('WHATSAPP_STATUS_FAILED'),
       count: visibleLogs.filter((l) => l.status === 'Failed').length,
       icon: AlertCircle,
       selectedBox: 'bg-danger border-danger text-on-danger shadow-md',
@@ -111,6 +111,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
               <button
                 key={st.id}
                 type="button"
+                aria-pressed={isSelected}
                 data-testid={`admin_communication-status-filter-${st.id.toLowerCase()}`}
                 onClick={() => setStatusFilter(st.id)}
                 className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer ${
@@ -132,11 +133,12 @@ export function AdminCommunicationWhatsappLogsFilterBar({
         {hasActiveFilters && (
           <button
             type="button"
+            data-testid="admin_communication-whatsapp-filter-reset"
             onClick={clearAllFilters}
             className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2.5 py-1 text-xs text-danger-text hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
           >
-            <RotateCcw size={12} />
-            <span>Reset Filters</span>
+            <RotateCcw size={12} aria-hidden="true" />
+            <span>{t('WHATSAPP_RESET_FILTERS')}</span>
           </button>
         )}
       </div>
@@ -173,7 +175,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             onChange={(e) => setStatusFilter(e.target.value)}
             className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
-            <option value="All">{t('WHATSAPP_STATUS_ALL')}</option>
+            <option value="All">{t('WHATSAPP_FILTER_ALL_STATUSES')}</option>
             <option value="Pending">{t('WHATSAPP_STATUS_PENDING')}</option>
             <option value="Sent">{t('WHATSAPP_STATUS_SENT')}</option>
             <option value="Delivered">{t('WHATSAPP_STATUS_DELIVERED')}</option>
@@ -183,17 +185,18 @@ export function AdminCommunicationWhatsappLogsFilterBar({
 
         <div className="flex flex-col">
           <label htmlFor="admin-communication-wa-dispatch-mode" className="block uppercase tracking-wider text-xs mb-1 font-semibold text-text-secondary">
-            Dispatch Mode
+            {t('WHATSAPP_FILTER_DISPATCH_MODE')}
           </label>
           <select
             id="admin-communication-wa-dispatch-mode"
+            data-testid="admin_communication-whatsapp-dispatch-mode"
             value={dispatchModeFilter}
             onChange={(e) => setDispatchModeFilter(e.target.value)}
             className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
-            <option value="All">All Dispatch Modes</option>
-            <option value="auto_api_single">Server API (1x Auto)</option>
-            <option value="manual_free_web">WhatsApp Web (Free)</option>
+            <option value="All">{t('WHATSAPP_DISPATCH_MODE_ALL')}</option>
+            <option value="auto_api_single">{t('WHATSAPP_DISPATCH_MODE_AUTO_API')}</option>
+            <option value="manual_free_web">{t('WHATSAPP_DISPATCH_MODE_MANUAL_WEB')}</option>
           </select>
         </div>
 
@@ -203,6 +206,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
           </label>
           <input
             id="admin-communication-wa-date-from"
+            data-testid="admin_communication-whatsapp-date-from"
             type="date"
             className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             value={dateFrom}
@@ -216,6 +220,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
           </label>
           <input
             id="admin-communication-wa-date-to"
+            data-testid="admin_communication-whatsapp-date-to"
             type="date"
             className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             value={dateTo}
@@ -228,10 +233,11 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             {t('WHATSAPP_FILTER_SEARCH')}
           </label>
           <div className="relative">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
+            <Search size={14} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
             <input
               maxLength={120}
               id="admin-communication-wa-log-search"
+              data-testid="admin_communication-whatsapp-search"
               className="min-h-11 w-full rounded-xl border border-border bg-input pl-8 pr-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               placeholder={t('WHATSAPP_FILTER_SEARCH_PLACEHOLDER')}
               value={searchInput}

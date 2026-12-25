@@ -9,6 +9,7 @@ const LEGEND_ITEMS = [
   { dotCls: 'bg-success-text', label: 'Available Free' },
   { dotCls: 'bg-danger-text', label: 'Occupied' },
   { dotCls: 'bg-warning-text', label: 'Expiring ≤7d' },
+  { dotCls: 'bg-danger-text ring-2 ring-danger', label: 'Expired' },
   { dotCls: 'bg-text-secondary border border-border', label: 'Maintenance' },
 ] as const;
 
@@ -74,7 +75,7 @@ export function AdminSeatsMatrixFloorPlanView({
         const s = data.status;
         const cls = s === 'free'
           ? 'border-success bg-success-bg text-success-text'
-          : s === 'occupied'
+          : s === 'occupied' || s === 'expired'
             ? 'border-danger bg-danger-bg text-danger-text'
             : s === 'expiring'
               ? 'border-warning bg-warning-bg text-warning-text'
@@ -125,11 +126,12 @@ export function AdminSeatsMatrixFloorPlanView({
       cellRenderer: ({ data }) => (
         <button
           type="button"
+          data-testid={`admin_seat_matrix-manage-${data.id}`}
           onClick={(e) => {
             e.stopPropagation();
             onSelectSeat(data);
           }}
-          className="rounded-lg border border-border-focus bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-opacity"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border-focus bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity"
         >
           Manage
         </button>
@@ -169,7 +171,7 @@ export function AdminSeatsMatrixFloorPlanView({
             <div className="flex items-center gap-2 text-xs">
               <span className="text-success-text font-semibold">{visible.filter((s) => s.status === 'free').length} Free</span>
               <span className="text-text-secondary">•</span>
-              <span className="text-danger-text font-semibold">{visible.filter((s) => s.status === 'occupied').length} Occupied</span>
+              <span className="text-danger-text font-semibold">{visible.filter((s) => s.status === 'occupied' || s.status === 'expiring' || s.status === 'expired').length} Occupied</span>
             </div>
           </div>
 
@@ -182,17 +184,18 @@ export function AdminSeatsMatrixFloorPlanView({
               <p className="text-xs text-text-secondary">Try adjusting your search query, shift, or branch selector.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3">
               {visible.map((seat) => {
                 const dots = computeSeatShiftOccupancy(seat);
                 const isFree = seat.status === 'free';
                 const isOccupied = seat.status === 'occupied';
+                const isExpired = seat.status === 'expired';
                 const isExpiring = seat.status === 'expiring';
                 const isMaint = seat.status === 'maintenance';
 
                 const cardBorderBg = isFree
                   ? 'border-success bg-success-bg text-success-text hover:border-border-focus motion-safe:hover:scale-[1.03]'
-                  : isOccupied
+                  : isOccupied || isExpired
                     ? 'border-danger bg-danger-bg text-danger-text hover:border-border-focus motion-safe:hover:scale-[1.03]'
                     : isExpiring
                       ? 'border-warning bg-warning-bg text-warning-text hover:border-border-focus motion-safe:hover:scale-[1.03]'
@@ -200,7 +203,7 @@ export function AdminSeatsMatrixFloorPlanView({
 
                 const statusBadge = isFree
                   ? 'border-success bg-card text-success-text'
-                  : isOccupied
+                  : isOccupied || isExpired
                     ? 'border-danger bg-card text-danger-text'
                     : isExpiring
                       ? 'border-warning bg-card text-warning-text'
@@ -212,13 +215,13 @@ export function AdminSeatsMatrixFloorPlanView({
                     type="button"
                     data-testid={`admin_seat_matrix-seat-${seat.id}`}
                     onClick={() => onSelectSeat(seat)}
-                    className={`group relative flex flex-col justify-between rounded-xl border p-2.5 text-xs font-semibold motion-safe:transition-transform motion-safe:duration-200 cursor-pointer shadow-card min-h-28 text-left ${cardBorderBg}`}
+                    className={`group relative flex min-w-0 flex-col justify-between rounded-xl border p-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-transform motion-safe:duration-200 cursor-pointer shadow-card min-h-28 text-left ${cardBorderBg}`}
                     title={seat.student ? `${seat.student}${seat.smartId ? ` (${seat.smartId})` : ''} · ${seat.shift || '—'} · Expires: ${seat.expiry || '—'}` : isMaint ? 'Under Maintenance' : `Seat S-${seat.id} Available for Allocation`}
                   >
-                    <div className="flex items-center justify-between w-full">
-                      <span className="font-mono text-xs font-bold tracking-wider text-text-primary">S-{seat.id}</span>
-                      <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs font-bold uppercase ${statusBadge}`}>
-                        <span className="size-1 rounded-full bg-current" />
+                    <div className="flex flex-wrap items-center justify-between gap-1 w-full min-w-0">
+                      <span className="font-mono text-xs font-bold tracking-wider text-text-primary truncate">S-{seat.id}</span>
+                      <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs font-bold uppercase ${statusBadge}`}>
+                        <span className="size-1 rounded-full bg-current" aria-hidden="true" />
                         {seat.status === 'maintenance' ? 'Maint' : seat.status}
                       </span>
                     </div>

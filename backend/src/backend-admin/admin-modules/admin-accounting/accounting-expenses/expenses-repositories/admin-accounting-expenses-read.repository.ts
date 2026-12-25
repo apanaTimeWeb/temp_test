@@ -3,6 +3,7 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { queryExpenseKpis } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-kpi.helper.js';
 import {
   escapeLikePattern,
   mapExpenseCategoryRow,
@@ -13,9 +14,11 @@ import type { EntityManager } from 'typeorm';
 import type {
   AdminAccountingExpenseCategoryDomain,
   AdminAccountingExpenseDomain,
+  AdminAccountingExpensesKpisDomain,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-domain/admin-accounting-expenses.domain.js';
 import type {
   ExpenseCategoryRow,
+  ExpenseKpiFilters,
   ExpenseListFilters,
   ExpenseListResult,
   ExpenseRow,
@@ -41,7 +44,7 @@ export class AdminAccountingExpensesReadRepository {
     return rows.length > 0;
   }
 
-  /** [Scope: TENANT_DB] Resolves a non-deleted expense category owned by the tenant (compatible with live PG & migration schema). */
+  /** [Scope: TENANT_DB] Resolves an active, non-deleted expense category owned by the tenant. */
   async findActiveCategoryById(
     manager: EntityManager,
     libraryId: string,
@@ -50,19 +53,19 @@ export class AdminAccountingExpensesReadRepository {
     const rows = (await manager.query(
       `SELECT id::text AS id, name
        FROM public.admin_expense_categories
-       WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL
+       WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL AND COALESCE(is_active, true) = true
        LIMIT 1`,
       [categoryId, libraryId],
     )) as Array<{ id: string; name: string }>;
     return rows[0] ?? null;
   }
 
-  /** [Scope: TENANT_DB] Lists expense categories ordered deterministically by name and id. */
+  /** [Scope: TENANT_DB] Lists active expense categories with persisted color ordered deterministically by name and id. */
   async listCategories(manager: EntityManager, libraryId: string): Promise<AdminAccountingExpenseCategoryDomain[]> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, library_id::text AS library_id, name, '#6366f1'::text AS color
+      `SELECT id::text AS id, library_id::text AS library_id, name, COALESCE(NULLIF(TRIM(color), ''), '#6366f1') AS color
        FROM public.admin_expense_categories
-       WHERE library_id = $1::uuid AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND deleted_at IS NULL AND COALESCE(is_active, true) = true
        ORDER BY name ASC, id ASC`,
       [libraryId],
     )) as ExpenseCategoryRow[];
@@ -136,5 +139,15 @@ export class AdminAccountingExpensesReadRepository {
       [libraryId, expenseId, branchId ?? null],
     )) as ExpenseRow[];
     return rows[0] ? mapExpenseRow(rows[0]) : null;
+  }
+
+  /** [Scope: TENANT_DB] Aggregates BigInt expense KPIs in tenant_tz grouped by currency without status tab collapse. */
+  getExpenseKpis(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+    filters?: ExpenseKpiFilters,
+  ): Promise<AdminAccountingExpensesKpisDomain> {
+    return queryExpenseKpis(manager, libraryId, branchId, filters);
   }
 }

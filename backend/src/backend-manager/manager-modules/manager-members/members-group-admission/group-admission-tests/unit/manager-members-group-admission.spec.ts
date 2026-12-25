@@ -96,6 +96,7 @@ describe('ManagerMembersGroupAdmission unit suite', () => {
     assert.throws(() => resolveScopedGrpBranch(BRANCH_B, { actorBranchId: BRANCH_A }), ManagerGroupAdmissionForbiddenException);
     const repo = new ManagerMembersGroupAdmissionRepository();
     const { ds, calls } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.admin_blacklist_entries')) return [];
       if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
       if (sql.includes('FROM public.admin_membership_plans')) return [{ id: PLAN_ID, duration_days: 30, currency: 'INR' }];
@@ -138,11 +139,20 @@ describe('ManagerMembersGroupAdmission unit suite', () => {
     assert.ok(outboxTypes.includes(MANAGER_GROUP_ADMISSION_EVENTS.SEAT_ALLOCATED));
     assert.ok(outboxTypes.includes(MANAGER_GROUP_ADMISSION_EVENTS.LOCKER_UPDATED));
     assert.ok(outboxTypes.includes(MANAGER_GROUP_ADMISSION_EVENTS.PAYMENT_CREATED));
+    const payInsert = calls.find((c) => c.sql.includes('INSERT INTO public.admin_payments'));
+    const ledgerInsert = calls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.ok(payInsert && ledgerInsert);
+    assert.match(ledgerInsert.sql, /\bbranch_id,\s*source_type,\s*source_id,\s*entry_date\b/);
+    assert.ok(ledgerInsert.sql.includes("'GROUP_ADMISSION'"));
+    assert.equal(ledgerInsert.params[7], BRANCH_A);
+    assert.equal(ledgerInsert.params[8], payInsert.params[0]);
+    assert.equal(ledgerInsert.params[9], '2026-12-21');
   });
 
   it('rejects duplicate lockerIds and occupied seats with 409', async () => {
     const repo = new ManagerMembersGroupAdmissionRepository();
     const { ds } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.admin_blacklist_entries')) return [];
       if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
       if (sql.includes('FROM public.admin_membership_plans')) return [{ id: PLAN_ID, duration_days: 30, currency: 'INR' }];
@@ -159,5 +169,30 @@ describe('ManagerMembersGroupAdmission unit suite', () => {
         { fullName: 'Kiran', phone: '9876543212', shiftId: SHIFT_ID, seatId: SEAT_2, lockerId: LOCKER_1 },
       ],
     }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A }), ManagerGroupAdmissionConflictException);
+  });
+
+  it('rejects group admission with 409 Conflict when any applicant is blacklisted', async () => {
+    const repo = new ManagerMembersGroupAdmissionRepository();
+    const { ds, calls } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.admin_blacklist_entries')) return [{ id: 'ban-1' }];
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      return [];
+    });
+    const service = new ManagerMembersGroupAdmissionService(ds, repo);
+    await assert.rejects(() => service.createGroupAdmission(LIB_ID, {
+      branchId: BRANCH_A, groupName: 'Blocked Batch', coordinatorName: 'Ravi', coordinatorPhone: '9876543210',
+      planId: PLAN_ID, amountPaidMinor: 1000, paymentMode: 'CASH',
+      members: [
+        { fullName: 'Asha', phone: '9876543211', shiftId: SHIFT_ID, seatId: SEAT_1 },
+        { fullName: 'Kiran', phone: '9876543212', shiftId: SHIFT_ID, seatId: SEAT_2 },
+      ],
+    }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A }), ManagerGroupAdmissionConflictException);
+
+    const banCall = calls.find((c) => c.sql.includes('FROM public.admin_blacklist_entries'));
+    assert.ok(banCall);
+    assert.deepEqual(banCall.params, [LIB_ID, BRANCH_A, ['9876543211', '9876543212']]);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.manager_admission_groups')), false);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.admin_members')), false);
   });
 });

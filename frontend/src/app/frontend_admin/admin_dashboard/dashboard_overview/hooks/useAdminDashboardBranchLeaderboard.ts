@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Fetch, scope-isolate, and map live branch leaderboard summary metrics for the admin dashboard.
 // DATA FLOW: AdminDashboardBranchLeaderboard -> useAdminDashboardBranchLeaderboard -> TanStack Query -> admin_dashboard_overview.api -> backend.
+import { isAdminDashboardCustomRangeInvalid } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/isAdminDashboardCustomRangeInvalid';
 import { fetchAdminDashboardBranchSummary } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/api/admin_dashboard_overview.api';
 import {
   adminDashboardOverviewQueryKeys,
@@ -16,9 +17,8 @@ import type {
   AdminDashboardTimeRange,
   BranchBenchmarkItem,
 } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/types/admin_dashboard_overview.types';
-import { convertMinorToMajor } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
 import { resolveAdminDashboardErrorMessage } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/resolveAdminDashboardErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { getCurrentUser } from '@/lib/auth';
 import { displayValue } from '@/lib/display_value';
 import { useQuery } from '@tanstack/react-query';
@@ -56,9 +56,7 @@ export function useAdminDashboardBranchLeaderboard(
   const apiRange = timeRange ?? ADMIN_DASHBOARD_DEFAULT_TIME_RANGE;
   const queryStart = apiRange === 'custom' && customStartDate ? customStartDate : undefined;
   const queryEnd = apiRange === 'custom' && customEndDate ? customEndDate : undefined;
-  const isCustomRangeInvalid =
-    apiRange === 'custom' &&
-    Boolean(queryStart && queryEnd && queryStart > queryEnd);
+  const isCustomRangeInvalid = isAdminDashboardCustomRangeInvalid(apiRange, queryStart, queryEnd);
 
   const query = useQuery({
     queryKey: adminDashboardOverviewQueryKeys.leaderboard(scope, apiRange, { startDate: queryStart, endDate: queryEnd }),
@@ -79,10 +77,8 @@ export function useAdminDashboardBranchLeaderboard(
     return rows.map((row, rowIndex) => {
       const totalSeats = Number(row.totalSeats ?? 0);
       const occupiedSeats = Number(row.occupiedSeats ?? 0);
-      const revMajor = Math.round(convertMinorToMajor(row.revenueMinor, currency));
-      const expMajor = Math.round(convertMinorToMajor(row.expensesMinor, currency));
-      const safeRev = Number.isFinite(revMajor) ? revMajor : 0;
-      const safeExp = Number.isFinite(expMajor) ? expMajor : 0;
+      const revenueMinor = BigInt(row.revenueMinor ?? 0);
+      const expensesMinor = BigInt(row.expensesMinor ?? 0);
       const openComplaints = Number(row.openComplaints ?? 0);
       return {
         id: row.branchId?.trim() || row.branchName?.trim() || `branch-row-${rowIndex + 1}`,
@@ -92,18 +88,18 @@ export function useAdminDashboardBranchLeaderboard(
         totalSeats,
         occupiedSeats,
         occupancyRate: totalSeats > 0 ? Math.round((occupiedSeats / totalSeats) * 100) : 0,
-        revenueMtdRupees: safeRev,
-        expensesMtdRupees: safeExp,
-        netProfitRupees: safeRev - safeExp,
-        renewalRate: Number(row.renewalRate ?? 0),
+        revenueMinor,
+        expensesMinor,
+        profitMinor: revenueMinor - expensesMinor,
+        activeMemberPercent: Number(row.renewalRate ?? 0),
         topBottleneck: openComplaints > 0
           ? t('OPEN_COMPLAINTS_BOTTLENECK', { count: openComplaints })
           : occupiedSeats === 0 && totalSeats > 0
             ? t('LOW_SEAT_OCCUPANCY')
-            : displayValue(null),
+            : null,
       };
     });
-  }, [currency, query.data, t]);
+  }, [query.data, t]);
 
   const handleRetry = useCallback(async () => {
     const res = await query.refetch();

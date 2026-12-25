@@ -5,10 +5,10 @@ import test from 'node:test';
 import { ForbiddenException, type ExecutionContext } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 
-import { InMemoryAuthCacheAdapter } from '../../authorization/services/core-auth-cache.port.ts';
-import { CoreFeatureEntitlementGuard } from '../core-feature-entitlement.guard.ts';
-import { CoreFeatureEntitlementService } from '../core-feature-entitlement.service.ts';
-import { RequireFeature } from '../core-require-feature.decorator.ts';
+import { InMemoryAuthCacheAdapter } from '@/core/authorization/services/core-auth-cache.port.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-feature-entitlement.service.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 
 const LIB_A = '00000000-0000-4000-8000-0000000000a1';
 const BRANCH_A1 = '00000000-0000-4000-8000-0000000000b1';
@@ -192,4 +192,65 @@ test('CoreFeatureEntitlementGuard returns 403 FEATURE.MODULE.LOCKED for plan-loc
     await allowedGuard.canActivate(makeContext(LockersControllerStub, 'list', { libraryId: LIB_A, branchId: BRANCH_A1 })),
     true,
   );
+});
+
+test('CoreFeatureEntitlementGuard validates request-supplied branchId belongs to libraryId for library-wide tokens', async () => {
+  const FOREIGN_BRANCH = '00000000-0000-4000-8000-0000000000f9';
+  const branchChecks: Array<unknown[]> = [];
+  const ownershipDs = {
+    isInitialized: true,
+    async query(sql: string, params: unknown[] = []) {
+      if (sql.includes('FROM public.branches')) {
+        branchChecks.push(params);
+        return params[0] === BRANCH_A1 && params[1] === LIB_A ? [{ '?column?': 1 }] : [];
+      }
+      return [];
+    },
+  } as unknown as DataSource;
+  const service = new CoreFeatureEntitlementService(makeFakeDs('PROFESSIONAL'), new InMemoryAuthCacheAdapter());
+  const guard = new CoreFeatureEntitlementGuard(undefined, service, ownershipDs);
+
+  const makeReqCtx = (
+    tenantContext: Record<string, unknown>,
+    extra: { params?: Record<string, unknown>; query?: Record<string, unknown>; body?: Record<string, unknown> },
+  ): ExecutionContext =>
+    ({
+      getClass: () => LockersControllerStub,
+      getHandler: () => LockersControllerStub.prototype.list,
+      switchToHttp: () => ({ getRequest: () => ({ tenantContext, ...extra }) }),
+    }) as unknown as ExecutionContext;
+
+  // Same-library branch in params / query / body passes
+  assert.equal(await guard.canActivate(makeReqCtx({ libraryId: LIB_A }, { params: { branchId: BRANCH_A1 } })), true);
+  assert.equal(await guard.canActivate(makeReqCtx({ libraryId: LIB_A }, { query: { branchId: BRANCH_A1 } })), true);
+  assert.equal(await guard.canActivate(makeReqCtx({ libraryId: LIB_A }, { body: { branchId: BRANCH_A1 } })), true);
+  assert.equal(branchChecks.length, 3);
+
+  // Foreign branch fails closed with 403 FEATURE.BRANCH_SCOPE.FORBIDDEN
+  await assert.rejects(
+    () => guard.canActivate(makeReqCtx({ libraryId: LIB_A }, { query: { branchId: FOREIGN_BRANCH } })),
+    (err: unknown) => {
+      assert.ok(err instanceof ForbiddenException);
+      assert.equal((err.getResponse() as { errorCode: string }).errorCode, 'FEATURE.BRANCH_SCOPE.FORBIDDEN');
+      return true;
+    },
+  );
+
+  // Malformed branchId fails closed with 403 FEATURE.BRANCH_SCOPE.INVALID
+  await assert.rejects(
+    () => guard.canActivate(makeReqCtx({ libraryId: LIB_A }, { params: { branchId: 'not-a-uuid' } })),
+    (err: unknown) => {
+      assert.ok(err instanceof ForbiddenException);
+      assert.equal((err.getResponse() as { errorCode: string }).errorCode, 'FEATURE.BRANCH_SCOPE.INVALID');
+      return true;
+    },
+  );
+
+  // Branch-pinned token ignores spoofed foreign branchId and skips DB override check
+  const checksBeforePinned = branchChecks.length;
+  assert.equal(
+    await guard.canActivate(makeReqCtx({ libraryId: LIB_A, branchId: BRANCH_A1 }, { query: { branchId: FOREIGN_BRANCH } })),
+    true,
+  );
+  assert.equal(branchChecks.length, checksBeforePinned);
 });

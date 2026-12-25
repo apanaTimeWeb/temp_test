@@ -70,7 +70,7 @@ describe('AdminSecurityBlockedUsersPanel', () => {
 
     const lockBtn = await waitFor(() => screen.getByTestId('admin_security-AdminSettingsSecurityMain-control-lock-u-1'));
     fireEvent.click(lockBtn);
-    fireEvent.change(screen.getByLabelText('Reason (optional)'), { target: { value: 'Shift audit' } });
+    fireEvent.change(screen.getByLabelText('BLOCKED_REASON_LABEL'), { target: { value: 'Shift audit' } });
     fireEvent.click(screen.getByTestId('admin_security-confirm-user-status-btn'));
 
     await waitFor(() => {

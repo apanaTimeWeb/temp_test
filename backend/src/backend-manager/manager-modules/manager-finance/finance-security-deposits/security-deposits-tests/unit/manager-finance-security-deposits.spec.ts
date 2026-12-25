@@ -223,6 +223,16 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
     assert.equal(refundInsert.params?.[12], ACTOR_ID);
     const eventTypes = queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).map((q) => q.params?.[2]);
     assert.deepEqual(eventTypes, [MANAGER_SECURITY_DEPOSITS_EVENTS.DEPOSIT_SETTLED, MANAGER_SECURITY_DEPOSITS_EVENTS.REFUND_CREATED]);
+    const refundLedger = queries.filter((q) => q.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.equal(refundLedger.length, 3);
+    for (const entry of refundLedger) {
+      assert.match(entry.sql, /branch_id,\s*source_type,\s*source_id,\s*entry_date/);
+      assert.match(entry.sql, /'SECURITY_DEPOSIT'/);
+      const offset = entry.params?.length === 9 ? 6 : 5;
+      assert.equal(entry.params?.[offset], BR_A);
+      assert.equal(entry.params?.[offset + 1], DEP_ID);
+      assert.equal(entry.params?.[offset + 2], '2026-12-21');
+    }
 
     queries.length = 0;
     const dsZero = makeDs((sql, params) => {
@@ -235,5 +245,10 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
     await repo.refundDeposit(dsZero.manager, LIB_ID, DEP_ID, { mode: 'CASH', reason: 'Zero', businessDate: '2026-12-21' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
     assert.equal(queries.some((q) => q.sql.includes('INSERT INTO public.admin_refunds')), false);
     assert.equal(queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).length, 1);
+    const zeroLedger = queries.filter((q) => q.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.equal(zeroLedger.length, 2);
+    assert.equal(zeroLedger.some((q) => q.sql.includes('SECURITY_DEPOSIT_LIABILITY') && q.params?.[3] === '50000' && q.params?.[5] === BR_A && q.params?.[6] === DEP_ID && q.params?.[7] === '2026-12-21'), true);
+    assert.equal(zeroLedger.some((q) => q.sql.includes('DEPOSIT_FORFEIT_INCOME') && q.params?.[3] === '50000' && q.params?.[5] === BR_A && q.params?.[6] === DEP_ID && q.params?.[7] === '2026-12-21'), true);
+    assert.equal(zeroLedger.some((q) => q.sql.includes('CASH_RECEIPTS')), false);
   });
 });

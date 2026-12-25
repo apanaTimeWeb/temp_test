@@ -1,8 +1,8 @@
 {
-  "messages.admin_accounting_expenses.categoriesListed": "Expense categories ki list mil gayi.",
-  "messages.admin_accounting_expenses.listed": "Expenses ki list safaltapoorvak mil gayi.",
-  "messages.admin_accounting_expenses.created": "Expense safaltapoorvak record ho gaya.",
-  "messages.admin_accounting_expenses.retrieved": "Expense record ki detail mil gayi.",
-  "messages.admin_accounting_expenses.updated": "Expense approval status update ho gaya.",
-  "messages.admin_accounting_expenses.deleted": "Expense record delete ho gaya."
+  "messages.admin_accounting_expenses.categoriesListed": "व्यय श्रेणियों की सूची सफलतापूर्वक प्राप्त हुई।",
+  "messages.admin_accounting_expenses.listed": "व्यय सूची सफलतापूर्वक प्राप्त हुई।",
+  "messages.admin_accounting_expenses.created": "व्यय सफलतापूर्वक दर्ज किया गया।",
+  "messages.admin_accounting_expenses.retrieved": "व्यय रिकॉर्ड विवरण सफलतापूर्वक प्राप्त हुआ।",
+  "messages.admin_accounting_expenses.updated": "व्यय स्वीकृति स्थिति सफलतापूर्वक अपडेट हुई।",
+  "messages.admin_accounting_expenses.deleted": "व्यय रिकॉर्ड सफलतापूर्वक हटाया गया।"
 }

@@ -32,4 +32,12 @@ describe('formatAdminDashboardCurrency utilities', () => {
     expect(formatAdminDashboardCurrencyMinor('25000', 'hi', 'INR')).toContain('250');
     expect(formatAdminDashboardCurrencyMinor(undefined, 'en', 'INR')).toContain('0');
   });
+
+  it('retains minor units, subunit losses and amounts larger than Number.MAX_SAFE_INTEGER', () => {
+    expect(formatAdminDashboardCurrencyMinor('99975', 'en', 'INR')).toBe('₹999.75');
+    expect(formatAdminDashboardCurrencyMinor('-1', 'hi', 'INR')).toBe('-₹0.01');
+    expect(formatAdminDashboardCurrencyMinor('12501', 'en', 'KWD')).toMatch(/12\.501$/);
+    expect(formatAdminDashboardCurrencyMinor('12501', 'en', 'JPY')).toMatch(/12,501$/);
+    expect(formatAdminDashboardCurrencyMinor('900719925474099301', 'en', 'INR').replace(/,/g, '')).toBe('₹9007199254740993.01');
+  });
 });

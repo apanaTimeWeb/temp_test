@@ -1,6 +1,5 @@
 // RESPONSIBILITY: Locale-aware currency and minor-unit conversion utilities for admin_dashboard/dashboard_overview.
 import {
-  ADMIN_DASHBOARD_CURRENCY_SUBUNIT_MAP,
   ADMIN_DASHBOARD_DEFAULT_CURRENCY,
 } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/constants/admin_dashboard_overview.constants';
 
@@ -14,7 +13,8 @@ function normalizeCurrencyCode(currency = ADMIN_DASHBOARD_DEFAULT_CURRENCY): str
  */
 export function getCurrencySubunitDivisor(currency = ADMIN_DASHBOARD_DEFAULT_CURRENCY): number {
   const safeCurrency = normalizeCurrencyCode(currency);
-  return ADMIN_DASHBOARD_CURRENCY_SUBUNIT_MAP[safeCurrency] ?? 100;
+  const digits = new Intl.NumberFormat('en', { style: 'currency', currency: safeCurrency }).resolvedOptions().maximumFractionDigits ?? 2;
+  return 10 ** digits;
 }
 
 /**
@@ -45,7 +45,6 @@ export function formatAdminDashboardCurrency(
   return new Intl.NumberFormat(intlLocale, {
     style: 'currency',
     currency: safeCurrency,
-    maximumFractionDigits: 0,
   }).format(safeAmount);
 }
 
@@ -54,10 +53,19 @@ export function formatAdminDashboardCurrency(
  * into a locale-aware display string without inline division in JSX.
  */
 export function formatAdminDashboardCurrencyMinor(
-  amountMinor: number | string | null | undefined,
+  amountMinor: bigint | number | string | null | undefined,
   locale = 'en',
   currency = ADMIN_DASHBOARD_DEFAULT_CURRENCY,
 ): string {
-  const major = convertMinorToMajor(amountMinor, currency);
-  return formatAdminDashboardCurrency(major, locale, currency);
+  const code = normalizeCurrencyCode(currency);
+  const formatter = new Intl.NumberFormat(locale === 'hi' ? 'hi-IN' : 'en-IN', { style: 'currency', currency: code });
+  const digits = formatter.resolvedOptions().maximumFractionDigits ?? 2;
+  const divisor = 10n ** BigInt(digits);
+  const amount = BigInt(amountMinor ?? 0);
+  const whole = amount / divisor;
+  const remainder = (amount < 0n ? -amount : amount) % divisor;
+  // Retain the minus sign for subunit losses and avoid converting bigint balances to doubles.
+  return formatter.formatToParts(amount < 0n && whole === 0n ? -0 : whole)
+    .map(part => part.type === 'fraction' ? remainder.toString().padStart(digits, '0') : part.value)
+    .join('');
 }

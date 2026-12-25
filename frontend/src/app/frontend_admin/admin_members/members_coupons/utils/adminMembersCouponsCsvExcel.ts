@@ -3,15 +3,15 @@ import { format, parseISO } from 'date-fns';
 import { enIN, hi } from 'date-fns/locale';
 import { toast } from '@/lib/toast';
 
-export function formatAdminCouponsDiscount(
-  coupon: Pick<AdminCouponsCoupon, 'discount' | 'type' | 'currencyCode' | 'amountUnit'>,
-  locale: string,
-  suffix: string,
-): string {
+function resolveCouponLocale(locale?: string): string {
+  return locale === 'hi' ? 'hi-IN' : locale === 'en' ? 'en-IN' : locale?.trim() || 'en-IN';
+}
+
+export function formatAdminCouponsDiscount(coupon: Pick<AdminCouponsCoupon, 'discount' | 'type' | 'currencyCode' | 'amountUnit'>, locale: string, suffix: string): string {
   if (!Number.isFinite(coupon.discount) || coupon.discount < 0 || coupon.type === 'Unknown') return '—';
   if (coupon.type === 'Percent') return `${coupon.discount}% ${suffix}`;
   if (!coupon.currencyCode || !/^[A-Z]{3}$/.test(coupon.currencyCode) || !coupon.amountUnit) return '—';
-  const resolvedLocale = locale === 'hi' ? 'hi-IN' : 'en-IN';
+  const resolvedLocale = resolveCouponLocale(locale);
   const fractionDigits = new Intl.NumberFormat(resolvedLocale, { style: 'currency', currency: coupon.currencyCode }).resolvedOptions().maximumFractionDigits ?? 2;
   if (coupon.amountUnit === 'minor' && !Number.isSafeInteger(coupon.discount)) return '—';
   const majorAmount = coupon.amountUnit === 'minor' ? coupon.discount / (10 ** fractionDigits) : coupon.discount;
@@ -34,36 +34,23 @@ function escapeCouponsExcelCell(value: unknown): string {
 function escapeCouponsCsvCell(value: unknown): string {
   const text = String(value ?? '');
   const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
-  const safeText = !isFiniteNumber && /^[\s]*[=+@-]/.test(text) ? `'${text}` : text;
+  const safeText = !isFiniteNumber && /^(?:[\t\r]|[\s\u0000-\u001F]*[=+\-@])/.test(text) ? `'${text}` : text;
   return `"${safeText.replaceAll('"', '""')}"`;
 }
 
-export function formatFlatCouponAmount(coupon: Pick<AdminCouponsCoupon, 'discount' | 'type' | 'currencyCode' | 'amountUnit'>): string {
+export function formatFlatCouponAmount(coupon: Pick<AdminCouponsCoupon, 'discount' | 'type' | 'currencyCode' | 'amountUnit'>, locale = 'en'): string {
   if (coupon.type === 'Percent') return `${coupon.discount}%`;
-  const currency = coupon.currencyCode && /^[A-Z]{3}$/.test(coupon.currencyCode) ? coupon.currencyCode : 'INR';
-  const fractionDigits = new Intl.NumberFormat('en-IN', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  const currency = coupon.currencyCode && /^[A-Z]{3}$/.test(coupon.currencyCode) ? coupon.currencyCode : '';
+  if (!currency) return '—';
+  const resolvedLocale = resolveCouponLocale(locale);
+  const fractionDigits = new Intl.NumberFormat(resolvedLocale, { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
   const majorAmount = coupon.amountUnit === 'minor' ? coupon.discount / (10 ** fractionDigits) : coupon.discount;
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency,
-    maximumFractionDigits: Number.isInteger(majorAmount) ? 0 : fractionDigits,
-  }).format(majorAmount);
+  return new Intl.NumberFormat(resolvedLocale, { style: 'currency', currency, maximumFractionDigits: Number.isInteger(majorAmount) ? 0 : fractionDigits }).format(majorAmount);
 }
 
-export function exportCouponsCsv(filteredCoupons: readonly AdminCouponsCoupon[]): void {
+export function exportCouponsCsv(filteredCoupons: readonly AdminCouponsCoupon[], _locale = 'en'): void {
   const headers = ['Coupon ID', 'Code', 'Discount', 'Currency', 'Type', 'Valid Until', 'Max Uses', 'Used Count', 'Branch', 'Status'];
-  const rows = filteredCoupons.map((c) => [
-    c.id,
-    c.code,
-    c.discount,
-    c.type === 'Percent' ? '%' : (c.currencyCode || 'INR'),
-    c.type,
-    c.expiry || '',
-    c.maxUses ?? '',
-    c.usedCount ?? 0,
-    c.branchApplicability || 'All Branches',
-    c.status || '—',
-  ].map(escapeCouponsCsvCell));
+  const rows = filteredCoupons.map((c) => [c.id, c.code, c.discount, c.type === 'Percent' ? '%' : (c.currencyCode || ''), c.type, c.expiry || '', c.maxUses ?? '', c.usedCount ?? 0, c.branchApplicability || 'All Branches', c.status || '—'].map(escapeCouponsCsvCell));
   const csvContent = '\uFEFF' + [headers.map(escapeCouponsCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\r\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -77,13 +64,13 @@ export function exportCouponsCsv(filteredCoupons: readonly AdminCouponsCoupon[])
   toast.success(`Exported ${filteredCoupons.length} coupons to CSV`, { id: 'admin-coupons-export-csv' });
 }
 
-export function exportCouponsExcel(filteredCoupons: readonly AdminCouponsCoupon[]): void {
+export function exportCouponsExcel(filteredCoupons: readonly AdminCouponsCoupon[], locale = 'en'): void {
   const headers = ['Coupon ID', 'Code', 'Discount', 'Currency', 'Type', 'Valid Until', 'Max Uses', 'Used Count', 'Branch', 'Status'];
   const rows = filteredCoupons.map((c) => [
     c.id,
     c.code,
-    formatFlatCouponAmount(c),
-    c.type === 'Percent' ? '%' : (c.currencyCode || 'INR'),
+    formatFlatCouponAmount(c, locale),
+    c.type === 'Percent' ? '%' : (c.currencyCode || '—'),
     c.type,
     c.expiry || '—',
     c.maxUses ?? '—',

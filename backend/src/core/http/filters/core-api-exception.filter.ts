@@ -23,7 +23,20 @@ function defaultErrorCodeForStatus(status: number): string {
   if (status === 409) return 'HTTP.RESOURCE.CONFLICT';
   if (status === 413) return 'HTTP.BODY.TOO_LARGE';
   if (status === 429) return 'RATE_LIMIT.REQUEST.EXCEEDED';
+  if (status === 503) return 'SYSTEM.DEPENDENCY.UNAVAILABLE';
   return 'SYSTEM.REQUEST.FAILED';
+}
+
+const UNSAFE_MESSAGE_RE =
+  /(\bselect\b[\s\S]+\bfrom\b|\binsert\s+into\b|\bupdate\b[\s\S]+\bset\b|\bdelete\s+from\b|\bdrop\s+(table|index|schema|column)\b|\balter\s+table\b|\bconstraint\b|\brelation\s+"|\bsyntax error\b|\bpg_|\btypeorm\b|\bECONNREFUSED\b|postgres:\/\/|redis:\/\/|\bstack\b|\bat\s+\S+\s+\()/i;
+
+function extractSafeDomainMessage(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (trimmed.length < 3 || trimmed.length > 240) return null;
+  if (SAFE_ERROR_CODE_REGEX.test(trimmed)) return null;
+  if (UNSAFE_MESSAGE_RE.test(trimmed)) return null;
+  return trimmed;
 }
 
 function extractValidationErrors(raw: unknown): ReadonlyArray<{ field: string; message: string }> | null {
@@ -38,6 +51,20 @@ function extractValidationErrors(raw: unknown): ReadonlyArray<{ field: string; m
             ? entry.message.trim().slice(0, 200)
             : 'Invalid value',
       }));
+    return items.length > 0 ? Object.freeze(items) : null;
+  }
+  if (raw && typeof raw === 'object') {
+    const items: Array<{ field: string; message: string }> = [];
+    for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
+      const field = key.trim().slice(0, 80) || 'request';
+      const msgs = Array.isArray(val) ? val : [val];
+      for (const m of msgs) {
+        if (typeof m === 'string' && m.trim()) {
+          items.push({ field, message: m.trim().slice(0, 200) });
+          if (items.length >= 25) return Object.freeze(items);
+        }
+      }
+    }
     return items.length > 0 ? Object.freeze(items) : null;
   }
   return null;
@@ -75,6 +102,7 @@ export class CoreApiExceptionFilter implements ExceptionFilter {
     let overrideErrorCode: string | null = null;
     let overrideValidationErrors: ReadonlyArray<{ field: string; message: string }> | null = null;
     let overrideMessageKey: string | null = null;
+    let overrideMessage: string | null = null;
 
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
@@ -90,11 +118,15 @@ export class CoreApiExceptionFilter implements ExceptionFilter {
         if (typeof rec.messageKey === 'string' && SAFE_MESSAGE_KEY_REGEX.test(rec.messageKey)) {
           overrideMessageKey = rec.messageKey;
         }
+        if (status < 500) {
+          overrideMessage = extractSafeDomainMessage(rec.message);
+        }
         overrideValidationErrors =
           extractValidationErrors(rec.validationErrors) ??
           (status === 400 ? extractMessageListErrors(rec.message) : null);
-      } else if (typeof payload === 'string' && SAFE_ERROR_CODE_REGEX.test(payload)) {
-        overrideErrorCode = payload;
+      } else if (typeof payload === 'string') {
+        if (SAFE_ERROR_CODE_REGEX.test(payload)) overrideErrorCode = payload;
+        else if (status < 500) overrideMessage = extractSafeDomainMessage(payload);
       }
     } else if (exception && typeof exception === 'object') {
       const rec = exception as Record<string, unknown>;
@@ -112,13 +144,15 @@ export class CoreApiExceptionFilter implements ExceptionFilter {
     }
 
     const baseBody = apiFailure(error, requestId);
+    const allowOverride = baseBody.statusCode < 500 || baseBody.statusCode === 503;
     const body =
-      baseBody.statusCode < 500 && (overrideErrorCode || overrideValidationErrors || overrideMessageKey)
+      allowOverride && (overrideErrorCode || overrideValidationErrors || overrideMessageKey || overrideMessage)
         ? Object.freeze({
             ...baseBody,
+            ...(overrideMessage ? { message: overrideMessage } : {}),
             ...(overrideErrorCode ? { errorCode: overrideErrorCode } : {}),
             ...(overrideMessageKey ? { messageKey: overrideMessageKey } : {}),
-            ...(overrideValidationErrors ? { validationErrors: overrideValidationErrors } : {}),
+            ...(baseBody.statusCode < 500 && overrideValidationErrors ? { validationErrors: overrideValidationErrors } : {}),
           })
         : baseBody;
 

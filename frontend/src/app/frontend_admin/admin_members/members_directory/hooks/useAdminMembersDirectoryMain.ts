@@ -14,12 +14,13 @@ import {
 } from '@/app/frontend_admin/admin_members/members_directory/constants/admin_members_directory.constants';
 import { useAdminMembersDirectoryDerived } from '@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryDerived';
 import { useAdminMembersDirectoryMutations } from '@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryMutations';
+import { sanitizeMemberPrefillParams } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryFormHelpers';
 import type {
   AdminMembersDetailTab,
   AdminMembersDirectoryTab,
   AdminMembersMember,
 } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { getCurrentUser } from '@/lib/auth';
 import { useQuery } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -31,6 +32,13 @@ export default function useAdminMembersDirectoryMain() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const requestedTab = searchParams?.get('view') ?? null;
+  const requestedMemberId = searchParams?.get('id') ?? null;
+  const requestedName = searchParams?.get('name') ?? null;
+  const requestedPhone = searchParams?.get('phone') ?? null;
+  const prefillMember = useMemo(
+    () => sanitizeMemberPrefillParams({ view: requestedTab, name: requestedName, phone: requestedPhone }),
+    [requestedTab, requestedName, requestedPhone],
+  );
   const [localActiveTab, setLocalActiveTab] = useState<AdminMembersDirectoryTab>(() =>
     resolveAdminMembersDirectoryView(requestedTab),
   );
@@ -75,6 +83,13 @@ export default function useAdminMembersDirectoryMain() {
   const liveMembers: readonly AdminMembersMember[] = membersQuery.data ?? [];
   const memberOptions = optionsQuery.data ?? { plans: [], shifts: [], seats: [], lockers: [] };
 
+  useEffect(() => {
+    if (!requestedMemberId || liveMembers.length === 0) return;
+    if (viewingMember?.id === requestedMemberId) return;
+    const match = liveMembers.find((m) => m.id === requestedMemberId || m.memberCode === requestedMemberId);
+    if (match) setViewingMember(match);
+  }, [requestedMemberId, liveMembers, viewingMember?.id]);
+
   const setActiveTab = useCallback(
     (tab: AdminMembersDirectoryTab) => {
       setLocalActiveTab(tab);
@@ -89,12 +104,13 @@ export default function useAdminMembersDirectoryMain() {
   const mutations = useAdminMembersDirectoryMutations({
     selectedBranch,
     branches,
+    memberOptions,
     setActiveTab,
     setViewingMember,
     setEditingMember,
   });
 
-  const derived = useAdminMembersDirectoryDerived(liveMembers, branches);
+  const derived = useAdminMembersDirectoryDerived(liveMembers, branches, scope, isSameScope);
 
   return {
     activeTab: localActiveTab,
@@ -110,11 +126,14 @@ export default function useAdminMembersDirectoryMain() {
     memberOptions,
     editingMember,
     setEditingMember,
+    prefillMember,
     demoCategories: derived.categories,
     demoDepartments: derived.departments,
     demoRenewals: derived.renewals,
     createDemoCategory: derived.createCategory,
     createDemoDepartment: derived.createDepartment,
+    deleteDemoCategory: derived.deleteCategory,
+    deleteDemoDepartment: derived.deleteDepartment,
     recordDemoRenewalReminder: derived.recordRenewalReminder,
     handleAction: (_action: string, member: AdminMembersMember) => setEditingMember(member),
     openMemberDetails: (member: AdminMembersMember) => {

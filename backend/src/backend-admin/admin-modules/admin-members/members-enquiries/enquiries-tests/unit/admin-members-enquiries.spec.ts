@@ -120,6 +120,14 @@ describe('AdminMembersEnquiries unit suite', () => {
 
     await assert.rejects(() => service.createEnquiry(LIB_ID, {}), AdminMembersEnquiriesUnauthorizedException);
     await assert.rejects(
+      () => service.createEnquiry(LIB_ID, { branchId: BRANCH_ID, name: 'Rohan', phone: 'abcdefg' }, { actorId: ACTOR_ID }),
+      AdminMembersEnquiriesValidationException,
+    );
+    await assert.rejects(
+      () => service.createEnquiry(LIB_ID, { branchId: BRANCH_ID, name: 'Rohan', phone: '123456' }, { actorId: ACTOR_ID }),
+      AdminMembersEnquiriesValidationException,
+    );
+    await assert.rejects(
       () => service.createEnquiry(LIB_ID, { branchId: BRANCH_ID, name: 'Rohan', phone: '9876543210', enquiryDate: '2026-02-29' }, { actorId: ACTOR_ID }),
       AdminMembersEnquiriesValidationException,
     );
@@ -127,7 +135,7 @@ describe('AdminMembersEnquiries unit suite', () => {
     const created = await service.createEnquiry(LIB_ID, { branchId: BRANCH_ID, name: 'Rohan', phone: '98765 43210' }, { actorId: ACTOR_ID, actorRole: 'ADMIN' });
     assert.equal(created.data.id, ENQUIRY_ID);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.admin_enquiries') && q.sql.includes('$11::text') && q.params[10] === 'Asia/Kolkata'), true);
-    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.audit_logs')), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.audit_logs') && q.params[4] === 'MEMBER.ENQUIRY.CREATED' && q.params[5] === 'admin_enquiry'), true);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'MEMBER.ENQUIRY.CREATED' && q.params[5] === 1), true);
   });
 
@@ -203,5 +211,36 @@ describe('AdminMembersEnquiries unit suite', () => {
       new AdminMembersEnquiriesRepository(),
     );
     await assert.rejects(() => badRefSvc.listShiftOptions(LIB_ID), AdminMembersEnquiriesValidationException);
+  });
+
+  it('auto-transitions NEW -> FOLLOW_UP inside same tx on addFollowUp without overriding VISITED/CONVERTED/LOST (AD-U16-B11)', async () => {
+    const runWithStatus = async (status: string) => {
+      const queries: Array<{ sql: string; params: unknown[] }> = [];
+      const manager = {
+        query: async (sql: string, params: unknown[] = []) => {
+          queries.push({ sql, params });
+          if (sql.includes('FOR UPDATE OF e')) return [{ ...baseRow, status }];
+          if (sql.startsWith('INSERT INTO public.admin_enquiry_follow_ups')) {
+            return [{ id: '66666666-6666-4666-8666-666666666666', enquiry_id: ENQUIRY_ID, follow_up_date: '2026-12-16', remark: 'Called', by_staff_name: 'Vikram', created_at: '2026-12-15T10:00:00.000Z' }];
+          }
+          if (sql.startsWith('UPDATE public.admin_enquiries')) return [{ ...baseRow, status: 'FOLLOW_UP' }];
+          return [];
+        },
+      } as unknown as EntityManager;
+      const service = new AdminMembersEnquiriesService(makeDs(manager), new AdminMembersEnquiriesRepository());
+      await service.addFollowUp(LIB_ID, ENQUIRY_ID, { followUpDate: '2026-12-16', remark: 'Called', byStaff: 'Vikram' }, BRANCH_ID, { actorId: ACTOR_ID, actorRole: 'ADMIN' });
+      return queries;
+    };
+
+    const newQueries = await runWithStatus('NEW');
+    assert.equal(newQueries.some((q) => q.sql.startsWith('UPDATE public.admin_enquiries') && q.params[2] === 'FOLLOW_UP'), true);
+    assert.equal(newQueries.some((q) => q.sql.startsWith('INSERT INTO public.audit_logs') && q.params[4] === 'MEMBER.ENQUIRY.STATUS_UPDATED'), true);
+    assert.equal(newQueries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'MEMBER.ENQUIRY.STATUS_UPDATED'), true);
+    assert.equal(newQueries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'MEMBER.ENQUIRY.FOLLOW_UP_ADDED'), true);
+
+    for (const terminalOrLater of ['FOLLOW_UP', 'VISITED', 'CONVERTED', 'LOST']) {
+      const qs = await runWithStatus(terminalOrLater);
+      assert.equal(qs.some((q) => q.sql.startsWith('UPDATE public.admin_enquiries')), false, `Must not override ${terminalOrLater}`);
+    }
   });
 });

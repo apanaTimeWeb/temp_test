@@ -49,7 +49,7 @@ export class AdminSettingsProfileCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
   @ApiOperation({ summary: 'Update admin library profile settings' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsProfileResponseDto })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid profile update payload' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })

@@ -23,7 +23,9 @@ export class AdminShiftsGapMapper {
     const cap = Math.max(0, Number(row.capacity) || 0);
     const occ = Math.max(0, Number(row.occupied_seats) || 0);
     const vacant = Math.max(0, cap - occ);
-    const pct = cap > 0 ? Math.min(100, Math.round((occ / cap) * 100)) : 0;
+    const overbooked = Math.max(0, occ - cap);
+    const rawPct = cap > 0 ? Math.round((occ / cap) * 100) : 0;
+    const pct = cap > 0 ? Math.min(100, rawPct) : 0;
     return {
       shiftId: row.shift_id,
       branchId: row.branch_id,
@@ -34,7 +36,9 @@ export class AdminShiftsGapMapper {
       capacity: cap,
       occupiedSeats: occ,
       vacantSeats: vacant,
+      overbookedSeats: overbooked,
       occupancyPercent: pct,
+      rawOccupancyPercent: rawPct,
       monthlyPriceMinor: String(row.monthly_price_minor ?? '0'),
       currency: row.currency ?? ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY,
     };

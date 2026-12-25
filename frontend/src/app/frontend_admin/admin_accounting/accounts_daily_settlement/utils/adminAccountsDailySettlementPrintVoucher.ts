@@ -3,6 +3,7 @@ import { escapeSettlementHtml } from '@/app/frontend_admin/admin_accounting/acco
 import {
   formatPaiseToRupees,
   formatSettlementDate,
+  normalizeSettlementCurrency,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
 
 const VOUCHER_CSS = `
@@ -21,61 +22,75 @@ const VOUCHER_CSS = `
   .signature-box { width: 200px; border-top: 1px solid #000; text-align: center; padding-top: 4px; }
 `;
 
-export function printDailySettlementVoucher(record: DailySettlementRecord): void {
+export interface DailySettlementVoucherPrintLabels {
+  locale?: string;
+  voucherTitle?: string;
+  org?: string;
+  subtitle?: string;
+  badge?: string;
+  date?: string;
+  shift?: string;
+  branchShiftTitle?: string;
+  handedOverBy?: string;
+  notes?: string;
+  auditStatusTitle?: string;
+  status?: string;
+  approvedBy?: string;
+  pendingAudit?: string;
+  bankRef?: string;
+  particularsHeader?: string;
+  amountHeader?: string;
+  rowOpening?: string;
+  rowCashIn?: string;
+  rowUpiIn?: string;
+  rowExpenses?: string;
+  rowExpected?: string;
+  rowActual?: string;
+  rowVariance?: string;
+  exactMatch?: string;
+  resolutionLabel?: string;
+  resDeductSalary?: string;
+  resCarryForward?: string;
+  resImmediateDeposit?: string;
+  resWriteOff?: string;
+  sigManager?: string;
+  sigAuditor?: string;
+  sigTreasury?: string;
+}
+
+export function printDailySettlementVoucher(record: DailySettlementRecord, labels: DailySettlementVoucherPrintLabels = {}): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'noopener,noreferrer,width=750,height=800');
-  if (!printWindow) {
-    window.print();
-    return;
-  }
+  const printWindow = window.open('', '_blank', 'width=750,height=800');
+  if (!printWindow) { window.print(); return; }
   printWindow.opener = null;
+  const esc = escapeSettlementHtml;
+  const intlLocale = labels.locale === 'hi' ? 'hi-IN' : 'en-IN';
+  const currency = normalizeSettlementCurrency(record.currency);
+  const fmt = (amount: number) => esc(formatPaiseToRupees(amount, intlLocale, currency));
   const isShortage = record.difference < 0;
   const isSurplus = record.difference > 0;
-  const html = `
-    <!DOCTYPE html><html><head><title>Daily Cash Handover Voucher - ${escapeSettlementHtml(record.branchName)} (${escapeSettlementHtml(record.date)})</title><style>${VOUCHER_CSS}</style></head>
-      <body>
-        <div class="header">
-          <div><div class="logo">SMART LIBRARY NETWORK</div><div style="font-size: 11px; color: #64748b;">Daily Cash Closing & Handover Voucher</div></div>
-          <div style="text-align: right;">
-            <span class="badge" style="background:#dcfce7; color:#15803d;">DAILY SETTLEMENT</span>
-            <div style="font-size: 12px; font-weight: bold; margin-top: 4px;">Date: ${escapeSettlementHtml(formatSettlementDate(record.date))}</div>
-            <div style="font-size: 10px; color: #64748b;">Shift: ${escapeSettlementHtml(record.shiftName)}</div>
-          </div>
-        </div>
-        <div class="grid">
-          <div class="box">
-            <div class="box-title">Branch & Shift Details</div>
-            <div style="font-size: 13px; font-weight: bold;">${escapeSettlementHtml(record.branchName)}</div>
-            <div style="color: #475569;">Handed Over By: <strong>${escapeSettlementHtml(record.managerName)}</strong></div>
-            ${record.managerNotes ? `<div style="color: #64748b; font-size: 10px; margin-top: 4px;">Notes: ${escapeSettlementHtml(record.managerNotes)}</div>` : ''}
-          </div>
-          <div class="box">
-            <div class="box-title">Audit Status</div>
-            <div>Status: <strong style="text-transform: uppercase;">${escapeSettlementHtml(record.status.replace(/_/g, ' '))}</strong></div>
-            <div>Approved By: <strong>${escapeSettlementHtml(record.approvedBy ?? 'Pending Audit')}</strong></div>
-            ${record.bankReferenceNumber ? `<div>Bank Ref: ${escapeSettlementHtml(record.bankReferenceNumber)}</div>` : ''}
-          </div>
-        </div>
-        <table>
-          <thead><tr><th>Cash Ledger Particulars</th><th style="text-align: right;">Amount (INR)</th></tr></thead>
-          <tbody>
-            <tr><td>Opening Petty Cash Balance</td><td style="text-align: right; font-family: monospace;">${escapeSettlementHtml(formatPaiseToRupees(record.openingCash))}</td></tr>
-            <tr><td>Daily Counter Cash Collected</td><td style="text-align: right; font-family: monospace;">+${escapeSettlementHtml(formatPaiseToRupees(record.cashCollected))}</td></tr>
-            <tr><td>Daily UPI / Digital Collections (Direct to Bank)</td><td style="text-align: right; font-family: monospace; color: #4f46e5;">${escapeSettlementHtml(formatPaiseToRupees(record.upiCollected))}</td></tr>
-            <tr><td>Petty Cash Expenses Paid</td><td style="text-align: right; font-family: monospace; color: #b91c1c;">-${escapeSettlementHtml(formatPaiseToRupees(record.expensesPaid))}</td></tr>
-            <tr style="border-top: 2px solid #cbd5e1;"><td><strong>Expected Drawer Cash</strong></td><td style="text-align: right; font-family: monospace; font-weight: bold;">${escapeSettlementHtml(formatPaiseToRupees(record.expectedClosingCash))}</td></tr>
-            <tr class="highlight-row"><td><strong>Actual Cash Handed Over to Admin/Bank</strong></td><td style="text-align: right; font-family: monospace; font-size: 13px; color: #047857;">${escapeSettlementHtml(formatPaiseToRupees(record.actualHandoverCash))}</td></tr>
-            <tr><td>Cash Variance (Discrepancy)</td><td style="text-align: right; font-family: monospace; font-weight: bold; color: ${isShortage ? '#b91c1c' : isSurplus ? '#047857' : '#64748b'};">${record.difference === 0 ? '₹0.00 (Exact Match)' : escapeSettlementHtml(formatPaiseToRupees(record.difference))}</td></tr>
-            ${record.resolutionAction ? `<tr style="background:#fff1f2;"><td><strong>Discrepancy Resolution Strategy</strong></td><td style="text-align: right; font-weight: bold; color: #9f1239;">${record.resolutionAction === 'DEDUCT_SALARY' ? 'Shortage scheduled for deduction from manager monthly payroll' : record.resolutionAction === 'CARRY_FORWARD' ? 'Shortage carried forward to tomorrow opening balance' : record.resolutionAction === 'IMMEDIATE_DEPOSIT' ? 'Difference reimbursed on spot at counter' : 'Waived as operational loss'}</td></tr>` : ''}
-          </tbody>
-        </table>
-        <div class="footer">
-          <div class="signature-box"><span>Branch Manager Signature</span><br/><small style="color: #64748b;">(${escapeSettlementHtml(record.managerName)})</small></div>
-          <div class="signature-box"><span>Admin / Auditor Signature</span><br/><small style="color: #64748b;">(Smart Library Treasury)</small></div>
-        </div>
-        <script>window.onload = function() { window.print(); };</script>
-      </body></html>
-  `;
+  const resolutionText = record.resolutionAction === 'DEDUCT_SALARY' ? (labels.resDeductSalary ?? 'Shortage scheduled for deduction from manager monthly payroll')
+    : record.resolutionAction === 'CARRY_FORWARD' ? (labels.resCarryForward ?? 'Shortage carried forward to tomorrow opening balance')
+    : record.resolutionAction === 'IMMEDIATE_DEPOSIT' ? (labels.resImmediateDeposit ?? 'Difference reimbursed on spot at counter')
+    : (labels.resWriteOff ?? 'Waived as operational loss');
+  const html = `<!DOCTYPE html><html><head><title>${esc(labels.voucherTitle ?? 'Daily Cash Handover Voucher')} - ${esc(record.branchName)} (${esc(record.date)})</title><style>${VOUCHER_CSS}</style></head>
+    <body>
+      <div class="header"><div><div class="logo">${esc(labels.org ?? 'SMART LIBRARY NETWORK')}</div><div style="font-size:11px;color:#64748b">${esc(labels.subtitle ?? 'Daily Cash Closing & Handover Voucher')}</div></div>
+      <div style="text-align:right"><span class="badge" style="background:#dcfce7;color:#15803d">${esc(labels.badge ?? 'DAILY SETTLEMENT')}</span><div style="font-size:12px;font-weight:bold;margin-top:4px">${esc(labels.date ?? 'Date')}: ${esc(formatSettlementDate(record.date))}</div><div style="font-size:10px;color:#64748b">${esc(labels.shift ?? 'Shift')}: ${esc(record.shiftName)}</div></div></div>
+      <div class="grid"><div class="box"><div class="box-title">${esc(labels.branchShiftTitle ?? 'Branch & Shift Details')}</div><div style="font-size:13px;font-weight:bold">${esc(record.branchName)}</div><div style="color:#475569">${esc(labels.handedOverBy ?? 'Handed Over By')}: <strong>${esc(record.managerName)}</strong></div>${record.managerNotes ? `<div style="color:#64748b;font-size:10px;margin-top:4px">${esc(labels.notes ?? 'Notes')}: ${esc(record.managerNotes)}</div>` : ''}</div>
+      <div class="box"><div class="box-title">${esc(labels.auditStatusTitle ?? 'Audit Status')}</div><div>${esc(labels.status ?? 'Status')}: <strong style="text-transform:uppercase">${esc(record.status.replace(/_/g, ' '))}</strong></div><div>${esc(labels.approvedBy ?? 'Approved By')}: <strong>${esc(record.approvedBy ?? (labels.pendingAudit ?? 'Pending Audit'))}</strong></div>${record.bankReferenceNumber ? `<div>${esc(labels.bankRef ?? 'Bank Ref')}: ${esc(record.bankReferenceNumber)}</div>` : ''}</div></div>
+      <table><thead><tr><th>${esc(labels.particularsHeader ?? 'Cash Ledger Particulars')}</th><th style="text-align:right">${esc(labels.amountHeader ?? 'Amount')} (${esc(currency)})</th></tr></thead><tbody>
+      <tr><td>${esc(labels.rowOpening ?? 'Opening Petty Cash Balance')}</td><td style="text-align:right;font-family:monospace">${fmt(record.openingCash)}</td></tr>
+      <tr><td>${esc(labels.rowCashIn ?? 'Daily Counter Cash Collected')}</td><td style="text-align:right;font-family:monospace">+${fmt(record.cashCollected)}</td></tr>
+      <tr><td>${esc(labels.rowUpiIn ?? 'Daily UPI / Digital Collections (Direct to Bank)')}</td><td style="text-align:right;font-family:monospace;color:#4f46e5">${fmt(record.upiCollected)}</td></tr>
+      <tr><td>${esc(labels.rowExpenses ?? 'Petty Cash Expenses Paid')}</td><td style="text-align:right;font-family:monospace;color:#b91c1c">-${fmt(record.expensesPaid)}</td></tr>
+      <tr style="border-top:2px solid #cbd5e1"><td><strong>${esc(labels.rowExpected ?? 'Expected Drawer Cash')}</strong></td><td style="text-align:right;font-family:monospace;font-weight:bold">${fmt(record.expectedClosingCash)}</td></tr>
+      <tr class="highlight-row"><td><strong>${esc(labels.rowActual ?? 'Actual Cash Handed Over to Admin/Bank')}</strong></td><td style="text-align:right;font-family:monospace;font-size:13px;color:#047857">${fmt(record.actualHandoverCash)}</td></tr>
+      <tr><td>${esc(labels.rowVariance ?? 'Cash Variance (Discrepancy)')}</td><td style="text-align:right;font-family:monospace;font-weight:bold;color:${isShortage ? '#b91c1c' : isSurplus ? '#047857' : '#64748b'}">${record.difference === 0 ? `${fmt(0)} (${esc(labels.exactMatch ?? 'Exact Match')})` : fmt(record.difference)}</td></tr>
+      ${record.resolutionAction ? `<tr style="background:#fff1f2"><td><strong>${esc(labels.resolutionLabel ?? 'Discrepancy Resolution Strategy')}</strong></td><td style="text-align:right;font-weight:bold;color:#9f1239">${esc(resolutionText)}</td></tr>` : ''}
+      </tbody></table>
+      <div class="footer"><div class="signature-box"><span>${esc(labels.sigManager ?? 'Branch Manager Signature')}</span><br/><small style="color:#64748b">(${esc(record.managerName)})</small></div><div class="signature-box"><span>${esc(labels.sigAuditor ?? 'Admin / Auditor Signature')}</span><br/><small style="color:#64748b">(${esc(labels.sigTreasury ?? 'Smart Library Treasury')})</small></div></div>
+      <script>window.onload=function(){window.print();};</script></body></html>`;
   printWindow.document.open();
   printWindow.document.write(html);
   printWindow.document.close();

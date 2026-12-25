@@ -61,34 +61,23 @@ export class AdminSettingsProfileService {
 
   private assertUuid(value: string | undefined, message: string, field: string): string {
     const trimmed = value?.trim();
-    if (!trimmed || !ADMIN_SETTINGS_PROFILE_UUID_RE.test(trimmed)) {
-      throw new AdminSettingsProfileValidationException(message, { [field]: [message] });
-    }
+    if (!trimmed || !ADMIN_SETTINGS_PROFILE_UUID_RE.test(trimmed)) throw new AdminSettingsProfileValidationException(message, { [field]: [message] });
     return trimmed.toLowerCase();
   }
-
-  private assertLibraryId(libraryId?: string): string {
-    return this.assertUuid(libraryId, 'Valid x-library-id UUID header is required', 'libraryId');
-  }
-
+  private assertLibraryId(libraryId?: string): string { return this.assertUuid(libraryId, 'Valid x-library-id UUID header is required', 'libraryId'); }
   private optionalLibraryId(libraryId?: string): string | null {
     const trimmed = libraryId?.trim();
     return trimmed && ADMIN_SETTINGS_PROFILE_UUID_RE.test(trimmed) ? trimmed.toLowerCase() : null;
   }
-
   private assertActor(actor?: AdminSettingsProfileActor): { actorId: string; actorRole: string } {
     const actorId = actor?.actorId?.trim();
-    if (!actorId || !ADMIN_SETTINGS_PROFILE_UUID_RE.test(actorId)) {
-      throw new AdminSettingsProfileUnauthorizedException();
-    }
+    if (!actorId || !ADMIN_SETTINGS_PROFILE_UUID_RE.test(actorId)) throw new AdminSettingsProfileUnauthorizedException();
     return { actorId: actorId.toLowerCase(), actorRole: actor?.actorRole?.trim() || 'ADMIN' };
   }
-
   private assertDb(): DataSource {
     if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminSettingsProfileDatabaseUnavailableException();
     return this.dataSource;
   }
-
   private mapPgError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = extractPgErrorCode(err);
@@ -99,9 +88,7 @@ export class AdminSettingsProfileService {
     throw new AdminSettingsProfileTransactionFailedException();
   }
 
-  private ok<T>(message: string, data: T, requestId = randomUUID()): ApiSuccess<T> {
-    return { success: true, message, data, requestId, statusCode: HttpStatus.OK };
-  }
+  private ok<T>(message: string, data: T, requestId = randomUUID()): ApiSuccess<T> { return { success: true, message, data, requestId, statusCode: HttpStatus.OK }; }
 
   private validateDto<T extends object>(cls: new () => T, rawInput: unknown, fallbackMessage: string): T {
     if (!rawInput || typeof rawInput !== 'object') throw new AdminSettingsProfileValidationException(fallbackMessage);
@@ -221,7 +208,7 @@ export class AdminSettingsProfileService {
     const requestId = randomUUID();
     const scopedLibraryId = this.optionalLibraryId(libraryId);
     try {
-      return await ds.transaction(async (manager) => {
+      const response = await ds.transaction(async (manager) => {
         const user = await this.readRepository.findUserForPasswordChange(manager, verifiedActor.actorId);
         if (!user || !user.password_hash || !verifyScryptPassword(dto.currentPassword, user.password_hash)) {
           throw new AdminSettingsProfileValidationException('Current password is incorrect', { currentPassword: ['Current password is incorrect'] });
@@ -235,6 +222,8 @@ export class AdminSettingsProfileService {
         });
         return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.PASSWORD_UPDATED, { updated: true, mustChangePassword: false }, requestId);
       });
+      await this.writeRepository.invalidateUserAuthCache?.(verifiedActor.actorId);
+      return response;
     } catch (err) {
       this.mapPgError(err);
     }

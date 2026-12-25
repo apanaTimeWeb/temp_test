@@ -215,11 +215,13 @@ test('users-directory security service & repository enforce self-lock guard, hon
     invalidateSession: async () => { events.push('invalidateSession'); },
   } as unknown as CoreAuthorizationContextService;
 
+  const executedSqls: string[] = [];
   const ds = {
     isInitialized: true,
     transaction: async (cb: (tx: { query: (sql: string) => Promise<unknown> }) => Promise<unknown>) => {
       const res = await cb({
         query: async (sql: string) => {
+          executedSqls.push(sql);
           if (sql.includes('SELECT id::text AS id FROM public.users WHERE id =')) return [{ id: targetId }];
           if (sql.includes('UPDATE public.users SET is_temporary_password = true')) return [{ email: 'target@example.com' }];
           if (sql.includes('UPDATE public.user_sessions') && sql.includes('RETURNING')) return [{ id: sessionId }];
@@ -245,8 +247,11 @@ test('users-directory security service & repository enforce self-lock guard, hon
   assert.equal(pwd.temporaryPasswordRequired, true);
   assert.match(pwd.message, /not configured/i);
 
+  executedSqls.length = 0;
   const mfa = await service.resetMfa(actor, targetId);
   assert.equal(mfa.mfaEnabled, false);
+  assert.ok(executedSqls.some((s) => s.includes("UPDATE public.user_mfa_enrollments SET status = 'RESET'")));
+  assert.ok(executedSqls.some((s) => s.includes('UPDATE public.users SET mfa_enabled = false, mfa_secret_encrypted = NULL, mfa_enrolled_at = NULL')));
 
   const revOne = await service.revokeSession(actor, targetId, { sessionId });
   assert.equal(revOne.revokedCount, 1);

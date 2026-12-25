@@ -36,8 +36,10 @@ export function mapMatrixCellRow(r: MatrixCellSqlRow, nowMs = Date.now()): Admin
   } else if (r.hardware_status === 'EXPIRING') {
     occupancyStatus = 'expiring';
   } else if (r.student_name || r.hardware_status === 'OCCUPIED') {
-    const expMs = expiryDate ? Date.parse(expiryDate) : NaN;
-    occupancyStatus = Number.isFinite(expMs) && expMs - nowMs <= 7 * 86400_000 ? 'expiring' : 'occupied';
+    const expMs = expiryDate ? Date.parse(`${expiryDate}T23:59:59Z`) : NaN;
+    occupancyStatus = Number.isFinite(expMs)
+      ? (expMs < nowMs ? 'expired' : expMs - nowMs <= 7 * 86400_000 ? 'expiring' : 'occupied')
+      : 'occupied';
   }
   return {
     id: r.id,

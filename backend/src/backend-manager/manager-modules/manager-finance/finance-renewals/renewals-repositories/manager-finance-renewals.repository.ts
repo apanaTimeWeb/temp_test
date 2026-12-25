@@ -10,6 +10,7 @@ import {
   MANAGER_RENEWALS_LIMITS,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
 import {
+  ManagerFinanceRenewalsConflictException,
   ManagerFinanceRenewalsForbiddenException,
   ManagerFinanceRenewalsNotFoundException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-exceptions/manager-finance-renewals.exceptions.js';
@@ -98,12 +99,10 @@ export class ManagerFinanceRenewalsRepository {
     );
     if (paidBig > 0n) {
       await manager.query(
-        `INSERT INTO public.ledger_entries
-           (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
-         VALUES
-           ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
-           ($7::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
-        [randomUUID(), libraryId, randomUUID(), input.paymentMode === 'CASH' ? 'CASH_RECEIPTS' : `${input.paymentMode}_RECEIPTS`, paidBig.toString(), currency, randomUUID()],
+        `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES ($1::uuid, $2::uuid, $8::uuid, 'RENEWAL', $9::uuid, $10::date, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+                ($7::uuid, $2::uuid, $8::uuid, 'RENEWAL', $9::uuid, $10::date, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
+        [randomUUID(), libraryId, randomUUID(), ({ UPI: 'UPI_CLEARING', CARD: 'CARD_SETTLEMENT', BANK: 'BANK_SETTLEMENT', BANK_TRANSFER: 'BANK_SETTLEMENT' } as Record<string, string>)[String(input.paymentMode).toUpperCase()] ?? 'CASH_RECEIPTS', paidBig.toString(), currency, randomUUID(), member.branch_id, paymentId, input.businessDate],
       );
     }
     if (input.fineIds && input.fineIds.length > 0) {
@@ -173,15 +172,14 @@ export class ManagerFinanceRenewalsRepository {
 
   private async lockMember(manager: EntityManager, libraryId: string, memberId: string, actor: ManagerRenewalsActorContext) {
     const rows = (await manager.query(
-      `SELECT id, branch_id, shift_id, plan_id, seat_id, expiry_date::text, currency FROM public.admin_members
+      `SELECT id, branch_id, shift_id, plan_id, seat_id, status::text AS status, expiry_date::text, currency FROM public.admin_members
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
       [libraryId, memberId],
-    )) as Array<{ id: string; branch_id: string; shift_id: string | null; plan_id: string | null; seat_id: string | null; expiry_date: string | null; currency: string }>;
+    )) as Array<{ id: string; branch_id: string; shift_id: string | null; plan_id: string | null; seat_id: string | null; status?: string; expiry_date: string | null; currency: string }>;
     const member = rows[0];
     if (!member) throw new ManagerFinanceRenewalsNotFoundException('Member not found');
-    if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) {
-      throw new ManagerFinanceRenewalsForbiddenException('Cross-branch access denied');
-    }
+    if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) throw new ManagerFinanceRenewalsForbiddenException('Cross-branch access denied');
+    if ((member.status ?? '').toUpperCase() === 'BLOCKED') throw new ManagerFinanceRenewalsConflictException('Blacklisted/blocked member cannot be renewed');
     return member;
   }
 

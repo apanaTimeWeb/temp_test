@@ -15,11 +15,12 @@ export const ADMIN_STAFF_PAYROLL_HTTP_STATUS = {
   INTERNAL_SERVER_ERROR: StatusCodes.INTERNAL_SERVER_ERROR,
 } as const;
 
-export function getDynamicPayrollMonths(extraMonths: readonly string[] = []): Array<{ id: string; label: string }> {
+export function getDynamicPayrollMonths(extraMonths: readonly string[] = [], locale = 'en-IN'): Array<{ id: string; label: string }> {
   const now = new Date();
   const seen = new Set<string>();
   const months: Array<{ id: string; label: string }> = [];
-  const fmt = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
+  const intlLocale = locale === 'hi' ? 'hi-IN' : locale === 'en' ? 'en-IN' : locale;
+  const fmt = new Intl.DateTimeFormat(intlLocale, { month: 'long', year: 'numeric' });
   for (let i = 0; i < 4; i += 1) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const id = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -36,8 +37,6 @@ export function getDynamicPayrollMonths(extraMonths: readonly string[] = []): Ar
   }
   return months.sort((a, b) => b.id.localeCompare(a.id));
 }
-
-export const PAYROLL_MONTHS = getDynamicPayrollMonths();
 
 export const ADMIN_STAFF_PAYROLL_SKELETON_KPIS = [
   'staff-pay-skel-kpi-1',

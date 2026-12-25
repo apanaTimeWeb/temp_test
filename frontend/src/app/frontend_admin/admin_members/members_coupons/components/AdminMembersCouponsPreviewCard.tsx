@@ -3,7 +3,7 @@
 
 import { getAdminMembersCouponsCurrencySymbol } from '@/app/frontend_admin/admin_members/members_coupons/utils/formatAdminMembersCouponsCurrency';
 import { Building2 } from 'lucide-react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 interface AdminMembersCouponsPreviewCardProps {
   code: string;
@@ -12,6 +12,7 @@ interface AdminMembersCouponsPreviewCardProps {
   branch: string;
   maxUses: string | number;
   expiry: string;
+  currencyCode?: string;
 }
 
 export function AdminMembersCouponsPreviewCard({
@@ -21,8 +22,12 @@ export function AdminMembersCouponsPreviewCard({
   branch,
   maxUses,
   expiry,
+  currencyCode = 'INR',
 }: AdminMembersCouponsPreviewCardProps) {
-  const currencySymbol = getAdminMembersCouponsCurrencySymbol(useLocale());
+  const currencySymbol = getAdminMembersCouponsCurrencySymbol(useLocale(), currencyCode);
+  const t = useTranslations('ADMIN_COUPONS');
+  const getLabel = (key: string, fallback: string) =>
+    typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0]) ? t(key as Parameters<typeof t>[0]) : fallback;
   return (
     <div className="relative overflow-hidden rounded-2xl border border-dashed border-border-focus bg-primary-subtle p-4 shadow-card">
       <div className="flex items-center justify-between gap-3 px-2">
@@ -40,12 +45,12 @@ export function AdminMembersCouponsPreviewCard({
               <Building2 size={11} className="text-primary-text" aria-hidden="true" /> {branch}
             </span>
             <span>•</span>
-            <span>Max Uses: {maxUses || '—'}</span>
+            <span>{getLabel('PREVIEW_MAX_USES', 'Max Uses:')} {maxUses || '—'}</span>
           </div>
         </div>
         <div className="text-right">
-          <div className="text-xs uppercase tracking-wider text-text-secondary">Expires</div>
-          <div className="text-xs font-semibold text-text-primary">{expiry || 'No Date'}</div>
+          <div className="text-xs uppercase tracking-wider text-text-secondary">{getLabel('PREVIEW_EXPIRES', 'Expires')}</div>
+          <div className="text-xs font-semibold text-text-primary">{expiry || getLabel('PREVIEW_NO_DATE', 'No Date')}</div>
         </div>
       </div>
     </div>

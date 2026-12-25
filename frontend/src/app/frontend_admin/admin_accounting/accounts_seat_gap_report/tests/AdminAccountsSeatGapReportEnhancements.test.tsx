@@ -12,9 +12,21 @@ import {
 } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportExportUtils';
 import { matchesSeatGapShiftFilter } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportFormatCurrency';
 import { resolveAdminAccountsSeatGapReportErrorMessage } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/utils/resolveAdminAccountsSeatGapReportErrorMessage';
+import AdminAccountingSeatGapFilterSection from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/components/AdminAccountsSeatGapReportSeatGapFilterSection';
+import AdminAccountingSeatGapTableSection from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/components/AdminAccountsSeatGapReportSeatGapTableSection';
 import { ApiResponseError } from '@/lib/apiSchema';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { StatusCodes } from 'http-status-codes';
-import { describe, expect, it } from 'vitest';
+import { NextIntlClientProvider } from 'next-intl';
+import { describe, expect, it, vi } from 'vitest';
+
+const mockReplace = vi.fn();
+let mockParams = new URLSearchParams();
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ replace: mockReplace, push: vi.fn() }),
+  usePathname: () => '/admin/admin_accounting/accounts_seat_gap_report',
+  useSearchParams: () => mockParams,
+}));
 
 function flatten(obj: Record<string, unknown>, prefix = '', out: Record<string, unknown> = {}) {
   for (const [key, val] of Object.entries(obj)) {
@@ -142,5 +154,127 @@ describe('Admin Accounts Seat Gap Report Enhancements', () => {
     );
     expect(csv).toContain('Revenue Loss (USD)');
     expect(csv).toContain('$50.00');
+  });
+
+  it('paginates mobile cards to 10 per page with Prev/Next and avoids redundant outer overflow-x-auto', () => {
+    mockParams = new URLSearchParams();
+    mockReplace.mockReset();
+    const rows = Array.from({ length: 12 }, (_, idx) => ({
+      seatId: `seat-${idx + 1}`,
+      seatNo: `A-${idx + 1}`,
+      branch: `Branch ${idx + 1}`,
+      shift: 'Morning',
+      floor: 'F1',
+      lastOccupied: '2026-12-01',
+      gapDays: idx + 1,
+      revenueLoss: 1000,
+      currency: 'INR',
+      status: 'vacant' as const,
+    }));
+    const { container } = render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <AdminAccountingSeatGapTableSection
+          rows={rows}
+          columns={[{ field: 'seatNo', headerName: 'Seat No' }, { field: 'branch', headerName: 'Branch' }]}
+          emptyMessage="Empty"
+          title="Seat Gap Report"
+        />
+      </NextIntlClientProvider>,
+    );
+    const mobileList = container.querySelector('.md\\:hidden');
+    expect(mobileList?.querySelectorAll('article').length).toBe(10);
+    expect(screen.getByTestId('admin_accounting-seat-gap-mobile-prev')).toBeDisabled();
+    expect(screen.getByTestId('admin_accounting-seat-gap-mobile-next')).not.toBeDisabled();
+    fireEvent.click(screen.getByTestId('admin_accounting-seat-gap-mobile-next'));
+    expect(mockReplace).toHaveBeenCalled();
+    expect(container.querySelector('.hidden.md\\:block')?.className).not.toContain('overflow-x-auto');
+  });
+
+  it('localizes Unassigned shift in filter and mobile cards and updates DataGrid on live locale switch', () => {
+    const rows = [{
+      seatId: 'seat-unassigned',
+      seatNo: 'U-1',
+      branch: 'Main Branch',
+      shift: 'Unassigned',
+      floor: 'F1',
+      lastOccupied: '2026-12-01',
+      gapDays: 2,
+      revenueLoss: 500,
+      currency: 'INR',
+      status: 'vacant' as const,
+    }];
+    const { rerender } = render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <AdminAccountingSeatGapFilterSection
+          shift="all"
+          shiftOptions={['Morning', 'Unassigned']}
+          status="all"
+          onFilterChange={vi.fn()}
+          onExport={vi.fn()}
+          canExport={true}
+          exportBlockedLabel="Blocked"
+          labels={{
+            shift: 'Shift',
+            status: 'Status',
+            allShifts: 'All Shifts',
+            morning: 'Morning',
+            afternoon: 'Afternoon',
+            night: 'Night',
+            twentyFourHour: '24-Hour',
+            allStatus: 'All Status',
+            vacant: 'Vacant',
+            maintenance: 'Maintenance',
+            export: 'Export',
+          }}
+        />
+        <AdminAccountingSeatGapTableSection
+          rows={rows}
+          columns={[{ field: 'seatNo', headerName: 'Seat No' }]}
+          emptyMessage="No gap seats found."
+          title="Seat Gap Report"
+        />
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByRole('option', { name: 'Unassigned' })).toBeInTheDocument();
+    expect(screen.getByText(/Main Branch · F1 · Unassigned/)).toBeInTheDocument();
+    expect(screen.getByText(/Showing 1–1 of 1/)).toBeInTheDocument();
+
+    rerender(
+      <NextIntlClientProvider locale="hi" messages={hiMessages}>
+        <AdminAccountingSeatGapFilterSection
+          shift="all"
+          shiftOptions={['Morning', 'Unassigned']}
+          status="all"
+          onFilterChange={vi.fn()}
+          onExport={vi.fn()}
+          canExport={true}
+          exportBlockedLabel="Blocked"
+          labels={{
+            shift: 'शिफ्ट',
+            status: 'स्थिति',
+            allShifts: 'सभी शिफ्ट',
+            morning: 'सुबह',
+            afternoon: 'दोपहर',
+            night: 'रात',
+            twentyFourHour: '24 घंटे',
+            allStatus: 'सभी स्थितियाँ',
+            vacant: 'खाली',
+            maintenance: 'रखरखाव',
+            export: 'निर्यात',
+          }}
+        />
+        <AdminAccountingSeatGapTableSection
+          rows={rows}
+          columns={[{ field: 'seatNo', headerName: 'सीट नंबर' }]}
+          emptyMessage="कोई गैप सीट नहीं मिली।"
+          title="सीट गैप रिपोर्ट"
+        />
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByRole('option', { name: 'अनिर्धारित' })).toBeInTheDocument();
+    expect(screen.getByText(/Main Branch · F1 · अनिर्धारित/)).toBeInTheDocument();
+    expect(screen.getByText(/दिखाए जा रहे हैं 1–1 में से 1/)).toBeInTheDocument();
   });
 });

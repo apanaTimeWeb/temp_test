@@ -97,17 +97,22 @@ describe('AdminAccountingExpenses unit suite', () => {
     );
   });
 
-  it('enforces branch & category ownership without querying nonexistent is_active column', async () => {
+  it('enforces branch & active category ownership and returns persisted category color', async () => {
     const queries: string[] = [];
     const manager = {
       query: async (sql: string) => {
         queries.push(sql);
         if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+        if (sql.includes('ORDER BY name ASC')) return [{ id: CATEGORY_ID, library_id: LIBRARY_ID, name: 'Water', color: '#06b6d4' }];
         if (sql.includes('FROM public.admin_expense_categories')) return [];
         return [];
       },
     } as unknown as EntityManager;
     const service = new AdminAccountingExpensesService({ isInitialized: true, manager } as unknown as DataSource, new AdminAccountingExpensesRepository());
+    const cats = await service.listCategories(LIBRARY_ID);
+    assert.equal(cats.data[0]?.color, '#06b6d4');
+    const listCatQuery = queries.find((q) => q.includes('ORDER BY name ASC'));
+    assert.ok(listCatQuery && listCatQuery.includes('is_active') && !listCatQuery.includes("'#6366f1'::text AS color"));
     await assert.rejects(
       () => service.createExpense(LIBRARY_ID, {
         branchId: BRANCH_ID, categoryId: CATEGORY_ID, expenseDate: '2026-12-13', categoryName: 'Utilities',
@@ -115,9 +120,8 @@ describe('AdminAccountingExpenses unit suite', () => {
       }, ACTOR_ID),
       (e: unknown) => e instanceof AdminAccountingExpensesCategoryNotFoundException,
     );
-    const catQuery = queries.find((q) => q.includes('FROM public.admin_expense_categories'));
-    assert.ok(catQuery);
-    assert.equal(catQuery.includes('is_active'), false);
+    const catQuery = queries.find((q) => q.includes('FROM public.admin_expense_categories') && q.includes('LIMIT 1'));
+    assert.ok(catQuery && catQuery.includes('is_active'));
 
     const noBranchManager = { query: async () => [] } as unknown as EntityManager;
     await assert.rejects(
@@ -154,6 +158,19 @@ describe('AdminAccountingExpenses unit suite', () => {
     assert.match(String(ins.params[12]), /^EXP-20261213-[0-9A-F]{6}$/);
     assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')));
     assert.equal(calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'))?.params[2], 'ACCOUNTING.EXPENSE.CREATED');
+
+    // Currency-aware auto-approval threshold: $1,500 USD (150000 minor) must NOT auto-approve!
+    const usdCreated = await service.createExpense(LIBRARY_ID, {
+      branchId: BRANCH_ID, expenseDate: '2026-12-13', categoryName: 'Software',
+      description: 'Cloud license', amountMinor: 150000, currency: 'USD', mode: 'CARD',
+    }, ACTOR_ID, 'ADMIN');
+    assert.equal(usdCreated.data.status, 'PENDING_APPROVAL');
+    // Unconfigured currency fails closed to PENDING_APPROVAL even for small amounts
+    const xyzCreated = await service.createExpense(LIBRARY_ID, {
+      branchId: BRANCH_ID, expenseDate: '2026-12-13', categoryName: 'Misc',
+      description: 'Foreign receipt', amountMinor: 100, currency: 'CHF', mode: 'CASH',
+    }, ACTOR_ID, 'ADMIN');
+    assert.equal(xyzCreated.data.status, 'PENDING_APPROVAL');
   });
 
   it('lists with escaped LIKE & deterministic tie-breaker, requires trusted actorId on approval with FOR UPDATE, and soft-deletes with audit/outbox', async () => {
@@ -162,9 +179,14 @@ describe('AdminAccountingExpenses unit suite', () => {
       query: async (sql: string, params: unknown[]) => {
         calls.push({ sql, params });
         if (sql.includes('COUNT(*)')) return [{ total: 1 }];
-        if (sql.includes('FOR UPDATE OF e')) return [makeExpenseRow()];
+        if (sql.includes('FROM public.users')) return [];
+        if (sql.includes('FOR UPDATE OF e')) return params[1] === EXPENSE_ID ? [makeExpenseRow()] : [];
         if (sql.includes('SET status = $3')) return [[makeExpenseRow({ status: 'REJECTED', approved_by: ACTOR_ID, rejection_reason: 'No bill' })], 1];
-        if (sql.includes('SET deleted_at = CURRENT_TIMESTAMP')) return params[1] === EXPENSE_ID ? [[{ id: EXPENSE_ID }], 1] : [[], 0];
+        if (sql.includes('SET deleted_at = CURRENT_TIMESTAMP')) {
+          return params[1] === EXPENSE_ID
+            ? [[{ id: EXPENSE_ID, branch_id: BRANCH_ID, status: 'PENDING_APPROVAL', amount_minor: '250000', currency: 'INR', voucher_no: 'EXP-20261213-ABCDEF' }], 1]
+            : [[], 0];
+        }
         return [makeExpenseRow()];
       },
     } as unknown as EntityManager;
@@ -185,16 +207,46 @@ describe('AdminAccountingExpenses unit suite', () => {
     assert.ok(calls.some((c) => c.sql.includes('FOR UPDATE OF e')));
     assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params[2] === 'ACCOUNTING.EXPENSE.REJECTED'));
 
-    const deleted = await service.deleteExpense(LIBRARY_ID, EXPENSE_ID, BRANCH_ID, ACTOR_ID, 'ADMIN');
+    const deleted = await service.deleteExpense(LIBRARY_ID, EXPENSE_ID, undefined, ACTOR_ID, 'ADMIN');
     assert.equal(deleted.data.id, EXPENSE_ID);
-    assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params[2] === 'ACCOUNTING.EXPENSE.DELETED'));
+    const delOutbox = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params[2] === 'ACCOUNTING.EXPENSE.DELETED');
+    assert.ok(delOutbox);
+    const delPayload = JSON.parse(String(delOutbox.params[4])) as Record<string, unknown>;
+    assert.equal(delPayload.branchId, BRANCH_ID);
+    assert.deepEqual(delPayload.tenantScope, { libraryId: LIBRARY_ID, branchId: BRANCH_ID });
+    assert.equal(delPayload.eventName, 'ACCOUNTING.EXPENSE.DELETED');
+    const delAudit = calls.find((c) => c.sql.includes('INSERT INTO public.audit_logs') && c.params[3] === 'EXPENSE_DELETED');
+    const delOld = JSON.parse(String(delAudit?.params[7])) as Record<string, unknown>;
+    assert.equal(delOld.amountMinor, '250000');
+    assert.equal(delOld.branchId, BRANCH_ID);
+    assert.equal(delOld.voucherNo, 'EXP-20261213-ABCDEF');
     await assert.rejects(() => service.deleteExpense(LIBRARY_ID, '55555555-5555-4555-8555-555555555555', BRANCH_ID, ACTOR_ID), (e: unknown) => e instanceof AdminAccountingExpensesNotFoundException);
+
+    const ledgerCalls: Array<{ sql: string; params: unknown[] }> = [];
+    const approveMgr = {
+      query: async (sql: string, params: unknown[]) => {
+        if (sql.includes('INSERT INTO public.ledger_entries')) { ledgerCalls.push({ sql, params }); return []; }
+        if (sql.includes('FROM public.users')) return [{ display_name: 'Priya Admin' }];
+        if (sql.includes('FOR UPDATE OF e')) return [makeExpenseRow({ requested_by: 'other-user-id' })];
+        if (sql.includes('SET status = $3')) return [[makeExpenseRow({ status: 'APPROVED', mode: 'UPI', approved_by: 'Priya Admin' })], 1];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const approveDs = { isInitialized: true, manager: approveMgr, transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(approveMgr) } as unknown as DataSource;
+    const approved = await new AdminAccountingExpensesService(approveDs, new AdminAccountingExpensesRepository()).approveOrReject(LIBRARY_ID, EXPENSE_ID, { status: 'APPROVED' }, BRANCH_ID, ACTOR_ID, 'ADMIN');
+    assert.equal(approved.data.approvedBy, 'Priya Admin');
+    assert.equal(ledgerCalls.length, 1);
+    assert.equal(ledgerCalls[0]?.params[6], 'UPI_CLEARING');
   });
 
-  it('rejects already-processed approval with 409 and maps PG errors safely without leaking SQL', async () => {
+  it('requires rejectionReason (min 5 chars) when status is REJECTED, rejects already-processed approval with 409, and maps PG errors safely without leaking SQL', async () => {
     const approvedMgr = { query: async () => [makeExpenseRow({ status: 'APPROVED' })] } as unknown as EntityManager;
+    const svc = new AdminAccountingExpensesService({ isInitialized: true, manager: approvedMgr } as unknown as DataSource, new AdminAccountingExpensesRepository());
+    await assert.rejects(() => svc.approveOrReject(LIBRARY_ID, EXPENSE_ID, { status: 'REJECTED' }, BRANCH_ID, ACTOR_ID), (e: unknown) => e instanceof AdminAccountingExpensesValidationException);
+    await assert.rejects(() => svc.approveOrReject(LIBRARY_ID, EXPENSE_ID, { status: 'REJECTED', rejectionReason: '   ' }, BRANCH_ID, ACTOR_ID), (e: unknown) => e instanceof AdminAccountingExpensesValidationException);
+    await assert.rejects(() => svc.approveOrReject(LIBRARY_ID, EXPENSE_ID, { status: 'REJECTED', rejectionReason: 'no' }, BRANCH_ID, ACTOR_ID), (e: unknown) => e instanceof AdminAccountingExpensesValidationException);
     await assert.rejects(
-      () => new AdminAccountingExpensesService({ isInitialized: true, manager: approvedMgr } as unknown as DataSource, new AdminAccountingExpensesRepository()).approveOrReject(LIBRARY_ID, EXPENSE_ID, { status: 'REJECTED' }, BRANCH_ID, ACTOR_ID),
+      () => svc.approveOrReject(LIBRARY_ID, EXPENSE_ID, { status: 'REJECTED', rejectionReason: 'Duplicate receipt' }, BRANCH_ID, ACTOR_ID),
       (e: unknown) => e instanceof AdminAccountingExpensesConflictException,
     );
     const dupMgr = { query: async () => { throw Object.assign(new Error('SQL_SECRET'), { code: '23505' }); } } as unknown as EntityManager;
@@ -204,5 +256,52 @@ describe('AdminAccountingExpenses unit suite', () => {
       () => new AdminAccountingExpensesService({ isInitialized: true, manager: rawMgr } as unknown as DataSource, new AdminAccountingExpensesRepository()).listCategories(LIBRARY_ID),
       (e: unknown) => e instanceof AdminAccountingExpensesTransactionFailedException && !String(e.getResponse()).includes('secret'),
     );
+  });
+
+  it('aggregates currency-grouped BigInt expense KPIs in tenant_tz without collapsing status counts', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params: unknown[]) => {
+        calls.push({ sql, params });
+        if (sql.includes('GROUP BY currency_ref.currency')) {
+          return [{
+            total_count: 5, pending_count: 2, approved_count: 2, rejected_count: 1, category_count: 3,
+            approved_total_minor: '500000', pending_total_minor: '300000', rejected_total_minor: '100000',
+            active_total_minor: '800000', currency: 'INR', business_date: '2026-12-25', timezone: 'Asia/Kolkata',
+          }];
+        }
+        return [
+          {
+            currency: 'INR', total_count: 4, pending_count: 1, approved_count: 2, rejected_count: 1, category_count: 2,
+            approved_total_minor: '500000', pending_total_minor: '200000', rejected_total_minor: '100000', active_total_minor: '700000',
+          },
+          {
+            currency: 'USD', total_count: 1, pending_count: 1, approved_count: 0, rejected_count: 0, category_count: 1,
+            approved_total_minor: '0', pending_total_minor: '10000', rejected_total_minor: '0', active_total_minor: '10000',
+          },
+        ];
+      },
+    } as unknown as EntityManager;
+    const svc = new AdminAccountingExpensesService({ isInitialized: true, manager } as unknown as DataSource, new AdminAccountingExpensesRepository());
+
+    await assert.rejects(() => svc.getExpenseKpis(undefined), (e: unknown) => e instanceof AdminAccountingExpensesValidationException);
+    await assert.rejects(
+      () => svc.getExpenseKpis(LIBRARY_ID, BRANCH_ID, { startDate: '2026-12-25', endDate: '2026-12-01' }),
+      (e: unknown) => e instanceof AdminAccountingExpensesInvalidDateRangeException,
+    );
+
+    const kpis = await svc.getExpenseKpis(LIBRARY_ID, BRANCH_ID, { startDate: '2026-12-01', endDate: '2026-12-25' });
+    assert.equal(kpis.statusCode, HttpStatus.OK);
+    assert.equal(kpis.data.totalCount, 5);
+    assert.equal(kpis.data.pendingCount, 2);
+    assert.equal(kpis.data.approvedCount, 2);
+    assert.equal(kpis.data.rejectedCount, 1);
+    assert.equal(kpis.data.activeTotalMinor, '800000');
+    assert.equal(kpis.data.byCurrency.length, 2);
+    assert.equal(kpis.data.byCurrency[1]?.currency, 'USD');
+    assert.equal(kpis.data.timezone, 'Asia/Kolkata');
+    assert.deepEqual(kpis.data.dateScope, { mode: 'range', startDate: '2026-12-01', endDate: '2026-12-25' });
+    assert.ok(calls.every((c) => c.sql.includes('tenant_tz') && c.sql.includes('e.library_id = $1::uuid') && c.sql.includes('e.deleted_at IS NULL')));
+    assert.ok(calls.every((c) => !c.sql.includes('e.status::text = $3')));
   });
 });

@@ -42,11 +42,19 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<AdminShellHeaderNotificationItem[]>(() => initialNotifications ?? []);
+  const [serverUnreadTotal, setServerUnreadTotal] = useState<number | null>(null);
+  const [notificationsError, setNotificationsError] = useState(false);
+  const [isMarkingAll, setIsMarkingAll] = useState(false);
+  const [pendingMarkReadIds, setPendingMarkReadIds] = useState<ReadonlySet<string>>(() => new Set());
   const [hour, setHour] = useState<number>(-1);
   const [userName, setUserName] = useState<string>('Admin');
   const [userEmail, setUserEmail] = useState<string>('');
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const notificationsMenuRef = useRef<HTMLDivElement>(null);
+  const notificationsTriggerRef = useRef<HTMLButtonElement>(null);
+  const isNotificationsOpenRef = useRef(isNotificationsOpen);
+
+  useEffect(() => { isNotificationsOpenRef.current = isNotificationsOpen; }, [isNotificationsOpen]);
 
   useEffect(() => {
     setHour(new Date().getHours());
@@ -61,22 +69,43 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
             : '';
       if (resolvedName) setUserName(resolvedName);
       if (typeof parsed.email === 'string' && parsed.email.trim()) setUserEmail(parsed.email.trim());
-    } catch {
-      // fallback to default
-    }
+    } catch { /* fallback to default */ }
   }, []);
 
   useEffect(() => {
-    if (initialNotifications) return;
+    markAllReadIntentKeyRef.current = null;
+    markReadIntentKeysRef.current.clear();
+  }, [selectedBranchId]);
+
+  const loadNotifications = useCallback(() => {
+    if (initialNotifications) return () => {};
     let active = true;
+    setNotificationsError(false);
     void fetchAdminNavigationNotifications(selectedBranchId)
       .then((res) => {
-        if (!active || !res.success || !Array.isArray(res.data)) return;
+        if (!active) return;
+        if (!res.success || !Array.isArray(res.data)) {
+          setNotificationsError(true);
+          return;
+        }
+        setNotificationsError(false);
         setNotifications(res.data as AdminShellHeaderNotificationItem[]);
+        const metaTotal = (res as { meta?: { total?: unknown } }).meta?.total;
+        setServerUnreadTotal(typeof metaTotal === 'number' && Number.isFinite(metaTotal) ? Math.max(0, metaTotal) : null);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (active) setNotificationsError(true);
+      });
     return () => { active = false; };
   }, [initialNotifications, selectedBranchId]);
+
+  useEffect(() => loadNotifications(), [loadNotifications]);
+  useEffect(() => {
+    let cleanup: (() => void) | undefined;
+    const onUpdated = () => { cleanup?.(); cleanup = loadNotifications(); };
+    window.addEventListener('admin:notifications-updated', onUpdated);
+    return () => { window.removeEventListener('admin:notifications-updated', onUpdated); cleanup?.(); };
+  }, [loadNotifications]);
 
   const greeting =
     hour < 0 ? (t('WELCOME') || 'Welcome')
@@ -85,55 +114,75 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
           : hour < 21 ? t('GOOD_EVENING')
             : (t('GOOD_NIGHT') || 'Good Night');
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const unreadCount = serverUnreadTotal !== null ? serverUnreadTotal : notifications.filter((n) => !n.read).length;
 
   const handleMarkAllAsRead = async () => {
+    if (isMarkingAll) return;
     const previous = notifications;
+    const prevUnread = serverUnreadTotal;
     const intentKey = (markAllReadIntentKeyRef.current ??= createIdempotencyKey());
+    setIsMarkingAll(true);
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-    if (!initialNotifications) {
-      try {
+    setServerUnreadTotal(0);
+    try {
+      if (!initialNotifications) {
         const res = await markAllAdminNavigationNotificationsRead(selectedBranchId, intentKey);
         if (!res.success) {
           setNotifications(previous);
+          setServerUnreadTotal(prevUnread);
           toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', { id: 'admin-shell-mark-all-read-error' });
           return;
         }
-      } catch {
-        setNotifications(previous);
-        toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', { id: 'admin-shell-mark-all-read-error' });
-        return;
       }
+      markAllReadIntentKeyRef.current = null;
+      toast.success(t('NOTIFICATIONS_MARKED_READ') || 'All notifications marked as read', { id: 'admin-shell-mark-all-read' });
+    } catch {
+      setNotifications(previous);
+      setServerUnreadTotal(prevUnread);
+      toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', { id: 'admin-shell-mark-all-read-error' });
+    } finally {
+      setIsMarkingAll(false);
     }
-    markAllReadIntentKeyRef.current = null;
-    toast.success(t('NOTIFICATIONS_MARKED_READ') || 'All notifications marked as read', { id: 'admin-shell-mark-all-read' });
   };
 
   const handleMarkAsRead = async (id: string) => {
-    const previous = notifications;
+    const target = notifications.find((n) => n.id === id);
+    if (!target || target.read || pendingMarkReadIds.has(id)) return;
     const intentKey = markReadIntentKeysRef.current.get(id) ?? createIdempotencyKey();
     markReadIntentKeysRef.current.set(id, intentKey);
+    setPendingMarkReadIds((prev) => new Set(prev).add(id));
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
-    if (!initialNotifications) {
-      try {
+    setServerUnreadTotal((prev) => (prev !== null ? Math.max(0, prev - 1) : null));
+    const rollback = () => {
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: false } : n)));
+      setServerUnreadTotal((prev) => (prev !== null ? prev + 1 : null));
+      toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', { id: 'admin-shell-mark-read-error' });
+    };
+    try {
+      if (!initialNotifications) {
         const res = await markAdminNavigationNotificationRead(id, intentKey);
-        if (!res.success) {
-          setNotifications(previous);
-          toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', { id: 'admin-shell-mark-read-error' });
-          return;
-        }
-      } catch {
-        setNotifications(previous);
-        toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', { id: 'admin-shell-mark-read-error' });
-        return;
+        if (!res.success) { rollback(); return; }
       }
+      markReadIntentKeysRef.current.delete(id);
+    } catch {
+      rollback();
+    } finally {
+      setPendingMarkReadIds((prev) => { const next = new Set(prev); next.delete(id); return next; });
     }
-    markReadIntentKeysRef.current.delete(id);
   };
 
   const handleSignOut = useCallback(() => {
     void revokeSessionBestEffort('admin');
     clearAuthState('admin');
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem('admin_selected_branch');
+      } catch {
+        // Storage unavailable
+      }
+      const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `admin_selected_branch=; path=/; max-age=0; SameSite=Lax${secure}`;
+    }
     queryClient?.clear();
     toast.success(t('SIGNED_OUT_SUCCESS') || 'Signed out successfully', { id: 'admin-shell-sign-out' });
     setShowLogoutModal(false);
@@ -147,11 +196,10 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
       if (notificationsMenuRef.current && !notificationsMenuRef.current.contains(target)) setIsNotificationsOpen(false);
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setShowLogoutModal(false);
-        setIsProfileOpen(false);
-        setIsNotificationsOpen(false);
-      }
+      if (e.key !== 'Escape') return;
+      const shouldRestore = isNotificationsOpenRef.current;
+      setShowLogoutModal(false); setIsProfileOpen(false); setIsNotificationsOpen(false);
+      if (shouldRestore) notificationsTriggerRef.current?.focus();
     };
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleKeyDown);
@@ -188,9 +236,14 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
         <AdminShellThemeToggle />
         <AdminShellNotificationsMenu
           menuRef={notificationsMenuRef}
+          triggerRef={notificationsTriggerRef}
           isOpen={isNotificationsOpen}
           notifications={notifications}
           unreadCount={unreadCount}
+          errorMessage={notificationsError ? (t('NOTIFICATIONS_LOAD_FAILED') || 'Failed to load notifications. Please try again.') : undefined}
+          onRetry={loadNotifications}
+          isMarkingAll={isMarkingAll}
+          pendingIds={pendingMarkReadIds}
           labels={{
             title: t('NOTIFICATIONS_TITLE') || 'Notifications',
             dropdownLabel: t('NOTIFICATIONS_DROPDOWN') || 'Notifications Dropdown',
@@ -200,6 +253,7 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
             markAllRead: t('NOTIFICATIONS_MARK_ALL_READ') || 'Mark all read',
             viewAll: t('NOTIFICATIONS_VIEW_ALL') || 'View All in Notification Center',
             emptyState: t('NOTIFICATIONS_EMPTY') || 'No notifications yet',
+            retryLabel: t('NOTIFICATIONS_RETRY') || 'Retry',
           }}
           onToggleOpen={() => { setIsNotificationsOpen((prev) => !prev); setIsProfileOpen(false); }}
           onClose={() => setIsNotificationsOpen(false)}

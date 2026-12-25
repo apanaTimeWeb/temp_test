@@ -1,4 +1,8 @@
 import type { DailySettlementRecord } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
+import {
+  formatMinorUnitsPlain,
+  normalizeSettlementCurrency,
+} from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
 import { toast } from '@/lib/toast';
 
 export function escapeSettlementHtml(value: unknown): string {
@@ -30,9 +34,9 @@ function triggerSettlementDownload(blob: Blob, filename: string): void {
 }
 
 const SETTLEMENT_HEADERS = [
-  'Date', 'Shift', 'Branch', 'Manager', 'Opening Cash (INR)', 'Cash Collected (INR)',
-  'UPI Collected (INR)', 'Expenses Paid (INR)', 'Expected Closing (INR)',
-  'Actual Handover (INR)', 'Variance (INR)', 'Status', 'Approved By',
+  'Date', 'Shift', 'Branch', 'Manager', 'Currency', 'Opening Cash', 'Cash Collected',
+  'UPI Collected', 'Expenses Paid', 'Expected Closing',
+  'Actual Handover', 'Variance', 'Status', 'Approved By',
 ];
 
 export function escapeSettlementExcelCell(value: unknown): string {
@@ -51,46 +55,44 @@ function escapeSettlementCsvCell(value: unknown): string {
   return `"${safeText.replaceAll('"', '""')}"`;
 }
 
-export function exportDailySettlementsCsv(records: DailySettlementRecord[]): void {
-  const rows = records.map((r) => [
+function mapSettlementExportRow(r: DailySettlementRecord, formatStatus: (s: string) => string, fallbackApprover: string) {
+  const currency = normalizeSettlementCurrency(r.currency);
+  return [
     r.date,
     r.shiftName,
     r.branchName,
     r.managerName,
-    (r.openingCash / 100).toFixed(2),
-    (r.cashCollected / 100).toFixed(2),
-    (r.upiCollected / 100).toFixed(2),
-    (r.expensesPaid / 100).toFixed(2),
-    (r.expectedClosingCash / 100).toFixed(2),
-    (r.actualHandoverCash / 100).toFixed(2),
-    (r.difference / 100).toFixed(2),
-    r.status,
-    r.approvedBy ?? '',
-  ].map(escapeSettlementCsvCell));
-  const csv = [SETTLEMENT_HEADERS.map(escapeSettlementCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\n');
+    currency,
+    formatMinorUnitsPlain(r.openingCash, currency),
+    formatMinorUnitsPlain(r.cashCollected, currency),
+    formatMinorUnitsPlain(r.upiCollected, currency),
+    formatMinorUnitsPlain(r.expensesPaid, currency),
+    formatMinorUnitsPlain(r.expectedClosingCash, currency),
+    formatMinorUnitsPlain(r.actualHandoverCash, currency),
+    formatMinorUnitsPlain(r.difference, currency),
+    formatStatus(r.status),
+    r.approvedBy ?? fallbackApprover,
+  ];
+}
+
+export interface SettlementExportLabels {
+  csvSuccess?: (count: number) => string;
+  excelSuccess?: (count: number) => string;
+  pendingAudit?: string;
+}
+
+export function exportDailySettlementsCsv(records: DailySettlementRecord[], labels?: SettlementExportLabels): void {
+  const rows = records.map((r) => mapSettlementExportRow(r, (s) => s, '').map(escapeSettlementCsvCell));
+  const csv = '\uFEFF' + [SETTLEMENT_HEADERS.map(escapeSettlementCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\n');
   triggerSettlementDownload(
     new Blob([csv], { type: 'text/csv;charset=utf-8' }),
     `admin-daily-settlement-history-${toLocalCalendarIsoDate()}.csv`,
   );
-  toast.success(`Exported ${records.length} settlement records to CSV`, { id: 'daily-settlement-csv-export' });
+  toast.success(labels?.csvSuccess ? labels.csvSuccess(records.length) : `Exported ${records.length} settlement records to CSV`, { id: 'daily-settlement-csv-export' });
 }
 
-export function exportDailySettlementsExcel(records: DailySettlementRecord[]): void {
-  const rows = records.map((r) => [
-    r.date,
-    r.shiftName,
-    r.branchName,
-    r.managerName,
-    (r.openingCash / 100).toFixed(2),
-    (r.cashCollected / 100).toFixed(2),
-    (r.upiCollected / 100).toFixed(2),
-    (r.expensesPaid / 100).toFixed(2),
-    (r.expectedClosingCash / 100).toFixed(2),
-    (r.actualHandoverCash / 100).toFixed(2),
-    (r.difference / 100).toFixed(2),
-    r.status.replace(/_/g, ' '),
-    r.approvedBy ?? 'Pending Audit',
-  ]);
+export function exportDailySettlementsExcel(records: DailySettlementRecord[], labels?: SettlementExportLabels): void {
+  const rows = records.map((r) => mapSettlementExportRow(r, (s) => s.replace(/_/g, ' '), labels?.pendingAudit ?? 'Pending Audit'));
   const html = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
     <head><meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
@@ -109,5 +111,5 @@ export function exportDailySettlementsExcel(records: DailySettlementRecord[]): v
     new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }),
     `admin-daily-settlement-history-${toLocalCalendarIsoDate()}.xls`,
   );
-  toast.success(`Exported ${records.length} settlement records to Excel (.xls)`, { id: 'daily-settlement-excel-export' });
+  toast.success(labels?.excelSuccess ? labels.excelSuccess(records.length) : `Exported ${records.length} settlement records to Excel (.xls)`, { id: 'daily-settlement-excel-export' });
 }

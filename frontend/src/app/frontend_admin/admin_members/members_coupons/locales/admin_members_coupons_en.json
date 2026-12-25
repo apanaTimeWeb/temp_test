@@ -88,6 +88,23 @@
     "NOT_FOUND_BACK_TO_COUPONS": "Back to coupons",
     "ERRORS_NETWORK": "Network unavailable. Check your connection and try again.",
     "ERRORS_TIMEOUT": "The request timed out. Please try again.",
-    "LOAD_FAILED": "Failed to load coupons. Please try again."
+    "LOAD_FAILED": "Failed to load coupons. Please try again.",
+    "FLYER_TITLE": "Promotional Coupon Flyers & Handout Cards",
+    "FLYER_SUBTITLE": "Generate, review, and print physical discount vouchers for student admissions",
+    "FLYER_PRINT_BTN": "Print Flyers Sheet",
+    "FLYER_CLOSE_ARIA": "Close flyer modal",
+    "FLYER_ACTIVE_ONLY": "Active coupons only",
+    "FLYER_A4_HINT": "Formatted for A4 sheet printing with border cut marks",
+    "FLYER_EMPTY_TITLE": "No coupons match the selected filter",
+    "FLYER_EMPTY_DESC": "Uncheck “Active coupons only” to view archived or expired vouchers",
+    "FLYER_SPECIAL_DISCOUNT": "Special Admission Discount",
+    "FLYER_VALID_TILL": "Valid till:",
+    "FLYER_FOOTER_NOTE": "Ready to print high-resolution vouchers for front desk flyers & campus distribution",
+    "FLYER_CLOSE": "Close",
+    "PREVIEW_MAX_USES": "Max Uses:",
+    "PREVIEW_EXPIRES": "Expires",
+    "PREVIEW_NO_DATE": "No Date",
+    "PREVIEW_ALL_BRANCHES": "All Branches",
+    "KPI_DISABLED_EXHAUSTED_COUNT": "{disabled} Disabled · {exhausted} Exhausted"
   }
 }

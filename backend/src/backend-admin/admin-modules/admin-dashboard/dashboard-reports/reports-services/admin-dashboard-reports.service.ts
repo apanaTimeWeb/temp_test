@@ -81,7 +81,12 @@ export class AdminDashboardReportsService {
 
     const ds = this.assertDb();
     try {
-      const data = await this.repository.getReports(ds.manager, validLibraryId, normRange, validBranchId);
+      // Use a single REPEATABLE READ snapshot when transactions are available so all 4 queries share one consistent read view & NOW() timestamp.
+      const data = typeof ds.transaction === 'function'
+        ? await ds.transaction('REPEATABLE READ', (manager) =>
+            this.repository.getReports(manager, validLibraryId, normRange, validBranchId),
+          )
+        : await this.repository.getReports(ds.manager, validLibraryId, normRange, validBranchId);
       return {
         success: true,
         message: ADMIN_DASHBOARD_REPORTS_MESSAGES.GENERATED,

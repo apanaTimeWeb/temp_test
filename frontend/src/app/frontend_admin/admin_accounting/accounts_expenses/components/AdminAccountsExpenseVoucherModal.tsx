@@ -15,6 +15,7 @@ import {
   Building2, CheckCircle2, Clock, CreditCard, ExternalLink, FileText,
   Printer, Receipt, Share2, Tag, User, X, XCircle,
 } from 'lucide-react';
+import { useLocale } from 'next-intl';
 
 interface AdminAccountsExpenseVoucherModalProps {
   expense: AdminAccountingExpense | null;
@@ -31,6 +32,7 @@ export function AdminAccountsExpenseVoucherModal({
   onApprove,
   onReject,
 }: AdminAccountsExpenseVoucherModalProps) {
+  const locale = useLocale();
   if (!isOpen || !expense) return null;
 
   const voucherNo = expense.voucherNo ?? `EXP-${String(expense.id).padStart(4, '0')}`;
@@ -42,13 +44,13 @@ export function AdminAccountsExpenseVoucherModal({
 
   const handlePrint = () => {
     if (typeof window === 'undefined') return;
-    const printWindow = window.open('', '_blank', 'noopener,noreferrer,width=750,height=800');
+    const printWindow = window.open('', '_blank', 'width=750,height=800');
     if (!printWindow) {
       window.print();
       return;
     }
     printWindow.opener = null;
-    printWindow.document.write(buildExpenseVoucherPrintHtml(expense, voucherNo, vendor, claimant, isApproved));
+    printWindow.document.write(buildExpenseVoucherPrintHtml(expense, voucherNo, vendor, claimant, isApproved, locale));
     printWindow.document.close();
     printWindow.focus();
     setTimeout(() => {
@@ -59,7 +61,7 @@ export function AdminAccountsExpenseVoucherModal({
 
   const handleShareWhatsApp = () => {
     const text = encodeURIComponent(
-      `*Library Operational Expense Voucher*\nRef: ${voucherNo}\nBranch: ${displayValue(expense.branchName)}\nCategory: ${expense.category}\nVendor: ${vendor}\nItem: ${expense.description}\nAmount: ${formatAdminAccountingCurrency(expense.amount, 'en')}\nClaimed By: ${claimant}\nStatus: ${expense.status ?? 'APPROVED'}\nAuthorized By: ${displayValue(expense.approvedBy)}`
+      `*Library Operational Expense Voucher*\nRef: ${voucherNo}\nBranch: ${displayValue(expense.branchName)}\nCategory: ${expense.category}\nVendor: ${vendor}\nItem: ${expense.description}\nAmount: ${formatAdminAccountingCurrency(expense.amount, locale, expense.currency ?? 'INR')}\nClaimed By: ${claimant}\nStatus: ${expense.status ?? 'APPROVED'}\nAuthorized By: ${displayValue(expense.approvedBy)}`
     );
     const popup = window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
@@ -98,7 +100,7 @@ export function AdminAccountsExpenseVoucherModal({
             <div className="rounded-xl border border-border bg-card p-4 flex flex-col justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Total Expense Amount</span>
               <div className="text-2xl sm:text-3xl font-extrabold text-text-primary font-mono mt-1">
-                {formatAdminAccountingCurrency(expense.amount, 'en')}
+                {formatAdminAccountingCurrency(expense.amount, locale, expense.currency ?? 'INR')}
               </div>
               <div className="flex items-center gap-2 mt-2">
                 <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-secondary">
@@ -234,7 +236,7 @@ export function AdminAccountsExpenseVoucherModal({
             {isPending && onApprove && (
               <button
                 type="button"
-                onClick={() => { onApprove(expense); onClose(); }}
+                onClick={() => onApprove(expense)}
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-success px-3 py-2 text-xs font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card"
               >
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />

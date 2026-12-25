@@ -53,12 +53,16 @@ function makeDs(manager: EntityManager): DataSource {
   } as unknown as DataSource;
 }
 
+import type { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
+
 function makeService(manager: EntityManager): AdminSeatsManagementService {
   const mapper = new AdminSeatsManagementMapper();
+  const quota = { assertCanCreate: async () => undefined } as unknown as CoreQuotaPolicyService;
   return new AdminSeatsManagementService(
     makeDs(manager),
     new AdminSeatsManagementReadRepository(mapper),
     new AdminSeatsManagementWriteRepository(mapper),
+    quota,
   );
 }
 
@@ -138,6 +142,7 @@ describe('AdminSeatsManagement unit suite', () => {
       query: async (sql: string, params: unknown[] = []) => {
         queries.push({ sql, params });
         if (sql.includes('FOR UPDATE OF s')) return [sampleRow];
+        if (sql.includes('FROM public.admin_shifts')) return [{ id: params[1] }];
         if (sql.includes('SELECT 1 AS occupied')) return occupied ? [{ occupied: 1 }] : [];
         if (sql.startsWith('UPDATE public.admin_seats')) return [{ ...sampleRow, status: 'BROKEN' }];
         return [];
@@ -146,20 +151,38 @@ describe('AdminSeatsManagement unit suite', () => {
     const service = makeService(manager);
 
     await assert.rejects(() => service.updateSeat(LIB_ID, SEAT_ID, { status: 'BROKEN' }), AdminSeatsManagementUnauthorizedException);
+    await assert.rejects(() => service.updateSeat(LIB_ID, SEAT_ID, {}, BRANCH_ID, { actorId: ACTOR_ID }), AdminSeatsManagementValidationException);
     await assert.rejects(() => service.deleteSeat(LIB_ID, SEAT_ID), AdminSeatsManagementUnauthorizedException);
     await assert.rejects(() => service.updateSeat(LIB_ID, SEAT_ID, { seatCode: '   ' }, BRANCH_ID, { actorId: ACTOR_ID }), AdminSeatsManagementValidationException);
     await assert.rejects(() => service.updateSeat(LIB_ID, SEAT_ID, { lastMaintenanceDate: '2026-02-29' }, BRANCH_ID, { actorId: ACTOR_ID }), AdminSeatsManagementValidationException);
 
-    const upd = await service.updateSeat(LIB_ID, SEAT_ID, { status: 'BROKEN', lastMaintenanceDate: '2026-12-15' }, BRANCH_ID, { actorId: ACTOR_ID });
-    assert.equal(upd.data.status, 'BROKEN');
+    await assert.rejects(() => service.updateSeat(LIB_ID, SEAT_ID, { status: 'FREE' }, BRANCH_ID, { actorId: ACTOR_ID }), AdminSeatsManagementConflictException);
+    await assert.rejects(() => service.updateSeat(LIB_ID, SEAT_ID, { status: 'MAINTENANCE' }, BRANCH_ID, { actorId: ACTOR_ID }), AdminSeatsManagementConflictException);
+    await assert.rejects(() => service.updateSeat(LIB_ID, SEAT_ID, { status: 'BROKEN' }, BRANCH_ID, { actorId: ACTOR_ID }), AdminSeatsManagementConflictException);
+    await assert.rejects(() => service.updateSeat(LIB_ID, SEAT_ID, { seatCode: 'Z-99' }, BRANCH_ID, { actorId: ACTOR_ID }), AdminSeatsManagementConflictException);
+    await assert.rejects(() => service.updateSeat(LIB_ID, SEAT_ID, { shiftId: '66666666-6666-4666-8666-666666666666' }, BRANCH_ID, { actorId: ACTOR_ID }), AdminSeatsManagementConflictException);
     await assert.rejects(() => service.deleteSeat(LIB_ID, SEAT_ID, BRANCH_ID, { actorId: ACTOR_ID }), AdminSeatsManagementValidationException);
 
+    // Safe metadata-only edit on an occupied seat still succeeds.
+    const metaUpd = await service.updateSeat(LIB_ID, SEAT_ID, { zoneLabel: 'Floor 2' }, BRANCH_ID, { actorId: ACTOR_ID });
+    assert.equal(metaUpd.statusCode, 200);
+
     occupied = false;
+    const upd = await service.updateSeat(LIB_ID, SEAT_ID, { status: 'BROKEN', lastMaintenanceDate: '2026-12-15' }, BRANCH_ID, { actorId: ACTOR_ID });
+    assert.equal(upd.data.status, 'BROKEN');
     const del = await service.deleteSeat(LIB_ID, SEAT_ID, BRANCH_ID, { actorId: ACTOR_ID });
     assert.equal(del.data.deleted, true);
-    assert.equal(queries.filter((q) => q.sql.includes('FOR UPDATE OF s')).length, 3);
+    assert.equal(queries.filter((q) => q.sql.includes('FOR UPDATE OF s')).length, 9);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.SEATS_MANAGEMENT.UPDATED'), true);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.SEATS_MANAGEMENT.DELETED'), true);
+    const updateAudit = queries.find((q) => q.sql.startsWith('INSERT INTO public.audit_logs') && q.params[4] === 'ADMIN.SEATS_MANAGEMENT.UPDATED');
+    assert.ok(updateAudit);
+    const parsedOld = JSON.parse(String(updateAudit.params[8])) as Record<string, unknown>;
+    const parsedNew = JSON.parse(String(updateAudit.params[9])) as Record<string, unknown>;
+    assert.equal(parsedOld.zoneLabel, 'Floor 1');
+    assert.equal(parsedOld.maintenanceNote, 'Chair hinge loose');
+    assert.equal(parsedOld.lastMaintenanceDate, '2026-12-15');
+    assert.equal(parsedNew.status, 'BROKEN');
 
     const missingSvc = makeService({ query: async () => [] } as unknown as EntityManager);
     await assert.rejects(() => missingSvc.deleteSeat(LIB_ID, SEAT_ID, undefined, { actorId: ACTOR_ID }), AdminSeatsManagementNotFoundException);

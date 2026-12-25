@@ -92,11 +92,28 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
     const target = records.find((r) => r.id === input.recordId);
     const attendanceDt = target?.date || toLocalCalendarIsoDate();
     const checkInAt = toAttendanceIsoTimestampForDate(attendanceDt, input.clockIn);
-    const checkOutAt = toAttendanceIsoTimestampForDate(attendanceDt, input.clockOut);
+    if (input.clockIn?.trim() && !checkInAt) {
+      toast.error('Invalid clock-in time format. Use HH:MM AM/PM or 24-hour HH:MM.', { id: 'admin-staff-attendance-regularize-error' });
+      return false;
+    }
+    let checkOutAt = toAttendanceIsoTimestampForDate(attendanceDt, input.clockOut);
+    if (input.clockOut?.trim() && !checkOutAt) {
+      toast.error('Invalid clock-out time format. Use HH:MM AM/PM or 24-hour HH:MM.', { id: 'admin-staff-attendance-regularize-error' });
+      return false;
+    }
     let computedHours = target?.totalHours !== null && target?.totalHours !== undefined ? String(target.totalHours) : undefined;
     if (checkInAt && checkOutAt) {
       let diffMs = Date.parse(checkOutAt) - Date.parse(checkInAt);
-      if (diffMs <= 0) diffMs += 24 * 60 * 60 * 1000;
+      if (diffMs === 0) {
+        toast.error('Clock-out time cannot be identical to clock-in time.', { id: 'admin-staff-attendance-regularize-error' });
+        return false;
+      }
+      if (diffMs < 0) {
+        const nextDay = new Date(`${attendanceDt}T00:00:00Z`);
+        nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+        checkOutAt = toAttendanceIsoTimestampForDate(nextDay.toISOString().slice(0, 10), input.clockOut);
+        diffMs += 24 * 60 * 60 * 1000;
+      }
       computedHours = (diffMs / (1000 * 60 * 60)).toFixed(2);
     }
     try {
@@ -128,5 +145,5 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
   const reload = useCallback(() => { void logsQuery.refetch(); void rosterQuery.refetch(); void leavesQuery.refetch(); }, [logsQuery, rosterQuery, leavesQuery]);
   const rawError = logsQuery.error ?? rosterQuery.error ?? leavesQuery.error;
   const isError = logsQuery.isError || rosterQuery.isError || leavesQuery.isError;
-  return { records, rosterSlots, leaveRequests, regularizeRecord, decideLeave, isLoading: logsQuery.isLoading || rosterQuery.isLoading || leavesQuery.isLoading, isError, error: rawError, errorMessage: isError ? fmtErr(rawError, 'ERR_DESC') : '', reload };
+  return { records, rosterSlots, leaveRequests, regularizeRecord, decideLeave, isRegularizing: regularizeMutation.isPending, isDecidingLeave: leaveDecisionMutation.isPending, pendingLeaveId: leaveDecisionMutation.isPending ? (leaveDecisionMutation.variables?.leaveId ?? null) : null, isLoading: logsQuery.isLoading || rosterQuery.isLoading || leavesQuery.isLoading, isError, error: rawError, errorMessage: isError ? fmtErr(rawError, 'ERR_DESC') : '', reload };
 }

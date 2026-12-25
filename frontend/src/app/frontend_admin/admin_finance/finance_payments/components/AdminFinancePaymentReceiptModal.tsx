@@ -26,6 +26,7 @@ interface AdminFinancePaymentReceiptModalProps {
 
 export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: AdminFinancePaymentReceiptModalProps) {
   const t = useTranslations('ADMIN_FINANCE_LEDGER_PAGES');
+  const tl = (key: string, fallback: string, values?: Record<string, string | number>) => (typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback);
   if (!isOpen || !payment) return null;
 
   const currencyCode = payment.currencyCode ?? 'INR';
@@ -34,7 +35,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
 
   const handlePrint = () => {
     if (typeof window === 'undefined') return;
-    const printWindow = window.open('', '_blank', 'noopener,noreferrer,width=420,height=600');
+    const printWindow = window.open('', '_blank', 'width=420,height=600');
     if (!printWindow) {
       window.print();
       return;
@@ -80,7 +81,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
 
   const handleDownloadPdf = () => {
     downloadPaymentReceiptPdf(payment);
-    toast.success(`Downloaded Payment Receipt PDF (${payment.receiptNumber})`, { id: 'admin-finance-receipt-pdf' });
+    toast.success(tl('RCT_PDF_DOWNLOADED', `Downloaded Payment Receipt PDF (${payment.receiptNumber})`, { number: payment.receiptNumber }), { id: 'admin-finance-receipt-pdf' });
   };
 
   return (
@@ -92,23 +93,23 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary-text">
                   <FileCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  Official Receipt
+                  {tl('RCT_BADGE', 'Official Receipt')}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-primary">
                   <Building2 className="h-3 w-3" aria-hidden="true" />
                   {payment.branch || '—'}
                 </span>
               </div>
-              <DialogTitle className="text-xl font-bold tracking-tight text-on-primary">Smart Library Receipt</DialogTitle>
+              <DialogTitle className="text-xl font-bold tracking-tight text-on-primary">{tl('RCT_TITLE', 'Smart Library Receipt')}</DialogTitle>
               <p className="text-xs opacity-90">
-                Receipt Ref: <span className="font-mono font-bold">{payment.receiptNumber}</span>
+                {tl('RCT_REF_LABEL', 'Receipt Ref')}: <span className="font-mono font-bold">{payment.receiptNumber}</span>
               </p>
             </div>
             <button
               type="button"
               onClick={onClose}
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary"
-              aria-label="Close dialog"
+              aria-label={tl('CLOSE_DIALOG', 'Close dialog')}
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -120,8 +121,8 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
             <div className="flex items-center gap-2.5">
               <CheckCircle2 className="h-5 w-5 text-success-text shrink-0" aria-hidden="true" />
               <div>
-                <p className="text-xs font-semibold text-success-text">Payment Confirmed &amp; Verified</p>
-                <p className="text-caption text-text-secondary">{formatDate(payment.date)}</p>
+                <p className="text-xs font-semibold text-success-text">{tl('RCT_CONFIRMED', 'Payment Confirmed & Verified')}</p>
+                <p className="text-xs text-text-secondary">{formatDate(payment.date)}</p>
               </div>
             </div>
             <span className="text-xl font-extrabold text-success-text tabular-nums">{formattedAmount}</span>
@@ -130,102 +131,113 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
           <div className="flex items-center gap-2 rounded-xl bg-success-bg border border-success px-3.5 py-2 text-xs text-success-text">
             <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              <strong>System Auto-Alert:</strong> Sent 1x via Server API upon transaction. Re-shares below use Free WhatsApp Web / Email Client (Zero API Cost).
+              <strong>{tl('RCT_AUTO_ALERT_TITLE', 'Manual Re-Share')}:</strong> {tl('RCT_AUTO_ALERT_DESC', 'Actions below open WhatsApp Web or your default Email client to re-share this receipt (Zero API Cost).')}
             </span>
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary">Student &amp; Member Details</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary">{tl('RCT_MEMBER_HEADING', 'Student & Member Details')}</h3>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <span className="text-text-secondary flex items-center gap-1"><User className="h-3 w-3" aria-hidden="true" /> Student Name</span>
+                <span className="text-text-secondary flex items-center gap-1"><User className="h-3 w-3" aria-hidden="true" /> {tl('STUDENT_NAME_LABEL', 'Student Name')}</span>
                 <span className="font-semibold text-text-primary mt-0.5 block">{payment.studentName}</span>
               </div>
               <div>
-                <span className="text-text-secondary flex items-center gap-1"><Hash className="h-3 w-3" aria-hidden="true" /> Smart ID</span>
+                <span className="text-text-secondary flex items-center gap-1"><Hash className="h-3 w-3" aria-hidden="true" /> {t('SMART_ID')}</span>
                 <span className="font-mono font-medium text-text-primary mt-0.5 block">{payment.smartId}</span>
               </div>
             </div>
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary">Transaction Breakdown</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary">{tl('RCT_BREAKDOWN_HEADING', 'Transaction Breakdown')}</h3>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <span className="text-text-secondary flex items-center gap-1"><CreditCard className="h-3 w-3" aria-hidden="true" /> Payment Mode</span>
+                <span className="text-text-secondary flex items-center gap-1"><CreditCard className="h-3 w-3" aria-hidden="true" /> {tl('PAY_MODE_LABEL', 'Payment Mode')}</span>
                 <span className="inline-flex mt-1 items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-bold uppercase text-primary-text">
                   {payment.mode}
                 </span>
               </div>
               <div>
-                <span className="text-text-secondary flex items-center gap-1"><Calendar className="h-3 w-3" aria-hidden="true" /> Txn Reference</span>
+                <span className="text-text-secondary flex items-center gap-1"><Calendar className="h-3 w-3" aria-hidden="true" /> {tl('RCT_TXN_REFERENCE', 'Txn Reference')}</span>
                 <span className="font-mono text-text-primary mt-1 block truncate" title={payment.txnId ?? 'N/A'}>
-                  {payment.txnId ?? 'Cash/POS Counter'}
+                  {payment.txnId ?? tl('RCT_CASH_POS', 'Cash/POS Counter')}
                 </span>
               </div>
               <div>
-                <span className="text-text-secondary block">Late Fee Component</span>
-                <span className="font-medium text-text-secondary mt-0.5 block">
+                <span className="text-text-secondary block">{tl('RCT_LATE_FEE_COMPONENT', 'Late Fee Component')}</span>
+                <span className="font-medium text-text-secondary mt-0.5 block tabular-nums">
                   {payment.lateFee && payment.lateFee > 0
                     ? formatAdminFinanceApiAmount(payment.lateFee, currencyCode, amountUnit)
-                    : `${formatAdminFinancePaymentsInr(0, 0, currencyCode)} (None)`}
+                    : `${formatAdminFinancePaymentsInr(0, 0, currencyCode)} (${t('NONE')})`}
                 </span>
               </div>
               <div>
-                <span className="text-text-secondary block">Authorized Collector</span>
+                <span className="text-text-secondary block">{tl('RCT_COLLECTOR', 'Authorized Collector')}</span>
                 <span className="font-medium text-text-secondary mt-0.5 block">{payment.receivedBy}</span>
               </div>
+              {payment.remark && (
+                <div className="col-span-2">
+                  <span className="text-text-secondary block">{tl('PAY_REMARK_LABEL', 'Remark')}</span>
+                  <span className="font-medium text-text-primary mt-0.5 block break-words">{payment.remark}</span>
+                </div>
+              )}
             </div>
           </div>
 
-          <p className="text-center text-caption text-text-secondary">
-            This is an electronically generated receipt verified by Smart Library Treasury. No signature required.
+          <p className="text-center text-xs text-text-secondary">
+            {tl('RCT_FOOTER_NOTE', 'This is an electronically generated receipt verified by Smart Library Treasury. No signature required.')}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-highlight px-6 py-4">
           <button
             type="button"
+            data-testid="admin_finance_payments-receipt-close"
             onClick={onClose}
-            className="rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-border-focus"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
-            Close
+            {tl('CLOSE_BTN', 'Close')}
           </button>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              data-testid="admin_finance_payments-receipt-email"
               onClick={handleEmailReceipt}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-info bg-info-bg px-3.5 py-2 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-border-focus"
-              title="Send receipt via default email client (Zero API Cost)"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-info bg-info-bg px-3.5 py-2 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              title={tl('RCT_EMAIL_TITLE', 'Send receipt via default email client (Zero API Cost)')}
             >
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-              Email Receipt (Free Client)
+              {tl('EMAIL_RECEIPT_BTN', 'Email Receipt (Free Client)')}
             </button>
             <button
               type="button"
+              data-testid="admin_finance_payments-receipt-whatsapp"
               onClick={handleShareWhatsApp}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-border-focus"
-              title="Share or resend receipt via WhatsApp Web (Zero API Cost)"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              title={tl('RCT_WA_TITLE', 'Share or resend receipt via WhatsApp Web (Zero API Cost)')}
             >
               <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Share WhatsApp (Free Web)
+              {tl('SHARE_WHATSAPP_BTN', 'Share WhatsApp (Free Web)')}
             </button>
             <button
               type="button"
+              data-testid="admin_finance_payments-receipt-pdf"
               onClick={handleDownloadPdf}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 px-3.5 py-2 text-xs font-semibold shadow-card motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-border-focus"
-              title="Download Receipt PDF"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 px-3.5 py-2 text-xs font-semibold shadow-card motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              title={tl('RCT_PDF_TITLE', 'Download Receipt PDF')}
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              Download PDF
+              {tl('DOWNLOAD_PDF_BTN', 'Download PDF')}
             </button>
             <button
               type="button"
+              data-testid="admin_finance_payments-receipt-print"
               onClick={handlePrint}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-              Print Receipt (80mm)
+              {tl('RCT_PRINT_BTN', 'Print Receipt (80mm)')}
             </button>
           </div>
         </div>

@@ -142,6 +142,14 @@ describe('ManagerFinancePaymentPromises unit suite', () => {
     assert.ok(memUpd?.sql.includes('revision = revision + 1'));
     assert.ok(memUpd?.sql.includes('::public.admin_members_fee_status_enum'));
 
+    const ledgerInsert = calls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.ok(ledgerInsert);
+    assert.match(ledgerInsert.sql, /\bbranch_id,\s*source_type,\s*source_id,\s*entry_date\b/);
+    assert.ok(ledgerInsert.sql.includes("'PAYMENT'"));
+    assert.equal(ledgerInsert.params?.[6], BRANCH_ID);
+    assert.equal(ledgerInsert.params?.[7], payInsert?.params?.[0]);
+    assert.equal(ledgerInsert.params?.[8], '2026-12-21');
+
     const outbox = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
     assert.ok(outbox);
     assert.equal(outbox.params?.[2], MANAGER_PAYMENT_PROMISES_EVENTS.PAYMENT_CREATED);

@@ -24,8 +24,15 @@ Base path: `/api/v1/admin/finance/referrals` • Guards: `JwtAuthGuard, RolesGua
 - **Side effects (atomic tx)**: atomic guarded debit (`balance_minor >= amountMinor`), `404` if referral missing vs `409` if insufficient balance, insert `public.admin_referral_payout_vouchers` (`::public.admin_referral_payout_vouchers_mode_enum`), balanced `public.ledger_entries` journal (`DEBIT MEMBER_REFERRAL_LIABILITY` / `CREDIT REFERRAL_VOUCHER_PAYOUT`), `public.audit_logs`, and `public.outbox_events` (`FINANCE.REFERRAL.VOUCHER_ISSUED` v1).
 - **Errors**: `400`, `401`, `403`, `404`, `409`, `500`, `503`.
 
+### 4. `DELETE /api/v1/admin/finance/referrals/:id`
+- **Handler**: `AdminFinanceReferralsCommandController.deleteReferral` → `AdminFinanceReferralsService.deleteReferral()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional hint)
+- **Side effects (atomic tx)**: `FOR UPDATE` lock (`404` missing), blocks deleting redeemed referrals (`409` if `redeemed_minor > 0` or active voucher exists), soft-deletes (`deleted_at`), posts balanced reversing `public.ledger_entries` with positive amounts (`DEBIT MEMBER_REFERRAL_LIABILITY` / `CREDIT REFERRAL_PROMOTION_EXPENSE` when `bonus_earned_minor > 0`), safely decrements `admin_members.referral_points` via `GREATEST(0, ...)`, emits `public.audit_logs` + `public.outbox_events` (`FINANCE.REFERRAL.DELETED` v1).
+- **Errors**: `400`, `401`, `403`, `404`, `409`, `500`, `503`.
+
 ## Emitted Domain Events (Rule 50, schemaVersion=1)
 - `FINANCE.REFERRAL.CREATED`
+- `FINANCE.REFERRAL.DELETED`
 - `FINANCE.REFERRAL.VOUCHER_ISSUED`
 
 ## Host Follow-Ups (`⚠️`)

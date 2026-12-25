@@ -1,6 +1,6 @@
 {
-  "errors.admin_accounting_financial_reports.validationFailed": "Financial report query mein validation galti hai.",
-  "errors.admin_accounting_financial_reports.invalidDateRange": "startDate hamesha endDate se pehle ya barabar honi chahiye.",
-  "errors.admin_accounting_financial_reports.databaseUnavailable": "Database service abhi uplabdh nahi hai.",
-  "errors.admin_accounting_financial_reports.transactionFailed": "Financial report tayyar nahi ho saki. Kripya dobara koshish karein."
+  "errors.admin_accounting_financial_reports.validationFailed": "वित्तीय रिपोर्ट क्वेरी में सत्यापन त्रुटि है।",
+  "errors.admin_accounting_financial_reports.invalidDateRange": "प्रारंभ तिथि हमेशा अंतिम तिथि से पहले या उसके बराबर होनी चाहिए।",
+  "errors.admin_accounting_financial_reports.databaseUnavailable": "डेटाबेस सेवा अस्थायी रूप से अनुपलब्ध है।",
+  "errors.admin_accounting_financial_reports.transactionFailed": "वित्तीय रिपोर्ट तैयार नहीं हो सकी। कृपया पुनः प्रयास करें।"
 }

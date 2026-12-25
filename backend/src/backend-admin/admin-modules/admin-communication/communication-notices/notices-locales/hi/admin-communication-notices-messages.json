@@ -1,7 +1,8 @@
 {
-  "ADMIN.NOTICES.LISTED": "Notices list successfully fetch ho gayi.",
-  "ADMIN.NOTICES.CREATED": "Naya notice successfully ban gaya.",
-  "ADMIN.NOTICES.UPDATED": "Notice details successfully update ho gayi.",
-  "ADMIN.NOTICES.BROADCASTED": "Notice broadcast successfully queue ho gaya.",
-  "ADMIN.NOTICES.DELETED": "Notice successfully delete ho gaya."
+  "ADMIN.NOTICES.LISTED": "सूचनाओं की सूची सफलतापूर्वक प्राप्त हुई।",
+  "ADMIN.NOTICES.CREATED": "नई सूचना सफलतापूर्वक बनाई गई।",
+  "ADMIN.NOTICES.UPDATED": "सूचना विवरण सफलतापूर्वक अपडेट हुआ।",
+  "ADMIN.NOTICES.BROADCASTED": "सूचना प्रसारण सफलतापूर्वक कतारबद्ध किया गया।",
+  "ADMIN.NOTICES.READ": "सूचना पढ़ी हुई चिह्नित की गई।",
+  "ADMIN.NOTICES.DELETED": "सूचना सफलतापूर्वक हटाई गई।"
 }

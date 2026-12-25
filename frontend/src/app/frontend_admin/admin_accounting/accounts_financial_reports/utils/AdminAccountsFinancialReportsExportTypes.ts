@@ -16,6 +16,9 @@ export interface FinancialReportExportSpec {
   categories: readonly FinancialReportCategorySpec[];
   totalIncomeMinor: number;
   totalExpenseMinor: number;
+  totalRefundsMinor?: number;
   customStartDate?: string;
   customEndDate?: string;
+  currency?: string;
+  locale?: string;
 }

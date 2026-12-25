@@ -27,7 +27,7 @@ export function createAdminDashboardOverviewHandlers(
           ...config.overviewEnvelope,
           data: {
             ...config.overviewEnvelope.data,
-            ...(branchId ? { activeMembers: Math.max(0, Math.round((config.overviewEnvelope.data.activeMembers ?? 0) * 0.25)) } : {}),
+            ...(branchId ? { operatingBranches: Math.min(1, config.overviewEnvelope.data.operatingBranches ?? 0), activeMembers: Math.max(0, Math.round((config.overviewEnvelope.data.activeMembers ?? 0) * 0.25)) } : {}),
             monthlyRevenueMinor: String(Math.round(baseRevenue * factor)),
           },
         },

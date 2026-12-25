@@ -1,11 +1,11 @@
 {
   "ADMIN": {
-    "SEAT_MATRIX_RETRIEVED": "Seat matrix successfully mil gaya.",
-    "SEAT_MATRIX_OPTIONS_RETRIEVED": "Seat matrix options successfully mil gaye.",
-    "SEAT_MATRIX_STATUS_UPDATED": "Seat status successfully update ho gaya.",
-    "SEAT_CREATED": "Seat successfully ban gayi.",
-    "SEAT_ALLOCATED": "Seat successfully allocate ho gayi.",
-    "SEAT_VACATED": "Seat successfully khaali ho gayi.",
-    "SEAT_SHIFT_UPDATED": "Seat shift successfully update ho gayi."
+    "SEAT_MATRIX_RETRIEVED": "सीट मैट्रिक्स सफलतापूर्वक प्राप्त हुआ।",
+    "SEAT_MATRIX_OPTIONS_RETRIEVED": "सीट मैट्रिक्स विकल्प सफलतापूर्वक प्राप्त हुए।",
+    "SEAT_MATRIX_STATUS_UPDATED": "सीट स्थिति सफलतापूर्वक अपडेट हुई।",
+    "SEAT_CREATED": "सीट सफलतापूर्वक बनाई गई।",
+    "SEAT_ALLOCATED": "सीट सफलतापूर्वक आवंटित हुई।",
+    "SEAT_VACATED": "सीट सफलतापूर्वक खाली की गई।",
+    "SEAT_SHIFT_UPDATED": "सीट शिफ्ट सफलतापूर्वक अपडेट हुई।"
   }
 }

@@ -6,13 +6,17 @@ import { Injectable } from '@nestjs/common';
 import {
   checkNoticeBranchOwnership,
   countActiveBranchRecipients,
+  getAdminNoticeById,
   getAdminNoticeByIdForUpdate,
+  getNoticeTenantBusinessDate,
+  getSecondsSinceLastNoticeBroadcast,
   listAdminNotices,
 } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-repositories/admin-communication-notices-read.repository.js';
 import {
   insertAdminNotice,
   insertNoticeAuditLog,
   insertNoticeOutboxEvent,
+  recordAdminNoticeReadReceipt,
   softDeleteAdminNoticeRow,
   touchNoticeForBroadcast,
   updateAdminNoticeRow,
@@ -36,6 +40,14 @@ export class AdminCommunicationNoticesRepository {
     return listAdminNotices(manager, filter);
   }
 
+  getById(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<AdminCommunicationNoticeDomain | null> {
+    return getAdminNoticeById(manager, libraryId, id, branchId);
+  }
+
+  getSecondsSinceLastBroadcast(manager: EntityManager, libraryId: string, id: string, operation: string): Promise<number | null> {
+    return getSecondsSinceLastNoticeBroadcast(manager, libraryId, id, operation);
+  }
+
   getByIdForUpdate(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<AdminCommunicationNoticeDomain | null> {
     return getAdminNoticeByIdForUpdate(manager, libraryId, id, branchId);
   }
@@ -44,7 +56,11 @@ export class AdminCommunicationNoticesRepository {
     return checkNoticeBranchOwnership(manager, libraryId, branchId);
   }
 
-  countActiveRecipients(manager: EntityManager, libraryId: string, branchId: string): Promise<number> {
+  getTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
+    return getNoticeTenantBusinessDate(manager, libraryId);
+  }
+
+  countActiveRecipients(manager: EntityManager, libraryId: string, branchId: string | null): Promise<number> {
     return countActiveBranchRecipients(manager, libraryId, branchId);
   }
 
@@ -58,6 +74,10 @@ export class AdminCommunicationNoticesRepository {
 
   touchForBroadcast(manager: EntityManager, libraryId: string, id: string, scopedBranchId?: string): Promise<AdminNoticeBroadcastSqlRow | null> {
     return touchNoticeForBroadcast(manager, libraryId, id, scopedBranchId);
+  }
+
+  recordReadReceipt(manager: EntityManager, libraryId: string, noticeId: string, userId: string): Promise<{ alreadyRead: boolean; readAt: string | null }> {
+    return recordAdminNoticeReadReceipt(manager, libraryId, noticeId, userId);
   }
 
   softDeleteNotice(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<{ id: string } | null> {

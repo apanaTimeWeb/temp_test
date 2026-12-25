@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { Inbox } from 'lucide-react';
 import type { DataGridColumn } from '@/components/ui/data-grid/DataGrid';
-import type { DataGridMobileCardsProps } from '@/app/frontend_admin/components/ui/data-grid/types/AdminUiDataGridComponentTypes';
+import type { DataGridMobileCardsProps } from '@/components/ui/data-grid/DataGrid.types';
 
 
 export function DataGridMobileCards<TRow extends object>({

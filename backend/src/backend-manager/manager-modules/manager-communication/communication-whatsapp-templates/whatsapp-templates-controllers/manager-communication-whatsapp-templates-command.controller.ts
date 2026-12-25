@@ -67,6 +67,7 @@ export class ManagerCommunicationWhatsappTemplatesCommandController {
   constructor(private readonly service: ManagerCommunicationWhatsappTemplatesService) {}
 
   @UseInterceptors(IdempotencyInterceptor)
+  @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN, ManagerRole.LIBRARY_OWNER, ManagerRole.OWNER)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
@@ -84,6 +85,7 @@ export class ManagerCommunicationWhatsappTemplatesCommandController {
   }
 
   @UseInterceptors(IdempotencyInterceptor)
+  @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN, ManagerRole.LIBRARY_OWNER, ManagerRole.OWNER)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post(':id/test')
   @HttpCode(HttpStatus.CREATED)

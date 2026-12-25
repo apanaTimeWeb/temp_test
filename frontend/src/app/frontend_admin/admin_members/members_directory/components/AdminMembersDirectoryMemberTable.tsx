@@ -177,7 +177,7 @@ export default function AdminMembersMemberTable({
       {searchedMembers.length === 0 ? (
         <div className="p-8 text-center text-text-secondary space-y-3" role="status">
           <p className="text-sm text-text-primary">No members found matching your search or filters.</p>
-          <button type="button" onClick={resetAllFilters} className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors">
+          <button type="button" onClick={resetAllFilters} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
             <RotateCcw size={12} className="text-danger-text" aria-hidden="true" /> Clear Search & Filters
           </button>
         </div>
@@ -192,7 +192,7 @@ export default function AdminMembersMemberTable({
                       <input
                         type="checkbox"
                         className="h-4 w-4 rounded border-border bg-input text-primary-text focus:ring-2 focus:ring-primary"
-                        checked={members.length > 0 && selectedIds.length === members.length}
+                        checked={visibleMembers.length > 0 && visibleMembers.every((m) => selectedIds.includes(m.id))}
                         onChange={onToggleSelectAll}
                         aria-label={t('SELECT_ALL_MEMBERS')}
                       />
@@ -230,7 +230,7 @@ export default function AdminMembersMemberTable({
                           <button type="button" className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-semibold text-text-primary hover:text-primary-text motion-safe:transition-colors text-left block" onClick={() => onSelectMember(member)}>
                             {displayValue(member.name)}
                           </button>
-                          <span className="block text-xs font-mono text-text-secondary">{displayValue(member.id)}</span>
+                          <span className="block text-xs font-mono text-text-secondary">{displayValue(member.memberCode ?? member.id)}</span>
                         </div>
                       </div>
                     </th>

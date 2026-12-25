@@ -1,3 +1,4 @@
+import type { AdminCouponsKpis } from '@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons_api';
 import type { AdminCouponsCoupon,AdminCouponsFormOutput } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
 import type { DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import type { ReactNode } from 'react';
@@ -25,6 +26,7 @@ export interface AdminCouponsOverviewSectionProps {
   isError: boolean;
   isPending: boolean;
   onRetry: () => void;
+  kpis?: AdminCouponsKpis | null;
 }
 
 export interface AdminMembersCouponsHarnessProps {

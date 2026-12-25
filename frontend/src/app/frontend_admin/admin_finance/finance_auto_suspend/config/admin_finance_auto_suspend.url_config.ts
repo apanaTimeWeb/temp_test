@@ -1,5 +1,6 @@
 export const ADMIN_FINANCE_AUTO_SUSPEND_ROUTES = {
   ROOT: '/admin/admin_finance/finance_auto_suspend',
+  SEATS_MATRIX: '/admin/admin_seats/seats_matrix',
 } as const;
 
 export const ADMIN_FINANCE_AUTO_SUSPEND_API = {

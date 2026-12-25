@@ -10,22 +10,11 @@ export interface AdminAssetsRegisterRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email',
-  'phone',
-  'mobile',
-  'password',
-  'passwordHash',
-  'token',
-  'secret',
-  'otp',
-  'aadhaar',
-  'pan',
-  'vendorContact',
-  'amcVendorContact',
-  'serialNumber',
-  'vendor_contact',
-  'amc_vendor_contact',
-  'serial_number',
+  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'vendorContact', 'amcVendorContact', 'serialNumber',
+  'vendor_contact', 'amc_vendor_contact', 'serial_number',
+  'libraryId', 'library_id', 'branchId', 'branch_id', 'tenantId', 'tenant_id',
+  'assignedStaffId', 'assignedMemberId', 'invoiceUrl', 'notes', 'remarks',
 ]);
 
 export function mapAdminAssetsRegisterToRag(item: unknown, index = 0): AdminAssetsRegisterRagDocument {

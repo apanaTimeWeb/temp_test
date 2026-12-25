@@ -19,6 +19,7 @@ interface BaseStaffSqlRow {
   branch_name?: string | null;
   staff_id: string;
   staff_name?: string | null;
+  staff_code?: string | null;
   staff_role?: string | null;
   created_at: Date | string;
   updated_at: Date | string;
@@ -82,6 +83,7 @@ function mapBase(row: BaseStaffSqlRow) {
     ...(row.branch_name !== undefined ? { branchName: row.branch_name } : {}),
     staffId: row.staff_id,
     staffName: row.staff_name ?? null,
+    ...(row.staff_code !== undefined ? { staffCode: row.staff_code } : {}),
     ...(row.staff_role !== undefined ? { role: row.staff_role } : {}),
     createdAt: toIso(row.created_at),
     updatedAt: toIso(row.updated_at),

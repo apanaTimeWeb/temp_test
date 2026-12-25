@@ -6,7 +6,10 @@ import assert from 'node:assert/strict';
 import { ADMINFINANCEPAYMENTS_8_STATES } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-tests/fixtures/admin-finance-payments-8states.fixture.js';
 import { createAdminFinancePaymentsHarness } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-tests/harness/admin-finance-payments.harness.js';
 import { mapAdminFinancePaymentsListToRag } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-mappers/admin-finance-payments-rag.mapper.js';
-import { AdminFinancePaymentsMapper } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-mappers/admin-finance-payments.mapper.js';
+import {
+  AdminFinancePaymentsMapper,
+  computeCouponCreditMinor,
+} from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-mappers/admin-finance-payments.mapper.js';
 import { AdminFinancePaymentsRepository } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-repositories/admin-finance-payments.repository.js';
 import { AdminFinancePaymentsService } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-services/admin-finance-payments.service.js';
 import {
@@ -121,6 +124,9 @@ describe('AdminFinancePayments unit suite', () => {
     const txManager = {
       query: async (sql: string, params: unknown[] = []) => {
         executed.push({ sql, params });
+        if (sql.includes('FROM public.users')) return [{ display_name: 'Priya Admin' }];
+        if (sql.includes('SELECT id::text AS id FROM public.admin_payments') && sql.includes('FOR UPDATE')) return reversible ? [{ id: PAYMENT_ID }] : [];
+        if (sql.includes('FROM public.admin_refunds')) return [];
         if (sql.includes('INSERT INTO public.admin_payments')) return [BASE_ROW];
         if (sql.includes('UPDATE public.admin_payments')) return reversible ? [[{ ...BASE_ROW, status: 'REVERSED' }], 1] : [[], 0];
         if (sql.includes('SELECT status::text AS status FROM public.admin_payments')) return [{ status: 'REVERSED' }];
@@ -137,7 +143,7 @@ describe('AdminFinancePayments unit suite', () => {
     const created = await service.createPayment(LIB_ID, { branchId: BRANCH_ID, memberId: MEMBER_ID, paymentDate: '2026-04-10', amountMinor: 150000, lateFeeMinor: 5000, mode: 'CASH', receivedBy: 'SPOOFED_USER' }, ACTOR);
     assert.equal(created.data.studentName, 'Neha Sharma');
     const insertPayCall = executed.find((q) => q.sql.includes('INSERT INTO public.admin_payments'));
-    assert.equal(insertPayCall?.params[12], ACTOR_ID);
+    assert.equal(insertPayCall?.params[12], 'Priya Admin');
 
     const ledgerCalls = executed.filter((q) => q.sql.includes('INSERT INTO public.ledger_entries'));
     assert.equal(ledgerCalls.length, 1);
@@ -145,6 +151,9 @@ describe('AdminFinancePayments unit suite', () => {
 
     const reversed = await service.reversePayment(LIB_ID, PAYMENT_ID, BRANCH_ID, ACTOR);
     assert.equal(reversed.data.status, 'REVERSED');
+    const lockIdx = executed.findIndex((q) => q.sql.includes('SELECT id::text AS id FROM public.admin_payments') && q.sql.includes('FOR UPDATE'));
+    const refundCheckIdx = executed.findIndex((q) => q.sql.includes('FROM public.admin_refunds'));
+    assert.ok(lockIdx >= 0 && refundCheckIdx > lockIdx, 'Payment row MUST be locked FOR UPDATE before checking active refunds');
 
     reversible = false;
     await assert.rejects(() => service.reversePayment(LIB_ID, PAYMENT_ID, BRANCH_ID, ACTOR), AdminFinancePaymentsConflictException);
@@ -159,6 +168,9 @@ describe('AdminFinancePayments unit suite', () => {
     const txManager = {
       query: async (sql: string) => {
         if (sql.includes('FROM public.admin_members')) return [{ id: MEMBER_ID }];
+        if (sql.includes('FROM public.users')) return [{ display_name: 'Priya Admin' }];
+        if (sql.includes('SELECT id::text AS id FROM public.admin_payments') && sql.includes('FOR UPDATE')) return [{ id: PAYMENT_ID }];
+        if (sql.includes('FROM public.admin_refunds')) return [];
         if (sql.includes('INSERT INTO public.admin_payments')) return [BASE_ROW];
         if (sql.includes('UPDATE public.admin_coupons')) return [[], 0];
         return [];
@@ -172,10 +184,100 @@ describe('AdminFinancePayments unit suite', () => {
     );
   });
 
+  it('computes ISO-4217 coupon discounts, guards 100%, caps at due, and posts/reverses PAYMENT_DISCOUNT ledger entries', async () => {
+    assert.equal(computeCouponCreditMinor('FLAT', 200, 80000, 'INR', 100000n), 20000n);
+    assert.equal(computeCouponCreditMinor('FLAT', 500, 80000, 'INR', 100000n), 20000n);
+    assert.equal(computeCouponCreditMinor('FLAT', 500, 1000, 'JPY', 2000n), 500n);
+    assert.equal(computeCouponCreditMinor('PERCENT', 10, 90000, 'INR', 100000n), 10000n);
+    assert.equal(computeCouponCreditMinor('PERCENT', 100, 50000, 'INR', 100000n), 0n);
+
+    const COUPON_ID = '55555555-5555-4555-8555-555555555555';
+    const executed: Array<{ sql: string; params: unknown[] }> = [];
+    const txManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        executed.push({ sql, params });
+        if (sql.includes('INSERT INTO public.admin_payments')) return [{ ...BASE_ROW, coupon_id: COUPON_ID, amount_minor: '90000', late_fee_minor: '0' }];
+        if (sql.includes('UPDATE public.admin_payments')) return [[{ ...BASE_ROW, coupon_id: COUPON_ID, amount_minor: '90000', late_fee_minor: '0', status: 'REVERSED' }], 1];
+        if (sql.includes('FROM public.admin_members')) return [{ id: MEMBER_ID, currency: 'INR', due_fee_minor: '100000' }];
+        if (sql.includes('FROM public.users')) return [{ display_name: 'Priya Admin' }];
+        if (sql.includes('SELECT id::text AS id FROM public.admin_payments') && sql.includes('FOR UPDATE')) return [{ id: PAYMENT_ID }];
+        if (sql.includes('FROM public.admin_refunds')) return [];
+        if (sql.includes('UPDATE public.admin_coupons') && sql.includes('RETURNING')) return [[{ id: COUPON_ID, discount_type: 'PERCENT', discount_value: 10, currency: 'INR' }], 1];
+        if (sql.includes("source_type = 'PAYMENT_DISCOUNT'") && sql.includes('SUM(amount_minor_units)')) return [{ discount_minor: '10000' }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: txManager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager) } as unknown as DataSource;
+    const service = new AdminFinancePaymentsService(ds, new AdminFinancePaymentsRepository(new AdminFinancePaymentsMapper()));
+
+    await service.createPayment(LIB_ID, { branchId: BRANCH_ID, memberId: MEMBER_ID, couponId: COUPON_ID, paymentDate: '2026-04-10', amountMinor: 90000, mode: 'CASH' }, ACTOR);
+    const discountLedger = executed.find((q) => q.sql.includes("'PAYMENT_DISCOUNT'"));
+    assert.ok(discountLedger, 'Expected PAYMENT_DISCOUNT ledger entry');
+    assert.equal(discountLedger.params[3], '10000');
+    assert.equal(discountLedger.params[6], BRANCH_ID);
+    assert.equal(discountLedger.params[7], PAYMENT_ID);
+    assert.equal(discountLedger.params[8], '2026-04-10');
+    const subUpdate = executed.find((q) => q.sql.includes('UPDATE public.manager_member_subscriptions'));
+    assert.equal(subUpdate?.params[4], '10000');
+
+    await service.reversePayment(LIB_ID, PAYMENT_ID, BRANCH_ID, ACTOR);
+    const revDiscountLedger = executed.find((q) => q.sql.includes("'PAYMENT_DISCOUNT_REVERSAL'"));
+    assert.ok(revDiscountLedger, 'Expected PAYMENT_DISCOUNT_REVERSAL ledger entry');
+    assert.equal(revDiscountLedger.params[3], '10000');
+  });
+
   it('maps PG 23505 -> 409, 22P02 -> 400, and unknown errors -> safe 500', async () => {
     const makeErrSvc = (err: Error) => new AdminFinancePaymentsService({ isInitialized: true, manager: { query: async () => { throw err; } } } as unknown as DataSource, new AdminFinancePaymentsRepository(new AdminFinancePaymentsMapper()));
     await assert.rejects(() => makeErrSvc(Object.assign(new Error('dup'), { code: '23505' })).listPayments(LIB_ID), AdminFinancePaymentsConflictException);
     await assert.rejects(() => makeErrSvc(Object.assign(new Error('bad'), { code: '22P02' })).listPayments(LIB_ID), AdminFinancePaymentsValidationException);
     await assert.rejects(() => makeErrSvc(new Error('reset')).listPayments(LIB_ID), AdminFinancePaymentsTransactionFailedException);
+  });
+
+  it('snapshots historical plan/shift/period columns on createPayment and maps nullable fields cleanly', async () => {
+    const executed: Array<{ sql: string; params: unknown[] }> = [];
+    const txManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        executed.push({ sql, params });
+        if (sql.includes('FROM public.users')) return [{ display_name: 'Priya Admin' }];
+        if (sql.includes('INSERT INTO public.admin_payments')) {
+          return [{
+            ...BASE_ROW,
+            plan_name: String(params[14] ?? ''),
+            shift_name: String(params[15] ?? ''),
+            period_start: params[16] ?? null,
+            period_end: params[17] ?? null,
+          }];
+        }
+        if (sql.includes('FOR UPDATE OF m')) {
+          return [{
+            id: MEMBER_ID,
+            currency: 'INR',
+            due_fee_minor: '150000',
+            plan_name: 'Quarterly Gold',
+            shift_name: 'Evening',
+            period_start: '2026-04-01',
+            period_end: '2026-06-30',
+          }];
+        }
+        if (sql.includes('FROM public.admin_members')) return [{ id: MEMBER_ID }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: txManager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager) } as unknown as DataSource;
+    const service = new AdminFinancePaymentsService(ds, new AdminFinancePaymentsRepository(new AdminFinancePaymentsMapper()));
+
+    const created = await service.createPayment(LIB_ID, { branchId: BRANCH_ID, memberId: MEMBER_ID, paymentDate: '2026-04-10', amountMinor: 150000, mode: 'CASH' }, ACTOR);
+    const insertCall = executed.find((q) => q.sql.includes('INSERT INTO public.admin_payments'));
+    assert.deepEqual(insertCall?.params.slice(14, 18), ['Quarterly Gold', 'Evening', '2026-04-01', '2026-06-30']);
+    assert.equal(created.data.planName, 'Quarterly Gold');
+    assert.equal(created.data.shiftName, 'Evening');
+    assert.equal(created.data.periodStart, '2026-04-01');
+    assert.equal(created.data.periodEnd, '2026-06-30');
+
+    const nullMapped = new AdminFinancePaymentsMapper().toDomain({ ...BASE_ROW, plan_name: null, shift_name: null, period_start: null, period_end: null });
+    assert.equal(nullMapped.planName, null);
+    assert.equal(nullMapped.shiftName, null);
+    assert.equal(nullMapped.periodStart, null);
+    assert.equal(nullMapped.periodEnd, null);
   });
 });

@@ -2,7 +2,7 @@
 // DATA FLOW: AdminCommunicationNotificationCenterPage -> useAdminCommunicationNotificationCenterData -> TanStack Query -> API -> backend controller.
 import {
   dismissAdminNotification,
-  fetchAdminNotifications,
+  fetchAdminNotificationsWithMeta,
   markAdminNotificationRead,
   markAllAdminNotificationsRead,
 } from '@/app/frontend_admin/admin_communication/communication_notification_center/api/admin_communication_notification_center.api';
@@ -11,12 +11,12 @@ import {
   buildNotificationCenterScopeKey,
 } from '@/app/frontend_admin/admin_communication/communication_notification_center/api/admin_communication_notification_center.query_keys';
 import { resolveAdminCommunicationNotificationCenterErrorMessage } from '@/app/frontend_admin/admin_communication/communication_notification_center/utils/resolveAdminCommunicationNotificationCenterErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
 
 export function useAdminCommunicationNotificationCenterData(filters?: { category?: string; search?: string }) {
@@ -37,13 +37,20 @@ export function useAdminCommunicationNotificationCenterData(filters?: { category
   }, [scopeKey]);
 
   const keysRef = useRef<Record<string, string>>({});
+  const [pendingMarkReadIds, setPendingMarkReadIds] = useState<ReadonlySet<string>>(() => new Set());
   const getKey = useCallback((intent: string) => (keysRef.current[intent] ??= createIdempotencyKey()), []);
   const clearKey = useCallback((intent: string) => { delete keysRef.current[intent]; }, []);
-  const invalidateAll = () => queryClient.invalidateQueries({ queryKey: adminCommunicationNotificationCenterQueryKeys.all(scope) });
+  const invalidateAll = () => {
+    void queryClient.invalidateQueries({ queryKey: adminCommunicationNotificationCenterQueryKeys.all(scope) });
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('admin:notifications-updated'));
+    return queryClient.invalidateQueries({ queryKey: ['admin-navigation-shell'] });
+  };
 
   const query = useQuery({
     queryKey: adminCommunicationNotificationCenterQueryKeys.list(scope, { category: filters?.category, search: filters?.search }),
-    queryFn: () => fetchAdminNotifications({ branchId, category: filters?.category, search: filters?.search }),
+    queryFn: () => fetchAdminNotificationsWithMeta({ branchId, category: filters?.category, search: filters?.search }),
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
     placeholderData: (previousData) => (scopeChanged ? undefined : previousData),
   });
 
@@ -65,7 +72,9 @@ export function useAdminCommunicationNotificationCenterData(filters?: { category
     onSuccess: invalidateAll,
   });
 
-  const notifs = useMemo(() => query.data ?? [], [query.data]);
+  const notifs = useMemo(() => query.data?.items ?? [], [query.data]);
+  const unreadCount = query.data?.unreadCount ?? null;
+  const totalCount = query.data?.total ?? null;
   const errDict = (generic: string) => ({ network: t('NOTIFICATION_ERROR_NETWORK'), timeout: t('NOTIFICATION_ERROR_TIMEOUT'), generic });
 
   const markAllRead = async () => {
@@ -82,32 +91,37 @@ export function useAdminCommunicationNotificationCenterData(filters?: { category
 
   const toggleNotificationRead = async (id: string) => {
     const target = notifs.find((n) => n.id === id);
-    if (!target || target.read || markOneMutation.isPending) return;
+    if (!target || target.read || pendingMarkReadIds.has(id)) return;
     const intent = `markRead:${id}`;
+    setPendingMarkReadIds((prev) => new Set(prev).add(id));
     try {
       await markOneMutation.mutateAsync({ id, idempotencyKey: getKey(intent) });
       clearKey(intent);
     } catch (err) {
       toast.error(resolveAdminCommunicationNotificationCenterErrorMessage(err, errDict(t('NOTIFICATION_MARK_READ_ERROR'))), { id: 'admin-notifications-mark-read-error' });
+    } finally {
+      setPendingMarkReadIds((prev) => { const next = new Set(prev); next.delete(id); return next; });
     }
   };
 
-  const dismissNotification = async (id: string) => {
-    if (dismissMutation.isPending) return;
+  const dismissNotification = async (id: string): Promise<boolean> => {
+    if (dismissMutation.isPending) return false;
     const intent = `dismiss:${id}`;
     try {
       await dismissMutation.mutateAsync({ id, idempotencyKey: getKey(intent) });
       clearKey(intent);
       toast.success(t('NOTIFICATION_DISMISS_SUCCESS'), { id: `admin-notifications-dismiss-${id}` });
+      return true;
     } catch (err) {
       toast.error(resolveAdminCommunicationNotificationCenterErrorMessage(err, errDict(t('NOTIFICATION_DISMISS_ERROR'))), { id: 'admin-notifications-dismiss-error' });
+      return false;
     }
   };
 
   return {
-    notifs, isLoading: query.isLoading, isFetching: query.isFetching, isError: query.isError,
+    notifs, unreadCount, totalCount, isLoading: query.isLoading, isFetching: query.isFetching, isError: query.isError,
     errorMessage: query.isError ? resolveAdminCommunicationNotificationCenterErrorMessage(query.error, errDict(t('NOTIFICATION_LOAD_FAILED'))) : '',
-    isMarkingAll: markAllMutation.isPending, isMarkingOne: markOneMutation.isPending, isDismissing: dismissMutation.isPending,
+    isMarkingAll: markAllMutation.isPending, isMarkingOne: markOneMutation.isPending || pendingMarkReadIds.size > 0, pendingMarkReadIds, isDismissing: dismissMutation.isPending,
     refetch: () => query.refetch(), selectedBranch, isAllBranches,
     markAllRead, toggleNotificationRead, dismissNotification,
   };

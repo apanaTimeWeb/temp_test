@@ -48,8 +48,9 @@ export function AdminFinanceRefundsTimeHorizonBar({
             <button
               key={item.id}
               type="button"
+              aria-pressed={timeRange === item.id}
               onClick={() => setTimeRange(item.id)}
-              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors ${
+              className={`inline-flex min-h-11 items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-colors ${
                 timeRange === item.id
                   ? 'bg-primary text-on-primary shadow-card'
                   : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -62,21 +63,19 @@ export function AdminFinanceRefundsTimeHorizonBar({
         {timeRange === 'custom' && (
           <div className="flex items-center gap-1.5 text-xs">
             <input
-              maxLength={100}
               type="date"
               value={customStartDate}
               onChange={(e) => setCustomStartDate(e.target.value)}
               aria-label={t('START_DATE')}
-              className="rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
+              className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             <span className="text-text-secondary">{t('DATE_TO')}</span>
             <input
-              maxLength={100}
               type="date"
               value={customEndDate}
               onChange={(e) => setCustomEndDate(e.target.value)}
               aria-label={t('END_DATE')}
-              className="rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
+              className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
         )}

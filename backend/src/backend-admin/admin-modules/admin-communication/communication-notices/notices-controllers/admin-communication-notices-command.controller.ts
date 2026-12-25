@@ -28,6 +28,7 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminCommunicationNoticeBroadcastDomain,
   AdminCommunicationNoticeDomain,
+  AdminCommunicationNoticeReadReceiptDomain,
 } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-domain/admin-communication-notices.domain.js';
 
 @ApiTags('Admin Communication - Notices')
@@ -56,11 +57,16 @@ export class AdminCommunicationNoticesCommandController {
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminCommunicationNoticeCreateDto,
   ): Promise<ApiSuccess<AdminCommunicationNoticeDomain>> {
-    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
-    const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    const authorizedBranchId = body?.audienceScope === 'ALL_BRANCHES'
+      ? tenantContext?.branchId
+      : resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const scopedBody = authorizedBranchId && body?.audienceScope !== 'ALL_BRANCHES'
+      ? { ...body, branchId: authorizedBranchId }
+      : body;
     return this.service.createNotice(libraryId, scopedBody, {
       actorId: tenantContext?.actorId,
       actorRole: tenantContext?.roles?.[0],
+      scopedBranchId: tenantContext?.branchId,
     });
   }
 
@@ -84,8 +90,11 @@ export class AdminCommunicationNoticesCommandController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminCommunicationNoticeUpdateDto,
   ): Promise<ApiSuccess<AdminCommunicationNoticeDomain>> {
-    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
-    const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    const hasExplicitBranchId = body?.branchId !== undefined;
+    const authorizedBranchId = hasExplicitBranchId
+      ? resolveAuthorizedBranchId(tenantContext, body.branchId)
+      : undefined;
+    const scopedBody = hasExplicitBranchId && authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
     return this.service.updateNotice(libraryId, id, scopedBody, tenantContext?.branchId, {
       actorId: tenantContext?.actorId,
       actorRole: tenantContext?.roles?.[0],
@@ -112,6 +121,27 @@ export class AdminCommunicationNoticesCommandController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<AdminCommunicationNoticeBroadcastDomain>> {
     return this.service.broadcastNotice(libraryId, id, tenantContext?.branchId, {
+      actorId: tenantContext?.actorId,
+      actorRole: tenantContext?.roles?.[0],
+    });
+  }
+
+  @Post(':id/read')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_COMMUNICATION_NOTICES_RATE_TIER)
+  @ApiOperation({ summary: 'Record an idempotent per-user read receipt for a notice' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Notice read receipt recorded' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid UUID' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Notice not found' })
+  markNoticeRead(
+    @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ApiSuccess<AdminCommunicationNoticeReadReceiptDomain>> {
+    return this.service.markNoticeRead(libraryId, id, tenantContext?.branchId, {
       actorId: tenantContext?.actorId,
       actorRole: tenantContext?.roles?.[0],
     });

@@ -12,6 +12,7 @@ import { AdminSettingsBranchesWriteRepository } from '@/backend-admin/admin-modu
 import { AdminSettingsBranchesService } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-services/admin-settings-branches.service.js';
 import {
   AdminSettingsBranchesConflictException,
+  AdminSettingsBranchesDatabaseUnavailableException,
   AdminSettingsBranchesNotFoundException,
   AdminSettingsBranchesUnauthorizedException,
   AdminSettingsBranchesValidationException,
@@ -117,5 +118,8 @@ describe('AdminSettingsBranches unit suite', () => {
 
     const dupSvc = new AdminSettingsBranchesService(makeDs({ query: async () => { throw { driverError: { code: '23505' } }; } } as unknown as EntityManager), new AdminSettingsBranchesReadRepository(mapper), new AdminSettingsBranchesWriteRepository(mapper), mapper);
     await assert.rejects(() => dupSvc.listBranches(LIB_ID), AdminSettingsBranchesConflictException);
+
+    const schemaSvc = new AdminSettingsBranchesService(makeDs({ query: async () => { throw { driverError: { code: '42704' } }; } } as unknown as EntityManager), new AdminSettingsBranchesReadRepository(mapper), new AdminSettingsBranchesWriteRepository(mapper), mapper);
+    await assert.rejects(() => schemaSvc.listBranches(LIB_ID), AdminSettingsBranchesDatabaseUnavailableException);
   });
 });

@@ -104,10 +104,10 @@ describe('ManagerSettingsBranchInfo behavioral unit suite', () => {
     const fakeEm = {
       query: async (sql: string, params: unknown[] = []) => {
         queries.push({ sql, params });
+        if (sql.includes('LEFT JOIN public.admin_branch_settings bs') || sql.includes('FROM public.admin_branch_settings bs')) return [SAMPLE_ROW];
         if (sql.includes('FROM public.branches')) return [{ id: BR_A }];
         if (sql.includes('FOR UPDATE')) return [{ id: ROW_ID, branch_id: BR_A, timing_label: '6 AM - 10 PM', wifi_security: 'WPA', wifi_frequency: '5 GHz', revision: 1 }];
         if (sql.includes('UPDATE public.admin_branch_settings')) return [{ id: ROW_ID, revision: 2 }];
-        if (sql.includes('FROM public.admin_branch_settings bs')) return [SAMPLE_ROW];
         return [];
       },
     };

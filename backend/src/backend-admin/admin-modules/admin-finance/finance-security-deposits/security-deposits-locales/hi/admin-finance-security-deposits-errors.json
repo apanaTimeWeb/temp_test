@@ -1,12 +1,12 @@
 {
   "errors": {
     "admin_finance_deposits": {
-      "validationFailed": "Security deposit request ka data sahi nahi hai.",
-      "unauthorized": "Security deposit manage karne ke liye login zaroori hai.",
-      "notFound": "Security deposit ya member record nahi mila.",
-      "conflict": "Security deposit pehle hi settle ho chuka hai, ab badla nahi ja sakta.",
-      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
-      "transactionFailed": "Security deposit operation poora nahi ho saka."
+      "validationFailed": "सुरक्षा जमा अनुरोध का डेटा अमान्य है।",
+      "unauthorized": "सुरक्षा जमा प्रबंधित करने के लिए प्रमाणीकरण आवश्यक है।",
+      "notFound": "सुरक्षा जमा या सदस्य रिकॉर्ड नहीं मिला।",
+      "conflict": "सुरक्षा जमा पहले ही निपटाया जा चुका है और अब बदला नहीं जा सकता।",
+      "databaseUnavailable": "डेटाबेस सेवा अस्थायी रूप से अनुपलब्ध है।",
+      "transactionFailed": "सुरक्षा जमा कार्य पूरा नहीं हो सका।"
     }
   }
 }

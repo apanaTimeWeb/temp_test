@@ -138,13 +138,22 @@ describe('ManagerMembersDirectory behavioral suite', () => {
       if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
         return [{ id: MEM_ID, branch_id: BR_A, seat_id: null, locker_id: null, currency: 'INR', status: 'ACTIVE' }];
       }
-      if (sql.includes('UPDATE public.admin_security_deposits')) return [[{ id: depId }], 1];
+      if (sql.includes('UPDATE public.admin_security_deposits')) return [[{ id: depId, dep_text: '50000', ded_text: '10000', currency: 'INR' }], 1];
       return [sampleRow({ status: 'EXPIRED' })];
     });
     await repo.graduateMember(dsGrad.manager, LIB_ID, MEM_ID, {
       leftDate: '2026-12-21', duration: '12 Months', exam: 'UPSC', alumniStatus: 'CLEARED_EXAM',
       designation: 'IAS', testimonial: null, depositStatus: 'REFUNDED', depositAmountMinor: 50000, releaseSeat: true,
     }, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
+    const gradLedger = gradQueries.filter((q) => q.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.equal(gradLedger.length, 3);
+    for (const entry of gradLedger) {
+      assert.match(entry.sql, /branch_id,\s*source_type,\s*source_id,\s*entry_date/);
+      assert.match(entry.sql, /'SECURITY_DEPOSIT'/);
+      assert.equal(entry.params?.[5], BR_A);
+      assert.equal(entry.params?.[6], depId);
+      assert.equal(entry.params?.[7], '2026-12-21');
+    }
     const depOutbox = gradQueries.find((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params?.[2] === MANAGER_MEMBERS_DIRECTORY_EVENTS.DEPOSIT_SETTLED);
     assert.equal(depOutbox?.params?.[3], depId);
   });

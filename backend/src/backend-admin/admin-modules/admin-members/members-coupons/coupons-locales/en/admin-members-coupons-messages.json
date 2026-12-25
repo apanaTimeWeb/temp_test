@@ -1,10 +1,8 @@
 {
-  "messages": {
-    "admin_members_coupons": {
-      "listed": "Coupons loaded successfully.",
-      "created": "Coupon created successfully.",
-      "updated": "Coupon updated successfully.",
-      "deleted": "Coupon deleted successfully."
-    }
+  "ADMIN": {
+    "MEMBERS_COUPONS_LISTED": "Coupons loaded successfully.",
+    "MEMBERS_COUPON_CREATED": "Coupon created successfully.",
+    "MEMBERS_COUPON_UPDATED": "Coupon updated successfully.",
+    "MEMBERS_COUPON_DELETED": "Coupon deleted successfully."
   }
 }

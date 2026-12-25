@@ -1,8 +1,8 @@
 {
   "ADMIN": {
-    "SHIFTS_LISTED": "Shifts successfully mil gayi.",
-    "SHIFT_CREATED": "Shift successfully ban gayi.",
-    "SHIFT_UPDATED": "Shift update ho gayi.",
-    "SHIFT_DELETED": "Shift delete ho gayi."
+    "SHIFTS_LISTED": "शिफ्ट सूची सफलतापूर्वक प्राप्त हुई।",
+    "SHIFT_CREATED": "शिफ्ट सफलतापूर्वक बनाई गई।",
+    "SHIFT_UPDATED": "शिफ्ट सफलतापूर्वक अपडेट हुई।",
+    "SHIFT_DELETED": "शिफ्ट सफलतापूर्वक हटाई गई।"
   }
 }

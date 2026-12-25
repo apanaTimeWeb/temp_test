@@ -2,6 +2,7 @@
 'use client';
 
 import AdminAccountsDailySettlementApprovalModal from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementApprovalModal';
+import AdminAccountsDailySettlementDetailDrawer from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementDetailDrawer';
 import AdminAccountsDailySettlementDiscrepancyModal from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementDiscrepancyModal';
 import { AdminAccountsDailySettlementHeader } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementHeader';
 import AdminAccountsDailySettlementKpis from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementKpis';
@@ -14,8 +15,9 @@ import {
   exportDailySettlementsExcel,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementCsvExcel';
 import { printDailySettlementSummary } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementPrintSummary';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { format, subDays } from 'date-fns';
+import { subtractIsoCalendarDays } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
+import { format } from 'date-fns';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -23,9 +25,11 @@ import { useEffect, useMemo, useState } from 'react';
 export function AdminAccountsDailySettlementPage() {
   const t = useTranslations('ADMIN_ACCOUNTS_DAILY_SETTLEMENT');
 
-  const todayStr = format(new Date(), 'yyyy-MM-dd');
-  const yesterdayStr = format(subDays(new Date(), 1), 'yyyy-MM-dd');
-  const [selectedDate, setSelectedDate] = useState<string>(todayStr);
+  const fallbackTodayStr = format(new Date(), 'yyyy-MM-dd');
+  const [serverTodayRef, setServerTodayRef] = useState<string | null>(null);
+  const todayStr = serverTodayRef ?? fallbackTodayStr;
+  const yesterdayStr = subtractIsoCalendarDays(todayStr, 1);
+  const [selectedDate, setSelectedDate] = useState<string>(fallbackTodayStr);
   const [dateMode, setDateMode] = useState<'all' | 'today' | 'yesterday' | 'custom'>('all');
 
   const serverDateFilters = useMemo(() => {
@@ -38,6 +42,7 @@ export function AdminAccountsDailySettlementPage() {
     records,
     baseFilteredRecords,
     kpis,
+    serverBusinessDate,
     isLoading,
     isError,
     errorMessage,
@@ -54,7 +59,17 @@ export function AdminAccountsDailySettlementPage() {
     setApprovingRecord,
     flaggingRecord,
     setFlaggingRecord,
+    detailId,
+    openDetail,
+    closeDetail,
   } = useAdminAccountsDailySettlementState(undefined, serverDateFilters);
+
+  useEffect(() => {
+    if (serverBusinessDate && /^\d{4}-\d{2}-\d{2}$/.test(serverBusinessDate) && serverBusinessDate !== serverTodayRef) {
+      setServerTodayRef(serverBusinessDate);
+      if (dateMode !== 'custom') setSelectedDate(serverBusinessDate);
+    }
+  }, [serverBusinessDate, serverTodayRef, dateMode]);
 
   const { isSubmitting, handleApprove, handleFlagDiscrepancy } =
     useAdminAccountsDailySettlementMutations();
@@ -65,11 +80,10 @@ export function AdminAccountsDailySettlementPage() {
     if (isAllBranches || !selectedBranch) {
       setBranchFilter('ALL');
     } else {
+      const sName = selectedBranch.name.trim().toLowerCase();
+      const sId = selectedBranchId.trim().toLowerCase();
       const matched = availableBranches.find(
-        (b) =>
-          b.id.toLowerCase() === selectedBranchId.toLowerCase() ||
-          b.name.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
-          selectedBranch.name.toLowerCase().includes(b.name.toLowerCase()),
+        (b) => b.id.trim().toLowerCase() === sId || (Boolean(sName) && b.name.trim().toLowerCase() === sName),
       );
       setBranchFilter(matched ? matched.id : selectedBranchId);
     }
@@ -147,7 +161,7 @@ export function AdminAccountsDailySettlementPage() {
 
       <AdminAccountsDailySettlementKpis
         records={dateScopedBase}
-        kpis={dateMode === 'all' && !searchQuery.trim() ? kpis : null}
+        kpis={kpis}
         activeTab={tabFilter}
         onSelectTab={setTabFilter}
       />
@@ -162,13 +176,42 @@ export function AdminAccountsDailySettlementPage() {
         setSearchQuery={setSearchQuery}
         hasActiveFilters={branchFilter !== 'ALL' || tabFilter !== 'ALL' || Boolean(searchQuery.trim()) || dateMode !== 'all'}
         onResetFilters={handleResetFilters}
-        onExportCsv={() => exportDailySettlementsCsv(dateFilteredRecords)}
-        onExportExcel={() => exportDailySettlementsExcel(dateFilteredRecords)}
+        onExportCsv={() => exportDailySettlementsCsv(dateFilteredRecords, {
+          csvSuccess: (count) => typeof t.has === 'function' && t.has('EXPORT_CSV_SUCCESS') ? t('EXPORT_CSV_SUCCESS', { count }) : `Exported ${count} settlement records to CSV`,
+        })}
+        onExportExcel={() => exportDailySettlementsExcel(dateFilteredRecords, {
+          excelSuccess: (count) => typeof t.has === 'function' && t.has('EXPORT_EXCEL_SUCCESS') ? t('EXPORT_EXCEL_SUCCESS', { count }) : `Exported ${count} settlement records to Excel (.xls)`,
+          pendingAudit: typeof t.has === 'function' && t.has('PENDING_AUDIT') ? t('PENDING_AUDIT') : 'Pending Audit',
+        })}
         onPrintSummary={() =>
           printDailySettlementSummary(
             dateFilteredRecords,
             selectedBranch ? selectedBranch.name : t('FILTERS.ALL_BRANCHES'),
             dateModeLabel,
+            {
+              title: t('PRINT.SUMMARY_TITLE'),
+              heading: t('PRINT.SUMMARY_HEADING'),
+              scope: t('PRINT.SCOPE'),
+              filter: t('PRINT.FILTER'),
+              records: t('PRINT.RECORDS'),
+              totalHandover: t('PRINT.TOTAL_HANDOVER'),
+              handover: t('PRINT.HANDOVER'),
+              netVariance: t('PRINT.NET_VARIANCE'),
+              colDate: t('PRINT.COL_DATE'),
+              colShift: t('PRINT.COL_SHIFT'),
+              colBranch: t('PRINT.COL_BRANCH'),
+              colManager: t('PRINT.COL_MANAGER'),
+              colCurrency: t('PRINT.COL_CURRENCY'),
+              colOpening: t('PRINT.COL_OPENING'),
+              colCashIn: t('PRINT.COL_CASH_IN'),
+              colUpiIn: t('PRINT.COL_UPI_IN'),
+              colExpenses: t('PRINT.COL_EXPENSES'),
+              colHandover: t('PRINT.COL_HANDOVER'),
+              colVariance: t('PRINT.COL_VARIANCE'),
+              colStatus: t('PRINT.COL_STATUS'),
+              footer: t('PRINT.SUMMARY_FOOTER'),
+              generatedOn: t('PRINT.GENERATED_ON'),
+            },
           )
         }
       />
@@ -177,7 +220,16 @@ export function AdminAccountsDailySettlementPage() {
         records={dateFilteredRecords}
         onApprove={(record) => setApprovingRecord(record)}
         onFlag={(record) => setFlaggingRecord(record)}
+        onViewDetail={(record) => openDetail(record.id)}
         onResetFilters={handleResetFilters}
+      />
+
+      <AdminAccountsDailySettlementDetailDrawer
+        detailId={detailId}
+        fallbackRecord={detailId ? (records.find((r) => r.id === detailId) ?? null) : null}
+        onClose={closeDetail}
+        onApprove={(record) => setApprovingRecord(record)}
+        onFlag={(record) => setFlaggingRecord(record)}
       />
 
       <AdminAccountsDailySettlementApprovalModal

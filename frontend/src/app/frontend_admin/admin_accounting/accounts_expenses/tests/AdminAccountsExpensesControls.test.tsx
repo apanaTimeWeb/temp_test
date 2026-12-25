@@ -26,7 +26,7 @@ describe('Admin Accounts Expenses Controls', () => {
     fireEvent.click(csvBtn);
     expect(onExportCsv).toHaveBeenCalledTimes(1);
 
-    const excelBtn = screen.getByTitle('Export Formatted Excel Sheet (.xls)');
+    const excelBtn = screen.getByTitle('Export Excel-compatible CSV (.csv)');
     expect(excelBtn).toBeInTheDocument();
     fireEvent.click(excelBtn);
     expect(onExportExcel).toHaveBeenCalledTimes(1);

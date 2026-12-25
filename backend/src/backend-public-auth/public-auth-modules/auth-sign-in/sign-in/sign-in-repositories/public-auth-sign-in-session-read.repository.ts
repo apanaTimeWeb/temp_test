@@ -26,6 +26,8 @@ export class PublicAuthSignInSessionReadRepository {
               s.user_id::text AS user_id,
               s.status AS session_status,
               s.revoked_at,
+              s.started_at,
+              s.created_at,
               s.expires_at,
               s.session_token_hash,
               s.revision,
@@ -47,6 +49,8 @@ export class PublicAuthSignInSessionReadRepository {
       user_id: string;
       session_status: string;
       revoked_at: Date | string | null;
+      started_at?: Date | string | null;
+      created_at?: Date | string | null;
       expires_at: Date | string | null;
       session_token_hash: string | null;
       revision: number;
@@ -63,6 +67,8 @@ export class PublicAuthSignInSessionReadRepository {
       userId: row.user_id,
       sessionStatus: row.session_status,
       revokedAt: row.revoked_at,
+      startedAt: row.started_at ?? null,
+      createdAt: row.created_at ?? null,
       expiresAt: row.expires_at,
       sessionTokenHash: row.session_token_hash,
       revision: Number(row.revision ?? 0),

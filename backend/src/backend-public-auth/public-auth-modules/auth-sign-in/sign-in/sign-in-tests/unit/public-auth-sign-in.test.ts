@@ -5,11 +5,14 @@ import test from 'node:test';
 import { PublicAuthHttpExceptionFilter } from '@/backend-public-auth/public-auth-core/public-auth-filters/public-auth-http-exception.filter.js';
 import { PublicAuthSignInRole } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
 import { PublicAuthSignInCommandController } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-controllers/public-auth-sign-in-command.controller.js';
+import { isIpAllowedByPolicy, maskAttemptedEmail } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-policy.helper.js';
 import {
   PublicAuthSignInAccountLockedException,
   PublicAuthSignInDatabaseUnavailableException,
   PublicAuthSignInIdempotencyConflictException,
   PublicAuthSignInInvalidCredentialsException,
+  PublicAuthSignInIpNotAllowedException,
+  PublicAuthSignInRefreshTokenExpiredException,
   PublicAuthSignInRefreshTokenInvalidException,
   PublicAuthSignInRefreshTokenReusedException,
   PublicAuthSignInRefreshTokenRevokedException,
@@ -178,6 +181,8 @@ test('auth-sign-in verifies password, enforces lockout/role/library, scrubs LOGI
     setHeader: (k, v) => { headers[k] = v; },
   });
   assert.equal(replayed.success, true);
+  assert.equal(replayed.data.accessToken, '[REDACTED]');
+  assert.equal(replayed.data.refreshToken, '[REDACTED]');
   assert.equal(headers['X-Cache'], 'IDEMPOTENCY_HIT');
   assert.equal(headers['X-Request-Id'], reqId);
 
@@ -320,7 +325,9 @@ test('auth-sign-in rotates refresh tokens, audits reuse revocation, emits SESSIO
   const idempotentRetry = await controller.refresh(refreshIdem, refreshIdem, { refreshToken: loginRes.data.refreshToken }, {
     setHeader: (k, v) => { replayHeaders[k] = v; },
   });
-  assert.equal(idempotentRetry.data.refreshToken, rotated.data.refreshToken);
+  assert.equal(idempotentRetry.data.sessionId, rotated.data.sessionId);
+  assert.equal(idempotentRetry.data.accessToken, '[REDACTED]');
+  assert.equal(idempotentRetry.data.refreshToken, '[REDACTED]');
   assert.equal(replayHeaders['X-Cache'], 'IDEMPOTENCY_HIT');
 
   // Reuse old token -> revoke session + emit SESSION_REVOKED + write REFRESH_TOKEN_REUSED audit log
@@ -353,4 +360,78 @@ test('auth-sign-in rotates refresh tokens, audits reuse revocation, emits SESSIO
   assert.deepEqual(Object.keys(enErr.AUTH).sort(), Object.keys(hiErr.AUTH).sort());
   assert.deepEqual(Object.keys(enMsg.AUTH).sort(), Object.keys(hiMsg.AUTH).sort());
   assert.ok(enErr.AUTH.SIGN_IN_TRANSACTION_FAILED && hiErr.AUTH.SIGN_IN_TRANSACTION_FAILED);
+});
+
+test('auth-sign-in enforces policy only after role check, uses IP_NOT_ALLOWED, floors maxFailedAttempts at 3, handles 42P01, and enforces refresh sessionTimeoutMinutes', async () => {
+  const passwordHash = PublicAuthSignInService.hashPassword('Secret123');
+  let policyCalls = 0;
+  let startedAtIso = new Date().toISOString();
+  let throw42P01 = false;
+  let policyRow = { mfa_required: false, session_timeout_minutes: 30, max_failed_attempts: 1, ip_allowlist: ['203.0.113.0/24'] };
+  const sessions = new Map<string, { id: string; userId: string; status: string; expiresAt: string; sessionTokenHash: string; revision: number }>();
+
+  const query = async (sql: string, params: unknown[] = []) => {
+    if (sql.includes('FROM public.users')) {
+      return [{ id: '11111111-1111-1111-1111-111111111111', email: 'admin@lib.in', display_name: 'Admin', password_hash: passwordHash, status: 'ACTIVE' }];
+    }
+    if (sql.includes('COUNT(*)::int AS failed_count')) return [{ failed_count: 1 }];
+    if (sql.includes('FROM public.role_user_assignments') && sql.includes('rua.library_id')) {
+      return [{ library_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', branch_id: null }];
+    }
+    if (sql.includes('FROM public.role_user_assignments') && sql.includes('permission_key')) return [];
+    if (sql.includes('FROM public.role_user_assignments')) return [{ role_name: 'admin' }];
+    if (sql.includes('FROM public.admin_security_policies')) {
+      policyCalls += 1;
+      if (throw42P01) {
+        const err = new Error('relation does not exist') as Error & { code: string };
+        err.code = '42P01';
+        throw err;
+      }
+      return [policyRow];
+    }
+    if (sql.includes('FROM public.libraries')) return [{ id: String(params[0]) }];
+    if (sql.includes('INSERT INTO public.user_sessions')) {
+      sessions.set(String(params[0]), { id: String(params[0]), userId: String(params[1]), status: 'ACTIVE', expiresAt: String(params[4]), sessionTokenHash: String(params[5]), revision: 0 });
+      return [];
+    }
+    if (sql.includes('FROM public.user_sessions s')) {
+      const s = sessions.get(String(params[0]));
+      return s ? [{ session_id: s.id, user_id: s.userId, session_status: s.status, revoked_at: null, started_at: startedAtIso, created_at: startedAtIso, expires_at: s.expiresAt, session_token_hash: s.sessionTokenHash, revision: s.revision, email: 'admin@lib.in', display_name: 'Admin', user_status: 'ACTIVE', is_temporary_password: false }] : [];
+    }
+    return [];
+  };
+  const ds = { isInitialized: true, manager: { query }, transaction: async <T>(fn: (m: { query: typeof query }) => Promise<T>) => fn({ query }) } as unknown as DataSource;
+  const svc = new PublicAuthSignInService(ds);
+
+  await assert.rejects(() => svc.login({ email: 'admin@lib.in', password: 'Wrong', role: 'admin' }), PublicAuthSignInInvalidCredentialsException);
+  await assert.rejects(() => svc.login({ email: 'admin@lib.in', password: 'Secret123', role: 'superadmin' }), PublicAuthSignInRoleNotAssignedException);
+  assert.equal(policyCalls, 0);
+
+  await assert.rejects(
+    () => svc.login({ email: 'admin@lib.in', password: 'Secret123', role: 'admin' }, undefined, { ipAddress: '198.51.100.9' }),
+    (err: unknown) => err instanceof PublicAuthSignInIpNotAllowedException && err.getStatus() === 403 && err.errorCode === 'AUTH.SIGN_IN.IP_NOT_ALLOWED',
+  );
+  const ok = await svc.login({ email: 'admin@lib.in', password: 'Secret123', role: 'admin' }, undefined, { ipAddress: '203.0.113.42' });
+  assert.equal(ok.success, true);
+
+  startedAtIso = new Date(Date.now() - 45 * 60_000).toISOString();
+  await assert.rejects(() => svc.refresh({ refreshToken: ok.data.refreshToken }), PublicAuthSignInRefreshTokenExpiredException);
+
+  throw42P01 = true;
+  policyRow = { mfa_required: false, session_timeout_minutes: 30, max_failed_attempts: 1, ip_allowlist: ['203.0.113.0/24'] };
+  const okNoPolicyTable = await svc.login({ email: 'admin@lib.in', password: 'Secret123', role: 'admin' }, undefined, { ipAddress: '198.51.100.9' });
+  assert.equal(okNoPolicyTable.success, true);
+});
+
+test('auth-sign-in policy helper enforces tenant IP allowlist CIDR rules and masks emails safely', () => {
+  assert.equal(isIpAllowedByPolicy(undefined, []), true);
+  assert.equal(isIpAllowedByPolicy('203.0.113.42', ['203.0.113.0/24']), true);
+  assert.equal(isIpAllowedByPolicy('::ffff:203.0.113.42', ['203.0.113.42']), true);
+  assert.equal(isIpAllowedByPolicy('198.51.100.5', ['203.0.113.0/24']), false);
+  assert.equal(isIpAllowedByPolicy(undefined, ['203.0.113.0/24']), false);
+  assert.equal(isIpAllowedByPolicy('2001:db8:abcd::1', ['2001:db8::/32']), true);
+  assert.equal(isIpAllowedByPolicy('2001:0db8::0001', ['2001:db8::1']), true);
+  assert.equal(isIpAllowedByPolicy('2001:db9::1', ['2001:db8::/32']), false);
+  assert.equal(maskAttemptedEmail('Rahul.Sharma@Library.in'), 'ra***@library.in');
+  assert.equal(maskAttemptedEmail('invalid'), '***');
 });

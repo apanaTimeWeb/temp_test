@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Domain event emitter & durable outbox envelope dispatcher for backend-admin (Rule 8A.1, Rule 50).
+// RESPONSIBILITY: In-process EventEmitter helper for local admin hooks (NOT a durable outbox; use transactional public.outbox_events for durable events per Rule 50).
 // FLOW: controller/service callers -> AdminDomainEventService -> DataSource
 
 import { EventEmitter } from 'node:events';

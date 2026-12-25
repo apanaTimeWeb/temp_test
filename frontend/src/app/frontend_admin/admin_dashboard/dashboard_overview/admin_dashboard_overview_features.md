@@ -33,8 +33,7 @@ The `dashboard_overview` submodule is the executive multi-branch landing screen 
 3. `@/lib/auth` — `getCurrentUser('admin')`
 4. `@/lib/display_value` — `displayValue(value, fallback?)`
 5. `@/lib/errorMonitoring` — `reportAdminError(error, context)`
-6. `@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes` — `ADMIN_ROUTES` (navigation URL registry only)
-7. `@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider` — `useAdminBranch()` (shell branch context)
+6. `@/app/frontend_admin/lib/adminBranchContext` — `useAdminBranch()` (shell branch context)
 
 Business Feature Dependencies: None (zero sibling imports).
 
@@ -69,15 +68,15 @@ Business Feature Dependencies: None (zero sibling imports).
 ### UI Data Requirements Mapping
 | UI Element | Required Field(s) | API Endpoint | Response Path | Availability | Nullable? | Mocked? | Fallback Behavior |
 |---|---|---|---|---|---|---|---|
-| KPI: Operating Branches | `branches.length` / `selectedBranchId` | Shell context | `useAdminBranch()` | `required` | No | Yes | `0` |
-| KPI: Active Members | `activeMembers`, `totalMembers` | `GET /api/v1/admin/dashboard/overview` | `data.activeMembers`, `data.totalMembers` | `required` | No | Yes | `0` |
-| KPI: Seat Occupancy | `occupiedSeats`, `totalSeats` | `GET /api/v1/admin/dashboard/overview` | `data.occupiedSeats`, `data.totalSeats` | `required` | No | Yes | `0%` |
-| KPI: Collections | `monthlyRevenueMinor`, `currency` | `GET /api/v1/admin/dashboard/overview` | `data.monthlyRevenueMinor`, `data.currency` | `required` | No | Yes | Formatted `0` |
+| KPI: Operating Branches | `operatingBranches` | `GET /api/v1/admin/dashboard/overview` | `data.operatingBranches` | `optional` | No | Yes | — |
+| KPI: Active Members | `activeMembers`, `totalMembers` | `GET /api/v1/admin/dashboard/overview` | `data.activeMembers`, `data.totalMembers` | `required` | No | Yes | — |
+| KPI: Seat Occupancy | `occupiedSeats`, `totalSeats` | `GET /api/v1/admin/dashboard/overview` | `data.occupiedSeats`, `data.totalSeats` | `required` | No | Yes | — |
+| KPI: Collections | `monthlyRevenueMinor`, `currency` | `GET /api/v1/admin/dashboard/overview` | `data.monthlyRevenueMinor`, `data.currency` | `required` | No | Yes | — |
 | Pulse: Complaints | `openComplaints` | `GET /api/v1/admin/dashboard/overview` | `data.openComplaints` | `required` | No | Yes | `0` |
 | Pulse: Pending Dues | `pendingDuesMinor`, `currency` | `GET /api/v1/admin/dashboard/overview` | `data.pendingDuesMinor` | `required` | No | Yes | Formatted `0` |
 | Pulse: Expiring | `expiringMembers` | `GET /api/v1/admin/dashboard/overview` | `data.expiringMembers` | `required` | No | Yes | `0` |
 | Pulse: Lockers | `occupiedLockers`, `totalLockers` | `GET /api/v1/admin/dashboard/overview` | `data.occupiedLockers`, `data.totalLockers` | `required` | No | Yes | `0/0` |
-| Leaderboard Rows | `branchId`, `branchName`, `city`, `managerName`, `occupiedSeats`, `totalSeats`, `revenueMinor`, `expensesMinor`, `renewalRate`, `openComplaints` | `GET /api/v1/admin/dashboard/overview/branch-summary` | `data.branchSummary[]` | `required` (`city`, `managerName` nullable) | Yes | Yes | `displayValue()` (`—`) |
+| Leaderboard Rows | `branchId`, `branchName`, `city`, `managerName`, `occupiedSeats`, `totalSeats`, `revenueMinor`, `expensesMinor`, active member share (wire field `renewalRate`), `openComplaints` | `GET /api/v1/admin/dashboard/overview/branch-summary` | `data.branchSummary[]` | `required` (`city`, `managerName` nullable) | Yes | Yes | `displayValue()` (`—`) |
 
 ## 5. Query Key Registry & Server State
 

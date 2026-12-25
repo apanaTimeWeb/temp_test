@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Main container for Admin Finance Security Deposits Ledger.
 
+import { AdminFinanceSecurityDepositsCollectModal } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsCollectModal';
 import { AdminFinanceSecurityDepositsDeductionModal } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsDeductionModal';
 import { AdminFinanceSecurityDepositsFilterBar } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsFilterBar';
 import { AdminFinanceSecurityDepositsKpis } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsKpis';
@@ -17,12 +18,11 @@ import {
   getTimeHorizonLabel,
 } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/adminFinanceSecurityDepositsExports';
 import { resolveAdminFinanceSecurityDepositsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/resolveAdminFinanceSecurityDepositsErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { AlertCircle, Download, Printer, RefreshCw } from 'lucide-react';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
+import { AlertCircle, Download, Plus, Printer, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
-import { toast } from '@/lib/toast';
 
 const isValidStatus = (val: string | null): val is 'all' | SecurityDepositStatus =>
   val === 'all' || val === 'held' || val === 'refunded' || val === 'forfeited';
@@ -35,7 +35,8 @@ export function AdminFinanceSecurityDepositsPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
+  const { selectedBranch, selectedBranchId, isAllBranches, branches } = useAdminBranch();
+  const [collectOpen, setCollectOpen] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState(() => searchParams?.get('q') ?? '');
   const initialStatus = searchParams?.get('status') ?? null;
@@ -113,10 +114,13 @@ export function AdminFinanceSecurityDepositsPage() {
           <p className="text-sm text-text-secondary mt-1">{t('SUBTITLE')}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-          <button type="button" onClick={() => exportSecurityDepositsCsv(sortedRows)} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card cursor-pointer motion-safe:transition-all motion-safe:active:scale-95 flex-1 sm:flex-initial" title={t('EXPORT_CSV')}>
+          <button type="button" data-testid="admin-finance-deposits-collect-btn" onClick={() => setCollectOpen(true)} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-primary text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer flex-1 sm:flex-initial">
+            <Plus size={14} aria-hidden="true" /><span>{typeof t.has === 'function' && t.has('COLLECT_DEPOSIT_BTN') ? t('COLLECT_DEPOSIT_BTN') : 'Collect Deposit'}</span>
+          </button>
+          <button type="button" onClick={() => exportSecurityDepositsCsv(sortedRows, t('CSV_SUCCESS'))} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-all motion-safe:active:scale-95 flex-1 sm:flex-initial" title={t('EXPORT_CSV')}>
             <Download size={14} className="text-text-secondary" aria-hidden="true" /><span>{t('EXPORT_CSV')}</span>
           </button>
-          <button type="button" onClick={() => { if (typeof window !== 'undefined') window.print(); toast.success(t('PRINT_SUCCESS'), { id: 'security-deposits-print' }); }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card cursor-pointer motion-safe:transition-all motion-safe:active:scale-95 flex-1 sm:flex-initial" title={t('PRINT_REPORT')}>
+          <button type="button" onClick={() => { if (typeof window !== 'undefined') window.print(); }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-all motion-safe:active:scale-95 flex-1 sm:flex-initial" title={t('PRINT_REPORT')}>
             <Printer size={14} className="text-text-secondary" aria-hidden="true" /><span>{t('PRINT_REPORT')}</span>
           </button>
         </div>
@@ -182,8 +186,9 @@ export function AdminFinanceSecurityDepositsPage() {
         />
       </AdminFinanceSecurityDepositsFilterBar>
 
-      <AdminFinanceSecurityDepositsRefundModal key={refundTarget?.id ?? 'none'} refundTarget={refundTarget} onClose={() => setRefundTarget(null)} refundMode={refundMode} onRefundModeChange={setRefundMode} refundRef={refundRef} onRefundRefChange={setRefundRef} onConfirmRefund={(e) => { e.preventDefault(); if (refundTarget) confirmRefund(refundTarget, refundMode, () => { setRefundTarget(null); setRefundRef(''); }); }} />
-      <AdminFinanceSecurityDepositsDeductionModal deductionTarget={deductionTarget} onClose={() => setDeductionTarget(null)} deductionReason={deductionReason} onDeductionReasonChange={setDeductionReason} deductionAmount={deductionAmount} onDeductionAmountChange={setDeductionAmount} onConfirmDeduction={(e) => { e.preventDefault(); if (deductionTarget) confirmDeduction(deductionTarget, deductionAmount, deductionReason, () => setDeductionTarget(null)); }} />
+      <AdminFinanceSecurityDepositsRefundModal key={refundTarget?.id ?? 'none'} refundTarget={refundTarget} onClose={() => setRefundTarget(null)} refundMode={refundMode} onRefundModeChange={setRefundMode} refundRef={refundRef} onRefundRefChange={setRefundRef} onConfirmRefund={(e) => { e.preventDefault(); if (refundTarget) confirmRefund(refundTarget, refundMode, () => { setRefundTarget(null); setRefundRef(''); }, refundRef); }} />
+      <AdminFinanceSecurityDepositsDeductionModal key={deductionTarget?.id ?? 'none'} deductionTarget={deductionTarget} onClose={() => setDeductionTarget(null)} deductionReason={deductionReason} onDeductionReasonChange={setDeductionReason} deductionAmount={deductionAmount} onDeductionAmountChange={setDeductionAmount} onConfirmDeduction={(e) => { e.preventDefault(); if (deductionTarget) confirmDeduction(deductionTarget, deductionAmount, deductionReason, () => setDeductionTarget(null)); }} />
+      <AdminFinanceSecurityDepositsCollectModal isOpen={collectOpen} defaultBranchId={selectedBranchId} branches={branches} onClose={() => setCollectOpen(false)} onSuccess={() => void refetch()} />
     </div>
   );
 }

@@ -31,7 +31,7 @@ export function printLockersMatrixRoster(
   pricingPolicy: LockerPricingPolicy,
 ) {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'noopener,noreferrer,width=950,height=750');
+  const printWindow = window.open('', '_blank', 'width=950,height=750');
   if (!printWindow) {
     window.print();
     return;

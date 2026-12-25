@@ -147,6 +147,10 @@ export class AdminFinancePaymentsService {
     if (!isValidPaymentCalendarDate(dto.paymentDate)) {
       throw new AdminFinancePaymentsValidationException('paymentDate must be a valid YYYY-MM-DD calendar date', { paymentDate: ['Invalid calendar date'] }, [{ field: 'paymentDate', message: 'Invalid calendar date' }]);
     }
+    const maxAllowedDate = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    if (dto.paymentDate > maxAllowedDate) {
+      throw new AdminFinancePaymentsValidationException('paymentDate cannot be in the future', { paymentDate: ['Future payment date is not allowed'] }, [{ field: 'paymentDate', message: 'Future payment date is not allowed' }]);
+    }
 
     const ds = this.assertDb();
     const requestId = randomUUID();
@@ -154,6 +158,11 @@ export class AdminFinancePaymentsService {
       return await ds.transaction(async (manager) => {
         const memberOk = await this.repository.memberExists(manager, validLibraryId, dto.branchId.toLowerCase(), dto.memberId.toLowerCase());
         if (!memberOk) throw new AdminFinancePaymentsNotFoundException('Member not found for this branch');
+        const actorRows = (await manager.query(
+          `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), ''), 'Administrator') AS display_name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+          [verifiedActor.actorId],
+        )) as Array<{ display_name?: string }>;
+        const receivedByName = String(actorRows[0]?.display_name ?? '').trim() || 'Administrator';
         const created = await this.repository.createPayment(manager, {
           libraryId: validLibraryId,
           branchId: dto.branchId.toLowerCase(),
@@ -165,7 +174,7 @@ export class AdminFinancePaymentsService {
           currency: dto.currency ?? ADMIN_FINANCE_PAYMENTS_DEFAULT_CURRENCY,
           mode: dto.mode,
           txnId: dto.txnId?.trim() || null,
-          receivedBy: verifiedActor.actorId,
+          receivedBy: receivedByName,
           remark: dto.remark?.trim() || null,
         });
         await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_FINANCE_PAYMENTS_EVENTS.CREATED, resourceId: created.id, requestId, oldValue: null, newValue: toAuditSummary(created) });
@@ -208,7 +217,7 @@ export class AdminFinancePaymentsService {
       return await ds.transaction(async (manager) => {
         const updated = await this.repository.reversePayment(manager, validLibraryId, validId, validBranchId);
         if (!updated) throw new AdminFinancePaymentsNotFoundException('Payment not found');
-        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_FINANCE_PAYMENTS_EVENTS.REVERSED, resourceId: updated.id, requestId, oldValue: null, newValue: toAuditSummary(updated) });
+        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_FINANCE_PAYMENTS_EVENTS.REVERSED, resourceId: updated.id, requestId, oldValue: { status: 'PAID', amountMinor: updated.amountMinor, lateFeeMinor: updated.lateFeeMinor }, newValue: toAuditSummary(updated) });
         return { success: true, message: ADMIN_FINANCE_PAYMENTS_MESSAGES.REVERSED, data: updated, requestId, statusCode: HttpStatus.OK };
       });
     } catch (err) {

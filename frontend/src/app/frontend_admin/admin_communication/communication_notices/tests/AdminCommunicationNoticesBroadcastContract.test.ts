@@ -3,9 +3,10 @@ import {
   createAdminCommunicationNotice,
   deleteAdminCommunicationNotice,
   fetchAdminCommunicationNotices,
+  markAdminNoticeRead,
   updateAdminCommunicationNotice,
 } from '@/app/frontend_admin/admin_communication/communication_notices/api/admin_communication_notices_api';
-import { AdminCommunicationNoticeSchema } from '@/app/frontend_admin/admin_communication/communication_notices/schemas/AdminCommunicationNoticesSchema';
+import { AdminCommunicationNoticeApiSchema, AdminCommunicationNoticeSchema } from '@/app/frontend_admin/admin_communication/communication_notices/schemas/AdminCommunicationNoticesSchema';
 import { mapApiNoticesToUi, normalizeNoticePriority } from '@/app/frontend_admin/admin_communication/communication_notices/utils/AdminCommunicationNoticesDateUtils';
 import { apiFetch } from '@/app/frontend_admin/lib/api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -93,6 +94,29 @@ describe('Admin Communication Notices Broadcast Contract', () => {
     expect(mapped[1]?.priority).toBe('URGENT');
     expect(mapped[1]?.isEmergency).toBe(false);
     expect(mapped[1]?.status).toBe('Expired');
+    expect(mapped[0]?.postedBy).toBe('—');
+  });
+
+  it('AD-U31-B03 & B15: preserves nullable branchId, ALL_BRANCHES audienceScope, and BE createdByName', () => {
+    const mapped = mapApiNoticesToUi([
+      {
+        id: 'n-net',
+        branchId: null,
+        audienceScope: 'ALL_BRANCHES',
+        branchName: 'All Branches',
+        createdByName: 'Satyam Gupta',
+        title: 'Holiday Notice',
+        message: 'All branches closed',
+        priority: 'STANDARD',
+        channels: ['WHATSAPP'],
+        createdAt: '2026-12-01T10:00:00.000Z',
+        validTill: '2099-12-31',
+      },
+    ]);
+    expect(mapped[0]?.branchId).toBeNull();
+    expect(mapped[0]?.audienceScope).toBe('ALL_BRANCHES');
+    expect(mapped[0]?.targetBranch).toBe('All Branches');
+    expect(mapped[0]?.postedBy).toBe('Satyam Gupta');
   });
 
   it('forwards branchId, search, limit and idempotency keys across notices API endpoints', async () => {
@@ -119,7 +143,7 @@ describe('Admin Communication Notices Broadcast Contract', () => {
     const list = await fetchAdminCommunicationNotices({ branchId: 'br-1', search: 'rain', priority: 'EMERGENCY', limit: 100 });
     expect(list).toHaveLength(1);
     expect(apiFetchMock).toHaveBeenCalledWith(
-      '/api/v1/admin/communication/notices?branchId=br-1&priority=EMERGENCY&search=rain&limit=100',
+      '/api/v1/admin/communication/notices?branchId=br-1&priority=EMERGENCY&search=rain&page=1&limit=100',
     );
 
     apiFetchMock.mockResolvedValue({ success: true, data: { id: 'n-1', recipientCount: 10 } });
@@ -154,5 +178,52 @@ describe('Admin Communication Notices Broadcast Contract', () => {
       '/api/v1/admin/communication/notices/n-1',
       expect.objectContaining({ method: 'DELETE', idempotencyKey: 'idem-notices-test-key' }),
     );
+
+    await markAdminNoticeRead('n/1');
+    expect(apiFetchMock).toHaveBeenLastCalledWith(
+      '/api/v1/admin/communication/notices/n%2F1/read',
+      expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-notices-test-key' }),
+    );
+  });
+
+  it('AD-U31-B25: handles optional isPinned, status, and readCount backward-compatibly', () => {
+    const parsedWithMeta = AdminCommunicationNoticeApiSchema.safeParse({
+      id: 'n-pin-1',
+      title: 'Pinned Notice',
+      message: 'Read this carefully',
+      isPinned: true,
+      status: 'PUBLISHED',
+      readCount: 14,
+      createdAt: '2026-12-01T10:00:00.000Z',
+      validTill: '2099-12-31',
+    });
+    expect(parsedWithMeta.success).toBe(true);
+
+    const mapped = mapApiNoticesToUi([
+      {
+        id: 'n-pin-1',
+        title: 'Pinned Notice',
+        message: 'Read this carefully',
+        isPinned: true,
+        status: 'PUBLISHED',
+        readCount: 14,
+        createdAt: '2026-12-01T10:00:00.000Z',
+        validTill: '2099-12-31',
+      },
+      {
+        id: 'n-legacy-1',
+        title: 'Legacy Notice',
+        message: 'No metadata fields',
+        createdAt: '2026-12-01T10:00:00.000Z',
+        validTill: '2099-12-31',
+      },
+    ]);
+
+    expect(mapped[0]?.isPinned).toBe(true);
+    expect(mapped[0]?.lifecycleStatus).toBe('PUBLISHED');
+    expect(mapped[0]?.readCount).toBe(14);
+    expect(mapped[1]?.isPinned).toBeUndefined();
+    expect(mapped[1]?.lifecycleStatus).toBeUndefined();
+    expect(mapped[1]?.readCount).toBeUndefined();
   });
 });

@@ -48,6 +48,13 @@ export function resolveAdminSeatsManagementErrorMessage(
     if (error.errorCode === 'NETWORK_ERROR') {
       return dict.network;
     }
+    if (Array.isArray(error.validationErrors) && error.validationErrors.length > 0) {
+      const firstErr = error.validationErrors[0];
+      const fieldMsg = typeof firstErr?.message === 'string' ? firstErr.message.trim() : '';
+      if (fieldMsg.length > 0 && fieldMsg.length <= 180 && !UNSAFE_MESSAGE_PATTERN.test(fieldMsg)) {
+        return firstErr.field ? `${firstErr.field}: ${fieldMsg}` : fieldMsg;
+      }
+    }
     const candidate = error.message.trim();
     if (
       candidate.length > 0 &&

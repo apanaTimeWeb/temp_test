@@ -66,7 +66,7 @@ export function mapAdminPayrollRowToDomain(row: AdminStaffPayrollSqlRow): AdminS
     disbursedAt: row.disbursed_at
       ? row.disbursed_at instanceof Date ? row.disbursed_at.toISOString() : String(row.disbursed_at)
       : null,
-    revision: Number(row.revision ?? 1),
+    revision: Number(row.revision ?? 0),
     createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
     updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
   };

@@ -6,8 +6,14 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 
 import { MANAGER_WHATSAPP_TEMPLATES_EVENTS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-constants/manager-communication-whatsapp-templates.constants.js';
-import { ManagerCommunicationWhatsappTemplatesNotFoundException } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.js';
-import { ManagerCommunicationWhatsappTemplatesMapper } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-mappers/manager-communication-whatsapp-templates.mapper.js';
+import {
+  ManagerCommunicationWhatsappTemplatesConflictException,
+  ManagerCommunicationWhatsappTemplatesNotFoundException,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.js';
+import {
+  ManagerCommunicationWhatsappTemplatesMapper,
+  renderWhatsappTemplatePreview,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-mappers/manager-communication-whatsapp-templates.mapper.js';
 import {
   maskPhoneForAudit,
   recordTemplateAuditAndOutbox,
@@ -48,6 +54,9 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
     if (!current) {
       throw new ManagerCommunicationWhatsappTemplatesNotFoundException('WhatsApp template not found');
     }
+    if (input.expectedRevision !== undefined && Number(current.revision) !== input.expectedRevision) {
+      throw new ManagerCommunicationWhatsappTemplatesConflictException('Template was modified by another user; refresh and try again');
+    }
 
     const updatedRaw = await manager.query(
       `UPDATE public.admin_whatsapp_templates
@@ -56,23 +65,23 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
               dispatch_mode = COALESCE($5::public.admin_whatsapp_templates_dispatch_mode_enum, dispatch_mode),
               revision = revision + 1,
               updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($6::int IS NULL OR revision = $6::int) AND deleted_at IS NULL
         RETURNING ${WHATSAPP_TEMPLATE_SELECT_COLUMNS}`,
-      [libraryId, id, input.body, input.title ?? null, input.dispatchMode ?? null],
+      [libraryId, id, input.body, input.title ?? null, input.dispatchMode ?? null, input.expectedRevision ?? null],
     );
     const row = unwrapReturningRows<ManagerWhatsappTemplateRow>(updatedRaw)[0];
     if (!row) {
-      throw new ManagerCommunicationWhatsappTemplatesNotFoundException('WhatsApp template not found');
+      throw new ManagerCommunicationWhatsappTemplatesConflictException('Template revision conflict; refresh and try again');
     }
     const domain = ManagerCommunicationWhatsappTemplatesMapper.toDomain(row);
 
     await recordTemplateAuditAndOutbox(manager, {
       actor,
       libraryId,
-      resourceType: 'admin_whatsapp_templates',
+      resourceType: 'admin_whatsapp_template',
       resourceId: domain.id,
       aggregateId: domain.id,
-      operation: 'WHATSAPP_TEMPLATE_UPDATED',
+      operation: MANAGER_WHATSAPP_TEMPLATES_EVENTS.UPDATED,
       eventType: MANAGER_WHATSAPP_TEMPLATES_EVENTS.UPDATED,
       detail: `Updated WhatsApp template ${domain.templateKey}`,
       oldValue: { title: current.title, dispatchMode: current.dispatchMode, revision: current.revision },
@@ -109,9 +118,13 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
 
     const rendered =
       input.renderedMessage ||
-      tpl.body
-        .replaceAll(/\{\{student_name\}\}/gi, 'Test Student')
-        .replaceAll(/\{\{amount\}\}/gi, 'INR 1,200');
+      renderWhatsappTemplatePreview(tpl.body, {
+        studentName: 'Test Student',
+        amount: 'INR 1,200',
+        dueDate: '2026-01-31',
+        planName: 'Sample Plan',
+        libraryName: 'Sample Library',
+      });
     const logId = randomUUID();
     const dispatchMode = (tpl.dispatchMode || 'MANUAL_FREE_WEB').slice(0, 32);
 

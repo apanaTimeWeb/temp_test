@@ -40,8 +40,8 @@ Non-test, non-migration TypeScript source files: **13** (Rule 0I target `5–20`
 ## 3. Controller & Endpoint Inventory
 | Controller | Method | Path | Guards / Roles | Idempotency |
 |---|---|---|---|---|
-| `AdminDashboardOverviewQueryController.getOverview` | GET | `/api/v1/admin/dashboard/overview` | `JwtAuthGuard, RolesGuard` / `ADMIN, LIBRARY_OWNER` | Read-only |
-| `AdminDashboardOverviewQueryController.getBranchSummary` | GET | `/api/v1/admin/dashboard/overview/branch-summary` | `JwtAuthGuard, RolesGuard` / `ADMIN, LIBRARY_OWNER` | Read-only |
+| `AdminDashboardOverviewQueryController.getOverview` | GET | `/api/v1/admin/dashboard/overview` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` / `ADMIN, LIBRARY_OWNER` | Read-only |
+| `AdminDashboardOverviewQueryController.getBranchSummary` | GET | `/api/v1/admin/dashboard/overview/branch-summary` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` / `ADMIN, LIBRARY_OWNER` | Read-only |
 
 ## 4. Frozen API Contract
 See `dashboard-overview-backend-contract.md` for full query parameters, responses, RAG projection, and error mappings.
@@ -49,16 +49,16 @@ See `dashboard-overview-backend-contract.md` for full query parameters, response
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
 Read-only parity checked against `frontend/src/app/frontend_admin/admin_dashboard/dashboard_overview/`:
 - `url_config.ts` & `api.ts`: exact match on both routes (`GET /api/v1/admin/dashboard/overview`, `GET /api/v1/admin/dashboard/overview/branch-summary`).
-- `schemas.ts`: all overview fields (`activeMembers`, `totalMembers`, `expiringMembers`, `occupiedSeats`, `totalSeats`, `totalLockers`, `occupiedLockers`, `monthlyRevenueMinor`, `monthlyExpenseMinor`, `pendingDuesMinor`, `openComplaints`, `openEnquiries`, `unreadNotifications`, `currency`) and all branch-summary fields (`branchId`, `branchName`, `city`, `managerName`, `activeMembers`, `occupiedSeats`, `totalSeats`, `revenueMinor`, `expensesMinor`, `renewalRate`, `openComplaints`, `currency`) match 1:1.
+- `schemas.ts`: all overview fields (`operatingBranches`, `activeMembers`, `totalMembers`, `expiringMembers`, `occupiedSeats`, `totalSeats`, `totalLockers`, `occupiedLockers`, `monthlyRevenueMinor`, `monthlyExpenseMinor`, `pendingDuesMinor`, `openComplaints`, `openEnquiries`, `unreadNotifications`, `currency`) and all branch-summary fields (`branchId`, `branchName`, `city`, `managerName`, `activeMembers`, `occupiedSeats`, `totalSeats`, `revenueMinor`, `expensesMinor`, `renewalRate`, `openComplaints`, `currency`) match 1:1.
 
 ## 6. Query & Mutation Flow / Key Sequences
 - Both routes resolve authoritative `libraryId` + `authorizedBranchId` via `@AdminTenantId()` / `resolveAuthorizedBranchId(tenantContext, query.branchId)`.
-- Service validates UUIDs, strict `range` allowlist, real `YYYY-MM-DD` calendar dates, and `startDate <= endDate`.
+- Service validates UUIDs, strict `range` allowlist, real `YYYY-MM-DD` calendar dates, and both inclusive endpoints for custom ranges with `startDate <= endDate`.
 - Repository computes `bounds.today` inside `TENANT_TODAY_CTE` using `public.libraries.timezone` (bound `$2::text` fallback `ADMIN_DASHBOARD_DEFAULT_TIMEZONE`) and currency fallback (bound `$3::text` `ADMIN_DASHBOARD_DEFAULT_CURRENCY`), applying index-friendly date ranges with reused bind params. Zero raw `'INR'` / `'Asia/Kolkata'` SQL literals remain.
 - Typed mappers convert PostgreSQL `int8` minor-unit sums to exact strings and counts to finite integers.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
+- Controller guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
 - Tenant predicate `library_id = $1::uuid AND deleted_at IS NULL` is applied in every subquery; optional `branch_id` is authorized via `resolveAuthorizedBranchId`.
 
 ## 8. Data and State Architecture

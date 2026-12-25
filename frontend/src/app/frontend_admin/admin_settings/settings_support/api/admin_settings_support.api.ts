@@ -14,6 +14,8 @@ export interface AdminSupportTicketDto {
   status: string;
   repliesCount: number;
   superadminTicketId: string | null;
+  messages?: unknown[];
+  resolutionNotes?: string | null;
   attachmentName?: string | null;
   attachmentMime?: string | null;
   attachmentSizeBytes?: number | null;
@@ -61,6 +63,18 @@ export async function createAdminSupportTicket(
     method: 'POST',
     idempotencyKey,
     body: JSON.stringify(body),
+  });
+}
+
+export async function replyToAdminSupportTicket(
+  ticketId: string,
+  message: string,
+  idempotencyKey: string,
+): Promise<ApiResponse<AdminSupportTicketDto>> {
+  return apiFetch<ApiResponse<AdminSupportTicketDto>>(ADMIN_SETTINGS_SUPPORT_API.REPLY(ticketId), {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify({ message }),
   });
 }
 

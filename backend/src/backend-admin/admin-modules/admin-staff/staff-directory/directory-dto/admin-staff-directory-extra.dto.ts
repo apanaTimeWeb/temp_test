@@ -7,12 +7,14 @@ import { Type } from 'class-transformer';
 import {
   IsBoolean,
   IsIn,
+  IsInt,
   IsObject,
   IsOptional,
   IsString,
   IsUUID,
   Matches,
   MaxLength,
+  Min,
   MinLength,
   ValidateNested,
 } from 'class-validator';
@@ -65,6 +67,10 @@ export class AdminStaffDirectoryUpdateDto {
   @ValidateNested()
   @Type(() => AdminStaffBankDetailsDto)
   bankDetails?: AdminStaffBankDetailsDto;
+
+  @ApiPropertyOptional({ minimum: 0, description: 'Expected current revision for optimistic locking (409 on mismatch)' })
+  @IsOptional() @IsInt() @Min(0)
+  expectedRevision?: number;
 }
 
 export class AdminStaffDirectoryListQueryDto extends PaginationQueryDto {

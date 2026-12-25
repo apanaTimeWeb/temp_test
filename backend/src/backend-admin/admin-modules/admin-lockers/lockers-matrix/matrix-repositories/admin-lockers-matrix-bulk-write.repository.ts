@@ -31,13 +31,14 @@ export class AdminLockersMatrixBulkWriteRepository {
     if (quotaPolicy) {
       await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`lib_quota:${libraryId.toLowerCase()}:LOCKERS`]);
     }
+    const upperCodes = codes.map((c) => c.toUpperCase());
     const existingRows = (await manager.query(
       `SELECT locker_code
          FROM public.admin_lockers
         WHERE library_id = $1::uuid
           AND branch_id = $2::uuid
-          AND locker_code = ANY($3::text[])`,
-      [libraryId, branchId, [...codes]],
+          AND UPPER(locker_code) = ANY($3::text[])`,
+      [libraryId, branchId, upperCodes],
     )) as Array<{ locker_code: string }>;
 
     const existingSet = new Set(existingRows.map((r) => String(r.locker_code).toUpperCase()));

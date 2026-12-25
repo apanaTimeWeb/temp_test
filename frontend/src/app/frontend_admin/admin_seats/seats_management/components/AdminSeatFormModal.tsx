@@ -3,7 +3,7 @@
 import { ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS } from '@/app/frontend_admin/admin_seats/seats_management/constants/AdminSeatsManagementConstants';
 import type { Seat, SeatStatus } from '@/app/frontend_admin/admin_seats/seats_management/types/AdminSeatsManagementComponentTypes';
 import { X } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 interface BranchOption {
   readonly id: string;
@@ -43,9 +43,16 @@ export function AdminSeatFormModal({
   const [status, setStatus] = useState<SeatStatus>('Working');
   const [maintenanceNote, setMaintenanceNote] = useState('');
   const [validationError, setValidationError] = useState('');
+  const initKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      initKeyRef.current = null;
+      return;
+    }
+    const key = editingSeat ? `edit:${editingSeat.id}` : 'create';
+    if (initKeyRef.current === key) return;
+    initKeyRef.current = key;
     setValidationError('');
     if (editingSeat) {
       setBranchId(editingSeat.branchId ?? defaultBranchId);
@@ -61,6 +68,20 @@ export function AdminSeatFormModal({
       setMaintenanceNote('');
     }
   }, [open, editingSeat, defaultBranchId, branches]);
+
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSubmitting) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, isSubmitting, onClose]);
 
   if (!open) return null;
 
@@ -90,10 +111,11 @@ export function AdminSeatFormModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-seat-form-title"
+      onClick={(e) => { if (e.target === e.currentTarget && !isSubmitting) onClose(); }}
       className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop p-4 backdrop-blur-sm"
       data-testid="admin-seat-form-modal"
     >
-      <div className="w-full max-w-md rounded-2xl border border-border bg-overlay p-6 shadow-dialog">
+      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-overlay p-6 shadow-dialog">
         <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
           <h2 id="admin-seat-form-title" className="text-lg font-bold text-text-primary">
             {editingSeat ? t('editSeatTitle') : t('addSeatTitle')}

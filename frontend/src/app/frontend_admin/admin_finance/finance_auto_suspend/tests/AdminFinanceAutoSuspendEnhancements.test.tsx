@@ -83,10 +83,19 @@ describe('admin_finance_auto_suspend enhancements & security regressions', () =>
     expect(formatLocalAutoSuspendExportDate(new Date(2026, 11, 20, 0, 15, 0))).toBe('2026-12-20');
   });
 
-  it('keeps EN and HI locale parity for new auto-suspend error keys', () => {
-    expect(en.ADMIN_FINANCE_AUTO_SUSPEND.ERROR_NETWORK).toBeTruthy();
-    expect(hi.ADMIN_FINANCE_AUTO_SUSPEND.ERROR_NETWORK).toBeTruthy();
-    expect(en.ADMIN_FINANCE_AUTO_SUSPEND.ERROR_TIMEOUT).toBeTruthy();
-    expect(hi.ADMIN_FINANCE_AUTO_SUSPEND.ERROR_TIMEOUT).toBeTruthy();
+  it('keeps EN and HI locale parity for new auto-suspend error & post-restore seat prompt keys', () => {
+    const requiredKeys = [
+      'ERROR_NETWORK',
+      'ERROR_TIMEOUT',
+      'POST_RESTORE_SEAT_PROMPT_TITLE',
+      'POST_RESTORE_SEAT_PROMPT_DESC',
+      'POST_RESTORE_SEAT_CTA',
+      'DISMISS_BANNER',
+    ] as const;
+    for (const key of requiredKeys) {
+      expect(en.ADMIN_FINANCE_AUTO_SUSPEND[key]).toBeTruthy();
+      expect(hi.ADMIN_FINANCE_AUTO_SUSPEND[key]).toBeTruthy();
+    }
+    expect(urlConfig.ADMIN_FINANCE_AUTO_SUSPEND_ROUTES.SEATS_MATRIX).toBe('/admin/admin_seats/seats_matrix');
   });
 });

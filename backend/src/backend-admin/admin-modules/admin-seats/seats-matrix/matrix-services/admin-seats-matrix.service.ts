@@ -83,7 +83,8 @@ export class AdminSeatsMatrixService {
     if (err instanceof HttpException) throw err;
     const rec = (err && typeof err === 'object' ? err : {}) as { code?: unknown; driverError?: { code?: unknown } };
     const code = typeof rec.code === 'string' ? rec.code : typeof rec.driverError?.code === 'string' ? rec.driverError.code : '';
-    if (code === '23505') throw new AdminSeatsMatrixConflictException('Seat code already exists in this branch');
+    if (code === '23505') throw new AdminSeatsMatrixConflictException('Unique constraint conflict (seat code, member code, or locker already in use)');
+    if (code === '22001') throw new AdminSeatsMatrixValidationException('One or more field values exceed maximum allowed length');
     if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminSeatsMatrixValidationException('Invalid seat matrix data reference or constraint');
     throw new AdminSeatsMatrixQueryFailedException();
   }
@@ -130,8 +131,8 @@ export class AdminSeatsMatrixService {
       return await ds.transaction(async (manager) => {
         const existing = await this.repository.findForUpdate(manager, validLibraryId, validSeatId, validBranchId);
         if (!existing) throw new AdminSeatsMatrixNotFoundException('Seat not found');
-        if (dto.status === 'FREE' && (await this.repository.hasActiveMember(manager, validLibraryId, validSeatId))) {
-          throw new AdminSeatsMatrixConflictException('Seat has an active member assigned; unassign member before marking FREE');
+        if ((dto.status === 'FREE' || dto.status === 'MAINTENANCE' || dto.status === 'BROKEN') && (await this.repository.hasActiveMember(manager, validLibraryId, validSeatId))) {
+          throw new AdminSeatsMatrixConflictException(`Seat has an active member assigned; vacate seat before marking ${dto.status}`);
         }
         if (!(await this.repository.updateSeatStatus(manager, validLibraryId, validSeatId, dto.status, validBranchId))) throw new AdminSeatsMatrixNotFoundException('Seat not found');
         await this.emitAuditAndOutbox(manager, {
@@ -166,8 +167,15 @@ export class AdminSeatsMatrixService {
     const { actorId, actorRole } = this.assertActor(actor);
     const dto = this.validateDto(AdminSeatsMatrixAllocateSeatDto, rawInput);
     if (!dto.studentName.trim()) throw new AdminSeatsMatrixValidationException('Valid studentName is required');
-    if (dto.expiryDate !== undefined && !isValidMatrixCalendarDate(dto.expiryDate.trim())) {
-      throw new AdminSeatsMatrixValidationException('Invalid expiryDate; expected YYYY-MM-DD');
+    if (dto.expiryDate !== undefined) {
+      const trimmedExpiry = dto.expiryDate.trim();
+      if (!isValidMatrixCalendarDate(trimmedExpiry)) {
+        throw new AdminSeatsMatrixValidationException('Invalid expiryDate; expected YYYY-MM-DD');
+      }
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (trimmedExpiry < todayIso) {
+        throw new AdminSeatsMatrixValidationException('expiryDate cannot be in the past');
+      }
     }
     const requestId = randomUUID();
     const ds = this.assertDb();

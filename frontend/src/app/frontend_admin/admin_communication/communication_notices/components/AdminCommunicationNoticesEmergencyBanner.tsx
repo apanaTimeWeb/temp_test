@@ -1,11 +1,12 @@
 'use client';
 
-import { AlertTriangle, Send } from 'lucide-react';
+import { AlertTriangle, Loader2, Send } from 'lucide-react';
 
 interface AdminCommunicationNoticesEmergencyBannerProps {
   title: string;
   message: string;
   targetBranch?: string;
+  isMutating?: boolean;
   onRebroadcast: () => void;
 }
 
@@ -13,6 +14,7 @@ export function AdminCommunicationNoticesEmergencyBanner({
   title,
   message,
   targetBranch,
+  isMutating = false,
   onRebroadcast,
 }: AdminCommunicationNoticesEmergencyBannerProps) {
   return (
@@ -34,11 +36,17 @@ export function AdminCommunicationNoticesEmergencyBanner({
       </div>
       <button
         type="button"
+        disabled={isMutating}
+        aria-busy={isMutating}
         onClick={onRebroadcast}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all shadow-sm shrink-0 self-end sm:self-center"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-all shadow-sm shrink-0 self-end sm:self-center"
       >
-        <Send size={14} className="text-danger-text" />
-        <span>Re-Broadcast Blast</span>
+        {isMutating ? (
+          <Loader2 size={14} className="text-danger-text motion-safe:animate-spin" aria-hidden="true" />
+        ) : (
+          <Send size={14} className="text-danger-text" aria-hidden="true" />
+        )}
+        <span>{isMutating ? 'Broadcasting...' : 'Re-Broadcast Blast'}</span>
       </button>
     </div>
   );

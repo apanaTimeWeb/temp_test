@@ -10,6 +10,7 @@ import {
   ADMIN_WA_LOGS_MESSAGES,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-constants/admin-communication-whatsapp-logs.constants.js';
 import {
+  AdminWhatsappLogsConflictException,
   AdminWhatsappLogsNotFoundException,
   AdminWhatsappLogsTransactionFailedException,
   AdminWhatsappLogsUnauthorizedException,
@@ -18,7 +19,9 @@ import {
 import {
   escapeLikePattern,
   isValidCalendarDate,
+  mapAdminWhatsappLogRow,
   maskPhoneForAudit,
+  redactMessageContentPii,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-mappers/admin-communication-whatsapp-logs.mapper.js';
 import { mapAdminCommunicationWhatsappLogsListToRag } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-mappers/admin-communication-whatsapp-logs-rag.mapper.js';
 import { AdminCommunicationWhatsappLogsRepository } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-repositories/admin-communication-whatsapp-logs.repository.js';
@@ -70,6 +73,13 @@ describe('AdminCommunicationWhatsappLogs unit suite', () => {
     assert.equal(maskPhoneForAudit('+919876543210'), '***3210');
     assert.equal(isValidCalendarDate('2026-02-31'), false);
     assert.equal(escapeLikePattern('50%_\\x'), '50\\%\\_\\\\x');
+
+    const rawMsg = 'Hi Amit, contact amit.verma@gmail.com or +91 98765-43210. Your OTP is 123456, code: 4829, PIN-7341. Due on 2026-06-15 10:30.';
+    const scrubbed = redactMessageContentPii(rawMsg);
+    assert.equal(scrubbed, 'Hi Amit, contact a***@gmail.com or ***3210. Your OTP is ****, code: ****, PIN-****. Due on 2026-06-15 10:30.');
+    assert.equal(redactMessageContentPii(scrubbed), scrubbed);
+    assert.equal(redactMessageContentPii(null), null);
+    assert.equal(mapAdminWhatsappLogRow(makeRow({ message_content: 'Call 9876543210 or email bob@lib.in OTP 654321' })).messageContent, 'Call ***3210 or email b***@lib.in OTP ****');
   });
 
   it('fails closed on invalid libraryId/dates, uses tenant-tz dates, escapes wildcards, and sorts deterministically', async () => {
@@ -97,6 +107,21 @@ describe('AdminCommunicationWhatsappLogs unit suite', () => {
     assert.equal(queries[0]?.params[7], '%50\\%\\_98765%');
     assert.ok(queries[1]?.sql.includes("ESCAPE '\\'"));
     assert.ok(queries[1]?.sql.includes('ORDER BY l.created_at DESC, l.id DESC'));
+
+    const testQueries: Array<{ sql: string; params: unknown[] }> = [];
+    const testManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        testQueries.push({ sql, params });
+        if (sql.includes('COUNT(*)')) return [{ total: '1' }];
+        return [makeRow({ message_type: 'TEST_TEMPLATE', dispatch_mode: 'AUTO_API_SINGLE' })];
+      },
+    } as unknown as EntityManager;
+    const testSvc = new AdminCommunicationWhatsappLogsService({ isInitialized: true, manager: testManager } as unknown as DataSource, new AdminCommunicationWhatsappLogsRepository());
+    const testRes = await testSvc.listLogs(LIBRARY_ID, undefined, undefined, 'TEST_TEMPLATE', 1, 10, undefined, 'AUTO_API_SINGLE');
+    assert.equal(testRes.data[0]?.messageType, 'TEST_TEMPLATE');
+    assert.ok(testQueries[0]?.sql.includes("LOWER(COALESCE(l.message_type, '')) = LOWER("));
+    assert.ok(testQueries[0]?.sql.includes("LOWER(COALESCE(l.dispatch_mode, '')) = LOWER("));
+    assert.equal(testQueries[0]?.sql.includes("'manual_free_web'"), false);
   });
 
   it('requires auth actor, masks phone in audit/outbox, locks FOR UPDATE, and handles 404/500 safely', async () => {
@@ -105,13 +130,14 @@ describe('AdminCommunicationWhatsappLogs unit suite', () => {
     const manager = {
       query: async (sql: string, params?: unknown[]) => {
         calls.push({ sql, params });
-        if (sql.includes('INSERT INTO public.admin_whatsapp_logs')) return [makeRow()];
-        if (sql.includes('FOR UPDATE OF l')) return [makeRow()];
+        if (sql.includes('INSERT INTO public.admin_whatsapp_logs')) return [makeRow({ status: 'QUEUED', error_message: null })];
+        if (sql.includes('FOR UPDATE OF l')) return [makeRow({ status: String(params?.[1] === LOG_ID ? nextLockStatus : 'FAILED') })];
         if (sql.includes('UPDATE public.admin_whatsapp_logs')) return [makeRow({ status: 'SENT', error_message: null })];
         if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
         return [];
       },
     } as unknown as EntityManager;
+    let nextLockStatus = 'FAILED';
     const ds = { isInitialized: true, manager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => { txCount += 1; return cb(manager); } } as unknown as DataSource;
     const service = new AdminCommunicationWhatsappLogsService(ds, new AdminCommunicationWhatsappLogsRepository());
 
@@ -122,15 +148,22 @@ describe('AdminCommunicationWhatsappLogs unit suite', () => {
 
     const created = await service.createLog(LIBRARY_ID, { branchId: BRANCH_ID, recipientPhone: '+919876543210', status: 'FAILED', messageType: 'fee_reminder' }, ACTOR);
     assert.equal(created.message, ADMIN_WA_LOGS_MESSAGES.CREATED);
+    assert.equal(created.data.status, 'QUEUED');
     const outboxCreate = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params?.[2] === ADMIN_WA_LOGS_EVENTS.DISPATCHED);
     assert.ok(outboxCreate);
     assert.ok(String(outboxCreate.params?.[4]).includes('***3210'));
     assert.equal(String(outboxCreate.params?.[4]).includes('9876543210'), false);
 
-    const retried = await service.updateStatus(LIBRARY_ID, LOG_ID, { status: 'SENT' }, BRANCH_ID, ACTOR);
-    assert.equal(retried.data.status, 'SENT');
-    assert.equal(retried.data.errorMessage, null);
-    assert.equal(txCount, 2);
+    await assert.rejects(
+      () => service.updateStatus(LIBRARY_ID, LOG_ID, { status: 'SENT' }, BRANCH_ID, ACTOR),
+      AdminWhatsappLogsConflictException,
+    );
+
+    nextLockStatus = 'QUEUED';
+    const updated = await service.updateStatus(LIBRARY_ID, LOG_ID, { status: 'SENT' }, BRANCH_ID, ACTOR);
+    assert.equal(updated.data.status, 'SENT');
+    assert.equal(updated.data.errorMessage, null);
+    assert.equal(txCount, 3);
     assert.ok(calls.some((c) => c.sql.includes('FOR UPDATE OF l')));
     assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs') && c.params?.[4] === ADMIN_WA_LOGS_EVENTS.STATUS_UPDATED));
     assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params?.[2] === ADMIN_WA_LOGS_EVENTS.STATUS_UPDATED));
@@ -145,6 +178,23 @@ describe('AdminCommunicationWhatsappLogs unit suite', () => {
     await assert.rejects(
       () => new AdminCommunicationWhatsappLogsService(failDs, new AdminCommunicationWhatsappLogsRepository()).listLogs(LIBRARY_ID),
       (e: unknown) => e instanceof AdminWhatsappLogsTransactionFailedException && !e.message.includes('raw sql'),
+    );
+
+    const badRefDs = {
+      isInitialized: true,
+      manager: {
+        query: async (sql: string) => (sql.includes('FROM public.branches') ? [{ ok: 1 }] : []),
+      },
+      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(badRefDs.manager),
+    } as unknown as DataSource;
+    const badRefSvc = new AdminCommunicationWhatsappLogsService(badRefDs, new AdminCommunicationWhatsappLogsRepository());
+    await assert.rejects(
+      () => badRefSvc.createLog(LIBRARY_ID, { branchId: BRANCH_ID, memberId: ACTOR_ID, recipientPhone: '+919876543210' }, ACTOR),
+      AdminWhatsappLogsNotFoundException,
+    );
+    await assert.rejects(
+      () => badRefSvc.createLog(LIBRARY_ID, { branchId: BRANCH_ID, templateId: LOG_ID, recipientPhone: '+919876543210' }, ACTOR),
+      AdminWhatsappLogsNotFoundException,
     );
   });
 });

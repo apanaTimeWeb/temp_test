@@ -138,16 +138,33 @@ export class AdminFinanceAutoSuspendService {
     const requestId = randomUUID();
     try {
       return await ds.transaction(async (manager) => {
+        const existingRows = (await manager.query(
+          `SELECT enabled, overdue_grace_days, max_consecutive_absent_days, release_seat_on_suspend, send_whatsapp_warning
+             FROM public.admin_auto_suspend_rules
+            WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+          [validLibraryId, dto.branchId.toLowerCase()],
+        )) as Array<{ enabled?: boolean; overdue_grace_days?: number; max_consecutive_absent_days?: number; release_seat_on_suspend?: boolean; send_whatsapp_warning?: boolean }>;
+        const prev = existingRows[0];
+        if (dto.overdueGraceDays !== undefined && dto.feeOverdueThresholdDays !== undefined && dto.overdueGraceDays !== dto.feeOverdueThresholdDays) {
+          throw new AdminFinanceAutoSuspendValidationException('Conflicting overdueGraceDays and feeOverdueThresholdDays values');
+        }
+        if (dto.maxConsecutiveAbsentDays !== undefined && dto.absenteeThresholdDays !== undefined && dto.maxConsecutiveAbsentDays !== dto.absenteeThresholdDays) {
+          throw new AdminFinanceAutoSuspendValidationException('Conflicting maxConsecutiveAbsentDays and absenteeThresholdDays values');
+        }
+        if (dto.releaseSeatOnSuspend !== undefined && dto.autoReleaseSeat !== undefined && dto.releaseSeatOnSuspend !== dto.autoReleaseSeat) {
+          throw new AdminFinanceAutoSuspendValidationException('Conflicting releaseSeatOnSuspend and autoReleaseSeat values');
+        }
         const saved = await this.repository.upsertRule(manager, {
           libraryId: validLibraryId,
           branchId: dto.branchId.toLowerCase(),
-          enabled: dto.enabled ?? true,
-          overdueGraceDays: dto.overdueGraceDays ?? dto.feeOverdueThresholdDays ?? 7,
-          maxConsecutiveAbsentDays: dto.maxConsecutiveAbsentDays ?? dto.absenteeThresholdDays ?? 14,
-          releaseSeatOnSuspend: dto.releaseSeatOnSuspend ?? dto.autoReleaseSeat ?? false,
+          enabled: dto.enabled ?? prev?.enabled ?? true,
+          overdueGraceDays: dto.overdueGraceDays ?? dto.feeOverdueThresholdDays ?? prev?.overdue_grace_days ?? 7,
+          maxConsecutiveAbsentDays: dto.maxConsecutiveAbsentDays ?? dto.absenteeThresholdDays ?? prev?.max_consecutive_absent_days ?? 14,
+          releaseSeatOnSuspend: dto.releaseSeatOnSuspend ?? dto.autoReleaseSeat ?? prev?.release_seat_on_suspend ?? false,
+          sendWhatsappWarning: dto.sendWhatsappWarning ?? prev?.send_whatsapp_warning ?? false,
         });
         if (!saved) throw new AdminFinanceAutoSuspendNotFoundException('Branch not found for this library');
-        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_FINANCE_AUTO_SUSPEND_EVENTS.RULE_UPDATED, resourceId: saved.id, requestId, oldValue: null, newValue: { branchId: saved.branchId, enabled: saved.enabled, overdueGraceDays: saved.overdueGraceDays, maxConsecutiveAbsentDays: saved.maxConsecutiveAbsentDays, releaseSeatOnSuspend: saved.releaseSeatOnSuspend } });
+        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_FINANCE_AUTO_SUSPEND_EVENTS.RULE_UPDATED, resourceId: saved.id, requestId, oldValue: prev ? { enabled: prev.enabled, overdueGraceDays: prev.overdue_grace_days, maxConsecutiveAbsentDays: prev.max_consecutive_absent_days, releaseSeatOnSuspend: prev.release_seat_on_suspend, sendWhatsappWarning: prev.send_whatsapp_warning } : null, newValue: { branchId: saved.branchId, enabled: saved.enabled, overdueGraceDays: saved.overdueGraceDays, maxConsecutiveAbsentDays: saved.maxConsecutiveAbsentDays, releaseSeatOnSuspend: saved.releaseSeatOnSuspend, sendWhatsappWarning: saved.sendWhatsappWarning } });
         return {
           success: true,
           message: ADMIN_FINANCE_AUTO_SUSPEND_MESSAGES.RULE_UPDATED,
@@ -175,8 +192,21 @@ export class AdminFinanceAutoSuspendService {
       return await ds.transaction(async (manager) => {
         const exists = await this.repository.branchBelongsToLibrary(manager, validLibraryId, validBranchId);
         if (!exists) throw new AdminFinanceAutoSuspendNotFoundException('Branch not found for this library');
+        const ruleRows = await this.repository.listByLibraryId(manager, validLibraryId, validBranchId, 1, 1);
+        const activeRule = ruleRows.items[0];
+        if (!activeRule || !activeRule.enabled) {
+          throw new AdminFinanceAutoSuspendConflictException('Auto-suspend rule is missing or disabled for this branch');
+        }
         const suspendedCount = await this.repository.executeAutoSuspend(manager, validLibraryId, validBranchId);
-        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_FINANCE_AUTO_SUSPEND_EVENTS.EXECUTED, resourceId: validBranchId, requestId, oldValue: null, newValue: { branchId: validBranchId, suspendedCount } });
+        await this.writeAuditAndOutbox(manager, {
+          libraryId: validLibraryId,
+          ...verifiedActor,
+          operation: ADMIN_FINANCE_AUTO_SUSPEND_EVENTS.EXECUTED,
+          resourceId: validBranchId,
+          requestId,
+          oldValue: { ruleEnabled: activeRule.enabled, overdueGraceDays: activeRule.overdueGraceDays, maxConsecutiveAbsentDays: activeRule.maxConsecutiveAbsentDays, releaseSeatOnSuspend: activeRule.releaseSeatOnSuspend },
+          newValue: { branchId: validBranchId, suspendedCount },
+        });
         return { success: true, message: ADMIN_FINANCE_AUTO_SUSPEND_MESSAGES.EXECUTED, data: { suspendedCount }, requestId, statusCode: HttpStatus.OK };
       });
     } catch (err) {

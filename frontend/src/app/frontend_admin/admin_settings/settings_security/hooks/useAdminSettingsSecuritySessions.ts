@@ -46,7 +46,10 @@ export function useAdminSecuritySessions() {
     },
     onSuccess: async (sessionId) => {
       delete revokeSingleKeysRef.current[sessionId];
-      await queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.sessionsRoot() });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.sessionsRoot() }),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'settings', 'profile'] }),
+      ]);
     },
   });
 
@@ -58,7 +61,10 @@ export function useAdminSecuritySessions() {
     },
     onSuccess: async () => {
       revokeAllKeyRef.current = null;
-      await queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.sessionsRoot() });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_SECURITY_QUERY_KEYS.sessionsRoot() }),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'settings', 'profile'] }),
+      ]);
     },
   });
 

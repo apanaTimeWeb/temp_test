@@ -29,19 +29,20 @@ export async function upsertAutoSuspendRuleRow(
   const rows = extractReturningRows(
     await manager.query(
       `INSERT INTO public.admin_auto_suspend_rules
-        (id, library_id, branch_id, enabled, overdue_grace_days, max_consecutive_absent_days, release_seat_on_suspend, revision)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, 0)
+        (id, library_id, branch_id, enabled, overdue_grace_days, max_consecutive_absent_days, release_seat_on_suspend, send_whatsapp_warning, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, 0)
        ON CONFLICT (library_id, branch_id) WHERE deleted_at IS NULL
        DO UPDATE SET
          enabled = EXCLUDED.enabled,
          overdue_grace_days = EXCLUDED.overdue_grace_days,
          max_consecutive_absent_days = EXCLUDED.max_consecutive_absent_days,
          release_seat_on_suspend = EXCLUDED.release_seat_on_suspend,
+         send_whatsapp_warning = EXCLUDED.send_whatsapp_warning,
          revision = public.admin_auto_suspend_rules.revision + 1,
          updated_at = CURRENT_TIMESTAMP
        RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, enabled,
-                 overdue_grace_days, max_consecutive_absent_days, release_seat_on_suspend, updated_at`,
-      [randomUUID(), input.libraryId, input.branchId, input.enabled, input.overdueGraceDays, input.maxConsecutiveAbsentDays, input.releaseSeatOnSuspend],
+                 overdue_grace_days, max_consecutive_absent_days, release_seat_on_suspend, send_whatsapp_warning, updated_at`,
+      [randomUUID(), input.libraryId, input.branchId, input.enabled, input.overdueGraceDays, input.maxConsecutiveAbsentDays, input.releaseSeatOnSuspend, Boolean(input.sendWhatsappWarning)],
     ),
   ) as AutoSuspendRuleSqlRow[];
   if (!rows[0]) throw new AdminFinanceAutoSuspendTransactionFailedException();
@@ -75,12 +76,20 @@ export async function executeAutoSuspendUpdates(
               (m.due_fee_minor > 0 AND m.expiry_date < bounds.today - $3::int)
               OR m.consecutive_absent_days >= $4::int
             )
+            AND NOT EXISTS (
+              SELECT 1 FROM public.manager_payment_promises pp
+               WHERE pp.library_id = m.library_id AND pp.member_id = m.id
+                 AND pp.status::text = 'PENDING' AND pp.expected_date >= bounds.today
+                 AND pp.deleted_at IS NULL
+            )
           ORDER BY m.id ASC
           FOR UPDATE OF m
        ),
        upd AS (
          UPDATE public.admin_members m
             SET status = 'SUSPENDED'::public.admin_members_status_enum,
+                status_changed_at = clock_timestamp(),
+                suspended_since = NOW(),
                 seat_id = CASE WHEN $5::boolean THEN NULL ELSE m.seat_id END,
                 revision = m.revision + 1,
                 updated_at = CURRENT_TIMESTAMP
@@ -93,30 +102,35 @@ export async function executeAutoSuspendUpdates(
     ),
   ) as Array<{ id: string; released_seat_id?: string | null }>;
 
-  if (rule.releaseSeatOnSuspend) {
-    const releasedSeatIds = Array.from(
-      new Set(updated.map((r) => r.released_seat_id).filter((id): id is string => typeof id === 'string' && id.length > 0)),
+  const suspendedIds = updated.map((r) => r.id);
+  if (suspendedIds.length > 0) {
+    await manager.query(
+      `UPDATE public.manager_member_subscriptions
+          SET status = 'SUSPENDED'::public.manager_member_subscriptions_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = ANY($3::uuid[])
+          AND status::text = 'ACTIVE' AND deleted_at IS NULL`,
+      [libraryId, branchId, suspendedIds],
     );
+  }
+  if (rule.releaseSeatOnSuspend) {
+    const releasedSeatIds = Array.from(new Set(updated.map((r) => r.released_seat_id).filter((id): id is string => typeof id === 'string' && id.length > 0)));
     if (releasedSeatIds.length > 0) {
       await manager.query(
-        `UPDATE public.admin_seats s
-            SET status = 'FREE'::public.admin_seats_status_enum,
-                revision = s.revision + 1,
-                updated_at = CURRENT_TIMESTAMP
-          WHERE s.library_id = $1::uuid AND s.branch_id = $2::uuid
-            AND s.id = ANY($3::uuid[]) AND s.deleted_at IS NULL
+        `UPDATE public.admin_seats s SET status = 'FREE'::public.admin_seats_status_enum, revision = s.revision + 1, updated_at = CURRENT_TIMESTAMP
+          WHERE s.library_id = $1::uuid AND s.branch_id = $2::uuid AND s.id = ANY($3::uuid[]) AND s.deleted_at IS NULL
             AND s.status::text IN ('OCCUPIED', 'EXPIRING')
-            AND NOT EXISTS (
-              SELECT 1 FROM public.admin_members om
-               WHERE om.library_id = $1::uuid AND om.seat_id = s.id
-                 AND om.status::text = 'ACTIVE' AND om.deleted_at IS NULL
-            )`,
+            AND NOT EXISTS (SELECT 1 FROM public.admin_members om WHERE om.library_id = $1::uuid AND om.branch_id = $2::uuid AND om.seat_id = s.id AND om.status::text = 'ACTIVE' AND om.deleted_at IS NULL)`,
         [libraryId, branchId, releasedSeatIds],
+      );
+      await manager.query(
+        `UPDATE public.manager_seat_allocation_history SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum,
+                occupied_till = COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), $4::text))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), (NOW() AT TIME ZONE $4::text)::date), updated_at = CURRENT_TIMESTAMP
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = ANY($3::uuid[]) AND status::text = 'ACTIVE' AND deleted_at IS NULL`,
+        [libraryId, branchId, suspendedIds, ADMIN_FINANCE_AUTO_SUSPEND_DEFAULT_TIMEZONE],
       );
     }
   }
-
-  return updated.map((r) => r.id);
+  return suspendedIds;
 }
 
 export async function restoreSuspendedMemberRow(
@@ -129,6 +143,8 @@ export async function restoreSuspendedMemberRow(
     await manager.query(
       `UPDATE public.admin_members
           SET status = 'ACTIVE'::public.admin_members_status_enum,
+              status_changed_at = clock_timestamp(),
+              suspended_since = NULL,
               consecutive_absent_days = 0,
               revision = revision + 1,
               updated_at = CURRENT_TIMESTAMP
@@ -139,7 +155,15 @@ export async function restoreSuspendedMemberRow(
       [libraryId, memberId, branchId ?? null],
     ),
   ) as Array<{ id: string; status: string }>;
-  return rows[0] ?? null;
+  const restored = rows[0] ?? null;
+  if (restored) {
+    await manager.query(
+      `UPDATE public.manager_member_subscriptions SET status = 'ACTIVE'::public.manager_member_subscriptions_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND member_id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND status::text = 'SUSPENDED' AND deleted_at IS NULL`,
+      [libraryId, memberId, branchId ?? null],
+    );
+  }
+  return restored;
 }
 
 export async function insertAutoSuspendAuditLog(manager: EntityManager, input: AutoSuspendAuditLogInput): Promise<void> {

@@ -6,40 +6,50 @@ import AdminShiftsGapOverstayAuditTable from '@/app/frontend_admin/admin_shifts/
 import { useAdminShiftsGapData } from '@/app/frontend_admin/admin_shifts/shifts_gap/hooks/useAdminShiftsGapData';
 import { formatAdminShiftsGapCurrency } from '@/app/frontend_admin/admin_shifts/shifts_gap/utils/formatAdminShiftsGapCurrency';
 import { resolveAdminShiftsGapErrorMessage } from '@/app/frontend_admin/admin_shifts/shifts_gap/utils/resolveAdminShiftsGapErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AlertCircle, CheckCircle2, Clock, Filter, TrendingUp } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 function fmtH(h: number) {
-  const suffix = h >= 12 ? 'PM' : 'AM';
-  const display = h > 12 ? h - 12 : h === 0 ? 12 : h;
-  return `${display}:00 ${suffix}`;
+  const wholeH = Math.floor(h) % 24;
+  const mins = Math.round((h - Math.floor(h)) * 60);
+  const suffix = wholeH >= 12 ? 'PM' : 'AM';
+  const display = wholeH > 12 ? wholeH - 12 : wholeH === 0 ? 12 : wholeH;
+  return `${display}:${String(mins).padStart(2, '0')} ${suffix}`;
+}
+
+function formatShiftHeading(name: string, t: (k: string, v?: Record<string, string>) => string): string {
+  return /\bshift\b/i.test(name) ? name : t('shiftNameWithShift', { name });
 }
 
 export function AdminShiftsShiftGapPage() {
-  const t = useTranslations('ADMIN_SHIFTS');
+  const t = useTranslations('ADMIN_SHIFTS_GAP');
   const locale = useLocale();
   const { selectedBranchId } = useAdminBranch();
   const { gaps: sourceGaps, auditRecords, isLoading, isError, error, refetch } = useAdminShiftsGapData(selectedBranchId);
   const [shiftFilter, setShiftFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('shiftFilter', 'All');
 
-  const uniqueShiftNames = useMemo(() => {
-    const names = new Set<string>();
-    for (const shift of sourceGaps) {
-      if (shift.name) names.add(shift.name);
-    }
-    return Array.from(names);
-  }, [sourceGaps]);
+  const uniqueShiftOptions = useMemo(
+    () => sourceGaps.map((shift) => ({
+      id: shift.id || shift.name,
+      label: shift.branchName ? `${formatShiftHeading(shift.name, t)} — ${shift.branchName}` : formatShiftHeading(shift.name, t),
+    })),
+    [sourceGaps, t],
+  );
 
   const visible = useMemo(() => {
     if (shiftFilter === 'All') return sourceGaps;
+    const byId = sourceGaps.filter((shift) => shift.id === shiftFilter);
+    if (byId.length > 0) return byId;
     return sourceGaps.filter((shift) => shift.name === shiftFilter);
   }, [shiftFilter, sourceGaps]);
 
   const visibleAuditRecords = useMemo(() => {
     if (shiftFilter === 'All') return auditRecords;
+    const byId = auditRecords.filter((rec) => rec.id === shiftFilter);
+    if (byId.length > 0) return byId;
     return auditRecords.filter((rec) => rec.shiftName === shiftFilter);
   }, [auditRecords, shiftFilter]);
 
@@ -48,10 +58,10 @@ export function AdminShiftsShiftGapPage() {
     const totalGapSeats = visible.reduce((acc, s) => acc + Math.max(0, s.capacity - s.occupied), 0);
     const estRevLoss = visible.reduce((acc, s) => acc + s.gaps.reduce((gAcc, g) => gAcc + g.revLoss, 0), 0);
     const totalCapacity = visible.reduce((acc, s) => acc + s.capacity, 0);
-    const totalOccupied = visible.reduce((acc, s) => acc + s.occupied, 0);
-    const avgGapPct = totalCapacity > 0 ? Math.max(0, Math.min(100, Math.round(((totalCapacity - totalOccupied) / totalCapacity) * 100))) : 0;
-    const currency = visible[0]?.currency ?? ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY;
-    return { totalShifts, totalGapSeats, estRevLoss, avgGapPct, currency };
+    const avgGapPct = totalCapacity > 0 ? Math.max(0, Math.min(100, Math.round((totalGapSeats / totalCapacity) * 100))) : 0;
+    const currencies = new Set(visible.map((s) => s.currency).filter(Boolean));
+    const currency = currencies.size === 1 ? (Array.from(currencies)[0] as string) : (currencies.size === 0 ? ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY : 'MULTI');
+    return { totalShifts, totalGapSeats, estRevLoss: currencies.size > 1 ? 0 : estRevLoss, avgGapPct, currency };
   }, [visible]);
 
   return (
@@ -93,9 +103,9 @@ export function AdminShiftsShiftGapPage() {
               onChange={(e) => setShiftFilter(e.target.value)}
             >
               <option value="All" className="bg-card text-text-primary">{t('allShiftsOverview')}</option>
-              {uniqueShiftNames.map((name) => (
-                <option key={name} value={name} className="bg-card text-text-primary">
-                  {t('shiftNameWithShift', { name })}
+              {uniqueShiftOptions.map((opt) => (
+                <option key={opt.id} value={opt.id} className="bg-card text-text-primary">
+                  {opt.label}
                 </option>
               ))}
             </select>
@@ -128,15 +138,18 @@ export function AdminShiftsShiftGapPage() {
       )}
 
       {!isLoading && !isError && visible.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-xs text-text-secondary">
-          {t('noShiftsDefined')}
+        <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-xs text-text-secondary space-y-2">
+          <p>{t('noShiftsDefined')}</p>
+          {shiftFilter !== 'All' && (
+            <button type="button" onClick={() => setShiftFilter('All')} className="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-semibold text-primary-text hover:bg-surface-hover cursor-pointer">{t('allShiftsOverview')}</button>
+          )}
         </div>
       )}
 
       <div className="space-y-4">
         {visible.map((shift) => {
           const utilPct = shift.capacity > 0 ? Math.min(100, Math.max(0, Math.round((shift.occupied / shift.capacity) * 100))) : 0;
-          const gapPct = Math.max(0, 100 - utilPct);
+          const gapPct = shift.capacity > 0 ? Math.max(0, 100 - utilPct) : 0;
           const idleSeats = Math.max(0, shift.capacity - shift.occupied);
           const firstBooked = shift.booked[0];
           const lastBooked = shift.booked[shift.booked.length - 1];
@@ -155,7 +168,7 @@ export function AdminShiftsShiftGapPage() {
               <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-bold text-text-primary">{t('shiftNameWithShift', { name: shift.name })}</h2>
+                    <h2 className="text-lg font-bold text-text-primary">{formatShiftHeading(shift.name, t)}</h2>
                     {shift.branchName && (
                       <span className="inline-flex items-center rounded-md border border-border bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-secondary">
                         {shift.branchName}

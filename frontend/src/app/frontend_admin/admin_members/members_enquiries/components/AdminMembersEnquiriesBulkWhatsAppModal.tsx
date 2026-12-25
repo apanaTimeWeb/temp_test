@@ -2,11 +2,13 @@
 // RESPONSIBILITY: AdminMembersEnquiriesBulkWhatsAppModal component owned by admin_members_enquiries.
 
 import type { Enquiry } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
+import { maskPhone } from '@/app/frontend_admin/admin_members/members_enquiries/utils/AdminMembersEnquiriesTextUtils';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { CheckCircle2, ExternalLink, MessageSquare, Send, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useMemo, useState } from 'react';
 
 export interface AdminMembersEnquiriesBulkWhatsAppModalProps {
   isOpen: boolean;
@@ -37,13 +39,26 @@ export default function AdminMembersEnquiriesBulkWhatsAppModal({
   onClose,
   enquiries,
 }: AdminMembersEnquiriesBulkWhatsAppModalProps) {
+  const t = useTranslations('ADMIN_ENQUIRIES');
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
   const [template, setTemplate] = useState(PRESET_TEMPLATES[0]?.text ?? '');
   const [openedIds, setOpenedIds] = useState<Set<string>>(new Set());
+  const currentIdsKey = useMemo(() => enquiries.map((e) => e.id).join('|'), [enquiries]);
+
+  useEffect(() => {
+    setOpenedIds(new Set());
+  }, [isOpen, currentIdsKey]);
+
+  const activeOpenedCount = useMemo(
+    () => enquiries.reduce((acc, e) => acc + (openedIds.has(e.id) ? 1 : 0), 0),
+    [enquiries, openedIds],
+  );
 
   const progressPercent = useMemo(() => {
     if (enquiries.length === 0) return 0;
-    return Math.round((openedIds.size / enquiries.length) * 100);
-  }, [openedIds.size, enquiries.length]);
+    return Math.min(100, Math.round((activeOpenedCount / enquiries.length) * 100));
+  }, [activeOpenedCount, enquiries.length]);
 
   const sanitizePhone = (rawPhone: string): string => {
     let digits = rawPhone.replace(/\D/g, '');
@@ -55,7 +70,7 @@ export default function AdminMembersEnquiriesBulkWhatsAppModal({
 
   const handleOpenChat = (enq: Enquiry) => {
     const phone = sanitizePhone(enq.phone);
-    if (!phone) return;
+    if (phone.length < 10) return;
     const personalized = template.replace(/\{name\}/gi, enq.name || 'Member');
     const url = `https://wa.me/${phone}?text=${encodeURIComponent(personalized)}`;
     const popup = window.open(url, '_blank', 'noopener,noreferrer');
@@ -64,7 +79,7 @@ export default function AdminMembersEnquiriesBulkWhatsAppModal({
   };
 
   const handleOpenNextPending = () => {
-    const nextPending = enquiries.find((e) => !openedIds.has(e.id));
+    const nextPending = enquiries.find((e) => !openedIds.has(e.id) && sanitizePhone(e.phone).length >= 10);
     if (nextPending) handleOpenChat(nextPending);
   };
 
@@ -78,17 +93,17 @@ export default function AdminMembersEnquiriesBulkWhatsAppModal({
             </div>
             <div>
               <DialogTitle className="text-base font-bold text-text-primary">
-                Bulk WhatsApp Queue ({enquiries.length} Enquiries)
+                {tOr('WA_QUEUE_TITLE', `Bulk WhatsApp Queue (${enquiries.length} Enquiries)`, { count: enquiries.length })}
               </DialogTitle>
               <p className="text-xs text-text-secondary">
-                Semi-automated click-to-chat queue compliant with browser security
+                {tOr('WA_QUEUE_SUBTITLE', 'Semi-automated click-to-chat queue compliant with browser security')}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={tOr('DETAIL_CLOSE_ARIA', 'Close dialog')}
             className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <X size={18} aria-hidden="true" />
@@ -98,7 +113,7 @@ export default function AdminMembersEnquiriesBulkWhatsAppModal({
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-2 flex items-center gap-1.5">
-              Quick Message Templates
+              {tOr('WA_TEMPLATES_LABEL', 'Quick Message Templates')}
             </span>
             <div className="flex flex-wrap gap-2 mt-1.5">
               {PRESET_TEMPLATES.map((preset) => (
@@ -106,7 +121,7 @@ export default function AdminMembersEnquiriesBulkWhatsAppModal({
                   key={preset.id}
                   type="button"
                   onClick={() => setTemplate(preset.text)}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium motion-safe:transition-colors ${
+                  className={`min-h-11 rounded-lg border px-3 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
                     template === preset.text
                       ? 'border-primary bg-primary text-on-primary shadow-card'
                       : 'border-border bg-surface-highlight hover:bg-surface-hover text-text-secondary hover:text-text-primary'
@@ -121,7 +136,7 @@ export default function AdminMembersEnquiriesBulkWhatsAppModal({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label htmlFor="enquiry-whatsapp-template" className="text-xs font-semibold text-text-primary">
-                Message Content
+                {tOr('WA_MESSAGE_CONTENT', 'Message Content')}
               </label>
               <span className="text-xs text-text-secondary">
                 Tip: Use <code className="text-primary-text font-bold">{'{name}'}</code> to personalize
@@ -134,14 +149,14 @@ export default function AdminMembersEnquiriesBulkWhatsAppModal({
               value={template}
               onChange={(e) => setTemplate(e.target.value)}
               className="w-full rounded-xl border border-border bg-input p-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-              placeholder="Enter message template..."
+              placeholder={tOr('WA_PLACEHOLDER', 'Enter message template...')}
             />
           </div>
 
           <div className="rounded-xl border border-border bg-surface-highlight p-3.5 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-text-primary">
-                Sending Progress: {openedIds.size} of {enquiries.length} Completed
+                {tOr('WA_PROGRESS', `Sending Progress: ${activeOpenedCount} of ${enquiries.length} Completed`, { done: activeOpenedCount, total: enquiries.length })}
               </span>
               <span className="font-bold text-success-text">{progressPercent}%</span>
             </div>
@@ -156,16 +171,16 @@ export default function AdminMembersEnquiriesBulkWhatsAppModal({
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                Recipient Queue
+                {tOr('WA_RECIPIENT_QUEUE', 'Recipient Queue')}
               </span>
               {openedIds.size < enquiries.length && (
                 <button
                   type="button"
                   onClick={handleOpenNextPending}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1 text-xs font-semibold text-on-primary hover:bg-primary-hover shadow-card"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card"
                 >
                   <Send size={12} aria-hidden="true" />
-                  Open Next Pending
+                  {tOr('WA_OPEN_NEXT', 'Open Next Pending')}
                 </button>
               )}
             </div>
@@ -180,21 +195,21 @@ export default function AdminMembersEnquiriesBulkWhatsAppModal({
                       </div>
                       <div>
                         <div className="font-semibold text-text-primary">{enq.name}</div>
-                        <div className="text-text-secondary">{enq.phone} • {enq.shift || 'General'}</div>
+                        <div className="text-text-secondary">{maskPhone(enq.phone)} • {enq.shift || 'General'}</div>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
                       {isOpened ? (
                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text bg-success-bg px-2.5 py-1 rounded-full">
-                          <CheckCircle2 size={13} aria-hidden="true" /> Opened
+                          <CheckCircle2 size={13} aria-hidden="true" /> {tOr('WA_OPENED', 'Opened')}
                         </span>
                       ) : (
                         <button
                           type="button"
                           onClick={() => handleOpenChat(enq)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:bg-success hover:text-on-success motion-safe:transition-colors"
+                          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:bg-success hover:text-on-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
                         >
-                          <Send size={12} aria-hidden="true" /> Send <ExternalLink size={10} aria-hidden="true" />
+                          <Send size={12} aria-hidden="true" /> {tOr('WA_SEND', 'Send')} <ExternalLink size={10} aria-hidden="true" />
                         </button>
                       )}
                     </div>
@@ -207,14 +222,14 @@ export default function AdminMembersEnquiriesBulkWhatsAppModal({
 
         <div className="flex items-center justify-between border-t border-border px-6 py-3.5 bg-surface-highlight">
           <span className="text-xs text-text-secondary">
-            {openedIds.size === enquiries.length ? 'All enquiries opened!' : `${enquiries.length - openedIds.size} pending`}
+            {openedIds.size === enquiries.length ? tOr('WA_ALL_OPENED', 'All enquiries opened!') : tOr('WA_PENDING_COUNT', `${enquiries.length - openedIds.size} pending`, { count: enquiries.length - openedIds.size })}
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-surface-highlight hover:bg-surface-hover px-4 py-2 text-xs font-semibold text-text-primary border border-border"
+            className="min-h-11 rounded-lg bg-surface-highlight hover:bg-surface-hover px-4 py-2 text-xs font-semibold text-text-primary border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            {openedIds.size === enquiries.length ? 'All Done' : 'Close Queue'}
+            {openedIds.size === enquiries.length ? tOr('WA_ALL_DONE', 'All Done') : tOr('WA_CLOSE_QUEUE', 'Close Queue')}
           </button>
         </div>
       </DialogContent>

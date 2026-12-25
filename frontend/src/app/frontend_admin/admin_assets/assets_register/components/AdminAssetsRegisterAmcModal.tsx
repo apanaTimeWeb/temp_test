@@ -60,6 +60,7 @@ export function AdminAssetsRegisterAmcModal({
   if (!asset) return null;
 
   const daysUntilWarranty = getDaysUntilExpiry(asset.warrantyExpiryDate);
+  const amcRequired = amcStatus !== 'NOT_APPLICABLE' && amcStatus !== 'EXPIRED_NO_AMC';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,7 +104,9 @@ export function AdminAssetsRegisterAmcModal({
             </div>
             {daysUntilWarranty !== null && daysUntilWarranty <= 30 && (
               <div className="rounded bg-warning-bg p-1.5 text-warning-text font-medium">
-                ⚠️ OEM Warranty expires in {daysUntilWarranty} days. Free service check is available!
+                {daysUntilWarranty < 0
+                  ? `⚠️ OEM Warranty expired ${Math.abs(daysUntilWarranty)} days ago.`
+                  : `⚠️ OEM Warranty expires in ${daysUntilWarranty} days. Free service check is available!`}
               </div>
             )}
           </div>
@@ -131,12 +134,12 @@ export function AdminAssetsRegisterAmcModal({
             {/* Provider */}
             <div className="space-y-1">
               <label htmlFor="amc-vname" className="font-semibold text-text-primary">
-                {tModal('AMC_VENDOR_NAME_LABEL')} *
+                {tModal('AMC_VENDOR_NAME_LABEL')}{amcRequired ? ' *' : ''}
               </label>
               <input maxLength={120}
                 id="amc-vname"
                 type="text"
-                required
+                required={amcRequired}
                 value={vendorName}
                 onChange={(e) => setVendorName(e.target.value)}
                 placeholder={tModal('AMC_VENDOR_NAME_PLACEHOLDER')}
@@ -147,12 +150,12 @@ export function AdminAssetsRegisterAmcModal({
             {/* Contact */}
             <div className="space-y-1">
               <label htmlFor="amc-vcontact" className="font-semibold text-text-primary">
-                {tModal('AMC_VENDOR_CONTACT_LABEL')} *
+                {tModal('AMC_VENDOR_CONTACT_LABEL')}{amcRequired ? ' *' : ''}
               </label>
-              <input maxLength={60}
+              <input maxLength={64}
                 id="amc-vcontact"
                 type="text"
-                required
+                required={amcRequired}
                 value={vendorContact}
                 onChange={(e) => setVendorContact(e.target.value)}
                 placeholder={tModal('AMC_VENDOR_CONTACT_PLACEHOLDER')}
@@ -164,12 +167,12 @@ export function AdminAssetsRegisterAmcModal({
               {/* Expiry Date */}
               <div className="space-y-1">
                 <label htmlFor="amc-expiry" className="font-semibold text-text-primary">
-                  {tModal('AMC_EXPIRY_LABEL')} *
+                  {tModal('AMC_EXPIRY_LABEL')}{amcRequired ? ' *' : ''}
                 </label>
                 <input
                   id="amc-expiry"
                   type="date"
-                  required
+                  required={amcRequired}
                   value={expiryDate}
                   onChange={(e) => setExpiryDate(e.target.value)}
                   className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"

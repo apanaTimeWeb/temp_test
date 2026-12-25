@@ -10,6 +10,7 @@ import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/nor
 
 import {
   AdminStaffDirectoryConflictException,
+  AdminStaffDirectoryForbiddenException,
   AdminStaffDirectoryNotFoundException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
 
@@ -24,7 +25,7 @@ import type {
 export class AdminStaffDirectoryIdentityRepository {
   constructor(
     @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
-  ) {}
+  ) { }
 
   /** Provisions a new platform user without overwriting existing accounts. */
   async provisionMasterUser(manager: EntityManager, input: ProvisionMasterUserInput): Promise<string> {
@@ -65,15 +66,40 @@ export class AdminStaffDirectoryIdentityRepository {
     }
     if (roleRows[0]?.id) {
       await manager.query(
-        `INSERT INTO public.role_user_assignments (id, user_id, role_id, library_id)
-         VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid)`,
-        [randomUUID(), masterUserId, roleRows[0].id, input.libraryId],
+        `INSERT INTO public.role_user_assignments (id, user_id, role_id, library_id, branch_ref_id)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid)`,
+        [randomUUID(), masterUserId, roleRows[0].id, input.libraryId, input.branchId],
       );
     }
     return masterUserId;
   }
 
-  /** Resets staff password under FOR UPDATE lock, revokes active sessions, and invalidates targeted auth cache. */
+  /** Verifies a masterUserId exists and holds ONLY the 'manager' role inside the caller's library. */
+  async assertTenantManagerUser(manager: EntityManager, libraryId: string, masterUserId: string): Promise<void> {
+    const userRows = (await manager.query(
+      `SELECT id::text AS id FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [masterUserId],
+    )) as Array<{ id: string }>;
+    if (userRows.length === 0) {
+      throw new AdminStaffDirectoryConflictException('Referenced platform user does not exist');
+    }
+    const assignments = (await manager.query(
+      `SELECT rua.library_id::text AS library_id, LOWER(r.name) AS role_name
+         FROM public.role_user_assignments rua
+         INNER JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL
+        WHERE rua.user_id = $1::uuid AND rua.deleted_at IS NULL
+          AND (rua.expires_at IS NULL OR rua.expires_at > NOW())`,
+      [masterUserId],
+    )) as Array<{ library_id: string | null; role_name: string }>;
+    const normalizedLib = libraryId.toLowerCase();
+    const hasScopedManager = assignments.some((a) => (a.library_id ?? '').toLowerCase() === normalizedLib && a.role_name === 'manager');
+    const hasForeignOrPrivileged = assignments.some((a) => (a.library_id ?? '').toLowerCase() !== normalizedLib || a.role_name !== 'manager');
+    if (!hasScopedManager || hasForeignOrPrivileged) {
+      throw new AdminStaffDirectoryForbiddenException('Target user cannot be modified outside this library manager scope');
+    }
+  }
+
+  /** Resets a verified tenant-manager password under FOR UPDATE lock and revokes tenant-scoped active sessions (never global email fallback). */
   async resetStaffPassword(manager: EntityManager, input: ResetStaffPasswordInput): Promise<ResetStaffPasswordResult> {
     const staffRows = (await manager.query(
       `SELECT id::text AS id, branch_id::text AS branch_id, master_user_id::text AS master_user_id,
@@ -85,37 +111,53 @@ export class AdminStaffDirectoryIdentityRepository {
     )) as Array<{ id: string; branch_id: string; master_user_id: string | null; name: string; username: string; email: string; phone: string; status: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED' }>;
     const staff = staffRows[0];
     if (!staff) throw new AdminStaffDirectoryNotFoundException();
+    if (staff.status !== 'ACTIVE') {
+      throw new AdminStaffDirectoryConflictException('Cannot reset password for suspended or deactivated staff');
+    }
 
-    let masterUserId = staff.master_user_id;
-    const updateSql = `UPDATE public.users
-        SET password_hash = $2, is_temporary_password = $3, locked_at = NULL, lock_reason = NULL,
-            status = CASE WHEN UPPER(status) = 'LOCKED' THEN 'ACTIVE' ELSE status END,
-            revision = revision + 1, updated_at = CURRENT_TIMESTAMP`;
-    if (masterUserId) {
-      const updatedById = extractReturningRows(await manager.query(`${updateSql} WHERE id = $1::uuid AND deleted_at IS NULL RETURNING id::text AS id`, [masterUserId, input.passwordHash, input.requirePasswordChange])) as Array<{ id: string }>;
-      if (updatedById.length === 0) masterUserId = null;
-    }
-    if (!masterUserId) {
-      const updatedByEmail = extractReturningRows(await manager.query(`${updateSql} WHERE lower(email) = lower($1) AND deleted_at IS NULL RETURNING id::text AS id`, [staff.email, input.passwordHash, input.requirePasswordChange])) as Array<{ id: string }>;
-      masterUserId = updatedByEmail[0]?.id ?? null;
-    }
-    if (!masterUserId) {
-      masterUserId = await this.provisionMasterUser(manager, {
-        libraryId: input.libraryId, name: staff.name, email: staff.email, username: staff.username,
-        phone: staff.phone || 'N/A', status: staff.status, passwordHash: input.passwordHash,
-      });
-      await manager.query(`UPDATE public.users SET is_temporary_password = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $1::uuid`, [masterUserId, input.requirePasswordChange]);
-    }
-    if (staff.master_user_id !== masterUserId) {
-      await manager.query(`UPDATE public.admin_staff SET master_user_id = $2::uuid, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = $1::uuid AND deleted_at IS NULL`, [staff.id, masterUserId]);
-    }
+    // Reset is only valid for an already-linked, tenant-verified manager account. Unlinked staff must be provisioned via create, never silently re-bound here.
+    if (!staff.master_user_id) throw new AdminStaffDirectoryNotFoundException('No linked login account for this staff member; provision a new account instead');
+    const masterUserId = staff.master_user_id;
+    await this.assertTenantManagerUser(manager, input.libraryId, masterUserId);
+
+    const updated = extractReturningRows(await manager.query(
+      `UPDATE public.users
+          SET password_hash = $2, is_temporary_password = $3, locked_at = NULL, lock_reason = NULL,
+              status = CASE WHEN UPPER(status) = 'LOCKED' THEN 'ACTIVE' ELSE status END,
+              revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+        WHERE id = $1::uuid AND deleted_at IS NULL
+          AND EXISTS (
+            SELECT 1 FROM public.role_user_assignments rua
+             WHERE rua.user_id = public.users.id
+               AND rua.library_id = $4::uuid
+               AND rua.deleted_at IS NULL
+               AND (rua.expires_at IS NULL OR rua.expires_at > clock_timestamp())
+          )
+        RETURNING id::text AS id`,
+      [masterUserId, input.passwordHash, input.requirePasswordChange, input.libraryId],
+    )) as Array<{ id: string }>;
+    if (updated.length === 0) throw new AdminStaffDirectoryNotFoundException('Linked platform user account is not reachable in this tenant');
+
     await manager.query(
-      `UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP
-        WHERE user_id = $1::uuid AND status = 'ACTIVE' AND revoked_at IS NULL AND deleted_at IS NULL AND (expires_at IS NULL OR expires_at > NOW())`,
-      [masterUserId],
+      `UPDATE public.user_sessions
+          SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+        WHERE user_id = $1::uuid AND UPPER(status) = 'ACTIVE' AND revoked_at IS NULL AND deleted_at IS NULL
+          AND (expires_at IS NULL OR expires_at > NOW())
+          AND EXISTS (
+            SELECT 1 FROM public.role_user_assignments rua
+             WHERE rua.user_id = public.user_sessions.user_id
+               AND rua.library_id = $2::uuid
+               AND rua.deleted_at IS NULL
+               AND (rua.expires_at IS NULL OR rua.expires_at > clock_timestamp())
+          )`,
+      [masterUserId, input.libraryId],
     );
-    await this.authContext?.invalidateUser(masterUserId);
     return { staffId: staff.id, masterUserId, name: staff.name, username: staff.username, email: staff.email };
+  }
+
+  /** Invalidates a user auth cache post-commit. */
+  async invalidateUser(userId: string): Promise<void> {
+    await this.authContext?.invalidateUser(userId);
   }
 
   /** Invalidates a single revoked session without wiping unrelated tenants' caches. */
@@ -123,3 +165,4 @@ export class AdminStaffDirectoryIdentityRepository {
     await this.authContext?.invalidateSession(userId, sessionId);
   }
 }
+

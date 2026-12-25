@@ -19,9 +19,10 @@ vi.mock('@/lib/runtimeFeatures', () => ({ isFrontendDemoModeEnabled: () => false
 describe('AdminSettingsProfileMain in live non-demo mode', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('does not leak demo profile fixtures in non-demo mode', () => {
+  it('does not leak demo profile fixtures or fabricated labels in non-demo mode', () => {
     renderWithQueryClient(<AdminSettingsProfileMain />);
-    expect(screen.getByRole('heading', { name: 'Library Admin' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: '—' })).toBeTruthy();
+    expect(screen.queryByText('Verified Administrator')).toBeNull();
     expect(screen.queryByText('admin@smartlibrary.example')).toBeNull();
   });
 

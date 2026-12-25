@@ -37,7 +37,7 @@ export async function queryBlacklistEntries(
   let whereSql = ` WHERE bl.library_id = $1::uuid AND bl.deleted_at IS NULL`;
   if (filter.branchId) {
     params.push(filter.branchId);
-    whereSql += ` AND bl.branch_id = $${params.length}::uuid`;
+    whereSql += ` AND (bl.branch_id = $${params.length}::uuid OR bl.ban_scope::text = 'NETWORK_WIDE')`;
   }
   if (filter.status) {
     params.push(filter.status);

@@ -182,9 +182,50 @@ describe('AdminMembersPlans unit suite', () => {
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.MEMBERS_PLANS.PRICING_RULES_UPDATED'), true);
 
     const dupSvc = new AdminMembersPlansService(makeDs({ query: async () => { throw { driverError: { code: '23505' } }; } } as unknown as EntityManager), new AdminMembersPlansRepository());
-    await assert.rejects(() => dupSvc.listPlans(LIB_ID), AdminMembersPlansConflictException);
+    await assert.rejects(() => dupSvc.listPlans(LIB_ID), (err: unknown) => {
+      assert.ok(err instanceof AdminMembersPlansConflictException);
+      assert.equal((err.getResponse() as { message: string }).message, 'A duplicate membership plan record already exists');
+      return true;
+    });
+
+    const rulesDupSvc = new AdminMembersPlansService(makeDs({ query: async () => { throw { driverError: { code: '23505', constraint: 'UQ_admin_library_pricing_rules_library_id' } }; } } as unknown as EntityManager), new AdminMembersPlansRepository());
+    await assert.rejects(() => rulesDupSvc.upsertPricingRules(LIB_ID, rulesPayload, { actorId: ACTOR_ID }), (err: unknown) => {
+      assert.ok(err instanceof AdminMembersPlansConflictException);
+      assert.equal((err.getResponse() as { message: string }).message, 'Pricing rules already exist for this library');
+      return true;
+    });
+
+    await assert.rejects(() => dupSvc.listPlans(LIB_ID, undefined, 0, 10), AdminMembersPlansValidationException);
+    await assert.rejects(() => dupSvc.listPlans(LIB_ID, undefined, 1, 999), AdminMembersPlansValidationException);
 
     const badNumSvc = new AdminMembersPlansService(makeDs({ query: async () => { throw { code: '22003' }; } } as unknown as EntityManager), new AdminMembersPlansRepository());
     await assert.rejects(() => badNumSvc.listPlans(LIB_ID), AdminMembersPlansValidationException);
+  });
+
+  it('computes tenant-scoped plan KPIs with optional branchId subscriber filter and integer counts', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        return [{ total_plans: '7', active_plans: '5', inactive_plans: '2', total_subscribers: '42' }];
+      },
+    } as unknown as EntityManager;
+    const service = new AdminMembersPlansService(makeDs(manager), new AdminMembersPlansRepository());
+
+    await assert.rejects(() => service.getKpis(undefined), AdminMembersPlansValidationException);
+    await assert.rejects(() => service.getKpis(LIB_ID, 'not-a-uuid'), AdminMembersPlansValidationException);
+
+    const tenantRes = await service.getKpis(LIB_ID);
+    assert.deepEqual(tenantRes.data, { totalPlans: 7, activePlans: 5, inactivePlans: 2, totalSubscribers: 42 });
+    assert.equal(queries[0].sql.includes('COUNT(*) FILTER'), true);
+    assert.equal(queries[0].sql.includes('p.deleted_at IS NULL'), true);
+    assert.equal(queries[0].sql.includes('am.branch_id = $2::uuid'), false);
+    assert.deepEqual(queries[0].params, [LIB_ID]);
+
+    const branchId = '55555555-5555-4555-8555-555555555555';
+    const branchRes = await service.getKpis(LIB_ID, branchId);
+    assert.equal(branchRes.statusCode, 200);
+    assert.equal(queries[1].sql.includes('am.branch_id = $2::uuid'), true);
+    assert.deepEqual(queries[1].params, [LIB_ID, branchId]);
   });
 });

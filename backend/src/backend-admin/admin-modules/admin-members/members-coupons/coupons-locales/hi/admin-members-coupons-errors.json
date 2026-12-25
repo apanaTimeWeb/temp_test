@@ -1,12 +1,12 @@
 {
   "errors": {
     "admin_members_coupons": {
-      "validationFailed": "Coupon request ka data sahi nahi hai.",
-      "unauthorized": "Coupon manage karne ke liye login zaroori hai.",
-      "notFound": "Coupon record nahi mila.",
-      "conflict": "Yeh coupon code is library mein pehle se maujood hai.",
-      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
-      "transactionFailed": "Coupon operation poora nahi ho saka."
+      "validationFailed": "कूपन अनुरोध का डेटा अमान्य है।",
+      "unauthorized": "कूपन प्रबंधित करने के लिए प्रमाणीकरण आवश्यक है।",
+      "notFound": "कूपन रिकॉर्ड नहीं मिला।",
+      "conflict": "यह कूपन कोड इस लाइब्रेरी में पहले से मौजूद है।",
+      "databaseUnavailable": "डेटाबेस सेवा अस्थायी रूप से अनुपलब्ध है।",
+      "transactionFailed": "कूपन कार्य पूरा नहीं हो सका।"
     }
   }
 }

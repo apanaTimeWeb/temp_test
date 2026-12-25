@@ -10,21 +10,12 @@ export interface AdminFinanceRefundsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email',
-  'studentName',
-  'studentEmail',
-  'phone',
-  'studentPhone',
-  'mobile',
-  'smartId',
-  'processedBy',
-  'password',
-  'passwordHash',
-  'token',
-  'secret',
-  'otp',
-  'aadhaar',
-  'pan',
+  'email', 'studentName', 'studentEmail', 'phone', 'studentPhone', 'mobile', 'smartId', 'processedBy',
+  'libraryId', 'library_id', 'branchId', 'branch_id', 'tenantId', 'tenant_id',
+  'memberId', 'member_id', 'paymentId', 'payment_id', 'securityDepositId', 'security_deposit_id',
+  'reason', 'rejectionReason', 'rejection_reason', 'notes', 'transactionRef', 'utr',
+  'beneficiaryName', 'receiptUrl',
+  'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
 
 export function mapAdminFinanceRefundsToRag(item: unknown, index = 0): AdminFinanceRefundsRagDocument {

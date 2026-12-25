@@ -8,6 +8,7 @@ import {
   createAdminCoupon,
   deleteAdminCoupon,
   fetchAdminCoupons,
+  fetchAdminCouponsKpis,
   updateAdminCoupon,
 } from '@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons_api';
 import { createIdempotencyKey } from '@/lib/api';
@@ -44,6 +45,22 @@ export function useAdminCouponsListQuery() {
     queryKey: ADMIN_COUPONS_QUERY_KEYS.list(scope, { mode: 'live' }),
     queryFn: () => fetchAdminCoupons({ limit: 100 }),
     placeholderData: (previousData) => (isSameScope ? previousData : undefined),
+  });
+}
+
+export function useAdminCouponsKpisQuery(branchId?: string) {
+  const currentUser = getCurrentUser('admin');
+  const scope = useMemo(
+    () =>
+      currentUser
+        ? { libraryId: currentUser.libraryId ?? null, branchId: branchId ?? 'all', userId: currentUser.userId ?? 'anon', role: currentUser.role ?? 'admin' }
+        : { branchId: branchId ?? 'all' },
+    [branchId, currentUser?.libraryId, currentUser?.role, currentUser?.userId],
+  );
+  return useQuery({
+    queryKey: ADMIN_COUPONS_QUERY_KEYS.kpis(scope),
+    queryFn: () => fetchAdminCouponsKpis(branchId),
+    retry: false,
   });
 }
 

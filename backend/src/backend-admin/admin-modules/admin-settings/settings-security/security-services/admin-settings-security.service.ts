@@ -68,14 +68,11 @@ export class AdminSettingsSecurityService {
     if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminSettingsSecurityDatabaseUnavailableException();
     return this.dataSource;
   }
-
   private mapPgError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = extractSecurityPgErrorCode(err);
     if (code === '23505') throw new AdminSettingsSecurityConflictException('Security record conflict');
-    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') {
-      throw new AdminSettingsSecurityValidationException('Invalid database input or constraint violation');
-    }
+    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminSettingsSecurityValidationException('Invalid database input or constraint violation');
     throw new AdminSettingsSecurityTransactionFailedException();
   }
 
@@ -191,17 +188,19 @@ export class AdminSettingsSecurityService {
     const validSessionId = this.assertUuid(sessionId, 'sessionId');
     const requestId = randomUUID();
     try {
-      return await this.assertDb().transaction(async (manager) => {
-        const revoked = await this.sessionWriteRepository.revokeSession(manager, validLibraryId, validSessionId);
-        if (!revoked) throw new AdminSettingsSecurityNotFoundException('Active session not found');
+      const revoked = await this.assertDb().transaction(async (manager) => {
+        const res = await this.sessionWriteRepository.revokeSession(manager, validLibraryId, validSessionId, verifiedActor.actorRole);
+        if (!res) throw new AdminSettingsSecurityNotFoundException('Active session not found');
         await this.recordMutation(manager, {
           libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_SETTINGS_SECURITY_EVENTS.SESSION_REVOKED,
-          operation: 'SESSION_REVOKED', resourceType: 'USER_SESSION', resourceId: revoked.id, aggregateId: revoked.id, requestId,
+          operation: 'SESSION_REVOKED', resourceType: 'USER_SESSION', resourceId: res.id, aggregateId: res.id, requestId,
           reason: 'Single session revoked by administrator',
-          payload: { libraryId: validLibraryId, sessionId: revoked.id, targetUserId: revoked.userId, actorId: verifiedActor.actorId, requestId },
+          payload: { libraryId: validLibraryId, sessionId: res.id, targetUserId: res.userId, actorId: verifiedActor.actorId, requestId },
         });
-        return this.ok(ADMIN_SETTINGS_SECURITY_MESSAGES.SESSION_REVOKED, { id: revoked.id }, requestId);
+        return res;
       });
+      await this.sessionWriteRepository.invalidateSessionCache?.(revoked.userId, revoked.id);
+      return this.ok(ADMIN_SETTINGS_SECURITY_MESSAGES.SESSION_REVOKED, { id: revoked.id }, requestId);
     } catch (err) {
       this.mapPgError(err);
     }
@@ -214,8 +213,8 @@ export class AdminSettingsSecurityService {
     const validExcept = exceptSessionId?.trim() && ADMIN_SETTINGS_SECURITY_UUID_RE.test(exceptSessionId.trim()) ? exceptSessionId.trim().toLowerCase() : undefined;
     const requestId = randomUUID();
     try {
-      return await this.assertDb().transaction(async (manager) => {
-        const result = await this.sessionWriteRepository.revokeOtherSessions(manager, validLibraryId, validExcept);
+      const res = await this.assertDb().transaction(async (manager) => {
+        const result = await this.sessionWriteRepository.revokeOtherSessions(manager, validLibraryId, validExcept, verifiedActor.actorRole);
         if (result.revokedCount > 0) {
           await this.recordMutation(manager, {
             libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_SETTINGS_SECURITY_EVENTS.OTHER_SESSIONS_REVOKED,
@@ -224,8 +223,10 @@ export class AdminSettingsSecurityService {
             payload: { libraryId: validLibraryId, revokedCount: result.revokedCount, actorId: verifiedActor.actorId, requestId },
           });
         }
-        return this.ok(ADMIN_SETTINGS_SECURITY_MESSAGES.SESSIONS_REVOKED, result, requestId);
+        return result;
       });
+      if (res.sessions?.length) await this.sessionWriteRepository.invalidateSessionsCache?.(res.sessions);
+      return this.ok(ADMIN_SETTINGS_SECURITY_MESSAGES.SESSIONS_REVOKED, { revokedCount: res.revokedCount }, requestId);
     } catch (err) {
       this.mapPgError(err);
     }
@@ -266,17 +267,19 @@ export class AdminSettingsSecurityService {
     }
     const requestId = randomUUID();
     try {
-      return await this.assertDb().transaction(async (manager) => {
-        const updated = await this.writeRepository.updateUserLockStatus(manager, { libraryId: validLibraryId, targetUserId: validUserId, status: dto.status, reason: dto.reason });
-        if (!updated) throw new AdminSettingsSecurityNotFoundException('User account not found in this tenant');
+      const updated = await this.assertDb().transaction(async (manager) => {
+        const res = await this.writeRepository.updateUserLockStatus(manager, { libraryId: validLibraryId, targetUserId: validUserId, status: dto.status, reason: dto.reason }, verifiedActor.actorRole);
+        if (!res) throw new AdminSettingsSecurityNotFoundException('User account not found in this tenant');
         await this.recordMutation(manager, {
           libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_SETTINGS_SECURITY_EVENTS.USER_STATUS_UPDATED,
           operation: dto.status === 'LOCKED' ? 'ACCOUNT_LOCKED' : 'ACCOUNT_UNLOCKED', resourceType: 'USER_ACCOUNT',
-          resourceId: validUserId, aggregateId: validUserId, requestId, reason: updated.lockReason, newValue: { status: updated.status },
-          payload: { libraryId: validLibraryId, targetUserId: validUserId, status: updated.status, actorId: verifiedActor.actorId, requestId },
+          resourceId: validUserId, aggregateId: validUserId, requestId, reason: res.lockReason, newValue: { status: res.status },
+          payload: { libraryId: validLibraryId, targetUserId: validUserId, status: res.status, actorId: verifiedActor.actorId, requestId },
         });
-        return this.ok(ADMIN_SETTINGS_SECURITY_MESSAGES.USER_STATUS_UPDATED, updated, requestId);
+        return res;
       });
+      await this.writeRepository.invalidateUserCache?.(validUserId);
+      return this.ok(ADMIN_SETTINGS_SECURITY_MESSAGES.USER_STATUS_UPDATED, updated, requestId);
     } catch (err) {
       this.mapPgError(err);
     }

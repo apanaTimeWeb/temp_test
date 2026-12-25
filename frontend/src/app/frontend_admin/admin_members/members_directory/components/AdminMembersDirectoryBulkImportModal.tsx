@@ -192,7 +192,7 @@ export default function AdminMembersDirectoryBulkImportModal({
               <p className="text-xs text-text-secondary">Upload 50-100+ new student records in seconds with automatic column detection</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors" title="Close modal" aria-label="Close bulk import modal">
+          <button type="button" onClick={onClose} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors" title="Close modal" aria-label="Close bulk import modal">
             <X size={16} aria-hidden="true" />
           </button>
         </div>
@@ -203,7 +203,7 @@ export default function AdminMembersDirectoryBulkImportModal({
               <span className="text-xs font-semibold text-primary-text">Need the exact CSV format?</span>
               <p className="text-xs text-text-secondary">Download our pre-formatted template with standard headers (Name, Phone, Email, Shift, Plan, Seat, Branch).</p>
             </div>
-            <button type="button" onClick={downloadSampleTemplate} className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-border-focus bg-card px-3.5 py-1.5 text-xs font-semibold text-primary-text hover:bg-surface-hover motion-safe:transition-colors shadow-card shrink-0">
+            <button type="button" onClick={downloadSampleTemplate} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border-focus bg-card px-3.5 py-2 text-xs font-semibold text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card shrink-0">
               <Download size={14} aria-hidden="true" /> <span>Download Sample CSV</span>
             </button>
           </div>
@@ -250,8 +250,8 @@ export default function AdminMembersDirectoryBulkImportModal({
             {parsedRows.length > 0 && <span>Ready to add <strong className="text-success-text">{validCount}</strong> new students to member records</span>}
           </div>
           <div className="flex items-center gap-2.5">
-            <button type="button" onClick={onClose} className="inline-flex min-h-10 items-center justify-center rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors">Cancel</button>
-            <button type="button" onClick={handleImportSubmit} disabled={validCount === 0 || isProcessing} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+            <button type="button" onClick={onClose} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">Cancel</button>
+            <button type="button" onClick={handleImportSubmit} disabled={validCount === 0 || isProcessing} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
               <UserPlus size={15} aria-hidden="true" />
               <span>Import {validCount > 0 ? `${validCount} Students` : 'Students'}</span>
             </button>

@@ -1,4 +1,5 @@
 export interface AdminFinanceAutoSuspendConfig {
+  enabled?: boolean;
   daysBeforeSuspend: number;
   maxConsecutiveAbsentDays?: number;
   releaseSeatOnSuspend?: boolean;

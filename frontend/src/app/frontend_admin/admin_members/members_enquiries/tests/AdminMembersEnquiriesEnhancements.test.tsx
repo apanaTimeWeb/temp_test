@@ -3,6 +3,9 @@ import {
   buildEnquiriesScopeKey,
 } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries.query_keys';
 import AdminMembersEnquiriesBulkWhatsAppModal from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesBulkWhatsAppModal';
+import AdminMembersEnquiriesDetailModal from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesDetailModal';
+import AdminEnquiriesTable from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesTable';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import * as urlConfig from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
 import enMessages from '@/app/frontend_admin/admin_members/members_enquiries/locales/admin_members_enquiries_en.json';
 import hiMessages from '@/app/frontend_admin/admin_members/members_enquiries/locales/admin_members_enquiries_hi.json';
@@ -127,5 +130,49 @@ describe('Unit 4 — members_enquiries enhancements & regressions', () => {
     expect(Object.keys(hiMessages.ADMIN_ENQUIRIES).sort()).toEqual(
       Object.keys(enMessages.ADMIN_ENQUIRIES).sort(),
     );
+  });
+
+  it('shows Convert to Member action only for Visited and Interested enquiries with encoded query params', () => {
+    const base = {
+      shift: 'Morning',
+      handledBy: 'Admin',
+      addedDate: '2026-12-19',
+      avatar: 'EN',
+    };
+    const enquiries = [
+      { ...base, id: 'e-new', name: 'New Lead', phone: '9000000001', status: 'New' as const },
+      { ...base, id: 'e-vis', name: 'Asha Rao', phone: '9876543210', status: 'Visited' as const },
+      { ...base, id: 'e-int', name: 'Vikram Dev', phone: '+91 9811112222', status: 'Interested' as const },
+      { ...base, id: 'e-con', name: 'Converted Lead', phone: '9000000002', status: 'Converted' as const },
+      { ...base, id: 'e-lost', name: 'Lost Lead', phone: '9000000003', status: 'Lost' as const },
+    ];
+
+    const expectedAshaHref = '/admin/admin_members/members_directory?view=add&name=Asha%20Rao&phone=9876543210';
+    const expectedVikramHref = '/admin/admin_members/members_directory?view=add&name=Vikram%20Dev&phone=%2B91%209811112222';
+    expect(urlConfig.ADMIN_MEMBERS_ENQUIRIES_ROUTES.CONVERT_TO_MEMBER('Asha Rao', '9876543210')).toBe(expectedAshaHref);
+
+    const { unmount } = render(<AdminEnquiriesTable enquiries={enquiries} onSelectEnquiry={() => {}} />);
+    expect(screen.getByRole('link', { name: 'Convert Asha Rao to member' }).getAttribute('href')).toBe(expectedAshaHref);
+    expect(screen.getByRole('link', { name: 'Convert Vikram Dev to member' }).getAttribute('href')).toBe(expectedVikramHref);
+    expect(screen.queryByRole('link', { name: 'Convert New Lead to member' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Convert Converted Lead to member' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Convert Lost Lead to member' })).toBeNull();
+    unmount();
+
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { rerender } = render(
+      <QueryClientProvider client={qc}>
+        <AdminMembersEnquiriesDetailModal isOpen onClose={() => {}} enquiry={enquiries[1]!} />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole('link', { name: /Convert to Member/i }).getAttribute('href')).toBe(expectedAshaHref);
+
+    rerender(
+      <QueryClientProvider client={qc}>
+        <AdminMembersEnquiriesDetailModal isOpen onClose={() => {}} enquiry={enquiries[3]!} />
+      </QueryClientProvider>,
+    );
+    expect(screen.queryByRole('link', { name: /Convert to Member/i })).toBeNull();
+    qc.clear();
   });
 });

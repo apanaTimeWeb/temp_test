@@ -7,7 +7,10 @@
   "consumedHostContracts": [
     "JwtAuthGuard",
     "RolesGuard",
+    "CoreFeatureEntitlementGuard",
+    "RequireFeature",
     "AdminTenantScope",
+    "resolveAuthorizedBranchId",
     "ApiSuccess"
   ],
   "contracts": [
@@ -22,9 +25,24 @@
       "kind": "guard"
     },
     {
+      "id": "CoreFeatureEntitlementGuard",
+      "path": "@/core/feature-governance/core-feature-entitlement.guard.js",
+      "kind": "guard"
+    },
+    {
+      "id": "RequireFeature",
+      "path": "@/core/feature-governance/core-require-feature.decorator.js",
+      "kind": "decorator"
+    },
+    {
       "id": "AdminTenantScope",
       "path": "@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js",
       "kind": "decorator"
+    },
+    {
+      "id": "resolveAuthorizedBranchId",
+      "path": "@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js",
+      "kind": "helper"
     },
     {
       "id": "ApiSuccess",

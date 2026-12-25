@@ -29,15 +29,7 @@ function parseStatusFilter(value: string): CouponStatusFilter {
 }
 
 /** Header, metrics, and results are one cohesive screen section; error/loading/empty states remain mutually exclusive. */
-export default function AdminCouponsOverviewSection({
-  onCreateCoupon,
-  onValidateDraft,
-  coupons,
-  columns,
-  isError,
-  isPending,
-  onRetry,
-}: AdminCouponsOverviewSectionProps) {
+export default function AdminCouponsOverviewSection({ onCreateCoupon, onValidateDraft, coupons, columns, isError, isPending, onRetry, kpis }: AdminCouponsOverviewSectionProps) {
   const t = useTranslations('ADMIN_COUPONS');
   const locale = useLocale();
   const [urlTablePage0, setUrlTablePage0] = useAdminApplicationInfrastructureUrlQueryState<number>('admin-coupons-admin-coupons-results-section-1-page', 0);
@@ -61,18 +53,13 @@ export default function AdminCouponsOverviewSection({
     });
   }, [coupons, search, statusFilter]);
 
+  const secondaryInactiveCount = (kpis?.disabled ?? 0) + (kpis?.exhausted ?? 0);
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) => (typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback);
   const metrics = [
-    { label: t('KPI_TOTAL_COUPONS'), value: coupons.length, iconBox: 'bg-info-bg border-info text-info-text', strokeColor: 'var(--chart-info)', badgeBg: 'border-info bg-info-bg text-info-text', trend: 'Active Catalog' },
-    { label: t('KPI_ACTIVE'), value: coupons.filter((coupon) => coupon.status === 'Active').length, iconBox: 'bg-success-bg border-success text-success-text', strokeColor: 'var(--chart-success)', badgeBg: 'border-success bg-success-bg text-success-text', trend: 'Redeemable' },
-    { label: t('KPI_EXPIRED'), value: coupons.filter((coupon) => coupon.status === 'Expired').length, iconBox: 'bg-danger-bg border-danger text-danger-text', strokeColor: 'var(--chart-danger)', badgeBg: 'border-danger bg-danger-bg text-danger-text', trend: 'Archived' },
-    {
-      label: t('KPI_TOTAL_USES'),
-      value: coupons.length > 0 && coupons.every((coupon) => typeof coupon.usedCount === 'number') ? coupons.reduce((sum, coupon) => sum + (coupon.usedCount ?? 0), 0) : '—',
-      iconBox: 'bg-warning-bg border-warning text-warning-text',
-      strokeColor: 'var(--chart-warning)',
-      badgeBg: 'border-warning bg-warning-bg text-warning-text',
-      trend: 'Total Redemptions',
-    },
+    { label: t('KPI_TOTAL_COUPONS'), value: kpis?.total ?? coupons.length, iconBox: 'bg-info-bg border-info text-info-text', strokeColor: 'var(--chart-info)', badgeBg: 'border-info bg-info-bg text-info-text', trend: 'Active Catalog' },
+    { label: t('KPI_ACTIVE'), value: kpis?.active ?? coupons.filter((coupon) => coupon.status === 'Active').length, iconBox: 'bg-success-bg border-success text-success-text', strokeColor: 'var(--chart-success)', badgeBg: 'border-success bg-success-bg text-success-text', trend: 'Redeemable' },
+    { label: t('KPI_EXPIRED'), value: kpis?.expired ?? coupons.filter((coupon) => coupon.status === 'Expired').length, iconBox: 'bg-danger-bg border-danger text-danger-text', strokeColor: 'var(--chart-danger)', badgeBg: 'border-danger bg-danger-bg text-danger-text', trend: secondaryInactiveCount > 0 ? tOr('KPI_DISABLED_EXHAUSTED_COUNT', `${kpis?.disabled ?? 0} Disabled · ${kpis?.exhausted ?? 0} Exhausted`, { disabled: kpis?.disabled ?? 0, exhausted: kpis?.exhausted ?? 0 }) : 'Archived' },
+    { label: t('KPI_TOTAL_USES'), value: kpis?.totalUsed ?? (coupons.length > 0 && coupons.every((coupon) => typeof coupon.usedCount === 'number') ? coupons.reduce((sum, coupon) => sum + (coupon.usedCount ?? 0), 0) : '—'), iconBox: 'bg-warning-bg border-warning text-warning-text', strokeColor: 'var(--chart-warning)', badgeBg: 'border-warning bg-warning-bg text-warning-text', trend: 'Total Redemptions' },
   ];
 
   let results: React.ReactNode;
@@ -150,15 +137,15 @@ export default function AdminCouponsOverviewSection({
               <Tag size={14} aria-hidden="true" />
               <span>Coupon Flyers</span>
             </button>
-            <button type="button" onClick={() => exportCouponsCsv(filteredCoupons)} disabled={filteredCoupons.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer" title="Export Coupons to CSV">
+            <button type="button" onClick={() => exportCouponsCsv(filteredCoupons, locale)} disabled={filteredCoupons.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer" title="Export Coupons to CSV">
               <Download size={14} strokeWidth={2} aria-hidden="true" />
               <span>CSV</span>
             </button>
-            <button type="button" onClick={() => exportCouponsExcel(filteredCoupons)} disabled={filteredCoupons.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer" title="Export Coupons to Excel (.xls)">
+            <button type="button" onClick={() => exportCouponsExcel(filteredCoupons, locale)} disabled={filteredCoupons.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer" title="Export Coupons to Excel (.xls)">
               <FileSpreadsheet size={14} strokeWidth={2} aria-hidden="true" />
               <span>Excel</span>
             </button>
-            <button type="button" onClick={() => printCouponsRosterHtml(filteredCoupons)} disabled={filteredCoupons.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer" title="Print Coupons Roster">
+            <button type="button" onClick={() => printCouponsRosterHtml(filteredCoupons, locale)} disabled={filteredCoupons.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer" title="Print Coupons Roster">
               <Printer size={14} strokeWidth={2} aria-hidden="true" />
               <span>Print</span>
             </button>
@@ -185,20 +172,42 @@ export default function AdminCouponsOverviewSection({
                   <dt className="text-text-secondary">{t('COLUMN_USAGE')}</dt>
                   <dd className="text-text-primary">{displayValue(coupon.usedCount)}/{displayValue(coupon.maxUses)}</dd>
                 </div>
+                <div className="col-span-2">
+                  <dt className="text-text-secondary">{t('COLUMN_EXPIRY')}</dt>
+                  <dd className="text-text-primary">{formatAdminCouponsDate(coupon.expiry, locale)}</dd>
+                </div>
               </dl>
             </article>
           ))}
+          {filteredCoupons.length === 0 && (
+            <div className="rounded-xl border border-border bg-surface-highlight p-6 text-center text-xs text-text-secondary">
+              {t('EMPTY_TITLE')}
+            </div>
+          )}
+          {filteredCoupons.length > 25 ? (
+            <div className="flex items-center justify-between gap-2 pt-2 text-xs text-text-secondary">
+              <button
+                type="button"
+                disabled={effectivePage === 0}
+                onClick={() => setUrlTablePage0(Math.max(0, effectivePage - 1))}
+                className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface-highlight px-3 font-semibold text-text-primary disabled:opacity-40"
+              >
+                Prev
+              </button>
+              <span>Page {effectivePage + 1} / {Math.ceil(filteredCoupons.length / 25)}</span>
+              <button
+                type="button"
+                disabled={(effectivePage + 1) * 25 >= filteredCoupons.length}
+                onClick={() => setUrlTablePage0(effectivePage + 1)}
+                className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface-highlight px-3 font-semibold text-text-primary disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          ) : null}
         </div>
         <div className="hidden md:block overflow-hidden rounded-xl border border-border bg-surface-highlight">
-          <DataGrid
-            rowData={filteredCoupons}
-            columnDefs={columns}
-            pagination
-            pageSize={25}
-            emptyMessage={t('EMPTY_TITLE')}
-            page={effectivePage}
-            onPageChange={setUrlTablePage0}
-          />
+      <DataGrid rowData={filteredCoupons} columnDefs={columns} pagination pageSize={25} emptyMessage={t('EMPTY_TITLE')} page={effectivePage} onPageChange={setUrlTablePage0} />
         </div>
 
         <AdminMembersCouponsFlyerModal isOpen={isFlyerModalOpen} onClose={() => setIsFlyerModalOpen(false)} coupons={filteredCoupons} />
@@ -218,7 +227,6 @@ export default function AdminCouponsOverviewSection({
             <button
               type="button"
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-              aria-describedby="admin-coupons-mutation-note"
               title={t('CREATE_COUPON')}
               onClick={onCreateCoupon}
             >

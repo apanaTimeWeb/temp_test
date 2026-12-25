@@ -57,7 +57,7 @@ export class AdminDashboardReportsQueryController {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query.branchId);
     const res = await this.service.getReports(libraryId, authorizedBranchId, query.range);
     if (query.format === 'rag') {
-      return mapAdminDashboardReportsListToRag([res.data]);
+      return mapAdminDashboardReportsListToRag(res);
     }
     return res;
   }
