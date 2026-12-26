@@ -43,11 +43,16 @@ export function useManagerMyNotificationsData() {
   const notificationList = useMemo<SystemNotificationItem[]>(() => {
     return (query.data ?? []).map((row) => {
       const cat = (row.category ?? 'General').toLowerCase();
+      const rawTime = String(row.createdAt ?? row.time ?? '').trim();
+      const parsedTime = rawTime ? new Date(rawTime.replace(/^(\d{4}-\d{2}-\d{2})\s+/, '$1T')) : null;
+      const displayTime = parsedTime && !Number.isNaN(parsedTime.getTime())
+        ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(parsedTime)
+        : rawTime;
       return {
         id: row.id,
         title: row.title || tUi('system_notification_fallback_title'),
         desc: row.message ?? row.body ?? row.desc ?? '',
-        time: row.createdAt ?? row.time ?? '',
+        time: displayTime,
         icon: Bell,
         borderClass: 'border-l-4 border-l-success',
         badgeClass: 'bg-success-bg text-success-text border-success',

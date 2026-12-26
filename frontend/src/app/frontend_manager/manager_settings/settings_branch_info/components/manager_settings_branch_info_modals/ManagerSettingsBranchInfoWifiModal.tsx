@@ -198,7 +198,7 @@ export function ManagerSettingsBranchInfoWifiModal({
         </div>
 
         <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <ManagerSettingsBranchInfoStandeePreview svgRef={svgRef} branchName={branchName} branchCode={branchCode} managerName={managerName} ssid={ssid} password={password} initialFrequency={initialFrequency} viewBox={viewBox} path={path} />
+          <ManagerSettingsBranchInfoStandeePreview svgRef={svgRef} branchName={branchName} branchCode={branchCode} managerName={managerName} ssid={ssid} password={password} security={security} initialFrequency={initialFrequency} viewBox={viewBox} path={path} />
 
           <div className="lg:col-span-6 space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">

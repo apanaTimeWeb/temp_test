@@ -80,7 +80,9 @@ export default function AdminMembersDirectoryView({ model }: AdminMembersDirecto
               {!viewingMember && (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
                   <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
-                  Live Directory
+                  {typeof t.has === 'function' && t.has('LIVE_DIRECTORY_BADGE' as Parameters<typeof t.has>[0])
+                    ? t('LIVE_DIRECTORY_BADGE' as Parameters<typeof t>[0])
+                    : 'Live Directory'}
                 </span>
               )}
             </div>

@@ -13,7 +13,7 @@ export function formatManagerEnquiriesCalendarDate(value: string, locale: string
   let year: number | undefined;
   let month: number | undefined;
   let day: number | undefined;
-  const iso = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(raw);
+  const iso = /^(\d{4})-(\d{2})-(\d{2})(?:$|T|\s)/.exec(raw);
   const numeric = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(raw);
   const monthFirst = /^([A-Za-z]{3,9})\s+(\d{1,2}),?\s*(\d{4})$/.exec(raw);
   const dayFirst = /^(\d{1,2})\s+([A-Za-z]{3,9})(?:\s+(\d{4}))?$/.exec(raw);

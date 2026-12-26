@@ -106,7 +106,7 @@
         "notifications_mark_all_read": "Mark all read",
         "notifications_empty": "No notifications yet",
         "notifications_view_all": "View All in Notification Center",
-        "notifications_unread_count": "{count} unread notifications",
+        "notifications_unread_count": "{count, plural, one {# unread notification} other {# unread notifications}}",
         "notifications_marked_all_read": "All notifications marked as read",
         "feature_upgrade_badge": "Upgrade",
         "feature_locked_title": "Feature locked on your plan",

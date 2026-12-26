@@ -289,7 +289,7 @@
       "LAST_OCCUPIED": "Last Occupied",
       "GAP_DAYS": "Gap Days",
       "NO_GAP_SEATS": "No gap seats found.",
-      "EXPORT_BLOCKED": "Seat-gap export is temporarily unavailable.",
+      "EXPORT_BLOCKED": "No seat-gap records available to export.",
       "DEMO_EXPORTED": "Seat-gap export ready.",
       "EXPORT_SUCCESS": "Seat-gap report exported as CSV.",
       "LOAD_FAILED": "Failed to load seat gap report.",

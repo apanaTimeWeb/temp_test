@@ -228,17 +228,43 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1px;
+  gap: 2px;
+  min-width: 0;
 }
 .admin-avatar-details span {
   color: var(--text-secondary);
   font-size: 11px;
-  line-height: 1;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 .admin-avatar-details strong {
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 639px) {
+  .admin-avatar-details {
+    display: none;
+  }
+  .admin-header-right {
+    gap: 6px;
+  }
+  .admin-header-left {
+    gap: 6px;
+  }
+  .admin-header-branch-pill {
+    gap: 4px;
+    padding: 2px 6px;
+  }
+  .admin-avatar-wrapper {
+    gap: 4px;
+    padding: 4px 6px;
+  }
 }
 .admin-avatar-chevron {
   color: var(--text-secondary);

@@ -226,6 +226,11 @@
     "CATEGORY_CREATE_FAILED": "श्रेणी सहेजने में विफल। कृपया पुनः प्रयास करें।",
     "DEPARTMENT_CREATE_FAILED": "विभाग सहेजने में विफल। कृपया पुनः प्रयास करें।",
     "METADATA_OPTION_DELETE_FAILED": "विकल्प हटाने में विफल। कृपया पुनः प्रयास करें।",
-    "RENEWAL_REMINDER_FAILED": "नवीनीकरण रिमाइंडर दर्ज करने में विफल। कृपया पुनः प्रयास करें।"
+    "RENEWAL_REMINDER_FAILED": "नवीनीकरण रिमाइंडर दर्ज करने में विफल। कृपया पुनः प्रयास करें।",
+    "LIVE_DIRECTORY_BADGE": "लाइव निर्देशिका",
+    "KPI_SUB_ALL_REGISTERED": "सभी पंजीकृत",
+    "KPI_SUB_GOOD_STANDING": "सक्रिय व नियमित",
+    "KPI_SUB_CURRENT_CYCLE": "वर्तमान चक्र",
+    "KPI_SUB_ACTION_REQUIRED": "कार्रवाई आवश्यक"
   }
 }

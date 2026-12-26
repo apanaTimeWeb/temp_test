@@ -22,7 +22,7 @@ describe('ManagerMembersDirectoryGraduateAlumni', () => {
     vi.restoreAllMocks();
   });
 
-  it('vacates seat and locker and saves alumni record to localStorage when releaseSeat is true', () => {
+  it('vacates seat and locker without writing alumni or deposit PII to localStorage (Rule 15F.8)', () => {
     const onUpdateMock = vi.fn();
     const dispatchSpy = vi.spyOn(window, 'dispatchEvent');
 
@@ -48,26 +48,9 @@ describe('ManagerMembersDirectoryGraduateAlumni', () => {
     expect(updated.remarks).toContain('Deposit: Refunded (₹500)');
     expect(onUpdateMock).toHaveBeenCalledWith(updated);
 
-    const storedRaw = localStorage.getItem('manager_alumni_records');
-    expect(storedRaw).not.toBeNull();
-    const stored = JSON.parse(storedRaw!);
-    expect(stored.length).toBe(1);
-    expect(stored[0].name).toBe('Aman Verma');
-    expect(stored[0].exam).toBe('UPSC Civil Services');
-    expect(stored[0].designation).toBe('AIR 142 (IAS)');
-    expect(stored[0].currentStatus).toBe('Cleared Exam');
-    expect(stored[0].depositSettlementStatus).toBe('Refunded');
-    expect(stored[0].depositAmount).toBe(500);
-
-    // Verify finance ledger updated with refunded status
-    const financeRaw = localStorage.getItem('manager_finance_security_deposits_records');
-    expect(financeRaw).not.toBeNull();
-    const financeDeposits = JSON.parse(financeRaw!);
-    expect(financeDeposits.length).toBeGreaterThan(0);
-    expect(financeDeposits[0].studentName).toBe('Aman Verma');
-    expect(financeDeposits[0].status).toBe('refunded');
-
-    expect(dispatchSpy).toHaveBeenCalled();
+    expect(localStorage.getItem('manager_alumni_records')).toBeNull();
+    expect(localStorage.getItem('manager_finance_security_deposits_records')).toBeNull();
+    expect(dispatchSpy).not.toHaveBeenCalled();
   });
 
   it('preserves seat when releaseSeat is false', () => {
@@ -94,8 +77,8 @@ describe('ManagerMembersDirectoryGraduateAlumni', () => {
     expect(updated.remarks).toContain('Deposit: Held (₹500)');
   });
 
-  it('clears active deposit in finance deposits ledger when transitioning held deposit to refunded', () => {
-    // Pre-populate finance deposits with held deposit
+  it('does not mutate finance deposits ledger in localStorage when graduating (Rule 15F.8)', () => {
+    // Pre-populate finance deposits with held deposit to verify client helper does not mutate it
     localStorage.setItem(
       'manager_finance_security_deposits_records',
       JSON.stringify([
@@ -111,7 +94,7 @@ describe('ManagerMembersDirectoryGraduateAlumni', () => {
       ])
     );
 
-    graduateMemberToAlumni(
+    const updated = graduateMemberToAlumni(
       sampleMember,
       {
         exam: 'SSC CGL',
@@ -126,11 +109,12 @@ describe('ManagerMembersDirectoryGraduateAlumni', () => {
       }
     );
 
-    const deposits = JSON.parse(localStorage.getItem('manager_finance_security_deposits_records')!) as Array<{ smartId: string; status: string; refundedDate: string }>;
+    expect(updated.remarks).toContain('Graduated to Alumni: SSC CGL (Auditor)');
+    expect(updated.remarks).toContain('Deposit: Refunded (₹500)');
+    const deposits = JSON.parse(localStorage.getItem('manager_finance_security_deposits_records')!) as Array<{ smartId: string; status: string }>;
     const matching = deposits.find((d) => d.smartId === 'LIB-001');
     expect(matching).toBeDefined();
-    expect(matching?.status).toBe('refunded');
-    expect(matching?.refundedDate).toBe('2026-07-01');
+    expect(matching?.status).toBe('held');
   });
 });
 

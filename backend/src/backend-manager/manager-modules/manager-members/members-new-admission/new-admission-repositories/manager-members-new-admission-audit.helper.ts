@@ -48,6 +48,14 @@ export async function insertAdmissionFinancialsAndEnquiry(
       [randomUUID(), input.libraryId, randomUUID(), ({ UPI: 'UPI_CLEARING', CARD: 'CARD_SETTLEMENT', BANK: 'BANK_SETTLEMENT', BANK_TRANSFER: 'BANK_SETTLEMENT' } as Record<string, string>)[String(input.paymentMode).toUpperCase()] ?? 'CASH_RECEIPTS', input.amountPaidMinor.toString(), input.currency, randomUUID(), input.branchId, paymentId, input.joinDate],
     );
   }
+  if (input.appliedCouponId && input.discountMinor > 0n) {
+    await manager.query(
+      `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+       VALUES ($1::uuid, $2::uuid, $7::uuid, 'PAYMENT_DISCOUNT', $8::uuid, $9::date, $3::uuid, 'COUPON_DISCOUNT_EXPENSE', 'DEBIT', $4::bigint, $5),
+              ($6::uuid, $2::uuid, $7::uuid, 'PAYMENT_DISCOUNT', $8::uuid, $9::date, $3::uuid, 'ACCOUNTS_RECEIVABLE', 'CREDIT', $4::bigint, $5)`,
+      [randomUUID(), input.libraryId, randomUUID(), input.discountMinor.toString(), input.currency, randomUUID(), input.branchId, paymentId, input.joinDate],
+    );
+  }
   input.outboxEvents.push({
     eventType: MANAGER_NEW_ADMISSION_EVENTS.PAYMENT_CREATED, aggregateId: paymentId,
     payload: { paymentId, memberId: input.memberId, branchId: input.branchId, receiptNumber, amountMinor: input.amountPaidMinor.toString(), currency: input.currency, mode: input.paymentMode },

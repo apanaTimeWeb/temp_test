@@ -70,7 +70,7 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
         search: filters?.search,
         dispatchMode: filters?.dispatchMode,
       }),
-    enabled: isHydrated && Boolean(scope.libraryId),
+    enabled: isHydrated,
     placeholderData: (previousData) => (prevScopeRef.current === scopeKey ? previousData : undefined),
   });
 

@@ -108,6 +108,10 @@
     "PREVIEW_EXPIRES": "Expires",
     "PREVIEW_NO_DATE": "No Date",
     "PREVIEW_ALL_BRANCHES": "All Branches",
-    "KPI_DISABLED_EXHAUSTED_COUNT": "{disabled} Disabled · {exhausted} Exhausted"
+    "KPI_DISABLED_EXHAUSTED_COUNT": "{disabled} Disabled · {exhausted} Exhausted",
+    "KPI_SUB_ACTIVE_CATALOG": "Active Catalog",
+    "KPI_SUB_REDEEMABLE": "Redeemable",
+    "KPI_SUB_ARCHIVED": "Archived",
+    "KPI_SUB_TOTAL_REDEMPTIONS": "Total Redemptions"
   }
 }

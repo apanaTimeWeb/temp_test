@@ -72,11 +72,12 @@ export class ManagerMembersAlumniQueryController {
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ALUMNI_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List active members eligible for graduation archival' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Active member options envelope' })
-  listActiveMembers(
+  async listActiveMembers(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerMembersAlumniListQueryDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ApiSuccess<ManagerAlumniActiveMemberItem[]>> {
-    return this.service.listActiveMembers(libraryId, query.branchId, extractVerifiedActor(req));
+  ): Promise<ApiSuccess<ManagerAlumniActiveMemberItem[]> | unknown> {
+    const result = await this.service.listActiveMembers(libraryId, query.branchId, extractVerifiedActor(req));
+    return query.format === 'rag' ? mapManagerMembersAlumniListToRag(result) : result;
   }
 }

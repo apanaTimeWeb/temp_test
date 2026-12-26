@@ -72,12 +72,13 @@ export class ManagerMembersIdCardGeneratorQueryController {
   @SetMetadata('rateLimitTier', MANAGER_ID_CARD_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List branch members with shift, seat, plan, and ID card print telemetry' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Candidate list envelope' })
-  listCandidates(
+  async listCandidates(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerIdCardListQueryDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ApiSuccess<ManagerIdCardCandidateDto[]>> {
-    return this.service.listCandidates(libraryId, query.branchId, extractVerifiedActor(req));
+  ): Promise<ApiSuccess<ManagerIdCardCandidateDto[]> | unknown> {
+    const result = await this.service.listCandidates(libraryId, query.branchId, extractVerifiedActor(req));
+    return query.format === 'rag' ? mapManagerMembersIdCardGeneratorListToRag(result) : result;
   }
 
   @Get(':id')

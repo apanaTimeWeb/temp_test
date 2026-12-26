@@ -26,10 +26,10 @@ export class AdminSettingsSecurityPolicyUpsertDto {
   @Max(1440)
   declare sessionTimeoutMinutes?: number;
 
-  @ApiPropertyOptional({ default: 5, minimum: 1, maximum: 50 })
+  @ApiPropertyOptional({ default: 5, minimum: 3, maximum: 50 })
   @IsOptional()
   @IsInt()
-  @Min(1)
+  @Min(3)
   @Max(50)
   declare maxFailedAttempts?: number;
 

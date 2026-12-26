@@ -226,6 +226,11 @@
     "CATEGORY_CREATE_FAILED": "Failed to save category. Please try again.",
     "DEPARTMENT_CREATE_FAILED": "Failed to save department. Please try again.",
     "METADATA_OPTION_DELETE_FAILED": "Failed to remove option. Please try again.",
-    "RENEWAL_REMINDER_FAILED": "Failed to record renewal reminder. Please try again."
+    "RENEWAL_REMINDER_FAILED": "Failed to record renewal reminder. Please try again.",
+    "LIVE_DIRECTORY_BADGE": "Live Directory",
+    "KPI_SUB_ALL_REGISTERED": "All Registered",
+    "KPI_SUB_GOOD_STANDING": "In Good Standing",
+    "KPI_SUB_CURRENT_CYCLE": "Current Cycle",
+    "KPI_SUB_ACTION_REQUIRED": "Action Required"
   }
 }

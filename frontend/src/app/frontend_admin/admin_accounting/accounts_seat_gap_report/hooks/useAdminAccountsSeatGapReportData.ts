@@ -22,8 +22,10 @@ export function useAdminAccountsSeatGapReportData(filters?: {
   const t = useTranslations('ADMIN_ACCOUNTING.SEAT_GAP');
   const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
   const [currentUser, setCurrentUser] = useState<ReturnType<typeof getCurrentUser>>(null);
+  const [isHydrated, setIsHydrated] = useState(false);
   useEffect(() => {
     setCurrentUser(getCurrentUser('admin'));
+    setIsHydrated(true);
   }, []);
   const branchId = selectedBranchId && selectedBranchId !== 'ALL' && selectedBranchId !== 'all' ? selectedBranchId : undefined;
   const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? currentUser?.libraryId ?? null;
@@ -56,7 +58,7 @@ export function useAdminAccountsSeatGapReportData(filters?: {
         startDate: filters?.startDate,
         endDate: filters?.endDate,
       }),
-    enabled: !isInvalidRange,
+    enabled: isHydrated && !isInvalidRange,
     placeholderData: (previousData) => (scopeChanged ? undefined : previousData),
   });
 

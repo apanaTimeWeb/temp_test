@@ -10,7 +10,9 @@ export interface ManagerAttendanceMonthlyHistoryRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'phone', 'mobile', 'parentPhone', 'parentEmail', 'student', 'studentName', 'student_name', 'name',
+  'smartId', 'smart_id', 'memberCode', 'member_code', 'address',
+  'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
   'libraryId', 'library_id',
 ]);
 
@@ -28,9 +30,7 @@ export function mapManagerAttendanceMonthlyHistoryToRag(item: unknown, index = 0
     (typeof rec.id === 'string' && rec.id) ||
     `manager-attendance-monthly-history-${String(index)}`;
   const title =
-    (typeof rec.studentName === 'string' && rec.studentName) ||
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.smartId === 'string' && rec.smartId) ||
+    (typeof rec.month === 'string' && rec.month) ||
     id;
   const rate = typeof rec.attendanceRate === 'number' ? ` (${rec.attendanceRate}%)` : '';
   return {

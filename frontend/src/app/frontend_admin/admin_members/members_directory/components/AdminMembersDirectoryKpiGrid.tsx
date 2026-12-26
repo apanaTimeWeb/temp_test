@@ -11,6 +11,10 @@ interface AdminMembersDirectoryKpiGridProps {
 
 export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: AdminMembersDirectoryKpiGridProps) {
   const t = useTranslations('ADMIN_MEMBERS');
+  const tOr = (key: string, fallback: string) =>
+    typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0])
+      ? t(key as Parameters<typeof t>[0])
+      : fallback;
   const now = new Date();
   const currentMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const joinedThisMonth = dummyMembers.filter((member) => member.joinDate?.startsWith(currentMonthPrefix)).length;
@@ -24,7 +28,7 @@ export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: Adm
       iconBox: 'bg-info-bg border-info text-info-text',
       strokeColor: 'var(--chart-info)',
       badgeBg: 'bg-info-bg border-info text-info-text',
-      trend: 'All Registered',
+      trend: tOr('KPI_SUB_ALL_REGISTERED', 'All Registered'),
     },
     {
       label: t('KPI_ACTIVE_MEMBERS'),
@@ -34,7 +38,7 @@ export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: Adm
       iconBox: 'bg-success-bg border-success text-success-text',
       strokeColor: 'var(--chart-success)',
       badgeBg: 'bg-success-bg border-success text-success-text',
-      trend: 'In Good Standing',
+      trend: tOr('KPI_SUB_GOOD_STANDING', 'In Good Standing'),
     },
     {
       label: t('KPI_NEW_THIS_MONTH'),
@@ -44,7 +48,7 @@ export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: Adm
       iconBox: 'bg-purple-bg border-border text-purple-text',
       strokeColor: 'var(--chart-primary)',
       badgeBg: 'bg-purple-bg border-border text-purple-text',
-      trend: 'Current Cycle',
+      trend: tOr('KPI_SUB_CURRENT_CYCLE', 'Current Cycle'),
     },
     {
       label: t('KPI_PENDING_RENEWALS'),
@@ -54,7 +58,7 @@ export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: Adm
       iconBox: 'bg-danger-bg border-danger text-danger-text',
       strokeColor: 'var(--chart-danger)',
       badgeBg: 'bg-danger-bg border-danger text-danger-text',
-      trend: 'Action Required',
+      trend: tOr('KPI_SUB_ACTION_REQUIRED', 'Action Required'),
     },
   ];
 

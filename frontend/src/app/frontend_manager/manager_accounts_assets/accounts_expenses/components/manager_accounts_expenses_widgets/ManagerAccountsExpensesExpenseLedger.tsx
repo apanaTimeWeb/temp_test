@@ -36,7 +36,7 @@ export default function ManagerAccountsExpensesExpenseLedger({
 
   const renderMobileCard = (row: Expense) => {
     const isPetty = row.source === 'petty_cash' || (!row.source && row.mode === 'cash');
-    const rowId = row.backendId ?? String(row.id);
+    const rowId = row.voucherNo?.trim() || row.description?.trim() || row.backendId || String(row.id);
     return (
       <article className="rounded-xl border border-border bg-surface-highlight p-4 space-y-3">
         <div className="flex items-start justify-between gap-3">

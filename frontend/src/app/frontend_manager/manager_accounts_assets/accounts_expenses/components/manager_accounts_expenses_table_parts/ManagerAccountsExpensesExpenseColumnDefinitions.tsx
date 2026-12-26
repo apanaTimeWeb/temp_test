@@ -100,7 +100,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
       cellRenderer: (params: NativeCellParams<ManagerAccountsExpensesExpenseSample>) => {
         const expense = params.data;
         if (!expense) return null;
-        const rowIdentifier = expense.backendId ?? String(expense.id);
+        const rowIdentifier = expense.voucherNo?.trim() || expense.description?.trim() || expense.backendId || String(expense.id);
 
         return (
           <div className="flex justify-end items-center gap-1.5">

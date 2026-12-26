@@ -32,6 +32,19 @@ const BY_ID_FOR_UPDATE_USER_SQL = `SELECT ${NOTIFICATION_COLUMNS}, COALESCE(nr.i
    AND nr.dismissed_at IS NULL AND n.deleted_at IS NULL AND ${ADMIN_ROLE_PREDICATE}
  FOR UPDATE OF n`;
 
+const CANONICAL_CATEGORY_BUCKETS = ['finance', 'crm', 'operations', 'attendance', 'platform notice', 'platform'] as const;
+
+function normalizeNotificationCategoryBucket(raw?: string): string {
+  const cleaned = String(raw ?? '').trim();
+  const upper = cleaned.toUpperCase();
+  if (upper === 'FINANCE') return 'Finance';
+  if (upper === 'CRM') return 'CRM';
+  if (upper === 'OPERATIONS') return 'Operations';
+  if (upper === 'ATTENDANCE') return 'Attendance';
+  if (upper === 'PLATFORM NOTICE' || upper === 'PLATFORM') return 'Platform Notice';
+  return 'General';
+}
+
 export async function listAdminNotifications(
   manager: EntityManager,
   filter: AdminNotificationListFilter,
@@ -53,8 +66,17 @@ export async function listAdminNotifications(
     whereSql += ` AND (n.branch_id = $${params.length}::uuid OR n.branch_id IS NULL)`;
   }
   if (filter.category) {
-    params.push(filter.category);
-    whereSql += ` AND LOWER(n.category) = LOWER($${params.length})`;
+    const requestedCat = filter.category.trim().toLowerCase();
+    if (requestedCat === 'general') {
+      params.push([...CANONICAL_CATEGORY_BUCKETS]);
+      whereSql += ` AND (n.category IS NULL OR BTRIM(n.category) = '' OR NOT (LOWER(BTRIM(n.category)) = ANY($${params.length}::text[])))`;
+    } else if (requestedCat === 'platform notice' || requestedCat === 'platform') {
+      params.push(['platform notice', 'platform']);
+      whereSql += ` AND LOWER(BTRIM(n.category)) = ANY($${params.length}::text[])`;
+    } else {
+      params.push(filter.category.trim());
+      whereSql += ` AND LOWER(BTRIM(n.category)) = LOWER($${params.length})`;
+    }
   }
   if (filter.highOnly) {
     params.push([AdminNotificationPriority.HIGH, AdminNotificationPriority.URGENT]);
@@ -112,7 +134,8 @@ export async function listAdminNotifications(
   )) as Array<{ category?: string; cnt?: number | string }>;
   const byCategory: Record<string, number> = {};
   for (const row of categoryRows) {
-    if (typeof row.category === 'string' && row.category.trim()) byCategory[row.category.trim()] = Number(row.cnt ?? 0);
+    const bucket = normalizeNotificationCategoryBucket(row.category);
+    byCategory[bucket] = (byCategory[bucket] ?? 0) + Number(row.cnt ?? 0);
   }
   return {
     items: rows.map(mapAdminNotificationRow), total,

@@ -187,9 +187,9 @@ export function AdminSettingsBranchesCreateModal({
               </DialogTitle>
               <DialogDescription className="mt-0.5 text-xs text-text-secondary">
                 {quota && !quota.isUnlimited && quota.limit !== null
-                  ? tOr('MODAL_CREATE_DESC_QUOTA', `Create a new branch under your active plan (${quota.used}/${quota.limit} used).`)
-                      .replace('{used}', String(quota.used))
-                      .replace('{limit}', String(quota.limit))
+                  ? typeof (t as { has?: (k: string) => boolean }).has === 'function' && (t as { has: (k: string) => boolean }).has('MODAL_CREATE_DESC_QUOTA')
+                    ? t('MODAL_CREATE_DESC_QUOTA', { used: quota.used, limit: quota.limit })
+                    : `Create a new branch under your active plan (${quota.used}/${quota.limit} used).`
                   : tOr('MODAL_CREATE_DESC', 'Create a new branch with its operational timings, seating capacity, and contact details.')}
               </DialogDescription>
             </div>

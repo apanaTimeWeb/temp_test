@@ -10,6 +10,7 @@ interface ManagerSettingsBranchInfoStandeePreviewProps {
   managerName?: string;
   ssid: string;
   password: string;
+  security?: 'WPA' | 'WEP' | 'nopass';
   initialFrequency: string;
   viewBox: string;
   path: string;
@@ -23,6 +24,7 @@ export function ManagerSettingsBranchInfoStandeePreview({
   managerName,
   ssid,
   password,
+  security = 'WPA',
   initialFrequency,
   viewBox,
   path,
@@ -85,7 +87,13 @@ export function ManagerSettingsBranchInfoStandeePreview({
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase text-text-secondary">Password:</span>
             <span className="font-mono font-black text-text-primary text-xs">
-              {password || '(No Password / Open)'}
+              {password
+                ? password
+                : security === 'nopass'
+                  ? '(No Password / Open)'
+                  : ssid.trim()
+                    ? '(Password Set — Hidden)'
+                    : '(Not Configured)'}
             </span>
           </div>
           <div className="flex items-center justify-between pt-1 border-t border-border text-xs text-text-secondary">

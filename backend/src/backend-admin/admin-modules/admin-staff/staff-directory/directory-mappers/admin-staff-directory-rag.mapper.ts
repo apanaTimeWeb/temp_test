@@ -13,6 +13,7 @@ const PII_KEYS_LOWER = new Set([
   'email', 'contactemail', 'contact_email', 'useremail', 'user_email', 'actoremail', 'actor_email',
   'phone', 'phonenumber', 'phone_number', 'mobile', 'mobilenumber', 'mobile_number', 'contactphone', 'contact_phone',
   'username', 'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'staffcode', 'staff_code',
   'bankdetails', 'bank_details', 'accountnomasked', 'ifsc', 'ipaddress', 'ip_address',
   'name', 'fullname', 'full_name', 'managername', 'manager_name', 'staffname', 'staff_name', 'actorname', 'actor_name',
   'basesalaryminor', 'base_salary_minor', 'salaryminor', 'salary_minor', 'monthlysalary',

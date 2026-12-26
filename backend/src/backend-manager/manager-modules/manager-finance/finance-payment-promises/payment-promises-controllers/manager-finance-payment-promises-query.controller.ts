@@ -74,11 +74,13 @@ export class ManagerFinancePaymentPromisesQueryController {
   @SetMetadata('rateLimitTier', MANAGER_PAYMENT_PROMISES_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List library members available for payment commitment creation' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Branch-scoped member candidates list' })
-  listMembers(
+  async listMembers(
     @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerPaymentPromisesQueryDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ApiSuccess<ManagerFinancePaymentPromiseCandidateDomain[]>> {
-    return this.service.listMemberCandidates(libraryId, extractVerifiedActor(req));
+  ): Promise<ApiSuccess<ManagerFinancePaymentPromiseCandidateDomain[]> | unknown> {
+    const result = await this.service.listMemberCandidates(libraryId, extractVerifiedActor(req));
+    return query.format === 'rag' ? mapManagerFinancePaymentPromisesListToRag(result) : result;
   }
 
   @Get('export-csv')
