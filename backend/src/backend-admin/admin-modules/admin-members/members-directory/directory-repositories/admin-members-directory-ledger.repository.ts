@@ -28,7 +28,7 @@ export async function queryMemberLedger(
 
   const [payments, incidents, auditRows, waivers, attendanceRows] = await Promise.all([
     manager.query(
-      `SELECT p.id::text AS id, p.receipt_number, p.payment_date,
+      `SELECT p.id::text AS id, p.receipt_number, p.payment_date::text AS payment_date,
               p.amount_minor::text AS amount_minor, p.late_fee_minor::text AS late_fee_minor,
               p.currency, p.mode::text AS mode, p.txn_id, p.status::text AS status, p.remark,
               p.plan_name AS plan_name, p.shift_name AS shift_name,
@@ -54,7 +54,7 @@ export async function queryMemberLedger(
       [libraryId, memberId],
     ) as Promise<Array<{ id: string; operation: string; outcome: string; detail: string | null; occurred_at: string }>>,
     manager.query(
-      `SELECT id::text AS id, receipt_number, granted_at::date AS granted_date,
+      `SELECT id::text AS id, receipt_number, granted_at::date::text AS granted_date,
               category, amount_minor::text AS amount_minor, currency, reason, status
          FROM public.admin_member_waivers
         WHERE library_id = $1::uuid AND member_id = $2::uuid AND deleted_at IS NULL
@@ -128,7 +128,7 @@ export async function insertMemberWaiverAndLedger(
   const currentDue = BigInt(lockedRows[0]?.due_fee_minor ?? member.dueFeeMinor ?? '0');
   const requestedWaiver = BigInt(input.amountMinor);
   if (requestedWaiver <= 0n) return null;
-  if (requestedWaiver > currentDue) throw new AdminMembersDirectoryValidationException('WAIVER_EXCEEDS_DUE_BALANCE');
+  if (requestedWaiver > currentDue) throw new AdminMembersDirectoryValidationException('Waiver amount cannot exceed current member due balance');
   const waiverId = randomUUID();
   const receiptNumber = `WAV-${new Date().getUTCFullYear()}-${randomBytes(4).toString('hex').toUpperCase()}`;
   const rows = extractReturningRows(
@@ -136,7 +136,7 @@ export async function insertMemberWaiverAndLedger(
       `INSERT INTO public.admin_member_waivers
          (id, library_id, branch_id, member_id, receipt_number, category, amount_minor, currency, reason, status)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7::bigint, $8, $9, 'APPROVED')
-       RETURNING id::text AS id, receipt_number, granted_at::date AS granted_date,
+       RETURNING id::text AS id, receipt_number, granted_at::date::text AS granted_date,
                  category, amount_minor::text AS amount_minor, currency, reason, status`,
       [waiverId, input.libraryId, member.branchId, member.id, receiptNumber, input.category, String(input.amountMinor), member.currency, input.reason],
     ),

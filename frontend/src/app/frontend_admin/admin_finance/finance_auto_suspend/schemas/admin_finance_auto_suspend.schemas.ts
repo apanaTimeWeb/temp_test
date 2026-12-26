@@ -36,6 +36,7 @@ export const AdminSuspendedMemberSchema = z
     overdueDays: z.union([z.number(), z.string()]).nullable().optional(),
     status: z.string().optional(),
     planName: z.string().nullable().optional(),
+    suspendedSince: z.string().nullable().optional(),
     updatedAt: z.string().nullable().optional(),
     createdAt: z.string().nullable().optional(),
   })

@@ -59,7 +59,7 @@ export function AdminMembersDirectoryDetailPaymentTab({
       </div>
 
       <div className="w-full overflow-x-auto rounded-xl border border-border bg-card">
-        <table className="w-full text-left text-xs">
+        <table className="w-full text-start text-xs">
           <thead className="border-b border-border bg-surface-highlight text-text-secondary uppercase whitespace-nowrap">
             <tr><th className="p-3 font-semibold">Receipt / Memo No</th><th className="p-3 font-semibold">Date</th><th className="p-3 font-semibold">Particulars</th><th className="p-3 font-semibold">Plan / Period</th><th className="p-3 font-semibold">Amount</th><th className="p-3 font-semibold">Mode &amp; Ref</th><th className="p-3 font-semibold">Status</th><th className="p-3 font-semibold">Actions</th></tr>
           </thead>

@@ -142,6 +142,10 @@
     "CSV_COL_SECTION": "Section",
     "CSV_COL_METRIC": "Metric",
     "CSV_COL_VALUE": "Value",
-    "CSV_COL_UNIT": "Unit"
+    "CSV_COL_UNIT": "Unit",
+    "CSV_METRIC_TOTAL_REFUNDS": "Processed Non-Deposit Refunds",
+    "CSV_UNIT_COUNT": "count",
+    "CSV_UNIT_PERCENT": "percent",
+    "BRANCH_SUMMARY_PRINT_HEADER": "Branch Summary ({currency}) — {date}"
   }
 }

@@ -89,7 +89,7 @@ export function AdminAssetsRegisterPage() {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('RETRY')}</span>
@@ -114,8 +114,8 @@ export function AdminAssetsRegisterPage() {
           <button
             type="button"
             disabled={isLoading || isError || filteredRecords.length === 0}
-            onClick={() => exportAdminAssetsCsv(filteredRecords)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs sm:text-sm font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card disabled:opacity-50 disabled:cursor-not-allowed"
+            onClick={() => exportAdminAssetsCsv(filteredRecords, t('EXPORT_CSV_SUCCESS', { count: filteredRecords.length }))}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs sm:text-sm font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card disabled:opacity-50 disabled:cursor-not-allowed"
             title={t('ACTIONS.EXPORT_CSV_TITLE')}
           >
             <FileSpreadsheet className="h-4 w-4 text-success-text" aria-hidden="true" />
@@ -124,8 +124,8 @@ export function AdminAssetsRegisterPage() {
           <button
             type="button"
             disabled={isLoading || isError || filteredRecords.length === 0}
-            onClick={() => exportAdminAssetsExcel(filteredRecords)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs sm:text-sm font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card disabled:opacity-50 disabled:cursor-not-allowed"
+            onClick={() => exportAdminAssetsExcel(filteredRecords, 'INR', 'en-IN', t('EXPORT_EXCEL_SUCCESS', { count: filteredRecords.length }))}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs sm:text-sm font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card disabled:opacity-50 disabled:cursor-not-allowed"
             title={t('ACTIONS.EXPORT_EXCEL_TITLE')}
           >
             <FileSpreadsheet className="h-4 w-4 text-info-text" aria-hidden="true" />
@@ -134,7 +134,7 @@ export function AdminAssetsRegisterPage() {
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs sm:text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs sm:text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
           >
             <PlusCircle className="h-4 w-4" aria-hidden="true" />
             <span>{t('ACTIONS.ADD_ASSET')}</span>
@@ -151,7 +151,7 @@ export function AdminAssetsRegisterPage() {
             role="tab"
             aria-selected={tabFilter === 'ALL'}
             onClick={() => setTabFilter('ALL')}
-            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ${
+            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
               tabFilter === 'ALL' ? 'border-primary text-primary-text font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -162,7 +162,7 @@ export function AdminAssetsRegisterPage() {
             role="tab"
             aria-selected={tabFilter === 'ACTIVE_AMC'}
             onClick={() => setTabFilter('ACTIVE_AMC')}
-            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ${
+            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
               tabFilter === 'ACTIVE_AMC' ? 'border-primary text-primary-text font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -173,13 +173,13 @@ export function AdminAssetsRegisterPage() {
             role="tab"
             aria-selected={tabFilter === 'NEEDS_SERVICE'}
             onClick={() => setTabFilter('NEEDS_SERVICE')}
-            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ${
+            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
               tabFilter === 'NEEDS_SERVICE' ? 'border-primary text-primary-text font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             <span>{t('TABS.NEEDS_SERVICE')}</span>
             {needsServiceCount > 0 && (
-              <span className="ml-1.5 rounded-full bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger-text">
+              <span className="ms-1.5 rounded-full bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger-text">
                 {needsServiceCount}
               </span>
             )}
@@ -189,7 +189,7 @@ export function AdminAssetsRegisterPage() {
             role="tab"
             aria-selected={tabFilter === 'WARRANTY_ALERT'}
             onClick={() => setTabFilter('WARRANTY_ALERT')}
-            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ${
+            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
               tabFilter === 'WARRANTY_ALERT' ? 'border-primary text-primary-text font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -200,7 +200,7 @@ export function AdminAssetsRegisterPage() {
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-secondary pointer-events-none" aria-hidden="true" />
+              <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-secondary pointer-events-none" aria-hidden="true" />
               <input
                 maxLength={100}
                 type="text"
@@ -208,7 +208,7 @@ export function AdminAssetsRegisterPage() {
                 placeholder={t('FILTERS.SEARCH_PLACEHOLDER')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="min-h-11 w-full rounded-md border border-border bg-input pl-9 pr-3 py-1.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="min-h-11 w-full rounded-md border border-border bg-input ps-9 pe-3 py-1.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
 
@@ -217,7 +217,7 @@ export function AdminAssetsRegisterPage() {
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 aria-label={t('FILTERS.ALL_CATEGORIES')}
-                className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <option value="ALL">{t('FILTERS.ALL_CATEGORIES')}</option>
                 {ADMIN_ASSET_CATEGORIES.map((cat) => (
@@ -231,7 +231,7 @@ export function AdminAssetsRegisterPage() {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus self-start sm:self-auto"
+              className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring self-start sm:self-auto"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('FILTERS.CLEAR_FILTERS')}</span>

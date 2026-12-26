@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
@@ -33,6 +33,8 @@ import type { AdminMemberActorContext, MemberOptionsResult } from '@/backend-adm
 
 @Injectable()
 export class AdminMembersDirectoryService {
+  private readonly logger = new Logger(AdminMembersDirectoryService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminMembersDirectoryRepository,
@@ -77,9 +79,11 @@ export class AdminMembersDirectoryService {
     if (err instanceof Error && err.message === 'WAIVER_EXCEEDS_DUE_BALANCE') {
       throw new AdminMembersDirectoryValidationException('Waiver amount cannot exceed current member due balance');
     }
-    const rec = (err && typeof err === 'object' ? err : {}) as { code?: unknown; constraint?: unknown; driverError?: { code?: unknown; constraint?: unknown } };
+    const rec = (err && typeof err === 'object' ? err : {}) as { name?: unknown; code?: unknown; constraint?: unknown; driverError?: { code?: unknown; constraint?: unknown } };
     const code = typeof rec.code === 'string' ? rec.code : typeof rec.driverError?.code === 'string' ? rec.driverError.code : '';
+    const errName = err instanceof Error ? err.name : typeof rec.name === 'string' ? rec.name : 'UnknownError';
     const constraint = String(rec.constraint ?? rec.driverError?.constraint ?? '').toLowerCase();
+    this.logger.error(`MEMBERS_DIRECTORY_DB_ERROR name=${errName} pgCode=${code || 'none'}`);
     if (code === '23505') {
       if (constraint.includes('email')) throw new AdminMembersDirectoryConflictException('Member with this email already exists');
       if (constraint.includes('member_code')) throw new AdminMembersDirectoryConflictException('Generated member code conflicted; please retry');

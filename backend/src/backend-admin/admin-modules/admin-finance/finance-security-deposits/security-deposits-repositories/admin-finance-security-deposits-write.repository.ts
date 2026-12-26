@@ -28,7 +28,7 @@ const RETURNING_DEPOSIT_COLS = `
   (SELECT m.member_code FROM public.admin_members m WHERE m.id = public.admin_security_deposits.member_id AND m.library_id = public.admin_security_deposits.library_id AND m.deleted_at IS NULL LIMIT 1) AS smart_id,
   (SELECT m.phone FROM public.admin_members m WHERE m.id = public.admin_security_deposits.member_id AND m.library_id = public.admin_security_deposits.library_id AND m.deleted_at IS NULL LIMIT 1) AS student_phone,
   deposit_amount_minor::text AS deposit_amount_minor, deduction_amount_minor::text AS deduction_amount_minor,
-  currency, deduction_reason, collected_by, collected_date, refunded_date, seat_code,
+  currency, deduction_reason, collected_by, collected_date::text AS collected_date, refunded_date::text AS refunded_date, seat_code,
   status::text AS status, created_at`;
 
 export async function insertDepositAndLedger(
@@ -110,7 +110,9 @@ export async function settleDepositAndLedger(
   const settled = rows[0];
   const totalMinor = BigInt(settled.deposit_amount_minor);
   const deductionMinor = BigInt(settled.deduction_amount_minor);
-  const entryDate = input.refundedDate ?? (typeof settled.refunded_date === 'string' ? settled.refunded_date.slice(0, 10) : settled.refunded_date instanceof Date ? settled.refunded_date.toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10));
+  const now = new Date();
+  const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const entryDate = input.refundedDate ?? (typeof settled.refunded_date === 'string' ? settled.refunded_date.slice(0, 10) : settled.refunded_date instanceof Date ? `${settled.refunded_date.getFullYear()}-${String(settled.refunded_date.getMonth() + 1).padStart(2, '0')}-${String(settled.refunded_date.getDate()).padStart(2, '0')}` : localToday);
   if (isFinal && totalMinor > 0n) {
     const journalId = randomUUID();
     await manager.query(

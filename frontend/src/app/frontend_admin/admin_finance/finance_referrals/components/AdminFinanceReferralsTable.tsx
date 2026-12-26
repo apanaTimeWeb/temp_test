@@ -51,12 +51,12 @@ export function AdminFinanceReferralsTable({
       <th
         scope="col"
         aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}
-        className={`py-3 px-4 whitespace-nowrap ${align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left'}`}
+        className={`py-3 px-4 whitespace-nowrap ${align === 'right' ? 'text-end' : align === 'center' ? 'text-center' : 'text-start'}`}
       >
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 cursor-pointer ${align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : ''}`}
+          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 cursor-pointer ${align === 'right' ? 'ms-auto' : align === 'center' ? 'mx-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -161,17 +161,17 @@ export function AdminFinanceReferralsTable({
       </div>
 
       <div className="hidden md:block w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card overflow-x-auto">
-      <table className="w-full text-left">
+      <table className="w-full text-start">
         <thead>
           <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
-            <th className="text-left py-3 px-4">{t('RANK')}</th>
+            <th className="text-start py-3 px-4">{t('RANK')}</th>
             {renderSortableHeader('name', t('REFERRER'))}
-            <th className="text-left py-3 px-4">{t('REFERRED_STUDENTS')}</th>
+            <th className="text-start py-3 px-4">{t('REFERRED_STUDENTS')}</th>
             {renderSortableHeader('referredCount', t('REFERRED_COUNT'), 'center')}
             {renderSortableHeader('bonusEarned', t('BONUS_EARNED'), 'right')}
             {renderSortableHeader('redeemed', t('REDEEMED'), 'right')}
             {renderSortableHeader('balance', t('BALANCE'), 'right')}
-            <th className="text-right py-3 px-4">{t('ACTIONS')}</th>
+            <th className="text-end py-3 px-4">{t('ACTIONS')}</th>
           </tr>
         </thead>
         <tbody>
@@ -220,7 +220,7 @@ export function AdminFinanceReferralsTable({
                       type="button"
                       data-testid={`admin_finance-referral-expand-${r.id}`}
                       aria-expanded={isExpanded}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                       onClick={() => onToggleExpand(isExpanded ? null : r.id)}
                     >
                       {isExpanded ? '▲' : '▼'} {t(isExpanded ? 'COLLAPSE_STUDENTS' : 'EXPAND_STUDENTS')} ({r.referredNames.length})
@@ -236,10 +236,10 @@ export function AdminFinanceReferralsTable({
                     )}
                   </td>
                   <td className="py-3 px-4 text-center font-bold text-sm text-text-primary font-mono">{r.referredNames.length}</td>
-                  <td className="py-3 px-4 text-right text-success-text font-bold font-mono">{formatAdminFinanceCurrency(r.bonusEarned, r.currency ?? 'INR')}</td>
-                  <td className="py-3 px-4 text-right text-sm text-text-primary font-mono">{formatAdminFinanceCurrency(r.redeemed, r.currency ?? 'INR')}</td>
-                  <td className="py-3 px-4 text-right font-bold text-sm text-text-primary font-mono">{formatAdminFinanceCurrency(r.balance, r.currency ?? 'INR')}</td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="py-3 px-4 text-end text-success-text font-bold font-mono">{formatAdminFinanceCurrency(r.bonusEarned, r.currency ?? 'INR')}</td>
+                  <td className="py-3 px-4 text-end text-sm text-text-primary font-mono">{formatAdminFinanceCurrency(r.redeemed, r.currency ?? 'INR')}</td>
+                  <td className="py-3 px-4 text-end font-bold text-sm text-text-primary font-mono">{formatAdminFinanceCurrency(r.balance, r.currency ?? 'INR')}</td>
+                  <td className="py-3 px-4 text-end">
                     <div className="inline-flex items-center justify-end gap-1.5">
                       {r.redeemed > 0 && onViewVoucher && (
                         <button

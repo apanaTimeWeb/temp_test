@@ -48,7 +48,7 @@ export function AdminLockersMatrixDisplayViews({
               key={locker.uuid ?? locker.id}
               type="button"
               data-testid={`admin_lockers-locker-${locker.id}`}
-              className={`group relative flex flex-col justify-between rounded-xl border p-3.5 text-left motion-safe:transition-all motion-safe:duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer shadow-card ${cardClasses}`}
+              className={`group relative flex flex-col justify-between rounded-xl border p-3.5 text-start motion-safe:transition-all motion-safe:duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shadow-card ${cardClasses}`}
               onClick={() => onSelectLocker(locker)}
               title={`Locker #${locker.id} — Click to inspect or manage allocation`}
               aria-label={`${t('locker')} ${locker.id}, ${t(
@@ -139,7 +139,7 @@ export function AdminLockersMatrixDisplayViews({
               <button
                 type="button"
                 onClick={() => onSelectLocker(locker)}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-1 px-3 py-2 rounded-lg border border-border-focus bg-primary-subtle text-xs font-semibold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity cursor-pointer"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-1 px-3 py-2 rounded-lg border border-border-focus bg-primary-subtle text-xs font-semibold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity cursor-pointer"
               >
                 {getLabel('lockerManageBtn', 'Manage')}
               </button>
@@ -149,7 +149,7 @@ export function AdminLockersMatrixDisplayViews({
       </div>
 
       <div className="hidden md:block w-full border border-border rounded-xl overflow-x-auto bg-surface-highlight">
-        <table className="w-full text-xs text-left">
+        <table className="w-full text-xs text-start">
           <thead className="bg-card border-b border-border font-bold text-text-secondary uppercase tracking-wider whitespace-nowrap">
             <tr>
               <th className="p-3">{getLabel('lockerColNumber', 'Locker No')}</th>
@@ -158,7 +158,7 @@ export function AdminLockersMatrixDisplayViews({
               <th className="p-3">{getLabel('lockerColStudent', 'Assigned Student')}</th>
               <th className="p-3">{getLabel('lockerColPhone', 'Contact Phone')}</th>
               <th className="p-3">{getLabel('lockerColShift', 'Shift')}</th>
-              <th className="p-3 text-right">{getLabel('lockerColAction', 'Action')}</th>
+              <th className="p-3 text-end">{getLabel('lockerColAction', 'Action')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border text-text-primary">
@@ -181,11 +181,11 @@ export function AdminLockersMatrixDisplayViews({
                 </td>
                 <td className="p-3 text-text-secondary font-mono">{maskPhone(locker.phone)}</td>
                 <td className="p-3 text-text-secondary">{displayValue(locker.shift)}</td>
-                <td className="p-3 text-right">
+                <td className="p-3 text-end">
                   <button
                     type="button"
                     onClick={() => onSelectLocker(locker)}
-                    className="inline-flex min-h-11 items-center gap-1 px-3 py-1 rounded-lg border border-border-focus bg-primary-subtle text-xs font-semibold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity cursor-pointer"
+                    className="inline-flex min-h-11 items-center gap-1 px-3 py-1 rounded-lg border border-border-focus bg-primary-subtle text-xs font-semibold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity cursor-pointer"
                   >
                     {getLabel('lockerManageBtn', 'Manage')}
                   </button>

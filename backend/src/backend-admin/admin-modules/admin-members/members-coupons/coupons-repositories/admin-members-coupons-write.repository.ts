@@ -23,7 +23,7 @@ import type {
 const COUPON_RETURNING_COLS = `
   id::text AS id, library_id::text AS library_id, code,
   discount_type::text AS discount_type, discount_value, currency,
-  used_count, max_uses, valid_until, branch_applicability,
+  used_count, max_uses, valid_until::text AS valid_until, branch_applicability,
   status::text AS status, created_at`;
 
 export async function insertCouponRecord(manager: EntityManager, input: CouponCreateInput): Promise<AdminMembersCouponDomain> {

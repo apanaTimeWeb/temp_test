@@ -113,7 +113,7 @@ export function AdminStaffPayrollDisburseConfirmModal({
                   {t('LABEL_BANK_SHORT')}: {record.bankDetails.bankName} ({record.bankDetails.accountNoMasked})
                 </p>
               </div>
-              <div className="text-right">
+              <div className="text-end">
                 <span className="text-xs text-text-secondary">{t('LABEL_NET_PAYABLE')}:</span>
                 <p className="text-xl font-extrabold text-primary-text">
                   {formatAdminStaffPayrollCurrency(record.netPayable)}
@@ -134,7 +134,7 @@ export function AdminStaffPayrollDisburseConfirmModal({
             </label>
             <select
               {...register('paymentMethod')}
-              className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <option value="BANK_TRANSFER">{t('MODE_BANK_TRANSFER')}</option>
               <option value="UPI">{t('MODE_UPI')}</option>
@@ -153,7 +153,7 @@ export function AdminStaffPayrollDisburseConfirmModal({
               aria-describedby={errors.transactionRef ? 'disburse-txn-ref-error' : undefined}
               {...register('transactionRef')}
               placeholder={t('FIELD_TXN_REF_PLACEHOLDER')}
-              className="min-h-11 w-full rounded-md border border-border bg-input px-3 font-mono text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 font-mono text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             {errors.transactionRef ? <p id="disburse-txn-ref-error" role="alert" className="text-xs text-danger-text">{errors.transactionRef.message}</p> : null}
           </div>
@@ -169,7 +169,7 @@ export function AdminStaffPayrollDisburseConfirmModal({
               {...register('notes')}
               disabled={isDisbursing || isSubmitting}
               placeholder={typeof t.has === 'function' && t.has('FIELD_NOTES_PLACEHOLDER') ? t('FIELD_NOTES_PLACEHOLDER' as Parameters<typeof t>[0]) : 'Optional payout note or bank remark'}
-              className="w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
+              className="w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
             />
           </div>
 

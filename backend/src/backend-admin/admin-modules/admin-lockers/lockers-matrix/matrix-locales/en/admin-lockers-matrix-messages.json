@@ -5,6 +5,7 @@
       "created": "Locker created successfully.",
       "bulkCreated": "Lockers generated successfully.",
       "updated": "Locker updated successfully.",
+      "deleted": "Locker deleted successfully.",
       "policyFetched": "Locker policy loaded successfully.",
       "policySaved": "Locker policy saved successfully."
     }

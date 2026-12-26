@@ -57,6 +57,30 @@ describe('admin_finance_refunds enhancements & security regressions', () => {
         msgs,
       ),
     ).toBe('Refund already processed.');
+    expect(
+      resolveAdminFinanceRefundsErrorMessage(
+        new ApiResponseError('Upstream timeout', { statusCode: 504 }),
+        msgs,
+      ),
+    ).toBe('TIME_ERR');
+    expect(
+      resolveAdminFinanceRefundsErrorMessage(
+        new ApiResponseError('ADMIN.FINANCE.REFUNDS.CONFLICT', { statusCode: 409 }),
+        msgs,
+      ),
+    ).toBe('GEN_ERR');
+    expect(
+      resolveAdminFinanceRefundsErrorMessage(
+        new ApiResponseError('violates foreign key constraint', { statusCode: 400 }),
+        msgs,
+      ),
+    ).toBe('GEN_ERR');
+    expect(
+      resolveAdminFinanceRefundsErrorMessage(
+        new ApiResponseError('Any friendly 500 text', { statusCode: 500 }),
+        msgs,
+      ),
+    ).toBe('GEN_ERR');
     expect(resolveAdminFinanceRefundsErrorMessage(new Error('Failed to fetch'), msgs)).toBe('NET_ERR');
   });
 

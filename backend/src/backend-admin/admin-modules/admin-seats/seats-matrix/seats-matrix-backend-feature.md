@@ -4,7 +4,7 @@ owner_role: "admin"
 domain: "admin-seats"
 module_version: "1.3.0"
 api_contract_source: "seats-matrix-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "VERIFIED_MODULE_SCOPE"
 portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
@@ -13,7 +13,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 # Admin seats-matrix Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 7 HTTP route(s), 1 service file(s), 4 repository file(s), 0 entity file(s) under `admin-seats/seats-matrix`.
+- **In-Scope**: 7 HTTP route(s), 1 service file(s), 4 repository file(s), 0 entity file(s), `BE_SRC=16` under `admin-seats/seats-matrix`.
 - **Non-Scope / Delegated**: JWT verification (`JwtAuthGuard`), role gating (`RolesGuard`), durable idempotency interceptor (`AdminCoreIdempotencyInterceptor`), and response envelope are `admin-core` / host concerns. Sibling sub-modules are never imported (Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -65,7 +65,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - **GET `/api/v1/admin/seats_shifts_lockers/seat-matrix/options`**: Guards -> `admin-seats-matrix-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
+- Controller guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:seats-matrix')`); roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`; quota enforcement via `CoreQuotaPolicyService` (`SEATS` & `MEMBERS`).
 - Tenant scope: verified `libraryId` (and `branchId` via `resolveAuthorizedBranchId`); client headers never override verified identity authority.
 
 ## 8. Data and State Architecture
@@ -91,7 +91,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 14. Error & Exception Registry
 - Typed module exceptions emit `errorCode`, `messageKey`, and applicable `validationErrors`.
-- EN/HI Roman Hinglish locales: `1` error keys, `1` message keys (zero Devanagari, parity verified).
+- EN/HI locales: `1` error key, `1` message key (1:1 parity verified; Devanagari script in HI JSON).
 
 ## 15. Security, PII & Audit Logging Requirements
 - PII fields stripped in `?format=rag` mappers (Rule 117) while preserving the `ApiSuccess` envelope.
@@ -115,6 +115,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Fixed invalid `'EXPIRING'` value against `admin_members_status_enum` (`status = 'ACTIVE'::public.admin_members_status_enum`) and added explicit PG enum casts for `admin_seats`, `admin_members`, `admin_membership_plans`, and `admin_lockers`.
 - Replaced host `CURRENT_DATE` / UTC expiry defaults with tenant-timezone expressions (`libraries.timezone`, fallback `Asia/Kolkata`).
 - **Unit 25 Fixes (v1.3.0)**: Added `ParseUUIDPipe` on all 4 `:id` routes (`PATCH :id/status`, `POST :id/allocate`, `POST :id/vacate`, `PATCH :id/shift`), extracted `ADMIN_SEATS_MATRIX_DEFAULT_TIMEZONE` & `ADMIN_SEATS_MATRIX_EVENT_SCHEMA_VERSION` constants (`$11::text`/`$13::text`/`$6::text` in allocation SQL, `$6::int` in `insertMatrixOutboxEvent`).
+- **Unit 27 Fixes (2026-12-26)**: **P0 live-DB crash fix** in `admin-seats-matrix-allocation.repository.ts` — replaced invalid `'PENDING'::public.admin_members_fee_status_enum` (which threw `22P02` on PG `18.4`, enum only allows `{PAID,DUE}`) with `'DUE'::public.admin_members_fee_status_enum`; added `branchname`/`branch_name` to RAG mapper `PII_KEYS_LOWER`; added PII-free NestJS `Logger` `SEATS_MATRIX_DB_ERROR` in `mapPgError`; replaced UTC `toISOString().slice(0, 10)` in `allocateSeat` with `Intl.DateTimeFormat('en-CA', { timeZone: ADMIN_SEATS_MATRIX_DEFAULT_TIMEZONE })`; removed unused `AdminSeatsMatrixConflictException` import in `write.repository.ts`; added nested RAG PII, fee_status enum regression & EN/HI catalog parity tests.
 
 ## 19. Rule Compliance Checklist Summary
 - Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.

@@ -229,7 +229,7 @@ export function AdminFinanceReferralsPage() {
       />
       {isCustomRangeInvalid ? (
         <div role="alert" className="rounded-xl border border-danger bg-danger-bg px-4 py-2 text-xs font-semibold text-danger-text">
-          Start date must be on or before end date.
+          {t('CUSTOM_RANGE_INVALID')}
         </div>
       ) : null}
 

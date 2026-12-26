@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
@@ -15,6 +15,7 @@ import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.
 
 import { ADMIN_SEATS_MATRIX_EVENTS } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix-events.constants.js';
 import {
+  ADMIN_SEATS_MATRIX_DEFAULT_TIMEZONE,
   ADMIN_SEATS_MATRIX_MESSAGES,
   SEAT_MATRIX_UUID_RE,
 } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
@@ -46,6 +47,8 @@ import type { MatrixActorContext } from '@/backend-admin/admin-modules/admin-sea
 
 @Injectable()
 export class AdminSeatsMatrixService {
+  private readonly logger = new Logger(AdminSeatsMatrixService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminSeatsMatrixRepository,
@@ -86,6 +89,8 @@ export class AdminSeatsMatrixService {
     if (code === '23505') throw new AdminSeatsMatrixConflictException('Unique constraint conflict (seat code, member code, or locker already in use)');
     if (code === '22001') throw new AdminSeatsMatrixValidationException('One or more field values exceed maximum allowed length');
     if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminSeatsMatrixValidationException('Invalid seat matrix data reference or constraint');
+    const errName = err instanceof Error ? err.name : 'UnknownError';
+    this.logger.error(`SEATS_MATRIX_DB_ERROR code=${code || 'NONE'} name=${errName}`);
     throw new AdminSeatsMatrixQueryFailedException();
   }
 
@@ -172,7 +177,12 @@ export class AdminSeatsMatrixService {
       if (!isValidMatrixCalendarDate(trimmedExpiry)) {
         throw new AdminSeatsMatrixValidationException('Invalid expiryDate; expected YYYY-MM-DD');
       }
-      const todayIso = new Date().toISOString().slice(0, 10);
+      const todayIso = new Intl.DateTimeFormat('en-CA', {
+        timeZone: ADMIN_SEATS_MATRIX_DEFAULT_TIMEZONE,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(new Date());
       if (trimmedExpiry < todayIso) {
         throw new AdminSeatsMatrixValidationException('expiryDate cannot be in the past');
       }

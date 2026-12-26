@@ -125,5 +125,17 @@ describe('Admin Accounts Financial Reports Enhancements', () => {
     expect(enFlat['FINANCIAL_REPORTS.ERROR_TIMEOUT']).toBeTruthy();
     expect(hiFlat['FINANCIAL_REPORTS.ERROR_NETWORK']).toBeTruthy();
     expect(hiFlat['FINANCIAL_REPORTS.ERROR_TIMEOUT']).toBeTruthy();
+    expect(enFlat['FINANCIAL_REPORTS.SERIES_REFUNDS']).toBeTruthy();
+    expect(hiFlat['FINANCIAL_REPORTS.SERIES_REFUNDS']).toBeTruthy();
+  });
+
+  it('uses http-status-codes StatusCodes constants instead of raw HTTP numbers', async () => {
+    const { ADMIN_ACCOUNTS_FINANCIAL_REPORTS_HTTP_STATUS } = await import(
+      '@/app/frontend_admin/admin_accounting/accounts_financial_reports/constants/admin_accounts_financial_reports.constants'
+    );
+    const { StatusCodes } = await import('http-status-codes');
+    expect(ADMIN_ACCOUNTS_FINANCIAL_REPORTS_HTTP_STATUS.OK).toBe(StatusCodes.OK);
+    expect(ADMIN_ACCOUNTS_FINANCIAL_REPORTS_HTTP_STATUS.REQUEST_TIMEOUT).toBe(StatusCodes.REQUEST_TIMEOUT);
+    expect(ADMIN_ACCOUNTS_FINANCIAL_REPORTS_HTTP_STATUS.INTERNAL_SERVER_ERROR).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
   });
 });

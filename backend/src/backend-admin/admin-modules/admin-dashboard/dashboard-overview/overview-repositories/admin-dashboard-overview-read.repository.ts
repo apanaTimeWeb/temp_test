@@ -29,6 +29,7 @@ export async function queryAdminDashboardOverview(
   libraryId: string,
   branchId?: string,
   opts?: DashboardWindowOptions,
+  actorId?: string,
 ): Promise<AdminDashboardOverviewDomain> {
   const params: unknown[] = [libraryId, ADMIN_DASHBOARD_DEFAULT_TIMEZONE, ADMIN_DASHBOARD_DEFAULT_CURRENCY];
   let branchFilter = '';
@@ -40,7 +41,13 @@ export async function queryAdminDashboardOverview(
   const payDateFilter = buildDateWindowPredicate('payment_date', opts?.range, bindings);
   const expDateFilter = buildDateWindowPredicate('expense_date', opts?.range, bindings);
   const refDateFilter = buildDateWindowPredicate('COALESCE(processed_date, (created_at AT TIME ZONE bounds.tz)::date)', opts?.range, bindings);
-  const notifBranchFilter = branchId ? ` AND (branch_id IS NULL OR branch_id = $4::uuid)` : '';
+  const notifBranchFilter = branchId ? ` AND (n.branch_id IS NULL OR n.branch_id = $4::uuid)` : '';
+  let notifUnreadSql = `(SELECT COUNT(*)::int FROM public.admin_notifications n WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL AND n.is_read = false AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["ADMIN"]'::jsonb${notifBranchFilter}) AS unread_notifications`;
+  if (actorId) {
+    params.push(actorId);
+    const actorIdx = params.length;
+    notifUnreadSql = `(SELECT COUNT(*)::int FROM public.admin_notifications n LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.library_id = $1::uuid AND nr.user_id = $${actorIdx}::uuid WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL AND nr.dismissed_at IS NULL AND COALESCE(nr.is_read, n.is_read) = false AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["ADMIN"]'::jsonb${notifBranchFilter}) AS unread_notifications`;
+  }
 
   const rows = (await manager.query(
     `${TENANT_TODAY_CTE},
@@ -72,7 +79,7 @@ export async function queryAdminDashboardOverview(
        (SELECT COALESCE(SUM(due_fee_minor), 0)::text FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL AND due_fee_minor > 0 AND currency = dashboard_currency.code${branchFilter}) AS pending_dues_minor,
        (SELECT COUNT(*)::int FROM public.admin_complaints WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text <> 'RESOLVED'${branchFilter}) AS open_complaints,
        (SELECT COUNT(*)::int FROM public.admin_enquiries WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('NEW', 'FOLLOW_UP', 'VISITED')${branchFilter}) AS open_enquiries,
-       (SELECT COUNT(*)::int FROM public.admin_notifications WHERE library_id = $1::uuid AND deleted_at IS NULL AND is_read = false AND COALESCE(target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["ADMIN"]'::jsonb${notifBranchFilter}) AS unread_notifications,
+       ${notifUnreadSql},
        dashboard_currency.code AS currency
      FROM bounds CROSS JOIN dashboard_currency`,
     params,

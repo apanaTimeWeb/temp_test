@@ -113,5 +113,15 @@ describe('AdminAccountingFinancialReports unit suite', () => {
     assert.match(monthlySql, /date_trunc\('month', expense_date::timestamp\)/);
     assert.match(monthlySql, /AT TIME ZONE tenant_tz\.tz\)::date\)::timestamp\)/);
     assert.doesNotMatch(calls.join('\n'), /'(SUCCESS|VERIFIED|SETTLED)'/);
+
+    // Regression: empty tenant / zero rows preserves valid INR currency and empty arrays.
+    const emptyRes = await svc.getFinancialReport(LIBRARY_ID, BRANCH_ID);
+    assert.equal(emptyRes.data.totalIncomeMinor, '0');
+    assert.equal(emptyRes.data.totalExpenseMinor, '0');
+    assert.equal(emptyRes.data.totalRefundsMinor, '0');
+    assert.equal(emptyRes.data.netProfitMinor, '0');
+    assert.equal(emptyRes.data.currency, 'INR');
+    assert.deepEqual(emptyRes.data.monthly, []);
+    assert.deepEqual(emptyRes.data.expenseByCategory, []);
   });
 });

@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -63,6 +63,7 @@ function flattenValidationErrors(errors: ValidationError[], prefix = ''): Valida
 
 @Injectable()
 export class AdminAccountingExpensesService {
+  private readonly logger = new Logger(AdminAccountingExpensesService.name);
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminAccountingExpensesRepository,
@@ -85,6 +86,7 @@ export class AdminAccountingExpensesService {
     const code = typeof rec?.code === 'string' ? rec.code : typeof rec?.driverError?.code === 'string' ? rec.driverError.code : undefined;
     if (code === '23505') throw new AdminAccountingExpensesConflictException();
     if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminAccountingExpensesValidationException('Invalid identifier or input format');
+    this.logger.error(JSON.stringify({ event: 'admin_accounting_expenses_unexpected_error', errorName: err instanceof Error ? err.name : typeof err, pgCode: code ?? null }));
     throw new AdminAccountingExpensesTransactionFailedException();
   }
 
@@ -239,8 +241,7 @@ export class AdminAccountingExpensesService {
         if (dto.status === AdminExpenseApprovalStatus.APPROVED && existing.requestedBy?.trim().toLowerCase() === validActorId.toLowerCase()) {
           throw new AdminAccountingExpensesConflictException();
         }
-        const actorRows = (await manager.query(`SELECT NULLIF(BTRIM(display_name), '') AS display_name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`, [validActorId])) as Array<{ display_name?: string | null }>;
-        const approverDisplay = actorRows[0]?.display_name ?? validActorId;
+        const approverDisplay = (await this.repository.findActorDisplayName(manager, validActorId)) ?? validActorId;
         const updated = await this.repository.approveOrReject(manager, validLibraryId, validId, dto.status, approverDisplay, dto.rejectionReason?.trim() ?? null, validBranchId);
         if (!updated) throw new AdminAccountingExpensesConflictException();
         const eventType = dto.status === AdminExpenseApprovalStatus.APPROVED ? ADMIN_ACCOUNTING_EXPENSES_EVENTS.APPROVED : ADMIN_ACCOUNTING_EXPENSES_EVENTS.REJECTED;

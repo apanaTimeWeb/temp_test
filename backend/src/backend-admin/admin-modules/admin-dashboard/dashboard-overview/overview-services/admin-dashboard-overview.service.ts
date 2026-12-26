@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
@@ -38,6 +38,8 @@ function getPgErrorCode(err: unknown): string | undefined {
 
 @Injectable()
 export class AdminDashboardOverviewService {
+  private readonly logger = new Logger(AdminDashboardOverviewService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminDashboardOverviewRepository,
@@ -97,6 +99,8 @@ export class AdminDashboardOverviewService {
   private rethrowMappedError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = getPgErrorCode(err);
+    const errName = err instanceof Error ? err.name : typeof err;
+    this.logger.error(`DASHBOARD_OVERVIEW_DB_ERROR name=${errName} pgCode=${code ?? 'none'}`);
     if (code === '22P02' || code === '22007' || code === '22008') {
       throw new AdminDashboardOverviewValidationException('Invalid parameter format for dashboard query');
     }
@@ -109,13 +113,23 @@ export class AdminDashboardOverviewService {
     range?: string,
     startDate?: string,
     endDate?: string,
+    actorId?: string,
   ): Promise<ApiSuccess<AdminDashboardOverviewDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const normalizedActorId = actorId?.trim().toLowerCase();
+    const validActorId =
+      normalizedActorId && ADMIN_DASHBOARD_UUID_REGEX.test(normalizedActorId) ? normalizedActorId : undefined;
     const windowOpts = this.resolveRangeOptions(range, startDate, endDate);
     const ds = this.assertDb();
     try {
-      const overview = await this.repository.getOverview(ds.manager, validLibraryId, validBranchId, windowOpts);
+      const overview = await this.repository.getOverview(
+        ds.manager,
+        validLibraryId,
+        validBranchId,
+        windowOpts,
+        validActorId,
+      );
       return {
         success: true,
         message: ADMIN_DASHBOARD_OVERVIEW_MESSAGES.OVERVIEW_RETRIEVED,

@@ -90,7 +90,7 @@ export default function AdminSecurityDeviceSessionsPanel() {
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
+          className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -189,14 +189,14 @@ export default function AdminSecurityDeviceSessionsPanel() {
           </div>
 
           <div className="w-full mt-4 hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[47.5rem] text-left text-sm">
+            <table className="w-full min-w-[47.5rem] text-start text-sm">
               <thead>
                 <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
                   {renderSortableHeader('userName', t('COLUMN_MANAGER'))}
                   {renderSortableHeader('device', t('COLUMN_DEVICE'))}
                   {renderSortableHeader('ipAddress', t('COLUMN_LOCATION_IP'))}
                   {renderSortableHeader('lastSeenAt', t('COLUMN_FIRST_SEEN'))}
-                  <th scope="col" className="p-3 text-right">{t('COLUMN_ACTION')}</th>
+                  <th scope="col" className="p-3 text-end">{t('COLUMN_ACTION')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -212,7 +212,7 @@ export default function AdminSecurityDeviceSessionsPanel() {
                     <td className="p-3 text-text-primary">{displayValue(device.device)}{device.browser ? ` / ${device.browser}` : ''}</td>
                     <td className="p-3 text-text-secondary">{displayValue(device.location, 'Unknown')} ({displayValue(device.ipAddress)})</td>
                     <td className="p-3 text-text-secondary">{formatDeviceDate(device.lastSeenAt)}</td>
-                    <td className="p-3 text-right">
+                    <td className="p-3 text-end">
                       {!device.current && (
                         <button
                           type="button"

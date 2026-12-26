@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Unit specification covering 8 states, auth, spoofing prevention, calendar dates, double-entry ledger, audit/outbox, and error mapping.
 
+import { Logger } from '@nestjs/common';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -19,7 +20,10 @@ import {
   AdminFinancePaymentsUnauthorizedException,
   AdminFinancePaymentsValidationException,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-exceptions/admin-finance-payments.exceptions.js';
-import { ADMIN_FINANCE_PAYMENTS_EVENTS } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-constants/admin-finance-payments.constants.js';
+import {
+  ADMIN_FINANCE_PAYMENTS_EVENTS,
+  ADMIN_FINANCE_PAYMENTS_MESSAGES,
+} from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-constants/admin-finance-payments.constants.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
 
@@ -222,18 +226,41 @@ describe('AdminFinancePayments unit suite', () => {
     assert.equal(discountLedger.params[8], '2026-04-10');
     const subUpdate = executed.find((q) => q.sql.includes('UPDATE public.manager_member_subscriptions'));
     assert.equal(subUpdate?.params[4], '10000');
+    assert.doesNotMatch(subUpdate?.sql ?? '', /\brevision\b/i);
 
     await service.reversePayment(LIB_ID, PAYMENT_ID, BRANCH_ID, ACTOR);
+    const refundCheckSql = executed.find((q) => q.sql.includes('FROM public.admin_refunds'))?.sql ?? '';
+    assert.match(refundCheckSql, /'REQUESTED'/);
+    const revSubUpdate = [...executed].reverse().find((q) => q.sql.includes('UPDATE public.manager_member_subscriptions'));
+    assert.doesNotMatch(revSubUpdate?.sql ?? '', /\brevision\b/i);
     const revDiscountLedger = executed.find((q) => q.sql.includes("'PAYMENT_DISCOUNT_REVERSAL'"));
     assert.ok(revDiscountLedger, 'Expected PAYMENT_DISCOUNT_REVERSAL ledger entry');
     assert.equal(revDiscountLedger.params[3], '10000');
   });
 
-  it('maps PG 23505 -> 409, 22P02 -> 400, and unknown errors -> safe 500', async () => {
+  it('maps PG 23505 -> 409, 22P02 -> 400, and unknown errors -> safe 500 with PII-free logger', async () => {
     const makeErrSvc = (err: Error) => new AdminFinancePaymentsService({ isInitialized: true, manager: { query: async () => { throw err; } } } as unknown as DataSource, new AdminFinancePaymentsRepository(new AdminFinancePaymentsMapper()));
     await assert.rejects(() => makeErrSvc(Object.assign(new Error('dup'), { code: '23505' })).listPayments(LIB_ID), AdminFinancePaymentsConflictException);
     await assert.rejects(() => makeErrSvc(Object.assign(new Error('bad'), { code: '22P02' })).listPayments(LIB_ID), AdminFinancePaymentsValidationException);
-    await assert.rejects(() => makeErrSvc(new Error('reset')).listPayments(LIB_ID), AdminFinancePaymentsTransactionFailedException);
+
+    const logged: string[] = [];
+    const origError = Logger.prototype.error;
+    Logger.prototype.error = (msg: unknown) => { logged.push(String(msg)); };
+    try {
+      await assert.rejects(() => makeErrSvc(Object.assign(new Error('phone 9876543210'), { code: '57P01' })).listPayments(LIB_ID), AdminFinancePaymentsTransactionFailedException);
+    } finally {
+      Logger.prototype.error = origError;
+    }
+    assert.equal(logged.length, 1);
+    assert.match(logged[0] ?? '', /^PAYMENTS_DB_ERROR name=Error pgCode=57P01$/);
+    assert.doesNotMatch(logged[0] ?? '', /9876543210/);
+
+    const fwSvc = new AdminFinancePaymentsService(
+      { isInitialized: true, manager: { query: async () => [] } } as unknown as DataSource,
+      new AdminFinancePaymentsRepository(new AdminFinancePaymentsMapper()),
+    );
+    const fwRes = await fwSvc.listFinesAndWaivers(LIB_ID, BRANCH_ID);
+    assert.equal(fwRes.message, ADMIN_FINANCE_PAYMENTS_MESSAGES.FINES_WAIVERS_LISTED);
   });
 
   it('snapshots historical plan/shift/period columns on createPayment and maps nullable fields cleanly', async () => {

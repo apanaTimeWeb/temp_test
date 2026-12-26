@@ -55,7 +55,7 @@ export default function AdminMembersDirectoryMemberMobileCards({
                 />
               )}
               <div className="min-w-0">
-                <button type="button" className="text-left font-semibold text-text-primary underline-offset-2 hover:underline hover:text-primary-text motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => onSelectMember(member)}>
+                <button type="button" className="text-start font-semibold text-text-primary underline-offset-2 hover:underline hover:text-primary-text motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => onSelectMember(member)}>
                   {displayValue(member.name)}
                 </button>
                 <div className="mt-0.5"><span className="font-mono text-xs text-text-secondary">{displayValue(member.memberCode ?? member.id)}</span></div>

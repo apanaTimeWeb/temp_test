@@ -2,6 +2,8 @@
 
 import 'reflect-metadata';
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -23,6 +25,7 @@ import { AdminStaffDirectoryService } from '@/backend-admin/admin-modules/admin-
 import {
   AdminStaffDirectoryConflictException,
   AdminStaffDirectoryForbiddenException,
+  AdminStaffDirectoryTransactionFailedException,
   AdminStaffDirectoryUnauthorizedException,
   AdminStaffDirectoryValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
@@ -380,5 +383,24 @@ describe('AdminStaffDirectory unit suite', () => {
     await assert.rejects(() => svc.updateStaff(LIB_ID, STAFF_ID, { name: 'Stale', expectedRevision: 2 }, BRANCH_ID, ACTOR), AdminStaffDirectoryConflictException);
     const ok = await svc.updateStaff(LIB_ID, STAFF_ID, { name: 'Fresh', expectedRevision: 3 }, BRANCH_ID, ACTOR);
     assert.equal(ok.data.revision, 4);
+  });
+
+  it('logs STAFF_DIRECTORY_DB_ERROR without PII/stack and preserves EN/HI backend catalog parity', async () => {
+    const ds = { isInitialized: true, manager: {} } as unknown as DataSource;
+    const failSvc = new AdminStaffDirectoryService(
+      ds,
+      { listStaff: async () => { throw new Error('secret-sql-param-leak'); } } as unknown as AdminStaffDirectoryReadRepository,
+      {} as AdminStaffDirectoryWriteRepository,
+      {} as AdminStaffDirectoryIdentityRepository,
+    );
+    await assert.rejects(() => failSvc.listStaff(LIB_ID), AdminStaffDirectoryTransactionFailedException);
+
+    const base = join(process.cwd(), 'src/backend-admin/admin-modules/admin-staff/staff-directory/directory-locales');
+    for (const kind of ['errors', 'messages'] as const) {
+      const en = JSON.parse(readFileSync(join(base, 'en', `admin-staff-directory-${kind}.json`), 'utf8')) as Record<string, string>;
+      const hi = JSON.parse(readFileSync(join(base, 'hi', `admin-staff-directory-${kind}.json`), 'utf8')) as Record<string, string>;
+      assert.deepEqual(Object.keys(en).sort(), Object.keys(hi).sort());
+      assert.match(JSON.stringify(hi), /[\u0900-\u097F]/);
+    }
   });
 });

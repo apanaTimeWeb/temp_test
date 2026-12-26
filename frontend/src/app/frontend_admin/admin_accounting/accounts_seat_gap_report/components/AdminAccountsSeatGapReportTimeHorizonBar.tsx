@@ -53,7 +53,7 @@ export function AdminAccountsSeatGapReportTimeHorizonBar({
               type="button"
               aria-pressed={timeRange === item.id}
               onClick={() => setTimeRange(item.id)}
-              className={`inline-flex min-h-11 items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ${
+              className={`inline-flex min-h-11 items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
                 timeRange === item.id
                   ? 'bg-primary text-on-primary shadow-card'
                   : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -77,7 +77,7 @@ export function AdminAccountsSeatGapReportTimeHorizonBar({
                 aria-label={t('START_DATE_ARIA')}
                 aria-invalid={isInvalidRange || undefined}
                 aria-describedby={isInvalidRange ? 'seat-gap-custom-range-error' : undefined}
-                className={`min-h-11 rounded-lg border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isInvalidRange ? 'border-danger' : 'border-border'}`}
+                className={`min-h-11 rounded-lg border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isInvalidRange ? 'border-danger' : 'border-border'}`}
               />
             </div>
             <span className="text-text-secondary">{t('RANGE_TO')}</span>
@@ -93,7 +93,7 @@ export function AdminAccountsSeatGapReportTimeHorizonBar({
                 aria-label={t('END_DATE_ARIA')}
                 aria-invalid={isInvalidRange || undefined}
                 aria-describedby={isInvalidRange ? 'seat-gap-custom-range-error' : undefined}
-                className={`min-h-11 rounded-lg border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${isInvalidRange ? 'border-danger' : 'border-border'}`}
+                className={`min-h-11 rounded-lg border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isInvalidRange ? 'border-danger' : 'border-border'}`}
               />
             </div>
             {(customStartDate || customEndDate) && (
@@ -104,7 +104,7 @@ export function AdminAccountsSeatGapReportTimeHorizonBar({
                   setCustomEndDate('');
                   setTimeRange('all');
                 }}
-                className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 {typeof t.has === 'function' && t.has('CLEAR') ? t('CLEAR') : 'Clear'}
               </button>

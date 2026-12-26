@@ -77,6 +77,10 @@ export function AdminAssetsRegisterAddModal({
       setValidationError(tModal('VALIDATION_COST'));
       return;
     }
+    if (warrantyExpiryDate && purchaseDate && warrantyExpiryDate < purchaseDate) {
+      setValidationError(tModal('VALIDATION_WARRANTY_ORDER'));
+      return;
+    }
 
     const branch = branches.find((b) => b.id === branchId);
     const branchName = branch?.name ?? '';
@@ -166,14 +170,14 @@ export function AdminAssetsRegisterAddModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {tModal('CANCEL')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 motion-safe:transition-colors"
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               <span>{isSubmitting ? tModal('REGISTERING') : tModal('SUBMIT')}</span>

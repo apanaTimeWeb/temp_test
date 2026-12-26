@@ -214,5 +214,25 @@ describe('AdminCommunicationComplaints unit suite', () => {
       () => new AdminCommunicationComplaintsService(failDs, new AdminCommunicationComplaintsRepository()).listComplaints(LIBRARY_ID),
       (e: unknown) => e instanceof AdminCommunicationComplaintsTransactionFailedException && !e.message.includes('raw sql'),
     );
+
+    const badMemberDs = {
+      isInitialized: true,
+      manager: {
+        query: async (sql: string) => {
+          if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+          if (sql.includes('FROM public.admin_members')) return [];
+          return [];
+        },
+      },
+      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(badMemberDs.manager),
+    } as unknown as DataSource;
+    await assert.rejects(
+      () => new AdminCommunicationComplaintsService(badMemberDs, new AdminCommunicationComplaintsRepository()).createComplaint(
+        LIBRARY_ID,
+        { branchId: BRANCH_ID, memberId: ACTOR_ID, subject: 'AC Issue', description: 'Needs cooling' },
+        ACTOR,
+      ),
+      (e: unknown) => e instanceof AdminCommunicationComplaintsNotFoundException,
+    );
   });
 });

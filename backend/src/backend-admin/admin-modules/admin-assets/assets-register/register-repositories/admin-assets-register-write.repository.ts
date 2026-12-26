@@ -88,7 +88,11 @@ export async function updateAdminAssetRow(
   if (patch.name !== undefined) push('name', patch.name);
   if (patch.category !== undefined) push('category', patch.category);
   if (patch.locationWithinBranch !== undefined) push('location_within_branch', patch.locationWithinBranch);
+  if (patch.purchaseCostMinor !== undefined) push('purchase_cost_minor', patch.purchaseCostMinor, '::bigint');
   if (patch.currentBookValueMinor !== undefined) push('current_book_value_minor', patch.currentBookValueMinor, '::bigint');
+  if (patch.vendorName !== undefined) push('vendor_name', patch.vendorName);
+  if (patch.vendorContact !== undefined) push('vendor_contact', patch.vendorContact);
+  if (patch.warrantyExpiryDate !== undefined) push('warranty_expiry_date', patch.warrantyExpiryDate, '::date');
   if (patch.status !== undefined) push('status', patch.status, '::public.admin_assets_status_enum');
   if (patch.lastServiceDate !== undefined) push('last_service_date', patch.lastServiceDate, '::date');
   if (patch.nextScheduledServiceDate !== undefined) push('next_scheduled_service_date', patch.nextScheduledServiceDate, '::date');

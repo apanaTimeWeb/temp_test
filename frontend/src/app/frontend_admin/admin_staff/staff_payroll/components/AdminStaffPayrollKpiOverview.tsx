@@ -73,7 +73,7 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
 
       <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 lg:flex-row lg:items-center lg:justify-between shadow-card">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5 mr-1">
+          <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5 me-1">
             <Calendar size={14} />
             {t('FILTER_PERIOD')}
           </span>
@@ -110,7 +110,7 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
             aria-label={t('FILTER_STATUS')}
             value={filters.statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="min-h-11 rounded-lg border border-border bg-input px-3 py-2 text-xs font-medium text-text-primary focus:border-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
+            className="min-h-11 rounded-lg border border-border bg-input px-3 py-2 text-xs font-medium text-text-primary focus:border-primary focus:outline-none focus:ring-1 focus:ring-focus-ring"
           >
             <option value="all">{t('ALL_STATUSES')}</option>
             <option value="PENDING">{t('STATUS_PENDING')}</option>
@@ -119,14 +119,14 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
           </select>
 
           <div className="relative w-full sm:w-64">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
+            <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" />
             <input
               maxLength={100}
               type="text"
               placeholder={t('SEARCH_PLACEHOLDER')}
               value={filters.searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-border bg-input py-2 pl-8 pr-3 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
+              className="min-h-11 w-full rounded-lg border border-border bg-input py-2 ps-8 pe-3 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-focus-ring"
             />
           </div>
         </div>

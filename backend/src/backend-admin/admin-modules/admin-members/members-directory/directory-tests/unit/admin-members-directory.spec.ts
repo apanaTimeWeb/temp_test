@@ -3,6 +3,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { Logger } from '@nestjs/common';
+
 import { ADMINMEMBERSDIRECTORY_8_STATES } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-tests/fixtures/admin-members-directory-8states.fixture.js';
 import { createAdminMembersDirectoryHarness } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-tests/harness/admin-members-directory.harness.js';
 import { mapAdminMembersDirectoryListToRag } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-mappers/admin-members-directory-rag.mapper.js';
@@ -86,19 +88,26 @@ describe('AdminMembersDirectory unit suite', () => {
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('strips extended PII including name and masterUserId in RAG projection', () => {
+  it('strips extended PII including name, nested keys, snake_case tenant/branch, and masterUserId in RAG projection', () => {
     const rag = mapAdminMembersDirectoryListToRag([
       {
         id: 'mem-rag-1', name: 'Aarav', email: 'a@test.com', phone: '9999999999',
-        parentPhone: '8888888888', address: 'Secret Street', dob: '2000-01-01',
+        parentPhone: '8888888888', parent_phone: '7777777777', parent_email: 'p@test.com',
+        address: 'Secret Street', dob: '2000-01-01', libraryId: LIB_ID, branch_id: BRANCH_ID,
+        branchName: 'Main', photo_url: 'https://x/y.png',
         masterUserId: ACTOR_ID, documents: [{ type: 'Aadhaar' }],
+        nested: { student_name: 'Aarav', branch_name: 'Main', safeTag: 'ok' },
       },
     ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-members-directory');
     assert.equal(rag[0].title, 'mem-rag-1');
-    for (const k of ['name', 'email', 'phone', 'parentPhone', 'address', 'dob', 'masterUserId', 'documents']) {
+    for (const k of ['name', 'email', 'phone', 'parentPhone', 'parent_phone', 'parent_email', 'address', 'dob', 'libraryId', 'branch_id', 'branchName', 'photo_url', 'masterUserId', 'documents']) {
       assert.equal(k in rag[0].metadata, false, `Expected ${k} to be stripped`);
     }
+    const nested = rag[0].metadata.nested as Record<string, unknown>;
+    assert.equal('student_name' in nested, false);
+    assert.equal('branch_name' in nested, false);
+    assert.equal(nested.safeTag, 'ok');
   });
 
   it('formats local-midnight Date safely, validates calendar dates, and escapes LIKE wildcards', () => {
@@ -128,6 +137,8 @@ describe('AdminMembersDirectory unit suite', () => {
     assert.equal(queries[0].sql.includes('admin_members_status_enum'), true);
     assert.equal(queries[0].params.includes('%50\\%\\_off%'), true);
     assert.equal(queries[1].sql.includes('ORDER BY m.created_at DESC, m.id DESC'), true);
+    assert.equal(queries[1].sql.includes('m.join_date::text AS join_date'), true);
+    assert.equal(queries[1].sql.includes('m.expiry_date::text AS expiry_date'), true);
   });
 
   it('enforces 401 actor, branch check, date order, resource enum claims, balanced ledger, audit, and outbox in createMember', async () => {
@@ -165,6 +176,7 @@ describe('AdminMembersDirectory unit suite', () => {
     assert.equal(queries.some((q) => q.sql.startsWith('UPDATE public.admin_lockers') && q.sql.includes('admin_lockers_status_enum')), true);
     assert.equal(queries.some((q) => q.sql.startsWith('UPDATE public.admin_enquiries')), true);
     assert.equal(queries.filter((q) => q.sql.startsWith('INSERT INTO public.ledger_entries')).length, 2);
+    assert.equal(queries.some((q) => q.sql.includes('manager_member_subscriptions') && q.sql.includes('revision')), false);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.audit_logs')), true);
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.MEMBERS_DIRECTORY.CREATED' && q.params[5] === 1), true);
   });
@@ -261,7 +273,7 @@ describe('AdminMembersDirectory unit suite', () => {
     );
     await assert.rejects(
       () => service.grantWaiver(LIB_ID, MEMBER_ID, { category: 'EWS_ASSISTANCE', amountMinor: 200000, reason: 'Too high' }, BRANCH_ID, { actorId: ACTOR_ID }),
-      AdminMembersDirectoryValidationException,
+      (e: unknown) => e instanceof AdminMembersDirectoryValidationException && /due balance/i.test(e.message),
     );
     assert.match(waiverRes.data.receiptNumber, /^WAV-\d{4}-[0-9A-F]{8}$/);
     assert.equal(queries.some((q) => q.sql.startsWith('UPDATE public.admin_members') && q.sql.includes('GREATEST(0')), true);
@@ -280,8 +292,17 @@ describe('AdminMembersDirectory unit suite', () => {
         return [];
       },
     } as unknown as EntityManager;
-    const failingLedgerSvc = new AdminMembersDirectoryService(makeDs(failingLedgerManager), new AdminMembersDirectoryRepository(), ALLOW_QUOTA);
-    await assert.rejects(() => failingLedgerSvc.getMemberLedger(LIB_ID, MEMBER_ID), AdminMembersDirectoryTransactionFailedException);
+    const logged: string[] = [];
+    const origError = Logger.prototype.error;
+    Logger.prototype.error = function (msg: unknown) { logged.push(String(msg)); };
+    try {
+      const failingLedgerSvc = new AdminMembersDirectoryService(makeDs(failingLedgerManager), new AdminMembersDirectoryRepository(), ALLOW_QUOTA);
+      await assert.rejects(() => failingLedgerSvc.getMemberLedger(LIB_ID, MEMBER_ID), AdminMembersDirectoryTransactionFailedException);
+    } finally {
+      Logger.prototype.error = origError;
+    }
+    assert.equal(logged.some((m) => m.includes('MEMBERS_DIRECTORY_DB_ERROR name=Error pgCode=none')), true);
+    assert.equal(logged.some((m) => m.includes('boom payments')), false);
 
     const dupSvc = new AdminMembersDirectoryService(
       makeDs({
@@ -370,6 +391,7 @@ describe('AdminMembersDirectory unit suite', () => {
     const service = new AdminMembersDirectoryService(makeDs(manager), new AdminMembersDirectoryRepository(), ALLOW_QUOTA);
     const ledger = await service.getMemberLedger(LIB_ID, MEMBER_ID);
     const paySql = queries.find((q) => q.includes('FROM public.admin_payments p')) ?? '';
+    assert.match(paySql, /p\.payment_date::text\s+AS\s+payment_date/);
     assert.match(paySql, /p\.plan_name\s+AS\s+plan_name/);
     assert.match(paySql, /p\.shift_name\s+AS\s+shift_name/);
     assert.match(paySql, /p\.period_start::text\s+AS\s+period_start/);

@@ -36,13 +36,13 @@ export function buildAdminCommunicationNoticeColumns({
             )}
             {Boolean(p.data.superadminNoticeId) && (
               <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold bg-surface-highlight text-text-secondary border border-border whitespace-nowrap">
-                Platform Synced
+                {t('NOTICE_PLATFORM_SYNCED_BADGE')}
               </span>
             )}
             <span className={`font-semibold ${isEmerg ? 'text-danger-text font-bold' : 'text-primary-text'}`}>{p.data.title}</span>
             {isEmerg && (
               <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-extrabold bg-danger-bg text-danger-text border border-danger motion-safe:animate-pulse">
-                EMERGENCY
+                {t('NOTICE_BADGE_EMERGENCY')}
               </span>
             )}
             {showReadCount && (
@@ -78,23 +78,23 @@ export function buildAdminCommunicationNoticeColumns({
         return (
           <div className="flex items-center gap-1 mt-2 flex-wrap">
             {channels.includes('whatsapp') && (
-              <span className="rounded px-1.5 py-0.5 text-xs font-bold bg-success-bg text-success-text border border-success" title="WhatsApp Broadcast">
-                WA
+              <span className="rounded px-1.5 py-0.5 text-xs font-bold bg-success-bg text-success-text border border-success" title={t('NOTICE_CHANNEL_WA_TITLE')}>
+                {t('NOTICE_CHANNEL_WA_SHORT')}
               </span>
             )}
             {channels.includes('email') && (
-              <span className="rounded px-1.5 py-0.5 text-xs font-bold bg-info-bg text-info-text border border-info" title="Email Dispatch">
-                Email
+              <span className="rounded px-1.5 py-0.5 text-xs font-bold bg-info-bg text-info-text border border-info" title={t('NOTICE_CHANNEL_EMAIL_TITLE')}>
+                {t('NOTICE_CHANNEL_EMAIL_SHORT')}
               </span>
             )}
             {channels.includes('sms') && (
-              <span className="rounded px-1.5 py-0.5 text-xs font-bold bg-warning-bg text-warning-text border border-warning" title="SMS Alert">
-                SMS
+              <span className="rounded px-1.5 py-0.5 text-xs font-bold bg-warning-bg text-warning-text border border-warning" title={t('NOTICE_CHANNEL_SMS_TITLE')}>
+                {t('NOTICE_CHANNEL_SMS_SHORT')}
               </span>
             )}
             {(channels.includes('in_app') || channels.includes('push') || !hasExt) && (
               <span className="rounded px-1.5 py-0.5 text-xs font-medium bg-surface-highlight text-text-secondary border border-border">
-                Portal
+                {t('NOTICE_CHANNEL_PORTAL_SHORT')}
               </span>
             )}
           </div>
@@ -162,10 +162,10 @@ export function buildAdminCommunicationNoticeColumns({
             data-testid={`admin_communication-notice-edit-${params.data.id}`}
             type="button"
             disabled={isPlatformSynced}
-            title={isPlatformSynced ? 'Platform-synced notice is read-only' : t('NOTICE_ROW_EDIT_ARIA', { title: params.data.title })}
+            title={isPlatformSynced ? t('NOTICE_PLATFORM_SYNCED_READONLY') : t('NOTICE_ROW_EDIT_ARIA', { title: params.data.title })}
             onClick={(e) => { e.stopPropagation(); onEdit(params.data); }}
             aria-label={t('NOTICE_ROW_EDIT_ARIA', { title: params.data.title })}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:hover:scale-105 motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:hover:scale-105 motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Edit2 size={16} strokeWidth={2} />
           </button>
@@ -174,7 +174,7 @@ export function buildAdminCommunicationNoticeColumns({
             type="button"
             onClick={(e) => { e.stopPropagation(); onBroadcast(params.data); }}
             aria-label={t('NOTICE_ROW_BROADCAST_ARIA', { title: params.data.title })}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-primary bg-info-bg text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:hover:scale-105 motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-primary bg-info-bg text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:hover:scale-105 motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-50"
             title={t('NOTICE_ROW_BROADCAST_ARIA', { title: params.data.title })}
           >
             <Send size={16} strokeWidth={2} />
@@ -183,10 +183,10 @@ export function buildAdminCommunicationNoticeColumns({
             data-testid={`admin_communication-notice-delete-${params.data.id}`}
             type="button"
             disabled={isPlatformSynced}
-            title={isPlatformSynced ? 'Platform-synced notice is read-only' : t('NOTICE_ROW_DELETE_ARIA', { title: params.data.title })}
+            title={isPlatformSynced ? t('NOTICE_PLATFORM_SYNCED_READONLY') : t('NOTICE_ROW_DELETE_ARIA', { title: params.data.title })}
             onClick={(e) => { e.stopPropagation(); onDelete(params.data); }}
             aria-label={t('NOTICE_ROW_DELETE_ARIA', { title: params.data.title })}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:hover:scale-105 motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:hover:scale-105 motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Trash2 size={16} strokeWidth={2} />
           </button>

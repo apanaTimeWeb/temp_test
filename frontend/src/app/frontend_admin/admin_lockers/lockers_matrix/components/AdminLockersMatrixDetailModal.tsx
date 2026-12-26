@@ -129,7 +129,7 @@ export function AdminLockersMatrixDetailModal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-1.5 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-1.5 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
               aria-label={t('close')}
             >
               <X size={18} aria-hidden="true" />
@@ -220,7 +220,7 @@ export function AdminLockersMatrixDetailModal({
                   type="date"
                   value={expiryDate}
                   onChange={(e) => setExpiryDate(e.target.value)}
-                  className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary font-mono focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                  className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary font-mono focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 />
               </div>
 
@@ -229,7 +229,7 @@ export function AdminLockersMatrixDetailModal({
                   <button
                     type="button"
                     onClick={() => onSetMaintenance?.(true)}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity cursor-pointer"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity cursor-pointer"
                   >
                     <Wrench size={13} aria-hidden="true" />
                     {getLabel('lockerMarkMaintenance', 'Mark Maintenance')}
@@ -240,7 +240,7 @@ export function AdminLockersMatrixDetailModal({
                         type="button"
                         data-testid="admin-locker-confirm-delete-btn"
                         onClick={() => { setConfirmDelete(false); onDelete(); }}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-danger px-3 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-danger px-3 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                       >
                         {getLabel('lockerConfirmDeleteBtn', 'Confirm Delete')}
                       </button>
@@ -249,7 +249,7 @@ export function AdminLockersMatrixDetailModal({
                         type="button"
                         data-testid="admin-locker-delete-btn"
                         onClick={() => setConfirmDelete(true)}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-3 py-2 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-3 py-2 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                       >
                         <Trash2 size={13} aria-hidden="true" />
                         {getLabel('lockerDeleteBtn', 'Delete')}
@@ -258,8 +258,8 @@ export function AdminLockersMatrixDetailModal({
                   )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={onClose} className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors">{t('cancel')}</button>
-                  <button type="submit" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"><CheckCircle2 size={15} aria-hidden="true" />{getLabel('lockerAllocateBtn', 'Allocate Locker')}</button>
+                  <button type="button" onClick={onClose} className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">{t('cancel')}</button>
+                  <button type="submit" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"><CheckCircle2 size={15} aria-hidden="true" />{getLabel('lockerAllocateBtn', 'Allocate Locker')}</button>
                 </div>
               </div>
             </form>

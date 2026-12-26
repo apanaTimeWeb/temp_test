@@ -177,7 +177,7 @@ export function AdminAccountsDailySettlementApprovalModal({
 
             {hasSafeSlipUrl && record.bankDepositSlipUrl ? (
               <div className="border-t border-border pt-2 flex items-center justify-between">
-                <span className="text-text-secondary">Deposit Slip:</span>
+                <span className="text-text-secondary">{t('SLIP_LABEL')}:</span>
                 <a
                   href={record.bankDepositSlipUrl}
                   target="_blank"

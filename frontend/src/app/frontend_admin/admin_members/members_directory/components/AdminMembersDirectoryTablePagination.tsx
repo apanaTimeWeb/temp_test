@@ -55,7 +55,7 @@ export function AdminMembersDirectoryTablePagination({
             disabled={currentPage === 0}
             onClick={() => onPageChange((current) => Math.max(0, current - 1))}
           >
-            <ChevronLeft size={14} className="mr-1 text-text-secondary" aria-hidden="true" /> {t('PAGINATION_PREVIOUS')}
+            <ChevronLeft size={14} className="me-1 text-text-secondary" aria-hidden="true" /> {t('PAGINATION_PREVIOUS')}
           </button>
           <span className="text-xs text-text-secondary">
             Page {currentPage + 1} of {pageCount}
@@ -66,7 +66,7 @@ export function AdminMembersDirectoryTablePagination({
             disabled={currentPage >= pageCount - 1}
             onClick={() => onPageChange((current) => Math.min(pageCount - 1, current + 1))}
           >
-            {t('PAGINATION_NEXT')} <ChevronRight size={14} className="ml-1 text-text-secondary" aria-hidden="true" />
+            {t('PAGINATION_NEXT')} <ChevronRight size={14} className="ms-1 text-text-secondary" aria-hidden="true" />
           </button>
         </div>
       </div>

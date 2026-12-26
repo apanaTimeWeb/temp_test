@@ -13,6 +13,7 @@ const PII_KEYS_LOWER = new Set([
   'email', 'phone', 'mobile', 'password', 'passwordhash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
   'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
   'createdby', 'created_by', 'updatedby', 'updated_by', 'actorid', 'actor_id', 'userid', 'user_id', 'authorname',
+  'phone_number', 'mobile_number', 'password_hash', 'full_name', 'actor_name', 'memberid', 'member_id',
 ]);
 
 const redactInlinePii = (text: string): string =>

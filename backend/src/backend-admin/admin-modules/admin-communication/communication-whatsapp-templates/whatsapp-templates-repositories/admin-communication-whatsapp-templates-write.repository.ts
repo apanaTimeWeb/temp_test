@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import { ADMIN_WA_TEMPLATES_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-constants/admin-communication-whatsapp-templates.constants.js';
+import { AdminWhatsappTemplatesTransactionFailedException } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/admin-communication-whatsapp-templates.exceptions.js';
 
 import { mapAdminWhatsappTemplateRow } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-mappers/admin-communication-whatsapp-templates.mapper.js';
 
@@ -43,7 +44,9 @@ export async function insertAdminWhatsappTemplate(
       ],
     ),
   ) as AdminWhatsappTemplateSqlRow[];
-  return mapAdminWhatsappTemplateRow(rows[0]!);
+  const row = rows[0];
+  if (!row) throw new AdminWhatsappTemplatesTransactionFailedException();
+  return mapAdminWhatsappTemplateRow(row);
 }
 
 export async function updateAdminWhatsappTemplateRow(

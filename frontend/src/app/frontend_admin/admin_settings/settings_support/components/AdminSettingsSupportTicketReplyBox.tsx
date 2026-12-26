@@ -67,7 +67,7 @@ export function AdminSettingsSupportTicketReplyBox({
         value={replyText}
         onChange={(e) => setReplyText(e.target.value)}
         placeholder={getLabel('REPLY_PLACEHOLDER', 'Write a follow-up message for the support team...')}
-        className="w-full resize-none rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="w-full resize-none rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
       />
       <div className="flex justify-end">
         <button
@@ -75,7 +75,7 @@ export function AdminSettingsSupportTicketReplyBox({
           disabled={isSendingReply || replyText.trim().length < 2}
           data-testid="admin-support-send-reply-btn"
           onClick={() => void handleSendReply()}
-          className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer"
+          className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
         >
           {isSendingReply ? getLabel('REPLY_SENDING', 'Sending...') : getLabel('REPLY_SEND', 'Send Reply')}
         </button>

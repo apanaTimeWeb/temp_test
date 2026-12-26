@@ -42,7 +42,7 @@ export function mapSuspendedMemberRow(
     duesAmount: Number(r.duesAmount ?? r.dueAmount ?? 0),
     currency: typeof r.currency === 'string' && r.currency.trim() ? r.currency.trim().toUpperCase() : undefined,
     daysOverdue: Number(r.daysOverdue ?? r.overdueDays ?? 0),
-    suspendedSince: String(r.updatedAt ?? r.createdAt ?? '').slice(0, 10) || '—',
+    suspendedSince: String(r.suspendedSince ?? r.updatedAt ?? r.createdAt ?? '').slice(0, 10) || '—',
     planName: displayValue(typeof r.planName === 'string' ? r.planName : null),
   };
 }

@@ -4,7 +4,7 @@
 | Semantic Role | Approved Token(s) | Forbidden Legacy Token(s) |
 |---|---|---|
 | Text | `text-text-primary`, `text-primary-text`, `text-on-primary` | `text-primary` |
-| Focus Rings | `focus-visible:ring-border-focus` | `focus-visible:ring-primary`, `focus-visible:ring-focus-ring` |
+| Focus Rings | `focus-visible:ring-focus-ring` (verified in `frontend/tailwind.config.js`) | `focus-visible:ring-primary` |
 | Typography | `text-xs` | `text-micro` |
 | Motion | `motion-safe:transition-transform`, `motion-safe:duration-slow`, `motion-safe:group-hover:scale-110` | unguarded transitions/animations |
 | Nav Tints | `admin-nav-tint-*` semantic classes in `admin_navigation_sidebar_colors.ts` | raw hex colors |

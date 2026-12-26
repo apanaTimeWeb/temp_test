@@ -10,6 +10,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { CheckCircle2, MessageSquare, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
 export interface AdminCommunicationWhatsappTemplatesEditModalProps {
@@ -53,6 +54,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
   isSaving = false,
   onSaveTemplate,
 }: AdminCommunicationWhatsappTemplatesEditModalProps) {
+  const t = useTranslations('ADMIN_COMMUNICATION');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [titleError, setTitleError] = useState('');
   const [bodyError, setBodyError] = useState('');
@@ -97,8 +99,8 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
   };
 
   const handleSave = () => {
-    const nextTitleErr = !formTitle.trim() ? 'Template title is required.' : '';
-    const nextBodyErr = !formBody.trim() ? 'Template body is required.' : '';
+    const nextTitleErr = !formTitle.trim() ? t('WHATSAPP_TPL_VALIDATION_TITLE') : '';
+    const nextBodyErr = !formBody.trim() ? t('WHATSAPP_TPL_VALIDATION_BODY') : '';
     setTitleError(nextTitleErr);
     setBodyError(nextBodyErr);
     if (nextTitleErr || nextBodyErr) return;
@@ -110,11 +112,11 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
       <DialogContent className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog space-y-4">
         {confirmDiscard ? (
           <div className="space-y-4">
-            <DialogTitle className="text-base font-bold text-text-primary">Discard unsaved changes?</DialogTitle>
-            <DialogDescription className="text-xs text-text-secondary">You have unsaved template edits. Closing now will discard your draft.</DialogDescription>
+            <DialogTitle className="text-base font-bold text-text-primary">{t('WHATSAPP_TPL_DISCARD_TITLE')}</DialogTitle>
+            <DialogDescription className="text-xs text-text-secondary">{t('WHATSAPP_TPL_DISCARD_DESC')}</DialogDescription>
             <div className="flex items-center justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setConfirmDiscard(false)} className="min-h-11 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">Keep Editing</button>
-              <button type="button" onClick={confirmClose} className="min-h-11 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">Discard</button>
+              <button type="button" onClick={() => setConfirmDiscard(false)} className="min-h-11 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">{t('WHATSAPP_TPL_KEEP_EDITING')}</button>
+              <button type="button" onClick={confirmClose} className="min-h-11 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">{t('WHATSAPP_TPL_DISCARD_BTN')}</button>
             </div>
           </div>
         ) : (
@@ -122,26 +124,26 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
         <div className="flex items-center justify-between border-b border-border pb-3">
           <DialogTitle className="text-base font-bold text-text-primary flex items-center gap-2">
             <MessageSquare size={16} className="text-success-text" aria-hidden="true" />
-            <span>{editingTemplate ? 'Edit WhatsApp Template' : 'Create WhatsApp Template'}</span>
+            <span>{editingTemplate ? t('WHATSAPP_TPL_EDIT_TITLE') : t('WHATSAPP_TPL_CREATE_TITLE')}</span>
           </DialogTitle>
           <button
             type="button"
             disabled={isSaving}
             onClick={requestClose}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-1.5 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:cursor-not-allowed"
-            aria-label="Close"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-1.5 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            aria-label={t('BUTTON_CLOSE')}
           >
             <X size={16} aria-hidden="true" />
           </button>
         </div>
         <DialogDescription className="text-xs text-text-secondary">
-          Customize WhatsApp communication template text and dynamic replacement variables.
+          {t('WHATSAPP_TPL_MODAL_DESC')}
         </DialogDescription>
         <div className="space-y-3.5">
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_5.5rem] gap-3">
             <div>
               <label htmlFor="wa-template-title" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
-                Template Title
+                {t('WHATSAPP_TPL_FIELD_TITLE')}
               </label>
               <input
                 id="wa-template-title"
@@ -150,8 +152,8 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
                 type="text"
                 aria-invalid={Boolean(titleError)}
                 aria-describedby={titleError ? 'wa-template-title-error' : undefined}
-                className="min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-                placeholder="e.g. Fee Due Notice, Seat Expiry Warning"
+                className="min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                placeholder={t('WHATSAPP_TPL_FIELD_TITLE_PLACEHOLDER')}
                 value={formTitle}
                 onChange={(e) => { setFormTitle(e.target.value); if (titleError) setTitleError(''); }}
               />
@@ -160,14 +162,14 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
             {setFormIcon && (
               <div>
                 <label htmlFor="wa-template-icon" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
-                  Icon
+                  {t('WHATSAPP_TPL_FIELD_ICON')}
                 </label>
                 <input
                   id="wa-template-icon"
                   data-testid="admin_communication-wa-template-icon-input"
-                  maxLength={8}
+                  maxLength={16}
                   type="text"
-                  className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-center text-base text-text-primary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                  className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-center text-base text-text-primary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   value={formIcon}
                   onChange={(e) => setFormIcon(e.target.value)}
                 />
@@ -177,28 +179,28 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor="wa-template-category" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
-                Category
+                {t('WHATSAPP_TPL_FIELD_CATEGORY')}
               </label>
               <input
                 id="wa-template-category"
                 maxLength={64}
                 type="text"
-                className="min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-                placeholder="e.g. Finance, Announcements"
+                className="min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                placeholder={t('WHATSAPP_TPL_FIELD_CATEGORY_PLACEHOLDER')}
                 value={formCategory}
                 onChange={(e) => setFormCategory(e.target.value)}
               />
             </div>
             <div>
               <label htmlFor="wa-template-trigger" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
-                Trigger Event
+                {t('WHATSAPP_TPL_FIELD_TRIGGER')}
               </label>
               <input
                 id="wa-template-trigger"
                 maxLength={120}
                 type="text"
-                className="min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-                placeholder="e.g. 3 days before expiry"
+                className="min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                placeholder={t('WHATSAPP_TPL_FIELD_TRIGGER_PLACEHOLDER')}
                 value={formTrigger}
                 onChange={(e) => setFormTrigger(e.target.value)}
               />
@@ -206,25 +208,25 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
           </div>
           <div>
             <label htmlFor="wa-template-dispatch-mode" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
-              Dispatch Mode
+              {t('WHATSAPP_FILTER_DISPATCH_MODE')}
             </label>
             <select
               id="wa-template-dispatch-mode"
               value={formDispatchMode}
               onChange={(e) => setFormDispatchMode(e.target.value as 'auto_api_single' | 'manual_free_web')}
-              className="min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
-              <option value="manual_free_web">WhatsApp Web (Free)</option>
-              <option value="auto_api_single">Server API (1x Auto)</option>
+              <option value="manual_free_web">{t('WHATSAPP_DISPATCH_MODE_MANUAL_TAG')}</option>
+              <option value="auto_api_single">{t('WHATSAPP_DISPATCH_MODE_AUTO_TAG')}</option>
             </select>
           </div>
           <div>
             <div className="flex items-center justify-between mb-1">
               <label htmlFor="wa-template-body" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                Template Body
+                {t('WHATSAPP_TPL_FIELD_BODY')}
               </label>
               <span className="text-xs font-mono text-text-secondary">
-                {formBody.length} / {ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS} chars
+                {t('WHATSAPP_TEMPLATE_CHARS_COUNT', { count: formBody.length, max: ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS })}
               </span>
             </div>
             <textarea
@@ -235,8 +237,8 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
               rows={6}
               aria-invalid={Boolean(bodyError)}
               aria-describedby={bodyError ? 'wa-template-body-error' : undefined}
-              className="w-full rounded-xl border border-border bg-input p-3 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus font-sans leading-relaxed resize-none"
-              placeholder="Write your template message. Use tokens like {name}, {seat}, {duedate}..."
+              className="w-full rounded-xl border border-border bg-input p-3 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-sans leading-relaxed resize-none"
+              placeholder={t('WHATSAPP_TPL_FIELD_BODY_PLACEHOLDER', { name: '{name}', seat: '{seat}', duedate: '{duedate}' })}
               value={formBody}
               onChange={(e) => { setFormBody(e.target.value); if (bodyError) setBodyError(''); }}
             />
@@ -244,7 +246,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
           </div>
           <div>
             <span className="block text-xs font-medium text-text-secondary mb-1.5">
-              Click token to insert:
+              {t('WHATSAPP_TPL_TOKEN_HINT')}
             </span>
             <div className="flex flex-wrap gap-1.5">
               {ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_VARIABLES.map((token) => (
@@ -252,8 +254,8 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
                   key={token}
                   type="button"
                   onClick={() => insertTokenAtCursor(token)}
-                  className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-mono text-info-text hover:bg-info-bg hover:border-info focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
-                  title={`Insert ${token}`}
+                  className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-mono text-info-text hover:bg-info-bg hover:border-info focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
+                  title={t('WHATSAPP_TPL_INSERT_TOKEN_TITLE', { token })}
                 >
                   {token}
                 </button>
@@ -267,19 +269,19 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
             data-testid="admin_communication-wa-template-cancel-btn"
             disabled={isSaving}
             onClick={requestClose}
-            className="min-h-11 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
+            className="min-h-11 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
           >
-            Cancel
+            {t('WHATSAPP_BUTTON_CANCEL')}
           </button>
           <button
             type="button"
             data-testid="admin_communication-wa-template-save-btn"
             disabled={isSaving}
             onClick={handleSave}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success shadow-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success shadow-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             <CheckCircle2 size={13} aria-hidden="true" />
-            <span>{editingTemplate ? 'Save Changes' : 'Create Template'}</span>
+            <span>{editingTemplate ? t('WHATSAPP_TPL_SAVE_CHANGES') : t('WHATSAPP_TPL_CREATE_SUBMIT')}</span>
           </button>
         </div>
         </>

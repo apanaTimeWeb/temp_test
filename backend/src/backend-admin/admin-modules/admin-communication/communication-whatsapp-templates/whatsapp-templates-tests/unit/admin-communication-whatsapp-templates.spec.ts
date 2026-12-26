@@ -3,6 +3,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { Logger } from '@nestjs/common';
+
 import { ADMINCOMMUNICATIONWHATSAPPTEMPLATES_8_STATES } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-tests/fixtures/admin-communication-whatsapp-templates-8states.fixture.js';
 import { createAdminCommunicationWhatsappTemplatesHarness } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-tests/harness/admin-communication-whatsapp-templates.harness.js';
 import {
@@ -13,6 +15,7 @@ import {
 import { mapAdminCommunicationWhatsappTemplatesListToRag } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-mappers/admin-communication-whatsapp-templates-rag.mapper.js';
 import { AdminCommunicationWhatsappTemplatesRepository } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-repositories/admin-communication-whatsapp-templates.repository.js';
 import { AdminCommunicationWhatsappTemplatesService } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-services/admin-communication-whatsapp-templates.service.js';
+import { AdminCommunicationWhatsappTemplatesSeedStarter1796600000152 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-migrations/1796600000152-AdminCommunicationWhatsappTemplates-SeedStarterTemplates.js';
 import {
   AdminWhatsappTemplatesConflictException,
   AdminWhatsappTemplatesNotFoundException,
@@ -281,9 +284,38 @@ describe('AdminCommunicationWhatsappTemplates unit suite', () => {
     });
     await assert.rejects(() => pg22P02Service.listTemplates(LIB_ID), AdminWhatsappTemplatesValidationException);
 
-    const dbFailService = makeService(async () => {
-      throw new Error('connection reset by peer');
-    });
-    await assert.rejects(() => dbFailService.listTemplates(LIB_ID), AdminWhatsappTemplatesTransactionFailedException);
+    const logged: string[] = [];
+    const origWarn = Logger.prototype.warn;
+    Logger.prototype.warn = function (msg: unknown) {
+      logged.push(String(msg));
+    };
+    try {
+      const dbFailService = makeService(async () => {
+        throw new Error('connection reset by peer');
+      });
+      await assert.rejects(() => dbFailService.listTemplates(LIB_ID), AdminWhatsappTemplatesTransactionFailedException);
+      assert.equal(logged.length, 1);
+      assert.equal(logged[0], 'WA_TEMPLATES_DB_ERROR name=Error pgCode=none');
+      assert.ok(!logged[0]?.includes('connection reset'));
+    } finally {
+      Logger.prototype.warn = origWarn;
+    }
+  });
+
+  it('uses explicit parameter casts in migration 1796600000152 to avoid PostgreSQL 42P08', async () => {
+    const sqls: string[] = [];
+    const runner = {
+      query: async (sql: string) => {
+        sqls.push(sql);
+        return [];
+      },
+    } as unknown as import('typeorm').QueryRunner;
+    await new AdminCommunicationWhatsappTemplatesSeedStarter1796600000152().up(runner);
+    assert.equal(sqls.length, 7);
+    for (const sql of sqls) {
+      assert.ok(sql.includes('$1::varchar(64)'));
+      assert.ok(sql.includes('LOWER($1::text)'));
+      assert.ok(sql.includes('$7::public.admin_whatsapp_templates_dispatch_mode_enum'));
+    }
   });
 });

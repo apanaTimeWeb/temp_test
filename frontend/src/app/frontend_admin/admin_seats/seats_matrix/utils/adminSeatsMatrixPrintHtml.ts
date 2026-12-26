@@ -56,7 +56,7 @@ export function printSeatMatrixRosterHtml(
               <tr>
                 <td><strong style="color:#4338ca;">S-${escapeSeatMatrixHtml(s.id)}</strong></td>
                 <td>${escapeSeatMatrixHtml(s.branchName || '—')}</td>
-                <td><span class="badge badge-${escapeSeatMatrixHtml(s.status)}">${escapeSeatMatrixHtml(s.status)}</span></td>
+                <td><span class="badge ${s.status === 'free' ? 'badge-free' : s.status === 'occupied' ? 'badge-occupied' : s.status === 'maintenance' ? 'badge-maintenance' : ''}">${escapeSeatMatrixHtml(s.status)}</span></td>
                 <td>${escapeSeatMatrixHtml(s.student || '—')}</td><td>${escapeSeatMatrixHtml(s.smartId || '—')}</td><td>${escapeSeatMatrixHtml(s.phone || '—')}</td>
                 <td>${escapeSeatMatrixHtml(s.shift || '—')}</td><td>${escapeSeatMatrixHtml(s.plan || '—')}</td><td>${escapeSeatMatrixHtml(s.locker || '—')}</td><td>${escapeSeatMatrixHtml(s.expiry || '—')}</td>
               </tr>

@@ -22,6 +22,7 @@ describe('admin_seats_management audit enhancements', () => {
     ]);
     expect(ADMIN_SEATS_MANAGEMENT_ROUTES.ROOT).toBe('/admin/admin_seats/seats_management');
     expect(ADMIN_SEATS_MANAGEMENT_API.LIST).toBe('/api/v1/admin/seats');
+    expect(ADMIN_SEATS_MANAGEMENT_API.SHIFTS).toBe('/api/v1/admin/seats/shifts');
     expect(ADMIN_SEATS_MANAGEMENT_API.BY_ID('s/1')).toBe('/api/v1/admin/seats/s%2F1');
   });
 
@@ -44,6 +45,26 @@ describe('admin_seats_management audit enhancements', () => {
     expect(
       resolveAdminSeatsManagementErrorMessage(
         new ApiResponseError('PrismaClientKnownRequestError: SQL syntax error'),
+        dict,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSeatsManagementErrorMessage(
+        new ApiResponseError('SEAT_DB_CRASH'),
+        dict,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSeatsManagementErrorMessage(
+        new ApiResponseError('relation "admin_seats" does not exist'),
+        dict,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSeatsManagementErrorMessage(
+        new ApiResponseError('Validation failed', {
+          validationErrors: [{ field: 'seatCode', message: 'ADMIN.SEAT.INVALID_CODE' }],
+        }),
         dict,
       ),
     ).toBe('Safe fallback');

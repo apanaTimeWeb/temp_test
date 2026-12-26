@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Building2, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 import { useAdminSettingsProfileRecord } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
 import { useAdminSettingsProfileMutations } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileMutations';
@@ -94,7 +94,7 @@ export default function AdminSettingsProfileLibraryForm({ onDirtyChange }: Admin
           <input
             id="lib-profile-name"
             maxLength={120}
-            className="mt-1 min-h-11 w-full rounded-md border border-border-input bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             {...form.register('libraryName')}
           />
           {form.formState.errors.libraryName && <p role="alert" className="mt-1 text-xs text-danger-text">{form.formState.errors.libraryName.message}</p>}
@@ -109,7 +109,7 @@ export default function AdminSettingsProfileLibraryForm({ onDirtyChange }: Admin
               id="lib-profile-tz"
               maxLength={64}
               placeholder="Asia/Kolkata"
-              className="mt-1 min-h-11 w-full rounded-md border border-border-input bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               {...form.register('businessTimezone')}
             />
             {form.formState.errors.businessTimezone && <p role="alert" className="mt-1 text-xs text-danger-text">{form.formState.errors.businessTimezone.message}</p>}
@@ -123,7 +123,7 @@ export default function AdminSettingsProfileLibraryForm({ onDirtyChange }: Admin
               id="lib-profile-currency"
               maxLength={3}
               placeholder="INR"
-              className="mt-1 min-h-11 w-full rounded-md border border-border-input bg-input px-3 py-2 font-mono uppercase text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 font-mono uppercase text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               {...form.register('currencyCode')}
             />
             {form.formState.errors.currencyCode && <p role="alert" className="mt-1 text-xs text-danger-text">{form.formState.errors.currencyCode.message}</p>}
@@ -139,7 +139,7 @@ export default function AdminSettingsProfileLibraryForm({ onDirtyChange }: Admin
               id="lib-profile-initials"
               maxLength={8}
               placeholder="CL"
-              className="mt-1 min-h-11 w-full rounded-md border border-border-input bg-input px-3 py-2 font-mono text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 font-mono text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               {...form.register('initials')}
             />
           </div>
@@ -152,7 +152,7 @@ export default function AdminSettingsProfileLibraryForm({ onDirtyChange }: Admin
               id="lib-profile-logo"
               maxLength={512}
               placeholder="https://example.com/logo.png"
-              className="mt-1 min-h-11 w-full rounded-md border border-border-input bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               {...form.register('logoUrl')}
             />
           </div>

@@ -122,6 +122,8 @@
     "POST_RESTORE_SEAT_PROMPT_TITLE": "सदस्य बहाल हुआ — सीट आवंटन जाँचें",
     "POST_RESTORE_SEAT_PROMPT_DESC": "{name} ({smartId}) फिर से सक्रिय है। यदि ऑटो-सस्पेंड ने उनकी सीट मुक्त की थी, तो सीट मैट्रिक्स से नई सीट आवंटित करें।",
     "POST_RESTORE_SEAT_CTA": "सीट मैट्रिक्स खोलें",
-    "DISMISS_BANNER": "सूचना बंद करें"
+    "DISMISS_BANNER": "सूचना बंद करें",
+    "CANCEL": "रद्द करें",
+    "QUEUE_HEADING": "निलंबित और जोखिमग्रस्त सूची"
   }
 }

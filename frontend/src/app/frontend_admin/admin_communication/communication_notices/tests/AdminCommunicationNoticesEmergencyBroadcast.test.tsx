@@ -64,11 +64,23 @@ vi.mock('@/app/frontend_admin/lib/adminBranchContext', async (importOriginal) =>
   };
 });
 
-// Mock next-intl translations
+// Mock next-intl translations backed by real EN catalog keys
+import enCatalog from '@/app/frontend_admin/admin_communication/communication_notices/locales/admin_communication_notices_en.json';
+const REAL_EN = enCatalog.ADMIN_COMMUNICATION as Record<string, unknown>;
+const REAL_LABEL_KEYS = new Set([
+  'NOTICE_CHANNEL_IN_APP_LABEL', 'NOTICE_CHANNEL_IN_APP_ARIA', 'NOTICE_CHANNEL_PUSH_LABEL', 'NOTICE_CHANNEL_PUSH_ARIA',
+  'NOTICE_CHANNEL_WA_LABEL', 'NOTICE_CHANNEL_WA_ARIA', 'NOTICE_CHANNEL_EMAIL_LABEL', 'NOTICE_CHANNEL_EMAIL_ARIA',
+  'NOTICE_CHANNEL_SMS_LABEL', 'NOTICE_CHANNEL_SMS_ARIA', 'NOTICE_EMERGENCY_BANNER_BADGE', 'NOTICE_EMERGENCY_BANNER_SCOPE',
+  'NOTICE_EMERGENCY_BROADCASTING', 'NOTICE_EMERGENCY_REBROADCAST', 'NOTICE_BADGE_EMERGENCY', 'NOTICE_ALL_BRANCHES',
+]);
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string, values?: Record<string, unknown>) => {
     if (key === 'NOTICE_DEMO_CREATED') return `Notice created: ${values?.title}`;
     if (key === 'NOTICE_STATUS_ACTIVE') return 'Active';
+    const raw = REAL_EN[key];
+    if (REAL_LABEL_KEYS.has(key) && typeof raw === 'string') {
+      return raw.replace(/\{(\w+)\}/g, (_, k: string) => String(values?.[k] ?? ''));
+    }
     return key;
   },
   useLocale: () => 'en',

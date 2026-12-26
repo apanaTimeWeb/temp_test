@@ -62,6 +62,46 @@ declare module '@/lib/errorMonitoring' {
   export function reportAdminError(error: unknown, context?: Record<string, unknown>): void;
 }
 
+declare module '@/lib/auth' {
+  export interface AuthenticatedUser {
+    id?: string;
+    userId?: string;
+    role?: string;
+    tenantId?: string | null;
+    email?: string;
+  }
+  export function getCurrentUser(portal?: string): AuthenticatedUser | null;
+}
+
+declare module '@/lib/toast' {
+  import type * as React from 'react';
+  export interface ToastOptions {
+    id?: string;
+    duration?: number;
+  }
+  export const toast: {
+    success(message: string, options?: ToastOptions): string | number;
+    error(message: string, options?: ToastOptions): string | number;
+    info(message: string, options?: ToastOptions): string | number;
+    warning(message: string, options?: ToastOptions): string | number;
+  };
+  export function Toaster(props?: Record<string, unknown>): React.ReactElement | null;
+}
+
+declare module '@/app/frontend_admin/lib/adminBranchContext' {
+  export interface AdminBranchSummary {
+    id: string;
+    name: string;
+    libraryId?: string;
+  }
+  export function useAdminBranch(): {
+    selectedBranch: AdminBranchSummary | null;
+    selectedBranchId: string;
+    isAllBranches: boolean;
+    branches?: AdminBranchSummary[];
+  };
+}
+
 declare module '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider' {
   export interface AdminBranchSummary {
     id: string;

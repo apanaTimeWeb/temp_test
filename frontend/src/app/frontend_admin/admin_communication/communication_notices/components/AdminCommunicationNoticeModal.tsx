@@ -30,11 +30,11 @@ const NOTICE_QUICK_PRESETS: ReadonlyArray<{
 ];
 
 const BROADCAST_CHANNELS = [
-  { name: 'sendInApp' as const, label: 'In-App Portal', aria: 'In-App Portal Notice', color: 'text-primary-text', Icon: Bell },
-  { name: 'sendPush' as const, label: 'Push', aria: 'Push Notification', color: 'text-purple-text', Icon: Smartphone },
-  { name: 'sendWhatsApp' as const, label: 'WhatsApp', aria: 'WhatsApp Broadcast', color: 'text-success-text', Icon: MessageSquare },
-  { name: 'sendEmail' as const, label: 'Email', aria: 'Email Broadcast', color: 'text-info-text', Icon: Mail },
-  { name: 'sendSms' as const, label: 'SMS Alert', aria: 'SMS Flash Alert', color: 'text-warning-text', Icon: Send },
+  { name: 'sendInApp' as const, labelKey: 'NOTICE_CHANNEL_IN_APP_LABEL', ariaKey: 'NOTICE_CHANNEL_IN_APP_ARIA', color: 'text-primary-text', Icon: Bell },
+  { name: 'sendPush' as const, labelKey: 'NOTICE_CHANNEL_PUSH_LABEL', ariaKey: 'NOTICE_CHANNEL_PUSH_ARIA', color: 'text-purple-text', Icon: Smartphone },
+  { name: 'sendWhatsApp' as const, labelKey: 'NOTICE_CHANNEL_WA_LABEL', ariaKey: 'NOTICE_CHANNEL_WA_ARIA', color: 'text-success-text', Icon: MessageSquare },
+  { name: 'sendEmail' as const, labelKey: 'NOTICE_CHANNEL_EMAIL_LABEL', ariaKey: 'NOTICE_CHANNEL_EMAIL_ARIA', color: 'text-info-text', Icon: Mail },
+  { name: 'sendSms' as const, labelKey: 'NOTICE_CHANNEL_SMS_LABEL', ariaKey: 'NOTICE_CHANNEL_SMS_ARIA', color: 'text-warning-text', Icon: Send },
 ] as const;
 
 export interface AdminCommunicationNoticeModalProps {
@@ -78,14 +78,14 @@ export function AdminCommunicationNoticeModal({
             <DialogFooter>
               <button
                 type="button"
-                className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 onClick={onStay}
               >
                 {t('UNSAVED_CHANGES_STAY')}
               </button>
               <button
                 type="button"
-                className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 onClick={onDiscard}
               >
                 {t('UNSAVED_CHANGES_LEAVE')}
@@ -99,7 +99,7 @@ export function AdminCommunicationNoticeModal({
               aria-label={t('NOTICE_ROW_CLOSE_FORM_ARIA')}
               data-testid="admin_communication-page-control-005"
               onClick={onRequestClose}
-              className="absolute right-4 top-4 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-1 text-text-secondary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus hover:text-danger-text"
+              className="absolute end-4 top-4 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-1 text-text-secondary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring hover:text-danger-text"
             >
               <X size={18} strokeWidth={2} aria-hidden="true" />
             </button>
@@ -137,7 +137,7 @@ export function AdminCommunicationNoticeModal({
                       key={item.preset}
                       type="button"
                       onClick={() => applyNoticePreset(item.preset, noticeForm)}
-                      className={`min-h-11 rounded-lg border p-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ${item.boxClass}`}
+                      className={`min-h-11 rounded-lg border p-2 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${item.boxClass}`}
                     >
                       <span className={`text-xs font-bold block truncate ${item.titleClass}`}><span aria-hidden="true">{item.emoji}</span> {t(item.labelKey)}</span>
                       <span className="text-xs text-text-secondary block truncate">{t(item.subtitleKey)}</span>
@@ -156,7 +156,7 @@ export function AdminCommunicationNoticeModal({
                 <input
                   maxLength={160}
                   id="admin-communication-notice-title"
-                  className="min-h-11 border-border bg-input text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 py-2 px-3 border rounded w-full"
+                  className="min-h-11 border-border bg-input text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 py-2 px-3 border rounded w-full"
                   placeholder={t('NOTICE_TITLE_PLACEHOLDER')}
                   aria-invalid={Boolean(noticeForm.formState.errors.title)}
                   aria-describedby={noticeForm.formState.errors.title ? 'admin-communication-notice-title-error' : undefined}
@@ -189,7 +189,7 @@ export function AdminCommunicationNoticeModal({
                   placeholder={t('NOTICE_TARGET_BRANCH_PLACEHOLDER')}
                   searchPlaceholder={t('NOTICE_TARGET_BRANCH_SEARCH_PLACEHOLDER')}
                   clearable={false}
-                  countLabel="branches"
+                  countLabel={t('NOTICE_BRANCH_COUNT_LABEL')}
                 />
                 <span className="mt-1 block text-xs text-text-secondary">
                   {t('NOTICE_TARGET_BRANCH_HELP')}
@@ -203,7 +203,7 @@ export function AdminCommunicationNoticeModal({
                 <textarea
                   maxLength={4000}
                   id="admin-communication-notice-message"
-                  className="min-h-24 resize-y border-border bg-input text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 py-2 px-3 border rounded w-full"
+                  className="min-h-24 resize-y border-border bg-input text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 py-2 px-3 border rounded w-full"
                   rows={5}
                   placeholder={t('NOTICE_MESSAGE_PLACEHOLDER')}
                   aria-invalid={Boolean(noticeForm.formState.errors.message)}
@@ -222,8 +222,8 @@ export function AdminCommunicationNoticeModal({
                   {t('NOTICE_VALID_TILL_LABEL')} <span className="text-danger-text">*</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input id="admin-communication-notice-valid-till" type="date" min={editItem ? undefined : formatLocalNoticeDateIso()} className="min-h-11 border-border bg-input text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 py-2 px-3 border rounded w-full" aria-invalid={Boolean(noticeForm.formState.errors.validTill)} aria-describedby={noticeForm.formState.errors.validTill ? 'admin-communication-notice-valid-till-error' : undefined} {...noticeForm.register('validTill')} />
-                  <select id="admin-communication-notice-priority" aria-label={t('NOTICE_PRIORITY_LABEL')} value={noticeForm.watch('priority') ?? (isEmergency ? 'EMERGENCY' : 'STANDARD')} onChange={(e) => { const next = e.target.value as 'STANDARD' | 'URGENT' | 'EMERGENCY'; noticeForm.setValue('priority', next, { shouldDirty: true, shouldValidate: true }); noticeForm.setValue('isEmergency', next === 'EMERGENCY', { shouldDirty: true }); }} className="min-h-11 border-border bg-input text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus py-2 px-3 border rounded w-full">
+                  <input id="admin-communication-notice-valid-till" type="date" min={editItem ? undefined : formatLocalNoticeDateIso()} className="min-h-11 border-border bg-input text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 py-2 px-3 border rounded w-full" aria-invalid={Boolean(noticeForm.formState.errors.validTill)} aria-describedby={noticeForm.formState.errors.validTill ? 'admin-communication-notice-valid-till-error' : undefined} {...noticeForm.register('validTill')} />
+                  <select id="admin-communication-notice-priority" aria-label={t('NOTICE_PRIORITY_LABEL')} value={noticeForm.watch('priority') ?? (isEmergency ? 'EMERGENCY' : 'STANDARD')} onChange={(e) => { const next = e.target.value as 'STANDARD' | 'URGENT' | 'EMERGENCY'; noticeForm.setValue('priority', next, { shouldDirty: true, shouldValidate: true }); noticeForm.setValue('isEmergency', next === 'EMERGENCY', { shouldDirty: true }); }} className="min-h-11 border-border bg-input text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring py-2 px-3 border rounded w-full">
                     <option value="STANDARD">{t('NOTICE_PRIORITY_STANDARD')}</option>
                     <option value="URGENT">{t('NOTICE_PRIORITY_URGENT')}</option>
                     <option value="EMERGENCY">{t('NOTICE_PRIORITY_EMERGENCY')}</option>
@@ -240,12 +240,12 @@ export function AdminCommunicationNoticeModal({
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-                  {BROADCAST_CHANNELS.map(({ name, label, aria, color, Icon }) => (
+                  {BROADCAST_CHANNELS.map(({ name, labelKey, ariaKey, color, Icon }) => (
                     <label key={name} className="flex min-h-11 items-center gap-2.5 rounded-lg border border-border bg-surface p-2.5 cursor-pointer hover:bg-surface-hover motion-safe:transition-colors">
-                      <input type="checkbox" aria-label={aria} {...noticeForm.register(name)} className={`rounded border-border ${color} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus h-4 w-4`} />
+                      <input type="checkbox" aria-label={t(ariaKey)} {...noticeForm.register(name)} className={`rounded border-border ${color} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring h-4 w-4`} />
                       <span className={`flex items-center gap-1.5 text-xs font-semibold ${color}`}>
                         <Icon size={13} aria-hidden="true" />
-                        <span>{label}</span>
+                        <span>{t(labelKey)}</span>
                       </span>
                     </label>
                   ))}
@@ -261,7 +261,7 @@ export function AdminCommunicationNoticeModal({
                   type="button"
                   data-testid="admin_communication-page-control-006"
                   onClick={onRequestClose}
-                  className="min-h-11 px-4 py-2 border border-border text-text-primary rounded hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+                  className="min-h-11 px-4 py-2 border border-border text-text-primary rounded hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
                 >
                   {t('NOTICE_CANCEL')}
                 </button>
@@ -269,7 +269,7 @@ export function AdminCommunicationNoticeModal({
                   type="submit"
                   disabled={noticeForm.formState.isSubmitting}
                   data-testid="admin_communication-page-control-007"
-                  className={`min-h-11 px-4 py-2 font-semibold rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${isEmergency ? 'bg-danger text-on-danger hover:opacity-90 shadow-lg' : 'bg-primary text-on-primary hover:bg-primary-hover'}`}
+                  className={`min-h-11 px-4 py-2 font-semibold rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${isEmergency ? 'bg-danger text-on-danger hover:opacity-90 shadow-lg' : 'bg-primary text-on-primary hover:bg-primary-hover'}`}
                 >
                   {isEmergency ? `🚨 ${t('NOTICE_SUBMIT_EMERGENCY')}` : editItem ? t('NOTICE_SUBMIT_UPDATE') : t('NOTICE_SUBMIT_PUBLISH')}
                 </button>

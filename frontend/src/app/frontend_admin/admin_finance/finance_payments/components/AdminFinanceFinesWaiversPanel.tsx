@@ -1,8 +1,11 @@
 'use client';
 // RESPONSIBILITY: Read-only audit panel displaying manager-assessed fines and partial/full waivers for Admin oversight.
 
+import { ADMIN_FINANCE_PAYMENTS_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_payments/api/admin_finance_payments.query_keys';
 import { fetchAdminFinesAndWaivers, type AdminFineWaiverItem } from '@/app/frontend_admin/admin_finance/finance_payments/api/admin_finance_payments_api';
+import { resolveAdminFinancePaymentsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_payments/utils/resolveAdminFinancePaymentsErrorMessage';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
+import { getCurrentUser } from '@/lib/auth';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -32,8 +35,17 @@ export function AdminFinanceFinesWaiversPanel({ branchId }: { branchId?: string 
     setPage(0);
   }, [branchId]);
 
+  const currentUser = getCurrentUser('admin');
   const query = useQuery({
-    queryKey: ['admin_finance_payments', 'fines_waivers', branchId ?? 'all'],
+    queryKey: ADMIN_FINANCE_PAYMENTS_QUERY_KEYS.list(
+      {
+        branchId: branchId ?? 'all',
+        libraryId: currentUser?.libraryId ?? null,
+        userId: currentUser?.userId ?? null,
+        ...(currentUser?.role ? { role: currentUser.role } : {}),
+      },
+      { resource: 'fines_waivers' },
+    ),
     queryFn: () => fetchAdminFinesAndWaivers(branchId),
     staleTime: 30_000,
   });
@@ -56,7 +68,7 @@ export function AdminFinanceFinesWaiversPanel({ branchId }: { branchId?: string 
   if (query.isError) {
     return (
       <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-        <span className="flex items-center gap-2"><AlertTriangle size={16} strokeWidth={2} aria-hidden="true" /> {tl('FINES_LOAD_ERROR', 'Failed to load manager fines & waivers.')}</span>
+        <span className="flex items-center gap-2"><AlertTriangle size={16} strokeWidth={2} aria-hidden="true" /> {resolveAdminFinancePaymentsErrorMessage(query.error, { network: t('PAYMENT_ERROR_NETWORK'), timeout: t('PAYMENT_ERROR_TIMEOUT'), generic: tl('FINES_LOAD_ERROR', 'Failed to load manager fines & waivers.') })}</span>
         <button type="button" onClick={() => void query.refetch()} className="min-h-11 rounded-lg border border-danger bg-card px-3 py-1 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
           {t('RETRY')}
         </button>
@@ -115,7 +127,7 @@ export function AdminFinanceFinesWaiversPanel({ branchId }: { branchId?: string 
           </div>
 
           <div className="hidden md:block overflow-x-auto rounded-xl border border-border bg-card shadow-card">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-start text-xs">
               <thead className="border-b border-border bg-surface-highlight text-text-secondary uppercase">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-semibold">{tl('FINES_COL_MEMBER', 'Member')}</th>

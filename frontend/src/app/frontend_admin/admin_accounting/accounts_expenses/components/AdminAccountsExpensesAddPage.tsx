@@ -24,41 +24,35 @@ import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogD
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
+import { getCurrentUser } from '@/lib/auth';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, ShieldAlert } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useCallback,useEffect,useMemo,useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { AdminAccountsExpensesCategoryModal } from '@/app/frontend_admin/admin_accounting/accounts_expenses/components/AdminAccountsExpensesCategoryModal';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 
 const CATEGORY_LABEL_KEYS: Readonly<Record<string, string>> = {
-  Electricity: 'CATEGORY_ELECTRICITY',
-  Utilities: 'CATEGORY_UTILITIES',
-  Maintenance: 'CATEGORY_MAINTENANCE',
-  Stationery: 'CATEGORY_STATIONERY',
-  Internet: 'CATEGORY_INTERNET',
-  Cleaning: 'CATEGORY_CLEANING',
-  Miscellaneous: 'CATEGORY_MISCELLANEOUS',
-  Rent: 'CATEGORY_RENT',
-  Salary: 'CATEGORY_SALARY',
+  Electricity: 'CATEGORY_ELECTRICITY', Utilities: 'CATEGORY_UTILITIES', Maintenance: 'CATEGORY_MAINTENANCE',
+  Stationery: 'CATEGORY_STATIONERY', Internet: 'CATEGORY_INTERNET', Cleaning: 'CATEGORY_CLEANING',
+  Miscellaneous: 'CATEGORY_MISCELLANEOUS', Rent: 'CATEGORY_RENT', Salary: 'CATEGORY_SALARY',
 };
 
 export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel, categoryOptions, defaultCurrency = 'INR' }: AdminAccountsExpensesAddPageProps) {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations('ADMIN_ACCOUNTING.EXPENSE_ADD');
-  const { branches, selectedBranch } = useAdminBranch();
-  const resolvedCategories = useMemo<readonly ExpenseCategoryOption[]>(
-    () => (categoryOptions && categoryOptions.length > 0
-      ? categoryOptions
-      : ADMIN_ACCOUNTING_EXPENSE_CATEGORIES.map((name): ExpenseCategoryOption => ({ name, isDefault: true }))),
-    [categoryOptions],
-  );
+  const { branches, selectedBranch, isAllBranches } = useAdminBranch();
+  const user = getCurrentUser('admin');
+  const categoryScope = useMemo(() => ({ libraryId: (selectedBranch as { libraryId?: string } | null)?.libraryId ?? user?.libraryId ?? null, branchId: !isAllBranches && selectedBranch?.id ? selectedBranch.id : null, userId: user?.userId ?? null, ...(user?.role ? { role: user.role } : {}) }), [selectedBranch, isAllBranches, user?.libraryId, user?.userId, user?.role]);
+  const resolvedCategories = useMemo<readonly ExpenseCategoryOption[]>(() => (categoryOptions && categoryOptions.length > 0 ? categoryOptions : ADMIN_ACCOUNTING_EXPENSE_CATEGORIES.map((name): ExpenseCategoryOption => ({ name, isDefault: true }))), [categoryOptions]);
   const defaultBranchName = selectedBranch?.name ?? branches[0]?.name ?? '';
   const [selectedCurrency, setSelectedCurrency] = useState(() => resolveSafeExpenseCurrency(defaultCurrency));
+  const currencyTouchedRef = useRef(false);
+  useEffect(() => { if (!currencyTouchedRef.current) setSelectedCurrency(resolveSafeExpenseCurrency(defaultCurrency)); }, [defaultCurrency]);
   const [showDiscardDialog, setShowDiscardDialog] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const schema = useMemo(() => createAdminAccountingExpenseFormSchema((key: AdminAccountingExpenseValidationKey) => t(key)), [t]);
@@ -168,22 +162,22 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel, 
               options={branches.map((branch) => ({ value: branch.name, label: branch.name }))}
               value={form.watch('branchName')}
               onChange={(val) => form.setValue('branchName', val, { shouldDirty: true, shouldValidate: true })}
-              placeholder="Select branch..."
-              searchPlaceholder="Search branch..."
+              placeholder={t('BRANCH_PLACEHOLDER')}
+              searchPlaceholder={t('BRANCH_SEARCH_PLACEHOLDER')}
               clearable={false}
-              countLabel="branches"
+              countLabel={t('BRANCH_COUNT_LABEL')}
             />
           </div>
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-date">{t('DATE')}</label>
-          <input id="expense-date" type="date" required aria-invalid={Boolean(form.formState.errors.date)} aria-describedby={form.formState.errors.date ? 'expense-date-error' : undefined} className={`mt-1 min-h-11 w-full rounded-md border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${form.formState.errors.date ? 'border-danger' : 'border-border-input'}`} {...form.register('date')} />
+          <input id="expense-date" type="date" required aria-invalid={Boolean(form.formState.errors.date)} aria-describedby={form.formState.errors.date ? 'expense-date-error' : undefined} className={`mt-1 min-h-11 w-full rounded-md border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${form.formState.errors.date ? 'border-danger' : 'border-border-input'}`} {...form.register('date')} />
           {form.formState.errors.date && <p id="expense-date-error" role="alert" className="mt-1 text-xs text-danger-text">{form.formState.errors.date.message}</p>}
         </div>
         <div>
           <div className="flex items-center justify-between gap-2">
             <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-category">{t('CATEGORY')}</label>
-            <AdminAccountsExpensesCategoryModal defaultCurrency={selectedCurrency} onCreated={(cat) => { form.setValue('category', cat.name, { shouldDirty: true, shouldValidate: true }); form.setValue('categoryId', cat.id, { shouldDirty: true }); }} />
+            <AdminAccountsExpensesCategoryModal defaultCurrency={selectedCurrency} scope={categoryScope} onCreated={(cat) => { form.setValue('category', cat.name, { shouldDirty: true, shouldValidate: true }); form.setValue('categoryId', cat.id, { shouldDirty: true }); }} />
           </div>
           <div className="mt-1">
             <SearchableCombobox
@@ -201,10 +195,10 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel, 
                 form.setValue('category', val, { shouldDirty: true, shouldValidate: true });
                 form.setValue('categoryId', matched?.id, { shouldDirty: true });
               }}
-              placeholder="Select category..."
-              searchPlaceholder="Search category..."
+              placeholder={t('CATEGORY_PLACEHOLDER')}
+              searchPlaceholder={t('CATEGORY_SEARCH_PLACEHOLDER')}
               clearable={false}
-              countLabel="categories"
+              countLabel={t('CATEGORY_COUNT_LABEL')}
               aria-invalid={Boolean(form.formState.errors.category)}
               aria-describedby={form.formState.errors.category ? 'expense-category-error' : undefined}
             />
@@ -213,23 +207,23 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel, 
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-description">{t('DESCRIPTION')}</label>
-          <input maxLength={250} id="expense-description" placeholder="e.g. Monthly electricity bill, AC Filter Service" required aria-invalid={Boolean(form.formState.errors.description)} aria-describedby={form.formState.errors.description ? 'expense-description-error' : undefined} className={`mt-1 min-h-11 w-full rounded-md border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${form.formState.errors.description ? 'border-danger' : 'border-border-input'}`} {...form.register('description')} />
+          <input maxLength={255} id="expense-description" placeholder={t('DESCRIPTION_PLACEHOLDER')} required aria-invalid={Boolean(form.formState.errors.description)} aria-describedby={form.formState.errors.description ? 'expense-description-error' : undefined} className={`mt-1 min-h-11 w-full rounded-md border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${form.formState.errors.description ? 'border-danger' : 'border-border-input'}`} {...form.register('description')} />
           {form.formState.errors.description && <p id="expense-description-error" role="alert" className="mt-1 text-xs text-danger-text">{form.formState.errors.description.message}</p>}
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-vendor">{t('VENDOR')}</label>
-          <input maxLength={120} id="expense-vendor" placeholder="e.g. BSES Rajdhani, Local Store, Urban Company" className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" {...form.register('vendorName')} />
+          <input maxLength={120} id="expense-vendor" placeholder={t('VENDOR_PLACEHOLDER')} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" {...form.register('vendorName')} />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-currency">{t('CURRENCY')}</label>
-            <select id="expense-currency" value={selectedCurrency} onChange={(e) => setSelectedCurrency(resolveSafeExpenseCurrency(e.target.value))} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            <select id="expense-currency" value={selectedCurrency} onChange={(e) => { currencyTouchedRef.current = true; setSelectedCurrency(resolveSafeExpenseCurrency(e.target.value)); }} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
               {supportedCurrencies.map((code) => <option key={code} value={code}>{code}</option>)}
             </select>
           </div>
           <div className="sm:col-span-2">
             <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-amount">{t('AMOUNT_WITH_CURRENCY', { currency: selectedCurrency })}</label>
-            <input id="expense-amount" type="number" min="0.01" step="0.01" required aria-invalid={Boolean(form.formState.errors.amount)} aria-describedby={form.formState.errors.amount ? 'expense-amount-error' : undefined} className={`mt-1 min-h-11 w-full rounded-md border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${form.formState.errors.amount ? 'border-danger' : 'border-border-input'}`} {...form.register('amount', { valueAsNumber: true })} />
+            <input id="expense-amount" type="number" min="0.01" step="0.01" required aria-invalid={Boolean(form.formState.errors.amount)} aria-describedby={form.formState.errors.amount ? 'expense-amount-error' : undefined} className={`mt-1 min-h-11 w-full rounded-md border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${form.formState.errors.amount ? 'border-danger' : 'border-border-input'}`} {...form.register('amount', { valueAsNumber: true })} />
             {form.formState.errors.amount && <p id="expense-amount-error" role="alert" className="mt-1 text-xs text-danger-text">{form.formState.errors.amount.message}</p>}
           </div>
         </div>
@@ -252,12 +246,12 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel, 
         )}
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-paid-by">{t('PAID_BY')}</label>
-          <input maxLength={120} id="expense-paid-by" placeholder="e.g. Rahul Sharma (Manager), Satyam Gupta (Admin)" required aria-invalid={Boolean(form.formState.errors.paidBy)} aria-describedby={form.formState.errors.paidBy ? 'expense-paid-by-error' : undefined} className={`mt-1 min-h-11 w-full rounded-md border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${form.formState.errors.paidBy ? 'border-danger' : 'border-border-input'}`} {...form.register('paidBy')} />
+          <input maxLength={120} id="expense-paid-by" placeholder={t('PAID_BY_PLACEHOLDER')} required aria-invalid={Boolean(form.formState.errors.paidBy)} aria-describedby={form.formState.errors.paidBy ? 'expense-paid-by-error' : undefined} className={`mt-1 min-h-11 w-full rounded-md border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${form.formState.errors.paidBy ? 'border-danger' : 'border-border-input'}`} {...form.register('paidBy')} />
           {form.formState.errors.paidBy && <p id="expense-paid-by-error" role="alert" className="mt-1 text-xs text-danger-text">{form.formState.errors.paidBy.message}</p>}
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-mode">{t('PAYMENT_MODE')}</label>
-          <select id="expense-mode" className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" {...form.register('mode')}>
+          <select id="expense-mode" className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" {...form.register('mode')}>
             <option value="cash">{t('MODE_CASH')}</option><option value="upi">{t('MODE_UPI')}</option><option value="card">{t('MODE_CARD')}</option><option value="bank">{t('MODE_BANK')}</option>
           </select>
         </div>
@@ -270,7 +264,7 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel, 
         </label>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-notes">{t('NOTES')}</label>
-          <textarea maxLength={1000} id="expense-notes" rows={2} className="mt-1 min-h-20 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" {...form.register('notes')} />
+          <textarea maxLength={2000} id="expense-notes" rows={2} className="mt-1 min-h-20 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" {...form.register('notes')} />
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
           <button type="button" className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={requestCancel}>{t('CANCEL')}</button>

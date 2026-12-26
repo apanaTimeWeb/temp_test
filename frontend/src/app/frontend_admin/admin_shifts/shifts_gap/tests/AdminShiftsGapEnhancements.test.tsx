@@ -43,6 +43,18 @@ describe('admin_shifts_gap audit enhancements', () => {
       resolveAdminShiftsGapErrorMessage(new ApiResponseError('PrismaClientKnownRequestError: SQL error'), dict),
     ).toBe('Safe fallback');
     expect(
+      resolveAdminShiftsGapErrorMessage(new ApiResponseError('SHIFTS_GAP_DB_ERROR'), dict),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminShiftsGapErrorMessage(new ApiResponseError('relation "admin_shifts" does not exist'), dict),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminShiftsGapErrorMessage(new ApiResponseError('Server exploded', { statusCode: 500 }), dict),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminShiftsGapErrorMessage(new ApiResponseError('Gateway timeout', { statusCode: 504 }), dict),
+    ).toBe('Timed out');
+    expect(
       resolveAdminShiftsGapErrorMessage(new ApiResponseError('timeout', { statusCode: 408, errorCode: 'TIMEOUT' }), dict),
     ).toBe('Timed out');
     expect(

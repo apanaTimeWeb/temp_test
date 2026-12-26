@@ -36,7 +36,7 @@ export function AdminFinanceSecurityDepositsTimeHorizonBar({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-card border border-border shadow-card text-xs">
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-text-secondary font-semibold flex items-center gap-1 mr-1">
+        <span className="text-text-secondary font-semibold flex items-center gap-1 me-1">
           <Clock size={13} className="text-primary-text" aria-hidden="true" />
           <span>{tl('HORIZON_LABEL', 'Horizon:')}</span>
         </span>

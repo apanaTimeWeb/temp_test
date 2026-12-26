@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -63,6 +63,7 @@ const ALLOWED_CHANNELS = new Set<string>(ADMIN_NOTICE_CHANNEL_VALUES);
 /** Orchestrates tenant-scoped notice CRUD and async outbox broadcast dispatch. */
 @Injectable()
 export class AdminCommunicationNoticesService {
+  private readonly logger = new Logger(AdminCommunicationNoticesService.name);
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminCommunicationNoticesRepository,
@@ -113,6 +114,7 @@ export class AdminCommunicationNoticesService {
     const code = e?.code ?? e?.driverError?.code;
     if (code === '23505') throw new AdminCommunicationNoticesConflictException('Notice conflict');
     if (code === '22P02' || code === '22001' || code === '22003' || code === '22023' || code === '23503' || code === '23514') throw new AdminCommunicationNoticesValidationException('Invalid input value or reference');
+    this.logger.error(`NOTICES_DB_ERROR name=${err instanceof Error ? err.name : 'UnknownError'} pgCode=${code ?? 'none'}`);
     throw new AdminCommunicationNoticesTransactionFailedException();
   }
 

@@ -15,7 +15,11 @@ import { createAdminCommunicationComplaintSchema } from '@/app/frontend_admin/ad
 import { resolveAdminCommunicationComplaintsErrorMessage } from '@/app/frontend_admin/admin_communication/communication_complaints/utils/resolveAdminCommunicationComplaintsErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
 import { StatusCodes } from 'http-status-codes';
-import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { describe, expect, it, vi } from 'vitest';
+import { AdminCommunicationComplaintDetailModal } from '@/app/frontend_admin/admin_communication/communication_complaints/components/AdminCommunicationComplaintDetailModal';
+import { AdminCommunicationComplaintsBranchBar } from '@/app/frontend_admin/admin_communication/communication_complaints/components/AdminCommunicationComplaintsBranchBar';
 
 function flatten(obj: Record<string, unknown>, prefix = '', out: Record<string, unknown> = {}) {
   for (const [key, val] of Object.entries(obj)) {
@@ -149,5 +153,59 @@ describe('Admin Communication Complaints Enhancements', () => {
     expect(schema.safeParse({ student: '', anonymous: false, title: 'x', description: 'd'.repeat(4001) }).success).toBe(false);
     expect(schema.safeParse({ student: '', anonymous: false, title: 'x', description: 'y', category: 'c'.repeat(65) }).success).toBe(false);
     expect(schema.safeParse({ student: '', anonymous: false, title: 'x', description: 'y', seatNumber: 's'.repeat(41) }).success).toBe(false);
+  });
+
+  it('suppresses raw 5xx messages and renders localized DetailModal & BranchBar in EN and HI', () => {
+    const dict = { network: 'Net', timeout: 'Timeout', generic: 'Safe complaint error' };
+    expect(
+      resolveAdminCommunicationComplaintsErrorMessage(new ApiResponseError('Unexpected driver quirk', { statusCode: 500 }), dict),
+    ).toBe(dict.generic);
+
+    const complaint = {
+      id: '11111111-1111-4111-8111-111111111111',
+      branchId: '22222222-2222-4222-8222-222222222222',
+      title: 'AC cooling issue',
+      student: 'Rohan',
+      description: 'Warm hall',
+      status: 'Resolved' as const,
+      date: '2026-12-20',
+      resolvedBy: '33333333-3333-4333-8333-333333333333',
+      resolvedDate: '2026-12-21',
+      resolvedNote: 'Cleaned filter',
+      branchName: 'Main Branch',
+    };
+    render(
+      <NextIntlClientProvider locale="hi" messages={hiMessages}>
+        <AdminCommunicationComplaintsBranchBar
+          isAllBranches={true}
+          complaints={[complaint]}
+          tab="All"
+          setTab={vi.fn()}
+          tabs={['All', 'Open', 'In Progress', 'Resolved']}
+          search=""
+          onSearchChange={vi.fn()}
+          onPriorityFilterChange={vi.fn()}
+          onHqEscalatedOnlyChange={vi.fn()}
+          onPrint={vi.fn()}
+          onExportCsv={vi.fn()}
+          onExportExcel={vi.fn()}
+        />
+        <AdminCommunicationComplaintDetailModal
+          viewItem={complaint}
+          resolveItem={null}
+          resolveNote=""
+          isDemoMode={false}
+          onCloseView={vi.fn()}
+          onCloseResolve={vi.fn()}
+          onChangeResolveNote={vi.fn()}
+          onConfirmResolve={vi.fn()}
+          statusBadge={() => <span>OK</span>}
+          formatComplaintDate={(d) => d}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByPlaceholderText('छात्र, सीट/कक्ष, टिकट ID, शीर्षक खोजें...')).toBeInTheDocument();
+    expect(screen.getByText('समाधान सारांश (आधिकारिक कार्रवाई लॉग)')).toBeInTheDocument();
+    expect(screen.getByText('स्टाफ़ सदस्य')).toBeInTheDocument();
   });
 });

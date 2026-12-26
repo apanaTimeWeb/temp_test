@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -50,6 +50,7 @@ import type {
 
 @Injectable()
 export class AdminStaffPayrollService {
+  private readonly logger = new Logger(AdminStaffPayrollService.name);
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminStaffPayrollReadRepository,
@@ -80,6 +81,8 @@ export class AdminStaffPayrollService {
   private mapPgError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = extractPayrollPgErrorCode(err);
+    const name = err instanceof Error ? err.name : typeof err;
+    this.logger.error(`STAFF_PAYROLL_DB_ERROR code=${code ?? 'none'} name=${name}`);
     if (code === '23505') throw new AdminStaffPayrollConflictException('Payroll already exists for this staff member and month');
     if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminStaffPayrollValidationException('Invalid database input or constraint violation');
     throw new AdminStaffPayrollTransactionFailedException();

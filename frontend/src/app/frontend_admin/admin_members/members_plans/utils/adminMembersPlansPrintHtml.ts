@@ -29,7 +29,7 @@ export function printPlansCatalogHtml(visiblePlans: readonly AdminPlansPlan[], b
       <body>
         <div class="header">
           <div><div class="title">Membership Plans & Pricing Catalog</div><div class="subtitle">Scope: ${escapePlanHtml(branchName || 'All Branches')} · Total Plans: ${visiblePlans.length}</div></div>
-          <div class="meta"><div><strong>Generated:</strong> ${dateStr}</div><div><strong>Confidential:</strong> Admin Authorized View</div></div>
+          <div class="meta"><div><strong>Generated:</strong> ${escapePlanHtml(dateStr)}</div><div><strong>Confidential:</strong> Admin Authorized View</div></div>
         </div>
         <table>
           <thead><tr><th>Plan Name</th><th>Price</th><th>Duration</th><th>Subscribers</th><th>Branch</th><th>Status</th><th>Key Features</th></tr></thead>
@@ -41,7 +41,7 @@ export function printPlansCatalogHtml(visiblePlans: readonly AdminPlansPlan[], b
                 <td>${escapePlanHtml(p.duration)} (${p.durationDays} days)</td>
                 <td>${p.subscribers} members</td>
                 <td>${escapePlanHtml(p.branchApplicability || 'All Branches')}</td>
-                <td><span class="badge badge-${p.status.toLowerCase()}">${escapePlanHtml(p.status)}</span></td>
+                <td><span class="badge badge-${p.status === 'Active' ? 'active' : 'inactive'}">${escapePlanHtml(p.status)}</span></td>
                 <td>${escapePlanHtml(p.features.join('; '))}</td>
               </tr>
             `).join('')}

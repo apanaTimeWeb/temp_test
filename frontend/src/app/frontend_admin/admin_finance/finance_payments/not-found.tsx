@@ -13,7 +13,7 @@ export default async function NotFound() {
       <p className="text-sm text-text-secondary max-w-md">{t('ROUTE_ERROR_DESCRIPTION')}</p>
       <Link
         href={ADMIN_FINANCE_PAYMENTS_ROUTES.ROOT}
-        className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
       >
         {t('SUBMODULE_FINANCE_PAYMENTS')}
       </Link>

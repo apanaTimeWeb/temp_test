@@ -105,7 +105,7 @@ export function AdminFinanceSecurityDepositsDeductionModal({
             <div className="relative">
               <Wallet
                 size={14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"
+                className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -117,7 +117,7 @@ export function AdminFinanceSecurityDepositsDeductionModal({
                 required
                 value={deductionAmount}
                 onChange={(e) => onDeductionAmountChange(e.target.value)}
-                className="min-h-11 w-full pl-9 pr-4 py-2.5 text-xs font-bold rounded-xl border border-border bg-input text-text-primary tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-h-11 w-full ps-9 pe-4 py-2.5 text-xs font-bold rounded-xl border border-border bg-input text-text-primary tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
           </div>

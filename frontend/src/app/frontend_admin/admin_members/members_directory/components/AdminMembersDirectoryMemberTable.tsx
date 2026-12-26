@@ -184,7 +184,7 @@ export default function AdminMembersMemberTable({
       ) : (
         <>
           <div className="w-full hidden overflow-x-auto md:block">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead className="bg-surface-highlight uppercase text-xs font-semibold text-text-secondary border-b border-border tracking-wider">
                 <tr>
                   {onToggleSelectAll && (
@@ -204,7 +204,7 @@ export default function AdminMembersMemberTable({
                   {renderSortableHeader('seat', 'Seat')}
                   {renderSortableHeader('expiryDate', t('TABLE_EXPIRY'))}
                   {renderSortableHeader('status', t('TABLE_STATUS'))}
-                  <th scope="col" className="px-4 py-3 text-right">{t('TABLE_ACTIONS')}</th>
+                  <th scope="col" className="px-4 py-3 text-end">{t('TABLE_ACTIONS')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -227,7 +227,7 @@ export default function AdminMembersMemberTable({
                           {member.name.trim().slice(0, 2).toUpperCase() || 'ST'}
                         </div>
                         <div>
-                          <button type="button" className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-semibold text-text-primary hover:text-primary-text motion-safe:transition-colors text-left block" onClick={() => onSelectMember(member)}>
+                          <button type="button" className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-semibold text-text-primary hover:text-primary-text motion-safe:transition-colors text-start block" onClick={() => onSelectMember(member)}>
                             {displayValue(member.name)}
                           </button>
                           <span className="block text-xs font-mono text-text-secondary">{displayValue(member.memberCode ?? member.id)}</span>

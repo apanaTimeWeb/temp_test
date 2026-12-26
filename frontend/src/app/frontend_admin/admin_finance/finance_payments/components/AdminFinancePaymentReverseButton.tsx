@@ -27,7 +27,14 @@ export function AdminFinancePaymentReverseButton({ paymentId, receiptNumber, onS
       toast.success(tl('PAY_REVERSE_SUCCESS', `Payment ${receiptNumber} reversed and journal posted.`, { number: receiptNumber }), { id: `admin-finance-payment-rev-${paymentId}` });
       onSuccess();
     } catch (err) {
-      toast.error(resolveAdminFinancePaymentsErrorMessage(err), { id: `admin-finance-payment-rev-err-${paymentId}` });
+      toast.error(
+        resolveAdminFinancePaymentsErrorMessage(err, {
+          network: t('PAYMENT_ERROR_NETWORK'),
+          timeout: t('PAYMENT_ERROR_TIMEOUT'),
+          generic: t('PAYMENT_ERROR_GENERIC'),
+        }),
+        { id: `admin-finance-payment-rev-err-${paymentId}` },
+      );
     } finally {
       setBusy(false);
     }

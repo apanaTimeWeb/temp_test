@@ -111,7 +111,7 @@ export function AdminAccountsFinancialReportsPage() {
             <button
               type="button"
               onClick={() => void refetch()}
-              className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('RETRY')}</span>
@@ -139,7 +139,7 @@ export function AdminAccountsFinancialReportsPage() {
                 type="button"
                 disabled={exportDisabled}
                 onClick={handlePrint}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 title={t('PRINT_TITLE')}
               >
                 <Printer className="h-3.5 w-3.5 text-text-secondary" aria-hidden="true" />
@@ -149,7 +149,7 @@ export function AdminAccountsFinancialReportsPage() {
                 type="button"
                 disabled={exportDisabled}
                 onClick={handleExportCsv}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 title={t('CSV_TITLE')}
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 text-success-text" aria-hidden="true" />
@@ -159,7 +159,7 @@ export function AdminAccountsFinancialReportsPage() {
                 type="button"
                 disabled={exportDisabled}
                 onClick={handleExportExcel}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 title={typeof t.has === 'function' && t.has('EXCEL_CSV_TITLE') ? t('EXCEL_CSV_TITLE') : 'Export P&L Report as Excel-compatible CSV'}
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 text-success-text" aria-hidden="true" />
@@ -169,7 +169,7 @@ export function AdminAccountsFinancialReportsPage() {
                 type="button"
                 disabled={exportDisabled}
                 onClick={handleExportPdf}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 title={t('PDF_TITLE')}
               >
                 <Download className="h-3.5 w-3.5 text-danger-text" aria-hidden="true" />
@@ -184,7 +184,7 @@ export function AdminAccountsFinancialReportsPage() {
                   aria-pressed={period === nextPeriod}
                   key={nextPeriod}
                   onClick={() => handlePeriodChange(nextPeriod)}
-                  className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+                  className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                     period === nextPeriod
                       ? 'border-primary bg-primary text-on-primary shadow-card'
                       : 'border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -214,7 +214,7 @@ export function AdminAccountsFinancialReportsPage() {
               aria-describedby={isInvalidCustomRange ? 'custom-report-range-error' : undefined}
               value={customStartDate}
               onChange={(e) => handleStartChange(e.target.value)}
-              className={`rounded-lg border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus min-h-11 ${
+              className={`rounded-lg border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11 ${
                 isInvalidCustomRange ? 'border-danger' : 'border-border'
               }`}
             />
@@ -228,7 +228,7 @@ export function AdminAccountsFinancialReportsPage() {
               aria-describedby={isInvalidCustomRange ? 'custom-report-range-error' : undefined}
               value={customEndDate}
               onChange={(e) => handleEndChange(e.target.value)}
-              className={`rounded-lg border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus min-h-11 ${
+              className={`rounded-lg border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11 ${
                 isInvalidCustomRange ? 'border-danger' : 'border-border'
               }`}
             />
@@ -237,7 +237,7 @@ export function AdminAccountsFinancialReportsPage() {
             <button
               type="button"
               onClick={handleClearDates}
-              className="min-h-11 rounded-lg border border-border px-3 py-1.5 text-xs text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 rounded-lg border border-border px-3 py-1.5 text-xs text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {t('CLEAR')}
             </button>

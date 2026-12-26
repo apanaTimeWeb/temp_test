@@ -63,6 +63,33 @@ export async function queryAutoSuspendRulesList(
   return { items: rows.map(mapAutoSuspendRuleRow), total };
 }
 
+export async function findExistingRuleByBranch(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+): Promise<{
+  enabled?: boolean;
+  overdue_grace_days?: number;
+  max_consecutive_absent_days?: number;
+  release_seat_on_suspend?: boolean;
+  send_whatsapp_warning?: boolean;
+} | null> {
+  const rows = (await manager.query(
+    `SELECT enabled, overdue_grace_days, max_consecutive_absent_days, release_seat_on_suspend, send_whatsapp_warning
+       FROM public.admin_auto_suspend_rules
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+      LIMIT 1`,
+    [libraryId, branchId],
+  )) as Array<{
+    enabled?: boolean;
+    overdue_grace_days?: number;
+    max_consecutive_absent_days?: number;
+    release_seat_on_suspend?: boolean;
+    send_whatsapp_warning?: boolean;
+  }>;
+  return rows[0] ?? null;
+}
+
 export async function findMemberForRestoreLock(
   manager: EntityManager,
   libraryId: string,

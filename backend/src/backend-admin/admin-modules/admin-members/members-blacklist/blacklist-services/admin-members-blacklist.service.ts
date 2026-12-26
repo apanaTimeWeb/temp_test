@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -31,6 +31,8 @@ import type { AdminBlacklistActorContext } from '@/backend-admin/admin-modules/a
 
 @Injectable()
 export class AdminMembersBlacklistService {
+  private readonly logger = new Logger(AdminMembersBlacklistService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminMembersBlacklistRepository,
@@ -77,6 +79,8 @@ export class AdminMembersBlacklistService {
     const code = typeof rec.code === 'string' ? rec.code : typeof rec.driverError?.code === 'string' ? rec.driverError.code : '';
     if (code === '23505') throw new AdminMembersBlacklistConflictException('Duplicate blacklist record conflict');
     if (code === '22P02' || code === '23503' || code === '23514') throw new AdminMembersBlacklistValidationException('Invalid blacklist data reference or constraint');
+    const errName = err instanceof Error ? err.name : typeof err;
+    this.logger.error(`BLACKLIST_DB_ERROR name=${errName} pgCode=${code || 'none'}`);
     throw new AdminMembersBlacklistTransactionFailedException();
   }
 
@@ -141,26 +145,10 @@ export class AdminMembersBlacklistService {
             resolvedMemberId = await this.repository.findMemberByPhone(manager, validLibraryId, digits, banScope === 'BRANCH_SPECIFIC' ? branchId : null);
           }
         }
-        const actorRows = (await manager.query(
-          `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), ''), 'Administrator') AS display_name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
-          [actorId],
-        )) as Array<{ display_name?: string }>;
-        const actorDisplayName = String(actorRows[0]?.display_name ?? '').trim() || 'Administrator';
-        let prevMemberSnapshot: Record<string, unknown> | null = null;
-        if (resolvedMemberId) {
-          const prevMemberRows = (await manager.query(
-            `SELECT status::text AS status, seat_id::text AS seat_id, locker_id::text AS locker_id FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
-            [validLibraryId, resolvedMemberId],
-          )) as Array<{ status?: string | null; seat_id?: string | null; locker_id?: string | null }>;
-          if (prevMemberRows[0]) {
-            prevMemberSnapshot = {
-              memberId: resolvedMemberId,
-              status: prevMemberRows[0].status ?? null,
-              seatId: prevMemberRows[0].seat_id ?? null,
-              lockerId: prevMemberRows[0].locker_id ?? null,
-            };
-          }
-        }
+        const actorDisplayName = await this.repository.findActorDisplayName(manager, actorId);
+        const prevMemberSnapshot = resolvedMemberId
+          ? await this.repository.findMemberAuditSnapshot(manager, validLibraryId, resolvedMemberId)
+          : null;
         const created = await this.repository.createBlacklistEntry(manager, {
           libraryId: validLibraryId, memberId: resolvedMemberId, branchId,
           studentName: dto.studentName.trim(), phone: dto.phone.replace(/\s+/g, ''), reason: dto.reason.trim(),
@@ -197,11 +185,7 @@ export class AdminMembersBlacklistService {
         const existing = await this.repository.findForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!existing) throw new AdminMembersBlacklistNotFoundException('Blacklist entry not found');
         if (existing.status === 'REVOKED') throw new AdminMembersBlacklistConflictException('Blacklist entry has already been revoked');
-        const pardonActorRows = (await manager.query(
-          `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), ''), 'Administrator') AS display_name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
-          [actorId],
-        )) as Array<{ display_name?: string }>;
-        const pardonActorName = String(pardonActorRows[0]?.display_name ?? '').trim() || 'Administrator';
+        const pardonActorName = await this.repository.findActorDisplayName(manager, actorId);
         const updated = await this.repository.revokeBlacklistEntry(manager, validLibraryId, validId, {
           pardonReason: dto?.pardonReason?.trim() || 'Administrative pardon',
           pardonedBy: pardonActorName,

@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -51,6 +51,8 @@ function getPgErrorCode(err: unknown): string | undefined {
 
 @Injectable()
 export class AdminFinanceReferralsService {
+  private readonly logger = new Logger(AdminFinanceReferralsService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminFinanceReferralsRepository,
@@ -91,10 +93,12 @@ export class AdminFinanceReferralsService {
   private rethrowMappedError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = getPgErrorCode(err);
+    const errName = err instanceof Error ? err.name : 'UnknownError';
     if (code === '23505') throw new AdminFinanceReferralsConflictException('Referral conflict detected');
     if (code === '22P02' || code === '22001' || code === '22003' || code === '22007' || code === '22008' || code === '23503') {
       throw new AdminFinanceReferralsValidationException('Invalid input value for referral operation');
     }
+    this.logger.error(`REFERRALS_DB_ERROR name=${errName} pgCode=${code ?? 'none'}`);
     throw new AdminFinanceReferralsTransactionFailedException();
   }
 

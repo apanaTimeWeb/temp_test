@@ -13,7 +13,12 @@ import {
 import { resolveAdminCommunicationNoticesErrorMessage } from '@/app/frontend_admin/admin_communication/communication_notices/utils/resolveAdminCommunicationNoticesErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
 import { StatusCodes } from 'http-status-codes';
-import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { describe, expect, it, vi } from 'vitest';
+import { AdminCommunicationNoticesKpiGrid } from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticesKpiGrid';
+import { AdminCommunicationNoticesEmergencyBanner } from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticesEmergencyBanner';
+import { AdminCommunicationNoticesConfirmDialogs } from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticesConfirmDialogs';
 
 function flatten(obj: Record<string, unknown>, prefix = '', out: Record<string, unknown> = {}) {
   for (const [key, val] of Object.entries(obj)) {
@@ -120,5 +125,27 @@ describe('Admin Communication Notices Enhancements', () => {
     const todayLocal = formatLocalNoticeDateIso(new Date());
     expect(getAdminCommunicationNoticeStatus(todayLocal)).toBe('Active');
     expect(getAdminCommunicationNoticeStatus('2000-01-01')).toBe('Expired');
+  });
+
+  it('suppresses raw 5xx messages and renders localized KpiGrid, EmergencyBanner, and ConfirmDialogs in HI', () => {
+    const dict = { network: 'Net', timeout: 'Timeout', generic: 'Safe notice error' };
+    expect(
+      resolveAdminCommunicationNoticesErrorMessage(new ApiResponseError('Unexpected driver quirk', { statusCode: 500 }), dict),
+    ).toBe(dict.generic);
+
+    const notice = {
+      id: 'n-1', title: 'Holiday', message: 'Closed', validTill: '2099-12-31',
+      postedBy: 'Admin', postedDate: '2026-12-26', status: 'Active' as const,
+    };
+    render(
+      <NextIntlClientProvider locale="hi" messages={hiMessages}>
+        <AdminCommunicationNoticesKpiGrid totalCount={5} activeCount={3} expiredCount={2} targetScopeLabel="सभी शाखाएं" />
+        <AdminCommunicationNoticesEmergencyBanner title="Alert" message="Rain" isMutating={false} onRebroadcast={vi.fn()} />
+        <AdminCommunicationNoticesConfirmDialogs deleteItem={notice} broadcastItem={null} onCloseDelete={vi.fn()} onConfirmDelete={vi.fn()} onCloseBroadcast={vi.fn()} onConfirmBroadcast={vi.fn()} />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('कुल सूचनाएँ')).toBeInTheDocument();
+    expect(screen.getByText('नेटवर्क-व्यापी आपातकालीन अलर्ट सक्रिय')).toBeInTheDocument();
+    expect(screen.getByText('सूचना हटाएँ')).toBeInTheDocument();
   });
 });

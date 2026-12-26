@@ -207,8 +207,8 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
           <DialogTitle>{t('UNSAVED_CHANGES_TITLE')}</DialogTitle>
           <DialogDescription>{t('UNSAVED_CHANGES_DESCRIPTION')}</DialogDescription>
           <DialogFooter>
-            <button type="button" className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" onClick={() => { setShowDiscardDialog(false); setPendingHref(null); }}>{t('UNSAVED_CHANGES_STAY')}</button>
-            <button type="button" className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" onClick={discardDraft}>{t('UNSAVED_CHANGES_LEAVE')}</button>
+            <button type="button" className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => { setShowDiscardDialog(false); setPendingHref(null); }}>{t('UNSAVED_CHANGES_STAY')}</button>
+            <button type="button" className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={discardDraft}>{t('UNSAVED_CHANGES_LEAVE')}</button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

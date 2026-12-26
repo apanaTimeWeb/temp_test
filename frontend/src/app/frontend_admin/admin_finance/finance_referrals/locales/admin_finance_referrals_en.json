@@ -297,7 +297,8 @@
     "DELETING_BTN": "Deleting...",
     "DELETE_SUCCESS": "Referral deleted and unredeemed bonus reversed.",
     "DELETE_FAILED": "Failed to delete referral record.",
-    "DELETE_REDEEMED_BLOCKED": "Cannot delete a referral that already has redeemed payouts."
+    "DELETE_REDEEMED_BLOCKED": "Cannot delete a referral that already has redeemed payouts.",
+    "CUSTOM_RANGE_INVALID": "Start date must be on or before end date."
   },
   "ADMIN_FINANCE_LATE_FEES": {
     "LIVE_UNAVAILABLE": "Live late-fee policy and overdue records are not connected. Sample data is hidden; policy changes are disabled.",

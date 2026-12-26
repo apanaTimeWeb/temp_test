@@ -345,11 +345,40 @@ describe('Admin dashboard overview canonical route and behavior', () => {
     ).toBe(en.ADMIN_DASHBOARD.LOAD_FAILED);
     expect(
       resolveAdminDashboardErrorMessage(
+        new ApiResponseError('relation "admin_members" violates foreign key constraint', { statusCode: 400 }),
+        t,
+        'LOAD_FAILED',
+      ),
+    ).toBe(en.ADMIN_DASHBOARD.LOAD_FAILED);
+    expect(
+      resolveAdminDashboardErrorMessage(
         new ApiResponseError('Invalid branch filter selected.', { statusCode: 400 }),
         t,
         'LOAD_FAILED',
       ),
     ).toBe('Invalid branch filter selected.');
+  });
+
+  it('sorts huge BigInt revenue/profit values accurately without Number precision loss', async () => {
+    const fixture = ADMIN_DASHBOARD_OVERVIEW_SCENARIOS.ACTIVE_RECORDS;
+    apiFetchMock.mockImplementation(async (url: string) => url.includes('/branch-summary')
+      ? {
+          ...fixture.leaderboardEnvelope,
+          data: {
+            currency: 'INR',
+            branchSummary: [
+              { branchId: 'b-low', branchName: 'Low Huge', revenueMinor: '900719925474099300', expensesMinor: '0' },
+              { branchId: 'b-high', branchName: 'High Huge', revenueMinor: '900719925474099301', expensesMinor: '0' },
+            ],
+          },
+        }
+      : fixture.overviewEnvelope);
+    renderOverview('en');
+    await waitFor(() => expect(screen.getAllByText('High Huge').length).toBeGreaterThan(0));
+    const table = screen.getByRole('table');
+    const bodyRows = within(table).getAllByRole('row').slice(1);
+    expect(bodyRows[0]?.textContent).toContain('High Huge');
+    expect(bodyRows[1]?.textContent).toContain('Low Huge');
   });
 
   it('isolates section render crashes inside AdminDashboardOverviewSectionErrorBoundary', () => {

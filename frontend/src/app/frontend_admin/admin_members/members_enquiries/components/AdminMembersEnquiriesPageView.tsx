@@ -1,6 +1,6 @@
 'use client';
 
-import { ApiResponseError } from '@/lib/apiSchema';
+import { resolveAdminMembersEnquiriesErrorMessage } from '@/app/frontend_admin/admin_members/members_enquiries/utils/resolveAdminMembersEnquiriesErrorMessage';
 import AdminEnquiriesEnquiryKanbanCard from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminEnquiriesEnquiryKanbanCard';
 import AdminMembersEnquiriesBulkWhatsAppModal from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesBulkWhatsAppModal';
 import AdminMembersEnquiriesDetailModal from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesDetailModal';
@@ -29,7 +29,7 @@ import AdminEmptyState from '@/app/frontend_admin/components/ui/admin-primitives
 import { Download, FileSpreadsheet, LayoutGrid, List, Mail, MessageSquare, MoreHorizontal, PhoneCall, Plus, Printer, Search, Smartphone, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { toast } from '@/lib/toast';
 
 export { AdminEnquiriesEnquiryKanbanCard };
@@ -37,8 +37,11 @@ export type { AdminEnquiriesEnquiryKanbanCardProps };
 
 export default function AdminEnquiriesPageView() {
   const t = useTranslations('ADMIN_ENQUIRIES');
-  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
-    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
+  const tOr = useCallback(
+    (key: string, fallback: string, values?: Record<string, string | number>) =>
+      typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback,
+    [t],
+  );
   const model = useEnquiriesPage();
   const { selectedBranch } = useAdminBranch();
   const { router, view, setView, search, setSearch, statusFilter, setStatusFilter, branchScoped, filtered, importEnquiries, isLoading, isError, error, refetch } = model;
@@ -54,7 +57,7 @@ export default function AdminEnquiriesPageView() {
       const saved = await importEnquiries(newLeads);
       toast.success(tOr('IMPORT_SUCCESS', `Successfully imported ${saved.length} enquiry leads.`, { count: saved.length }), { id: 'admin-enquiries-import-success' });
     } catch (err) {
-      toast.error(err instanceof ApiResponseError ? err.message : tOr('IMPORT_ERROR', 'Failed to import enquiry leads'), { id: 'admin-enquiries-import-error' });
+      toast.error(resolveAdminMembersEnquiriesErrorMessage(err, (k) => tOr(k, 'Failed to import enquiry leads'), 'IMPORT_ERROR'), { id: 'admin-enquiries-import-error' });
     }
   };
 
@@ -63,7 +66,7 @@ export default function AdminEnquiriesPageView() {
     return t(keys[status] ?? 'STATUS');
   };
 
-  const applyTimeRange = (list: readonly Enquiry[]) => {
+  const applyTimeRange = useCallback((list: readonly Enquiry[]) => {
     if (timeRange === 'all') return list;
     const parseLocalDay = (raw: string): Date | null => {
       const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw.trim());
@@ -102,15 +105,15 @@ export default function AdminEnquiriesPageView() {
       }
       return true;
     });
-  };
-  const kpiTimeFiltered = useMemo(() => applyTimeRange(branchScoped), [branchScoped, timeRange, customStartDate, customEndDate]);
-  const timeFiltered = useMemo(() => applyTimeRange(filtered), [filtered, timeRange, customStartDate, customEndDate]);
+  }, [timeRange, customStartDate, customEndDate]);
+  const kpiTimeFiltered = useMemo(() => applyTimeRange(branchScoped), [applyTimeRange, branchScoped]);
+  const timeFiltered = useMemo(() => applyTimeRange(filtered), [applyTimeRange, filtered]);
 
   const colTimeFiltered = (status: Enquiry['status']) => timeFiltered.filter((e) => e.status === status);
 
   const timeRangeLabel = useMemo(
     () => (timeRange === 'all' ? tOr('RANGE_ALL_TIME', 'All Time') : timeRange === 'today' ? tOr('RANGE_TODAY', 'Today') : timeRange === 'this_week' ? tOr('RANGE_THIS_WEEK', 'This Week') : timeRange === 'this_month' ? tOr('RANGE_THIS_MONTH', 'This Month') : tOr('RANGE_CUSTOM_LABEL', 'Custom Range')),
-    [timeRange, t],
+    [timeRange, tOr],
   );
 
   const downloadCsv = () => {
@@ -148,13 +151,13 @@ export default function AdminEnquiriesPageView() {
 
         <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-card sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="relative min-w-0 flex-1 sm:max-w-sm">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" strokeWidth={2} aria-hidden="true" />
+            <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" strokeWidth={2} aria-hidden="true" />
             <input
               maxLength={100}
               type="text"
               aria-label={t('SEARCH_ARIA')}
               disabled={false}
-              className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 pl-9 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 ps-9 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               placeholder={t('SEARCH_PLACEHOLDER')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -223,7 +226,7 @@ export default function AdminEnquiriesPageView() {
 
         {isError && (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-            <span>{error instanceof ApiResponseError ? error.message : t('LOAD_FAILED')}</span>
+            <span>{resolveAdminMembersEnquiriesErrorMessage(error, (k) => t(k), 'LOAD_FAILED')}</span>
             <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
               {tOr('RETRY', 'Retry')}
             </button>

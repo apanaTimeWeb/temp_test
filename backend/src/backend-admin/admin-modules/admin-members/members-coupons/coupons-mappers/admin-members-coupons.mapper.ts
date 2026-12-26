@@ -3,7 +3,7 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { COUPON_ISO_DATE_RE } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
+import { ADMIN_MEMBERS_COUPONS_DEFAULT_TIMEZONE, COUPON_ISO_DATE_RE } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
 
 import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
 import type { CouponSqlRow } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-types/admin-members-coupons.types.js';
@@ -36,7 +36,7 @@ export function mapCouponRow(row: CouponSqlRow): AdminMembersCouponDomain {
   const usedCount = Number(row.used_count);
   const maxUses = Number(row.max_uses);
   const validUntil = formatCouponDateOnly(row.valid_until);
-  const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: ADMIN_MEMBERS_COUPONS_DEFAULT_TIMEZONE }).format(new Date());
   const effectiveStatus = row.status === 'ACTIVE' && maxUses > 0 && usedCount >= maxUses
     ? 'EXHAUSTED'
     : row.status === 'ACTIVE' && validUntil && validUntil < todayIso

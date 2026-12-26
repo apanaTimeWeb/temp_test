@@ -47,7 +47,7 @@ export interface DailySettlementCurrencyKpi {
 }
 
 export interface DailySettlementKpiDateScope {
-  mode: 'today' | 'range';
+  mode: 'today' | 'range' | 'all';
   startDate: string | null;
   endDate: string | null;
 }

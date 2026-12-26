@@ -45,15 +45,15 @@ export function AdminMembersEnquiriesFollowUpTimeline({
             </p>
           </div>
         ) : (
-          <div className="relative pl-6 space-y-4 before:absolute before:bottom-2 before:left-2 before:top-2 before:w-0.5 before:bg-border">
+          <div className="relative ps-6 space-y-4 before:absolute before:bottom-2 before:start-2 before:top-2 before:w-0.5 before:bg-border">
             {followUps.map((followUp) => (
               <div key={followUp.id} className="relative group">
-                <div className="absolute -left-6 top-1.5 h-3.5 w-3.5 rounded-full border-2 border-card bg-primary shadow-card" />
+                <div className="absolute -start-6 top-1.5 h-3.5 w-3.5 rounded-full border-2 border-card bg-primary shadow-card" />
                 <div className="rounded-xl border border-border bg-surface-highlight p-4 motion-safe:transition-colors hover:border-border-focus">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
                     <span className="text-xs font-semibold text-text-primary">
                       {formatAdminEnquiriesDate(followUp.date, locale)}
-                      {followUp.time && <span className="text-text-secondary font-normal ml-1.5">({followUp.time})</span>}
+                      {followUp.time && <span className="text-text-secondary font-normal ms-1.5">({followUp.time})</span>}
                     </span>
                     <span className="text-xs font-medium text-primary-text bg-primary-subtle px-2 py-0.5 rounded border border-border-focus">
                       {tOr('TIMELINE_LOGGED_BY', `Logged by: ${followUp.by}`, { by: followUp.by })}

@@ -11,11 +11,12 @@ export interface AdminLockersMatrixRagDocument {
 
 const PII_KEYS_LOWER = new Set([
   'email', 'phone', 'mobile', 'studentname', 'studentphone', 'studentemail', 'name',
-  'smartid', 'allottedbymanager', 'allottedbystaffid', 'student_name', 'student_phone',
-  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
+  'smartid', 'smart_id', 'allottedbymanager', 'allotted_by_manager', 'allottedbystaffid', 'allotted_by_staff_id', 'student_name', 'student_phone',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'branchname', 'branch_name', 'tenantid', 'tenant_id',
   'allottedmemberid', 'allotted_member_id', 'memberid', 'member_id',
   'notes', 'keynumber', 'key_number',
   'password', 'passwordhash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'phone_number', 'mobile_number', 'password_hash', 'full_name', 'actor_name', 'actorid', 'actor_id',
 ]);
 const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 const PHONE_RE = /(?:\+?\d[\d\s-]{8,14}\d)/g;

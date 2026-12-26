@@ -90,13 +90,24 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
     assert.equal(escapeDepositLikePattern('A-10%_\\'), 'A-10\\%\\_\\\\');
   });
 
-  it('strips PII keys including studentName, studentPhone, smartId, and collectedBy in RAG output', () => {
+  it('strips PII keys including studentName, studentPhone, smartId, collectedBy, transactionRef, and beneficiaryAccount in RAG output', () => {
     const rag = mapAdminFinanceSecurityDepositsListToRag([
-      { id: DEPOSIT_ID, studentName: 'Neha Gupta', smartId: 'SL-202', studentPhone: '999', collectedBy: ACTOR_ID, email: 'a@b.c' },
+      {
+        id: DEPOSIT_ID,
+        studentName: 'Neha Gupta',
+        smartId: 'SL-202',
+        studentPhone: '999',
+        collectedBy: ACTOR_ID,
+        email: 'a@b.c',
+        transactionRef: 'UTR-123',
+        transaction_ref: 'UTR-456',
+        beneficiaryAccount: 'neha@upi',
+        beneficiary_account: '1234567890',
+      },
     ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-finance-security-deposits');
     assert.equal(rag[0].title, DEPOSIT_ID);
-    for (const k of ['email', 'studentName', 'studentPhone', 'smartId', 'collectedBy']) {
+    for (const k of ['email', 'studentName', 'studentPhone', 'smartId', 'collectedBy', 'transactionRef', 'transaction_ref', 'beneficiaryAccount', 'beneficiary_account']) {
       assert.equal(k in rag[0].metadata, false);
     }
   });
@@ -224,11 +235,23 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.SECURITY_DEPOSIT.SETTLED') && String(c.params[4]).includes('UPI-999')), true);
   });
 
-  it('maps PostgreSQL error codes 23505 -> 409, 22P02 -> 400, and unknown -> 500', async () => {
+  it('maps PostgreSQL error codes 23505 -> 409, 22P02 -> 400, and logs PII-free SECURITY_DEPOSITS_DB_ERROR on unknown -> 500', async () => {
     const repo = new AdminFinanceSecurityDepositsRepository();
     await assert.rejects(() => new AdminFinanceSecurityDepositsService(makeDs(async () => { throw { code: '23505' }; }), repo).listDeposits(LIB_ID), AdminFinanceDepositsConflictException);
     await assert.rejects(() => new AdminFinanceSecurityDepositsService(makeDs(async () => { throw { code: '22P02' }; }), repo).listDeposits(LIB_ID), AdminFinanceDepositsValidationException);
-    await assert.rejects(() => new AdminFinanceSecurityDepositsService(makeDs(async () => { throw new Error('boom'); }), repo).listDeposits(LIB_ID), AdminFinanceDepositsTransactionFailedException);
+    const otherService = new AdminFinanceSecurityDepositsService(makeDs(async () => { throw new Error('boom-secret-detail'); }), repo);
+    const logged: string[] = [];
+    const logger = (otherService as unknown as { logger: { error: (msg: string) => void } }).logger;
+    const origError = logger.error;
+    logger.error = (msg: string) => { logged.push(msg); };
+    try {
+      await assert.rejects(() => otherService.listDeposits(LIB_ID), AdminFinanceDepositsTransactionFailedException);
+    } finally {
+      logger.error = origError;
+    }
+    assert.equal(logged.length, 1);
+    assert.match(logged[0], /SECURITY_DEPOSITS_DB_ERROR name=Error pgCode=none/);
+    assert.equal(logged[0].includes('boom-secret-detail'), false);
   });
 
   it('validates strict ISO-4217 uppercase currency and real YYYY-MM-DD calendar dates in DTOs', () => {

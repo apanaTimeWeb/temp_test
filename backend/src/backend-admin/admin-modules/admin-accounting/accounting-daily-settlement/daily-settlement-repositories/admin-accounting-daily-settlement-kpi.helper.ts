@@ -25,10 +25,10 @@ function buildKpiAggregateColumns(windowExpr: string, currencyPred: string): str
   const andCur = currencyPred ? ` AND ${currencyPred}` : '';
   const whereCur = currencyPred ? ` WHERE ${currencyPred}` : '';
   return `
-      COUNT(*)::int AS total_settlements,
-      COUNT(*) FILTER (WHERE s.status = 'PENDING_APPROVAL')::int AS pending_approval_count,
-      COUNT(*) FILTER (WHERE s.status = 'APPROVED')::int AS approved_count,
-      COUNT(*) FILTER (WHERE s.status = 'DISCREPANCY_FLAGGED')::int AS discrepancy_count,
+      COUNT(s.id)::int AS total_settlements,
+      COUNT(s.id) FILTER (WHERE s.status = 'PENDING_APPROVAL')::int AS pending_approval_count,
+      COUNT(s.id) FILTER (WHERE s.status = 'APPROVED')::int AS approved_count,
+      COUNT(s.id) FILTER (WHERE s.status = 'DISCREPANCY_FLAGGED')::int AS discrepancy_count,
       COALESCE(SUM(s.cash_collected_minor)${whereCur ? ` FILTER (${whereCur.trim()})` : ''}, 0)::text AS total_cash_collected_minor,
       COALESCE(SUM(s.upi_collected_minor)${whereCur ? ` FILTER (${whereCur.trim()})` : ''}, 0)::text AS total_upi_collected_minor,
       COALESCE(SUM(s.difference_minor)${whereCur ? ` FILTER (${whereCur.trim()})` : ''}, 0)::text AS total_difference_minor,
@@ -82,12 +82,14 @@ export async function queryDailySettlementKpis(
   ), bounds AS (SELECT tenant_tz.tz, (NOW() AT TIME ZONE tenant_tz.tz)::date AS today FROM tenant_tz),
   currency_ref AS (
     SELECT COALESCE((SELECT s0.currency FROM public.admin_daily_settlements s0 WHERE s0.library_id = $1::uuid AND ($2::uuid IS NULL OR s0.branch_id = $2::uuid) AND s0.deleted_at IS NULL ORDER BY s0.settlement_date DESC, s0.created_at DESC, s0.id DESC LIMIT 1), $4::text) AS currency
+  ), filtered_s AS (
+    SELECT s.* ${KPI_FROM_JOIN} ${baseWhere}
   )`;
-  const summarySql = `${cte} SELECT ${buildKpiAggregateColumns(windowExpr, 's.currency = currency_ref.currency')},
+  const summarySql = `${cte} SELECT ${buildKpiAggregateColumns(windowExpr, 's.id IS NOT NULL AND s.currency = currency_ref.currency')},
       currency_ref.currency AS currency, bounds.today::text AS business_date, bounds.tz AS timezone
-    ${KPI_FROM_JOIN} CROSS JOIN bounds CROSS JOIN currency_ref ${baseWhere} GROUP BY currency_ref.currency, bounds.today, bounds.tz`;
+    FROM bounds CROSS JOIN currency_ref LEFT JOIN filtered_s s ON TRUE GROUP BY currency_ref.currency, bounds.today, bounds.tz`;
   const byCurrencySql = `${cte} SELECT s.currency AS currency, ${buildKpiAggregateColumns(windowExpr, '')}
-    ${KPI_FROM_JOIN} CROSS JOIN bounds ${baseWhere} GROUP BY s.currency ORDER BY s.currency ASC`;
+    FROM filtered_s s CROSS JOIN bounds GROUP BY s.currency ORDER BY s.currency ASC`;
   const [rows, currencyRows] = await Promise.all([
     manager.query(summarySql, params) as Promise<KpiQueryRow[]>,
     manager.query(byCurrencySql, params) as Promise<KpiCurrencyQueryRow[]>,
@@ -112,6 +114,6 @@ export async function queryDailySettlementKpis(
     byCurrency: currencyRows.map(mapCurrencyRow),
     businessDate: r?.business_date ?? undefined,
     timezone: r?.timezone ?? ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_TIMEZONE,
-    dateScope: { mode: hasRangeFilter ? 'range' : 'today', startDate, endDate },
+    dateScope: { mode: hasRangeFilter ? 'range' : 'all', startDate, endDate },
   };
 }

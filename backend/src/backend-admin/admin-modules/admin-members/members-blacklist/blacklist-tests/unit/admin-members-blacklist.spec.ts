@@ -55,13 +55,23 @@ describe('AdminMembersBlacklist unit suite', () => {
     assert.equal(escapeBlacklistLikePattern('98%_\\'), '98\\%\\_\\\\');
   });
 
-  it('strips PII keys including studentName, phone, blacklistedBy, pardonedBy, and firRefNo in RAG', () => {
+  it('strips PII keys including studentName, phone, blacklistedBy, pardonedBy, firRefNo, incidentNotes, incidentLocation, and snake_case variants in RAG', () => {
     const rag = mapAdminMembersBlacklistListToRag([
-      { id: ENTRY_ID, studentName: 'Vikram', phone: '999', blacklistedBy: ACTOR_ID, pardonedBy: ACTOR_ID, firRefNo: 'FIR-1', email: 'a@b.c' },
+      {
+        id: ENTRY_ID, studentName: 'Vikram', student_name: 'Vikram', phone: '999',
+        blacklistedBy: ACTOR_ID, blacklisted_by: ACTOR_ID, pardonedBy: ACTOR_ID, pardoned_by: ACTOR_ID,
+        firRefNo: 'FIR-1', fir_ref_no: 'FIR-2', incidentNotes: 'Private note', incident_notes: 'Private note 2',
+        incidentLocation: 'Hall A', incident_location: 'Hall B', branchName: 'Main', branch_name: 'Main2',
+        previousSeat: 'A-1', previous_seat: 'A-2', email: 'a@b.c',
+      },
     ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-members-blacklist');
     assert.equal(rag[0].title, ENTRY_ID);
-    for (const k of ['email', 'studentName', 'phone', 'blacklistedBy', 'pardonedBy', 'firRefNo']) {
+    for (const k of [
+      'email', 'studentName', 'student_name', 'phone', 'blacklistedBy', 'blacklisted_by',
+      'pardonedBy', 'pardoned_by', 'firRefNo', 'fir_ref_no', 'incidentNotes', 'incident_notes',
+      'incidentLocation', 'incident_location', 'branchName', 'branch_name', 'previousSeat', 'previous_seat',
+    ]) {
       assert.equal(k in rag[0].metadata, false);
     }
   });
@@ -167,6 +177,18 @@ describe('AdminMembersBlacklist unit suite', () => {
     const repo = new AdminMembersBlacklistRepository();
     await assert.rejects(() => new AdminMembersBlacklistService(makeDs(async () => { throw { code: '23505' }; }), repo).listEntries(LIB_ID), AdminMembersBlacklistConflictException);
     await assert.rejects(() => new AdminMembersBlacklistService(makeDs(async () => { throw { code: '22P02' }; }), repo).listEntries(LIB_ID), AdminMembersBlacklistValidationException);
-    await assert.rejects(() => new AdminMembersBlacklistService(makeDs(async () => { throw new Error('boom'); }), repo).listEntries(LIB_ID), AdminMembersBlacklistTransactionFailedException);
+    const otherService = new AdminMembersBlacklistService(makeDs(async () => { throw new Error('boom-secret-detail'); }), repo);
+    const logged: string[] = [];
+    const logger = (otherService as unknown as { logger: { error: (msg: string) => void } }).logger;
+    const origError = logger.error;
+    logger.error = (msg: string) => { logged.push(msg); };
+    try {
+      await assert.rejects(() => otherService.listEntries(LIB_ID), AdminMembersBlacklistTransactionFailedException);
+    } finally {
+      logger.error = origError;
+    }
+    assert.equal(logged.length, 1);
+    assert.match(logged[0], /BLACKLIST_DB_ERROR name=Error pgCode=none/);
+    assert.equal(logged[0].includes('boom-secret-detail'), false);
   });
 });

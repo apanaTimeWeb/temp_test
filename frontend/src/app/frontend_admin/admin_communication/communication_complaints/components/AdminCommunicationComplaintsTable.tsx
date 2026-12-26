@@ -87,11 +87,11 @@ export function AdminCommunicationComplaintsTable({
 
   const renderSortableHeader = (field: ComplaintSortField, label: string, align: 'left' | 'right' | 'center' = 'left') => {
     const isActive = sortField === field;
-    const alignClass = align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left';
-    const btnAlign = align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : '';
+    const alignClass = align === 'right' ? 'text-end' : align === 'center' ? 'text-center' : 'text-start';
+    const btnAlign = align === 'right' ? 'ms-auto' : align === 'center' ? 'mx-auto' : '';
     return (
       <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className={`py-3 px-2.5 whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-text-secondary ${alignClass}`}>
-        <button type="button" onClick={() => toggleSort(field)} className={`group inline-flex min-h-11 items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 ${btnAlign}`} aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}>
+        <button type="button" onClick={() => toggleSort(field)} className={`group inline-flex min-h-11 items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${btnAlign}`} aria-label={t(isActive && sortDirection === 'asc' ? 'COMPLAINT_SORT_DESC_ARIA' : 'COMPLAINT_SORT_ASC_ARIA', { label })}>
           <span>{label}</span>
           {isActive ? (sortDirection === 'asc' ? <ArrowUp className="text-primary-text font-bold shrink-0" size={13} aria-hidden="true" /> : <ArrowDown className="text-primary-text font-bold shrink-0" size={13} aria-hidden="true" />) : <ArrowUpDown className="text-text-secondary opacity-50 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" size={13} aria-hidden="true" />}
         </button>
@@ -166,16 +166,16 @@ export function AdminCommunicationComplaintsTable({
         })}
       </div>
       <div className="hidden md:block w-full overflow-x-auto">
-        <table className="w-full border-collapse text-xs text-left">
+        <table className="w-full border-collapse text-xs text-start">
           <thead>
             <tr className="border-b border-border bg-surface-highlight">
-              <th className="py-3 px-2.5 text-left w-10 text-xs font-semibold text-text-secondary uppercase tracking-wider">{t('TABLE_NUMBER')}</th>
+              <th className="py-3 px-2.5 text-start w-10 text-xs font-semibold text-text-secondary uppercase tracking-wider">{t('TABLE_NUMBER')}</th>
               {renderSortableHeader('title', t('TABLE_TITLE'))}
               {renderSortableHeader('student', t('TABLE_STUDENT'))}
               {renderSortableHeader('branchName', t('TABLE_BRANCH'))}
               {renderSortableHeader('status', t('TABLE_STATUS'), 'center')}
               {renderSortableHeader('date', t('TABLE_DATE'))}
-              <th className="sticky right-0 z-10 bg-surface-highlight py-3 px-2.5 text-right text-xs font-semibold text-text-secondary uppercase tracking-wider shadow-card">{t('TABLE_ACTIONS')}</th>
+              <th className="sticky end-0 z-10 bg-surface-highlight py-3 px-2.5 text-end text-xs font-semibold text-text-secondary uppercase tracking-wider shadow-card">{t('TABLE_ACTIONS')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border text-text-primary">
@@ -191,16 +191,16 @@ export function AdminCommunicationComplaintsTable({
                       <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md border border-border-focus bg-primary-subtle text-primary-text" title={c.id}>#{c.id.length > 12 ? c.id.slice(0, 8).toUpperCase() : c.id}</span>
                       <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold border ${category.badgeClass}`}><CategoryIcon size={11} className="shrink-0" aria-hidden="true" /><span>{category.label}</span></span>
                       <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs border ${priority.badgeClass}`}><span className={`h-1.5 w-1.5 rounded-full ${priority.dotClass}`} /><span>{priority.label}</span></span>
-                      {c.isEscalatedToHq && <span className="inline-flex items-center gap-1 rounded-md border border-danger bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger-text motion-safe:animate-pulse"><ShieldAlert size={11} className="shrink-0 text-danger-text" aria-hidden="true" />HQ Escalated</span>}
+                      {c.isEscalatedToHq && <span className="inline-flex items-center gap-1 rounded-md border border-danger bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger-text motion-safe:animate-pulse"><ShieldAlert size={11} className="shrink-0 text-danger-text" aria-hidden="true" />{t('COMPLAINT_HQ_ESCALATED_BADGE')}</span>}
                     </div>
-                    <button type="button" onClick={() => onView(c)} className="text-left font-bold text-sm text-text-primary hover:text-primary-text motion-safe:transition-colors cursor-pointer group-hover:underline block truncate max-w-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded" title={c.title}>{c.title}</button>
+                    <button type="button" onClick={() => onView(c)} className="text-start font-bold text-sm text-text-primary hover:text-primary-text motion-safe:transition-colors cursor-pointer group-hover:underline block truncate max-w-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded" title={c.title}>{c.title}</button>
                   </td>
                   <td className="py-3 px-2.5 whitespace-nowrap">
                     <div className="flex items-center gap-2">
                       <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-xs font-bold text-on-primary shadow-card shrink-0">{getStudentInitials(c.student)}</div>
                       <div>
                         <p className="font-bold text-xs text-text-primary leading-tight">{c.student}</p>
-                        <div className="flex items-center gap-1 text-xs text-text-secondary mt-0.5">{c.seatNumber ? <span className="font-mono text-primary-text font-medium">{c.seatNumber}</span> : <span>Registered Member</span>}</div>
+                        <div className="flex items-center gap-1 text-xs text-text-secondary mt-0.5">{c.seatNumber ? <span className="font-mono text-primary-text font-medium">{c.seatNumber}</span> : <span>{t('COMPLAINT_REGISTERED_MEMBER')}</span>}</div>
                       </div>
                     </div>
                   </td>
@@ -208,9 +208,9 @@ export function AdminCommunicationComplaintsTable({
                   <td className="py-3 px-2.5 text-center whitespace-nowrap">{statusBadge(c.status)}</td>
                   <td className="py-3 px-2.5 whitespace-nowrap">
                     <div className="font-mono text-xs text-text-primary font-semibold">{formatComplaintDate(c.date)}</div>
-                    <div className="text-xs text-text-secondary flex items-center gap-1 mt-0.5"><Clock size={10} className="text-text-secondary" aria-hidden="true" /><span>Logged in library</span></div>
+                    <div className="text-xs text-text-secondary flex items-center gap-1 mt-0.5"><Clock size={10} className="text-text-secondary" aria-hidden="true" /><span>{t('COMPLAINT_LOGGED_IN_LIBRARY')}</span></div>
                   </td>
-                  <td className="sticky right-0 z-10 bg-card group-hover:bg-surface-hover py-3 px-2.5 text-right whitespace-nowrap shadow-card"><AdminCommunicationComplaintActionButtons complaint={c} isMutating={isMutating} onView={onView} onMarkInProgress={onMarkInProgress} onResolve={onResolve} onReopen={onReopen} onEscalate={onEscalate} t={t} includeWhatsApp /></td>
+                  <td className="sticky end-0 z-10 bg-card group-hover:bg-surface-hover py-3 px-2.5 text-end whitespace-nowrap shadow-card"><AdminCommunicationComplaintActionButtons complaint={c} isMutating={isMutating} onView={onView} onMarkInProgress={onMarkInProgress} onResolve={onResolve} onReopen={onReopen} onEscalate={onEscalate} t={t} includeWhatsApp /></td>
                 </tr>
               );
             })}

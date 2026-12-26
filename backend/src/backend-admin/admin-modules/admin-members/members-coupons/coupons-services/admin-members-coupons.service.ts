@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -11,7 +11,7 @@ import { validateSync } from 'class-validator';
 
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
-import { ADMIN_MEMBERS_COUPONS_DEFAULT_CURRENCY, ADMIN_MEMBERS_COUPONS_EVENTS, ADMIN_MEMBERS_COUPONS_MESSAGES, COUPON_UUID_RE } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
+import { ADMIN_MEMBERS_COUPONS_DEFAULT_CURRENCY, ADMIN_MEMBERS_COUPONS_DEFAULT_TIMEZONE, ADMIN_MEMBERS_COUPONS_EVENTS, ADMIN_MEMBERS_COUPONS_MESSAGES, COUPON_UUID_RE } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
 import { AdminMembersCouponCreateDto, AdminMembersCouponUpdateDto } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-dto/admin-members-coupons.dto.js';
 import {
   AdminMembersCouponsConflictException,
@@ -21,7 +21,7 @@ import {
   AdminMembersCouponsUnauthorizedException,
   AdminMembersCouponsValidationException,
 } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-exceptions/admin-members-coupons.exceptions.js';
-import { isValidCouponCalendarDate } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-mappers/admin-members-coupons.mapper.js';
+import { formatCouponDateOnly, isValidCouponCalendarDate } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-mappers/admin-members-coupons.mapper.js';
 import { AdminMembersCouponsRepository } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-repositories/admin-members-coupons.repository.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
@@ -34,6 +34,8 @@ import type { AdminCouponActorContext } from '@/backend-admin/admin-modules/admi
 
 @Injectable()
 export class AdminMembersCouponsService {
+  private readonly logger = new Logger(AdminMembersCouponsService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminMembersCouponsRepository,
@@ -73,10 +75,16 @@ export class AdminMembersCouponsService {
     return t;
   }
 
+  private todayInTenantDefaultTz(): string {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: ADMIN_MEMBERS_COUPONS_DEFAULT_TIMEZONE }).format(new Date());
+  }
+
   private mapPgError(err: unknown): never {
     if (err instanceof HttpException) throw err;
-    const rec = (err && typeof err === 'object' ? err : {}) as { code?: unknown; driverError?: { code?: unknown } };
+    const rec = (err && typeof err === 'object' ? err : {}) as { name?: unknown; code?: unknown; driverError?: { code?: unknown } };
     const code = typeof rec.code === 'string' ? rec.code : typeof rec.driverError?.code === 'string' ? rec.driverError.code : '';
+    const errName = err instanceof Error ? err.name : typeof rec.name === 'string' ? rec.name : 'UnknownError';
+    this.logger.error(`MEMBERS_COUPONS_DB_ERROR name=${errName} pgCode=${code || 'none'}`);
     if (code === '23505') throw new AdminMembersCouponsConflictException('Coupon code already exists for this library');
     if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') {
       throw new AdminMembersCouponsValidationException('Invalid coupon data reference or constraint');
@@ -130,7 +138,7 @@ export class AdminMembersCouponsService {
     const rawValidUntil = dto.validUntil ?? dto.expiryDate;
     if (!rawValidUntil) throw new AdminMembersCouponsValidationException('validUntil or expiryDate is required');
     const validUntil = this.assertCalendarDate(rawValidUntil, 'validUntil');
-    if (validUntil < new Date().toISOString().slice(0, 10)) {
+    if (validUntil < this.todayInTenantDefaultTz()) {
       throw new AdminMembersCouponsValidationException('validUntil cannot be in the past');
     }
     if (normalizedDiscountType === 'PERCENT' && dto.discountValue > 100) {
@@ -177,15 +185,13 @@ export class AdminMembersCouponsService {
           throw new AdminMembersCouponsValidationException('maxUses must not be less than current usedCount');
         }
         const effectiveMaxUses = dto.maxUses ?? Number(existing.max_uses);
-        const existingValidUntil = typeof existing.valid_until === 'string'
-          ? existing.valid_until.slice(0, 10)
-          : existing.valid_until instanceof Date ? existing.valid_until.toISOString().slice(0, 10) : '';
+        const existingValidUntil = formatCouponDateOnly(existing.valid_until);
         const effectiveValidUntil = validUntil ?? existingValidUntil;
         if (dto.status === 'ACTIVE') {
           if (effectiveMaxUses > 0 && Number(existing.used_count) >= effectiveMaxUses) {
             throw new AdminMembersCouponsValidationException('Cannot activate an exhausted coupon; increase maxUses first');
           }
-          if (effectiveValidUntil && effectiveValidUntil < new Date().toISOString().slice(0, 10)) {
+          if (effectiveValidUntil && effectiveValidUntil < this.todayInTenantDefaultTz()) {
             throw new AdminMembersCouponsValidationException('Cannot activate an expired coupon; extend validUntil first');
           }
         }

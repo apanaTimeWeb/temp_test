@@ -1,6 +1,7 @@
 {
   "ADMIN": {
     "MEMBERS_COUPONS_LISTED": "Coupons loaded successfully.",
+    "MEMBERS_COUPONS_KPIS_RETRIEVED": "Coupon KPIs retrieved successfully.",
     "MEMBERS_COUPON_CREATED": "Coupon created successfully.",
     "MEMBERS_COUPON_UPDATED": "Coupon updated successfully.",
     "MEMBERS_COUPON_DELETED": "Coupon deleted successfully."

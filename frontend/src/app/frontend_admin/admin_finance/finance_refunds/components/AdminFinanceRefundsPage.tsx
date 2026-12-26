@@ -188,7 +188,7 @@ export function AdminFinanceRefundsPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative flex-1 min-w-60 max-w-md">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
             maxLength={100}
             type="text"
@@ -196,14 +196,14 @@ export function AdminFinanceRefundsPage() {
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t('SEARCH_PLACEHOLDER')}
             aria-label={t('SEARCH_PLACEHOLDER')}
-            className="min-h-11 w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-border-focus"
+            className="min-h-11 w-full ps-9 pe-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <label className="sr-only" htmlFor="finance-refund-status">{t('FILTER_REFUND_STATUS')}</label>
           <select
             id="finance-refund-status"
-            className="min-h-11 rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus w-40 cursor-pointer"
+            className="min-h-11 rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring w-40 cursor-pointer"
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value as 'all' | AdminFinanceRefund['status'])}
           >
@@ -224,7 +224,7 @@ export function AdminFinanceRefundsPage() {
             </button>
           )}
 
-          <div className="flex items-center gap-1.5 pl-2 border-l border-border">
+          <div className="flex items-center gap-1.5 ps-2 border-s border-border">
             <AdminFinanceRefundCreateButton onSuccess={() => void refundsQuery.refetch()} />
             <button
               type="button"
@@ -256,7 +256,7 @@ export function AdminFinanceRefundsPage() {
           <p className="text-xs text-text-secondary">{loadError}</p>
           <button
             type="button"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border px-3.5 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 bg-card text-text-primary hover:bg-surface-hover motion-safe:transition-colors mt-3"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border px-3.5 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 bg-card text-text-primary hover:bg-surface-hover motion-safe:transition-colors mt-3"
             onClick={() => void refundsQuery.refetch()}
             disabled={refundsQuery.isFetching}
           >

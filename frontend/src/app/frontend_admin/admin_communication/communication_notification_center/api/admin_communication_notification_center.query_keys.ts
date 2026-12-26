@@ -8,6 +8,7 @@ export interface QueryTenantScope {
 export interface AdminCommunicationNotificationsListFilters {
   category?: string;
   search?: string;
+  unreadOnly?: string;
 }
 
 export function buildNotificationCenterScopeKey(scope: QueryTenantScope): string {
@@ -34,6 +35,7 @@ export const adminCommunicationNotificationCenterQueryKeys = {
       {
         category: filters?.category ?? 'All',
         search: filters?.search ?? '',
+        unreadOnly: filters?.unreadOnly ?? '0',
       },
     ] as const,
 };

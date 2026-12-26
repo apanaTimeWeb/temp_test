@@ -38,7 +38,7 @@ export function AdminStaffPayrollHoldButton({
       onClick={() => onToggleHoldStatus(record)}
       title={label}
       aria-label={`${label} — ${record.staffName}`}
-      className={`inline-flex min-h-11 items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold shadow-card motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${styleCls}`}
+      className={`inline-flex min-h-11 items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold shadow-card motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${styleCls}`}
     >
       {isOnHold ? <PlayCircle size={compact ? 14 : 13} aria-hidden="true" /> : <PauseCircle size={compact ? 14 : 13} aria-hidden="true" />}
       <span>{shortLabel}</span>

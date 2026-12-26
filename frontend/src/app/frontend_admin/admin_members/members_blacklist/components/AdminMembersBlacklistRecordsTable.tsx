@@ -53,7 +53,7 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
     <div className="rounded-2xl border border-border bg-card p-5 shadow-card space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative flex-1 min-w-60 max-w-md">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text" aria-hidden="true" />
+          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text" aria-hidden="true" />
           <input
             maxLength={100}
             type="text"
@@ -64,7 +64,7 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
             }}
             placeholder={tl('SEARCH_PLACEHOLDER', 'Search blacklisted members by name, phone, reason...')}
             aria-label={tl('SEARCH_ARIA', 'Search blacklisted members')}
-            className="min-h-11 w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 w-full ps-9 pe-3 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">

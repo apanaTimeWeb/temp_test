@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -40,6 +40,8 @@ import type { BranchSettingActorContext } from '@/backend-admin/admin-modules/ad
 
 @Injectable()
 export class AdminSettingsBranchesService {
+  private readonly logger = new Logger(AdminSettingsBranchesService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminSettingsBranchesReadRepository,
@@ -73,6 +75,8 @@ export class AdminSettingsBranchesService {
     if (code === '23505') throw new AdminSettingsBranchesConflictException('Branch settings conflict');
     if (code === '42704') throw new AdminSettingsBranchesDatabaseUnavailableException();
     if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminSettingsBranchesValidationException('Invalid branch settings reference or constraint');
+    const errName = err instanceof Error ? err.name : 'UnknownError';
+    this.logger.error(`SETTINGS_BRANCHES_DB_ERROR code=${code || 'NONE'} name=${errName}`);
     throw new AdminSettingsBranchesTransactionFailedException();
   }
 
@@ -141,12 +145,7 @@ export class AdminSettingsBranchesService {
         if (!(await this.readRepository.branchExists(manager, validLibraryId, validBranchId))) {
           throw new AdminSettingsBranchesNotFoundException('Branch not found');
         }
-        const prevRows = (await manager.query(
-          `SELECT status::text AS status, total_capacity, manager_name, timing_label FROM public.admin_branch_settings
-            WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL LIMIT 1 FOR UPDATE`,
-          [validLibraryId, validBranchId],
-        )) as Array<{ status?: string; total_capacity?: number; manager_name?: string | null; timing_label?: string | null }>;
-        const prev = prevRows[0] ?? null;
+        const prev = await this.readRepository.findSettingsForUpdate(manager, validLibraryId, validBranchId);
         const saved = await this.writeRepository.upsertBranchSetting(manager, {
           libraryId: validLibraryId, branchId: validBranchId,
           managerName: normalizedManager,

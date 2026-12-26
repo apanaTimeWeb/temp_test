@@ -51,26 +51,25 @@ declare module '@/lib/errorMonitoring' {
   export function reportAdminError(error: unknown, context: AdminErrorMonitoringContext): void;
 }
 
-declare module '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants' {
+declare module '@/app/frontend_admin/lib/adminBranchContext' {
   export interface AdminBranchItem {
     id: string;
+    libraryId?: string;
     name: string;
     code: string;
     city?: string;
-    libraryId?: string;
     status: 'Active' | 'Suspended';
-    isMain: boolean;
+    isMain?: boolean;
   }
-}
-
-declare module '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider' {
-  import type { AdminBranchItem } from '@/app/frontend_admin/lib/adminBranchContext';
   export interface AdminBranchContextValue {
     branches: readonly AdminBranchItem[];
     selectedBranchId: string;
     selectedBranch: AdminBranchItem | null;
     setSelectedBranchId: (id: string) => void;
     isAllBranches: boolean;
+    branchesError?: string | null;
+    hasResolvedBranches?: boolean;
+    refreshBranches?: () => Promise<void>;
   }
   export function useAdminBranch(): AdminBranchContextValue;
 }

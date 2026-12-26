@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -48,6 +48,7 @@ import type {
 
 @Injectable()
 export class AdminMembersEnquiriesService {
+  private readonly logger = new Logger(AdminMembersEnquiriesService.name);
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminMembersEnquiriesRepository,
@@ -90,8 +91,10 @@ export class AdminMembersEnquiriesService {
 
   private mapPgError(err: unknown): never {
     if (err instanceof HttpException) throw err;
-    const rec = (err && typeof err === 'object' ? err : {}) as { code?: unknown; driverError?: { code?: unknown } };
+    const rec = (err && typeof err === 'object' ? err : {}) as { name?: unknown; code?: unknown; driverError?: { code?: unknown } };
     const code = typeof rec.code === 'string' ? rec.code : typeof rec.driverError?.code === 'string' ? rec.driverError.code : '';
+    const errName = err instanceof Error ? err.name : typeof rec.name === 'string' ? rec.name : 'UnknownError';
+    this.logger.error(`MEMBERS_ENQUIRIES_DB_ERROR name=${errName} pgCode=${code || 'none'}`);
     if (code === '23505') throw new AdminMembersEnquiriesConflictException('Enquiry record conflict');
     if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminMembersEnquiriesValidationException('Invalid enquiry data reference or constraint');
     throw new AdminMembersEnquiriesTransactionFailedException();

@@ -1,8 +1,11 @@
 // RESPONSIBILITY: Unit specification covering 8 states, actor auth, int4/date bounds, row locking, audit, outbox, and RAG projection.
 // FLOW: node --test -> admin-members-coupons.spec.ts -> service/repo/mapper assertions
 
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
+import { Logger } from '@nestjs/common';
 
 import { ADMINMEMBERSCOUPONS_8_STATES } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-tests/fixtures/admin-members-coupons-8states.fixture.js';
 import { createAdminMembersCouponsHarness } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-tests/harness/admin-members-coupons.harness.js';
@@ -48,10 +51,16 @@ describe('AdminMembersCoupons unit suite', () => {
     assert.equal(escapeCouponLikePattern('WIN%_\\'), 'WIN\\%\\_\\\\');
   });
 
-  it('strips PII and returns RAG projection for ?format=rag', () => {
-    const rag = mapAdminMembersCouponsListToRag(ADMINMEMBERSCOUPONS_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
+  it('strips PII (including snake_case tenant/branch keys) and returns RAG projection for ?format=rag', () => {
+    const rag = mapAdminMembersCouponsListToRag([
+      { ...ADMINMEMBERSCOUPONS_8_STATES.populated.items[0], library_id: LIB_ID, branch_id: 'b-1', tenant_id: 't-1', branch_name: 'Main' },
+    ]) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-members-coupons');
     assert.equal('email' in rag[0].metadata, false);
+    assert.equal('library_id' in rag[0].metadata, false);
+    assert.equal('branch_id' in rag[0].metadata, false);
+    assert.equal('tenant_id' in rag[0].metadata, false);
+    assert.equal('branch_name' in rag[0].metadata, false);
   });
 
   it('lists with ESCAPE backslash, deterministic tiebreaker, currencyCode/amountUnit, and EXHAUSTED derivation', async () => {
@@ -68,6 +77,7 @@ describe('AdminMembersCoupons unit suite', () => {
     assert.equal(res.data[0].amountUnit, 'major');
     assert.equal(res.data[1].status, 'EXHAUSTED');
     assert.equal(calls.some((c) => c.sql.includes("ESCAPE '\\'") && c.sql.includes('ORDER BY created_at DESC, id DESC')), true);
+    assert.equal(calls.some((c) => c.sql.includes('valid_until::text AS valid_until')), true);
   });
 
   it('enforces 401 actor auth, validates PERCENT<=100 & calendar date, and writes audit+outbox on create', async () => {
@@ -86,6 +96,7 @@ describe('AdminMembersCoupons unit suite', () => {
 
     const created = await service.createCoupon(LIB_ID, { code: 'new10', discountType: 'PERCENTAGE', discountValue: 10, validUntil: '2027-12-31' }, actor);
     assert.equal(created.statusCode, 201);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.admin_coupons') && c.sql.includes('valid_until::text AS valid_until')), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('MEMBER.COUPON.CREATED') && c.params[5] === 1), true);
   });
@@ -115,10 +126,20 @@ describe('AdminMembersCoupons unit suite', () => {
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('MEMBER.COUPON.UPDATED')), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('MEMBER.COUPON.DELETED')), true);
 
-    const repo = new AdminMembersCouponsRepository();
-    await assert.rejects(() => new AdminMembersCouponsService(makeDs(async () => { throw { code: '23505' }; }), repo).listCoupons(LIB_ID), AdminMembersCouponsConflictException);
-    await assert.rejects(() => new AdminMembersCouponsService(makeDs(async () => { throw { code: '22003' }; }), repo).listCoupons(LIB_ID), AdminMembersCouponsValidationException);
-    await assert.rejects(() => new AdminMembersCouponsService(makeDs(async () => { throw new Error('boom'); }), repo).listCoupons(LIB_ID), AdminMembersCouponsTransactionFailedException);
+    const logged: string[] = [];
+    const origLoggerError = Logger.prototype.error;
+    Logger.prototype.error = function (msg: unknown) { logged.push(String(msg)); };
+    try {
+      const repo = new AdminMembersCouponsRepository();
+      await assert.rejects(() => new AdminMembersCouponsService(makeDs(async () => { throw { code: '23505' }; }), repo).listCoupons(LIB_ID), AdminMembersCouponsConflictException);
+      await assert.rejects(() => new AdminMembersCouponsService(makeDs(async () => { throw { code: '22003' }; }), repo).listCoupons(LIB_ID), AdminMembersCouponsValidationException);
+      await assert.rejects(() => new AdminMembersCouponsService(makeDs(async () => { throw new Error('boom secret-token'); }), repo).listCoupons(LIB_ID), AdminMembersCouponsTransactionFailedException);
+    } finally {
+      Logger.prototype.error = origLoggerError;
+    }
+    assert.equal(logged.some((m) => m.includes('MEMBERS_COUPONS_DB_ERROR') && m.includes('pgCode=23505')), true);
+    assert.equal(logged.some((m) => m.includes('MEMBERS_COUPONS_DB_ERROR') && m.includes('name=Error pgCode=none')), true);
+    assert.equal(logged.some((m) => m.includes('secret-token')), false);
   });
 
   it('computes tenant-tz coupon KPIs with mutually exclusive FILTER counts and branch scoping', async () => {
@@ -150,5 +171,10 @@ describe('AdminMembersCoupons unit suite', () => {
 
     await service.getKpis(LIB_ID, undefined, 'North Wing');
     assert.deepEqual(calls[2].params, [LIB_ID, 'Asia/Kolkata', 'north wing']);
+
+    const enMsgs = JSON.parse(readFileSync(new URL('../../coupons-locales/en/admin-members-coupons-messages.json', import.meta.url), 'utf8')) as { ADMIN: Record<string, string> };
+    const hiMsgs = JSON.parse(readFileSync(new URL('../../coupons-locales/hi/admin-members-coupons-messages.json', import.meta.url), 'utf8')) as { ADMIN: Record<string, string> };
+    assert.equal(Boolean(enMsgs.ADMIN.MEMBERS_COUPONS_KPIS_RETRIEVED), true);
+    assert.equal(Boolean(hiMsgs.ADMIN.MEMBERS_COUPONS_KPIS_RETRIEVED), true);
   });
 });

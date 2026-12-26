@@ -54,12 +54,16 @@ describe('AdminLockersMatrix unit suite', () => {
     assert.equal(escapeLockerLikePattern('L-1%_\\'), 'L-1\\%\\_\\\\');
   });
 
-  it('strips PII keys including studentName, studentPhone, smartId, allottedByManager, and allottedByStaffId in RAG', () => {
+  it('strips PII keys including studentName, studentPhone, smartId, allottedByManager, allottedByStaffId, and snake_case variants in RAG', () => {
     const rag = mapAdminLockersMatrixListToRag([
-      { id: LOCKER_ID, lockerCode: 'L-05', studentName: 'Ananya Roy', studentPhone: '999', smartId: 'SL-1', allottedByManager: 'Desk', allottedByStaffId: ACTOR_ID, email: 'a@b.c' },
+      {
+        id: LOCKER_ID, lockerCode: 'L-05', studentName: 'Ananya Roy', studentPhone: '999',
+        smartId: 'SL-1', smart_id: 'SL-2', allottedByManager: 'Desk', allotted_by_manager: 'Desk2',
+        allottedByStaffId: ACTOR_ID, allotted_by_staff_id: ACTOR_ID, branchName: 'Main', branch_name: 'Main2', email: 'a@b.c',
+      },
     ]) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-lockers-matrix');
-    for (const k of ['email', 'studentName', 'studentPhone', 'smartId', 'allottedByManager', 'allottedByStaffId']) {
+    for (const k of ['email', 'studentName', 'studentPhone', 'smartId', 'smart_id', 'allottedByManager', 'allotted_by_manager', 'allottedByStaffId', 'allotted_by_staff_id', 'branchName', 'branch_name']) {
       assert.equal(k in rag[0].metadata, false);
     }
   });
@@ -164,7 +168,19 @@ describe('AdminLockersMatrix unit suite', () => {
     const repo = new AdminLockersMatrixRepository();
     await assert.rejects(() => new AdminLockersMatrixService(makeDs(async () => { throw { code: '23505' }; }), repo).listLockers(LIB_ID), AdminLockersMatrixConflictException);
     await assert.rejects(() => new AdminLockersMatrixService(makeDs(async () => { throw { code: '22P02' }; }), repo).listLockers(LIB_ID), AdminLockersMatrixValidationException);
-    await assert.rejects(() => new AdminLockersMatrixService(makeDs(async () => { throw new Error('boom'); }), repo).listLockers(LIB_ID), AdminLockersMatrixTransactionFailedException);
+    const otherService = new AdminLockersMatrixService(makeDs(async () => { throw new Error('boom-secret-detail'); }), repo);
+    const logged: string[] = [];
+    const logger = (otherService as unknown as { logger: { error: (msg: string) => void } }).logger;
+    const origError = logger.error;
+    logger.error = (msg: string) => { logged.push(msg); };
+    try {
+      await assert.rejects(() => otherService.listLockers(LIB_ID), AdminLockersMatrixTransactionFailedException);
+    } finally {
+      logger.error = origError;
+    }
+    assert.equal(logged.length, 1);
+    assert.match(logged[0], /LOCKERS_MATRIX_DB_ERROR name=Error pgCode=none/);
+    assert.equal(logged[0].includes('boom-secret-detail'), false);
   });
 
   it('returns read-only member preview with masked phone, shift name, and ESCAPE LIKE scoping', async () => {

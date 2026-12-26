@@ -4,7 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -60,6 +60,8 @@ function toAuditSummary(t: AdminCommunicationWhatsappTemplateDomain): Record<str
 
 @Injectable()
 export class AdminCommunicationWhatsappTemplatesService {
+  private readonly logger = new Logger(AdminCommunicationWhatsappTemplatesService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminCommunicationWhatsappTemplatesRepository,
@@ -102,6 +104,10 @@ export class AdminCommunicationWhatsappTemplatesService {
   private rethrowMappedError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = getPgErrorCode(err);
+    const errName = err && typeof err === 'object' && 'name' in err && typeof err.name === 'string' && err.name
+      ? err.name
+      : 'UnknownError';
+    this.logger.warn(`WA_TEMPLATES_DB_ERROR name=${errName} pgCode=${code ?? 'none'}`);
     if (code === '23505') throw new AdminWhatsappTemplatesConflictException('Template key already exists for this library');
     if (code === '22P02' || code === '22001' || code === '22003' || code === '23503') {
       throw new AdminWhatsappTemplatesValidationException('Invalid input value for WhatsApp template');

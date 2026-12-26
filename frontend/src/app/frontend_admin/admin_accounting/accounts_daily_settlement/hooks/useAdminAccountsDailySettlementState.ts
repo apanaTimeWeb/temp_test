@@ -113,7 +113,12 @@ export function useAdminAccountsDailySettlementState(
     ...(dateFilters?.startDate ? { startDate: dateFilters.startDate } : {}),
     ...(dateFilters?.endDate ? { endDate: dateFilters.endDate } : {}),
   }), [branchFilter, debouncedSearch, dateFilters?.startDate, dateFilters?.endDate]);
-  const { data: kpis } = useQuery({
+  const {
+    data: kpis,
+    isError: isKpisError,
+    error: kpisError,
+    refetch: refetchKpis,
+  } = useQuery({
     queryKey: adminAccountsDailySettlementKeys.kpis(queryScope, kpiFilters),
     queryFn: () => fetchDailySettlementKpis(kpiFilters),
     enabled: initialRecords === undefined,
@@ -123,8 +128,19 @@ export function useAdminAccountsDailySettlementState(
     },
   });
 
+  const kpisErrorMessage = isKpisError
+    ? resolveAdminAccountsDailySettlementErrorMessage(kpisError, {
+      network: t('ERROR_NETWORK'),
+      timeout: t('ERROR_TIMEOUT'),
+      generic: typeof t.has === 'function' && t.has('KPI_LOAD_ERROR') ? t('KPI_LOAD_ERROR') : t('LOAD_ERROR'),
+    })
+    : null;
+
   return {
     records, baseFilteredRecords, tabCounts, kpis: initialRecords === undefined ? kpis ?? null : null,
+    isKpisError: initialRecords === undefined ? isKpisError : false,
+    kpisErrorMessage: initialRecords === undefined ? kpisErrorMessage : null,
+    refetchKpis,
     serverBusinessDate: kpis?.businessDate ?? null, serverTimezone: kpis?.timezone ?? null,
     isLoading: initialRecords === undefined ? isLoading : false,
     isError, errorMessage, refetch, filteredRecords, tabFilter, setTabFilter, branchFilter, setBranchFilter,

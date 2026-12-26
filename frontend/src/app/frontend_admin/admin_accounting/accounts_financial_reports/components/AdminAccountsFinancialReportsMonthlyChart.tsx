@@ -68,37 +68,37 @@ export function AdminAccountsFinancialReportsMonthlyChart({
       </div>
       {rows.length > 0 && (
         <details className="mt-4 rounded-lg border border-border bg-surface-highlight">
-          <summary className="flex min-h-11 cursor-pointer items-center justify-between px-3 py-2 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+          <summary className="flex min-h-11 cursor-pointer items-center justify-between px-3 py-2 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
             <span>{t('CHART_TITLE')} — {periodLabel}</span>
             <span className="font-mono text-text-secondary">{safeCurrency}</span>
           </summary>
           <div className="overflow-x-auto border-t border-border p-3">
-            <table className="w-full text-left text-xs border-collapse" aria-label={`${t('CHART_TITLE')} (${periodLabel})`}>
+            <table className="w-full text-start text-xs border-collapse" aria-label={`${t('CHART_TITLE')} (${periodLabel})`}>
               <thead>
                 <tr className="border-b border-border text-text-secondary uppercase tracking-wider">
                   <th scope="col" className="px-2 py-2 font-semibold">{t('REPORT_PERIOD')}</th>
-                  <th scope="col" className="px-2 py-2 text-right font-semibold">{t('SERIES_INCOME')}</th>
-                  <th scope="col" className="px-2 py-2 text-right font-semibold">{t('SERIES_EXPENSE')}</th>
-                  {hasRefunds && <th scope="col" className="px-2 py-2 text-right font-semibold">{refundsLabel}</th>}
-                  <th scope="col" className="px-2 py-2 text-right font-semibold">{t('NET_PROFIT')}</th>
+                  <th scope="col" className="px-2 py-2 text-end font-semibold">{t('SERIES_INCOME')}</th>
+                  <th scope="col" className="px-2 py-2 text-end font-semibold">{t('SERIES_EXPENSE')}</th>
+                  {hasRefunds && <th scope="col" className="px-2 py-2 text-end font-semibold">{refundsLabel}</th>}
+                  <th scope="col" className="px-2 py-2 text-end font-semibold">{t('NET_PROFIT')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {rows.map((row) => (
                   <tr key={row.month} className="text-text-primary">
                     <th scope="row" className="px-2 py-2 font-medium whitespace-nowrap">{row.month}</th>
-                    <td className="px-2 py-2 text-right font-mono tabular-nums whitespace-nowrap">
+                    <td className="px-2 py-2 text-end font-mono tabular-nums whitespace-nowrap">
                       {formatAdminAccountingCurrency(row.incomeMinor, locale, safeCurrency)}
                     </td>
-                    <td className="px-2 py-2 text-right font-mono tabular-nums whitespace-nowrap">
+                    <td className="px-2 py-2 text-end font-mono tabular-nums whitespace-nowrap">
                       {formatAdminAccountingCurrency(row.expenseMinor, locale, safeCurrency)}
                     </td>
                     {hasRefunds && (
-                      <td className="px-2 py-2 text-right font-mono tabular-nums whitespace-nowrap">
+                      <td className="px-2 py-2 text-end font-mono tabular-nums whitespace-nowrap">
                         {formatAdminAccountingCurrency(row.refundMinor ?? 0, locale, safeCurrency)}
                       </td>
                     )}
-                    <td className="px-2 py-2 text-right font-mono tabular-nums whitespace-nowrap">
+                    <td className="px-2 py-2 text-end font-mono tabular-nums whitespace-nowrap">
                       {formatAdminAccountingCurrency(row.incomeMinor - row.expenseMinor - (row.refundMinor ?? 0), locale, safeCurrency)}
                     </td>
                   </tr>

@@ -70,7 +70,7 @@ export function AdminAccountsDailySettlementToolbar({
         <button ref={(el) => { tabRefs.current.PENDING_APPROVAL = el; }} type="button" role="tab" data-testid="admin_accounts_daily_settlement-tab-pending" aria-selected={tabFilter === 'PENDING_APPROVAL'} tabIndex={tabFilter === 'PENDING_APPROVAL' ? 0 : -1} onKeyDown={(e) => handleTabKeyDown(e, 'PENDING_APPROVAL')} onClick={() => setTabFilter('PENDING_APPROVAL')} className={tabCls(tabFilter === 'PENDING_APPROVAL')}>
           {t('TABS.PENDING')}
           {pendingCount > 0 && (
-            <span className="ml-1.5 rounded-full bg-warning-bg px-2 py-0.5 text-xs font-bold text-warning-text">
+            <span className="ms-1.5 rounded-full bg-warning-bg px-2 py-0.5 text-xs font-bold text-warning-text">
               {pendingCount}
             </span>
           )}
@@ -81,7 +81,7 @@ export function AdminAccountsDailySettlementToolbar({
         <button ref={(el) => { tabRefs.current.DISCREPANCY_FLAGGED = el; }} type="button" role="tab" data-testid="admin_accounts_daily_settlement-tab-flagged" aria-selected={tabFilter === 'DISCREPANCY_FLAGGED'} tabIndex={tabFilter === 'DISCREPANCY_FLAGGED' ? 0 : -1} onKeyDown={(e) => handleTabKeyDown(e, 'DISCREPANCY_FLAGGED')} onClick={() => setTabFilter('DISCREPANCY_FLAGGED')} className={tabCls(tabFilter === 'DISCREPANCY_FLAGGED')}>
           {t('TABS.FLAGGED')}
           {flaggedCount > 0 && (
-            <span className="ml-1.5 rounded-full bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger-text">
+            <span className="ms-1.5 rounded-full bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger-text">
               {flaggedCount}
             </span>
           )}
@@ -91,7 +91,7 @@ export function AdminAccountsDailySettlementToolbar({
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-secondary pointer-events-none" aria-hidden="true" />
+            <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-secondary pointer-events-none" aria-hidden="true" />
             <input
               maxLength={120}
               type="text"
@@ -100,7 +100,7 @@ export function AdminAccountsDailySettlementToolbar({
               placeholder={t('FILTERS.SEARCH_PLACEHOLDER')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="min-h-11 w-full rounded-md border border-border-input bg-input pl-9 pr-3 py-1.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 w-full rounded-md border border-border-input bg-input ps-9 pe-3 py-1.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
         </div>
@@ -117,7 +117,7 @@ export function AdminAccountsDailySettlementToolbar({
             </button>
           )}
 
-          <div className="flex flex-wrap items-center gap-1.5 pl-2 border-l border-border">
+          <div className="flex flex-wrap items-center gap-1.5 ps-2 border-s border-border">
             <button
               type="button"
               data-testid="admin_accounts_daily_settlement-export-csv"

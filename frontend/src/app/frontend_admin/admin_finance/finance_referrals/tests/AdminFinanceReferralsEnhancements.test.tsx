@@ -41,6 +41,24 @@ describe('admin_finance_referrals enhancements & security regressions', () => {
     ).toBe('GEN_ERR');
     expect(
       resolveAdminFinanceReferralsErrorMessage(
+        new ApiResponseError('Unexpected server error detail', { statusCode: 500 }),
+        msgs,
+      ),
+    ).toBe('GEN_ERR');
+    expect(
+      resolveAdminFinanceReferralsErrorMessage(
+        new ApiResponseError('ADMIN.FINANCE_REFERRALS.CONFLICT', { statusCode: 409 }),
+        msgs,
+      ),
+    ).toBe('GEN_ERR');
+    expect(
+      resolveAdminFinanceReferralsErrorMessage(
+        new ApiResponseError('Gateway timeout', { statusCode: 504 }),
+        msgs,
+      ),
+    ).toBe('TIME_ERR');
+    expect(
+      resolveAdminFinanceReferralsErrorMessage(
         new ApiResponseError('timeout', { statusCode: 408, errorCode: 'TIMEOUT' }),
         msgs,
       ),
@@ -84,6 +102,7 @@ describe('admin_finance_referrals enhancements & security regressions', () => {
       'VOUCHER_ADJUSTED_FEE',
       'REDEEM_MODE_FEE_DESC',
       'REDEEM_CREDIT_NOTE_DESC',
+      'CUSTOM_RANGE_INVALID',
     ] as const;
     for (const key of requiredKeys) {
       expect(en.ADMIN_FINANCE_REFERRALS[key]).toBeTruthy();

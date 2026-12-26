@@ -48,7 +48,11 @@ export function useAdminCommunicationNotificationCenterData(filters?: { category
   };
 
   const query = useQuery({
-    queryKey: adminCommunicationNotificationCenterQueryKeys.list(scope, { category: filters?.category, search: filters?.search, ...(filters?.unreadOnly ? { unreadOnly: '1' } : {}) }),
+    queryKey: adminCommunicationNotificationCenterQueryKeys.list(scope, {
+      category: filters?.category,
+      search: filters?.search,
+      unreadOnly: filters?.unreadOnly ? '1' : '0',
+    }),
     queryFn: () => fetchAdminNotificationsWithMeta({ branchId, category: filters?.category, search: filters?.search, unreadOnly: filters?.unreadOnly, locale }),
     refetchInterval: 30_000,
     refetchOnWindowFocus: true,
@@ -130,10 +134,10 @@ export function useAdminCommunicationNotificationCenterData(filters?: { category
     try {
       await createMutation.mutateAsync({ payload, idempotencyKey: getKey(intent) });
       clearKey(intent);
-      toast.success('Alert created successfully.', { id: 'admin-notifications-created' });
+      toast.success(t('NOTIFICATION_CREATE_SUCCESS'), { id: 'admin-notifications-created' });
       return true;
     } catch (err) {
-      toast.error(resolveAdminCommunicationNotificationCenterErrorMessage(err, errDict('Failed to create alert.')), { id: 'admin-notifications-create-error' });
+      toast.error(resolveAdminCommunicationNotificationCenterErrorMessage(err, errDict(t('NOTIFICATION_CREATE_ERROR'))), { id: 'admin-notifications-create-error' });
       return false;
     }
   };

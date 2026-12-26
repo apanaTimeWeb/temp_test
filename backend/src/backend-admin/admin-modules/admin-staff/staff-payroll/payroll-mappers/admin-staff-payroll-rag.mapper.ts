@@ -10,14 +10,16 @@ export interface AdminStaffPayrollRagDocument {
 }
 
 const PII_KEYS_LOWER = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'phone', 'phone_number', 'mobile', 'mobile_number', 'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
   'bankdetails', 'bank_details', 'accountnomasked', 'account_no_masked', 'ifsc', 'transactionref', 'transaction_ref',
-  'staffcode', 'staff_code', 'staffname', 'staff_name', 'name', 'fullname', 'actorname',
+  'staffcode', 'staff_code', 'staffname', 'staff_name', 'name', 'fullname', 'full_name', 'actorname', 'actor_name',
   'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
-  'staffid', 'staff_id', 'userid', 'user_id', 'actorid', 'actor_id', 'disbursedby', 'disbursed_by',
-  'basesalaryminor', 'base_salary_minor', 'netsalaryminor', 'net_salary_minor',
-  'grosssalaryminor', 'gross_salary_minor', 'bonusminor', 'bonus_minor', 'deductionsminor', 'deductions_minor',
-  'advancesminor', 'advances_minor', 'notes', 'remarks',
+  'staffid', 'staff_id', 'userid', 'user_id', 'actorid', 'actor_id', 'createdby', 'created_by', 'disbursedby', 'disbursed_by',
+  'basesalaryminor', 'base_salary_minor', 'netsalaryminor', 'net_salary_minor', 'netamountminor', 'net_amount_minor',
+  'grosssalaryminor', 'gross_salary_minor', 'grossamountminor', 'gross_amount_minor',
+  'allowancesminor', 'allowances_minor', 'bonusminor', 'bonus_minor', 'deductionsminor', 'deductions_minor',
+  'advancesminor', 'advances_minor', 'advancesalarydeductionminor', 'advance_salary_deduction_minor',
+  'suggestedlopminor', 'suggested_lop_minor', 'notes', 'remarks',
 ]);
 
 function scrubRagValue(value: unknown, depth = 0): unknown {

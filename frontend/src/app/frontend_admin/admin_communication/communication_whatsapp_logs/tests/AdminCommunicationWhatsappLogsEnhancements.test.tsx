@@ -1,21 +1,30 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import {
   adminCommunicationWhatsappLogsQueryKeys,
   buildWhatsappLogsScopeKey,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/api/admin_communication_whatsapp_logs.query_keys';
+import AdminCommunicationWhatsappLogsKpis from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/components/AdminCommunicationWhatsappLogsKpis';
+import AdminCommunicationWhatsappLogsViewModal from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/components/AdminCommunicationWhatsappLogsViewModal';
 import { ADMIN_COMMUNICATION_WHATSAPP_LOGS_ROUTES } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/config/admin_communication_whatsapp_logs.url_config';
 import {
+  ADMIN_COMMUNICATION_WHATSAPP_LOG_STATUS_LABEL,
   ADMIN_COMMUNICATION_WHATSAPP_LOGS_HTTP_STATUS,
   ADMIN_COMMUNICATION_WHATSAPP_LOGS_SKELETON_KPIS,
   ADMIN_COMMUNICATION_WHATSAPP_LOGS_SKELETON_ROWS,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/constants/admin_communication_whatsapp_logs.constants';
+import waHi from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/locales/admin_communication_whatsapp_logs_hi.json';
 import {
   escapeWhatsappCsvCell,
   escapeWhatsappExcelCell,
   formatLocalWhatsappExportDate,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/adminCommunicationWhatsappLogsExports';
+import { parseWhatsappLogStatusFilter } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/AdminCommunicationWhatsappLogsFilterUtils';
 import { resolveAdminCommunicationWhatsappLogsErrorMessage } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/resolveAdminCommunicationWhatsappLogsErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
+
+afterEach(() => cleanup());
 
 describe('communication_whatsapp_logs enhancements', () => {
   it('sanitizes unsafe internal/Prisma/SQL ApiResponseError messages', () => {
@@ -57,5 +66,55 @@ describe('communication_whatsapp_logs enhancements', () => {
     expect(ADMIN_COMMUNICATION_WHATSAPP_LOGS_SKELETON_KPIS.length).toBe(4);
     expect(ADMIN_COMMUNICATION_WHATSAPP_LOGS_SKELETON_ROWS.length).toBe(5);
     expect(ADMIN_COMMUNICATION_WHATSAPP_LOGS_ROUTES.ROOT).toBe('/admin/admin_communication/communication_whatsapp_logs');
+  });
+
+  it('suppresses all 5xx and PG/TypeORM errors and supports READ status in filter + label map', () => {
+    expect(
+      resolveAdminCommunicationWhatsappLogsErrorMessage(
+        new ApiResponseError('Opaque internal failure', { statusCode: 500 }),
+        { generic: 'Safe fallback' },
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminCommunicationWhatsappLogsErrorMessage(
+        new ApiResponseError('duplicate key value violates unique constraint', { statusCode: 400 }),
+        { generic: 'Safe fallback' },
+      ),
+    ).toBe('Safe fallback');
+    expect(parseWhatsappLogStatusFilter('Read')).toBe('Read');
+    expect(ADMIN_COMMUNICATION_WHATSAPP_LOG_STATUS_LABEL['Read']).toBe('WHATSAPP_STATUS_READ');
+    expect(ADMIN_COMMUNICATION_WHATSAPP_LOG_STATUS_LABEL['Unknown']).toBe('WHATSAPP_STATUS_UNKNOWN');
+  });
+
+  it('renders HI localized KPIs (counting Read as delivered) and ViewModal READ status (not Queued)', () => {
+    const readLog = {
+      id: 'read-12345678',
+      student: 'Kavita Rao',
+      phone: '+919876543210',
+      message: 'Welcome message',
+      type: 'welcome' as const,
+      status: 'Read' as const,
+      dateTime: '2026-12-26 10:00',
+      error: '',
+      dispatchMode: 'auto_api_single' as const,
+    };
+    const deliveredLog = { ...readLog, id: 'del-12345678', status: 'Delivered' as const };
+    render(
+      <NextIntlClientProvider locale="hi" messages={waHi}>
+        <AdminCommunicationWhatsappLogsKpis visibleLogs={[readLog, deliveredLog]} />
+        <AdminCommunicationWhatsappLogsViewModal
+          viewLog={readLog}
+          onClose={vi.fn()}
+          onCopy={vi.fn()}
+          onRetry={vi.fn()}
+        />
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByText('कुल डिस्पैच')).toBeInTheDocument();
+    expect(screen.getByTestId('admin_communication-whatsapp-logs-kpi-delivered')).toHaveTextContent('2');
+    const modal = screen.getByTestId('admin_communication-whatsapp-view-modal');
+    expect(within(modal).getAllByText('पठित').length).toBeGreaterThanOrEqual(2);
+    expect(within(modal).queryByText(/Queued|कतारबद्ध/)).toBeNull();
   });
 });

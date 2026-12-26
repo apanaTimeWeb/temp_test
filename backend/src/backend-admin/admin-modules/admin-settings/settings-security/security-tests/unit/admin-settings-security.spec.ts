@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Unit specification covering 8 states, RAG envelope, actor auth, PG 42P08 casts, targeted cache invalidation, audit/outbox, and error mapping for admin-settings-security.
 
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -263,5 +264,13 @@ describe('AdminSettingsSecurity unit suite', () => {
     });
     assert.equal(ev.actorEmail, 'a***@library.org');
     assert.equal(ev.ipAddress, '10.0.0.x');
+  });
+
+  it('keeps EN and HI error/message catalogs in 1:1 parity', () => {
+    for (const kind of ['errors', 'messages'] as const) {
+      const en = JSON.parse(readFileSync(`src/backend-admin/admin-modules/admin-settings/settings-security/security-locales/en/admin-settings-security-${kind}.json`, 'utf8')) as Record<string, string>;
+      const hi = JSON.parse(readFileSync(`src/backend-admin/admin-modules/admin-settings/settings-security/security-locales/hi/admin-settings-security-${kind}.json`, 'utf8')) as Record<string, string>;
+      assert.deepEqual(Object.keys(en).sort(), Object.keys(hi).sort());
+    }
   });
 });

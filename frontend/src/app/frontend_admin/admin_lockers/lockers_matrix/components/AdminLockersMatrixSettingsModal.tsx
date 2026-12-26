@@ -121,21 +121,21 @@ export function AdminLockersMatrixSettingsModal({
               <button
                 type="button"
                 onClick={() => applyPreset(200, 500, 150, 20)}
-                className="min-h-11 rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+                className="min-h-11 rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
               >
                 Standard ({formatAdminLockersMatrixCurrency(200, locale)}/mo · {formatAdminLockersMatrixCurrency(500, locale)} Dep)
               </button>
               <button
                 type="button"
                 onClick={() => applyPreset(350, 750, 200, 30)}
-                className="min-h-11 rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+                className="min-h-11 rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
               >
                 {t('presetProMetalBox', { rent: formatAdminLockersMatrixCurrency(350, locale), deposit: formatAdminLockersMatrixCurrency(750, locale) })}
               </button>
               <button
                 type="button"
                 onClick={() => applyPreset(150, 300, 100, 15)}
-                className="min-h-11 rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+                className="min-h-11 rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
               >
                 {t('presetExamSpecial', { rent: formatAdminLockersMatrixCurrency(150, locale), deposit: formatAdminLockersMatrixCurrency(300, locale) })}
               </button>
@@ -155,7 +155,7 @@ export function AdminLockersMatrixSettingsModal({
                 max={10000}
                 value={monthlyRent}
                 onChange={(e) => setMonthlyRent(Number(e.target.value))}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono"
                 required
               />
               <span className="text-xs text-text-secondary">Added to student&apos;s monthly desk subscription</span>
@@ -173,7 +173,7 @@ export function AdminLockersMatrixSettingsModal({
                 max={10000}
                 value={securityDeposit}
                 onChange={(e) => setSecurityDeposit(Number(e.target.value))}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono"
                 required
               />
               <span className="text-xs text-text-secondary">Returned upon locker key surrender at exit</span>
@@ -191,7 +191,7 @@ export function AdminLockersMatrixSettingsModal({
                 max={5000}
                 value={lostKeyFee}
                 onChange={(e) => setLostKeyFee(Number(e.target.value))}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono"
                 required
               />
               <span className="text-xs text-text-secondary">Deducted if key is damaged or mislaid</span>
@@ -209,7 +209,7 @@ export function AdminLockersMatrixSettingsModal({
                 max={1000}
                 value={lateFeePerDay}
                 onChange={(e) => setLateFeePerDay(Number(e.target.value))}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono"
                 required
               />
               <span className="text-xs text-text-secondary">Charged per day after membership expiry</span>
@@ -233,7 +233,7 @@ export function AdminLockersMatrixSettingsModal({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+              className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             >
               {t('cancel')}
             </button>

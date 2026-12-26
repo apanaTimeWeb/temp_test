@@ -115,7 +115,7 @@ export default function AdminSettingsBranchesPanel() {
 
         <div className="p-4 border-b border-border flex flex-wrap items-center justify-between gap-3 bg-surface-highlight">
           <div className="relative flex-1 min-w-0 w-full sm:min-w-60 max-w-md">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+            <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
             <input
               maxLength={100}
               type="text"
@@ -126,7 +126,7 @@ export default function AdminSettingsBranchesPanel() {
               }}
               placeholder={t('SEARCH_PLACEHOLDER')}
               aria-label={t('SEARCH_PLACEHOLDER')}
-              className="min-h-11 w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-border-focus"
+              className="min-h-11 w-full ps-9 pe-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring"
             />
           </div>
         </div>

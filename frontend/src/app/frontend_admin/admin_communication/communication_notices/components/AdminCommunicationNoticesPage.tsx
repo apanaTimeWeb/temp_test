@@ -223,9 +223,9 @@ export function AdminCommunicationNoticesPage() {
   return (
     <div className="min-h-screen bg-page p-6 md:p-8">
       {toastState && (
-        <div key={toastState.id} data-testid="admin_communication-notice-toast" className="fixed bottom-6 right-6 z-50 flex max-w-sm items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary shadow-toast" role="status" aria-live="polite" aria-atomic="true">
+        <div key={toastState.id} data-testid="admin_communication-notice-toast" className="fixed bottom-6 end-6 z-50 flex max-w-sm items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary shadow-toast" role="status" aria-live="polite" aria-atomic="true">
           <span className="flex-1 break-words">{toastState.message}</span>
-          <button type="button" onClick={dismissToast} aria-label="Dismiss notification" className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"><X size={16} aria-hidden="true" /></button>
+          <button type="button" onClick={dismissToast} aria-label={t('NOTICE_DISMISS_TOAST_ARIA')} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"><X size={16} aria-hidden="true" /></button>
         </div>
       )}
 
@@ -242,11 +242,11 @@ export function AdminCommunicationNoticesPage() {
           <p className="text-sm text-text-secondary">{t('NOTICE_PAGE_SUBTITLE')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <button type="button" data-testid="admin_communication-emergency-broadcast-btn" onClick={openEmergencyBroadcast} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-4 py-2.5 font-semibold text-on-danger shadow-lg hover:opacity-90 border border-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all">
+          <button type="button" data-testid="admin_communication-emergency-broadcast-btn" onClick={openEmergencyBroadcast} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-4 py-2.5 font-semibold text-on-danger shadow-lg hover:opacity-90 border border-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all">
             <AlertTriangle size={18} strokeWidth={2} className="motion-safe:animate-pulse" aria-hidden="true" />
             <span>{t('NOTICE_EMERGENCY_BROADCAST_BTN')}</span>
           </button>
-          <button type="button" data-testid="admin_communication-page-control-012" onClick={openAdd} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-semibold text-on-primary shadow-sm hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors">
+          <button type="button" data-testid="admin_communication-page-control-012" onClick={openAdd} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-semibold text-on-primary shadow-sm hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
             <Plus size={18} strokeWidth={2} /> {t('NOTICE_POST_BUTTON')}
           </button>
         </div>
@@ -262,7 +262,7 @@ export function AdminCommunicationNoticesPage() {
         ) : errorMessage ? (
           <div className="py-12 text-center">
             <p className="text-danger-text mb-3">{errorMessage}</p>
-            <button type="button" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-xs font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-base" onClick={() => { void noticesQuery.refetch(); }}>{t('NOTICE_RETRY')}</button>
+            <button type="button" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-xs font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-base" onClick={() => { void noticesQuery.refetch(); }}>{t('NOTICE_RETRY')}</button>
           </div>
         ) : filteredNotices.length === 0 ? (
           <div className="py-8 text-center">

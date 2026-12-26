@@ -166,4 +166,31 @@ describe('accounts_expenses enhancements & security regressions', () => {
     expect(en.ADMIN_ACCOUNTING.EXPENSE_ADD.APPROVAL_GOVERNANCE_TITLE).toBeTruthy();
     expect(hi.ADMIN_ACCOUNTING.EXPENSE_ADD.APPROVAL_GOVERNANCE_TITLE).toBeTruthy();
   });
+
+  it('Unit 2 audit: enforces BE DTO length parity in Zod form schema and EN/HI parity for new UI keys', async () => {
+    const { createAdminAccountingExpenseFormSchema } = await import(
+      '@/app/frontend_admin/admin_accounting/accounts_expenses/schemas/AdminAccountsExpensesSchemas'
+    );
+    const schema = createAdminAccountingExpenseFormSchema((key) => en.ADMIN_ACCOUNTING.EXPENSE_ADD[key]);
+    const base = {
+      date: '2026-12-26', category: 'Electricity', description: 'Valid bill', amount: 500,
+      paidBy: 'Admin', mode: 'cash' as const, notes: '',
+    };
+    expect(schema.safeParse({ ...base, category: 'A' }).success).toBe(false);
+    expect(schema.safeParse({ ...base, description: 'Hi' }).success).toBe(false);
+    expect(schema.safeParse({ ...base, description: 'x'.repeat(256) }).success).toBe(false);
+    expect(schema.safeParse({ ...base, paidBy: 'X' }).success).toBe(false);
+    expect(schema.safeParse({ ...base, notes: 'x'.repeat(2001) }).success).toBe(false);
+    expect(schema.safeParse(base).success).toBe(true);
+
+    for (const key of [
+      'SEARCH_LABEL', 'DATE_RANGE_LABEL', 'EXPORT_CSV', 'EXPORT_EXCEL',
+      'PETTY_CASH_BADGE', 'REASON_PREFIX', 'PREVIOUS_PAGE', 'NEXT_PAGE',
+      'ATTACHED_QUOTATION_LABEL', 'CATEGORY_MODAL_TRIGGER', 'CATEGORY_MODAL_TITLE',
+      'VOUCHER_MODAL_TITLE', 'VOUCHER_PRINT', 'VOUCHER_CLOSE',
+    ] as const) {
+      expect(en.ADMIN_ACCOUNTING.EXPENSES[key]).toBeTruthy();
+      expect(hi.ADMIN_ACCOUNTING.EXPENSES[key]).toBeTruthy();
+    }
+  });
 });

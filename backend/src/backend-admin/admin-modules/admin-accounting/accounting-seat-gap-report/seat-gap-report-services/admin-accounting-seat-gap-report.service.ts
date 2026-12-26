@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
@@ -37,6 +37,7 @@ function isValidCalendarDate(value: string): boolean {
 
 @Injectable()
 export class AdminAccountingSeatGapReportService {
+  private readonly logger = new Logger(AdminAccountingSeatGapReportService.name);
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminAccountingSeatGapReportRepository,
@@ -112,6 +113,7 @@ export class AdminAccountingSeatGapReportService {
       if (code === '22P02' || code === '22003' || code === '22007' || code === '22008') {
         throw new AdminAccountingSeatGapValidationException('Invalid identifier or date parameter');
       }
+      this.logger.error(JSON.stringify({ event: 'admin_accounting_seat_gap_report_unexpected_error', errorName: err instanceof Error ? err.name : typeof err, pgCode: code ?? null }));
       throw new AdminAccountingSeatGapTransactionFailedException();
     }
   }

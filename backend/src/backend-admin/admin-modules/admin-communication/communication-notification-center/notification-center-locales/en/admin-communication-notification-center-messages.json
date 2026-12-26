@@ -2,6 +2,7 @@
   "ADMIN.NOTIF.LISTED": "Notifications retrieved successfully.",
   "ADMIN.NOTIF.CREATED": "Notification created successfully.",
   "ADMIN.NOTIF.MARKED_READ": "Notification marked as read.",
+  "ADMIN.NOTIF.MARKED_UNREAD": "Notification marked as unread.",
   "ADMIN.NOTIF.ALL_READ": "All unread notifications marked as read.",
   "ADMIN.NOTIF.DISMISSED": "Notification dismissed successfully."
 }

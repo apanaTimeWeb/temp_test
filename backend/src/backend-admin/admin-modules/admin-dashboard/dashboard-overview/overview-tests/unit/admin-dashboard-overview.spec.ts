@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Unit specification covering 8 states, tenant-tz windows, validation, mappers, RAG PII redaction, and error mapping for dashboard-overview.
 
+import { Logger } from '@nestjs/common';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { GUARDS_METADATA } from '@nestjs/common/constants.js';
@@ -61,8 +62,62 @@ describe('AdminDashboardOverview unit suite', () => {
     assert.equal(rag.length, 1);
     assert.equal(rag[0].source, 'admin-dashboard-overview');
     assert.equal(rag[0].title, 'Main Branch');
+    assert.equal(rag[0].id, '00000000-0000-4000-8000-000000000001');
     assert.equal('email' in rag[0].metadata, false);
     assert.equal('managerName' in rag[0].metadata, false);
+    const overviewRag = mapAdminDashboardOverviewListToRag([
+      { libraryId: LIB_ID, branchId: BRANCH_ID, totalMembers: 4 },
+    ]) as Array<{ id: string; title: string; metadata: Record<string, unknown> }>;
+    assert.equal(overviewRag[0].id, 'admin-dashboard-overview-0');
+    assert.equal(overviewRag[0].title, 'admin-dashboard-overview-0');
+    assert.equal('libraryId' in overviewRag[0].metadata, false);
+    assert.equal('branchId' in overviewRag[0].metadata, false);
+  });
+
+  it('scopes unread_notifications per actor via admin_notification_reads when actorId is valid and logs PII-free DB errors', async () => {
+    const captured: Array<{ sql: string; params: unknown[] }> = [];
+    const mockDs = {
+      isInitialized: true,
+      manager: {
+        query: async (sql: string, params: unknown[] = []) => {
+          captured.push({ sql, params });
+          return [{ operating_branches: 1, unread_notifications: 1, currency: 'INR' }];
+        },
+      },
+    } as unknown as DataSource;
+    const service = new AdminDashboardOverviewService(mockDs, new AdminDashboardOverviewRepository());
+    const actorId = '33333333-3333-4333-8333-333333333333';
+    await service.getOverview(LIB_ID, BRANCH_ID, 'this_month', undefined, undefined, actorId);
+    assert.match(captured[0]?.sql ?? '', /LEFT JOIN public\.admin_notification_reads nr ON nr\.notification_id = n\.id AND nr\.library_id = \$1::uuid AND nr\.user_id = \$5::uuid/);
+    assert.match(captured[0]?.sql ?? '', /nr\.dismissed_at IS NULL AND COALESCE\(nr\.is_read, n\.is_read\) = false/);
+    assert.deepEqual(captured[0]?.params, [LIB_ID, 'Asia/Kolkata', 'INR', BRANCH_ID, actorId]);
+
+    await service.getOverview(LIB_ID, BRANCH_ID, 'this_month', undefined, undefined, 'not-a-uuid');
+    assert.doesNotMatch(captured[1]?.sql ?? '', /admin_notification_reads/);
+
+    const logged: string[] = [];
+    const origError = Logger.prototype.error;
+    Logger.prototype.error = function (msg: unknown) {
+      logged.push(String(msg));
+    };
+    try {
+      const failingService = new AdminDashboardOverviewService(
+        {
+          isInitialized: true,
+          manager: {
+            query: async () => {
+              throw Object.assign(new Error('secret pii 9876543210'), { code: '57014' });
+            },
+          },
+        } as unknown as DataSource,
+        new AdminDashboardOverviewRepository(),
+      );
+      await assert.rejects(() => failingService.getOverview(LIB_ID), AdminDashboardOverviewTransactionFailedException);
+    } finally {
+      Logger.prototype.error = origError;
+    }
+    assert.equal(logged.some((m) => m.includes('DASHBOARD_OVERVIEW_DB_ERROR name=Error pgCode=57014')), true);
+    assert.equal(logged.some((m) => m.includes('9876543210')), false);
   });
 
   it('validates real ISO calendar dates accurately', () => {
@@ -119,7 +174,7 @@ describe('AdminDashboardOverview unit suite', () => {
     assert.match(queries[0]?.sql ?? '', /status::text = 'APPROVED'/);
     assert.match(queries[0]?.sql ?? '', /status::text IN \('PAID', 'COMPLETED'\)/);
     assert.doesNotMatch(queries[0]?.sql ?? '', /'SUCCESS'|'VERIFIED'|'SETTLED'/);
-    assert.match(queries[0]?.sql ?? '', /COALESCE\(target_roles, '\["ADMIN","MANAGER"\]'::jsonb\) @> '\["ADMIN"\]'::jsonb/);
+    assert.match(queries[0]?.sql ?? '', /COALESCE\(n\.target_roles, '\["ADMIN","MANAGER"\]'::jsonb\) @> '\["ADMIN"\]'::jsonb/);
     assert.doesNotMatch(queries[0]?.sql ?? '', /status::text <> 'REJECTED'/);
   });
 

@@ -60,7 +60,7 @@ export function AdminMembersDirectoryDetailAttendanceTab({
         </div>
 
         <div className="w-full overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-start text-xs">
             <thead className="border-b border-border bg-surface-highlight uppercase text-text-secondary whitespace-nowrap">
               <tr>
                 <th className="p-3 font-semibold">Date</th>

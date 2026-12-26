@@ -2,6 +2,7 @@
   "ADMIN.NOTIF.LISTED": "अधिसूचनाएँ सफलतापूर्वक प्राप्त हुईं।",
   "ADMIN.NOTIF.CREATED": "नई अधिसूचना सफलतापूर्वक बनाई गई।",
   "ADMIN.NOTIF.MARKED_READ": "अधिसूचना पठित चिह्नित की गई।",
+  "ADMIN.NOTIF.MARKED_UNREAD": "अधिसूचना अपठित चिह्नित की गई।",
   "ADMIN.NOTIF.ALL_READ": "सभी अपठित अधिसूचनाएँ पठित चिह्नित की गईं।",
   "ADMIN.NOTIF.DISMISSED": "अधिसूचना सफलतापूर्वक खारिज की गई।"
 }

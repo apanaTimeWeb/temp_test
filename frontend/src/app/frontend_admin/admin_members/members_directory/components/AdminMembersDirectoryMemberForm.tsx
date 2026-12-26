@@ -53,7 +53,7 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
   const defaults = useMemo<AdminMembersCreateFormValues>(() => editingMember
     ? { name: editingMember.name, email: editingMember.email, phone: editingMember.phone, plan: editingMember.plan, branch: editingMember.branch || '', shift: editingMember.shift || '', seat: editingMember.seat || '', locker: editingMember.locker || '', category: editingMember.category || '', department: editingMember.department || '' }
     : { name: prefillName, email: '', phone: prefillPhone, plan: '', branch: '', shift: '', seat: '', locker: '', category: '', department: '' },
-  [editingMember?.id, editingMember?.name, editingMember?.email, editingMember?.phone, editingMember?.plan, editingMember?.branch, editingMember?.shift, editingMember?.seat, editingMember?.locker, editingMember?.category, editingMember?.department, prefillName, prefillPhone]);
+  [editingMember, prefillName, prefillPhone]);
 
   const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting, isDirty }, reset } = useForm<AdminMembersCreateFormValues>({
     resolver: zodResolver(AdminMembersCreateSchema),

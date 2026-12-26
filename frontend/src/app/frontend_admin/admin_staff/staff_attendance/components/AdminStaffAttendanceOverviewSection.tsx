@@ -141,7 +141,7 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text" />
+          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text" />
           <input
             maxLength={100}
             type="text"
@@ -149,7 +149,7 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('SEARCH_PLACEHOLDER')}
             aria-label={t('SEARCH_PLACEHOLDER')}
-            className="min-h-11 w-full rounded-lg border border-border bg-input pl-9 pr-3 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-lg border border-border bg-input ps-9 pe-3 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
@@ -161,7 +161,7 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
               aria-label={t('ALL_STATUSES')}
               value={filters.statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="min-h-11 rounded-lg border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 rounded-lg border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <option value="all">{t('ALL_STATUSES')}</option>
               <option value="PRESENT">{t('STATUS_PRESENT')}</option>
@@ -179,7 +179,7 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
             aria-label={t('ALL_SHIFTS')}
             value={filters.selectedShift}
             onChange={(e) => setSelectedShift(e.target.value)}
-            className="min-h-11 rounded-lg border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 rounded-lg border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <option value="all">{t('ALL_SHIFTS')}</option>
             <option value="MORNING">{t('SHIFT_MORNING')}</option>

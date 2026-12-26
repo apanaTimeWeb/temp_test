@@ -99,10 +99,10 @@ export class AdminAccountingDailySettlementWriteRepository {
         `UPDATE public.admin_daily_settlements
          SET status = $3,
              resolution_action = COALESCE($4, resolution_action),
-             approved_by = CASE WHEN $3 = 'APPROVED' THEN $5 ELSE approved_by END,
-             approved_at = CASE WHEN $3 = 'APPROVED' THEN clock_timestamp() ELSE approved_at END,
+             approved_by = CASE WHEN $10::text = 'APPROVED' THEN $5 ELSE approved_by END,
+             approved_at = CASE WHEN $10::text = 'APPROVED' THEN clock_timestamp() ELSE approved_at END,
              admin_notes = COALESCE($6, admin_notes),
-             discrepancy_reason = CASE WHEN $3 = 'APPROVED' THEN NULL ELSE COALESCE($8, discrepancy_reason) END,
+             discrepancy_reason = CASE WHEN $10::text = 'APPROVED' THEN NULL ELSE COALESCE($8, discrepancy_reason) END,
              actual_handover_cash_minor = COALESCE($9::bigint, actual_handover_cash_minor),
              difference_minor = CASE
                WHEN $9::bigint IS NOT NULL THEN ($9::bigint - expected_closing_cash_minor)
@@ -126,6 +126,7 @@ export class AdminAccountingDailySettlementWriteRepository {
           branchId ?? null,
           input.discrepancyReason ?? null,
           verifiedCashMinor,
+          input.status,
         ],
       ),
     );

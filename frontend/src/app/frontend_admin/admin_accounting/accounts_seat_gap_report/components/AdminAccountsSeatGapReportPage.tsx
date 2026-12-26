@@ -114,7 +114,7 @@ export function AdminAccountsSeatGapReportPage() {
         <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text">
           <div className="flex items-center gap-2"><AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{errorMessage || t('LOAD_FAILED')}</span></div>
           {!isInvalidCustomRange && (
-            <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer">
+            <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer">
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /><span>{t('RETRY')}</span>
             </button>
           )}
@@ -136,7 +136,7 @@ export function AdminAccountsSeatGapReportPage() {
       />
       <AdminAccountingSeatGapSummarySection
         rows={visible} totalLossLabel={totalLossLabel} periodBadge={timeRangeLabel}
-        labels={{ totalGapSeats: t('TOTAL_GAP_SEATS'), vacantSeats: typeof t.has === 'function' && t.has('VACANT_SEATS') ? t('VACANT_SEATS') : t('VACANT'), revenueLoss: t('REVENUE_LOSS'), averageGapDays: t('AVG_GAP_DAYS'), underMaintenance: t('UNDER_MAINTENANCE') }}
+        labels={{ summaryAria: t('SUMMARY_ARIA'), totalGapSeats: t('TOTAL_GAP_SEATS'), vacantSeats: typeof t.has === 'function' && t.has('VACANT_SEATS') ? t('VACANT_SEATS') : t('VACANT'), revenueLoss: t('REVENUE_LOSS'), averageGapDays: t('AVG_GAP_DAYS'), underMaintenance: t('UNDER_MAINTENANCE') }}
       />
       <AdminAccountingSeatGapFilterSection
         shift={url.shiftFilter} shiftOptions={shiftOptions} status={url.statusFilter} search={url.search}

@@ -13,7 +13,7 @@ const PII_KEYS_LOWER = new Set([
   'email', 'phone', 'mobile', 'supportphone', 'support_phone', 'supportemail', 'support_email',
   'address', 'managername', 'manager_name', 'manager', 'wifipassword', 'wifi_password',
   'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
-  'libraryid', 'library_id', 'tenantid', 'tenant_id', 'managerid', 'manager_id', 'userid', 'user_id',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id', 'managerid', 'manager_id', 'userid', 'user_id',
 ]);
 
 function scrubRagValue(value: unknown, depth = 0): unknown {

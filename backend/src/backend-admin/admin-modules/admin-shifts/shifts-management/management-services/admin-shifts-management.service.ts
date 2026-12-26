@@ -73,7 +73,7 @@ export class AdminShiftsManagementService {
     if (code === '22001' || code === '22P02' || code === '22003' || code === '23503' || code === '23514') {
       throw new AdminShiftsManagementValidationException('Invalid database input or constraint violation');
     }
-    this.logger.error(`Shift operation failed (pgCode=${code ?? 'unknown'})`, err instanceof Error ? err.stack : undefined);
+    this.logger.error(`SHIFTS_MANAGEMENT_DB_ERROR code=${code || 'NONE'} name=${err instanceof Error ? err.name : 'UnknownError'}`);
     throw new AdminShiftsManagementTransactionFailedException();
   }
 

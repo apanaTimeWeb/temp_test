@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -51,6 +51,7 @@ import type { AdminSettingsSupportActor } from '@/backend-admin/admin-modules/ad
 
 @Injectable()
 export class AdminSettingsSupportService {
+  private readonly logger = new Logger(AdminSettingsSupportService.name);
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminSettingsSupportReadRepository,
@@ -73,18 +74,13 @@ export class AdminSettingsSupportService {
     return { actorId: actorId.toLowerCase(), actorRole: actor?.actorRole?.trim() || 'ADMIN' };
   }
 
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminSettingsSupportDatabaseUnavailableException();
-    return this.dataSource;
-  }
-
+  private assertDb(): DataSource { if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminSettingsSupportDatabaseUnavailableException(); return this.dataSource; }
   private mapPgError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = extractSupportPgErrorCode(err);
     if (code === '23505') throw new AdminSettingsSupportIdempotencyConflictException('Support ticket conflict');
-    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') {
-      throw new AdminSettingsSupportValidationException('Invalid database input or constraint violation');
-    }
+    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminSettingsSupportValidationException('Invalid database input or constraint violation');
+    this.logger.error(`SETTINGS_SUPPORT_DB_ERROR code=${code || 'NONE'} name=${err instanceof Error ? err.name : 'UnknownError'}`);
     throw new AdminSettingsSupportTransactionFailedException();
   }
 

@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -37,6 +37,8 @@ import type { AdminFinanceRefundActorContext } from '@/backend-admin/admin-modul
 
 @Injectable()
 export class AdminFinanceRefundsService {
+  private readonly logger = new Logger(AdminFinanceRefundsService.name);
+
   constructor(
     @Optional()
     @InjectDataSource()
@@ -91,6 +93,8 @@ export class AdminFinanceRefundsService {
     if (code === '22P02' || code === '23503' || code === '23514') {
       throw new AdminFinanceRefundsValidationException('Invalid refund data reference or constraint');
     }
+    const errName = err instanceof Error ? err.name : typeof err;
+    this.logger.error(`REFUNDS_DB_ERROR name=${errName} pgCode=${code || 'none'}`);
     throw new AdminFinanceRefundsTransactionFailedException();
   }
 

@@ -84,7 +84,7 @@ export default function AdminAccountingSeatGapTableSection({ rows, columns, empt
                     <span className="text-text-secondary block">{t('GAP_DAYS')}</span>
                     <span className="font-medium text-text-primary">{row.gapDays}d</span>
                   </div>
-                  <div className="text-right">
+                  <div className="text-end">
                     <span className="text-text-secondary block">{t('REVENUE_LOSS')}</span>
                     <span className="font-mono font-bold text-danger-text">
                       {formatAdminAccountingCurrency(row.revenueLoss, locale, row.currency ?? 'INR')}

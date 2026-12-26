@@ -60,6 +60,15 @@ export class AdminAccountingExpensesReadRepository {
     return rows.length > 0;
   }
 
+  /** [Scope: MASTER_DB] Resolves a non-deleted actor display name by UUID for audit display snapshots. */
+  async findActorDisplayName(manager: EntityManager, actorId: string): Promise<string | null> {
+    const rows = (await manager.query(
+      `SELECT NULLIF(BTRIM(display_name), '') AS display_name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [actorId],
+    )) as Array<{ display_name?: string | null }>;
+    return rows[0]?.display_name ?? null;
+  }
+
   /** [Scope: TENANT_DB] Resolves an active, non-deleted expense category owned by the tenant. */
   async findActiveCategoryById(
     manager: EntityManager,

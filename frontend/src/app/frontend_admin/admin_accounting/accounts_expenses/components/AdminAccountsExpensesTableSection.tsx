@@ -153,11 +153,11 @@ export function AdminAccountsExpensesTableSection({
         <div className="flex flex-col py-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="font-semibold text-text-primary text-xs sm:text-sm">{params.data.description}</span>
-            {params.data.isPettyCashRequest && <span className="rounded bg-warning-bg border border-warning px-1.5 py-0.5 text-xs font-bold text-warning-text">Petty Cash</span>}
+            {params.data.isPettyCashRequest && <span className="rounded bg-warning-bg border border-warning px-1.5 py-0.5 text-xs font-bold text-warning-text">{t('PETTY_CASH_BADGE')}</span>}
             {params.data.vendorName && <span className="rounded bg-primary-subtle border border-border-focus px-1.5 py-0.5 text-xs font-medium text-primary-text">{params.data.vendorName}</span>}
           </div>
           {params.data.notes && <span className="text-xs text-text-secondary truncate max-w-xs mt-0.5" title={params.data.notes}>{params.data.notes}</span>}
-          {params.data.rejectionReason && <span className="text-xs text-danger-text font-medium mt-0.5">Reason: {params.data.rejectionReason}</span>}
+          {params.data.rejectionReason && <span className="text-xs text-danger-text font-medium mt-0.5">{t('REASON_PREFIX')} {params.data.rejectionReason}</span>}
         </div>
       ),
     },
@@ -262,13 +262,13 @@ export function AdminAccountsExpensesTableSection({
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <span className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-0.5 font-medium bg-card text-text-primary">{safeCatHex(expense.categoryColor ?? categoryColorsByName?.[expense.category.toLowerCase()]) && <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: safeCatHex(expense.categoryColor ?? categoryColorsByName?.[expense.category.toLowerCase()]) }} aria-hidden="true" />}{catKey ? t(catKey) : expense.category}</span>
                     <span className="uppercase font-semibold text-text-secondary">{expense.mode}</span>
-                    {expense.isPettyCashRequest && <span className="rounded bg-warning-bg border border-warning px-1.5 py-0.5 font-bold text-warning-text">Petty Cash</span>}
+                    {expense.isPettyCashRequest && <span className="rounded bg-warning-bg border border-warning px-1.5 py-0.5 font-bold text-warning-text">{t('PETTY_CASH_BADGE')}</span>}
                     {expense.vendorName && <span className="rounded bg-primary-subtle border border-border-focus px-1.5 py-0.5 font-medium text-primary-text">{expense.vendorName}</span>}
                     {(() => { const rc = expense.currency ?? 'INR'; const lm = resolveExpenseAutoApprovalLimitMinor(rc); return (lm === 0 || expense.amount > lm) ? <span className="rounded bg-warning-bg border border-warning px-1.5 py-0.5 font-bold text-warning-text">{lm === 0 ? t('MANUAL_APPROVAL_BADGE') : `> ${formatAdminAccountingCurrency(lm, locale, rc)}`}</span> : null; })()}
                     <ExpenseStatusBadge status={expense.status ?? 'APPROVED'} t={t} />
                   </div>
                   {expense.notes && <p className="text-xs text-text-secondary break-words">{expense.notes}</p>}
-                  {expense.rejectionReason && <p className="text-xs text-danger-text font-medium break-words">Reason: {expense.rejectionReason}</p>}
+                  {expense.rejectionReason && <p className="text-xs text-danger-text font-medium break-words">{t('REASON_PREFIX')} {expense.rejectionReason}</p>}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-xs">
                     <span className="text-text-secondary truncate">{t('REQUESTED_BY')}: <strong className="text-text-primary">{displayValue(expense.requestedBy ?? expense.paidBy)}</strong></span>
                     <ExpenseActionButtons expense={expense} canMutate={canMutate} t={t} onRequestApprove={onRequestApprove} onRequestReject={onRequestReject} onRequestDelete={onRequestDelete} onViewVoucher={onViewVoucher} showVoucher />
@@ -278,9 +278,9 @@ export function AdminAccountsExpensesTableSection({
             })}
             {expenses.length > 10 && (
               <div className="flex items-center justify-between pt-2">
-                <button type="button" disabled={urlTablePage0 === 0} onClick={() => setUrlTablePage0(Math.max(0, urlTablePage0 - 1))} aria-label="Previous page" className="min-h-11 min-w-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer">&larr;</button>
+                <button type="button" disabled={urlTablePage0 === 0} onClick={() => setUrlTablePage0(Math.max(0, urlTablePage0 - 1))} aria-label={t('PREVIOUS_PAGE')} className="min-h-11 min-w-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer">&larr;</button>
                 <span className="text-xs text-text-secondary">{urlTablePage0 + 1} / {Math.ceil(expenses.length / 10)}</span>
-                <button type="button" disabled={(urlTablePage0 + 1) * 10 >= expenses.length} onClick={() => setUrlTablePage0(urlTablePage0 + 1)} aria-label="Next page" className="min-h-11 min-w-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer">&rarr;</button>
+                <button type="button" disabled={(urlTablePage0 + 1) * 10 >= expenses.length} onClick={() => setUrlTablePage0(urlTablePage0 + 1)} aria-label={t('NEXT_PAGE')} className="min-h-11 min-w-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer">&rarr;</button>
               </div>
             )}
           </div>

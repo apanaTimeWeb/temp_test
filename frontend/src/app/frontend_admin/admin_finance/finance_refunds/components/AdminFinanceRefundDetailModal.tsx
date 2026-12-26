@@ -159,7 +159,7 @@ export function AdminFinanceRefundDetailModal({ refund, isOpen, onClose, onAppro
                 </p>
               </div>
             </div>
-            <div className="text-right">
+            <div className="text-end">
               <span className="text-xs text-text-secondary block">{t('NET_REFUND')}</span>
               <span className="text-xl font-extrabold text-success-text tabular-nums">{formattedNet}</span>
             </div>

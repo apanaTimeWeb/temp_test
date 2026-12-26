@@ -86,7 +86,11 @@ export interface UpdateAssetPayload {
   name?: string;
   category?: AdminAssetCategory;
   locationWithinBranch?: string;
+  purchaseCostMinor?: string;
   currentBookValueMinor?: string;
+  vendorName?: string;
+  vendorContact?: string;
+  warrantyExpiryDate?: string;
   status?: AdminAssetStatus;
   lastServiceDate?: string;
   nextScheduledServiceDate?: string;

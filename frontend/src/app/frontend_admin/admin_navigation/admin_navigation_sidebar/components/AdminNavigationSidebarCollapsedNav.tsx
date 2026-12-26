@@ -63,7 +63,7 @@ export function AdminNavigationSidebarCollapsedNav({
             title={accessibleLabel}
             aria-label={accessibleLabel}
             onClick={mobileOpen ? onMobileClose : undefined}
-            className={`admin-sidebar-link admin-sidebar-collapsed-link relative min-h-11 min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 ${
+            className={`admin-sidebar-link admin-sidebar-collapsed-link relative min-h-11 min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 ${
               active ? 'admin-sidebar-link-active' : ''
             }`}
           >
@@ -79,7 +79,7 @@ export function AdminNavigationSidebarCollapsedNav({
               />
             </span>
             {isGroupFullyLocked && (
-              <span className="absolute right-1 top-1 rounded-full bg-warning-bg p-0.5 text-warning-text" aria-hidden="true">
+              <span className="absolute end-1 top-1 rounded-full bg-warning-bg p-0.5 text-warning-text" aria-hidden="true">
                 <Lock size={10} strokeWidth={2.2} />
               </span>
             )}

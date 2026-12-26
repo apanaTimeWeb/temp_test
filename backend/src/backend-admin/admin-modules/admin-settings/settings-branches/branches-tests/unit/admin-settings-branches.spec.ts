@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Unit specification for admin-settings-branches covering 8 states, RAG PII, enum cast, audit/outbox, and PG error mapping.
 
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -61,12 +62,24 @@ describe('AdminSettingsBranches unit suite', () => {
   it('strips extended PII in RAG projection and preserves envelope', () => {
     const rag = mapAdminSettingsBranchesListToRag({
       success: true,
-      data: [{ id: 'b-1', name: 'Main', email: 'a@b.com', phone: '9999', address: '42 Main', managerName: 'Riya', wifiPassword: 'secret' }],
+      data: [{ id: 'b-1', branchId: 'br-1', libraryId: 'lib-1', name: 'Main', email: 'a@b.com', phone: '9999', address: '42 Main', managerName: 'Riya', wifiPassword: 'secret', nested: { branch_id: 'br-2', manager_name: 'Hidden', ok: true } }],
     }) as { format: string; data: Array<{ source: string; metadata: Record<string, unknown> }> };
     assert.equal(rag.format, 'rag');
     assert.equal(rag.data[0].source, 'admin-settings-branches');
-    for (const k of ['email', 'phone', 'address', 'managerName', 'wifiPassword']) {
+    for (const k of ['branchId', 'libraryId', 'email', 'phone', 'address', 'managerName', 'wifiPassword']) {
       assert.equal(k in rag.data[0].metadata, false);
+    }
+    const nested = rag.data[0].metadata.nested as Record<string, unknown>;
+    assert.equal('branch_id' in nested, false);
+    assert.equal('manager_name' in nested, false);
+    assert.equal(nested.ok, true);
+  });
+
+  it('keeps EN and HI error/message catalogs in 1:1 parity', () => {
+    for (const kind of ['errors', 'messages'] as const) {
+      const en = JSON.parse(readFileSync(`src/backend-admin/admin-modules/admin-settings/settings-branches/branches-locales/en/admin-settings-branches-${kind}.json`, 'utf8')) as Record<string, string>;
+      const hi = JSON.parse(readFileSync(`src/backend-admin/admin-modules/admin-settings/settings-branches/branches-locales/hi/admin-settings-branches-${kind}.json`, 'utf8')) as Record<string, string>;
+      assert.deepEqual(Object.keys(en).sort(), Object.keys(hi).sort());
     }
   });
 

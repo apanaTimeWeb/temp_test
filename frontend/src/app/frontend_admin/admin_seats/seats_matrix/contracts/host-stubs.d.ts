@@ -68,15 +68,16 @@ declare module '@/lib/errorMonitoring' {
   export function reportAdminError(error: unknown, context: AdminErrorMonitoringContext): void;
 }
 
-declare module '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider' {
+declare module '@/app/frontend_admin/lib/adminBranchContext' {
+  import type { Context } from 'react';
   export interface AdminBranchItem {
     id: string;
+    libraryId?: string;
     name: string;
     code: string;
     city?: string;
-    libraryId?: string;
     status: 'Active' | 'Suspended';
-    isMain: boolean;
+    isMain?: boolean;
   }
   export interface AdminBranchContextValue {
     branches: readonly AdminBranchItem[];
@@ -84,8 +85,34 @@ declare module '@/app/frontend_admin/admin_navigation/navigation_shell/component
     selectedBranch: AdminBranchItem | null;
     setSelectedBranchId: (id: string) => void;
     isAllBranches: boolean;
+    branchesError?: string | null;
+    hasResolvedBranches?: boolean;
+    refreshBranches?: () => Promise<void>;
   }
+  export const AdminBranchContext: Context<AdminBranchContextValue>;
   export function useAdminBranch(): AdminBranchContextValue;
+}
+
+declare module '@/lib/toast' {
+  export interface ToastOptions {
+    id?: string | number;
+    duration?: number;
+    description?: string;
+  }
+  export const toast: {
+    (message: string, options?: ToastOptions): string | number;
+    success: (message: string, options?: ToastOptions) => string | number;
+    error: (message: string, options?: ToastOptions) => string | number;
+    info: (message: string, options?: ToastOptions) => string | number;
+    warning: (message: string, options?: ToastOptions) => string | number;
+    loading: (message: string, options?: ToastOptions) => string | number;
+    message: (message: string, options?: ToastOptions) => string | number;
+    dismiss: (toastId?: string | number) => string | number;
+  };
+  export function showSuccessToast(message: string, options?: ToastOptions): string | number;
+  export function showErrorToast(message: string, options?: ToastOptions): string | number;
+  export function showInfoToast(message: string, options?: ToastOptions): string | number;
+  export function showWarningToast(message: string, options?: ToastOptions): string | number;
 }
 
 declare module '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState' {

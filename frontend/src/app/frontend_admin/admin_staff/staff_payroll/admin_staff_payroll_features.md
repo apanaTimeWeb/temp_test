@@ -3,7 +3,7 @@ feature: "admin_staff_payroll"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "nestjs-backend-controllers"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 documentation_status: "current"
 verification_scope: "static-audit, vitest, repo-contracts-parity, isolated-standalone-tsc (runtime DEFERRED_TO_HOST_RUNTIME)"
 ---
@@ -50,7 +50,7 @@ Frontend API endpoints (`ADMIN_STAFF_PAYROLL_API`, via `@/lib/api` `apiFetch` + 
 ## 5. Error Boundary, Loading, Error & Not-Found
 - `AdminStaffPayrollMain.tsx` wraps `AdminStaffPayrollPage` inside `AdminErrorBoundary`.
 - `loading.tsx` renders a structural KPI + row skeleton preserving `ADMIN_NAVIGATION.LOADING_PAGE`.
-- `error.tsx` invokes `reportAdminError` and uses valid Tailwind v3 tokens (`border-danger`, `focus-visible:ring-border-focus`).
+- `error.tsx` invokes `reportAdminError` and uses valid Tailwind v3 tokens (`border-danger`, `focus-visible:ring-focus-ring`).
 - `not-found.tsx` links to module-owned `ADMIN_STAFF_PAYROLL_ROUTES.INDEX`.
 
 ## 6. Security, Exports, i18n & Known Caveats
@@ -70,4 +70,9 @@ Frontend API endpoints (`ADMIN_STAFF_PAYROLL_API`, via `@/lib/api` `apiFetch` + 
 - Replaced hardcoded HTTP status literals `200..500` in `constants/admin_staff_payroll.constants.ts` with `StatusCodes` (`http-status-codes`) and extracted `ADMIN_STAFF_PAYROLL_DEFAULT_CURRENCY` (reused in `formatAdminStaffPayrollCurrency.ts`).
 - Added `toPayrollApiError()` and `toLocalCalendarIsoMonth()` in `utils/resolveAdminStaffPayrollErrorMessage.ts`; replaced both raw `new Error(res.message)` throws in `useAdminStaffPayrollData.ts`, upgraded `singleKeyRef` to fingerprinted `{ sig, key }` slot, and replaced UTC month slice in `useAdminStaffPayroll.ts`.
 - Replaced arbitrary Tailwind sizes in `AdminStaffPayrollTable.tsx` (`min-w-[190px]` → `min-w-48`, `max-w-[120px]` → `max-w-32`, `max-w-[130px]` → `max-w-36`) and `error.tsx` (`min-h-[300px]` → `min-h-72`).
-- Open `⚠️` notes: `not-found.tsx` keeps `min-h-[60vh]` viewport height utility; `<Toaster />` inside `AdminStaffPayrollPage.tsx` and raw `sonner` imports await shared `frontend/src/lib/toast.ts`; Vitest emits `ADMIN_SHELL` missing-message warnings in test provider; Devanagari retained in `locales/admin_staff_payroll_hi.json`; host runtime/CI gates (ports 3000/4000, Redis/BullMQ, E2E tokens, SAST/SCA/`gitleaks`/`eslint`) remain pending.
+## 9. Unit 36 Audit Fixes (2026-12-26)
+- Hardened `resolveAdminStaffPayrollErrorMessage.ts` with `GATEWAY_TIMEOUT` (`504`), `>= 500` guard, `navigator.onLine === false` offline guard, `RAW_BACKEND_CODE_PATTERN`, and extended PG/ORM keywords; routed raw error reads in `AdminStaffPayrollCreateModal.tsx` and `AdminStaffPayrollSalarySlipModal.tsx` through the sanitizer.
+- Converted all physical RTL classes to logical (`text-start`, `text-end`, `me-1`, `start-3`, `ps-8`, `pe-3`, `border-s`, `ps-4`, `ms-auto`) across `AdminStaffPayrollDisburseConfirmModal.tsx`, `AdminStaffPayrollKpiOverview.tsx`, `AdminStaffPayrollSalarySlipModal.tsx`, and `AdminStaffPayrollTable.tsx` (`0` RTL hits).
+- Standardized focus ring utility to `focus-visible:ring-focus-ring` / `focus:ring-focus-ring` across 7 files (matching `frontend/tailwind.config.js`).
+- Added `@/lib/auth`, `@/lib/toast`, and `@/app/frontend_admin/lib/adminBranchContext` to `contracts/host-stubs.d.ts` (`sonner=0` verified; Excel export now outputs genuine UTF-8 BOM CSV without inline hex CSS).
+- Open notes: `AdminStaffPayrollCreateModal.tsx` uses controlled `useState` instead of RHF+Zod (`26`); `FE` file count is `37` (`26` executable source files).

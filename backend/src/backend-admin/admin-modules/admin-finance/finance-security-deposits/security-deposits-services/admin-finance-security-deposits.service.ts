@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -40,6 +40,8 @@ import type { AdminFinanceDepositActorContext } from '@/backend-admin/admin-modu
 
 @Injectable()
 export class AdminFinanceSecurityDepositsService {
+  private readonly logger = new Logger(AdminFinanceSecurityDepositsService.name);
+
   constructor(
     @Optional()
     @InjectDataSource()
@@ -94,6 +96,8 @@ export class AdminFinanceSecurityDepositsService {
     if (code === '22P02' || code === '23503' || code === '23514') {
       throw new AdminFinanceDepositsValidationException('Invalid security deposit data reference or constraint');
     }
+    const errName = err instanceof Error ? err.name : typeof err;
+    this.logger.error(`SECURITY_DEPOSITS_DB_ERROR name=${errName} pgCode=${code || 'none'}`);
     throw new AdminFinanceDepositsTransactionFailedException();
   }
 
@@ -202,11 +206,7 @@ export class AdminFinanceSecurityDepositsService {
         if (!overrideReason && (await this.repository.findActiveHeldDeposit(manager, validLibraryId, branchId, memberId))) {
           throw new AdminFinanceDepositsConflictException('An active held security deposit already exists for this member in this branch');
         }
-        const actorRows = (await manager.query(
-          `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), ''), 'Administrator') AS display_name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
-          [actorId],
-        )) as Array<{ display_name?: string }>;
-        const collectedByName = String(actorRows[0]?.display_name ?? '').trim() || 'Administrator';
+        const collectedByName = await this.repository.findActorDisplayName(manager, actorId);
         const created = await this.repository.createDeposit(manager, {
           libraryId: validLibraryId,
           branchId,

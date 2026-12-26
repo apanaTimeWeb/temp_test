@@ -52,8 +52,10 @@ export function AdminSeatsMatrixSeatDetailModal({
   const [assignLocker, setAssignLocker] = useState('');
   const [assignExpiry, setAssignExpiry] = useState(() => format(addDays(new Date(), 30), 'yyyy-MM-dd'));
 
+  const selectedSeatStatus = selectedSeat?.status;
+  const selectedSeatKey = selectedSeat?.uuid ?? selectedSeat?.id;
   useEffect(() => {
-    if (selectedSeat && selectedSeat.status === 'free') {
+    if (selectedSeatKey && selectedSeatStatus === 'free') {
       setAssignStudent('');
       setAssignSmartId('');
       setAssignPhone('');
@@ -62,7 +64,7 @@ export function AdminSeatsMatrixSeatDetailModal({
       setAssignLocker('');
       setAssignExpiry(format(addDays(new Date(), 30), 'yyyy-MM-dd'));
     }
-  }, [selectedSeat?.uuid, selectedSeat?.id, selectedSeat?.status]);
+  }, [selectedSeatKey, selectedSeatStatus]);
 
   useEffect(() => {
     if (!selectedSeat || selectedSeat.status !== 'free') return;
@@ -121,7 +123,7 @@ export function AdminSeatsMatrixSeatDetailModal({
               data-testid="admin_seat_matrix-detail-close"
               onClick={onClose}
               aria-label="Close"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             >
               <X size={16} aria-hidden="true" />
             </button>
@@ -247,15 +249,15 @@ export function AdminSeatsMatrixSeatDetailModal({
                 type="button"
                 disabled={isMutating}
                 onClick={() => onToggleMaintenance('maintenance')}
-                className="min-h-11 rounded-xl border border-warning bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity disabled:opacity-50"
+                className="min-h-11 rounded-xl border border-warning bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity disabled:opacity-50"
               >
                 Mark Maintenance
               </button>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={onClose} className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+                <button type="button" onClick={onClose} className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
                   Cancel
                 </button>
-                <button type="submit" disabled={isMutating} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors disabled:opacity-50">
+                <button type="submit" disabled={isMutating} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-50">
                   <CheckCircle2 size={15} aria-hidden="true" />
                   <span>Allocate Seat</span>
                 </button>

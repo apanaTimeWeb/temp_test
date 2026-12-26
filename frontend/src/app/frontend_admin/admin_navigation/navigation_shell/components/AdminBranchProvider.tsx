@@ -105,9 +105,9 @@ export function AdminBranchProvider({
         const initial = resolveInitialBranch(mapped);
         setSelectedBranchIdState((prev) => (prev === initial ? prev : initial));
       }
-    } catch (err) {
+    } catch {
       if (!mountedRef.current) return;
-      setBranchesError(err instanceof Error ? err.message : 'Failed to load branches');
+      setBranchesError('Failed to load branches');
     } finally {
       if (mountedRef.current) setHasResolvedBranches(true);
     }

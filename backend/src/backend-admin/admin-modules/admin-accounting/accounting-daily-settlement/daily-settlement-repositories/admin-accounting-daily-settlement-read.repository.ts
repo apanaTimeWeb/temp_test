@@ -3,10 +3,6 @@
 
 import { Injectable } from '@nestjs/common';
 
-import {
-  ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_CURRENCY,
-  ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_TIMEZONE,
-} from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-constants/admin-accounting-daily-settlement.constants.js';
 import { queryServerCashbookSummary } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-cashbook.helper.js';
 import { queryDailySettlementKpis } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-kpi.helper.js';
 import {
@@ -60,6 +56,15 @@ export class AdminAccountingDailySettlementReadRepository {
       [branchId, libraryId],
     )) as Array<{ ok?: number }>;
     return rows.length > 0;
+  }
+
+  /** [Scope: MASTER_GLOBAL] Resolves display name for a verified actor UUID without leaking raw SQL into services (Rule 7). */
+  async findActorDisplayName(manager: EntityManager, actorId: string): Promise<string | null> {
+    const rows = (await manager.query(
+      `SELECT NULLIF(TRIM(display_name), '') AS name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [actorId],
+    )) as Array<{ name?: string | null }>;
+    return rows[0]?.name ?? null;
   }
 
   /** [Scope: TENANT_DB] Lists daily settlements with pagination, filters, and escaped LIKE search. */

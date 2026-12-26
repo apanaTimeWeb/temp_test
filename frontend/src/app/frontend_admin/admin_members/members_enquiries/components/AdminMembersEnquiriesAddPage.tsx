@@ -136,7 +136,7 @@ export function AdminEnquiriesAddPage() {
           <div className="flex-1 overflow-y-auto p-4 sm:p-6">
             <form id="add-enquiry-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
               <div className="grid min-w-0 gap-1">
-                <label htmlFor="enq-name" className="text-sm font-medium text-text-primary after:ml-0.5 after:text-danger-text after:content-['*']">
+                <label htmlFor="enq-name" className="text-sm font-medium text-text-primary after:ms-0.5 after:text-danger-text after:content-['*']">
                   {t('FULL_NAME')}
                 </label>
                 <input
@@ -155,7 +155,7 @@ export function AdminEnquiriesAddPage() {
               </div>
 
               <div className="grid min-w-0 gap-1">
-                <label htmlFor="enq-phone" className="text-sm font-medium text-text-primary after:ml-0.5 after:text-danger-text after:content-['*']">
+                <label htmlFor="enq-phone" className="text-sm font-medium text-text-primary after:ms-0.5 after:text-danger-text after:content-['*']">
                   {t('MOBILE_NUMBER')}
                 </label>
                 <div className="flex min-w-0 items-center gap-2">

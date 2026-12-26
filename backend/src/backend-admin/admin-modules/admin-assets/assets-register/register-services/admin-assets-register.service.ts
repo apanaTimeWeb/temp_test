@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
@@ -39,6 +39,7 @@ import type {
 /** Thin read service + command facade for admin-assets-register. */
 @Injectable()
 export class AdminAssetsRegisterService {
+  private readonly logger = new Logger(AdminAssetsRegisterService.name);
   private readonly commandService: AdminAssetsRegisterCommandService;
   private readonly guards: AssetServiceGuards;
 
@@ -78,6 +79,8 @@ export class AdminAssetsRegisterService {
     if (code === '22P02' || code === '22001' || code === '22003' || code === '23503') {
       throw new AdminAssetsRegisterValidationException('Invalid input value or reference');
     }
+    const errName = err instanceof Error ? err.name : 'UnknownError';
+    this.logger.error(`ASSETS_REGISTER_DB_ERROR name=${errName} pgCode=${code ?? 'none'}`);
     throw new AdminAssetsRegisterTransactionFailedException();
   }
 

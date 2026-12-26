@@ -4,7 +4,7 @@ owner_role: "admin"
 domain: "admin-settings"
 module_version: "1.3.0"
 api_contract_source: "settings-branches-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "VERIFIED_MODULE_SCOPE"
 portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
@@ -13,7 +13,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 # Admin settings-branches Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 2 HTTP route(s), 1 service file(s), 2 repository file(s), 1 entity file(s) under `admin-settings/settings-branches`.
+- **In-Scope**: 2 HTTP route(s), 1 service file(s), 2 repository file(s), 1 entity file(s), `BE_SRC=15` under `admin-settings/settings-branches`.
 - **Non-Scope / Delegated**: JWT verification (`JwtAuthGuard`), role gating (`RolesGuard`), durable idempotency interceptor (`AdminCoreIdempotencyInterceptor`), and response envelope are `admin-core` / host concerns. Sibling sub-modules are never imported (Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -54,7 +54,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - **GET `/api/v1/admin/settings/branches`**: Guards -> `admin-settings-branches-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
+- Controller guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:settings-branches')`); roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
 - Tenant scope: verified `libraryId` (and `branchId` via `resolveAuthorizedBranchId`); client headers never override verified identity authority.
 
 ## 8. Data and State Architecture
@@ -80,7 +80,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 14. Error & Exception Registry
 - Typed module exceptions emit `errorCode`, `messageKey`, and applicable `validationErrors`.
-- EN/HI Roman Hinglish locales: `1` error keys, `1` message keys (zero Devanagari, parity verified).
+- EN/HI locales: `1` error key, `1` message key (1:1 parity verified; Devanagari script in HI JSON).
 
 ## 15. Security, PII & Audit Logging Requirements
 - PII fields stripped in `?format=rag` mappers (Rule 117) while preserving the `ApiSuccess` envelope.
@@ -104,6 +104,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Added `, b.id ASC` deterministic tie-breaker, `x-library-id` `required: false`, `@ApiResponse(HttpStatus.*)` on `PUT /:branchId`, `@IsIn(['json','rag'])`, envelope-preserving `GET /?format=rag`, extended RAG PII redaction (`address`, `managerName`, `manager`, `wifiPassword`), EN/HI Roman Hinglish locales (`6` err / `2` msg keys), and `contracts/required-core-contracts.json` (`7/7`).
 - Host follow-ups (`⚠️`): durable PG `idempotency_keys`, global filter `validationErrors`/`messageKey` forwarding, BullMQ relay worker, CI scanners. (`ADMIN.SETTINGS_BRANCHES.UPDATED` verified registered in `src/core/event-registry.constants.ts:177`.)
 - **Unit 26 Fixes (v1.3.0)**: Added `ParseUUIDPipe` on `PUT :branchId`, extracted `ADMIN_SETTINGS_BRANCHES_EVENT_SCHEMA_VERSION` constant and bound `$6::int` in `writeOutboxEvent`.
+- **Unit 28 Fixes (2026-12-26)**: Moved inline `FOR UPDATE` snapshot SQL from `service.ts` to `readRepository.findSettingsForUpdate`; added PII-free NestJS `Logger` `SETTINGS_BRANCHES_DB_ERROR` in `mapPgError`; added `branchid`/`branch_id` to RAG mapper `PII_KEYS_LOWER`; added nested RAG PII & EN/HI catalog parity tests; synced `CoreFeatureEntitlementGuard` & Devanagari HI docs.
 
 ## 19. Rule Compliance Checklist Summary
 - Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.

@@ -2,6 +2,10 @@
 // RESPONSIBILITY: Owner-local modal to create a monthly staff payroll record via POST /api/v1/admin/staff_payroll.
 
 import { createAdminStaffPayroll } from '@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.api';
+import {
+  resolveAdminStaffPayrollErrorMessage,
+  toPayrollApiError,
+} from '@/app/frontend_admin/admin_staff/staff_payroll/utils/resolveAdminStaffPayrollErrorMessage';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
@@ -76,14 +80,14 @@ export function AdminStaffPayrollCreateModal({ isOpen, onClose, onSuccess }: { i
         advanceSalaryDeductionMinor: advMinor,
         currency: currency.trim().toUpperCase() || 'INR',
       }, keyRef.current);
-      if (!res.success) { setError(res.message?.trim() || 'Failed to create payroll.'); return; }
+      if (!res.success) { setError(resolveAdminStaffPayrollErrorMessage(toPayrollApiError(res, 'Failed to create payroll.'))); return; }
       keyRef.current = null;
       setStaffId(''); setBaseSalary(''); setAllowances('0'); setDeductions('0'); setAdvance('0');
       toast.success('Payroll record created.', { id: 'admin-staff-payroll-create' });
       onSuccess();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create payroll.');
+      setError(resolveAdminStaffPayrollErrorMessage(err));
     } finally {
       setIsPending(false);
     }

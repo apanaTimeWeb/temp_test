@@ -56,6 +56,30 @@ describe('Unit 4 — members_enquiries enhancements & regressions', () => {
         tEn,
       ),
     ).toBe('Follow-up date must be valid.');
+    expect(
+      resolveAdminMembersEnquiriesErrorMessage(
+        new ApiResponseError('upstream timeout', { statusCode: 504 }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_ENQUIRIES.ERRORS_TIMEOUT);
+    expect(
+      resolveAdminMembersEnquiriesErrorMessage(
+        new ApiResponseError('socket hang up', { errorCode: 'NETWORK_ERROR' }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_ENQUIRIES.ERRORS_NETWORK);
+    expect(
+      resolveAdminMembersEnquiriesErrorMessage(
+        new ApiResponseError('relation "admin_enquiries" does not exist', { statusCode: 400 }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_ENQUIRIES.LOAD_FAILED);
+    expect(
+      resolveAdminMembersEnquiriesErrorMessage(
+        new ApiResponseError('QueryFailedError: violates constraint', { statusCode: 409 }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_ENQUIRIES.LOAD_FAILED);
   });
 
   it('isolates query keys by userId and role while preserving backward-compatible base shape', () => {

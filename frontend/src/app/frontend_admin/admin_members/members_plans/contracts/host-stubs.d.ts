@@ -75,7 +75,7 @@ declare module '@/app/frontend_admin/admin_navigation/navigation_shell/constants
   };
 }
 
-declare module '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider' {
+declare module '@/app/frontend_admin/lib/adminBranchContext' {
   export interface AdminBranchItem {
     id: string;
     name: string;
@@ -93,6 +93,20 @@ declare module '@/app/frontend_admin/admin_navigation/navigation_shell/component
     isAllBranches: boolean;
   }
   export function useAdminBranch(): AdminBranchContextValue;
+}
+
+declare module '@/lib/toast' {
+  export interface ToastOptions {
+    id?: string;
+    description?: string;
+    duration?: number;
+  }
+  export const toast: {
+    success(message: string, options?: ToastOptions): void;
+    error(message: string, options?: ToastOptions): void;
+    info(message: string, options?: ToastOptions): void;
+    warning(message: string, options?: ToastOptions): void;
+  };
 }
 
 declare module '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState' {

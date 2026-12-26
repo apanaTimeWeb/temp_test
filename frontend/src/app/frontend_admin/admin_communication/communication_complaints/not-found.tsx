@@ -13,7 +13,7 @@ export default async function NotFound() {
       <p className="text-sm text-text-secondary">{t('ROUTE_ERROR_DESCRIPTION')}</p>
       <Link
         href={ADMIN_COMMUNICATION_COMPLAINTS_ROUTES.ROOT}
-        className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+        className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
       >
         {t('SUBMODULE_COMMUNICATION_COMPLAINTS')}
       </Link>

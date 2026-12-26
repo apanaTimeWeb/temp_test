@@ -85,7 +85,7 @@ export function AdminShiftsGapKpiGrid({
           >
             <svg
               aria-hidden="true"
-              className="pointer-events-none absolute right-0 bottom-0 h-16 w-36 opacity-20 overflow-visible motion-safe:transition-opacity group-hover:opacity-40"
+              className="pointer-events-none absolute end-0 bottom-0 h-16 w-36 opacity-20 overflow-visible motion-safe:transition-opacity group-hover:opacity-40"
               viewBox="0 0 150 40"
               fill="none"
             >

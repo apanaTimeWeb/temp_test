@@ -1,27 +1,28 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { Loader2, Plus } from 'lucide-react';
-import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 import { z } from 'zod';
 
 import { createAdminExpenseCategory } from '@/app/frontend_admin/admin_accounting/accounts_expenses/api/admin_accounts_expenses.api';
+import {
+  adminAccountsExpensesQueryKeys,
+  type QueryTenantScope,
+} from '@/app/frontend_admin/admin_accounting/accounts_expenses/api/admin_accounts_expenses.query_keys';
+import { resolveAdminAccountsExpensesErrorMessage } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/resolveAdminAccountsExpensesErrorMessage';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { createIdempotencyKey } from '@/lib/api';
+import { toast } from '@/lib/toast';
 
-const CategoryFormSchema = z.object({
-  name: z.string().trim().min(2, 'Enter at least 2 characters').max(80, 'Max 80 characters'),
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a valid 6-digit color code'),
-});
-
-type CategoryFormValues = z.infer<typeof CategoryFormSchema>;
+type CategoryFormValues = { name: string; color: string };
 
 const COLOR_SWATCHES = [
   { label: 'Indigo', value: '#6366f1', swatchClass: 'bg-info' },
@@ -33,18 +34,29 @@ const COLOR_SWATCHES = [
 
 interface AdminAccountsExpensesCategoryModalProps {
   defaultCurrency?: string;
+  scope?: QueryTenantScope;
   onCreated?: (category: { id: string; libraryId: string; name: string; color: string }) => void;
 }
 
 export function AdminAccountsExpensesCategoryModal({
   defaultCurrency = 'INR',
+  scope,
   onCreated,
 }: AdminAccountsExpensesCategoryModalProps) {
+  const t = useTranslations('ADMIN_ACCOUNTING.EXPENSES');
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
   const idempotencyKeyRef = useRef<string | null>(null);
+  const schema = useMemo(
+    () =>
+      z.object({
+        name: z.string().trim().min(2, t('CATEGORY_MODAL_NAME_MIN')).max(80, t('CATEGORY_MODAL_NAME_MAX')),
+        color: z.string().regex(/^#[0-9a-fA-F]{6}$/, t('CATEGORY_MODAL_COLOR_INVALID')),
+      }),
+    [t],
+  );
   const form = useForm<CategoryFormValues>({
-    resolver: zodResolver(CategoryFormSchema),
+    resolver: zodResolver(schema),
     defaultValues: { name: '', color: '#6366f1' },
   });
   const selectedColor = form.watch('color');
@@ -58,15 +70,22 @@ export function AdminAccountsExpensesCategoryModal({
         key,
       );
       idempotencyKeyRef.current = null;
-      await queryClient.invalidateQueries({ queryKey: ['admin', 'accounting', 'expenses'] });
-      toast.success(`Category "${created.name}" created`, { id: 'expense-category-created' });
+      await queryClient.invalidateQueries({
+        queryKey: scope ? adminAccountsExpensesQueryKeys.all(scope) : ['admin', 'accounting', 'expenses'],
+      });
+      toast.success(t('CATEGORY_MODAL_CREATED', { name: created.name }), { id: 'expense-category-created' });
       onCreated?.(created);
       form.reset({ name: '', color: '#6366f1' });
       setOpen(false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to create category', {
-        id: 'expense-category-create-error',
-      });
+      toast.error(
+        resolveAdminAccountsExpensesErrorMessage(err, {
+          network: t('ERROR_NETWORK'),
+          timeout: t('ERROR_TIMEOUT'),
+          generic: t('CATEGORY_MODAL_CREATE_FAILED'),
+        }),
+        { id: 'expense-category-create-error' },
+      );
     }
   });
 
@@ -76,27 +95,27 @@ export function AdminAccountsExpensesCategoryModal({
         type="button"
         data-testid="admin_accounts_expenses-add-category-trigger"
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-8 items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs font-medium text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
       >
         <Plus size={14} strokeWidth={2} aria-hidden="true" />
-        New Category
+        {t('CATEGORY_MODAL_TRIGGER')}
       </button>
       <Dialog open={open} onOpenChange={(next) => { setOpen(next); if (!next) idempotencyKeyRef.current = null; }}>
         <DialogContent className="space-y-4">
-          <DialogTitle>Add Expense Category</DialogTitle>
-          <DialogDescription>Create a custom category for organizing operating expenses.</DialogDescription>
+          <DialogTitle>{t('CATEGORY_MODAL_TITLE')}</DialogTitle>
+          <DialogDescription>{t('CATEGORY_MODAL_DESC')}</DialogDescription>
           <form onSubmit={onSubmit} className="space-y-4" noValidate>
             <div>
               <label htmlFor="new-expense-category-name" className="block text-sm font-medium text-text-secondary">
-                Category Name
+                {t('CATEGORY_MODAL_NAME')}
               </label>
               <input
                 id="new-expense-category-name"
                 maxLength={80}
-                placeholder="e.g. Generator Diesel"
+                placeholder={t('CATEGORY_MODAL_NAME_PLACEHOLDER')}
                 aria-invalid={Boolean(form.formState.errors.name)}
                 aria-describedby={form.formState.errors.name ? 'new-expense-category-name-error' : undefined}
-                className="mt-1 min-h-11 w-full rounded-md border border-border-input bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="mt-1 min-h-11 w-full rounded-md border border-border-input bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 {...form.register('name')}
               />
               {form.formState.errors.name && (
@@ -106,7 +125,7 @@ export function AdminAccountsExpensesCategoryModal({
               )}
             </div>
             <div>
-              <span className="block text-sm font-medium text-text-secondary">Tag Color</span>
+              <span className="block text-sm font-medium text-text-secondary">{t('CATEGORY_MODAL_COLOR')}</span>
               <div className="mt-2 flex flex-wrap gap-2">
                 {COLOR_SWATCHES.map((sw) => (
                   <button
@@ -124,17 +143,17 @@ export function AdminAccountsExpensesCategoryModal({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-primary-text hover:bg-surface-hover"
+                className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
-                Cancel
+                {t('CANCEL')}
               </button>
               <button
                 type="submit"
                 disabled={form.formState.isSubmitting}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-60"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60"
               >
                 {form.formState.isSubmitting && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
-                Save Category
+                {t('CATEGORY_MODAL_SAVE')}
               </button>
             </DialogFooter>
           </form>

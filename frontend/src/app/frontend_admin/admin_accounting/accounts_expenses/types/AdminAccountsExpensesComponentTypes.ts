@@ -23,6 +23,7 @@ export interface AdminAccountingDeleteConfirmationDialogProps {
   description: string;
   confirmLabel: string;
   cancelLabel: string;
+  isSubmitting?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }

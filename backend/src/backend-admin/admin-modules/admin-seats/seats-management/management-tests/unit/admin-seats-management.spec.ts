@@ -2,6 +2,8 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
 import { ADMINSEATSMANAGEMENT_8_STATES } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-tests/fixtures/admin-seats-management-8states.fixture.js';
 import { createAdminSeatsManagementHarness } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-tests/harness/admin-seats-management.harness.js';
@@ -79,13 +81,22 @@ describe('AdminSeatsManagement unit suite', () => {
   it('strips PII including assignedTo in RAG projection and preserves envelope', () => {
     const rag = mapAdminSeatsManagementListToRag({
       success: true,
-      data: [{ id: 's-1', seatCode: 'A-01', assignedTo: 'Aarav', phone: '9999999999', address: 'Hidden', dob: '2000-01-01', documents: [] }],
+      data: [{
+        id: 's-1', seatCode: 'A-01', assignedTo: 'Aarav', assigned_to: 'Aarav',
+        libraryId: LIB_ID, branch_id: BRANCH_ID, branchName: 'Central', tenant_id: LIB_ID,
+        phone: '9999999999', address: 'Hidden', dob: '2000-01-01', documents: [],
+        meta: { student_name: 'Aarav', branch_name: 'Central', floor: '1' },
+      }],
     }) as { format: string; data: Array<{ source: string; metadata: Record<string, unknown> }> };
     assert.equal(rag.format, 'rag');
     assert.equal(rag.data[0].source, 'admin-seats-management');
-    for (const k of ['assignedTo', 'phone', 'address', 'dob', 'documents']) {
+    for (const k of ['assignedTo', 'assigned_to', 'libraryId', 'branch_id', 'branchName', 'tenant_id', 'phone', 'address', 'dob', 'documents']) {
       assert.equal(k in rag.data[0].metadata, false);
     }
+    const nestedMeta = rag.data[0].metadata.meta as Record<string, unknown>;
+    assert.equal('student_name' in nestedMeta, false);
+    assert.equal('branch_name' in nestedMeta, false);
+    assert.equal(nestedMeta.floor, '1');
     assert.equal(formatSeatDateOnly(new Date(2026, 11, 20, 0, 0, 0, 0)), '2026-12-20');
     assert.equal(isValidSeatCalendarDate('2026-02-29'), false);
     assert.equal(isValidSeatCalendarDate('2024-02-29'), true);
@@ -201,5 +212,18 @@ describe('AdminSeatsManagement unit suite', () => {
 
     const badNumSvc = makeService({ query: async () => { throw { code: '22003' }; } } as unknown as EntityManager);
     await assert.rejects(() => badNumSvc.listSeats(LIB_ID), AdminSeatsManagementValidationException);
+  });
+
+  it('keeps EN and HI message/error catalogs in 1:1 parity', () => {
+    const base = path.resolve(process.cwd(), 'src/backend-admin/admin-modules/admin-seats/seats-management/management-locales');
+    const enMsg = JSON.parse(readFileSync(path.join(base, 'en/admin-seats-management-messages.json'), 'utf8')) as { ADMIN: Record<string, string> };
+    const hiMsg = JSON.parse(readFileSync(path.join(base, 'hi/admin-seats-management-messages.json'), 'utf8')) as { ADMIN: Record<string, string> };
+    const enErr = JSON.parse(readFileSync(path.join(base, 'en/admin-seats-management-errors.json'), 'utf8')) as { errors: Record<string, Record<string, string>> };
+    const hiErr = JSON.parse(readFileSync(path.join(base, 'hi/admin-seats-management-errors.json'), 'utf8')) as { errors: Record<string, Record<string, string>> };
+    assert.deepEqual(Object.keys(hiMsg.ADMIN).sort(), Object.keys(enMsg.ADMIN).sort());
+    assert.deepEqual(Object.keys(hiErr.errors).sort(), Object.keys(enErr.errors).sort());
+    for (const ns of Object.keys(enErr.errors)) {
+      assert.deepEqual(Object.keys(hiErr.errors[ns]).sort(), Object.keys(enErr.errors[ns]).sort());
+    }
   });
 });

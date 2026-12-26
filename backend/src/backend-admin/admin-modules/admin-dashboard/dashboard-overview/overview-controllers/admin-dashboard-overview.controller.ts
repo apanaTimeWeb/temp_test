@@ -67,6 +67,7 @@ export class AdminDashboardOverviewQueryController {
       query.range,
       query.startDate,
       query.endDate,
+      tenantContext?.actorId,
     );
     if (query.format === 'rag') {
       return { ...res, format: 'rag', data: mapAdminDashboardOverviewListToRag([res.data]) };

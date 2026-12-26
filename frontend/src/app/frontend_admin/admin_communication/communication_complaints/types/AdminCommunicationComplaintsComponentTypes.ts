@@ -18,6 +18,7 @@ export type CStatus = AdminCommunicationComplaintStatus;
 
 export interface Complaint {
   id: string;
+  branchId?: string;
   title: string;
   student: string;
   description: string;

@@ -1,8 +1,8 @@
 # Admin members-enquiries Frozen API & Event Contract
 
-Base path: `/api/v1/admin/crm` • Guards: `AdminJwtAuthGuard, AdminRolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base path: `/api/v1/admin/crm` • Guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:members-enquiries')`) • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
-## Public HTTP Endpoints (7 routes)
+## Public HTTP Endpoints (9 routes)
 
 ### 1. `GET /api/v1/admin/crm`
 - **Handler**: `AdminMembersEnquiriesQueryController.listEnquiries` → `AdminMembersEnquiriesService.listEnquiries()`
@@ -49,8 +49,21 @@ Base path: `/api/v1/admin/crm` • Guards: `AdminJwtAuthGuard, AdminRolesGuard` 
 - **Behavior**: Verifies actor (`401`), locks parent enquiry `FOR UPDATE OF e` (`404`), validates calendar `followUpDate`, inserts `admin_enquiry_follow_ups`, auto-transitions `NEW -> FOLLOW_UP` in the same transaction with `audit_logs` + `outbox_events` (`MEMBER.ENQUIRY.STATUS_UPDATED`) without overriding `VISITED`/`CONVERTED`/`LOST`, and writes `audit_logs` + `outbox_events` (`MEMBER.ENQUIRY.FOLLOW_UP_ADDED`).
 - **Response**: `201 Created`, `ApiSuccess<AdminMembersEnquiryFollowUpDomain>` (`ADMIN.ENQUIRY_FOLLOWUP_ADDED`).
 
-## Emitted Domain Events (Rule 50 Outbox)
+### 8. `PATCH /api/v1/admin/crm/:id`
+- **Handler**: `AdminMembersEnquiriesCommandController.updateEnquiry` → `AdminMembersEnquiriesService.updateEnquiry()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional)
+- **Body**: `AdminMembersEnquiryUpdateDto` (`name`, `phone`, `preferredShift`, `source`, `handledBy`, `notes`, `enquiryDate`)
+- **Behavior**: Verifies actor (`401`), locks row `FOR UPDATE OF e` (`404`), writes `audit_logs` + `outbox_events` (`MEMBER.ENQUIRY.UPDATED`).
+
+### 9. `DELETE /api/v1/admin/crm/:id`
+- **Handler**: `AdminMembersEnquiriesCommandController.deleteEnquiry` → `AdminMembersEnquiriesService.deleteEnquiry()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional)
+- **Behavior**: Verifies actor (`401`), locks row `FOR UPDATE OF e` (`404`), soft-deletes via `deleted_at = clock_timestamp()`, writes `audit_logs` + `outbox_events` (`MEMBER.ENQUIRY.DELETED`).
+
+## Emitted Domain Events (Rule 50 Outbox, `event-registry.constants.ts:246-250`)
 - `MEMBER.ENQUIRY.CREATED`
+- `MEMBER.ENQUIRY.UPDATED`
+- `MEMBER.ENQUIRY.DELETED`
 - `MEMBER.ENQUIRY.STATUS_UPDATED`
 - `MEMBER.ENQUIRY.FOLLOW_UP_ADDED`
 

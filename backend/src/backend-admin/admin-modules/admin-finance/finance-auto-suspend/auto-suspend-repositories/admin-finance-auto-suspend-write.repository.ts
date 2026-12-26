@@ -98,7 +98,7 @@ export async function executeAutoSuspendUpdates(
   if (suspendedIds.length > 0) {
     await manager.query(
       `UPDATE public.manager_member_subscriptions
-          SET status = 'SUSPENDED'::public.manager_member_subscriptions_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+          SET status = 'SUSPENDED'::public.manager_member_subscriptions_status_enum, updated_at = CURRENT_TIMESTAMP
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = ANY($3::uuid[])
           AND status::text = 'ACTIVE' AND deleted_at IS NULL`,
       [libraryId, branchId, suspendedIds],
@@ -168,7 +168,7 @@ export async function restoreSuspendedMemberRow(
   const restored = rows[0] ?? null;
   if (restored) {
     await manager.query(
-      `UPDATE public.manager_member_subscriptions SET status = 'ACTIVE'::public.manager_member_subscriptions_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+      `UPDATE public.manager_member_subscriptions SET status = 'ACTIVE'::public.manager_member_subscriptions_status_enum, updated_at = CURRENT_TIMESTAMP
         WHERE library_id = $1::uuid AND member_id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND status::text = 'SUSPENDED' AND deleted_at IS NULL`,
       [libraryId, memberId, branchId ?? null],
     );

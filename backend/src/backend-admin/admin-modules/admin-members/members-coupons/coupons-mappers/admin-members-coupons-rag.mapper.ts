@@ -11,7 +11,7 @@ export interface AdminMembersCouponsRagDocument {
 
 const PII_KEYS = new Set([
   'email', 'phone', 'mobile', 'studentphone', 'studentemail', 'password', 'passwordhash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
-  'libraryid', 'tenantid', 'branchid',
+  'libraryid', 'library_id', 'tenantid', 'tenant_id', 'branchid', 'branch_id', 'branchname', 'branch_name',
 ]);
 
 function scrubRagValue(value: unknown): unknown {

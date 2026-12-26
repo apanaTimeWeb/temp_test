@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import {
   branchExistsForLibrary,
+  findExistingRuleByBranch,
   findMemberForRestoreLock,
   queryAutoSuspendRulesList,
   querySuspendedMembersList,
@@ -33,6 +34,20 @@ import type {
 export class AdminFinanceAutoSuspendRepository {
   branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
     return branchExistsForLibrary(manager, libraryId, branchId);
+  }
+
+  findRuleByBranch(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string,
+  ): Promise<{
+    enabled?: boolean;
+    overdue_grace_days?: number;
+    max_consecutive_absent_days?: number;
+    release_seat_on_suspend?: boolean;
+    send_whatsapp_warning?: boolean;
+  } | null> {
+    return findExistingRuleByBranch(manager, libraryId, branchId);
   }
 
   listByLibraryId(

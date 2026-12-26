@@ -99,7 +99,7 @@ export function AdminMembersEnquiriesHeaderKpis({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {kpis.map(({ label, value, icon: Icon, surfaceCls, iconBox, strokeColor, sub }) => (
           <div key={label} className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${surfaceCls}`}>
-            <svg aria-hidden="true" className="absolute bottom-0 right-0 w-36 h-20 opacity-20 group-hover:opacity-35 pointer-events-none" viewBox="0 0 150 45">
+            <svg aria-hidden="true" className="absolute bottom-0 end-0 w-36 h-20 opacity-20 group-hover:opacity-35 pointer-events-none" viewBox="0 0 150 45">
               <path d="M0,32 Q25,18 55,24 T95,14 T130,20 T150,8" fill="none" stroke={strokeColor} strokeWidth="3" strokeLinecap="round" />
             </svg>
             <div className="relative z-10 flex items-start justify-between gap-2">

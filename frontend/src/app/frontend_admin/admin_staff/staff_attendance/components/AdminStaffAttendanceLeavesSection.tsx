@@ -79,7 +79,7 @@ export function AdminStaffAttendanceLeavesSection({
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className="group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
+          className="group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
           aria-label={isActive && sortDirection === 'asc' ? tOr('SORT_DESC_ARIA', `${label}, sort descending`, { label }) : tOr('SORT_ASC_ARIA', `${label}, sort ascending`, { label })}
         >
           <span>{label}</span>
@@ -156,7 +156,7 @@ export function AdminStaffAttendanceLeavesSection({
                   type="button"
                   disabled={isBusy}
                   onClick={() => setConfirmTarget({ req, action: 'APPROVE' })}
-                  className="flex-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
+                  className="flex-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
                 >
                   {pendingLeaveId === req.id ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
                   {t('ACTION_APPROVE_LEAVE')}
@@ -165,7 +165,7 @@ export function AdminStaffAttendanceLeavesSection({
                   type="button"
                   disabled={isBusy}
                   onClick={() => setConfirmTarget({ req, action: 'REJECT' })}
-                  className="flex-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
+                  className="flex-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
                 >
                   {pendingLeaveId === req.id ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
                   {t('ACTION_REJECT_LEAVE')}
@@ -179,7 +179,7 @@ export function AdminStaffAttendanceLeavesSection({
       {/* Desktop Table */}
       <div className="hidden md:block overflow-hidden rounded-xl border border-border bg-card shadow-sm">
         <div className="w-full overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-start text-sm">
           <thead className="border-b border-border bg-surface text-xs font-semibold uppercase text-text-secondary">
             <tr>
               {renderSortableHeader('staffName', t('COL_STAFF'))}
@@ -188,7 +188,7 @@ export function AdminStaffAttendanceLeavesSection({
               {renderSortableHeader('daysCount', t('COL_DURATION'))}
               <th scope="col" className="px-4 py-3">{t('COL_REASON')}</th>
               {renderSortableHeader('status', t('COL_STATUS'))}
-              <th scope="col" className="px-4 py-3 text-right">{t('COL_ACTIONS')}</th>
+              <th scope="col" className="px-4 py-3 text-end">{t('COL_ACTIONS')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -216,14 +216,14 @@ export function AdminStaffAttendanceLeavesSection({
                     {leaveStatusLabel(req.status)}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td className="px-4 py-3 text-end">
                   {req.status === 'PENDING' ? (
                     <div className="flex justify-end items-center gap-1.5">
                       <button
                         type="button"
                         disabled={isBusy}
                         onClick={() => setConfirmTarget({ req, action: 'APPROVE' })}
-                        className="inline-flex min-h-11 items-center gap-1 rounded-md bg-primary px-2.5 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
+                        className="inline-flex min-h-11 items-center gap-1 rounded-md bg-primary px-2.5 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
                       >
                         {pendingLeaveId === req.id ? <Loader2 size={13} className="motion-safe:animate-spin" aria-hidden="true" /> : <Check size={13} aria-hidden="true" />}
                         {t('ACTION_APPROVE_LEAVE')}
@@ -232,7 +232,7 @@ export function AdminStaffAttendanceLeavesSection({
                         type="button"
                         disabled={isBusy}
                         onClick={() => setConfirmTarget({ req, action: 'REJECT' })}
-                        className="inline-flex min-h-11 items-center gap-1 rounded-md border border-danger bg-danger-bg px-2 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
+                        className="inline-flex min-h-11 items-center gap-1 rounded-md border border-danger bg-danger-bg px-2 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
                       >
                         {pendingLeaveId === req.id ? <Loader2 size={13} className="motion-safe:animate-spin" aria-hidden="true" /> : <X size={13} aria-hidden="true" />}
                         {t('ACTION_REJECT_LEAVE')}

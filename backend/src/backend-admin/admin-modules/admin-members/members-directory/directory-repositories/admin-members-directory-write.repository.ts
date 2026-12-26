@@ -17,7 +17,7 @@ const MEMBER_RETURNING_COLS = `
   master_user_id::text AS master_user_id, member_code, name, email, phone,
   plan_id::text AS plan_id, shift_id::text AS shift_id, seat_id::text AS seat_id,
   locker_id::text AS locker_id, enquiry_id::text AS enquiry_id, category, department,
-  status::text AS status, fee_status::text AS fee_status, join_date, expiry_date,
+  status::text AS status, fee_status::text AS fee_status, join_date::text AS join_date, expiry_date::text AS expiry_date,
   total_paid_minor::text AS total_paid_minor, due_fee_minor::text AS due_fee_minor,
   currency, consecutive_absent_days, created_at`;
 
@@ -88,8 +88,8 @@ export async function insertMemberAndClaimResources(manager: EntityManager, inpu
   }
   const totalFeeMinor = BigInt(input.totalPaidMinor) + BigInt(input.dueFeeMinor);
   await manager.query(
-    `INSERT INTO public.manager_member_subscriptions (id, library_id, branch_id, member_id, plan_id, shift_id, start_date, end_date, base_amount_minor, discount_minor, total_amount_minor, paid_amount_minor, due_amount_minor, currency, status, revision)
-     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date, $8::date, $9::bigint, 0, $9::bigint, $10::bigint, $11::bigint, $12, 'ACTIVE'::public.manager_member_subscriptions_status_enum, 0)`,
+    `INSERT INTO public.manager_member_subscriptions (id, library_id, branch_id, member_id, plan_id, shift_id, start_date, end_date, base_amount_minor, discount_minor, total_amount_minor, paid_amount_minor, due_amount_minor, currency, status)
+     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date, $8::date, $9::bigint, 0, $9::bigint, $10::bigint, $11::bigint, $12, 'ACTIVE'::public.manager_member_subscriptions_status_enum)`,
     [randomUUID(), input.libraryId, input.branchId, memberId, input.planId, input.shiftId, input.joinDate, input.expiryDate, totalFeeMinor.toString(), String(input.totalPaidMinor), String(input.dueFeeMinor), input.currency],
   );
   if (BigInt(input.dueFeeMinor) > 0n) {
@@ -174,7 +174,7 @@ export async function softDeleteMemberRecord(manager: EntityManager, libraryId: 
     await manager.query(`UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND id = $2::uuid AND status::text IN ('OCCUPIED', 'EXPIRING') AND deleted_at IS NULL`, [libraryId, prevSeatId]);
   }
   await manager.query(`UPDATE public.admin_lockers SET status = 'FREE'::public.admin_lockers_status_enum, allotted_member_id = NULL, allotted_date = NULL, expiry_date = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND allotted_member_id = $2::uuid AND deleted_at IS NULL`, [libraryId, memberId]);
-  await manager.query(`UPDATE public.manager_member_subscriptions SET status = 'CANCELLED'::public.manager_member_subscriptions_status_enum, deleted_at = clock_timestamp(), revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND member_id = $2::uuid AND deleted_at IS NULL`, [libraryId, memberId]);
+  await manager.query(`UPDATE public.manager_member_subscriptions SET status = 'CANCELLED'::public.manager_member_subscriptions_status_enum, deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND member_id = $2::uuid AND deleted_at IS NULL`, [libraryId, memberId]);
   return true;
 }
 

@@ -3,7 +3,7 @@ feature: "admin_seats_matrix"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "nestjs-source-verified"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_PASS"
@@ -34,7 +34,7 @@ portability_score: "STANDALONE_TSC_PASS"
 - URL query params: `shift`, `status`, `q`, `view` (`grid` | `table`).
 
 ## 4. API Contract (1:1 Backend Owner Verified)
-Base prefix: `/api/v1/admin/seats_shifts_lockers/seat-matrix` (`JwtAuthGuard`, `RolesGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`).
+Base prefix: `/api/v1/admin/seats_shifts_lockers/seat-matrix` (`JwtAuthGuard`, `RolesGuard`, `CoreFeatureEntitlementGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`).
 - `GET` `ADMIN_SEATS_MATRIX_API.LIST` — `getMatrix`
 - `GET` `ADMIN_SEATS_MATRIX_API.OPTIONS` — `getOptions`
 - `POST` `ADMIN_SEATS_MATRIX_API.SEATS` — `createSeat` (`Idempotency-Key`)
@@ -65,7 +65,7 @@ Base prefix: `/api/v1/admin/seats_shifts_lockers/seat-matrix` (`JwtAuthGuard`, `
 
 ## 9. Security & Privacy
 - `toApiError()` preserves `errorCode`, `statusCode`, `requestId`.
-- `resolveAdminSeatsMatrixErrorMessage()` blocks raw internal/SQL/Prisma/stack error leaks.
+- `resolveAdminSeatsMatrixErrorMessage()` blocks raw internal/SQL/TypeORM/Prisma/stack/uppercase-code error leaks (incl. `validationErrors[0].message`).
 - `escapeSeatMatrixExcelCell()` escapes all 5 HTML entities (`&`, `<`, `>`, `"`, `'`) and neutralizes formula injection (`=`, `+`, `-`, `@`).
 - `printSeatMatrixRosterHtml()` escapes all interpolated values via `escapeSeatMatrixHtml()` and sets `noopener,noreferrer` + `opener = null`.
 
@@ -77,7 +77,7 @@ Base prefix: `/api/v1/admin/seats_shifts_lockers/seat-matrix` (`JwtAuthGuard`, `
 
 ## 11. Localization Contract
 - Namespace: `ADMIN_SEAT_MATRIX` (`locales/admin_seats_matrix_{en,hi}.json` synced with `frontend/src/lib/locales/admin_merged_{en,hi}.json`).
-- 317 EN / 317 HI keys with full parity (incl. `notFoundTitle`, `notFoundDescription`, `notFoundBackToMatrix`, `errorNetwork`, `errorTimeout`, `errorGeneric`).
+- 135 EN / 135 HI keys with full parity (incl. `notFoundTitle`, `notFoundDescription`, `notFoundBackToMatrix`, `errorNetwork`, `errorTimeout`, `errorGeneric`).
 
 ## 12. Accessibility
 - Semantic `tablist`/`tab`/`aria-selected`, `role="status"`, `role="alert"`, `aria-label`, `min-h-11` touch targets, `motion-safe:*` transitions.
@@ -89,8 +89,8 @@ Base prefix: `/api/v1/admin/seats_shifts_lockers/seat-matrix` (`JwtAuthGuard`, `
 - Table view uses `DataGrid` pagination and scoped overflow.
 
 ## 14. Theme & Design Tokens
-- Consumes canonical Tailwind v3 tokens from `frontend/tailwind.config.js` (`bg-primary`, `text-on-primary`, `text-primary-text`, `focus:ring-border-focus`, `bg-card`, `border-border`, semantic status pairs).
-- Invalid classes (`text-primary`, `text-micro`, `text-section-title`, `text-body`, `focus-visible:ring-primary`, `focus:ring-primary`) removed across all components and boundaries.
+- Consumes canonical Tailwind v3 tokens from `frontend/tailwind.config.js` (`bg-primary`, `text-on-primary`, `text-primary-text`, `focus:ring-focus-ring`, `focus-visible:ring-focus-ring`, `bg-card`, `border-border`, semantic status pairs).
+- Invalid classes (`text-primary`, `text-micro`, `text-section-title`, `text-body`, `focus-visible:ring-primary`, `focus:ring-primary`) and legacy `ring-border-focus` standardized to `ring-focus-ring` across all components and boundaries.
 
 ## 15. File Size & Code Hygiene
 - All component files ≤ 300 lines, hooks ≤ 150 lines (`useAdminSeatsMatrixMutations.ts` split from 215 into two focused hooks), utils ≤ 120 lines, schemas/types/API ≤ 200 lines.
@@ -124,4 +124,7 @@ Base prefix: `/api/v1/admin/seats_shifts_lockers/seat-matrix` (`JwtAuthGuard`, `
   - Replaced arbitrary Tailwind classes `min-h-[105px]` → `min-h-28` (`AdminSeatsMatrixFloorPlanView.tsx`) and `sm:min-w-[200px]` → `sm:min-w-52` (`AdminSeatsMatrixPage.tsx`).
   - Hardened branch filter in `AdminSeatsMatrixPage.tsx` to strict fail-closed `seat.branchId === selectedBranch.id` (exact case-insensitive name fallback only when `seat.branchId` is absent).
   - Upgraded all 4 single-seat mutation idempotency refs (`allocate`, `vacate`, `status`, `shift`) in `useAdminSeatsMatrixMutations.ts` and `useAdminSeatsMatrixStatusMutations.ts` to `JSON.stringify` fingerprinted `{ sig, key }` refs kept across failed retries and cleared on `onSuccess`.
-  - Open `⚠️` notes: raw `sonner` imports (`src/lib/toast.ts` missing), Devanagari in `locales/admin_seats_matrix_hi.json`, hardcoded English toast/UI strings (`useAdminSeatsMatrixMutations.ts`, `useAdminSeatsMatrixStatusMutations.ts`, `AdminSeatsMatrixBulkGenerateModal.tsx`), FE E2E path grouped under `admin_seats_shifts_lockers/`, and live runtime/CI blockers.
+  - Open `⚠️` notes: Devanagari in `locales/admin_seats_matrix_hi.json`, hardcoded English toast/UI strings (`Header`, `KpiGrid`, `FloorPlanView`, `Page`, `BulkGenerateModal`, mutations), FE E2E path grouped under `admin_seats_shifts_lockers/`, and live runtime/CI blockers.
+- **2026-12-26 (Unit 27 Re-Audit & Repair):**
+  - **BE (`BE_SRC=16`):** Added `branchname`/`branch_name` to RAG mapper `PII_KEYS_LOWER`; added PII-free NestJS `Logger` `SEATS_MATRIX_DB_ERROR` in `mapPgError`; replaced UTC `toISOString().slice(0, 10)` check in `allocateSeat` with `Intl.DateTimeFormat('en-CA', { timeZone: ADMIN_SEATS_MATRIX_DEFAULT_TIMEZONE })`; removed unused import in `write.repository.ts`; added nested RAG PII & EN/HI catalog parity tests; synced BE docs (`CoreFeatureEntitlementGuard`, `CoreQuotaPolicyService`, Devanagari HI).
+  - **FE (`FE_EXEC=20`):** Hardened `resolveAdminSeatsMatrixErrorMessage.ts` (`RAW_BACKEND_CODE_PATTERN`, `typeorm`/`column "`/`relation "`/SQL DML, `validationErrors[0]` safe fallback); locked print badge CSS class strictly to known statuses in `adminSeatsMatrixPrintHtml.ts`; converted RTL utilities (`KpiGrid`, `FloorPlanView`, `Page`); standardized `ring-focus-ring` across all 7 UI/boundary files; updated `contracts/host-stubs.d.ts` (`@/app/frontend_admin/lib/adminBranchContext` + `@/lib/toast`); removed stale `sonner` note (all prod source uses `@/lib/toast`); synced `135/135` EN/HI key count.

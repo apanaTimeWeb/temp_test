@@ -118,7 +118,7 @@ export function AdminMembersBlacklistDetailDossier({
           <button
             type="button"
             onClick={handlePrintMemo}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-2 text-xs font-semibold text-info-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity shadow-card"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-2 text-xs font-semibold text-info-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card"
             title={tl('PRINT_MEMO_TITLE', 'Print Formal Disciplinary Memo')}
           >
             <Printer size={14} aria-hidden="true" />
@@ -129,7 +129,7 @@ export function AdminMembersBlacklistDetailDossier({
             type="button"
             disabled={!hasValidPhone}
             onClick={handleWhatsApp}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity shadow-card disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card disabled:opacity-40 disabled:cursor-not-allowed"
             title={hasValidPhone ? tl('WA_SEND_TITLE', 'Send Notice via WhatsApp') : tl('WA_MISSING_PHONE', 'Valid phone number is required to send a WhatsApp notice.')}
           >
             <MessageSquare size={14} aria-hidden="true" />
@@ -140,7 +140,7 @@ export function AdminMembersBlacklistDetailDossier({
             <button
               type="button"
               onClick={() => onPardon(record)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity shadow-card disabled:opacity-40"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card disabled:opacity-40"
               title={tl('PARDON_BTN_TITLE', 'Pardon student and revoke ban')}
             >
               <RotateCcw size={14} aria-hidden="true" />
@@ -150,7 +150,7 @@ export function AdminMembersBlacklistDetailDossier({
 
           <button
             type="button"
-            className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+            className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             onClick={onClose}
           >
             {t('DETAILS_CLOSE')}

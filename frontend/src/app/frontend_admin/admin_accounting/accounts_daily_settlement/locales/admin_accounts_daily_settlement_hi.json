@@ -5,6 +5,7 @@
     "BREADCRUMB": "लेखा / दैनिक निपटान",
     "RETRY": "पुनः प्रयास करें",
     "LOAD_ERROR": "दैनिक निपटान लोड करने में विफल।",
+    "KPI_LOAD_ERROR": "लाइव निपटान KPI सारांश लोड करने में असमर्थ।",
     "DATE_ALL": "सभी तिथियाँ",
     "DATE_TODAY": "आज",
     "DATE_YESTERDAY": "कल",
@@ -49,7 +50,8 @@
       "SHIFTS_FLAGGED_SUB": "{count} शिफ्ट · ऑडिट हेतु चिह्नित कमियां",
       "SURPLUS_SUB": "अतिरिक्त",
       "MULTI_CURRENCY_BREAKDOWN": "मुद्रा अनुसार",
-      "DATE_SCOPE_RANGE": "चयनित तिथि सीमा का कुल योग"
+      "DATE_SCOPE_RANGE": "चयनित तिथि सीमा का कुल योग",
+      "DATE_SCOPE_ALL": "सभी दर्ज शिफ्टों का कुल योग"
     },
     "FILTERS": {
       "BRANCH_PLACEHOLDER": "शाखा द्वारा फ़िल्टर करें",
@@ -100,6 +102,7 @@
       "ACTUAL": "प्रबंधक द्वारा दर्ज कैश",
       "BANK_REF": "बैंक जमा / IMPS संदर्भ",
       "VIEW_SLIP": "जमा रसीद देखें",
+      "SLIP_LABEL": "जमा रसीद",
       "NO_SLIP": "कोई बैंक पर्ची संलग्न नहीं है (सीधा नकद काउंटर हैंडओवर)",
       "VERIFIED_AMOUNT_LABEL": "भौतिक रूप से सत्यापित नकद राशि (₹)",
       "ADMIN_NOTES_LABEL": "एडमिन ऑडिट नोट्स (वैकल्पिक)",

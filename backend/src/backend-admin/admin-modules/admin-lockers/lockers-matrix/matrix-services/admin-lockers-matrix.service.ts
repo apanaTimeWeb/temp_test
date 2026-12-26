@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
@@ -35,6 +35,7 @@ import type { AdminLockersActorContext } from '@/backend-admin/admin-modules/adm
 
 @Injectable()
 export class AdminLockersMatrixService {
+  private readonly logger = new Logger(AdminLockersMatrixService.name);
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminLockersMatrixRepository,
@@ -83,6 +84,7 @@ export class AdminLockersMatrixService {
     const code = typeof rec.code === 'string' ? rec.code : typeof rec.driverError?.code === 'string' ? rec.driverError.code : '';
     if (code === '23505') throw new AdminLockersMatrixConflictException('Locker code or policy already exists');
     if (code === '22P02' || code === '23503' || code === '23514') throw new AdminLockersMatrixValidationException('Invalid locker data reference or constraint');
+    this.logger.error(`LOCKERS_MATRIX_DB_ERROR name=${err instanceof Error ? err.name : typeof err} pgCode=${code || 'none'}`);
     throw new AdminLockersMatrixTransactionFailedException();
   }
 
@@ -121,9 +123,7 @@ export class AdminLockersMatrixService {
     try {
       return await ds.transaction(async (manager) => {
         if (!(await this.repository.branchExists(manager, validLibraryId, branchId))) throw new AdminLockersMatrixNotFoundException('Branch not found');
-        if (this.quotaPolicy) {
-          await this.quotaPolicy.assertCanCreate({ executor: manager, libraryId: validLibraryId, resource: 'LOCKERS', delta: 1 });
-        }
+        if (this.quotaPolicy) await this.quotaPolicy.assertCanCreate({ executor: manager, libraryId: validLibraryId, resource: 'LOCKERS', delta: 1 });
         const created = await this.repository.createLocker(manager, validLibraryId, branchId, lockerCode);
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_LOCKERS_MATRIX_EVENTS.CREATED, resourceType: 'admin_locker', resourceId: created.id, requestId,

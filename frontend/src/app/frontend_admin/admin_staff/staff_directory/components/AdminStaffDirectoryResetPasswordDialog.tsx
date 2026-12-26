@@ -214,13 +214,13 @@ export function AdminStaffDirectoryResetPasswordDialog({
                       placeholder={t('RESET_PASSWORD_MANUAL_PLACEHOLDER')}
                       aria-invalid={Boolean(passwordError)}
                       aria-describedby={passwordError ? 'admin-staff-reset-manual-password-error' : undefined}
-                      className="admin-input pr-11"
+                      className="admin-input pe-11"
                       {...form.register('password')}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded text-text-secondary hover:text-text-primary"
+                      className="absolute end-0.5 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded text-text-secondary hover:text-text-primary"
                       aria-label={showPassword ? t('RESET_PASSWORD_HIDE') : t('RESET_PASSWORD_SHOW')}
                     >
                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}

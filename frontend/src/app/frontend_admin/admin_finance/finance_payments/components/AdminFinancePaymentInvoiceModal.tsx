@@ -151,7 +151,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
                   <div className="flex justify-between"><span className="text-text-secondary">{tl('INV_TXN_REF', 'Txn Ref')}:</span><span className="font-mono text-text-primary truncate max-w-36">{payment.txnId}</span></div>
                 )}
                 {payment.remark && (
-                  <div className="flex justify-between gap-2"><span className="text-text-secondary shrink-0">{tl('PAY_REMARK_LABEL', 'Remark')}:</span><span className="text-text-primary text-right break-words">{payment.remark}</span></div>
+                  <div className="flex justify-between gap-2"><span className="text-text-secondary shrink-0">{tl('PAY_REMARK_LABEL', 'Remark')}:</span><span className="text-text-primary text-end break-words">{payment.remark}</span></div>
                 )}
               </div>
             </div>
@@ -162,11 +162,11 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
             <table className="w-full text-xs">
               <thead className="bg-surface-highlight text-text-secondary font-semibold border-b border-border whitespace-nowrap">
                 <tr>
-                  <th className="px-4 py-2.5 text-left">{tl('INV_COL_DESC', 'Description')}</th>
+                  <th className="px-4 py-2.5 text-start">{tl('INV_COL_DESC', 'Description')}</th>
                   <th className="px-3 py-2.5 text-center">{tl('INV_COL_SAC', 'SAC Code')}</th>
-                  <th className="px-3 py-2.5 text-right">{tl('INV_COL_TAXABLE', 'Taxable Value')}</th>
-                  <th className="px-3 py-2.5 text-right">GST (18%)</th>
-                  <th className="px-4 py-2.5 text-right">{tl('INV_COL_TOTAL', 'Total')}</th>
+                  <th className="px-3 py-2.5 text-end">{tl('INV_COL_TAXABLE', 'Taxable Value')}</th>
+                  <th className="px-3 py-2.5 text-end">GST (18%)</th>
+                  <th className="px-4 py-2.5 text-end">{tl('INV_COL_TOTAL', 'Total')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border bg-card">
@@ -176,9 +176,9 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
                     <span className="text-xs text-text-secondary">{tl('INV_ITEM_SUB', 'Monthly subscription fee')}</span>
                   </td>
                   <td className="px-3 py-3 text-center font-mono text-text-secondary">999293</td>
-                  <td className="px-3 py-3 text-right font-medium text-text-primary tabular-nums">{formatPart(calcs.taxableAmount)}</td>
-                  <td className="px-3 py-3 text-right text-text-secondary tabular-nums">{formatPart(calcs.gstAmount)}</td>
-                  <td className="px-4 py-3 text-right font-bold text-text-primary tabular-nums">{formattedAmount}</td>
+                  <td className="px-3 py-3 text-end font-medium text-text-primary tabular-nums">{formatPart(calcs.taxableAmount)}</td>
+                  <td className="px-3 py-3 text-end text-text-secondary tabular-nums">{formatPart(calcs.gstAmount)}</td>
+                  <td className="px-4 py-3 text-end font-bold text-text-primary tabular-nums">{formattedAmount}</td>
                 </tr>
               </tbody>
             </table>

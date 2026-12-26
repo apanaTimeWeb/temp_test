@@ -7,7 +7,7 @@ import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { Banknote, Building2, Clock, Lightbulb, Search, TrendingDown } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 function getBranchBadgeClass() {
   return 'border-info bg-info-bg text-info-text';
@@ -25,12 +25,12 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
-  const getLocalizedRecommendation = (r: ShiftGapAuditRecord): string => {
+  const getLocalizedRecommendation = useCallback((r: ShiftGapAuditRecord): string => {
     if (r.recommendationTier === 'HIGH_IDLE') return t('gapRecHighIdle');
     if (r.recommendationTier === 'MODERATE_IDLE') return t('gapRecModerateIdle');
     if (r.recommendationTier === 'HEALTHY') return t('gapRecHealthy');
     return r.recommendation;
-  };
+  }, [t]);
 
   const filteredRecords = useMemo(() => {
     return records.filter((r) => {
@@ -47,7 +47,7 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
         recText.includes(q);
       return matchBranch && matchSearch;
     });
-  }, [records, isAllBranches, selectedBranch, searchQuery, t]);
+  }, [records, isAllBranches, selectedBranch, searchQuery, getLocalizedRecommendation]);
 
   useEffect(() => {
     setPage(0);
@@ -91,7 +91,7 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-secondary pointer-events-none" aria-hidden="true" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-secondary pointer-events-none" aria-hidden="true" />
           <input
             maxLength={100}
             type="text"
@@ -100,7 +100,7 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
             placeholder={t('auditSearchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="min-h-11 w-full rounded-xl border border-border bg-input pl-9 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-xl border border-border bg-input ps-9 pe-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
@@ -145,7 +145,7 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
       </div>
 
       <div className="hidden md:block w-full overflow-x-auto rounded-xl border border-border bg-surface-highlight">
-        <table className="w-full text-left text-xs border-collapse">
+        <table className="w-full text-start text-xs border-collapse">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-card text-text-secondary font-semibold uppercase tracking-wider">
               <th scope="col" className="py-3 px-3.5">{t('colBranch')}</th>
@@ -154,8 +154,8 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
               <th scope="col" className="py-3 px-3 text-center">{t('colFilled')}</th>
               <th scope="col" className="py-3 px-3 text-center">{t('colIdleGap')}</th>
               <th scope="col" className="py-3 px-3.5 min-w-36">{t('colGapPercent')}</th>
-              <th scope="col" className="py-3 px-3.5 text-right">{t('colDailyLoss')}</th>
-              <th scope="col" className="py-3 px-3.5 text-right">{t('colMonthlyLeakage')}</th>
+              <th scope="col" className="py-3 px-3.5 text-end">{t('colDailyLoss')}</th>
+              <th scope="col" className="py-3 px-3.5 text-end">{t('colMonthlyLeakage')}</th>
               <th scope="col" className="py-3 px-4 min-w-56">{t('colMonetizationStrategy')}</th>
             </tr>
           </thead>
@@ -205,8 +205,8 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
                         <span className="font-mono text-xs text-text-secondary shrink-0 font-bold">{r.gapPercent}%</span>
                       </div>
                     </td>
-                    <td className="py-3 px-3.5 text-right font-mono text-text-secondary font-medium">{formatAdminShiftsGapCurrency(r.dailyGapLoss, locale, rowCurrency)}</td>
-                    <td className="py-3 px-3.5 text-right font-mono font-extrabold text-danger-text">
+                    <td className="py-3 px-3.5 text-end font-mono text-text-secondary font-medium">{formatAdminShiftsGapCurrency(r.dailyGapLoss, locale, rowCurrency)}</td>
+                    <td className="py-3 px-3.5 text-end font-mono font-extrabold text-danger-text">
                       {formatAdminShiftsGapCurrency(r.monthlyLeakage, locale, rowCurrency)}
                     </td>
                     <td className="py-3 px-4 min-w-56">

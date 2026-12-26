@@ -133,6 +133,8 @@
     "SHIFT_ENGINE_GUIDANCE": "अलग-अलग शिफ्ट की दरें शिफ्ट प्रबंधन में प्रबंधित होती हैं ताकि प्रवेश में हमेशा एक ही सटीक स्रोत रहे।",
     "SHIFT_ENGINE_MANAGE_LINK": "शिफ्ट प्रबंधन खोलें",
     "PRICING_LOCKER_FALLBACK_NOTE": "केवल फॉलबैक — सेट होने पर लॉकर मैट्रिक्स नीति को प्राथमिकता मिलती है",
-    "KPI_INACTIVE_COUNT": "{count} निष्क्रिय"
+    "KPI_INACTIVE_COUNT": "{count} निष्क्रिय",
+    "EXPORT_CSV_SUCCESS": "{count} योजनाएँ CSV में निर्यात की गईं",
+    "EXPORT_EXCEL_SUCCESS": "{count} योजनाएँ Excel (.xls) में निर्यात की गईं"
   }
 }

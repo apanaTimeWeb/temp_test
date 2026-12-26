@@ -46,7 +46,7 @@ export function AdminMembersBlacklistActionModals({
           <div className="mt-6 flex justify-end gap-2.5">
             <button
               type="button"
-              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
               onClick={onCloseRemove}
             >
               {t('CANCEL')}
@@ -54,7 +54,7 @@ export function AdminMembersBlacklistActionModals({
             <button
               type="button"
               disabled={isSubmitting}
-              className="inline-flex min-h-11 items-center rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-11 items-center rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
               onClick={onConfirmRemove}
             >
               {t('CONFIRM')}
@@ -91,14 +91,14 @@ export function AdminMembersBlacklistActionModals({
           <div className="mt-6 flex justify-end gap-2.5">
             <button
               type="button"
-              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               onClick={onClosePardon}
             >
               {t('CANCEL')}
             </button>
             <button
               type="button"
-              className="inline-flex min-h-11 items-center rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40"
+              className="inline-flex min-h-11 items-center rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40"
               disabled={isSubmitting || !pardonReason.trim()}
               onClick={() => {
                 if (!pardonTarget) return;

@@ -12,8 +12,9 @@ export interface SeatMatrixErrorTranslator {
   generic: string;
 }
 
+const RAW_BACKEND_CODE_PATTERN = /^[A-Z0-9_.:-]{4,}$/;
 const UNSAFE_MESSAGE_PATTERN =
-  /(?:sql|prisma|postgres|syntax|stack|traceback|econn|enotfound|typeerror|referenceerror|cannot read|undefined is not|fetch failed|networkerror|exception|internal server error)/i;
+  /(?:sql|prisma|typeorm|postgres|column\s+"|relation\s+"|syntax|stack|traceback|econn|enotfound|typeerror|referenceerror|cannot read|undefined is not|fetch failed|networkerror|exception|internal server error|select\s+.+\s+from|insert\s+into|update\s+.+\s+set|delete\s+from)/i;
 
 const DEFAULT_MESSAGES: SeatMatrixErrorTranslator = {
   network: 'Network error. Please check your connection and try again.',
@@ -48,11 +49,25 @@ export function resolveAdminSeatsMatrixErrorMessage(
     if (error.errorCode === 'NETWORK_ERROR') {
       return dict.network;
     }
+    if (Array.isArray(error.validationErrors) && error.validationErrors.length > 0) {
+      const firstErr = error.validationErrors[0];
+      const fieldMsg = typeof firstErr?.message === 'string' ? firstErr.message.trim() : '';
+      if (
+        fieldMsg.length > 0 &&
+        fieldMsg.length <= 180 &&
+        !UNSAFE_MESSAGE_PATTERN.test(fieldMsg) &&
+        !RAW_BACKEND_CODE_PATTERN.test(fieldMsg)
+      ) {
+        return firstErr.field ? `${firstErr.field}: ${fieldMsg}` : fieldMsg;
+      }
+      return dict.generic;
+    }
     const candidate = error.message.trim();
     if (
       candidate.length > 0 &&
       candidate.length <= 180 &&
-      !UNSAFE_MESSAGE_PATTERN.test(candidate)
+      !UNSAFE_MESSAGE_PATTERN.test(candidate) &&
+      !RAW_BACKEND_CODE_PATTERN.test(candidate)
     ) {
       return candidate;
     }

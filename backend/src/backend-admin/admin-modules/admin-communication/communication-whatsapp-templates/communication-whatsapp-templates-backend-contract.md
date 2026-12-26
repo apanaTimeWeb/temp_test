@@ -41,7 +41,7 @@ Base path: `/api/v1/admin/communication/whatsapp/templates` • Guards: `JwtAuth
 - `COMMUNICATION.WHATSAPP_TEMPLATE.CREATED` (`ADMIN_WA_TEMPLATES_EVENTS.CREATED`)
 - `COMMUNICATION.WHATSAPP_TEMPLATE.UPDATED` (`ADMIN_WA_TEMPLATES_EVENTS.UPDATED`)
 - `COMMUNICATION.WHATSAPP_TEMPLATE.DELETED` (`ADMIN_WA_TEMPLATES_EVENTS.DELETED`)
-- Transport: transactional `public.outbox_events` row written inside the same DB transaction. Host `src/core/event-registry.constants.ts` registration is tracked as a host follow-up (`⚠️`).
+- Transport: transactional `public.outbox_events` row written inside the same DB transaction. Verified registered in `src/core/event-registry.constants.ts` (lines 225–227).
 
 ## Consumed Events
 None declared.
@@ -51,5 +51,5 @@ None declared.
 - **Placeholder Parity (`{name}` / `{amount}`)**: Admin DTO examples use `{name}` and `{amount}` (single braces). Manager `previewTemplate` renders both double-brace and single-brace forms (`/\{\{student_name\}\}|\{name\}/gi` and `/\{\{amount\}\}|\{amount\}/gi`).
 - **Audit `detail` Column**: `insertWhatsappTemplateAuditLog` populates `public.audit_logs.detail` (`$10`) for create, update, and soft-delete mutations.
 - Live PostgreSQL `dispatch_mode` column is enum `public.admin_whatsapp_templates_dispatch_mode_enum` (`AUTO_API_SINGLE | MANUAL_FREE_WEB`), whereas applied migration `1796500000008` declares `varchar(32)` (applied migration preserved per Rule 24).
-- Live constraint `UQ_adm_wa_tpl_gym_key` is non-partial `UNIQUE (library_id, template_key)` covering soft-deleted rows; re-creating a soft-deleted key returns `409 CONFLICT` cleanly instead of `500`.
-- Frontend `EditModal.tsx` caps `category` at `maxLength=100` while DB column is `varchar(64)` (backend enforces `@MaxLength(64)`). Frontend `body` cap is `1024` vs backend DTO `4000` (DB is `text`).
+- Live index `UQ_adm_wa_tpl_gym_key_active` is a partial unique index `UNIQUE (library_id, lower(template_key)) WHERE deleted_at IS NULL` (via migration `1796600000110`).
+- Frontend `EditModal.tsx` caps `category` at `maxLength=64` (matching DB `varchar(64)` and BE `@MaxLength(64)`). Frontend `body` cap is `1024` vs backend DTO `4000` (DB is `text`).

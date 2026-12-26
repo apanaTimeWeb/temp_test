@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import { ADMIN_SEATS_MATRIX_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
-import { AdminSeatsMatrixConflictException, AdminSeatsMatrixQueryFailedException, AdminSeatsMatrixValidationException } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-exceptions/admin-seats-matrix.exceptions.js';
+import { AdminSeatsMatrixQueryFailedException, AdminSeatsMatrixValidationException } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-exceptions/admin-seats-matrix.exceptions.js';
 
 import type { EntityManager } from 'typeorm';
 import type {

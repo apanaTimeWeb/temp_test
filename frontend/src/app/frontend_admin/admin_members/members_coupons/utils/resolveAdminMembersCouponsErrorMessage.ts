@@ -4,11 +4,13 @@ import { ApiResponseError } from '@/lib/apiSchema';
 
 type TranslatorFn = (key: string) => string;
 
-const RAW_BACKEND_CODE_PATTERN = /^[A-Z0-9_.:-]+$/;
+const RAW_BACKEND_CODE_PATTERN = /^[A-Z0-9_.:-]{4,}$/;
+const UNSAFE_MESSAGE_PATTERN =
+  /(?:sql|prisma|typeorm|postgres|pg_|queryfailed|constraint|relation|column|database|detail:|hint:|syntax|stack|traceback|econn|enotfound|connection refused|typeerror|referenceerror|cannot read|undefined is not|fetch failed|networkerror|exception|internal server error|bad gateway|gateway timeout|service unavailable)/i;
 
 /**
  * Resolves a plain-text localized error message without leaking raw JS errors,
- * stack traces, or unlocalized backend exception keys.
+ * stack traces, SQL/ORM internals, or unlocalized backend exception keys.
  */
 export function resolveAdminMembersCouponsErrorMessage(
   error: unknown,
@@ -22,15 +24,24 @@ export function resolveAdminMembersCouponsErrorMessage(
     const status = error.statusCode;
     if (
       status === ADMIN_MEMBERS_COUPONS_HTTP_STATUS.REQUEST_TIMEOUT ||
-      status === ADMIN_MEMBERS_COUPONS_HTTP_STATUS.GATEWAY_TIMEOUT
+      status === ADMIN_MEMBERS_COUPONS_HTTP_STATUS.GATEWAY_TIMEOUT ||
+      error.errorCode === 'TIMEOUT'
     ) {
       return t('ERRORS_TIMEOUT');
+    }
+    if (error.errorCode === 'NETWORK_ERROR') {
+      return t('ERRORS_NETWORK');
     }
     if (typeof status === 'number' && status >= ADMIN_MEMBERS_COUPONS_HTTP_STATUS.INTERNAL_SERVER_ERROR) {
       return t(fallbackKey);
     }
     const msg = error.message.trim();
-    if (msg && !RAW_BACKEND_CODE_PATTERN.test(msg) && !/^Request failed with status \d+$/i.test(msg)) {
+    if (
+      msg &&
+      !RAW_BACKEND_CODE_PATTERN.test(msg) &&
+      !UNSAFE_MESSAGE_PATTERN.test(msg) &&
+      !/^Request failed with status \d+$/i.test(msg)
+    ) {
       return msg;
     }
     return t(fallbackKey);

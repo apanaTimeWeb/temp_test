@@ -248,7 +248,7 @@ export class AdminMembersPlansService {
       const config = await this.repository.getPricingRules(ds.manager, validLibraryId);
       return { success: true, message: ADMIN_MEMBERS_PLANS_MESSAGES.PRICING_RULES_RETRIEVED, data: config, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
-      this.mapPgError(err);
+      this.mapPgError(err, 'read');
     }
   }
 

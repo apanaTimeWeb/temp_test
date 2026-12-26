@@ -48,7 +48,7 @@ export function AdminMembersCouponsPreviewCard({
             <span>{getLabel('PREVIEW_MAX_USES', 'Max Uses:')} {maxUses || '—'}</span>
           </div>
         </div>
-        <div className="text-right">
+        <div className="text-end">
           <div className="text-xs uppercase tracking-wider text-text-secondary">{getLabel('PREVIEW_EXPIRES', 'Expires')}</div>
           <div className="text-xs font-semibold text-text-primary">{expiry || getLabel('PREVIEW_NO_DATE', 'No Date')}</div>
         </div>

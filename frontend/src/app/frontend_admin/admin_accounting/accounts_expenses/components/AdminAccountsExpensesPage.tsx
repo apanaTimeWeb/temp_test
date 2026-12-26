@@ -237,6 +237,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
         description={pendingDelete ? t('DELETE_DESCRIPTION', { description: pendingDelete.description }) : ''}
         confirmLabel={t('DELETE')}
         cancelLabel={t('CANCEL')}
+        isSubmitting={isApprovingOrRejecting}
         onCancel={() => setPendingDelete(null)}
         onConfirm={() => { if (pendingDelete) void handleDelete(pendingDelete.id).then((ok) => { if (ok) setPendingDelete(null); }); }}
       />

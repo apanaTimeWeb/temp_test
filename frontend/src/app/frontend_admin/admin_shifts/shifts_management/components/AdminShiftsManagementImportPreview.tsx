@@ -48,7 +48,7 @@ export function AdminShiftsManagementImportPreview({
           <button
             type="button"
             onClick={onReset}
-            className="text-xs text-text-secondary hover:text-text-primary underline ml-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded"
+            className="text-xs text-text-secondary hover:text-text-primary underline ms-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
           >
             {getLabel('importChangeFile', 'Change File')}
           </button>
@@ -56,7 +56,7 @@ export function AdminShiftsManagementImportPreview({
       </div>
 
       <div className="w-full rounded-xl border border-border bg-surface-highlight max-h-64 overflow-auto">
-        <table className="w-full text-left text-xs text-text-primary">
+        <table className="w-full text-start text-xs text-text-primary">
           <thead className="sticky top-0 bg-card border-b border-border font-semibold text-text-secondary whitespace-nowrap">
             <tr>
               <th className="px-3.5 py-2">{getLabel('importColStatus', 'Status')}</th>

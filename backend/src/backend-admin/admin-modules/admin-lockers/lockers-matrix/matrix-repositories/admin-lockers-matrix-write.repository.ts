@@ -28,7 +28,7 @@ export const RETURNING_LOCKER_COLS = `
   (SELECT m.name FROM public.admin_members m WHERE m.id = public.admin_lockers.allotted_member_id AND m.library_id = public.admin_lockers.library_id AND m.deleted_at IS NULL LIMIT 1) AS student_name,
   (SELECT m.member_code FROM public.admin_members m WHERE m.id = public.admin_lockers.allotted_member_id AND m.library_id = public.admin_lockers.library_id AND m.deleted_at IS NULL LIMIT 1) AS smart_id,
   (SELECT m.phone FROM public.admin_members m WHERE m.id = public.admin_lockers.allotted_member_id AND m.library_id = public.admin_lockers.library_id AND m.deleted_at IS NULL LIMIT 1) AS student_phone,
-  allotted_date, expiry_date, key_number, seat_number, lost_key_reported,
+  allotted_date::text AS allotted_date, expiry_date::text AS expiry_date, key_number, seat_number, lost_key_reported,
   lost_key_fine_minor::text AS lost_key_fine_minor`;
 
 export async function insertLockerRecord(

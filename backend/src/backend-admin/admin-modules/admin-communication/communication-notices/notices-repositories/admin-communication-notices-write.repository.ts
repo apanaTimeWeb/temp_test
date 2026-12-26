@@ -25,10 +25,10 @@ const ADMIN_ROLE_PREDICATE = `COALESCE(target_roles, '["ADMIN","MANAGER"]'::json
 
 const INSERT_NOTICE_SQL = `INSERT INTO public.admin_notices (
   library_id, branch_id, superadmin_notice_id, title, message, valid_till, priority, channels,
-  created_by_id, updated_by_id, created_by_name, is_pinned, publish_at, published_at
+  created_by_id, updated_by_id, created_by_name, is_pinned, publish_at, published_at, status
 ) VALUES (
   $1::uuid, $2::uuid, $3::uuid, $4, $5, $6::date, $7::public.admin_notices_priority_enum, $8::jsonb,
-  $9::uuid, $10::uuid, COALESCE(NULLIF(BTRIM($11), ''), (SELECT NULLIF(BTRIM(u.display_name), '') FROM public.users u WHERE u.id = $9::uuid AND u.deleted_at IS NULL LIMIT 1), 'Admin'), COALESCE($12::boolean, false), $13::timestamptz, $14::timestamptz
+  $9::uuid, $10::uuid, COALESCE(NULLIF(BTRIM($11), ''), (SELECT NULLIF(BTRIM(u.display_name), '') FROM public.users u WHERE u.id = $9::uuid AND u.deleted_at IS NULL LIMIT 1), 'Admin'), COALESCE($12::boolean, false), $13::timestamptz, $14::timestamptz, COALESCE(NULLIF(BTRIM($15), ''), 'PUBLISHED')
 ) RETURNING *, ${BRANCH_NAME_RETURNING}`;
 
 export async function insertAdminNotice(
@@ -40,7 +40,7 @@ export async function insertAdminNotice(
       input.libraryId, input.branchId, input.superadminNoticeId, input.title, input.message,
       input.validTill, input.priority, JSON.stringify(input.channels),
       input.createdById ?? null, input.createdById ?? null, input.createdByName ?? null,
-      input.isPinned ?? null, input.publishAt ?? null, input.publishedAt ?? null,
+      input.isPinned ?? null, input.publishAt ?? null, input.publishedAt ?? null, input.status ?? null,
     ]),
   ) as AdminNoticeSqlRow[];
   return mapAdminNoticeRow(rows[0]!);
@@ -64,6 +64,7 @@ export async function updateAdminNoticeRow(
               is_pinned = COALESCE($11::boolean, is_pinned),
               publish_at = CASE WHEN $12::boolean THEN $13::timestamptz ELSE publish_at END,
               published_at = CASE WHEN $14::boolean THEN $15::timestamptz ELSE published_at END,
+              status = COALESCE(NULLIF(BTRIM($16), ''), status),
               revision = revision + 1,
               updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL AND ${ADMIN_ROLE_PREDICATE}
@@ -73,7 +74,7 @@ export async function updateAdminNoticeRow(
         input.title ?? null, input.message ?? null, input.validTill ?? null, input.priority ?? null,
         input.channels ? JSON.stringify(input.channels) : null, input.updatedById ?? null,
         input.isPinned ?? null, input.publishAt !== undefined, input.publishAt ?? null,
-        input.publishedAt !== undefined, input.publishedAt ?? null,
+        input.publishedAt !== undefined, input.publishedAt ?? null, input.status ?? null,
       ],
     ),
   ) as AdminNoticeSqlRow[];
@@ -109,7 +110,7 @@ export async function touchNoticeForBroadcast(
   const rows = extractReturningRows(
     await manager.query(
       `UPDATE public.admin_notices
-          SET revision = revision + 1, updated_at = NOW()
+          SET last_broadcast_at = NOW(), revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL AND ${ADMIN_ROLE_PREDICATE}
         RETURNING id::text AS id, branch_id::text AS branch_id, title, channels, updated_at`,
       [libraryId, id, scopedBranchId ?? null],

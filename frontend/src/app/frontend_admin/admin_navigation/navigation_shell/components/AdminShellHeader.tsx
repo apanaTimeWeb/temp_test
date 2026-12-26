@@ -24,6 +24,7 @@ import SelectTrigger from '@/components/ui/select/SelectTrigger';
 import SelectValue from '@/components/ui/select/SelectValue';
 import { clearAuthState, getCurrentUser, revokeSessionBestEffort } from '@/lib/auth';
 import { createIdempotencyKey } from '@/lib/api';
+import { removeBrowserStorageItem } from '@/lib/browserStorage';
 import { QueryClientContext } from '@tanstack/react-query';
 import { Building2, Menu } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -176,7 +177,7 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
     clearAuthState('admin');
     if (typeof window !== 'undefined') {
       try {
-        window.localStorage.removeItem('admin_selected_branch');
+        removeBrowserStorageItem('admin_selected_branch');
       } catch {
         // Storage unavailable
       }
@@ -219,7 +220,7 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
         <div className="admin-header-branch-pill">
           <Building2 size={16} className="admin-header-branch-icon" aria-hidden="true" />
           <Select value={selectedBranchId} onValueChange={setSelectedBranchId}>
-            <SelectTrigger className="admin-header-branch-select w-36 sm:w-48 min-h-11 text-xs sm:text-sm font-semibold border-0 bg-transparent text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus shadow-none" aria-label={t('SELECT_BRANCH')}>
+            <SelectTrigger className="admin-header-branch-select w-36 sm:w-48 min-h-11 text-xs sm:text-sm font-semibold border-0 bg-transparent text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-none" aria-label={t('SELECT_BRANCH')}>
               <SelectValue placeholder={t('SELECT_BRANCH')} />
             </SelectTrigger>
             <SelectContent className="border border-border bg-overlay text-text-primary shadow-dialog">

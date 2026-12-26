@@ -54,6 +54,39 @@ describe('Unit 7 — members_coupons enhancements & regressions', () => {
         tEn,
       ),
     ).toBe('Coupon code already exists.');
+    expect(
+      resolveAdminMembersCouponsErrorMessage(
+        new ApiResponseError('upstream timeout', { statusCode: 504 }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_COUPONS.ERRORS_TIMEOUT);
+    expect(
+      resolveAdminMembersCouponsErrorMessage(
+        new ApiResponseError('socket hang up', { errorCode: 'NETWORK_ERROR' }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_COUPONS.ERRORS_NETWORK);
+    expect(
+      resolveAdminMembersCouponsErrorMessage(
+        new ApiResponseError('relation "admin_coupons" does not exist', { statusCode: 400 }),
+        tEn,
+        'CREATE_FAILED',
+      ),
+    ).toBe(enMessages.ADMIN_COUPONS.CREATE_FAILED);
+    expect(
+      resolveAdminMembersCouponsErrorMessage(
+        new ApiResponseError('duplicate key violates constraint', { statusCode: 409 }),
+        tEn,
+        'UPDATE_FAILED',
+      ),
+    ).toBe(enMessages.ADMIN_COUPONS.UPDATE_FAILED);
+    expect(
+      resolveAdminMembersCouponsErrorMessage(
+        new ApiResponseError('QueryFailedError: syntax error', { statusCode: 400 }),
+        tEn,
+        'DELETE_FAILED',
+      ),
+    ).toBe(enMessages.ADMIN_COUPONS.DELETE_FAILED);
   });
 
   it('isolates query keys by userId and role while preserving backward-compatible base shape', () => {
@@ -82,5 +115,11 @@ describe('Unit 7 — members_coupons enhancements & regressions', () => {
     expect(Object.keys(hiMessages.ADMIN_COUPONS).sort()).toEqual(
       Object.keys(enMessages.ADMIN_COUPONS).sort(),
     );
+    expect(enMessages.ADMIN_COUPONS.CREATE_FAILED).toBeTruthy();
+    expect(hiMessages.ADMIN_COUPONS.CREATE_FAILED).toBeTruthy();
+    expect(enMessages.ADMIN_COUPONS.UPDATE_FAILED).toBeTruthy();
+    expect(hiMessages.ADMIN_COUPONS.UPDATE_FAILED).toBeTruthy();
+    expect(enMessages.ADMIN_COUPONS.DELETE_FAILED).toBeTruthy();
+    expect(hiMessages.ADMIN_COUPONS.DELETE_FAILED).toBeTruthy();
   });
 });

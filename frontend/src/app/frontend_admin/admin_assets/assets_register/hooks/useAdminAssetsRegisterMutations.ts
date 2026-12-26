@@ -112,22 +112,22 @@ export function useAdminAssetsRegisterMutations() {
       `update:${JSON.stringify(payload)}`,
       updateMutation.isPending,
       (idempotencyKey) => updateMutation.mutateAsync({ payload, idempotencyKey }),
-      'Asset updated successfully.',
-      'Failed to update asset.',
+      t('TOAST_UPDATE_SUCCESS'),
+      t('TOAST_UPDATE_ERROR'),
       `asset-update-${payload.assetId}`,
     ),
-    [runAction, updateMutation],
+    [runAction, t, updateMutation],
   );
   const handleDeleteAsset = useCallback(
     (assetId: string) => runAction(
       `delete:${assetId}`,
       deleteMutation.isPending,
       (idempotencyKey) => deleteMutation.mutateAsync({ assetId, idempotencyKey }),
-      'Asset removed from register.',
-      'Failed to delete asset.',
+      t('TOAST_DELETE_SUCCESS'),
+      t('TOAST_DELETE_ERROR'),
       `asset-delete-${assetId}`,
     ),
-    [deleteMutation, runAction],
+    [deleteMutation, runAction, t],
   );
 
   return {

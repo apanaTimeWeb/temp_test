@@ -22,17 +22,16 @@ export function useAdminMembersCouponsState() {
 /** Owns the live coupons list query with tenant/user/role-isolated cache keys. */
 export function useAdminCouponsListQuery() {
   const currentUser = getCurrentUser('admin');
+  const hasUser = Boolean(currentUser);
+  const libraryId = currentUser?.libraryId ?? null;
+  const userId = currentUser?.userId ?? 'anon';
+  const role = currentUser?.role ?? 'admin';
   const scope = useMemo(
     () =>
-      currentUser
-        ? {
-            libraryId: currentUser.libraryId ?? null,
-            branchId: 'all',
-            userId: currentUser.userId ?? 'anon',
-            role: currentUser.role ?? 'admin',
-          }
+      hasUser
+        ? { libraryId, branchId: 'all', userId, role }
         : { branchId: 'all' },
-    [currentUser?.libraryId, currentUser?.role, currentUser?.userId],
+    [hasUser, libraryId, role, userId],
   );
   const scopeKey = buildCouponsScopeKey(scope);
   const prevScopeKeyRef = useRef<string>(scopeKey);
@@ -50,12 +49,16 @@ export function useAdminCouponsListQuery() {
 
 export function useAdminCouponsKpisQuery(branchId?: string) {
   const currentUser = getCurrentUser('admin');
+  const hasUser = Boolean(currentUser);
+  const libraryId = currentUser?.libraryId ?? null;
+  const userId = currentUser?.userId ?? 'anon';
+  const role = currentUser?.role ?? 'admin';
   const scope = useMemo(
     () =>
-      currentUser
-        ? { libraryId: currentUser.libraryId ?? null, branchId: branchId ?? 'all', userId: currentUser.userId ?? 'anon', role: currentUser.role ?? 'admin' }
+      hasUser
+        ? { libraryId, branchId: branchId ?? 'all', userId, role }
         : { branchId: branchId ?? 'all' },
-    [branchId, currentUser?.libraryId, currentUser?.role, currentUser?.userId],
+    [branchId, hasUser, libraryId, role, userId],
   );
   return useQuery({
     queryKey: ADMIN_COUPONS_QUERY_KEYS.kpis(scope),

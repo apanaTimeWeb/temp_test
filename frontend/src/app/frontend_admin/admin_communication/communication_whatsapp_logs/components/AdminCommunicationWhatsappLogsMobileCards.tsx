@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Responsive mobile card-stack view for WhatsApp delivery logs.
 'use client';
 
+import { ADMIN_COMMUNICATION_WHATSAPP_LOG_STATUS_LABEL } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/constants/admin_communication_whatsapp_logs.constants';
 import type { AdminCommunicationWhatsappLog } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/types/AdminCommunicationWhatsappLogsTypes';
 import { maskWhatsappPhone } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/adminCommunicationWhatsappLogsExports';
 import { displayValue } from '@/lib/display_value';
@@ -41,7 +42,7 @@ export function AdminCommunicationWhatsappLogsMobileCards({
               <p className="text-xs font-mono text-success-text">{maskWhatsappPhone(log.phone)}</p>
             </div>
             <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${STATUS_BADGE_MAP[log.status] ?? STATUS_BADGE_MAP.Unknown}`}>
-              {log.status}
+              {t(ADMIN_COMMUNICATION_WHATSAPP_LOG_STATUS_LABEL[log.status] ?? 'WHATSAPP_STATUS_UNKNOWN')}
             </span>
           </div>
           <p className="text-xs text-text-secondary line-clamp-2">{displayValue(log.message)}</p>
@@ -52,7 +53,7 @@ export function AdminCommunicationWhatsappLogsMobileCards({
                 type="button"
                 data-testid={`admin_communication-whatsapp-mobile-view-${log.id}`}
                 onClick={() => onView(log)}
-                className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
                 <Eye size={14} aria-hidden="true" />
                 <span>{t('WHATSAPP_VIEW_SHORT')}</span>
@@ -61,9 +62,11 @@ export function AdminCommunicationWhatsappLogsMobileCards({
                 <button
                   type="button"
                   data-testid={`admin_communication-whatsapp-mobile-retry-${log.id}`}
-                  disabled={isRetrying}
+                  disabled
+                  title={t('WHATSAPP_RETRY_UNAVAILABLE_TITLE')}
+                  aria-label={t('WHATSAPP_RETRY_UNAVAILABLE_LABEL')}
                   onClick={() => onRetry(log.id)}
-                  className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-warning bg-warning-bg px-3 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-text-secondary opacity-50 cursor-not-allowed"
                 >
                   <RotateCcw size={14} aria-hidden="true" />
                   <span>{t('WHATSAPP_RETRY_BTN')}</span>

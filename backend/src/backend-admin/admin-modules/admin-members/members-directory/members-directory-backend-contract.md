@@ -1,8 +1,8 @@
 # Admin members-directory Frozen API & Event Contract
 
-Base path: `/api/v1/admin/members` • Guards: `AdminJwtAuthGuard, AdminRolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base path: `/api/v1/admin/members` • Guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:members-directory')`) • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
-## Public HTTP Endpoints (8 routes)
+## Public HTTP Endpoints (13 routes across 3 controllers)
 
 ### 1. `GET /api/v1/admin/members`
 - **Handler**: `AdminMembersDirectoryQueryController.listMembers` → `AdminMembersDirectoryService.listMembers()`
@@ -52,17 +52,25 @@ Base path: `/api/v1/admin/members` • Guards: `AdminJwtAuthGuard, AdminRolesGua
 - **Handler**: `AdminMembersDirectoryCommandController.grantWaiver` → `AdminMembersDirectoryService.grantWaiver()`
 - **Headers**: `Authorization: Bearer <jwt>` (Required), `Idempotency-Key` (Required), `x-library-id` (Optional)
 - **Body**: `AdminMembersDirectoryGrantWaiverDto` (`category`, `amountMinor`, `reason`)
-- **Behavior**: Verifies actor (`401`), locks row `FOR UPDATE OF m` (`404` if missing), inserts `admin_member_waivers` (`WAV-YYYY-HEX8`), decrements `due_fee_minor` with `GREATEST(0, ...)`, posts balanced `ledger_entries` journal (`FEE_WAIVER_CONCESSION` DEBIT / `ACCOUNTS_RECEIVABLE` CREDIT), writes `audit_logs` + `outbox_events` (`ADMIN.MEMBERS_DIRECTORY.WAIVER_GRANTED`).
+- **Behavior**: Verifies actor (`401`), locks row `FOR UPDATE OF m` (`404` if missing), rejects waiver exceeding due balance (`400` plain text), inserts `admin_member_waivers` (`WAV-YYYY-HEX8`), decrements `due_fee_minor` with `GREATEST(0, ...)`, posts balanced `ledger_entries` journal (`FEE_WAIVER_CONCESSION` DEBIT / `ACCOUNTS_RECEIVABLE` CREDIT), writes `audit_logs` + `outbox_events` (`ADMIN.MEMBERS_DIRECTORY.WAIVER_GRANTED`).
 - **Response**: `201 Created`, `ApiSuccess<AdminMemberWaiverDomain>` (`ADMIN.MEMBER_WAIVER_GRANTED`).
 
-## Emitted Domain Events (Rule 50 Outbox)
+### 9–13. Metadata Options & Renewal Reminders (`AdminMembersDirectoryMetadataController`, registered before QueryController)
+- `GET /api/v1/admin/members/metadata-options` (`?kind=CATEGORY|DEPARTMENT`)
+- `POST /api/v1/admin/members/metadata-options` (`Idempotency-Key` required, CI duplicate `409`, audit `METADATA_OPTION_CREATED`)
+- `DELETE /api/v1/admin/members/metadata-options/:id` (`Idempotency-Key` required, soft-delete, audit `METADATA_OPTION_DELETED`)
+- `GET /api/v1/admin/members/renewal-reminders` (`?branchId`, newest first, capped at 500)
+- `POST /api/v1/admin/members/:id/renewal-reminders` (`Idempotency-Key` required, default `WHATSAPP`, audit `RENEWAL_REMINDER_RECORDED`)
+
+## Emitted Domain Events (Rule 50 Outbox, `event-registry.constants.ts:171-174`)
 - `ADMIN.MEMBERS_DIRECTORY.CREATED`
 - `ADMIN.MEMBERS_DIRECTORY.UPDATED`
 - `ADMIN.MEMBERS_DIRECTORY.WAIVER_GRANTED`
 - `ADMIN.MEMBERS_DIRECTORY.DELETED`
+- *(Audit-only events in `public.audit_logs`: `METADATA_OPTION_CREATED`, `METADATA_OPTION_DELETED`, `RENEWAL_REMINDER_RECORDED`)*
 
 ## Consumed Events
 None.
 
 ## Frontend Contract Parity (Read-Only Verified)
-- Matches `frontend/src/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config.ts` (`LIST`, `OPTIONS`, `DETAIL`, `LEDGER`, `WAIVERS`).
+- Matches `frontend/src/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config.ts` (`LIST`, `OPTIONS`, `METADATA_OPTIONS`, `METADATA_OPTION_DELETE`, `RENEWAL_REMINDERS`, `MEMBER_RENEWAL_REMINDER`, `DETAIL`, `LEDGER`, `WAIVERS`).

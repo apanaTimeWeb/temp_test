@@ -1,6 +1,6 @@
 # Admin staff-directory Frozen API & Event Contract
 
-Base paths: `/api/v1/admin/staff_users` and `/api/v1/admin/staff` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base paths: `/api/v1/admin/staff_users` and `/api/v1/admin/staff` • Guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` • Feature: `@RequireFeature('admin:staff-directory')` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
 ## Public HTTP Endpoints (10 routes)
 1. `GET /` — `listStaff` (optional `x-library-id`, `branchId`, `status`, `roleLabel`, pagination, `?format=json|rag` envelope-preserving RAG, PG enum cast, ordered `created_at DESC, id DESC`; preserves legacy manager backfill from `role_user_assignments`).

@@ -58,7 +58,7 @@ export function AdminMembersDirectoryBulkImportPreview({
       </div>
 
       <div className="w-full rounded-xl border border-border bg-card max-h-72 overflow-auto">
-        <table className="w-full text-left text-xs text-text-secondary">
+        <table className="w-full text-start text-xs text-text-secondary">
           <thead className="sticky top-0 bg-surface-highlight border-b border-border font-semibold text-text-secondary z-10 whitespace-nowrap">
             <tr>
               <th className="px-3.5 py-2.5">Status</th>

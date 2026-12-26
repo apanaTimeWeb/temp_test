@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -57,6 +57,8 @@ function flattenErrors(errors: ValidationError[], prefix = ''): AdminNotificatio
 /** Orchestrates tenant-scoped persistent in-app notification workflows. */
 @Injectable()
 export class AdminCommunicationNotificationCenterService {
+  private readonly logger = new Logger(AdminCommunicationNotificationCenterService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminCommunicationNotificationCenterRepository,
@@ -89,8 +91,10 @@ export class AdminCommunicationNotificationCenterService {
 
   private handleDbError(err: unknown): never {
     if (err instanceof HttpException) throw err;
-    const e = err as { code?: string; driverError?: { code?: string } };
+    const e = err as { name?: string; code?: string; driverError?: { code?: string } };
     const code = e?.code ?? e?.driverError?.code;
+    const errName = typeof e?.name === 'string' && e.name ? e.name : 'UnknownError';
+    this.logger.warn(`NOTIFICATION_CENTER_DB_ERROR name=${errName} pgCode=${code ?? 'none'}`);
     if (code === '23505') throw new AdminNotificationCenterConflictException('Notification conflict');
     if (code === '22P02' || code === '22001' || code === '22003' || code === '23503') {
       throw new AdminNotificationCenterValidationException('Invalid input value or reference');

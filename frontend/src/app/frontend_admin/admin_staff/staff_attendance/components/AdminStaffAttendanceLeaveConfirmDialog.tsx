@@ -59,7 +59,7 @@ export function AdminStaffAttendanceLeaveConfirmDialog({
             type="button"
             disabled={isSubmitting}
             onClick={onCancel}
-            className="min-h-11 rounded-md border border-border bg-card px-4 text-xs font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
+            className="min-h-11 rounded-md border border-border bg-card px-4 text-xs font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
           >
             {t('BTN_CANCEL')}
           </button>
@@ -67,7 +67,7 @@ export function AdminStaffAttendanceLeaveConfirmDialog({
             type="button"
             disabled={isSubmitting}
             onClick={onConfirm}
-            className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-4 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 ${
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-4 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 ${
               isApprove ? 'bg-primary text-on-primary hover:bg-primary-hover' : 'bg-danger text-on-danger hover:opacity-90'
             }`}
           >

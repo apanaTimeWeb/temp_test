@@ -83,7 +83,7 @@ export function AdminLockersLockerMatrixPage() {
   );
 
   const lockerMatrixQuery = useAdminLockersLockerMatrix(selectedBranchId);
-  const lockers = lockerMatrixQuery.data ?? [];
+  const lockers = useMemo(() => lockerMatrixQuery.data ?? [], [lockerMatrixQuery.data]);
   const isPending = lockerMatrixQuery.isPending;
   const errorMessage = lockerMatrixQuery.isError && lockerMatrixQuery.data === undefined
     ? resolveAdminLockersMatrixErrorMessage(lockerMatrixQuery.error, {
@@ -181,7 +181,7 @@ export function AdminLockersLockerMatrixPage() {
       <div className="flex flex-col gap-3.5 rounded-2xl border border-border bg-card p-4 shadow-card">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-secondary pointer-events-none" aria-hidden="true" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-secondary pointer-events-none" aria-hidden="true" />
             <input
               maxLength={100}
               type="text"
@@ -192,7 +192,7 @@ export function AdminLockersLockerMatrixPage() {
                 setSearchQuery(nextQ);
                 syncUrlParams({ q: nextQ });
               }}
-              className="min-h-11 w-full rounded-xl border border-border-input bg-input pl-9 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 w-full rounded-xl border border-border-input bg-input ps-9 pe-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
 

@@ -37,7 +37,7 @@ export function AdminCommunicationWhatsappTemplatesFilterBar({
               type="button"
               aria-pressed={selectedCategory === cat}
               onClick={() => onSelectCategory(cat)}
-              className={`min-h-11 rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all ${
+              className={`min-h-11 rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all ${
                 selectedCategory === cat
                   ? 'bg-success-bg border border-success text-success-text'
                   : 'bg-surface border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -55,7 +55,7 @@ export function AdminCommunicationWhatsappTemplatesFilterBar({
               aria-label={t('WHATSAPP_FILTER_DISPATCH_MODE')}
               value={dispatchMode}
               onChange={(e) => onDispatchModeChange(e.target.value)}
-              className="min-h-11 rounded-xl border border-border bg-input px-3 py-1.5 text-xs font-medium text-text-primary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 rounded-xl border border-border bg-input px-3 py-1.5 text-xs font-medium text-text-primary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <option value="ALL">{t('WHATSAPP_DISPATCH_MODE_ALL')}</option>
               <option value="AUTO_API_SINGLE">{t('WHATSAPP_DISPATCH_MODE_AUTO_API')}</option>
@@ -63,7 +63,7 @@ export function AdminCommunicationWhatsappTemplatesFilterBar({
             </select>
           )}
           <div className="relative min-w-60">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+            <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
             <input
               maxLength={100}
               type="text"
@@ -71,7 +71,7 @@ export function AdminCommunicationWhatsappTemplatesFilterBar({
               aria-label={t('WHATSAPP_SEARCH_TEMPLATES_ARIA')}
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-border bg-input pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 w-full rounded-xl border border-border bg-input ps-8 pe-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
         </div>

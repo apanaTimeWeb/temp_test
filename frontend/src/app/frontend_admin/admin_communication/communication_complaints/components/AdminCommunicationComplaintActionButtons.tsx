@@ -45,9 +45,9 @@ export function AdminCommunicationComplaintActionButtons({
           href={buildComplaintWhatsappHref(complaint)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity shadow-card"
-          title={`Send WhatsApp update to ${complaint.student} (${complaint.studentPhone})`}
-          aria-label={`Send WhatsApp update to ${complaint.student}`}
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card"
+          title={t('COMPLAINT_WHATSAPP_TITLE', { student: complaint.student, phone: complaint.studentPhone })}
+          aria-label={t('COMPLAINT_WHATSAPP_ARIA', { student: complaint.student })}
         >
           <MessageCircle size={16} aria-hidden="true" />
         </a>
@@ -56,7 +56,7 @@ export function AdminCommunicationComplaintActionButtons({
         type="button"
         data-testid={!isMobile && includeWhatsApp ? `admin_communication-page-control-010-${complaint.id}` : undefined}
         onClick={() => onView(complaint)}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:border-border-focus hover:bg-primary-subtle hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:border-border-focus hover:bg-primary-subtle hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
         title={t('VIEW_DETAILS')}
       >
         <Eye size={14} className="text-primary-text" aria-hidden="true" />
@@ -69,7 +69,7 @@ export function AdminCommunicationComplaintActionButtons({
           onClick={() => onMarkInProgress(complaint.id)}
           aria-label={t('COMPLAINT_MARK_IN_PROGRESS_ARIA', { title: complaint.title })}
           title={t('COMPLAINT_STATUS_IN_PROGRESS')}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-warning bg-warning-bg px-3 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-opacity shadow-card"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-warning bg-warning-bg px-3 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-opacity shadow-card"
         >
           <Clock size={14} aria-hidden="true" />
           <span>{t('COMPLAINT_STATUS_IN_PROGRESS')}</span>
@@ -80,7 +80,7 @@ export function AdminCommunicationComplaintActionButtons({
           type="button"
           disabled={isMutating}
           onClick={() => onResolve(complaint)}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-opacity shadow-card"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-opacity shadow-card"
           title={t('BUTTON_MARK_RESOLVED')}
         >
           <CheckCircle2 size={14} aria-hidden="true" />
@@ -95,7 +95,7 @@ export function AdminCommunicationComplaintActionButtons({
           aria-label={t('COMPLAINT_ESCALATE_ARIA', { title: complaint.title })}
           title={t('BUTTON_ESCALATE_HQ')}
           onClick={() => onEscalate(complaint)}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-opacity shadow-card"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-opacity shadow-card"
         >
           <ShieldAlert size={14} aria-hidden="true" />
           <span>{t('BUTTON_ESCALATE_HQ')}</span>
@@ -109,7 +109,7 @@ export function AdminCommunicationComplaintActionButtons({
           aria-label={t('COMPLAINT_REOPEN_ARIA', { title: complaint.title })}
           title={t('BUTTON_REOPEN')}
           onClick={() => onReopen(complaint)}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-warning bg-warning-bg px-3 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-opacity shadow-card"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-warning bg-warning-bg px-3 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-opacity shadow-card"
         >
           <RotateCcw size={14} aria-hidden="true" />
           <span>{t('BUTTON_REOPEN')}</span>

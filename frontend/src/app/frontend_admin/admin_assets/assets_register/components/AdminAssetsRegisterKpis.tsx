@@ -120,7 +120,7 @@ export function AdminAssetsRegisterKpis({ records, kpis }: AdminAssetsRegisterKp
           >
             <svg
               aria-hidden="true"
-              className="absolute bottom-0 right-0 w-36 h-20 opacity-20 group-hover:opacity-35 motion-safe:transition-opacity pointer-events-none"
+              className="absolute bottom-0 end-0 w-36 h-20 opacity-20 group-hover:opacity-35 motion-safe:transition-opacity pointer-events-none"
               viewBox="0 0 150 45"
             >
               <path d={generateSparkline(i * 7 + 3)} fill="none" stroke={card.stroke} strokeWidth="3" strokeLinecap="round" />

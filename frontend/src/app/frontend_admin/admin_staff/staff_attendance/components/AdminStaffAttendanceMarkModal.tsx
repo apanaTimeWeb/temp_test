@@ -89,7 +89,7 @@ export function AdminStaffAttendanceMarkModal({
               id="att-reg-status"
               value={newStatus}
               onChange={(e) => setNewStatus(e.target.value as AttendanceStatus)}
-              className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <option value="PRESENT">{t('STATUS_PRESENT')}</option>
               <option value="LATE">{t('STATUS_LATE')}</option>
@@ -109,7 +109,7 @@ export function AdminStaffAttendanceMarkModal({
                 value={clockIn}
                 onChange={(e) => setClockIn(e.target.value)}
                 placeholder="07:00 AM"
-                className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
             <div className="space-y-1.5">
@@ -122,7 +122,7 @@ export function AdminStaffAttendanceMarkModal({
                 value={clockOut}
                 onChange={(e) => setClockOut(e.target.value)}
                 placeholder="03:00 PM"
-                className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="min-h-11 w-full rounded-md border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
           </div>
@@ -139,7 +139,7 @@ export function AdminStaffAttendanceMarkModal({
               placeholder={t('FIELD_REASON_PLACEHOLDER')}
               aria-invalid={Boolean(reasonError)}
               aria-describedby={reasonError ? 'att-reg-reason-err' : undefined}
-              className="w-full rounded-md border border-border bg-input p-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="w-full rounded-md border border-border bg-input p-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             {reasonError && (
               <p id="att-reg-reason-err" role="alert" className="text-xs font-medium text-danger-text">
@@ -153,14 +153,14 @@ export function AdminStaffAttendanceMarkModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="min-h-11 rounded-md border border-border px-4 text-xs font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
+              className="min-h-11 rounded-md border border-border px-4 text-xs font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
             >
               {t('BTN_CANCEL')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 text-xs font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 text-xs font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
             >
               <CheckCircle2 size={15} />
               {t('BTN_CONFIRM_REGULARIZE')}
@@ -238,7 +238,7 @@ export function AdminStaffAttendanceInspectModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 rounded-md bg-primary px-4 text-xs font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 rounded-md bg-primary px-4 text-xs font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             {t('BTN_CLOSE')}
           </button>

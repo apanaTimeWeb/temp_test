@@ -57,6 +57,25 @@ describe('Unit 6 — members_plans enhancements & regressions', () => {
         tEn,
       ),
     ).toBe('Plan name already exists.');
+    expect(
+      resolveAdminMembersPlansErrorMessage(
+        new ApiResponseError('relation "admin_membership_plans" does not exist', { statusCode: 400 }),
+        tEn,
+        'PERSISTENCE_BLOCKED',
+      ),
+    ).toBe(enMessages.ADMIN_PLANS.PERSISTENCE_BLOCKED);
+    expect(
+      resolveAdminMembersPlansErrorMessage(
+        new ApiResponseError('Request aborted', { statusCode: 400, errorCode: 'REQUEST_TIMEOUT' }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_PLANS.ERRORS_TIMEOUT);
+    expect(
+      resolveAdminMembersPlansErrorMessage(
+        new ApiResponseError('Connection reset', { statusCode: 400, errorCode: 'NETWORK_ERROR' }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_PLANS.ERRORS_NETWORK);
   });
 
   it('isolates query keys by userId and role while preserving backward-compatible base shape', () => {

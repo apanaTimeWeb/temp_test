@@ -47,7 +47,7 @@ export function AdminLockersMatrixOccupiedPanel({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+            className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
           >
             {t('close')}
           </button>
@@ -74,7 +74,7 @@ export function AdminLockersMatrixOccupiedPanel({
           <h4 className="font-bold text-sm text-text-primary truncate">{displayValue(locker.student, 'Assigned Student')}</h4>
           <p className="font-mono text-xs text-primary-text mt-0.5">ID: {displayValue(locker.smartId, '—')}</p>
         </div>
-        <div className="text-right">
+        <div className="text-end">
           <span className="inline-flex items-center gap-1 rounded-md border border-success bg-success-bg px-2 py-0.5 text-xs font-bold text-success-text">
             <Wallet size={11} aria-hidden="true" /> {t('lockerMonthlyRateBadge', { amount: formatAdminLockersMatrixCurrency(monthlyRent, locale) })}
           </span>
@@ -104,7 +104,7 @@ export function AdminLockersMatrixOccupiedPanel({
         <button
           type="button"
           onClick={() => setConfirmAction('maintenance')}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity cursor-pointer"
         >
           <Wrench size={13} aria-hidden="true" />
           Mark Maintenance
@@ -113,14 +113,14 @@ export function AdminLockersMatrixOccupiedPanel({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+            className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
           >
             {t('close')}
           </button>
           <button
             type="button"
             onClick={() => setConfirmAction('vacate')}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-4 py-2 text-xs font-bold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity shadow-card cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-4 py-2 text-xs font-bold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card cursor-pointer"
           >
             <X size={14} aria-hidden="true" />
             Release Locker (Vacate)

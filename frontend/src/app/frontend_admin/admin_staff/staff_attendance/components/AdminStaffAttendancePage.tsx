@@ -81,7 +81,7 @@ export function AdminStaffAttendancePage() {
                 type="button"
                 aria-pressed={effectiveDateMode === 'all'}
                 onClick={() => handleDateModeChange('all')}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer ${
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer ${
                   effectiveDateMode === 'all'
                     ? 'bg-primary text-on-primary shadow-sm motion-safe:scale-[1.02]'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -93,7 +93,7 @@ export function AdminStaffAttendancePage() {
                 type="button"
                 aria-pressed={effectiveDateMode === 'today'}
                 onClick={() => handleDateModeChange('today')}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer ${
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer ${
                   effectiveDateMode === 'today'
                     ? 'bg-primary text-on-primary shadow-sm motion-safe:scale-[1.02]'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -105,7 +105,7 @@ export function AdminStaffAttendancePage() {
                 type="button"
                 aria-pressed={effectiveDateMode === 'yesterday'}
                 onClick={() => handleDateModeChange('yesterday')}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer ${
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer ${
                   effectiveDateMode === 'yesterday'
                     ? 'bg-primary text-on-primary shadow-sm motion-safe:scale-[1.02]'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -117,7 +117,7 @@ export function AdminStaffAttendancePage() {
                 type="button"
                 aria-pressed={effectiveDateMode === 'custom'}
                 onClick={() => handleDateModeChange('custom')}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer ${
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer ${
                   effectiveDateMode === 'custom'
                     ? 'bg-primary text-on-primary shadow-sm motion-safe:scale-[1.02]'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -134,13 +134,13 @@ export function AdminStaffAttendancePage() {
                 value={model.filters.selectedDate}
                 onChange={(e) => handleDateModeChange('custom', e.target.value)}
                 aria-label={t('SELECT_CUSTOM_DATE_ARIA')}
-                className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-2 text-xs text-text-primary shadow-inner focus:outline-none focus:ring-1 focus:ring-border-focus"
+                className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-2 text-xs text-text-primary shadow-inner focus:outline-none focus:ring-1 focus:ring-focus-ring"
               />
             )}
 
-            <div className="text-xs font-medium text-text-secondary border-l border-border pl-2.5 ml-0.5">
+            <div className="text-xs font-medium text-text-secondary border-s border-border ps-2.5 ms-0.5">
               {effectiveDateMode === 'all' ? t('DATE_ALL') : model.filters.selectedDate}
-              <span className="ml-1.5 text-text-secondary">· {t('LOGS_COUNT_LABEL', { count: model.records.length })}</span>
+              <span className="ms-1.5 text-text-secondary">· {t('LOGS_COUNT_LABEL', { count: model.records.length })}</span>
             </div>
           </div>
         </div>
@@ -159,7 +159,7 @@ export function AdminStaffAttendancePage() {
             <button
               type="button"
               onClick={model.reload}
-              className="inline-flex min-h-11 items-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
+              className="inline-flex min-h-11 items-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               {t('ERR_RETRY')}
             </button>

@@ -34,7 +34,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 3. Controller & Endpoint Inventory
 | Controller | Method | Path | Handler | Guards / Roles |
 |---|---|---|---|---|
-| `admin-shifts-gap-query.controller` | GET | `/api/v1/admin/shifts/gap` | `HttpCode` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:shifts-gap')`, `ADMIN, LIBRARY_OWNER`) |
+| `admin-shifts-gap-query.controller` | GET | `/api/v1/admin/shifts/gap` | `getShiftGaps` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:shifts-gap')`, `ADMIN, LIBRARY_OWNER`) |
 
 ## 4. Frozen API Contract
 - Full request/response contract maintained in `shifts-gap-backend-contract.md`.
@@ -45,7 +45,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Verified read-only against `frontend/src/app/frontend_admin/admin_shifts/shifts_gap` during module audit.
 
 ## 6. Query & Mutation Flow / Key Sequences
-- **GET `/api/v1/admin/shifts/gap`**: Guards -> `admin-shifts-gap-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
+- **GET `/api/v1/admin/shifts/gap`**: Guards -> `admin-shifts-gap-query.controller.getShiftGaps` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
 - Controller guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:shifts-gap')`); roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
@@ -74,7 +74,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 14. Error & Exception Registry
 - Typed module exceptions emit `errorCode`, `messageKey`, and applicable `validationErrors`.
-- EN/HI Roman Hinglish locales: `3` error keys, `1` message keys (zero Devanagari, parity verified).
+- EN/HI locales: `1` error catalog file (`hiDev=98`), `1` message catalog file (`hiDev=47`) with Devanagari Hindi text and full key parity.
 
 ## 15. Security, PII & Audit Logging Requirements
 - PII fields stripped in `?format=rag` mappers (Rule 117) while preserving the `ApiSuccess` envelope.
@@ -90,18 +90,18 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 18. ADR & Preserved Module Notes
 - **In-Scope**: Read-only endpoint `GET /api/v1/admin/shifts/gap` (matches `frontend/src/app/frontend_admin/admin_shifts/shifts_gap/config/admin_shifts_gap.url_config.ts` & `.api.ts` 1:1).
-- **Read Tables**: `public.admin_shifts`, `public.branches`, `public.admin_members` (`m.status = 'ACTIVE'::public.admin_members_status_enum`). Zero write mutations or migrations owned here.
+- **Read Tables**: `public.admin_shifts`, `public.branches`, `public.admin_seats` (`seat_cap` lateral join), `public.libraries` (`tenant_tz` CTE), `public.admin_members` (`m.status = 'ACTIVE'::public.admin_members_status_enum`). Zero write mutations or migrations owned here.
 - **Files**: `gap-constants/`, `gap-controllers/`, `gap-domain/`, `gap-dto/`, `gap-exceptions/`, `gap-locales/{en,hi}/`, `gap-mappers/` (`mapper.ts` + `rag.mapper.ts`), `gap-repositories/`, `gap-services/`, `gap-types/`, `shifts-gap.module.ts`.
 - Added explicit `::public.admin_members_status_enum` cast and `s.monthly_price_minor::text`.
 - Added deterministic `, s.id ASC` tie-breaker.
 - Replaced identity passthrough `AdminShiftsGapMapper` with typed `toDomain()` + `gap-types/admin-shifts-gap.types.ts`.
 - Preserved response envelope on `?format=rag`, added `@IsIn(['json','rag'])`, `x-library-id` `required: false`, `@ApiResponse(HttpStatus.*)`, `messageKey`/`validationErrors`, PG error mapping (`22P02/22003/23503/23514 -> 400`), EN/HI Roman Hinglish locales (`3/1`), and updated unit tests.
-- Host follow-ups: global filter `validationErrors`/`messageKey` forwarding and CI scanners (`eslint`/SAST/SCA/`gitleaks`).
+- Error logger hardened to PII-free / stack-free `SHIFTS_GAP_DB_ERROR code=... name=...`; validation message cleaned (`Valid libraryId UUID is required`).
 
 ## 19. Rule Compliance Checklist Summary
 - Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.
 - Static hygiene (Rule 75, UTF-8 no-BOM, zero Devanagari, zero barrels, zero raw `InternalServerErrorException`, zero silent catches, zero sibling imports): verified.
-- SQL parity: `npm run test:sql-parity` (`3/3 PASS`).
+- SQL parity: `npm run test:sql-parity` (`2/3 PASS` repo-wide; `0` hits in `shifts-gap`).
 - Host CI scanners (`eslint`, SAST, SCA, `gitleaks`) and `bullmq` worker remain host/package follow-ups (Rule 113).
 
 ## 20. Standalone Run, Mock & Test Harness

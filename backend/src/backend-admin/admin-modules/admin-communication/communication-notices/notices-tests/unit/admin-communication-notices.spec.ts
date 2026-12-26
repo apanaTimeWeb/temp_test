@@ -429,4 +429,42 @@ describe('AdminCommunicationNotices unit suite', () => {
     const missingDs = { isInitialized: true, manager: { query: async () => [] }, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(missingDs.manager) } as unknown as DataSource;
     await assert.rejects(() => new AdminCommunicationNoticesService(missingDs, new AdminCommunicationNoticesRepository()).markNoticeRead(LIBRARY_ID, NOTICE_ID, undefined, ACTOR), AdminCommunicationNoticesNotFoundException);
   });
+
+  it('persists lifecycle status on create/update (maxLength 24) and updates last_broadcast_at on broadcast', async () => {
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params?: unknown[]) => {
+        calls.push({ sql, params });
+        if (sql.includes('AS business_date')) return [{ business_date: '2026-12-26' }];
+        if (sql.includes('INSERT INTO public.admin_notices')) return [makeRow({ status: 'DRAFT' })];
+        if (sql.includes('FOR UPDATE OF n')) return [makeRow({ status: 'DRAFT', valid_till: '2099-12-31' })];
+        if (sql.includes('elapsed_seconds')) return [{ elapsed_seconds: null }];
+        if (sql.includes('last_broadcast_at = NOW()')) return [{ id: NOTICE_ID, branch_id: null, title: 'Holiday', channels: ['WHATSAPP'], updated_at: '2026-12-26T01:00:00.000Z' }];
+        if (sql.includes('UPDATE public.admin_notices')) return [makeRow({ status: 'PUBLISHED' })];
+        if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+        if (sql.includes('COUNT(*)::int AS total')) return [{ total: 3 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(manager) } as unknown as DataSource;
+    const service = new AdminCommunicationNoticesService(ds, new AdminCommunicationNoticesRepository());
+
+    await assert.rejects(
+      () => service.createNotice(LIBRARY_ID, { title: 'T', message: 'M', validTill: '2099-12-31', status: 'S'.repeat(25) }, ACTOR),
+      AdminCommunicationNoticesValidationException,
+    );
+
+    const created = await service.createNotice(LIBRARY_ID, { title: 'T', message: 'M', validTill: '2099-12-31', status: 'DRAFT' }, ACTOR);
+    assert.equal(created.data.status, 'DRAFT');
+    const insertCall = calls.find((c) => c.sql.includes('INSERT INTO public.admin_notices'));
+    assert.ok(insertCall?.sql.includes('status'));
+    assert.equal(insertCall?.params?.[14], 'DRAFT');
+
+    await service.updateNotice(LIBRARY_ID, NOTICE_ID, { status: 'PUBLISHED' }, undefined, ACTOR);
+    const updateCall = calls.find((c) => c.sql.includes('status = COALESCE(NULLIF(BTRIM($16)'));
+    assert.equal(updateCall?.params?.[15], 'PUBLISHED');
+
+    await service.broadcastNotice(LIBRARY_ID, NOTICE_ID, undefined, ACTOR);
+    assert.ok(calls.some((c) => c.sql.includes('last_broadcast_at = NOW()')));
+  });
 });

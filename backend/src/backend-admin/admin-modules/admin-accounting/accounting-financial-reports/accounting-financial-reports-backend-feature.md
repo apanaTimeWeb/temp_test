@@ -1,9 +1,9 @@
 ---
 feature: "admin-accounting-financial-reports"
 owner_role: "admin"
-module_version: "1.1.0"
+module_version: "1.3.0"
 api_contract_source: "accounting-financial-reports-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "COMPLETE"
 portability_score: "SOURCE_VERIFIED_HOST_RUNTIME_NOTES"
@@ -111,3 +111,4 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_accounting/acc
 | `1.0.0` | `2026-12-10` | AI Architect | Initial static scan documentation |
 | `1.1.0` | `2026-12-20` | AI Architect | Fixed `tenant_tz` refund date filtering, parallel `Promise.all` reads, typed BigInt mapper, calendar-date validation, `HttpStatus.*` Swagger, Rule 50 event constant, EN/HI Roman Hinglish locales, `contracts/` & docs trio, expanded tests |
 | `1.2.0` | `2026-12-20` | AI Architect | Parameterized default currency SQL param (Rule 92) and verified all 3 P&L queries live against PostgreSQL (`admin_payments=450000`, `admin_expenses=45000`, `admin_refunds=0`, `currency='INR'`, `2026-12`, `Electricity=45000`) |
+| `1.3.0` | `2026-12-26` | AI Architect | Added PII-free `Logger` diagnostics in `AdminAccountingFinancialReportsService` error catch; added empty-tenant regression assertion. Documented actual 5 guards (`JwtAuthGuard`, `RolesGuard`, `CoreFeatureEntitlementGuard`, `CorePlanCapabilityGuard`, `CoreRateLimitTierGuard`), 4 roles (`ADMIN`, `LIBRARY_OWNER`, `OWNER`, `LIBRARY_ADMIN`), and 5 read-only source tables (`admin_payments`, `admin_expenses`, `admin_staff_payrolls`, `admin_security_deposits`, `admin_refunds`) + `libraries`. Live PG 18.4 verified (`inc: '450000'`, `exp: '45000'`, `ref: '0'`, `net: '405000'`, `pctSum: 100`, `EMPTY_TENANT` & `FUTURE_EMPTY` clean). |

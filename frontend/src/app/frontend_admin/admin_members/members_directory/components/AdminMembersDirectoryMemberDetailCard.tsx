@@ -190,7 +190,7 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
         <div className="flex items-center gap-4">
           <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-primary bg-primary-subtle font-mono text-lg font-bold text-primary-text shadow-card">
             <span>{initials}</span>
-            <div aria-hidden="true" className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-card border border-border text-text-secondary">
+            <div aria-hidden="true" className="absolute -bottom-1 -end-1 flex h-6 w-6 items-center justify-center rounded-full bg-card border border-border text-text-secondary">
               <Camera size={12} aria-hidden="true" />
             </div>
           </div>

@@ -1,11 +1,13 @@
 // RESPONSIBILITY: Unit specification covering 8 states, actor auth, restore state guards, seat release safety, tenant-tz, audit/outbox, and error mapping.
 
+import { Logger } from '@nestjs/common';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { ADMINFINANCEAUTOSUSPEND_8_STATES } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-tests/fixtures/admin-finance-auto-suspend-8states.fixture.js';
 import { createAdminFinanceAutoSuspendHarness } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-tests/harness/admin-finance-auto-suspend.harness.js';
 import { mapAdminFinanceAutoSuspendListToRag } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-mappers/admin-finance-auto-suspend-rag.mapper.js';
+import { mapSuspendedMemberRow } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-mappers/admin-finance-auto-suspend.mapper.js';
 import { AdminFinanceAutoSuspendRepository } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-repositories/admin-finance-auto-suspend.repository.js';
 import { AdminFinanceAutoSuspendService } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-services/admin-finance-auto-suspend.service.js';
 import {
@@ -119,6 +121,8 @@ describe('AdminFinanceAutoSuspend unit suite', () => {
     assert.match(suspSql, /ORDER BY m\.id ASC/);
     const seatSql = executed.find((q) => q.sql.includes('UPDATE public.admin_seats'))?.sql ?? '';
     assert.match(seatSql, /s\.status::text IN \('OCCUPIED', 'EXPIRING'\)/);
+    const subSql = executed.find((q) => q.sql.includes('UPDATE public.manager_member_subscriptions'))?.sql ?? '';
+    assert.doesNotMatch(subSql, /\brevision\b/i);
     assert.equal(executed.find((q) => q.sql.includes('INSERT INTO public.outbox_events'))?.params[2], ADMIN_FINANCE_AUTO_SUSPEND_EVENTS.EXECUTED);
   });
 
@@ -146,6 +150,8 @@ describe('AdminFinanceAutoSuspend unit suite', () => {
     assert.equal(restored.data.status, 'ACTIVE');
     const restoreSql = executed.find((q) => q.sql.includes('UPDATE public.admin_members'))?.sql ?? '';
     assert.match(restoreSql, /status_changed_at\s*=\s*clock_timestamp\(\)/);
+    const restoreSubSql = executed.find((q) => q.sql.includes('UPDATE public.manager_member_subscriptions'))?.sql ?? '';
+    assert.doesNotMatch(restoreSubSql, /\brevision\b/i);
     assert.equal(executed.find((q) => q.sql.includes('INSERT INTO public.outbox_events'))?.params[2], ADMIN_FINANCE_AUTO_SUSPEND_EVENTS.MEMBER_RESTORED);
   });
 
@@ -165,6 +171,64 @@ describe('AdminFinanceAutoSuspend unit suite', () => {
     const makeErrSvc = (err: Error) => new AdminFinanceAutoSuspendService({ isInitialized: true, manager: { query: async () => { throw err; } }, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb({ query: async () => { throw err; } } as unknown as EntityManager) } as unknown as DataSource, new AdminFinanceAutoSuspendRepository());
     await assert.rejects(() => makeErrSvc(Object.assign(new Error('dup'), { code: '23505' })).listRules(LIB_ID), AdminFinanceAutoSuspendConflictException);
     await assert.rejects(() => makeErrSvc(Object.assign(new Error('bad'), { code: '22P02' })).listRules(LIB_ID), AdminFinanceAutoSuspendValidationException);
-    await assert.rejects(() => makeErrSvc(new Error('reset')).listRules(LIB_ID), AdminFinanceAutoSuspendTransactionFailedException);
+
+    const logged: string[] = [];
+    const origError = Logger.prototype.error;
+    Logger.prototype.error = (msg: unknown) => { logged.push(String(msg)); };
+    try {
+      await assert.rejects(() => makeErrSvc(Object.assign(new Error('secret phone 9876543210'), { code: '57P01' })).listRules(LIB_ID), AdminFinanceAutoSuspendTransactionFailedException);
+    } finally {
+      Logger.prototype.error = origError;
+    }
+    assert.equal(logged.length, 1);
+    assert.match(logged[0] ?? '', /^AUTO_SUSPEND_DB_ERROR name=Error pgCode=57P01$/);
+    assert.doesNotMatch(logged[0] ?? '', /9876543210/);
+  });
+
+  it('delegates previous-rule lookup to repository during partial upsertRule and preserves suspendedSince in mapper', async () => {
+    let sawRepoRuleSelect = false;
+    let savedParams: unknown[] = [];
+    const txManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('SELECT enabled, overdue_grace_days') && sql.includes('FROM public.admin_auto_suspend_rules')) {
+          sawRepoRuleSelect = true;
+          return [{ enabled: false, overdue_grace_days: 5, max_consecutive_absent_days: 12, release_seat_on_suspend: true, send_whatsapp_warning: true }];
+        }
+        if (sql.includes('FROM public.branches')) return [{ id: BRANCH_ID }];
+        if (sql.includes('INSERT INTO public.admin_auto_suspend_rules')) {
+          savedParams = params;
+          return [[{ id: RULE_ID, library_id: LIB_ID, branch_id: BRANCH_ID, enabled: false, overdue_grace_days: 9, max_consecutive_absent_days: 12, release_seat_on_suspend: true, send_whatsapp_warning: true, updated_at: '2026-04-01T00:00:00.000Z' }], 1];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: txManager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager) } as unknown as DataSource;
+    const service = new AdminFinanceAutoSuspendService(ds, new AdminFinanceAutoSuspendRepository());
+    const saved = await service.upsertRule(LIB_ID, { branchId: BRANCH_ID, overdueGraceDays: 9 }, ACTOR);
+    assert.equal(sawRepoRuleSelect, true);
+    assert.equal(saved.data.sendWhatsappWarning, true);
+    assert.equal(savedParams[3], false);
+    assert.equal(savedParams[6], true);
+    assert.equal(savedParams[7], true);
+
+    const mapped = mapSuspendedMemberRow({
+      id: MEMBER_ID,
+      name: 'Ria',
+      member_code: 'M-2',
+      phone: '9999999999',
+      branch_id: BRANCH_ID,
+      branch_name: 'Main',
+      plan_name: 'Basic',
+      seat_number: 'A-1',
+      shift_name: 'Morning',
+      due_fee_minor: '10000',
+      currency: 'INR',
+      days_overdue: 10,
+      status: 'SUSPENDED',
+      suspended_since: '2026-04-01T08:00:00.000Z',
+      created_at: '2026-03-01T00:00:00.000Z',
+      updated_at: '2026-04-05T00:00:00.000Z',
+    });
+    assert.equal(mapped.suspendedSince, '2026-04-01T08:00:00.000Z');
   });
 });

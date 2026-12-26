@@ -17,6 +17,9 @@ import { render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
 import { AdminAssetsRegisterDetailModal } from '@/app/frontend_admin/admin_assets/assets_register/components/AdminAssetsRegisterDetailModal';
+import { AdminAssetsRegisterEditModal } from '@/app/frontend_admin/admin_assets/assets_register/components/AdminAssetsRegisterEditModal';
+import { AdminAssetsRegisterDeleteDialog } from '@/app/frontend_admin/admin_assets/assets_register/components/AdminAssetsRegisterDeleteDialog';
+import { fireEvent } from '@testing-library/react';
 import { ADMIN_ASSET_REGISTER_FIXTURES } from '@/app/frontend_admin/admin_assets/assets_register/mocks/fixtures/admin_assets_register.fixtures';
 
 function flatten(obj: Record<string, unknown>, prefix = '', out: Record<string, unknown> = {}) {
@@ -174,5 +177,33 @@ describe('Admin Assets Register Enhancements', () => {
     expect(screen.getByText(/10 Aug 2026/)).toBeInTheDocument();
     expect(screen.getByTestId('admin-asset-edit-btn')).toHaveClass('min-h-11', 'focus-visible:ring-2');
     expect(screen.getByTestId('admin-asset-delete-btn')).toHaveClass('min-h-11', 'focus-visible:ring-2');
+  });
+
+  it('suppresses raw 5xx messages and submits vendor/warranty/purchaseCostMinor from localized EditModal & DeleteDialog', async () => {
+    const dict = { network: 'Net', timeout: 'Timeout', generic: 'Generic safe error' };
+    expect(
+      resolveAdminAssetsRegisterErrorMessage(new ApiResponseError('Unexpected driver quirk', { statusCode: 500 }), dict),
+    ).toBe(dict.generic);
+
+    const onSubmit = vi.fn().mockResolvedValue(true);
+    const asset = ADMIN_ASSET_REGISTER_FIXTURES[0]!;
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <AdminAssetsRegisterEditModal asset={asset} isOpen={true} isSubmitting={false} onClose={vi.fn()} onSubmit={onSubmit} />
+      </NextIntlClientProvider>,
+    );
+    fireEvent.change(screen.getByLabelText('Vendor Name *'), { target: { value: 'BlueStar Care' } });
+    fireEvent.change(screen.getByLabelText('Purchase Cost (Major Units) *'), { target: { value: '50000' } });
+    fireEvent.click(screen.getByTestId('admin-asset-edit-save-btn'));
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ assetId: asset.id, vendorName: 'BlueStar Care', purchaseCostMinor: '5000000' }),
+    );
+
+    render(
+      <NextIntlClientProvider locale="hi" messages={hiMessages}>
+        <AdminAssetsRegisterDeleteDialog assetCode="KB-AC-01" assetName="Daikin AC" isSubmitting={false} onCancel={vi.fn()} onConfirm={vi.fn()} />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('संपत्ति KB-AC-01 हटाएं?')).toBeInTheDocument();
   });
 });

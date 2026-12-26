@@ -5,6 +5,7 @@
     "BREADCRUMB": "Accounts / Daily Settlement",
     "RETRY": "Retry",
     "LOAD_ERROR": "Failed to load daily settlements.",
+    "KPI_LOAD_ERROR": "Unable to load live settlement KPI summary.",
     "DATE_ALL": "All Dates",
     "DATE_TODAY": "Today",
     "DATE_YESTERDAY": "Yesterday",
@@ -49,7 +50,8 @@
       "SHIFTS_FLAGGED_SUB": "{count} shifts · Shortages flagged for audit",
       "SURPLUS_SUB": "surplus",
       "MULTI_CURRENCY_BREAKDOWN": "By Currency",
-      "DATE_SCOPE_RANGE": "Selected date range totals"
+      "DATE_SCOPE_RANGE": "Selected date range totals",
+      "DATE_SCOPE_ALL": "Across all recorded shifts"
     },
     "FILTERS": {
       "BRANCH_PLACEHOLDER": "Filter by Branch",
@@ -100,6 +102,7 @@
       "ACTUAL": "Manager Reported Cash",
       "BANK_REF": "Bank Deposit / IMPS Reference",
       "VIEW_SLIP": "View Deposit Slip",
+      "SLIP_LABEL": "Deposit Slip",
       "NO_SLIP": "No bank deposit slip attached (Direct cash counter handover)",
       "VERIFIED_AMOUNT_LABEL": "Physically Verified Cash Amount (₹)",
       "ADMIN_NOTES_LABEL": "Admin Audit Notes (Optional)",

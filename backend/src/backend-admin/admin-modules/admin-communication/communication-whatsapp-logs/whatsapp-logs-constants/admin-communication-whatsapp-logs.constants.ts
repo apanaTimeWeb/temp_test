@@ -7,7 +7,7 @@ export const ADMIN_WA_LOGS_OUTBOX_SCHEMA_VERSION = 1 as const;
 export const ADMIN_WA_LOGS_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const ADMIN_WA_LOGS_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export const ADMIN_WA_DELIVERY_STATUS_VALUES = ['QUEUED', 'SENT', 'DELIVERED', 'FAILED'] as const;
+export const ADMIN_WA_DELIVERY_STATUS_VALUES = ['QUEUED', 'SENT', 'DELIVERED', 'READ', 'FAILED'] as const;
 
 export const ADMIN_WA_LOGS_EVENTS = {
   DISPATCHED: 'COMMUNICATION.WHATSAPP_LOG.DISPATCHED',

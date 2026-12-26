@@ -29,7 +29,7 @@ export function AdminFinanceReferralsDeleteButton({
       onClick={() => onDelete(referrer)}
       title={label}
       aria-label={label}
-      className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-danger bg-danger-bg px-2.5 py-1 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity disabled:opacity-50 cursor-pointer"
+      className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-danger bg-danger-bg px-2.5 py-1 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity disabled:opacity-50 cursor-pointer"
     >
       <Trash2 size={13} aria-hidden="true" />
       <span>{t('DELETE_BTN')}</span>

@@ -130,7 +130,7 @@ export async function allocateMatrixSeatRecord(
        ) VALUES (
          $1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7,
          $8::uuid, $9::uuid, $12::uuid, $11::uuid,
-         'ACTIVE'::public.admin_members_status_enum, 'PENDING'::public.admin_members_fee_status_enum,
+         'ACTIVE'::public.admin_members_status_enum, 'DUE'::public.admin_members_fee_status_enum,
          ${tenantTodayExpr}, ${expiryExpr}
        )`,
       [

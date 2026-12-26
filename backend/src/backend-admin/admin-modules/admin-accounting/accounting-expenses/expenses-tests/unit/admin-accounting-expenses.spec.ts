@@ -307,6 +307,23 @@ describe('AdminAccountingExpenses unit suite', () => {
     assert.equal(kpis.data.timezone, 'Asia/Kolkata');
     assert.deepEqual(kpis.data.dateScope, { mode: 'range', startDate: '2026-12-01', endDate: '2026-12-25' });
     assert.ok(calls.every((c) => c.sql.includes('tenant_tz') && c.sql.includes('e.library_id = $1::uuid') && c.sql.includes('e.deleted_at IS NULL')));
+    assert.ok(calls.every((c) => c.sql.includes('filtered_e') && c.sql.includes('st.master_user_id::text')));
+    assert.ok(calls.some((c) => c.sql.includes('LEFT JOIN filtered_e e ON TRUE') && c.sql.includes('COUNT(e.id)::int')));
     assert.ok(calls.every((c) => !c.sql.includes('e.status::text = $3')));
+
+    // Regression: 0 matching rows still preserves real tenant timezone, businessDate, and currency.
+    const emptyMgr = {
+      query: async (sql: string) =>
+        sql.includes('GROUP BY currency_ref.currency')
+          ? [{ total_count: 0, pending_count: 0, approved_count: 0, rejected_count: 0, category_count: 0, approved_total_minor: '0', pending_total_minor: '0', rejected_total_minor: '0', active_total_minor: '0', currency: 'USD', business_date: '2026-12-26', timezone: 'America/New_York' }]
+          : [],
+    } as unknown as EntityManager;
+    const emptyKpis = await new AdminAccountingExpensesService({ isInitialized: true, manager: emptyMgr } as unknown as DataSource, new AdminAccountingExpensesRepository()).getExpenseKpis(LIBRARY_ID);
+    assert.equal(emptyKpis.data.totalCount, 0);
+    assert.equal(emptyKpis.data.currency, 'USD');
+    assert.equal(emptyKpis.data.timezone, 'America/New_York');
+    assert.equal(emptyKpis.data.businessDate, '2026-12-26');
+    assert.deepEqual(emptyKpis.data.byCurrency, []);
+    assert.deepEqual(emptyKpis.data.dateScope, { mode: 'all', startDate: null, endDate: null });
   });
 });

@@ -1,5 +1,7 @@
 // RESPONSIBILITY: Unit specification covering 8 states, actor checks, date safety, enum casts, RAG envelope, audit/outbox, and conflict handling for admin-staff-attendance.
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -24,6 +26,7 @@ import { AdminStaffAttendanceWriteRepository } from '@/backend-admin/admin-modul
 import { AdminStaffAttendanceService } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-services/admin-staff-attendance.service.js';
 import {
   AdminStaffAttendanceConflictException,
+  AdminStaffAttendanceTransactionFailedException,
   AdminStaffAttendanceUnauthorizedException,
   AdminStaffAttendanceValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-exceptions/admin-staff-attendance.exceptions.js';
@@ -202,5 +205,42 @@ describe('AdminStaffAttendance unit suite', () => {
       branchId: BRANCH_ID, staffId: STAFF_ID, fromDate: ' 2026-12-10 ', toDate: ' 2026-12-12 ', leaveType: 'CASUAL', daysCount: 3, reason: '   ',
     });
     assert.ok(validateSync(blankLeave).some((e) => e.property === 'reason'));
+  });
+
+  it('redacts nested/snake_case PII in RAG mapper and keeps error logger PII-free', async () => {
+    const rag = mapAdminStaffAttendanceListToRag([
+      {
+        id: LEAVE_ID,
+        attendanceDate: '2026-12-20',
+        library_id: LIB_ID,
+        branch_id: BRANCH_ID,
+        full_name: 'Hidden Name',
+        nested: { user_email: 'hidden@lib.test', phone_number: '9999900000', status: 'PRESENT' },
+      },
+    ]) as Array<{ metadata: { nested: Record<string, unknown> } & Record<string, unknown> }>;
+    assert.equal('library_id' in rag[0].metadata, false);
+    assert.equal('branch_id' in rag[0].metadata, false);
+    assert.equal('full_name' in rag[0].metadata, false);
+    assert.equal('user_email' in rag[0].metadata.nested, false);
+    assert.equal('phone_number' in rag[0].metadata.nested, false);
+    assert.equal(rag[0].metadata.nested.status, 'PRESENT');
+
+    const ds = { isInitialized: true, manager: {} } as unknown as DataSource;
+    const failSvc = new AdminStaffAttendanceService(
+      ds,
+      { listAttendance: async () => { throw new Error('secret-sql-param-leak'); } } as unknown as AdminStaffAttendanceReadRepository,
+      {} as AdminStaffAttendanceWriteRepository,
+    );
+    await assert.rejects(() => failSvc.listAttendance(LIB_ID), AdminStaffAttendanceTransactionFailedException);
+  });
+
+  it('maintains EN/HI backend locale catalog parity with Devanagari Hindi text', () => {
+    const base = join(process.cwd(), 'src/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-locales');
+    for (const kind of ['errors', 'messages'] as const) {
+      const en = JSON.parse(readFileSync(join(base, 'en', `admin-staff-attendance-${kind}.json`), 'utf8')) as Record<string, string>;
+      const hi = JSON.parse(readFileSync(join(base, 'hi', `admin-staff-attendance-${kind}.json`), 'utf8')) as Record<string, string>;
+      assert.deepEqual(Object.keys(en).sort(), Object.keys(hi).sort());
+      assert.match(JSON.stringify(hi), /[\u0900-\u097F]/);
+    }
   });
 });

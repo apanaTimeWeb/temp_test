@@ -108,14 +108,14 @@ export function AdminAccountsDailySettlementTable({
         scope="col"
         aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}
         className={`px-2.5 py-3 whitespace-nowrap ${
-          align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left'
+          align === 'right' ? 'text-end' : align === 'center' ? 'text-center' : 'text-start'
         }`}
       >
         <button
           type="button"
           onClick={() => toggleSort(field)}
           className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${
-            align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : ''
+            align === 'right' ? 'ms-auto' : align === 'center' ? 'mx-auto' : ''
           }`}
           aria-label={isActive && sortDirection === 'asc' ? t('TABLE.SORT_DESC_ARIA', { label }) : t('TABLE.SORT_ASC_ARIA', { label })}
         >
@@ -143,7 +143,7 @@ export function AdminAccountsDailySettlementTable({
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+    <div className="rounded-xl border border-border bg-card shadow-card overflow-hidden">
       {/* Mobile Card-Stack View (<768px) */}
       <div className="divide-y divide-border md:hidden">
         {paginatedRecords.map((record) => (
@@ -159,7 +159,7 @@ export function AdminAccountsDailySettlementTable({
 
       {/* Desktop Table View (>=768px) */}
       <div className="hidden md:block w-full overflow-x-auto">
-        <table className="w-full text-left text-sm border-collapse" aria-label={t('TITLE')}>
+        <table className="w-full text-start text-sm border-collapse" aria-label={t('TITLE')}>
           <thead>
             <tr className="border-b border-border bg-surface-highlight text-xs font-semibold text-text-secondary uppercase tracking-wider">
               {renderSortableHeader('date', t('TABLE.DATE_SHIFT'))}
@@ -172,7 +172,7 @@ export function AdminAccountsDailySettlementTable({
               {renderSortableHeader('handoverCash', t('TABLE.HANDOVER_CASH'), 'right')}
               {renderSortableHeader('difference', t('TABLE.VARIANCE'), 'right')}
               {renderSortableHeader('status', t('TABLE.STATUS'), 'center')}
-              <th scope="col" className="sticky right-0 z-10 bg-surface-highlight px-2.5 py-3 text-center whitespace-nowrap shadow-card">
+              <th scope="col" className="sticky end-0 z-10 bg-surface-highlight px-2.5 py-3 text-center whitespace-nowrap shadow-card">
                 {t('TABLE.ACTIONS')}
               </th>
             </tr>

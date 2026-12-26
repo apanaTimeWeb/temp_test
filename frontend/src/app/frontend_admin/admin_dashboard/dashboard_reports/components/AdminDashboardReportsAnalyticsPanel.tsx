@@ -60,6 +60,9 @@ export default function AdminDashboardReportsAnalyticsPanel() {
         metricOccupancy: t('TABLE_OCCUPANCY'),
         metricJoined: t('SERIES_JOINED'),
         metricExited: t('SERIES_EXITED'),
+        metricTotalRefunds: tOr('CSV_METRIC_TOTAL_REFUNDS', 'Processed Non-Deposit Refunds'),
+        unitCount: tOr('CSV_UNIT_COUNT', 'count'),
+        unitPercent: tOr('CSV_UNIT_PERCENT', 'percent'),
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       objectUrl = URL.createObjectURL(blob);

@@ -187,7 +187,7 @@ export function AdminShiftsShiftGapPage() {
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <div className="text-right">
+                  <div className="text-end">
                     <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary block">
                       {t('occupancyVsGap')}
                     </span>
@@ -195,7 +195,7 @@ export function AdminShiftsShiftGapPage() {
                       {utilPct}% <span className="text-xs text-text-secondary font-normal">{t('occupiedPctSuffix')}</span>
                     </span>
                   </div>
-                  <div className="text-right pl-3 border-l border-border">
+                  <div className="text-end ps-3 border-s border-border">
                     <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary block">
                       {t('gapLeakage')}
                     </span>

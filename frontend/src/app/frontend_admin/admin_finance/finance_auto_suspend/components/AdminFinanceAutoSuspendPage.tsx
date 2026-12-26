@@ -148,13 +148,13 @@ export function AdminFinanceAutoSuspendPage() {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-          <button type="button" data-testid="open-gate-kiosk-simulator-btn" aria-label={t('TEST_GATE_KIOSK')} onClick={() => { setKioskInitialStudent(suspended[0] || null); setIsKioskModalOpen(true); }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer flex-1 sm:flex-initial" title={t('TEST_GATE_KIOSK')}>
+          <button type="button" data-testid="open-gate-kiosk-simulator-btn" aria-label={t('TEST_GATE_KIOSK')} onClick={() => { setKioskInitialStudent(suspended[0] || null); setIsKioskModalOpen(true); }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer flex-1 sm:flex-initial" title={t('TEST_GATE_KIOSK')}>
             <QrCode size={14} aria-hidden="true" /><span>{t('TEST_GATE_KIOSK')}</span>
           </button>
-          <button type="button" aria-label={t('EXPORT_CSV')} disabled={sortedRows.length === 0} onClick={() => { if (!sortedRows.length) return; exportAutoSuspendCsv(sortedRows); toast.success(t('CSV_EXPORT_SUCCESS'), { id: 'admin-auto-suspend-csv' }); }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors flex-1 sm:flex-initial" title={t('EXPORT_CSV')}>
+          <button type="button" aria-label={t('EXPORT_CSV')} disabled={sortedRows.length === 0} onClick={() => { if (!sortedRows.length) return; exportAutoSuspendCsv(sortedRows); toast.success(t('CSV_EXPORT_SUCCESS'), { id: 'admin-auto-suspend-csv' }); }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors flex-1 sm:flex-initial" title={t('EXPORT_CSV')}>
             <Download size={14} className="text-text-secondary" aria-hidden="true" /><span>{t('EXPORT_CSV')}</span>
           </button>
-          <button type="button" aria-label={t('PRINT_REPORT')} onClick={() => { if (typeof window !== 'undefined') window.print(); toast.success(t('PRINT_SUCCESS'), { id: 'admin-auto-suspend-print' }); }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer motion-safe:transition-colors flex-1 sm:flex-initial" title={t('PRINT_REPORT')}>
+          <button type="button" aria-label={t('PRINT_REPORT')} onClick={() => { if (typeof window !== 'undefined') window.print(); toast.success(t('PRINT_SUCCESS'), { id: 'admin-auto-suspend-print' }); }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-colors flex-1 sm:flex-initial" title={t('PRINT_REPORT')}>
             <Printer size={14} className="text-text-secondary" aria-hidden="true" /><span>{t('PRINT_REPORT')}</span>
           </button>
         </div>
@@ -173,7 +173,7 @@ export function AdminFinanceAutoSuspendPage() {
             <Link
               href={ADMIN_FINANCE_AUTO_SUSPEND_ROUTES.SEATS_MATRIX}
               data-testid="admin-auto-suspend-reallot-cta"
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-info bg-card px-3.5 py-2 text-xs font-bold text-info-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-info bg-card px-3.5 py-2 text-xs font-bold text-info-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             >
               <Armchair size={14} aria-hidden="true" /><span>{t('POST_RESTORE_SEAT_CTA')}</span>
             </Link>
@@ -181,7 +181,7 @@ export function AdminFinanceAutoSuspendPage() {
               type="button"
               onClick={dismissLastRestored}
               aria-label={t('DISMISS_BANNER')}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-card text-info-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-card text-info-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               <X size={14} aria-hidden="true" />
             </button>

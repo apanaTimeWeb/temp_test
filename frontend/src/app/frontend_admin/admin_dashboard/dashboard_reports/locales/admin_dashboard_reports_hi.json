@@ -142,6 +142,10 @@
     "CSV_COL_SECTION": "अनुभाग",
     "CSV_COL_METRIC": "मापदंड",
     "CSV_COL_VALUE": "मान",
-    "CSV_COL_UNIT": "इकाई"
+    "CSV_COL_UNIT": "इकाई",
+    "CSV_METRIC_TOTAL_REFUNDS": "संसाधित गैर-जमा रिफंड",
+    "CSV_UNIT_COUNT": "संख्या",
+    "CSV_UNIT_PERCENT": "प्रतिशत",
+    "BRANCH_SUMMARY_PRINT_HEADER": "शाखा सारांश ({currency}) — {date}"
   }
 }

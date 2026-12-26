@@ -15,12 +15,12 @@ interface AdminCommunicationNoticesMobileCardsProps {
   onDelete: (notice: Notice) => void;
 }
 
-const CHANNEL_BADGES: Readonly<Record<string, string>> = {
-  whatsapp: 'WA',
-  email: 'Email',
-  sms: 'SMS',
-  in_app: 'App',
-  push: 'Push',
+const CHANNEL_BADGE_KEYS: Readonly<Record<string, string>> = {
+  whatsapp: 'NOTICE_CHANNEL_WA_SHORT',
+  email: 'NOTICE_CHANNEL_EMAIL_SHORT',
+  sms: 'NOTICE_CHANNEL_SMS_SHORT',
+  in_app: 'NOTICE_CHANNEL_APP_SHORT',
+  push: 'NOTICE_CHANNEL_PUSH_SHORT',
 };
 
 export function AdminCommunicationNoticesMobileCards({
@@ -56,7 +56,7 @@ export function AdminCommunicationNoticesMobileCards({
                   {isEmerg && (
                     <span data-testid={`admin_communication-notice-mobile-emergency-${notice.id}`} className="inline-flex items-center gap-1 rounded-full border border-danger bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger-text">
                       <AlertTriangle size={12} aria-hidden="true" />
-                      EMERGENCY
+                      {t('NOTICE_BADGE_EMERGENCY')}
                     </span>
                   )}
                   <p className={`text-sm font-bold break-words ${isEmerg ? 'text-danger-text' : 'text-text-primary'}`}>
@@ -91,7 +91,7 @@ export function AdminCommunicationNoticesMobileCards({
               <div className="flex flex-wrap items-center gap-1.5" data-testid={`admin_communication-notice-mobile-channels-${notice.id}`}>
                 {notice.channels.map((ch) => (
                   <span key={`${notice.id}-${ch}`} className="inline-flex items-center rounded-md border border-border bg-card px-2 py-0.5 text-xs font-semibold text-text-secondary">
-                    {CHANNEL_BADGES[ch] ?? ch}
+                    {CHANNEL_BADGE_KEYS[ch] ? t(CHANNEL_BADGE_KEYS[ch]) : ch}
                   </span>
                 ))}
               </div>
@@ -101,10 +101,10 @@ export function AdminCommunicationNoticesMobileCards({
                 type="button"
                 data-testid={`admin_communication-notice-mobile-edit-${notice.id}`}
                 disabled={Boolean(notice.superadminNoticeId)}
-                title={notice.superadminNoticeId ? 'Platform-synced notice is read-only' : undefined}
+                title={notice.superadminNoticeId ? t('NOTICE_PLATFORM_SYNCED_READONLY') : undefined}
                 onClick={() => onEdit(notice)}
                 aria-label={t('NOTICE_ROW_EDIT_ARIA', { title: notice.title })}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Edit2 size={16} aria-hidden="true" />
               </button>
@@ -113,7 +113,7 @@ export function AdminCommunicationNoticesMobileCards({
                 data-testid={`admin_communication-notice-mobile-broadcast-${notice.id}`}
                 onClick={() => onBroadcast(notice)}
                 aria-label={t('NOTICE_ROW_BROADCAST_ARIA', { title: notice.title })}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-primary bg-info-bg text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-primary bg-info-bg text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <Send size={16} aria-hidden="true" />
               </button>
@@ -121,10 +121,10 @@ export function AdminCommunicationNoticesMobileCards({
                 type="button"
                 data-testid={`admin_communication-notice-mobile-delete-${notice.id}`}
                 disabled={Boolean(notice.superadminNoticeId)}
-                title={notice.superadminNoticeId ? 'Platform-synced notice is read-only' : undefined}
+                title={notice.superadminNoticeId ? t('NOTICE_PLATFORM_SYNCED_READONLY') : undefined}
                 onClick={() => onDelete(notice)}
                 aria-label={t('NOTICE_ROW_DELETE_ARIA', { title: notice.title })}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Trash2 size={16} aria-hidden="true" />
               </button>
@@ -138,10 +138,10 @@ export function AdminCommunicationNoticesMobileCards({
             type="button"
             disabled={safePage <= 0}
             onClick={() => onPageChange(Math.max(0, safePage - 1))}
-            className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <ChevronLeft size={14} aria-hidden="true" />
-            <span>Prev</span>
+            <span>{t('NOTICE_PAGINATION_PREV')}</span>
           </button>
           <span className="font-medium">
             {safePage + 1} / {totalPages}
@@ -150,9 +150,9 @@ export function AdminCommunicationNoticesMobileCards({
             type="button"
             disabled={safePage >= totalPages - 1}
             onClick={() => onPageChange(Math.min(totalPages - 1, safePage + 1))}
-            className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            <span>Next</span>
+            <span>{t('NOTICE_PAGINATION_NEXT')}</span>
             <ChevronRight size={14} aria-hidden="true" />
           </button>
         </div>

@@ -69,7 +69,7 @@ function RefundRowActions({
         <span className="text-xs text-text-secondary italic">{refund.rejectionReason ?? t('REFUND_VIEW_ONLY')}</span>
       ) : null}
 
-      <div className={mobile ? 'contents' : 'flex items-center gap-1.5 ml-auto'}>
+      <div className={mobile ? 'contents' : 'flex items-center gap-1.5 ms-auto'}>
         <button type="button" data-testid={`admin_finance_refunds-row-${refund.id}-pdf`} className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${mobile ? 'px-3' : ''}`} onClick={() => { downloadRefundVoucherPdf(refund, { feeTitle: tl('REF_PDF_FEE_TITLE', 'SMART LIBRARY - FEE REFUND VOUCHER'), depositTitle: tl('REF_PDF_DEPOSIT_TITLE', 'SMART LIBRARY - SECURITY DEPOSIT REFUND VOUCHER'), divisionLabel: tl('REF_PDF_DIVISION', 'Treasury Clearance Division'), voucherRefId: tl('REF_PDF_VOUCHER_REF', 'Voucher Ref ID'), exitDate: tl('REF_PDF_EXIT_DATE', 'Exit Clearance Date'), currentSession: tl('REF_PDF_CURRENT_SESSION', 'Current Session'), refundStatus: tl('REF_PDF_STATUS', 'Refund Status'), disbursementMethod: tl('REF_PDF_METHOD', 'Disbursement Method'), deductionsAppliedPrefix: tl('REF_PDF_DEDUCTIONS_PREFIX', 'Deductions'), deductionsDefault: tl('REF_PDF_DEDUCTION_DEFAULT', 'Applied deduction'), footer: tl('REF_PDF_FOOTER', 'Clearance Voucher verified by Library Manager. Subject to desk handover & key return audit.'), descHeaderLabel: tl('REF_PDF_DESC_HEADER', 'DESCRIPTION / PARTICULARS'), amountHeaderLabel: tl('REF_PDF_AMOUNT_HEADER', 'AMOUNT'), signatureLabel: tl('REF_PDF_SIGNATURE', 'Authorized Accounts Officer') }); toast.success(tl('REF_PDF_ROW_TOAST', `Downloaded clearance voucher PDF for ${refund.studentName}`, { name: refund.studentName }), { id: 'refund-table-voucher-downloaded' }); }} title={tl('REF_PDF_ROW_TITLE', 'Print / Download Refund Voucher PDF')} aria-label={tl('REF_PDF_ROW_ARIA', `Download refund voucher for ${refund.studentName}`, { name: refund.studentName })}>
           <FileText size={mobile ? 15 : 14} strokeWidth={2.2} aria-hidden="true" />
         </button>
@@ -124,11 +124,11 @@ export function AdminFinanceRefundsTable({ refunds, isPending, selectedBranchNam
 
   const renderSortableHeader = (field: RefundSortField, label: string, align: 'left' | 'right' | 'center' = 'left', extraClass = '') => {
     const isActive = sortField === field;
-    const alignClass = align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left';
-    const btnAlign = align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : '';
+    const alignClass = align === 'right' ? 'text-end' : align === 'center' ? 'text-center' : 'text-start';
+    const btnAlign = align === 'right' ? 'ms-auto' : align === 'center' ? 'mx-auto' : '';
     return (
       <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'} className={`py-3 px-4 whitespace-nowrap ${alignClass} ${extraClass}`}>
-        <button type="button" onClick={() => toggleSort(field)} className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 cursor-pointer ${btnAlign}`} aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}>
+        <button type="button" onClick={() => toggleSort(field)} className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 cursor-pointer ${btnAlign}`} aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}>
           <span>{label}</span>
           {isActive ? (sortDirection === 'asc' ? <ArrowUp className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" /> : <ArrowDown className="text-primary-text font-bold shrink-0" size={14} aria-hidden="true" />) : <ArrowUpDown className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" size={14} aria-hidden="true" />}
         </button>
@@ -157,10 +157,10 @@ export function AdminFinanceRefundsTable({ refunds, isPending, selectedBranchNam
       </div>
 
       <div className="hidden md:block w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card overflow-x-auto">
-        <table className="min-w-max w-full text-left">
+        <table className="min-w-max w-full text-start">
           <thead>
             <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
-              {renderSortableHeader('studentName', t('STUDENT'), 'left', 'sticky left-0 z-20 bg-surface-highlight')}
+              {renderSortableHeader('studentName', t('STUDENT'), 'left', 'sticky start-0 z-20 bg-surface-highlight')}
               {renderSortableHeader('branchName', t('COL_BRANCH'))}
               {renderSortableHeader('exitDate', t('EXIT_DATE'))}
               {renderSortableHeader('depositHeld', t('DEPOSIT_HELD'), 'right')}
@@ -179,12 +179,12 @@ export function AdminFinanceRefundsTable({ refunds, isPending, selectedBranchNam
               <tr><td colSpan={8}><div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card p-6 text-center"><p className="text-base font-semibold text-text-primary">{t('REFUND_EMPTY')}</p></div></td></tr>
             ) : paginated.map((refund) => (
               <tr key={refund.id} className="group h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
-                <td className="py-3 px-4 sticky left-0 z-10 bg-card border-r border-border"><div className="text-sm font-semibold text-text-primary">{refund.studentName}</div><div className="text-xs text-text-secondary">{refund.smartId}</div></td>
+                <td className="py-3 px-4 sticky start-0 z-10 bg-card border-e border-border"><div className="text-sm font-semibold text-text-primary">{refund.studentName}</div><div className="text-xs text-text-secondary">{refund.smartId}</div></td>
                 <td className="py-3 px-4 text-xs text-text-secondary"><span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-primary whitespace-nowrap"><Building2 size={12} className="text-primary-text shrink-0" aria-hidden="true" /><span>{refund.branchName ?? selectedBranchName ?? '—'}</span></span></td>
                 <td className="py-3 px-4 text-xs text-text-secondary">{refund.exitDate ? formatDate(refund.exitDate) : '—'}</td>
-                <td className="py-3 px-4 text-right font-semibold text-sm text-text-primary">{formatAdminFinanceApiAmount(refund.depositHeld, refund.currencyCode ?? 'INR', refund.amountUnit ?? 'major')}</td>
-                <td className={`py-3 px-4 text-right ${refund.deductionAmount > 0 ? 'text-danger-text' : 'text-text-secondary'}`}>{refund.deductionAmount > 0 ? `-${formatAdminFinanceApiAmount(refund.deductionAmount, refund.currencyCode ?? 'INR', refund.amountUnit ?? 'major')}` : t('NONE')}</td>
-                <td className="py-3 px-4 text-right font-semibold text-success-text">{formatAdminFinanceApiAmount(refund.netRefund, refund.currencyCode ?? 'INR', refund.amountUnit ?? 'major')}</td>
+                <td className="py-3 px-4 text-end font-semibold text-sm text-text-primary">{formatAdminFinanceApiAmount(refund.depositHeld, refund.currencyCode ?? 'INR', refund.amountUnit ?? 'major')}</td>
+                <td className={`py-3 px-4 text-end ${refund.deductionAmount > 0 ? 'text-danger-text' : 'text-text-secondary'}`}>{refund.deductionAmount > 0 ? `-${formatAdminFinanceApiAmount(refund.deductionAmount, refund.currencyCode ?? 'INR', refund.amountUnit ?? 'major')}` : t('NONE')}</td>
+                <td className="py-3 px-4 text-end font-semibold text-success-text">{formatAdminFinanceApiAmount(refund.netRefund, refund.currencyCode ?? 'INR', refund.amountUnit ?? 'major')}</td>
                 <td className="py-3 px-4"><span className={ADMIN_FINANCE_REFUND_STATUS_BADGE[refund.status]}>{t(getAdminFinanceRefundStatusLabelKey(refund.status))}</span></td>
                 <td className="py-3 px-4 text-xs text-text-secondary"><RefundRowActions refund={refund} onApprove={onApprove} onReject={onReject} onDisburse={onDisburse} onViewDetail={onViewDetail} t={t} tl={tl} /></td>
               </tr>

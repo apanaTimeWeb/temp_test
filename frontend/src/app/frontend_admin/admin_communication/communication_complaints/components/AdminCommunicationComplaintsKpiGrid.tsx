@@ -66,7 +66,7 @@ export function AdminCommunicationComplaintsKpiGrid({ complaints }: { complaints
         >
           <svg
             aria-hidden="true"
-            className="absolute bottom-0 right-0 w-36 h-20 opacity-20 group-hover:opacity-35 motion-safe:transition-opacity pointer-events-none"
+            className="absolute bottom-0 end-0 w-36 h-20 opacity-20 group-hover:opacity-35 motion-safe:transition-opacity pointer-events-none"
             viewBox="0 0 150 45"
           >
             <path d="M0,32 Q25,18 55,24 T95,14 T130,20 T150,8" fill="none" stroke={stroke} strokeWidth="3" strokeLinecap="round" />

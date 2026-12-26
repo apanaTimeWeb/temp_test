@@ -70,7 +70,7 @@ export default function AdminMembersCouponsFlyerModal({
             <button
               type="button"
               onClick={() => printCouponFlyersHtml(displayCoupons, locale)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-1.5 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-1.5 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             >
               <Printer size={14} aria-hidden="true" />
               <span>{getLabel('FLYER_PRINT_BTN', 'Print Flyers Sheet')}</span>
@@ -78,7 +78,7 @@ export default function AdminMembersCouponsFlyerModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ml-1"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ms-1"
               title={getLabel('FLYER_CLOSE', 'Close')}
               aria-label={getLabel('FLYER_CLOSE_ARIA', 'Close flyer modal')}
             >
@@ -188,7 +188,7 @@ export default function AdminMembersCouponsFlyerModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-1.5 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+            className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-1.5 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
           >
             {getLabel('FLYER_CLOSE', 'Close')}
           </button>

@@ -140,7 +140,7 @@ export function AdminCommunicationWhatsappLogsPage() {
             type="button"
             data-testid="admin_communication-whatsapp-retry-load"
             onClick={() => void refetch()}
-            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('WHATSAPP_RETRY_BTN')}</span>
@@ -151,7 +151,7 @@ export function AdminCommunicationWhatsappLogsPage() {
       {toast && (
         <div
           data-testid="admin_communication-whatsapp-toast"
-          className={`fixed bottom-6 right-6 z-50 rounded-xl border bg-card px-4 py-3 text-xs font-bold shadow-toast flex items-center gap-2 ${toast.variant === 'error' ? 'border-danger text-danger-text' : 'border-success text-text-primary'}`}
+          className={`fixed bottom-6 end-6 z-50 rounded-xl border bg-card px-4 py-3 text-xs font-bold shadow-toast flex items-center gap-2 ${toast.variant === 'error' ? 'border-danger text-danger-text' : 'border-success text-text-primary'}`}
           role={toast.variant === 'error' ? 'alert' : 'status'}
           aria-live={toast.variant === 'error' ? 'assertive' : 'polite'}
         >
@@ -188,7 +188,7 @@ export function AdminCommunicationWhatsappLogsPage() {
             type="button"
             data-testid="admin_communication-export-csv-btn"
             onClick={handleExportCsv}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer shadow-card"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer shadow-card"
           >
             <Download size={14} className="text-text-secondary" />
             <span>{t('WHATSAPP_EXPORT_CSV')}</span>
@@ -197,7 +197,7 @@ export function AdminCommunicationWhatsappLogsPage() {
             type="button"
             data-testid="admin_communication-export-excel-btn"
             onClick={handleExportExcel}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer shadow-card"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer shadow-card"
           >
             <FileSpreadsheet size={14} />
             <span>{t('WHATSAPP_EXPORT_EXCEL')}</span>
@@ -247,7 +247,7 @@ export function AdminCommunicationWhatsappLogsPage() {
                 type="button"
                 data-testid="admin_communication-whatsapp-empty-reset"
                 onClick={clearAllFilters}
-                className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer"
+                className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer"
               >
                 <RotateCcw size={14} />
                 <span>{t('WHATSAPP_RESET_FILTERS')}</span>
@@ -266,8 +266,8 @@ export function AdminCommunicationWhatsappLogsPage() {
               <div className="mt-3 flex items-center justify-between pt-3 border-t border-border md:hidden">
                 <span className="text-xs text-text-secondary tabular-nums">{urlTablePage0 + 1} / {totalPages}</span>
                 <div className="flex items-center gap-2">
-                  <button type="button" data-testid="admin_communication-whatsapp-mobile-prev" disabled={urlTablePage0 <= 0} onClick={() => setUrlTablePage0(Math.max(0, urlTablePage0 - 1))} aria-label={typeof t.has === 'function' && t.has('WHATSAPP_PREV_PAGE') ? t('WHATSAPP_PREV_PAGE') : 'Previous page'} className="min-h-11 min-w-11 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 cursor-pointer">‹</button>
-                  <button type="button" data-testid="admin_communication-whatsapp-mobile-next" disabled={urlTablePage0 + 1 >= totalPages} onClick={() => setUrlTablePage0(Math.min(totalPages - 1, urlTablePage0 + 1))} aria-label={typeof t.has === 'function' && t.has('WHATSAPP_NEXT_PAGE') ? t('WHATSAPP_NEXT_PAGE') : 'Next page'} className="min-h-11 min-w-11 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 cursor-pointer">›</button>
+                  <button type="button" data-testid="admin_communication-whatsapp-mobile-prev" disabled={urlTablePage0 <= 0} onClick={() => setUrlTablePage0(Math.max(0, urlTablePage0 - 1))} aria-label={typeof t.has === 'function' && t.has('WHATSAPP_PREV_PAGE') ? t('WHATSAPP_PREV_PAGE') : 'Previous page'} className="min-h-11 min-w-11 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 cursor-pointer">‹</button>
+                  <button type="button" data-testid="admin_communication-whatsapp-mobile-next" disabled={urlTablePage0 + 1 >= totalPages} onClick={() => setUrlTablePage0(Math.min(totalPages - 1, urlTablePage0 + 1))} aria-label={typeof t.has === 'function' && t.has('WHATSAPP_NEXT_PAGE') ? t('WHATSAPP_NEXT_PAGE') : 'Next page'} className="min-h-11 min-w-11 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 cursor-pointer">›</button>
                 </div>
               </div>
             )}

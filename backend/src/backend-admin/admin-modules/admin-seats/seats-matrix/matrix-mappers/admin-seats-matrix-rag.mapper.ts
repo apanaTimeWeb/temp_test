@@ -13,7 +13,7 @@ const PII_KEYS_LOWER = new Set([
   'email', 'phone', 'mobile', 'parentphone', 'parent_phone', 'parentemail', 'parent_email',
   'address', 'dob', 'documents', 'studentname', 'student_name', 'membername', 'member_name',
   'membercode', 'member_code', 'smartid', 'smart_id',
-  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'branchname', 'branch_name', 'tenantid', 'tenant_id',
   'memberid', 'member_id', 'currentmemberid', 'current_member_id', 'userid', 'user_id',
   'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'notes',
 ]);

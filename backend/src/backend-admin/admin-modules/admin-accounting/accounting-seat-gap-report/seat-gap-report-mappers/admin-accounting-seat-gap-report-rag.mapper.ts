@@ -14,6 +14,7 @@ const PII_KEYS_LOWER = new Set([
   'refreshtoken', 'secret', 'otp', 'aadhaar', 'pan', 'bankaccountnumber', 'ifsccode',
   'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
   'seatid', 'seat_id', 'shiftid', 'shift_id', 'memberid', 'member_id', 'userid', 'user_id',
+  'phone_number', 'mobile_number', 'password_hash', 'full_name', 'actor_name', 'actorid', 'actor_id',
 ]);
 
 function scrubRagValue(value: unknown, depth = 0): unknown {

@@ -3,7 +3,7 @@ feature: "admin_dashboard_reports"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "verified-backend-controller"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "working-tree-unit-2"
 documentation_status: "current"
 portability_score: "8/8"
@@ -11,7 +11,7 @@ portability_score: "8/8"
 
 # Dashboard Reports — Autonomous Submodule Specification
 
-Current working-tree inventory (2026-12-19): **32 total files** (**15 executable business source files**, target 5–20; **4 route entries**; **3 docs**; **1 url_config**; **1 host-stubs contract**; **2 locale catalogs**; **2 mock/scenario files**; **4 test/harness files**). Rule 11 status: **COMPLIANT** (5–20 business files, zero split required).
+Current working-tree inventory (2026-12-26): **17 executable business source files** (within Goldilocks 5–20 target; route entries, docs, config, contracts, locales, mocks, and tests excluded). Rule 11 status: **COMPLIANT** (zero split required).
 
 ## 1. Scope and Non-Scope
 
@@ -54,7 +54,7 @@ Executable business source files (15):
 - Canonical UI route: `/admin/admin_dashboard/dashboard_reports`.
 - Config owner: `config/admin_dashboard_reports.url_config.ts` exporting only `ADMIN_DASHBOARD_REPORTS_ROUTES` and `ADMIN_DASHBOARD_REPORTS_API` (`as const`).
 - No legacy route aliases or compatibility redirects.
-- Zero sibling business imports. Branch context is read from `admin_navigation/navigation_shell` (`useAdminBranch`).
+- Zero sibling business imports. Branch context is read from `@/app/frontend_admin/lib/adminBranchContext` (`useAdminBranch`).
 
 ## 4. API Contract
 
@@ -132,7 +132,7 @@ Executable business source files (15):
 
 - PDF server export and Email report delivery have no backend endpoints yet; UI controls remain preserved and clearly indicate unavailability (`PDF_UNAVAILABLE_TITLE`, `EMAIL_UNAVAILABLE_TITLE`).
 - `ADMIN_DASHBOARD_REPORTS_HTTP_STATUS` now derives from `StatusCodes` (`http-status-codes`) and MSW mocks/scenarios use those constants instead of hardcoded HTTP numbers.
-- Live PostgreSQL `library_os_master` read-only check verified read tables (`libraries`, `branches`, `admin_shifts`, `admin_members`, `admin_seats`, `admin_payments`, `admin_expenses`, `admin_refunds`).
+- Live PostgreSQL `library_os_master` read-only check verified all 10 read tables (`libraries`, `branches`, `admin_shifts`, `admin_members`, `admin_seats`, `admin_payments`, `admin_expenses`, `admin_refunds`, `admin_security_deposits`, `admin_staff_payrolls`) with exact P&L parity vs Units 03 & 11 (`rev=450000`, `exp=45000`, `ref=0`, `net=405000`); `00.04` fresh disposable DB migrations passed `255/255` (`158` tables, recorded in Unit 10).
 - Live server/browser/Playwright E2E — `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 19. Rule Compliance Checklist

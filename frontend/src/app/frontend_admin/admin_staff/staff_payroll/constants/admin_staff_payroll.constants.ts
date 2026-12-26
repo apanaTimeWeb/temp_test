@@ -13,6 +13,7 @@ export const ADMIN_STAFF_PAYROLL_HTTP_STATUS = {
   REQUEST_TIMEOUT: StatusCodes.REQUEST_TIMEOUT,
   TOO_MANY_REQUESTS: StatusCodes.TOO_MANY_REQUESTS,
   INTERNAL_SERVER_ERROR: StatusCodes.INTERNAL_SERVER_ERROR,
+  GATEWAY_TIMEOUT: StatusCodes.GATEWAY_TIMEOUT,
 } as const;
 
 export function getDynamicPayrollMonths(extraMonths: readonly string[] = [], locale = 'en-IN'): Array<{ id: string; label: string }> {

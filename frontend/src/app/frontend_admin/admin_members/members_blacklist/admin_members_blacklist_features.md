@@ -3,7 +3,7 @@ feature: "admin_members_blacklist"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "verified-backend-controller"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "working-tree-unit-5"
 documentation_status: "current"
 portability_score: "8/8"
@@ -151,3 +151,5 @@ All failure envelopes preserve `errorCode`, `statusCode`, and `requestId` in `Ap
   - Fixed fail-open branch filter (`!r.branch` leak & `branchId` fallthrough) in `AdminMembersBlacklistMain.tsx`.
   - Upgraded `submit` & `runRevoke` idempotency fingerprints in `useAdminMembersBlacklistState.ts` to full-payload `JSON.stringify`.
   - Open `⚠️` notes: mixed Devanagari labels in JSX/print/WhatsApp templates (`AdminMembersBlacklistFormDialog.tsx`, `adminMembersBlacklistPrintHtml.ts`, `adminMembersBlacklistCsvExcel.ts`), Devanagari in `locales/admin_members_blacklist_hi.json`, raw `sonner` imports (host `src/lib/toast.ts` missing), and live runtime/CI blockers.
+- **2026-12-26 (Unit 19 Deep Audit & Repair):**
+  - Hardened `resolveAdminMembersBlacklistErrorMessage.ts` (`UNSAFE_MESSAGE_PATTERN`, `errorCode === 'TIMEOUT'|'NETWORK_ERROR'`, `RAW_BACKEND_CODE_PATTERN` `>=4` chars); synced `contracts/host-stubs.d.ts` to `@/app/frontend_admin/lib/adminBranchContext`; switched physical directional classes to RTL logical utilities across `KpiGrid`, `RecordsSection`, and `RecordsTable`; expanded `AdminMembersBlacklistEnhancements.test.tsx`.

@@ -1,6 +1,6 @@
 # Admin seats-matrix Frozen API & Event Contract
 
-Base path: `/api/v1/admin/seats_shifts_lockers/seat-matrix` • Guards: `AdminJwtAuthGuard, AdminRolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base path: `/api/v1/admin/seats_shifts_lockers/seat-matrix` • Guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:seats-matrix')`) • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
 ## Public HTTP Endpoints (7 routes)
 
@@ -8,7 +8,7 @@ Base path: `/api/v1/admin/seats_shifts_lockers/seat-matrix` • Guards: `AdminJw
 - **Handler**: `AdminSeatsMatrixQueryController.getMatrix` → `AdminSeatsMatrixService.getMatrix()`
 - **Headers**: `Authorization: Bearer <jwt>` (Required), `x-library-id` (Optional)
 - **Query**: `branchId`, `format` (`json|rag`), `page`, `limit`
-- **Response**: `ApiSuccess<AdminSeatsMatrixCellDomain[]>` with `meta` pagination (`ADMIN.SEAT_MATRIX_RETRIEVED`). `?format=rag` preserves envelope and strips PII (`studentName`, `memberCode`, `phone`, `address`, `dob`, `documents`).
+- **Response**: `ApiSuccess<AdminSeatsMatrixCellDomain[]>` with `meta` pagination (`ADMIN.SEAT_MATRIX_RETRIEVED`). `?format=rag` preserves envelope and strips PII recursively (`studentName`, `memberCode`, `phone`, `address`, `dob`, `documents`, `branchName`/`branch_name`, `libraryId`/`branchId`/`tenantId`).
 
 ### 2. `GET /api/v1/admin/seats_shifts_lockers/seat-matrix/options`
 - **Handler**: `AdminSeatsMatrixQueryController.getOptions` → `AdminSeatsMatrixService.getOptions()`

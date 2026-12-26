@@ -15,15 +15,19 @@ import {
   exportDailySettlementsExcel,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementCsvExcel';
 import { printDailySettlementSummary } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementPrintSummary';
-import { subtractIsoCalendarDays } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
+import {
+  adminAccountsDailySettlementFormatDate,
+  subtractIsoCalendarDays,
+} from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
 import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { format } from 'date-fns';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
 export function AdminAccountsDailySettlementPage() {
   const t = useTranslations('ADMIN_ACCOUNTS_DAILY_SETTLEMENT');
+  const locale = useLocale();
 
   const fallbackTodayStr = format(new Date(), 'yyyy-MM-dd');
   const [serverTodayRef, setServerTodayRef] = useState<string | null>(null);
@@ -42,6 +46,9 @@ export function AdminAccountsDailySettlementPage() {
     records,
     baseFilteredRecords,
     kpis,
+    isKpisError,
+    kpisErrorMessage,
+    refetchKpis,
     serverBusinessDate,
     isLoading,
     isError,
@@ -111,11 +118,9 @@ export function AdminAccountsDailySettlementPage() {
   const dateScopedBase = baseFilteredRecords.filter(matchesDateMode);
   const dateFilteredRecords = filteredRecords.filter(matchesDateMode);
 
-  const parsedSelectedDate = selectedDate ? new Date(`${selectedDate}T00:00:00`) : null;
-  const formattedCustomDate =
-    parsedSelectedDate && !Number.isNaN(parsedSelectedDate.getTime())
-      ? format(parsedSelectedDate, 'dd MMM yyyy')
-      : t('DATE_PICK');
+  const formattedCustomDate = selectedDate
+    ? adminAccountsDailySettlementFormatDate(selectedDate, locale)
+    : t('DATE_PICK');
 
   const allTabCount = dateScopedBase.length;
   const pendingCount = dateScopedBase.filter((r) => r.status === 'PENDING_APPROVAL').length;
@@ -151,8 +156,40 @@ export function AdminAccountsDailySettlementPage() {
         </div>
       )}
 
+      {isKpisError && !isError && (
+        <div
+          role="alert"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-warning bg-warning-bg px-4 py-3 text-xs text-warning-text"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{kpisErrorMessage || t('LOAD_ERROR')}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetchKpis()}
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-warning bg-card px-3 py-1.5 text-xs font-semibold text-warning-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t('RETRY')}</span>
+          </button>
+        </div>
+      )}
+
       {isLoading && records.length === 0 && (
-        <div role="status" aria-label={t('TITLE')} className="h-24 w-full rounded-xl border border-border bg-card motion-safe:animate-pulse" />
+        <div role="status" aria-busy="true" aria-label={t('TITLE')} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="min-h-28 rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
+            <div className="min-h-28 rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
+            <div className="min-h-28 rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
+            <div className="min-h-28 rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
+          </div>
+          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+            <div className="h-10 w-full rounded-lg bg-skeleton-base motion-safe:animate-pulse" />
+            <div className="h-10 w-full rounded-lg bg-skeleton-base motion-safe:animate-pulse" />
+            <div className="h-10 w-full rounded-lg bg-skeleton-base motion-safe:animate-pulse" />
+          </div>
+        </div>
       )}
 
       <AdminAccountsDailySettlementHeader
@@ -196,6 +233,7 @@ export function AdminAccountsDailySettlementPage() {
             selectedBranch ? selectedBranch.name : t('FILTERS.ALL_BRANCHES'),
             dateModeLabel,
             {
+              locale,
               title: t('PRINT.SUMMARY_TITLE'),
               heading: t('PRINT.SUMMARY_HEADING'),
               scope: t('PRINT.SCOPE'),

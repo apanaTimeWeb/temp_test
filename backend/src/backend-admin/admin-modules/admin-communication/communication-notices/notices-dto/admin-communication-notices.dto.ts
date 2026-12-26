@@ -53,7 +53,7 @@ export class AdminCommunicationNoticeCreateDto {
   channels?: string[];
 
   @ApiPropertyOptional({ type: Boolean }) @IsOptional() @IsBoolean() isPinned?: boolean;
-  @ApiPropertyOptional({ maxLength: 32 }) @IsOptional() @IsString() @MaxLength(32) status?: string;
+  @ApiPropertyOptional({ maxLength: 24 }) @IsOptional() @IsString() @MaxLength(24) status?: string;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @IsISO8601() publishAt?: string | null;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @IsISO8601() publishedAt?: string | null;
 }
@@ -100,7 +100,7 @@ export class AdminCommunicationNoticeUpdateDto {
   channels?: string[];
 
   @ApiPropertyOptional({ type: Boolean }) @IsOptional() @IsBoolean() isPinned?: boolean;
-  @ApiPropertyOptional({ maxLength: 32 }) @IsOptional() @IsString() @MaxLength(32) status?: string;
+  @ApiPropertyOptional({ maxLength: 24 }) @IsOptional() @IsString() @MaxLength(24) status?: string;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @IsISO8601() publishAt?: string | null;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @IsISO8601() publishedAt?: string | null;
 }

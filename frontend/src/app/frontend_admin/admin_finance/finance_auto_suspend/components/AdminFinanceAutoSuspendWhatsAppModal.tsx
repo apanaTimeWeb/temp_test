@@ -140,7 +140,7 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
               if (phoneError) setPhoneError(false);
             }}
             placeholder={tl('WA_PHONE_PLACEHOLDER', 'Enter phone with country code (e.g. +919876543210)')}
-            className={`min-h-11 w-full px-4 py-2 text-sm rounded-xl border bg-input text-text-primary focus-visible:outline-none focus-visible:ring-2 ${phoneError ? 'border-danger focus-visible:ring-danger' : 'border-border-input focus-visible:ring-border-focus'}`}
+            className={`min-h-11 w-full px-4 py-2 text-sm rounded-xl border bg-input text-text-primary focus-visible:outline-none focus-visible:ring-2 ${phoneError ? 'border-danger focus-visible:ring-danger' : 'border-border-input focus-visible:ring-focus-ring'}`}
           />
           <p id="admin-wa-phone-input-hint" className="text-xs text-text-secondary">
             {tl('WA_PHONE_HINT', 'Include country code (e.g. +1, +44, +91) for international numbers.')}
@@ -166,7 +166,7 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
             rows={7}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="w-full p-3 text-xs font-sans leading-relaxed rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus resize-none"
+            className="w-full p-3 text-xs font-sans leading-relaxed rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring resize-none"
           />
         </div>
 

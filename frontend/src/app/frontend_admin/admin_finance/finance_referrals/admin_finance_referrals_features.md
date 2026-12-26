@@ -19,8 +19,8 @@ portability_score: "STANDALONE_TSC_PASS"
 ## 2. Screen Inventory
 - Route entry: `page.tsx` → `components/AdminFinanceReferralsMain.tsx` (`AdminErrorBoundary`) → `components/AdminFinanceReferralsPage.tsx`.
 - Boundary routes: `layout.tsx`, `loading.tsx` (client structural skeleton), `error.tsx` (localized retry boundary), `not-found.tsx`.
-- Business source files (**23 executable files** — cohesive single referrals & payout vouchers aggregate):
-  - `components/` (8): `AdminFinanceReferralsMain.tsx`, `AdminFinanceReferralsPage.tsx`, `AdminFinanceReferralsTimeHorizonBar.tsx`, `AdminFinanceReferralsKpiCards.tsx`, `AdminFinanceReferralsToolbar.tsx`, `AdminFinanceReferralsTable.tsx`, `AdminFinanceReferralsRedeemModal.tsx`, `AdminFinanceReferralPayoutVoucherModal.tsx`.
+- Business source files (**28 executable files** — cohesive parent-child `admin_referrals` / `admin_referral_payout_vouchers` aggregate: 2 core flows [referrals CRUD + payout vouchers] plus 8 print/CSV/Excel/WhatsApp/format utilities; NOT 3+ independent entity lifecycles so Rule 0I sibling split is not required).
+  - `components/` (12): `AdminFinanceReferralsMain.tsx`, `AdminFinanceReferralsPage.tsx`, `AdminFinanceReferralsTimeHorizonBar.tsx`, `AdminFinanceReferralsKpiCards.tsx`, `AdminFinanceReferralsToolbar.tsx`, `AdminFinanceReferralsTable.tsx`, `AdminFinanceReferralsCreateButton.tsx`, `AdminFinanceReferralsCreateModal.tsx`, `AdminFinanceReferralsDeleteButton.tsx`, `AdminFinanceReferralsDeleteModal.tsx`, `AdminFinanceReferralsRedeemModal.tsx`, `AdminFinanceReferralPayoutVoucherModal.tsx`.
   - `hooks/` (2): `useAdminFinanceReferralsData.ts`, `useAdminFinanceReferralsMutations.ts`.
   - `api/` (2): `admin_finance_referrals.query_keys.ts`, `admin_finance_referrals.api.ts`.
   - `constants/` (1): `admin_finance_referrals.constants.ts`.
@@ -58,7 +58,7 @@ Base prefix: `/api/v1/admin/finance/referrals` (`JwtAuthGuard`, `RolesGuard`, `@
 
 ## 9. Security & Privacy
 - `assertApiSuccess()` preserves `errorCode`, `statusCode`, `requestId` on `ApiResponseError`.
-- `resolveAdminFinanceReferralsErrorMessage()` prevents raw internal/SQL/Prisma/stack error leaks in both query error banner and redeem mutation error toast.
+- `resolveAdminFinanceReferralsErrorMessage()` blocks `>= 500`, `408`/`504`, `navigator.onLine === false`, raw uppercase backend error codes, and SQL/ORM/stack error leaks across query error banner, delete, and redeem mutation error toasts.
 - `escapeReferralsExcelCell()` escapes all 5 HTML entities (`&`, `<`, `>`, `"`, `'`) and neutralizes formula injection (`=`, `+`, `-`, `@`) on both headers and cells (preserving finite numbers).
 - Print windows enforce `noopener,noreferrer` and `opener = null` with 5-entity `escapeReferralsHtml()`.
 
@@ -103,6 +103,6 @@ Base prefix: `/api/v1/admin/finance/referrals` (`JwtAuthGuard`, `RolesGuard`, `@
 
 ## 20. Harness & 21. Portability & 22. Deliverables
 - Standalone scenario harness preserved under `tests/harness/`.
-- `contracts/host-stubs.d.ts` matches real host signatures 1:1 without wildcard `@/components/ui/*`.
+- `contracts/host-stubs.d.ts` matches real host signatures 1:1 (incl. `@/app/frontend_admin/lib/adminBranchContext` with optional `branchesError`, `hasResolvedBranches`, `refreshBranches`) without wildcard `@/components/ui/*`.
 - Doc trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`) matches the current working tree.
 - Unit 15 re-audit fixes (`2026-12-20`): `constants/admin_finance_referrals.constants.ts` uses `StatusCodes` (`http-status-codes`), `utils/adminFinanceReferralsCsvExcel.ts` uses local `formatLocalReferralsExportDate()` instead of UTC `.toISOString().slice(0, 10)`, `hooks/useAdminFinanceReferralsMutations.ts` fingerprints `redeemKeyRef` with `JSON.stringify({ backendId, body })` (including `utrReference`), and `components/AdminFinanceReferralsPage.tsx` enforces fail-closed `matchBranch` when `branch`/`branchId` is absent.

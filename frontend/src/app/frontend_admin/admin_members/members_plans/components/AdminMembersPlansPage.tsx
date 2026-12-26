@@ -41,7 +41,7 @@ export default function AdminPlansPage() {
   const plansQuery = useAdminPlans(true);
   const plansKpisQuery = useAdminPlansKpis(true);
   const { createMutation, updateMutation, deleteMutation } = useAdminPlansMutations();
-  const plans: AdminPlansPlan[] = plansQuery.data ?? [];
+  const plans: AdminPlansPlan[] = useMemo(() => plansQuery.data ?? [], [plansQuery.data]);
   const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'Active' | 'Inactive'>('status', 'all', { validValues: ['all', 'Active', 'Inactive'] });
 
@@ -179,14 +179,14 @@ export default function AdminPlansPage() {
 
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-card sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="relative min-w-0 w-full sm:min-w-60 sm:max-w-sm sm:flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
+          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
           <input
             maxLength={100}
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={tOr('SEARCH_PLACEHOLDER', 'Search plans by name, feature, duration, or branch...')}
-            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 pl-9 pr-3 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 ps-9 pe-3 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -205,10 +205,10 @@ export default function AdminPlansPage() {
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => exportPlansCsv(visiblePlans)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3.5 py-2 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title={tOr('EXPORT_CSV_TITLE', 'Export Plans to CSV')}>
+            <button type="button" onClick={() => exportPlansCsv(visiblePlans, typeof t.has === 'function' && t.has('EXPORT_CSV_SUCCESS') ? t('EXPORT_CSV_SUCCESS', { count: visiblePlans.length }) : undefined)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3.5 py-2 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title={tOr('EXPORT_CSV_TITLE', 'Export Plans to CSV')}>
               <Download size={14} strokeWidth={2} aria-hidden="true" /><span>CSV</span>
             </button>
-            <button type="button" onClick={() => exportPlansExcel(visiblePlans)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title={tOr('EXPORT_EXCEL_TITLE', 'Export Plans to Excel (.xls)')}>
+            <button type="button" onClick={() => exportPlansExcel(visiblePlans, typeof t.has === 'function' && t.has('EXPORT_EXCEL_SUCCESS') ? t('EXPORT_EXCEL_SUCCESS', { count: visiblePlans.length }) : undefined)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title={tOr('EXPORT_EXCEL_TITLE', 'Export Plans to Excel (.xls)')}>
               <FileSpreadsheet size={14} strokeWidth={2} aria-hidden="true" /><span>Excel</span>
             </button>
             <button type="button" onClick={() => printPlansCatalogHtml(visiblePlans, selectedBranch?.name)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-medium text-primary-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title={tOr('EXPORT_PRINT_TITLE', 'Print Plans Roster')}>
@@ -221,7 +221,7 @@ export default function AdminPlansPage() {
       {plansQuery.isError ? (
         <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-6 text-danger-text">
           {t('LOAD_ERROR')}
-          <button type="button" className="ml-3 inline-flex min-h-11 items-center rounded-xl border border-danger px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90" onClick={() => { void plansQuery.refetch(); }}>
+          <button type="button" className="ms-3 inline-flex min-h-11 items-center rounded-xl border border-danger px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90" onClick={() => { void plansQuery.refetch(); }}>
             {t('RETRY')}
           </button>
         </div>
@@ -245,7 +245,6 @@ export default function AdminPlansPage() {
 /** Standardized empty state component for lists/tables in the admin_plans module. */
 export function AdminPlansEmptyState({ title, description }: AdminPlansEmptyStateProps) {
   const t = useTranslations('ADMIN_PLANS');
-  const tOr = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
   return (
     <div className="flex flex-col items-center justify-center p-12 text-center text-text-secondary border border-dashed border-border rounded-lg">
       <p className="font-medium text-text-primary">{title ?? t('EMPTY_STATE_TITLE')}</p>

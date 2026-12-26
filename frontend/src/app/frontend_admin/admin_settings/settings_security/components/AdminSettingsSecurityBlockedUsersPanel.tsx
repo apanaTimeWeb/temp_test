@@ -84,7 +84,7 @@ export function AdminSecurityBlockedUsersPanel() {
           {t('BLOCKED_USERS_TITLE')}
         </h2>
         <div className="relative min-w-56 max-w-sm">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
             type="text"
             maxLength={100}
@@ -94,7 +94,7 @@ export function AdminSecurityBlockedUsersPanel() {
               setPage(0);
             }}
             placeholder={t('SEARCH_ACCOUNTS_PLACEHOLDER')}
-            className="min-h-11 w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
+            className="min-h-11 w-full rounded-lg border border-border bg-card py-1.5 ps-9 pe-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
           />
         </div>
       </div>

@@ -48,12 +48,12 @@ export function AdminSettingsProfileHistoryPanel() {
       <th
         scope="col"
         aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}
-        className="p-3 whitespace-nowrap text-left"
+        className="p-3 whitespace-nowrap text-start"
       >
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
+          className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -133,7 +133,7 @@ export function AdminSettingsProfileHistoryPanel() {
 
           <div className="mt-5 hidden overflow-hidden rounded-xl border border-border md:block">
             <div className="w-full overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="w-full text-start text-sm">
                 <thead>
                   <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
                     {renderSortableHeader('occurredAt', t('HISTORY_DATE'))}

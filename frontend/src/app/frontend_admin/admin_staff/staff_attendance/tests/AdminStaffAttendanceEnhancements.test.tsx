@@ -22,11 +22,15 @@ import {
 import { ApiResponseError } from '@/lib/apiSchema';
 
 describe('staff_attendance enhancements', () => {
-  it('sanitizes unsafe internal/Prisma/SQL ApiResponseError messages', () => {
+  it('sanitizes unsafe internal/Prisma/SQL/raw-code/5xx ApiResponseError messages', () => {
     const err = new ApiResponseError('PrismaClientKnownRequestError: SQL syntax stack trace', {
       statusCode: ADMIN_STAFF_ATTENDANCE_HTTP_STATUS.INTERNAL_SERVER_ERROR,
     });
     expect(resolveAdminStaffAttendanceErrorMessage(err, { generic: 'Safe fallback' })).toBe('Safe fallback');
+    expect(resolveAdminStaffAttendanceErrorMessage(new ApiResponseError('STAFF_ATTENDANCE_DB_ERROR'), { generic: 'Safe fallback' })).toBe('Safe fallback');
+    expect(resolveAdminStaffAttendanceErrorMessage(new ApiResponseError('relation "admin_staff_attendance" does not exist'), { generic: 'Safe fallback' })).toBe('Safe fallback');
+    expect(resolveAdminStaffAttendanceErrorMessage(new ApiResponseError('Gateway timeout', { statusCode: 504 }), { timeout: 'Timed out' })).toBe('Timed out');
+    expect(resolveAdminStaffAttendanceErrorMessage(new ApiResponseError('Server crash', { statusCode: 500 }), { generic: 'Safe fallback' })).toBe('Safe fallback');
   });
 
   it('maps timeout and network errors and converts 12h/24h clocks to ISO timestamps', () => {

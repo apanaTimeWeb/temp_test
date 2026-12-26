@@ -135,8 +135,8 @@ export function AdminFinanceAutoSuspendTable({
   const renderSortableHeader = (field: SuspendSortField, label: string) => {
     const isActive = sortField === field;
     return (
-      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className="text-left py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">
-        <button type="button" onClick={() => onToggleSort(field)} className="group inline-flex min-h-11 items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 motion-safe:transition-colors cursor-pointer">
+      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className="text-start py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">
+        <button type="button" onClick={() => onToggleSort(field)} className="group inline-flex min-h-11 items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 motion-safe:transition-colors cursor-pointer">
           <span>{label}</span>
           {isActive ? (sortDirection === 'asc' ? <ArrowUp size={13} className="text-primary-text font-bold shrink-0" aria-hidden="true" /> : <ArrowDown size={13} className="text-primary-text font-bold shrink-0" aria-hidden="true" />) : <ArrowUpDown size={13} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" aria-hidden="true" />}
         </button>
@@ -199,16 +199,16 @@ export function AdminFinanceAutoSuspendTable({
       </div>
 
       <div className="hidden md:block w-full overflow-x-auto rounded-xl border border-border">
-        <table className="w-full min-w-max text-left border-collapse">
+        <table className="w-full min-w-max text-start border-collapse">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface-highlight">
               {renderSortableHeader('studentName', labels.student)}
               {renderSortableHeader('seat', labels.seat)}
-              <th scope="col" className="text-left py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.branch}</th>
+              <th scope="col" className="text-start py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.branch}</th>
               {renderSortableHeader('duesAmount', labels.dues)}
               {renderSortableHeader('daysOverdue', labels.daysOverdue)}
               {renderSortableHeader('suspendedSince', labels.suspendedSince)}
-              <th scope="col" className="text-right py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.actions}</th>
+              <th scope="col" className="text-end py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.actions}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border bg-card text-xs">
@@ -219,7 +219,7 @@ export function AdminFinanceAutoSuspendTable({
                 <tr key={student.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-danger-bg text-danger-text border border-danger flex items-center justify-center shrink-0 font-bold text-xs">{student.studentName.charAt(0)}</div>
+                      <div className="w-8 h-8 rounded-full bg-danger-bg text-danger-text border border-danger flex items-center justify-center shrink-0 font-bold text-xs">{student.studentName.trim().charAt(0) || '—'}</div>
                       <div>
                         <div className="font-bold text-text-primary flex items-center gap-2">
                           <span>{displayValue(student.studentName)}</span>
@@ -239,7 +239,7 @@ export function AdminFinanceAutoSuspendTable({
                   <td className="py-3.5 px-4"><span className="font-bold text-danger-text">{formatAdminFinanceAutoSuspendCurrency(student.duesAmount, 0, student.currency)}</span><div className="text-xs text-text-secondary">{displayValue(student.planName)}</div></td>
                   <td className="py-3.5 px-4"><AutoSuspendOverdueBadge days={student.daysOverdue} formatDaysDue={labels.formatDaysDue} /></td>
                   <td className="py-3.5 px-4"><div className="flex items-center gap-1.5 text-text-secondary"><Calendar size={12} aria-hidden="true" /><span>{student.suspendedSince}</span></div></td>
-                  <td className="py-3.5 px-4 text-right">
+                  <td className="py-3.5 px-4 text-end">
                     <AutoSuspendRowActions
                       student={student}
                       wasReminded={remindedStudents[student.memberUuid ?? String(student.id)]}

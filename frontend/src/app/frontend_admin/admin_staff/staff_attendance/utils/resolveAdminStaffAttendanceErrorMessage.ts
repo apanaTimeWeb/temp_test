@@ -9,7 +9,9 @@ export interface StaffAttendanceErrorMessages {
 }
 
 const UNSAFE_MESSAGE_PATTERN =
-  /(?:sql|prisma|postgres|syntax|stack|traceback|econn|enotfound|typeerror|referenceerror|cannot read|undefined is not|fetch failed|networkerror|exception|internal server error)/i;
+  /(?:sql|prisma|typeorm|postgres|relation\s+"|column\s+"|select\s+.+\s+from|insert\s+into|update\s+.+\s+set|delete\s+from|syntax|stack|traceback|econn|enotfound|typeerror|referenceerror|cannot read|undefined is not|fetch failed|networkerror|exception|internal server error)/i;
+
+const RAW_BACKEND_CODE_PATTERN = /^[A-Z][A-Z0-9_.:-]{3,}$/;
 
 const DEFAULT_MESSAGES: StaffAttendanceErrorMessages = {
   network: 'Network error. Please check your connection and try again.',
@@ -27,9 +29,14 @@ export function resolveAdminStaffAttendanceErrorMessage(
     generic: messages.generic ?? DEFAULT_MESSAGES.generic,
   };
 
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return dict.network;
+  }
+
   if (error instanceof ApiResponseError) {
     if (
       error.statusCode === ADMIN_STAFF_ATTENDANCE_HTTP_STATUS.REQUEST_TIMEOUT ||
+      error.statusCode === ADMIN_STAFF_ATTENDANCE_HTTP_STATUS.GATEWAY_TIMEOUT ||
       error.errorCode === 'TIMEOUT'
     ) {
       return dict.timeout;
@@ -37,8 +44,16 @@ export function resolveAdminStaffAttendanceErrorMessage(
     if (error.errorCode === 'NETWORK_ERROR') {
       return dict.network;
     }
+    if (typeof error.statusCode === 'number' && error.statusCode >= ADMIN_STAFF_ATTENDANCE_HTTP_STATUS.INTERNAL_SERVER_ERROR) {
+      return dict.generic;
+    }
     const candidate = error.message.trim();
-    if (candidate.length > 0 && candidate.length <= 180 && !UNSAFE_MESSAGE_PATTERN.test(candidate)) {
+    if (
+      candidate.length > 0 &&
+      candidate.length <= 180 &&
+      !RAW_BACKEND_CODE_PATTERN.test(candidate) &&
+      !UNSAFE_MESSAGE_PATTERN.test(candidate)
+    ) {
       return candidate;
     }
     return dict.generic;

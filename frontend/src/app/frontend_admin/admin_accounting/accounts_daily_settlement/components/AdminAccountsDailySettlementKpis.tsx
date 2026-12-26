@@ -119,7 +119,7 @@ export function AdminAccountsDailySettlementKpis({
   }, [kpis, records]);
 
   const cardBtnCls = (target: 'ALL' | SettlementStatus) =>
-    `block w-full rounded-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all ${
+    `block w-full rounded-2xl text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all ${
       onSelectTab ? 'cursor-pointer' : 'cursor-default'
     } ${activeTab === target && onSelectTab ? 'ring-2 ring-primary' : ''}`;
 
@@ -128,7 +128,9 @@ export function AdminAccountsDailySettlementKpis({
     : '';
   const expectedSub = summary.dateScope?.mode === 'range'
     ? safeLabel('DATE_SCOPE_RANGE', 'Selected date range totals')
-    : t('SUB_EXPECTED');
+    : summary.dateScope?.mode === 'all'
+      ? safeLabel('DATE_SCOPE_ALL', 'Across all recorded shifts')
+      : t('SUB_EXPECTED');
 
   return (
     <div className="space-y-3">

@@ -40,6 +40,7 @@ export function AdminAssetsRegisterDetailModal({
   asset, isOpen, onClose, onManageAmc, onEdit, onDelete,
 }: AdminAssetsRegisterDetailModalProps) {
   const t = useTranslations('ADMIN_ASSETS_REGISTER');
+  const tDet = useTranslations('ADMIN_ASSETS_REGISTER.MODAL_DETAIL');
   if (!isOpen || !asset) return null;
 
   const expiringSoon = isExpiringSoon(asset.warrantyExpiryDate);
@@ -87,19 +88,19 @@ export function AdminAssetsRegisterDetailModal({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <DialogTitle className="text-base font-bold text-text-primary">Asset Specification Card</DialogTitle>
+                <DialogTitle className="text-base font-bold text-text-primary">{tDet('TITLE')}</DialogTitle>
                 <span className="rounded bg-primary-subtle border border-border-focus px-2 py-0.5 text-xs font-mono font-bold text-primary-text">
                   {displayValue(asset.assetCode)}
                 </span>
               </div>
-              <p className="text-xs text-text-secondary mt-0.5">Central Asset Registry &amp; Warranty Management</p>
+              <p className="text-xs text-text-secondary mt-0.5">{tDet('SUBTITLE')}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close asset details dialog"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+            aria-label={tDet('CLOSE_ARIA')}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -116,7 +117,7 @@ export function AdminAssetsRegisterDetailModal({
                 <h2 className="text-lg font-bold text-text-primary">{displayValue(asset.name)}</h2>
                 {asset.serialNumber && (
                   <p className="text-xs font-mono text-text-secondary mt-0.5">
-                    Serial No: <span className="text-text-primary font-semibold">{displayValue(asset.serialNumber)}</span>
+                    {tDet('SERIAL_NO')} <span className="text-text-primary font-semibold">{displayValue(asset.serialNumber)}</span>
                   </p>
                 )}
               </div>
@@ -133,25 +134,25 @@ export function AdminAssetsRegisterDetailModal({
             <div className="rounded-xl border border-border bg-card p-3.5 space-y-1">
               <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1">
                 <IndianRupee className="h-3 w-3 text-success-text" aria-hidden="true" />
-                Original Purchase
+                {tDet('ORIGINAL_PURCHASE')}
               </span>
               <p className="text-lg font-mono font-bold tabular-nums text-text-primary">{formatPaiseToRupees(asset.purchaseCost)}</p>
-              <p className="text-xs text-text-secondary">Date: {formatAssetDate(asset.purchaseDate)}</p>
+              <p className="text-xs text-text-secondary">{tDet('PURCHASE_DATE_PREFIX')} {formatAssetDate(asset.purchaseDate)}</p>
             </div>
 
             <div className="rounded-xl border border-border bg-card p-3.5 space-y-1">
               <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1">
                 <IndianRupee className="h-3 w-3 text-info-text" aria-hidden="true" />
-                Current Book Value
+                {tDet('BOOK_VALUE')}
               </span>
               <p className="text-lg font-mono font-bold tabular-nums text-text-primary">{formatPaiseToRupees(asset.currentBookValue)}</p>
-              <p className="text-xs text-text-secondary">Post-depreciation value</p>
+              <p className="text-xs text-text-secondary">{tDet('BOOK_VALUE_SUB')}</p>
             </div>
 
             <div className="rounded-xl border border-border bg-card p-3.5 space-y-1">
               <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1">
                 <ShieldCheck className="h-3 w-3 text-warning-text" aria-hidden="true" />
-                Warranty Status
+                {tDet('WARRANTY_STATUS')}
               </span>
               <p className="text-sm font-mono font-bold tabular-nums text-text-primary">{formatAssetDate(asset.warrantyExpiryDate)}</p>
               {expiringSoon ? (
@@ -173,15 +174,15 @@ export function AdminAssetsRegisterDetailModal({
             <div className="rounded-xl border border-border bg-card p-4 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-secondary">
                 <Building2 className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
-                Branch &amp; Location Placement
+                {tDet('BRANCH_PLACEMENT')}
               </div>
               <div className="space-y-1.5 text-xs">
                 <div>
-                  <span className="text-text-secondary">Branch:</span>
+                  <span className="text-text-secondary">{tDet('BRANCH_LABEL')}</span>
                   <p className="font-bold text-text-primary text-sm">{displayValue(asset.branchName)}</p>
                 </div>
                 <div>
-                  <span className="text-text-secondary">Location Within Branch:</span>
+                  <span className="text-text-secondary">{tDet('LOCATION_LABEL')}</span>
                   <p className="font-semibold text-text-primary flex items-center gap-1">
                     <MapPin className="h-3 w-3 text-success-text" aria-hidden="true" />
                     {displayValue(asset.locationWithinBranch)}
@@ -193,15 +194,15 @@ export function AdminAssetsRegisterDetailModal({
             <div className="rounded-xl border border-border bg-card p-4 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-secondary">
                 <Phone className="h-3.5 w-3.5 text-text-secondary" aria-hidden="true" />
-                Primary Supplier / Vendor
+                {tDet('PRIMARY_VENDOR')}
               </div>
               <div className="space-y-1.5 text-xs">
                 <div>
-                  <span className="text-text-secondary">Supplier Name:</span>
+                  <span className="text-text-secondary">{tDet('SUPPLIER_LABEL')}</span>
                   <p className="font-bold text-text-primary text-sm">{displayValue(asset.vendorName)}</p>
                 </div>
                 <div>
-                  <span className="text-text-secondary">Direct Support Contact:</span>
+                  <span className="text-text-secondary">{tDet('CONTACT_LABEL')}</span>
                   <p className="font-mono font-bold text-text-primary text-sm mt-0.5">{displayValue(asset.vendorContact)}</p>
                 </div>
               </div>
@@ -212,7 +213,7 @@ export function AdminAssetsRegisterDetailModal({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-secondary">
                 <Wrench className="h-3.5 w-3.5 text-warning-text" aria-hidden="true" />
-                Annual Maintenance Contract (AMC) &amp; Service
+                {tDet('AMC_SECTION')}
               </div>
               <span className="rounded-full px-2.5 py-0.5 text-xs font-bold border border-border bg-surface-highlight text-text-primary">
                 {amcStatusLabel}
@@ -221,29 +222,29 @@ export function AdminAssetsRegisterDetailModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs pt-1">
               <div>
-                <span className="text-text-secondary">AMC Service Provider:</span>
-                <p className="font-semibold text-text-primary">{displayValue(asset.amcVendorName, 'Not Contracted')}</p>
+                <span className="text-text-secondary">{tDet('AMC_PROVIDER')}</span>
+                <p className="font-semibold text-text-primary">{displayValue(asset.amcVendorName, tDet('NOT_CONTRACTED'))}</p>
                 {asset.amcVendorContact && (
                   <p className="font-mono text-text-secondary text-xs">{displayValue(asset.amcVendorContact)}</p>
                 )}
               </div>
               <div>
-                <span className="text-text-secondary">Contract Renewal Due:</span>
+                <span className="text-text-secondary">{tDet('RENEWAL_DUE')}</span>
                 <p className="font-semibold tabular-nums text-text-primary">{formatAssetDate(asset.amcExpiryDate)}</p>
               </div>
               <div>
-                <span className="text-text-secondary">Last Serviced:</span>
+                <span className="text-text-secondary">{tDet('LAST_SERVICED')}</span>
                 <p className="font-semibold tabular-nums text-text-primary">{displayValue(asset.lastServiceDate ? formatAssetDate(asset.lastServiceDate) : null)}</p>
               </div>
               <div>
-                <span className="text-text-secondary">Next Scheduled Service:</span>
+                <span className="text-text-secondary">{tDet('NEXT_SERVICE')}</span>
                 <p className="font-semibold tabular-nums text-text-primary">{formatAssetDate(asset.nextScheduledServiceDate)}</p>
               </div>
             </div>
 
             {asset.notes && (
               <div className="rounded-lg bg-surface-highlight p-3 text-xs border border-border text-text-secondary mt-2">
-                <strong className="text-text-primary">Maintenance Notes: </strong>
+                <strong className="text-text-primary">{tDet('MAINTENANCE_NOTES')} </strong>
                 {displayValue(asset.notes)}
               </div>
             )}
@@ -252,33 +253,33 @@ export function AdminAssetsRegisterDetailModal({
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-highlight px-6 py-4">
           <div className="flex items-center gap-2">
-            <button type="button" onClick={handlePrint} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors">
+            <button type="button" onClick={handlePrint} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
               <Printer className="h-4 w-4" aria-hidden="true" />
-              Print Spec Card
+              {tDet('PRINT_CARD')}
             </button>
-            <button type="button" onClick={handleShareWhatsApp} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity">
+            <button type="button" onClick={handleShareWhatsApp} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity">
               <Share2 className="h-4 w-4" aria-hidden="true" />
-              WhatsApp
+              {tDet('WHATSAPP')}
             </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {onEdit && (
-              <button type="button" data-testid="admin-asset-edit-btn" onClick={() => { onClose(); onEdit(asset); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors">
-                <Pencil className="h-4 w-4" aria-hidden="true" /> Edit
+              <button type="button" data-testid="admin-asset-edit-btn" onClick={() => { onClose(); onEdit(asset); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
+                <Pencil className="h-4 w-4" aria-hidden="true" /> {tDet('EDIT')}
               </button>
             )}
             {onDelete && (
-              <button type="button" data-testid="admin-asset-delete-btn" onClick={() => { onClose(); onDelete(asset); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity">
-                <Trash2 className="h-4 w-4" aria-hidden="true" /> Delete
+              <button type="button" data-testid="admin-asset-delete-btn" onClick={() => { onClose(); onDelete(asset); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity">
+                <Trash2 className="h-4 w-4" aria-hidden="true" /> {tDet('DELETE')}
               </button>
             )}
             {onManageAmc && (
-              <button type="button" onClick={() => { onClose(); onManageAmc(asset); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card">
-                <Wrench className="h-4 w-4" aria-hidden="true" /> Manage AMC Contract
+              <button type="button" onClick={() => { onClose(); onManageAmc(asset); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card">
+                <Wrench className="h-4 w-4" aria-hidden="true" /> {tDet('MANAGE_AMC')}
               </button>
             )}
-            <button type="button" onClick={onClose} className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors">Close</button>
+            <button type="button" onClick={onClose} className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">{tDet('CLOSE')}</button>
           </div>
         </div>
       </DialogContent>

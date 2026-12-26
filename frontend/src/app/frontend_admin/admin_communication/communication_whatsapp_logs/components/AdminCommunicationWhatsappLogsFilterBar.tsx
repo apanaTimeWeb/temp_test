@@ -65,6 +65,17 @@ export function AdminCommunicationWhatsappLogsFilterBar({
       unselectedBadge: 'bg-card border-success text-success-text font-bold',
     },
     {
+      id: 'Read',
+      label: t('WHATSAPP_STATUS_READ'),
+      count: visibleLogs.filter((l) => l.status === 'Read').length,
+      icon: CheckCheck,
+      selectedBox: 'bg-success border-success text-on-success shadow-md',
+      iconClass: 'text-on-success',
+      unselectedBox: 'bg-success-bg border-success text-success-text hover:opacity-90',
+      selectedBadge: 'bg-surface text-text-primary font-extrabold border-border',
+      unselectedBadge: 'bg-card border-success text-success-text font-bold',
+    },
+    {
       id: 'Sent',
       label: t('WHATSAPP_STATUS_SENT'),
       count: visibleLogs.filter((l) => l.status === 'Sent').length,
@@ -114,7 +125,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
                 aria-pressed={isSelected}
                 data-testid={`admin_communication-status-filter-${st.id.toLowerCase()}`}
                 onClick={() => setStatusFilter(st.id)}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer ${
+                className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer ${
                   isSelected ? st.selectedBox : st.unselectedBox
                 }`}
               >
@@ -135,7 +146,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             type="button"
             data-testid="admin_communication-whatsapp-filter-reset"
             onClick={clearAllFilters}
-            className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2.5 py-1 text-xs text-danger-text hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2.5 py-1 text-xs text-danger-text hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
           >
             <RotateCcw size={12} aria-hidden="true" />
             <span>{t('WHATSAPP_RESET_FILTERS')}</span>
@@ -153,7 +164,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             data-testid="admin_communication-page-control-009"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <option value="All">{t('WHATSAPP_TYPE_ALL')}</option>
             <option value="welcome">{t('WHATSAPP_TYPE_WELCOME')}</option>
@@ -173,12 +184,13 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             data-testid="admin_communication-page-control-010"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <option value="All">{t('WHATSAPP_FILTER_ALL_STATUSES')}</option>
             <option value="Pending">{t('WHATSAPP_STATUS_PENDING')}</option>
             <option value="Sent">{t('WHATSAPP_STATUS_SENT')}</option>
             <option value="Delivered">{t('WHATSAPP_STATUS_DELIVERED')}</option>
+            <option value="Read">{t('WHATSAPP_STATUS_READ')}</option>
             <option value="Failed">{t('WHATSAPP_STATUS_FAILED')}</option>
           </select>
         </div>
@@ -192,7 +204,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             data-testid="admin_communication-whatsapp-dispatch-mode"
             value={dispatchModeFilter}
             onChange={(e) => setDispatchModeFilter(e.target.value)}
-            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <option value="All">{t('WHATSAPP_DISPATCH_MODE_ALL')}</option>
             <option value="auto_api_single">{t('WHATSAPP_DISPATCH_MODE_AUTO_API')}</option>
@@ -208,7 +220,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             id="admin-communication-wa-date-from"
             data-testid="admin_communication-whatsapp-date-from"
             type="date"
-            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
           />
@@ -222,7 +234,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             id="admin-communication-wa-date-to"
             data-testid="admin_communication-whatsapp-date-to"
             type="date"
-            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
           />
@@ -233,12 +245,12 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             {t('WHATSAPP_FILTER_SEARCH')}
           </label>
           <div className="relative">
-            <Search size={14} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
+            <Search size={14} aria-hidden="true" className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" />
             <input
               maxLength={120}
               id="admin-communication-wa-log-search"
               data-testid="admin_communication-whatsapp-search"
-              className="min-h-11 w-full rounded-xl border border-border bg-input pl-8 pr-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 w-full rounded-xl border border-border bg-input ps-8 pe-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               placeholder={t('WHATSAPP_FILTER_SEARCH_PLACEHOLDER')}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}

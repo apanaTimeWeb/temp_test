@@ -1,6 +1,7 @@
 {
   "ADMIN.STAFF_PAYROLL.VALIDATION_FAILED": "कर्मचारी वेतन का डेटा अमान्य है या शुद्ध देय वेतन ऋणात्मक है।",
   "ADMIN.STAFF_PAYROLL.UNAUTHORIZED": "इस वेतन कार्य के लिए प्रमाणित एडमिन लॉगिन आवश्यक है।",
+  "ADMIN.STAFF_PAYROLL.FORBIDDEN": "आपको यह वेतन कार्य करने की अनुमति नहीं है।",
   "ADMIN.STAFF_PAYROLL.NOT_FOUND": "इस लाइब्रेरी या शाखा में कर्मचारी वेतन रिकॉर्ड नहीं मिला।",
   "ADMIN.STAFF_PAYROLL.CONFLICT": "इस माह का वेतन पहले से मौजूद है या वर्तमान स्थिति में वितरित नहीं किया जा सकता।",
   "ADMIN.STAFF_PAYROLL.DATABASE_UNAVAILABLE": "वेतन डेटाबेस कनेक्शन अस्थायी रूप से अनुपलब्ध है।",

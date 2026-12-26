@@ -41,6 +41,15 @@ describe('admin_finance_payments audit enhancements', () => {
       resolveAdminFinancePaymentsErrorMessage(new ApiResponseError('PrismaClientKnownRequestError: SQL error'), dict),
     ).toBe('Safe fallback');
     expect(
+      resolveAdminFinancePaymentsErrorMessage(new ApiResponseError('Upstream crash details', { statusCode: 500 }), dict),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminFinancePaymentsErrorMessage(new ApiResponseError('ADMIN.FINANCE_PAYMENTS.CONFLICT', { statusCode: 409 }), dict),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminFinancePaymentsErrorMessage(new ApiResponseError('Gateway timeout', { statusCode: 504 }), dict),
+    ).toBe('Timed out');
+    expect(
       resolveAdminFinancePaymentsErrorMessage(new ApiResponseError('timeout', { statusCode: 408, errorCode: 'TIMEOUT' }), dict),
     ).toBe('Timed out');
     expect(

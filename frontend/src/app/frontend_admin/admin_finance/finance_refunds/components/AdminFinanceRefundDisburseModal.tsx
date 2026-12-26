@@ -66,12 +66,14 @@ export function AdminFinanceRefundDisburseModal({
       return;
     }
 
+    const now = new Date();
+    const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const payload: RefundDisbursementPayload = {
       paymentMethod: channel === 'UPI' ? 'UPI Transfer' : channel === 'BANK' ? 'IMPS / NEFT Bank Transfer' : 'Cash Handover at Counter',
       transactionUtr: channel === 'CASH' ? 'CASH-COUNTER' : utrNumber.trim(),
       beneficiaryAccount: beneficiary.trim(),
       receiptNumber: receiptNo.trim(),
-      disbursedAt: new Date().toISOString().slice(0, 10),
+      disbursedAt: localDate,
       notes: notes.trim(),
     };
 
@@ -124,7 +126,7 @@ export function AdminFinanceRefundDisburseModal({
                 {formatAdminFinanceRefundsInr(netMajor, 2, currencyCode)}
               </span>
             </div>
-            <div className="text-right text-xs text-text-secondary tabular-nums">
+            <div className="text-end text-xs text-text-secondary tabular-nums">
               <div>{tl('REF_DISB_HELD', 'Held')}: {formatAdminFinanceRefundsInr(depositMajor, 2, currencyCode)}</div>
               {deductionMajor > 0 && (
                 <div className="text-danger-text">{t('DEDUCTION')}: -{formatAdminFinanceRefundsInr(deductionMajor, 2, currencyCode)}</div>

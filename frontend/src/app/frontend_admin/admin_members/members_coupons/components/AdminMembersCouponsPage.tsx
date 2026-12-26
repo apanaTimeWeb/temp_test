@@ -46,7 +46,7 @@ export default function AdminCouponsPage() {
   const [couponToEdit, setCouponToEdit] = useState<AdminCouponsCoupon | null>(null);
   const couponsQuery = useAdminCouponsListQuery();
   const { createMutation, updateMutation, deleteMutation } = useAdminCouponsMutations();
-  const coupons = couponsQuery.data ?? [];
+  const coupons = useMemo(() => couponsQuery.data ?? [], [couponsQuery.data]);
   const { selectedBranch, isAllBranches } = useAdminBranch();
   const couponsKpisQuery = useAdminCouponsKpisQuery(isAllBranches ? undefined : selectedBranch?.id);
 
@@ -77,7 +77,7 @@ export default function AdminCouponsPage() {
             setShowForm(false);
           },
           onError: (err) => {
-            toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'Failed to create coupon.'), { id: 'admin-coupons-mutations-unavailable' });
+            toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'CREATE_FAILED'), { id: 'admin-coupons-mutations-unavailable' });
           },
         }
       );
@@ -94,7 +94,7 @@ export default function AdminCouponsPage() {
         setCouponToDelete(null);
       },
       onError: (err) => {
-        toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'Failed to delete coupon.'), { id: 'admin-coupons-mutations-unavailable' });
+        toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'DELETE_FAILED'), { id: 'admin-coupons-mutations-unavailable' });
       },
     });
   }, [couponToDelete, deleteMutation, t]);
@@ -110,7 +110,7 @@ export default function AdminCouponsPage() {
       { id: target.id, payload: { status: nextApiStatus } },
       {
         onSuccess: () => { toast.success(`Coupon ${target.code} updated to ${nextApiStatus}.`, { id: 'admin-coupons-toggled' }); },
-        onError: (err) => { toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-toggle-error' }); },
+        onError: (err) => { toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'UPDATE_FAILED'), { id: 'admin-coupons-toggle-error' }); },
       },
     );
   }, [t, updateMutation]);
@@ -211,7 +211,6 @@ export default function AdminCouponsPage() {
               type="button"
               title={t('DEMO_DELETE_COUPON_TITLE', { code: data.code })}
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-secondary hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:text-text-disabled"
-              aria-describedby="admin-coupons-mutation-note"
               aria-label={t('DELETE_DEMO_COUPON_LABEL', { code: data.code })}
               onClick={() => setCouponToDelete(data)}
             >
@@ -266,7 +265,7 @@ export default function AdminCouponsPage() {
                 setCouponToEdit(null);
               },
               onError: (err) => {
-                toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-edit-error' });
+                toast.error(resolveAdminMembersCouponsErrorMessage(err, (k) => t(k), 'UPDATE_FAILED'), { id: 'admin-coupons-edit-error' });
               },
             },
           );

@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
@@ -68,6 +68,7 @@ import type {
 
 @Injectable()
 export class AdminStaffDirectoryService {
+  private readonly logger = new Logger(AdminStaffDirectoryService.name);
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminStaffDirectoryReadRepository,
@@ -86,16 +87,13 @@ export class AdminStaffDirectoryService {
     if (!actorId || !ADMIN_STAFF_DIRECTORY_UUID_RE.test(actorId)) throw new AdminStaffDirectoryUnauthorizedException();
     return { actorId, actorRole: actor?.actorRole?.trim() || 'ADMIN', ipAddress: normalizeAuditIpAddress(actor?.ipAddress) };
   }
-  private assertDb(): DataSource {
-    if (!this.dataSource?.isInitialized) throw new AdminStaffDirectoryDatabaseUnavailableException();
-    return this.dataSource;
-  }
-
+  private assertDb(): DataSource { if (!this.dataSource?.isInitialized) throw new AdminStaffDirectoryDatabaseUnavailableException(); return this.dataSource; }
   private mapPgError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = extractStaffPgErrorCode(err);
     if (code === '23505') throw new AdminStaffDirectoryConflictException('Username or email already exists for this library');
     if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminStaffDirectoryValidationException('Invalid database input or constraint violation');
+    this.logger.error(`STAFF_DIRECTORY_DB_ERROR code=${code || 'NONE'} name=${err instanceof Error ? err.name : 'UnknownError'}`);
     throw new AdminStaffDirectoryTransactionFailedException();
   }
 

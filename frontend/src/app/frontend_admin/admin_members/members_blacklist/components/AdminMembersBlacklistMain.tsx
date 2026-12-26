@@ -15,7 +15,7 @@ import { type DataGridCellParams, type DataGridColumn } from '@/app/frontend_adm
 import { displayValue } from '@/lib/display_value';
 import { AlertOctagon, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Toaster } from '@/lib/toast';
 
 export { formatAdminBlacklistDate, AdminBlacklistFormDialog };
@@ -34,7 +34,10 @@ const CATEGORY_LABEL_DEFAULTS: Record<string, string> = {
 /** Renders blacklist records and dialogs; query and mutation orchestration belongs to the module hook. */
 export default function AdminMembersBlacklistMain() {
   const t = useTranslations('ADMIN_BLACKLIST');
-  const tl = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
+  const tl = useCallback(
+    (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback),
+    [t],
+  );
   const locale = useLocale();
   const {
     recordsQuery,
@@ -142,7 +145,7 @@ export default function AdminMembersBlacklistMain() {
         </button>
       ),
     },
-  ], [t, locale]);
+  ], [t, tl, locale]);
 
   const errorMessage = recordsQuery.isError ? t('LOAD_ERROR') : null;
   const visibleRecords = useMemo(() => {
@@ -171,7 +174,7 @@ export default function AdminMembersBlacklistMain() {
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger shadow-card hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger shadow-card hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
                 onClick={() => setShowForm(true)}
               >
                 <AlertOctagon size={16} strokeWidth={2} aria-hidden="true" />

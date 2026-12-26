@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -51,6 +51,8 @@ import type { AdminSettingsProfileActor } from '@/backend-admin/admin-modules/ad
 
 @Injectable()
 export class AdminSettingsProfileService {
+  private readonly logger = new Logger(AdminSettingsProfileService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminSettingsProfileReadRepository,
@@ -85,6 +87,8 @@ export class AdminSettingsProfileService {
     if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') {
       throw new AdminSettingsProfileValidationException('Invalid database input or reference constraint');
     }
+    const errName = err instanceof Error ? err.name : 'UnknownError';
+    this.logger.error(`SETTINGS_PROFILE_DB_ERROR code=${code || 'NONE'} name=${errName}`);
     throw new AdminSettingsProfileTransactionFailedException();
   }
 

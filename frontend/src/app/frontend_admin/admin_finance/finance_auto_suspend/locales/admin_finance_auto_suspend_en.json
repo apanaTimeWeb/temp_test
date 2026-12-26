@@ -122,6 +122,8 @@
     "POST_RESTORE_SEAT_PROMPT_TITLE": "Member restored — verify seat allotment",
     "POST_RESTORE_SEAT_PROMPT_DESC": "{name} ({smartId}) is active again. If auto-suspend released their seat, re-allot a seat from the Seats Matrix.",
     "POST_RESTORE_SEAT_CTA": "Open Seats Matrix",
-    "DISMISS_BANNER": "Dismiss notification"
+    "DISMISS_BANNER": "Dismiss notification",
+    "CANCEL": "Cancel",
+    "QUEUE_HEADING": "Suspended & At-Risk Queue"
   }
 }

@@ -46,7 +46,7 @@ export class AdminShiftsGapService {
     branchId?: string,
     query?: AdminShiftsGapListQueryDto,
   ): Promise<ApiSuccess<AdminShiftsGapItemDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId', 'Valid x-library-id UUID header is required');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId', 'Valid libraryId UUID is required');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId', 'Valid branchId UUID is required') : undefined;
 
     let page = 1;
@@ -87,7 +87,7 @@ export class AdminShiftsGapService {
       if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') {
         throw new AdminShiftsGapValidationException('Invalid database input or constraint violation');
       }
-      this.logger.error(`Shift gap query failed (pgCode=${code ?? 'unknown'})`, err instanceof Error ? err.stack : undefined);
+      this.logger.error(`SHIFTS_GAP_DB_ERROR code=${code || 'NONE'} name=${err instanceof Error ? err.name : 'UnknownError'}`);
       throw new AdminShiftsGapQueryFailedException();
     }
   }

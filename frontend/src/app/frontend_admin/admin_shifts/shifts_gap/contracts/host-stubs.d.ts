@@ -73,7 +73,7 @@ declare module '@/lib/errorMonitoring' {
   export function reportAdminError(error: unknown, context: AdminErrorMonitoringContext): void;
 }
 
-declare module '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider' {
+declare module '@/app/frontend_admin/lib/adminBranchContext' {
   export interface AdminBranchItem {
     id: string;
     name: string;

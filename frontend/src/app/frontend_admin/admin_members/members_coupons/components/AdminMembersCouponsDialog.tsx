@@ -155,7 +155,7 @@ export function AdminCouponsDialog({
                   <button key={p.code} type="button" onClick={() => applyPreset(p)}
                     className="rounded-lg border border-border bg-surface-highlight px-2.5 py-1 text-xs font-semibold text-text-primary hover:border-border-focus hover:bg-primary-subtle motion-safe:transition-colors">
                     <span className="font-mono font-bold text-primary-text">{label}</span>
-                    <span className="text-text-secondary ml-1.5 font-normal">({desc})</span>
+                    <span className="text-text-secondary ms-1.5 font-normal">({desc})</span>
                   </button>
                 );
               })}
@@ -179,7 +179,7 @@ export function AdminCouponsDialog({
               </div>
               <input maxLength={40} id="admin-coupon-code" name={codeRegistration.name} onBlur={codeRegistration.onBlur} ref={codeRegistration.ref}
                 onChange={(e) => { e.target.value = e.target.value.toUpperCase(); void codeRegistration.onChange(e); }}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm font-mono tracking-wider font-bold text-primary-text uppercase placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm font-mono tracking-wider font-bold text-primary-text uppercase placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 placeholder="e.g. WELCOME50, DIWALI25" aria-invalid={Boolean(errors.code)} aria-describedby={errors.code ? 'admin-coupon-code-error' : undefined} autoComplete="off" />
               {typeof errors.code?.message === 'string' && <p id="admin-coupon-code-error" role="alert" className="text-xs text-danger-text font-medium">{errors.code.message}</p>}
             </div>
@@ -194,7 +194,7 @@ export function AdminCouponsDialog({
                   const isSelected = watchedBranch === b.value;
                   return (
                     <button key={b.value} type="button" onClick={() => form.setValue('branchApplicability', b.value, { shouldDirty: true })}
-                      className={`flex flex-col text-left rounded-lg border p-2.5 motion-safe:transition-colors ${isSelected ? 'border-border-focus bg-primary-subtle text-primary-text shadow-card' : 'border-border bg-card text-text-primary hover:bg-surface-hover'}`}>
+                      className={`flex flex-col text-start rounded-lg border p-2.5 motion-safe:transition-colors ${isSelected ? 'border-border-focus bg-primary-subtle text-primary-text shadow-card' : 'border-border bg-card text-text-primary hover:bg-surface-hover'}`}>
                       <div className="flex items-center justify-between w-full">
                         <span className="text-xs font-bold leading-tight">{b.label}</span>
                         <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-surface-highlight text-text-secondary">{b.code}</span>
@@ -228,9 +228,9 @@ export function AdminCouponsDialog({
                   <span className="text-xs text-danger-text font-bold">*</span>
                 </div>
                 <div className="relative">
-                  <span className="absolute left-3 top-2.5 text-xs font-bold text-text-secondary">{watchedType === 'Percent' ? '%' : currencySymbol}</span>
+                  <span className="absolute start-3 top-2.5 text-xs font-bold text-text-secondary">{watchedType === 'Percent' ? '%' : currencySymbol}</span>
                   <input id="admin-coupon-discount" type="number" min="1" step="1" {...form.register('discount')}
-                    className="w-full rounded-xl border border-border bg-input pl-7 pr-3 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono"
+                    className="w-full rounded-xl border border-border bg-input ps-7 pe-3 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono"
                     placeholder={watchedType === 'Percent' ? '15' : '500'} aria-invalid={Boolean(errors.discount)} />
                 </div>
                 {typeof errors.discount?.message === 'string' && <p id="admin-coupon-discount-error" role="alert" className="text-xs text-danger-text">{errors.discount.message}</p>}

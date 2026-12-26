@@ -3,7 +3,7 @@ feature: "admin_lockers_matrix"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "nestjs-source-verified"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_PASS"
@@ -19,8 +19,8 @@ portability_score: "STANDALONE_TSC_PASS"
 ## 2. Screen Inventory
 - Route entry: `page.tsx` → `components/AdminLockersMatrixMain.tsx` (`AdminErrorBoundary`) → `components/AdminLockersMatrixLockerMatrixPage.tsx`.
 - Boundary routes: `loading.tsx` (client structural skeleton), `error.tsx` (localized retry boundary), `not-found.tsx` (localized fallback).
-- Business source files (**21 executable files** — cohesive single lockers aggregate; no split required):
-  - `components/` (9): `AdminLockersMatrixMain.tsx`, `AdminLockersMatrixLockerMatrixPage.tsx`, `AdminLockersMatrixHeader.tsx`, `AdminLockersMatrixLockerMatrixStats.tsx`, `AdminLockersMatrixDisplayViews.tsx`, `AdminLockersMatrixDetailModal.tsx`, `AdminLockersMatrixOccupiedPanel.tsx`, `AdminLockersMatrixBulkGenerateModal.tsx`, `AdminLockersMatrixSettingsModal.tsx`.
+- Business source files (**22 executable files** — cohesive single `admin_lockers` aggregate; no split required):
+  - `components/` (10): `AdminLockersMatrixMain.tsx`, `AdminLockersMatrixLockerMatrixPage.tsx`, `AdminLockersMatrixHeader.tsx`, `AdminLockersMatrixLockerMatrixStats.tsx`, `AdminLockersMatrixDisplayViews.tsx`, `AdminLockersMatrixDetailModal.tsx`, `AdminLockersMatrixMemberPreview.tsx`, `AdminLockersMatrixOccupiedPanel.tsx`, `AdminLockersMatrixBulkGenerateModal.tsx`, `AdminLockersMatrixSettingsModal.tsx`.
   - `hooks/` (3): `useAdminLockersMatrixLockerMatrix.ts`, `useAdminLockersMatrixMutations.ts`, `useAdminLockersMatrixInventoryMutations.ts`.
   - `api/` (2): `admin_lockers_matrix.query_keys.ts`, `admin_lockers_matrix_api.ts`.
   - `constants/` (1): `admin_lockers_matrix.constants.ts`.
@@ -34,12 +34,14 @@ portability_score: "STANDALONE_TSC_PASS"
 - URL query params: `q`, `status`, `view` (`grid` | `table`).
 
 ## 4. API Contract (1:1 Backend Owner Verified)
-Base prefix: `/api/v1/admin/seats_shifts_lockers/lockers` (`JwtAuthGuard`, `RolesGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`).
+Base prefix: `/api/v1/admin/seats_shifts_lockers/lockers` (`JwtAuthGuard`, `RolesGuard`, `CoreFeatureEntitlementGuard`, `@RequireFeature('admin:lockers-matrix')`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`).
 - `GET` `ADMIN_LOCKERS_MATRIX_API.LIST` — `listLockers`
+- `GET` `ADMIN_LOCKERS_MATRIX_API.MEMBER_PREVIEW` — `previewMembers`
 - `GET` `ADMIN_LOCKERS_MATRIX_API.POLICY` — `getPolicy`
 - `POST` `ADMIN_LOCKERS_MATRIX_API.LIST` — `createLocker` (`Idempotency-Key`)
 - `POST` `ADMIN_LOCKERS_MATRIX_API.BULK` — `bulkCreateLockers` (`Idempotency-Key`)
 - `PATCH` `ADMIN_LOCKERS_MATRIX_API.BY_ID(lockerId)` — `updateLocker` (`Idempotency-Key`)
+- `DELETE` `ADMIN_LOCKERS_MATRIX_API.BY_ID(lockerId)` — `deleteLocker` (`Idempotency-Key`)
 - `PUT` `ADMIN_LOCKERS_MATRIX_API.POLICY` — `upsertPolicy` (`Idempotency-Key`)
 
 ## 5. Query Key Registry
@@ -111,3 +113,4 @@ Base prefix: `/api/v1/admin/seats_shifts_lockers/lockers` (`JwtAuthGuard`, `Role
 ## 22. Deliverables
 - Repaired module code, `constants/admin_lockers_matrix.constants.ts` (uses `StatusCodes` from `http-status-codes`), `components/AdminLockersMatrixMain.tsx`, `utils/resolveAdminLockersMatrixErrorMessage.ts`, updated doc trio, synced EN/HI locales, and `tests/AdminLockersMatrixEnhancements.test.tsx`.
 - Unit 18 fixes (`2026-12-20`): Switched HTTP status constants to `http-status-codes` `StatusCodes`, fixed fail-closed empty `branchName` check in `visibleLockers` (`AdminLockersMatrixLockerMatrixPage.tsx`), and replaced string-concatenated idempotency fingerprints with `JSON.stringify` covering full wire payloads (`bulkCreateLockers` incl. `padWidth`, `savePolicy` incl. `lostKeyFeeMinor`/`lateFeePerDayMinor`/`currency`, `allocateLocker` incl. `expiryDate`).
+- Unit 18 deep audit fixes (`2026-12-26`): hardened `resolveAdminLockersMatrixErrorMessage.ts` (`>=500`, `504`, `navigator.onLine === false`, `RAW_BACKEND_CODE_PATTERN`, extended PG/ORM keywords) + `GATEWAY_TIMEOUT` constant; synced `contracts/host-stubs.d.ts` to `@/app/frontend_admin/lib/adminBranchContext`; switched physical directional classes to RTL logical utilities across `DisplayViews`, `LockerMatrixPage`, `LockerMatrixStats`, and `OccupiedPanel`; updated `AdminLockersMatrixEnhancements.test.tsx`. Note: `BulkGenerateModal`, `DetailModal`, and `SettingsModal` still use controlled `useState` rather than RHF+Zod (`26 = ⚠️`).

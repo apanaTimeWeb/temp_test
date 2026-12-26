@@ -114,7 +114,7 @@ export function AdminCommunicationWhatsappTemplatesPage() {
     if (!activeTemplate) { showToast(t('WHATSAPP_TEMPLATES_LOAD_FAILED'), 'error'); return; }
     const waUrl = `https://wa.me/${waTarget}?text=${encodeURIComponent(formatPreview(activeTemplate.body))}`;
     if (typeof window !== 'undefined') window.open(waUrl, '_blank', 'noopener,noreferrer');
-    showToast(`Test dispatch opened in WhatsApp Web for +${waTarget}`);
+    showToast(t('WHATSAPP_TEST_OPENED_TOAST', { phone: waTarget }));
     setTestPhone('');
     setShowTest(false);
   };
@@ -123,10 +123,10 @@ export function AdminCommunicationWhatsappTemplatesPage() {
     if (navigator?.clipboard?.writeText) {
       void navigator.clipboard
         .writeText(body)
-        .then(() => showToast(`"${label}" template copied to clipboard`))
-        .catch(() => showToast('Unable to copy template to clipboard.', 'error'));
+        .then(() => showToast(t('WHATSAPP_TEMPLATE_COPIED_TOAST', { label })))
+        .catch(() => showToast(t('WHATSAPP_TEMPLATE_COPY_FAILED'), 'error'));
     } else {
-      showToast('Clipboard access is unavailable in this browser.', 'error');
+      showToast(t('WHATSAPP_TEMPLATE_CLIPBOARD_UNAVAILABLE'), 'error');
     }
   };
 
@@ -198,7 +198,7 @@ export function AdminCommunicationWhatsappTemplatesPage() {
       {isError && (
         <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text">
           <div className="flex items-center gap-2"><AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{errorMessage || t('WHATSAPP_TEMPLATES_LOAD_FAILED')}</span></div>
-          <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer">
+          <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer">
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /><span>{t('WHATSAPP_RETRY_BTN')}</span>
           </button>
         </div>
@@ -209,7 +209,7 @@ export function AdminCommunicationWhatsappTemplatesPage() {
       )}
       {toast && (
         <div
-          className={`fixed bottom-6 right-6 z-50 rounded-xl border bg-card px-4 py-3 text-xs font-bold text-text-primary shadow-toast flex items-center gap-2 ${toastTone === 'error' ? 'border-danger' : 'border-success'}`}
+          className={`fixed bottom-6 end-6 z-50 rounded-xl border bg-card px-4 py-3 text-xs font-bold text-text-primary shadow-toast flex items-center gap-2 ${toastTone === 'error' ? 'border-danger' : 'border-success'}`}
           role={toastTone === 'error' ? 'alert' : 'status'}
           aria-live={toastTone === 'error' ? 'assertive' : 'polite'}
         >
@@ -242,7 +242,7 @@ export function AdminCommunicationWhatsappTemplatesPage() {
           <p className="mt-1 text-xs text-text-secondary">{t('WHATSAPP_TEMPLATES_SUBTITLE')}</p>
         </div>
 
-        <button type="button" data-testid="admin_communication-add-template-btn" onClick={openCreateTemplate} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-success shadow-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer self-start sm:self-auto">
+        <button type="button" data-testid="admin_communication-add-template-btn" onClick={openCreateTemplate} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-success shadow-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer self-start sm:self-auto">
           <Plus size={16} />
           <span>{t('WHATSAPP_NEW_TEMPLATE_BTN')}</span>
         </button>

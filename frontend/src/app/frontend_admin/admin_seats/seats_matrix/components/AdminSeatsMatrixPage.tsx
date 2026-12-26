@@ -54,7 +54,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
 
   const seatMatrixQuery = useAdminSeatMatrixSeatMatrix();
   const optionsQuery = useAdminSeatMatrixOptions(selectedBranchId, true);
-  const rawSeats = seatMatrixQuery.data ?? [];
+  const rawSeats = useMemo(() => seatMatrixQuery.data ?? [], [seatMatrixQuery.data]);
   const isPending = seatMatrixQuery.isPending;
 
   const shiftTabs = useMemo(() => {
@@ -201,12 +201,12 @@ export function AdminSeatMatrixSeatMatrixPage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="flex flex-col gap-2.5 flex-1 min-w-0 w-full sm:flex-row sm:flex-wrap sm:items-center">
             <div className="relative">
-              <Filter size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
+              <Filter size={13} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(parseStatusFilter(e.target.value))}
                 aria-label="Filter seats by status"
-                className="min-h-11 w-full sm:w-auto pl-8 pr-7 py-2 text-xs rounded-xl border border-border bg-input text-text-primary font-semibold focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus cursor-pointer"
+                className="min-h-11 w-full sm:w-auto ps-8 pe-7 py-2 text-xs rounded-xl border border-border bg-input text-text-primary font-semibold focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring cursor-pointer"
               >
                 <option value="all">All Statuses ({branchFilteredSeats.length})</option>
                 <option value="free">Available Free ({branchFilteredSeats.filter((s) => s.status === 'free').length})</option>
@@ -218,7 +218,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
             </div>
 
             <div className="relative flex-1 min-w-0 w-full sm:min-w-52 sm:max-w-sm">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
+              <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
               <input
                 maxLength={100}
                 type="text"
@@ -227,10 +227,10 @@ export function AdminSeatMatrixSeatMatrixPage() {
                 placeholder="Search seat (S-01), student, phone, plan..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="min-h-11 w-full pl-8 pr-11 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="min-h-11 w-full ps-8 pe-11 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
               {searchQuery && (
-                <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className="inline-flex h-11 w-11 items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary">
+                <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className="inline-flex h-11 w-11 items-center justify-center absolute end-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
                   <X size={14} aria-hidden="true" />
                 </button>
               )}

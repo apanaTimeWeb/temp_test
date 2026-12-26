@@ -1,6 +1,6 @@
 # Admin finance-referrals Frozen API & Event Contract
 
-Base path: `/api/v1/admin/finance/referrals` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base path: `/api/v1/admin/finance/referrals` • Guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:finance-referrals')`) • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
 ## Public HTTP Endpoints
 
@@ -30,11 +30,17 @@ Base path: `/api/v1/admin/finance/referrals` • Guards: `JwtAuthGuard, RolesGua
 - **Side effects (atomic tx)**: `FOR UPDATE` lock (`404` missing), blocks deleting redeemed referrals (`409` if `redeemed_minor > 0` or active voucher exists), soft-deletes (`deleted_at`), posts balanced reversing `public.ledger_entries` with positive amounts (`DEBIT MEMBER_REFERRAL_LIABILITY` / `CREDIT REFERRAL_PROMOTION_EXPENSE` when `bonus_earned_minor > 0`), safely decrements `admin_members.referral_points` via `GREATEST(0, ...)`, emits `public.audit_logs` + `public.outbox_events` (`FINANCE.REFERRAL.DELETED` v1).
 - **Errors**: `400`, `401`, `403`, `404`, `409`, `500`, `503`.
 
+### 5. `GET /api/v1/admin/finance/referrals/:id/vouchers`
+- **Handler**: `AdminFinanceReferralsQueryController.listReferralVouchers` → `AdminFinanceReferralsService.listReferralVouchers()`
+- **Headers**: `Authorization: Bearer <jwt>` (Required), `x-library-id` (Optional hint)
+- **Query**: `branchId?` (UUID), `format?` (`json|rag`)
+- **Response**: `200 OK` `ApiSuccess<AdminFinanceReferralVoucherDomain[]>`; `404` when referral missing. `?format=rag` redacts `referralId`, `studentUpi`, `utrReference`, `authorizedBy`, `invoiceCreditNote`, and secrets.
+
 ## Emitted Domain Events (Rule 50, schemaVersion=1)
 - `FINANCE.REFERRAL.CREATED`
 - `FINANCE.REFERRAL.DELETED`
 - `FINANCE.REFERRAL.VOUCHER_ISSUED`
 
 ## Host Follow-Ups (`⚠️`)
-- `FINANCE.REFERRAL.*` are registered in `backend/src/core/event-registry.constants.ts` (lines 225–226), and `IdempotencyInterceptor` is backed by durable PostgreSQL `public.idempotency_keys` (12 columns verified live).
+- `FINANCE.REFERRAL.{CREATED,DELETED,VOUCHER_ISSUED}` are registered in `backend/src/core/event-registry.constants.ts:235-237`, and `IdempotencyInterceptor` is backed by durable PostgreSQL `public.idempotency_keys`.
 - Global filter `validationErrors`/`messageKey` forwarding, BullMQ relay worker (`REDIS_ENABLED=false`), and CI scanners (`eslint`/SAST/SCA/`gitleaks`) remain host follow-ups.

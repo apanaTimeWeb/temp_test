@@ -10,7 +10,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Building2, Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -56,14 +56,20 @@ export function AdminSettingsBranchesEditModal({
   const t = useTranslations('ADMIN_BRANCHES');
   const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
   const stayEditingBtnRef = useRef<HTMLButtonElement>(null);
-  const tOr = (key: string, fallback: string) => (typeof (t as { has?: (k: string) => boolean }).has === 'function' && (t as { has: (k: string) => boolean }).has(key) ? t(key) : fallback);
+  const tOr = useCallback(
+    (key: string, fallback: string) =>
+      typeof (t as { has?: (k: string) => boolean }).has === 'function' && (t as { has: (k: string) => boolean }).has(key)
+        ? t(key)
+        : fallback,
+    [t],
+  );
   const branchEditSchema = useMemo(
     () =>
       createBranchEditSchema(
         tOr('VALIDATION_PHONE_INVALID', 'Enter a valid phone number (8–15 digits)'),
         tOr('VALIDATION_EMAIL_INVALID', 'Enter a valid email address'),
       ),
-    [t],
+    [tOr],
   );
   const {
     register,
@@ -190,7 +196,7 @@ export function AdminSettingsBranchesEditModal({
               <label htmlFor="admin-branch-edit-manager" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 {t('MANAGER_LABEL')}
               </label>
-              <input id="admin-branch-edit-manager" maxLength={120} type="text" {...register('manager')} aria-invalid={Boolean(errors.manager)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus" placeholder={tOr('PLACEHOLDER_MANAGER', 'e.g. Branch Manager Name')} />
+              <input id="admin-branch-edit-manager" maxLength={120} type="text" {...register('manager')} aria-invalid={Boolean(errors.manager)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" placeholder={tOr('PLACEHOLDER_MANAGER', 'e.g. Branch Manager Name')} />
               {errors.manager && <p role="alert" className="mt-1 text-xs text-danger-text">{errors.manager.message}</p>}
             </div>
 
@@ -198,7 +204,7 @@ export function AdminSettingsBranchesEditModal({
               <label htmlFor="admin-branch-edit-phone" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 {t('PHONE_LABEL')}
               </label>
-              <input id="admin-branch-edit-phone" maxLength={32} type="tel" inputMode="tel" {...register('phone', { onChange: (e) => { e.target.value = e.target.value.replace(/[^0-9+\-.\s()]/g, ''); } })} aria-invalid={Boolean(errors.phone)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus" placeholder={tOr('PLACEHOLDER_PHONE', 'e.g. +91 9876543210')} />
+              <input id="admin-branch-edit-phone" maxLength={32} type="tel" inputMode="tel" {...register('phone', { onChange: (e) => { e.target.value = e.target.value.replace(/[^0-9+\-.\s()]/g, ''); } })} aria-invalid={Boolean(errors.phone)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" placeholder={tOr('PLACEHOLDER_PHONE', 'e.g. +91 9876543210')} />
               {errors.phone && <p role="alert" className="mt-1 text-xs text-danger-text">{errors.phone.message}</p>}
             </div>
 
@@ -206,7 +212,7 @@ export function AdminSettingsBranchesEditModal({
               <label htmlFor="admin-branch-edit-email" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 {t('EMAIL_LABEL')}
               </label>
-              <input id="admin-branch-edit-email" maxLength={254} type="email" {...register('email')} aria-invalid={Boolean(errors.email)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus" placeholder={tOr('PLACEHOLDER_EMAIL', 'e.g. central@library.org')} />
+              <input id="admin-branch-edit-email" maxLength={254} type="email" {...register('email')} aria-invalid={Boolean(errors.email)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" placeholder={tOr('PLACEHOLDER_EMAIL', 'e.g. central@library.org')} />
               {errors.email && <p role="alert" className="mt-1 text-xs text-danger-text">{errors.email.message}</p>}
             </div>
 
@@ -214,7 +220,7 @@ export function AdminSettingsBranchesEditModal({
               <label htmlFor="admin-branch-edit-timing" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 {t('TIMINGS_LABEL')}
               </label>
-              <input id="admin-branch-edit-timing" maxLength={120} type="text" {...register('timing')} aria-invalid={Boolean(errors.timing)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus" placeholder={tOr('PLACEHOLDER_TIMING', 'e.g. 06:00 AM - 11:00 PM')} />
+              <input id="admin-branch-edit-timing" maxLength={120} type="text" {...register('timing')} aria-invalid={Boolean(errors.timing)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" placeholder={tOr('PLACEHOLDER_TIMING', 'e.g. 06:00 AM - 11:00 PM')} />
               {errors.timing && <p role="alert" className="mt-1 text-xs text-danger-text">{errors.timing.message}</p>}
             </div>
 
@@ -222,7 +228,7 @@ export function AdminSettingsBranchesEditModal({
               <label htmlFor="admin-branch-edit-capacity" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 {t('CAPACITY_LABEL')}
               </label>
-              <input id="admin-branch-edit-capacity" type="number" min="0" max="50000" step="1" {...register('totalCapacity')} aria-invalid={Boolean(errors.totalCapacity)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus" placeholder={tOr('PLACEHOLDER_CAPACITY', 'e.g. 150')} />
+              <input id="admin-branch-edit-capacity" type="number" min="0" max="50000" step="1" {...register('totalCapacity')} aria-invalid={Boolean(errors.totalCapacity)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" placeholder={tOr('PLACEHOLDER_CAPACITY', 'e.g. 150')} />
               {errors.totalCapacity && <p role="alert" className="mt-1 text-xs text-danger-text">{errors.totalCapacity.message}</p>}
             </div>
 
@@ -230,7 +236,7 @@ export function AdminSettingsBranchesEditModal({
               <label htmlFor="admin-branch-edit-address" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 {t('ADDRESS_LABEL')}
               </label>
-              <textarea id="admin-branch-edit-address" maxLength={1000} rows={2} {...register('address')} aria-invalid={Boolean(errors.address)} className="w-full resize-none rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus" placeholder={tOr('PLACEHOLDER_ADDRESS', 'e.g. 123 Main Street, Central Plaza, City')} />
+              <textarea id="admin-branch-edit-address" maxLength={1000} rows={2} {...register('address')} aria-invalid={Boolean(errors.address)} className="w-full resize-none rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" placeholder={tOr('PLACEHOLDER_ADDRESS', 'e.g. 123 Main Street, Central Plaza, City')} />
               {errors.address && <p role="alert" className="mt-1 text-xs text-danger-text">{errors.address.message}</p>}
             </div>
 
@@ -252,10 +258,10 @@ export function AdminSettingsBranchesEditModal({
           </div>
 
           <DialogFooter className="flex items-center justify-end gap-2 border-t border-border pt-4">
-            <button type="button" onClick={handleRequestClose} className="min-h-11 cursor-pointer rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors">
+            <button type="button" onClick={handleRequestClose} className="min-h-11 cursor-pointer rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
               {t('CANCEL')}
             </button>
-            <button type="submit" disabled={isSaving} data-testid="admin-save-branch-details-button" className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors disabled:opacity-50">
+            <button type="submit" disabled={isSaving} data-testid="admin-save-branch-details-button" className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-50">
               <Save size={15} aria-hidden="true" />
               <span>{t('SAVE_BRANCH')}</span>
             </button>
@@ -269,8 +275,8 @@ export function AdminSettingsBranchesEditModal({
               <p id="admin-branch-discard-desc" className="mt-1 text-sm text-text-primary">{tOr('UNSAVED_CHANGES_DESCRIPTION', 'You have unsaved changes. Are you sure you want to leave? Your changes will be lost.')}</p>
             </div>
             <div className="flex flex-wrap justify-end gap-2">
-              <button ref={stayEditingBtnRef} type="button" data-testid="admin-branch-keep-editing-btn" onClick={() => setConfirmDiscardOpen(false)} className="min-h-11 cursor-pointer rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">{tOr('UNSAVED_CHANGES_STAY', 'Keep Editing')}</button>
-              <button type="button" data-testid="admin-branch-discard-changes-btn" onClick={handleConfirmDiscard} className="min-h-11 cursor-pointer rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">{tOr('UNSAVED_CHANGES_LEAVE', 'Discard Changes')}</button>
+              <button ref={stayEditingBtnRef} type="button" data-testid="admin-branch-keep-editing-btn" onClick={() => setConfirmDiscardOpen(false)} className="min-h-11 cursor-pointer rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{tOr('UNSAVED_CHANGES_STAY', 'Keep Editing')}</button>
+              <button type="button" data-testid="admin-branch-discard-changes-btn" onClick={handleConfirmDiscard} className="min-h-11 cursor-pointer rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{tOr('UNSAVED_CHANGES_LEAVE', 'Discard Changes')}</button>
             </div>
           </div>
         )}

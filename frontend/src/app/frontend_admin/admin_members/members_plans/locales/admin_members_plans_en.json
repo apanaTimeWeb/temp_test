@@ -133,6 +133,8 @@
     "SHIFT_ENGINE_GUIDANCE": "Individual shift rates are managed in Shifts Management so admissions always use a single source of truth.",
     "SHIFT_ENGINE_MANAGE_LINK": "Open Shifts Management",
     "PRICING_LOCKER_FALLBACK_NOTE": "Fallback only — Lockers Matrix policy takes priority when set",
-    "KPI_INACTIVE_COUNT": "{count} Inactive"
+    "KPI_INACTIVE_COUNT": "{count} Inactive",
+    "EXPORT_CSV_SUCCESS": "Exported {count} plans to CSV",
+    "EXPORT_EXCEL_SUCCESS": "Exported {count} plans to Excel (.xls)"
   }
 }

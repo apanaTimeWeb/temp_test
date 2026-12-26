@@ -112,7 +112,7 @@ export function AdminShiftsManagementAddPreview({
                 <span className="text-primary-text font-mono">({durationHours} hrs)</span>
               </p>
             </div>
-            <div className="text-right">
+            <div className="text-end">
               <span className="inline-flex items-center gap-1 rounded-md border border-success bg-success-bg px-2 py-0.5 text-xs font-bold tabular-nums text-success-text">
                 <Banknote size={11} aria-hidden="true" />
                 <span>{t('monthlyRatePerMo', { amount: formatAdminShiftsManagementCurrency(monthlyPrice, locale, currency) })}</span>

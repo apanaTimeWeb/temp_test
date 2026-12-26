@@ -131,7 +131,7 @@ export function AdminSeatsMatrixFloorPlanView({
             e.stopPropagation();
             onSelectSeat(data);
           }}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border-focus bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border-focus bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
         >
           Manage
         </button>
@@ -215,7 +215,7 @@ export function AdminSeatsMatrixFloorPlanView({
                     type="button"
                     data-testid={`admin_seat_matrix-seat-${seat.id}`}
                     onClick={() => onSelectSeat(seat)}
-                    className={`group relative flex min-w-0 flex-col justify-between rounded-xl border p-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-transform motion-safe:duration-200 cursor-pointer shadow-card min-h-28 text-left ${cardBorderBg}`}
+                    className={`group relative flex min-w-0 flex-col justify-between rounded-xl border p-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-transform motion-safe:duration-200 cursor-pointer shadow-card min-h-28 text-start ${cardBorderBg}`}
                     title={seat.student ? `${seat.student}${seat.smartId ? ` (${seat.smartId})` : ''} · ${seat.shift || '—'} · Expires: ${seat.expiry || '—'}` : isMaint ? 'Under Maintenance' : `Seat S-${seat.id} Available for Allocation`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1 w-full min-w-0">

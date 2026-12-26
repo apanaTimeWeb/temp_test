@@ -27,7 +27,7 @@ export default function AdminBlacklistRecordsSection({
       >
         <ShieldAlert size={18} strokeWidth={2} aria-hidden="true" className="mt-0.5 shrink-0 text-danger-text" />
         <p className="text-text-primary">
-          <strong className="text-danger-text font-bold mr-1.5">
+          <strong className="text-danger-text font-bold me-1.5">
             {isLoading ? t('COUNT_LOADING') : isError ? t('COUNT_UNAVAILABLE') : t('COUNT_MESSAGE', { count: records.filter((r) => r.status === 'Blacklisted').length })}
           </strong>
           {isLoading ? t('COUNT_LOADING_DESCRIPTION') : isError ? t('COUNT_FAILED_DESCRIPTION') : t('CURRENTLY_BLACKLISTED')}
@@ -38,7 +38,7 @@ export default function AdminBlacklistRecordsSection({
           {errorMessage ?? t('LOAD_ERROR')}
           <button
             type="button"
-            className="ml-3 inline-flex min-h-11 items-center rounded-xl border border-danger px-3 py-2 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-opacity"
+            className="ms-3 inline-flex min-h-11 items-center rounded-xl border border-danger px-3 py-2 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-opacity"
             onClick={onRetry}
           >
             {t('RETRY')}

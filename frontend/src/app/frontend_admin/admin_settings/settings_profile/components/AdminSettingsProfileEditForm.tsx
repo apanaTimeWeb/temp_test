@@ -89,7 +89,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
   return (
     <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8" aria-labelledby="admin-profile-edit-title">
       {/* Decorative ambient background accent */}
-      <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-primary-subtle blur-3xl" aria-hidden="true" />
+      <div className="pointer-events-none absolute -end-24 -top-24 h-64 w-64 rounded-full bg-primary-subtle blur-3xl" aria-hidden="true" />
 
       {/* Header section */}
       <div className="flex flex-col gap-2 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
@@ -131,7 +131,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
                 id="admin-profile-edit-name"
                 type="text"
                 autoComplete="name"
-                className={`w-full rounded-xl border bg-input px-4 py-2.5 text-sm font-medium text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-border-focus ${
+                className={`w-full rounded-xl border bg-input px-4 py-2.5 text-sm font-medium text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-focus-ring ${
                   errors.fullName
                     ? 'border-danger ring-1 ring-danger'
                     : 'border-border hover:border-border-focus focus:border-primary'
@@ -164,7 +164,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
                 type="tel"
                 autoComplete="tel"
                 placeholder={tOr('PLACEHOLDER_PHONE', 'Enter contact phone number')}
-                className={`w-full rounded-xl border bg-input px-4 py-2.5 text-sm font-mono text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-border-focus ${
+                className={`w-full rounded-xl border bg-input px-4 py-2.5 text-sm font-mono text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-focus-ring ${
                   errors.phone
                     ? 'border-danger ring-1 ring-danger'
                     : 'border-border hover:border-border-focus focus:border-primary'
@@ -201,7 +201,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
               id="admin-profile-edit-email"
               type="email"
               autoComplete="email"
-              className={`w-full rounded-xl border bg-input px-4 py-2.5 text-sm font-medium text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-border-focus ${
+              className={`w-full rounded-xl border bg-input px-4 py-2.5 text-sm font-medium text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-focus-ring ${
                 errors.email
                   ? 'border-danger ring-1 ring-danger'
                   : 'border-border hover:border-border-focus focus:border-primary'
@@ -233,7 +233,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
           <textarea maxLength={500}
             id="admin-profile-edit-bio"
             rows={4}
-            className={`w-full rounded-xl border bg-input p-4 text-sm font-medium text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-border-focus ${
+            className={`w-full rounded-xl border bg-input p-4 text-sm font-medium text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-focus-ring ${
               errors.bio
                 ? 'border-danger ring-1 ring-danger'
                 : 'border-border hover:border-border-focus focus:border-primary'

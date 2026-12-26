@@ -14,6 +14,8 @@ const PII_KEYS = new Set([
   'libraryId', 'library_id', 'branchId', 'branch_id', 'tenantId', 'tenant_id',
   'memberId', 'member_id', 'paymentId', 'payment_id', 'securityDepositId', 'security_deposit_id',
   'reason', 'rejectionReason', 'rejection_reason', 'notes', 'transactionRef', 'utr',
+  'transactionUtr', 'transaction_utr', 'beneficiaryAccount', 'beneficiary_account',
+  'receiptNumber', 'receipt_number',
   'beneficiaryName', 'receiptUrl',
   'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);

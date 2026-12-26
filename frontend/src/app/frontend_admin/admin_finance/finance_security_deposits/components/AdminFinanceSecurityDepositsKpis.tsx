@@ -117,7 +117,7 @@ export function AdminFinanceSecurityDepositsKpis({
           >
             <svg
               aria-hidden="true"
-              className="absolute bottom-0 right-0 w-28 h-14 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none"
+              className="absolute bottom-0 end-0 w-28 h-14 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none"
               viewBox="0 0 150 45"
             >
               <path

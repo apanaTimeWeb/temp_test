@@ -76,7 +76,13 @@ export function AdminFinancePaymentRecordModal({ isOpen, defaultBranchId, branch
       onSuccess();
       onClose();
     } catch (err) {
-      setError(resolveAdminFinancePaymentsErrorMessage(err));
+      setError(
+        resolveAdminFinancePaymentsErrorMessage(err, {
+          network: t('PAYMENT_ERROR_NETWORK'),
+          timeout: t('PAYMENT_ERROR_TIMEOUT'),
+          generic: t('PAYMENT_ERROR_GENERIC'),
+        }),
+      );
     } finally {
       setIsSaving(false);
     }

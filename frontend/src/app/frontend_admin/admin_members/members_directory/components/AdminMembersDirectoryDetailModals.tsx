@@ -145,8 +145,8 @@ export function AdminMembersDirectoryDetailModals({
             <div>
               <label htmlFor="admin-waiver-amount" className="block text-text-secondary font-medium mb-1">{t('WAIVER_AMOUNT_LABEL')} ({currencySymbol})</label>
               <div className="relative">
-                <span className="absolute left-3 top-2 text-text-secondary font-bold">{currencySymbol}</span>
-                <input id="admin-waiver-amount" type="number" min="50" step="50" value={waiverAmount} onChange={(e) => onChangeWaiverAmount(e.target.value)} className="w-full pl-8 pr-3 py-2 rounded-lg border border-border bg-input text-text-primary font-mono font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" placeholder="e.g. 1000" />
+                <span className="absolute start-3 top-2 text-text-secondary font-bold">{currencySymbol}</span>
+                <input id="admin-waiver-amount" type="number" min="50" step="50" value={waiverAmount} onChange={(e) => onChangeWaiverAmount(e.target.value)} className="w-full ps-8 pe-3 py-2 rounded-lg border border-border bg-input text-text-primary font-mono font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" placeholder="e.g. 1000" />
               </div>
             </div>
             <div>
@@ -178,7 +178,7 @@ export function AdminMembersDirectoryDetailModals({
                 <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Beneficiary Student:</span><span className="font-semibold text-text-primary">{member.name} ({member.id})</span></div>
                 <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Concession Type:</span><span className="text-text-primary font-medium">{previewWaiverSlip.category}</span></div>
                 <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Sanction Date:</span><span className="text-text-primary">{previewWaiverSlip.date}</span></div>
-                <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Justification:</span><span className="text-text-primary text-right max-w-xs">{previewWaiverSlip.reason}</span></div>
+                <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Justification:</span><span className="text-text-primary text-end max-w-xs">{previewWaiverSlip.reason}</span></div>
                 <div className="flex justify-between pt-1 text-sm font-bold"><span className="text-text-primary">Approved Discount / Waiver:</span><span className="text-info-text font-mono text-base">{previewWaiverSlip.amount}</span></div>
                 <div className="rounded-lg bg-info-bg border border-info p-2 text-center text-xs text-info-text font-semibold">✓ Sanctioned under Executive Admin Power · Dues Adjusted</div>
               </div>

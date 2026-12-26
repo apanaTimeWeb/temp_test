@@ -81,7 +81,7 @@ export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettin
           </div>
         ) : null}
         <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8" aria-labelledby="admin-profile-overview-title">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-primary-subtle blur-3xl" aria-hidden="true" />
+          <div className="pointer-events-none absolute -end-20 -top-20 h-56 w-56 rounded-full bg-primary-subtle blur-3xl" aria-hidden="true" />
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
             <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-primary-subtle text-3xl font-extrabold text-primary-text border border-border-focus shadow-card" aria-hidden="true">
               {liveProfile.initials}
@@ -103,7 +103,7 @@ export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettin
               </div>
               <p className="text-xs sm:text-sm text-text-secondary">{liveProfile.email}</p>
               {liveProfile.bio && (
-                <p className="text-xs sm:text-sm text-text-secondary italic border-l-2 border-border-focus pl-3 mt-1">
+                <p className="text-xs sm:text-sm text-text-secondary italic border-s-2 border-border-focus ps-3 mt-1">
                   &ldquo;{liveProfile.bio}&rdquo;
                 </p>
               )}

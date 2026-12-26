@@ -91,6 +91,9 @@ declare module '@/app/frontend_admin/lib/adminBranchContext' {
     selectedBranch: AdminBranchItem | null;
     setSelectedBranchId: (id: string) => void;
     isAllBranches: boolean;
+    branchesError?: string | null;
+    hasResolvedBranches?: boolean;
+    refreshBranches?: () => Promise<void>;
   }
   export function useAdminBranch(): AdminBranchContextValue;
 }

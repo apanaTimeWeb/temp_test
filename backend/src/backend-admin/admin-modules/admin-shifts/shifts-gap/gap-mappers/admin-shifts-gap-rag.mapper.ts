@@ -11,9 +11,9 @@ export interface AdminShiftsGapRagDocument {
 
 const PII_KEYS_LOWER = new Set([
   'email', 'contactemail', 'contact_email', 'useremail', 'user_email', 'actoremail', 'actor_email',
-  'phone', 'mobile', 'phonenumber', 'mobilenumber', 'contactphone', 'contact_phone',
+  'phone', 'mobile', 'phonenumber', 'phone_number', 'mobilenumber', 'mobile_number', 'contactphone', 'contact_phone',
   'ipaddress', 'ip_address', 'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
-  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id', 'shiftid', 'shift_id', 'userid', 'user_id',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id', 'shiftid', 'shift_id', 'userid', 'user_id', 'actorid', 'actor_id', 'memberid', 'member_id',
 ]);
 
 function scrubRagValue(value: unknown, depth = 0): unknown {

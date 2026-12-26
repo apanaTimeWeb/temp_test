@@ -4,6 +4,9 @@ import 'reflect-metadata';
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { Logger } from '@nestjs/common';
 
 import { AdminStaffPayrollCommandController } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-controllers/admin-staff-payroll-command.controller.js';
 import { ADMINSTAFFPAYROLL_8_STATES } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-tests/fixtures/admin-staff-payroll-8states.fixture.js';
@@ -46,9 +49,11 @@ describe('AdminStaffPayroll unit suite', () => {
       requestId: 'req-1',
       meta: { total: 1, page: 1, limit: 25, totalPages: 1, hasNextPage: false, hasPrevPage: false },
       data: [{
-        id: PAYROLL_ID, staffName: 'Pooja Verma', staffCode: 'STF-02', payrollMonth: '2026-12',
-        netAmountMinor: '1760000', status: 'DISBURSED', transactionRef: 'NEFT123456',
+        id: PAYROLL_ID, staffName: 'Pooja Verma', staffCode: 'STF-02', phone_number: '9999999999', createdBy: ACTOR.actorId,
+        payrollMonth: '2026-12', grossAmountMinor: '2000000', allowancesMinor: '100000',
+        advanceSalaryDeductionMinor: '50000', netAmountMinor: '1760000', status: 'DISBURSED', transactionRef: 'NEFT123456',
         bankDetails: { accountNoMasked: 'XXXX8291', ifsc: 'SBIN0004812', bankName: 'SBI' },
+        attendanceSummary: { absentDays: 1, suggestedLopMinor: '60000' },
       }],
     }) as { success: boolean; format: string; data: Array<{ title: string; metadata: Record<string, unknown> }> };
     assert.equal(rag.success, true);
@@ -58,6 +63,15 @@ describe('AdminStaffPayroll unit suite', () => {
     assert.equal('bankDetails' in rag.data[0].metadata, false);
     assert.equal('transactionRef' in rag.data[0].metadata, false);
     assert.equal('staffCode' in rag.data[0].metadata, false);
+    assert.equal('phone_number' in rag.data[0].metadata, false);
+    assert.equal('createdBy' in rag.data[0].metadata, false);
+    assert.equal('netAmountMinor' in rag.data[0].metadata, false);
+    assert.equal('grossAmountMinor' in rag.data[0].metadata, false);
+    assert.equal('allowancesMinor' in rag.data[0].metadata, false);
+    assert.equal('advanceSalaryDeductionMinor' in rag.data[0].metadata, false);
+    const attSummary = rag.data[0].metadata.attendanceSummary as Record<string, unknown>;
+    assert.equal(attSummary.absentDays, 1);
+    assert.equal('suggestedLopMinor' in attSummary, false);
   });
 
   it('enforces actor 401, BigInt net calculation, negative reject, and driverError 23505->409', async () => {
@@ -370,5 +384,39 @@ describe('AdminStaffPayroll unit suite', () => {
     currentRow = null;
     await assert.rejects(() => service.updatePayrollStatus(LIB_ID, PAYROLL_ID, { status: 'ON_HOLD' }, BRANCH_ID, ACTOR), AdminStaffPayrollNotFoundException);
     assert.deepEqual(updateCalls, [{ fromStatus: 'PENDING', toStatus: 'ON_HOLD' }, { fromStatus: 'ON_HOLD', toStatus: 'PENDING' }]);
+  });
+
+  it('logs PII-free STAFF_PAYROLL_DB_ERROR and maintains BE EN/HI Devanagari locale parity', async () => {
+    const logged: string[] = [];
+    const origError = Logger.prototype.error;
+    Logger.prototype.error = function (msg: unknown) { logged.push(String(msg)); };
+    try {
+      const readRepo = {
+        listPayrolls: async () => {
+          const e = Object.assign(new Error('secret phone=9876543210 password=abc'), { code: '57014' });
+          throw e;
+        },
+      } as unknown as AdminStaffPayrollReadRepository;
+      const ds = { isInitialized: true, manager: {} } as unknown as DataSource;
+      const service = new AdminStaffPayrollService(ds, readRepo, new AdminStaffPayrollWriteRepository());
+      await assert.rejects(() => service.listPayrolls(LIB_ID));
+    } finally {
+      Logger.prototype.error = origError;
+    }
+    assert.equal(logged.length, 1);
+    assert.equal(logged[0], 'STAFF_PAYROLL_DB_ERROR code=57014 name=Error');
+    assert.equal(logged[0]?.includes('9876543210'), false);
+
+    const base = resolve(process.cwd(), 'src/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-locales');
+    const enErr = JSON.parse(readFileSync(resolve(base, 'en/admin-staff-payroll-errors.json'), 'utf8')) as Record<string, string>;
+    const hiErr = JSON.parse(readFileSync(resolve(base, 'hi/admin-staff-payroll-errors.json'), 'utf8')) as Record<string, string>;
+    const enMsg = JSON.parse(readFileSync(resolve(base, 'en/admin-staff-payroll-messages.json'), 'utf8')) as Record<string, string>;
+    const hiMsg = JSON.parse(readFileSync(resolve(base, 'hi/admin-staff-payroll-messages.json'), 'utf8')) as Record<string, string>;
+    assert.deepEqual(Object.keys(enErr).sort(), Object.keys(hiErr).sort());
+    assert.deepEqual(Object.keys(enMsg).sort(), Object.keys(hiMsg).sort());
+    assert.ok('ADMIN.STAFF_PAYROLL.FORBIDDEN' in enErr);
+    assert.ok('ADMIN.STAFF_PAYROLL_STATUS_UPDATED' in enMsg);
+    assert.equal(Object.values(hiErr).every((v) => /[\u0900-\u097F]/.test(v)), true);
+    assert.equal(Object.values(hiMsg).every((v) => /[\u0900-\u097F]/.test(v)), true);
   });
 });

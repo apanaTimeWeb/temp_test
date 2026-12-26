@@ -140,7 +140,7 @@ export function AdminShiftsManagementAddModal({
             <DialogTitle className="text-xl font-bold tracking-tight text-text-primary mt-1">{getLabel('addModalTitle', 'Create Library Shift')}</DialogTitle>
             <p className="text-xs text-text-secondary mt-0.5">{getLabel('addModalSubtitle', 'Configure operating hours, physical desk capacity, and pricing for your branches')}</p>
           </div>
-          <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors" onClick={handleClose} aria-label={getLabel('close', 'Close')}>
+          <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors" onClick={handleClose} aria-label={getLabel('close', 'Close')}>
             <X size={18} aria-hidden="true" />
           </button>
         </div>
@@ -157,7 +157,7 @@ export function AdminShiftsManagementAddModal({
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {branchOptionsList.map((branchOpt) => (
-                <button key={branchOpt.id || branchOpt.value} type="button" onClick={() => handleBranchSelect(branchOpt.value, branchOpt.id)} className={`flex flex-col text-left rounded-lg border p-2.5 motion-safe:transition-colors ${targetBranch === branchOpt.value ? 'border-border-focus bg-primary-subtle text-primary-text shadow-card' : 'border-border bg-card text-text-primary hover:bg-surface-hover'}`}>
+                <button key={branchOpt.id || branchOpt.value} type="button" onClick={() => handleBranchSelect(branchOpt.value, branchOpt.id)} className={`flex flex-col text-start rounded-lg border p-2.5 motion-safe:transition-colors ${targetBranch === branchOpt.value ? 'border-border-focus bg-primary-subtle text-primary-text shadow-card' : 'border-border bg-card text-text-primary hover:bg-surface-hover'}`}>
                   <span className="text-xs font-bold leading-tight">{branchOpt.title}</span>
                   <span className="text-xs text-text-secondary mt-0.5">{branchOpt.subtitle}</span>
                 </button>
@@ -186,20 +186,20 @@ export function AdminShiftsManagementAddModal({
 
           <div>
             <label htmlFor="shift-name-input" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">{getLabel('addModalTitleLabel', 'Shift Title')} <span className="text-danger-text">*</span></label>
-            <input maxLength={80} id="shift-name-input" type="text" required placeholder={getLabel('addModalNamePlaceholder', 'e.g. Morning Dedicated Slot / Evening Batch')} value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" />
+            <input maxLength={80} id="shift-name-input" type="text" required placeholder={getLabel('addModalNamePlaceholder', 'e.g. Morning Dedicated Slot / Evening Batch')} value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="shift-start-time" className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1 flex items-center gap-1"><Clock size={12} className="text-info-text" aria-hidden="true" /> {getLabel('addModalStartTime', 'Start Time')}</label>
-              <input id="shift-start-time" type="time" required value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus font-mono" />
+              <input id="shift-start-time" type="time" required value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono" />
             </div>
             <div>
               <label htmlFor="shift-end-time" className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1 flex items-center justify-between">
                 <span className="flex items-center gap-1"><Clock size={12} className="text-info-text" aria-hidden="true" /> {getLabel('addModalEndTime', 'End Time')}</span>
                 <span className="text-xs text-primary-text font-mono font-bold">{durationHours}h slot</span>
               </label>
-              <input id="shift-end-time" type="time" required value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus font-mono" />
+              <input id="shift-end-time" type="time" required value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono" />
             </div>
           </div>
 
@@ -232,8 +232,8 @@ export function AdminShiftsManagementAddModal({
           />
 
           <div className="flex items-center justify-end gap-2.5 border-t border-border pt-4">
-            <button type="button" disabled={isSubmitting} className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors disabled:opacity-50" onClick={handleClose}>{t('cancel')}</button>
-            <button type="submit" disabled={isSubmitting} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50">
+            <button type="button" disabled={isSubmitting} className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-50" onClick={handleClose}>{t('cancel')}</button>
+            <button type="submit" disabled={isSubmitting} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50">
               <CheckCircle2 size={15} aria-hidden="true" /> {isSubmitting ? 'Saving...' : getLabel('addModalCreateBtn', 'Create Shift')}
             </button>
           </div>

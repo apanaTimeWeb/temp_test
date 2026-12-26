@@ -68,7 +68,7 @@ export function AdminFinanceAutoSuspendKpiGrid({ config }: AdminFinanceAutoSuspe
         >
           <svg
             aria-hidden="true"
-            className="absolute bottom-0 right-0 w-28 h-14 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none"
+            className="absolute bottom-0 end-0 w-28 h-14 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none"
             viewBox="0 0 150 45"
           >
             <path d="M0,32 Q25,12 50,26 T95,15 T135,24 T150,6" fill="none" stroke={stroke} strokeWidth="2.5" strokeLinecap="round" />

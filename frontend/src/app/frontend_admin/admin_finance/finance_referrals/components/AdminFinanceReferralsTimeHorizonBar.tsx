@@ -51,7 +51,7 @@ export function AdminFinanceReferralsTimeHorizonBar({
               type="button"
               aria-pressed={timeRange === item.id}
               onClick={() => setTimeRange(item.id)}
-              className={`inline-flex min-h-11 items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer ${
+              className={`inline-flex min-h-11 items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer ${
                 timeRange === item.id
                   ? 'bg-primary text-on-primary shadow-card'
                   : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -68,7 +68,7 @@ export function AdminFinanceReferralsTimeHorizonBar({
               value={customStartDate}
               onChange={(e) => setCustomStartDate(e.target.value)}
               aria-label="Start date"
-              className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             <span className="text-text-secondary">{t('RANGE_TO')}</span>
             <input
@@ -76,7 +76,7 @@ export function AdminFinanceReferralsTimeHorizonBar({
               value={customEndDate}
               onChange={(e) => setCustomEndDate(e.target.value)}
               aria-label="End date"
-              className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
         )}

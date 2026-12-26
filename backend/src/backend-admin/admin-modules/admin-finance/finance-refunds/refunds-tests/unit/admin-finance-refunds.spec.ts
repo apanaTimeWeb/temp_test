@@ -88,13 +88,40 @@ describe('AdminFinanceRefunds unit suite', () => {
     assert.equal(escapeRefundsLikePattern('100%_a\\b'), '100\\%\\_a\\\\b');
   });
 
-  it('strips PII keys including studentName, studentPhone, studentEmail, smartId, and processedBy in RAG output', () => {
+  it('strips PII keys including studentName, studentPhone, studentEmail, smartId, processedBy, bank account, UTR, and receipt number in RAG output', () => {
     const rag = mapAdminFinanceRefundsListToRag([
-      { id: REFUND_ID, studentName: 'Aditi Rao', smartId: 'SL-1', studentPhone: '999', studentEmail: 'a@b.c', processedBy: ACTOR_ID, email: 'x@y.z' },
+      {
+        id: REFUND_ID,
+        studentName: 'Aditi Rao',
+        smartId: 'SL-1',
+        studentPhone: '999',
+        studentEmail: 'a@b.c',
+        processedBy: ACTOR_ID,
+        email: 'x@y.z',
+        beneficiaryAccount: 'student@okaxis',
+        beneficiary_account: '1234567890',
+        transactionUtr: 'UTR123456789',
+        transaction_utr: 'UTR987654321',
+        receiptNumber: 'RCT-REF-2026-1',
+        receipt_number: 'RCT-REF-2026-2',
+      },
     ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'admin-finance-refunds');
     assert.equal(rag[0].title, REFUND_ID);
-    for (const k of ['email', 'studentName', 'studentEmail', 'studentPhone', 'smartId', 'processedBy']) {
+    for (const k of [
+      'email',
+      'studentName',
+      'studentEmail',
+      'studentPhone',
+      'smartId',
+      'processedBy',
+      'beneficiaryAccount',
+      'beneficiary_account',
+      'transactionUtr',
+      'transaction_utr',
+      'receiptNumber',
+      'receipt_number',
+    ]) {
       assert.equal(k in rag[0].metadata, false);
     }
   });
@@ -190,15 +217,27 @@ describe('AdminFinanceRefunds unit suite', () => {
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.REFUND.STATUS_UPDATED')), true);
   });
 
-  it('maps PostgreSQL error codes 23505 -> 409, 22P02 -> 400, and unknown -> 500', async () => {
+  it('maps PostgreSQL error codes 23505 -> 409, 22P02 -> 400, and logs PII-free REFUNDS_DB_ERROR on unknown -> 500', async () => {
     const err23505 = makeDs(async () => { throw { code: '23505' }; });
     const err22P02 = makeDs(async () => { throw { code: '22P02' }; });
-    const errOther = makeDs(async () => { throw new Error('boom'); });
+    const errOther = makeDs(async () => { throw new Error('boom-secret-detail'); });
     const repo = new AdminFinanceRefundsRepository();
 
     await assert.rejects(() => new AdminFinanceRefundsService(err23505, repo).listRefunds(LIB_ID), AdminFinanceRefundsConflictException);
     await assert.rejects(() => new AdminFinanceRefundsService(err22P02, repo).listRefunds(LIB_ID), AdminFinanceRefundsValidationException);
-    await assert.rejects(() => new AdminFinanceRefundsService(errOther, repo).listRefunds(LIB_ID), AdminFinanceRefundsTransactionFailedException);
+    const otherService = new AdminFinanceRefundsService(errOther, repo);
+    const logged: string[] = [];
+    const logger = (otherService as unknown as { logger: { error: (msg: string) => void } }).logger;
+    const origError = logger.error;
+    logger.error = (msg: string) => { logged.push(msg); };
+    try {
+      await assert.rejects(() => otherService.listRefunds(LIB_ID), AdminFinanceRefundsTransactionFailedException);
+    } finally {
+      logger.error = origError;
+    }
+    assert.equal(logged.length, 1);
+    assert.match(logged[0], /REFUNDS_DB_ERROR name=Error pgCode=none/);
+    assert.equal(logged[0].includes('boom-secret-detail'), false);
   });
 
   it('groups PENDING/REQUESTED and PROCESSED/DISBURSED status filters, searches branch name, and keeps count/data parity (AD-U20-B21)', async () => {

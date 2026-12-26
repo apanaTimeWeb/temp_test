@@ -28,9 +28,9 @@ import { DataGrid, type DataGridColumn } from '@/app/frontend_admin/components/u
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AlertOctagon, Armchair, ChevronDown, Download, FileSpreadsheet, Pencil, Plus, Printer, Search, Trash2, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-const ACTION_BTN_CLS = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-card text-text-secondary motion-safe:transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed';
+const ACTION_BTN_CLS = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-card text-text-secondary motion-safe:transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed';
 
 function renderSeatNoCell({ data }: { data: Seat }) {
   return <span className="font-mono text-sm font-semibold text-primary-text">{data.seatNo}</span>;
@@ -43,8 +43,11 @@ function renderBranchCell({ data }: { data: Seat }) {
 export function AdminSeatsManagementPage() {
   const [urlTablePage0, setUrlTablePage0] = useAdminApplicationInfrastructureUrlQueryState<number>('page', 0);
   const t = useTranslations('ADMIN_SEATS');
-  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
-    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
+  const tOr = useCallback(
+    (key: string, fallback: string, values?: Record<string, string | number>) =>
+      typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback,
+    [t],
+  );
   const { branches, selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
   const errorDict = useMemo(() => ({
     network: t('errorNetwork'),
@@ -53,7 +56,7 @@ export function AdminSeatsManagementPage() {
     subscriptionSuspended: tOr('errorSubscriptionSuspended', 'Your subscription is suspended. Please contact support to reactivate.'),
     subscriptionExpired: tOr('errorSubscriptionExpired', 'Your subscription has expired. Please renew your plan before adding seats.'),
     generic: t('loadSeatsFailed'),
-  }), [t]);
+  }), [t, tOr]);
   const {
     seats, shifts, isPending, isError, error, refetch, isUpdating,
     handleToggleMaintenance, handleToggleBroken, createSeat, updateSeat, deleteSeat,
@@ -113,7 +116,7 @@ export function AdminSeatsManagementPage() {
     headers: [t('seatNumber'), t('branch'), t('status'), t('assignedTo'), t('lastMaintenance')] as const,
     csvSuccess: (count: number) => tOr('exportCsvSuccess', `Exported ${count} seats to CSV`, { count }),
     excelSuccess: (count: number) => tOr('exportExcelSuccess', `Exported ${count} seats to Excel (.xls)`, { count }),
-  }), [t]);
+  }), [t, tOr]);
 
   const handleEdit = (seat: Seat) => { setEditingSeat(seat); setFormOpen(true); };
   const statusOptions = ADMIN_SEATS_MANAGEMENT_FILTER_OPTIONS;
@@ -127,7 +130,7 @@ export function AdminSeatsManagementPage() {
         const statusKey = statusOptions.find((o) => o.value === value)?.labelKey ?? 'statusUnknown';
         return (
           <span data-testid={`admin_seats-page-state-${data.id}`} className={ADMIN_SEATS_SEAT_STATUS_BADGE_CLASS[value as SeatStatus] ?? 'inline-flex min-h-6 items-center gap-1 rounded-full border border-border bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-secondary'}>
-            <span className="mr-1.5 inline-block size-1.5 shrink-0 rounded-full bg-current align-middle" />{t(statusKey)}
+            <span className="me-1.5 inline-block size-1.5 shrink-0 rounded-full bg-current align-middle" />{t(statusKey)}
           </span>
         );
       },
@@ -213,18 +216,18 @@ export function AdminSeatsManagementPage() {
 
       <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center">
         <div className="relative min-w-0 flex-1">
-          <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" strokeWidth={2} aria-hidden="true" />
+          <Search size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" strokeWidth={2} aria-hidden="true" />
           <input
             maxLength={100} type="text" aria-label={t('searchSeatsPlaceholder')}
             placeholder={t('searchSeatsPlaceholder')}
-            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 pl-10 text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-60"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 ps-10 text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
             value={searchInput} onChange={(event) => setSearchInput(event.target.value)}
           />
         </div>
         <div className="relative min-w-0 sm:w-56">
           <select
             aria-label={t('status')} data-testid="admin_seats-page-control-003"
-            className="min-h-11 w-full appearance-none rounded-md border border-border bg-input px-3 py-2 pr-9 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-60"
+            className="min-h-11 w-full appearance-none rounded-md border border-border bg-input px-3 py-2 pe-9 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
             value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as 'all' | SeatStatus)}
           >
             <option value="all">{t('allStatuses')}</option>
@@ -232,7 +235,7 @@ export function AdminSeatsManagementPage() {
               <option key={option.value} value={option.value}>{t(option.labelKey)}</option>
             ))}
           </select>
-          <ChevronDown size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary" strokeWidth={2} aria-hidden="true" />
+          <ChevronDown size={18} className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-text-secondary" strokeWidth={2} aria-hidden="true" />
         </div>
       </div>
 

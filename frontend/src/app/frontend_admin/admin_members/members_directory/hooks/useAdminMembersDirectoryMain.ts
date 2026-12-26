@@ -80,7 +80,7 @@ export default function useAdminMembersDirectoryMain() {
     placeholderData: (previousData) => (isSameScope ? previousData : undefined),
   });
 
-  const liveMembers: readonly AdminMembersMember[] = membersQuery.data ?? [];
+  const liveMembers = useMemo<readonly AdminMembersMember[]>(() => membersQuery.data ?? [], [membersQuery.data]);
   const memberOptions = optionsQuery.data ?? { plans: [], shifts: [], seats: [], lockers: [] };
 
   useEffect(() => {

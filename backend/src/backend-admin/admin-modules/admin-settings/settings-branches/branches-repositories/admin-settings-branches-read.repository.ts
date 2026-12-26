@@ -71,4 +71,20 @@ export class AdminSettingsBranchesReadRepository {
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }
+
+  /** Locks existing branch settings row for atomic audit snapshot diff inside a transaction. */
+  async findSettingsForUpdate(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string,
+  ): Promise<{ status?: string; total_capacity?: number; manager_name?: string | null; timing_label?: string | null } | null> {
+    const rows = (await manager.query(
+      `SELECT status::text AS status, total_capacity, manager_name, timing_label
+         FROM public.admin_branch_settings
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+        LIMIT 1 FOR UPDATE`,
+      [libraryId, branchId],
+    )) as Array<{ status?: string; total_capacity?: number; manager_name?: string | null; timing_label?: string | null }>;
+    return rows[0] ?? null;
+  }
 }

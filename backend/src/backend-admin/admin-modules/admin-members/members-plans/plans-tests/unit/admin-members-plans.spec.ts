@@ -2,6 +2,8 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
 import { ADMINMEMBERSPLANS_8_STATES } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-tests/fixtures/admin-members-plans-8states.fixture.js';
 import { createAdminMembersPlansHarness } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-tests/harness/admin-members-plans.harness.js';
@@ -216,6 +218,7 @@ describe('AdminMembersPlans unit suite', () => {
     await assert.rejects(() => service.getKpis(LIB_ID, 'not-a-uuid'), AdminMembersPlansValidationException);
 
     const tenantRes = await service.getKpis(LIB_ID);
+    assert.equal(tenantRes.message, 'ADMIN.MEMBERS_PLANS_KPIS_RETRIEVED');
     assert.deepEqual(tenantRes.data, { totalPlans: 7, activePlans: 5, inactivePlans: 2, totalSubscribers: 42 });
     assert.equal(queries[0].sql.includes('COUNT(*) FILTER'), true);
     assert.equal(queries[0].sql.includes('p.deleted_at IS NULL'), true);
@@ -227,5 +230,17 @@ describe('AdminMembersPlans unit suite', () => {
     assert.equal(branchRes.statusCode, 200);
     assert.equal(queries[1].sql.includes('am.branch_id = $2::uuid'), true);
     assert.deepEqual(queries[1].params, [LIB_ID, branchId]);
+  });
+
+  it('keeps EN and HI message and error locale catalogs in 1:1 parity incl. KPIS_RETRIEVED', () => {
+    const base = path.resolve(process.cwd(), 'src/backend-admin/admin-modules/admin-members/members-plans/plans-locales');
+    const enMsg = JSON.parse(readFileSync(path.join(base, 'en/admin-members-plans-messages.json'), 'utf8')) as { ADMIN: Record<string, string> };
+    const hiMsg = JSON.parse(readFileSync(path.join(base, 'hi/admin-members-plans-messages.json'), 'utf8')) as { ADMIN: Record<string, string> };
+    const enErr = JSON.parse(readFileSync(path.join(base, 'en/admin-members-plans-errors.json'), 'utf8')) as { errors: { admin_members_plans: Record<string, string> } };
+    const hiErr = JSON.parse(readFileSync(path.join(base, 'hi/admin-members-plans-errors.json'), 'utf8')) as { errors: { admin_members_plans: Record<string, string> } };
+    assert.deepEqual(Object.keys(hiMsg.ADMIN).sort(), Object.keys(enMsg.ADMIN).sort());
+    assert.equal(typeof enMsg.ADMIN.MEMBERS_PLANS_KPIS_RETRIEVED, 'string');
+    assert.equal(typeof hiMsg.ADMIN.MEMBERS_PLANS_KPIS_RETRIEVED, 'string');
+    assert.deepEqual(Object.keys(hiErr.errors.admin_members_plans).sort(), Object.keys(enErr.errors.admin_members_plans).sort());
   });
 });

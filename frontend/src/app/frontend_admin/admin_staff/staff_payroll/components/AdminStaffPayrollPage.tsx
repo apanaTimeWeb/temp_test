@@ -60,7 +60,7 @@ export function AdminStaffPayrollPage() {
             type="button"
             data-testid="admin-staff-payroll-export-csv-btn"
             onClick={() => exportStaffPayrollCsv(model.records, model.filters.selectedMonth)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
             title={t('TITLE_EXPORT_CSV')}
           >
             <Download size={13} className="text-text-secondary" />
@@ -70,7 +70,7 @@ export function AdminStaffPayrollPage() {
             type="button"
             data-testid="admin-staff-payroll-export-excel-btn"
             onClick={() => exportStaffPayrollExcel(model.records, model.filters.selectedMonth, locale)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
             title={typeof t.has === 'function' && t.has('TITLE_EXPORT_EXCEL_CSV') ? t('TITLE_EXPORT_EXCEL_CSV') : 'Export Payroll Register as Excel-compatible CSV'}
           >
             <FileSpreadsheet size={13} />
@@ -92,7 +92,7 @@ export function AdminStaffPayrollPage() {
             type="button"
             data-testid="admin-staff-payroll-retry-btn"
             onClick={model.refetch}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <RefreshCw size={13} />
             <span>{t('ERR_RETRY')}</span>
@@ -145,7 +145,7 @@ export function AdminStaffPayrollPage() {
               : `Confirm disbursing ${pendingCount} pending salary payout(s)? This posts immutable ledger entries.`}
           </DialogDescription>
           <DialogFooter>
-            <button type="button" disabled={model.isDisbursing} onClick={() => setConfirmBulkOpen(false)} className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            <button type="button" disabled={model.isDisbursing} onClick={() => setConfirmBulkOpen(false)} className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
               {typeof t.has === 'function' && t.has('BTN_CANCEL') ? t('BTN_CANCEL') : 'Cancel'}
             </button>
             <button
@@ -153,7 +153,7 @@ export function AdminStaffPayrollPage() {
               data-testid="admin-staff-payroll-bulk-disburse-confirm-btn"
               disabled={model.isDisbursing || pendingCount === 0}
               onClick={() => { setConfirmBulkOpen(false); model.handleBulkDisburse(); }}
-              className="min-h-11 rounded-md bg-success px-4 py-2 text-sm font-semibold text-on-success hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 rounded-md bg-success px-4 py-2 text-sm font-semibold text-on-success hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {model.isDisbursing ? t('BTN_DISBURSING') : t('BTN_BULK_DISBURSE', { count: pendingCount })}
             </button>

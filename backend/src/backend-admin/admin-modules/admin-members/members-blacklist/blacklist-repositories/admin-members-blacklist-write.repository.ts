@@ -27,10 +27,10 @@ const RETURNING_BLACKLIST_COLS = `
   (SELECT b.name FROM public.branches b WHERE b.id = public.admin_blacklist_entries.branch_id AND b.library_id = public.admin_blacklist_entries.library_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name,
   student_name, phone, reason, category::text AS category,
   ban_scope::text AS ban_scope, ban_duration::text AS ban_duration,
-  blacklisted_by, blacklisted_on, previous_seat, status::text AS status,
-  ban_valid_until, incident_date, incident_location, fir_ref_no,
+  blacklisted_by, blacklisted_on::text AS blacklisted_on, previous_seat, status::text AS status,
+  ban_valid_until::text AS ban_valid_until, incident_date::text AS incident_date, incident_location, fir_ref_no,
   revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit,
-  incident_notes, pardon_reason, pardon_date, pardoned_by, created_at`;
+  incident_notes, pardon_reason, pardon_date::text AS pardon_date, pardoned_by, created_at`;
 
 const TENANT_TODAY_SQL = `COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE)`;
 

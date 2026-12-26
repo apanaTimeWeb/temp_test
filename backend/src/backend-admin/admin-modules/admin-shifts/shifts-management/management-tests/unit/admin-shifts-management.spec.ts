@@ -1,5 +1,7 @@
 // RESPONSIBILITY: Unit specification covering 8 states, RAG envelope, actor auth, FOR UPDATE locks, overnight shifts, PG enum casts, audit/outbox, and error mapping for admin-shifts-management.
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -14,6 +16,7 @@ import { AdminShiftsManagementService } from '@/backend-admin/admin-modules/admi
 import {
   AdminShiftsManagementConflictException,
   AdminShiftsManagementNotFoundException,
+  AdminShiftsManagementTransactionFailedException,
   AdminShiftsManagementUnauthorizedException,
   AdminShiftsManagementValidationException,
 } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-exceptions/admin-shifts-management.exceptions.js';
@@ -141,5 +144,42 @@ describe('AdminShiftsManagement unit suite', () => {
     assert.ok(sqls[1].includes("m.status = 'ACTIVE'::public.admin_members_status_enum") && sqls[1].includes('s.start_time ASC, s.name ASC, s.id ASC'));
     assert.ok(sqls[2].includes('FOR UPDATE'));
     assert.ok(sqls[3].includes("status = 'ACTIVE'::public.admin_members_status_enum"));
+  });
+
+  it('redacts nested/snake_case PII in RAG mapper and keeps error logger PII-free', async () => {
+    const rag = mapAdminShiftsManagementListToRag([
+      {
+        id: SHIFT_ID,
+        name: 'Evening',
+        library_id: LIB_ID,
+        branch_id: BRANCH_ID,
+        password_hash: 'secret-hash',
+        nested: { user_email: 'hidden@lib.test', phone_number: '9999900000', capacity: 24 },
+      },
+    ]) as Array<{ metadata: { nested: Record<string, unknown> } & Record<string, unknown> }>;
+    assert.equal('library_id' in rag[0].metadata, false);
+    assert.equal('branch_id' in rag[0].metadata, false);
+    assert.equal('password_hash' in rag[0].metadata, false);
+    assert.equal('user_email' in rag[0].metadata.nested, false);
+    assert.equal('phone_number' in rag[0].metadata.nested, false);
+    assert.equal(rag[0].metadata.nested.capacity, 24);
+
+    const ds = { isInitialized: true, manager: {} } as unknown as DataSource;
+    const failSvc = new AdminShiftsManagementService(
+      ds,
+      { listByLibraryId: async () => { throw new Error('secret-sql-param-leak'); } } as unknown as AdminShiftsManagementReadRepository,
+      {} as AdminShiftsManagementWriteRepository,
+    );
+    await assert.rejects(() => failSvc.listShifts(LIB_ID), AdminShiftsManagementTransactionFailedException);
+  });
+
+  it('maintains EN/HI backend locale catalog parity with Devanagari Hindi text', () => {
+    const base = join(process.cwd(), 'src/backend-admin/admin-modules/admin-shifts/shifts-management/management-locales');
+    for (const kind of ['errors', 'messages'] as const) {
+      const en = JSON.parse(readFileSync(join(base, 'en', `admin-shifts-management-${kind}.json`), 'utf8')) as Record<string, string>;
+      const hi = JSON.parse(readFileSync(join(base, 'hi', `admin-shifts-management-${kind}.json`), 'utf8')) as Record<string, string>;
+      assert.deepEqual(Object.keys(en).sort(), Object.keys(hi).sort());
+      assert.match(JSON.stringify(hi), /[\u0900-\u097F]/);
+    }
   });
 });

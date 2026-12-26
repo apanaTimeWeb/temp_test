@@ -16,12 +16,19 @@ const PII_KEYS = new Set([
   'aadhaar', 'pan', 'address', 'bankaccount', 'upiid', 'cardnumber',
 ]);
 
+function redactValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(redactValue);
+  if (!value || typeof value !== 'object') return value;
+  const cleaned: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!PII_KEYS.has(k.toLowerCase())) cleaned[k] = redactValue(v);
+  }
+  return cleaned;
+}
+
 export function mapAdminDashboardReportsToRag(item: unknown, index = 0): AdminDashboardReportsRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k.toLowerCase())) metadata[k] = v;
-  }
+  const metadata = redactValue(rec) as Record<string, unknown>;
   const id =
     (typeof rec.id === 'string' && rec.id) ||
     `admin-dashboard-reports-${String(index)}`;

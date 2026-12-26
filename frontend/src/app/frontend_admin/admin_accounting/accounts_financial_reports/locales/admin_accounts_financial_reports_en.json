@@ -90,6 +90,7 @@
       "CHART_NO_DATA": "No report data available",
       "SERIES_INCOME": "Income",
       "SERIES_EXPENSE": "Expense",
+      "SERIES_REFUNDS": "Fee Refunds",
       "CHART_TITLE": "Income vs Expense",
       "CHART_ARIA": "Bar chart comparing income and expenses by period",
       "CHART_PAISE_NOTE": "Values are stored and passed to the chart in paise; labels are formatted as Indian rupees.",

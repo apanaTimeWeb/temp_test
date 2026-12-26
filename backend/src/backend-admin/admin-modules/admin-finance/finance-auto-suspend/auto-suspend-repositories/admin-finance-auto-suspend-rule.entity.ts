@@ -23,4 +23,7 @@ export class AdminFinanceAutoSuspendRuleEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'release_seat_on_suspend', type: 'boolean', default: false, comment: 'Auto-free seat when member is suspended.' })
   declare releaseSeatOnSuspend: boolean;
+
+  @Column({ name: 'send_whatsapp_warning', type: 'boolean', default: false, comment: 'Whether to send WhatsApp warning prior to auto-suspend.' })
+  declare sendWhatsappWarning: boolean;
 }

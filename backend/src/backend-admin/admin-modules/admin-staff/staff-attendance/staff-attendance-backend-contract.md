@@ -1,6 +1,6 @@
 # Admin staff-attendance Frozen API & Event Contract
 
-Base paths: `/api/v1/admin/staff_attendance` and `/api/v1/admin/staff/attendance` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base paths: `/api/v1/admin/staff_attendance` and `/api/v1/admin/staff/attendance` • Guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` • Feature: `@RequireFeature('admin:staff-attendance')` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
 ## Public HTTP Endpoints (8 routes)
 1. `GET /` — `listAttendance` (optional `x-library-id`, `branchId`, `staffId`, `attendanceDate`, `status`, pagination, `?format=json|rag` envelope-preserving RAG, PG enum cast, ordered `attendance_date DESC, created_at DESC, id DESC`).

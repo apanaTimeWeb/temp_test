@@ -71,7 +71,7 @@ export default function AdminSecurityFailedLoginsPanel() {
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
+          className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -101,7 +101,7 @@ export default function AdminSecurityFailedLoginsPanel() {
           </p>
         </div>
         <div className="relative min-w-56 max-w-sm">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
             maxLength={100}
             type="text"
@@ -111,7 +111,7 @@ export default function AdminSecurityFailedLoginsPanel() {
               setPage(0);
             }}
             placeholder={t('FAILED_SEARCH_PLACEHOLDER')}
-            className="min-h-11 w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
+            className="min-h-11 w-full rounded-lg border border-border bg-card py-1.5 ps-9 pe-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
           />
         </div>
       </div>
@@ -147,7 +147,7 @@ export default function AdminSecurityFailedLoginsPanel() {
           </div>
 
           <div className="w-full mt-4 hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[38.75rem] text-left text-sm">
+            <table className="w-full min-w-[38.75rem] text-start text-sm">
               <thead>
                 <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
                   {renderSortableHeader('occurredAt', t('COLUMN_TIME'))}

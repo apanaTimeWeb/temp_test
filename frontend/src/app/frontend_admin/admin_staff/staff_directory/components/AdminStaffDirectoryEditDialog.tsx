@@ -126,37 +126,37 @@ export function AdminStaffDirectoryEditDialog({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <label htmlFor="admin-staff-edit-name" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">Full Name *</label>
-              <input id="admin-staff-edit-name" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" />
+              <input id="admin-staff-edit-name" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
             </div>
             <div className="space-y-1">
               <label htmlFor="admin-staff-edit-phone" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">Phone *</label>
-              <input id="admin-staff-edit-phone" maxLength={32} value={phone} onChange={(e) => setPhone(e.target.value)} className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" />
+              <input id="admin-staff-edit-phone" maxLength={32} value={phone} onChange={(e) => setPhone(e.target.value)} className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <label htmlFor="admin-staff-edit-role" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">Role Label</label>
-              <input id="admin-staff-edit-role" maxLength={40} value={roleLabel} onChange={(e) => setRoleLabel(e.target.value)} placeholder="e.g. Branch Manager" className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" />
+              <input id="admin-staff-edit-role" maxLength={40} value={roleLabel} onChange={(e) => setRoleLabel(e.target.value)} placeholder="e.g. Branch Manager" className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
             </div>
             <div className="space-y-1">
               <label htmlFor="admin-staff-edit-salary" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">Base Salary (paise)</label>
-              <input id="admin-staff-edit-salary" maxLength={18} value={baseSalaryMinor} onChange={(e) => setBaseSalaryMinor(e.target.value.replace(/\D/g, ''))} placeholder="e.g. 1500000 for ₹15,000" className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 font-mono text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" />
+              <input id="admin-staff-edit-salary" maxLength={18} value={baseSalaryMinor} onChange={(e) => setBaseSalaryMinor(e.target.value.replace(/\D/g, ''))} placeholder="e.g. 1500000 for ₹15,000" className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 font-mono text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 border-t border-border pt-3">
             <div className="space-y-1">
               <label htmlFor="admin-staff-edit-bank-name" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">Bank Name</label>
-              <input id="admin-staff-edit-bank-name" maxLength={80} value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="HDFC Bank" className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" />
+              <input id="admin-staff-edit-bank-name" maxLength={80} value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="HDFC Bank" className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
             </div>
             <div className="space-y-1">
               <label htmlFor="admin-staff-edit-account" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">Masked Account</label>
-              <input id="admin-staff-edit-account" maxLength={32} value={accountNoMasked} onChange={(e) => setAccountNoMasked(e.target.value)} placeholder="XXXX1234" className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 font-mono text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" />
+              <input id="admin-staff-edit-account" maxLength={32} value={accountNoMasked} onChange={(e) => setAccountNoMasked(e.target.value)} placeholder="XXXX1234" className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 font-mono text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
             </div>
             <div className="space-y-1">
               <label htmlFor="admin-staff-edit-ifsc" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">IFSC Code</label>
-              <input id="admin-staff-edit-ifsc" maxLength={11} value={ifsc} onChange={(e) => setIfsc(e.target.value.toUpperCase())} placeholder="HDFC0001234" className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 font-mono text-sm uppercase text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" />
+              <input id="admin-staff-edit-ifsc" maxLength={11} value={ifsc} onChange={(e) => setIfsc(e.target.value.toUpperCase())} placeholder="HDFC0001234" className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 font-mono text-sm uppercase text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
             </div>
           </div>
 
@@ -165,10 +165,10 @@ export function AdminStaffDirectoryEditDialog({
           )}
 
           <DialogFooter className="flex justify-end gap-2.5 pt-2">
-            <button type="button" disabled={isSaving} onClick={onClose} className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50">
+            <button type="button" disabled={isSaving} onClick={onClose} className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50">
               Cancel
             </button>
-            <button type="submit" disabled={isSaving} data-testid="admin-staff-edit-save-btn" className="min-h-11 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50">
+            <button type="submit" disabled={isSaving} data-testid="admin-staff-edit-save-btn" className="min-h-11 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50">
               {isSaving ? 'Saving...' : 'Save Changes'}
             </button>
           </DialogFooter>

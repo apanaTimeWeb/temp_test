@@ -45,18 +45,18 @@ function isValidIsoDate(value: string): boolean {
 export function createAdminAccountingExpenseFormSchema(t: AdminAccountingExpenseTranslate) {
   return z.object({
     date: z.string().min(1, t('VALIDATION_DATE_REQUIRED')).refine(isValidIsoDate, 'Date must be a valid calendar date.'),
-    category: z.string().trim().min(1, t('VALIDATION_CATEGORY_REQUIRED')).max(80, t('VALIDATION_CATEGORY_REQUIRED')),
+    category: z.string().trim().min(2, t('VALIDATION_CATEGORY_REQUIRED')).max(80, t('VALIDATION_CATEGORY_REQUIRED')),
     categoryId: z.string().trim().optional(),
-    description: z.string().trim().min(1, t('VALIDATION_DESCRIPTION_REQUIRED')),
+    description: z.string().trim().min(3, t('VALIDATION_DESCRIPTION_REQUIRED')).max(255, t('VALIDATION_DESCRIPTION_REQUIRED')),
     amount: z.coerce.number()
       .finite()
       .positive(t('VALIDATION_AMOUNT_POSITIVE'))
       .refine((value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-7, t('VALIDATION_AMOUNT_POSITIVE')),
-    paidBy: z.string().trim().min(1, t('VALIDATION_PAID_BY_REQUIRED')),
+    paidBy: z.string().trim().min(2, t('VALIDATION_PAID_BY_REQUIRED')).max(120, t('VALIDATION_PAID_BY_REQUIRED')),
     mode: z.enum(['cash', 'upi', 'card', 'bank']),
-    notes: z.string().trim(),
+    notes: z.string().trim().max(2000),
     branchName: z.string().trim().optional(),
-    vendorName: z.string().trim().optional(),
+    vendorName: z.string().trim().max(120).optional(),
     isPettyCashRequest: z.boolean().optional(),
   });
 }

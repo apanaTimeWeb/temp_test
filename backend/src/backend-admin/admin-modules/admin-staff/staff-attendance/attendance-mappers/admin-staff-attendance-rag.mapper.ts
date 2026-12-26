@@ -11,9 +11,9 @@ export interface AdminStaffAttendanceRagDocument {
 
 const PII_KEYS_LOWER = new Set([
   'email', 'contactemail', 'contact_email', 'useremail', 'user_email', 'actoremail', 'actor_email',
-  'phone', 'mobile', 'phonenumber', 'mobilenumber', 'contactphone', 'contact_phone',
+  'phone', 'mobile', 'phonenumber', 'phone_number', 'mobilenumber', 'mobile_number', 'contactphone', 'contact_phone',
   'ipaddress', 'ip_address', 'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
-  'staffname', 'staff_name', 'name', 'fullname', 'actorname', 'managername',
+  'staffname', 'staff_name', 'name', 'fullname', 'full_name', 'actorname', 'actor_name', 'managername', 'manager_name',
   'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
   'staffid', 'staff_id', 'userid', 'user_id', 'actorid', 'actor_id', 'approvedby', 'approved_by',
   'regularizationnote', 'regularization_note', 'reason', 'notes', 'remarks',

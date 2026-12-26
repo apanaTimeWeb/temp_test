@@ -137,7 +137,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
         className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8"
         aria-labelledby="superadmin-saas-plan-title"
       >
-        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary-subtle blur-2xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -end-16 -top-16 h-48 w-48 rounded-full bg-primary-subtle blur-2xl" aria-hidden="true" />
 
         <div className="relative flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">

@@ -3,7 +3,7 @@ feature: "admin_finance_refunds"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "nestjs-source-verified"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_PASS"
@@ -19,14 +19,14 @@ portability_score: "STANDALONE_TSC_PASS"
 ## 2. Screen Inventory
 - Route entry: `page.tsx` → `components/AdminFinanceRefundsMain.tsx` (`AdminErrorBoundary`) → `components/AdminFinanceRefundsPage.tsx`.
 - Boundary routes: `layout.tsx`, `loading.tsx` (client structural skeleton), `error.tsx` (localized retry boundary), `not-found.tsx`.
-- Business source files (**24 executable files** — cohesive single refunds aggregate):
-  - `components/` (7): `AdminFinanceRefundsMain.tsx`, `AdminFinanceRefundsPage.tsx`, `AdminFinanceRefundsTimeHorizonBar.tsx`, `AdminFinanceRefundsKpiGrid.tsx`, `AdminFinanceRefundsTable.tsx`, `AdminFinanceRefundDetailModal.tsx`, `AdminFinanceRefundDisburseModal.tsx`.
+- Business source files (**27 executable files** — cohesive single `admin_refunds` aggregate + print/PDF/CSV/Excel/date/format helpers; NOT `3+` independent entity lifecycles so sibling split is not required under Rule 0I):
+  - `components/` (9): `AdminFinanceRefundsMain.tsx`, `AdminFinanceRefundsPage.tsx`, `AdminFinanceRefundsTimeHorizonBar.tsx`, `AdminFinanceRefundsKpiGrid.tsx`, `AdminFinanceRefundsTable.tsx`, `AdminFinanceRefundDetailModal.tsx`, `AdminFinanceRefundDisburseModal.tsx`, `AdminFinanceRefundCreateButton.tsx`, `AdminFinanceRefundCreateModal.tsx`.
   - `hooks/` (2): `useAdminFinanceRefundsQuery.ts`, `useAdminFinanceRefundMutations.ts`.
   - `api/` (2): `admin_finance_refunds.query_keys.ts`, `admin_finance_refunds_api.ts`.
   - `constants/` (1): `admin_finance_refunds.constants.ts`.
   - `schemas/` (1): `AdminFinanceRefundsSchema.ts`.
   - `types/` (1): `AdminFinanceRefundsComponentTypes.ts`.
-  - `utils/` (10): `AdminFinanceRefundsFormat.ts`, `AdminFinanceRefundsRefundStatus.ts`, `adminFinanceRefundsCsvExcel.ts`, `adminFinanceRefundsDateRange.ts`, `adminFinanceRefundsPdf.ts`, `adminFinanceRefundsPdfCore.ts`, `adminFinanceRefundsPrintHtml.ts`, `adminFinanceRefundsScope.ts`, `formatAdminFinanceRefundsInr.ts`, `resolveAdminFinanceRefundsErrorMessage.ts`.
+  - `utils/` (11): `AdminFinanceRefundsFormat.ts`, `AdminFinanceRefundsRefundStatus.ts`, `adminFinanceRefundsCsvExcel.ts`, `adminFinanceRefundsDateRange.ts`, `adminFinanceRefundsPdf.ts`, `adminFinanceRefundsPdfCore.ts`, `adminFinanceRefundsPdfLayout.ts`, `adminFinanceRefundsPrintHtml.ts`, `adminFinanceRefundsScope.ts`, `formatAdminFinanceRefundsInr.ts`, `resolveAdminFinanceRefundsErrorMessage.ts`.
 
 ## 3. Navigation Contract
 - Canonical UI route: `ADMIN_FINANCE_REFUNDS_ROUTES.ROOT` (`/admin/admin_finance/finance_refunds`).
@@ -106,3 +106,4 @@ Base prefix: `/api/v1/admin/finance/refunds` (`JwtAuthGuard`, `RolesGuard`, `@Ro
 - `contracts/host-stubs.d.ts` matches real host signatures 1:1 without wildcard `@/components/ui/*`.
 - Doc trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`) matches the current working tree.
 - Unit 16 re-audit fixes (`2026-12-20`): `constants/admin_finance_refunds.constants.ts` uses `StatusCodes` (`http-status-codes`), `utils/adminFinanceRefundsCsvExcel.ts` uses local `formatLocalRefundsExportDate()` instead of UTC `.toISOString().slice(0, 10)`, `utils/adminFinanceRefundsScope.ts` enforces strict fail-closed `filterRefundsByScope` branch matching, `hooks/useAdminFinanceRefundMutations.ts` fingerprints `DISBURSE` with `paymentMethod` + `transactionUtr`, `AdminFinanceRefundsPage.tsx` uses `min-w-60`, and `AdminFinanceRefundsTable.tsx` replaces undefined Tailwind v3 `min-w-230` with `min-w-max`.
+- Unit 16 deep audit fixes (`2026-12-26`): hardened `resolveAdminFinanceRefundsErrorMessage.ts` (`>=500`, `504`, `navigator.onLine === false`, `RAW_BACKEND_CODE_PATTERN`, extended PG/ORM keywords) + `GATEWAY_TIMEOUT` constant; synced `contracts/host-stubs.d.ts` to `@/app/frontend_admin/lib/adminBranchContext`; switched physical directional classes to RTL logical utilities (`start-`/`end-`/`ps-`/`pe-`/`ms-`/`border-s`/`border-e`/`text-start`/`text-end`) across `Page`, `Table`, `DetailModal`, `DisburseModal`; changed `disbursedAt` in `DisburseModal` to local `YYYY-MM-DD`; updated `AdminFinanceRefundsEnhancements.test.tsx`. Note: `CreateModal` and `DisburseModal` still use controlled `useState` rather than RHF+Zod (`26 = ⚠️`).

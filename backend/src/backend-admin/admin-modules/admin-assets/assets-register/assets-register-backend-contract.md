@@ -21,9 +21,9 @@ Error responses return typed exceptions with `error`, `errorCode`, `messageKey`,
 ### 2. `PATCH /api/v1/admin/assets/:id`
 - **Handler:** `AdminAssetsRegisterCommandController.updateAsset` -> `AdminAssetsRegisterCommandService.updateAsset`
 - **Headers:** `Authorization: Bearer <jwt>` (Required), `Idempotency-Key: <uuid-v4>` (Required), `x-library-id` (Optional)
-- **DTO:** `AdminAssetsRegisterUpdateDto` (at least one updatable field required; `name`, `category`, `locationWithinBranch`, `currentBookValueMinor`, `status`, `lastServiceDate`, `nextScheduledServiceDate`, `serialNumber`, `notes`)
+- **DTO:** `AdminAssetsRegisterUpdateDto` (at least one updatable field required; `name`, `category`, `locationWithinBranch`, `purchaseCostMinor`, `currentBookValueMinor`, `vendorName`, `vendorContact`, `warrantyExpiryDate`, `status`, `lastServiceDate`, `nextScheduledServiceDate`, `serialNumber`, `notes`)
 - **Status:** `200 OK` (`ADMIN.ASSETS.UPDATED`) | `400` | `401` | `403` | `404` | `503`
-- **DB & Side Effects:** `FOR UPDATE OF a` lock, qualified `RETURNING` subquery, atomic `audit_logs` + `outbox_events` (`ASSETS.REGISTER.UPDATED` v1)
+- **DB & Side Effects:** `FOR UPDATE OF a` lock, cross-field date/money checks against locked row, qualified `RETURNING` subquery, atomic `audit_logs` + `outbox_events` (`ASSETS.REGISTER.UPDATED` v1)
 
 ### 3. `PATCH /api/v1/admin/assets/:id/amc`
 - **Handler:** `AdminAssetsRegisterCommandController.updateAmc` -> `AdminAssetsRegisterCommandService.updateAmc`
@@ -36,7 +36,7 @@ Error responses return typed exceptions with `error`, `errorCode`, `messageKey`,
 - **Handler:** `AdminAssetsRegisterCommandController.deleteAsset` -> `AdminAssetsRegisterCommandService.deleteAsset`
 - **Headers:** `Authorization: Bearer <jwt>` (Required), `x-library-id` (Optional). Naturally idempotent soft-delete.
 - **Status:** `200 OK` (`ADMIN.ASSETS.DELETED`) | `400` | `401` | `403` | `404` | `503`
-- **DB & Side Effects:** `FOR UPDATE OF a` lock, sets `deleted_at = NOW(), revision = revision + 1`, atomic `audit_logs` + `outbox_events` (`ASSETS.REGISTER.DELETED` v1)
+- **DB & Side Effects:** `FOR UPDATE OF a` lock, sets `deleted_at = NOW(), revision = revision + 1`, atomic `audit_logs` + `outbox_events` (`ASSETS.REGISTER.DELETED` v1). *(Cross-module note: currently also soft-deletes open `PENDING`/`IN_PROGRESS` rows in `public.manager_asset_maintenance_logs`; planned to migrate to owner event consumer of `ASSETS.REGISTER.DELETED`.)*
 
 ### 5. `GET /api/v1/admin/assets`
 - **Handler:** `AdminAssetsRegisterQueryController.listAssets` -> `AdminAssetsRegisterService.listAssets`

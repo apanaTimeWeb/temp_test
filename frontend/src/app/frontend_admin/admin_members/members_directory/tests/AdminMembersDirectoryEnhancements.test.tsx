@@ -81,6 +81,30 @@ describe('Unit 3 — members_directory enhancements & regressions', () => {
         tEn,
       ),
     ).toBe(enMessages.ADMIN_MEMBERS.ERRORS_SUBSCRIPTION_EXPIRED);
+    expect(
+      resolveAdminMembersDirectoryErrorMessage(
+        new ApiResponseError('socket hang up', { errorCode: 'NETWORK_ERROR' }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_MEMBERS.ERRORS_NETWORK);
+    expect(
+      resolveAdminMembersDirectoryErrorMessage(
+        new ApiResponseError('request failed', { errorCode: 'TIMEOUT' }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_MEMBERS.ERRORS_TIMEOUT);
+    expect(
+      resolveAdminMembersDirectoryErrorMessage(
+        new ApiResponseError('relation "admin_members" does not exist', { statusCode: 400 }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_MEMBERS.LOAD_FAILED);
+    expect(
+      resolveAdminMembersDirectoryErrorMessage(
+        new ApiResponseError('QueryFailedError: duplicate key violates constraint', { statusCode: 409 }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_MEMBERS.LOAD_FAILED);
   });
 
   it('isolates query keys by userId and role while preserving backward-compatible base shape', () => {

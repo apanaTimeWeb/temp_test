@@ -50,7 +50,7 @@ export function AdminFinanceReferralsDeleteModal({
             data-testid="admin_finance-referral-delete-cancel"
             disabled={isDeleting}
             onClick={onCancel}
-            className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer"
+            className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
           >
             {t('CANCEL_BTN')}
           </button>
@@ -59,7 +59,7 @@ export function AdminFinanceReferralsDeleteModal({
             data-testid="admin_finance-referral-delete-confirm"
             disabled={isDeleting}
             onClick={() => void handleConfirm()}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
           >
             {isDeleting ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : null}
             <span>{isDeleting ? t('DELETING_BTN') : t('DELETE_CONFIRM_BTN')}</span>

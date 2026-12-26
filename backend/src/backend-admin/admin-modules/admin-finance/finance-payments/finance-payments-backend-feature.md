@@ -12,9 +12,9 @@ portability_score: "7/7_CORE_CONTRACT_SLOTS_VERIFIED_WITH_HOST_ENV_FOLLOWUPS"
 # Admin finance-payments Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 3 HTTP routes under `/api/v1/admin/finance/payments`: `GET /`, `POST /`, `PATCH /:id/reverse`.
-- **Owned Tables**: `public.admin_payments` (`AdminFinancePaymentsPaymentEntity`, migration `1796500000010`) and immutable double-entry `public.ledger_entries` (migration `1796600000004`).
-- **Authorized Same-DB Targets**: `public.admin_members` (balance/`fee_status` sync + read join), `public.admin_coupons` (atomic redemption), `public.branches` (read join), `public.audit_logs`, `public.outbox_events`.
+- **In-Scope**: 4 HTTP routes under `/api/v1/admin/finance/payments`: `GET /`, `GET /fines-waivers`, `POST /`, `PATCH /:id/reverse`.
+- **Owned Tables**: `public.admin_payments` (`AdminFinancePaymentsPaymentEntity`, migrations `1796500000010`, `1796600000135`) and immutable double-entry `public.ledger_entries` (migrations `1796600000004`, `1796600000123`, `1796600000137`).
+- **Authorized Same-DB Targets**: `public.admin_members` (balance/`fee_status` sync + read join), `public.admin_coupons` (atomic redemption & reversal), `public.manager_member_subscriptions` (paid/discount/due sync without nonexistent `revision` col), `public.manager_fines` (read audit + unlink on reversal), `public.admin_refunds` (active-refund reversal guard incl. `REQUESTED`), `public.admin_staff` / `public.users` (actor display name lookup), `public.branches` (read join), `public.audit_logs`, `public.outbox_events`.
 - **Non-Scope / Delegated**: Auth (`JwtAuthGuard`), RBAC (`RolesGuard`), durable idempotency store, global exception filter, outbox relay; sibling submodules never imported (Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -25,7 +25,7 @@ portability_score: "7/7_CORE_CONTRACT_SLOTS_VERIFIED_WITH_HOST_ENV_FOLLOWUPS"
 - `payments-domain/admin-finance-payments.domain.ts`
 - `payments-dto/admin-finance-payments.dto.ts`
 - `payments-exceptions/admin-finance-payments.exceptions.ts`
-- `payments-locales/{en,hi}/admin-finance-payments-{errors,messages}.json` (English + Roman Hinglish)
+- `payments-locales/{en,hi}/admin-finance-payments-{errors,messages}.json` (English + Devanagari Hindi, incl. `ADMIN.FINANCE_FINES_WAIVERS_LISTED`)
 - `payments-mappers/admin-finance-payments.mapper.ts`
 - `payments-mappers/admin-finance-payments-rag.mapper.ts`
 - `payments-migrations/1796500000010-AdminFinancePayments-CreateTable.ts` (applied, untouched per Rule 24)
@@ -37,7 +37,7 @@ portability_score: "7/7_CORE_CONTRACT_SLOTS_VERIFIED_WITH_HOST_ENV_FOLLOWUPS"
 - `payments-types/admin-finance-payments.types.ts`
 - `payments-tests/{fixtures,harness,unit}/*`
 
-Non-test, non-migration TypeScript source files: **15** (Rule 0I target `5–20`).
+Non-test, non-migration, non-contract TypeScript source files: **17** (Rule 0I target `5–20`; includes `payments-repositories/admin-finance-payments-{coupon,journal}.helper.ts`).
 
 ## 3. Controller & Endpoint Inventory
 See `finance-payments-backend-contract.md` for all 3 routes, headers, guards, and status codes.
@@ -55,7 +55,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 - `PATCH /:id/reverse`: verified JWT `actorId` (`401`) → tx → guarded `UPDATE` (`404` missing, `409` non-reversible) → compensate member balance + `fee_status` → balanced reversal `ledger_entries` journal → `audit_logs` + `outbox_events` (`FINANCE.PAYMENT.REVERSED` v1).
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-- Guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
+- Guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:finance-payments')`); roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
 - `@AdminTenantId()` / `@AdminTenantScope()` / `resolveAuthorizedBranchId` enforce tenant & branch isolation.
 
 ## 8. Data and State Architecture
@@ -64,8 +64,9 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 - Live PG check: `unbalancedJournals: []` (all existing journals balanced).
 
 ## 9. Repository Layer & Query Methods
-- `read.repository.ts`: `queryPaymentsByLibraryId`, `memberExistsForBranch`, `findPaymentStatus`.
-- `write.repository.ts`: `insertPaymentAndSyncLedger`, `reversePaymentAndPostJournal`, `insertPaymentAuditLog`, `insertPaymentOutboxEvent`.
+- `read.repository.ts`: `queryPaymentsByLibraryId`, `memberExistsForBranch`, `findActorDisplayNameById`, `findPaymentStatus`, `queryManagerFinesAndWaivers`.
+- `write.repository.ts`: `insertPaymentAndSyncLedger`, `reversePaymentAndPostJournal`, `insertPaymentAuditLog`, `insertPaymentOutboxEvent` (zero `revision` update on `manager_member_subscriptions`).
+- `coupon.helper.ts` & `journal.helper.ts`: atomic coupon redemption/reversal + balanced `PAYMENT`/`PAYMENT_REVERSAL`/`PAYMENT_DISCOUNT`/`PAYMENT_DISCOUNT_REVERSAL` journals.
 - `repository.ts`: thin Injectable facade.
 
 ## 10. Caching Strategy & Redis Key Registry
@@ -74,7 +75,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 ## 11. Event Emitter & Consumer Registry
 - `FINANCE.PAYMENT.CREATED` (v1)
 - `FINANCE.PAYMENT.REVERSED` (v1)
-- Host registry sync verified: `FINANCE.PAYMENT.CREATED` and `FINANCE.PAYMENT.REVERSED` are registered in `backend/src/core/event-registry.constants.ts` (lines 223–224).
+- Host registry sync verified: `FINANCE.PAYMENT.CREATED` and `FINANCE.PAYMENT.REVERSED` are registered in `backend/src/core/event-registry.constants.ts` (lines 233–234).
 
 ## 12. Background Jobs & Distributed Queue Tasks
 - Not applicable (no BullMQ queue or cron job in submodule).

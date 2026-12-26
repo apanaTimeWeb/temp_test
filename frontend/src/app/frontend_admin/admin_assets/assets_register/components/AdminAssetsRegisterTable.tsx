@@ -75,11 +75,11 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
   const renderSortableHeader = (field: AssetSortField, label: string, align: 'left' | 'right' | 'center' = 'left') => {
     const isActive = sortField === field;
     return (
-      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className={`px-4 py-3.5 whitespace-nowrap ${align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left'}`}>
+      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className={`px-4 py-3.5 whitespace-nowrap ${align === 'right' ? 'text-end' : align === 'center' ? 'text-center' : 'text-start'}`}>
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 ${align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : ''}`}
+          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${align === 'right' ? 'ms-auto' : align === 'center' ? 'mx-auto' : ''}`}
           aria-label={
             typeof t.has === 'function' && t.has((isActive && sortDirection === 'asc' ? 'TABLE_SORT.DESC' : 'TABLE_SORT.ASC') as Parameters<typeof t.has>[0])
               ? t((isActive && sortDirection === 'asc' ? 'TABLE_SORT.DESC' : 'TABLE_SORT.ASC') as Parameters<typeof t>[0], { label })
@@ -118,7 +118,7 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                   </p>
                   <p className="text-xs text-text-secondary">{displayValue(asset.locationWithinBranch)}</p>
                 </div>
-                <div className="text-right shrink-0">
+                <div className="text-end shrink-0">
                   <span className="font-mono text-sm font-bold text-text-primary">{formatPaiseToRupees(asset.purchaseCost)}</span>
                   <p className="text-xs text-text-secondary">{formatAssetDate(asset.warrantyExpiryDate)}</p>
                 </div>
@@ -156,16 +156,16 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                   <button
                     type="button"
                     onClick={() => onViewDetail && onViewDetail(asset)}
-                    aria-label={`${t('ACTIONS.VIEW_CARD')} ${asset.name}`}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-2.5 text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                    aria-label={t('TABLE.VIEW_CARD_ARIA', { name: asset.name })}
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-2.5 text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <Eye className="h-4 w-4" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onManageAmc(asset)}
-                    aria-label={`${t('ACTIONS.MANAGE_AMC')} for ${asset.name}`}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-2.5 text-warning-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                    aria-label={t('TABLE.MANAGE_AMC_ARIA', { name: asset.name })}
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-2.5 text-warning-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <Wrench size={16} aria-hidden="true" />
                   </button>
@@ -176,7 +176,7 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
         })}
       </div>
       <div className="hidden md:block w-full overflow-x-auto">
-        <table className="w-full text-left text-xs border-collapse" aria-label={t('TITLE')}>
+        <table className="w-full text-start text-xs border-collapse" aria-label={t('TITLE')}>
           <thead>
             <tr className="border-b border-border bg-surface-highlight text-xs font-semibold text-text-secondary uppercase tracking-wider">
               {renderSortableHeader('name', t('TABLE.ASSET'))}
@@ -205,7 +205,7 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                         <p className="font-bold text-text-primary text-sm leading-snug">{asset.name}</p>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
                           <span className="font-mono px-2 py-0.5 rounded-md border border-border-focus bg-primary-subtle text-primary-text font-semibold">{asset.assetCode}</span>
-                          {asset.serialNumber && <span className="font-mono text-text-secondary text-xs">SN: {asset.serialNumber}</span>}
+                          {asset.serialNumber && <span className="font-mono text-text-secondary text-xs">{t('TABLE.SERIAL_PREFIX')} {asset.serialNumber}</span>}
                         </div>
                       </div>
                     </div>
@@ -226,10 +226,10 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                       {t(`CATEGORIES.${asset.category}`)}
                     </span>
                   </td>
-                  <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                  <td className="px-4 py-3.5 text-end whitespace-nowrap">
                     <p className="font-mono font-bold text-text-primary text-sm">{formatPaiseToRupees(asset.purchaseCost)}</p>
                     <p className="text-xs text-text-secondary mt-0.5">{formatAssetDate(asset.purchaseDate)}</p>
-                    {asset.currentBookValue > 0 && <p className="text-xs text-text-secondary mt-0.5">Book: {formatPaiseToRupees(asset.currentBookValue)}</p>}
+                    {asset.currentBookValue > 0 && <p className="text-xs text-text-secondary mt-0.5">{t('TABLE.BOOK_PREFIX')} {formatPaiseToRupees(asset.currentBookValue)}</p>}
                   </td>
                   <td className="px-4 py-3.5 whitespace-nowrap min-w-36">
                     <div className="flex items-center gap-1.5">
@@ -276,8 +276,8 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                   </td>
                   <td className="px-4 py-3.5 text-center whitespace-nowrap">
                     <div className="inline-flex items-center gap-1.5">
-                      <button type="button" onClick={() => onViewDetail && onViewDetail(asset)} title={t('ACTIONS.VIEW_CARD')} aria-label={`${t('ACTIONS.VIEW_CARD')} for ${asset.name}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card p-1.5 text-primary-text hover:bg-surface-hover hover:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"><Eye className="h-4 w-4" aria-hidden="true" /></button>
-                      <button type="button" onClick={() => onManageAmc(asset)} title={t('ACTIONS.MANAGE_AMC')} aria-label={`${t('ACTIONS.MANAGE_AMC')} for ${asset.name}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card p-1.5 text-warning-text hover:bg-surface-hover hover:border-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"><Wrench size={16} aria-hidden="true" /></button>
+                      <button type="button" onClick={() => onViewDetail && onViewDetail(asset)} title={t('ACTIONS.VIEW_CARD')} aria-label={t('TABLE.VIEW_CARD_ARIA', { name: asset.name })} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card p-1.5 text-primary-text hover:bg-surface-hover hover:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"><Eye className="h-4 w-4" aria-hidden="true" /></button>
+                      <button type="button" onClick={() => onManageAmc(asset)} title={t('ACTIONS.MANAGE_AMC')} aria-label={t('TABLE.MANAGE_AMC_ARIA', { name: asset.name })} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card p-1.5 text-warning-text hover:bg-surface-hover hover:border-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"><Wrench size={16} aria-hidden="true" /></button>
                     </div>
                   </td>
                 </tr>

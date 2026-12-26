@@ -64,14 +64,14 @@ export default function AdminSettingsSecurityEventsPanel() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-52">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+            <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
             <input
               type="text"
               maxLength={100}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('SEARCH_EVENTS_PLACEHOLDER')}
-              className="admin-input min-h-11 pl-9"
+              className="admin-input min-h-11 ps-9"
             />
           </div>
           <label htmlFor="security-event-filter" className="text-sm text-text-secondary">
@@ -132,7 +132,7 @@ export default function AdminSettingsSecurityEventsPanel() {
                     {event.reason ? ` · ${event.reason}` : ''}
                   </p>
                 </div>
-                <div className="text-right">
+                <div className="text-end">
                   <p className="text-sm text-text-secondary">{formatEventDate(event.occurredAt)}</p>
                   {event.ipAddress && <p className="font-mono text-xs text-text-secondary">{event.ipAddress}</p>}
                 </div>

@@ -284,6 +284,9 @@ describe('AdminAccountingDailySettlement unit suite', () => {
     assert.equal(updateCall?.params?.[4], ACTOR_ID);
     assert.equal(updateCall?.params?.[7], 'CASH_SHORTAGE');
     assert.equal(updateCall?.params?.[8], 52000);
+    assert.equal(updateCall?.params?.[9], 'DISCREPANCY_FLAGGED');
+    assert.match(updateCall?.sql ?? '', /\$10::text = 'APPROVED'/);
+    assert.ok(calls.some((c) => c.sql.includes('FROM public.users')));
     const auditCall = calls.find((c) => c.sql.includes('INSERT INTO public.audit_logs'));
     assert.ok(auditCall);
     const oldVal = JSON.parse(String(auditCall.params?.[7])) as Record<string, unknown>;
@@ -467,5 +470,25 @@ describe('AdminAccountingDailySettlement unit suite', () => {
     }, ACTOR_ID, 'ADMIN');
     assert.equal(distinct.statusCode, HttpStatus.CREATED);
     assert.equal(distinct.data.shiftName, 'Evening Shift');
+  });
+
+  it('returns dateScope.mode=all with real tenant timezone when no date filters match 0 rows', async () => {
+    const calls: string[] = [];
+    const manager = {
+      query: async (sql: string) => {
+        calls.push(sql);
+        if (sql.includes('LEFT JOIN filtered_s s ON TRUE')) {
+          return [{ total_settlements: 0, pending_approval_count: 0, approved_count: 0, discrepancy_count: 0, total_cash_collected_minor: '0', total_upi_collected_minor: '0', total_difference_minor: '0', expected_cash_minor: '0', cleared_cash_minor: '0', pending_handover_minor: '0', discrepancy_shortage_minor: '0', discrepancy_surplus_minor: '0', currency: 'USD', business_date: '2026-12-26', timezone: 'America/New_York' }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const service = new AdminAccountingDailySettlementService({ isInitialized: true, manager } as unknown as DataSource, new AdminAccountingDailySettlementRepository());
+    const res = await service.getKpis(LIBRARY_ID, BRANCH_ID, {});
+    assert.equal(res.data.dateScope?.mode, 'all');
+    assert.equal(res.data.currency, 'USD');
+    assert.equal(res.data.timezone, 'America/New_York');
+    assert.equal(res.data.businessDate, '2026-12-26');
+    assert.ok(calls.some((s) => s.includes('LEFT JOIN filtered_s s ON TRUE')));
   });
 });

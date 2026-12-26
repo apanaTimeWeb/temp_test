@@ -47,15 +47,17 @@ export function AdminDashboardBranchLeaderboard({
     }
   };
 
+  const compareBigInt = (a: bigint, b: bigint): number => (a < b ? -1 : a > b ? 1 : 0);
+
   const sortedBranches = useMemo(() => {
     return [...liveBranches]
       .sort((a, b) => {
         let diff = 0;
-        if (sortBy === 'profit') diff = Number(a.profitMinor - b.profitMinor);
+        if (sortBy === 'profit') diff = compareBigInt(a.profitMinor, b.profitMinor);
         else if (sortBy === 'occupancy') diff = a.occupancyRate - b.occupancyRate;
         else if (sortBy === 'activeMembers') diff = a.activeMemberPercent - b.activeMemberPercent;
-        else if (sortBy === 'revenue') diff = Number(a.revenueMinor - b.revenueMinor);
-        else if (sortBy === 'expenses') diff = Number(a.expensesMinor - b.expensesMinor);
+        else if (sortBy === 'revenue') diff = compareBigInt(a.revenueMinor, b.revenueMinor);
+        else if (sortBy === 'expenses') diff = compareBigInt(a.expensesMinor, b.expensesMinor);
         else if (sortBy === 'branch') return sortDirection === 'asc' ? a.name.localeCompare(b.name, locale) : b.name.localeCompare(a.name, locale);
         return sortDirection === 'asc' ? diff : -diff;
       });

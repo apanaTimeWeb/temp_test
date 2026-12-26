@@ -122,7 +122,7 @@ export default function AdminSupportTicketsPanel() {
           <button
             type="button"
             data-testid="admin_support-AdminSettingsSupportMain-control-002"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus shadow-card motion-safe:transition-colors cursor-pointer self-start sm:self-auto"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card motion-safe:transition-colors cursor-pointer self-start sm:self-auto"
             onClick={() => setShowCreateForm(true)}
           >
             <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
@@ -144,7 +144,7 @@ export default function AdminSupportTicketsPanel() {
                 aria-selected={statusFilter === tab.id}
                 data-testid={`admin_support-ticket-tab-${tab.id}`}
                 onClick={() => setStatusFilter(tab.id)}
-                className={`inline-flex min-h-11 items-center rounded-xl px-3.5 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer border ${
+                className={`inline-flex min-h-11 items-center rounded-xl px-3.5 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer border ${
                   statusFilter === tab.id ? tab.activeCls : 'bg-surface-highlight border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
@@ -154,7 +154,7 @@ export default function AdminSupportTicketsPanel() {
           </div>
 
           <div className="relative min-w-0 w-full sm:min-w-56 sm:w-auto">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+            <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
             <input
               maxLength={100}
               type="text"
@@ -163,7 +163,7 @@ export default function AdminSupportTicketsPanel() {
               placeholder={t('SEARCH_TICKETS_PLACEHOLDER')}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-border bg-input pl-8 pr-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 w-full rounded-xl border border-border bg-input ps-8 pe-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
         </div>
@@ -171,7 +171,7 @@ export default function AdminSupportTicketsPanel() {
         {isError && (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
             <span>{resolveAdminSettingsSupportErrorMessage(error, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('LOAD_TICKETS_ERROR') })}</span>
-            <button type="button" data-testid="admin_support-tickets-retry" onClick={() => void reload()} className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            <button type="button" data-testid="admin_support-tickets-retry" onClick={() => void reload()} className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
               {t('RETRY')}
             </button>
           </div>
@@ -220,7 +220,7 @@ export default function AdminSupportTicketsPanel() {
                     type="button"
                     data-testid={`admin_support-ticket-view-${ticket.id}`}
                     onClick={() => setSelectedTicketId(ticket.id)}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
                   >
                     <Eye size={13} aria-hidden="true" />
                     <span>{t('VIEW_TICKET_DETAILS')}</span>
@@ -274,7 +274,7 @@ export default function AdminSupportTicketsPanel() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <a href="mailto:support@smartlibrary.com" data-testid="admin_support-email-desk" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors">
+          <a href="mailto:support@smartlibrary.com" data-testid="admin_support-email-desk" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
             <Mail size={13} aria-hidden="true" />
             <span>{t('EMAIL_DESK')}</span>
           </a>

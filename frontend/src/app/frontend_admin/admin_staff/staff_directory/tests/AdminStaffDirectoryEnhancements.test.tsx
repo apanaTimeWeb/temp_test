@@ -20,11 +20,15 @@ import {
 import { ApiResponseError } from '@/lib/apiSchema';
 
 describe('staff_directory enhancements', () => {
-  it('sanitizes unsafe internal/Prisma/SQL ApiResponseError messages', () => {
+  it('sanitizes unsafe internal/Prisma/SQL/raw-code/5xx ApiResponseError messages', () => {
     const err = new ApiResponseError('PrismaClientKnownRequestError: SQL syntax stack trace', {
       statusCode: ADMIN_STAFF_DIRECTORY_HTTP_STATUS.INTERNAL_SERVER_ERROR,
     });
     expect(resolveAdminStaffDirectoryErrorMessage(err, { generic: 'Safe fallback' })).toBe('Safe fallback');
+    expect(resolveAdminStaffDirectoryErrorMessage(new ApiResponseError('STAFF_DIRECTORY_DB_ERROR'), { generic: 'Safe fallback' })).toBe('Safe fallback');
+    expect(resolveAdminStaffDirectoryErrorMessage(new ApiResponseError('relation "admin_staff" does not exist'), { generic: 'Safe fallback' })).toBe('Safe fallback');
+    expect(resolveAdminStaffDirectoryErrorMessage(new ApiResponseError('Gateway timeout', { statusCode: 504 }), { timeout: 'Timed out' })).toBe('Timed out');
+    expect(resolveAdminStaffDirectoryErrorMessage(new ApiResponseError('Server crash', { statusCode: 500 }), { generic: 'Safe fallback' })).toBe('Safe fallback');
   });
 
   it('detects 409 conflicts and maps timeout/network errors safely', () => {

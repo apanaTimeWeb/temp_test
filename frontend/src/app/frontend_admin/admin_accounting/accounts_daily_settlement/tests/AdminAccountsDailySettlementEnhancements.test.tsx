@@ -77,6 +77,24 @@ describe('accounts_daily_settlement enhancements & security regressions', () => 
         msgs,
       ),
     ).toBe('Settlement already verified.');
+    expect(
+      resolveAdminAccountsDailySettlementErrorMessage(
+        new ApiResponseError('upstream timeout', { statusCode: 504 }),
+        msgs,
+      ),
+    ).toBe('TIME_ERR');
+    expect(
+      resolveAdminAccountsDailySettlementErrorMessage(
+        new ApiResponseError('ADMIN_SETTLEMENT_CONFLICT', { statusCode: 409 }),
+        msgs,
+      ),
+    ).toBe('GEN_ERR');
+    expect(
+      resolveAdminAccountsDailySettlementErrorMessage(
+        new ApiResponseError('TypeORM queryfailed constraint violation', { statusCode: 400 }),
+        msgs,
+      ),
+    ).toBe('GEN_ERR');
     expect(resolveAdminAccountsDailySettlementErrorMessage(new Error('Failed to fetch'), msgs)).toBe('NET_ERR');
   });
 
@@ -293,5 +311,36 @@ describe('accounts_daily_settlement enhancements & security regressions', () => 
     );
     expect(screen.getByTestId('admin_accounts_daily_settlement-by-currency')).toHaveTextContent('JPY');
     expect(screen.getAllByText(/\$100\.00/).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('renders DATE_SCOPE_ALL subtitle for all-dates KPI mode and keeps EN/HI parity for new keys', async () => {
+    expect(en.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.KPI_LOAD_ERROR).toBeTruthy();
+    expect(hi.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.KPI_LOAD_ERROR).toBeTruthy();
+    expect(en.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.KPIS.DATE_SCOPE_ALL).toBeTruthy();
+    expect(hi.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.KPIS.DATE_SCOPE_ALL).toBeTruthy();
+    expect(en.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_APPROVE.SLIP_LABEL).toBeTruthy();
+    expect(hi.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_APPROVE.SLIP_LABEL).toBeTruthy();
+
+    const { AdminAccountsDailySettlementKpis } = await import(
+      '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementKpis'
+    );
+    render(
+      <NextIntlClientProvider locale="en-IN" messages={en}>
+        <AdminAccountsDailySettlementKpis
+          records={[]}
+          kpis={{
+            expectedCashToday: 0,
+            clearedCashToday: 0,
+            pendingHandoverAmount: 0,
+            discrepancyShortageAmount: 0,
+            totalPendingCount: 0,
+            totalFlaggedCount: 0,
+            currency: 'INR',
+            dateScope: { mode: 'all', startDate: null, endDate: null },
+          }}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('Across all recorded shifts')).toBeInTheDocument();
   });
 });

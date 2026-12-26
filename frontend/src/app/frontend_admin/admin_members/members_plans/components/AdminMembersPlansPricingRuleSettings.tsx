@@ -143,7 +143,7 @@ export function AdminMembersPlansPricingRuleSettings() {
                         setDraftConfig({ ...draftConfig, durationTiers: nextTiers });
                       }
                     }}
-                    className="w-16 rounded-lg border border-border bg-input px-2 py-0.5 text-right text-xs font-bold text-text-primary focus:outline-none focus:border-border-focus"
+                    className="w-16 rounded-lg border border-border bg-input px-2 py-0.5 text-end text-xs font-bold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus"
                   />
                   <span className="text-xs text-text-secondary">%</span>
                 </div>
@@ -186,7 +186,7 @@ export function AdminMembersPlansPricingRuleSettings() {
                 step="50"
                 value={draftConfig.lockerMonthlyFee}
                 onChange={(e) => setDraftConfig({ ...draftConfig, lockerMonthlyFee: Math.max(0, Number(e.target.value) || 0) })}
-                className="w-20 rounded-lg border border-border bg-input px-2 py-1 text-right text-xs font-bold text-text-primary focus:outline-none focus:border-border-focus"
+                className="w-20 rounded-lg border border-border bg-input px-2 py-1 text-end text-xs font-bold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus"
               />
             </div>
           ) : (
@@ -213,7 +213,7 @@ export function AdminMembersPlansPricingRuleSettings() {
                 step="50"
                 value={draftConfig.reservedSeatMonthlyFee}
                 onChange={(e) => setDraftConfig({ ...draftConfig, reservedSeatMonthlyFee: Math.max(0, Number(e.target.value) || 0) })}
-                className="w-20 rounded-lg border border-border bg-input px-2 py-1 text-right text-xs font-bold text-text-primary focus:outline-none focus:border-border-focus"
+                className="w-20 rounded-lg border border-border bg-input px-2 py-1 text-end text-xs font-bold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus"
               />
             </div>
           ) : (
@@ -239,7 +239,7 @@ export function AdminMembersPlansPricingRuleSettings() {
                 max="50"
                 value={draftConfig.multiShiftDiscountPercent}
                 onChange={(e) => setDraftConfig({ ...draftConfig, multiShiftDiscountPercent: Math.max(0, Math.min(50, Number(e.target.value) || 0)) })}
-                className="w-16 rounded-lg border border-border bg-input px-2 py-1 text-right text-xs font-bold text-text-primary focus:outline-none focus:border-border-focus"
+                className="w-16 rounded-lg border border-border bg-input px-2 py-1 text-end text-xs font-bold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus"
               />
               <span className="text-xs text-text-secondary">%</span>
             </div>

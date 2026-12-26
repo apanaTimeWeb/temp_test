@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -45,6 +45,8 @@ function getPgErrorCode(err: unknown): string | undefined {
 
 @Injectable()
 export class AdminFinanceAutoSuspendService {
+  private readonly logger = new Logger(AdminFinanceAutoSuspendService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminFinanceAutoSuspendRepository,
@@ -74,10 +76,12 @@ export class AdminFinanceAutoSuspendService {
   private rethrowMappedError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = getPgErrorCode(err);
+    const errName = err instanceof Error ? err.name : 'UnknownError';
     if (code === '23505') throw new AdminFinanceAutoSuspendConflictException('Auto-suspend rule conflict for this branch');
     if (code === '22P02' || code === '22001' || code === '22003' || code === '23503') {
       throw new AdminFinanceAutoSuspendValidationException('Invalid input value for auto-suspend operation');
     }
+    this.logger.error(`AUTO_SUSPEND_DB_ERROR name=${errName} pgCode=${code ?? 'none'}`);
     throw new AdminFinanceAutoSuspendTransactionFailedException();
   }
 
@@ -138,13 +142,7 @@ export class AdminFinanceAutoSuspendService {
     const requestId = randomUUID();
     try {
       return await ds.transaction(async (manager) => {
-        const existingRows = (await manager.query(
-          `SELECT enabled, overdue_grace_days, max_consecutive_absent_days, release_seat_on_suspend, send_whatsapp_warning
-             FROM public.admin_auto_suspend_rules
-            WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
-          [validLibraryId, dto.branchId.toLowerCase()],
-        )) as Array<{ enabled?: boolean; overdue_grace_days?: number; max_consecutive_absent_days?: number; release_seat_on_suspend?: boolean; send_whatsapp_warning?: boolean }>;
-        const prev = existingRows[0];
+        const prev = await this.repository.findRuleByBranch(manager, validLibraryId, dto.branchId.toLowerCase());
         if (dto.overdueGraceDays !== undefined && dto.feeOverdueThresholdDays !== undefined && dto.overdueGraceDays !== dto.feeOverdueThresholdDays) {
           throw new AdminFinanceAutoSuspendValidationException('Conflicting overdueGraceDays and feeOverdueThresholdDays values');
         }

@@ -87,6 +87,26 @@ describe('Admin Settings Branches Enhancements', () => {
     ).toBe('Safe fallback');
     expect(
       resolveAdminSettingsBranchesErrorMessage(
+        new ApiResponseError('BRANCH_DB_ERROR'),
+        messages,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSettingsBranchesErrorMessage(
+        new ApiResponseError('relation "admin_branch_settings" does not exist'),
+        messages,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSettingsBranchesErrorMessage(
+        new ApiResponseError('Validation failed', {
+          validationErrors: [{ field: 'email', message: 'ADMIN.BRANCH.INVALID_EMAIL' }],
+        }),
+        messages,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSettingsBranchesErrorMessage(
         new ApiResponseError('Branch capacity must be at least 1'),
         messages,
       ),

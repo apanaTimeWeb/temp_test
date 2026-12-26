@@ -177,7 +177,7 @@ export function AdminFinanceAutoSuspendKioskModal({
                 <Lock size={28} aria-hidden="true" />
               </div>
               <div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-danger-text text-card shadow-card">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-danger text-on-danger shadow-card">
                   <AlertOctagon size={13} aria-hidden="true" />
                   {tl('KIOSK_DENIED_BADGE', 'Access Denied • Turnstile Locked')}
                 </span>
@@ -189,7 +189,7 @@ export function AdminFinanceAutoSuspendKioskModal({
                 </p>
               </div>
 
-              <div className="bg-card border border-border p-3 rounded-xl text-xs space-y-1 text-left">
+              <div className="bg-card border border-border p-3 rounded-xl text-xs space-y-1 text-start">
                 <div className="flex justify-between"><span className="text-text-secondary">{t('COL_STUDENT')}:</span><span className="font-bold text-text-primary">{scannedStudent.studentName}</span></div>
                 <div className="flex justify-between"><span className="text-text-secondary">Smart ID:</span><span className="font-mono text-text-primary">{scannedStudent.smartId}</span></div>
                 <div className="flex justify-between"><span className="text-text-secondary">{t('COL_SEAT_SHIFT')}:</span><span className="font-bold text-text-primary">{t('SEAT_PREFIX', { seat: scannedStudent.seat })} ({formatShift(scannedStudent.shift)})</span></div>
@@ -209,7 +209,7 @@ export function AdminFinanceAutoSuspendKioskModal({
                 <Unlock size={28} aria-hidden="true" />
               </div>
               <div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-success-text text-card shadow-card">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-success text-on-success shadow-card">
                   <CheckCircle2 size={13} aria-hidden="true" />
                   {tl('KIOSK_GRANTED_BADGE', 'Access Granted • Turnstile Unlocked')}
                 </span>

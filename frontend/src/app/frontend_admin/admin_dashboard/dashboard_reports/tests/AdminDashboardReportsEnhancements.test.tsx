@@ -154,6 +154,12 @@ describe('Unit 2 — dashboard_reports enhancements & regressions', () => {
     ).toBe(enMessages.ADMIN_REPORTS.LOAD_FAILED);
     expect(
       resolveAdminDashboardReportsErrorMessage(
+        new ApiResponseError('relation "admin_payments" violates foreign key constraint', { statusCode: 400 }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_REPORTS.LOAD_FAILED);
+    expect(
+      resolveAdminDashboardReportsErrorMessage(
         new ApiResponseError('Date range is invalid.', { statusCode: 400 }),
         tEn,
       ),

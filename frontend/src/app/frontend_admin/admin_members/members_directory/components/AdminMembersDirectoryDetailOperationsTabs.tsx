@@ -61,7 +61,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
             <h3 className="text-xl font-bold text-text-primary">{displayValue(member.plan)}</h3>
             <p className="text-xs text-text-secondary mt-1">Assigned Branch: {displayValue(member.branch)}</p>
           </div>
-          <div className="text-right">
+          <div className="text-end">
             <p className="text-2xl font-bold text-text-primary font-mono">
               {formatAdminMembersDirectoryCurrency((member.totalPaidMinor ?? 0) / getAdminMembersDirectoryCurrencyMinorDivisor(currencyCode), locale, getAdminMembersDirectoryCurrencyMinorDivisor(currencyCode) === 1 ? 0 : 2, currencyCode)}
             </p>
@@ -85,7 +85,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
           <span className="text-xs text-success-text font-semibold bg-success-bg border border-success rounded-full px-3 py-1">{payments.length} Recorded</span>
         </div>
         <div className="w-full overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-start text-xs">
             <thead className="border-b border-border bg-surface-highlight text-text-secondary uppercase whitespace-nowrap">
               <tr><th className="p-3 font-semibold">Receipt No</th><th className="p-3 font-semibold">Date</th><th className="p-3 font-semibold">Plan / Shift</th><th className="p-3 font-semibold">Period</th><th className="p-3 font-semibold">Amount</th><th className="p-3 font-semibold">Mode</th><th className="p-3 font-semibold">Actions</th></tr>
             </thead>
@@ -131,7 +131,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
           <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success-bg px-3 py-1 text-xs font-semibold text-success-text"><ShieldCheck size={13} aria-hidden="true" /> {incidents.length} Flag(s)</span>
         </div>
         <div className="w-full overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-start text-xs">
             <thead className="border-b border-border bg-surface-highlight text-text-secondary uppercase whitespace-nowrap">
               <tr><th className="p-3 font-semibold">Ref</th><th className="p-3 font-semibold">Date</th><th className="p-3 font-semibold">Item</th><th className="p-3 font-semibold">Reason</th><th className="p-3 font-semibold">Status</th></tr>
             </thead>

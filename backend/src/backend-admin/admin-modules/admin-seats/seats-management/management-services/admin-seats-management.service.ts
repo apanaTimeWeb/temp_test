@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
@@ -41,6 +41,8 @@ import type { AdminSeatActorContext, AdminSeatShiftOption } from '@/backend-admi
 
 @Injectable()
 export class AdminSeatsManagementService {
+  private readonly logger = new Logger(AdminSeatsManagementService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminSeatsManagementReadRepository,
@@ -83,6 +85,8 @@ export class AdminSeatsManagementService {
     const code = typeof rec.code === 'string' ? rec.code : typeof rec.driverError?.code === 'string' ? rec.driverError.code : '';
     if (code === '23505') throw new AdminSeatsManagementConflictException('Seat code already exists in this branch');
     if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminSeatsManagementValidationException('Invalid seat data reference or constraint');
+    const errName = err instanceof Error ? err.name : 'UnknownError';
+    this.logger.error(`SEATS_MANAGEMENT_DB_ERROR code=${code || 'NONE'} name=${errName}`);
     throw new AdminSeatsManagementTransactionFailedException();
   }
 

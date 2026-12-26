@@ -99,7 +99,7 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
     const direction = active ? sortDirection : 'none';
     return (
       <th scope="col" aria-sort={direction}>
-        <button type="button" className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('SORT_BY', { label })} onClick={() => toggleSort(field)}>
+        <button type="button" className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('SORT_BY', { label })} onClick={() => toggleSort(field)}>
           {label}
           {active && (sortDirection === 'ascending' ? <ArrowUp aria-hidden="true" size={14} /> : <ArrowDown aria-hidden="true" size={14} />)}
         </button>
@@ -132,7 +132,7 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
           <div className="w-full hidden overflow-x-auto md:block">
-            <table className="w-full border-collapse text-left text-sm">
+            <table className="w-full border-collapse text-start text-sm">
               <thead className="whitespace-nowrap">
                 <tr className="bg-surface-highlight uppercase text-xs font-semibold text-text-secondary border-b border-border tracking-wider h-12">
                   <th scope="col" className="px-3">#</th>
@@ -151,9 +151,9 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
                   <tr key={enquiry.id} className="hover:bg-surface-hover motion-safe:transition-colors h-14" data-testid={`admin_enquiries-AdminEnquiriesTable-row-${enquiry.id}`}>
                     <td className="w-12 text-xs font-mono text-text-secondary">{safePage * pageSize + index + 1}</td>
                     <td>
-                      <button type="button" className="min-w-48 min-h-11 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring flex items-center" onClick={() => onSelectEnquiry(enquiry)} aria-label={t('VIEW_DETAILS_FOR', { name: enquiry.name })}>
+                      <button type="button" className="min-w-48 min-h-11 rounded text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring flex items-center" onClick={() => onSelectEnquiry(enquiry)} aria-label={t('VIEW_DETAILS_FOR', { name: enquiry.name })}>
                         <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border-focus bg-primary-subtle font-bold text-primary-text text-xs" aria-hidden="true">{enquiry.avatar}</span>
-                        <span className="font-semibold text-text-primary hover:text-primary-text ml-2.5 motion-safe:transition-colors">{enquiry.name}</span>
+                        <span className="font-semibold text-text-primary hover:text-primary-text ms-2.5 motion-safe:transition-colors">{enquiry.name}</span>
                       </button>
                     </td>
                     <td className="select-none text-xs text-text-secondary font-mono">{maskPhone(enquiry.phone)}</td>

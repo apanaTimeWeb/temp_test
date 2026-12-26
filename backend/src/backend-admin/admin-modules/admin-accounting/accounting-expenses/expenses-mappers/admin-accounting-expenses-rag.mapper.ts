@@ -17,6 +17,7 @@ const PII_KEYS_LOWER = new Set([
   'requestedby', 'requested_by', 'paidby', 'paid_by', 'approvedby', 'approved_by', 'rejectedby', 'rejected_by',
   'createdby', 'created_by', 'vendorname', 'vendor_name', 'vendor', 'payee',
   'notes', 'remarks', 'rejectionreason', 'rejection_reason', 'receipturl', 'receipt_url', 'invoiceurl', 'invoice_url',
+  'phone_number', 'mobile_number', 'full_name', 'actor_name',
 ]);
 
 function scrubRagValue(value: unknown, depth = 0): unknown {

@@ -32,7 +32,7 @@ export default function ErrorBoundary({
         type="button"
         data-testid="admin_finance_finance_auto_suspend-error-control-001"
         onClick={reset}
-        className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
       >
         {t('ROUTE_ERROR_RETRY')}
       </button>

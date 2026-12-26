@@ -30,7 +30,7 @@ export function AdminMembersPlansShiftRateSection({ register }: AdminMembersPlan
         </p>
         <Link
           href="/admin/admin_shifts/shifts_management"
-          className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <span>{tOr('SHIFT_ENGINE_MANAGE_LINK', 'Open Shifts Management')}</span>
           <ArrowRight size={13} aria-hidden="true" />
@@ -45,7 +45,7 @@ export function AdminMembersPlansShiftRateSection({ register }: AdminMembersPlan
           max="50"
           min="0"
           placeholder="10"
-          className="w-20 rounded-lg border border-border bg-input px-2 py-1 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none"
+          className="w-20 rounded-lg border border-border bg-input px-2 py-1 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           {...register('multiShiftDiscount')}
         />
       </div>

@@ -31,7 +31,6 @@ export async function syncSubscriptionOnMemberUpdate(
             shift_id = COALESCE($5::uuid, shift_id),
             end_date = COALESCE($6::date, end_date),
             status = COALESCE($7::public.manager_member_subscriptions_status_enum, status),
-            revision = revision + 1,
             updated_at = CURRENT_TIMESTAMP
       WHERE library_id = $1::uuid AND branch_id = $2::uuid
         AND id = (
@@ -55,7 +54,6 @@ export async function syncSubscriptionOnWaiverGrant(
     `UPDATE public.manager_member_subscriptions
         SET discount_minor = discount_minor + $4::bigint,
             due_amount_minor = GREATEST(0, due_amount_minor - $4::bigint),
-            revision = revision + 1,
             updated_at = CURRENT_TIMESTAMP
       WHERE library_id = $1::uuid AND branch_id = $2::uuid
         AND id = (

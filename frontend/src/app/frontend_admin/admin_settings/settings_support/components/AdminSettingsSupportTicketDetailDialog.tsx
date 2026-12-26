@@ -121,7 +121,7 @@ export function AdminSettingsSupportTicketDetailDialog({
         {isDetailError && (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text">
             <span>{resolveAdminSettingsSupportErrorMessage(detailError, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('TICKET_DETAIL_ERROR') })}</span>
-            <button type="button" data-testid="admin_support-detail-retry" onClick={onRetry} className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-danger bg-card px-3 py-1.5 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            <button type="button" data-testid="admin_support-detail-retry" onClick={onRetry} className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-danger bg-card px-3 py-1.5 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
               {t('RETRY')}
             </button>
           </div>
@@ -185,7 +185,7 @@ export function AdminSettingsSupportTicketDetailDialog({
                         toast.error(t('ATTACHMENT_DOWNLOAD_FAILED'), { id: 'admin-settings-support-download-error' });
                       });
                   }}
-                  className="min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-info bg-info-bg px-3 py-1.5 text-xs font-semibold text-info-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
+                  className="min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-info bg-info-bg px-3 py-1.5 text-xs font-semibold text-info-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 >
                   <Download size={14} aria-hidden="true" />
                   <span>{t('ATTACHMENT_DOWNLOAD')}</span>
@@ -219,7 +219,7 @@ export function AdminSettingsSupportTicketDetailDialog({
               {activeDetailTicket.messages.length === 0 ? (
                 <dd className="rounded-lg border border-border bg-card p-3 text-text-secondary">{t('NO_REPLIES_YET')}</dd>
               ) : (
-                <dd className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                <dd className="space-y-2 max-h-56 overflow-y-auto pe-1">
                   {activeDetailTicket.messages.map((msg) => (
                     <div
                       key={msg.id || `${msg.role}-${msg.timestamp}`}
@@ -253,7 +253,7 @@ export function AdminSettingsSupportTicketDetailDialog({
             <button
               type="button" disabled={isUpdatingStatus} data-testid="admin_support-detail-toggle-status"
               onClick={() => void handleToggleStatus()}
-              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
             >
               {activeDetailTicket.rawStatus === 'CLOSED' ? getLabel('TICKET_REOPEN_BTN', 'Reopen Ticket') : getLabel('TICKET_CLOSE_BTN', 'Close Ticket')}
             </button>
@@ -262,7 +262,7 @@ export function AdminSettingsSupportTicketDetailDialog({
             type="button"
             data-testid="admin_support-detail-close"
             onClick={onClose}
-            className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
+            className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             {t('CLOSE')}
           </button>

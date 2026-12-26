@@ -40,6 +40,11 @@ export class AdminAccountingDailySettlementRepository {
     return this.readRepo.branchBelongsToLibrary(manager, libraryId, branchId);
   }
 
+  /** Resolves display name for a verified actor UUID. */
+  findActorDisplayName(manager: EntityManager, actorId: string): Promise<string | null> {
+    return this.readRepo.findActorDisplayName(manager, actorId);
+  }
+
   /** Lists daily settlements with pagination and filters. */
   listByLibraryId(
     manager: EntityManager,

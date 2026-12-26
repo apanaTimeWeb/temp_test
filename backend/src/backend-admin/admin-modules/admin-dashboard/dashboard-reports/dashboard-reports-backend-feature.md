@@ -3,9 +3,9 @@ feature: "admin-dashboard-reports"
 owner_role: "admin"
 module_version: "1.3.0"
 api_contract_source: "dashboard-reports-backend-contract.md"
-last_verified_date: "2026-12-25"
+last_verified_date: "2026-12-26"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "UPDATED_AFTER_WAVE8_SYNC"
+documentation_status: "UPDATED_AFTER_UNIT12_AUDIT"
 portability_score: "7/7_CORE_CONTRACT_SLOTS_VERIFIED"
 ---
 
@@ -14,7 +14,7 @@ portability_score: "7/7_CORE_CONTRACT_SLOTS_VERIFIED"
 ## 1. Scope and Non-Scope
 - **In-Scope**: 1 read-only HTTP route: `GET /api/v1/admin/reports`.
 - **In-Scope**: `AdminDashboardReportsService`, facade `AdminDashboardReportsRepository`, `read.repository.ts`, `sql.helpers.ts`, `mapper.ts`, `rag.mapper.ts`, `types.ts`.
-- **Authorized Same-DB Read-Only Tables**: `public.libraries`, `public.branches`, `public.admin_payments`, `public.admin_expenses`, `public.admin_members`, `public.admin_shifts`, `public.admin_seats` (zero writes, zero DDL).
+- **Authorized Same-DB Read-Only Tables**: `public.libraries`, `public.branches`, `public.admin_payments`, `public.admin_expenses`, `public.admin_refunds`, `public.admin_security_deposits`, `public.admin_staff_payrolls`, `public.admin_members`, `public.admin_shifts`, `public.admin_seats` (zero writes, zero DDL).
 - **Non-Scope / Delegated**: Authentication (`JwtAuthGuard`), role gating (`RolesGuard`), global response/error envelope; sibling `dashboard-overview` is never imported (Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -25,7 +25,7 @@ portability_score: "7/7_CORE_CONTRACT_SLOTS_VERIFIED"
 - `reports-domain/admin-dashboard-reports.domain.ts`
 - `reports-dto/admin-dashboard-reports.dto.ts`
 - `reports-exceptions/admin-dashboard-reports.exceptions.ts`
-- `reports-locales/{en,hi}/admin-dashboard-reports-{errors,messages}.json` (English + Roman Hinglish)
+- `reports-locales/{en,hi}/admin-dashboard-reports-{errors,messages}.json` (English + Hindi Devanagari)
 - `reports-mappers/admin-dashboard-reports.mapper.ts`
 - `reports-mappers/admin-dashboard-reports-rag.mapper.ts`
 - `reports-repositories/admin-dashboard-reports-sql.helpers.ts`
@@ -40,7 +40,7 @@ Non-test, non-migration TypeScript source files: **13** (Rule 0I target `5–20`
 ## 3. Controller & Endpoint Inventory
 | Controller | Method | Path | Guards / Roles | Idempotency |
 |---|---|---|---|---|
-| `AdminDashboardReportsQueryController.getReports` | GET | `/api/v1/admin/reports` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` / `ADMIN, LIBRARY_OWNER` (`@RequireFeature('admin:dashboard-reports')`) | Read-only |
+| `AdminDashboardReportsQueryController.getReports` | GET | `/api/v1/admin/reports` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard, CorePlanCapabilityGuard` / `ADMIN, LIBRARY_OWNER` (`@RequireFeature('admin:dashboard-reports')`, `@RequirePlanCapability('advancedReports')`) | Read-only |
 
 ## 4. Frozen API Contract
 See `dashboard-reports-backend-contract.md` for DTO, response fields, RAG projection, and error codes.
@@ -53,8 +53,8 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_dashboar
 ## 6. Query & Mutation Flow / Key Sequences
 - Resolves authoritative `libraryId` + `authorizedBranchId` via `@AdminTenantId()` / `resolveAuthorizedBranchId`.
 - Validates UUIDs and `range` allowlist (`thisMonth | last3Months | thisYear`).
-- Runs 4 independent parameterized queries in parallel via `Promise.all` (`totals`, `shiftOccupancy`, `branchSummary`, `monthlySeries`), all using tenant-timezone `buildReportsBoundsCte` with bound `$2::text` timezone (`ADMIN_DASHBOARD_REPORTS_DEFAULT_TIMEZONE`) and bound `$3/$4::text` currency (`ADMIN_DASHBOARD_REPORTS_DEFAULT_CURRENCY`). Zero unused params and zero raw `'INR'`/`'Asia/Kolkata'` SQL literals remain.
-- Pure typed mappers preserve exact `BigInt` minor-unit strings and compute `netProfitMinor = totalRevenueMinor - totalExpenseMinor`.
+- Runs 4 independent parameterized queries sequentially inside a `REPEATABLE READ` snapshot transaction (`totals`, `shiftOccupancy`, `branchSummary`, `monthlySeries`), all using tenant-timezone `buildReportsBoundsCte` with bound `$2::text` timezone (`ADMIN_DASHBOARD_REPORTS_DEFAULT_TIMEZONE`) and bound `$3/$4::text` currency (`ADMIN_DASHBOARD_REPORTS_DEFAULT_CURRENCY`). Zero unused params and zero raw `'INR'`/`'Asia/Kolkata'` SQL literals remain.
+- Pure typed mappers preserve exact `BigInt` minor-unit strings and compute `netProfitMinor = totalRevenueMinor - totalExpenseMinor - totalRefundMinor`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
 - Guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:dashboard-reports')`); roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
@@ -65,7 +65,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_dashboar
 
 ## 9. Repository Layer & Query Methods
 - `admin-dashboard-reports-sql.helpers.ts`: `buildReportsBoundsCte`.
-- `admin-dashboard-reports-read.repository.ts`: `queryAdminDashboardReports` (`Promise.all` 4 queries).
+- `admin-dashboard-reports-read.repository.ts`: `queryAdminDashboardReports` (4 sequential queries inside `REPEATABLE READ` snapshot).
 - `admin-dashboard-reports.repository.ts`: thin Injectable facade.
 
 ## 10. Caching Strategy & Redis Key Registry

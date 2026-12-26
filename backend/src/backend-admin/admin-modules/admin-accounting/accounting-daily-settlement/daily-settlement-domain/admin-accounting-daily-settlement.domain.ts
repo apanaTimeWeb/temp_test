@@ -88,7 +88,7 @@ export interface AdminAccountingDailySettlementKpisDomain {
   readonly businessDate?: string;
   readonly timezone?: string;
   readonly dateScope?: {
-    readonly mode: 'today' | 'range';
+    readonly mode: 'today' | 'range' | 'all';
     readonly startDate: string | null;
     readonly endDate: string | null;
   };

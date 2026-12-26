@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { Logger } from '@nestjs/common';
 import type { DataSource, EntityManager } from 'typeorm';
 
 import {
@@ -132,7 +133,7 @@ describe('AdminCommunicationWhatsappLogs unit suite', () => {
         calls.push({ sql, params });
         if (sql.includes('INSERT INTO public.admin_whatsapp_logs')) return [makeRow({ status: 'QUEUED', error_message: null })];
         if (sql.includes('FOR UPDATE OF l')) return [makeRow({ status: String(params?.[1] === LOG_ID ? nextLockStatus : 'FAILED') })];
-        if (sql.includes('UPDATE public.admin_whatsapp_logs')) return [makeRow({ status: 'SENT', error_message: null })];
+        if (sql.includes('UPDATE public.admin_whatsapp_logs')) return [makeRow({ status: String(params?.[2] ?? 'SENT'), error_message: null })];
         if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
         return [];
       },
@@ -163,7 +164,24 @@ describe('AdminCommunicationWhatsappLogs unit suite', () => {
     const updated = await service.updateStatus(LIBRARY_ID, LOG_ID, { status: 'SENT' }, BRANCH_ID, ACTOR);
     assert.equal(updated.data.status, 'SENT');
     assert.equal(updated.data.errorMessage, null);
-    assert.equal(txCount, 3);
+
+    nextLockStatus = 'DELIVERED';
+    const readUpdated = await service.updateStatus(LIBRARY_ID, LOG_ID, { status: 'READ' }, BRANCH_ID, ACTOR);
+    assert.equal(readUpdated.data.status, 'READ');
+
+    nextLockStatus = 'READ';
+    await assert.rejects(
+      () => service.updateStatus(LIBRARY_ID, LOG_ID, { status: 'SENT' }, BRANCH_ID, ACTOR),
+      AdminWhatsappLogsConflictException,
+    );
+
+    nextLockStatus = 'QUEUED';
+    await assert.rejects(
+      () => service.updateStatus(LIBRARY_ID, LOG_ID, { status: 'READ' }, BRANCH_ID, ACTOR),
+      AdminWhatsappLogsConflictException,
+    );
+
+    assert.equal(txCount, 6);
     assert.ok(calls.some((c) => c.sql.includes('FOR UPDATE OF l')));
     assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs') && c.params?.[4] === ADMIN_WA_LOGS_EVENTS.STATUS_UPDATED));
     assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params?.[2] === ADMIN_WA_LOGS_EVENTS.STATUS_UPDATED));
@@ -174,11 +192,23 @@ describe('AdminCommunicationWhatsappLogs unit suite', () => {
       AdminWhatsappLogsNotFoundException,
     );
 
-    const failDs = { isInitialized: true, manager: { query: async () => { throw new Error('raw sql secret'); } } } as unknown as DataSource;
-    await assert.rejects(
-      () => new AdminCommunicationWhatsappLogsService(failDs, new AdminCommunicationWhatsappLogsRepository()).listLogs(LIBRARY_ID),
-      (e: unknown) => e instanceof AdminWhatsappLogsTransactionFailedException && !e.message.includes('raw sql'),
-    );
+    const logged: string[] = [];
+    const origWarn = Logger.prototype.warn;
+    Logger.prototype.warn = function (msg: unknown) {
+      logged.push(String(msg));
+    };
+    try {
+      const failDs = { isInitialized: true, manager: { query: async () => { throw new Error('raw sql secret'); } } } as unknown as DataSource;
+      await assert.rejects(
+        () => new AdminCommunicationWhatsappLogsService(failDs, new AdminCommunicationWhatsappLogsRepository()).listLogs(LIBRARY_ID),
+        (e: unknown) => e instanceof AdminWhatsappLogsTransactionFailedException && !e.message.includes('raw sql'),
+      );
+      assert.equal(logged.length, 1);
+      assert.equal(logged[0], 'WA_LOGS_DB_ERROR name=Error pgCode=none');
+      assert.ok(!logged[0]?.includes('raw sql secret'));
+    } finally {
+      Logger.prototype.warn = origWarn;
+    }
 
     const badRefDs = {
       isInitialized: true,

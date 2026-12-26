@@ -216,7 +216,7 @@ export function AdminShiftsManagementImportModal({
             onClick={onClose}
             aria-label={t('closeModalAria')}
             title={t('closeModalAria')}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
           >
             <X size={16} aria-hidden="true" />
           </button>

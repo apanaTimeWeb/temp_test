@@ -69,7 +69,7 @@ export function AdminCommunicationComplaintsPage() {
   const complaints = useMemo<Complaint[]>(() => (complaintsQuery.data ?? []).map((c) => {
     const dt = new Date(c.createdAt);
     return {
-      id: String(c.id), title: c.subject, student: c.anonymous ? t('COMPLAINT_ANONYMOUS') : (c.studentName ?? c.studentPhone ?? '—'), description: c.description,
+      id: String(c.id), branchId: c.branchId, title: c.subject, student: c.anonymous ? t('COMPLAINT_ANONYMOUS') : (c.studentName ?? c.studentPhone ?? '—'), description: c.description,
       status: getAdminCommunicationComplaintStatus(c.status), date: Number.isNaN(dt.getTime()) ? c.createdAt.slice(0, 10) : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(dt),
       resolvedBy: c.resolvedBy ?? '—', resolvedDate: c.resolvedDate ?? '—', resolvedNote: c.resolvedNote ?? '',
       branchName: c.branchName ?? undefined, seatNumber: c.seatNumber ?? undefined, studentPhone: c.studentPhone ?? undefined, category: c.category ?? undefined,
@@ -142,8 +142,9 @@ export function AdminCommunicationComplaintsPage() {
 
   const branchFiltered = useMemo(() => {
     if (isAllBranches || !selectedBranch) return complaints;
+    const selectedId = selectedBranch.id.trim().toLowerCase();
     const selectedName = selectedBranch.name.trim().toLowerCase();
-    return complaints.filter((c) => c.branchName?.trim().toLowerCase() === selectedName);
+    return complaints.filter((c) => (c.branchId ? c.branchId.trim().toLowerCase() === selectedId : c.branchName?.trim().toLowerCase() === selectedName));
   }, [isAllBranches, selectedBranch, complaints]);
 
   const filtered = useMemo(() => {
@@ -223,12 +224,12 @@ export function AdminCommunicationComplaintsPage() {
       {errorMessage && (
         <div role="alert" className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text">
           <div className="flex items-center gap-2"><AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{errorMessage}</span></div>
-          <button type="button" onClick={() => { void complaintsQuery.refetch(); }} className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer">
+          <button type="button" onClick={() => { void complaintsQuery.refetch(); }} className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer">
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /><span>{t('COMPLAINT_RETRY_SHORT')}</span>
           </button>
         </div>
       )}
-      {toast && <div className="fixed bottom-6 right-6 z-50 rounded-xl border border-border bg-card px-4 py-3 text-xs font-semibold text-text-primary shadow-toast" role="status" aria-live="polite" aria-atomic="true">{toast}</div>}
+      {toast && <div className="fixed bottom-6 end-6 z-50 rounded-xl border border-border bg-card px-4 py-3 text-xs font-semibold text-text-primary shadow-toast" role="status" aria-live="polite" aria-atomic="true">{toast}</div>}
 
       {showAdd && <AdminCommunicationComplaintAddModal form={complaintForm} onClose={() => setShowAdd(false)} onSubmit={handleAdd} isDemoMode={false} branches={branches} isAllBranches={isAllBranches} />}
 
@@ -247,7 +248,7 @@ export function AdminCommunicationComplaintsPage() {
           type="button"
           data-testid="admin_communication-page-control-014"
           onClick={openAdd}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors shadow-card"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors shadow-card"
         >
           <Plus size={18} strokeWidth={2} aria-hidden="true" /> {t('COMPLAINTS_ADD_BUTTON')}
         </button>

@@ -192,7 +192,7 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
           </form>
         )}
         <div className="w-full overflow-x-auto">
-          <table className="w-full min-w-[25rem] border-collapse text-left text-sm">
+          <table className="w-full min-w-[25rem] border-collapse text-start text-sm">
             <thead className="whitespace-nowrap">
               <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
                 {renderDeptHeader('name', t('DEPARTMENT_NAME'))}
@@ -203,7 +203,7 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
             <tbody>
               {departments.map((department) => (
                 <tr key={department.name} className="h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
-                  <th scope="row" className="p-3 text-left font-medium text-text-primary flex items-center gap-2"><Building size={14} className="text-info-text shrink-0" aria-hidden="true" /> <span>{department.name}</span></th>
+                  <th scope="row" className="p-3 text-start font-medium text-text-primary flex items-center gap-2"><Building size={14} className="text-info-text shrink-0" aria-hidden="true" /> <span>{department.name}</span></th>
                   <td className="p-3">{department.head}</td>
                   <td className="p-3 font-semibold text-info-text">{department.members}</td>
                 </tr>

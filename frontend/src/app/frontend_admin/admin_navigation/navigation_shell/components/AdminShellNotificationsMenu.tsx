@@ -100,7 +100,7 @@ export function AdminShellNotificationsMenu({
         ref={triggerRef}
         type="button"
         data-testid="admin_header-AdminShellHeader-control-002"
-        className="admin-bell-btn min-h-11 min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
+        className="admin-bell-btn min-h-11 min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         onClick={onToggleOpen}
         aria-expanded={isOpen}
         aria-haspopup="true"
@@ -138,7 +138,7 @@ export function AdminShellNotificationsMenu({
                 type="button"
                 disabled={isMarkingAll}
                 onClick={onMarkAllRead}
-                className="inline-flex min-h-11 items-center gap-1 px-2 text-xs font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center gap-1 px-2 text-xs font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors"
               >
                 {isMarkingAll && <Loader2 size={12} className="motion-safe:animate-spin" aria-hidden="true" />}
                 <span>{markAllReadLabel}</span>
@@ -155,7 +155,7 @@ export function AdminShellNotificationsMenu({
                   <button
                     type="button"
                     onClick={onRetry}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                   >
                     <RefreshCw size={12} aria-hidden="true" />
                     <span>{retryLabel}</span>
@@ -177,7 +177,7 @@ export function AdminShellNotificationsMenu({
                 onClick={() => {
                   if (!item.read && !isItemPending) onMarkAsRead(item.id);
                 }}
-                className={`flex min-h-11 w-full cursor-pointer gap-3 p-3.5 text-left hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus disabled:cursor-default disabled:hover:bg-transparent motion-safe:transition-colors ${
+                className={`flex min-h-11 w-full cursor-pointer gap-3 p-3.5 text-start hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring disabled:cursor-default disabled:hover:bg-transparent motion-safe:transition-colors ${
                   !item.read ? 'bg-surface-highlight' : ''
                 }`}
               >
@@ -225,7 +225,7 @@ export function AdminShellNotificationsMenu({
               href={ADMIN_ROUTES.COMMUNICATION_NOTIFICATION_CENTER}
               onClick={onClose}
               data-testid="admin-notifications-view-all"
-              className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold text-primary-text hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+              className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold text-primary-text hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             >
               <span>{viewAllLabel}</span>
               <ChevronRight size={13} aria-hidden="true" />

@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -63,6 +63,7 @@ function flattenErrors(errors: ValidationError[], prefix = ''): AdminComplaintFi
 /** Orchestrates tenant-scoped complaint workflows with atomic audit/outbox persistence. */
 @Injectable()
 export class AdminCommunicationComplaintsService {
+  private readonly logger = new Logger(AdminCommunicationComplaintsService.name);
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminCommunicationComplaintsRepository,
@@ -115,6 +116,8 @@ export class AdminCommunicationComplaintsService {
     if (code === '22P02' || code === '22001' || code === '22003' || code === '23503') {
       throw new AdminCommunicationComplaintsValidationException('Invalid input value or reference');
     }
+    const errName = err instanceof Error ? err.name : 'UnknownError';
+    this.logger.error(`COMPLAINTS_DB_ERROR name=${errName} pgCode=${code ?? 'none'}`);
     throw new AdminCommunicationComplaintsTransactionFailedException();
   }
 

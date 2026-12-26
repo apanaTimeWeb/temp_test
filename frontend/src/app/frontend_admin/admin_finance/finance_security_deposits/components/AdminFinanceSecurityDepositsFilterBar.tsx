@@ -46,7 +46,7 @@ export function AdminFinanceSecurityDepositsFilterBar({
 
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="relative flex-1 min-w-56">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
+          <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
           <input
             maxLength={100}
             type="text"
@@ -54,7 +54,7 @@ export function AdminFinanceSecurityDepositsFilterBar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t('SEARCH_PLACEHOLDER')}
-            className="w-full min-h-11 pl-9 pr-10 py-2 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
+            className="w-full min-h-11 ps-9 pe-10 py-2 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring"
           />
           {searchQuery ? (
             <button
@@ -62,7 +62,7 @@ export function AdminFinanceSecurityDepositsFilterBar({
               aria-label="Clear search"
               title="Clear search"
               onClick={() => onSearchChange('')}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 rounded-r-xl text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center absolute end-0 top-1/2 -translate-y-1/2 rounded-e-xl text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               <X size={13} aria-hidden="true" />
             </button>
@@ -73,7 +73,7 @@ export function AdminFinanceSecurityDepositsFilterBar({
           aria-label={t('COL_STATUS')}
           value={statusFilter}
           onChange={(e) => onStatusChange(e.target.value as 'all' | SecurityDepositStatus)}
-          className="min-h-11 px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"
+          className="min-h-11 px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer"
         >
           <option value="all">{t('ALL_STATUS')}</option>
           <option value="held">{t('STATUS_HELD')}</option>

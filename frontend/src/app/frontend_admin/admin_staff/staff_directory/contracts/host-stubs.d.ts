@@ -43,6 +43,16 @@ declare module '@/lib/apiSchema' {
   ): z.infer<TSchema>;
 }
 
+declare module '@/lib/toast' {
+  export interface ToastOptions { id?: string; duration?: number; description?: string; }
+  export const toast: {
+    success(message: string, options?: ToastOptions): void;
+    error(message: string, options?: ToastOptions): void;
+    info(message: string, options?: ToastOptions): void;
+    warning(message: string, options?: ToastOptions): void;
+  };
+}
+
 declare module '@/lib/display_value' {
   export function displayValue(value: unknown, fallback?: string): string;
 }
@@ -65,7 +75,7 @@ declare module '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQue
   ): [T, Dispatch<SetStateAction<T>>];
 }
 
-declare module '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider' {
+declare module '@/app/frontend_admin/lib/adminBranchContext' {
   export interface AdminBranchSummary {
     id: string;
     name: string;

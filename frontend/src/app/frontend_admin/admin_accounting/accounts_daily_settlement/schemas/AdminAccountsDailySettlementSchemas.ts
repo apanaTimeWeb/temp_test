@@ -58,7 +58,7 @@ export const DailySettlementKpiSummarySchema = z.object({
   businessDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   timezone: z.string().optional(),
   dateScope: z.object({
-    mode: z.enum(['today', 'range']),
+    mode: z.enum(['today', 'range', 'all']),
     startDate: z.string().nullable(),
     endDate: z.string().nullable(),
   }).optional(),

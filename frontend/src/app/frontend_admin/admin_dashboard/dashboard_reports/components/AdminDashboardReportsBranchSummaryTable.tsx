@@ -160,7 +160,7 @@ export function AdminDashboardReportsBranchSummaryTable({
 
       <div className="w-full hidden overflow-x-auto md:block print:block print:overflow-visible rounded-xl border border-border">
         <p className="hidden print:block px-3 py-2 text-xs font-semibold text-text-primary border-b border-border">
-          {t('TABLE_BRANCH')} Summary ({currencyCode}) — {new Date().toLocaleDateString(locale)}
+          {t('BRANCH_SUMMARY_PRINT_HEADER', { currency: currencyCode, date: new Date().toLocaleDateString(locale) })}
         </p>
         <table className="w-full text-start text-sm">
           <thead className="sticky top-0 z-10 bg-surface-highlight print:static">

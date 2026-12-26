@@ -102,7 +102,7 @@ export default function AdminCouponsOverviewSection({ onCreateCoupon, onEditCoup
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-64">
             <div className="relative flex-1 min-w-48 max-w-sm">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text" aria-hidden="true" />
+              <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text" aria-hidden="true" />
               <input
                 maxLength={100}
                 type="text"
@@ -113,7 +113,7 @@ export default function AdminCouponsOverviewSection({ onCreateCoupon, onEditCoup
                 }}
                 placeholder="Search coupons by code, branch, status..."
                 aria-label="Search coupons"
-                className="min-h-11 w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-h-11 w-full ps-9 pe-3 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
             <select
@@ -256,7 +256,7 @@ export default function AdminCouponsOverviewSection({ onCreateCoupon, onEditCoup
             key={metric.label}
             className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01]"
           >
-            <svg aria-hidden="true" className="absolute bottom-0 right-0 w-36 h-20 opacity-20 group-hover:opacity-35 pointer-events-none" viewBox="0 0 150 45">
+            <svg aria-hidden="true" className="absolute bottom-0 end-0 w-36 h-20 opacity-20 group-hover:opacity-35 pointer-events-none" viewBox="0 0 150 45">
               <path d="M0,32 Q25,18 55,24 T95,14 T130,20 T150,8" fill="none" stroke={metric.strokeColor} strokeWidth="3" strokeLinecap="round" />
             </svg>
             <div className="relative z-10 flex items-start justify-between gap-2">

@@ -1,6 +1,7 @@
 {
   "ADMIN": {
     "MEMBERS_PLANS_LISTED": "सदस्यता योजनाएँ सफलतापूर्वक प्राप्त हुईं।",
+    "MEMBERS_PLANS_KPIS_RETRIEVED": "सदस्यता योजना KPI सफलतापूर्वक प्राप्त हुए।",
     "MEMBERS_PLAN_CREATED": "सदस्यता योजना सफलतापूर्वक बनाई गई।",
     "MEMBERS_PLAN_UPDATED": "सदस्यता योजना सफलतापूर्वक अपडेट की गई।",
     "MEMBERS_PLAN_DELETED": "सदस्यता योजना सफलतापूर्वक हटाई गई।",

@@ -37,7 +37,7 @@ export function AdminCommunicationWhatsappTemplatesDeleteDialog({
             type="button"
             disabled={isSaving}
             onClick={onCancel}
-            className="min-h-11 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
+            className="min-h-11 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
           >
             {t('WHATSAPP_BUTTON_CANCEL')}
           </button>
@@ -45,7 +45,7 @@ export function AdminCommunicationWhatsappTemplatesDeleteDialog({
             type="button"
             disabled={isSaving}
             onClick={onConfirm}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-4 py-2 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-4 py-2 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
           >
             {isSaving && <Loader2 size={13} className="motion-safe:animate-spin" aria-hidden="true" />}
             <span>{t('WHATSAPP_DELETE_TEMPLATE')}</span>

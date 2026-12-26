@@ -12,8 +12,10 @@ export interface AdminFinanceReferralsRagDocument {
 const PII_KEYS = new Set([
   'email', 'phone', 'referrerPhone', 'referrerEmail', 'referrerCode', 'referrerName', 'referrer_name',
   'referredMemberNames', 'mobile', 'contact', 'notes',
+  'studentUpi', 'student_upi', 'utrReference', 'utr_reference',
+  'authorizedBy', 'authorized_by', 'invoiceCreditNote', 'invoice_credit_note',
   'libraryId', 'library_id', 'branchId', 'branch_id', 'tenantId', 'tenant_id',
-  'referrerMemberId', 'referrer_member_id', 'referredMemberId', 'referred_member_id',
+  'referralId', 'referral_id', 'referrerMemberId', 'referrer_member_id', 'referredMemberId', 'referred_member_id',
   'latestVoucher', 'latest_voucher',
   'password', 'passwordHash', 'token', 'secret', 'apiKey', 'otp', 'aadhaar', 'pan',
   'address', 'bankAccount', 'upiId', 'cardNumber',

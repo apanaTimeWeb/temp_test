@@ -100,7 +100,7 @@ export function AdminMembersDirectoryRenewalsTabView({
         })}
       </div>
       <div className="w-full mt-4 hidden overflow-x-auto md:block">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-start text-sm">
           <thead className="whitespace-nowrap">
             <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
               {renderHeader('member', t('RENEWALS_MEMBER'))}
@@ -115,7 +115,7 @@ export function AdminMembersDirectoryRenewalsTabView({
               const reminderKey = renewal.memberId ?? renewal.member;
               return (
               <tr key={rowKey} className="h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
-                <th scope="row" className="p-3 text-left font-medium text-text-primary">{renewal.member}</th>
+                <th scope="row" className="p-3 text-start font-medium text-text-primary">{renewal.member}</th>
                 <td className="p-3 text-purple-text font-medium">{renewal.plan}</td>
                 <td className="p-3 text-danger-text font-medium">{expiryLabel(renewal.expiresIn)}</td>
                 <td className="p-3">

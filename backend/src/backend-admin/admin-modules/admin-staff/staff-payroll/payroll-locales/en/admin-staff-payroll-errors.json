@@ -1,6 +1,7 @@
 {
   "ADMIN.STAFF_PAYROLL.VALIDATION_FAILED": "Invalid staff payroll input or negative net payable salary.",
   "ADMIN.STAFF_PAYROLL.UNAUTHORIZED": "Authenticated admin actor is required for this payroll action.",
+  "ADMIN.STAFF_PAYROLL.FORBIDDEN": "You are not permitted to perform this payroll action.",
   "ADMIN.STAFF_PAYROLL.NOT_FOUND": "Staff payroll record not found for this library or branch.",
   "ADMIN.STAFF_PAYROLL.CONFLICT": "Payroll already exists for this month or cannot be disbursed in its current status.",
   "ADMIN.STAFF_PAYROLL.DATABASE_UNAVAILABLE": "Payroll database connection is currently unavailable.",

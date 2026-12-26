@@ -101,6 +101,20 @@ export async function memberExistsForBranch(
   return Boolean(rows[0]);
 }
 
+export async function findActorDisplayNameById(
+  manager: EntityManager,
+  actorId: string,
+): Promise<string> {
+  const rows = (await manager.query(
+    `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), ''), 'Administrator') AS display_name
+       FROM public.users
+      WHERE id = $1::uuid AND deleted_at IS NULL
+      LIMIT 1`,
+    [actorId],
+  )) as Array<{ display_name?: string }>;
+  return String(rows[0]?.display_name ?? '').trim() || 'Administrator';
+}
+
 export async function findPaymentStatus(
   manager: EntityManager,
   libraryId: string,

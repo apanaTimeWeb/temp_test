@@ -25,7 +25,7 @@ const CATEGORY_ICON_CONFIG = {
   Operations: { box: 'border-warning bg-warning-bg text-warning-text', Icon: Armchair, labelKey: 'FILTER_OPERATIONS' },
   Attendance: { box: 'border-purple-text bg-purple-bg text-purple-text', Icon: CalendarDays, labelKey: 'FILTER_ATTENDANCE' },
   General: { box: 'border-border bg-surface text-text-secondary', Icon: Bell, labelKey: 'FILTER_GENERAL' },
-  'Platform Notice': { box: 'border-info bg-info-bg text-info-text', Icon: Bell, labelKey: null },
+  'Platform Notice': { box: 'border-info bg-info-bg text-info-text', Icon: Bell, labelKey: 'FILTER_PLATFORM_NOTICE' },
 } as const;
 
 export function AdminCommunicationNotificationCard({
@@ -55,9 +55,9 @@ export function AdminCommunicationNotificationCard({
         !n.read ? 'border-info bg-card shadow-sm hover:border-primary' : 'border-border bg-surface opacity-85 hover:opacity-100 hover:bg-card'
       }`}
     >
-      {!n.read && <div aria-hidden="true" className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-primary" />}
+      {!n.read && <div aria-hidden="true" className="absolute start-0 top-3 bottom-3 w-1 rounded-e-full bg-primary" />}
 
-      <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1 pl-1">
+      <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1 ps-1">
         <div className={`h-10 w-10 rounded-xl border flex items-center justify-center shrink-0 shadow-card ${cfg.box}`}>
           <Icon size={18} strokeWidth={2.2} aria-hidden="true" />
         </div>
@@ -92,7 +92,7 @@ export function AdminCommunicationNotificationCard({
               </span>
             )}
           </div>
-          <p className="break-words text-xs text-text-secondary leading-relaxed pr-2">{n.descriptionText ?? (n.descriptionKey ? t(n.descriptionKey) : '—')}</p>
+          <p className="break-words text-xs text-text-secondary leading-relaxed pe-2">{n.descriptionText ?? (n.descriptionKey ? t(n.descriptionKey) : '—')}</p>
         </div>
       </div>
 
@@ -104,7 +104,7 @@ export function AdminCommunicationNotificationCard({
         {isSafeAdminNotificationLink(n.link) && (
           <Link
             href={n.link}
-            className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+            className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             title={t('NOTIFICATION_CENTER_GO_TO_PAGE')}
           >
             <span>{t('NOTIFICATION_OPEN_LINK')}</span>
@@ -115,7 +115,7 @@ export function AdminCommunicationNotificationCard({
           type="button"
           onClick={() => onMarkRead(n.id)}
           disabled={isMarking}
-          className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all shadow-card cursor-pointer disabled:cursor-default disabled:opacity-60 ${
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all shadow-card cursor-pointer disabled:cursor-default disabled:opacity-60 ${
             !n.read ? 'border-info bg-info-bg text-info-text hover:border-primary' : 'border-border bg-surface text-text-secondary hover:border-primary hover:text-text-primary'
           }`}
           title={!n.read ? t('NOTIFICATION_MARK_READ_TITLE') : (typeof t.has === 'function' && t.has('NOTIFICATION_MARK_UNREAD_TITLE') ? t('NOTIFICATION_MARK_UNREAD_TITLE') : 'Mark as unread')}
@@ -128,7 +128,7 @@ export function AdminCommunicationNotificationCard({
             type="button"
             onClick={() => onDismiss(n.id)}
             data-testid={`admin_communication-notification-dismiss-${n.id}`}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-danger-text hover:bg-danger-bg hover:border-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-danger-text hover:bg-danger-bg hover:border-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
             title={dismissAriaLabel}
             aria-label={dismissAriaLabel}
           >

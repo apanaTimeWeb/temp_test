@@ -69,7 +69,7 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
       <button
         type="button"
         onClick={onToggle}
-        className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
+        className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
         aria-label={`${label}, sort ${active ? (direction === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
       >
         <span>{label}</span>
@@ -91,7 +91,7 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 border-b border-border">
         <h2 className="text-lg font-semibold text-text-primary">{t('SESSION_TITLE')}</h2>
         <div className="relative min-w-56 max-w-sm">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
             maxLength={100}
             type="text"
@@ -102,7 +102,7 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
             }}
             placeholder={t('SEARCH_SESSIONS_PLACEHOLDER')}
             aria-label={t('SEARCH_SESSIONS_PLACEHOLDER')}
-            className="min-h-11 w-full rounded-lg border border-border bg-card py-2 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
+            className="min-h-11 w-full rounded-lg border border-border bg-card py-2 ps-9 pe-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-focus-ring"
           />
         </div>
       </div>
@@ -148,14 +148,14 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
       </div>
 
       <div className="hidden w-full overflow-x-auto md:block">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-start text-sm">
           <thead>
             <tr className="h-12 bg-surface uppercase text-xs text-text-secondary font-semibold border-b border-border">
               {renderSortableHeader(t('SESSION_COLUMN_MANAGER'), sessionSortField === 'managerName', sessionSortDirection, () => toggleSessionSort('managerName'))}
               {renderSortableHeader(t('SESSION_COLUMN_DEVICE'), sessionSortField === 'operatingSystem', sessionSortDirection, () => toggleSessionSort('operatingSystem'))}
               {renderSortableHeader(t('SESSION_COLUMN_IP'), sessionSortField === 'ipAddress', sessionSortDirection, () => toggleSessionSort('ipAddress'))}
               {renderSortableHeader(t('SESSION_COLUMN_LAST_ACTIVE'), sessionSortField === 'lastSeenAt', sessionSortDirection, () => toggleSessionSort('lastSeenAt'))}
-              <th scope="col" className="p-3 text-right">{t('SESSION_COLUMN_ACTION')}</th>
+              <th scope="col" className="p-3 text-end">{t('SESSION_COLUMN_ACTION')}</th>
             </tr>
           </thead>
           <tbody>
@@ -178,7 +178,7 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
                   <td className="p-3">{session.operatingSystem}</td>
                   <td className="p-3 font-mono text-xs">{session.ipAddress}</td>
                   <td className="p-3">{formatAdminStaffTimestamp(session.lastSeenAt)}</td>
-                  <td className="p-3 text-right">
+                  <td className="p-3 text-end">
                     <button
                       type="button"
                       disabled={isRevoking}

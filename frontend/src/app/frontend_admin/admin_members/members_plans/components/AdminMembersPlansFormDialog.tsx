@@ -169,7 +169,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
                 const isSelected = selectedBranchApplicability === branchOpt.value;
                 return (
                   <button key={branchOpt.value} type="button" onClick={() => setValue('branchApplicability', branchOpt.value, { shouldDirty: true })}
-                    className={`flex items-start justify-between gap-3 rounded-xl border p-3 text-left motion-safe:transition-colors ${isSelected ? 'border-border-focus bg-primary-subtle shadow-card' : 'border-border bg-card hover:bg-surface-hover'}`}>
+                    className={`flex items-start justify-between gap-3 rounded-xl border p-3 text-start motion-safe:transition-colors ${isSelected ? 'border-border-focus bg-primary-subtle shadow-card' : 'border-border bg-card hover:bg-surface-hover'}`}>
                     <div className="flex items-start gap-2.5 min-w-0">
                       <div className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${isSelected ? 'border-primary bg-primary text-on-primary' : 'border-border'}`}>
                         {isSelected && <div className="h-1.5 w-1.5 rounded-full bg-on-primary" />}
@@ -249,7 +249,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
                 );
               })}
             </div>
-            <textarea maxLength={1000} id="admin-plan-features" className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring resize-none leading-relaxed" aria-invalid={Boolean(errors.features)} {...register('features')} rows={3} placeholder={t('FEATURES_PLACEHOLDER')} />
+            <textarea maxLength={4000} id="admin-plan-features" className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring resize-none leading-relaxed" aria-invalid={Boolean(errors.features)} {...register('features')} rows={3} placeholder={t('FEATURES_PLACEHOLDER')} />
             {errors.features && <p className="mt-1 text-xs text-danger-text" role="alert">{getValidationMessage(errors.features.message)}</p>}
           </div>
 

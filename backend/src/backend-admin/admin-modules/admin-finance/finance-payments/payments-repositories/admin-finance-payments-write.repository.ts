@@ -85,7 +85,7 @@ export async function insertPaymentAndSyncLedger(
   const totalMinor = BigInt(input.amountMinor) + BigInt(input.lateFeeMinor);
   const dueReductionMinor = BigInt(input.amountMinor) + couponCreditMinor;
   await manager.query(`UPDATE public.admin_members SET total_paid_minor = total_paid_minor + $3::bigint, due_fee_minor = GREATEST(0, due_fee_minor - $4::bigint), fee_status = (CASE WHEN GREATEST(0, due_fee_minor - $4::bigint) = 0 THEN 'PAID' ELSE 'DUE' END)::public.admin_members_fee_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $5::uuid AND id = $2::uuid AND deleted_at IS NULL`, [input.libraryId, input.memberId, totalMinor.toString(), dueReductionMinor.toString(), input.branchId]);
-  await manager.query(`UPDATE public.manager_member_subscriptions SET paid_amount_minor = paid_amount_minor + $3::bigint, discount_minor = discount_minor + $5::bigint, due_amount_minor = GREATEST(0, due_amount_minor - ($3::bigint + $5::bigint)), revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid AND status::text = 'ACTIVE' AND deleted_at IS NULL`, [input.libraryId, input.memberId, String(input.amountMinor), input.branchId, couponCreditMinor.toString()]);
+  await manager.query(`UPDATE public.manager_member_subscriptions SET paid_amount_minor = paid_amount_minor + $3::bigint, discount_minor = discount_minor + $5::bigint, due_amount_minor = GREATEST(0, due_amount_minor - ($3::bigint + $5::bigint)), updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid AND status::text = 'ACTIVE' AND deleted_at IS NULL`, [input.libraryId, input.memberId, String(input.amountMinor), input.branchId, couponCreditMinor.toString()]);
 
   await postPaymentRevenueJournal(manager, {
     libraryId: input.libraryId, branchId: input.branchId, paymentId: rows[0].id, paymentDate: input.paymentDate,
@@ -114,7 +114,7 @@ export async function reversePaymentAndPostJournal(
   const activeRefundRows = (await manager.query(
     `SELECT id::text AS id FROM public.admin_refunds
       WHERE library_id = $1::uuid AND payment_id = $2::uuid
-        AND status::text IN ('PENDING', 'APPROVED', 'PROCESSED', 'DISBURSED')
+        AND status::text IN ('PENDING', 'REQUESTED', 'APPROVED', 'PROCESSED', 'DISBURSED')
         AND deleted_at IS NULL LIMIT 1`,
     [libraryId, paymentId],
   )) as Array<{ id: string }>;
@@ -141,7 +141,7 @@ export async function reversePaymentAndPostJournal(
   const dueRestoreMinor = BigInt(rev.amount_minor) + reversedDiscountMinor;
   const totalMinor = BigInt(rev.amount_minor) + BigInt(rev.late_fee_minor ?? '0');
   await manager.query(`UPDATE public.admin_members SET total_paid_minor = GREATEST(0, total_paid_minor - $3::bigint), due_fee_minor = due_fee_minor + $4::bigint, fee_status = (CASE WHEN due_fee_minor + $4::bigint > 0 THEN 'DUE' ELSE 'PAID' END)::public.admin_members_fee_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $5::uuid AND id = $2::uuid AND deleted_at IS NULL`, [libraryId, rev.member_id, totalMinor.toString(), dueRestoreMinor.toString(), rev.branch_id]);
-  await manager.query(`UPDATE public.manager_member_subscriptions SET paid_amount_minor = GREATEST(0, paid_amount_minor - $3::bigint), discount_minor = GREATEST(0, discount_minor - $5::bigint), due_amount_minor = due_amount_minor + ($3::bigint + $5::bigint), revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid AND status::text = 'ACTIVE' AND deleted_at IS NULL`, [libraryId, rev.member_id, String(rev.amount_minor), rev.branch_id, reversedDiscountMinor.toString()]);
+  await manager.query(`UPDATE public.manager_member_subscriptions SET paid_amount_minor = GREATEST(0, paid_amount_minor - $3::bigint), discount_minor = GREATEST(0, discount_minor - $5::bigint), due_amount_minor = due_amount_minor + ($3::bigint + $5::bigint), updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid AND status::text = 'ACTIVE' AND deleted_at IS NULL`, [libraryId, rev.member_id, String(rev.amount_minor), rev.branch_id, reversedDiscountMinor.toString()]);
 
   await manager.query(
     `UPDATE public.manager_fines

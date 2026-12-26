@@ -16,7 +16,7 @@ const PII_KEYS_LOWER = new Set([
   'userid', 'user_id', 'actorid', 'actor_id', 'sessionid', 'session_id',
   'useragent', 'user_agent', 'phone', 'mobile', 'account', 'notes', 'details',
   'reason', 'ipaddress', 'ip_address', 'ipallowlist', 'ip_allowlist',
-  'password', 'passwordhash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
   'oldvalue', 'old_value', 'newvalue', 'new_value',
 ]);
 const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;

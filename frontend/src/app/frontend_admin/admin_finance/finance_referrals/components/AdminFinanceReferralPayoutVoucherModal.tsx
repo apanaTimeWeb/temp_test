@@ -122,7 +122,7 @@ export function AdminFinanceReferralPayoutVoucherModal({
                 <h3 className="text-base font-bold text-text-primary">{voucher.studentName}</h3>
                 <span className="text-xs font-mono text-text-secondary">{voucher.smartId}</span>
               </div>
-              <div className="text-right">
+              <div className="text-end">
                 <span className="text-xs text-text-secondary uppercase tracking-wider block">{tl('VOUCHER_DISBURSED_AMOUNT', 'Disbursed Amount')}</span>
                 <span className="text-xl font-extrabold text-success-text font-mono tabular-nums">{formatAdminFinanceReferralsInr(amountMajor, fractionDigits, ccy)}</span>
               </div>
@@ -175,7 +175,7 @@ export function AdminFinanceReferralPayoutVoucherModal({
           <button
             type="button"
             onClick={handleShareWhatsApp}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
             title={tl('VOUCHER_WA_TITLE', 'Share voucher with student on WhatsApp')}
           >
             <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -186,7 +186,7 @@ export function AdminFinanceReferralPayoutVoucherModal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             >
               {tl('CLOSE_BTN', 'Close')}
             </button>

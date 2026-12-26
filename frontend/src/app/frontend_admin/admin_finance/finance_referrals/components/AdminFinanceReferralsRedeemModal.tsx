@@ -166,7 +166,7 @@ export function AdminFinanceReferralsRedeemModal({
                   setMode('fee_adjustment');
                   setNotes('Credit note generated for manual application against upcoming desk subscription invoice');
                 }}
-                className={`flex flex-col items-start gap-1 p-3 rounded-xl border text-left motion-safe:transition-colors ${
+                className={`flex flex-col items-start gap-1 p-3 rounded-xl border text-start motion-safe:transition-colors ${
                   mode === 'fee_adjustment' ? 'border-success bg-success-bg ring-2 ring-primary' : 'border-border bg-card hover:bg-surface-hover'
                 }`}
               >
@@ -185,7 +185,7 @@ export function AdminFinanceReferralsRedeemModal({
                   setMode('cash_upi');
                   setNotes('Paid via Cash / UPI Counter Transfer');
                 }}
-                className={`flex flex-col items-start gap-1 p-3 rounded-xl border text-left motion-safe:transition-colors ${
+                className={`flex flex-col items-start gap-1 p-3 rounded-xl border text-start motion-safe:transition-colors ${
                   mode === 'cash_upi' ? 'border-border-focus bg-primary-subtle ring-2 ring-primary' : 'border-border bg-card hover:bg-surface-hover'
                 }`}
               >
@@ -228,11 +228,11 @@ export function AdminFinanceReferralsRedeemModal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   <div>
                     <label htmlFor="ref-utr-input" className="text-xs font-semibold text-text-secondary block mb-1">{tl('REDEEM_UTR_LABEL', 'Transaction UTR / Ref No')} *</label>
-                    <input id="ref-utr-input" maxLength={100} type="text" required aria-describedby={error ? 'redeem-form-error' : undefined} value={utrNumber} onChange={(e) => { setUtrNumber(e.target.value); setError(null); e.currentTarget.removeAttribute('aria-invalid'); }} placeholder="e.g. 412398512401" className="min-h-11 w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" />
+                    <input id="ref-utr-input" maxLength={100} type="text" required aria-describedby={error ? 'redeem-form-error' : undefined} value={utrNumber} onChange={(e) => { setUtrNumber(e.target.value); setError(null); e.currentTarget.removeAttribute('aria-invalid'); }} placeholder="e.g. 412398512401" className="min-h-11 w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
                   </div>
                   <div>
                     <label htmlFor="ref-upi-id-input" className="text-xs font-semibold text-text-secondary block mb-1">{tl('REDEEM_UPI_ID_LABEL', 'Student UPI ID / Phone')}</label>
-                    <input id="ref-upi-id-input" maxLength={100} type="text" value={studentUpi} onChange={(e) => setStudentUpi(e.target.value)} placeholder="e.g. rahul@okaxis" className="min-h-11 w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" />
+                    <input id="ref-upi-id-input" maxLength={100} type="text" value={studentUpi} onChange={(e) => setStudentUpi(e.target.value)} placeholder="e.g. rahul@okaxis" className="min-h-11 w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
                   </div>
                 </div>
               )}
@@ -242,19 +242,19 @@ export function AdminFinanceReferralsRedeemModal({
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
               <label htmlFor="redeem-amount" className="text-xs font-bold uppercase tracking-wider text-text-secondary">{tl('REDEEM_AMOUNT_LABEL', 'Redemption Amount')} ({getAdminFinanceReferralsCurrencySymbol(ccy)} {ccy})</label>
-              <button type="button" onClick={() => setAmountRupees(maxBalanceRupees)} className="inline-flex min-h-11 items-center text-xs text-primary-text hover:underline font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1">
+              <button type="button" onClick={() => setAmountRupees(maxBalanceRupees)} className="inline-flex min-h-11 items-center text-xs text-primary-text hover:underline font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1">
                 {tl('REDEEM_MAX_BTN', `Max Available (${formatAdminFinanceReferralsInr(maxBalanceRupees, 0, ccy)})`, { amount: formatAdminFinanceReferralsInr(maxBalanceRupees, 0, ccy) })}
               </button>
             </div>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary font-bold text-sm">{getAdminFinanceReferralsCurrencySymbol(ccy)}</span>
-              <input id="redeem-amount" type="number" min="1" max={maxBalanceRupees} aria-describedby={error ? 'redeem-form-error' : undefined} value={amountRupees || ''} onChange={(e) => { setAmountRupees(Number(e.target.value)); setError(null); e.currentTarget.removeAttribute('aria-invalid'); }} className="min-h-11 w-full pl-8 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus font-mono font-semibold tabular-nums" placeholder={tl('REDEEM_AMOUNT_PH', 'Enter amount...')} required />
+              <span className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary font-bold text-sm">{getAdminFinanceReferralsCurrencySymbol(ccy)}</span>
+              <input id="redeem-amount" type="number" min="1" max={maxBalanceRupees} aria-describedby={error ? 'redeem-form-error' : undefined} value={amountRupees || ''} onChange={(e) => { setAmountRupees(Number(e.target.value)); setError(null); e.currentTarget.removeAttribute('aria-invalid'); }} className="min-h-11 w-full ps-8 pe-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono font-semibold tabular-nums" placeholder={tl('REDEEM_AMOUNT_PH', 'Enter amount...')} required />
             </div>
           </div>
 
           <div className="space-y-1.5">
             <label htmlFor="redeem-notes" className="text-xs font-bold uppercase tracking-wider text-text-secondary">{tl('REDEEM_NOTES_LABEL', 'Accounts Reference / Notes')}</label>
-            <input maxLength={250} id="redeem-notes" type="text" value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-11 w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus" placeholder={tl('REDEEM_NOTES_PH', 'e.g. Adjusted in May 2026 invoice, or UPI UTR: 8942019')} />
+            <input maxLength={250} id="redeem-notes" type="text" value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-11 w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" placeholder={tl('REDEEM_NOTES_PH', 'e.g. Adjusted in May 2026 invoice, or UPI UTR: 8942019')} />
           </div>
 
           {error && (
@@ -265,7 +265,7 @@ export function AdminFinanceReferralsRedeemModal({
           )}
 
           <div className="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-border">
-            <button type="button" onClick={onClose} className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors">
+            <button type="button" onClick={onClose} className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
               {tl('CANCEL_BTN', 'Cancel')}
             </button>
             <button type="submit" data-testid="admin-confirm-referral-disbursement-btn" aria-label={tl('REDEEM_CONFIRM_BTN', 'Confirm Disbursement & Generate Voucher')} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary px-4 py-2 text-xs font-semibold shadow-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">

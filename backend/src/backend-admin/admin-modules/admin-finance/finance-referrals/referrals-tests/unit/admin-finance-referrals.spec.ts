@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Unit specification covering 8 states, auth, spoofing prevention, tenant-tz dates, 404 vs 409, double-entry ledger, audit/outbox, and errors.
 
+import { Logger } from '@nestjs/common';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -50,6 +51,13 @@ describe('AdminFinanceReferrals unit suite', () => {
     assert.notEqual(rag[0].title, 'Aditya Verma');
     for (const k of ['email', 'referrerName', 'referrerPhone', 'referrerCode', 'referredMemberNames', 'libraryId', 'branchId', 'referrerMemberId', 'latestVoucher']) {
       assert.equal(k in rag[0].metadata, false);
+    }
+
+    const voucherRag = mapAdminFinanceReferralsListToRag([
+      { id: VOUCHER_ID, referralId: REF_ID, amountMinor: '5000', currency: 'INR', mode: 'CASH_UPI', utrReference: 'UTR-SECRET', studentUpi: 'alice@upi', authorizedBy: ACTOR_ID, invoiceCreditNote: 'CR-1' },
+    ]) as Array<{ metadata: Record<string, unknown> }>;
+    for (const k of ['referralId', 'utrReference', 'studentUpi', 'authorizedBy', 'invoiceCreditNote']) {
+      assert.equal(k in voucherRag[0].metadata, false);
     }
   });
 
@@ -294,10 +302,21 @@ describe('AdminFinanceReferrals unit suite', () => {
     );
   });
 
-  it('maps PG 23505 -> 409, 22P02 -> 400, and unknown errors -> safe 500', async () => {
+  it('maps PG 23505 -> 409, 22P02 -> 400, and unknown errors -> safe 500 with PII-free logger', async () => {
     const makeErrSvc = (err: Error) => new AdminFinanceReferralsService({ isInitialized: true, manager: { query: async () => { throw err; } } } as unknown as DataSource, new AdminFinanceReferralsRepository());
     await assert.rejects(() => makeErrSvc(Object.assign(new Error('dup'), { code: '23505' })).listReferrals(LIB_ID), AdminFinanceReferralsConflictException);
     await assert.rejects(() => makeErrSvc(Object.assign(new Error('bad'), { code: '22P02' })).listReferrals(LIB_ID), AdminFinanceReferralsValidationException);
-    await assert.rejects(() => makeErrSvc(new Error('reset')).listReferrals(LIB_ID), AdminFinanceReferralsTransactionFailedException);
+
+    const logged: string[] = [];
+    const origError = Logger.prototype.error;
+    Logger.prototype.error = (msg: unknown) => { logged.push(String(msg)); };
+    try {
+      await assert.rejects(() => makeErrSvc(Object.assign(new Error('phone 9876543210'), { code: '57P01' })).listReferrals(LIB_ID), AdminFinanceReferralsTransactionFailedException);
+    } finally {
+      Logger.prototype.error = origError;
+    }
+    assert.equal(logged.length, 1);
+    assert.match(logged[0] ?? '', /^REFERRALS_DB_ERROR name=Error pgCode=57P01$/);
+    assert.doesNotMatch(logged[0] ?? '', /9876543210/);
   });
 });

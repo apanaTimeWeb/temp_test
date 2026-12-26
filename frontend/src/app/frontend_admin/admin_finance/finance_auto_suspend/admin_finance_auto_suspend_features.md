@@ -59,7 +59,7 @@ Base prefix: `/api/v1/admin/finance/auto-suspend` (`JwtAuthGuard`, `RolesGuard`,
 
 ## 9. Security & Privacy
 - `assertApiSuccess()` preserves `errorCode`, `statusCode`, `requestId` on `ApiResponseError`.
-- `resolveAdminFinanceAutoSuspendErrorMessage()` prevents raw internal/SQL/Prisma/stack error leaks across the page alert banner and all 3 mutation error toasts.
+- `resolveAdminFinanceAutoSuspendErrorMessage()` blocks `>= 500`, `408`/`504`, `navigator.onLine === false`, raw uppercase backend error codes, and SQL/ORM/stack error leaks across the page alert banner and all 3 mutation error toasts.
 - `escapeAutoSuspendCsvCell()` neutralizes CSV formula injection (`=`, `+`, `-`, `@`) while preserving finite numbers.
 - Phone numbers are masked in the table display.
 
@@ -70,8 +70,8 @@ Base prefix: `/api/v1/admin/finance/auto-suspend` (`JwtAuthGuard`, `RolesGuard`,
 - `AdminFinanceAutoSuspendMain.tsx`: wraps page in `AdminErrorBoundary`.
 
 ## 11. Localization Contract
-- `ADMIN_FINANCE_AUTO_SUSPEND` synced cleanly across submodule EN/HI and `frontend/src/lib/locales/admin_merged_{en,hi}.json` (`75/75`, `miss*= []`).
-- Added `ERROR_NETWORK` and `ERROR_TIMEOUT`.
+- `ADMIN_FINANCE_AUTO_SUSPEND` synced cleanly across submodule EN/HI (`129/129`, incl. `CANCEL` & `QUEUE_HEADING`) and `frontend/src/lib/locales/admin_merged_{en,hi}.json` (`158/158`, `I18N_PARITY_PASS`).
+- Added `ERROR_NETWORK`, `ERROR_TIMEOUT`, `CANCEL` (submodule parity), and `QUEUE_HEADING`.
 
 ## 12. Accessibility
 - `role="status"`, `aria-busy`, `sr-only`, `role="alert"`, `aria-sort`, `aria-label`, `min-h-11` touch targets, `focus-visible:ring-border-focus`, `motion-safe:*` transitions.
@@ -104,5 +104,5 @@ Base prefix: `/api/v1/admin/finance/auto-suspend` (`JwtAuthGuard`, `RolesGuard`,
 
 ## 20. Harness & 21. Portability & 22. Deliverables
 - Standalone scenario harness preserved under `tests/harness/`.
-- `contracts/host-stubs.d.ts` matches real host signatures 1:1 without wildcard `@/components/ui/*`.
-- Doc trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`) matches the current working tree.
+- `contracts/host-stubs.d.ts` matches real host signatures 1:1 (incl. `@/app/frontend_admin/lib/adminBranchContext` with optional `branchesError`, `hasResolvedBranches`, `refreshBranches`) without wildcard `@/components/ui/*`.
+- Doc trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`) matches the current working tree; `00.04` fresh disposable DB `255/255` migrations verified in Unit 10.

@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -60,6 +60,8 @@ function flattenValidationErrors(errors: ValidationError[], prefix = ''): Valida
 
 @Injectable()
 export class AdminAccountingDailySettlementService {
+  private readonly logger = new Logger(AdminAccountingDailySettlementService.name);
+
   constructor(
     @Optional()
     @InjectDataSource()
@@ -84,6 +86,8 @@ export class AdminAccountingDailySettlementService {
     const code = typeof rec?.code === 'string' ? rec.code : typeof rec?.driverError?.code === 'string' ? rec.driverError.code : undefined;
     if (code === '23505') throw new AdminAccountingSettlementConflictException();
     if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminAccountingSettlementValidationException('Invalid identifier or input format');
+    const errName = err instanceof Error ? err.name : 'UnknownError';
+    this.logger.error({ event: 'ADMIN_DAILY_SETTLEMENT_OPERATION_FAILED', errorName: errName, pgCode: code ?? null });
     throw new AdminAccountingSettlementTransactionFailedException();
   }
 
@@ -262,8 +266,8 @@ export class AdminAccountingDailySettlementService {
         const existing = await this.repository.getByIdForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!existing) throw new AdminAccountingSettlementNotFoundException();
         if (existing.status === AdminDailySettlementStatus.APPROVED) throw new AdminAccountingSettlementConflictException();
-        const actorRows = (await manager.query(`SELECT NULLIF(TRIM(display_name), '') AS name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`, [validActorId])) as Array<{ name?: string | null }>;
-        const approverDisplay = actorRows[0]?.name ?? validActorId;
+        const actorDisplay = await this.repository.findActorDisplayName(manager, validActorId);
+        const approverDisplay = actorDisplay ?? validActorId;
         const updated = await this.repository.verifySettlement(
           manager, validLibraryId, validId,
           { status: resolvedStatus, resolutionAction: dto.resolutionAction ?? null, approvedBy: approverDisplay, adminNotes: dto.adminNotes?.trim() ?? null, discrepancyReason: dto.discrepancyReason?.trim() ?? null, verifiedCashAmount: dto.verifiedCashAmount },

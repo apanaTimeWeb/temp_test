@@ -4,7 +4,7 @@ owner_role: "admin"
 domain: "admin-finance"
 module_version: "1.3.0"
 api_contract_source: "finance-security-deposits-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "VERIFIED_MODULE_SCOPE"
 portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
@@ -38,9 +38,9 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 3. Controller & Endpoint Inventory
 | Controller | Method | Path | Handler | Guards / Roles |
 |---|---|---|---|---|
-| `admin-finance-security-deposits-command.controller` | POST | `/api/v1/admin/finance/security-deposits` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-finance-security-deposits-command.controller` | PATCH | `/api/v1/admin/finance/security-deposits/:id/settle` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-finance-security-deposits-query.controller` | GET | `/api/v1/admin/finance/security-deposits` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-finance-security-deposits-command.controller` | POST | `/api/v1/admin/finance/security-deposits` | `createDeposit` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:finance-security-deposits')`, `ADMIN, LIBRARY_OWNER`) |
+| `admin-finance-security-deposits-command.controller` | PATCH | `/api/v1/admin/finance/security-deposits/:id/settle` | `settleDeposit` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:finance-security-deposits')`, `ADMIN, LIBRARY_OWNER`) |
+| `admin-finance-security-deposits-query.controller` | GET | `/api/v1/admin/finance/security-deposits` | `listDeposits` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:finance-security-deposits')`, `ADMIN, LIBRARY_OWNER`) |
 
 ## 4. Frozen API Contract
 - Full request/response contract maintained in `finance-security-deposits-backend-contract.md`.
@@ -56,12 +56,12 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - **GET `/api/v1/admin/finance/security-deposits`**: Guards -> `admin-finance-security-deposits-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
+- Controller guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:finance-security-deposits')`); roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
 - Tenant scope: verified `libraryId` (and `branchId` via `resolveAuthorizedBranchId`); client headers never override verified identity authority.
 
 ## 8. Data and State Architecture
 - Owned entities: `admin-finance-security-deposits-deposit.entity.ts` -> `public.admin_security_deposits`.
-- Migrations: `1796500000013-AdminFinanceSecurityDeposits-CreateTable.ts`.
+- Migrations: `1796500000013-AdminFinanceSecurityDeposits-CreateTable.ts`, `1796600000121-AdminFinanceSecurityDeposits-AddCheckConstraints.ts`.
 
 ## 9. Repository Layer & Query Methods
 - Repositories (3): `admin-finance-security-deposits-read.repository.ts`, `admin-finance-security-deposits-write.repository.ts`, `admin-finance-security-deposits.repository.ts`.
@@ -71,7 +71,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - No feature-local Redis cache keys defined inside `finance-security-deposits`; cache invalidation (where applicable) uses `CoreAuthorizationContextService`.
 
 ## 11. Event Emitter & Consumer Registry
-- Emitted Rule 50 events (registered in `src/core/event-registry.constants.ts`): `FINANCE.SECURITY_DEPOSIT.CREATED`, `FINANCE.SECURITY_DEPOSIT.SETTLED`.
+- Emitted Rule 50 events (registered in `src/core/event-registry.constants.ts:240-241`): `FINANCE.SECURITY_DEPOSIT.CREATED`, `FINANCE.SECURITY_DEPOSIT.SETTLED`.
 - Consumed events: none.
 
 ## 12. Background Jobs & Distributed Queue Tasks
@@ -82,7 +82,8 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 14. Error & Exception Registry
 - Typed module exceptions emit `errorCode`, `messageKey`, and applicable `validationErrors`.
-- EN/HI Roman Hinglish locales: `1` error keys, `1` message keys (zero Devanagari, parity verified).
+- EN/HI locales (HI in Devanagari): `6` error keys, `3` message keys.
+- Unexpected DB/ORM errors emit PII-free NestJS `Logger` line `SECURITY_DEPOSITS_DB_ERROR name=<errName> pgCode=<code|none>`.
 
 ## 15. Security, PII & Audit Logging Requirements
 - PII fields stripped in `?format=rag` mappers (Rule 117) while preserving the `ApiSuccess` envelope.
@@ -98,11 +99,11 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 18. ADR & Preserved Module Notes
 - **Routes**: `POST /api/v1/admin/finance/security-deposits`, `PATCH /api/v1/admin/finance/security-deposits/:id/settle`, `GET /api/v1/admin/finance/security-deposits`
-- **Guards**: `JwtAuthGuard`, `RolesGuard` (`AdminRole.ADMIN`, `AdminRole.LIBRARY_OWNER`)
+- **Guards**: `JwtAuthGuard`, `RolesGuard`, `CoreFeatureEntitlementGuard` (`@RequireFeature('admin:finance-security-deposits')`, `AdminRole.ADMIN`, `AdminRole.LIBRARY_OWNER`)
 - **Owned Table**: `public.admin_security_deposits` (`admin_security_deposits_status_enum`: `HELD`, `REFUNDED`, `FORFEITED`)
 - **Related Tables**: `public.ledger_entries` (balanced double-entry on collection and final settlement), `public.audit_logs`, `public.outbox_events` (`FINANCE.SECURITY_DEPOSIT.CREATED`, `FINANCE.SECURITY_DEPOSIT.SETTLED`), `public.admin_members`/`public.branches`/`public.libraries` (read joins/tz).
 - `⚠️` Live PG schema drift (`1796500000013` untouched per Rule 24): live `admin_security_deposits.status` is PG enum `admin_security_deposits_status_enum`.
-- **Applied Migration (untouched, Rule 24)**: `security-deposits-migrations/1796500000013-AdminFinanceSecurityDeposits-CreateTable.ts`
+- **Applied Migrations (untouched, Rule 24)**: `security-deposits-migrations/1796500000013-AdminFinanceSecurityDeposits-CreateTable.ts`, `security-deposits-migrations/1796600000121-AdminFinanceSecurityDeposits-AddCheckConstraints.ts`
 - `finance-security-deposits.module.ts`
 - `security-deposits-constants/admin-finance-security-deposits.constants.ts`
 - `security-deposits-types/admin-finance-security-deposits.types.ts`
@@ -129,3 +130,4 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 |---|---|---|---|
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |
 | 1.3.0 | 2026-12-20 | AI Auditor | Unit 17 re-audit fixes: `ParseUUIDPipe` on `PATCH :id/settle`, `ADMIN_FINANCE_SECURITY_DEPOSITS_DEFAULT_CURRENCY` replacing raw `'INR'` literals in DTO/service, removed stray empty `@nestjs/common` import and bound `ADMIN_FINANCE_SECURITY_DEPOSITS_EVENT_SCHEMA_VERSION` in `write.repository.ts`, added `studentName` to RAG `PII_KEYS` (dropped from `title` fallback), expanded unit spec, logged live PG enum drift (`⚠️`). |
+| 1.4.0 | 2026-12-26 | Antigravity | Unit 17 deep audit fixes: moved raw `public.users` actor lookup SQL from service to `read.repository.ts` (`findActorDisplayNameById`) / `repository.ts` (`findActorDisplayName`); added PII-free NestJS `Logger` (`SECURITY_DEPOSITS_DB_ERROR`); replaced UTC `.toISOString().slice(0,10)` fallback in `write.repository.ts` with local `YYYY-MM-DD`; cast `collected_date::text` & `refunded_date::text` in `read/write.repository.ts` (fixed live PG IST `-1 day` date shift bug caught in TX test!); added `transaction_ref`/`beneficiaryAccount`/`beneficiary_account` to RAG `PII_KEYS`; synced contract/feature docs (`CoreFeatureEntitlementGuard`, `1796600000121`, `event-registry:240-241`, Devanagari HI `6/3`). |

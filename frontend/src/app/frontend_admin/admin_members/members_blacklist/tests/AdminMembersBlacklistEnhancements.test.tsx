@@ -53,6 +53,24 @@ describe('Unit 5 — members_blacklist enhancements & regressions', () => {
         tEn,
       ),
     ).toBe('Member is already blacklisted.');
+    expect(
+      resolveAdminMembersBlacklistErrorMessage(
+        new ApiResponseError('Upstream timeout', { statusCode: 504 }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_BLACKLIST.ERRORS_TIMEOUT);
+    expect(
+      resolveAdminMembersBlacklistErrorMessage(
+        new ApiResponseError('offline', { errorCode: 'NETWORK_ERROR' }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_BLACKLIST.ERRORS_NETWORK);
+    expect(
+      resolveAdminMembersBlacklistErrorMessage(
+        new ApiResponseError('violates foreign key constraint', { statusCode: 400 }),
+        tEn,
+      ),
+    ).toBe(enMessages.ADMIN_BLACKLIST.LOAD_FAILED);
   });
 
   it('isolates query keys by userId and role while preserving backward-compatible base shape', () => {

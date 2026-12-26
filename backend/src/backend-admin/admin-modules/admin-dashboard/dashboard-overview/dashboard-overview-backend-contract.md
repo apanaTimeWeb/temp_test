@@ -27,12 +27,13 @@ Base path: `/api/v1/admin/dashboard/overview` • Guards: `JwtAuthGuard, RolesGu
 - **Errors**: `400`, `401`, `403`, `500`, `503`.
 
 ## Declared Domain Events (Rule 50)
-- `DASHBOARD.OVERVIEW.VIEWED` (`ADMIN_DASHBOARD_OVERVIEW_EVENTS.VIEWED`) — read-only module does not emit outbox writes on GET; host `src/core/event-registry.constants.ts` sync tracked as host follow-up (`⚠️`).
+- `DASHBOARD.OVERVIEW.VIEWED` (`ADMIN_DASHBOARD_OVERVIEW_EVENTS.VIEWED`) — read-only module does not emit outbox writes on GET; registered in host `src/core/event-registry.constants.ts:228`.
 
 ## Consumed Events
 None declared.
 
 ## Known Product / Schema Notes (`⚠️`)
 - **ADR-001 (Financial formula — Resolved 2026-12-20, shared with Units 03 & 12):** `admin_expenses` strictly sums `status::text = 'APPROVED'` only (excluding `PENDING_APPROVAL` and `REJECTED`).
+- **Unread notifications scoping:** When `tenantContext?.actorId` is a valid UUID, `unreadNotifications` LEFT JOINs `public.admin_notification_reads` per user (`nr.dismissed_at IS NULL AND COALESCE(nr.is_read, n.is_read) = false`); otherwise it falls back to `n.is_read = false`.
 - **Live PG enum note:** `public.admin_payments_status_enum` has `{PAID,COMPLETED,PENDING,REVERSED,REFUNDED,VOIDED}` (no `OVERDUE`/`SUCCESS`/`VERIFIED`/`SETTLED` labels); SQL compares `status::text` safely so no `22P02` error occurs.
 - **Frontend read-only note:** frontend `AdminDashboardRangeSchema` accepts `['today','this_week','this_month','custom']`, which is a strict subset of backend's allowlist (`thisMonth`, `last3Months`, `thisYear` kept for backward compatibility).

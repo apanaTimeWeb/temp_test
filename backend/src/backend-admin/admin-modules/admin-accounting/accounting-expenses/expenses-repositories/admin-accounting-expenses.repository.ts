@@ -41,6 +41,11 @@ export class AdminAccountingExpensesRepository {
     return this.readRepo.branchBelongsToLibrary(manager, libraryId, branchId);
   }
 
+  /** Resolves a non-deleted actor display name by UUID. */
+  findActorDisplayName(manager: EntityManager, actorId: string): Promise<string | null> {
+    return this.readRepo.findActorDisplayName(manager, actorId);
+  }
+
   /** Resolves a non-deleted expense category owned by the tenant. */
   findActiveCategoryById(manager: EntityManager, libraryId: string, categoryId: string): Promise<{ id: string; name: string } | null> {
     return this.readRepo.findActiveCategoryById(manager, libraryId, categoryId);

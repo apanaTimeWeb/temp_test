@@ -1,5 +1,6 @@
 'use client';
 
+import { ADMIN_COMMUNICATION_COMPLAINT_STATUS } from '@/app/frontend_admin/admin_communication/communication_complaints/constants/admin_communication_complaints.constants';
 import type { Complaint } from '@/app/frontend_admin/admin_communication/communication_complaints/types/AdminCommunicationComplaintsComponentTypes';
 import { printComplaintsReport } from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsFiles';
 import { resolveComplaintCategory, resolvePriority } from '@/app/frontend_admin/admin_communication/communication_complaints/utils/adminCommunicationComplaintsPresentation';
@@ -84,7 +85,7 @@ export function AdminCommunicationComplaintDetailModal({
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span title={viewItem.id} className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md border border-border-focus bg-primary-subtle text-primary-text">
-                    Ticket #{shortTicketId(viewItem.id)}
+                    {t('COMPLAINT_TICKET_PREFIX', { id: shortTicketId(viewItem.id) })}
                   </span>
                   {category && (
                     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold border ${category.badgeClass}`}>
@@ -101,15 +102,15 @@ export function AdminCommunicationComplaintDetailModal({
                   {viewItem.isEscalatedToHq && (
                     <span className="inline-flex items-center gap-1 rounded-md border border-danger bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger-text">
                       <ShieldAlert size={12} className="shrink-0 text-danger-text" aria-hidden="true" />
-                      HQ Escalated
+                      {t('COMPLAINT_HQ_ESCALATED_BADGE')}
                     </span>
                   )}
                 </div>
                 <DialogTitle className="text-lg font-bold text-text-primary">{viewItem.title}</DialogTitle>
                 <p className="text-xs text-text-secondary flex items-center gap-1.5">
-                  <span>Logged by</span>
+                  <span>{t('COMPLAINT_LOGGED_BY')}</span>
                   <strong className="text-text-primary">{viewItem.student}</strong>
-                  <span>on</span>
+                  <span>{t('LABEL_ON')}</span>
                   <span className="font-mono">{formatComplaintDate(viewItem.date)}</span>
                 </p>
               </div>
@@ -118,7 +119,7 @@ export function AdminCommunicationComplaintDetailModal({
                 aria-label={t('COMPLAINT_DIALOG_CLOSE_LABEL')}
                 data-testid="admin_communication-page-control-007"
                 onClick={onCloseView}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
               >
                 <X size={18} strokeWidth={2} aria-hidden="true" />
               </button>
@@ -130,33 +131,33 @@ export function AdminCommunicationComplaintDetailModal({
               <div className="rounded-xl border border-border bg-card p-3 space-y-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1">
                   <User size={12} className="text-primary-text" aria-hidden="true" />
-                  Complainant
+                  {t('COMPLAINT_DETAIL_COMPLAINANT')}
                 </span>
                 <p className="text-xs font-bold text-text-primary truncate">{viewItem.student}</p>
-                <p className="text-xs text-text-secondary font-mono">{viewItem.seatNumber ? `Seat ${viewItem.seatNumber}` : 'Active Member'}</p>
+                <p className="text-xs text-text-secondary font-mono">{viewItem.seatNumber ? t('COMPLAINT_SEAT_PREFIX', { seat: viewItem.seatNumber }) : t('COMPLAINT_ACTIVE_MEMBER')}</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-3 space-y-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1">
                   <Building2 size={12} className="text-success-text" aria-hidden="true" />
-                  Branch
+                  {t('COMPLAINT_DETAIL_BRANCH')}
                 </span>
                 <p className="text-xs font-bold text-text-primary truncate">{displayValue(viewItem.branchName)}</p>
-                <p className="text-xs text-text-secondary flex items-center gap-0.5"><MapPin size={10} aria-hidden="true" /> Physical Facility</p>
+                <p className="text-xs text-text-secondary flex items-center gap-0.5"><MapPin size={10} aria-hidden="true" /> {t('COMPLAINT_PHYSICAL_FACILITY')}</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-3 space-y-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1">
                   <Clock size={12} className="text-warning-text" aria-hidden="true" />
-                  Current Status
+                  {t('COMPLAINT_DETAIL_CURRENT_STATUS')}
                 </span>
                 <div className="mt-0.5">{statusBadge(viewItem.status)}</div>
               </div>
               <div className="rounded-xl border border-border bg-card p-3 space-y-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1">
                   <Calendar size={12} className="text-info-text" aria-hidden="true" />
-                  Registered
+                  {t('COMPLAINT_DETAIL_REGISTERED')}
                 </span>
                 <p className="text-xs font-mono font-bold text-text-primary">{formatComplaintDate(viewItem.date)}</p>
-                <p className="text-xs text-text-secondary">Library Desk Portal</p>
+                <p className="text-xs text-text-secondary">{t('COMPLAINT_DESK_PORTAL')}</p>
               </div>
             </div>
 
@@ -164,15 +165,15 @@ export function AdminCommunicationComplaintDetailModal({
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
                   <MessageSquare size={13} className="text-primary-text" aria-hidden="true" />
-                  Detailed Grievance Statement
+                  {t('COMPLAINT_DETAILED_STATEMENT')}
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyTicket}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+                  className="inline-flex min-h-11 items-center gap-1 px-2.5 py-1 rounded text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
                 >
                   {copied ? <Check size={12} className="text-success-text" aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
-                  <span>{copied ? 'Copied' : 'Copy Text'}</span>
+                  <span>{copied ? t('COMPLAINT_COPIED') : t('COMPLAINT_COPY_TEXT')}</span>
                 </button>
               </div>
               <p className="text-xs text-text-primary leading-relaxed whitespace-pre-wrap rounded-lg bg-card p-3 border border-border">
@@ -180,29 +181,29 @@ export function AdminCommunicationComplaintDetailModal({
               </p>
             </div>
 
-            {viewItem.status === 'Resolved' && viewItem.resolvedNote ? (
+            {viewItem.status === ADMIN_COMMUNICATION_COMPLAINT_STATUS.RESOLVED && viewItem.resolvedNote ? (
               <div className="rounded-xl border border-success bg-success-bg p-4 space-y-1.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-success-text">
                     <CheckCircle2 size={15} aria-hidden="true" />
-                    <span>Resolution Summary (Official Action Log)</span>
+                    <span>{t('COMPLAINT_RESOLUTION_SUMMARY_TITLE')}</span>
                   </div>
                   {viewItem.resolvedDate && viewItem.resolvedDate !== '—' && (
-                    <span className="text-xs font-mono text-success-text">Resolved: {formatComplaintDate(viewItem.resolvedDate)}</span>
+                    <span className="text-xs font-mono text-success-text">{t('COMPLAINT_RESOLVED_PREFIX', { date: formatComplaintDate(viewItem.resolvedDate) })}</span>
                   )}
                 </div>
                 <p className="text-xs text-text-primary leading-relaxed whitespace-pre-wrap bg-card p-2.5 rounded-lg border border-success">
                   {viewItem.resolvedNote}
                 </p>
                 <p className="text-xs text-text-secondary font-mono">
-                  Closed by: <span className="text-text-primary font-semibold">{/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(viewItem.resolvedBy) ? 'Staff Member' : displayValue(viewItem.resolvedBy)}</span>
+                  {t('COMPLAINT_CLOSED_BY_PREFIX')} <span className="text-text-primary font-semibold">{/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(viewItem.resolvedBy) ? t('COMPLAINT_STAFF_MEMBER') : displayValue(viewItem.resolvedBy)}</span>
                 </p>
               </div>
             ) : (
               <div className="rounded-xl border border-warning bg-warning-bg p-3.5 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Clock size={16} className="text-warning-text shrink-0" aria-hidden="true" />
-                  <span className="text-xs font-medium text-warning-text">This grievance is currently unresolved and under active review.</span>
+                  <span className="text-xs font-medium text-warning-text">{t('COMPLAINT_UNRESOLVED_NOTICE')}</span>
                 </div>
               </div>
             )}
@@ -213,26 +214,26 @@ export function AdminCommunicationComplaintDetailModal({
                   type="button"
                   disabled={!viewItem.studentPhone?.replace(/\D/g, '')}
                   onClick={handleShareWhatsApp}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-opacity shadow-card"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-opacity shadow-card"
                 >
                   <Share2 size={13} aria-hidden="true" />
-                  <span>Notify via WhatsApp</span>
+                  <span>{t('COMPLAINT_NOTIFY_WHATSAPP')}</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => printComplaintsReport([viewItem], viewItem.branchName ?? 'All Branches')}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
+                  onClick={() => printComplaintsReport([viewItem], viewItem.branchName ?? t('ALL_BRANCHES_LABEL'))}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
                 >
                   <Printer size={13} aria-hidden="true" />
-                  <span>Print Slip</span>
+                  <span>{t('COMPLAINT_PRINT_SLIP')}</span>
                 </button>
               </div>
               <button
                 type="button"
                 onClick={onCloseView}
-                className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+                className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
               >
-                Close Dossier
+                {t('COMPLAINT_CLOSE_DOSSIER')}
               </button>
             </div>
           </DialogContent>
@@ -246,32 +247,32 @@ export function AdminCommunicationComplaintDetailModal({
               <div>
                 <DialogTitle className="text-lg font-bold text-text-primary flex items-center gap-2">
                   <CheckCircle2 size={18} className="text-success-text" aria-hidden="true" />
-                  Resolve Grievance
+                  {t('COMPLAINT_RESOLVE_DIALOG_TITLE')}
                 </DialogTitle>
                 <p className="text-xs text-text-secondary mt-0.5">
-                  Confirm remedial action taken for <strong className="text-text-primary">{resolveItem.title}</strong>
+                  {t('COMPLAINT_RESOLVE_CONFIRM_PREFIX')} <strong className="text-text-primary">{resolveItem.title}</strong>
                 </p>
               </div>
               <button
                 type="button"
-                aria-label="Close resolve dialog"
+                aria-label={t('COMPLAINT_RESOLVE_CLOSE_ARIA')}
                 onClick={onCloseResolve}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
               >
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
-            <DialogDescription className="sr-only">Resolve complaint resolution dialog</DialogDescription>
+            <DialogDescription className="sr-only">{t('COMPLAINT_RESOLVE_SR_DESC')}</DialogDescription>
             <div>
-              <label htmlFor="resolve-complaint-note" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">Resolution Notes / Remedial Action Taken</label>
-              <textarea id="resolve-complaint-note" maxLength={1000} value={resolveNote} onBlur={() => setNoteTouched(true)} onChange={(e) => { setNoteTouched(true); onChangeResolveNote(e.target.value); }} aria-invalid={noteTouched && !resolveNote.trim()} aria-describedby={noteTouched && !resolveNote.trim() ? 'resolve-complaint-note-error' : undefined} placeholder="e.g. AC technician replaced condenser capacitor. Room temperature restored to 22°C." rows={3} className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" />
-              {noteTouched && !resolveNote.trim() && <p id="resolve-complaint-note-error" role="alert" className="mt-1.5 text-xs text-danger-text">Enter resolution notes before marking this grievance resolved.</p>}
+              <label htmlFor="resolve-complaint-note" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{t('COMPLAINT_RESOLVE_NOTES_LABEL')}</label>
+              <textarea id="resolve-complaint-note" maxLength={1000} value={resolveNote} onBlur={() => setNoteTouched(true)} onChange={(e) => { setNoteTouched(true); onChangeResolveNote(e.target.value); }} aria-invalid={noteTouched && !resolveNote.trim()} aria-describedby={noteTouched && !resolveNote.trim() ? 'resolve-complaint-note-error' : undefined} placeholder={t('COMPLAINT_RESOLVE_NOTES_PLACEHOLDER')} rows={3} className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
+              {noteTouched && !resolveNote.trim() && <p id="resolve-complaint-note-error" role="alert" className="mt-1.5 text-xs text-danger-text">{t('COMPLAINT_RESOLVE_NOTES_REQUIRED')}</p>}
             </div>
             <div className="flex items-center justify-end gap-2.5 border-t border-border pt-3">
-              <button type="button" onClick={onCloseResolve} className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">Cancel</button>
-              <button type="button" onClick={onConfirmResolve} disabled={isMutating || !resolveNote.trim()} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity disabled:opacity-40">
+              <button type="button" onClick={onCloseResolve} className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{t('BUTTON_CANCEL')}</button>
+              <button type="button" onClick={onConfirmResolve} disabled={isMutating || !resolveNote.trim()} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity disabled:opacity-40">
                 {isMutating ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <CheckCircle2 size={14} aria-hidden="true" />}
-                {isMutating ? 'Saving...' : 'Confirm & Mark Resolved'}
+                {isMutating ? t('COMPLAINT_SAVING') : t('COMPLAINT_CONFIRM_RESOLVED')}
               </button>
             </div>
           </DialogContent>

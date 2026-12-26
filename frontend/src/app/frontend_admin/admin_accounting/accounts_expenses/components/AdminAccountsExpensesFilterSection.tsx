@@ -77,7 +77,7 @@ export function AdminAccountsExpensesFilterSection({
               <Clock className="h-3.5 w-3.5 text-warning-text" aria-hidden="true" />
               <span>{t('TABS_PENDING')}</span>
               {pendingCount > 0 && (
-                <span className="ml-1 rounded-full bg-warning-bg px-2 py-0.5 text-xs font-bold text-warning-text">
+                <span className="ms-1 rounded-full bg-warning-bg px-2 py-0.5 text-xs font-bold text-warning-text">
                   {pendingCount}
                 </span>
               )}
@@ -128,16 +128,16 @@ export function AdminAccountsExpensesFilterSection({
             {onSearchChange && (
               <div className="relative flex-1 min-w-0 w-full sm:min-w-48 sm:max-w-xs">
                 <label htmlFor="admin-expense-search" className="sr-only">
-                  Search Expenses
+                  {t('SEARCH_LABEL')}
                 </label>
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-secondary pointer-events-none" aria-hidden="true" />
-                <input maxLength={250}
+                <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-secondary pointer-events-none" aria-hidden="true" />
+                <input maxLength={120}
                   id="admin-expense-search"
                   type="text"
-                  placeholder="Search expense description, payee..."
+                  placeholder={t('SEARCH_PLACEHOLDER')}
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
-                  className="w-full rounded-md border border-border-input bg-input pl-9 pr-3 py-2 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11"
+                  className="w-full rounded-md border border-border-input bg-input ps-9 pe-3 py-2 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11"
                 />
               </div>
             )}
@@ -169,36 +169,36 @@ export function AdminAccountsExpensesFilterSection({
             {onTimeRangeChange && (
               <div>
                 <label className="block text-xs font-medium text-text-secondary mb-1" htmlFor="expense-timerange-filter">
-                  Date Range
+                  {t('DATE_RANGE_LABEL')}
                 </label>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <select
                     id="expense-timerange-filter"
-                    aria-label="Filter expenses by date range"
+                    aria-label={t('DATE_RANGE_ARIA')}
                     className="min-h-11 rounded-md border border-border-input bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring w-36 text-sm"
                     value={timeRange}
                     onChange={(e) => onTimeRangeChange(e.target.value as AdminExpenseTimeRange)}
                   >
-                    <option value="all">All Dates</option>
-                    <option value="today">Today</option>
-                    <option value="this_week">This Week</option>
-                    <option value="this_month">This Month</option>
-                    <option value="last_month">Last Month</option>
-                    <option value="custom">Custom Range</option>
+                    <option value="all">{t('DATE_ALL')}</option>
+                    <option value="today">{t('DATE_TODAY')}</option>
+                    <option value="this_week">{t('DATE_THIS_WEEK')}</option>
+                    <option value="this_month">{t('DATE_THIS_MONTH')}</option>
+                    <option value="last_month">{t('DATE_LAST_MONTH')}</option>
+                    <option value="custom">{t('DATE_CUSTOM')}</option>
                   </select>
                   {timeRange === 'custom' && (
                     <div className="flex items-center gap-1">
                       <input
                         type="date"
-                        aria-label="Start date filter"
+                        aria-label={t('START_DATE_FILTER_ARIA')}
                         value={customStartDate}
                         onChange={(e) => onCustomStartDateChange?.(e.target.value)}
                         className="min-h-11 rounded-md border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                       />
-                      <span className="text-xs text-text-secondary">to</span>
+                      <span className="text-xs text-text-secondary">{t('RANGE_TO')}</span>
                       <input
                         type="date"
-                        aria-label="End date filter"
+                        aria-label={t('END_DATE_FILTER_ARIA')}
                         value={customEndDate}
                         onChange={(e) => onCustomEndDateChange?.(e.target.value)}
                         className="min-h-11 rounded-md border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -216,10 +216,10 @@ export function AdminAccountsExpensesFilterSection({
                 type="button"
                 onClick={onExportCsv}
                 className="inline-flex items-center rounded-md border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary min-h-11 cursor-pointer gap-1.5 hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
-                title="Export Expenses as CSV"
+                title={t('EXPORT_CSV_TITLE')}
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 text-success-text" aria-hidden="true" />
-                <span>Export CSV</span>
+                <span>{t('EXPORT_CSV')}</span>
               </button>
             )}
             {onExportExcel && (
@@ -227,10 +227,10 @@ export function AdminAccountsExpensesFilterSection({
                 type="button"
                 onClick={onExportExcel}
                 className="inline-flex items-center rounded-md border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary min-h-11 cursor-pointer gap-1.5 hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
-                title="Export Expenses as Formatted Excel (.xls)"
+                title={t('EXPORT_EXCEL_TITLE')}
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 text-success-text" aria-hidden="true" />
-                <span>Export Excel</span>
+                <span>{t('EXPORT_EXCEL')}</span>
               </button>
             )}
             <button

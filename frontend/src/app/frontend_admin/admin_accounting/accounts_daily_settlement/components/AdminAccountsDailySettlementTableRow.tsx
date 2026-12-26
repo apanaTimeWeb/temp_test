@@ -68,28 +68,28 @@ export function AdminAccountsDailySettlementTableRow({
         )}
       </td>
 
-      <td className="px-2.5 py-3 text-right font-mono text-text-primary whitespace-nowrap">
+      <td className="px-2.5 py-3 text-end font-mono text-text-primary whitespace-nowrap">
         {formatPaiseToRupees(record.openingCash, locale, record.currency)}
       </td>
 
-      <td className="px-2.5 py-3 text-right whitespace-nowrap">
+      <td className="px-2.5 py-3 text-end whitespace-nowrap">
         <p className="font-mono font-medium text-text-primary">{formatPaiseToRupees(record.cashCollected, locale, record.currency)} ({t('CASH_LABEL')})</p>
         <p className="font-mono text-xs text-text-secondary">{formatPaiseToRupees(record.upiCollected, locale, record.currency)} ({t('UPI_LABEL')})</p>
       </td>
 
-      <td className="px-2.5 py-3 text-right font-mono text-text-primary whitespace-nowrap">
+      <td className="px-2.5 py-3 text-end font-mono text-text-primary whitespace-nowrap">
         {formatPaiseToRupees(record.expensesPaid, locale, record.currency)}
       </td>
 
-      <td className="px-2.5 py-3 text-right font-mono font-medium text-text-primary whitespace-nowrap">
+      <td className="px-2.5 py-3 text-end font-mono font-medium text-text-primary whitespace-nowrap">
         {formatPaiseToRupees(record.expectedClosingCash, locale, record.currency)}
       </td>
 
-      <td className="px-2.5 py-3 text-right font-mono font-semibold text-text-primary whitespace-nowrap">
+      <td className="px-2.5 py-3 text-end font-mono font-semibold text-text-primary whitespace-nowrap">
         {formatPaiseToRupees(record.actualHandoverCash, locale, record.currency)}
       </td>
 
-      <td className="px-2.5 py-3 text-right font-mono whitespace-nowrap">
+      <td className="px-2.5 py-3 text-end font-mono whitespace-nowrap">
         {isShortage ? (
           <span className="inline-flex items-center gap-0.5 rounded px-2 py-0.5 text-xs font-bold bg-danger-bg text-danger-text border border-danger">
             {formatPaiseToRupees(record.difference, locale, record.currency)}
@@ -146,7 +146,7 @@ export function AdminAccountsDailySettlementTableRow({
         )}
       </td>
 
-      <td className="sticky right-0 z-10 bg-card group-hover:bg-surface-hover px-2.5 py-3 text-center shadow-card">
+      <td className="sticky end-0 z-10 bg-card group-hover:bg-surface-hover px-2.5 py-3 text-center shadow-card">
         <div className="inline-flex flex-wrap items-center justify-center gap-1 max-w-48">
           {record.status === 'PENDING_APPROVAL' && (
             <>
@@ -228,7 +228,7 @@ export function AdminAccountsDailySettlementTableRow({
 
           <button
             type="button"
-            onClick={() => printDailySettlementVoucher(record, { voucherTitle: t('PRINT.VOUCHER_TITLE'), org: t('PRINT.VOUCHER_ORG'), subtitle: t('PRINT.VOUCHER_SUBTITLE'), badge: t('PRINT.VOUCHER_BADGE'), date: t('PRINT.COL_DATE'), shift: t('PRINT.COL_SHIFT'), branchShiftTitle: t('PRINT.BRANCH_SHIFT_TITLE'), handedOverBy: t('PRINT.HANDED_OVER_BY'), notes: t('PRINT.NOTES'), auditStatusTitle: t('PRINT.AUDIT_STATUS_TITLE'), status: t('PRINT.COL_STATUS'), approvedBy: t('PRINT.APPROVED_BY'), pendingAudit: t('PENDING_AUDIT'), bankRef: t('PRINT.BANK_REF'), particularsHeader: t('PRINT.PARTICULARS_HEADER'), amountHeader: t('PRINT.AMOUNT_HEADER'), rowOpening: t('PRINT.ROW_OPENING'), rowCashIn: t('PRINT.ROW_CASH_IN'), rowUpiIn: t('PRINT.ROW_UPI_IN'), rowExpenses: t('PRINT.ROW_EXPENSES'), rowExpected: t('PRINT.ROW_EXPECTED'), rowActual: t('PRINT.ROW_ACTUAL'), rowVariance: t('PRINT.ROW_VARIANCE'), exactMatch: t('PRINT.EXACT_MATCH'), resolutionLabel: t('PRINT.RESOLUTION_LABEL'), resDeductSalary: t('PRINT.RES_DEDUCT_SALARY'), resCarryForward: t('PRINT.RES_CARRY_FORWARD'), resImmediateDeposit: t('PRINT.RES_IMMEDIATE_DEPOSIT'), resWriteOff: t('PRINT.RES_WRITE_OFF'), sigManager: t('PRINT.SIG_MANAGER'), sigAuditor: t('PRINT.SIG_AUDITOR'), sigTreasury: t('PRINT.SIG_TREASURY') })}
+            onClick={() => printDailySettlementVoucher(record, { locale, voucherTitle: t('PRINT.VOUCHER_TITLE'), org: t('PRINT.VOUCHER_ORG'), subtitle: t('PRINT.VOUCHER_SUBTITLE'), badge: t('PRINT.VOUCHER_BADGE'), date: t('PRINT.COL_DATE'), shift: t('PRINT.COL_SHIFT'), branchShiftTitle: t('PRINT.BRANCH_SHIFT_TITLE'), handedOverBy: t('PRINT.HANDED_OVER_BY'), notes: t('PRINT.NOTES'), auditStatusTitle: t('PRINT.AUDIT_STATUS_TITLE'), status: t('PRINT.COL_STATUS'), approvedBy: t('PRINT.APPROVED_BY'), pendingAudit: t('PENDING_AUDIT'), bankRef: t('PRINT.BANK_REF'), particularsHeader: t('PRINT.PARTICULARS_HEADER'), amountHeader: t('PRINT.AMOUNT_HEADER'), rowOpening: t('PRINT.ROW_OPENING'), rowCashIn: t('PRINT.ROW_CASH_IN'), rowUpiIn: t('PRINT.ROW_UPI_IN'), rowExpenses: t('PRINT.ROW_EXPENSES'), rowExpected: t('PRINT.ROW_EXPECTED'), rowActual: t('PRINT.ROW_ACTUAL'), rowVariance: t('PRINT.ROW_VARIANCE'), exactMatch: t('PRINT.EXACT_MATCH'), resolutionLabel: t('PRINT.RESOLUTION_LABEL'), resDeductSalary: t('PRINT.RES_DEDUCT_SALARY'), resCarryForward: t('PRINT.RES_CARRY_FORWARD'), resImmediateDeposit: t('PRINT.RES_IMMEDIATE_DEPOSIT'), resWriteOff: t('PRINT.RES_WRITE_OFF'), sigManager: t('PRINT.SIG_MANAGER'), sigAuditor: t('PRINT.SIG_AUDITOR'), sigTreasury: t('PRINT.SIG_TREASURY') })}
             title={t('PRINT_VOUCHER_TITLE')}
             aria-label={t('PRINT_VOUCHER_ARIA', { branch: displayValue(record.branchName), date: record.date })}
             className="inline-flex min-h-11 min-w-11 items-center justify-center p-1.5 rounded-md border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"

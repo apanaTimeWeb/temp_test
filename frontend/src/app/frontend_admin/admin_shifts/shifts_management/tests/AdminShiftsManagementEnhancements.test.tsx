@@ -56,6 +56,30 @@ describe('admin_shifts_management audit enhancements', () => {
     ).toBe('Safe fallback');
     expect(
       resolveAdminShiftsManagementErrorMessage(
+        new ApiResponseError('SHIFTS_MANAGEMENT_DB_ERROR'),
+        dict,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminShiftsManagementErrorMessage(
+        new ApiResponseError('relation "admin_shifts" does not exist'),
+        dict,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminShiftsManagementErrorMessage(
+        new ApiResponseError('Database exploded', { statusCode: 500 }),
+        dict,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminShiftsManagementErrorMessage(
+        new ApiResponseError('Gateway timeout', { statusCode: 504 }),
+        dict,
+      ),
+    ).toBe('Timed out');
+    expect(
+      resolveAdminShiftsManagementErrorMessage(
         new ApiResponseError('timeout', { statusCode: 408, errorCode: 'TIMEOUT' }),
         dict,
       ),

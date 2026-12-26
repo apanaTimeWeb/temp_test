@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -57,6 +57,7 @@ import type {
 
 @Injectable()
 export class AdminStaffAttendanceService {
+  private readonly logger = new Logger(AdminStaffAttendanceService.name);
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminStaffAttendanceReadRepository,
@@ -75,29 +76,22 @@ export class AdminStaffAttendanceService {
     return { actorId, actorRole: actor?.actorRole?.trim() || 'ADMIN' };
   }
 
-  private assertDb(): DataSource {
-    if (!this.dataSource?.isInitialized) throw new AdminStaffAttendanceDatabaseUnavailableException();
-    return this.dataSource;
-  }
-
+  private assertDb(): DataSource { if (!this.dataSource?.isInitialized) throw new AdminStaffAttendanceDatabaseUnavailableException(); return this.dataSource; }
   private assertCalendarDate(raw: string, field: string): string {
     const dateOnly = raw.trim().slice(0, 10);
     if (!isValidAttendanceCalendarDate(dateOnly)) throw new AdminStaffAttendanceValidationException(`Invalid calendar date for ${field}`, { [field]: ['Must be a valid YYYY-MM-DD calendar date'] });
     return dateOnly;
   }
-
   private assertTimeAndHours(totalHours: string | undefined, checkInAt?: string, checkOutAt?: string): void {
     if (totalHours !== undefined && Number(totalHours) > 24) throw new AdminStaffAttendanceValidationException('totalHours cannot exceed 24', { totalHours: ['totalHours must be <= 24'] });
     if (checkInAt && checkOutAt && Date.parse(checkOutAt) < Date.parse(checkInAt)) throw new AdminStaffAttendanceValidationException('checkOutAt cannot be before checkInAt', { checkOutAt: ['checkOutAt must be >= checkInAt'] });
   }
-
   private mapPgError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = extractAttendancePgErrorCode(err);
     if (code === '23505') throw new AdminStaffAttendanceConflictException('Duplicate staff attendance record');
-    if (code === '22P02' || code === '22003' || code === '22007' || code === '22008' || code === '23503' || code === '23514') {
-      throw new AdminStaffAttendanceValidationException('Invalid database input or constraint violation');
-    }
+    if (code === '22P02' || code === '22003' || code === '22007' || code === '22008' || code === '23503' || code === '23514') throw new AdminStaffAttendanceValidationException('Invalid database input or constraint violation');
+    this.logger.error(`STAFF_ATTENDANCE_DB_ERROR code=${code || 'NONE'} name=${err instanceof Error ? err.name : 'UnknownError'}`);
     throw new AdminStaffAttendanceTransactionFailedException();
   }
 

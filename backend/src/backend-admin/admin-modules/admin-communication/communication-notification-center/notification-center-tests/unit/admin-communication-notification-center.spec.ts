@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { Logger } from '@nestjs/common';
 import type { DataSource, EntityManager } from 'typeorm';
 
 import {
@@ -185,11 +186,23 @@ describe('AdminCommunicationNotificationCenter unit suite', () => {
       AdminNotificationCenterNotFoundException,
     );
 
-    const failDs = { isInitialized: true, manager: { query: async () => { throw new Error('raw sql secret'); } } } as unknown as DataSource;
-    await assert.rejects(
-      () => new AdminCommunicationNotificationCenterService(failDs, new AdminCommunicationNotificationCenterRepository()).listNotifications(LIBRARY_ID),
-      (e: unknown) => e instanceof AdminNotificationCenterTransactionFailedException && !e.message.includes('raw sql'),
-    );
+    const logged: string[] = [];
+    const origWarn = Logger.prototype.warn;
+    Logger.prototype.warn = function (msg: unknown) {
+      logged.push(String(msg));
+    };
+    try {
+      const failDs = { isInitialized: true, manager: { query: async () => { throw new Error('raw sql secret'); } } } as unknown as DataSource;
+      await assert.rejects(
+        () => new AdminCommunicationNotificationCenterService(failDs, new AdminCommunicationNotificationCenterRepository()).listNotifications(LIBRARY_ID),
+        (e: unknown) => e instanceof AdminNotificationCenterTransactionFailedException && !e.message.includes('raw sql'),
+      );
+      assert.equal(logged.length, 1);
+      assert.equal(logged[0], 'NOTIFICATION_CENTER_DB_ERROR name=Error pgCode=none');
+      assert.ok(!logged[0]?.includes('raw sql secret'));
+    } finally {
+      Logger.prototype.warn = origWarn;
+    }
   });
 
   it('isolates listNotifications and unreadCount per user via admin_notification_reads LEFT JOIN (AD-U33-B01)', async () => {

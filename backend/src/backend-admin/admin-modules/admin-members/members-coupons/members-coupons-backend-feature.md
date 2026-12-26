@@ -4,7 +4,7 @@ owner_role: "admin"
 domain: "admin-members"
 module_version: "1.3.0"
 api_contract_source: "members-coupons-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "VERIFIED_MODULE_SCOPE"
 portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
@@ -13,7 +13,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 # Admin members-coupons Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 4 HTTP route(s), 1 service file(s), 3 repository file(s), 1 entity file(s) under `admin-members/members-coupons`.
+- **In-Scope**: 5 HTTP route(s), 1 service file(s), 3 repository file(s), 1 entity file(s) (`BE_SRC=15` non-test/non-migration/non-contract `.ts` files) under `admin-members/members-coupons`.
 - **Non-Scope / Delegated**: JWT verification (`JwtAuthGuard`), role gating (`RolesGuard`), feature entitlement gating (`CoreFeatureEntitlementGuard` + `@RequireFeature('admin:members-coupons')`), durable idempotency interceptor (`IdempotencyInterceptor`), and response envelope (`ApiSuccess`) are `admin-core` / host concerns. Sibling sub-modules are never imported (Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -41,7 +41,8 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 | `admin-members-coupons-command.controller` | POST | `/api/v1/admin/members/coupons` | `HttpCode` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`ADMIN, LIBRARY_OWNER`) |
 | `admin-members-coupons-command.controller` | PATCH | `/api/v1/admin/members/coupons/:id` | `HttpCode` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`ADMIN, LIBRARY_OWNER`) |
 | `admin-members-coupons-command.controller` | DELETE | `/api/v1/admin/members/coupons/:id` | `HttpCode` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-members-coupons-query.controller` | GET | `/api/v1/admin/members/coupons` | `HttpCode` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-members-coupons-query.controller` | GET | `/api/v1/admin/members/coupons` | `listCoupons` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-members-coupons-query.controller` | GET | `/api/v1/admin/members/coupons/kpis` | `getKpis` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`ADMIN, LIBRARY_OWNER`) |
 
 ## 4. Frozen API Contract
 - Full request/response contract maintained in `members-coupons-backend-contract.md`.
@@ -55,7 +56,8 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - **POST `/api/v1/admin/members/coupons`**: Guards -> `admin-members-coupons-command.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
 - **PATCH `/api/v1/admin/members/coupons/:id`**: Guards -> `admin-members-coupons-command.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
 - **DELETE `/api/v1/admin/members/coupons/:id`**: Guards -> `admin-members-coupons-command.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
-- **GET `/api/v1/admin/members/coupons`**: Guards -> `admin-members-coupons-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
+- **GET `/api/v1/admin/members/coupons`**: Guards -> `admin-members-coupons-query.controller.listCoupons` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess` (or `?format=rag`).
+- **GET `/api/v1/admin/members/coupons/kpis`**: Guards -> `admin-members-coupons-query.controller.getKpis` (`resolveAuthorizedBranchId`) -> local service -> tenant-tz `FILTER` KPI query -> `ApiSuccess`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
 - Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
@@ -73,7 +75,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - No feature-local Redis cache keys defined inside `members-coupons`; cache invalidation (where applicable) uses `CoreAuthorizationContextService`.
 
 ## 11. Event Emitter & Consumer Registry
-- Emitted Rule 50 events (registered in `src/core/event-registry.constants.ts`): `MEMBER.COUPON.CREATED`, `MEMBER.COUPON.UPDATED`, `MEMBER.COUPON.DELETED`.
+- Emitted Rule 50 events (registered in `src/core/event-registry.constants.ts:243-245`): `MEMBER.COUPON.CREATED`, `MEMBER.COUPON.UPDATED`, `MEMBER.COUPON.DELETED`.
 - Consumed events: none.
 
 ## 12. Background Jobs & Distributed Queue Tasks
@@ -84,14 +86,15 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 14. Error & Exception Registry
 - Typed module exceptions emit `errorCode`, `messageKey`, and applicable `validationErrors`.
-- EN/HI Roman Hinglish locales: `1` error keys, `1` message keys (zero Devanagari, parity verified).
+- EN/HI locales (Devanagari HI): `6` error keys, `5` message keys (incl. `ADMIN.MEMBERS_COUPONS_KPIS_RETRIEVED`).
+- `mapPgError` emits PII-free NestJS `Logger` line `MEMBERS_COUPONS_DB_ERROR name=<errName> pgCode=<code|none>`.
 
 ## 15. Security, PII & Audit Logging Requirements
 - PII fields stripped in `?format=rag` mappers (Rule 117) while preserving the `ApiSuccess` envelope.
 - Mutations record `public.audit_logs` with verified JWT `actorId` (`401` if missing) inside the same database transaction.
 
 ## 16. Approved External & Infrastructure Dependencies
-- Declared host contracts (`contracts/required-core-contracts.json`, budget `<=7`): 7/7 (`JwtAuthGuard`, `RolesGuard`, `AdminTenantScope`, `IdempotencyInterceptor`, `ApiSuccess`, `buildPaginationMeta`, `extractReturningRows`).
+- Declared host contracts (`contracts/required-core-contracts.json`, budget `<=7`): 7/7 (`JwtAuthGuard`, `RolesGuard`, `CoreFeatureEntitlementGuard`, `RequireFeature`, `AdminTenantScope`, `IdempotencyInterceptor`, `ApiSuccess`).
 - Sibling sub-module dependencies: **NONE** (Rule 0A.2).
 
 ## 17. File Responsibility Map & Architecture Exceptions
@@ -99,15 +102,15 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Rule 75 file-size limits verified (`0` violations).
 
 ## 18. ADR & Preserved Module Notes
-- **4 Routes** under `/api/v1/admin/members/coupons` (`POST /`, `PATCH /:id`, `DELETE /:id`, `GET /`).
-- **Guards**: `JwtAuthGuard`, `RolesGuard` (`AdminRole.ADMIN`, `AdminRole.LIBRARY_OWNER`).
-- **Owned Table**: `public.admin_coupons` (`admin_coupons_discount_type_enum`, `admin_coupons_status_enum`, partial unique index `uq_adm_coupons_gym_code_active`).
-- **Related Tables**: `public.audit_logs`, `public.outbox_events` (`MEMBER.COUPON.*` v1).
+- **5 Routes** under `/api/v1/admin/members/coupons` (`POST /`, `PATCH /:id`, `DELETE /:id`, `GET /`, `GET /kpis`).
+- **Guards**: `JwtAuthGuard`, `RolesGuard`, `CoreFeatureEntitlementGuard` (`@RequireFeature('admin:members-coupons')`, `AdminRole.ADMIN`, `AdminRole.LIBRARY_OWNER`).
+- **Owned Table**: `public.admin_coupons` (`admin_coupons_discount_type_enum`, `admin_coupons_status_enum`, partial unique index `UQ_adm_coupons_gym_code_active` on `(library_id, lower((code)::text)) WHERE deleted_at IS NULL`).
+- **Related Tables**: `public.audit_logs`, `public.outbox_events` (`MEMBER.COUPON.*` v1), read-only `public.libraries`/`public.branches` for tenant TZ and branch name scoping.
 - **Applied Migrations (untouched, Rule 24)**: `1796500000016-AdminMembersCoupons-CreateTable.ts`, `1796500000034-AdminMembersCoupons-PartialUniqueActiveCode.ts`.
 - All 3 mutations require `Idempotency-Key` and verified JWT `actorId` (`401`), committing `audit_logs` and Rule 50 `outbox_events` in the same transaction.
 - `updateCoupon` and `deleteCoupon` lock rows with `FOR UPDATE`; `maxUses < usedCount` is rejected with `400`.
-- Explicit enum casts, local-getter `formatCouponDateOnly`, `int4` bounds (`2147483647`), `ESCAPE '\\'` on both filters, and `, id DESC` tie-breaker.
-- **Unit 20 Fixes (v1.3.0)**: Added `ParseUUIDPipe` on `PATCH :id` and `DELETE :id`, extracted `ADMIN_MEMBERS_COUPONS_DEFAULT_CURRENCY` and `ADMIN_MEMBERS_COUPONS_EVENT_SCHEMA_VERSION` constants (bound `$6::int` in `insertCouponOutboxEvent`), and removed stray empty `@nestjs/common` import in `write.repository.ts`.
+- Explicit enum casts, `valid_until::text AS valid_until` preventing live PG IST `-1 day` shift, `ADMIN_MEMBERS_COUPONS_DEFAULT_TIMEZONE`-aware `todayIso` checks, `int4` bounds (`2147483647`), `ESCAPE '\\'` on both filters, and `, id DESC` tie-breaker.
+- **Unit 20 Fixes (2026-12-26)**: Cast `valid_until::text AS valid_until` in read/write repos, replaced UTC `toISOString().slice(0,10)` checks with `ADMIN_MEMBERS_COUPONS_DEFAULT_TIMEZONE` + `formatCouponDateOnly`, added PII-free `MEMBERS_COUPONS_DB_ERROR` logger, redacted snake_case `library_id`/`tenant_id`/`branch_id`/`branch_name` in RAG mapper, added `ADMIN.MEMBERS_COUPONS_KPIS_RETRIEVED` to EN/HI messages, synced 5 routes and locale counts in docs.
 
 ## 19. Rule Compliance Checklist Summary
 - Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.

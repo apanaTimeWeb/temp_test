@@ -1,15 +1,15 @@
 // RESPONSIBILITY: TENANT_DB entity for expense categories & monthly budgets.
 // FLOW: AdminAccountingExpensesExpenseEntity -> AdminAccountingExpensesCategoryEntity -> table admin_expense_categories
 
-import { Check, Column, Entity, Unique } from 'typeorm';
+import { Check, Column, Entity } from 'typeorm';
 
 import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
 
 /**
  * TENANT_DB schema for branch/tenant expense categories.
+ * Case-insensitive active uniqueness is enforced via partial index UQ_adm_exp_cat_library_name_ci (migration 1796600000133).
  */
 @Entity('admin_expense_categories')
-@Unique('UQ_adm_exp_cat_gym_name', ['libraryId', 'name'])
 @Check('CHK_adm_exp_cat_budget', 'budget_minor >= 0')
 export class AdminAccountingExpensesCategoryEntity extends BaseTenantEntity {
   @Column({ name: 'name', type: 'varchar', length: 80, comment: 'Expense category name (Rent, Electricity, Salary, etc.).' })

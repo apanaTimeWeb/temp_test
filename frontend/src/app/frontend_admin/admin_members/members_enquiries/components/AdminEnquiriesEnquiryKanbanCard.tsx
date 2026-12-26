@@ -13,7 +13,7 @@ export default function AdminEnquiriesEnquiryKanbanCard({ enq, colClass, onClick
     <button
       type="button"
       data-testid="admin_enquiries-AdminEnquiriesEnquiryKanbanCard-control-001"
-      className={`w-full text-left rounded-lg border border-border bg-card p-3 shadow-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${colClass}`}
+      className={`w-full text-start rounded-lg border border-border bg-card p-3 shadow-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${colClass}`}
       onClick={onClick}
     >
       <div className="flex min-w-0 flex-col items-start gap-1">

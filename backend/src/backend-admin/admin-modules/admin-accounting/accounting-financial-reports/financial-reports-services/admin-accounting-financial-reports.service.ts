@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { ADMIN_ACCOUNTING_FINANCIAL_REPORTS_MESSAGES } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-constants/admin-accounting-financial-reports.constants.js';
@@ -30,6 +30,7 @@ function isValidCalendarDate(value: string): boolean {
 
 @Injectable()
 export class AdminAccountingFinancialReportsService {
+  private readonly logger = new Logger(AdminAccountingFinancialReportsService.name);
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminAccountingFinancialReportsRepository,
@@ -85,6 +86,7 @@ export class AdminAccountingFinancialReportsService {
       if (code === '22P02' || code === '22003' || code === '22007' || code === '22008') {
         throw new AdminAccountingFinancialReportsValidationException('Invalid identifier or date parameter');
       }
+      this.logger.error(JSON.stringify({ event: 'admin_accounting_financial_reports_unexpected_error', errorName: err instanceof Error ? err.name : typeof err, pgCode: code ?? null }));
       throw new AdminAccountingFinancialReportsTransactionFailedException();
     }
   }

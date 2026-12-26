@@ -85,7 +85,7 @@ export function AdminFinanceAutoSuspendToolbar({
               disabled={isMutating}
               aria-pressed={enabled}
               onClick={onToggleEnabled}
-              className={`inline-flex min-h-11 items-center rounded-xl border px-3 py-1.5 text-xs font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer ${enabled ? 'border-success bg-success-bg text-success-text' : 'border-warning bg-warning-bg text-warning-text'}`}
+              className={`inline-flex min-h-11 items-center rounded-xl border px-3 py-1.5 text-xs font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer ${enabled ? 'border-success bg-success-bg text-success-text' : 'border-warning bg-warning-bg text-warning-text'}`}
             >
               {enabled ? t('POLICY_ACTIVE') : t('POLICY_PAUSED')}
             </button>
@@ -96,7 +96,7 @@ export function AdminFinanceAutoSuspendToolbar({
               disabled={isMutating}
               aria-pressed={releaseSeatOnSuspend}
               onClick={onToggleReleaseSeat}
-              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface-highlight px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface-highlight px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
             >
               {releaseSeatOnSuspend ? t('RELEASE_SEAT_ON') : t('RELEASE_SEAT_OFF')}
             </button>
@@ -107,17 +107,17 @@ export function AdminFinanceAutoSuspendToolbar({
               className="flex items-center gap-1.5 flex-wrap"
             >
               <label htmlFor="auto-suspend-grace-input" className="text-xs text-text-secondary">{t('GRACE_LABEL')}</label>
-              <input id="auto-suspend-grace-input" type="number" min={0} max={90} value={graceDraft} onChange={(e) => setGraceDraft(e.target.value)} className="w-16 min-h-11 rounded-xl border border-border bg-input px-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" aria-label={t('GRACE_DAYS_ARIA')} />
+              <input id="auto-suspend-grace-input" type="number" min={0} max={90} value={graceDraft} onChange={(e) => setGraceDraft(e.target.value)} className="w-16 min-h-11 rounded-xl border border-border bg-input px-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('GRACE_DAYS_ARIA')} />
               <label htmlFor="auto-suspend-absent-input" className="text-xs text-text-secondary">{t('ABSENT_LABEL')}</label>
-              <input id="auto-suspend-absent-input" type="number" min={1} max={90} value={absentDraft} onChange={(e) => setAbsentDraft(e.target.value)} className="w-16 min-h-11 rounded-xl border border-border bg-input px-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" aria-label={t('ABSENT_DAYS_ARIA')} />
-              <button type="submit" disabled={isMutating || !validThresholds} className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer">{t('SAVE_POLICY')}</button>
+              <input id="auto-suspend-absent-input" type="number" min={1} max={90} value={absentDraft} onChange={(e) => setAbsentDraft(e.target.value)} className="w-16 min-h-11 rounded-xl border border-border bg-input px-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('ABSENT_DAYS_ARIA')} />
+              <button type="submit" disabled={isMutating || !validThresholds} className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer">{t('SAVE_POLICY')}</button>
             </form>
           ) : null}
           <button
             type="button"
             disabled={isMutating}
             onClick={onToggleGraceDays}
-            className="inline-flex min-h-11 items-center rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-11 items-center rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
           >
             {t('TOGGLE_GRACE', { days: daysBeforeSuspend === 7 ? 3 : 7 })}
           </button>
@@ -125,7 +125,7 @@ export function AdminFinanceAutoSuspendToolbar({
             type="button"
             disabled={isMutating}
             onClick={onRunAutoSuspend}
-            className="inline-flex min-h-11 items-center rounded-xl bg-danger px-3 py-1.5 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-11 items-center rounded-xl bg-danger px-3 py-1.5 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
           >
             {t('RUN_AUTO_SUSPEND')}
           </button>
@@ -146,7 +146,7 @@ export function AdminFinanceAutoSuspendToolbar({
 
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative flex-1 min-w-56">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
+            <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
             <input
               maxLength={100}
               type="text"
@@ -154,14 +154,14 @@ export function AdminFinanceAutoSuspendToolbar({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={t('SEARCH_PLACEHOLDER')}
-              className="w-full min-h-11 pl-9 pr-10 py-2 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
+              className="w-full min-h-11 ps-9 pe-10 py-2 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring"
             />
             {searchQuery ? (
               <button
                 type="button"
                 aria-label={t('RESET_FILTERS')}
                 onClick={() => onSearchChange('')}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center absolute end-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer"
               >
                 <X size={13} aria-hidden="true" />
               </button>
@@ -172,7 +172,7 @@ export function AdminFinanceAutoSuspendToolbar({
             aria-label={t('COL_SEAT_SHIFT')}
             value={shiftFilter}
             onChange={(e) => onShiftFilterChange(e.target.value)}
-            className="min-h-11 px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"
+            className="min-h-11 px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer"
           >
             <option value="all">{t('ALL_SHIFTS')}</option>
             {shiftOptions.map((opt) => {
@@ -185,7 +185,7 @@ export function AdminFinanceAutoSuspendToolbar({
             aria-label={t('COL_DAYS_OVERDUE')}
             value={overdueFilter}
             onChange={(e) => onOverdueFilterChange(e.target.value)}
-            className="min-h-11 px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"
+            className="min-h-11 px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring cursor-pointer"
           >
             <option value="all">{t('ALL_OVERDUE')}</option>
             <option value="7">{t('OVERDUE_7_DAYS')}</option>
@@ -197,7 +197,7 @@ export function AdminFinanceAutoSuspendToolbar({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex min-h-11 items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-danger-text bg-danger-bg border border-danger cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-opacity hover:opacity-90"
+              className="inline-flex min-h-11 items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-danger-text bg-danger-bg border border-danger cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity hover:opacity-90"
             >
               <RotateCcw size={12} aria-hidden="true" />
               <span>{t('RESET_FILTERS')}</span>

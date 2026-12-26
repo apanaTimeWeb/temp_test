@@ -1,6 +1,6 @@
 # Admin finance-auto-suspend Frozen API & Event Contract
 
-Base path: `/api/v1/admin/finance/auto-suspend` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base path: `/api/v1/admin/finance/auto-suspend` • Guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:finance-auto-suspend')`) • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
 ## Public HTTP Endpoints
 
@@ -42,5 +42,5 @@ Base path: `/api/v1/admin/finance/auto-suspend` • Guards: `JwtAuthGuard, Roles
 
 ## Known Live Schema / Product Notes (`⚠️`)
 - Duplicate live unique indexes on `public.admin_auto_suspend_rules`: `"UQ_adm_auto_susp_gym_branch"` (non-partial) and `uq_adm_auto_susp_gym_branch` (partial `WHERE deleted_at IS NULL`). Applied migration `1796500000009` untouched per Rule 24; PG `23505` mapped cleanly to `409`.
-- `sendWhatsappWarning` is accepted by DTO/frontend contract but has no column in `public.admin_auto_suspend_rules` (not persisted yet; noted for owner schema decision).
-- Host `src/core/event-registry.constants.ts` registration & durable PG `idempotency_keys` tracked as host follow-ups.
+- `send_whatsapp_warning` (`boolean NOT NULL DEFAULT false`) and `admin_members.suspended_since` (`timestamptz`) are live via applied migration `1796600000125-AdminFinanceAutoSuspend-AddSuspendedSinceAndWarningFlag.ts`, and `AdminFinanceAutoSuspendRuleEntity` now maps `sendWhatsappWarning`.
+- Host `src/core/event-registry.constants.ts` already registers all 3 `FINANCE.AUTO_SUSPEND.{EXECUTED,MEMBER_RESTORED,RULE_UPDATED}` events at lines `230–232`; durable PG `idempotency_keys` interceptor is active.

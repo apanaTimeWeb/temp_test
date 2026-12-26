@@ -18,7 +18,7 @@ import { Clock, Download, Plus, Printer, Search, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-const SECONDARY_BTN_CLS = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-3 py-2 font-medium text-primary-text motion-safe:transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 justify-start cursor-pointer';
+const SECONDARY_BTN_CLS = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-3 py-2 font-medium text-primary-text motion-safe:transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 justify-start cursor-pointer';
 
 function toLocalCalendarIsoDate(date: Date = new Date()): string {
   const year = date.getFullYear();
@@ -132,7 +132,7 @@ export function AdminShiftsManagementPage() {
         <div className="flex flex-wrap items-center gap-2 admin-shared-action-row">
           <button
             type="button" data-testid="admin_shifts-page-control-add-shift"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 font-medium text-on-primary motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus shadow-card cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 font-medium text-on-primary motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card cursor-pointer"
             onClick={() => setIsAddModalOpen(true)}
           >
             <Plus size={18} strokeWidth={2} aria-hidden="true" /> {t('addShiftBtn')}
@@ -157,12 +157,12 @@ export function AdminShiftsManagementPage() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="relative flex-1 min-w-0 max-w-md">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+          <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
             maxLength={100} type="text" value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder={t('searchShiftsPlaceholder')}
-            className="min-h-11 w-full rounded-md border border-border bg-input pl-9 pr-3 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-md border border-border bg-input ps-9 pe-3 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
         <div className="flex flex-wrap items-center gap-1">

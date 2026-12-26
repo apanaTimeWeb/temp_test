@@ -89,8 +89,8 @@ export function AdminFinanceSecurityDepositsTable({
   const renderSortableHeader = (field: DepositSortField, label: string, align: 'left' | 'right' = 'left') => {
     const isActive = sortField === field;
     return (
-      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className={`py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary ${align === 'right' ? 'text-right' : 'text-left'}`}>
-        <button type="button" onClick={() => onToggleSort(field)} className={`group inline-flex min-h-11 items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 motion-safe:transition-colors cursor-pointer ${align === 'right' ? 'ml-auto' : ''}`}>
+      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className={`py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary ${align === 'right' ? 'text-end' : 'text-start'}`}>
+        <button type="button" onClick={() => onToggleSort(field)} className={`group inline-flex min-h-11 items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 motion-safe:transition-colors cursor-pointer ${align === 'right' ? 'ms-auto' : ''}`}>
           <span>{label}</span>
           {isActive ? (sortDirection === 'asc' ? <ArrowUp size={13} className="text-primary-text font-bold shrink-0" aria-hidden="true" /> : <ArrowDown size={13} className="text-primary-text font-bold shrink-0" aria-hidden="true" />) : <ArrowUpDown size={13} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" aria-hidden="true" />}
         </button>
@@ -140,18 +140,18 @@ export function AdminFinanceSecurityDepositsTable({
       </div>
 
       <div className="hidden md:block w-full overflow-x-auto rounded-xl border border-border">
-        <table className="w-full min-w-max text-left border-collapse">
+        <table className="w-full min-w-max text-start border-collapse">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface-highlight">
               {renderSortableHeader('studentName', labels.student, 'left')}
-              <th scope="col" className="text-left py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.seatBranch}</th>
+              <th scope="col" className="text-start py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.seatBranch}</th>
               {renderSortableHeader('depositAmount', labels.deposit, 'right')}
               {renderSortableHeader('status', labels.status, 'left')}
               {renderSortableHeader('collectedBy', labels.collectedBy, 'left')}
               {renderSortableHeader('collectedDate', labels.collectedDate, 'left')}
               {renderSortableHeader('deductionAmount', labels.deduction, 'right')}
               {renderSortableHeader('refundedDate', labels.refundedDate, 'left')}
-              <th scope="col" className="text-right py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.actions}</th>
+              <th scope="col" className="text-end py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.actions}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border bg-card text-xs">
@@ -164,7 +164,7 @@ export function AdminFinanceSecurityDepositsTable({
                   <tr key={d.id} className="motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra group">
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-primary-subtle text-primary-text border border-border-focus flex items-center justify-center shrink-0 font-bold text-xs">{d.studentName.charAt(0)}</div>
+                        <div className="w-8 h-8 rounded-full bg-primary-subtle text-primary-text border border-border-focus flex items-center justify-center shrink-0 font-bold text-xs">{d.studentName.trim().charAt(0) || '—'}</div>
                         <div>
                           <div className="font-bold text-text-primary flex items-center gap-2"><span>{d.studentName}</span><span className="font-mono text-xs font-semibold text-text-secondary">({d.smartId})</span></div>
                           {d.phone ? <div className="text-xs text-text-secondary mt-0.5">{maskPhone(d.phone)}</div> : null}
@@ -177,15 +177,15 @@ export function AdminFinanceSecurityDepositsTable({
                         <div className="text-xs text-text-secondary flex items-center gap-1"><Building size={11} aria-hidden="true" /><span>{displayValue(d.branch)}</span></div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-right"><span className="font-bold font-sans text-text-primary text-sm tabular-nums">{formatAdminFinanceSecurityDepositsCurrency(d.depositAmount, 0, d.currency ?? 'INR')}</span></td>
+                    <td className="py-3.5 px-4 text-end"><span className="font-bold font-sans text-text-primary text-sm tabular-nums">{formatAdminFinanceSecurityDepositsCurrency(d.depositAmount, 0, d.currency ?? 'INR')}</span></td>
                     <td className="py-3.5 px-4"><DepositStatusBadge status={d.status} tl={tl} /></td>
                     <td className="py-3.5 px-4"><span className="text-text-secondary">{d.collectedBy}</span></td>
                     <td className="py-3.5 px-4"><div className="flex items-center gap-1 text-text-secondary tabular-nums"><Calendar size={12} aria-hidden="true" /><span>{d.collectedDate}</span></div></td>
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-3.5 px-4 text-end">
                       {d.deductionAmount > 0 ? (
                         <div>
                           <span className="font-bold text-danger-text tabular-nums">- {formatAdminFinanceSecurityDepositsCurrency(d.deductionAmount, 0, d.currency ?? 'INR')}</span>
-                          {d.deductionReason && <div className="text-xs text-text-secondary truncate max-w-36 ml-auto" title={d.deductionReason}>{d.deductionReason}</div>}
+                          {d.deductionReason && <div className="text-xs text-text-secondary truncate max-w-36 ms-auto" title={d.deductionReason}>{d.deductionReason}</div>}
                         </div>
                       ) : <span className="text-text-secondary">—</span>}
                     </td>
@@ -196,7 +196,7 @@ export function AdminFinanceSecurityDepositsTable({
                         <div className="text-text-secondary tabular-nums">{tl('NET_PREFIX', 'Net:')} <strong className="text-text-primary font-bold">{formatAdminFinanceSecurityDepositsCurrency(netRefundable, 0, d.currency ?? 'INR')}</strong></div>
                       ) : <span className="text-text-secondary text-xs">{tl('RETAINED_LABEL', 'Retained')}</span>}
                     </td>
-                    <td className="py-3.5 px-4 text-right"><DepositRowActions deposit={d} onOpenRefund={onOpenRefund} onOpenDeduct={onOpenDeduct} tl={tl} /></td>
+                    <td className="py-3.5 px-4 text-end"><DepositRowActions deposit={d} onOpenRefund={onOpenRefund} onOpenDeduct={onOpenDeduct} tl={tl} /></td>
                   </tr>
                 );
               })

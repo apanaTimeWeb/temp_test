@@ -149,7 +149,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             <label htmlFor="admin-support-ticket-branch" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">
               {typeof t.has === 'function' && t.has('BRANCH_LABEL' as Parameters<typeof t.has>[0]) ? t('BRANCH_LABEL' as Parameters<typeof t>[0]) : 'Branch'}
             </label>
-            <select id="admin-support-ticket-branch" data-testid="admin_support-ticket-branch" value={pickedBranchId || branches[0]?.id || ''} onChange={(e) => setPickedBranchId(e.target.value)} className="w-full min-h-11 rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            <select id="admin-support-ticket-branch" data-testid="admin_support-ticket-branch" value={pickedBranchId || branches[0]?.id || ''} onChange={(e) => setPickedBranchId(e.target.value)} className="w-full min-h-11 rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
               {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </select>
           </div>
@@ -162,7 +162,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             <select
               id="admin-support-ticket-category"
               data-testid="admin_support-AdminSettingsSupportMain-control-007"
-              className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
+              className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
               aria-invalid={Boolean(errors.category)}
               aria-describedby={errors.category ? 'admin-support-ticket-category-error' : undefined}
               {...register('category')}
@@ -188,7 +188,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             <select
               id="admin-support-ticket-priority"
               data-testid="admin_support-AdminSettingsSupportMain-control-008"
-              className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
+              className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
               aria-invalid={Boolean(errors.priority)}
               aria-describedby={errors.priority ? 'admin-support-ticket-priority-error' : undefined}
               {...register('priority')}
@@ -215,7 +215,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
           <input
             id="admin-support-ticket-subject"
             type="text"
-            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
             placeholder={t('SUBJECT_PLACEHOLDER')}
             maxLength={160}
             {...register('subject')}
@@ -236,7 +236,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
           </label>
           <textarea
             id="admin-support-ticket-description"
-            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus min-h-28 resize-y"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring min-h-28 resize-y"
             placeholder={t('DESCRIPTION_PLACEHOLDER')}
             maxLength={4000}
             {...register('description')}

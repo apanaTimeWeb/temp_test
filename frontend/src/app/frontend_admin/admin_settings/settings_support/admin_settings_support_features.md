@@ -7,6 +7,10 @@
   - `POST /api/v1/admin/support` (`Idempotency-Key` required)
   - `GET /api/v1/admin/support/announcements`
   - `GET /api/v1/admin/support/:id`
+  - `POST /api/v1/admin/support/:id/reply` (`Idempotency-Key` required)
+  - `PATCH /api/v1/admin/support/:id/status` (`Idempotency-Key` required)
+  - `POST /api/v1/admin/support/:id/attachment` (`<= 5 MB` PNG/JPG/WEBP/PDF)
+  - `GET /api/v1/admin/support/:id/attachment`
 - Guards: `JwtAuthGuard`, `RolesGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`, tenant header `x-library-id`.
 
 ## Core Features
@@ -26,4 +30,8 @@
 - Added `toSupportApiError()` in `utils/resolveAdminSettingsSupportErrorMessage.ts` and routed all 4 `ApiResponseError` throws (`useAdminSettingsSupportData.ts`, `useAdminSettingsSupportAnnouncements.ts`) through it to preserve `errorCode`/`statusCode`/`requestId`.
 - Upgraded `createKeyRef` in `useAdminSettingsSupportData.ts` to `JSON.stringify` fingerprinted `{ sig, key }` ref.
 - Replaced `sm:min-w-[220px]` → `sm:min-w-56` in `components/AdminSettingsSupportTicketsPanel.tsx`.
-- Open `⚠️` notes: raw `sonner` import (`src/lib/toast.ts` missing), Devanagari in `locales/admin_settings_support_hi.json`, short FE feature doc (pending full 22-section expansion), file upload contract pending, and live runtime/CI blockers.
+- Open `⚠️` notes: Devanagari in `locales/admin_settings_support_hi.json`, short FE feature doc (pending full 22-section expansion), and live runtime/CI blockers.
+
+## Unit 31 Re-Audit & Repair (2026-12-26)
+- **BE (`BE_SRC=18`):** **P0/P1 outbox fix:** registered missing `'ADMIN.SETTINGS_SUPPORT.TICKET_REPLIED'` and `'ADMIN.SETTINGS_SUPPORT.TICKET_STATUS_UPDATED'` in `backend/src/core/event-registry.constants.ts`; upgraded `admin-settings-support-rag.mapper.ts` to recursive case-insensitive `PII_KEYS_LOWER` scrub (incl. `password_hash`, `created_by_user_id`, `created_by_name`, `attachment_storage_key`, `resolution_notes`); added PII-free NestJS `Logger` `SETTINGS_SUPPORT_DB_ERROR` in `mapPgError` (`<=300L`); synced BE contract doc (`8` routes, `3` events v1).
+- **FE (`FE_EXEC=20`):** Hardened `resolveAdminSettingsSupportErrorMessage.ts` (`RAW_BACKEND_CODE_PATTERN`, `typeorm`/`column "`/`relation "`/SQL DML, `validationErrors[0]` safe fallback); converted RTL utilities across `AttachmentInput`, `TicketDetailDialog`, `TicketsPanel`; standardized `ring-focus-ring` across all 7 UI/boundary files; updated `contracts/host-stubs.d.ts` (`@/app/frontend_admin/lib/adminBranchContext` + `@/lib/toast`); removed stale `sonner` & upload-pending notes.

@@ -58,6 +58,18 @@ export class AdminFinanceRefundsRefundEntity extends BaseBranchScopedEntity {
   @Column({ name: 'rejection_reason', type: 'varchar', length: 255, nullable: true, comment: 'Reason if rejected.' })
   declare rejectionReason: string | null;
 
+  @Column({ name: 'transaction_utr', type: 'varchar', length: 120, nullable: true, comment: 'Bank/UPI disbursement UTR reference.' })
+  declare transactionUtr: string | null;
+
+  @Column({ name: 'beneficiary_account', type: 'varchar', length: 160, nullable: true, comment: 'Masked/recorded beneficiary account or UPI handle.' })
+  declare beneficiaryAccount: string | null;
+
+  @Column({ name: 'receipt_number', type: 'varchar', length: 120, nullable: true, comment: 'Issued refund payout receipt number.' })
+  declare receiptNumber: string | null;
+
+  @Column({ name: 'notes', type: 'text', nullable: true, comment: 'Optional disbursement/clearance accounting remarks.' })
+  declare notes: string | null;
+
   @Column({ name: 'processed_date', type: 'date', nullable: true, comment: 'YYYY-MM-DD refund settlement date (Rule 71).' })
   declare processedDate: string | null;
 

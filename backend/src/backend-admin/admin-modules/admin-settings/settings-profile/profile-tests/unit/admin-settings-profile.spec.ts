@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG envelope, actor auth, SQL contracts, audit/outbox, and error mapping for admin-settings-profile (Rule 11, Gate 8-9).
 
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -43,17 +44,23 @@ describe('AdminSettingsProfile unit suite', () => {
   it('strips PII including licenseKey and preserves response envelope on ?format=rag', async () => {
     const ragList = mapAdminSettingsProfileListToRag([
       {
-        id: LIB_ID, libraryName: 'Takshila Central Library', contactEmail: 'owner@takshila.org',
+        id: LIB_ID, libraryId: LIB_ID, libraryName: 'Takshila Central Library', contactEmail: 'owner@takshila.org',
         contactPhone: '+919876543210', ipAddress: '192.0.2.10', licenseKey: 'LIC-SECRET-123',
         businessTimezone: 'Asia/Kolkata',
+        nested: { library_id: LIB_ID, contact_email: 'hidden@takshila.org', ok: true },
       },
     ]) as Array<{ title: string; metadata: Record<string, unknown> }>;
 
     assert.equal(ragList[0].title, 'Takshila Central Library');
+    assert.equal('libraryId' in ragList[0].metadata, false);
     assert.equal('contactEmail' in ragList[0].metadata, false);
     assert.equal('contactPhone' in ragList[0].metadata, false);
     assert.equal('ipAddress' in ragList[0].metadata, false);
     assert.equal('licenseKey' in ragList[0].metadata, false);
+    const nested = ragList[0].metadata.nested as Record<string, unknown>;
+    assert.equal('library_id' in nested, false);
+    assert.equal('contact_email' in nested, false);
+    assert.equal(nested.ok, true);
     assert.equal(ragList[0].metadata.businessTimezone, 'Asia/Kolkata');
 
     const ctrl = new AdminSettingsProfileQueryController({
@@ -329,5 +336,13 @@ describe('AdminSettingsProfile unit suite', () => {
     await readRepo.findLibraryFallback(masterMgr, LIB_ID);
     assert.ok(tenantSqls.every((s) => s.includes('admin_profile_settings')));
     assert.ok(masterSqls.every((s) => s.includes('public.libraries') && !s.includes('admin_profile_settings')));
+  });
+
+  it('keeps EN and HI error/message catalogs in 1:1 parity', () => {
+    for (const kind of ['errors', 'messages'] as const) {
+      const en = JSON.parse(readFileSync(`src/backend-admin/admin-modules/admin-settings/settings-profile/profile-locales/en/admin-settings-profile-${kind}.json`, 'utf8')) as Record<string, string>;
+      const hi = JSON.parse(readFileSync(`src/backend-admin/admin-modules/admin-settings/settings-profile/profile-locales/hi/admin-settings-profile-${kind}.json`, 'utf8')) as Record<string, string>;
+      assert.deepEqual(Object.keys(en).sort(), Object.keys(hi).sort());
+    }
   });
 });

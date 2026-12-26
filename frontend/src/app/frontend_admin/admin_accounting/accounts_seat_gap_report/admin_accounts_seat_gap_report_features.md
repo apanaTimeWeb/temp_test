@@ -23,3 +23,7 @@
    - `error.tsx` reports via `reportAdminError` with localized retry CTA.
    - `not-found.tsx` links back to `ADMIN_ACCOUNTS_SEAT_GAP_REPORT_ROUTES.ROOT`.
    - `useAdminAccountsSeatGapReportData` scopes TanStack Query keys by `role | libraryId | branchId | userId`, gates `placeholderData` via `prevScopeRef`, and sanitizes errors via `resolveAdminAccountsSeatGapReportErrorMessage`.
+
+## Unit 4 Audit Fixes (2026-12-26)
+- Localized `SUMMARY_ARIA` and `VACANT_SEATS` fallback in `AdminAccountsSeatGapReportSeatGapSummarySection.tsx` (removed hardcoded English `aria-label="Seat gap summary"`).
+- Fixed stale `contracts/host-stubs.d.ts` branch provider stub path to `@/app/frontend_admin/lib/adminBranchContext` and added `locale?: 'en' | 'hi'` to `DataGridProps` stub matching host 1:1.

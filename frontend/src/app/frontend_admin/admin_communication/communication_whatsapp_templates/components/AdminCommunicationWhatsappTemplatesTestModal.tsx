@@ -62,7 +62,7 @@ export function AdminCommunicationWhatsappTemplatesTestModal({
             type="button"
             data-testid="admin_communication-page-control-001"
             onClick={closeModal}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-1.5 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-1.5 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             aria-label={t('WHATSAPP_TEMPLATE_CLOSE_DIALOG')}
           >
             <X size={16} aria-hidden="true" />
@@ -81,7 +81,7 @@ export function AdminCommunicationWhatsappTemplatesTestModal({
           <input
             id="admin-communication-test-phone"
             data-testid="admin_communication-test-phone-input"
-            className="min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus font-mono"
+            className="min-h-11 w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono"
             type="tel"
             autoComplete="tel"
             maxLength={16}
@@ -105,7 +105,7 @@ export function AdminCommunicationWhatsappTemplatesTestModal({
             data-testid="admin_communication-page-control-002"
             type="button"
             onClick={closeModal}
-            className="min-h-11 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             {t('WHATSAPP_BUTTON_CANCEL')}
           </button>
@@ -113,7 +113,7 @@ export function AdminCommunicationWhatsappTemplatesTestModal({
             data-testid="admin_communication-page-control-003"
             type="button"
             onClick={handleSubmit}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success shadow-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-40"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success shadow-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40"
             disabled={!testPhone.trim()}
           >
             <Send size={13} aria-hidden="true" />

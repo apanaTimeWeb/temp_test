@@ -202,15 +202,15 @@ export default function AdminMembersEnquiriesDetailModal({
                   <p className="text-xs text-text-secondary mt-0.5">{tOr('DETAIL_NO_NOTES_HINT', 'Call remarks and progress updates will appear here once recorded.')}</p>
                 </div>
               ) : (
-                <div className="relative pl-5 space-y-3.5 before:absolute before:bottom-2 before:left-1.5 before:top-2 before:w-0.5 before:bg-border">
+                <div className="relative ps-5 space-y-3.5 before:absolute before:bottom-2 before:start-1.5 before:top-2 before:w-0.5 before:bg-border">
                   {followUps.map((fu: FollowUp) => (
                     <div key={fu.id} className="relative group">
-                      <div className="absolute -left-5 top-1.5 h-3 w-3 rounded-full border-2 border-card bg-primary shadow-card" />
+                      <div className="absolute -start-5 top-1.5 h-3 w-3 rounded-full border-2 border-card bg-primary shadow-card" />
                       <div className="rounded-lg border border-border bg-card p-3.5 motion-safe:transition-colors hover:border-border-focus">
                         <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-border pb-1.5">
                           <span className="text-xs font-semibold text-text-primary">
                             {formatAdminEnquiriesDate(fu.date, locale)}
-                            {fu.time && <span className="text-text-secondary font-normal ml-1.5">({fu.time})</span>}
+                            {fu.time && <span className="text-text-secondary font-normal ms-1.5">({fu.time})</span>}
                           </span>
                           <span className="text-xs font-medium text-primary-text bg-primary-subtle px-2 py-0.5 rounded border border-border-focus">
                             {tOr('TIMELINE_LOGGED_BY', `Logged by: ${fu.by}`, { by: fu.by })}

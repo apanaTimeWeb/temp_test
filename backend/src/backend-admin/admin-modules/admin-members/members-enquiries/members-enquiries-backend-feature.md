@@ -4,7 +4,7 @@ owner_role: "admin"
 domain: "admin-members"
 module_version: "1.3.0"
 api_contract_source: "members-enquiries-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "VERIFIED_MODULE_SCOPE"
 portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
@@ -13,8 +13,8 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 # Admin members-enquiries Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 7 HTTP route(s), 1 service file(s), 3 repository file(s), 2 entity file(s) under `admin-members/members-enquiries`.
-- **Non-Scope / Delegated**: JWT verification (`JwtAuthGuard`), role gating (`RolesGuard`), durable idempotency interceptor (`AdminCoreIdempotencyInterceptor`), and response envelope are `admin-core` / host concerns. Sibling sub-modules are never imported (Rule 0A.2).
+- **In-Scope**: 9 HTTP route(s) across 2 controllers (`Command`, `Query`), 1 service file + 1 helper, 3 repository file(s), 2 entity file(s) (`BE_SRC=17` non-test/non-migration/non-contract `.ts` files) under `admin-members/members-enquiries`.
+- **Non-Scope / Delegated**: JWT verification (`JwtAuthGuard`), role gating (`RolesGuard`), feature gating (`CoreFeatureEntitlementGuard` + `@RequireFeature('admin:members-enquiries')`), durable idempotency interceptor (`IdempotencyInterceptor`), and response envelope are `admin-core` / host concerns. Sibling sub-modules are never imported (Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
 | File | Role |
@@ -91,7 +91,8 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 14. Error & Exception Registry
 - Typed module exceptions emit `errorCode`, `messageKey`, and applicable `validationErrors`.
-- EN/HI Roman Hinglish locales: `1` error keys, `1` message keys (zero Devanagari, parity verified).
+- EN/HI locales (Devanagari HI): `6` error keys, `7` message keys.
+- `mapPgError` emits PII-free NestJS `Logger` line `MEMBERS_ENQUIRIES_DB_ERROR name=<errName> pgCode=<code|none>`.
 
 ## 15. Security, PII & Audit Logging Requirements
 - PII fields stripped in `?format=rag` mappers (Rule 117) while preserving the `ApiSuccess` envelope.
@@ -114,7 +115,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Fixed live PG **`42P08`** crash on `PATCH /:id/status` (`SET status = $3::varchar`, `CASE WHEN $3::varchar = 'LOST'`, `COALESCE($4::varchar, lost_reason)`).
 - Wrapped `updateStatus` and `addFollowUp` in `ds.transaction` with `FOR UPDATE OF e` locks.
 - Added `public.audit_logs` and Rule 50 `public.outbox_events` (`MEMBER.ENQUIRY.{CREATED,STATUS_UPDATED,FOLLOW_UP_ADDED}`).
-- **Unit 22 Fixes (v1.3.0)**: Added `ParseUUIDPipe` on all 3 `:id` routes (`PATCH :id/status`, `POST :id/follow-ups`, `GET :id`), extracted `ADMIN_MEMBERS_ENQUIRIES_DEFAULT_TIMEZONE` (`$11::text`) and `ADMIN_MEMBERS_ENQUIRIES_EVENT_SCHEMA_VERSION` (`$6::int`) constants, and redacted `'name'` from RAG `PII_KEYS` and `title`.
+- **Unit 22 Fixes (2026-12-26)**: Added PII-free NestJS `Logger` (`MEMBERS_ENQUIRIES_DB_ERROR`, `service.ts` `298/300L`); upgraded RAG mapper to recursive case-insensitive scrub adding `branchName`/`branch_name`/`tenantId`/`tenant_id`/`lost_reason`/`handled_by`/`byStaff`/`by_staff_name`; synced all 9 routes (incl. `PATCH /:id` & `DELETE /:id`), `CoreFeatureEntitlementGuard`, `event-registry:246-250`, and Devanagari HI `6/7` locale counts.
 
 ## 19. Rule Compliance Checklist Summary
 - Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.

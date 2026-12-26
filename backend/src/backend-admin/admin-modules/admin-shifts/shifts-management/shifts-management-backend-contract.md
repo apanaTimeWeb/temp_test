@@ -1,6 +1,6 @@
 # Admin shifts-management Frozen API & Event Contract
 
-Base path: `/api/v1/admin/shifts` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base path: `/api/v1/admin/shifts` • Guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` • Feature: `@RequireFeature('admin:shifts-management')` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
 ## Public HTTP Endpoints (4 routes)
 1. `GET /api/v1/admin/shifts` — `listShifts` (optional `x-library-id`, `branchId`, pagination, `?format=json|rag` envelope-preserving RAG, `m.status = 'ACTIVE'::public.admin_members_status_enum`, ordered `s.start_time ASC, s.name ASC, s.id ASC`).

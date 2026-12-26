@@ -19,7 +19,7 @@ const LOCKER_SELECT_COLS = `
   l.allotted_by_staff_id::text AS allotted_by_staff_id, l.allotted_by_manager,
   l.allotted_member_id::text AS allotted_member_id,
   m.name AS student_name, m.member_code AS smart_id, m.phone AS student_phone,
-  l.allotted_date, l.expiry_date, l.key_number, l.seat_number,
+  l.allotted_date::text AS allotted_date, l.expiry_date::text AS expiry_date, l.key_number, l.seat_number,
   l.lost_key_reported, l.lost_key_fine_minor::text AS lost_key_fine_minor`;
 
 const LOCKER_FROM_JOINS = `
@@ -112,7 +112,7 @@ export async function lockLockerForUpdate(
     `SELECT l.id::text AS id, l.library_id::text AS library_id, l.branch_id::text AS branch_id,
             l.locker_code, l.status::text AS status,
             l.allotted_by_staff_id::text AS allotted_by_staff_id, l.allotted_by_manager,
-            l.allotted_member_id::text AS allotted_member_id, l.allotted_date, l.expiry_date,
+            l.allotted_member_id::text AS allotted_member_id, l.allotted_date::text AS allotted_date, l.expiry_date::text AS expiry_date,
             l.key_number, l.seat_number, l.lost_key_reported,
             l.lost_key_fine_minor::text AS lost_key_fine_minor
        FROM public.admin_lockers l

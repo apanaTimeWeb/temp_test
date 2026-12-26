@@ -3,10 +3,10 @@ feature: "admin-dashboard-overview"
 owner_role: "admin"
 module_version: "1.2.0"
 api_contract_source: "dashboard-overview-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "UPDATED_AFTER_UNIT11_AUDIT"
-portability_score: "4/7_CORE_CONTRACT_SLOTS_VERIFIED_WITH_HOST_ENV_FOLLOWUPS"
+portability_score: "6/7_CORE_CONTRACT_SLOTS_VERIFIED_WITH_HOST_ENV_FOLLOWUPS"
 ---
 
 # Admin dashboard-overview Backend Feature Map
@@ -14,18 +14,18 @@ portability_score: "4/7_CORE_CONTRACT_SLOTS_VERIFIED_WITH_HOST_ENV_FOLLOWUPS"
 ## 1. Scope and Non-Scope
 - **In-Scope**: 2 read-only HTTP routes under `/api/v1/admin/dashboard/overview`: `GET /` and `GET /branch-summary`.
 - **In-Scope**: `AdminDashboardOverviewService`, facade `AdminDashboardOverviewRepository`, `read.repository.ts`, `sql.helpers.ts`, `mapper.ts`, `rag.mapper.ts`, `types.ts`.
-- **Authorized Same-DB Read-Only Tables**: `public.libraries`, `public.branches`, `public.admin_branch_settings`, `public.admin_members`, `public.admin_seats`, `public.admin_lockers`, `public.admin_payments`, `public.admin_expenses`, `public.admin_complaints`, `public.admin_enquiries`, `public.admin_notifications` (zero writes, zero DDL).
+- **Authorized Same-DB Read-Only Tables**: `public.libraries`, `public.branches`, `public.admin_branch_settings`, `public.admin_members`, `public.admin_seats`, `public.admin_lockers`, `public.admin_payments`, `public.admin_expenses`, `public.admin_complaints`, `public.admin_enquiries`, `public.admin_notifications`, `public.admin_notification_reads`, `public.admin_staff` (zero writes, zero DDL).
 - **Non-Scope / Delegated**: Authentication (`JwtAuthGuard`), role gating (`RolesGuard`), global response/error envelope; sibling `dashboard-reports` is never imported (Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
 - `dashboard-overview.module.ts`
-- `contracts/core-contracts.stub.ts` & `contracts/required-core-contracts.json` (4/7 host slots)
+- `contracts/core-contracts.stub.ts` & `contracts/required-core-contracts.json` (6/7 host slots)
 - `overview-constants/admin-dashboard-overview.constants.ts`
 - `overview-controllers/admin-dashboard-overview.controller.ts`
 - `overview-domain/admin-dashboard-overview.domain.ts`
 - `overview-dto/admin-dashboard-overview.dto.ts`
 - `overview-exceptions/admin-dashboard-overview.exceptions.ts`
-- `overview-locales/{en,hi}/admin-dashboard-overview-{errors,messages}.json` (English + Roman Hinglish)
+- `overview-locales/{en,hi}/admin-dashboard-overview-{errors,messages}.json` (English + Hindi Devanagari)
 - `overview-mappers/admin-dashboard-overview.mapper.ts`
 - `overview-mappers/admin-dashboard-overview-rag.mapper.ts`
 - `overview-repositories/admin-dashboard-overview-sql.helpers.ts`
@@ -75,7 +75,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_dashboar
 
 ## 11. Event Emitter & Consumer Registry
 - Declared constant: `DASHBOARD.OVERVIEW.VIEWED` (Rule 50). No outbox write on read-only GET.
-- Host registry sync (`src/core/event-registry.constants.ts`) tracked as host follow-up (`⚠️`).
+- Registered in host `src/core/event-registry.constants.ts:228`.
 
 ## 12. Background Jobs & Distributed Queue Tasks
 - Not applicable (no BullMQ queue or cron job).
@@ -93,7 +93,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_dashboar
 - Zero writes, zero mutations, zero request body logging.
 
 ## 16. Approved External & Infrastructure Dependencies
-- 4/7 host slots declared in `contracts/required-core-contracts.json`.
+- 6/7 host slots declared in `contracts/required-core-contracts.json` (`contracts/core-contracts.stub.ts` kept non-colliding `STRUCTURAL_SCAFFOLD_ONLY` inside host monolith `tsconfig`).
 - Sibling submodule imports: **0** (Rule 0A.2).
 
 ## 17. File Responsibility Map & Architecture Exceptions

@@ -10,13 +10,15 @@ export interface AdminAccountingDailySettlementRagDocument {
 }
 
 const PII_KEYS_LOWER = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordhash', 'password_hash', 'token', 'accesstoken', 'refreshtoken',
+  'email', 'phone', 'phone_number', 'mobile', 'mobile_number', 'password', 'passwordhash', 'password_hash', 'token', 'accesstoken', 'refreshtoken',
   'secret', 'otp', 'aadhaar', 'pan', 'bankaccountnumber', 'ifsccode', 'ifsc', 'upiid',
   'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
   'actorid', 'actor_id', 'userid', 'user_id', 'managerid', 'manager_id', 'staffid', 'staff_id',
   'submittedby', 'submitted_by', 'verifiedby', 'verified_by', 'approvedby', 'approved_by', 'closedby', 'closed_by',
-  'name', 'managername', 'manager_name', 'staffname', 'staff_name', 'actorname', 'actor_name',
-  'submittedbyname', 'verifiedbyname', 'notes', 'remarks', 'bankslipurl', 'bank_slip_url', 'slipurl', 'slip_url', 'receipturl', 'receipt_url',
+  'name', 'fullname', 'full_name', 'managername', 'manager_name', 'staffname', 'staff_name', 'actorname', 'actor_name',
+  'submittedbyname', 'verifiedbyname', 'notes', 'remarks', 'managernotes', 'manager_notes', 'adminnotes', 'admin_notes',
+  'bankslipurl', 'bank_slip_url', 'bankdepositslipurl', 'bank_deposit_slip_url', 'bankreferencenumber', 'bank_reference_number',
+  'slipurl', 'slip_url', 'receipturl', 'receipt_url',
 ]);
 
 function scrubRagValue(value: unknown, depth = 0): unknown {

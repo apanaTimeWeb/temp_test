@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -48,6 +48,8 @@ function toAuditSummary(p: AdminFinancePaymentDomain): Record<string, unknown> {
 
 @Injectable()
 export class AdminFinancePaymentsService {
+  private readonly logger = new Logger(AdminFinancePaymentsService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminFinancePaymentsRepository,
@@ -79,10 +81,12 @@ export class AdminFinancePaymentsService {
   private rethrowMappedError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = getPgErrorCode(err);
+    const errName = err instanceof Error ? err.name : 'UnknownError';
     if (code === '23505') throw new AdminFinancePaymentsConflictException('Duplicate payment receipt conflict');
     if (code === '22P02' || code === '22001' || code === '22003' || code === '22007' || code === '22008' || code === '23503') {
       throw new AdminFinancePaymentsValidationException('Invalid input value for payment operation');
     }
+    this.logger.error(`PAYMENTS_DB_ERROR name=${errName} pgCode=${code ?? 'none'}`);
     throw new AdminFinancePaymentsTransactionFailedException();
   }
 
@@ -158,11 +162,7 @@ export class AdminFinancePaymentsService {
       return await ds.transaction(async (manager) => {
         const memberOk = await this.repository.memberExists(manager, validLibraryId, dto.branchId.toLowerCase(), dto.memberId.toLowerCase());
         if (!memberOk) throw new AdminFinancePaymentsNotFoundException('Member not found for this branch');
-        const actorRows = (await manager.query(
-          `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), ''), 'Administrator') AS display_name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
-          [verifiedActor.actorId],
-        )) as Array<{ display_name?: string }>;
-        const receivedByName = String(actorRows[0]?.display_name ?? '').trim() || 'Administrator';
+        const receivedByName = await this.repository.findActorDisplayName(manager, verifiedActor.actorId);
         const created = await this.repository.createPayment(manager, {
           libraryId: validLibraryId,
           branchId: dto.branchId.toLowerCase(),
@@ -195,7 +195,7 @@ export class AdminFinancePaymentsService {
     const ds = this.assertDb();
     try {
       const items = await this.repository.listFinesAndWaivers(ds.manager, validLibraryId, validBranchId, limit);
-      return { success: true, message: 'FINES_WAIVERS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return { success: true, message: ADMIN_FINANCE_PAYMENTS_MESSAGES.FINES_WAIVERS_LISTED, data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.rethrowMappedError(err);
     }

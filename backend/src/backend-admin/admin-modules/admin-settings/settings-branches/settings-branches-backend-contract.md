@@ -1,6 +1,6 @@
 # Admin settings-branches Frozen API & Event Contract
 
-Base path: `/api/v1/admin/settings/branches` • Guards: `AdminJwtAuthGuard, AdminRolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base path: `/api/v1/admin/settings/branches` • Guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:settings-branches')`) • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
 ## Public HTTP Endpoints (2 routes)
 
@@ -8,7 +8,7 @@ Base path: `/api/v1/admin/settings/branches` • Guards: `AdminJwtAuthGuard, Adm
 - **Handler**: `AdminSettingsBranchesQueryController.listBranches` → `AdminSettingsBranchesService.listBranches()`
 - **Headers**: `Authorization: Bearer <jwt>` (Required), `x-library-id` (Optional)
 - **Query**: `branchId`, `format` (`json|rag`), `page`, `limit`
-- **Response**: `ApiSuccess<AdminSettingsBranchResponseDto[]>` with `meta` pagination (`ADMIN.SETTINGS_BRANCHES_LISTED`). `?format=rag` preserves envelope and strips PII (`email`, `phone`, `supportPhone`, `supportEmail`, `address`, `managerName`, `manager`, `wifiPassword`).
+- **Response**: `ApiSuccess<AdminSettingsBranchResponseDto[]>` with `meta` pagination (`ADMIN.SETTINGS_BRANCHES_LISTED`). `?format=rag` preserves envelope and strips PII recursively (`branchId`/`branch_id`, `libraryId`/`library_id`, `email`, `phone`, `supportPhone`, `supportEmail`, `address`, `managerName`, `manager`, `wifiPassword`).
 
 ### 2. `PUT /api/v1/admin/settings/branches/:branchId`
 - **Handler**: `AdminSettingsBranchesCommandController.upsertBranch` → `AdminSettingsBranchesService.upsertBranch()`
