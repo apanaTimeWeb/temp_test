@@ -351,6 +351,23 @@
     "lockerPolicySyncedHint": "लॉकर सेटिंग्स से सिंक।",
     "lockerValidityExpiryLabel": "वैधता समाप्ति तिथि",
     "lockerStudentNameLabel": "विद्यार्थी का पूरा नाम",
-    "lockerSmartIdLabel": "स्मार्ट कार्ड / विद्यार्थी ID"
+    "lockerSmartIdLabel": "स्मार्ट कार्ड / विद्यार्थी ID",
+    "lockerBadgeCustody": "लॉकर परिसंपत्ति सुरक्षा एवं आवंटन",
+    "lockerHeaderSubtitle": "लाइव लॉकर इन्वेंट्री, छात्र चाबी आवंटन और शाखा रखरखाव ऑडिट",
+    "lockerGridViewBtn": "ग्रिड दृश्य",
+    "lockerTableViewBtn": "तालिका दृश्य",
+    "lockerBulkGenerateTitle": "X से Y तक क्रमिक लॉकर थोक में बनाएँ",
+    "lockerBulkGenerateBtn": "लॉकर थोक में बनाएँ",
+    "lockerExportCsvBtn": "CSV निर्यात",
+    "lockerExportExcelBtn": "एक्सेल",
+    "lockerKpiTotalUnits": "कुल इकाइयाँ",
+    "lockerKpiReadyToAssign": "आवंटन हेतु तैयार",
+    "lockerKpiAssigned": "आवंटित",
+    "lockerKpiMaintenance": "रखरखाव",
+    "lockerSearchPlaceholder": "लॉकर नंबर (#05), छात्र नाम या फ़ोन से खोजें...",
+    "lockerFilterAll": "सभी लॉकर",
+    "lockerLegendLabel": "संकेत:",
+    "lockerGovernanceTitle": "मुख्यालय परिसंपत्ति शासन एवं डेस्क संचालन सीमा",
+    "lockerGovernanceDesc": "लॉकर शाखा-स्तरीय अभिरक्षा वाली भौतिक परिसंपत्तियाँ हैं। चाबी सौंपना, प्रवेश पर लॉकर आवंटन और जमानत राशि शाखा प्रबंधक द्वारा संचालित की जाती है। केंद्रीय एडमिन नेटवर्क इन्वेंट्री, उपयोग अनुपात और निर्धारित रखरखाव ऑडिट की निगरानी करता है।"
   }
 }

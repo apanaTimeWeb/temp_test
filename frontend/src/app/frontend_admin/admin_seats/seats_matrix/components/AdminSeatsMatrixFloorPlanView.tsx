@@ -3,14 +3,15 @@
 import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/admin_seats/seats_matrix/types/AdminSeatsMatrixTypes';
 import { DataGrid, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { Armchair, Building2, User, Wrench } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 const LEGEND_ITEMS = [
-  { dotCls: 'bg-success-text', label: 'Available Free' },
-  { dotCls: 'bg-danger-text', label: 'Occupied' },
-  { dotCls: 'bg-warning-text', label: 'Expiring ≤7d' },
-  { dotCls: 'bg-danger-text ring-2 ring-danger', label: 'Expired' },
-  { dotCls: 'bg-text-secondary border border-border', label: 'Maintenance' },
+  { dotCls: 'bg-success-text', key: 'legendAvailableFree', fallback: 'Available Free' },
+  { dotCls: 'bg-danger-text', key: 'statusOccupied', fallback: 'Occupied' },
+  { dotCls: 'bg-warning-text', key: 'legendExpiring7d', fallback: 'Expiring ≤7d' },
+  { dotCls: 'bg-danger-text ring-2 ring-danger', key: 'expired', fallback: 'Expired' },
+  { dotCls: 'bg-text-secondary border border-border', key: 'statusMaintenance', fallback: 'Maintenance' },
 ] as const;
 
 export function computeSeatShiftOccupancy(seat: AdminSeatMatrixSeatMatrixViewModel) {
@@ -43,6 +44,12 @@ export function AdminSeatsMatrixFloorPlanView({
   activeBranchFilter,
   onSelectSeat,
 }: AdminSeatsMatrixFloorPlanViewProps) {
+  const t = useTranslations('ADMIN_SEAT_MATRIX');
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0])
+      ? t(key as Parameters<typeof t>[0], values)
+      : fallback;
+
   const tableColumns = useMemo<readonly DataGridColumn<AdminSeatMatrixSeatMatrixViewModel>[]>(() => [
     {
       field: 'id',
@@ -144,20 +151,20 @@ export function AdminSeatsMatrixFloorPlanView({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 text-xs">
         <div className="flex flex-wrap items-center gap-5">
           <span className="font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
-            <Armchair size={14} className="text-primary-text" aria-hidden="true" /> Desk Status:
+            <Armchair size={14} className="text-primary-text" aria-hidden="true" /> {tOr('deskStatusLabel', 'Desk Status:')}
           </span>
           {LEGEND_ITEMS.map((item) => (
-            <div key={item.label} className="inline-flex items-center gap-2">
+            <div key={item.key} className="inline-flex items-center gap-2">
               <span className={`size-3 rounded-full shrink-0 ${item.dotCls}`} aria-hidden="true" />
-              <span className="font-medium text-text-primary">{item.label}</span>
+              <span className="font-medium text-text-primary">{tOr(item.key, item.fallback)}</span>
             </div>
           ))}
         </div>
 
         <div className="flex items-center gap-2 px-3 py-1 rounded-xl bg-surface-highlight border border-border text-xs">
-          <span className="font-semibold text-text-secondary">4 Shift LEDs:</span>
-          <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-success-bg text-success-text border border-success">M/A/E/N = Free</span>
-          <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-danger-bg text-danger-text border border-danger">M/A/E/N = Booked</span>
+          <span className="font-semibold text-text-secondary">{tOr('shiftLedsLabel', '4 Shift LEDs:')}</span>
+          <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-success-bg text-success-text border border-success">{tOr('shiftLedFree', 'M/A/E/N = Free')}</span>
+          <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-danger-bg text-danger-text border border-danger">{tOr('shiftLedBooked', 'M/A/E/N = Booked')}</span>
         </div>
       </div>
 
@@ -166,22 +173,24 @@ export function AdminSeatsMatrixFloorPlanView({
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary flex items-center gap-2">
               <Armchair size={17} className="text-primary-text" aria-hidden="true" />
-              {activeBranchFilter === 'All Branches' ? 'Library Network Floor Plan' : `${activeBranchFilter} Floor Plan`}
+              {activeBranchFilter === 'All Branches'
+                ? tOr('networkFloorPlanTitle', 'Library Network Floor Plan')
+                : tOr('branchFloorPlanTitle', `${activeBranchFilter} Floor Plan`, { branch: activeBranchFilter })}
             </h2>
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-success-text font-semibold">{visible.filter((s) => s.status === 'free').length} Free</span>
+              <span className="text-success-text font-semibold">{tOr('freeCountBadge', `${visible.filter((s) => s.status === 'free').length} Free`, { count: visible.filter((s) => s.status === 'free').length })}</span>
               <span className="text-text-secondary">•</span>
-              <span className="text-danger-text font-semibold">{visible.filter((s) => s.status === 'occupied' || s.status === 'expiring' || s.status === 'expired').length} Occupied</span>
+              <span className="text-danger-text font-semibold">{tOr('occupiedCountBadge', `${visible.filter((s) => s.status === 'occupied' || s.status === 'expiring' || s.status === 'expired').length} Occupied`, { count: visible.filter((s) => s.status === 'occupied' || s.status === 'expiring' || s.status === 'expired').length })}</span>
             </div>
           </div>
 
           {isPending ? (
-            <div className="py-16 text-center text-text-secondary" role="status">Loading library floor plan…</div>
+            <div className="py-16 text-center text-text-secondary" role="status">{t('loadingSeatMatrix')}</div>
           ) : visible.length === 0 ? (
             <div className="py-16 text-center space-y-2">
               <Armchair size={36} className="mx-auto text-text-secondary" aria-hidden="true" />
-              <p className="text-sm font-semibold text-text-primary">No desks found matching active filters</p>
-              <p className="text-xs text-text-secondary">Try adjusting your search query, shift, or branch selector.</p>
+              <p className="text-sm font-semibold text-text-primary">{tOr('emptyDesksTitle', 'No desks found matching active filters')}</p>
+              <p className="text-xs text-text-secondary">{tOr('emptyDesksHint', 'Try adjusting your search query, shift, or branch selector.')}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3">
@@ -235,11 +244,11 @@ export function AdminSeatsMatrixFloorPlanView({
                       ) : isMaint ? (
                         <div className="flex items-center gap-1 text-xs text-text-secondary font-normal">
                           <Wrench size={10} className="text-warning-text" aria-hidden="true" />
-                          <span>Out of Order</span>
+                          <span>{tOr('seatOutOfOrder', 'Out of Order')}</span>
                         </div>
                       ) : (
                         <div className="text-xs text-success-text font-bold flex items-center gap-1">
-                          <span>+ Allocate</span>
+                          <span>{tOr('seatAllocateAction', '+ Allocate')}</span>
                         </div>
                       )}
                       <div className="text-xs text-text-secondary truncate mt-0.5">{seat.branchName || '—'}</div>

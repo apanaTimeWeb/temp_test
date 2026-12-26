@@ -10,7 +10,8 @@ export interface ManagerCommunicationComplaintsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'studentPhone', 'student_phone',
+  'email', 'phone', 'mobile', 'studentPhone', 'student_phone', 'studentName', 'student_name', 'student', 'name',
+  'smartId', 'smart_id', 'memberCode', 'member_code',
   'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'libraryId', 'library_id',
 ]);
 
@@ -26,8 +27,7 @@ export function mapManagerCommunicationComplaintsToRag(item: unknown, index = 0)
   const id = typeof rec.id === 'string' ? rec.id : `manager-communication-complaints-${String(index)}`;
   const title =
     (typeof rec.subject === 'string' && rec.subject) ||
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.title === 'string' && rec.title) ||
+    (typeof rec.status === 'string' && rec.status) ||
     id;
   const statusPart = typeof rec.status === 'string' ? ` (${rec.status})` : '';
   return {

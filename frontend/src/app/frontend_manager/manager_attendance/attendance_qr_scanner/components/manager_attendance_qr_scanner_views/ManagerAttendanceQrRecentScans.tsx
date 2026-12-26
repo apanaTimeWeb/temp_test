@@ -20,7 +20,7 @@ export function ManagerAttendanceQrRecentScans({ recentScans }: ManagerAttendanc
           <Clock size={16} className="text-primary" aria-hidden="true" />
           <span>{tUi('recent_scans_title')}</span>
         </h2>
-        <span className="text-xs font-mono text-text-secondary">
+        <span className="text-xs font-mono text-text-secondary whitespace-nowrap shrink-0">
           {tUi('recent_scans_count', { count: recentScans.length })}
         </span>
       </div>

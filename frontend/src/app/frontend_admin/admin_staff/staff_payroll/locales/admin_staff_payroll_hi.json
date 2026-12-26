@@ -125,5 +125,6 @@
   "TOAST_STATUS_ERROR": "पेरोल स्थिति अपडेट करने में विफल।",
   "BULK_DISBURSE_CONFIRM_DESC": "क्या आप {count} लंबित वेतन भुगतान जारी करने की पुष्टि करते हैं? इससे अपरिवर्तनीय लेज़र प्रविष्टियाँ दर्ज होंगी।",
   "FIELD_NOTES": "नोट्स (वैकल्पिक)",
-  "FIELD_NOTES_PLACEHOLDER": "वैकल्पिक भुगतान या ऑडिट नोट..."
+  "FIELD_NOTES_PLACEHOLDER": "वैकल्पिक भुगतान या ऑडिट नोट...",
+  "BTN_CREATE_PAYROLL": "पेरोल बनाएँ"
 }

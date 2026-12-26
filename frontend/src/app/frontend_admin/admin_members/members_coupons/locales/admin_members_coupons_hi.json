@@ -108,6 +108,10 @@
     "PREVIEW_EXPIRES": "समाप्ति",
     "PREVIEW_NO_DATE": "तिथि नहीं",
     "PREVIEW_ALL_BRANCHES": "सभी शाखाएँ",
-    "KPI_DISABLED_EXHAUSTED_COUNT": "{disabled} निष्क्रिय · {exhausted} समाप्त उपयोग"
+    "KPI_DISABLED_EXHAUSTED_COUNT": "{disabled} निष्क्रिय · {exhausted} समाप्त उपयोग",
+    "KPI_SUB_ACTIVE_CATALOG": "सक्रिय सूची",
+    "KPI_SUB_REDEEMABLE": "उपयोग योग्य",
+    "KPI_SUB_ARCHIVED": "संग्रहीत",
+    "KPI_SUB_TOTAL_REDEMPTIONS": "कुल उपयोग"
   }
 }

@@ -8,6 +8,7 @@ import {
   markAllAdminNavigationNotificationsRead,
 } from '@/app/frontend_admin/admin_navigation/navigation_shell/api/admin_navigation_shell.api';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { AdminShellLanguageToggle } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellLanguageToggle';
 import { AdminShellLogoutModal } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellLogoutModal';
 import {
   AdminShellNotificationsMenu,
@@ -204,10 +205,7 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
     };
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
+    return () => { document.removeEventListener('mousedown', handleClickOutside); document.removeEventListener('keydown', handleKeyDown); };
   }, []);
 
   return (
@@ -233,7 +231,8 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
         </div>
       </div>
 
-      <div className="admin-header-right flex items-center gap-2.5 sm:gap-3">
+      <div className="admin-header-right flex items-center gap-2 sm:gap-3">
+        <AdminShellLanguageToggle className="hidden sm:inline-flex" />
         <AdminShellThemeToggle />
         <AdminShellNotificationsMenu
           menuRef={notificationsMenuRef}

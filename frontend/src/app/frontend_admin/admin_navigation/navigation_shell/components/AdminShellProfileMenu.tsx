@@ -3,6 +3,7 @@
 // RESPONSIBILITY: AdminShellProfileMenu component owned by application_infrastructure_components.
 
 import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
+import { AdminShellLanguageToggle } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellLanguageToggle';
 import { ChevronDown, LogOut, User } from 'lucide-react';
 import Link from 'next/link';
 import type { RefObject } from 'react';
@@ -103,6 +104,7 @@ export function AdminShellProfileMenu({
                 {onlineLabel}
               </span>
             </div>
+            <AdminShellLanguageToggle variant="menu" />
           </div>
 
           <div className="admin-profile-dropdown-divider" />

@@ -7,6 +7,10 @@ import { useTranslations } from 'next-intl';
 
 export default function AdminLockersLockerMatrixStats(stats: AdminLockersLockerMatrixStatsProps) {
   const t = useTranslations('ADMIN_LOCKERS');
+  const tOr = (key: string, fallback: string) =>
+    typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0])
+      ? t(key as Parameters<typeof t>[0])
+      : fallback;
   const cards = [
     {
       label: t('totalCapacity'),
@@ -15,7 +19,7 @@ export default function AdminLockersLockerMatrixStats(stats: AdminLockersLockerM
       iconBox: 'bg-info-bg border-info text-info-text',
       strokeColor: 'var(--chart-info)',
       badgeBg: 'border-info bg-info-bg text-info-text',
-      trend: 'Total Units',
+      trend: tOr('lockerKpiTotalUnits', 'Total Units'),
     },
     {
       label: t('available'),
@@ -24,7 +28,7 @@ export default function AdminLockersLockerMatrixStats(stats: AdminLockersLockerM
       iconBox: 'bg-success-bg border-success text-success-text',
       strokeColor: 'var(--chart-success)',
       badgeBg: 'border-success bg-success-bg text-success-text',
-      trend: 'Ready to Assign',
+      trend: tOr('lockerKpiReadyToAssign', 'Ready to Assign'),
     },
     {
       label: t('statusOccupied'),
@@ -33,7 +37,7 @@ export default function AdminLockersLockerMatrixStats(stats: AdminLockersLockerM
       iconBox: 'bg-primary-subtle border-border-focus text-primary-text',
       strokeColor: 'var(--chart-primary)',
       badgeBg: 'border-border-focus bg-primary-subtle text-primary-text',
-      trend: 'Assigned',
+      trend: tOr('lockerKpiAssigned', 'Assigned'),
     },
     {
       label: t('serviceRequired'),
@@ -42,7 +46,7 @@ export default function AdminLockersLockerMatrixStats(stats: AdminLockersLockerM
       iconBox: 'bg-danger-bg border-danger text-danger-text',
       strokeColor: 'var(--chart-danger)',
       badgeBg: 'border-danger bg-danger-bg text-danger-text',
-      trend: 'Maintenance',
+      trend: tOr('lockerKpiMaintenance', 'Maintenance'),
     },
   ];
 

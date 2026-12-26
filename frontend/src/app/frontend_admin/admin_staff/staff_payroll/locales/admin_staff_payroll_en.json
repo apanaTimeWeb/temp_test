@@ -125,5 +125,6 @@
   "TOAST_STATUS_ERROR": "Failed to update payroll status.",
   "BULK_DISBURSE_CONFIRM_DESC": "Confirm disbursing {count} pending salary payout(s)? This posts immutable ledger entries.",
   "FIELD_NOTES": "Notes (Optional)",
-  "FIELD_NOTES_PLACEHOLDER": "Optional payment or audit note..."
+  "FIELD_NOTES_PLACEHOLDER": "Optional payment or audit note...",
+  "BTN_CREATE_PAYROLL": "Create Payroll"
 }

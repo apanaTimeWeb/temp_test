@@ -106,7 +106,7 @@
         "notifications_mark_all_read": "सभी पढ़ा हुआ चिह्नित करें",
         "notifications_empty": "अभी कोई सूचना नहीं है",
         "notifications_view_all": "सूचना केंद्र में सभी देखें",
-        "notifications_unread_count": "{count} अपठित सूचनाएँ",
+        "notifications_unread_count": "{count, plural, one {# अपठित सूचना} other {# अपठित सूचनाएँ}}",
         "notifications_marked_all_read": "सभी सूचनाएँ पढ़ी हुई चिह्नित की गईं",
         "feature_upgrade_badge": "अपग्रेड",
         "feature_locked_title": "यह फ़ीचर आपके प्लान में लॉक है",

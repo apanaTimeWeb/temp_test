@@ -31,6 +31,10 @@ const LEGEND_ITEMS: Array<{ label: string; dot: string }> = [
 
 export function AdminLockersLockerMatrixPage() {
   const t = useTranslations('ADMIN_LOCKERS');
+  const tOr = (key: string, fallback: string) =>
+    typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0])
+      ? t(key as Parameters<typeof t>[0])
+      : fallback;
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -185,7 +189,7 @@ export function AdminLockersLockerMatrixPage() {
             <input
               maxLength={100}
               type="text"
-              placeholder="Search by locker number (#05), student name, phone..."
+              placeholder={tOr('lockerSearchPlaceholder', 'Search by locker number (#05), student name, phone...')}
               value={searchQuery}
               onChange={(e) => {
                 const nextQ = e.target.value;
@@ -199,7 +203,7 @@ export function AdminLockersLockerMatrixPage() {
           <div className="flex flex-wrap items-center gap-2">
             {(['all', 'free', 'occupied', 'maintenance'] as const).map((filter) => (
               <button key={filter} type="button" aria-pressed={statusFilter === filter} onClick={() => { setStatusFilter(filter); syncUrlParams({ status: filter }); }} className={`min-h-11 rounded-lg px-3 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer ${statusFilter === filter ? 'bg-primary text-on-primary shadow-card' : 'border border-border bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}>
-                {filter === 'all' ? 'All Lockers' : filter === 'free' ? 'Available Free' : filter === 'occupied' ? 'Occupied' : 'Maintenance'}
+                {filter === 'all' ? tOr('lockerFilterAll', 'All Lockers') : filter === 'free' ? tOr('lockerStatusAvailableFree', 'Available Free') : filter === 'occupied' ? t('statusOccupied') : t('statusMaintenance')}
               </button>
             ))}
           </div>
@@ -207,7 +211,7 @@ export function AdminLockersLockerMatrixPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-surface-highlight p-3 text-xs text-text-secondary">
-        <span className="font-semibold uppercase tracking-wider text-text-secondary text-xs">Legend:</span>
+        <span className="font-semibold uppercase tracking-wider text-text-secondary text-xs">{tOr('lockerLegendLabel', 'Legend:')}</span>
         {LEGEND_ITEMS.map((item) => (
           <div key={item.label} className="inline-flex items-center gap-2">
             <span className={`h-2.5 w-2.5 rounded-full ${item.dot}`} aria-hidden="true" />
@@ -245,10 +249,10 @@ export function AdminLockersLockerMatrixPage() {
       <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
           <ShieldAlert size={16} className="text-primary-text" aria-hidden="true" />
-          <span>HQ Asset Governance &amp; Desk Operations Boundary</span>
+          <span>{tOr('lockerGovernanceTitle', 'HQ Asset Governance & Desk Operations Boundary')}</span>
         </div>
         <p className="mt-1 text-xs text-text-secondary">
-          Lockers are physical branch assets governed by branch-level custody. Physical key handovers, locker allotment at admission, and key deposits are managed on-site by Branch Managers. Central Admin oversees network-wide inventory, branch utilization ratios, and scheduled maintenance audits.
+          {tOr('lockerGovernanceDesc', 'Lockers are physical branch assets governed by branch-level custody. Physical key handovers, locker allotment at admission, and key deposits are managed on-site by Branch Managers. Central Admin oversees network-wide inventory, branch utilization ratios, and scheduled maintenance audits.')}
         </p>
       </div>
 

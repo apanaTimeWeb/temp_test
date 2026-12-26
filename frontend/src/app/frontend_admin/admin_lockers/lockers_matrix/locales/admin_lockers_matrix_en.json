@@ -351,6 +351,23 @@
     "lockerPolicySyncedHint": "Synced from Locker Settings.",
     "lockerValidityExpiryLabel": "Validity Expiry Date",
     "lockerStudentNameLabel": "Student Full Name",
-    "lockerSmartIdLabel": "Smart Card / Student ID"
+    "lockerSmartIdLabel": "Smart Card / Student ID",
+    "lockerBadgeCustody": "Locker Asset Custody & Allocation",
+    "lockerHeaderSubtitle": "Real-time visual locker inventory, student key allotment, and branch maintenance audit",
+    "lockerGridViewBtn": "Grid View",
+    "lockerTableViewBtn": "Table View",
+    "lockerBulkGenerateTitle": "Generate consecutive lockers from X to Y",
+    "lockerBulkGenerateBtn": "Bulk Generate Lockers",
+    "lockerExportCsvBtn": "Export CSV",
+    "lockerExportExcelBtn": "Excel",
+    "lockerKpiTotalUnits": "Total Units",
+    "lockerKpiReadyToAssign": "Ready to Assign",
+    "lockerKpiAssigned": "Assigned",
+    "lockerKpiMaintenance": "Maintenance",
+    "lockerSearchPlaceholder": "Search by locker number (#05), student name, phone...",
+    "lockerFilterAll": "All Lockers",
+    "lockerLegendLabel": "Legend:",
+    "lockerGovernanceTitle": "HQ Asset Governance & Desk Operations Boundary",
+    "lockerGovernanceDesc": "Lockers are physical branch assets governed by branch-level custody. Physical key handovers, locker allotment at admission, and key deposits are managed on-site by Branch Managers. Central Admin oversees network-wide inventory, branch utilization ratios, and scheduled maintenance audits."
   }
 }

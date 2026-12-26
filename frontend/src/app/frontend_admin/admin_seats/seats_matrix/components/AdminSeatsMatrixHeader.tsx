@@ -1,6 +1,7 @@
 'use client';
 
 import { Download, FileSpreadsheet, Layers, LayoutGrid, List, Printer, Armchair } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface AdminSeatsMatrixHeaderProps {
   activeBranchFilter: string;
@@ -21,16 +22,24 @@ export function AdminSeatsMatrixHeader({
   onExportExcel,
   onPrintRoster,
 }: AdminSeatsMatrixHeaderProps) {
+  const t = useTranslations('ADMIN_SEAT_MATRIX');
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0])
+      ? t(key as Parameters<typeof t>[0], values)
+      : fallback;
+
   return (
     <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 md:p-6 shadow-card">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary flex items-center gap-2.5">
             <Armchair size={24} className="text-primary-text" aria-hidden="true" />
-            {activeBranchFilter === 'All Branches' ? 'Smart Library Network · Seat Matrix' : `${activeBranchFilter} · Floor Plan & Seat Matrix`}
+            {activeBranchFilter === 'All Branches'
+              ? tOr('headerTitleAll', 'Smart Library Network · Seat Matrix')
+              : tOr('headerTitleBranch', `${activeBranchFilter} · Floor Plan & Seat Matrix`, { branch: activeBranchFilter })}
           </h1>
           <p className="text-xs sm:text-sm text-text-secondary">
-            Visual desk layout, 4-shift real-time occupancy (Morning, Afternoon, Evening, Night), and student allocations
+            {tOr('headerSubtitle', 'Visual desk layout, 4-shift real-time occupancy (Morning, Afternoon, Evening, Night), and student allocations')}
           </p>
         </div>
 
@@ -46,7 +55,7 @@ export function AdminSeatsMatrixHeader({
               }`}
             >
               <LayoutGrid size={14} aria-hidden="true" />
-              <span>Floor Plan</span>
+              <span>{tOr('viewFloorPlan', 'Floor Plan')}</span>
             </button>
             <button
               type="button"
@@ -58,7 +67,7 @@ export function AdminSeatsMatrixHeader({
               }`}
             >
               <List size={14} aria-hidden="true" />
-              <span>Table View</span>
+              <span>{tOr('viewTable', 'Table View')}</span>
             </button>
           </div>
 
@@ -67,38 +76,38 @@ export function AdminSeatsMatrixHeader({
             data-testid="admin_seat_matrix-bulk-generate-btn"
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
             onClick={onOpenBulkGenerate}
-            title="Bulk Generate consecutive desks for new hall/branch"
+            title={tOr('bulkGenerateTitle', 'Bulk Generate consecutive desks for new hall/branch')}
           >
             <Layers size={14} aria-hidden="true" />
-            <span>Bulk Generate Seats</span>
+            <span>{tOr('bulkGenerateBtn', 'Bulk Generate Seats')}</span>
           </button>
 
           <button
             type="button"
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3.5 py-2 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
             onClick={onExportCsv}
-            title="Export Seat Matrix to CSV"
+            title={tOr('exportCsvTitle', 'Export Seat Matrix to CSV')}
           >
             <Download size={14} strokeWidth={2} aria-hidden="true" />
-            <span>Export CSV</span>
+            <span>{tOr('exportCsvBtn', 'Export CSV')}</span>
           </button>
           <button
             type="button"
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
             onClick={onExportExcel}
-            title="Export Formatted Seat Matrix to Excel (.xls)"
+            title={tOr('exportExcelTitle', 'Export Formatted Seat Matrix to Excel (.xls)')}
           >
             <FileSpreadsheet size={14} strokeWidth={2} aria-hidden="true" />
-            <span>Excel</span>
+            <span>{tOr('exportExcelBtn', 'Excel')}</span>
           </button>
           <button
             type="button"
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-2 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card"
             onClick={onPrintRoster}
-            title="Print Floor Plan & Seat Matrix Roster"
+            title={tOr('printRosterTitle', 'Print Floor Plan & Seat Matrix Roster')}
           >
             <Printer size={14} strokeWidth={2} aria-hidden="true" />
-            <span>Print</span>
+            <span>{t('print')}</span>
           </button>
         </div>
       </div>

@@ -74,12 +74,13 @@ export class ManagerMembersReferralBonusQueryController {
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List branch members eligible for referral credits' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Eligible branch members envelope' })
-  listMemberOptions(
+  async listMemberOptions(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerReferralBonusListQueryDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ApiSuccess<ManagerReferralMemberOption[]>> {
-    return this.service.listMemberOptions(libraryId, query.branchId, extractVerifiedActor(req));
+  ): Promise<ApiSuccess<ManagerReferralMemberOption[]> | unknown> {
+    const result = await this.service.listMemberOptions(libraryId, query.branchId, extractVerifiedActor(req));
+    return query.format === 'rag' ? mapManagerMembersReferralBonusListToRag(result) : result;
   }
 
   @Get('export-csv')

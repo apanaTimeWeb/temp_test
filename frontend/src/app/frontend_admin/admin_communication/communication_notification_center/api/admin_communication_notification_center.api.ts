@@ -97,26 +97,33 @@ export async function fetchAdminNotificationsWithMeta(params?: {
   const totalAlerts = toNonNegInt(rawMeta?.totalAlerts);
   const highPriorityCount = toNonNegInt(rawMeta?.highPriorityCount);
   const total = toNonNegInt(rawMeta?.total);
+  const normalizeNotificationCategory = (raw: unknown): AdminCommunicationNotification['category'] => {
+    const catRaw = String(raw ?? '').trim();
+    const catUpper = catRaw.toUpperCase();
+    if (catRaw === 'Finance' || catRaw === 'CRM' || catRaw === 'Operations' || catRaw === 'Attendance' || catRaw === 'General' || catRaw === 'Platform Notice') {
+      return catRaw;
+    }
+    if (catUpper === 'FINANCE') return 'Finance';
+    if (catUpper === 'CRM') return 'CRM';
+    if (catUpper === 'OPERATIONS') return 'Operations';
+    if (catUpper === 'ATTENDANCE') return 'Attendance';
+    if (catUpper === 'PLATFORM NOTICE' || catUpper === 'PLATFORM') return 'Platform Notice';
+    return 'General';
+  };
   let byCategory: Record<string, number> | null = null;
   if (rawMeta?.byCategory && typeof rawMeta.byCategory === 'object' && !Array.isArray(rawMeta.byCategory)) {
     const out: Record<string, number> = {};
     for (const [k, v] of Object.entries(rawMeta.byCategory as Record<string, unknown>)) {
-      const n = toNonNegInt(v); if (n !== null) out[k.trim().toLowerCase()] = n;
+      const n = toNonNegInt(v);
+      if (n !== null) {
+        const canonicalKey = normalizeNotificationCategory(k).toLowerCase();
+        out[canonicalKey] = (out[canonicalKey] ?? 0) + n;
+      }
     }
     byCategory = out;
   }
   const items: AdminCommunicationNotification[] = rows.map((r) => {
-    const catRaw = String(r.category ?? '').trim();
-    const catUpper = catRaw.toUpperCase();
-    const category: AdminCommunicationNotification['category'] =
-      catRaw === 'Finance' || catRaw === 'CRM' || catRaw === 'Operations' || catRaw === 'Attendance' || catRaw === 'General' || catRaw === 'Platform Notice'
-        ? catRaw
-        : catUpper === 'FINANCE' ? 'Finance'
-          : catUpper === 'CRM' ? 'CRM'
-            : catUpper === 'OPERATIONS' ? 'Operations'
-              : catUpper === 'ATTENDANCE' ? 'Attendance'
-                : catUpper === 'PLATFORM NOTICE' || catUpper === 'PLATFORM' ? 'Platform Notice'
-                  : 'General';
+    const category = normalizeNotificationCategory(r.category);
     const prio = String(r.priority ?? 'MEDIUM').toUpperCase();
     const priority: AdminCommunicationNotification['priority'] = prio === 'URGENT' ? 'Urgent' : prio === 'HIGH' ? 'High' : prio === 'LOW' ? 'Low' : 'Medium';
     const rawLink = typeof r.actionLink === 'string' ? r.actionLink.trim() : '';

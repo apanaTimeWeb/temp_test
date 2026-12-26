@@ -9,10 +9,9 @@ import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { getAdminMembersPlansCurrencySymbol } from '@/app/frontend_admin/admin_members/members_plans/utils/formatAdminMembersPlansInr';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, Building2, CheckCircle, Clock, Layers, X } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -53,7 +52,6 @@ const QUICK_FACILITIES = [
 export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose, onValidated }: AdminPlansFormDialogProps) {
   const t = useTranslations('ADMIN_PLANS');
   const tOr = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
-  const currencySymbol = getAdminMembersPlansCurrencySymbol(useLocale());
   const router = useRouter();
   const { branches, selectedBranch, isAllBranches } = useAdminBranch();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -198,7 +196,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="admin-plan-price" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{t('PRICE')} ({currencySymbol} Base/Month) <span className="text-danger-text">*</span></label>
+              <label htmlFor="admin-plan-price" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{t('PRICE')} <span className="text-danger-text">*</span></label>
               <input id="admin-plan-price" required min="0" className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono" type="number" aria-invalid={Boolean(errors.price)} {...register('price')} placeholder={t('PRICE_PLACEHOLDER')} />
               {errors.price && <p className="mt-1 text-xs text-danger-text" role="alert">{getValidationMessage(errors.price.message)}</p>}
             </div>
@@ -225,7 +223,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
           </div>
 
           <div>
-            <label htmlFor="admin-plan-duration" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{t('DURATION')} Label <span className="text-danger-text">*</span></label>
+            <label htmlFor="admin-plan-duration" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{t('DURATION')} <span className="text-danger-text">*</span></label>
             <input maxLength={40} id="admin-plan-duration" required className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-invalid={Boolean(errors.duration)} {...register('duration')} placeholder={t('DURATION_PLACEHOLDER')} />
             {errors.duration && <p className="mt-1 text-xs text-danger-text" role="alert">{getValidationMessage(errors.duration.message)}</p>}
           </div>
@@ -234,7 +232,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label htmlFor="admin-plan-features" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('FEATURES_HELP')} (One per line)</label>
+              <label htmlFor="admin-plan-features" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('FEATURES_HELP')}</label>
               <span className="text-xs text-text-secondary">{tOr('CLICK_CHIPS_HINT', 'Click chips below to add')}</span>
             </div>
             <div className="flex flex-wrap gap-1.5 mb-2.5">

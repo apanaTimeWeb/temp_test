@@ -160,12 +160,12 @@ export default function ManagerAttendanceQrScannerPage({
 
           <section className="bg-card border border-border rounded-2xl p-6 shadow-card flex flex-col justify-between">
             <div className="space-y-4">
-              <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                 <div className="flex items-center gap-2 min-w-0">
                   <UserCheck size={20} className="text-primary shrink-0" aria-hidden="true" />
-                  <h2 className="text-base font-bold text-primary truncate">{tUi('desk_console_title')}</h2>
+                  <h2 className="text-base font-bold text-primary break-words">{tUi('desk_console_title')}</h2>
                 </div>
-                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-success-bg text-success-text border border-success shrink-0">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-success-bg text-success-text border border-success whitespace-nowrap shrink-0">
                   {tUi('live_reception_badge')}
                 </span>
               </div>

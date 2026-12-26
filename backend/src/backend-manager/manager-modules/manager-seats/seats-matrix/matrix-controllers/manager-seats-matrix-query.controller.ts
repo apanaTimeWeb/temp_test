@@ -85,12 +85,13 @@ export class ManagerSeatsMatrixQueryController {
   @SetMetadata('rateLimitTier', MANAGER_SEATS_MATRIX_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List active branch students available for seat allocation' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Active candidate students list envelope' })
-  listCandidates(
+  async listCandidates(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerSeatsMatrixQueryDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ApiSuccess<SeatMatrixCandidateRow[]>> {
-    return this.service.listCandidates(libraryId, query.branchId, extractActor(req));
+  ): Promise<ApiSuccess<SeatMatrixCandidateRow[]> | unknown> {
+    const result = await this.service.listCandidates(libraryId, query.branchId, extractActor(req));
+    return query.format === 'rag' ? mapManagerSeatsMatrixListToRag(result) : result;
   }
 
   @Get('shifts')

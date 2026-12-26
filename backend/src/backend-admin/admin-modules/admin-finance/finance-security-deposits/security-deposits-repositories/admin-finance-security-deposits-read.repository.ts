@@ -19,7 +19,9 @@ const DEPOSIT_SELECT_COLS = `
   m.name AS student_name, m.member_code AS smart_id, m.phone AS student_phone,
   sd.deposit_amount_minor::text AS deposit_amount_minor,
   sd.deduction_amount_minor::text AS deduction_amount_minor,
-  sd.currency, sd.deduction_reason, sd.collected_by, sd.collected_date::text AS collected_date,
+  sd.currency, sd.deduction_reason,
+  COALESCE(NULLIF(BTRIM(collector_u.display_name), ''), NULLIF(BTRIM(collector_u.email), ''), NULLIF(BTRIM(sd.collected_by), ''), 'Administrator') AS collected_by,
+  sd.collected_date::text AS collected_date,
   sd.refunded_date::text AS refunded_date, sd.seat_code, sd.status::text AS status, sd.created_at`;
 
 const DEPOSIT_FROM_JOINS = `
@@ -27,7 +29,9 @@ const DEPOSIT_FROM_JOINS = `
   LEFT JOIN public.admin_members m
     ON m.id = sd.member_id AND m.library_id = sd.library_id AND m.deleted_at IS NULL
   LEFT JOIN public.branches b
-    ON b.id = sd.branch_id AND b.library_id = sd.library_id AND b.deleted_at IS NULL`;
+    ON b.id = sd.branch_id AND b.library_id = sd.library_id AND b.deleted_at IS NULL
+  LEFT JOIN public.users collector_u
+    ON collector_u.id::text = sd.collected_by AND collector_u.deleted_at IS NULL`;
 
 export async function queryDepositsList(
   manager: EntityManager,
@@ -54,7 +58,7 @@ export async function queryDepositsList(
   if (filter.search) {
     params.push(`%${escapeDepositLikePattern(filter.search)}%`);
     const idx = params.length;
-    whereSql += ` AND (COALESCE(m.name, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(m.member_code, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(m.phone, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(b.name, '') ILIKE $${idx} ESCAPE '\\' OR sd.collected_by ILIKE $${idx} ESCAPE '\\' OR COALESCE(sd.seat_code, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(sd.deduction_reason, '') ILIKE $${idx} ESCAPE '\\')`;
+    whereSql += ` AND (COALESCE(m.name, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(m.member_code, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(m.phone, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(b.name, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(collector_u.display_name, '') ILIKE $${idx} ESCAPE '\\' OR sd.collected_by ILIKE $${idx} ESCAPE '\\' OR COALESCE(sd.seat_code, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(sd.deduction_reason, '') ILIKE $${idx} ESCAPE '\\')`;
   }
 
   const countRows = (await manager.query(

@@ -40,6 +40,10 @@ function parseStatusFilter(value: string): SeatStatusFilter {
 
 export function AdminSeatMatrixSeatMatrixPage() {
   const t = useTranslations('ADMIN_SEAT_MATRIX');
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0])
+      ? t(key as Parameters<typeof t>[0], values)
+      : fallback;
   const { allocateSeat, vacateSeat, toggleMaintenance, quickShiftChange, bulkGenerateSeats, isMutating } = useAdminSeatsMatrixMutations();
 
   const { selectedBranch, selectedBranchId, isAllBranches, branches } = useAdminBranch();
@@ -70,9 +74,13 @@ export function AdminSeatMatrixSeatMatrixPage() {
 
   const shiftTimingsHint = useMemo(() => {
     const list = optionsQuery.data?.shifts ?? [];
-    if (list.length === 0) return 'Shift Timings: Live DB shifts';
-    return `Shift Timings: ${list.slice(0, 4).map((sh) => `${sh.name} (${sh.startTime}–${sh.endTime})`).join(' • ')}`;
-  }, [optionsQuery.data?.shifts]);
+    const hasKey = (k: string) => typeof t.has === 'function' && t.has(k as Parameters<typeof t.has>[0]);
+    if (list.length === 0) {
+      return hasKey('shiftTimingsLiveHint') ? t('shiftTimingsLiveHint' as Parameters<typeof t>[0]) : 'Shift Timings: Live DB shifts';
+    }
+    const formatted = list.slice(0, 4).map((sh) => `${sh.name} (${sh.startTime}–${sh.endTime})`).join(' • ');
+    return hasKey('shiftTimingsHint') ? t('shiftTimingsHint' as Parameters<typeof t>[0], { list: formatted }) : `Shift Timings: ${formatted}`;
+  }, [optionsQuery.data?.shifts, t]);
 
   const branchFilteredSeats = useMemo(() => {
     if (isAllBranches || activeBranchFilter === 'All Branches') return rawSeats;
@@ -187,7 +195,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
                     isSelected ? 'bg-primary text-on-primary shadow-card' : 'border border-border bg-surface-highlight text-text-secondary hover:text-text-primary'
                   }`}
                 >
-                  {tab === 'All' ? 'All Shifts' : tab}
+                  {tab === 'All' ? t('allShifts') : tab}
                 </button>
               );
             })}
@@ -208,12 +216,12 @@ export function AdminSeatMatrixSeatMatrixPage() {
                 aria-label="Filter seats by status"
                 className="min-h-11 w-full sm:w-auto ps-8 pe-7 py-2 text-xs rounded-xl border border-border bg-input text-text-primary font-semibold focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring cursor-pointer"
               >
-                <option value="all">All Statuses ({branchFilteredSeats.length})</option>
-                <option value="free">Available Free ({branchFilteredSeats.filter((s) => s.status === 'free').length})</option>
-                <option value="occupied">Occupied Only ({branchFilteredSeats.filter((s) => s.status === 'occupied').length})</option>
-                <option value="expiring">Expiring Soon ({branchFilteredSeats.filter((s) => s.status === 'expiring').length})</option>
-                <option value="expired">Expired ({branchFilteredSeats.filter((s) => s.status === 'expired').length})</option>
-                <option value="maintenance">Maintenance ({branchFilteredSeats.filter((s) => s.status === 'maintenance').length})</option>
+                <option value="all">{tOr('filterAllStatuses', `All Statuses (${branchFilteredSeats.length})`, { count: branchFilteredSeats.length })}</option>
+                <option value="free">{tOr('filterAvailableFree', `Available Free (${branchFilteredSeats.filter((s) => s.status === 'free').length})`, { count: branchFilteredSeats.filter((s) => s.status === 'free').length })}</option>
+                <option value="occupied">{tOr('filterOccupiedOnly', `Occupied Only (${branchFilteredSeats.filter((s) => s.status === 'occupied').length})`, { count: branchFilteredSeats.filter((s) => s.status === 'occupied').length })}</option>
+                <option value="expiring">{tOr('filterExpiringSoon', `Expiring Soon (${branchFilteredSeats.filter((s) => s.status === 'expiring').length})`, { count: branchFilteredSeats.filter((s) => s.status === 'expiring').length })}</option>
+                <option value="expired">{tOr('filterExpired', `Expired (${branchFilteredSeats.filter((s) => s.status === 'expired').length})`, { count: branchFilteredSeats.filter((s) => s.status === 'expired').length })}</option>
+                <option value="maintenance">{tOr('filterMaintenance', `Maintenance (${branchFilteredSeats.filter((s) => s.status === 'maintenance').length})`, { count: branchFilteredSeats.filter((s) => s.status === 'maintenance').length })}</option>
               </select>
             </div>
 
@@ -224,7 +232,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
                 type="text"
                 data-testid="admin_seat_matrix-search-input"
                 aria-label="Search seats by seat ID, student name, phone, or plan"
-                placeholder="Search seat (S-01), student, phone, plan..."
+                placeholder={tOr('searchFloorPlaceholder', 'Search seat (S-01), student, phone, plan...')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="min-h-11 w-full ps-8 pe-11 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -238,7 +246,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
           </div>
 
           <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface-highlight text-text-secondary border border-border">
-            Showing {visible.length} of {branchFilteredSeats.length} Desks
+            {tOr('showingDesksCount', `Showing ${visible.length} of ${branchFilteredSeats.length} Desks`, { visible: visible.length, total: branchFilteredSeats.length })}
           </span>
         </div>
       </div>
@@ -253,7 +261,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
             })}
           </span>
           <button type="button" onClick={() => void seatMatrixQuery.refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
-            Retry
+            {t('retry')}
           </button>
         </div>
       )}

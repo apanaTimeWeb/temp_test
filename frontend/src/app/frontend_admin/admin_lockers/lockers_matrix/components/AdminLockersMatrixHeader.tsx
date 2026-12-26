@@ -45,20 +45,24 @@ export function AdminLockersMatrixHeader({
 }: AdminLockersMatrixHeaderProps) {
   const t = useTranslations('ADMIN_LOCKERS');
   const locale = useLocale();
+  const tOr = (key: string, fallback: string) =>
+    typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0])
+      ? t(key as Parameters<typeof t>[0])
+      : fallback;
 
   return (
     <>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <span className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
-            Locker Asset Custody &amp; Allocation
+            {tOr('lockerBadgeCustody', 'Locker Asset Custody & Allocation')}
           </span>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary flex items-center gap-2 mt-1">
             <KeyRound size={22} className="text-primary-text" aria-hidden="true" />
             {selectedBranchName ? `${selectedBranchName} ${t('lockerMatrixTitle')}` : t('lockerMatrixTitle')}
           </h1>
           <p className="text-xs text-text-secondary mt-0.5">
-            Real-time visual locker inventory, student key allotment, and branch maintenance audit
+            {tOr('lockerHeaderSubtitle', 'Real-time visual locker inventory, student key allotment, and branch maintenance audit')}
           </p>
         </div>
 
@@ -72,7 +76,7 @@ export function AdminLockersMatrixHeader({
                 viewMode === 'grid' ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
               }`}
             >
-              <LayoutGrid size={14} aria-hidden="true" /> Grid View
+              <LayoutGrid size={14} aria-hidden="true" /> {tOr('lockerGridViewBtn', 'Grid View')}
             </button>
             <button
               type="button"
@@ -82,7 +86,7 @@ export function AdminLockersMatrixHeader({
                 viewMode === 'table' ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
               }`}
             >
-              <List size={14} aria-hidden="true" /> Table View
+              <List size={14} aria-hidden="true" /> {tOr('lockerTableViewBtn', 'Table View')}
             </button>
           </div>
 
@@ -98,10 +102,10 @@ export function AdminLockersMatrixHeader({
             type="button"
             onClick={onOpenBulk}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-1.5 text-xs font-semibold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card cursor-pointer"
-            title="Generate consecutive lockers from X to Y"
+            title={tOr('lockerBulkGenerateTitle', 'Generate consecutive lockers from X to Y')}
           >
             <Layers size={14} aria-hidden="true" />
-            <span>Bulk Generate Lockers</span>
+            <span>{tOr('lockerBulkGenerateBtn', 'Bulk Generate Lockers')}</span>
           </button>
           <button
             type="button"
@@ -120,7 +124,7 @@ export function AdminLockersMatrixHeader({
             title="Export Locker Allotment List to CSV"
           >
             <Download size={14} aria-hidden="true" />
-            <span>Export CSV</span>
+            <span>{tOr('lockerExportCsvBtn', 'Export CSV')}</span>
           </button>
           <button
             type="button"
@@ -130,7 +134,7 @@ export function AdminLockersMatrixHeader({
             title="Export Locker Allotment List to Excel (.xls)"
           >
             <FileSpreadsheet size={14} aria-hidden="true" />
-            <span>Excel</span>
+            <span>{tOr('lockerExportExcelBtn', 'Excel')}</span>
           </button>
           <button
             type="button"

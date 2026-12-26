@@ -1,6 +1,7 @@
 'use client';
 
 import { AlertTriangle, Armchair, CheckCircle2, Users } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface AdminSeatsMatrixKpiGridProps {
   total: number;
@@ -19,11 +20,17 @@ export function AdminSeatsMatrixKpiGrid({
   occupancyRate,
   activeBranchFilter,
 }: AdminSeatsMatrixKpiGridProps) {
+  const t = useTranslations('ADMIN_SEAT_MATRIX');
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0])
+      ? t(key as Parameters<typeof t>[0], values)
+      : fallback;
+
   const cards = [
     {
-      label: 'Total Desks',
+      label: tOr('kpiTotalDesks', 'Total Desks'),
       value: total,
-      footer: `${activeBranchFilter} capacity`,
+      footer: tOr('kpiBranchCapacity', `${activeBranchFilter} capacity`, { branch: activeBranchFilter }),
       surfaceCls: 'admin-kpi-surface--info',
       valueCls: 'text-text-primary',
       iconCls: 'border-info bg-info-bg text-info-text',
@@ -32,9 +39,9 @@ export function AdminSeatsMatrixKpiGrid({
       Icon: Armchair,
     },
     {
-      label: 'Available Free',
+      label: tOr('kpiAvailableFree', 'Available Free'),
       value: free,
-      footer: 'Ready for instant allocation',
+      footer: tOr('kpiReadyAllocation', 'Ready for instant allocation'),
       surfaceCls: 'admin-kpi-surface--success',
       valueCls: 'text-success-text',
       iconCls: 'border-success bg-success-bg text-success-text',
@@ -43,9 +50,9 @@ export function AdminSeatsMatrixKpiGrid({
       Icon: CheckCircle2,
     },
     {
-      label: 'Occupied Desks',
+      label: tOr('kpiOccupiedDesks', 'Occupied Desks'),
       value: occupied,
-      footer: `${occupancyRate}% seat utilization`,
+      footer: tOr('kpiSeatUtilization', `${occupancyRate}% seat utilization`, { rate: occupancyRate }),
       surfaceCls: 'admin-kpi-surface--primary',
       valueCls: 'text-text-primary',
       iconCls: 'border-border-focus bg-primary-subtle text-primary-text',
@@ -54,9 +61,9 @@ export function AdminSeatsMatrixKpiGrid({
       Icon: Users,
     },
     {
-      label: 'Maint. / Expiring',
+      label: tOr('kpiMaintExpiring', 'Maint. / Expiring'),
       value: expiringOrMaint,
-      footer: 'Action recommended',
+      footer: tOr('kpiActionRecommended', 'Action recommended'),
       surfaceCls: 'admin-kpi-surface--warning',
       valueCls: 'text-warning-text',
       iconCls: 'border-warning bg-warning-bg text-warning-text',

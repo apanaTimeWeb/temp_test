@@ -41,7 +41,9 @@ export function ManagerMembersDirectoryTableRow({
       className="border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface h-12 cursor-pointer motion-safe:transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
     >
       <td className="px-3 py-3 align-middle">
-        <span className="font-mono text-primary font-semibold group-hover:underline">{member.id}</span>
+        <span className="font-mono text-primary font-semibold group-hover:underline" title={member.smartId ? undefined : member.id}>
+          {member.smartId?.trim() || (member.id.length > 16 ? `${member.id.slice(0, 8)}…` : member.id)}
+        </span>
       </td>
       <td className="px-3 py-3 align-middle font-bold text-primary group-hover:text-primary-hover">
         <div className="flex items-center gap-2.5">
