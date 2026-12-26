@@ -5,7 +5,7 @@ import { AdminMembersPlansShiftRateSection } from '@/app/frontend_admin/admin_me
 import useAdminMembersPlansUnsavedChangesGuard from '@/app/frontend_admin/admin_members/members_plans/hooks/useAdminMembersPlansUnsavedChangesGuard';
 import { AdminPlansFormSchema, type AdminPlansFormValues } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import type { AdminPlansFormDialogProps } from '@/app/frontend_admin/admin_members/members_plans/types/AdminMembersPlansComponentTypes';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
@@ -29,7 +29,7 @@ const EMPTY: AdminPlansFormValues = {
   eveningRate: '',
   nightRate: '',
   fullDayRate: '',
-  multiShiftDiscount: '10',
+  multiShiftDiscount: '',
 };
 
 const TENURE_PRESETS = [
@@ -52,6 +52,7 @@ const QUICK_FACILITIES = [
 
 export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose, onValidated }: AdminPlansFormDialogProps) {
   const t = useTranslations('ADMIN_PLANS');
+  const tOr = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
   const currencySymbol = getAdminMembersPlansCurrencySymbol(useLocale());
   const router = useRouter();
   const { branches, selectedBranch, isAllBranches } = useAdminBranch();
@@ -118,7 +119,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
       eveningRate: editingPlan.eveningRate ?? '',
       nightRate: editingPlan.nightRate ?? '',
       fullDayRate: editingPlan.fullDayRate ?? '',
-      multiShiftDiscount: editingPlan.multiShiftDiscount ?? '10',
+      multiShiftDiscount: editingPlan.multiShiftDiscount ?? '',
     } : { ...EMPTY, branchApplicability: initialBranch });
   }, [editingPlan, open, reset, isAllBranches, selectedBranch]);
 
@@ -129,7 +130,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
       title: b.name,
       subtitle: `${b.code} · ${b.city || 'Campus Branch'}`,
       tag: 'Branch-Exclusive',
-      tagColor: b.name.includes('Downtown') ? 'border-success bg-success-bg text-success-text' : b.name.includes('Westside') ? 'border-warning bg-warning-bg text-warning-text' : 'border-border-focus bg-primary-subtle text-primary-text',
+      tagColor: 'border-border-focus bg-primary-subtle text-primary-text',
     })),
   ];
 
@@ -142,7 +143,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
               <Layers size={20} className="text-primary-text" aria-hidden="true" />
               <span>{editingPlan ? t('EDIT_PLAN') : t('CREATE_NEW_PLAN')}</span>
             </DialogTitle>
-            <p className="text-xs text-text-secondary mt-1">Configure pricing tier, branch applicability, and shift rates</p>
+            <p className="text-xs text-text-secondary mt-1">{tOr('DIALOG_SUBTITLE', 'Configure pricing tier, branch applicability, and shift rates')}</p>
           </div>
           <button type="button" onClick={requestClose} className="rounded-xl p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors" aria-label={t('CANCEL')}>
             <X size={18} aria-hidden="true" />
@@ -154,21 +155,21 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
             <label htmlFor="admin-plan-name" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">
               {t('PLAN_NAME')} <span className="text-danger-text">*</span>
             </label>
-            <input maxLength={120} id="admin-plan-name" required className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary" aria-invalid={Boolean(errors.name)} {...register('name')} placeholder={t('NAME_PLACEHOLDER')} />
+            <input maxLength={120} id="admin-plan-name" required className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-invalid={Boolean(errors.name)} {...register('name')} placeholder={t('NAME_PLACEHOLDER')} />
             {errors.name && <p className="mt-1 text-xs text-danger-text" role="alert">{getValidationMessage(errors.name.message)}</p>}
           </div>
 
           <div className="rounded-xl border border-border bg-surface-highlight p-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Building2 size={14} className="text-primary-text" aria-hidden="true" /> Target Branch Condition</span>
-              <span className="text-xs text-text-secondary">Branch-specific pricing</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Building2 size={14} className="text-primary-text" aria-hidden="true" /> {tOr('TARGET_BRANCH_LABEL', 'Target Branch Condition')}</span>
+              <span className="text-xs text-text-secondary">{tOr('BRANCH_SPECIFIC_HINT', 'Branch-specific pricing')}</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {branchOptionsList.map((branchOpt) => {
                 const isSelected = selectedBranchApplicability === branchOpt.value;
                 return (
                   <button key={branchOpt.value} type="button" onClick={() => setValue('branchApplicability', branchOpt.value, { shouldDirty: true })}
-                    className={`flex items-start justify-between gap-3 rounded-xl border p-3 text-left motion-safe:transition-colors ${isSelected ? 'border-border-focus bg-primary-subtle shadow-card' : 'border-border bg-card hover:bg-surface-hover'}`}>
+                    className={`flex items-start justify-between gap-3 rounded-xl border p-3 text-start motion-safe:transition-colors ${isSelected ? 'border-border-focus bg-primary-subtle shadow-card' : 'border-border bg-card hover:bg-surface-hover'}`}>
                     <div className="flex items-start gap-2.5 min-w-0">
                       <div className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${isSelected ? 'border-primary bg-primary text-on-primary' : 'border-border'}`}>
                         {isSelected && <div className="h-1.5 w-1.5 rounded-full bg-on-primary" />}
@@ -198,20 +199,20 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="admin-plan-price" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{t('PRICE')} ({currencySymbol} Base/Month) <span className="text-danger-text">*</span></label>
-              <input id="admin-plan-price" required min="0" className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary font-mono" type="number" aria-invalid={Boolean(errors.price)} {...register('price')} placeholder={t('PRICE_PLACEHOLDER')} />
+              <input id="admin-plan-price" required min="0" className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono" type="number" aria-invalid={Boolean(errors.price)} {...register('price')} placeholder={t('PRICE_PLACEHOLDER')} />
               {errors.price && <p className="mt-1 text-xs text-danger-text" role="alert">{getValidationMessage(errors.price.message)}</p>}
             </div>
             <div>
               <label htmlFor="admin-plan-duration-days" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{t('VALIDITY_DAYS')} <span className="text-danger-text">*</span></label>
-              <input id="admin-plan-duration-days" min="1" required className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary font-mono" type="number" aria-invalid={Boolean(errors.durationDays)} {...register('durationDays')} placeholder={t('DAYS_PLACEHOLDER')} />
+              <input id="admin-plan-duration-days" min="1" required className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono" type="number" aria-invalid={Boolean(errors.durationDays)} {...register('durationDays')} placeholder={t('DAYS_PLACEHOLDER')} />
               {errors.durationDays && <p className="mt-1 text-xs text-danger-text" role="alert">{getValidationMessage(errors.durationDays.message)}</p>}
             </div>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Quick Validity Presets</span>
-              <span className="text-xs text-text-secondary">Click to autofill duration</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">{tOr('QUICK_PRESETS_LABEL', 'Quick Validity Presets')}</span>
+              <span className="text-xs text-text-secondary">{tOr('QUICK_PRESETS_HINT', 'Click to autofill duration')}</span>
             </div>
             <div className="flex flex-wrap gap-2">
               {TENURE_PRESETS.map((p) => (
@@ -225,7 +226,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
 
           <div>
             <label htmlFor="admin-plan-duration" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{t('DURATION')} Label <span className="text-danger-text">*</span></label>
-            <input maxLength={60} id="admin-plan-duration" required className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary" aria-invalid={Boolean(errors.duration)} {...register('duration')} placeholder={t('DURATION_PLACEHOLDER')} />
+            <input maxLength={40} id="admin-plan-duration" required className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-invalid={Boolean(errors.duration)} {...register('duration')} placeholder={t('DURATION_PLACEHOLDER')} />
             {errors.duration && <p className="mt-1 text-xs text-danger-text" role="alert">{getValidationMessage(errors.duration.message)}</p>}
           </div>
 
@@ -234,7 +235,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label htmlFor="admin-plan-features" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('FEATURES_HELP')} (One per line)</label>
-              <span className="text-xs text-text-secondary">Click chips below to add</span>
+              <span className="text-xs text-text-secondary">{tOr('CLICK_CHIPS_HINT', 'Click chips below to add')}</span>
             </div>
             <div className="flex flex-wrap gap-1.5 mb-2.5">
               {QUICK_FACILITIES.map((facility) => {
@@ -248,7 +249,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
                 );
               })}
             </div>
-            <textarea maxLength={1000} id="admin-plan-features" className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary resize-none leading-relaxed" aria-invalid={Boolean(errors.features)} {...register('features')} rows={3} placeholder={t('FEATURES_PLACEHOLDER')} />
+            <textarea maxLength={4000} id="admin-plan-features" className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring resize-none leading-relaxed" aria-invalid={Boolean(errors.features)} {...register('features')} rows={3} placeholder={t('FEATURES_PLACEHOLDER')} />
             {errors.features && <p className="mt-1 text-xs text-danger-text" role="alert">{getValidationMessage(errors.features.message)}</p>}
           </div>
 

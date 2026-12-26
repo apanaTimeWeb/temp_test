@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -45,6 +45,8 @@ function getPgErrorCode(err: unknown): string | undefined {
 
 @Injectable()
 export class AdminFinanceAutoSuspendService {
+  private readonly logger = new Logger(AdminFinanceAutoSuspendService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminFinanceAutoSuspendRepository,
@@ -74,10 +76,12 @@ export class AdminFinanceAutoSuspendService {
   private rethrowMappedError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = getPgErrorCode(err);
+    const errName = err instanceof Error ? err.name : 'UnknownError';
     if (code === '23505') throw new AdminFinanceAutoSuspendConflictException('Auto-suspend rule conflict for this branch');
     if (code === '22P02' || code === '22001' || code === '22003' || code === '23503') {
       throw new AdminFinanceAutoSuspendValidationException('Invalid input value for auto-suspend operation');
     }
+    this.logger.error(`AUTO_SUSPEND_DB_ERROR name=${errName} pgCode=${code ?? 'none'}`);
     throw new AdminFinanceAutoSuspendTransactionFailedException();
   }
 
@@ -138,16 +142,27 @@ export class AdminFinanceAutoSuspendService {
     const requestId = randomUUID();
     try {
       return await ds.transaction(async (manager) => {
+        const prev = await this.repository.findRuleByBranch(manager, validLibraryId, dto.branchId.toLowerCase());
+        if (dto.overdueGraceDays !== undefined && dto.feeOverdueThresholdDays !== undefined && dto.overdueGraceDays !== dto.feeOverdueThresholdDays) {
+          throw new AdminFinanceAutoSuspendValidationException('Conflicting overdueGraceDays and feeOverdueThresholdDays values');
+        }
+        if (dto.maxConsecutiveAbsentDays !== undefined && dto.absenteeThresholdDays !== undefined && dto.maxConsecutiveAbsentDays !== dto.absenteeThresholdDays) {
+          throw new AdminFinanceAutoSuspendValidationException('Conflicting maxConsecutiveAbsentDays and absenteeThresholdDays values');
+        }
+        if (dto.releaseSeatOnSuspend !== undefined && dto.autoReleaseSeat !== undefined && dto.releaseSeatOnSuspend !== dto.autoReleaseSeat) {
+          throw new AdminFinanceAutoSuspendValidationException('Conflicting releaseSeatOnSuspend and autoReleaseSeat values');
+        }
         const saved = await this.repository.upsertRule(manager, {
           libraryId: validLibraryId,
           branchId: dto.branchId.toLowerCase(),
-          enabled: dto.enabled ?? true,
-          overdueGraceDays: dto.overdueGraceDays ?? dto.feeOverdueThresholdDays ?? 7,
-          maxConsecutiveAbsentDays: dto.maxConsecutiveAbsentDays ?? dto.absenteeThresholdDays ?? 14,
-          releaseSeatOnSuspend: dto.releaseSeatOnSuspend ?? dto.autoReleaseSeat ?? false,
+          enabled: dto.enabled ?? prev?.enabled ?? true,
+          overdueGraceDays: dto.overdueGraceDays ?? dto.feeOverdueThresholdDays ?? prev?.overdue_grace_days ?? 7,
+          maxConsecutiveAbsentDays: dto.maxConsecutiveAbsentDays ?? dto.absenteeThresholdDays ?? prev?.max_consecutive_absent_days ?? 14,
+          releaseSeatOnSuspend: dto.releaseSeatOnSuspend ?? dto.autoReleaseSeat ?? prev?.release_seat_on_suspend ?? false,
+          sendWhatsappWarning: dto.sendWhatsappWarning ?? prev?.send_whatsapp_warning ?? false,
         });
         if (!saved) throw new AdminFinanceAutoSuspendNotFoundException('Branch not found for this library');
-        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_FINANCE_AUTO_SUSPEND_EVENTS.RULE_UPDATED, resourceId: saved.id, requestId, oldValue: null, newValue: { branchId: saved.branchId, enabled: saved.enabled, overdueGraceDays: saved.overdueGraceDays, maxConsecutiveAbsentDays: saved.maxConsecutiveAbsentDays, releaseSeatOnSuspend: saved.releaseSeatOnSuspend } });
+        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_FINANCE_AUTO_SUSPEND_EVENTS.RULE_UPDATED, resourceId: saved.id, requestId, oldValue: prev ? { enabled: prev.enabled, overdueGraceDays: prev.overdue_grace_days, maxConsecutiveAbsentDays: prev.max_consecutive_absent_days, releaseSeatOnSuspend: prev.release_seat_on_suspend, sendWhatsappWarning: prev.send_whatsapp_warning } : null, newValue: { branchId: saved.branchId, enabled: saved.enabled, overdueGraceDays: saved.overdueGraceDays, maxConsecutiveAbsentDays: saved.maxConsecutiveAbsentDays, releaseSeatOnSuspend: saved.releaseSeatOnSuspend, sendWhatsappWarning: saved.sendWhatsappWarning } });
         return {
           success: true,
           message: ADMIN_FINANCE_AUTO_SUSPEND_MESSAGES.RULE_UPDATED,
@@ -175,8 +190,21 @@ export class AdminFinanceAutoSuspendService {
       return await ds.transaction(async (manager) => {
         const exists = await this.repository.branchBelongsToLibrary(manager, validLibraryId, validBranchId);
         if (!exists) throw new AdminFinanceAutoSuspendNotFoundException('Branch not found for this library');
+        const ruleRows = await this.repository.listByLibraryId(manager, validLibraryId, validBranchId, 1, 1);
+        const activeRule = ruleRows.items[0];
+        if (!activeRule || !activeRule.enabled) {
+          throw new AdminFinanceAutoSuspendConflictException('Auto-suspend rule is missing or disabled for this branch');
+        }
         const suspendedCount = await this.repository.executeAutoSuspend(manager, validLibraryId, validBranchId);
-        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_FINANCE_AUTO_SUSPEND_EVENTS.EXECUTED, resourceId: validBranchId, requestId, oldValue: null, newValue: { branchId: validBranchId, suspendedCount } });
+        await this.writeAuditAndOutbox(manager, {
+          libraryId: validLibraryId,
+          ...verifiedActor,
+          operation: ADMIN_FINANCE_AUTO_SUSPEND_EVENTS.EXECUTED,
+          resourceId: validBranchId,
+          requestId,
+          oldValue: { ruleEnabled: activeRule.enabled, overdueGraceDays: activeRule.overdueGraceDays, maxConsecutiveAbsentDays: activeRule.maxConsecutiveAbsentDays, releaseSeatOnSuspend: activeRule.releaseSeatOnSuspend },
+          newValue: { branchId: validBranchId, suspendedCount },
+        });
         return { success: true, message: ADMIN_FINANCE_AUTO_SUSPEND_MESSAGES.EXECUTED, data: { suspendedCount }, requestId, statusCode: HttpStatus.OK };
       });
     } catch (err) {

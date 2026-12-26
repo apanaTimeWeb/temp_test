@@ -31,7 +31,7 @@ export function AdminStaffDirectoryKpiGrid({ managerCounts }: AdminStaffDirector
         >
           <div className="relative flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">{label}</span>
-            <div className={`p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110 shadow-xs ${iconBg}`}>
+            <div className={`p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110 shadow-card ${iconBg}`}>
               <Icon size={18} strokeWidth={2.2} />
             </div>
           </div>

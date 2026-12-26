@@ -74,7 +74,7 @@ declare module '@/lib/errorMonitoring' {
   export function reportAdminError(error: unknown, context: AdminErrorMonitoringContext): void;
 }
 
-declare module '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider' {
+declare module '@/app/frontend_admin/lib/adminBranchContext' {
   export interface AdminBranchItem {
     id: string;
     name: string;
@@ -199,6 +199,20 @@ declare module '@/components/ui/combobox/SearchableCombobox' {
   }
   export function SearchableCombobox(props: SearchableComboboxProps): ReactNode;
 }
+declare module '@/lib/toast' {
+  export interface ToastOptions {
+    id?: string;
+    duration?: number;
+    description?: string;
+  }
+  export const toast: {
+    success(message: string, options?: ToastOptions): void;
+    error(message: string, options?: ToastOptions): void;
+    info(message: string, options?: ToastOptions): void;
+    warning(message: string, options?: ToastOptions): void;
+  };
+}
+
 declare module '@/lib/browserStorage' {
   export type BrowserStorageReadResult =
     | { available: true; value: string | null }

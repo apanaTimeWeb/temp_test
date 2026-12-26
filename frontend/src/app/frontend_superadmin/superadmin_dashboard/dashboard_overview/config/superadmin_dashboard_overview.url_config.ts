@@ -3,7 +3,7 @@
 /** Page navigation paths used by the Superadmin dashboard; no API contract was supplied. */
 const SUPERADMIN_DASHBOARD_URLS = {
   PAGE: '/superadmin/superadmin_dashboard',
-  AUDIT_LOGS: '/superadmin/superadmin_system/system_audit_logs',
+  AUDIT_LOGS: '/superadmin/superadmin_security/security_audit_logs',
   LIBRARIES: '/superadmin/superadmin_libraries/libraries_overview',
   BRANCHES: '/superadmin/superadmin_branches/branches_overview',
   USERS: '/superadmin/superadmin_users/users_directory',

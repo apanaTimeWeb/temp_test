@@ -3,8 +3,15 @@
 import { ADMIN_STAFF_DIRECTORY_STATUS_BADGE_CLASSES } from '@/app/frontend_admin/admin_staff/staff_directory/constants/admin_staff_directory.constants';
 import type { AdminStaffDirectoryManager } from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
 import type { AdminStaffDirectoryManagerTableProps } from '@/app/frontend_admin/admin_staff/staff_directory/types/AdminStaffDirectoryComponentTypes';
-import { getAdminStaffDirectoryLastActiveLabel, maskAdminStaffDirectoryEmail, maskAdminStaffDirectoryPhone } from '@/app/frontend_admin/admin_staff/staff_directory/utils/AdminStaffDirectoryDisplayUtils';
+import {
+  buildAdminStaffMailtoUrl,
+  buildAdminStaffWhatsappUrl,
+  getAdminStaffDirectoryLastActiveLabel,
+  maskAdminStaffDirectoryEmail,
+  maskAdminStaffDirectoryPhone,
+} from '@/app/frontend_admin/admin_staff/staff_directory/utils/AdminStaffDirectoryDisplayUtils';
 import { exportStaffDirectoryCsv, exportStaffDirectoryExcel, printStaffDirectoryRoster } from '@/app/frontend_admin/admin_staff/staff_directory/utils/adminStaffDirectoryExports';
+import { AdminStaffDirectoryEditDialog } from '@/app/frontend_admin/admin_staff/staff_directory/components/AdminStaffDirectoryEditDialog';
 import { AdminStaffDirectoryResetPasswordDialog } from '@/app/frontend_admin/admin_staff/staff_directory/components/AdminStaffDirectoryResetPasswordDialog';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
@@ -13,13 +20,13 @@ import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { AlertCircle, ArrowDown, ArrowUp, ArrowUpDown, Download, Eye, FileSpreadsheet, KeyRound, Mail, MessageSquare, Printer, Search, Trash2, UserCheck, UserX } from 'lucide-react';
+import { AlertCircle, ArrowDown, ArrowUp, ArrowUpDown, Download, Eye, FileSpreadsheet, KeyRound, Mail, MessageSquare, Pencil, Printer, Search, Trash2, UserCheck, UserX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
 type ManagerSortField = 'name' | 'email' | 'branch' | 'lastActive' | 'status';
 
-export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, onSelectManager, onUpdateStatus, onResetPassword, isResettingPassword, onDelete, isDeleting }: AdminStaffDirectoryManagerTableProps) {
+export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, onSelectManager, onUpdateStatus, onEditProfile, isSavingProfile, onResetPassword, isResettingPassword, onDelete, isDeleting }: AdminStaffDirectoryManagerTableProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
   const [sortField, setSortField] = useAdminApplicationInfrastructureUrlQueryState<ManagerSortField | 'none'>('sort', 'none', { validValues: ['none', 'name', 'email', 'branch', 'lastActive', 'status'] });
   const [sortDirection, setSortDirection] = useAdminApplicationInfrastructureUrlQueryState<'asc' | 'desc'>('dir', 'asc', { validValues: ['asc', 'desc'] });
@@ -28,6 +35,7 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const [pendingDelete, setPendingDelete] = useState<AdminStaffDirectoryManager | null>(null);
   const [pendingResetPassword, setPendingResetPassword] = useState<AdminStaffDirectoryManager | null>(null);
+  const [pendingEdit, setPendingEdit] = useState<AdminStaffDirectoryManager | null>(null);
 
   const activeSortField = sortField === 'none' ? null : sortField;
 
@@ -42,9 +50,10 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
   const effectiveFilterStatus = filterStatus ?? (tab ? tabFilterStatus[tab] : undefined);
 
   const filteredManagers = useMemo(() => {
+    const isStaffRow = (m: AdminStaffDirectoryManager) => m.id.startsWith('STF') || Boolean(m.role && m.role.trim() !== '' && m.role.trim().toLowerCase() !== 'branch manager' && m.role.trim().toLowerCase() !== 'manager');
     let result = managers;
-    if (tab === 'all') result = result.filter((m) => !m.id.startsWith('STF'));
-    else if (tab === 'staff') result = result.filter((m) => m.id.startsWith('STF') || (m.role && m.role !== 'Branch Manager'));
+    if (tab === 'all') result = result.filter((m) => !isStaffRow(m));
+    else if (tab === 'staff') result = result.filter(isStaffRow);
     if (effectiveFilterStatus) result = result.filter((m) => m.status === effectiveFilterStatus);
     const q = search.trim().toLowerCase();
     if (!q) return result;
@@ -73,10 +82,10 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
   const renderSortableHeader = (field: ManagerSortField, label: string) => {
     const isActive = activeSortField === field;
     return (
-      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className="px-4 py-3 whitespace-nowrap">
+      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className="px-2.5 py-3 whitespace-nowrap">
         <button
           type="button" onClick={() => toggleSort(field)}
-          className="group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
+          className="group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -108,6 +117,11 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
             <UserCheck size={compact ? 12 : 13} /><span>{manager.status === 'Suspended' ? t('ACTION_ACTIVATE') : t('ACTION_REACTIVATE')}</span>
           </button>
         ))}
+        {onEditProfile && (
+          <button type="button" onClick={() => setPendingEdit(manager)} className={`${base} border-border bg-card text-text-primary hover:bg-surface-hover`} aria-label={`Edit ${manager.name}`} title={`Edit ${manager.name}`}>
+            <Pencil size={compact ? 12 : 13} />{!compact && <span>Edit</span>}
+          </button>
+        )}
         {onResetPassword && (
           <button
             type="button"
@@ -144,8 +158,8 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
     <div>
       <div className="p-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
         <div className="relative flex-1 min-w-0 w-full sm:min-w-60 max-w-md">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
-          <input maxLength={100} type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder={t('SEARCH_STAFF_PLACEHOLDER')} aria-label={t('SEARCH_STAFF_ARIA')} className="min-h-11 w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-tertiary focus:outline-none focus:ring-2 focus:ring-border-focus" />
+          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" />
+          <input maxLength={100} type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder={t('SEARCH_STAFF_PLACEHOLDER')} aria-label={t('SEARCH_STAFF_ARIA')} className="min-h-11 w-full ps-9 pe-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => printStaffDirectoryRoster(sortedManagers)} disabled={sortedManagers.length === 0} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:opacity-40" title={t('PRINT_ROSTER')}><Printer size={14} className="text-text-secondary" /><span>{t('PRINT_ROSTER')}</span></button>
@@ -163,7 +177,7 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
               <article key={manager.id} className="rounded-lg border border-border p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <button type="button" className="break-words font-semibold text-primary-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" onClick={() => onSelectManager(manager)}>{manager.name}</button>
+                    <button type="button" className="break-words font-semibold text-primary-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => onSelectManager(manager)}>{manager.name}</button>
                     <p className="text-xs text-text-secondary">@{manager.username}{manager.role ? ` · ${manager.role}` : ''}</p>
                   </div>
                   <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${ADMIN_STAFF_DIRECTORY_STATUS_BADGE_CLASSES[manager.status]}`}>{statusLabels[manager.status]}</span>
@@ -175,8 +189,8 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
                 </dl>
                 <div className="mt-3 flex flex-wrap gap-2 items-center">
                   <button type="button" className="min-h-11 rounded-md border border-border px-3 text-sm font-medium" onClick={() => onSelectManager(manager)}>{t('VIEW_MANAGER', { name: manager.name })}</button>
-                  <a href={`https://wa.me/91${manager.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${manager.name}, this is regarding Library Administration.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 px-3 items-center gap-1.5 rounded-md border border-success bg-success-bg text-xs font-semibold text-success-text hover:opacity-90" title={`${t('ACTION_WHATSAPP')} ${manager.name}`} aria-label={`${t('ACTION_WHATSAPP')} ${manager.name}`}><MessageSquare size={14} /><span>{t('ACTION_WHATSAPP')}</span></a>
-                  <a href={`mailto:${manager.email}?subject=${encodeURIComponent('Official Communication - Library Administration')}`} className="inline-flex min-h-11 px-3 items-center gap-1.5 rounded-md border border-info bg-info-bg text-xs font-semibold text-info-text hover:opacity-90" title={`${t('ACTION_EMAIL')} ${manager.name}`} aria-label={`${t('ACTION_EMAIL')} ${manager.name}`}><Mail size={14} /><span>{t('ACTION_EMAIL')}</span></a>
+                  {(() => { const wa = buildAdminStaffWhatsappUrl(manager.phone, `Hello ${manager.name}, this is regarding Library Administration.`); return wa ? <a href={wa} data-pii-link="contact" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 px-3 items-center gap-1.5 rounded-md border border-success bg-success-bg text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" title={`${t('ACTION_WHATSAPP')} ${manager.name}`} aria-label={`${t('ACTION_WHATSAPP')} ${manager.name}`}><MessageSquare size={14} aria-hidden="true" /><span>{t('ACTION_WHATSAPP')}</span></a> : null; })()}
+                  {(() => { const mail = buildAdminStaffMailtoUrl(manager.email, 'Official Communication - Library Administration'); return mail ? <a href={mail} data-pii-link="contact" className="inline-flex min-h-11 px-3 items-center gap-1.5 rounded-md border border-info bg-info-bg text-xs font-semibold text-info-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" title={`${t('ACTION_EMAIL')} ${manager.name}`} aria-label={`${t('ACTION_EMAIL')} ${manager.name}`}><Mail size={14} aria-hidden="true" /><span>{t('ACTION_EMAIL')}</span></a> : null; })()}
                   {renderStatusActionButtons(manager, false)}
                 </div>
               </article>
@@ -184,7 +198,7 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
           </div>
 
           <div className="w-full hidden overflow-x-auto md:block">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead>
                 <tr className="h-12 bg-surface uppercase text-xs text-text-secondary font-semibold border-b border-border">
                   {renderSortableHeader('name', t('TABLE_MANAGER'))}
@@ -192,25 +206,25 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
                   {renderSortableHeader('branch', t('TABLE_BRANCH'))}
                   {renderSortableHeader('lastActive', t('TABLE_LAST_ACTIVE'))}
                   {renderSortableHeader('status', t('TABLE_STATUS'))}
-                  <th scope="col" className="px-4 py-3 text-right">{t('TABLE_ACTIONS')}</th>
+                  <th scope="col" className="sticky end-0 z-10 bg-surface px-2.5 py-3 text-end shadow-card">{t('TABLE_ACTIONS')}</th>
                 </tr>
               </thead>
               <tbody>
                 {visibleManagers.map((manager) => (
-                  <tr key={manager.id} className="h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
-                    <th scope="row" className="px-4 py-3 font-medium text-text-primary">
-                      <button type="button" className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" onClick={() => onSelectManager(manager)}>{manager.name}</button>
+                  <tr key={manager.id} className="group h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
+                    <th scope="row" className="px-2.5 py-3 font-medium text-text-primary">
+                      <button type="button" className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => onSelectManager(manager)}>{manager.name}</button>
                       <span className="block text-xs font-normal text-text-secondary">@{manager.username}{manager.role ? ` · ${manager.role}` : ''}</span>
                     </th>
-                    <td className="px-4 py-3"><span className="block">{maskAdminStaffDirectoryEmail(manager.email)}</span><span className="text-text-secondary">{maskAdminStaffDirectoryPhone(manager.phone)}</span></td>
-                    <td className="px-4 py-3">{manager.branch}</td>
-                    <td className="px-4 py-3">{getAdminStaffDirectoryLastActiveLabel(manager.lastActive, t)}</td>
-                    <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${ADMIN_STAFF_DIRECTORY_STATUS_BADGE_CLASSES[manager.status]}`}>{statusLabels[manager.status]}</span></td>
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end items-center gap-1.5">
-                        <a href={`https://wa.me/91${manager.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${manager.name}, this is regarding Library Administration.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-all shadow-xs" title={`WhatsApp ${manager.name}`} aria-label={`WhatsApp ${manager.name}`}><MessageSquare size={15} /></a>
-                        <a href={`mailto:${manager.email}?subject=${encodeURIComponent('Official Communication - Library Administration')}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-all shadow-xs" title={`Email ${manager.name}`} aria-label={`Email ${manager.name}`}><Mail size={15} /></a>
-                        <button type="button" aria-label={t('VIEW_MANAGER', { name: manager.name })} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all" onClick={() => onSelectManager(manager)}><Eye size={16} strokeWidth={2} /></button>
+                    <td className="px-2.5 py-3"><span className="block">{maskAdminStaffDirectoryEmail(manager.email)}</span><span className="text-text-secondary">{maskAdminStaffDirectoryPhone(manager.phone)}</span></td>
+                    <td className="px-2.5 py-3">{manager.branch}</td>
+                    <td className="px-2.5 py-3">{getAdminStaffDirectoryLastActiveLabel(manager.lastActive, t)}</td>
+                    <td className="px-2.5 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${ADMIN_STAFF_DIRECTORY_STATUS_BADGE_CLASSES[manager.status]}`}>{statusLabels[manager.status]}</span></td>
+                    <td className="sticky end-0 z-10 bg-card group-hover:bg-surface-hover px-2.5 py-2.5 shadow-card">
+                      <div className="ms-auto flex max-w-60 flex-wrap justify-end items-center gap-1">
+                        {(() => { const wa = buildAdminStaffWhatsappUrl(manager.phone, `Hello ${manager.name}, this is regarding Library Administration.`); return wa ? <a href={wa} data-pii-link="contact" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all shadow-card" title={`${t('ACTION_WHATSAPP')} ${manager.name}`} aria-label={`${t('ACTION_WHATSAPP')} ${manager.name}`}><MessageSquare size={15} aria-hidden="true" /></a> : null; })()}
+                        {(() => { const mail = buildAdminStaffMailtoUrl(manager.email, 'Official Communication - Library Administration'); return mail ? <a href={mail} data-pii-link="contact" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all shadow-card" title={`${t('ACTION_EMAIL')} ${manager.name}`} aria-label={`${t('ACTION_EMAIL')} ${manager.name}`}><Mail size={15} aria-hidden="true" /></a> : null; })()}
+                        <button type="button" aria-label={t('VIEW_MANAGER', { name: manager.name })} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all" onClick={() => onSelectManager(manager)}><Eye size={16} strokeWidth={2} /></button>
                         {renderStatusActionButtons(manager, true)}
                       </div>
                     </td>
@@ -239,12 +253,8 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
         </>
       )}
 
-      <AdminStaffDirectoryResetPasswordDialog
-        manager={pendingResetPassword}
-        onClose={() => setPendingResetPassword(null)}
-        onSubmit={onResetPassword}
-        isPending={isResettingPassword}
-      />
+      <AdminStaffDirectoryResetPasswordDialog manager={pendingResetPassword} onClose={() => setPendingResetPassword(null)} onSubmit={onResetPassword} isPending={isResettingPassword} />
+      {onEditProfile && <AdminStaffDirectoryEditDialog manager={pendingEdit} isSaving={Boolean(isSavingProfile)} onClose={() => setPendingEdit(null)} onSave={onEditProfile} />}
 
       <Dialog open={Boolean(pendingDelete)} onOpenChange={(open) => { if (!open) setPendingDelete(null); }}>
         <DialogContent className="space-y-4">
@@ -265,10 +275,14 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
               disabled={isDeleting}
               onClick={async () => {
                 if (!pendingDelete || !onDelete) return;
-                await onDelete(pendingDelete.id);
-                setPendingDelete(null);
+                try {
+                  await onDelete(pendingDelete.id);
+                  setPendingDelete(null);
+                } catch {
+                  // Caller surfaces error toast; keep dialog safe without unhandled rejection.
+                }
               }}
-              className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-primary disabled:opacity-50"
+              className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger disabled:opacity-50"
             >
               {isDeleting ? t('DELETING') : t('DELETE_CONFIRM')}
             </button>

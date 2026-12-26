@@ -9,6 +9,7 @@ export interface AutoSuspendRuleSqlRow {
   overdue_grace_days: number | string;
   max_consecutive_absent_days: number | string;
   release_seat_on_suspend: boolean;
+  send_whatsapp_warning?: boolean;
   updated_at: Date | string;
 }
 
@@ -26,6 +27,7 @@ export interface SuspendedMemberSqlRow {
   currency: string | null;
   days_overdue: number | string;
   status: string;
+  suspended_since?: Date | string | null;
   created_at: Date | string;
   updated_at: Date | string;
 }
@@ -44,6 +46,7 @@ export interface SuspendedMemberItem {
   readonly currency: string;
   readonly daysOverdue: number;
   readonly status: string;
+  readonly suspendedSince?: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
@@ -55,6 +58,7 @@ export interface AutoSuspendUpsertInput {
   readonly overdueGraceDays: number;
   readonly maxConsecutiveAbsentDays: number;
   readonly releaseSeatOnSuspend: boolean;
+  readonly sendWhatsappWarning?: boolean;
 }
 
 export interface AutoSuspendActorContext {

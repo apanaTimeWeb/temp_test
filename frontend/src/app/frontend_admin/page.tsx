@@ -1,6 +1,7 @@
+import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import { redirect } from 'next/navigation';
 
 export default function FrontendAdminIndexPage() {
-  redirect('/frontend_admin/admin_dashboard/dashboard_overview');
+  redirect(ADMIN_ROUTES.DASHBOARD_OVERVIEW);
 }
 

@@ -12,7 +12,7 @@ vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
 }));
 
-vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider', () => ({
+vi.mock('@/app/frontend_admin/lib/adminBranchContext', () => ({
   useAdminBranch: () => ({
     branches: [{ id: BRANCH_ID, name: 'Downtown Central', code: 'DT-01', status: 'Active', isMain: true }],
     selectedBranch: null,
@@ -146,6 +146,7 @@ describe('AdminSeatsMatrixPage PostgreSQL integration', () => {
     fireEvent.click(screen.getByTestId('admin_seat_matrix-seat-02'));
     expect(screen.queryByText('9876543210')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Release Desk (Vacate)' }));
+    fireEvent.click(await screen.findByTestId('admin-seats-matrix-confirm-action-btn'));
 
     await waitFor(() => {
       expect(mockedFetch).toHaveBeenCalledWith(

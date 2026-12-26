@@ -6,6 +6,7 @@ import { Injectable } from '@nestjs/common';
 import { AdminFinancePaymentsConflictException } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-exceptions/admin-finance-payments.exceptions.js';
 import { AdminFinancePaymentsMapper } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-mappers/admin-finance-payments.mapper.js';
 import {
+  findActorDisplayNameById,
   findPaymentStatus,
   memberExistsForBranch,
   queryManagerFinesAndWaivers,
@@ -58,6 +59,10 @@ export class AdminFinancePaymentsRepository {
 
   memberExists(manager: EntityManager, libraryId: string, branchId: string, memberId: string): Promise<boolean> {
     return memberExistsForBranch(manager, libraryId, branchId, memberId);
+  }
+
+  findActorDisplayName(manager: EntityManager, actorId: string): Promise<string> {
+    return findActorDisplayNameById(manager, actorId);
   }
 
   async createPayment(

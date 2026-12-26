@@ -19,10 +19,10 @@ const BLACKLIST_SELECT_COLS = `
   bl.student_name, bl.phone, bl.reason,
   bl.category::text AS category, bl.ban_scope::text AS ban_scope,
   bl.ban_duration::text AS ban_duration, bl.blacklisted_by,
-  bl.blacklisted_on, bl.previous_seat, bl.status::text AS status,
-  bl.ban_valid_until, bl.incident_date, bl.incident_location, bl.fir_ref_no,
+  bl.blacklisted_on::text AS blacklisted_on, bl.previous_seat, bl.status::text AS status,
+  bl.ban_valid_until::text AS ban_valid_until, bl.incident_date::text AS incident_date, bl.incident_location, bl.fir_ref_no,
   bl.revoked_seat, bl.revoked_locker, bl.blocked_biometric, bl.confiscated_deposit,
-  bl.incident_notes, bl.pardon_reason, bl.pardon_date, bl.pardoned_by, bl.created_at`;
+  bl.incident_notes, bl.pardon_reason, bl.pardon_date::text AS pardon_date, bl.pardoned_by, bl.created_at`;
 
 const BLACKLIST_FROM_JOINS = `
   FROM public.admin_blacklist_entries bl
@@ -37,7 +37,7 @@ export async function queryBlacklistEntries(
   let whereSql = ` WHERE bl.library_id = $1::uuid AND bl.deleted_at IS NULL`;
   if (filter.branchId) {
     params.push(filter.branchId);
-    whereSql += ` AND bl.branch_id = $${params.length}::uuid`;
+    whereSql += ` AND (bl.branch_id = $${params.length}::uuid OR bl.ban_scope::text = 'NETWORK_WIDE')`;
   }
   if (filter.status) {
     params.push(filter.status);
@@ -112,10 +112,10 @@ export async function lockBlacklistEntryForUpdate(
             bl.branch_id::text AS branch_id, bl.student_name, bl.phone, bl.reason,
             bl.category::text AS category, bl.ban_scope::text AS ban_scope,
             bl.ban_duration::text AS ban_duration, bl.blacklisted_by,
-            bl.blacklisted_on, bl.previous_seat, bl.status::text AS status,
-            bl.ban_valid_until, bl.incident_date, bl.incident_location, bl.fir_ref_no,
+            bl.blacklisted_on::text AS blacklisted_on, bl.previous_seat, bl.status::text AS status,
+            bl.ban_valid_until::text AS ban_valid_until, bl.incident_date::text AS incident_date, bl.incident_location, bl.fir_ref_no,
             bl.revoked_seat, bl.revoked_locker, bl.blocked_biometric, bl.confiscated_deposit,
-            bl.incident_notes, bl.pardon_reason, bl.pardon_date, bl.pardoned_by, bl.created_at
+            bl.incident_notes, bl.pardon_reason, bl.pardon_date::text AS pardon_date, bl.pardoned_by, bl.created_at
        FROM public.admin_blacklist_entries bl
       WHERE bl.library_id = $1::uuid AND bl.id = $2::uuid
         AND ($3::uuid IS NULL OR bl.branch_id = $3::uuid)
@@ -124,4 +124,36 @@ export async function lockBlacklistEntryForUpdate(
     [libraryId, entryId, branchId ?? null],
   )) as BlacklistSqlRow[];
   return rows[0] ?? null;
+}
+
+export async function findActorDisplayNameById(manager: EntityManager, actorId: string): Promise<string> {
+  const rows = (await manager.query(
+    `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), ''), 'Administrator') AS display_name
+       FROM public.users
+      WHERE id = $1::uuid AND deleted_at IS NULL
+      LIMIT 1`,
+    [actorId],
+  )) as Array<{ display_name?: string }>;
+  return String(rows[0]?.display_name ?? '').trim() || 'Administrator';
+}
+
+export async function findMemberAuditSnapshotById(
+  manager: EntityManager,
+  libraryId: string,
+  memberId: string,
+): Promise<Record<string, unknown> | null> {
+  const rows = (await manager.query(
+    `SELECT status::text AS status, seat_id::text AS seat_id, locker_id::text AS locker_id
+       FROM public.admin_members
+      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+      LIMIT 1`,
+    [libraryId, memberId],
+  )) as Array<{ status?: string | null; seat_id?: string | null; locker_id?: string | null }>;
+  if (!rows[0]) return null;
+  return {
+    memberId,
+    status: rows[0].status ?? null,
+    seatId: rows[0].seat_id ?? null,
+    lockerId: rows[0].locker_id ?? null,
+  };
 }

@@ -8,6 +8,7 @@ export interface QueryTenantScope {
 export interface AdminCommunicationWhatsappTemplatesFilters {
   category?: string;
   search?: string;
+  dispatchMode?: string;
 }
 
 export function buildWhatsappTemplatesScopeKey(scope: QueryTenantScope): string {
@@ -34,6 +35,7 @@ export const adminCommunicationWhatsappTemplatesQueryKeys = {
       {
         category: filters?.category ?? 'ALL',
         search: filters?.search ?? '',
+        dispatchMode: filters?.dispatchMode ?? 'ALL',
       },
     ] as const,
 };

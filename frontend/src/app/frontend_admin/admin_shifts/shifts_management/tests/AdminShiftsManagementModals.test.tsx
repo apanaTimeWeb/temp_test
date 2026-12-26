@@ -1,8 +1,19 @@
 import { AdminShiftsManagementEditModal } from '@/app/frontend_admin/admin_shifts/shifts_management/components/AdminShiftsManagementEditModal';
 import { AdminShiftsManagementImportModal } from '@/app/frontend_admin/admin_shifts/shifts_management/components/AdminShiftsManagementImportModal';
+import enMessages from '@/app/frontend_admin/admin_shifts/shifts_management/locales/admin_shifts_management_en.json';
 import type { AdminShiftsShift } from '@/app/frontend_admin/admin_shifts/shifts_management/types/AdminShiftsManagementTypes';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
+  useTranslations: (ns?: string) => (key: string, values?: Record<string, string | number>) => {
+    const dict: Record<string, string> = (ns ? (enMessages as Record<string, Record<string, string>>)[ns] : enMessages.ADMIN_SHIFTS) ?? enMessages.ADMIN_SHIFTS;
+    const raw = dict[key] ?? key;
+    if (!values) return raw;
+    return raw.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(values[k] ?? ''));
+  },
+}));
 
 const mockShift: AdminShiftsShift = {
   id: 'shift-test-1',

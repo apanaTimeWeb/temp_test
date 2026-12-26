@@ -3,15 +3,15 @@ feature: "admin_members_directory"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "verified-backend-controller"
-last_verified_date: "2026-12-20"
-last_verified_commit: "working-tree-unit-3"
+last_verified_date: "2026-12-26"
+last_verified_commit: "working-tree-unit-21"
 documentation_status: "current"
 portability_score: "8/8"
 ---
 
 # Members Directory — Autonomous Submodule Specification
 
-Current working-tree inventory (2026-12-19): **53 total files** (**35 executable business source files**; **4 route entries**; **3 docs**; **1 url_config**; **1 host-stubs contract**; **2 locale catalogs**; **2 mock/scenario files**; **5 test/harness files**).
+Current working-tree inventory (2026-12-26): **59 total files** (**39 executable business source files**; **4 route entries**; **3 docs**; **1 url_config**; **1 host-stubs contract**; **2 locale catalogs**; **2 mock/scenario files**; **7 test/harness files**).
 
 ## 1. Scope and Non-Scope
 
@@ -174,4 +174,9 @@ All failure envelopes preserve `errorCode`, `statusCode`, and `requestId` in `Ap
   - Switched HTTP status constants to `http-status-codes` `StatusCodes` (`constants/admin_members_directory.constants.ts`).
   - Fixed UTC `.toISOString().slice(0, 10)` bug in `useAdminMembersDirectoryMutations.ts` via `toLocalCalendarIsoDate()`, and upgraded `handleSaveDemoMember`/`handleAddMember` idempotency fingerprints to full-payload `JSON.stringify`.
   - Replaced arbitrary Tailwind pixel widths (`min-w-[70px]`, `min-w-[200px]`, `min-w-[160px]`, `min-h-[180px]`) and `focus:ring-primary` with canonical Tailwind v3 tokens (`min-w-20`, `min-w-48`, `min-w-40`, `min-h-44`, `focus-visible:ring-focus-ring`).
-  - Open `⚠️` notes: `AdminMembersDirectoryDetailModals.tsx:136-139` Devanagari option labels & `locales/*_hi.json`, local toast stubs on doc/receipt print-download buttons, raw `sonner` imports (host `src/lib/toast.ts` missing), `ADMIN_SHELL` test-mock warning, `COHESIVE_SINGLE_BACKEND_AGGREGATE_NO_SPLIT` (35 FE files), and live runtime/CI blockers.
+  - **2026-12-26 (Unit 21 Combined Audit & Repair):**
+    - Hardened `resolveAdminMembersDirectoryErrorMessage.ts` with `UNSAFE_MESSAGE_PATTERN` (PG/SQL/ORM masking), `TIMEOUT`/`NETWORK_ERROR` `errorCode` checks, and `RAW_BACKEND_CODE_PATTERN` `{4,}`.
+    - Updated `contracts/host-stubs.d.ts` from stale `AdminBranchProvider` to `@/app/frontend_admin/lib/adminBranchContext` (+3 opt. props) and added `@/lib/toast`.
+    - Converted all 28 physical RTL classes across 14 components (`start-`/`end-`/`ps-`/`pe-`/`ms-`/`me-`/`text-start`/`text-end`).
+    - Synced `FE_EXEC=39` (`COHESIVE_SINGLE_BACKEND_AGGREGATE_NO_SPLIT`), `13` BE routes (incl. metadata-options & renewal-reminders).
+    - Open `⚠️` notes: `AdminMembersDirectoryDetailModals.tsx` Devanagari option labels & `locales/*_hi.json`; `adminMembersDirectoryDetailHtml.ts` & `RosterPrint.ts` retain escaped `document.write` + `opener=null`; live server boot (`00.07`/`00.11`/`10`), `00.05`, `28`/`29`, and FE SCA (`4` vulns) remain open.

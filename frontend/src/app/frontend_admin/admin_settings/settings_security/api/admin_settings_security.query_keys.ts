@@ -55,4 +55,7 @@ export const ADMIN_SETTINGS_SECURITY_QUERY_KEYS = {
   eventsRoot: () => [...ADMIN_SETTINGS_SECURITY_QUERY_KEYS.all, 'events'] as const,
   events: (category: string, scope?: AdminSettingsSecurityQueryScope) =>
     [...ADMIN_SETTINGS_SECURITY_QUERY_KEYS.eventsRoot(), category, normalizeScope(scope)] as const,
+  mfaStatusRoot: () => [...ADMIN_SETTINGS_SECURITY_QUERY_KEYS.all, 'mfa-status'] as const,
+  mfaStatus: (scope?: AdminSettingsSecurityQueryScope) =>
+    [...ADMIN_SETTINGS_SECURITY_QUERY_KEYS.mfaStatusRoot(), normalizeScope(scope)] as const,
 } as const;

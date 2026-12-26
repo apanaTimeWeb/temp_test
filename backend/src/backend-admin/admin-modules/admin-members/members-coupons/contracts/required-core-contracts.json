@@ -7,11 +7,11 @@
   "consumedHostContracts": [
     "JwtAuthGuard",
     "RolesGuard",
+    "CoreFeatureEntitlementGuard",
+    "RequireFeature",
     "AdminTenantScope",
     "IdempotencyInterceptor",
-    "ApiSuccess",
-    "buildPaginationMeta",
-    "extractReturningRows"
+    "ApiSuccess"
   ],
   "contracts": [
     {
@@ -23,6 +23,16 @@
       "id": "RolesGuard",
       "path": "@/backend-admin/admin-core/admin-guards/admin-roles.guard.js",
       "kind": "guard"
+    },
+    {
+      "id": "CoreFeatureEntitlementGuard",
+      "path": "@/core/feature-governance/core-feature-entitlement.guard.js",
+      "kind": "guard"
+    },
+    {
+      "id": "RequireFeature",
+      "path": "@/core/feature-governance/core-require-feature.decorator.js",
+      "kind": "decorator"
     },
     {
       "id": "AdminTenantScope",
@@ -38,16 +48,6 @@
       "id": "ApiSuccess",
       "path": "@/core/types/api-response.types.js",
       "kind": "type"
-    },
-    {
-      "id": "buildPaginationMeta",
-      "path": "@/core/utils/pagination.utils.js",
-      "kind": "util"
-    },
-    {
-      "id": "extractReturningRows",
-      "path": "@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js",
-      "kind": "util"
     }
   ],
   "emittedEvents": [

@@ -55,6 +55,16 @@ export interface AdminEnquiryCreateInput {
   readonly enquiryDate: string | null;
 }
 
+export interface AdminEnquiryUpdatePatch {
+  readonly name?: string;
+  readonly phone?: string;
+  readonly preferredShift?: string | null;
+  readonly source?: string | null;
+  readonly handledBy?: string | null;
+  readonly notes?: string | null;
+  readonly enquiryDate?: string;
+}
+
 export interface AdminEnquiryFollowUpInput {
   readonly followUpDate: string;
   readonly remark: string;

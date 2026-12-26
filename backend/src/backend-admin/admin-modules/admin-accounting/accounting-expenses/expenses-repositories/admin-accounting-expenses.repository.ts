@@ -5,15 +5,19 @@ import { Injectable } from '@nestjs/common';
 
 import { AdminAccountingExpensesReadRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-read.repository.js';
 import { AdminAccountingExpensesWriteRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-write.repository.js';
+import { insertExpenseCategoryRow, type CreateExpenseCategoryInput } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-category-write.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
   AdminAccountingExpenseCategoryDomain,
   AdminAccountingExpenseDomain,
+  AdminAccountingExpensesKpisDomain,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-domain/admin-accounting-expenses.domain.js';
 import type {
   CreateExpenseInput,
+  DeletedExpenseSnapshot,
   ExpenseAuditLogInput,
+  ExpenseKpiFilters,
   ExpenseListFilters,
   ExpenseListResult,
   ExpenseOutboxEventInput,
@@ -37,6 +41,11 @@ export class AdminAccountingExpensesRepository {
     return this.readRepo.branchBelongsToLibrary(manager, libraryId, branchId);
   }
 
+  /** Resolves a non-deleted actor display name by UUID. */
+  findActorDisplayName(manager: EntityManager, actorId: string): Promise<string | null> {
+    return this.readRepo.findActorDisplayName(manager, actorId);
+  }
+
   /** Resolves a non-deleted expense category owned by the tenant. */
   findActiveCategoryById(manager: EntityManager, libraryId: string, categoryId: string): Promise<{ id: string; name: string } | null> {
     return this.readRepo.findActiveCategoryById(manager, libraryId, categoryId);
@@ -52,6 +61,11 @@ export class AdminAccountingExpensesRepository {
     return this.readRepo.listExpenses(manager, libraryId, branchId, filters);
   }
 
+  /** Aggregates currency-grouped BigInt expense KPIs in tenant_tz. */
+  getExpenseKpis(manager: EntityManager, libraryId: string, branchId?: string, filters?: ExpenseKpiFilters): Promise<AdminAccountingExpensesKpisDomain> {
+    return this.readRepo.getExpenseKpis(manager, libraryId, branchId, filters);
+  }
+
   /** Loads a single non-deleted expense by ID. */
   getExpenseById(manager: EntityManager, libraryId: string, expenseId: string, branchId?: string): Promise<AdminAccountingExpenseDomain | null> {
     return this.readRepo.getExpenseById(manager, libraryId, expenseId, branchId);
@@ -60,6 +74,11 @@ export class AdminAccountingExpensesRepository {
   /** Locks and loads a single expense inside an active DB transaction. */
   getExpenseByIdForUpdate(manager: EntityManager, libraryId: string, expenseId: string, branchId?: string): Promise<AdminAccountingExpenseDomain | null> {
     return this.readRepo.getExpenseByIdForUpdate(manager, libraryId, expenseId, branchId);
+  }
+
+  /** Creates a custom tenant-scoped expense category. */
+  createCategory(manager: EntityManager, input: CreateExpenseCategoryInput): Promise<AdminAccountingExpenseCategoryDomain> {
+    return insertExpenseCategoryRow(manager, input);
   }
 
   /** Creates a new expense record. */
@@ -80,8 +99,8 @@ export class AdminAccountingExpensesRepository {
     return this.writeRepo.approveOrReject(manager, libraryId, expenseId, status, approvedBy, rejectionReason, branchId);
   }
 
-  /** Soft-deletes an expense record. */
-  softDeleteExpense(manager: EntityManager, libraryId: string, expenseId: string, branchId?: string): Promise<{ id: string } | null> {
+  /** Soft-deletes an expense record and returns its audit snapshot. */
+  softDeleteExpense(manager: EntityManager, libraryId: string, expenseId: string, branchId?: string): Promise<DeletedExpenseSnapshot | null> {
     return this.writeRepo.softDeleteExpense(manager, libraryId, expenseId, branchId);
   }
 

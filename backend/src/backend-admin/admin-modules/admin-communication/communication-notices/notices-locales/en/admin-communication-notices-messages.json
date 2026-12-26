@@ -3,5 +3,6 @@
   "ADMIN.NOTICES.CREATED": "Notice created successfully.",
   "ADMIN.NOTICES.UPDATED": "Notice updated successfully.",
   "ADMIN.NOTICES.BROADCASTED": "Notice broadcast enqueued successfully.",
+  "ADMIN.NOTICES.READ": "Notice marked as read.",
   "ADMIN.NOTICES.DELETED": "Notice deleted successfully."
 }

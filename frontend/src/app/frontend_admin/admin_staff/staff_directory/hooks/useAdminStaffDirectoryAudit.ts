@@ -12,7 +12,7 @@ import {
   buildStaffDirectoryScopeKey,
 } from '@/app/frontend_admin/admin_staff/staff_directory/api/admin_staff_directory.query_keys';
 import { resolveAdminStaffDirectoryErrorMessage } from '@/app/frontend_admin/admin_staff/staff_directory/utils/resolveAdminStaffDirectoryErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';

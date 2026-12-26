@@ -4,8 +4,8 @@ import test from 'node:test';
 
 import type { DataSource } from 'typeorm';
 
-import { InMemoryAuthCacheAdapter } from '../../authorization/services/core-auth-cache.port.ts';
-import { CoreFeatureEntitlementService } from '../core-feature-entitlement.service.ts';
+import { InMemoryAuthCacheAdapter } from '@/core/authorization/services/core-auth-cache.port.js';
+import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-feature-entitlement.service.js';
 
 const LIB_A = '00000000-0000-4000-8000-0000000000a1';
 const LIB_B = '00000000-0000-4000-8000-0000000000a2';

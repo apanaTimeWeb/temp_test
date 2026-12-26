@@ -13,6 +13,8 @@ import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/mana
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
 import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
 import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
+import { CorePlanCapabilityGuard } from '@/core/feature-governance/core-plan-capability.guard.js';
+import { RequirePlanCapability } from '@/core/feature-governance/core-require-plan-capability.decorator.js';
 import { MANAGER_PAYMENT_PROMISES_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-constants/manager-finance-payment-promises.constants.js';
 import { ManagerPaymentPromisesQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-dto/manager-finance-payment-promises.dto.js';
 import { mapManagerFinancePaymentPromisesListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-mappers/manager-finance-payment-promises-rag.mapper.js';
@@ -80,6 +82,8 @@ export class ManagerFinancePaymentPromisesQueryController {
   }
 
   @Get('export-csv')
+  @UseGuards(CorePlanCapabilityGuard)
+  @RequirePlanCapability('exportAccess')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_PAYMENT_PROMISES_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Export payment promises ledger as formula-safe CSV' })

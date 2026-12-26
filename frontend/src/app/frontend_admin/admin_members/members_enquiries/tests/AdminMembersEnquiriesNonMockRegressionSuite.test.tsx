@@ -120,7 +120,8 @@ describe('useAdminMembersEnquiriesUnsavedChangesGuard', () => {
 
 describe('AdminMembersEnquiries live API integration contracts', () => {
   it('hydrates branchName, computes SLA flags from follow-up dates, passes branchId to staff options, and avoids hardcoded export defaults', async () => {
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     vi.mocked(apiFetch as (...args: unknown[]) => Promise<unknown>).mockResolvedValueOnce({
       success: true,
       message: 'OK',

@@ -20,6 +20,7 @@ import {
   parseSafeRenewalMinor,
   renewalMinorToSafeNumber,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-mappers/manager-finance-renewals.mapper.js';
+import { importRenewalsCsvTx } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-csv-import.helper.js';
 import { ManagerFinanceRenewalsReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-read.repository.js';
 import { ManagerFinanceRenewalsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals.repository.js';
 import {
@@ -99,6 +100,35 @@ describe('ManagerFinanceRenewals unit suite', () => {
     const payInsert = calls.find((c) => c.sql.includes('INSERT INTO public.admin_payments'));
     assert.equal(payInsert?.params?.[8], 'BANK');
     assert.equal(payInsert?.params?.[9], ACTOR_ID);
+
+    const ledgerInsert = calls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.ok(ledgerInsert);
+    assert.match(ledgerInsert.sql, /\bbranch_id,\s*source_type,\s*source_id,\s*entry_date\b/);
+    assert.ok(ledgerInsert.sql.includes("'RENEWAL'"));
+    assert.equal(ledgerInsert.params?.[7], BRANCH_ID);
+    assert.equal(ledgerInsert.params?.[8], payInsert?.params?.[0]);
+    assert.equal(ledgerInsert.params?.[9], '2026-12-21');
+
+    const csvCalls: Array<{ sql: string; params?: unknown[] }> = [];
+    const csvEm = {
+      query: async (sql: string, params?: unknown[]) => {
+        csvCalls.push({ sql, params });
+        if (sql.includes('FROM public.admin_members m')) {
+          return [{ id: MEMBER_ID, branch_id: BRANCH_ID, plan_id: PLAN_ID, shift_id: null, expiry_date: '2026-12-25', currency: 'INR', prior_due_minor_text: '0', duration_days: 30, price_minor_text: '120000' }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const csvRes = await importRenewalsCsvTx(csvEm, LIB_ID, '2026-12-21', [{ rowNumber: 2, smartId: 'SM-1', amountPaidMinor: 120000, paymentMode: 'UPI', expiryDate: null, remark: 'CSV renewal' }], { actorId: ACTOR_ID, actorBranchId: BRANCH_ID, actorRole: 'MANAGER', requestId: REQ_ID });
+    assert.equal(csvRes.renewedCount, 1);
+    const csvPay = csvCalls.find((c) => c.sql.includes('INSERT INTO public.admin_payments'));
+    const csvLedger = csvCalls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.ok(csvPay && csvLedger);
+    assert.match(csvLedger.sql, /\bbranch_id,\s*source_type,\s*source_id,\s*entry_date\b/);
+    assert.ok(csvLedger.sql.includes("'RENEWAL'"));
+    assert.equal(csvLedger.params?.[7], BRANCH_ID);
+    assert.equal(csvLedger.params?.[8], csvPay.params?.[0]);
+    assert.equal(csvLedger.params?.[9], '2026-12-21');
 
     const outboxEvents = calls.filter((c) => c.sql.includes('INSERT INTO public.outbox_events')).map((c) => c.params?.[2]);
     assert.deepEqual(outboxEvents, [MANAGER_RENEWALS_EVENTS.SUBSCRIPTION_RENEWED, MANAGER_RENEWALS_EVENTS.PAYMENT_CREATED]);

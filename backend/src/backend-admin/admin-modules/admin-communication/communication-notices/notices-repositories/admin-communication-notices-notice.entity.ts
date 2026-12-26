@@ -3,7 +3,7 @@
 
 import { Column, Entity, Index } from 'typeorm';
 
-import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
 
 export enum AdminNoticePriority {
   STANDARD = 'STANDARD',
@@ -12,12 +12,23 @@ export enum AdminNoticePriority {
 }
 
 /**
- * TENANT_DB schema for notices broadcast to members.
+ * TENANT_DB schema for notices broadcast to members (nullable branch_id = ALL_BRANCHES).
  */
 @Entity('admin_notices')
 @Index('IDX_adm_notices_gym_valid', ['libraryId', 'validTill'])
 @Index('IDX_adm_notices_sa_id', ['superadminNoticeId'])
-export class AdminCommunicationNoticesNoticeEntity extends BaseBranchScopedEntity {
+export class AdminCommunicationNoticesNoticeEntity extends BaseTenantEntity {
+  @Column({ name: 'branch_id', type: 'uuid', nullable: true, comment: 'Target branch UUID; NULL indicates an ALL_BRANCHES network-wide notice.' })
+  declare branchId: string | null;
+
+  @Column({ name: 'created_by_id', type: 'uuid', nullable: true, comment: 'Verified actor UUID who created this notice.' })
+  declare createdById: string | null;
+
+  @Column({ name: 'updated_by_id', type: 'uuid', nullable: true, comment: 'Verified actor UUID who last updated this notice.' })
+  declare updatedById: string | null;
+
+  @Column({ name: 'created_by_name', type: 'varchar', length: 120, nullable: true, comment: 'Display attribution snapshot of the notice author.' })
+  declare createdByName: string | null;
 
   @Column({ name: 'superadmin_notice_id', type: 'uuid', nullable: true, comment: 'Logical cross-DB reference to MASTER_DB.superadmin_communication_notices_records.id (Rule 39B).' })
   declare superadminNoticeId: string | null;

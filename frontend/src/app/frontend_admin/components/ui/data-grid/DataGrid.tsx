@@ -152,7 +152,7 @@ export function DataGrid<TRow extends object>({
   return (
     <div ref={scrollContainerRef} className={`admin-data-grid rounded-lg border border-border bg-card ${shouldVirtualize ? 'max-h-[70vh] overflow-auto' : ''} ${className}`}>
       <div className="w-full hidden overflow-x-auto md:block">
-        <table className="w-full min-w-180 border-collapse" aria-label={effectiveTableLabel} aria-rowcount={sortedRows.length + 1}>
+        <table className="w-full min-w-[45rem] border-collapse" aria-label={effectiveTableLabel} aria-rowcount={sortedRows.length + 1}>
           <thead className="bg-surface-highlight">
             <tr>
               {columnDefs.map((column, columnIndex) => (

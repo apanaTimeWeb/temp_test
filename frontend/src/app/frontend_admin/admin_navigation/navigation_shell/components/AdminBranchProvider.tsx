@@ -5,28 +5,19 @@ type AdminBranchItem,
 } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants';
 import { fetchAdminNavigationBranches } from '@/app/frontend_admin/admin_navigation/navigation_shell/api/admin_navigation_shell.api';
 import { readBrowserStorageItem,writeBrowserStorageItem } from '@/lib/browserStorage';
+import { AdminBranchContext, type AdminBranchContextValue } from '@/app/frontend_admin/lib/adminBranchContext';
+export type { AdminBranchContextValue } from '@/app/frontend_admin/lib/adminBranchContext';
 import { QueryClientContext } from '@tanstack/react-query';
-import { createContext,useContext,useEffect,useMemo,useState,type ReactNode } from 'react';
-
-export interface AdminBranchContextValue {
-  branches: readonly AdminBranchItem[];
-  selectedBranchId: string;
-  selectedBranch: AdminBranchItem | null;
-  setSelectedBranchId: (id: string) => void;
-  isAllBranches: boolean;
-}
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 const STORAGE_KEY = 'admin_selected_branch';
+const LEGACY_TENANT_STATIC_PREFIXES = new Set(['admin_settings_profile', 'admin_settings_support', 'admin-settings-profile', 'admin-settings-support']);
 
-const DEFAULT_CONTEXT_VALUE: AdminBranchContextValue = {
-  branches: [],
-  selectedBranchId: ALL_BRANCHES_ID,
-  selectedBranch: null,
-  setSelectedBranchId: () => {},
-  isAllBranches: true,
-};
-
-const AdminBranchContext = createContext<AdminBranchContextValue>(DEFAULT_CONTEXT_VALUE);
+function isTenantStaticQuery(queryKey: readonly unknown[]): boolean {
+  const [first, second, third] = queryKey;
+  if (first === 'admin' && second === 'settings' && (third === 'profile' || third === 'support')) return true;
+  return LEGACY_TENANT_STATIC_PREFIXES.has(String(first ?? ''));
+}
 
 function resolveInitialBranch(availableBranches: readonly AdminBranchItem[]): string {
   if (typeof window === 'undefined') return ALL_BRANCHES_ID;
@@ -54,6 +45,26 @@ function resolveInitialBranch(availableBranches: readonly AdminBranchItem[]): st
   return ALL_BRANCHES_ID;
 }
 
+function mapBranchRows(data: unknown): AdminBranchItem[] {
+  const rows: unknown[] = Array.isArray(data)
+    ? data
+    : data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items)
+      ? ((data as { items: unknown[] }).items)
+      : [];
+  return rows.map((raw, idx) => {
+    const r = (raw ?? {}) as Record<string, unknown>;
+    const st = String(r.status ?? 'ACTIVE').toUpperCase();
+    return {
+      id: String(r.id ?? ''),
+      name: String(r.name ?? 'Branch'),
+      code: String(r.code ?? ''),
+      ...(typeof r.city === 'string' && r.city ? { city: r.city } : {}),
+      status: st === 'INACTIVE' || st === 'SUSPENDED' || st === 'DEACTIVATED' || st === 'CLOSED' ? ('Suspended' as const) : ('Active' as const),
+      isMain: Boolean(r.isMain ?? idx === 0),
+    };
+  }).filter((b) => Boolean(b.id));
+}
+
 export function AdminBranchProvider({
   children,
   initialBranches,
@@ -65,55 +76,49 @@ export function AdminBranchProvider({
 }) {
   const queryClient = useContext(QueryClientContext);
   const [branches, setBranches] = useState<readonly AdminBranchItem[]>(() => initialBranches ?? []);
-  const [selectedBranchId, setSelectedBranchIdState] = useState<string>(() => defaultBranchId ?? ALL_BRANCHES_ID);
+  const [selectedBranchId, setSelectedBranchIdState] = useState<string>(() => {
+    if (defaultBranchId) return defaultBranchId;
+    if (initialBranches) return resolveInitialBranch(initialBranches);
+    return ALL_BRANCHES_ID;
+  });
+  const [branchesError, setBranchesError] = useState<string | null>(null);
+  const [hasResolvedBranches, setHasResolvedBranches] = useState<boolean>(() => Boolean(initialBranches));
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
+
+  const refreshBranches = useCallback(async () => {
+    try {
+      const res = await fetchAdminNavigationBranches();
+      if (!mountedRef.current) return;
+      if (!res.success || !res.data) {
+        setBranchesError(res.message || 'Failed to load branches');
+        return;
+      }
+      const mapped = mapBranchRows(res.data);
+      setBranches(mapped);
+      setBranchesError(null);
+      if (!defaultBranchId) {
+        const initial = resolveInitialBranch(mapped);
+        setSelectedBranchIdState((prev) => (prev === initial ? prev : initial));
+      }
+    } catch {
+      if (!mountedRef.current) return;
+      setBranchesError('Failed to load branches');
+    } finally {
+      if (mountedRef.current) setHasResolvedBranches(true);
+    }
+  }, [defaultBranchId]);
 
   useEffect(() => {
     if (initialBranches) return;
-    let active = true;
-    void fetchAdminNavigationBranches()
-      .then((res) => {
-        if (!active || !res.success || !res.data) return;
-        const rows: unknown[] = Array.isArray(res.data)
-          ? res.data
-          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        const mapped: AdminBranchItem[] = rows.map((raw, idx) => {
-          const r = (raw ?? {}) as Record<string, unknown>;
-          const st = String(r.status ?? 'ACTIVE').toUpperCase();
-          return {
-            id: String(r.id ?? ''),
-            name: String(r.name ?? 'Branch'),
-            code: String(r.code ?? ''),
-            ...(typeof r.city === 'string' && r.city ? { city: r.city } : {}),
-            status: st === 'INACTIVE' || st === 'SUSPENDED' ? ('Suspended' as const) : ('Active' as const),
-            isMain: Boolean(r.isMain ?? idx === 0),
-          };
-        }).filter((b) => Boolean(b.id));
-        setBranches(mapped);
-        if (!defaultBranchId) {
-          const initial = resolveInitialBranch(mapped);
-          if (initial && initial !== ALL_BRANCHES_ID) {
-            setSelectedBranchIdState(initial);
-          }
-        }
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [defaultBranchId, initialBranches]);
+    void refreshBranches();
+  }, [initialBranches, refreshBranches]);
 
-  useEffect(() => {
-    if (!defaultBranchId && initialBranches) {
-      const initial = resolveInitialBranch(branches);
-      if (initial && initial !== ALL_BRANCHES_ID) {
-        setSelectedBranchIdState(initial);
-      }
-    }
-  }, [branches, defaultBranchId, initialBranches]);
-
-  const setSelectedBranchId = (branchId: string) => {
+  const setSelectedBranchId = useCallback((branchId: string) => {
     const branchChanged = branchId !== selectedBranchId;
     setSelectedBranchIdState(branchId);
     if (typeof window !== 'undefined') {
@@ -123,7 +128,8 @@ export function AdminBranchProvider({
         } catch {
           // Storage disabled in restricted/incognito contexts; cookie/URL sync still applies
         }
-        document.cookie = `${STORAGE_KEY}=${encodeURIComponent(branchId)}; path=/; max-age=31536000; SameSite=Lax`;
+        const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = `${STORAGE_KEY}=${encodeURIComponent(branchId)}; path=/; max-age=31536000; SameSite=Lax${secure}`;
         const url = new URL(window.location.href);
         if (branchId === ALL_BRANCHES_ID) {
           url.searchParams.delete('branch');
@@ -136,9 +142,11 @@ export function AdminBranchProvider({
       }
     }
     if (branchChanged) {
-      queryClient?.clear();
+      const predicate = (query: { queryKey: readonly unknown[] }) => !isTenantStaticQuery(query.queryKey);
+      queryClient?.removeQueries({ type: 'inactive', predicate });
+      void queryClient?.invalidateQueries({ predicate });
     }
-  };
+  }, [queryClient, selectedBranchId]);
 
   const selectedBranch = useMemo(() => {
     if (selectedBranchId === ALL_BRANCHES_ID) return null;
@@ -152,8 +160,11 @@ export function AdminBranchProvider({
       selectedBranch,
       setSelectedBranchId,
       isAllBranches: selectedBranchId === ALL_BRANCHES_ID,
+      branchesError,
+      hasResolvedBranches,
+      refreshBranches,
     }),
-    [branches, selectedBranchId, selectedBranch],
+    [branches, selectedBranchId, selectedBranch, setSelectedBranchId, branchesError, hasResolvedBranches, refreshBranches],
   );
 
   return <AdminBranchContext.Provider value={contextValue}>{children}</AdminBranchContext.Provider>;

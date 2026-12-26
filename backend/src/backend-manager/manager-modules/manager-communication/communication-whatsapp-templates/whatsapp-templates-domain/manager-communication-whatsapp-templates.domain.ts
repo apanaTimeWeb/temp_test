@@ -12,6 +12,7 @@ export interface ManagerWhatsappTemplateDomain {
   readonly body: string;
   readonly triggerEvent: string | null;
   readonly dispatchMode: ManagerWhatsappTemplateDispatchMode | string;
+  readonly placeholders?: readonly string[];
   readonly revision: number;
 }
 

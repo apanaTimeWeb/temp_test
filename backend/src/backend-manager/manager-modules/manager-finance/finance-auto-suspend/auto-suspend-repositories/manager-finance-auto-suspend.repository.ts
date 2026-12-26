@@ -142,16 +142,20 @@ export class ManagerFinanceAutoSuspendRepository {
   ): Promise<ManagerFinanceAutoSuspendItemDomain> {
     const member = await this.lockOwnedMember(manager, libraryId, memberId, actor);
 
-    // Preserves existing live contract; previous due_fee_minor is recorded in audit_logs for traceability (ADR-001).
+    // Keep dues intact on reinstate (no silent revenue write-off); match Admin restore contract.
     await manager.query(
       `UPDATE public.admin_members
           SET status = 'ACTIVE'::public.admin_members_status_enum,
-              fee_status = 'PAID'::public.admin_members_fee_status_enum,
-              due_fee_minor = 0,
               consecutive_absent_days = 0,
               revision = revision + 1,
               updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, memberId],
+    );
+    await manager.query(
+      `UPDATE public.manager_member_subscriptions
+          SET status = 'ACTIVE'::public.manager_member_subscriptions_status_enum, revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND member_id = $2::uuid AND status::text = 'SUSPENDED' AND deleted_at IS NULL`,
       [libraryId, memberId],
     );
 
@@ -171,8 +175,8 @@ export class ManagerFinanceAutoSuspendRepository {
       },
       newValue: {
         status: 'ACTIVE',
-        feeStatus: 'PAID',
-        dueFeeMinorText: '0',
+        feeStatus: member.fee_status,
+        dueFeeMinorText: member.due_fee_minor_text,
         consecutiveAbsentDays: 0,
         reason: reason ?? null,
         revision: Number(member.revision) + 1,

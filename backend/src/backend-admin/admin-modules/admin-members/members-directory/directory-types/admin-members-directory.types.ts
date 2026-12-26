@@ -73,8 +73,8 @@ export interface MemberUpdatePatch {
   readonly phone?: string | undefined;
   readonly planId?: string | undefined;
   readonly shiftId?: string | undefined;
-  readonly seatId?: string | undefined;
-  readonly lockerId?: string | undefined;
+  readonly seatId?: string | null | undefined;
+  readonly lockerId?: string | null | undefined;
   readonly status?: string | undefined;
   readonly feeStatus?: string | undefined;
   readonly expiryDate?: string | undefined;

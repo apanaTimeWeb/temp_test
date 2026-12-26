@@ -40,9 +40,9 @@ export const ADMIN_MEMBERS_BLACKLIST_EVENTS = {
 } as const;
 
 export const ADMIN_MEMBERS_BLACKLIST_MESSAGES = {
-  LISTED: 'ADMIN.BLACKLIST_LISTED',
-  CREATED: 'ADMIN.BLACKLIST_CREATED',
-  REVOKED: 'ADMIN.BLACKLIST_REVOKED',
+  LISTED: 'Blacklist records loaded successfully.',
+  CREATED: 'Member added to blacklist successfully.',
+  REVOKED: 'Blacklist ban revoked successfully.',
 } as const;
 
 export const ADMIN_MEMBERS_BLACKLIST_ERRORS = {

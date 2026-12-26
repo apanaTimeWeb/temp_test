@@ -1,7 +1,7 @@
 import type { AdminSecurityEventFilter, AdminSecurityEventFilterOptionLabelKey, AdminSecurityNavigationItemLabelKey, AdminSecurityTab } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
 import { StatusCodes } from 'http-status-codes';
 import type { LucideIcon } from 'lucide-react';
-import { Ban, BellRing, KeyRound, Laptop, MonitorSmartphone, ShieldAlert, XOctagon } from 'lucide-react';
+import { Ban, BellRing, KeyRound, MonitorSmartphone, ShieldAlert, XOctagon } from 'lucide-react';
 
 // RESPONSIBILITY: HTTP status, filters, navigation metadata, and structural skeleton constants owned by admin_settings / settings_security.
 
@@ -46,7 +46,6 @@ export interface AdminSecurityNavigationItem {
 export const ADMIN_SECURITY_NAV_ITEMS: readonly AdminSecurityNavigationItem[] = [
   { id: 'active-sessions', labelKey: 'NAV_ACTIVE_SESSIONS', icon: MonitorSmartphone },
   { id: 'login-security', labelKey: 'NAV_LOGIN_SECURITY', icon: KeyRound },
-  { id: 'device-sessions', labelKey: 'NAV_DEVICE_SESSIONS', icon: Laptop },
   { id: 'failed-logins', labelKey: 'NAV_FAILED_LOGINS', icon: XOctagon },
   { id: 'blocked-users', labelKey: 'NAV_BLOCKED_USERS', icon: Ban },
   { id: 'events', labelKey: 'NAV_EVENTS', icon: BellRing },

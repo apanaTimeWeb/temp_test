@@ -16,9 +16,10 @@ import {
   adminDashboardReportsAnalyticsFormatNumber,
   resolveAdminReportsChartPalette,
 } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/utils/AdminDashboardReportsFormatters';
+import { formatAdminDashboardReportsMonthLabel } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/utils/AdminDashboardReportsDateUtils';
 import { displayValue } from '@/lib/display_value';
 import type { ApexOptions } from 'apexcharts';
-import { BarChart2, IndianRupee, PieChart, TrendingDown, TrendingUp, Users, Wallet, type LucideIcon } from 'lucide-react';
+import { Banknote, BarChart2, PieChart, TrendingDown, TrendingUp, Users, Wallet, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import dynamic from 'next/dynamic';
@@ -38,7 +39,7 @@ const AdminDashboardReportsPrimaryApexChart = dynamic(() => import('react-apexch
   loading: () => <AdminDashboardReportsAnalyticsChartLoadingState />,
 });
 
-const ADMIN_DASHBOARD_REPORTS_KPI_ICONS: readonly LucideIcon[] = [IndianRupee, Wallet, TrendingUp, Users];
+const ADMIN_DASHBOARD_REPORTS_KPI_ICONS: readonly LucideIcon[] = [Banknote, Wallet, TrendingUp, Users];
 
 const REPORT_KPI_THEMES = [
   { cardBorderBg: 'border-border bg-card', iconBox: 'bg-success-bg border-success text-success-text', strokeColor: 'var(--chart-success)', sparkline: 'M0,32 Q15,22 55,26 T95,14 T130,18 T150,6' },
@@ -59,11 +60,13 @@ export default function AdminDashboardReportsAnalyticsPrimaryChartsGrid({
   const incomeExpense = data.incomeVsExpense[range];
   const incomeExpenseOptions: ApexOptions = {
     chart: { type: 'bar', toolbar: { show: false }, background: 'transparent', animations: { enabled: false } },
-    colors: [palette.primary, palette.danger],
+    colors: [palette.primary, palette.danger, palette.warning],
     plotOptions: { bar: { horizontal: false, columnWidth: '55%', borderRadius: 4 } },
     dataLabels: { enabled: false },
     xaxis: {
       categories: incomeExpense.map((point) => {
+        const localizedMonth = formatAdminDashboardReportsMonthLabel(point.month, locale);
+        if (localizedMonth) return localizedMonth;
         const key = ADMIN_DASHBOARD_REPORTS_ANALYTICS_PERIOD_LABEL_KEYS[point.month as keyof typeof ADMIN_DASHBOARD_REPORTS_ANALYTICS_PERIOD_LABEL_KEYS];
         return key ? t(key) : point.month;
       }),
@@ -78,6 +81,7 @@ export default function AdminDashboardReportsAnalyticsPrimaryChartsGrid({
   const incomeExpenseSeries = [
     { name: t('SERIES_INCOME'), data: incomeExpense.map((point) => point.incomeMinor) },
     { name: t('SERIES_EXPENSES'), data: incomeExpense.map((point) => point.expenseMinor) },
+    { name: t('SERIES_REFUNDS'), data: incomeExpense.map((point) => point.refundMinor ?? 0) },
   ];
 
   const occupancyOptions: ApexOptions = {
@@ -146,6 +150,14 @@ export default function AdminDashboardReportsAnalyticsPrimaryChartsGrid({
           );
         })}
       </section>
+
+      {(data.totalRefundMinor ?? 0) > 0 && (
+        <p className="text-xs font-medium text-text-secondary tabular-nums px-1">
+          {t('KPI_REFUNDS_SUMMARY', {
+            amount: adminDashboardReportsAnalyticsFormatCurrency(data.totalRefundMinor ?? 0, data.currencyCode, locale),
+          })}
+        </p>
+      )}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card min-w-0" aria-labelledby="admin-reports-income-expense-title">

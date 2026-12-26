@@ -1,7 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for discount coupons.
 // FLOW: repositories -> AdminMembersCouponsCouponEntity -> table admin_coupons
 
-import { Check, Column, Entity, Index, Unique } from 'typeorm';
+import { Check, Column, Entity, Index } from 'typeorm';
 
 import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
 
@@ -20,7 +20,7 @@ export enum AdminCouponStatus {
  * TENANT_DB schema for member fee discount coupons.
  */
 @Entity('admin_coupons')
-@Unique('UQ_adm_coupons_gym_code', ['libraryId', 'code'])
+@Index('UQ_adm_coupons_gym_code_active', ['libraryId', 'code'], { unique: true, where: '"deleted_at" IS NULL' })
 @Index('IDX_adm_coupons_gym_status', ['libraryId', 'status'])
 @Check('CHK_adm_coupons_val_pos', 'discount_value > 0')
 @Check('CHK_adm_coupons_uses_nonneg', 'used_count >= 0 AND max_uses > 0')

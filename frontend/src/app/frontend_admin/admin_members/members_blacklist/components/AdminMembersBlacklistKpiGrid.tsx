@@ -1,6 +1,7 @@
 'use client';
 
 import { Lock, ShieldAlert, UserX, Users } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { AdminBlacklistRecord } from '@/app/frontend_admin/admin_members/members_blacklist/types/AdminMembersBlacklistTypes';
 
 interface AdminMembersBlacklistKpiGridProps {
@@ -9,46 +10,48 @@ interface AdminMembersBlacklistKpiGridProps {
 }
 
 export function AdminMembersBlacklistKpiGrid({ records, branchCode }: AdminMembersBlacklistKpiGridProps) {
+  const t = useTranslations('ADMIN_BLACKLIST');
+  const tl = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
   const kpis = [
     {
-      label: 'Total Blacklisted',
+      label: tl('KPI_TOTAL_BLACKLISTED', 'Total Blacklisted'),
       value: records.length,
       icon: ShieldAlert,
       surfaceCls: 'admin-kpi-surface--danger',
       iconBox: 'bg-danger-bg border-danger text-danger-text',
       strokeColor: 'var(--chart-danger)',
       badgeBg: 'border-danger bg-danger-bg text-danger-text',
-      trend: 'Strict Restriction',
+      trend: tl('KPI_TREND_STRICT', 'Strict Restriction'),
     },
     {
-      label: 'Active Blocks',
-      value: records.filter((r) => r.status === 'Blacklisted' || !r.status).length,
+      label: tl('KPI_ACTIVE_BLOCKS', 'Active Blocks'),
+      value: records.filter((r) => r.status === 'Blacklisted').length,
       icon: UserX,
       surfaceCls: 'admin-kpi-surface--warning',
       iconBox: 'bg-warning-bg border-warning text-warning-text',
       strokeColor: 'var(--chart-warning)',
       badgeBg: 'border-warning bg-warning-bg text-warning-text',
-      trend: 'Admission Prohibited',
+      trend: tl('KPI_TREND_PROHIBITED', 'Admission Prohibited'),
     },
     {
-      label: 'Revoked Seats',
-      value: records.filter((r) => r.previousSeat).length,
+      label: tl('KPI_REVOKED_SEATS', 'Revoked Seats'),
+      value: records.filter((r) => Boolean(r.revokedSeat)).length,
       icon: Lock,
       surfaceCls: 'admin-kpi-surface--primary',
       iconBox: 'bg-purple-bg border-border text-purple-text',
       strokeColor: 'var(--chart-primary)',
       badgeBg: 'border-border bg-purple-bg text-purple-text',
-      trend: 'Recovered Desks',
+      trend: tl('KPI_TREND_RECOVERED', 'Recovered Desks'),
     },
     {
-      label: 'Scope Coverage',
-      value: branchCode ?? 'All Branches',
+      label: tl('KPI_SCOPE_COVERAGE', 'Scope Coverage'),
+      value: branchCode ?? tl('SCOPE_ALL_BRANCHES', 'All Branches'),
       icon: Users,
       surfaceCls: 'admin-kpi-surface--info',
       iconBox: 'bg-info-bg border-info text-info-text',
       strokeColor: 'var(--chart-info)',
       badgeBg: 'border-info bg-info-bg text-info-text',
-      trend: 'Policy Enforced',
+      trend: tl('KPI_TREND_POLICY', 'Policy Enforced'),
     },
   ];
 
@@ -61,13 +64,13 @@ export function AdminMembersBlacklistKpiGrid({ records, branchCode }: AdminMembe
         >
           <svg
             aria-hidden="true"
-            className="absolute bottom-0 right-0 w-36 h-20 opacity-20 group-hover:opacity-35 pointer-events-none"
+            className="absolute bottom-0 end-0 w-36 h-20 opacity-20 group-hover:opacity-35 pointer-events-none"
             viewBox="0 0 150 45"
           >
             <path d="M0,32 Q25,18 55,24 T95,14 T130,20 T150,8" fill="none" stroke={kpi.strokeColor} strokeWidth="3" strokeLinecap="round" />
           </svg>
           <div className="relative z-10 flex items-start justify-between gap-2">
-            <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-text-secondary truncate">
+            <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-text-secondary break-words leading-tight">
               {kpi.label}
             </span>
             <div className={`p-2.5 rounded-xl border shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110 shadow-card ${kpi.iconBox}`}>

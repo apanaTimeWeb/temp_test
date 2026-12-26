@@ -10,7 +10,9 @@ export interface CommunicationComplaintsErrorMessages {
 }
 
 const UNSAFE_MESSAGE_PATTERN =
-  /(?:sql|prisma|postgres|syntax|stack|traceback|econn|enotfound|typeerror|referenceerror|cannot read|undefined is not|fetch failed|networkerror|exception|internal server error)/i;
+  /(?:sql|prisma|typeorm|postgres|pg_|queryfailed|constraint|relation|column|database|detail:|hint:|syntax|stack|traceback|econn|enotfound|connection refused|typeerror|referenceerror|cannot read|undefined is not|fetch failed|networkerror|exception|internal server error|bad gateway|gateway timeout|service unavailable)/i;
+
+const RAW_BACKEND_CODE_PATTERN = /^[A-Z][A-Z0-9_.:-]{2,}$/;
 
 const DEFAULT_MESSAGES: CommunicationComplaintsErrorMessages = {
   network: 'Network error. Please check your connection and try again.',
@@ -28,9 +30,14 @@ export function resolveAdminCommunicationComplaintsErrorMessage(
     generic: messages.generic ?? DEFAULT_MESSAGES.generic,
   };
 
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return dict.network;
+  }
+
   if (error instanceof ApiResponseError) {
     if (
       error.statusCode === ADMIN_COMMUNICATION_COMPLAINTS_HTTP_STATUS.REQUEST_TIMEOUT ||
+      error.statusCode === ADMIN_COMMUNICATION_COMPLAINTS_HTTP_STATUS.GATEWAY_TIMEOUT ||
       error.errorCode === 'TIMEOUT'
     ) {
       return dict.timeout;
@@ -38,8 +45,14 @@ export function resolveAdminCommunicationComplaintsErrorMessage(
     if (error.errorCode === 'NETWORK_ERROR') {
       return dict.network;
     }
+    if (
+      typeof error.statusCode === 'number' &&
+      error.statusCode >= ADMIN_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR
+    ) {
+      return dict.generic;
+    }
     const candidate = error.message.trim();
-    if (candidate.length > 0 && candidate.length <= 180 && !UNSAFE_MESSAGE_PATTERN.test(candidate)) {
+    if (candidate.length > 0 && candidate.length <= 180 && !RAW_BACKEND_CODE_PATTERN.test(candidate) && !UNSAFE_MESSAGE_PATTERN.test(candidate)) {
       return candidate;
     }
     return dict.generic;

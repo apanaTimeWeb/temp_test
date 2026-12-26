@@ -1,6 +1,17 @@
 // RESPONSIBILITY: Shared local TypeScript types for staff payroll service and repositories (Rule 7).
 // FLOW: controllers -> service -> read/write repositories -> admin-staff-payroll.types.ts
 
+export interface AttendancePayrollSummary {
+  readonly absentDays: number;
+  readonly halfDays: number;
+  readonly unpaidLeaveDays: number;
+  readonly presentDays: number;
+  readonly lateDays: number;
+  readonly approvedPaidLeaveDays: number;
+  readonly calendarDaysInMonth: number;
+  readonly suggestedLopMinor: string;
+}
+
 export interface AdminStaffPayrollActor {
   readonly actorId?: string;
   readonly actorRole?: string;
@@ -22,6 +33,7 @@ export interface CreatePayrollInput {
   readonly advanceSalaryDeductionMinor: string;
   readonly netAmountMinor: string;
   readonly currency: string;
+  readonly createdBy?: string | null;
   readonly attendanceStats: Record<string, number> | null;
 }
 

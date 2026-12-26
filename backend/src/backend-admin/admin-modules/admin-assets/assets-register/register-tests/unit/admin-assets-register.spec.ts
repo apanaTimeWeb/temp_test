@@ -237,4 +237,49 @@ describe('AdminAssetsRegister unit suite', () => {
       (e: unknown) => e instanceof AdminAssetsRegisterTransactionFailedException && !e.message.includes('raw sql'),
     );
   });
+
+  it('persists vendor, warranty, and purchaseCostMinor updates in PATCH and normalizes blank AMC vendor to null', async () => {
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params?: unknown[]) => {
+        calls.push({ sql, params });
+        if (sql.includes('FOR UPDATE OF a')) return [makeRow({ purchase_date: '2026-01-01', purchase_cost_minor: '4800000', current_book_value_minor: '4500000' })];
+        if (sql.includes('UPDATE public.admin_assets')) return [makeRow({ vendor_name: 'BlueStar', vendor_contact: null, warranty_expiry_date: '2028-01-01', purchase_cost_minor: '5000000' })];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager, transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(manager) } as unknown as DataSource;
+    const service = new AdminAssetsRegisterService(ds, new AdminAssetsRegisterRepository());
+
+    await assert.rejects(
+      () => service.updateAsset(LIBRARY_ID, ASSET_ID, { vendorName: '   ' }, BRANCH_ID, ACTOR),
+      (e: unknown) => e instanceof AdminAssetsRegisterValidationException,
+    );
+    await assert.rejects(
+      () => service.updateAsset(LIBRARY_ID, ASSET_ID, { warrantyExpiryDate: '2025-12-31' }, BRANCH_ID, ACTOR),
+      (e: unknown) => e instanceof AdminAssetsRegisterValidationException,
+    );
+
+    const updated = await service.updateAsset(
+      LIBRARY_ID, ASSET_ID,
+      { vendorName: 'BlueStar', vendorContact: '   ', warrantyExpiryDate: '2028-01-01', purchaseCostMinor: '5000000' },
+      BRANCH_ID, ACTOR,
+    );
+    assert.equal(updated.data.vendorName, 'BlueStar');
+    const updateCall = calls.find((c) => c.sql.includes('UPDATE public.admin_assets'));
+    assert.ok(updateCall?.sql.includes('vendor_name ='));
+    assert.ok(updateCall?.sql.includes('vendor_contact ='));
+    assert.ok(updateCall?.sql.includes('warranty_expiry_date ='));
+    assert.ok(updateCall?.sql.includes('purchase_cost_minor ='));
+    assert.ok(updateCall?.params?.includes('BlueStar'));
+    assert.ok(updateCall?.params?.includes(null));
+    assert.ok(updateCall?.params?.includes('2028-01-01'));
+    assert.ok(updateCall?.params?.includes('5000000'));
+
+    calls.length = 0;
+    await service.updateAmc(LIBRARY_ID, ASSET_ID, { amcStatus: 'NOT_APPLICABLE', amcVendorName: '  ', amcVendorContact: '' }, BRANCH_ID, ACTOR);
+    const amcCall = calls.find((c) => c.sql.includes('UPDATE public.admin_assets'));
+    assert.ok(amcCall?.params?.includes(null));
+    assert.equal(amcCall?.params?.includes(''), false);
+  });
 });

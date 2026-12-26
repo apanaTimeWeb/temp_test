@@ -16,6 +16,7 @@ export interface UpsertProfileSettingInput {
 export interface AdminSettingsProfileActor {
   readonly actorId?: string;
   readonly actorRole?: string;
+  readonly sessionId?: string;
 }
 
 export interface AdminSettingsProfileAuditInput {

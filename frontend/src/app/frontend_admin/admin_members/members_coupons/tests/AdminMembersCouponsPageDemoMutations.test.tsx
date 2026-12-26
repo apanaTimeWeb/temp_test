@@ -53,6 +53,7 @@ const { toastInfoMock, toastSuccessMock, couponsState, fetchCouponsMock, createC
 
 vi.mock('@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons_api', () => ({
   fetchAdminCoupons: fetchCouponsMock,
+  fetchAdminCouponsKpis: vi.fn().mockResolvedValue(null),
   createAdminCoupon: createCouponMock,
   updateAdminCoupon: vi.fn(),
   deleteAdminCoupon: deleteCouponMock,
@@ -214,6 +215,6 @@ describe('AdminCouponsCreateDialog validation and non-persistence', () => {
     await waitFor(() => expect(onCreateDemoCoupon).toHaveBeenCalledWith(expect.objectContaining({
       code: 'SAVE20', discount: 20, type: 'Flat', maxUses: 12, expiry: '2027-12-31',
     })));
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
   });
 });

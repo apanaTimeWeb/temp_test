@@ -77,17 +77,16 @@ export function useAdminAccountsExpensesMutations({
       return false;
     }
     const payload: CreateAdminExpenseInput = {
-      branchId: resolvedBranchId, expenseDate: expense.date, categoryName: expense.category,
+      branchId: resolvedBranchId, expenseDate: expense.date,
+      ...(expense.categoryId ? { categoryId: expense.categoryId } : {}),
+      categoryName: expense.category,
       description: expense.description, amountMinor: expense.amount, paidBy: expense.paidBy,
       mode: MODE_MAP[expense.mode] ?? 'CASH', vendorName: expense.vendorName,
       notes: expense.notes, isPettyCashRequest: expense.isPettyCashRequest,
     };
     const intent = 'create';
     try {
-      await createMutation.mutateAsync({
-        payload,
-        idempotencyKey: getKey(intent, payload),
-      });
+      await createMutation.mutateAsync({ payload, idempotencyKey: getKey(intent, payload) });
       clearKey(intent, payload);
       toast.success(t('CREATE_SUCCESS'), { id: 'admin-accounts-expenses-create-success' });
       return true;
@@ -104,11 +103,7 @@ export function useAdminAccountsExpensesMutations({
     const body = status === 'REJECTED' ? { status, rejectionReason } : { status };
     const intent = `${status.toLowerCase()}:${backendId}`;
     try {
-      await approvalMutation.mutateAsync({
-        backendId,
-        body,
-        idempotencyKey: getKey(intent, body),
-      });
+      await approvalMutation.mutateAsync({ backendId, body, idempotencyKey: getKey(intent, body) });
       clearKey(intent, body);
       onSuccess();
       if (status === 'APPROVED') toast.success(t('APPROVE_SUCCESS'), { id: `admin-expense-approved-${expenseId}` });
@@ -120,11 +115,11 @@ export function useAdminAccountsExpensesMutations({
     }
   };
 
-  const handleDelete = async (expenseId?: number) => {
-    if (approvalMutation.isPending || deleteMutation.isPending) return;
+  const handleDelete = async (expenseId?: number): Promise<boolean> => {
+    if (approvalMutation.isPending || deleteMutation.isPending) return false;
     if (expenseId === undefined) {
       toast.info(t('DELETE_BLOCKED'), { id: 'admin-accounts-expenses-delete-blocked' });
-      return;
+      return false;
     }
     const target = expenses.find((e) => e.id === expenseId);
     const backendId = target?.backendId ?? backendIdsByRowId[expenseId] ?? String(expenseId);
@@ -133,8 +128,10 @@ export function useAdminAccountsExpensesMutations({
       await deleteMutation.mutateAsync({ backendId, idempotencyKey: getKey(intent, { backendId }) });
       clearKey(intent, { backendId });
       toast.success(t('DELETE_SUCCESS'), { id: `admin-expense-deleted-${expenseId}` });
+      return true;
     } catch (err) {
       toast.error(resolveError(err, t('DELETE_FAILED')), { id: 'admin-accounts-expenses-delete-error' });
+      return false;
     }
   };
 

@@ -10,6 +10,7 @@ export interface Seat {
   seatNo: string;
   branch: string;
   branchId?: string;
+  shiftId?: string | null;
   zoneLabel?: string;
   maintenanceNote?: string;
   status: AdminSeatsSeatStatus;

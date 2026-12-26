@@ -12,7 +12,7 @@ import type {
   StaffPayrollFilterState,
   StaffPayrollKpiSummary,
 } from '@/app/frontend_admin/admin_staff/staff_payroll/types/AdminStaffPayrollTypes';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 function readInitialParam(key: string, fallback: string): string {
@@ -24,9 +24,10 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
   const { selectedBranchId: globalBranchId } = useAdminBranch();
 
   const [selectedBranchId, setSelectedBranchId] = useState<string>(globalBranchId || 'all');
-  const [selectedMonth, setSelectedMonth] = useState<string>(() =>
-    readInitialParam('month', toLocalCalendarIsoMonth()),
-  );
+  const [selectedMonth, setSelectedMonth] = useState<string>(() => {
+    const raw = readInitialParam('month', toLocalCalendarIsoMonth());
+    return raw === 'all' ? '' : raw;
+  });
   const [statusFilter, setStatusFilter] = useState<string>(() => readInitialParam('status', 'all'));
   const [searchQuery, setSearchQuery] = useState<string>(() => readInitialParam('q', ''));
   const [selectedRecordForSlip, setSelectedRecordForSlip] = useState<StaffSalaryRecord | null>(null);
@@ -39,8 +40,7 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
-    if (selectedMonth) params.set('month', selectedMonth);
-    else params.delete('month');
+    params.set('month', selectedMonth || 'all');
     if (statusFilter && statusFilter !== 'all') params.set('status', statusFilter);
     else params.delete('status');
     if (searchQuery.trim()) params.set('q', searchQuery.trim());
@@ -52,15 +52,8 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
 
   const effectiveBranchId = selectedBranchId === 'all' && globalBranchId !== 'all' ? globalBranchId : selectedBranchId;
   const {
-    records,
-    isLoading,
-    isFetching,
-    isError,
-    errorMessage,
-    refetch,
-    isDisbursing,
-    disburseSingle,
-    disburseBulk,
+    records, activeStaffCount, isLoading, isFetching, isError, errorMessage, refetch,
+    isDisbursing, isUpdatingStatus, disburseSingle, disburseBulk, toggleHoldStatus,
   } = useAdminStaffPayrollData(effectiveBranchId);
 
   const filteredRecords = useMemo(() => {
@@ -76,31 +69,27 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
     });
   }, [records, effectiveBranchId, selectedMonth, statusFilter, searchQuery]);
 
+  const scopeRecords = useMemo(
+    () => records.filter((r) => (effectiveBranchId === 'all' || r.branchId === effectiveBranchId) && (!selectedMonth || r.month === selectedMonth)),
+    [records, effectiveBranchId, selectedMonth],
+  );
+
   const kpis: StaffPayrollKpiSummary = useMemo(() => {
-    let totalPayrollAmount = 0;
-    let disbursedAmount = 0;
-    let pendingAmount = 0;
-    let disbursedStaffCount = 0;
-    let pendingStaffCount = 0;
-    let totalDeductions = 0;
-
-    for (const r of filteredRecords) {
+    let totalPayrollAmount = 0; let disbursedAmount = 0; let pendingAmount = 0; let onHoldAmount = 0;
+    let disbursedStaffCount = 0; let pendingStaffCount = 0; let onHoldStaffCount = 0; let totalDeductions = 0;
+    for (const r of scopeRecords) {
       totalPayrollAmount += r.netPayable;
-      totalDeductions += r.deductions;
-      if (r.status === 'DISBURSED') {
-        disbursedAmount += r.netPayable;
-        disbursedStaffCount += 1;
-      } else {
-        pendingAmount += r.netPayable;
-        pendingStaffCount += 1;
-      }
+      totalDeductions += r.deductions + (r.advanceSalaryDeduction || 0);
+      if (r.status === 'DISBURSED') { disbursedAmount += r.netPayable; disbursedStaffCount += 1; }
+      else if (r.status === 'ON_HOLD') { onHoldAmount += r.netPayable; onHoldStaffCount += 1; }
+      else { pendingAmount += r.netPayable; pendingStaffCount += 1; }
     }
-
     return {
-      totalPayrollAmount, disbursedAmount, pendingAmount,
-      totalStaffCount: filteredRecords.length, disbursedStaffCount, pendingStaffCount, totalDeductions,
+      totalPayrollAmount, disbursedAmount, pendingAmount, onHoldAmount,
+      totalStaffCount: typeof activeStaffCount === 'number' ? activeStaffCount : scopeRecords.length,
+      disbursedStaffCount, pendingStaffCount, onHoldStaffCount, totalDeductions,
     };
-  }, [filteredRecords]);
+  }, [scopeRecords, activeStaffCount]);
 
   const handleDisburseConfirm = useCallback((input: DisburseSalaryInput) => {
     void disburseSingle(input).then((ok) => {
@@ -111,6 +100,10 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
   const handleBulkDisburse = useCallback(() => {
     void disburseBulk(selectedMonth);
   }, [disburseBulk, selectedMonth]);
+
+  const handleToggleHoldStatus = useCallback((record: StaffSalaryRecord) => {
+    void toggleHoldStatus(record);
+  }, [toggleHoldStatus]);
 
   const availableMonths = useMemo(
     () => Array.from(new Set(records.map((r) => r.month).filter(Boolean))).sort((a, b) => b.localeCompare(a)),
@@ -129,9 +122,10 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
     errorMessage,
     refetch,
     isDisbursing,
+    isUpdatingStatus,
     selectedRecordForSlip, setSelectedRecordForSlip,
     selectedRecordForDisbursal, setSelectedRecordForDisbursal,
-    handleDisburseConfirm, handleBulkDisburse,
+    handleDisburseConfirm, handleBulkDisburse, handleToggleHoldStatus,
   };
 }
 export default useAdminStaffPayroll;

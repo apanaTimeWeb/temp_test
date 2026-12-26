@@ -3,7 +3,7 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { COUPON_ISO_DATE_RE } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
+import { ADMIN_MEMBERS_COUPONS_DEFAULT_TIMEZONE, COUPON_ISO_DATE_RE } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
 
 import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
 import type { CouponSqlRow } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-types/admin-members-coupons.types.js';
@@ -14,7 +14,7 @@ export function formatCouponDateOnly(val: Date | string | null | undefined): str
   if (val === null || val === undefined) return '';
   if (val instanceof Date) {
     if (Number.isNaN(val.getTime())) return '';
-    return `${String(val.getFullYear()).padStart(4, '0')}-${String(val.getMonth() + 1).padStart(2, '0')}-${String(val.getDate()).padStart(2, '0')}`;
+    return `${String(val.getUTCFullYear()).padStart(4, '0')}-${String(val.getUTCMonth() + 1).padStart(2, '0')}-${String(val.getUTCDate()).padStart(2, '0')}`;
   }
   const trimmed = String(val).trim();
   return trimmed ? trimmed.slice(0, 10) : '';
@@ -35,7 +35,13 @@ export function escapeCouponLikePattern(raw: string): string {
 export function mapCouponRow(row: CouponSqlRow): AdminMembersCouponDomain {
   const usedCount = Number(row.used_count);
   const maxUses = Number(row.max_uses);
-  const effectiveStatus = row.status === 'ACTIVE' && maxUses > 0 && usedCount >= maxUses ? 'EXHAUSTED' : row.status;
+  const validUntil = formatCouponDateOnly(row.valid_until);
+  const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: ADMIN_MEMBERS_COUPONS_DEFAULT_TIMEZONE }).format(new Date());
+  const effectiveStatus = row.status === 'ACTIVE' && maxUses > 0 && usedCount >= maxUses
+    ? 'EXHAUSTED'
+    : row.status === 'ACTIVE' && validUntil && validUntil < todayIso
+      ? 'EXPIRED'
+      : row.status;
   return {
     id: row.id,
     libraryId: row.library_id,
@@ -47,7 +53,7 @@ export function mapCouponRow(row: CouponSqlRow): AdminMembersCouponDomain {
     amountUnit: 'major',
     usedCount,
     maxUses,
-    validUntil: formatCouponDateOnly(row.valid_until),
+    validUntil,
     branchApplicability: row.branch_applicability,
     status: effectiveStatus,
     createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),

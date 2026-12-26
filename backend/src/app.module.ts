@@ -15,11 +15,13 @@ import type {ManagerSystemStatusProbePort} from '@/backend-manager/manager-modul
 import {CoreHostHealthController} from '@/core/host/controllers/core-host-health.controller.js';
 import {readPlansHostConfig} from '@/core/host/config/core-plans-host.config.js';
 import {CoreHostReadinessService} from '@/core/host/services/core-host-readiness.service.js';
+import {CoreWhatsappWebhookController} from '@/core/notifications/controllers/core-whatsapp-webhook.controller.js';
+import {CoreWhatsappWebhookService} from '@/core/notifications/services/core-whatsapp-webhook.service.js';
 @Module({})
 export class AppModule {
  static register(source:DataSource,plans:DynamicModule,readiness:CoreHostReadinessService,libraries?:DynamicModule,publicAuth:DynamicModule|Type<unknown>=BackendPublicAuthModule,admin:DynamicModule|Type<unknown>=BackendAdminModule,manager:DynamicModule|Type<unknown>=BackendManagerModule,superadmin:DynamicModule|Type<unknown>=BackendSuperadminModule,authCache?:CoreAuthCachePort,managerIdempotencyLease?:ManagerIdempotencyLeasePort,managerSystemStatusProbe?:ManagerSystemStatusProbePort):DynamicModule {
   if(!source.isInitialized||source.options.type!=='postgres')throw Error('HOST.DATABASE.UNAVAILABLE');
   const resolvedManager = manager === BackendManagerModule && (managerIdempotencyLease || managerSystemStatusProbe) ? BackendManagerModule.register(managerIdempotencyLease, managerSystemStatusProbe) : manager;
-  return {module:AppModule,imports:[ConfigModule.forRoot({isGlobal:true,ignoreEnvFile:true,cache:true,validate:env=>{readPlansHostConfig(env);return env;}}),TypeOrmModule.forRootAsync({useFactory:()=>source.options,dataSourceFactory:async()=>source}),CoreAuthorizationModule.register(authCache),CoreFeatureGovernanceModule,plans,...(libraries?[libraries]:[]),publicAuth,admin,resolvedManager,superadmin],controllers:[CoreHostHealthController],providers:[{provide:CoreHostReadinessService,useValue:readiness}]};
+  return {module:AppModule,imports:[ConfigModule.forRoot({isGlobal:true,ignoreEnvFile:true,cache:true,validate:env=>{readPlansHostConfig(env);return env;}}),TypeOrmModule.forRootAsync({useFactory:()=>source.options,dataSourceFactory:async()=>source}),CoreAuthorizationModule.register(authCache),CoreFeatureGovernanceModule,plans,...(libraries?[libraries]:[]),publicAuth,admin,resolvedManager,superadmin],controllers:[CoreHostHealthController,CoreWhatsappWebhookController],providers:[{provide:CoreHostReadinessService,useValue:readiness},CoreWhatsappWebhookService]};
  }
 }

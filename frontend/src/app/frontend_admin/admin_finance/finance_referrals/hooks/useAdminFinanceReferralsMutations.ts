@@ -24,7 +24,9 @@ interface RedeemVoucherVars {
     amountMinor: number;
     mode: 'CASH_UPI' | 'FEE_ADJUSTMENT';
     utrReference?: string;
-    authorizedBy: string;
+    studentUpi?: string;
+    subChannel?: string;
+    invoiceCreditNote?: string;
     notes?: string;
   };
   idempotencyKey: string;
@@ -55,19 +57,17 @@ export function useAdminFinanceReferralsMutations({
       issueAdminReferralVoucher(backendId, body, idempotencyKey),
     onSuccess: (data, variables) => {
       redeemKeyRef.current = null;
+      const pick = (v: unknown, fb?: string) => (typeof v === 'string' && v.trim() ? v.trim() : fb);
       const confirmedVoucher: ReferralPayoutVoucher = {
         ...variables.voucher,
         voucherId: data.id ? String(data.id) : variables.voucher.voucherId,
         amountMinor: data.amountMinor !== undefined ? Number(data.amountMinor) : variables.voucher.amountMinor,
         currency: typeof data.currency === 'string' ? data.currency : variables.voucher.currency,
-        disbursedAt:
-          typeof data.issuedAt === 'string' && data.issuedAt
-            ? data.issuedAt.slice(0, 10)
-            : variables.voucher.disbursedAt,
-        authorizedBy:
-          typeof data.authorizedBy === 'string' && data.authorizedBy
-            ? data.authorizedBy
-            : variables.voucher.authorizedBy,
+        disbursedAt: typeof data.issuedAt === 'string' && data.issuedAt ? data.issuedAt.slice(0, 10) : variables.voucher.disbursedAt,
+        authorizedBy: pick(data.authorizedBy, variables.voucher.authorizedBy) ?? '—',
+        studentUpi: pick(data.studentUpi, variables.voucher.studentUpi),
+        subChannel: pick(data.subChannel, variables.voucher.subChannel),
+        invoiceCreditNote: pick(data.invoiceCreditNote, variables.voucher.invoiceCreditNote),
       };
       onVoucherConfirmed(confirmedVoucher);
       void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_REFERRALS_QUERY_KEYS.lists(scope) });
@@ -75,14 +75,8 @@ export function useAdminFinanceReferralsMutations({
     },
     onError: (err) => {
       toast.error(
-        resolveAdminFinanceReferralsErrorMessage(err, {
-          network: t('ERROR_NETWORK'),
-          timeout: t('ERROR_TIMEOUT'),
-          generic: t('REDEEM_FAILED'),
-        }),
-        {
-          id: 'admin-referrals-redeem-error',
-        },
+        resolveAdminFinanceReferralsErrorMessage(err, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('REDEEM_FAILED') }),
+        { id: 'admin-referrals-redeem-error' },
       );
     },
   });
@@ -92,7 +86,7 @@ export function useAdminFinanceReferralsMutations({
     amountMinor: number,
     mode: 'fee_adjustment' | 'cash_upi',
     notes: string,
-    voucherMeta?: { subChannel?: string; utrReference?: string; invoiceCreditNote?: string },
+    voucherMeta?: { subChannel?: string; utrReference?: string; studentUpi?: string; invoiceCreditNote?: string },
   ) => {
     if (redeemMutation.isPending) return;
     const backendId = referrerUuidMap[referrerId];
@@ -110,9 +104,10 @@ export function useAdminFinanceReferralsMutations({
       currency: target?.currency,
       mode,
       notes,
-      authorizedBy: 'Admin',
+      authorizedBy: '—',
       subChannel: voucherMeta?.subChannel,
       utrReference: voucherMeta?.utrReference,
+      studentUpi: voucherMeta?.studentUpi,
       invoiceCreditNote: voucherMeta?.invoiceCreditNote,
     });
     const normalizedAmount = Math.max(1, Math.round(amountMinor));
@@ -120,7 +115,9 @@ export function useAdminFinanceReferralsMutations({
       amountMinor: normalizedAmount,
       mode: mode === 'cash_upi' ? 'CASH_UPI' : 'FEE_ADJUSTMENT',
       ...(voucherMeta?.utrReference ? { utrReference: voucherMeta.utrReference } : {}),
-      authorizedBy: 'Admin',
+      ...(voucherMeta?.studentUpi ? { studentUpi: voucherMeta.studentUpi } : {}),
+      ...(voucherMeta?.subChannel ? { subChannel: voucherMeta.subChannel } : {}),
+      ...(voucherMeta?.invoiceCreditNote ? { invoiceCreditNote: voucherMeta.invoiceCreditNote } : {}),
       ...(notes ? { notes } : {}),
     };
     const signature = JSON.stringify({ backendId, body });

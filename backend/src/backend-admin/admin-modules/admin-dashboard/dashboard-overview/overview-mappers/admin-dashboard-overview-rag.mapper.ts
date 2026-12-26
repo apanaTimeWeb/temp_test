@@ -27,6 +27,12 @@ const PII_KEYS = new Set([
   'address',
   'bankAccount',
   'upiId',
+  'libraryId',
+  'library_id',
+  'branchId',
+  'branch_id',
+  'tenantId',
+  'tenant_id',
   'cardNumber',
 ]);
 
@@ -38,8 +44,6 @@ export function mapAdminDashboardOverviewToRag(item: unknown, index = 0): AdminD
   }
   const id =
     (typeof rec.id === 'string' && rec.id) ||
-    (typeof rec.branchId === 'string' && rec.branchId) ||
-    (typeof rec.libraryId === 'string' && rec.libraryId) ||
     `admin-dashboard-overview-${String(index)}`;
   const title =
     (typeof rec.branchName === 'string' && rec.branchName) ||

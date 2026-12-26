@@ -30,6 +30,8 @@ interface SettleDepositVars {
     deductionAmountMinor: number;
     deductionReason?: string;
     refundedDate?: string;
+    refundMode?: 'CASH' | 'UPI' | 'BANK' | 'BANK_TRANSFER';
+    transactionRef?: string;
   };
   idempotencyKey: string;
   successMessage: string;
@@ -50,6 +52,8 @@ export function useAdminFinanceSecurityDepositsMutations(
     onSuccess: (_data, variables) => {
       settleKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS.lists(scope) });
+      void queryClient.invalidateQueries({ queryKey: ['admin_finance_refunds'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin_dashboard_overview'] });
       toast.success(variables.successMessage, { id: 'security-deposit-settle-success' });
       variables.onDone();
     },
@@ -72,32 +76,23 @@ export function useAdminFinanceSecurityDepositsMutations(
     return settleKeyRef.current.key;
   };
 
-  const confirmRefund = (
-    target: AdminFinanceSecurityDeposit,
-    refundMode: 'cash' | 'upi' | 'bank',
-    onDone: () => void,
-  ) => {
+  const confirmRefund = (target: AdminFinanceSecurityDeposit, refundMode: 'cash' | 'upi' | 'bank', onDone: () => void, transactionRef?: string) => {
     if (settleMutation.isPending) return;
     const backendId = depositUuidMap[target.id];
-    if (!backendId) {
-      toast.error(t('DEPOSIT_ID_MISSING'), { id: 'security-deposit-refund-error' });
-      return;
-    }
+    if (!backendId) { toast.error(t('DEPOSIT_ID_MISSING'), { id: 'security-deposit-refund-error' }); return; }
     const netRefund = Math.max(0, target.depositAmount - (target.deductionAmount || 0));
     const formattedNet = formatAdminFinanceSecurityDepositsCurrency(netRefund, 0, target.currency ?? 'INR');
+    const cleanRef = transactionRef?.trim();
+    const apiMode = refundMode.toUpperCase() as 'CASH' | 'UPI' | 'BANK';
     const body: SettleDepositVars['body'] = {
       status: 'REFUNDED',
       deductionAmountMinor: Math.max(0, Math.round((target.deductionAmount || 0) * 100)),
       ...(target.deductionReason ? { deductionReason: target.deductionReason } : {}),
       refundedDate: toLocalCalendarIsoDate(),
+      refundMode: apiMode,
+      ...(cleanRef ? { transactionRef: cleanRef } : {}),
     };
-    settleMutation.mutate({
-      backendId,
-      body,
-      idempotencyKey: getIntentKey(JSON.stringify({ op: 'REFUND', backendId, refundMode, body })),
-      successMessage: t('REFUND_SUCCESS', { amount: formattedNet, name: target.studentName, mode: refundMode.toUpperCase() }),
-      onDone,
-    });
+    settleMutation.mutate({ backendId, body, idempotencyKey: getIntentKey(JSON.stringify({ op: 'REFUND', backendId, refundMode, body })), successMessage: t('REFUND_SUCCESS', { amount: formattedNet, name: target.studentName, mode: apiMode }), onDone });
   };
 
   const confirmDeduction = (

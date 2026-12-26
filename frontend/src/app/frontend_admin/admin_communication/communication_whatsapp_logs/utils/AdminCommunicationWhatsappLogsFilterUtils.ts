@@ -25,6 +25,7 @@ const VALID_STATUSES: ReadonlySet<AdminCommunicationWhatsappLogStatus> = new Set
   'Pending',
   'Sent',
   'Delivered',
+  'Read',
   'Failed',
 ]);
 

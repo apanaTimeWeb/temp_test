@@ -27,8 +27,9 @@ export class AdminDashboardOverviewRepository {
     libraryId: string,
     branchId?: string,
     opts?: DashboardWindowOptions,
+    actorId?: string,
   ): Promise<AdminDashboardOverviewDomain> {
-    return queryAdminDashboardOverview(manager, libraryId, branchId, opts);
+    return queryAdminDashboardOverview(manager, libraryId, branchId, opts, actorId);
   }
 
   getBranchSummary(

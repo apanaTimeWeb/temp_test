@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Unit specification covering 8 states, tenant-tz CTE, BigInt precision, occupancy guards, RAG redaction, and errors for dashboard-reports.
 
+import { Logger } from '@nestjs/common';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -42,8 +43,18 @@ describe('AdminDashboardReports unit suite', () => {
     assert.equal('email' in rag[0].metadata, false);
     assert.equal('managerName' in rag[0].metadata, false);
 
-    const ragDomain = mapAdminDashboardReportsListToRag([{ libraryId: LIB_ID, range: 'last3Months', totalRevenueMinor: '100' }]) as Array<{ id: string; title: string }>;
-    assert.equal(ragDomain[0].id, LIB_ID);
+    const ragDomain = mapAdminDashboardReportsListToRag([{
+      libraryId: LIB_ID,
+      range: 'last3Months',
+      totalRevenueMinor: '100',
+      branchSummary: [{ branchId: BRANCH_ID, branchName: 'Karol Bagh', managerName: 'Hidden', revenueMinor: '100' }],
+    }]) as Array<{ id: string; title: string; metadata: Record<string, unknown> }>;
+    assert.notEqual(ragDomain[0].id, LIB_ID);
+    assert.equal('libraryId' in ragDomain[0].metadata, false);
+    const branchMeta = (ragDomain[0].metadata.branchSummary as Array<Record<string, unknown>>)[0];
+    assert.equal('branchId' in branchMeta, false);
+    assert.equal('managerName' in branchMeta, false);
+    assert.equal(branchMeta.branchName, 'Karol Bagh');
     assert.equal(ragDomain[0].title, 'Dashboard Reports (last3Months)');
   });
 
@@ -89,17 +100,26 @@ describe('AdminDashboardReports unit suite', () => {
     assert.equal(executed.length, 4);
     assert.match(executed[0]?.sql ?? '', /WITH tenant_tz AS/);
     assert.match(executed[0]?.sql ?? '', /status::text = 'APPROVED'/);
+    assert.match(executed[0]?.sql ?? '', /admin_security_deposits/);
+    assert.match(executed[0]?.sql ?? '', /admin_staff_payrolls/);
+    assert.match(executed[0]?.sql ?? '', /admin_refunds/);
+    assert.match(executed[0]?.sql ?? '', /ORDER BY payment_date DESC, created_at DESC, id DESC/);
     assert.match(executed[1]?.sql ?? '', /ORDER BY sh\.name ASC, sh\.id ASC/);
     assert.match(executed[2]?.sql ?? '', /ORDER BY b\.name ASC, b\.id ASC/);
     assert.match(executed[2]?.sql ?? '', /e\.status::text = 'APPROVED'/);
+    assert.match(executed[2]?.sql ?? '', /admin_security_deposits/);
+    assert.match(executed[2]?.sql ?? '', /admin_staff_payrolls/);
     assert.match(executed[3]?.sql ?? '', /AT TIME ZONE bounds\.tz/);
+    assert.match(executed[3]?.sql ?? '', /COALESCE\(m\.status_changed_at, m\.updated_at\) AT TIME ZONE bounds\.tz/);
     assert.match(executed[3]?.sql ?? '', /status::text = 'APPROVED'/);
+    assert.match(executed[3]?.sql ?? '', /admin_security_deposits/);
+    assert.match(executed[3]?.sql ?? '', /admin_staff_payrolls/);
     assert.ok(executed.every((q) => !q.sql.includes("status::text <> 'REJECTED'")));
     assert.ok(executed.every((q) => !q.sql.includes("'Asia/Kolkata'") && !q.sql.includes("'INR'")));
     assert.deepEqual(executed[0]?.params, [LIB_ID, 'Asia/Kolkata', BRANCH_ID, 'INR']);
     assert.deepEqual(executed[1]?.params, [LIB_ID, BRANCH_ID]);
-    assert.deepEqual(executed[2]?.params, [LIB_ID, 'Asia/Kolkata', BRANCH_ID]);
-    assert.deepEqual(executed[3]?.params, [LIB_ID, 'Asia/Kolkata', BRANCH_ID]);
+    assert.deepEqual(executed[2]?.params, [LIB_ID, 'Asia/Kolkata', BRANCH_ID, 'INR']);
+    assert.deepEqual(executed[3]?.params, [LIB_ID, 'Asia/Kolkata', BRANCH_ID, 'INR']);
   });
 
   it('returns zeroed defaults on empty rows and maps DB unavailable/22P02/500 safely', async () => {
@@ -120,10 +140,21 @@ describe('AdminDashboardReports unit suite', () => {
     );
     await assert.rejects(() => pg22P02.getReports(LIB_ID), AdminDashboardReportsValidationException);
 
-    const fail = new AdminDashboardReportsService(
-      { isInitialized: true, manager: { query: async () => { throw new Error('db reset'); } } } as unknown as DataSource,
-      new AdminDashboardReportsRepository(),
-    );
-    await assert.rejects(() => fail.getReports(LIB_ID), AdminDashboardReportsTransactionFailedException);
+    const logged: string[] = [];
+    const origError = Logger.prototype.error;
+    Logger.prototype.error = function (msg: unknown) {
+      logged.push(String(msg));
+    };
+    try {
+      const fail = new AdminDashboardReportsService(
+        { isInitialized: true, manager: { query: async () => { throw Object.assign(new Error('db reset secret 9876543210'), { code: '57014' }); } } } as unknown as DataSource,
+        new AdminDashboardReportsRepository(),
+      );
+      await assert.rejects(() => fail.getReports(LIB_ID), AdminDashboardReportsTransactionFailedException);
+    } finally {
+      Logger.prototype.error = origError;
+    }
+    assert.equal(logged.some((m) => m.includes('DASHBOARD_REPORTS_DB_ERROR name=Error pgCode=57014')), true);
+    assert.equal(logged.some((m) => m.includes('9876543210')), false);
   });
 });

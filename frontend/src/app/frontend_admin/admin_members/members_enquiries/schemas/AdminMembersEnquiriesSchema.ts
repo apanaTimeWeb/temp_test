@@ -123,6 +123,8 @@ export interface Enquiry {
   isToday?: boolean;
   isUpcoming?: boolean;
   convertedDate?: string;
+  convertedMemberId?: string;
+  lostReason?: string;
 }
 
 export interface KanbanColumn {

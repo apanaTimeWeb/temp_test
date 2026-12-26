@@ -1,12 +1,12 @@
 {
   "errors": {
     "admin_members_blacklist": {
-      "validationFailed": "Blacklist request ka data sahi nahi hai.",
-      "unauthorized": "Blacklist manage karne ke liye login zaroori hai.",
-      "notFound": "Blacklist entry, branch ya member record nahi mila.",
-      "conflict": "Blacklist entry pehle hi revoke ho chuki hai ya duplicate conflict hai.",
-      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
-      "transactionFailed": "Blacklist operation poora nahi ho saka."
+      "validationFailed": "ब्लैकलिस्ट अनुरोध का डेटा अमान्य है।",
+      "unauthorized": "ब्लैकलिस्ट प्रबंधित करने के लिए प्रमाणीकरण आवश्यक है।",
+      "notFound": "ब्लैकलिस्ट प्रविष्टि, शाखा या सदस्य रिकॉर्ड नहीं मिला।",
+      "conflict": "ब्लैकलिस्ट प्रविष्टि पहले ही निरस्त की जा चुकी है या मौजूदा रिकॉर्ड के साथ विरोधाभासी है।",
+      "databaseUnavailable": "डेटाबेस सेवा अस्थायी रूप से अनुपलब्ध है।",
+      "transactionFailed": "ब्लैकलिस्ट कार्य पूरा नहीं हो सका।"
     }
   }
 }

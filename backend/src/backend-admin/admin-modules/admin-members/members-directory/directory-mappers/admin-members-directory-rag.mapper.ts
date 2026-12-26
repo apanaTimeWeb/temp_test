@@ -9,18 +9,34 @@ export interface AdminMembersDirectoryRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'name', 'email', 'phone', 'mobile', 'parentPhone', 'parentEmail', 'address', 'dob', 'documents', 'masterUserId', 'master_user_id', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+const PII_KEYS_LOWER = new Set([
+  'name', 'studentname', 'student_name', 'email', 'phone', 'mobile',
+  'parentphone', 'parent_phone', 'parentemail', 'parent_email',
+  'address', 'dob', 'documents', 'photourl', 'photo_url',
+  'masteruserid', 'master_user_id', 'libraryid', 'library_id',
+  'branchid', 'branch_id', 'branchname', 'branch_name',
+  'tenantid', 'tenant_id', 'password', 'passwordhash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'totalpaidminor', 'total_paid_minor', 'duefeeminor', 'due_fee_minor', 'amountminor', 'amount_minor',
 ]);
+
+function scrubRagValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((item) => scrubRagValue(item));
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v);
+    }
+    return out;
+  }
+  return value;
+}
 
 export function mapAdminMembersDirectoryToRag(item: unknown, index = 0): AdminMembersDirectoryRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
-  }
+  const metadata = scrubRagValue(rec) as Record<string, unknown>;
   const id = typeof rec.id === 'string' ? rec.id : 'admin-members-directory-' + String(index);
   const title =
+    (typeof rec.memberCode === 'string' && rec.memberCode.trim()) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||
     id;

@@ -42,7 +42,7 @@ export interface ManagerNewAdmissionPricingRulesDomain {
 }
 
 export interface ManagerNewAdmissionOptionsDomain {
-  plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number; durationLabel: string }>;
+  plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number; durationLabel: string; shiftRatesMinor?: Record<string, number> | null }>;
   shifts: Array<{ id: string; name: string; startTime: string; endTime: string; capacity: number; monthlyPriceMinor: number }>;
   availableSeats: Array<{ id: string; seatCode: string; zoneLabel: string | null; shiftId: string | null }>;
   availableLockers: Array<{ id: string; lockerCode: string; keyNumber: string | null }>;

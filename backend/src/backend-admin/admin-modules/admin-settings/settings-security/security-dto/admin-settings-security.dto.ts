@@ -78,6 +78,11 @@ export class AdminSettingsSecurityListQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID()
   declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  declare format?: 'json' | 'rag';
 }
 
 export class AdminSettingsSecurityEventsQueryDto extends PaginationQueryDto {
@@ -85,6 +90,11 @@ export class AdminSettingsSecurityEventsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsIn(['all', 'password', 'account', '2fa', 'session'])
   declare category?: 'all' | 'password' | 'account' | '2fa' | 'session';
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  declare format?: 'json' | 'rag';
 }
 
 export class AdminSettingsSecurityUpdateUserStatusDto {

@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform } from 'class-transformer';
-import { IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
+import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, MaxLength, Min } from 'class-validator';
 
 import {
   MANAGER_WHATSAPP_TEMPLATES_LIMITS,
@@ -74,6 +74,18 @@ export class ManagerWhatsappTemplatePreviewQueryDto extends PaginationQueryDto {
   @MaxLength(MANAGER_WHATSAPP_TEMPLATES_LIMITS.AMOUNT_MAX)
   amount?: string;
 
+  @ApiPropertyOptional({ maxLength: 64 })
+  @Transform(({ value }) => sanitizeOptionalText(value)) @IsOptional() @IsString() @MaxLength(64)
+  dueDate?: string;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @Transform(({ value }) => sanitizeOptionalText(value)) @IsOptional() @IsString() @MaxLength(120)
+  planName?: string;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @Transform(({ value }) => sanitizeOptionalText(value)) @IsOptional() @IsString() @MaxLength(120)
+  libraryName?: string;
+
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
   @IsString()
@@ -101,6 +113,12 @@ export class UpdateManagerWhatsappTemplateDto {
   @IsString()
   @IsIn(MANAGER_WHATSAPP_TEMPLATE_DISPATCH_MODES)
   dispatchMode?: ManagerWhatsappTemplateDispatchMode;
+
+  @ApiPropertyOptional({ minimum: 0, description: 'Expected row revision for optimistic locking' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  expectedRevision?: number;
 }
 
 export class SendTestManagerWhatsappTemplateDto {

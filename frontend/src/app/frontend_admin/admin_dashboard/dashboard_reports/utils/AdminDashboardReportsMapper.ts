@@ -7,19 +7,22 @@ import type {
 import { displayValue } from '@/lib/display_value';
 
 const OCCUPANCY_TOKENS: readonly AdminDashboardReportsAnalyticsOccupancyItemToken[] = [
-  'chart-primary',
-  'chart-success',
-  'chart-warning',
-  'chart-info',
-  'chart-danger',
-  'chart-secondary',
+  'chart-primary', 'chart-success', 'chart-warning', 'chart-info', 'chart-danger', 'chart-secondary',
 ];
 
 function toSafeInt(value: unknown): number {
+  if (typeof value === 'string' && /^-?\d+$/.test(value.trim())) {
+    const big = BigInt(value.trim());
+    const max = BigInt(Number.MAX_SAFE_INTEGER);
+    const min = BigInt(Number.MIN_SAFE_INTEGER);
+    return Number(big > max ? max : big < min ? min : big);
+  }
   const num = Number(value ?? 0);
   if (!Number.isFinite(num)) return 0;
   const rounded = Math.round(num);
-  return Number.isSafeInteger(rounded) ? rounded : 0;
+  if (rounded > Number.MAX_SAFE_INTEGER) return Number.MAX_SAFE_INTEGER;
+  if (rounded < Number.MIN_SAFE_INTEGER) return Number.MIN_SAFE_INTEGER;
+  return rounded;
 }
 
 function normalizeCurrencyCode(raw: unknown): string {
@@ -34,16 +37,20 @@ export function mapAdminDashboardReportRecordToDataset(
 ): AdminDashboardReportsAnalyticsDataset {
   const totalRevenueMinor = toSafeInt(record.totalRevenueMinor);
   const totalExpenseMinor = toSafeInt(record.totalExpenseMinor);
+  const totalRefundMinor = toSafeInt(record.totalRefundMinor);
   const netProfitMinor =
     record.netProfitMinor !== undefined
       ? toSafeInt(record.netProfitMinor)
-      : totalRevenueMinor - totalExpenseMinor;
+      : totalRevenueMinor - totalExpenseMinor - totalRefundMinor;
   const currencyCode = normalizeCurrencyCode(record.currencyCode);
 
   const rawBranchSummary = Array.isArray(record.branchSummary)
     ? (record.branchSummary as Array<Record<string, unknown>>)
     : [];
-  const totalActiveStudents = rawBranchSummary.reduce((sum, b) => sum + toSafeInt(b.activeMembers), 0);
+  const totalActiveStudents =
+    typeof record.totalActiveMembers === 'number' && Number.isFinite(record.totalActiveMembers)
+      ? Math.max(0, Math.trunc(record.totalActiveMembers))
+      : rawBranchSummary.reduce((sum, b) => sum + toSafeInt(b.activeMembers), 0);
 
   const branchSummary = rawBranchSummary.map((b) => {
     const totalSeats = toSafeInt(b.totalSeats);
@@ -53,6 +60,7 @@ export function mapAdminDashboardReportRecordToDataset(
       branch: displayValue(typeof b.branchName === 'string' ? b.branchName : null),
       revenueMinor: toSafeInt(b.revenueMinor),
       expenseMinor: toSafeInt(b.expenseMinor),
+      refundMinor: toSafeInt(b.refundMinor),
       students: toSafeInt(b.activeMembers),
       occupancy: totalSeats > 0 ? Math.round((occupiedSeats / totalSeats) * 100) : 0,
     };
@@ -71,9 +79,7 @@ export function mapAdminDashboardReportRecordToDataset(
     ? (record.monthlySeries as Array<Record<string, unknown>>)
     : [];
   const incomeVsExpensePoints = rawMonthly.map((m) => ({
-    month: String(m.month ?? ''),
-    incomeMinor: toSafeInt(m.revenueMinor),
-    expenseMinor: toSafeInt(m.expenseMinor),
+    month: String(m.month ?? ''), incomeMinor: toSafeInt(m.revenueMinor), expenseMinor: toSafeInt(m.expenseMinor), refundMinor: toSafeInt(m.refundMinor),
   }));
   const revenueTrendPoints = rawMonthly.map((m) => ({
     month: String(m.month ?? ''),
@@ -94,6 +100,7 @@ export function mapAdminDashboardReportRecordToDataset(
 
   return {
     currencyCode,
+    totalRefundMinor,
     kpis: [
       { label: revenueLabel, amountMinor: totalRevenueMinor, count: null, trend: { value: '', up: true }, sub: 'Gross fees collected', valueKind: 'currency' },
       { label: 'Total Expenses', amountMinor: totalExpenseMinor, count: null, trend: { value: '', up: false }, sub: 'Rent + Utilities + Staff', valueKind: 'currency' },

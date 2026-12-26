@@ -7,12 +7,14 @@ import { Type } from 'class-transformer';
 import {
   IsEmail,
   IsIn,
+  IsISO4217CurrencyCode,
   IsObject,
   IsOptional,
   IsString,
   IsUUID,
   Matches,
   MaxLength,
+  MinLength,
   ValidateNested,
 } from 'class-validator';
 
@@ -28,11 +30,6 @@ export class AdminStaffDirectoryCreateDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()
   branchId!: string;
-
-  @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
-  @IsUUID()
-  masterUserId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
@@ -85,12 +82,14 @@ export class AdminStaffDirectoryCreateDto {
   @ApiPropertyOptional({ example: ADMIN_STAFF_DIRECTORY_DEFAULT_CURRENCY })
   @IsOptional()
   @IsString()
-  @Matches(/^[A-Z]{3}$/)
+  @Matches(/^[A-Z]{3}$/, { message: 'currency must be a 3-letter uppercase ISO-4217 code' })
+  @IsISO4217CurrencyCode({ message: 'currency must be a valid ISO-4217 currency code' })
   currency?: string;
 
-  @ApiPropertyOptional({ example: 'TempMgr@2026', description: 'Optional temporary login password for Branch Manager portal access' })
+  @ApiPropertyOptional({ description: 'Optional temporary login password for Branch Manager portal access (min 8 chars)' })
   @IsOptional()
   @IsString()
+  @MinLength(8)
   @MaxLength(128)
   password?: string;
 

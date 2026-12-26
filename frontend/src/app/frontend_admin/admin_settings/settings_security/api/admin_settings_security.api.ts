@@ -30,16 +30,40 @@ export async function upsertAdminSecurityPolicy(
   });
 }
 
-export async function fetchAdminSecurityFraudAlerts(branchId?: string): Promise<ApiResponse<unknown[]>> {
-  const params = new URLSearchParams({ limit: '100' });
-  if (branchId && branchId !== 'all' && branchId !== 'ALL') {
-    params.set('branchId', branchId);
+async function fetchAllSecurityPages<T>(baseUrl: string, baseParams: URLSearchParams): Promise<ApiResponse<T[]>> {
+  const build = (p: number) => {
+    const sp = new URLSearchParams(baseParams);
+    sp.set('page', String(p));
+    sp.set('limit', '100');
+    return `${baseUrl}?${sp.toString()}`;
+  };
+  const first = await apiFetch<ApiResponse<T[]>>(build(1), { method: 'GET' });
+  if (!first.success || !Array.isArray(first.data)) return first;
+  const meta = (first as { meta?: { total?: number; totalPages?: number } }).meta;
+  const totalPages = Math.min(50, Math.max(1, Number(meta?.totalPages ?? Math.ceil((meta?.total ?? first.data.length) / 100)) || 1));
+  if (totalPages <= 1) return first;
+  const byId = new Map<string, T>();
+  const add = (rows: T[], offset: number) => rows.forEach((r, i) => {
+    const key = r && typeof r === 'object' && 'id' in r && (r as { id?: unknown }).id != null ? String((r as { id: unknown }).id) : `${offset}-${i}`;
+    byId.set(key, r);
+  });
+  add(first.data, 0);
+  for (let p = 2; p <= totalPages; p++) {
+    const next = await apiFetch<ApiResponse<T[]>>(build(p), { method: 'GET' });
+    if (!next.success) return next;
+    if (Array.isArray(next.data)) add(next.data, p * 100);
   }
-  return apiFetch<ApiResponse<unknown[]>>(`${ADMIN_SETTINGS_SECURITY_API.FRAUD_ALERTS}?${params.toString()}`, { method: 'GET' });
+  return { ...first, data: Array.from(byId.values()) };
+}
+
+export async function fetchAdminSecurityFraudAlerts(branchId?: string): Promise<ApiResponse<unknown[]>> {
+  const params = new URLSearchParams();
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') params.set('branchId', branchId);
+  return fetchAllSecurityPages<unknown>(ADMIN_SETTINGS_SECURITY_API.FRAUD_ALERTS, params);
 }
 
 export async function fetchAdminSecuritySessions(): Promise<ApiResponse<AdminSecuritySessionRecord[]>> {
-  return apiFetch<ApiResponse<AdminSecuritySessionRecord[]>>(`${ADMIN_SETTINGS_SECURITY_API.SESSIONS}?limit=100`, { method: 'GET' });
+  return fetchAllSecurityPages<AdminSecuritySessionRecord>(ADMIN_SETTINGS_SECURITY_API.SESSIONS, new URLSearchParams());
 }
 
 export async function revokeAdminSecuritySession(
@@ -63,11 +87,11 @@ export async function revokeOtherAdminSecuritySessions(
 }
 
 export async function fetchAdminSecurityFailedLogins(): Promise<ApiResponse<AdminSecurityFailedLoginRecord[]>> {
-  return apiFetch<ApiResponse<AdminSecurityFailedLoginRecord[]>>(`${ADMIN_SETTINGS_SECURITY_API.FAILED_LOGINS}?limit=100`, { method: 'GET' });
+  return fetchAllSecurityPages<AdminSecurityFailedLoginRecord>(ADMIN_SETTINGS_SECURITY_API.FAILED_LOGINS, new URLSearchParams());
 }
 
 export async function fetchAdminSecurityManagedUsers(): Promise<ApiResponse<AdminSecurityManagedUserRecord[]>> {
-  return apiFetch<ApiResponse<AdminSecurityManagedUserRecord[]>>(`${ADMIN_SETTINGS_SECURITY_API.USERS}?limit=100`, { method: 'GET' });
+  return fetchAllSecurityPages<AdminSecurityManagedUserRecord>(ADMIN_SETTINGS_SECURITY_API.USERS, new URLSearchParams());
 }
 
 export async function updateAdminSecurityUserStatus(
@@ -85,9 +109,7 @@ export async function updateAdminSecurityUserStatus(
 export async function fetchAdminSecurityEvents(
   category: AdminSecurityEventFilter = 'all',
 ): Promise<ApiResponse<AdminSecurityEvent[]>> {
-  const params = new URLSearchParams({ limit: '100' });
-  if (category !== 'all') {
-    params.set('category', category);
-  }
-  return apiFetch<ApiResponse<AdminSecurityEvent[]>>(`${ADMIN_SETTINGS_SECURITY_API.EVENTS}?${params.toString()}`, { method: 'GET' });
+  const params = new URLSearchParams();
+  if (category !== 'all') params.set('category', category);
+  return fetchAllSecurityPages<AdminSecurityEvent>(ADMIN_SETTINGS_SECURITY_API.EVENTS, params);
 }

@@ -18,6 +18,7 @@ function formatHistoryDate(value: string): string {
 
 export function AdminSettingsProfileHistoryPanel() {
   const t = useTranslations('ADMIN_PROFILE');
+  const tOr = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
   const { history: historyRows, isLoading, isError, error, reload } = useAdminSettingsProfileHistory(true);
   const [sortField, setSortField] = useState<HistorySortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
@@ -47,12 +48,12 @@ export function AdminSettingsProfileHistoryPanel() {
       <th
         scope="col"
         aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}
-        className="p-3 whitespace-nowrap text-left"
+        className="p-3 whitespace-nowrap text-start"
       >
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
+          className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -82,7 +83,7 @@ export function AdminSettingsProfileHistoryPanel() {
               {t('HISTORY_TITLE')}
             </h2>
             <p className="mt-0.5 text-xs text-text-secondary sm:text-sm">
-              Verified sign-in audit activity recorded for your account.
+              {tOr('HISTORY_SUBTITLE_LIVE', 'Verified sign-in audit activity recorded for your account.')}
             </p>
           </div>
         </div>
@@ -92,16 +93,16 @@ export function AdminSettingsProfileHistoryPanel() {
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
           <span>{resolveAdminSettingsProfileErrorMessage(error, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('ERROR_LOAD_HISTORY') })}</span>
           <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
-            Retry
+            {t('ROUTE_TRY_AGAIN')}
           </button>
         </div>
       )}
 
       {isLoading && historyRows.length === 0 ? (
-        <div role="status" className="mt-6 p-8 text-center text-sm text-text-secondary">Loading login history...</div>
+        <div role="status" className="mt-6 p-8 text-center text-sm text-text-secondary">{tOr('HISTORY_LOADING', 'Loading login history...')}</div>
       ) : sortedHistory.length === 0 ? (
         <div className="mt-6 rounded-xl border border-dashed border-border p-8 text-center text-sm text-text-secondary">
-          No login activity recorded yet.
+          {tOr('HISTORY_EMPTY', 'No login activity recorded yet.')}
         </div>
       ) : (
         <>
@@ -132,7 +133,7 @@ export function AdminSettingsProfileHistoryPanel() {
 
           <div className="mt-5 hidden overflow-hidden rounded-xl border border-border md:block">
             <div className="w-full overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="w-full text-start text-sm">
                 <thead>
                   <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
                     {renderSortableHeader('occurredAt', t('HISTORY_DATE'))}

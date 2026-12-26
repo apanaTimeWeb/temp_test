@@ -81,6 +81,16 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
     if (member.status !== 'ACTIVE') {
       throw new ManagerAttendanceQrScannerConflictException(`Member status is ${member.status}; check-in denied`);
     }
+    const blRows = (await manager.query(
+      `SELECT id::text AS id FROM public.admin_blacklist_entries bl
+        WHERE bl.library_id = $1::uuid AND bl.status::text = 'BLACKLISTED' AND bl.deleted_at IS NULL
+          AND (bl.ban_valid_until IS NULL OR bl.ban_valid_until >= $4::date)
+          AND (bl.ban_scope::text = 'NETWORK_WIDE' OR bl.branch_id = $2::uuid)
+          AND bl.member_id = $3::uuid
+        LIMIT 1`,
+      [libraryId, member.branch_id, member.id, clock.businessDate],
+    )) as Array<{ id: string }>;
+    if (blRows.length > 0) throw new ManagerAttendanceQrScannerConflictException('Member is actively blacklisted; check-in denied');
 
     const shiftWindow =
       member.shift_start_time && member.shift_end_time ? `${member.shift_start_time} - ${member.shift_end_time}` : null;
@@ -113,10 +123,7 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
       }
     }
 
-    let attendanceId: string;
-    let status: string;
-    let inTime: string | null;
-    let outTime: string | null;
+    let attendanceId: string; let status: string; let inTime: string | null; let outTime: string | null;
 
     if (resolvedAction === 'CHECK_OUT') {
       if (!existing || !existing.in_time || existing.out_time) {
@@ -176,19 +183,10 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
     return {
       branchId: member.branch_id,
       result: {
-        id: attendanceId,
-        memberId: member.id,
-        smartId: member.member_code,
-        studentName: member.name,
-        shift: member.shift_name ?? MANAGER_QR_SCANNER_DEFAULT_SHIFT,
-        shiftWindow,
-        seat: member.seat_code ?? MANAGER_QR_SCANNER_DEFAULT_SEAT,
-        attendanceDate: clock.businessDate,
-        action: resolvedAction,
-        status,
-        inTime,
-        outTime,
-        overrideApplied: Boolean(dto.overrideEarly),
+        id: attendanceId, memberId: member.id, smartId: member.member_code, studentName: member.name,
+        shift: member.shift_name ?? MANAGER_QR_SCANNER_DEFAULT_SHIFT, shiftWindow,
+        seat: member.seat_code ?? MANAGER_QR_SCANNER_DEFAULT_SEAT, attendanceDate: clock.businessDate,
+        action: resolvedAction, status, inTime, outTime, overrideApplied: Boolean(dto.overrideEarly),
       },
     };
   }

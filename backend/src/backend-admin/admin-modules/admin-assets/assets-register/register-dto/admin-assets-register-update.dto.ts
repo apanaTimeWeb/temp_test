@@ -66,4 +66,27 @@ export class AdminAssetsRegisterUpdateDto {
   @IsString()
   @MaxLength(1000)
   notes?: string;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  vendorName?: string;
+
+  @ApiPropertyOptional({ maxLength: 64 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  vendorContact?: string;
+
+  @ApiPropertyOptional({ example: '2027-08-10', description: 'YYYY-MM-DD' })
+  @IsOptional()
+  @Matches(ADMIN_ASSETS_REGISTER_DATE_RE, { message: 'warrantyExpiryDate must be YYYY-MM-DD' })
+  warrantyExpiryDate?: string;
+
+  @ApiPropertyOptional({ example: '4500000', description: 'Minor units (paise) non-negative integer string' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{1,19}$/)
+  purchaseCostMinor?: string;
 }

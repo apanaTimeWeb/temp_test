@@ -6,6 +6,8 @@ import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
@@ -21,7 +23,8 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-domain/admin-seats-management.domain.js';
 
 @ApiTags('Admin Seats - Management')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('admin:seats-management')
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
 @Controller('api/v1/admin/seats')
 export class AdminSeatsManagementCommandController {
@@ -29,7 +32,7 @@ export class AdminSeatsManagementCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Seat created' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid seat payload' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
@@ -51,7 +54,7 @@ export class AdminSeatsManagementCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Seat updated' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid update payload or date' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
@@ -74,7 +77,7 @@ export class AdminSeatsManagementCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Seat soft-deleted' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Seat has an active occupant' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })

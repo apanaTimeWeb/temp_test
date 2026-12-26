@@ -23,10 +23,11 @@ function mapApiPlanRecord(plan: Record<string, unknown>): AdminPlansPlan {
   const safeCurrency = /^[A-Z]{3}$/.test(currencyCode) ? currencyCode : 'INR';
   const fractionDigits = new Intl.NumberFormat('en-IN', { style: 'currency', currency: safeCurrency }).resolvedOptions().maximumFractionDigits ?? 2;
   const minorDivisor = 10 ** fractionDigits;
-  const rawPrice = typeof plan.price === 'number'
+  const rawMinorNum = plan.priceMinor !== undefined ? Number(plan.priceMinor) : NaN;
+  const rawPrice = typeof plan.price === 'number' && Number.isFinite(plan.price)
     ? plan.price
-    : plan.priceMinor !== undefined
-      ? Number(plan.priceMinor) / minorDivisor
+    : Number.isSafeInteger(rawMinorNum)
+      ? rawMinorNum / minorDivisor
       : 0;
   const durationDays = typeof plan.durationDays === 'number'
     ? plan.durationDays
@@ -70,21 +71,51 @@ function mapApiPlanRecord(plan: Record<string, unknown>): AdminPlansPlan {
 export async function fetchAdminPlans(options?: { limit?: number; status?: 'ACTIVE' | 'INACTIVE' }): Promise<AdminPlansPlan[]> {
   const endpoint = ADMIN_MEMBERS_PLANS_API.LIST;
   if (!endpoint) throw new AdminPlansApiContractMissingError();
-  const params = new URLSearchParams();
-  if (options?.limit && Number.isInteger(options.limit) && options.limit > 0) {
-    params.set('limit', String(options.limit));
+  const limit = options?.limit && Number.isInteger(options.limit) && options.limit > 0 ? options.limit : 100;
+  const fetchPage = async (page: number) => {
+    const params = new URLSearchParams();
+    params.set('limit', String(limit));
+    params.set('page', String(page));
+    if (options?.status) params.set('status', options.status);
+    const raw = await apiFetch<unknown>(`${endpoint}?${params.toString()}`);
+    const meta = raw && typeof raw === 'object' && 'meta' in raw ? (raw as { meta?: { totalPages?: number; total?: number } }).meta : undefined;
+    const payload = parseApiResponseData(normalizeArrayEnvelope(raw), AdminPlansApiResponseSchema);
+    return { items: payload.map((plan) => mapApiPlanRecord(plan as Record<string, unknown>)), meta };
+  };
+  const first = await fetchPage(1);
+  const byId = new Map<string, AdminPlansPlan>();
+  for (const p of first.items) byId.set(p.id, p);
+  const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / limit)) || 1));
+  for (let page = 2; page <= totalPages; page++) {
+    const next = await fetchPage(page);
+    for (const p of next.items) byId.set(p.id, p);
   }
-  if (options?.status) {
-    params.set('status', options.status);
-  }
-  const query = params.toString();
-  const requestUrl = query.length > 0 ? `${endpoint}?${query}` : endpoint;
+  return Array.from(byId.values());
+}
 
-  const payload = parseApiResponseData(
-    normalizeArrayEnvelope(await apiFetch<unknown>(requestUrl)),
-    AdminPlansApiResponseSchema,
-  );
-  return payload.map((plan) => mapApiPlanRecord(plan as Record<string, unknown>));
+export interface AdminPlansKpis {
+  totalPlans: number;
+  activePlans: number;
+  inactivePlans: number;
+  totalSubscribers: number;
+}
+export async function fetchAdminPlansKpis(branchId?: string): Promise<AdminPlansKpis | null> {
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  try {
+    const res = await apiFetch<Partial<AdminPlansKpis>>(`${ADMIN_MEMBERS_PLANS_API.KPIS}${qs}`, { method: 'GET' });
+    if (!res || typeof res !== 'object' || ('success' in res && res.success === false)) return null;
+    const raw = 'data' in res ? res.data : null;
+    const d = (raw && typeof raw === 'object' && 'data' in raw ? (raw as { data?: Partial<AdminPlansKpis> }).data : raw) as Partial<AdminPlansKpis> | null | undefined;
+    if (!d || typeof d.totalPlans !== 'number' || typeof d.activePlans !== 'number' || typeof d.totalSubscribers !== 'number') return null;
+    return {
+      totalPlans: d.totalPlans,
+      activePlans: d.activePlans,
+      inactivePlans: typeof d.inactivePlans === 'number' ? d.inactivePlans : Math.max(0, d.totalPlans - d.activePlans),
+      totalSubscribers: d.totalSubscribers,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function createAdminPlan(
@@ -102,57 +133,24 @@ export async function createAdminPlan(
 ): Promise<AdminPlansPlan> {
   const endpoint = ADMIN_MEMBERS_PLANS_API.LIST;
   if (!endpoint) throw new AdminPlansApiContractMissingError();
-  const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown>; message?: string }>(endpoint, {
-    method: 'POST',
-    idempotencyKey,
-    body: JSON.stringify(payload),
-  });
-  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw toApiError(res as { message?: string; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to create plan');
-  }
+  const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown>; message?: string }>(endpoint, { method: 'POST', idempotencyKey, body: JSON.stringify(payload) });
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) throw toApiError(res as { message?: string; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to create plan');
   const data = res && typeof res === 'object' && 'data' in res && res.data ? res.data : (res as Record<string, unknown>);
   return mapApiPlanRecord(data);
 }
-
-export async function updateAdminPlan(
-  id: string,
-  payload: {
-    name?: string;
-    priceMinor?: number;
-    durationLabel?: string;
-    durationDays?: number;
-    features?: string[];
-    shiftRatesMinor?: Record<string, number>;
-    multiShiftDiscount?: string;
-    branchApplicability?: string;
-    status?: 'ACTIVE' | 'INACTIVE';
-  },
-  idempotencyKey: string
-): Promise<AdminPlansPlan> {
+export async function updateAdminPlan(id: string, payload: { name?: string; priceMinor?: number; durationLabel?: string; durationDays?: number; features?: string[]; shiftRatesMinor?: Record<string, number> | null; multiShiftDiscount?: string; branchApplicability?: string; status?: 'ACTIVE' | 'INACTIVE' }, idempotencyKey: string): Promise<AdminPlansPlan> {
   const detailFn = ADMIN_MEMBERS_PLANS_API.DETAIL;
   if (!detailFn) throw new AdminPlansApiContractMissingError();
-  const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown>; message?: string }>(detailFn(id), {
-    method: 'PATCH',
-    idempotencyKey,
-    body: JSON.stringify(payload),
-  });
-  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw toApiError(res as { message?: string; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to update plan');
-  }
+  const res = await apiFetch<{ success?: boolean; data?: Record<string, unknown>; message?: string }>(detailFn(id), { method: 'PATCH', idempotencyKey, body: JSON.stringify(payload) });
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) throw toApiError(res as { message?: string; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to update plan');
   const data = res && typeof res === 'object' && 'data' in res && res.data ? res.data : (res as Record<string, unknown>);
   return mapApiPlanRecord(data);
 }
-
 export async function deleteAdminPlan(id: string, idempotencyKey: string): Promise<void> {
   const detailFn = ADMIN_MEMBERS_PLANS_API.DETAIL;
   if (!detailFn) throw new AdminPlansApiContractMissingError();
-  const res = await apiFetch<{ success?: boolean; message?: string }>(detailFn(id), {
-    method: 'DELETE',
-    idempotencyKey,
-  });
-  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-    throw toApiError(res as { message?: string; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to delete plan');
-  }
+  const res = await apiFetch<{ success?: boolean; message?: string }>(detailFn(id), { method: 'DELETE', idempotencyKey });
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) throw toApiError(res as { message?: string; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to delete plan');
 }
 
 export async function fetchAdminPricingRules(): Promise<LibraryPricingConfig | null> {
@@ -182,7 +180,7 @@ export async function saveAdminPricingRules(
   if (candidate && typeof candidate === 'object' && 'durationTiers' in candidate && Array.isArray((candidate as LibraryPricingConfig).durationTiers)) {
     return candidate as LibraryPricingConfig;
   }
-  return payload;
+  throw toApiError({}, 'Invalid pricing rules response from server');
 }
 
 /** Feature-scoped TanStack Query keys for admin_plans. Keep server-state cache ownership inside this feature. */

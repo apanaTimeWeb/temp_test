@@ -28,7 +28,7 @@ export async function queryStaffSessions(
        INNER JOIN public.admin_staff s
          ON s.master_user_id = us.user_id AND s.library_id = $1::uuid AND s.deleted_at IS NULL
         AND ($2::uuid IS NULL OR s.branch_id = $2::uuid) AND ($3::uuid IS NULL OR s.id = $3::uuid)
-      WHERE us.deleted_at IS NULL AND us.revoked_at IS NULL AND us.status = 'ACTIVE'
+      WHERE us.deleted_at IS NULL AND us.revoked_at IS NULL AND UPPER(us.status) = 'ACTIVE'
         AND (us.expires_at IS NULL OR us.expires_at > NOW())`;
   const countRows = (await manager.query(`SELECT COUNT(*)::int AS total ${joinWhere}`, params)) as Array<{ total: number }>;
   const rows = (await manager.query(
@@ -55,7 +55,7 @@ export async function revokeStaffSessionInDb(
   libraryId: string,
   sessionId: string,
   branchId?: string,
-): Promise<{ id: string; userId: string }> {
+): Promise<{ id: string; userId: string; staffId: string; branchId: string }> {
   const rows = extractReturningRows(await manager.query(
     `UPDATE public.user_sessions us
         SET status = 'REVOKED', revoked_at = NOW(), updated_at = NOW(), revision = us.revision + 1
@@ -64,11 +64,11 @@ export async function revokeStaffSessionInDb(
         AND ($3::uuid IS NULL OR s.branch_id = $3::uuid)
         AND s.deleted_at IS NULL AND us.deleted_at IS NULL AND us.revoked_at IS NULL
         AND (us.expires_at IS NULL OR us.expires_at > NOW())
-      RETURNING us.id::text AS id, us.user_id::text AS user_id`,
+      RETURNING us.id::text AS id, us.user_id::text AS user_id, s.id::text AS staff_id, s.branch_id::text AS branch_id`,
     [sessionId, libraryId, branchId ?? null],
-  )) as Array<{ id: string; user_id: string }>;
+  )) as Array<{ id: string; user_id: string; staff_id: string; branch_id: string }>;
   if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
-  return { id: rows[0]!.id, userId: rows[0]!.user_id };
+  return { id: rows[0]!.id, userId: rows[0]!.user_id, staffId: rows[0]!.staff_id, branchId: rows[0]!.branch_id };
 }
 
 export async function queryStaffLoginHistory(
@@ -116,14 +116,33 @@ export async function queryStaffActivity(
   const params: unknown[] = [libraryId, branchId ?? null, staffId ?? null];
   const fromWhere = `
        FROM public.audit_logs al
-       LEFT JOIN public.admin_staff s
-         ON s.master_user_id = al.actor_id AND s.library_id = al.library_id AND s.deleted_at IS NULL
-      WHERE al.library_id = $1::uuid AND (s.id IS NOT NULL OR al.resource_type ILIKE '%staff%')
-        AND ($2::uuid IS NULL OR s.branch_id = $2::uuid)
-        AND ($3::uuid IS NULL OR s.id = $3::uuid OR al.resource_id = $3::text)`;
+       LEFT JOIN public.admin_staff actor_staff
+         ON actor_staff.master_user_id = al.actor_id AND actor_staff.library_id = al.library_id AND actor_staff.deleted_at IS NULL
+       LEFT JOIN public.users actor_user
+         ON actor_user.id = al.actor_id AND actor_user.deleted_at IS NULL
+       LEFT JOIN public.admin_staff target_staff
+         ON target_staff.library_id = al.library_id
+        AND target_staff.deleted_at IS NULL
+        AND (
+          (UPPER(COALESCE(al.resource_type, '')) = 'STAFF' AND target_staff.id::text = al.resource_id)
+          OR (UPPER(COALESCE(al.resource_type, '')) = 'STAFF_SESSION' AND target_staff.id::text = COALESCE(al.new_value->>'staffId', al.old_value->>'staffId'))
+        )
+      WHERE al.library_id = $1::uuid AND (actor_staff.id IS NOT NULL OR target_staff.id IS NOT NULL OR al.resource_type ILIKE '%staff%')
+        AND ($2::uuid IS NULL
+          OR target_staff.branch_id = $2::uuid
+          OR (al.new_value->>'branchId') = $2::text
+          OR (al.old_value->>'branchId') = $2::text
+          OR (target_staff.id IS NULL AND actor_staff.branch_id = $2::uuid))
+        AND ($3::uuid IS NULL
+          OR target_staff.id = $3::uuid
+          OR actor_staff.id = $3::uuid
+          OR al.resource_id = $3::text
+          OR (al.new_value->>'staffId') = $3::text
+          OR (al.old_value->>'staffId') = $3::text)`;
   const countRows = (await manager.query(`SELECT COUNT(*)::int AS total ${fromWhere}`, params)) as Array<{ total: number }>;
   const rows = (await manager.query(
-    `SELECT al.id::text AS id, s.id::text AS staff_id, COALESCE(s.name, 'Admin') AS actor_name,
+    `SELECT al.id::text AS id, COALESCE(target_staff.id, actor_staff.id)::text AS staff_id,
+            COALESCE(NULLIF(BTRIM(actor_staff.name), ''), NULLIF(BTRIM(actor_user.display_name), ''), NULLIF(BTRIM(al.actor_role), ''), 'Unknown Actor') AS actor_name,
             al.operation, al.outcome, al.resource_type, al.resource_id, al.reason AS detail, al.occurred_at
       ${fromWhere}
       ORDER BY al.occurred_at DESC, al.id DESC

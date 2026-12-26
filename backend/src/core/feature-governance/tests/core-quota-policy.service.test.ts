@@ -4,7 +4,7 @@ import test from 'node:test';
 
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 
-import { CoreQuotaPolicyService, type QuotaQueryExecutor } from '../core-quota-policy.service.ts';
+import { CoreQuotaPolicyService, type QuotaQueryExecutor } from '@/core/feature-governance/core-quota-policy.service.js';
 
 const LIB_A = '00000000-0000-4000-8000-0000000000a1';
 

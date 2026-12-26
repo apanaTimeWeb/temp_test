@@ -142,6 +142,13 @@ describe('ManagerFinanceSubscriptions behavioral suite', () => {
     await repo.renewSubscription(dsRenew.manager, LIB_ID, SUB_ID, { months: 1, amountPaidMinor: 100000, discountMinor: 20000, paymentMode: 'BANK', referenceNo: 'TXN-1', businessDate: '2026-01-10' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
     const renewPay = queries.find((q) => q.sql.includes('INSERT INTO public.admin_payments'));
     assert.ok(renewPay && renewPay.params?.[8] === 'BANK' && renewPay.params?.[10] === ACTOR_ID);
+    const renewLedger = queries.find((q) => q.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.ok(renewLedger);
+    assert.match(renewLedger.sql, /\bbranch_id,\s*source_type,\s*source_id,\s*entry_date\b/);
+    assert.ok(renewLedger.sql.includes("'SUBSCRIPTION'"));
+    assert.equal(renewLedger.params?.[7], BR_A);
+    assert.equal(renewLedger.params?.[8], renewPay.params?.[0]);
+    assert.equal(renewLedger.params?.[9], '2026-01-10');
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_members') && q.sql.includes('revision = revision + 1')));
     assert.deepEqual(queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).map((q) => q.params?.[2]), [MANAGER_SUBSCRIPTIONS_EVENTS.RENEWED, MANAGER_SUBSCRIPTIONS_EVENTS.PAYMENT_CREATED]);
 

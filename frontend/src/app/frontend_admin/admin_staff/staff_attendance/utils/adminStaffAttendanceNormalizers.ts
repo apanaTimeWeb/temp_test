@@ -34,13 +34,13 @@ export function normalizeAttendance(rows: Array<Record<string, unknown>>): Staff
     avatarUrl: typeof raw.avatarUrl === 'string' ? raw.avatarUrl : undefined,
     branchId: String(raw.branchId ?? ''),
     branchName: displayValue(raw.branchName),
-    shiftType: ((raw.shiftType as StaffAttendanceRecord['shiftType']) || 'MORNING'),
+    shiftType: (typeof raw.shiftType === 'string' && raw.shiftType.trim() ? raw.shiftType.trim().toUpperCase() : 'UNASSIGNED') as StaffAttendanceRecord['shiftType'],
     shiftTiming: String(raw.shiftTiming ?? ''),
     date: String(raw.date ?? raw.attendanceDate ?? '').slice(0, 10),
     clockIn: formatClockDisplay(raw.clockIn ?? raw.checkInAt ?? raw.clockInAt),
     clockOut: formatClockDisplay(raw.clockOut ?? raw.checkOutAt ?? raw.clockOutAt),
     totalHours: parseHours(raw),
-    status: (raw.status as StaffAttendanceRecord['status']) ?? 'PRESENT',
+    status: (typeof raw.status === 'string' && raw.status.trim() ? raw.status.trim().toUpperCase() : 'UNKNOWN') as StaffAttendanceRecord['status'],
     notes: typeof raw.notes === 'string' ? raw.notes : typeof raw.regularizationNote === 'string' ? raw.regularizationNote : undefined,
   }));
 }
@@ -53,7 +53,7 @@ export function normalizeRoster(rows: Array<Record<string, unknown>>): StaffRost
     role: displayValue(r.role),
     branchId: String(r.branchId ?? ''),
     branchName: displayValue(r.branchName),
-    shiftType: ((r.shiftType as StaffRosterSlot['shiftType']) || 'MORNING'),
+    shiftType: (typeof r.shiftType === 'string' && r.shiftType.trim() ? r.shiftType.trim().toUpperCase() : 'UNASSIGNED') as StaffRosterSlot['shiftType'],
     timing: String(r.timing ?? r.shiftTiming ?? ''),
     daysActive: Array.isArray(r.daysActive) ? r.daysActive.map(String) : [],
   }));

@@ -5,7 +5,10 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
-import { MANAGER_MEMBERS_ENQUIRIES_EVENTS } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
+import {
+  MANAGER_MEMBERS_ENQUIRIES_AUDIT_RESOURCE_TYPES,
+  MANAGER_MEMBERS_ENQUIRIES_EVENTS,
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
 import {
   ManagerMembersEnquiriesForbiddenException,
   ManagerMembersEnquiriesNotFoundException,
@@ -51,7 +54,7 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
       ],
     );
     await recordEnquiryAuditAndOutbox(manager, {
-      actor, libraryId, resourceId: id, operation: 'ENQUIRY_CREATED', detail: 'CRM enquiry created',
+      actor, libraryId, resourceType: MANAGER_MEMBERS_ENQUIRIES_AUDIT_RESOURCE_TYPES.ENQUIRY, resourceId: id, operation: MANAGER_MEMBERS_ENQUIRIES_EVENTS.CREATED, detail: 'CRM enquiry created',
       oldValue: {}, newValue: { branchId: resolvedBranchId, status: 'NEW', source: input.source, enquiryDate: input.businessDate },
       outboxEvents: [{
         eventType: MANAGER_MEMBERS_ENQUIRIES_EVENTS.CREATED, aggregateId: id,
@@ -104,7 +107,7 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
       });
     }
     await recordEnquiryAuditAndOutbox(manager, {
-      actor, libraryId, resourceId: enquiryId, operation: 'ENQUIRY_FOLLOW_UP_ADDED', detail: 'CRM enquiry follow-up added',
+      actor, libraryId, resourceType: MANAGER_MEMBERS_ENQUIRIES_AUDIT_RESOURCE_TYPES.ENQUIRY, resourceId: enquiryId, operation: MANAGER_MEMBERS_ENQUIRIES_EVENTS.FOLLOW_UP_ADDED, detail: 'CRM enquiry follow-up added',
       oldValue: { status: row.status }, newValue: { followUpId, followUpDate: input.date, status: nextStatus }, outboxEvents,
     });
     return this.getEnquiryById(manager, libraryId, enquiryId, actor);
@@ -129,14 +132,16 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
     }
     await manager.query(
       `UPDATE public.admin_enquiries
-          SET status = $4, lost_reason = COALESCE($5, lost_reason), revision = revision + 1, updated_at = NOW()
+          SET status = $4,
+              lost_reason = CASE WHEN $4 = 'LOST' THEN COALESCE($5, lost_reason) ELSE NULL END,
+              revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
       [libraryId, row.branch_id, enquiryId, input.status, input.reason],
     );
     await recordEnquiryAuditAndOutbox(manager, {
-      actor, libraryId, resourceId: enquiryId, operation: 'ENQUIRY_STATUS_UPDATED', detail: 'CRM enquiry status updated',
+      actor, libraryId, resourceType: MANAGER_MEMBERS_ENQUIRIES_AUDIT_RESOURCE_TYPES.ENQUIRY, resourceId: enquiryId, operation: MANAGER_MEMBERS_ENQUIRIES_EVENTS.STATUS_UPDATED, detail: 'CRM enquiry status updated',
       oldValue: { status: row.status, lostReason: row.lost_reason },
-      newValue: { status: input.status, lostReason: input.reason ?? row.lost_reason },
+      newValue: { status: input.status, lostReason: input.status === 'LOST' ? (input.reason ?? row.lost_reason) : null },
       outboxEvents: [{
         eventType: MANAGER_MEMBERS_ENQUIRIES_EVENTS.STATUS_UPDATED, aggregateId: enquiryId,
         payload: { enquiryId, branchId: row.branch_id, previousStatus: row.status, status: input.status },
@@ -180,7 +185,7 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
       fuParams,
     );
     await recordEnquiryAuditAndOutbox(manager, {
-      actor, libraryId, resourceId: deletedIds[0], operation: 'ENQUIRY_DELETED',
+      actor, libraryId, resourceType: MANAGER_MEMBERS_ENQUIRIES_AUDIT_RESOURCE_TYPES.ENQUIRY, resourceId: deletedIds[0], operation: MANAGER_MEMBERS_ENQUIRIES_EVENTS.DELETED,
       detail: `Soft-deleted ${String(deletedIds.length)} CRM enquiry record(s)`,
       oldValue: { deletedIds }, newValue: { deletedCount: deletedIds.length }, outboxEvents: [],
     });

@@ -12,6 +12,7 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Building2, CheckCircle2, Clock, Download, MessageSquare, Printer, Receipt, RotateCcw, ShieldCheck, User, X, XCircle } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from '@/lib/toast';
 
 interface AdminFinanceRefundDetailModalProps {
@@ -24,40 +25,79 @@ interface AdminFinanceRefundDetailModalProps {
   onOpenDisburseModal?: (refund: AdminFinanceRefund) => void;
 }
 
-export function AdminFinanceRefundDetailModal({
-  refund,
-  isOpen,
-  onClose,
-  onApprove,
-  onReject,
-  onMarkProcessed,
-  onOpenDisburseModal,
-}: AdminFinanceRefundDetailModalProps) {
+export function AdminFinanceRefundDetailModal({ refund, isOpen, onClose, onApprove, onReject, onMarkProcessed, onOpenDisburseModal }: AdminFinanceRefundDetailModalProps) {
+  const t = useTranslations('ADMIN_FINANCE_LEDGER_PAGES');
+  const tl = (k: string, f: string, v?: Record<string, string | number>) => (typeof t.has === 'function' && t.has(k) ? t(k, v) : f);
   if (!isOpen || !refund) return null;
 
   const handlePrint = () => {
     if (typeof window === 'undefined') return;
-    const printWindow = window.open('', '_blank', 'noopener,noreferrer,width=750,height=800');
+    const printWindow = window.open('', '_blank', 'width=750,height=800');
     if (!printWindow) {
       window.print();
       return;
     }
     printWindow.opener = null;
     printWindow.document.open();
-    printWindow.document.write(buildRefundDetailPrintHtml(refund));
+    printWindow.document.write(buildRefundDetailPrintHtml(refund, {
+      orgTitle: tl('REF_PRINT_ORG', 'SMART LIBRARY NETWORK'),
+      feeRefundType: tl('REF_BADGE_FEE', 'Fee Refund'),
+      depositRefundType: tl('REF_BADGE_DEPOSIT', 'Security Deposit Refund'),
+      voucherBadge: tl('REF_PRINT_BADGE', 'REFUND SETTLEMENT VOUCHER'),
+      voucherSuffix: tl('REF_PRINT_SUFFIX', 'Voucher'),
+      divisionLabel: tl('REF_PRINT_DIVISION', 'Treasury Settlement Division'),
+      branchPrefix: tl('REF_PRINT_BRANCH', 'Branch'),
+      refPrefix: tl('REF_PRINT_REF', 'Ref'),
+      exitDatePrefix: t('EXIT_DATE'),
+      notAvailable: tl('REF_PRINT_NA', 'N/A'),
+      studentInfoTitle: tl('REF_PRINT_STUDENT_INFO', 'Student Information'),
+      smartIdPrefix: t('SMART_ID'),
+      settlementTitle: tl('REF_PRINT_SETTLEMENT_INFO', 'Settlement & Banking Details'),
+      receiptNoPrefix: tl('REF_PRINT_RECEIPT_NO', 'Receipt No'),
+      utrPrefix: tl('REF_PRINT_UTR', 'Transaction UTR'),
+      methodPrefix: tl('REF_PRINT_METHOD', 'Method'),
+      statusPrefix: t('STATUS'),
+      settledDatePrefix: tl('REF_PRINT_SETTLED_DATE', 'Settled Date'),
+      itemHeader: tl('REF_PRINT_ITEM_COL', 'Item Description'),
+      amountHeader: tl('REF_PRINT_AMOUNT_COL', 'Amount'),
+      feePaidItem: tl('REF_PRINT_FEE_PAID', 'Original Membership Fee Paid'),
+      depositHeldItem: tl('REF_PRINT_DEPOSIT_HELD', 'Initial Security Deposit Held'),
+      deductionsItem: tl('REF_PRINT_DEDUCTIONS', 'Deductions (Damages / Key replacement / Dues)'),
+      reasonPrefix: tl('REF_PRINT_REASON', 'Reason'),
+      netRefundLabel: tl('REF_PRINT_NET_LABEL', 'NET REFUND DISBURSED'),
+      footerVerified: tl('REF_PRINT_FOOTER', 'Verified by Smart Library Branch Accounts'),
+      authorizedSignature: tl('REF_PRINT_SIGNATURE', 'Authorized Signature'),
+    }));
     printWindow.document.close();
   };
 
   const handleSendNotification = () => {
-    const waUrl = buildWhatsAppLink(refund.studentPhone, buildRefundNotificationMessage(refund, true));
-    const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
-    if (popup) popup.opener = null;
-    toast.success(`Sent WhatsApp notification to ${refund.studentName}`, { id: 'refund-detail-whatsapp-sent' });
+    const cleanPhoneDigits = (refund.studentPhone ?? '').replace(/\D/g, '');
+    if (cleanPhoneDigits.length < 7) { toast.error(tl('REF_WA_MISSING_PHONE', 'Student phone number is missing. Cannot open WhatsApp without a valid recipient.'), { id: 'refund-detail-whatsapp-missing-phone' }); return; }
+    const popup = window.open(buildWhatsAppLink(refund.studentPhone, buildRefundNotificationMessage(refund, true)), '_blank', 'noopener,noreferrer');
+    if (!popup) { toast.error(tl('REF_WA_BLOCKED', 'Popup was blocked by the browser. Please allow popups to open WhatsApp.'), { id: 'refund-detail-whatsapp-blocked' }); return; }
+    popup.opener = null;
+    toast.success(tl('REF_WA_OPENED', `WhatsApp draft opened for ${refund.studentName}`, { name: refund.studentName }), { id: 'refund-detail-whatsapp-sent' });
   };
 
   const handleDownloadPdf = () => {
-    downloadRefundVoucherPdf(refund);
-    toast.success(`Downloaded Security Deposit Refund Voucher PDF (${refund.id})`, { id: 'refund-detail-pdf-downloaded' });
+    downloadRefundVoucherPdf(refund, {
+      feeTitle: tl('REF_PDF_FEE_TITLE', 'SMART LIBRARY - FEE REFUND VOUCHER'),
+      depositTitle: tl('REF_PDF_DEPOSIT_TITLE', 'SMART LIBRARY - SECURITY DEPOSIT REFUND VOUCHER'),
+      divisionLabel: tl('REF_PDF_DIVISION', 'Treasury Clearance Division'),
+      voucherRefId: tl('REF_PDF_VOUCHER_REF', 'Voucher Ref ID'),
+      exitDate: tl('REF_PDF_EXIT_DATE', 'Exit Clearance Date'),
+      currentSession: tl('REF_PDF_CURRENT_SESSION', 'Current Session'),
+      refundStatus: tl('REF_PDF_STATUS', 'Refund Status'),
+      disbursementMethod: tl('REF_PDF_METHOD', 'Disbursement Method'),
+      deductionsAppliedPrefix: tl('REF_PDF_DEDUCTIONS_PREFIX', 'Deductions'),
+      deductionsDefault: tl('REF_PDF_DEDUCTION_DEFAULT', 'Applied deduction'),
+      footer: tl('REF_PDF_FOOTER', 'Clearance Voucher verified by Library Manager. Subject to desk handover & key return audit.'),
+      descHeaderLabel: tl('REF_PDF_DESC_HEADER', 'DESCRIPTION / PARTICULARS'),
+      amountHeaderLabel: tl('REF_PDF_AMOUNT_HEADER', 'AMOUNT'),
+      signatureLabel: tl('REF_PDF_SIGNATURE', 'Authorized Accounts Officer'),
+    });
+    toast.success(tl('REF_PDF_DETAIL_TOAST', `Downloaded Security Deposit Refund Voucher PDF (${refund.id})`, { id: refund.id }), { id: 'refund-detail-pdf-downloaded' });
   };
 
   const formattedDeposit = formatAdminFinanceApiAmount(refund.depositHeld, refund.currencyCode ?? 'INR', refund.amountUnit ?? 'major');
@@ -73,23 +113,25 @@ export function AdminFinanceRefundDetailModal({
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-semibold text-primary-text">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  Security Deposit Refund
+                  {((refund as typeof refund & { paymentId?: string | null; securityDepositId?: string | null }).paymentId && !(refund as typeof refund & { securityDepositId?: string | null }).securityDepositId) ? tl('REF_BADGE_FEE', 'Fee Refund') : tl('REF_BADGE_DEPOSIT', 'Security Deposit Refund')}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-primary">
                   <Building2 className="h-3 w-3" aria-hidden="true" />
                   {refund.branchName || '—'}
                 </span>
               </div>
-              <DialogTitle className="text-xl font-bold tracking-tight text-on-primary">Deposit Refund Claim</DialogTitle>
+              <DialogTitle className="text-xl font-bold tracking-tight text-on-primary">
+                {((refund as typeof refund & { paymentId?: string | null; securityDepositId?: string | null }).paymentId && !(refund as typeof refund & { securityDepositId?: string | null }).securityDepositId) ? tl('REF_TITLE_FEE', 'Fee Refund Claim') : tl('REF_TITLE_DEPOSIT', 'Deposit Refund Claim')}
+              </DialogTitle>
               <p className="text-xs opacity-90">
-                Claim ID: <span className="font-mono font-bold">{refund.id}</span>
+                {tl('REF_CLAIM_ID', 'Claim ID')}: <span className="font-mono font-bold">{refund.id}</span>
               </p>
             </div>
             <button
               type="button"
               onClick={onClose}
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary"
-              aria-label="Close dialog"
+              aria-label={tl('REF_CLOSE_DIALOG', 'Close dialog')}
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -110,59 +152,59 @@ export function AdminFinanceRefundDetailModal({
               )}
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-text-primary">
-                  Status: {refund.status}
+                  {t('STATUS')}: {refund.status}
                 </p>
-                <p className="text-caption text-text-secondary">
-                  Exit Date: {refund.exitDate ? formatDate(refund.exitDate) : 'Not specified'}
+                <p className="text-xs text-text-secondary">
+                  {t('EXIT_DATE')}: {refund.exitDate ? formatDate(refund.exitDate) : tl('REF_NOT_SPECIFIED', 'Not specified')}
                 </p>
               </div>
             </div>
-            <div className="text-right">
-              <span className="text-xs text-text-secondary block">Net Refund</span>
+            <div className="text-end">
+              <span className="text-xs text-text-secondary block">{t('NET_REFUND')}</span>
               <span className="text-xl font-extrabold text-success-text tabular-nums">{formattedNet}</span>
             </div>
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary">Student & Member Details</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary">{tl('REF_MEMBER_HEADING', 'Student & Member Details')}</h3>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
                 <span className="text-text-secondary flex items-center gap-1">
-                  <User className="h-3 w-3" aria-hidden="true" /> Student Name
+                  <User className="h-3 w-3" aria-hidden="true" /> {tl('REF_STUDENT_NAME', 'Student Name')}
                 </span>
                 <span className="font-semibold text-text-primary mt-0.5 block">{refund.studentName}</span>
               </div>
               <div>
-                <span className="text-text-secondary block">Smart ID</span>
+                <span className="text-text-secondary block">{t('SMART_ID')}</span>
                 <span className="font-mono font-medium text-text-primary mt-0.5 block">{refund.smartId}</span>
               </div>
               <div>
-                <span className="text-text-secondary block">Allotted Branch</span>
+                <span className="text-text-secondary block">{tl('REF_BRANCH_LABEL', 'Allotted Branch')}</span>
                 <span className="font-medium text-text-primary mt-0.5 block">{refund.branchName || '—'}</span>
               </div>
               <div>
-                <span className="text-text-secondary block">Payment Method</span>
+                <span className="text-text-secondary block">{tl('REF_PAYMENT_METHOD', 'Payment Method')}</span>
                 <span className="font-medium text-text-primary mt-0.5 block">{refund.paymentMethod ?? '—'}</span>
               </div>
             </div>
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary">Deposit & Deduction Breakdown</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary">{tl('REF_BREAKDOWN_HEADING', 'Deposit & Deduction Breakdown')}</h3>
             <div className="space-y-2 text-xs">
               <div className="flex justify-between items-center py-1 border-b border-border">
-                <span className="text-text-secondary">Initial Security Deposit:</span>
-                <span className="font-semibold text-text-primary">{formattedDeposit}</span>
+                <span className="text-text-secondary">{tl('REF_INITIAL_DEPOSIT', 'Initial Security Deposit')}:</span>
+                <span className="font-semibold text-text-primary tabular-nums">{formattedDeposit}</span>
               </div>
               <div className="flex justify-between items-center py-1 border-b border-border">
-                <span className="text-text-secondary">Deduction (Damages/Dues):</span>
-                <span className={`font-semibold ${refund.deductionAmount > 0 ? 'text-danger-text' : 'text-text-secondary'}`}>
+                <span className="text-text-secondary">{tl('REF_DEDUCTION_LABEL', 'Deduction (Damages/Dues)')}:</span>
+                <span className={`font-semibold tabular-nums ${refund.deductionAmount > 0 ? 'text-danger-text' : 'text-text-secondary'}`}>
                   {refund.deductionAmount > 0 ? `-${formattedDeduction}` : formatRefundMajorAmount(0, refund.currencyCode ?? 'INR')}
                 </span>
               </div>
               <div className="flex justify-between items-center pt-1 font-bold text-sm">
-                <span className="text-text-primary">Net Refund Amount:</span>
-                <span className="text-success-text">{formattedNet}</span>
+                <span className="text-text-primary">{tl('REF_NET_AMOUNT', 'Net Refund Amount')}:</span>
+                <span className="text-success-text tabular-nums">{formattedNet}</span>
               </div>
             </div>
           </div>
@@ -172,7 +214,7 @@ export function AdminFinanceRefundDetailModal({
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-success-text flex items-center gap-1.5">
                   <Receipt className="h-4 w-4 text-success-text" aria-hidden="true" />
-                  Official Payout Receipt Issued
+                  {tl('REF_PAYOUT_RECEIPT', 'Official Payout Receipt Issued')}
                 </span>
                 <span className="font-mono text-xs font-bold text-success-text">
                   {refund.receiptNumber ?? `RCT-REF-${new Date().getFullYear()}-${refund.id}`}
@@ -180,20 +222,20 @@ export function AdminFinanceRefundDetailModal({
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs pt-1">
                 <div>
-                  <span className="text-text-secondary block">Transaction UTR / Ref No</span>
+                  <span className="text-text-secondary block">{tl('REF_UTR_REF_LABEL', 'Transaction UTR / Ref No')}</span>
                   <span className="font-mono font-bold text-primary-text">
                     {refund.transactionUtr ?? '—'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-text-secondary block">Disbursement Channel</span>
+                  <span className="text-text-secondary block">{tl('REF_CHANNEL_LABEL', 'Disbursement Channel')}</span>
                   <span className="font-medium text-text-primary">
                     {refund.paymentMethod ?? '—'}
                   </span>
                 </div>
                 {refund.beneficiaryAccount && (
                   <div className="col-span-2">
-                    <span className="text-text-secondary block">Beneficiary Account / UPI</span>
+                    <span className="text-text-secondary block">{tl('REF_BENEFICIARY_LABEL', 'Beneficiary Account / UPI')}</span>
                     <span className="font-mono font-medium text-text-primary">{refund.beneficiaryAccount}</span>
                   </div>
                 )}
@@ -203,91 +245,46 @@ export function AdminFinanceRefundDetailModal({
 
           {refund.rejectionReason && (
             <div className="rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text">
-              <p className="font-bold">Rejection Reason:</p>
+              <p className="font-bold">{tl('REF_REJECTION_REASON', 'Rejection Reason')}:</p>
               <p className="mt-0.5">{refund.rejectionReason}</p>
             </div>
           )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-highlight px-6 py-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
-          >
-            Close
+          <button type="button" data-testid="admin_finance_refunds-detail-close" onClick={onClose} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-colors">
+            {tl('REF_CLOSE_BTN', 'Close')}
           </button>
           <div className="flex flex-wrap items-center gap-2">
             {refund.status === 'pending' && onApprove && (
-              <button
-                type="button"
-                onClick={() => {
-                  onApprove(refund);
-                  onClose();
-                }}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-success text-on-success px-3.5 py-2 text-xs font-semibold shadow-card hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
-              >
+              <button type="button" onClick={() => { onApprove(refund); onClose(); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-success text-on-success px-3.5 py-2 text-xs font-semibold shadow-card hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-opacity">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Approve Refund
+                {tl('REF_APPROVE_BTN', 'Approve Refund')}
               </button>
             )}
             {refund.status === 'pending' && onReject && (
-              <button
-                type="button"
-                onClick={() => {
-                  onReject(refund);
-                  onClose();
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 px-3.5 py-2 text-xs font-semibold shadow-card motion-safe:transition-opacity"
-              >
+              <button type="button" onClick={() => { onReject(refund); onClose(); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 px-3.5 py-2 text-xs font-semibold shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-opacity">
                 <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                Reject
+                {tl('REF_REJECT_BTN', 'Reject')}
               </button>
             )}
             {refund.status === 'approved' && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (onOpenDisburseModal) {
-                    onOpenDisburseModal(refund);
-                    onClose();
-                  } else if (onMarkProcessed) {
-                    onMarkProcessed(refund);
-                    onClose();
-                  }
-                }}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-info text-on-info hover:opacity-90 px-3.5 py-2 text-xs font-semibold shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
-                title="Record transaction UTR and issue refund receipt"
-              >
+              <button type="button" onClick={() => { if (onOpenDisburseModal) { onOpenDisburseModal(refund); onClose(); } else if (onMarkProcessed) { onMarkProcessed(refund); onClose(); } }} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-info text-on-info hover:opacity-90 px-3.5 py-2 text-xs font-semibold shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-opacity" title={tl('REF_DISBURSE_UTR_TITLE', 'Record transaction UTR and issue refund receipt')}>
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Disburse & Enter UTR</span>
+                <span>{tl('REF_DISBURSE_UTR_BTN', 'Disburse & Enter UTR')}</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={handleSendNotification}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-info bg-info-bg px-3.5 py-2 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity"
-              title="Send WhatsApp/SMS update to student"
-            >
+            <button type="button" data-testid="admin_finance_refunds-detail-notify" onClick={handleSendNotification} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-info bg-info-bg px-3.5 py-2 text-xs font-semibold text-info-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-opacity" title={tl('REF_NOTIFY_TITLE', 'Send WhatsApp/SMS update to student')}>
               <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-              Notify Student
+              {tl('REF_NOTIFY_BTN', 'Notify Student')}
             </button>
-            <button
-              type="button"
-              onClick={handleDownloadPdf}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity"
-              title="Download Refund Voucher PDF"
-            >
+            <button type="button" data-testid="admin_finance_refunds-detail-pdf" onClick={handleDownloadPdf} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-opacity" title={tl('REF_PDF_BTN_TITLE', 'Download Refund Voucher PDF')}>
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              Download PDF
+              {tl('REF_DOWNLOAD_PDF', 'Download PDF')}
             </button>
-            <button
-              type="button"
-              onClick={handlePrint}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary shadow-card hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
-            >
+            <button type="button" data-testid="admin_finance_refunds-detail-print" onClick={handlePrint} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary shadow-card hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-opacity">
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-              Print Voucher
+              {tl('REF_PRINT_VOUCHER', 'Print Voucher')}
             </button>
           </div>
         </div>

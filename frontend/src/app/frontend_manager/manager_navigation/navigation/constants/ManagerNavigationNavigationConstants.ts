@@ -5,6 +5,7 @@ import { MANAGER_ASSETS_MAINTENANCE_ROUTES } from '@/app/frontend_manager/manage
 import { MANAGER_ASSETS_REGISTER_ROUTES } from '@/app/frontend_manager/manager_accounts_assets/assets_register/config/manager_assets_register.url_config';
 import { MANAGER_ATTENDANCE_ABSENTEE_REPORT_ROUTES as MANAGER_ABSENTEE_REPORT_ROUTES } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/config/manager_attendance_absentee_report.url_config';
 import { MANAGER_ATTENDANCE_DAILY_ROUTES as MANAGER_ATTENDANCE_ROUTES } from '@/app/frontend_manager/manager_attendance/attendance_daily/config/manager_attendance_daily.url_config';
+import { MANAGER_ATTENDANCE_STAFF_ROUTES } from '@/app/frontend_manager/manager_attendance/attendance_staff/config/manager_attendance_staff.url_config';
 import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_ROUTES } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/config/manager_attendance_monthly_history.url_config';
 import { MANAGER_ATTENDANCE_QR_SCANNER_ROUTES as MANAGER_QR_SCANNER_ROUTES } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/config/manager_attendance_qr_scanner.url_config';
 import { MANAGER_COMMUNICATION_COMPLAINTS_ROUTES as MANAGER_COMPLAINTS_ROUTES } from '@/app/frontend_manager/manager_communication/communication_complaints/config/manager_communication_complaints.url_config';
@@ -128,6 +129,7 @@ export type ManagerNavigationLabelKey =
   | 'nav_security_settings'
   | 'nav_shift_migration'
   | 'nav_shifts'
+  | 'nav_staff_attendance'
   | 'nav_subscriptions'
   | 'nav_trust_scores'
   | 'nav_whatsapp_logs'
@@ -165,6 +167,7 @@ export const MANAGER_NAVIGATION_ITEMS: readonly ManagerNavigationItem[] = [
   { kind: 'link', href: MANAGER_FINANCE_AUTO_SUSPEND_ROUTES.root, icon: UserX, labelKey: 'nav_auto_suspend' },
   { kind: 'group', labelKey: 'group_operations' },
   { kind: 'link', href: MANAGER_ATTENDANCE_ROUTES.root, icon: CalendarCheck, labelKey: 'nav_attendance' },
+  { kind: 'link', href: MANAGER_ATTENDANCE_STAFF_ROUTES.root, icon: CalendarCheck, labelKey: 'nav_staff_attendance' },
   { kind: 'link', href: MANAGER_ATTENDANCE_MONTHLY_HISTORY_ROUTES.root, icon: History, labelKey: 'nav_monthly_history' },
   { kind: 'link', href: MANAGER_ABSENTEE_REPORT_ROUTES.root, icon: UserMinus, labelKey: 'nav_absentee_report' },
   { kind: 'link', href: MANAGER_QR_SCANNER_ROUTES.root, icon: QrCode, labelKey: 'nav_qr_scanner' },

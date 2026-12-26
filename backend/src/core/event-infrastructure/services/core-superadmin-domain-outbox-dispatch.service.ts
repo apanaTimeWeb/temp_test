@@ -7,7 +7,7 @@ import {
   type ClaimedSuperadminDomainEvent,
 } from '@/core/event-infrastructure/repositories/core-superadmin-domain-dispatch.repository.js';
 import type { EventWriteTransaction } from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
-import type { DispatchResult } from '@/core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.js';
+import { DEFAULT_OUTBOX_STREAM_MAXLEN, type DispatchResult } from '@/core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.js';
 import type { RedisLeaseCommandPort } from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
 
 interface Source {
@@ -22,12 +22,13 @@ export interface SuperadminDomainOutboxConfig {
   readonly maxAttempts: number;
   readonly retryBaseMs: number;
   readonly retryMaxMs: number;
+  readonly streamMaxLen?: number;
 }
 
 export type SuperadminDomainEventConsumer = (event: Readonly<ClaimedSuperadminDomainEvent>) => Promise<void> | void;
 
 export class SuperadminDomainOutboxDispatchService {
-  private readonly config: Readonly<SuperadminDomainOutboxConfig>;
+  private readonly config: Readonly<SuperadminDomainOutboxConfig & { readonly streamMaxLen: number }>;
   private readonly repository: CoreSuperadminDomainDispatchRepository;
 
   constructor(
@@ -36,7 +37,7 @@ export class SuperadminDomainOutboxDispatchService {
     input: SuperadminDomainOutboxConfig,
     private readonly consumer?: SuperadminDomainEventConsumer,
   ) {
-    const c = { ...input };
+    const c = { ...input, streamMaxLen: input.streamMaxLen ?? DEFAULT_OUTBOX_STREAM_MAXLEN };
     invariant(
       databaseName(c.masterDatabase) &&
         /^[a-z][a-z0-9:_-]{0,127}$/.test(c.streamKey) &&
@@ -47,7 +48,10 @@ export class SuperadminDomainOutboxDispatchService {
         c.retryBaseMs >= 1000 &&
         Number.isSafeInteger(c.retryMaxMs) &&
         c.retryMaxMs >= c.retryBaseMs &&
-        c.retryMaxMs <= 86400000,
+        c.retryMaxMs <= 86400000 &&
+        Number.isSafeInteger(c.streamMaxLen) &&
+        c.streamMaxLen >= 100 &&
+        c.streamMaxLen <= 10000000,
       'EVENT.SUPERADMIN_DISPATCH.CONFIG_INVALID',
     );
     this.config = Object.freeze(c);
@@ -83,6 +87,9 @@ export class SuperadminDomainOutboxDispatchService {
           const reply = await this.redis.sendCommand([
             'XADD',
             c.streamKey,
+            'MAXLEN',
+            '~',
+            String(c.streamMaxLen),
             '*',
             'event_id',
             row.eventId,

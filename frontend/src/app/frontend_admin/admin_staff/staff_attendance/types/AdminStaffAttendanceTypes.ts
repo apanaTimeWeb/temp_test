@@ -43,6 +43,9 @@ export interface AdminStaffAttendanceModel {
   setRegularizingRecord: (record: StaffAttendanceRecord | null) => void;
   handleRegularizeSubmit: (input: RegularizeAttendanceInput) => void;
   handleLeaveAction: (leaveId: string, action: 'APPROVE' | 'REJECT') => void;
+  isRegularizing?: boolean;
+  isDecidingLeave?: boolean;
+  pendingLeaveId?: string | null;
   isLoading?: boolean;
   isError?: boolean;
   error?: unknown;

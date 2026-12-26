@@ -7,6 +7,7 @@ export interface CreateSignInSessionInput {
   readonly userId: string;
   readonly expiresAtIso: string;
   readonly sessionTokenHash: string;
+  readonly ipAddress?: string | null;
 }
 
 /** Input record for rotating a refresh token hash inside `public.user_sessions`. */
@@ -23,6 +24,8 @@ export interface ActiveSessionLookupRecord {
   readonly userId: string;
   readonly sessionStatus: string;
   readonly revokedAt: Date | string | null;
+  readonly startedAt?: Date | string | null;
+  readonly createdAt?: Date | string | null;
   readonly expiresAt: Date | string | null;
   readonly sessionTokenHash: string | null;
   readonly revision: number;
@@ -35,8 +38,11 @@ export interface ActiveSessionLookupRecord {
 /** Input record for appending an immutable login attempt in `public.user_login_attempts`. */
 export interface RecordSignInAttemptInput {
   readonly userId: string | null;
+  readonly libraryId?: string | null;
+  readonly attemptedEmailMasked?: string | null;
   readonly status: 'SUCCESS' | 'FAILED';
   readonly failureReason: string | null;
+  readonly ipAddress?: string | null;
 }
 
 /** Stored idempotency row read from `public.idempotency_keys` (Rule 103). */
@@ -70,5 +76,6 @@ export interface SignInAuditLogInput {
 /** Optional per-request execution hooks passed from controller to service. */
 export interface SignInExecutionOptions {
   readonly requestId?: string;
+  readonly ipAddress?: string;
   readonly onReplay?: () => void;
 }

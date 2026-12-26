@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
@@ -34,6 +34,8 @@ function getPgErrorCode(err: unknown): string | undefined {
 
 @Injectable()
 export class AdminDashboardReportsService {
+  private readonly logger = new Logger(AdminDashboardReportsService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminDashboardReportsRepository,
@@ -59,6 +61,8 @@ export class AdminDashboardReportsService {
   private rethrowMappedError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = getPgErrorCode(err);
+    const errName = err instanceof Error ? err.name : typeof err;
+    this.logger.error(`DASHBOARD_REPORTS_DB_ERROR name=${errName} pgCode=${code ?? 'none'}`);
     if (code === '22P02' || code === '22007' || code === '22008') {
       throw new AdminDashboardReportsValidationException('Invalid parameter format for dashboard reports');
     }
@@ -81,7 +85,12 @@ export class AdminDashboardReportsService {
 
     const ds = this.assertDb();
     try {
-      const data = await this.repository.getReports(ds.manager, validLibraryId, normRange, validBranchId);
+      // Use a single REPEATABLE READ snapshot when transactions are available so all 4 queries share one consistent read view & NOW() timestamp.
+      const data = typeof ds.transaction === 'function'
+        ? await ds.transaction('REPEATABLE READ', (manager) =>
+            this.repository.getReports(manager, validLibraryId, normRange, validBranchId),
+          )
+        : await this.repository.getReports(ds.manager, validLibraryId, normRange, validBranchId);
       return {
         success: true,
         message: ADMIN_DASHBOARD_REPORTS_MESSAGES.GENERATED,

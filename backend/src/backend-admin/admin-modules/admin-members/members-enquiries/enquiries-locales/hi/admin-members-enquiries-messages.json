@@ -1,11 +1,11 @@
 {
   "ADMIN": {
-    "ENQUIRIES_LISTED": "Enquiries list successfully mil gayi.",
-    "ENQUIRY_RETRIEVED": "Enquiry details successfully mil gayi.",
-    "ENQUIRY_CREATED": "Enquiry successfully ban gayi.",
-    "ENQUIRY_STATUS_UPDATED": "Enquiry status successfully update ho gaya.",
-    "ENQUIRY_FOLLOWUP_ADDED": "Enquiry follow-up successfully add ho gaya.",
-    "ENQUIRY_STAFF_LISTED": "CRM staff options successfully mil gaye.",
-    "ENQUIRY_SHIFTS_LISTED": "CRM shift options successfully mil gaye."
+    "ENQUIRIES_LISTED": "पूछताछ सूची सफलतापूर्वक प्राप्त हुई।",
+    "ENQUIRY_RETRIEVED": "पूछताछ विवरण सफलतापूर्वक प्राप्त हुआ।",
+    "ENQUIRY_CREATED": "पूछताछ सफलतापूर्वक बनाई गई।",
+    "ENQUIRY_STATUS_UPDATED": "पूछताछ स्थिति सफलतापूर्वक अपडेट हुई।",
+    "ENQUIRY_FOLLOWUP_ADDED": "पूछताछ फॉलो-अप सफलतापूर्वक जोड़ा गया।",
+    "ENQUIRY_STAFF_LISTED": "सीआरएम स्टाफ विकल्प सफलतापूर्वक प्राप्त हुए।",
+    "ENQUIRY_SHIFTS_LISTED": "सीआरएम शिफ्ट विकल्प सफलतापूर्वक प्राप्त हुए।"
   }
 }

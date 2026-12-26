@@ -245,7 +245,7 @@
     "demoActionRequiredApi": "This action is disabled until the approved API and permission contract is supplied.",
     "viewMaintenanceLog": "View Maintenance Log",
     "searchSmartIdAria": "Search students by name or Smart ID",
-    "maintenanceHistoryUnavailable": "Live maintenance history, seat identifiers, current statuses and overdue counters are unavailable because no verified maintenance API contract is supplied. Sample records are hidden and changes are disabled.",
+    "maintenanceHistoryUnavailable": "Maintenance history is temporarily unavailable. Please retry.",
     "seatHistoryUnavailable": "Named seat-history sample records are hidden outside explicit demo mode because no live history API contract is supplied.",
     "statusBeforeLabel": "Status before",
     "statusAfterLabel": "Status after",
@@ -329,7 +329,7 @@
     "markBroken": "Mark Broken",
     "editSeat": "Edit Seat",
     "deleteSeat": "Delete Seat",
-    "deleteSeatConfirm": "Delete seat {seatNo}? Unassigned seats are permanently removed from active inventory.",
+    "deleteSeatConfirm": "Delete seat {seatNo}? Unassigned seats are removed from active inventory (soft-deleted).",
     "loadingSeats": "Loading seats...",
     "loadSeatsFailed": "Failed to load seats",
     "allBranchesLabel": "All Branches",
@@ -341,6 +341,15 @@
     "notFoundBackToSeats": "Back to Seat Management",
     "errorNetwork": "Network error. Please check your connection and try again.",
     "errorTimeout": "Request timed out. Please try again.",
-    "errorGeneric": "Unable to complete this seat request. Please try again."
+    "errorGeneric": "Unable to complete this seat request. Please try again.",
+    "errorQuotaExceeded": "Your plan seat limit has been reached. Upgrade your plan to add more seats.",
+    "errorSubscriptionSuspended": "Your subscription is suspended. Please contact support to reactivate.",
+    "errorSubscriptionExpired": "Your subscription has expired. Please renew your plan before adding seats.",
+    "seatStatusUpdated": "Seat {seatNo} marked {status}",
+    "seatDeletedNamed": "Seat {seatNo} deleted",
+    "exportCsvSuccess": "Exported {count} seats to CSV",
+    "exportExcelSuccess": "Exported {count} seats to Excel (.xls)",
+    "shiftOptionalLabel": "Default Shift (Optional)",
+    "noDefaultShift": "No default shift (shared desk)"
   }
 }

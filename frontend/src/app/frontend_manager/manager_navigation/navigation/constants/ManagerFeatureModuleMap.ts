@@ -26,6 +26,7 @@ export const MANAGER_FEATURE_ROUTE_MAPPINGS: readonly ManagerFeatureRouteMapping
   { href: '/frontend_manager/manager_finance/finance_fines_payments', moduleId: 'manager:finance-fines-payments' },
   { href: '/frontend_manager/manager_finance/finance_auto_suspend', moduleId: 'manager:finance-auto-suspend' },
   { href: '/frontend_manager/manager_attendance/attendance_daily', moduleId: 'manager:attendance-daily' },
+  { href: '/frontend_manager/manager_attendance/attendance_staff', moduleId: 'manager:attendance-daily' },
   { href: '/frontend_manager/manager_attendance/attendance_monthly_history', moduleId: 'manager:attendance-monthly-history' },
   { href: '/frontend_manager/manager_attendance/attendance_absentee_report', moduleId: 'manager:attendance-absentee-report' },
   { href: '/frontend_manager/manager_attendance/attendance_qr_scanner', moduleId: 'manager:attendance-qr-scanner' },

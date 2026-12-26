@@ -68,6 +68,7 @@ export interface AdminComplaintAuditLogInput {
   readonly operation: string;
   readonly resourceId: string;
   readonly requestId: string;
+  readonly detail?: string | null;
   readonly oldValue: Record<string, unknown> | null;
   readonly newValue: Record<string, unknown> | null;
 }
@@ -75,5 +76,9 @@ export interface AdminComplaintAuditLogInput {
 export interface AdminComplaintOutboxEventInput {
   readonly eventType: string;
   readonly aggregateId: string;
+  readonly libraryId?: string;
+  readonly branchId?: string | null;
+  readonly actorId?: string | null;
+  readonly requestId?: string | null;
   readonly payload: Record<string, unknown>;
 }

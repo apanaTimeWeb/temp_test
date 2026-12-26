@@ -17,6 +17,13 @@ export function escapeAutoSuspendCsvCell(value: unknown): string {
   return `"${safeText.replace(/"/g, '""')}"`;
 }
 
+function maskAutoSuspendPhone(raw?: string): string {
+  if (!raw) return '';
+  const digits = raw.replace(/\s+/g, '');
+  if (digits.length <= 4) return '••••';
+  return `${'•'.repeat(Math.max(4, digits.length - 4))}${digits.slice(-4)}`;
+}
+
 export function filterAndSortSuspendedStudents(
   suspended: AdminFinanceAutoSuspendSuspendedStudent[],
   opts: {
@@ -38,8 +45,10 @@ export function filterAndSortSuspendedStudents(
       !selectedBranch ||
       (s.branchId && selectedBranch.id
         ? s.branchId.toLowerCase() === selectedBranch.id.toLowerCase()
-        : !s.branch || s.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()));
-    const matchShift = shiftFilter === 'all' || s.shift.toLowerCase() === shiftFilter.toLowerCase();
+        : Boolean(s.branch) && s.branch!.trim().toLowerCase() === selectedBranch.name.trim().toLowerCase());
+    const rShift = s.shift.trim().toLowerCase();
+    const fShift = shiftFilter.trim().toLowerCase();
+    const matchShift = shiftFilter === 'all' || rShift === fShift || rShift.startsWith(`${fShift} `);
     const matchOverdue = s.daysOverdue >= minDays;
     const matchSearch =
       !q ||
@@ -69,7 +78,7 @@ export function exportAutoSuspendCsv(rows: AdminFinanceAutoSuspendSuspendedStude
     .map(escapeAutoSuspendCsvCell)
     .join(',');
   const body = rows
-    .map((s) => [s.studentName, s.smartId, s.seat, s.shift, s.branch || '', Number(s.duesAmount ?? 0), s.currency || 'INR', s.planName || '', s.daysOverdue, s.suspendedSince, s.phone || ''].map(escapeAutoSuspendCsvCell).join(','))
+    .map((s) => [s.studentName, s.smartId, s.seat, s.shift, s.branch || '', Number(s.duesAmount ?? 0), s.currency || 'INR', s.planName || '', s.daysOverdue, s.suspendedSince, maskAutoSuspendPhone(s.phone)].map(escapeAutoSuspendCsvCell).join(','))
     .join('\r\n');
   const blob = new Blob([`\uFEFF${headers}\r\n${body}`], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);

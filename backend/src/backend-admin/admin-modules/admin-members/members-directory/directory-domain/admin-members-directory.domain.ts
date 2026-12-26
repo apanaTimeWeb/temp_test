@@ -45,6 +45,21 @@ export interface AdminMemberWaiverDomain {
   readonly status: string;
 }
 
+export interface AdminMemberAttendanceLogDomain {
+  readonly id: string;
+  readonly attendanceDate: string;
+  readonly status: string;
+  readonly inTime: string | null;
+  readonly outTime: string | null;
+  readonly checkInMethod: string;
+  readonly isOverstay: boolean;
+  readonly overstayMinutes: number;
+  readonly excused: boolean;
+  readonly leaveReason: string | null;
+  readonly shiftName: string | null;
+  readonly seatNumber: string | null;
+}
+
 export interface AdminMemberLedgerDomain {
   readonly memberId: string;
   readonly totalPaidMinor: string;
@@ -61,8 +76,13 @@ export interface AdminMemberLedgerDomain {
     readonly ref: string | null;
     readonly status: string;
     readonly remark: string | null;
+    readonly planName?: string | null;
+    readonly shiftName?: string | null;
+    readonly periodStart?: string | null;
+    readonly periodEnd?: string | null;
   }>;
   readonly waivers?: AdminMemberWaiverDomain[];
+  readonly attendances?: AdminMemberAttendanceLogDomain[];
   readonly incidents: Array<{
     readonly id: string;
     readonly occurredAt: string;

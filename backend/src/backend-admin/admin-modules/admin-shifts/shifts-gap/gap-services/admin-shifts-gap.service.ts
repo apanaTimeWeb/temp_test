@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
@@ -26,6 +26,7 @@ import type { AdminShiftsGapItemDomain } from '@/backend-admin/admin-modules/adm
 
 @Injectable()
 export class AdminShiftsGapService {
+  private readonly logger = new Logger(AdminShiftsGapService.name);
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminShiftsGapReadRepository,
@@ -45,7 +46,7 @@ export class AdminShiftsGapService {
     branchId?: string,
     query?: AdminShiftsGapListQueryDto,
   ): Promise<ApiSuccess<AdminShiftsGapItemDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId', 'Valid x-library-id UUID header is required');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId', 'Valid libraryId UUID is required');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId', 'Valid branchId UUID is required') : undefined;
 
     let page = 1;
@@ -86,6 +87,7 @@ export class AdminShiftsGapService {
       if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') {
         throw new AdminShiftsGapValidationException('Invalid database input or constraint violation');
       }
+      this.logger.error(`SHIFTS_GAP_DB_ERROR code=${code || 'NONE'} name=${err instanceof Error ? err.name : 'UnknownError'}`);
       throw new AdminShiftsGapQueryFailedException();
     }
   }

@@ -15,7 +15,7 @@ import { resolveAdminCommunicationWhatsappTemplatesErrorMessage } from '@/app/fr
 import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 export interface SaveWhatsappTemplateParams {
   editingTemplate: AdminCommunicationWhatsappTemplate | null;
@@ -23,12 +23,13 @@ export interface SaveWhatsappTemplateParams {
   category: string;
   trigger: string;
   body: string;
+  icon?: string;
   dispatchMode?: 'auto_api_single' | 'manual_free_web';
 }
 
 type UpdateVars = {
   id: string;
-  body: { title: string; category: string; triggerEvent?: string; body: string; dispatchMode?: string };
+  body: { title: string; category: string; icon?: string; triggerEvent?: string; body: string; dispatchMode?: string };
   idempotencyKey: string;
 };
 type CreateVars = {
@@ -40,6 +41,9 @@ export function useAdminCommunicationWhatsappTemplatesMutations(scope: QueryTena
   const t = useTranslations('ADMIN_COMMUNICATION');
   const queryClient = useQueryClient();
   const keysRef = useRef<Record<string, string>>({});
+  useEffect(() => {
+    keysRef.current = {};
+  }, [scope.libraryId, scope.userId, scope.role]);
 
   const getKey = useCallback((intent: string) => (keysRef.current[intent] ??= createIdempotencyKey()), []);
   const clearKey = useCallback((intent: string) => { delete keysRef.current[intent]; }, []);
@@ -67,40 +71,44 @@ export function useAdminCommunicationWhatsappTemplatesMutations(scope: QueryTena
 
   const isSaving = updateMutation.isPending || createMutation.isPending || deleteMutation.isPending;
 
-  const saveTemplate = (params: SaveWhatsappTemplateParams, notify: (msg: string) => void, onDone: () => void) => {
+  const saveTemplate = (params: SaveWhatsappTemplateParams, notify: (msg: string, tone?: 'success' | 'error') => void, onDone: () => void) => {
     if (isSaving) return;
     const title = params.title.trim();
     const category = params.category.trim() || 'General';
     const triggerEvent = params.trigger.trim() || undefined;
     const body = params.body.trim();
-    const dispatchMode = params.dispatchMode ?? 'manual_free_web';
+    const dispatchMode = params.dispatchMode ?? 'auto_api_single';
+    const icon = params.icon?.trim() || params.editingTemplate?.icon || '💬';
     if (params.editingTemplate) {
       const targetId = params.editingTemplate.id;
-      const updateBody = { title, category, triggerEvent, body, dispatchMode };
+      const updateBody = { title, category, icon, triggerEvent, body, dispatchMode };
       const intent = `update:${targetId}:${JSON.stringify(updateBody)}`;
       void updateMutation
         .mutateAsync({ id: targetId, body: updateBody, idempotencyKey: getKey(intent) })
-        .then(() => { clearKey(intent); notify(t('WHATSAPP_TEMPLATE_UPDATED_TOAST', { title: params.title })); onDone(); })
-        .catch((err) => notify(formatErr(err, 'WHATSAPP_TEMPLATE_UPDATE_FAILED')));
+        .then(() => { clearKey(intent); notify(t('WHATSAPP_TEMPLATE_UPDATED_TOAST', { title }), 'success'); onDone(); })
+        .catch((err) => notify(formatErr(err, 'WHATSAPP_TEMPLATE_UPDATE_FAILED'), 'error'));
       return;
     }
-    const templateKey =
-      title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60) || `tmpl_${Date.now()}`;
-    const createBody = { templateKey, title, category, icon: '💬', triggerEvent, body, dispatchMode };
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60);
+    const seed = `${category}:${title}:${body}`;
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) h = Math.imul(h ^ seed.charCodeAt(i), 16777619) >>> 0;
+    const templateKey = slug || `tmpl_${h.toString(16).padStart(8, '0')}`;
+    const createBody = { templateKey, title, category, icon, triggerEvent, body, dispatchMode };
     const intent = `create:${templateKey}:${JSON.stringify(createBody)}`;
     void createMutation
       .mutateAsync({ body: createBody, idempotencyKey: getKey(intent) })
-      .then(() => { clearKey(intent); notify(t('WHATSAPP_TEMPLATE_CREATED_TOAST', { title: params.title })); onDone(); })
-      .catch((err) => notify(formatErr(err, 'WHATSAPP_TEMPLATE_CREATE_FAILED')));
+      .then(() => { clearKey(intent); notify(t('WHATSAPP_TEMPLATE_CREATED_TOAST', { title }), 'success'); onDone(); })
+      .catch((err) => notify(formatErr(err, 'WHATSAPP_TEMPLATE_CREATE_FAILED'), 'error'));
   };
 
-  const deleteTemplate = (id: string, title: string, notify: (msg: string) => void, onDone: () => void) => {
+  const deleteTemplate = (id: string, title: string, notify: (msg: string, tone?: 'success' | 'error') => void, onDone: () => void) => {
     if (isSaving) return;
     const intent = `delete:${id}`;
     void deleteMutation
       .mutateAsync({ id, idempotencyKey: getKey(intent) })
-      .then(() => { clearKey(intent); notify(t('WHATSAPP_TEMPLATE_DELETED_TOAST', { title })); onDone(); })
-      .catch((err) => notify(formatErr(err, 'WHATSAPP_TEMPLATE_DELETE_FAILED')));
+      .then(() => { clearKey(intent); notify(t('WHATSAPP_TEMPLATE_DELETED_TOAST', { title }), 'success'); onDone(); })
+      .catch((err) => notify(formatErr(err, 'WHATSAPP_TEMPLATE_DELETE_FAILED'), 'error'));
   };
 
   return { isSaving, saveTemplate, deleteTemplate } as const;

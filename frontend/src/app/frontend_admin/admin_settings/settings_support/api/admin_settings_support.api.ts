@@ -14,9 +14,14 @@ export interface AdminSupportTicketDto {
   status: string;
   repliesCount: number;
   superadminTicketId: string | null;
+  messages?: unknown[];
+  resolutionNotes?: string | null;
   attachmentName?: string | null;
   attachmentMime?: string | null;
   attachmentSizeBytes?: number | null;
+  createdByUserId?: string | null;
+  createdByName?: string | null;
+  createdByRole?: string | null;
   createdAt: string;
 }
 
@@ -64,6 +69,18 @@ export async function createAdminSupportTicket(
   });
 }
 
+export async function replyToAdminSupportTicket(
+  ticketId: string,
+  message: string,
+  idempotencyKey: string,
+): Promise<ApiResponse<AdminSupportTicketDto>> {
+  return apiFetch<ApiResponse<AdminSupportTicketDto>>(ADMIN_SETTINGS_SUPPORT_API.REPLY(ticketId), {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify({ message }),
+  });
+}
+
 export async function uploadAdminSupportAttachment(
   ticketId: string,
   file: File,
@@ -73,6 +90,18 @@ export async function uploadAdminSupportAttachment(
   return apiFetch<ApiResponse<AdminSupportTicketDto>>(ADMIN_SETTINGS_SUPPORT_API.UPLOAD_ATTACHMENT(ticketId), {
     method: 'POST',
     body: formData,
+  });
+}
+
+export async function updateAdminSupportTicketStatus(
+  ticketId: string,
+  status: 'OPEN' | 'CLOSED',
+  idempotencyKey: string,
+): Promise<ApiResponse<AdminSupportTicketDto>> {
+  return apiFetch<ApiResponse<AdminSupportTicketDto>>(ADMIN_SETTINGS_SUPPORT_API.STATUS(ticketId), {
+    method: 'PATCH',
+    idempotencyKey,
+    body: JSON.stringify({ status }),
   });
 }
 

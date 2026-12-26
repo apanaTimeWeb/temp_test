@@ -44,6 +44,15 @@ export class AdminSettingsSupportTicketEntity extends BaseBranchScopedEntity {
   @Column({ name: 'replies_count', type: 'integer', default: 0, comment: 'Cached reply count.' })
   declare repliesCount: number;
 
+  @Column({ name: 'messages', type: 'jsonb', default: () => "'[]'::jsonb", comment: 'Thread message entries mirrored with HQ support.' })
+  declare messages: Array<Record<string, unknown>>;
+
+  @Column({ name: 'resolution_notes', type: 'text', nullable: true, comment: 'Final resolution summary from support team.' })
+  declare resolutionNotes: string | null;
+
+  @Column({ name: 'revision', type: 'integer', default: 1, comment: 'Optimistic revision counter.' })
+  declare revision: number;
+
   @Column({ name: 'priority', type: 'enum', enum: AdminSupportTicketPriority, default: AdminSupportTicketPriority.MEDIUM, comment: 'Ticket priority.' })
   declare priority: AdminSupportTicketPriority;
 
@@ -61,4 +70,13 @@ export class AdminSettingsSupportTicketEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'attachment_size_bytes', type: 'integer', nullable: true, comment: 'Size in bytes of uploaded support attachment.' })
   declare attachmentSizeBytes: number | null;
+
+  @Column({ name: 'created_by_user_id', type: 'uuid', nullable: true, comment: 'Verified actor user ID who created the ticket.' })
+  declare createdByUserId: string | null;
+
+  @Column({ name: 'created_by_name', type: 'varchar', length: 120, nullable: true, comment: 'Snapshot display name of ticket creator.' })
+  declare createdByName: string | null;
+
+  @Column({ name: 'created_by_role', type: 'varchar', length: 64, nullable: true, comment: 'Snapshot role of ticket creator.' })
+  declare createdByRole: string | null;
 }

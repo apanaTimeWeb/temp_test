@@ -6,7 +6,10 @@ import AdminDashboardReportsAnalyticsSecondaryInsightsSection from '@/app/fronte
 import { AdminDashboardReportsSectionErrorBoundary } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/components/AdminDashboardReportsSectionErrorBoundary';
 import { ADMIN_DASHBOARD_REPORTS_SKELETON_SLOTS } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/constants/admin_dashboard_reports.constants';
 import useAdminDashboardReportsAnalyticsViewState from '@/app/frontend_admin/admin_dashboard/dashboard_reports/hooks/useAdminDashboardReportsAnalyticsViewState';
-import { buildAdminDashboardReportsAnalyticsCsv } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/utils/AdminDashboardReportsFormatters';
+import {
+  buildAdminDashboardReportsFullCsv,
+  buildAdminReportsRangeCsvFilename,
+} from '@/app/frontend_admin/admin_dashboard/dashboard_reports/utils/AdminDashboardReportsCsvExport';
 import { resolveAdminDashboardReportsErrorMessage } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/utils/resolveAdminDashboardReportsErrorMessage';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -16,18 +19,56 @@ import { toast } from '@/lib/toast';
 export default function AdminDashboardReportsAnalyticsPanel() {
   const locale = useLocale();
   const t = useTranslations('ADMIN_REPORTS');
+  const tOr = (key: string, fallback: string) =>
+    typeof t.has === 'function' && t.has(key) ? t(key) : fallback;
   const { range, setRange, branch, setBranch, data, branchOptions, filteredBranches, isLoading, isError, error, refetch } =
     useAdminDashboardReportsAnalyticsViewState();
 
+  const hasExportableData =
+    data.kpis.length > 0 ||
+    filteredBranches.length > 0 ||
+    data.shiftOccupancy.length > 0 ||
+    (data.incomeVsExpense[range]?.length ?? 0) > 0 ||
+    (data.revenueTrend[range]?.length ?? 0) > 0 ||
+    (data.studentGrowth[range]?.length ?? 0) > 0;
+  const isExportDisabled = isLoading || isError || !hasExportableData;
+
   const downloadCsv = () => {
+    if (isExportDisabled) return;
     let objectUrl: string | null = null;
     let anchor: HTMLAnchorElement | null = null;
     try {
-      const blob = new Blob([buildAdminDashboardReportsAnalyticsCsv(data.kpis, filteredBranches, data.currencyCode)], { type: 'text/csv;charset=utf-8;' });
+      const csv = buildAdminDashboardReportsFullCsv(data, filteredBranches, range, locale, {
+        colSection: tOr('CSV_COL_SECTION', 'Section'),
+        colBranch: t('TABLE_BRANCH'),
+        colMetric: tOr('CSV_COL_METRIC', 'Metric'),
+        colValue: tOr('CSV_COL_VALUE', 'Value'),
+        colUnit: tOr('CSV_COL_UNIT', 'Unit'),
+        sectionKpi: t('KPI_SECTION_LABEL'),
+        sectionShift: t('OCCUPANCY_TITLE'),
+        sectionMonthly: t('INCOME_EXPENSE_TITLE'),
+        sectionRevenueTrend: t('SERIES_REVENUE'),
+        sectionStudentGrowth: t('STUDENT_GROWTH_TITLE'),
+        sectionBranch: t('BRANCH_SUMMARY_TITLE'),
+        sectionRefunds: t('SERIES_REFUNDS'),
+        metricRevenue: t('TABLE_REVENUE'),
+        metricExpenses: t('TABLE_EXPENSES'),
+        metricNetProfit: t('TABLE_NET_PROFIT'),
+        metricRefunds: t('SERIES_REFUNDS'),
+        metricIncome: t('SERIES_INCOME'),
+        metricStudents: t('TABLE_STUDENTS'),
+        metricOccupancy: t('TABLE_OCCUPANCY'),
+        metricJoined: t('SERIES_JOINED'),
+        metricExited: t('SERIES_EXITED'),
+        metricTotalRefunds: tOr('CSV_METRIC_TOTAL_REFUNDS', 'Processed Non-Deposit Refunds'),
+        unitCount: tOr('CSV_UNIT_COUNT', 'count'),
+        unitPercent: tOr('CSV_UNIT_PERCENT', 'percent'),
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       objectUrl = URL.createObjectURL(blob);
       anchor = document.createElement('a');
       anchor.href = objectUrl;
-      anchor.download = 'admin-reports-snapshot.csv';
+      anchor.download = buildAdminReportsRangeCsvFilename(range, branch);
       anchor.hidden = true;
       document.body.append(anchor);
       anchor.click();
@@ -57,6 +98,7 @@ export default function AdminDashboardReportsAnalyticsPanel() {
         onBranchChange={setBranch}
         onPrint={handlePrint}
         onExportCsv={downloadCsv}
+        isExportDisabled={isExportDisabled}
       />
       {isError ? (
         <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text">
@@ -81,7 +123,7 @@ export default function AdminDashboardReportsAnalyticsPanel() {
             <div key={slot} className="min-h-36 rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse" aria-hidden="true" />
           ))}
         </div>
-      ) : (
+      ) : isError ? null : (
         <div id="admin-reports-range-panel" role="tabpanel" aria-labelledby={`admin-reports-range-tab-${range}`} tabIndex={0} className="space-y-6 outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-xl">
           <AdminDashboardReportsSectionErrorBoundary sectionName="primary-charts">
             <AdminDashboardReportsAnalyticsPrimaryChartsGrid data={data} range={range} locale={locale} />

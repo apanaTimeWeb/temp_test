@@ -29,6 +29,7 @@ export const ADMIN_SEATS_MANAGEMENT_SKELETON_ROWS = [
 
 export const ADMIN_SEATS_SEAT_STATUS_BADGE_CLASS = {
   Working: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-success-text bg-success-bg px-2 py-0.5 text-xs font-medium text-success-text',
+  Occupied: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-info-text bg-info-bg px-2 py-0.5 text-xs font-medium text-info-text',
   Maintenance: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-warning-text bg-warning-bg px-2 py-0.5 text-xs font-medium text-warning-text',
   Broken: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-danger-text bg-danger-bg px-2 py-0.5 text-xs font-medium text-danger-text',
 } as const;
@@ -36,9 +37,17 @@ export const ADMIN_SEATS_SEAT_STATUS_BADGE_CLASS = {
 export type AdminSeatsSeatStatus =
   keyof typeof ADMIN_SEATS_SEAT_STATUS_BADGE_CLASS;
 
-/** Canonical status options used by form controls and filters; labels resolve through the feature locale catalog. */
+/** Editable seat statuses for create/edit forms (Occupied is managed via student allocation). */
 export const ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS = [
   { value: 'Working', labelKey: 'working' },
+  { value: 'Maintenance', labelKey: 'statusMaintenance' },
+  { value: 'Broken', labelKey: 'broken' },
+] as const;
+
+/** All status options for table badges and status filter dropdown. */
+export const ADMIN_SEATS_MANAGEMENT_FILTER_OPTIONS = [
+  { value: 'Working', labelKey: 'working' },
+  { value: 'Occupied', labelKey: 'statusOccupied' },
   { value: 'Maintenance', labelKey: 'statusMaintenance' },
   { value: 'Broken', labelKey: 'broken' },
 ] as const;

@@ -13,6 +13,8 @@ import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/mana
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
 import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
 import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
+import { CorePlanCapabilityGuard } from '@/core/feature-governance/core-plan-capability.guard.js';
+import { RequirePlanCapability } from '@/core/feature-governance/core-require-plan-capability.decorator.js';
 import { MANAGER_WHATSAPP_LOGS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.js';
 import { ManagerWhatsappLogsQueryDto } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
 import { mapManagerCommunicationWhatsappLogsListToRag } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-mappers/manager-communication-whatsapp-logs-rag.mapper.js';
@@ -66,6 +68,8 @@ export class ManagerCommunicationWhatsappLogsQueryController {
   }
 
   @Get('export-csv')
+  @UseGuards(CorePlanCapabilityGuard)
+  @RequirePlanCapability('exportAccess')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_LOGS_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Export WhatsApp delivery logs as formula-safe CSV' })

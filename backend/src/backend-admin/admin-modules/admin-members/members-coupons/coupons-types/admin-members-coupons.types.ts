@@ -63,3 +63,12 @@ export interface CouponOutboxEventInput {
   readonly aggregateId: string;
   readonly payload: Record<string, unknown>;
 }
+
+export interface CouponKpisSqlRow {
+  readonly total: string | number;
+  readonly active: string | number;
+  readonly expired: string | number;
+  readonly disabled: string | number;
+  readonly exhausted: string | number;
+  readonly total_used: string | number;
+}

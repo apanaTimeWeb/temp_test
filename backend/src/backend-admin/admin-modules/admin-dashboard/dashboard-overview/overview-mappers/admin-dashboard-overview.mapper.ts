@@ -40,6 +40,7 @@ export function mapOverviewSqlRowToDomain(
   return {
     libraryId,
     branchId: branchId ?? null,
+    operatingBranches: toInt(row?.operating_branches),
     totalMembers: toInt(row?.total_members),
     activeMembers: toInt(row?.active_members),
     expiringMembers: toInt(row?.expiring_members),

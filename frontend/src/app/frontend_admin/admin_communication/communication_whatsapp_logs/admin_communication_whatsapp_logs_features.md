@@ -3,7 +3,7 @@ feature: "admin_communication_whatsapp_logs"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "nestjs-backend-controllers"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 documentation_status: "current"
 verification_scope: "static-audit, vitest, repo-tsc, live-pg-rollback-tx (runtime server/browser DEFERRED_TO_HOST_RUNTIME)"
 ---
@@ -35,8 +35,8 @@ Read-only NestJS backend owners:
 - Auth & Roles: `JwtAuthGuard`, `RolesGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`, tenant header `x-library-id`.
 
 Frontend API endpoints (`ADMIN_COMMUNICATION_WHATSAPP_LOGS_API`, via `@/lib/api` `apiFetch` + `createIdempotencyKey`):
-- `GET /api/v1/admin/communication/whatsapp/logs` (query: `branchId`, `status`, `messageType`, `dispatchMode`, `dateFrom`, `dateTo`, `search`, `limit`) — validated via Zod (`RawWhatsappLogsPayloadSchema`).
-- `PATCH /api/v1/admin/communication/whatsapp/logs/:id/status` (retry delivery, `{ status: 'SENT' }`, idempotency key sent).
+- `GET /api/v1/admin/communication/whatsapp/logs` (query: `branchId`, `status` incl. `READ`, `messageType`, `dispatchMode`, `dateFrom`, `dateTo`, `search`, `limit`) — validated via Zod (`RawWhatsappLogsPayloadSchema`).
+- `PATCH /api/v1/admin/communication/whatsapp/logs/:id/status` (forward-only delivery status updates; **in-place `FAILED -> SENT` retry is intentionally disabled** to preserve audit evidence).
 - Note: backend `POST /api/v1/admin/communication/whatsapp/logs` records/queues outbound logs server-side; this audit-log screen exposes list, filter, export, inspect modal, and retry failed delivery.
 
 ## 4. Query Keys & State Ownership
@@ -57,8 +57,9 @@ Frontend API endpoints (`ADMIN_COMMUNICATION_WHATSAPP_LOGS_API`, via `@/lib/api`
 - `AdminCommunicationWhatsappLogsViewModal.tsx` renders `{viewLog.phone}` without double `+91` prefixing and replaces `max-w-[560px]`/`min-h-[220px]`/`max-h-[340px]` with `max-w-xl`/`min-h-56`/`max-h-80`; `FilterBar.tsx` uses `min-w-6`; `TableColumns.tsx` uses `max-w-24`/`max-w-36`.
 - `AdminCommunicationWhatsappLogsPage.tsx` enforces strict `branchId` matching in `branchFilteredLogs`, preserves deep-linked `tablePage` on initial mount inside search debounce effect, and handles rejected clipboard promises safely.
 - Fixed `noUncheckedIndexedAccess` safety in `AdminCommunicationWhatsappLogsViewModal.tsx` (`getInitials`).
-- Locale parity: `ADMIN_COMMUNICATION` has 261 EN / 261 HI keys synced to `frontend/src/lib/locales/admin_merged_{en,hi}.json` (added `WHATSAPP_LOG_ERROR_NETWORK` & `WHATSAPP_LOG_ERROR_TIMEOUT`).
-- Noted pre-existing follow-up: some static labels inside `ViewModal.tsx` remain in English (preserved to avoid unrequested UX copy changes).
+- Locale parity: `ADMIN_COMMUNICATION` EN/HI keys synced to `frontend/src/lib/locales/admin_merged_{en,hi}.json` (including localized `KPIs`, `FilterBar` `Read` option/chip, `TableColumns`, `MobileCards`, `ViewModal`, disabled retry tooltips, and network/timeout error copy).
+- `contracts/host-stubs.d.ts` updated to match `@/app/frontend_admin/lib/adminBranchContext` and `@/lib/auth`.
+- Error sanitizer suppresses all `statusCode >= 500` responses and TypeORM/PG error keywords.
 
 ## 7. Verification Scope
 - Static audit, Vitest, repo-wide `repo-contracts-parity.test.ts`, and isolated strict `tsc` (`noUncheckedIndexedAccess: true`).

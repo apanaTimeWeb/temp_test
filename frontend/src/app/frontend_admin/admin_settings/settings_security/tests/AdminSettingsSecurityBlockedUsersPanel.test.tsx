@@ -8,6 +8,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  usePathname: () => '/admin/admin_settings/settings_security',
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 vi.mock('@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.api', () => ({
   fetchAdminSecurityManagedUsers: vi.fn(async () => ({ success: true, data: [] })),
@@ -70,7 +75,7 @@ describe('AdminSecurityBlockedUsersPanel', () => {
 
     const lockBtn = await waitFor(() => screen.getByTestId('admin_security-AdminSettingsSecurityMain-control-lock-u-1'));
     fireEvent.click(lockBtn);
-    fireEvent.change(screen.getByLabelText('Reason (optional)'), { target: { value: 'Shift audit' } });
+    fireEvent.change(screen.getByLabelText('BLOCKED_REASON_LABEL'), { target: { value: 'Shift audit' } });
     fireEvent.click(screen.getByTestId('admin_security-confirm-user-status-btn'));
 
     await waitFor(() => {

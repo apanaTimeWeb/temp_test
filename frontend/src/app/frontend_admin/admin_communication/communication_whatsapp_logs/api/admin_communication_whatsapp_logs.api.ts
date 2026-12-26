@@ -80,21 +80,35 @@ export async function fetchAdminWhatsappLogs(params?: {
   if (params?.search?.trim()) {
     sp.set('search', params.search.trim());
   }
-  sp.set('limit', String(params?.limit ?? 100));
-  const qs = sp.toString() ? `?${sp.toString()}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_COMMUNICATION_WHATSAPP_LOGS_API.LIST}${qs}`, { method: 'GET' });
-  if (!res.success) throwWhatsappLogApiError(res, 'Failed to load WhatsApp logs');
-
-  const parsed = RawWhatsappLogsPayloadSchema.safeParse(res.data);
-  if (!parsed.success) {
-    throw new Error('Invalid WhatsApp logs payload returned from server.');
+  const limit = params?.limit ?? 100;
+  const fetchOne = async (page: number) => {
+    const pSp = new URLSearchParams(sp);
+    pSp.set('page', String(page));
+    pSp.set('limit', String(limit));
+    const res = await apiFetch<unknown>(`${ADMIN_COMMUNICATION_WHATSAPP_LOGS_API.LIST}?${pSp.toString()}`, { method: 'GET' });
+    if (!res.success) throwWhatsappLogApiError(res, 'Failed to load WhatsApp logs');
+    const parsed = RawWhatsappLogsPayloadSchema.safeParse(res.data);
+    if (!parsed.success) throw new Error('Invalid WhatsApp logs payload returned from server.');
+    return { rows: Array.isArray(parsed.data) ? parsed.data : parsed.data.items, meta: res.meta };
+  };
+  const first = await fetchOne(1);
+  const byId = new Map<string, (typeof first.rows)[number]>();
+  first.rows.forEach((r, i) => byId.set(String(r.id ?? `0-${i}`), r));
+  const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / limit)) || 1));
+  for (let p = 2; p <= totalPages; p++) {
+    const next = await fetchOne(p);
+    next.rows.forEach((r, i) => byId.set(String(r.id ?? `${p}-${i}`), r));
   }
-
-  const rows = Array.isArray(parsed.data) ? parsed.data : parsed.data.items;
+  const rows = Array.from(byId.values());
   return rows.map((r) => {
-    const st = String(r.status ?? 'SENT').trim().toUpperCase();
+    const st = String(r.status ?? '').trim().toUpperCase();
     const status: AdminCommunicationWhatsappLog['status'] =
-      st === 'DELIVERED' || st === 'READ' ? 'Delivered' : st === 'FAILED' ? 'Failed' : st === 'PENDING' || st === 'QUEUED' ? 'Pending' : 'Sent';
+      st === 'READ' ? 'Read'
+        : st === 'DELIVERED' ? 'Delivered'
+          : st === 'FAILED' ? 'Failed'
+            : st === 'SENT' ? 'Sent'
+              : st === 'PENDING' || st === 'QUEUED' ? 'Pending'
+                : 'Unknown';
     const modeRaw = String(r.dispatchMode ?? '').trim().toLowerCase();
     const sentAt = String(r.sentAt ?? r.createdAt ?? '').slice(0, 16).replace('T', ' ');
     const msgText = String(r.messageContent ?? r.messagePreview ?? r.message ?? '');
@@ -104,11 +118,9 @@ export async function fetchAdminWhatsappLogs(params?: {
       student: displayValue(r.studentName ?? r.recipientName),
       phone: displayValue(r.recipientPhone ?? r.phone),
       type: String(r.messageType ?? r.type ?? 'notice') as AdminCommunicationWhatsappLog['type'],
-      messagePreview: msgText,
       message: msgText,
       dateTime: sentAt,
       status,
-      sentAt,
       error: typeof r.errorMessage === 'string' ? r.errorMessage : '',
       dispatchMode: modeRaw.includes('auto') ? 'auto_api_single' : 'manual_free_web',
       branch: typeof r.branchName === 'string' ? r.branchName : undefined,
@@ -116,12 +128,6 @@ export async function fetchAdminWhatsappLogs(params?: {
   });
 }
 
-export async function retryAdminWhatsappLog(id: string, idempotencyKey?: string) {
-  const res = await apiFetch<unknown>(ADMIN_COMMUNICATION_WHATSAPP_LOGS_API.UPDATE_STATUS(id), {
-    method: 'PATCH',
-    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
-    body: JSON.stringify({ status: 'SENT' }),
-  });
-  if (!res.success) throwWhatsappLogApiError(res, 'Failed to retry WhatsApp delivery.');
-  return res.data;
+export async function retryAdminWhatsappLog(_id: string, _idempotencyKey?: string): Promise<never> {
+  throw new Error('In-place FAILED -> SENT retry is disabled to preserve audit evidence. Re-dispatch requires a connected WhatsApp provider queue.');
 }

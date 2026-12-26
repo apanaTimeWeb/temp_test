@@ -4,12 +4,13 @@
 
 import { useAdminSecurityFailedLoginsQuery } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityPanels';
 import { resolveAdminSettingsSecurityErrorMessage } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
 import { format } from 'date-fns';
 import { ArrowDown, ArrowUp, ArrowUpDown, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 type LoginSortField = 'occurredAt' | 'account' | 'ipAddress' | 'failureReason';
 
@@ -22,11 +23,11 @@ function formatAttemptDate(value?: string | null): string {
 export default function AdminSecurityFailedLoginsPanel() {
   const t = useTranslations('ADMIN_SECURITY');
   const { failedLogins, isLoading, isError, error, reload } = useAdminSecurityFailedLoginsQuery();
-  const [sortField, setSortField] = useState<LoginSortField | null>(null);
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [sortField, setSortField] = useAdminApplicationInfrastructureUrlQueryState<string>('failedSort', '', { validValues: ['', 'occurredAt', 'account', 'ipAddress', 'failureReason'] });
+  const [sortDirection, setSortDirection] = useAdminApplicationInfrastructureUrlQueryState<'asc' | 'desc'>('failedDir', 'desc', { validValues: ['asc', 'desc'] });
+  const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('failedQ', '');
+  const [page, setPage] = useAdminApplicationInfrastructureUrlQueryState<number>('failedPage', 0);
+  const [pageSize, setPageSize] = useAdminApplicationInfrastructureUrlQueryState<number>('failedSize', 10);
 
   const toggleSort = (field: LoginSortField) => {
     setPage(0);
@@ -51,8 +52,8 @@ export default function AdminSecurityFailedLoginsPanel() {
   const sortedLogins = useMemo(() => {
     if (!sortField) return filteredLogins;
     return [...filteredLogins].sort((a, b) => {
-      const aVal = String(a[sortField] ?? '');
-      const bVal = String(b[sortField] ?? '');
+      const aVal = String(a[sortField as LoginSortField] ?? '');
+      const bVal = String(b[sortField as LoginSortField] ?? '');
       const cmp = aVal.localeCompare(bVal, undefined, { numeric: true, sensitivity: 'base' });
       return sortDirection === 'asc' ? cmp : -cmp;
     });
@@ -70,7 +71,7 @@ export default function AdminSecurityFailedLoginsPanel() {
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
+          className="group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -100,7 +101,7 @@ export default function AdminSecurityFailedLoginsPanel() {
           </p>
         </div>
         <div className="relative min-w-56 max-w-sm">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
+          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
             maxLength={100}
             type="text"
@@ -109,8 +110,8 @@ export default function AdminSecurityFailedLoginsPanel() {
               setSearchQuery(e.target.value);
               setPage(0);
             }}
-            placeholder="Search by account or IP..."
-            className="min-h-11 w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
+            placeholder={t('FAILED_SEARCH_PLACEHOLDER')}
+            className="min-h-11 w-full rounded-lg border border-border bg-card py-1.5 ps-9 pe-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
           />
         </div>
       </div>
@@ -125,12 +126,12 @@ export default function AdminSecurityFailedLoginsPanel() {
       )}
 
       {isLoading && failedLogins.length === 0 ? (
-        <div role="status" className="mt-4 p-6 text-center text-sm text-text-secondary">Loading failed login records...</div>
+        <div role="status" className="mt-4 p-6 text-center text-sm text-text-secondary">{t('FAILED_LOADING')}</div>
       ) : (
         <>
           <div className="mt-4 space-y-3 md:hidden">
             {paginatedLogins.length === 0 ? (
-              <p className="py-4 text-center text-sm text-text-secondary">No failed logins found.</p>
+              <p className="py-4 text-center text-sm text-text-secondary">{t('FAILED_EMPTY')}</p>
             ) : (
               paginatedLogins.map((event) => (
                 <article key={event.id} className="rounded-lg border border-border p-4">
@@ -146,7 +147,7 @@ export default function AdminSecurityFailedLoginsPanel() {
           </div>
 
           <div className="w-full mt-4 hidden overflow-x-auto md:block">
-            <table className="w-full min-w-155 text-left text-sm">
+            <table className="w-full min-w-[38.75rem] text-start text-sm">
               <thead>
                 <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
                   {renderSortableHeader('occurredAt', t('COLUMN_TIME'))}
@@ -159,7 +160,7 @@ export default function AdminSecurityFailedLoginsPanel() {
                 {paginatedLogins.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="p-6 text-center text-sm text-text-secondary">
-                      No failed logins matching search query.
+                      {t('FAILED_EMPTY_SEARCH')}
                     </td>
                   </tr>
                 ) : (
@@ -176,19 +177,19 @@ export default function AdminSecurityFailedLoginsPanel() {
                 )}
               </tbody>
             </table>
-            {sortedLogins.length > 0 && (
-              <AdminTablePagination
-                page={page}
-                pageSize={pageSize}
-                totalCount={sortedLogins.length}
-                onPageChange={setPage}
-                onPageSizeChange={(newSize: number) => {
-                  setPageSize(newSize);
-                  setPage(0);
-                }}
-              />
-            )}
           </div>
+          {sortedLogins.length > 0 && (
+            <AdminTablePagination
+              page={page}
+              pageSize={pageSize}
+              totalCount={sortedLogins.length}
+              onPageChange={setPage}
+              onPageSizeChange={(newSize: number) => {
+                setPageSize(newSize);
+                setPage(0);
+              }}
+            />
+          )}
         </>
       )}
     </section>

@@ -1,7 +1,7 @@
 'use client';
 import type { ReactNode } from 'react';
 import { useDialog } from '@/components/ui/dialog/Dialog';
-import type { DialogTitleProps } from '@/app/frontend_admin/components/ui/dialog/types/AdminUiDialogComponentTypes';
+import type { DialogTitleProps } from '@/components/ui/dialog/Dialog.types';
 
 
 export function DialogTitle({ children, className = '' }: DialogTitleProps) {

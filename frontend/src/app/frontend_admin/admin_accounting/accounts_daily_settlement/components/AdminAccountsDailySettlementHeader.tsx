@@ -85,9 +85,9 @@ export function AdminAccountsDailySettlementHeader({
               className="min-h-11 rounded-lg border border-border-input bg-input px-2.5 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           )}
-          <div className="text-xs font-medium text-text-secondary sm:border-l sm:border-border sm:pl-2.5 sm:ml-0.5">
+          <div className="text-xs font-medium text-text-secondary sm:border-s sm:border-border sm:ps-2.5 sm:ms-0.5">
             {dateModeLabel}
-            <span className="ml-1.5 text-text-secondary">· {t('RECORDS_COUNT', { count: filteredCount })}</span>
+            <span className="ms-1.5 text-text-secondary">· {t('RECORDS_COUNT', { count: filteredCount })}</span>
           </div>
         </div>
       </div>

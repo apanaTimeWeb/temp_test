@@ -11,6 +11,10 @@ export const ADMIN_MEMBERS_DIRECTORY_ROUTES = {
 export const ADMIN_MEMBERS_DIRECTORY_API = {
   LIST: '/api/v1/admin/members',
   OPTIONS: '/api/v1/admin/members/options',
+  METADATA_OPTIONS: '/api/v1/admin/members/metadata-options',
+  METADATA_OPTION_DELETE: (id: string) => `/api/v1/admin/members/metadata-options/${encodeURIComponent(id)}` as const,
+  RENEWAL_REMINDERS: '/api/v1/admin/members/renewal-reminders',
+  MEMBER_RENEWAL_REMINDER: (id: string) => `/api/v1/admin/members/${encodeURIComponent(id)}/renewal-reminders` as const,
   DETAIL: (id: string) => `/api/v1/admin/members/${encodeURIComponent(id)}` as const,
   LEDGER: (id: string) => `/api/v1/admin/members/${encodeURIComponent(id)}/ledger` as const,
   WAIVERS: (id: string) => `/api/v1/admin/members/${encodeURIComponent(id)}/waivers` as const,

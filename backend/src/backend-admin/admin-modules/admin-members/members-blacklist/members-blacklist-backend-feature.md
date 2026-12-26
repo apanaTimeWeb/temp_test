@@ -2,9 +2,9 @@
 feature: "admin-members-blacklist"
 owner_role: "admin"
 domain: "admin-members"
-module_version: "1.3.0"
+module_version: "1.4.0"
 api_contract_source: "members-blacklist-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "VERIFIED_MODULE_SCOPE"
 portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
@@ -38,9 +38,9 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 3. Controller & Endpoint Inventory
 | Controller | Method | Path | Handler | Guards / Roles |
 |---|---|---|---|---|
-| `admin-members-blacklist-command.controller` | POST | `/api/v1/admin/members/blacklist` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-members-blacklist-command.controller` | PATCH | `/api/v1/admin/members/blacklist/:id/revoke` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-members-blacklist-query.controller` | GET | `/api/v1/admin/members/blacklist` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-members-blacklist-command.controller` | POST | `/api/v1/admin/members/blacklist` | `HttpCode` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:members-blacklist')`, `ADMIN, LIBRARY_OWNER`) |
+| `admin-members-blacklist-command.controller` | PATCH | `/api/v1/admin/members/blacklist/:id/revoke` | `HttpCode` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:members-blacklist')`, `ADMIN, LIBRARY_OWNER`) |
+| `admin-members-blacklist-query.controller` | GET | `/api/v1/admin/members/blacklist` | `HttpCode` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:members-blacklist')`, `ADMIN, LIBRARY_OWNER`) |
 
 ## 4. Frozen API Contract
 - Full request/response contract maintained in `members-blacklist-backend-contract.md`.
@@ -56,7 +56,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - **GET `/api/v1/admin/members/blacklist`**: Guards -> `admin-members-blacklist-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
+- Controller guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:members-blacklist')`); roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
 - Tenant scope: verified `libraryId` (and `branchId` via `resolveAuthorizedBranchId`); client headers never override verified identity authority.
 
 ## 8. Data and State Architecture
@@ -71,7 +71,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - No feature-local Redis cache keys defined inside `members-blacklist`; cache invalidation (where applicable) uses `CoreAuthorizationContextService`.
 
 ## 11. Event Emitter & Consumer Registry
-- Emitted Rule 50 events (registered in `src/core/event-registry.constants.ts`): `ADMIN.MEMBERS_BLACKLIST.BLACKLISTED`, `ADMIN.MEMBERS_BLACKLIST.REVOKED`.
+- Emitted Rule 50 events (registered in `src/core/event-registry.constants.ts:168-170`): `ADMIN.MEMBERS_BLACKLIST.BLACKLISTED`, `ADMIN.MEMBERS_BLACKLIST.REVOKED`.
 - Consumed events: none.
 
 ## 12. Background Jobs & Distributed Queue Tasks
@@ -82,10 +82,11 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 14. Error & Exception Registry
 - Typed module exceptions emit `errorCode`, `messageKey`, and applicable `validationErrors`.
-- EN/HI Roman Hinglish locales: `1` error keys, `1` message keys (zero Devanagari, parity verified).
+- EN/HI locales (HI in Devanagari): `6` error keys, `3` message keys.
+- Unexpected DB/ORM errors emit PII-free NestJS `Logger` line `BLACKLIST_DB_ERROR name=<errName> pgCode=<code|none>`.
 
 ## 15. Security, PII & Audit Logging Requirements
-- PII fields stripped in `?format=rag` mappers (Rule 117) while preserving the `ApiSuccess` envelope.
+- PII fields stripped in `?format=rag` mappers (Rule 117) including `incidentNotes`/`incident_notes`, `incidentLocation`/`incident_location`, `firRefNo`/`fir_ref_no`, `studentName`/`student_name`, `blacklistedBy`/`blacklisted_by`, `pardonedBy`/`pardoned_by`, `branchName`/`branch_name`, `previousSeat`/`previous_seat` while preserving the `ApiSuccess` envelope.
 - Mutations record `public.audit_logs` with verified JWT `actorId` (`401` if missing) inside the same database transaction.
 
 ## 16. Approved External & Infrastructure Dependencies
@@ -128,4 +129,6 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | 1.3.0 | 2026-12-20 | Antigravity | Unit 19 audit fixes: `ParseUUIDPipe` on `PATCH :id/revoke`, outbox schema-version constant bound as `$6::int`, removed stray empty `@nestjs/common` import, redacted `studentName` in RAG `PII_KEYS` and `title`. |
+| 1.4.0 | 2026-12-25 | Wave8 Worker A | Synced `CoreFeatureEntitlementGuard` / `@RequireFeature('admin:members-blacklist')`, actor `display_name` resolution note, and removed stale `zero Devanagari` locale claim. |
+| 1.5.0 | 2026-12-26 | Antigravity | Unit 19 deep audit fixes: redacted `incidentNotes`/`incident_notes`, `incidentLocation`/`incident_location`, `fir_ref_no`, `student_name`, `blacklisted_by`, `pardoned_by`, `branchName`/`branch_name`, `previousSeat`/`previous_seat` in RAG mapper; moved 3 raw SQL queries (`public.users` + `admin_members` audit snapshot) from `service.ts` to `read.repository.ts`/`repository.ts`; added PII-free NestJS `Logger` (`BLACKLIST_DB_ERROR`); cast all 4 date columns `::text` in read/write repos; synced contract/feature docs (`event-registry:168-170`, `deposit.helper.ts`, Devanagari HI `6/3`). |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

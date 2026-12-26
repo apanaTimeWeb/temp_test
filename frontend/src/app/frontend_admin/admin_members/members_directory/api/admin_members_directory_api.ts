@@ -30,7 +30,7 @@ function extractArray(raw: unknown): Array<Record<string, unknown>> {
 }
 
 export function mapDirectoryDomainToMember(row: Record<string, unknown>): AdminMembersMember {
-  const rawPlan = row.planName ?? row.planId ?? row.category;
+  const rawPlan = row.planName ?? row.category;
   const documents = Array.isArray(row.documents)
     ? (row.documents as Array<Record<string, unknown>>).map((doc): AdminMembersDocumentItem => ({
         ...(doc.id ? { id: String(doc.id) } : {}),
@@ -48,17 +48,17 @@ export function mapDirectoryDomainToMember(row: Record<string, unknown>): AdminM
     name: displayValue(typeof row.name === 'string' ? row.name : null),
     email: displayValue(typeof row.email === 'string' ? row.email : null),
     phone: displayValue(typeof row.phone === 'string' ? row.phone : null),
-    plan: displayValue(typeof rawPlan === 'string' ? rawPlan : rawPlan != null ? String(rawPlan) : null),
+    plan: displayValue(typeof rawPlan === 'string' ? rawPlan : null),
     ...(typeof row.category === 'string' && row.category.length > 0 ? { category: row.category } : {}),
     ...(typeof row.department === 'string' && row.department.length > 0 ? { department: row.department } : {}),
     status: normalizeMemberStatus(row.status),
     expiryDate: String(row.expiryDate ?? ''),
     joinDate: row.joinDate ? String(row.joinDate) : undefined,
     ...(typeof row.branchId === 'string' && row.branchId.length > 0 ? { branchId: row.branchId } : {}),
-    branch: row.branchName ? String(row.branchName) : row.branchId ? String(row.branchId) : undefined,
-    shift: row.shiftName ? String(row.shiftName) : row.shiftId ? String(row.shiftId) : undefined,
-    seat: row.seatNumber ? String(row.seatNumber) : row.seatId ? String(row.seatId) : undefined,
-    locker: row.lockerNumber ? String(row.lockerNumber) : row.lockerId ? String(row.lockerId) : undefined,
+    branch: typeof row.branchName === 'string' && row.branchName.trim() ? row.branchName.trim() : undefined,
+    shift: typeof row.shiftName === 'string' && row.shiftName.trim() ? row.shiftName.trim() : undefined,
+    seat: typeof row.seatNumber === 'string' && row.seatNumber.trim() ? row.seatNumber.trim() : undefined,
+    locker: typeof row.lockerNumber === 'string' && row.lockerNumber.trim() ? row.lockerNumber.trim() : undefined,
     feeStatus: normalizeFeeStatus(row.feeStatus),
     totalPaidMinor: row.totalPaidMinor !== undefined ? Number(row.totalPaidMinor) : undefined,
     dueFeeMinor: row.dueFeeMinor !== undefined ? Number(row.dueFeeMinor) : undefined,
@@ -72,27 +72,26 @@ export async function fetchAdminMembersDirectory(
   branchId?: string,
   options?: { page?: number; limit?: number },
 ): Promise<AdminMembersMember[]> {
-  const params = new URLSearchParams();
-  if (branchId && branchId !== 'all' && branchId !== 'ALL') {
-    params.set('branchId', branchId);
+  const fetchOne = async (page?: number) => {
+    const params = new URLSearchParams();
+    if (branchId && branchId !== 'all' && branchId !== 'ALL') params.set('branchId', branchId);
+    if (page && Number.isInteger(page) && page > 0) params.set('page', String(page));
+    if (options?.limit && Number.isInteger(options.limit) && options.limit > 0) params.set('limit', String(options.limit));
+    const q = params.toString();
+    const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_DIRECTORY_API.LIST}${q ? `?${q}` : ''}`, { method: 'GET' });
+    if (!res.success) throw new ApiResponseError(res.message, { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+    return { items: extractArray(res.data).map(mapDirectoryDomainToMember), meta: res.meta };
+  };
+  if (options?.page && options.page > 0) return (await fetchOne(options.page)).items;
+  const first = await fetchOne(1);
+  const byId = new Map<string, AdminMembersMember>();
+  for (const m of first.items) byId.set(m.id, m);
+  const limit = options?.limit && options.limit > 0 ? options.limit : 100;
+  const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / limit)) || 1));
+  for (let p = 2; p <= totalPages; p++) {
+    for (const m of (await fetchOne(p)).items) byId.set(m.id, m);
   }
-  if (options?.page && Number.isInteger(options.page) && options.page > 0) {
-    params.set('page', String(options.page));
-  }
-  if (options?.limit && Number.isInteger(options.limit) && options.limit > 0) {
-    params.set('limit', String(options.limit));
-  }
-  const query = params.toString();
-  const qs = query.length > 0 ? `?${query}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_DIRECTORY_API.LIST}${qs}`, { method: 'GET' });
-  if (!res.success) {
-    throw new ApiResponseError(res.message, {
-      errorCode: res.errorCode,
-      statusCode: res.statusCode,
-      requestId: res.requestId,
-    });
-  }
-  return extractArray(res.data).map(mapDirectoryDomainToMember);
+  return Array.from(byId.values());
 }
 
 export async function createAdminDirectoryMember(
@@ -104,6 +103,11 @@ export async function createAdminDirectoryMember(
     joinDate: string;
     expiryDate: string;
     category?: string;
+    department?: string;
+    planId?: string;
+    shiftId?: string;
+    seatId?: string;
+    lockerId?: string;
   },
   idempotencyKey: string,
 ): Promise<AdminMembersMember | null> {
@@ -125,10 +129,15 @@ export async function createAdminDirectoryMember(
 export async function updateAdminDirectoryMember(
   id: string,
   payload: {
+    branchId?: string;
     name?: string;
     phone?: string;
     category?: string;
     department?: string;
+    planId?: string;
+    shiftId?: string;
+    seatId?: string | null;
+    lockerId?: string | null;
     status?: 'ACTIVE' | 'EXPIRED' | 'SUSPENDED' | 'BLOCKED' | 'PENDING';
     feeStatus?: 'PAID' | 'DUE';
     expiryDate?: string;

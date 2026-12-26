@@ -3,7 +3,21 @@ import {
   retryAdminWhatsappLog,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/api/admin_communication_whatsapp_logs.api';
 import type { AdminCommunicationWhatsappLog } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/types/AdminCommunicationWhatsappLogsTypes';
-import { describe, expect, it, vi } from 'vitest';
+import {
+  escapeWhatsappCsvCell,
+  escapeWhatsappExcelCell,
+  exportWhatsappLogsToCsv,
+  exportWhatsappLogsToExcel,
+  formatLocalWhatsappExportDate,
+  maskWhatsappPhone,
+} from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/adminCommunicationWhatsappLogsExports';
+import {
+  filterAdminCommunicationWhatsappLogs,
+  parseWhatsappLogDispatchModeFilter,
+  parseWhatsappLogStatusFilter,
+  parseWhatsappLogTypeFilter,
+} from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/AdminCommunicationWhatsappLogsFilterUtils';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const { apiFetchMock } = vi.hoisted(() => ({ apiFetchMock: vi.fn() }));
 
@@ -12,133 +26,171 @@ vi.mock('@/lib/api', () => ({
   createIdempotencyKey: () => 'idem-wa-logs-test-key',
 }));
 
-describe('Admin Communication WhatsApp Logs Retry & Export', () => {
-  it('retries failed message and flips status to Sent while clearing error', () => {
-    const mockLogs: AdminCommunicationWhatsappLog[] = [
-      {
-        id: '1',
-        dateTime: '2026-04-18 10:30',
-        student: 'Amit Verma',
-        phone: '9876543210',
-        type: 'fee_reminder',
-        status: 'Failed',
-        error: 'Student mobile not registered on WhatsApp',
-        message: 'Fee reminder for April',
-        branch: 'Downtown',
-      },
-      {
-        id: '2',
-        dateTime: '2026-04-18 11:00',
-        student: 'Sneha Rao',
-        phone: '9876543211',
-        type: 'receipt',
-        status: 'Delivered',
-        error: '',
-        message: 'Payment received receipt',
-        branch: 'Downtown',
-      },
-    ];
+const sampleLogs: AdminCommunicationWhatsappLog[] = [
+  {
+    id: '12345678-abcd',
+    dateTime: '2026-04-18 10:30',
+    student: '=cmd|"/C calc"!A0',
+    phone: '+919876543210',
+    type: 'fee_reminder',
+    dispatchMode: 'auto_api_single',
+    status: 'Failed',
+    error: 'Not registered <script>alert(1)</script>',
+    message: 'Fee reminder for April',
+    branch: 'Downtown',
+  },
+  {
+    id: '87654321-dcba',
+    dateTime: '2026-04-19 11:00',
+    student: 'Sneha Rao',
+    phone: '9876543211',
+    type: 'receipt',
+    dispatchMode: 'manual_free_web',
+    status: 'Delivered',
+    error: '',
+    message: 'Payment received receipt',
+    branch: 'North',
+  },
+];
 
-    const retriedLogs = mockLogs.map((log) =>
-      log.id === '1'
-        ? {
-            ...log,
-            status: 'Sent' as const,
-            error: '',
-            dateTime: '2026-04-18 11:30',
-          }
-        : log,
-    );
+function readBlobText(blob: Blob): Promise<string> {
+  if (typeof blob.text === 'function') return blob.text();
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ''));
+    reader.onerror = () => reject(reader.error ?? new Error('Failed to read blob'));
+    reader.readAsText(blob);
+  });
+}
 
-    const retriedItem = retriedLogs.find((l) => l.id === '1');
-    expect(retriedItem?.status).toBe('Sent');
-    expect(retriedItem?.error).toBe('');
-    expect(retriedItem?.dateTime).toBe('2026-04-18 11:30');
+describe('Admin Communication WhatsApp Logs Retry, Filter & Export', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
-  it('generates valid CSV content with all log columns', () => {
-    const sampleLogs: AdminCommunicationWhatsappLog[] = [
-      {
-        id: '1',
-        dateTime: '2026-04-18 10:30',
-        student: 'Amit Verma',
-        phone: '9876543210',
-        type: 'fee_reminder',
-        status: 'Delivered',
-        error: '',
-        message: 'Fee reminder message',
-        branch: 'Downtown',
-      },
-    ];
+  it('neutralizes formula injection prefixes including pipe (|) in CSV and Excel cells', () => {
+    expect(escapeWhatsappCsvCell('=SUM(A1:A2)')).toBe('"\'=SUM(A1:A2)"');
+    expect(escapeWhatsappCsvCell('+cmd')).toBe('"\'+cmd"');
+    expect(escapeWhatsappCsvCell('|DDE')).toBe('"\'|DDE"');
+    expect(escapeWhatsappCsvCell('say "hi"')).toBe('"say ""hi"""');
+    expect(escapeWhatsappCsvCell(-42)).toBe('"-42"');
 
-    const headers = [
-      'Log ID',
-      'Date & Time',
-      'Student Name',
-      'Mobile Number',
-      'Branch',
-      'Message Type',
-      'Status',
-      'Error Reason',
-      'Message Content',
-    ];
-    const rows = sampleLogs.map((log) => [
-      `#WA-LOG-00${log.id}`,
-      `"${log.dateTime}"`,
-      `"${log.student.replace(/"/g, '""')}"`,
-      `"${log.phone}"`,
-      `"${(log.branch || 'Downtown').replace(/"/g, '""')}"`,
-      `"${log.type}"`,
-      `"${log.status}"`,
-      `"${(log.error || '').replace(/"/g, '""')}"`,
-      `"${log.message.replace(/"/g, '""').replace(/\n/g, ' ')}"`,
-    ]);
-
-    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    expect(csvContent).toContain('Log ID,Date & Time,Student Name');
-    expect(csvContent).toContain('#WA-LOG-001');
-    expect(csvContent).toContain('"Amit Verma"');
-    expect(csvContent).toContain('"Delivered"');
+    expect(escapeWhatsappExcelCell('=1+1<script>')).toBe('&#39;=1+1&lt;script&gt;');
+    expect(escapeWhatsappExcelCell('|calc&run')).toBe('&#39;|calc&amp;run');
+    expect(escapeWhatsappExcelCell('normal')).toBe('normal');
   });
 
-  it('generates HTML table format for Excel export', () => {
-    const sampleLogs: AdminCommunicationWhatsappLog[] = [
-      {
-        id: '1',
-        dateTime: '2026-04-18 10:30',
-        student: 'Amit Verma',
-        phone: '9876543210',
-        type: 'fee_reminder',
-        status: 'Delivered',
-        error: '',
-        message: 'Fee reminder message',
-        branch: 'Downtown',
-      },
-    ];
-
-    const tableRows = sampleLogs
-      .map(
-        (log) => `
-        <tr>
-          <td>#WA-LOG-00${log.id}</td>
-          <td>${log.dateTime}</td>
-          <td>${log.student}</td>
-          <td>${log.phone}</td>
-          <td>${log.branch || 'Downtown'}</td>
-          <td>${log.type}</td>
-          <td>${log.status}</td>
-          <td>${log.error || '—'}</td>
-          <td>${log.message}</td>
-        </tr>`,
-      )
-      .join('');
-
-    expect(tableRows).toContain('#WA-LOG-001');
-    expect(tableRows).toContain('Amit Verma');
-    expect(tableRows).toContain('fee_reminder');
+  it('formats local export dates consistently as YYYY-MM-DD', () => {
+    expect(formatLocalWhatsappExportDate(new Date(2026, 3, 5))).toBe('2026-04-05');
   });
 
-  it('maps backend recipientPhone/messageContent/QUEUED and forwards all query filters + idempotency', async () => {
+  it('masks raw and already-masked phone numbers consistently without dropping last 4 digits', () => {
+    expect(maskWhatsappPhone('+919876543210')).toBe('***3210');
+    expect(maskWhatsappPhone('***3210')).toBe('***3210');
+    expect(maskWhatsappPhone('123')).toBe('****');
+    expect(maskWhatsappPhone('')).toBe('—');
+    expect(maskWhatsappPhone('—')).toBe('—');
+  });
+
+  it('exports CSV via real exportWhatsappLogsToCsv with BOM, masked phone, and neutralized formulas', async () => {
+    const capturedBlobs: Blob[] = [];
+    const clickSpy = vi.fn();
+    const origCreateObjectURL = URL.createObjectURL;
+    const origRevokeObjectURL = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn((blob: Blob | MediaSource) => {
+      capturedBlobs.push(blob as Blob);
+      return 'blob:wa-csv-test';
+    });
+    URL.revokeObjectURL = vi.fn();
+    const origCreateElement = document.createElement.bind(document);
+    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      const el = origCreateElement(tag);
+      if (tag === 'a') el.click = clickSpy;
+      return el;
+    });
+
+    try {
+      exportWhatsappLogsToCsv(sampleLogs);
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+      expect(capturedBlobs).toHaveLength(1);
+      const csvText = await readBlobText(capturedBlobs[0]!);
+      expect(csvText).toContain('Dispatch ID');
+      expect(csvText).toContain('WA-12345678');
+      expect(csvText).toContain('***3210');
+      expect(csvText).not.toContain('9876543210');
+      expect(csvText).toContain('"\'=cmd|""/C calc""!A0"');
+      expect(csvText).toContain('Server API (1x Auto)');
+      expect(csvText).toContain('WhatsApp Web (Free)');
+    } finally {
+      URL.createObjectURL = origCreateObjectURL;
+      URL.revokeObjectURL = origRevokeObjectURL;
+    }
+  });
+
+  it('exports Excel HTML via real exportWhatsappLogsToExcel with escaped script tags and mso-number-format', async () => {
+    const capturedBlobs: Blob[] = [];
+    const clickSpy = vi.fn();
+    const origCreateObjectURL = URL.createObjectURL;
+    const origRevokeObjectURL = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn((blob: Blob | MediaSource) => {
+      capturedBlobs.push(blob as Blob);
+      return 'blob:wa-xls-test';
+    });
+    URL.revokeObjectURL = vi.fn();
+    const origCreateElement = document.createElement.bind(document);
+    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      const el = origCreateElement(tag);
+      if (tag === 'a') el.click = clickSpy;
+      return el;
+    });
+
+    try {
+      exportWhatsappLogsToExcel(sampleLogs);
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+      expect(capturedBlobs).toHaveLength(1);
+      const xlsText = await readBlobText(capturedBlobs[0]!);
+      expect(xlsText).toContain('#WA-12345678');
+      expect(xlsText).toContain("mso-number-format:'\\@';");
+      expect(xlsText).toContain('***3210');
+      expect(xlsText).not.toContain('<script>alert(1)</script>');
+      expect(xlsText).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    } finally {
+      URL.createObjectURL = origCreateObjectURL;
+      URL.revokeObjectURL = origRevokeObjectURL;
+    }
+  });
+
+  it('parses and filters logs accurately using real filter utilities', () => {
+    expect(parseWhatsappLogTypeFilter('receipt')).toBe('receipt');
+    expect(parseWhatsappLogTypeFilter('invalid')).toBe('All');
+    expect(parseWhatsappLogStatusFilter('Failed')).toBe('Failed');
+    expect(parseWhatsappLogStatusFilter('Unknown')).toBe('All');
+    expect(parseWhatsappLogDispatchModeFilter('auto_api_single')).toBe('auto_api_single');
+    expect(parseWhatsappLogDispatchModeFilter('other')).toBe('All');
+
+    const byStatus = filterAdminCommunicationWhatsappLogs(sampleLogs, {
+      type: 'All',
+      status: 'Delivered',
+      dispatchMode: 'All',
+      search: '',
+      dateFrom: '',
+      dateTo: '',
+    });
+    expect(byStatus).toHaveLength(1);
+    expect(byStatus[0]?.student).toBe('Sneha Rao');
+
+    const invertedRange = filterAdminCommunicationWhatsappLogs(sampleLogs, {
+      type: 'All',
+      status: 'All',
+      dispatchMode: 'All',
+      search: '',
+      dateFrom: '2026-05-01',
+      dateTo: '2026-04-01',
+    });
+    expect(invertedRange).toHaveLength(0);
+  });
+
+  it('maps backend recipientPhone/messageContent/QUEUED and forwards all query filters + disabled retry contract', async () => {
     apiFetchMock.mockReset();
     apiFetchMock.mockResolvedValueOnce({
       success: true,
@@ -184,19 +236,11 @@ describe('Admin Communication WhatsApp Logs Retry & Export', () => {
       message: 'Fee reminder due today',
     });
     expect(apiFetchMock).toHaveBeenCalledWith(
-      '/api/v1/admin/communication/whatsapp/logs?branchId=br-1&status=QUEUED&messageType=fee_reminder&dispatchMode=auto_api_single&dateFrom=2026-06-01&dateTo=2026-06-30&search=amit&limit=100',
+      '/api/v1/admin/communication/whatsapp/logs?branchId=br-1&status=QUEUED&messageType=fee_reminder&dispatchMode=auto_api_single&dateFrom=2026-06-01&dateTo=2026-06-30&search=amit&page=1&limit=100',
       { method: 'GET' },
     );
 
-    apiFetchMock.mockResolvedValueOnce({ success: true, data: { id: 'wa-1', status: 'SENT' } });
-    await retryAdminWhatsappLog('wa-1');
-    expect(apiFetchMock).toHaveBeenLastCalledWith(
-      '/api/v1/admin/communication/whatsapp/logs/wa-1/status',
-      expect.objectContaining({
-        method: 'PATCH',
-        idempotencyKey: 'idem-wa-logs-test-key',
-        body: JSON.stringify({ status: 'SENT' }),
-      }),
-    );
+    await expect(retryAdminWhatsappLog('wa-1')).rejects.toThrow(/FAILED -> SENT retry is disabled/i);
+    expect(apiFetchMock).toHaveBeenCalledTimes(1);
   });
 });

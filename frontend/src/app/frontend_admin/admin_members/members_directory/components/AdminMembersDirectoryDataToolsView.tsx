@@ -58,7 +58,7 @@ export default function AdminMembersDirectoryDataToolsView({ mode, members }: Ad
     return list;
   }, [members, search]);
   const filteredMembers = useMemo(
-    () => members.filter((member) => (statusFilter === 'all' || member.status === statusFilter) && (planFilter === 'all' || member.plan.toLowerCase().includes(planFilter.toLowerCase()))),
+    () => members.filter((member) => (statusFilter === 'all' || member.status === statusFilter) && (planFilter === 'all' || member.plan.trim().toLowerCase() === planFilter.trim().toLowerCase())),
     [members, planFilter, statusFilter],
   );
 
@@ -84,7 +84,7 @@ Member ID          : ${doc.memberId}
 Student Name       : ${doc.memberLabel}
 Document Type      : ${doc.type}
 Verification Date  : ${doc.date}
-Verification Status: VERIFIED & AUTHENTICATED
+Verification Status: RECORDED (METADATA ONLY)
 Issuing Authority  : Central Administration, Smart Library Operations
 Verification Ref   : REF-${crypto.randomUUID().replace(/-/g, '').slice(0, 12).toUpperCase()}
 
@@ -117,8 +117,8 @@ Smart Library Management System - Confidential Admin Export`;
             <span>{t('DOCUMENTS_SEARCH_LABEL')}</span>
           </label>
           <div className="relative">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" aria-hidden="true" />
-            <input maxLength={100} id="admin-members-document-search" type="search" className="admin-input pl-10" placeholder={t('DOCUMENTS_SEARCH_PLACEHOLDER')} value={search} onChange={(event) => setSearch(event.target.value)} aria-controls="admin-members-document-results" />
+            <Search size={15} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" aria-hidden="true" />
+            <input maxLength={100} id="admin-members-document-search" type="search" className="admin-input ps-10" placeholder={t('DOCUMENTS_SEARCH_PLACEHOLDER')} value={search} onChange={(event) => setSearch(event.target.value)} aria-controls="admin-members-document-results" />
           </div>
         </div>
         <div id="admin-members-document-results" className="divide-y divide-border">
@@ -126,13 +126,13 @@ Smart Library Management System - Confidential Admin Export`;
             <p role="status" className="p-4 text-text-secondary">{t('DOCUMENTS_NO_MATCHES')}</p>
           ) : (
             documents.map((doc) => (
-              <div key={doc.memberId} className="flex flex-wrap items-center gap-3 py-3">
+              <div key={doc.id} className="flex flex-wrap items-center gap-3 py-3">
                 <FileText size={18} className="text-purple-text shrink-0" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-text-primary">{doc.type}</p>
                   <p className="text-sm text-text-secondary">{doc.memberLabel} · {formatDate(doc.date)}</p>
                 </div>
-                <button type="button" onClick={() => handleDownloadDoc(doc)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple-text hover:opacity-90 motion-safe:transition-opacity shadow-card" title={`Download verified ${doc.type}`}>
+                <button type="button" onClick={() => handleDownloadDoc(doc)} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-purple-bg px-3 py-2 text-xs font-semibold text-purple-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card" title={`Download verified ${doc.type}`}>
                   <DownloadCloud size={14} aria-hidden="true" />
                   <span>Download</span>
                 </button>

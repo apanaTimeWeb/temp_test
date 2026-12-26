@@ -12,6 +12,7 @@ import { ManagerCommunicationComplaintsCommandController } from '@/backend-manag
 import { ManagerCommunicationComplaintsQueryController } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-controllers/manager-communication-complaints-query.controller.js';
 import { CreateManagerComplaintDto, ManagerComplaintsQueryDto, ResolveManagerComplaintDto } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-dto/manager-communication-complaints.dto.js';
 import {
+  ManagerCommunicationComplaintsConflictException,
   ManagerCommunicationComplaintsDatabaseUnavailableException,
   ManagerCommunicationComplaintsForbiddenException,
   ManagerCommunicationComplaintsNotFoundException,
@@ -155,6 +156,10 @@ describe('ManagerCommunicationComplaints behavioral unit suite', () => {
     const outboxSub = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
     assert.equal(outboxSub?.params[2], MANAGER_COMPLAINTS_EVENTS.SUBMITTED);
     assert.equal(String(outboxSub?.params[4]).includes(MEMBER_ID), false);
+    const subEnv = JSON.parse(String(outboxSub?.params[4] ?? '{}')) as Record<string, unknown>;
+    assert.equal(subEnv.actorId, ACTOR_ID);
+    const auditSub = calls.find((c) => c.sql.includes('INSERT INTO public.audit_logs'));
+    assert.equal(auditSub?.params[3], MANAGER_COMPLAINTS_EVENTS.SUBMITTED);
 
     await cmd.resolveComplaint(
       LIB_ID,
@@ -173,5 +178,30 @@ describe('ManagerCommunicationComplaints behavioral unit suite', () => {
       () => makeService({ query: async (sql: string) => (sql.includes('businessDate') ? [{ businessDate: '2026-12-21' }] : []) } as unknown as EntityManager).resolveComplaint(LIB_ID, COMP_ID, { status: 'RESOLVED' }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
       ManagerCommunicationComplaintsNotFoundException,
     );
+
+    await assert.rejects(
+      () => makeService({
+        query: async (sql: string) => {
+          if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
+          if (sql.includes('FOR UPDATE')) return [{ id: COMP_ID, branch_id: BRANCH_ID, status: 'RESOLVED', anonymous: false }];
+          return [];
+        },
+      } as unknown as EntityManager).resolveComplaint(LIB_ID, COMP_ID, { status: 'RESOLVED', resolvedNote: 'overwrite' }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerCommunicationComplaintsConflictException,
+    );
+
+    const reopenSqls: string[] = [];
+    await makeService({
+      query: async (sql: string) => {
+        reopenSqls.push(sql);
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('FOR UPDATE')) return [{ id: COMP_ID, branch_id: BRANCH_ID, status: 'RESOLVED', anonymous: false }];
+        if (sql.includes('FROM public.admin_complaints c')) return [mockComplaintRow({ status: 'OPEN', resolvedNote: null, resolvedBy: null, resolvedDate: null })];
+        return [];
+      },
+    } as unknown as EntityManager).resolveComplaint(LIB_ID, COMP_ID, { status: 'OPEN' }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    const reopenUpd = reopenSqls.find((s) => s.includes('UPDATE public.admin_complaints')) ?? '';
+    assert.match(reopenUpd, /WHEN \$9::text = 'RESOLVED' THEN NULL/);
+    assert.match(reopenUpd, /resolved_by = CASE WHEN \$3::text = 'RESOLVED' THEN \$7 ELSE NULL END/);
   });
 });

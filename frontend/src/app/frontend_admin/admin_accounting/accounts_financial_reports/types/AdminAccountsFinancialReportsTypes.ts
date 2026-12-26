@@ -6,6 +6,7 @@ export interface AdminAccountingFinancialReportPeriodRow {
   month: string;
   incomeMinor: number;
   expenseMinor: number;
+  refundMinor?: number;
 }
 
 export type AdminAccountingFinancialReportPeriod = 'monthly' | 'quarterly' | 'yearly' | 'custom';
@@ -39,11 +40,13 @@ export interface AdminAccountsFinancialReportsKpiCardsProps {
   totalRefundsMinor?: number;
   netProfitMinor?: number;
   period?: AdminAccountingFinancialReportPeriod;
+  currency?: string;
 }
 
 export interface AdminAccountsFinancialReportsMonthlyChartProps {
   rows: readonly AdminAccountingFinancialReportPeriodRow[];
   period?: AdminAccountingFinancialReportPeriod;
+  currency?: string;
 }
 
 export interface AdminAccountsFinancialReportsHarnessProps {

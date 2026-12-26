@@ -52,8 +52,11 @@ describe('AdminMembersBlacklist Disciplinary Governance & Network-Wide Ban Suite
     // Check page title and action buttons
     expect(screen.getByText('TITLE')).toBeTruthy();
     expect(screen.getByText('ADD_ACTION')).toBeTruthy();
-    expect((await screen.findAllByText('Export CSV')).length).toBeGreaterThan(0);
+    // Single table export toolbar (duplicate header Export CSV removed)
+    expect(screen.queryByText('Export CSV')).toBeNull();
+    expect((await screen.findAllByText('CSV')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Excel').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Print').length).toBeGreaterThan(0);
 
     // Check table headers
     expect((await screen.findAllByText('Ban Scope')).length).toBeGreaterThan(0);
@@ -68,8 +71,10 @@ describe('AdminMembersBlacklist Disciplinary Governance & Network-Wide Ban Suite
     expect(addBtn).toBeTruthy();
     fireEvent.click(addBtn!);
 
-    // Dialog should open
+    // Dialog should open with dynamic subtitle reflecting default BRANCH_SPECIFIC scope
     expect(screen.getByText('FORM_TITLE')).toBeTruthy();
+    expect(screen.getByText(/Branch-Specific Disciplinary Expulsion/i)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/Enforcement Scope/i), { target: { value: 'NETWORK_WIDE' } });
     expect(screen.getByText(/Network-Wide Disciplinary Expulsion/i)).toBeTruthy();
 
     // Form inputs should be present

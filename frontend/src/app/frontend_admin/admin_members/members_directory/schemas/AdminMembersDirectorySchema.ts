@@ -24,6 +24,8 @@ export const AdminMembersCreateSchema = z.object({
   shift: z.string().trim().max(100).optional(),
   seat: z.string().trim().max(50).optional(),
   locker: z.string().trim().max(50).optional(),
+  category: z.string().trim().max(64).optional(),
+  department: z.string().trim().max(80).optional(),
 });
 
 export type AdminMembersCreateFormValues = z.infer<typeof AdminMembersCreateSchema>;
@@ -37,6 +39,7 @@ export interface AdminMembersDocumentItem {
   type: string;
   number?: string;
   fileName?: string;
+  fileUrl?: string;
   date?: string;
   note?: string;
 }
@@ -80,6 +83,7 @@ export interface AdminMembersDepartment {
 }
 
 export interface AdminMembersRenewal {
+  memberId?: string;
   member: string;
   plan: string;
   expiresIn: { value: number; unit: AdminMembersRenewalUnit };

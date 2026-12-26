@@ -1,4 +1,3 @@
-import { ADMIN_ACCOUNTING_EXPENSE_CATEGORIES } from '@/app/frontend_admin/admin_accounting/accounts_expenses/constants/admin_accounts_expenses.constants';
 import { z } from 'zod';
 
 export type AdminAccountingExpenseCategoryValidationKey = 'VALIDATION_NAME_REQUIRED' | 'VALIDATION_BUDGET_NONNEGATIVE';
@@ -46,17 +45,19 @@ function isValidIsoDate(value: string): boolean {
 export function createAdminAccountingExpenseFormSchema(t: AdminAccountingExpenseTranslate) {
   return z.object({
     date: z.string().min(1, t('VALIDATION_DATE_REQUIRED')).refine(isValidIsoDate, 'Date must be a valid calendar date.'),
-    category: z.enum(ADMIN_ACCOUNTING_EXPENSE_CATEGORIES, { errorMap: () => ({ message: t('VALIDATION_CATEGORY_REQUIRED') }) }),
-    description: z.string().trim().min(1, t('VALIDATION_DESCRIPTION_REQUIRED')),
+    category: z.string().trim().min(2, t('VALIDATION_CATEGORY_REQUIRED')).max(80, t('VALIDATION_CATEGORY_REQUIRED')),
+    categoryId: z.string().trim().optional(),
+    description: z.string().trim().min(3, t('VALIDATION_DESCRIPTION_REQUIRED')).max(255, t('VALIDATION_DESCRIPTION_REQUIRED')),
     amount: z.coerce.number()
       .finite()
       .positive(t('VALIDATION_AMOUNT_POSITIVE'))
       .refine((value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-7, t('VALIDATION_AMOUNT_POSITIVE')),
-    paidBy: z.string().trim().min(1, t('VALIDATION_PAID_BY_REQUIRED')),
+    paidBy: z.string().trim().min(2, t('VALIDATION_PAID_BY_REQUIRED')).max(120, t('VALIDATION_PAID_BY_REQUIRED')),
     mode: z.enum(['cash', 'upi', 'card', 'bank']),
-    notes: z.string().trim(),
+    notes: z.string().trim().max(2000),
     branchName: z.string().trim().optional(),
-    vendorName: z.string().trim().optional(),
+    vendorName: z.string().trim().max(120).optional(),
+    isPettyCashRequest: z.boolean().optional(),
   });
 }
 
@@ -72,9 +73,12 @@ export const AdminAccountingExpenseRecordSchema = z.object({
   backendId: z.string().optional(),
   branchId: z.string().optional(),
   date: z.string().refine(isValidIsoDate, 'Date must be a valid calendar date.'),
-  category: z.enum(ADMIN_ACCOUNTING_EXPENSE_CATEGORIES),
+  category: z.string().trim().min(1).max(80),
+  categoryId: z.string().nullable().optional(),
+  categoryColor: z.string().trim().max(32).nullable().optional(),
   description: z.string().trim().min(1),
   amount: z.number().int().positive(),
+  currency: z.string().regex(/^[A-Z]{3}$/).optional(),
   paidBy: z.string().trim().min(1),
   mode: z.enum(['cash', 'upi', 'card', 'bank']),
   notes: z.string(),

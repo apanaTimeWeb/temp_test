@@ -18,13 +18,19 @@ export interface AdminMembersDirectoryBulkImportModalProps {
   onClose: () => void;
   onImport: (newMembers: Array<Omit<AdminMembersMember, 'id' | 'status' | 'feeStatus' | 'expiryDate'>>) => void;
   defaultBranch?: string;
+  availablePlans?: readonly string[];
+  availableShifts?: readonly string[];
+  availableSeats?: readonly string[];
 }
 
 export default function AdminMembersDirectoryBulkImportModal({
   isOpen,
   onClose,
   onImport,
-  defaultBranch = 'Main Branch',
+  defaultBranch = '',
+  availablePlans = [],
+  availableShifts = [],
+  availableSeats = [],
 }: AdminMembersDirectoryBulkImportModalProps) {
   const [parsedRows, setParsedRows] = useState<ParsedImportMember[]>([]);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -35,18 +41,14 @@ export default function AdminMembersDirectoryBulkImportModal({
   const downloadSampleTemplate = () => {
     const headers = ['Full Name', 'Mobile Number', 'Email Address', 'Shift', 'Plan Type', 'Seat Number', 'Branch'];
     const sampleRows = [
-      ['Aditya Sharma', '9876543210', 'aditya.sharma@example.com', 'Morning (6 AM - 2 PM)', 'Standard Monthly', 'A-12', defaultBranch],
-      ['Priya Verma', '9123456780', 'priya.verma@example.com', 'Full Day (24x7)', 'Premium Dedicated', 'B-05', defaultBranch],
-      ['Rahul Singh', '9811223344', 'rahul.singh@example.com', 'Evening (2 PM - 10 PM)', 'Standard Monthly', 'C-18', defaultBranch],
-      ['Ananya Patel', '9988776655', 'ananya.patel@example.com', 'Morning (6 AM - 2 PM)', 'Quarterly Pro', 'A-22', defaultBranch],
-      ['Vikram Malhotra', '9712341234', 'vikram.m@example.com', 'Night (10 PM - 6 AM)', 'Night Owl Plan', 'D-04', defaultBranch],
+      ['Sample Student', '9000000000', 'student@example.com', availableShifts[0] ?? '', availablePlans[0] ?? '', availableSeats[0] ?? '', defaultBranch],
     ];
     const csvContent = '\uFEFF' + [headers.join(','), ...sampleRows.map((r) => r.map((c) => `"${c}"`).join(','))].join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'smart_library_members_import_template.csv';
+    link.download = 'members_import_template.csv';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -88,8 +90,8 @@ export default function AdminMembersDirectoryBulkImportModal({
       const name = nameIdx >= 0 && values[nameIdx] ? values[nameIdx] : (values[0] || '');
       const phone = phoneIdx >= 0 && values[phoneIdx] ? values[phoneIdx] : (values[1] || '');
       const email = emailIdx >= 0 && values[emailIdx] ? values[emailIdx] : (values[2] || '');
-      const shift = shiftIdx >= 0 && values[shiftIdx] ? values[shiftIdx] : 'Full Day';
-      const plan = planIdx >= 0 && values[planIdx] ? values[planIdx] : 'Standard Monthly';
+      const shift = shiftIdx >= 0 && values[shiftIdx] ? values[shiftIdx] : (availableShifts[0] ?? '');
+      const plan = planIdx >= 0 && values[planIdx] ? values[planIdx] : (availablePlans[0] ?? '');
       const seat = seatIdx >= 0 && values[seatIdx] ? values[seatIdx] : '';
       const branch = branchIdx >= 0 && values[branchIdx] ? values[branchIdx] : defaultBranch;
       const isValidName = name.length >= 2;
@@ -192,7 +194,7 @@ export default function AdminMembersDirectoryBulkImportModal({
               <p className="text-xs text-text-secondary">Upload 50-100+ new student records in seconds with automatic column detection</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors" title="Close modal" aria-label="Close bulk import modal">
+          <button type="button" onClick={onClose} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors" title="Close modal" aria-label="Close bulk import modal">
             <X size={16} aria-hidden="true" />
           </button>
         </div>
@@ -203,7 +205,7 @@ export default function AdminMembersDirectoryBulkImportModal({
               <span className="text-xs font-semibold text-primary-text">Need the exact CSV format?</span>
               <p className="text-xs text-text-secondary">Download our pre-formatted template with standard headers (Name, Phone, Email, Shift, Plan, Seat, Branch).</p>
             </div>
-            <button type="button" onClick={downloadSampleTemplate} className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-border-focus bg-card px-3.5 py-1.5 text-xs font-semibold text-primary-text hover:bg-surface-hover motion-safe:transition-colors shadow-card shrink-0">
+            <button type="button" onClick={downloadSampleTemplate} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border-focus bg-card px-3.5 py-2 text-xs font-semibold text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card shrink-0">
               <Download size={14} aria-hidden="true" /> <span>Download Sample CSV</span>
             </button>
           </div>
@@ -250,8 +252,8 @@ export default function AdminMembersDirectoryBulkImportModal({
             {parsedRows.length > 0 && <span>Ready to add <strong className="text-success-text">{validCount}</strong> new students to member records</span>}
           </div>
           <div className="flex items-center gap-2.5">
-            <button type="button" onClick={onClose} className="inline-flex min-h-10 items-center justify-center rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors">Cancel</button>
-            <button type="button" onClick={handleImportSubmit} disabled={validCount === 0 || isProcessing} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+            <button type="button" onClick={onClose} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">Cancel</button>
+            <button type="button" onClick={handleImportSubmit} disabled={validCount === 0 || isProcessing} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
               <UserPlus size={15} aria-hidden="true" />
               <span>Import {validCount > 0 ? `${validCount} Students` : 'Students'}</span>
             </button>

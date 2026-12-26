@@ -38,6 +38,22 @@ export class AdminStaffPayrollUnauthorizedException extends HttpException {
   }
 }
 
+export class AdminStaffPayrollForbiddenException extends HttpException {
+  readonly errorCode = ADMIN_STAFF_PAYROLL_ERRORS.FORBIDDEN.errorCode;
+  readonly messageKey = ADMIN_STAFF_PAYROLL_ERRORS.FORBIDDEN.messageKey;
+  constructor(detail?: string) {
+    super(
+      {
+        error: ADMIN_STAFF_PAYROLL_ERRORS.FORBIDDEN.error,
+        errorCode: ADMIN_STAFF_PAYROLL_ERRORS.FORBIDDEN.errorCode,
+        messageKey: ADMIN_STAFF_PAYROLL_ERRORS.FORBIDDEN.messageKey,
+        message: detail ?? ADMIN_STAFF_PAYROLL_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
 export class AdminStaffPayrollNotFoundException extends HttpException {
   readonly errorCode = ADMIN_STAFF_PAYROLL_ERRORS.NOT_FOUND.errorCode;
   readonly messageKey = ADMIN_STAFF_PAYROLL_ERRORS.NOT_FOUND.messageKey;

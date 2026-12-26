@@ -45,7 +45,7 @@ function escapePlansCsvCell(value: unknown): string {
   return `"${safeText.replaceAll('"', '""')}"`;
 }
 
-export function exportPlansCsv(visiblePlans: readonly AdminPlansPlan[]): void {
+export function exportPlansCsv(visiblePlans: readonly AdminPlansPlan[], successMessage?: string): void {
   const headers = ['Plan ID', 'Name', 'Price', 'Currency', 'Duration', 'Duration Days', 'Status', 'Subscribers', 'Branch', 'Features'];
   const rows = visiblePlans.map((p) => [
     p.id, p.name, p.price, p.currencyCode || 'INR',
@@ -58,15 +58,15 @@ export function exportPlansCsv(visiblePlans: readonly AdminPlansPlan[]): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'smart-library-plans.csv';
+  anchor.download = 'membership-plans.csv';
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast.success(`Exported ${visiblePlans.length} plans to CSV`, { id: 'admin-plans-export-csv' });
+  toast.success(successMessage ?? `Exported ${visiblePlans.length} plans to CSV`, { id: 'admin-plans-export-csv' });
 }
 
-export function exportPlansExcel(visiblePlans: readonly AdminPlansPlan[]): void {
+export function exportPlansExcel(visiblePlans: readonly AdminPlansPlan[], successMessage?: string): void {
   const headers = ['Plan ID', 'Plan Name', 'Price', 'Currency', 'Duration', 'Days', 'Status', 'Subscribers', 'Branch', 'Features'];
   const rows = visiblePlans.map((p) => [
     p.id, p.name, p.price, p.currencyCode || 'INR', p.duration, p.durationDays, p.status, p.subscribers,
@@ -90,10 +90,10 @@ export function exportPlansExcel(visiblePlans: readonly AdminPlansPlan[]): void 
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'smart-library-plans.xls';
+  anchor.download = 'membership-plans.xls';
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast.success(`Exported ${visiblePlans.length} plans to Excel (.xls)`, { id: 'admin-plans-export-excel' });
+  toast.success(successMessage ?? `Exported ${visiblePlans.length} plans to Excel (.xls)`, { id: 'admin-plans-export-excel' });
 }

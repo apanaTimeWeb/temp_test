@@ -26,7 +26,7 @@ List routes also return `meta: { total, page, limit, totalPages, hasNextPage, ha
 - **Headers:** `Authorization: Bearer <jwt>`, `Idempotency-Key: <uuid-v4>` (Required), `x-library-id` (Optional)
 - **DTO:** `AdminCommunicationWhatsappLogStatusDto` (`status`, `errorMessage?` max 255, `providerMessageId?` max 128)
 - **Status:** `200 OK` (`ADMIN.WA_LOGS.UPDATED`) | `400` | `401` | `403` | `404` | `503`
-- **Side Effects:** `FOR UPDATE OF l`, clears `error_message` on non-`FAILED` transitions (unless explicit), atomic `audit_logs` + `outbox_events` (`COMMUNICATION.WHATSAPP_LOG.STATUS_UPDATED` v1).
+- **Side Effects:** `FOR UPDATE OF l`, enforces forward-only transitions (`QUEUED -> SENT|FAILED`, `SENT -> DELIVERED|READ|FAILED`, `DELIVERED -> READ`, `READ/FAILED` terminal), clears `error_message` on non-`FAILED` transitions (unless explicit), atomic `audit_logs` + `outbox_events` (`COMMUNICATION.WHATSAPP_LOG.STATUS_UPDATED` v1).
 
 ## Emitted Domain Events (Rule 50, v1 via `public.outbox_events`)
 | Event | Constant | Aggregate |

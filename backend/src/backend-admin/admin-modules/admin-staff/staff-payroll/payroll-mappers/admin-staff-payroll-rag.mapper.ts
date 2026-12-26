@@ -9,21 +9,34 @@ export interface AdminStaffPayrollRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
-  'bankDetails', 'bank_details', 'accountNoMasked', 'ifsc', 'transactionRef', 'transaction_ref', 'staffCode',
+const PII_KEYS_LOWER = new Set([
+  'email', 'phone', 'phone_number', 'mobile', 'mobile_number', 'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'bankdetails', 'bank_details', 'accountnomasked', 'account_no_masked', 'ifsc', 'transactionref', 'transaction_ref',
+  'staffcode', 'staff_code', 'staffname', 'staff_name', 'name', 'fullname', 'full_name', 'actorname', 'actor_name',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
+  'staffid', 'staff_id', 'userid', 'user_id', 'actorid', 'actor_id', 'createdby', 'created_by', 'disbursedby', 'disbursed_by',
+  'basesalaryminor', 'base_salary_minor', 'netsalaryminor', 'net_salary_minor', 'netamountminor', 'net_amount_minor',
+  'grosssalaryminor', 'gross_salary_minor', 'grossamountminor', 'gross_amount_minor',
+  'allowancesminor', 'allowances_minor', 'bonusminor', 'bonus_minor', 'deductionsminor', 'deductions_minor',
+  'advancesminor', 'advances_minor', 'advancesalarydeductionminor', 'advance_salary_deduction_minor',
+  'suggestedlopminor', 'suggested_lop_minor', 'notes', 'remarks',
 ]);
+
+function scrubRagValue(value: unknown, depth = 0): unknown {
+  if (depth > 4 || value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v, depth + 1);
+  }
+  return out;
+}
 
 export function mapAdminStaffPayrollToRag(item: unknown, index = 0): AdminStaffPayrollRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
-  }
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-staff-payroll-' + String(index);
+  const metadata = scrubRagValue(rec) as Record<string, unknown>;
+  const id = typeof rec.id === 'string' && rec.id ? rec.id : 'admin-staff-payroll-' + String(index);
   const title =
-    (typeof rec.staffName === 'string' && rec.staffName) ||
-    (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.payrollMonth === 'string' && rec.payrollMonth) ||
     (typeof rec.code === 'string' && rec.code) ||

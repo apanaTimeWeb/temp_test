@@ -22,5 +22,9 @@ export interface AdminFinancePaymentDomain {
   readonly receivedBy: string | null;
   readonly status: string;
   readonly remark: string | null;
+  readonly planName?: string | null;
+  readonly shiftName?: string | null;
+  readonly periodStart?: string | null;
+  readonly periodEnd?: string | null;
   readonly createdAt: string;
 }

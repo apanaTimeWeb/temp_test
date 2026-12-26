@@ -27,15 +27,20 @@ export function AdminSettingsBranchesTable({
   onToggleStatus,
 }: AdminSettingsBranchesTableProps) {
   const t = useTranslations('ADMIN_BRANCHES');
+  const tOr = (key: string, fallback: string, values?: Record<string, string>) =>
+    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
   const renderSortableHeader = (field: AdminBranchSortField, label: string) => {
     const isActive = sortField === field;
+    const sortAria = isActive && sortDirection === 'asc'
+      ? tOr('SORT_DESC_ARIA', `${label}, sort descending`, { label })
+      : tOr('SORT_ASC_ARIA', `${label}, sort ascending`, { label });
     return (
-      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className="px-4 py-3 whitespace-nowrap text-left">
+      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className="px-4 py-3 whitespace-nowrap text-start">
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className="group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
-          aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
+          className="group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
+          aria-label={sortAria}
         >
           <span>{label}</span>
           {isActive ? (
@@ -54,19 +59,19 @@ export function AdminSettingsBranchesTable({
 
   return (
     <div className="w-full hidden overflow-x-auto md:block">
-      <table className="w-full text-sm text-left">
+      <table className="w-full text-sm text-start">
         <thead>
           <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
             {renderSortableHeader('name', t('COL_BRANCH'))}
             {renderSortableHeader('manager', t('COL_MANAGER'))}
-            <th scope="col" className="px-4 py-3 whitespace-nowrap text-left text-xs uppercase tracking-wider text-text-secondary font-semibold">
+            <th scope="col" className="px-4 py-3 whitespace-nowrap text-start text-xs uppercase tracking-wider text-text-secondary font-semibold">
               {t('COL_ADDRESS_TIMINGS')}
             </th>
-            <th scope="col" className="px-4 py-3 whitespace-nowrap text-left text-xs uppercase tracking-wider text-text-secondary font-semibold">
+            <th scope="col" className="px-4 py-3 whitespace-nowrap text-start text-xs uppercase tracking-wider text-text-secondary font-semibold">
               {t('COL_CAPACITY_CONTACT')}
             </th>
             {renderSortableHeader('status', t('COL_STATUS'))}
-            <th scope="col" className="px-4 py-3 whitespace-nowrap text-right text-xs uppercase tracking-wider text-text-secondary font-semibold">
+            <th scope="col" className="px-4 py-3 whitespace-nowrap text-end text-xs uppercase tracking-wider text-text-secondary font-semibold">
               {t('COL_ACTIONS')}
             </th>
           </tr>
@@ -103,10 +108,11 @@ export function AdminSettingsBranchesTable({
                       <Phone size={12} className="text-text-secondary shrink-0" aria-hidden="true" />
                       {branch.phone}
                     </span>
-                    {branch.totalCapacity ? (
+                    {branch.totalCapacity !== undefined && branch.totalCapacity !== null ? (
                       <div>
                         <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-border-focus">
-                          <Users size={11} aria-hidden="true" /> {branch.totalCapacity} {t('SEATS_SUFFIX')}
+                          <Users size={11} aria-hidden="true" />{' '}
+                          {branch.activeSeatCount !== undefined ? `${branch.activeSeatCount} / ${branch.totalCapacity}` : branch.totalCapacity} {t('SEATS_SUFFIX')}
                         </span>
                       </div>
                     ) : null}
@@ -118,14 +124,14 @@ export function AdminSettingsBranchesTable({
                     {isActive ? t('ACTIVE_LABEL') : t('INACTIVE_LABEL')}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td className="px-4 py-3 text-end">
                   <div className="inline-flex items-center justify-end gap-2">
                     <button
                       type="button"
                       disabled={isUpdating}
                       onClick={() => onEdit(branch)}
                       data-testid={`admin-branch-edit-${branch.id}`}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus shadow-card disabled:opacity-50"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card disabled:opacity-50"
                       title={t('EDIT_DETAILS')}
                     >
                       <Edit3 size={13} className="text-primary-text" aria-hidden="true" />
@@ -137,7 +143,7 @@ export function AdminSettingsBranchesTable({
                       onClick={() => onToggleStatus(branch.id)}
                       data-testid={`admin-branch-toggle-${branch.id}`}
                       className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 shadow-card disabled:opacity-50 ${
-                        isActive ? 'border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:ring-border-focus' : 'border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:ring-border-focus'
+                        isActive ? 'border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:ring-focus-ring' : 'border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:ring-focus-ring'
                       }`}
                       title={isActive ? t('DEACTIVATE') : t('ACTIVATE')}
                     >

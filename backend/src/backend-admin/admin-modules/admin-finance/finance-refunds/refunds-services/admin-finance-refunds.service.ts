@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -37,6 +37,8 @@ import type { AdminFinanceRefundActorContext } from '@/backend-admin/admin-modul
 
 @Injectable()
 export class AdminFinanceRefundsService {
+  private readonly logger = new Logger(AdminFinanceRefundsService.name);
+
   constructor(
     @Optional()
     @InjectDataSource()
@@ -91,6 +93,8 @@ export class AdminFinanceRefundsService {
     if (code === '22P02' || code === '23503' || code === '23514') {
       throw new AdminFinanceRefundsValidationException('Invalid refund data reference or constraint');
     }
+    const errName = err instanceof Error ? err.name : typeof err;
+    this.logger.error(`REFUNDS_DB_ERROR name=${errName} pgCode=${code || 'none'}`);
     throw new AdminFinanceRefundsTransactionFailedException();
   }
 
@@ -220,15 +224,10 @@ export class AdminFinanceRefundsService {
           processedBy: actorId,
         });
         await this.emitAuditAndOutbox(manager, {
-          libraryId: validLibraryId,
-          actorId,
-          actorRole,
-          eventType: ADMIN_FINANCE_REFUNDS_EVENTS.CREATED,
-          resourceId: created.id,
-          requestId,
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_FINANCE_REFUNDS_EVENTS.CREATED, resourceId: created.id, requestId,
           oldValue: null,
-          newValue: { status: created.status, refundAmountMinor: created.refundAmountMinor, currency: created.currency },
-          payload: { libraryId: validLibraryId, branchId: created.branchId, memberId: created.memberId, status: created.status, refundAmountMinor: created.refundAmountMinor, currency: created.currency },
+          newValue: { branchId: created.branchId, memberId: created.memberId, paymentId: created.paymentId, securityDepositId: created.securityDepositId, status: created.status, refundAmountMinor: created.refundAmountMinor, currency: created.currency, reason: created.reason },
+          payload: { eventName: ADMIN_FINANCE_REFUNDS_EVENTS.CREATED, eventVersion: 1, tenantScope: { libraryId: validLibraryId, branchId: created.branchId }, aggregateId: created.id, correlationId: requestId, occurredAt: new Date().toISOString(), actorId, libraryId: validLibraryId, branchId: created.branchId, memberId: created.memberId, status: created.status, refundAmountMinor: created.refundAmountMinor, currency: created.currency },
         });
         return { success: true, message: ADMIN_FINANCE_REFUNDS_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
       });
@@ -261,24 +260,26 @@ export class AdminFinanceRefundsService {
         if ((ADMIN_FINANCE_REFUND_FINAL_STATUSES as readonly string[]).includes(existing.status)) {
           throw new AdminFinanceRefundsConflictException('Refund has already been finalized and cannot be transitioned again');
         }
+        const allowedNext: Readonly<Record<string, readonly string[]>> = { PENDING: ['APPROVED', 'REJECTED'], REQUESTED: ['APPROVED', 'REJECTED'], APPROVED: ['PROCESSED', 'DISBURSED', 'REJECTED'] };
+        if (!(allowedNext[String(existing.status).toUpperCase()] ?? []).includes(String(dto.status).toUpperCase())) throw new AdminFinanceRefundsConflictException(`Invalid refund status transition from ${existing.status} to ${dto.status}`);
+        if (['APPROVED', 'PROCESSED', 'DISBURSED'].includes(dto.status) && existing.processed_by?.toLowerCase() === actorId && ['PENDING', 'REQUESTED'].includes(existing.status)) {
+          throw new AdminFinanceRefundsConflictException('Creator cannot self-approve their own refund request');
+        }
+        const transactionUtr = dto.transactionUtr?.trim() || null;
+        const beneficiaryAccount = dto.beneficiaryAccount?.trim() || null;
+        const receiptNumber = dto.receiptNumber?.trim() || null;
+        const notes = dto.notes?.trim() || null;
         const updated = await this.repository.updateStatus(
-          manager,
-          validLibraryId,
-          validId,
-          { status: dto.status, processedBy: actorId, rejectionReason: dto.rejectionReason?.trim() ?? null, paymentMethod: dto.paymentMethod?.trim() ?? null },
+          manager, validLibraryId, validId,
+          { status: dto.status, processedBy: actorId, rejectionReason: dto.rejectionReason?.trim() ?? null, paymentMethod: dto.paymentMethod?.trim() ?? null, transactionUtr, beneficiaryAccount, receiptNumber, notes },
           validBranchId,
         );
         if (!updated) throw new AdminFinanceRefundsConflictException('Refund has already been finalized and cannot be transitioned again');
         await this.emitAuditAndOutbox(manager, {
-          libraryId: validLibraryId,
-          actorId,
-          actorRole,
-          eventType: ADMIN_FINANCE_REFUNDS_EVENTS.STATUS_UPDATED,
-          resourceId: updated.id,
-          requestId,
-          oldValue: { status: existing.status, paymentMethod: existing.payment_method },
-          newValue: { status: updated.status, paymentMethod: updated.paymentMethod, rejectionReason: updated.rejectionReason },
-          payload: { libraryId: validLibraryId, branchId: updated.branchId, memberId: updated.memberId, previousStatus: existing.status, status: updated.status, refundAmountMinor: updated.refundAmountMinor, currency: updated.currency },
+          libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_FINANCE_REFUNDS_EVENTS.STATUS_UPDATED, resourceId: updated.id, requestId,
+          oldValue: { status: existing.status, paymentMethod: existing.payment_method, refundAmountMinor: existing.refund_amount_minor, currency: existing.currency, branchId: existing.branch_id, memberId: existing.member_id, rejectionReason: existing.rejection_reason ?? null },
+          newValue: { status: updated.status, paymentMethod: updated.paymentMethod, refundAmountMinor: updated.refundAmountMinor, currency: updated.currency, branchId: updated.branchId, memberId: updated.memberId, rejectionReason: updated.rejectionReason, transactionUtr, beneficiaryAccount, receiptNumber, notes },
+          payload: { eventName: ADMIN_FINANCE_REFUNDS_EVENTS.STATUS_UPDATED, eventVersion: 1, tenantScope: { libraryId: validLibraryId, branchId: updated.branchId }, aggregateId: updated.id, correlationId: requestId, occurredAt: new Date().toISOString(), libraryId: validLibraryId, branchId: updated.branchId, memberId: updated.memberId, previousStatus: existing.status, status: updated.status, refundAmountMinor: updated.refundAmountMinor, currency: updated.currency, transactionUtr, receiptNumber, actorId },
         });
         return { success: true, message: ADMIN_FINANCE_REFUNDS_MESSAGES.UPDATED, data: updated, requestId, statusCode: HttpStatus.OK };
       });

@@ -11,10 +11,14 @@ import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import {
   MANAGER_ASSETS_MAINTENANCE_ISSUE_MAX_LEN,
   MANAGER_ASSETS_MAINTENANCE_MAX_COST_MINOR,
+  MANAGER_ASSET_MAINTENANCE_EXPENSE_MODES,
   MANAGER_ASSET_MAINTENANCE_STATUSES,
 } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-constants/manager-assets-maintenance.constants.js';
 
-import type { ManagerAssetMaintenanceStatusInput } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-constants/manager-assets-maintenance.constants.js';
+import type {
+  ManagerAssetMaintenanceExpenseModeInput,
+  ManagerAssetMaintenanceStatusInput,
+} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-constants/manager-assets-maintenance.constants.js';
 
 function sanitizeText(value: unknown): unknown {
   if (typeof value !== 'string') return value;
@@ -90,4 +94,10 @@ export class UpdateManagerAssetMaintenanceStatusDto {
   @Min(0)
   @Max(MANAGER_ASSETS_MAINTENANCE_MAX_COST_MINOR)
   costMinor?: number;
+
+  @ApiPropertyOptional({ enum: MANAGER_ASSET_MAINTENANCE_EXPENSE_MODES, default: 'CASH', description: 'Payment mode for auto-generated maintenance expense when completing ticket' })
+  @IsOptional()
+  @Transform(({ value }) => normalizeUpper(value))
+  @IsIn(MANAGER_ASSET_MAINTENANCE_EXPENSE_MODES)
+  mode?: ManagerAssetMaintenanceExpenseModeInput;
 }

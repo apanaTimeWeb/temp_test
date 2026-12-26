@@ -18,12 +18,14 @@ export interface AdminDashboardBranchSummaryRow {
   readonly totalSeats: number;
   readonly revenueMinor: string;
   readonly expenseMinor: string;
+  readonly refundMinor: string;
 }
 
 export interface AdminDashboardMonthlySeriesPoint {
   readonly month: string;
   readonly revenueMinor: string;
   readonly expenseMinor: string;
+  readonly refundMinor: string;
   readonly newMembers: number;
   readonly exitedMembers: number;
 }
@@ -35,7 +37,9 @@ export interface AdminDashboardReportsDomain {
   readonly currencyCode: string;
   readonly totalRevenueMinor: string;
   readonly totalExpenseMinor: string;
+  readonly totalRefundMinor: string;
   readonly netProfitMinor: string;
+  readonly totalActiveMembers: number;
   readonly shiftOccupancy: readonly AdminDashboardShiftOccupancyPoint[];
   readonly branchSummary: readonly AdminDashboardBranchSummaryRow[];
   readonly monthlySeries: readonly AdminDashboardMonthlySeriesPoint[];

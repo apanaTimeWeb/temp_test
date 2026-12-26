@@ -4,7 +4,9 @@
 import { Injectable } from '@nestjs/common';
 
 import {
+  hasActivePlanSubscribers,
   lockPlanForUpdate,
+  queryPlansKpis,
   queryPlansList,
   queryPricingRules,
 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-repositories/admin-members-plans-read.repository.js';
@@ -20,6 +22,7 @@ import {
 import type { EntityManager } from 'typeorm';
 import type {
   AdminMembersPlanDomain,
+  AdminMembersPlansKpisDomain,
   AdminMembersPricingRulesDomain,
 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
 import type {
@@ -37,6 +40,10 @@ export class AdminMembersPlansRepository {
   listByLibraryId(manager: EntityManager, filter: AdminPlanListFilter): Promise<{ items: AdminMembersPlanDomain[]; total: number }> {
     return queryPlansList(manager, filter);
   }
+  /** Returns tenant-scoped plan KPI counts (optional branchId scopes active subscribers). */
+  getKpis(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminMembersPlansKpisDomain> {
+    return queryPlansKpis(manager, libraryId, branchId);
+  }
   /** Locks an active membership plan row with FOR UPDATE inside a transaction. */
   findForUpdate(manager: EntityManager, libraryId: string, planId: string): Promise<AdminMembershipPlanDbRow | null> {
     return lockPlanForUpdate(manager, libraryId, planId);
@@ -52,6 +59,10 @@ export class AdminMembersPlansRepository {
   /** Soft-deletes a membership plan scoped to libraryId. */
   softDeletePlan(manager: EntityManager, libraryId: string, planId: string): Promise<boolean> {
     return softDeletePlanRecord(manager, libraryId, planId);
+  }
+  /** Checks whether any ACTIVE member is subscribed to the plan. */
+  hasActiveSubscribers(manager: EntityManager, libraryId: string, planId: string): Promise<boolean> {
+    return hasActivePlanSubscribers(manager, libraryId, planId);
   }
   /** Reads tenant pricing rules JSON config. */
   getPricingRules(manager: EntityManager, libraryId: string): Promise<AdminMembersPricingRulesDomain | null> {

@@ -10,7 +10,7 @@ export default async function NotFound() {
       <p className="text-sm text-text-secondary">{t('ROUTE_ERROR_DESCRIPTION')}</p>
       <Link
         href={ADMIN_FINANCE_REFUNDS_ROUTES.ROOT}
-        className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
       >
         {t('SUBMODULE_FINANCE_REFUNDS')}
       </Link>

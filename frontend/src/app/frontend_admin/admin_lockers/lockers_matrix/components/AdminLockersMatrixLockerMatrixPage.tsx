@@ -13,7 +13,7 @@ import type { AdminLockersLockerMatrixViewModel } from '@/app/frontend_admin/adm
 import { printLockersMatrixRoster } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/adminLockersMatrixPrintHtml';
 import { exportLockersMatrixCsv, exportLockersMatrixExcel } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/adminLockersMatrixSpreadsheet';
 import { resolveAdminLockersMatrixErrorMessage } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/resolveAdminLockersMatrixErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { Search, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -34,7 +34,7 @@ export function AdminLockersLockerMatrixPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { allocateLocker, vacateLocker, setMaintenanceStatus, createLocker, bulkCreateLockers, savePolicy, isCreatingLocker, isBulkGeneratingLockers } = useAdminLockersMatrixMutations();
+  const { allocateLocker, vacateLocker, setMaintenanceStatus, deleteLocker, createLocker, bulkCreateLockers, savePolicy, isCreatingLocker, isBulkGeneratingLockers } = useAdminLockersMatrixMutations();
 
   const { branches, selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
   const [activeBranchFilter, setActiveBranchFilter] = useState('All Branches');
@@ -83,7 +83,7 @@ export function AdminLockersLockerMatrixPage() {
   );
 
   const lockerMatrixQuery = useAdminLockersLockerMatrix(selectedBranchId);
-  const lockers = lockerMatrixQuery.data ?? [];
+  const lockers = useMemo(() => lockerMatrixQuery.data ?? [], [lockerMatrixQuery.data]);
   const isPending = lockerMatrixQuery.isPending;
   const errorMessage = lockerMatrixQuery.isError && lockerMatrixQuery.data === undefined
     ? resolveAdminLockersMatrixErrorMessage(lockerMatrixQuery.error, {
@@ -97,37 +97,36 @@ export function AdminLockersLockerMatrixPage() {
     setActiveBranchFilter(!isAllBranches && selectedBranch ? selectedBranch.name : 'All Branches');
   }, [isAllBranches, selectedBranch]);
 
-  const visibleLockers = useMemo(() => {
-    return lockers.filter((locker) => {
-      if (activeBranchFilter !== 'All Branches') {
-        const lBranch = (locker.branchName || '').toLowerCase();
-        const bTarget = activeBranchFilter.toLowerCase();
-        if (!lBranch || (!lBranch.includes(bTarget) && !bTarget.includes(lBranch))) return false;
-      } else if (!isAllBranches && selectedBranch && locker.branchId && locker.branchId !== selectedBranchId) {
-        return false;
-      }
-      if (statusFilter !== 'all' && locker.status !== statusFilter) return false;
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const idMatches = locker.id.toLowerCase().includes(q) || `l-${locker.id}`.toLowerCase().includes(q);
-        const studentMatches = locker.student?.toLowerCase().includes(q) ?? false;
-        const phoneMatches = locker.phone?.includes(q) ?? false;
-        const smartIdMatches = locker.smartId?.toLowerCase().includes(q) ?? false;
-        if (!idMatches && !studentMatches && !phoneMatches && !smartIdMatches) return false;
-      }
-      return true;
-    });
-  }, [lockers, activeBranchFilter, isAllBranches, selectedBranch, selectedBranchId, statusFilter, searchQuery]);
+  const branchScopedLockers = useMemo(() => lockers.filter((locker) => {
+    if (!isAllBranches && selectedBranch) {
+      if (locker.branchId) return locker.branchId === selectedBranchId;
+      return (locker.branchName || '').trim().toLowerCase() === selectedBranch.name.trim().toLowerCase();
+    }
+    return true;
+  }), [lockers, isAllBranches, selectedBranch, selectedBranchId]);
+
+  const visibleLockers = useMemo(() => branchScopedLockers.filter((locker) => {
+    if (statusFilter !== 'all' && locker.status !== statusFilter) return false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      const idMatches = locker.id.toLowerCase().includes(q) || `l-${locker.id}`.toLowerCase().includes(q);
+      const studentMatches = locker.student?.toLowerCase().includes(q) ?? false;
+      const phoneMatches = locker.phone?.includes(q) ?? false;
+      const smartIdMatches = locker.smartId?.toLowerCase().includes(q) ?? false;
+      if (!idMatches && !studentMatches && !phoneMatches && !smartIdMatches) return false;
+    }
+    return true;
+  }), [branchScopedLockers, statusFilter, searchQuery]);
 
   const stats = useMemo(() => ({
-    total: visibleLockers.length,
-    free: visibleLockers.filter((l) => l.status === 'free').length,
-    occupied: visibleLockers.filter((l) => l.status === 'occupied').length,
-    maintenance: visibleLockers.filter((l) => l.status === 'maintenance').length,
-    unknown: visibleLockers.filter((l) => l.status === 'unknown').length,
-  }), [visibleLockers]);
+    total: branchScopedLockers.length,
+    free: branchScopedLockers.filter((l) => l.status === 'free').length,
+    occupied: branchScopedLockers.filter((l) => l.status === 'occupied').length,
+    maintenance: branchScopedLockers.filter((l) => l.status === 'maintenance').length,
+    unknown: branchScopedLockers.filter((l) => l.status === 'unknown').length,
+  }), [branchScopedLockers]);
 
-  const handleAllocate = (allocData: { student: string; smartId?: string; phone?: string; shift?: string; expiry?: string; fee?: number }) => {
+  const handleAllocate = (allocData: { allottedMemberId?: string; student: string; smartId?: string; expiry?: string }) => {
     if (!selectedLocker) return;
     allocateLocker(selectedLocker, allocData, () => setSelectedLocker(null));
   };
@@ -182,7 +181,7 @@ export function AdminLockersLockerMatrixPage() {
       <div className="flex flex-col gap-3.5 rounded-2xl border border-border bg-card p-4 shadow-card">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-secondary pointer-events-none" aria-hidden="true" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-secondary pointer-events-none" aria-hidden="true" />
             <input
               maxLength={100}
               type="text"
@@ -193,7 +192,7 @@ export function AdminLockersLockerMatrixPage() {
                 setSearchQuery(nextQ);
                 syncUrlParams({ q: nextQ });
               }}
-              className="min-h-11 w-full rounded-xl border border-border-input bg-input pl-9 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 w-full rounded-xl border border-border-input bg-input ps-9 pe-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
 
@@ -240,6 +239,7 @@ export function AdminLockersLockerMatrixPage() {
         onAllocate={handleAllocate}
         onVacate={handleVacate}
         onSetMaintenance={handleSetMaintenance}
+        onDelete={() => { if (selectedLocker) deleteLocker(selectedLocker, () => setSelectedLocker(null)); }}
       />
 
       <div className="rounded-xl border border-border bg-card p-4">
@@ -256,23 +256,21 @@ export function AdminLockersLockerMatrixPage() {
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         currentPolicy={pricingPolicy}
-        onSavePolicy={(updated) => {
-          savePolicy({
+        onSavePolicy={(updated) => savePolicy({
             ...(!isAllBranches && selectedBranchId && selectedBranchId.toUpperCase() !== 'ALL' ? { branchId: selectedBranchId } : {}),
             monthlyRentMinor: Math.round(updated.monthlyRent * 100),
             securityDepositMinor: Math.round(updated.securityDeposit * 100),
             lostKeyFeeMinor: Math.round(updated.lostKeyFee * 100),
             lateFeePerDayMinor: Math.round(updated.lateFeePerDay * 100),
             currency: updated.currency ?? 'INR',
-          });
-        }}
+          })}
       />
       <AdminLockersMatrixBulkGenerateModal
         isOpen={isBulkOpen}
         onClose={() => setIsBulkOpen(false)}
         branches={branches}
         defaultBranchId={selectedBranchId}
-        existingLockerCodes={lockers.map((l) => l.id)}
+        existingLockerCodes={visibleLockers.map((l) => l.id)}
         isSubmitting={isBulkGeneratingLockers}
         onGenerate={(payload) => {
           bulkCreateLockers(payload, () => setIsBulkOpen(false));

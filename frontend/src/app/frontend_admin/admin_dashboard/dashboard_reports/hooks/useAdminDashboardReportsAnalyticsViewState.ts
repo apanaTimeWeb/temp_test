@@ -17,7 +17,7 @@ import type {
   AdminDashboardReportsAnalyticsRange,
 } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/types/AdminDashboardReportsComponentTypes';
 import { mapAdminDashboardReportRecordToDataset } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/utils/AdminDashboardReportsMapper';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { getCurrentUser } from '@/lib/auth';
 import { useQuery } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -40,12 +40,14 @@ export default function useAdminDashboardReportsAnalyticsViewState() {
   const [branch, setBranch] = useState(ADMIN_DASHBOARD_REPORTS_ALL_BRANCHES_LABEL);
   const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
 
-  // Keep local range synchronized when URL searchParams change externally (e.g. browser back/forward).
+  // Keep local range synchronized only when URL searchParams actually change externally (e.g. browser back/forward).
+  const prevUrlRangeRef = useRef<string | null>(urlRangeParam);
   useEffect(() => {
-    if (isValidReportRange(urlRangeParam) && urlRangeParam !== range) {
-      setRangeState(urlRangeParam);
+    if (prevUrlRangeRef.current !== urlRangeParam) {
+      prevUrlRangeRef.current = urlRangeParam;
+      if (isValidReportRange(urlRangeParam)) setRangeState(urlRangeParam);
     }
-  }, [urlRangeParam, range]);
+  }, [urlRangeParam]);
 
   const setRange = useCallback(
     (nextRange: AdminDashboardReportsAnalyticsRange) => {
@@ -99,29 +101,28 @@ export default function useAdminDashboardReportsAnalyticsViewState() {
   }, [scopeKey]);
 
   const data = query.data ?? ADMIN_DASHBOARD_REPORTS_ANALYTICS_EMPTY_DATA;
-  const branchOptions = useMemo(() => data.branchSummary.map((row) => row.branch), [data.branchSummary]);
+  const branchOptions = useMemo(() => Array.from(new Set(data.branchSummary.map((row) => row.branch))), [data.branchSummary]);
 
-  // Synchronize selected branch label with global AdminBranchProvider context.
+  // Synchronize selected branch label using exact branchId first, then exact name (no substring match).
   useEffect(() => {
-    if (isAllBranches || !selectedBranch) {
-      setBranch(ADMIN_DASHBOARD_REPORTS_ALL_BRANCHES_LABEL);
-    } else {
-      const matched = branchOptions.find(
-        (b) =>
-          b.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
-          selectedBranch.name.toLowerCase().includes(b.toLowerCase()),
-      );
-      setBranch(matched ?? ADMIN_DASHBOARD_REPORTS_ALL_BRANCHES_LABEL);
-    }
-  }, [selectedBranch, isAllBranches, branchOptions]);
+    if (isAllBranches || !selectedBranch) { setBranch(ADMIN_DASHBOARD_REPORTS_ALL_BRANCHES_LABEL); return; }
+    const targetId = selectedBranchId?.trim().toLowerCase() ?? '';
+    const targetName = selectedBranch.name.trim().toLowerCase();
+    const matched =
+      (targetId && targetId !== 'all' ? data.branchSummary.find((row) => row.branchId?.trim().toLowerCase() === targetId) : undefined) ??
+      (targetName ? data.branchSummary.find((row) => row.branch.trim().toLowerCase() === targetName) : undefined);
+    setBranch(matched?.branch ?? ADMIN_DASHBOARD_REPORTS_ALL_BRANCHES_LABEL);
+  }, [selectedBranch, selectedBranchId, isAllBranches, data.branchSummary]);
 
-  const filteredBranches = useMemo(
-    () =>
-      branch === ADMIN_DASHBOARD_REPORTS_ALL_BRANCHES_LABEL
-        ? data.branchSummary
-        : data.branchSummary.filter((row) => row.branch === branch),
-    [branch, data.branchSummary],
-  );
+  const filteredBranches = useMemo(() => {
+    if (branch === ADMIN_DASHBOARD_REPORTS_ALL_BRANCHES_LABEL) return data.branchSummary;
+    if (!isAllBranches && selectedBranchId && selectedBranchId.toUpperCase() !== 'ALL') {
+      const targetId = selectedBranchId.trim().toLowerCase();
+      const byId = data.branchSummary.filter((row) => row.branchId?.trim().toLowerCase() === targetId);
+      if (byId.length > 0 && byId.some((row) => row.branch === branch)) return byId;
+    }
+    return data.branchSummary.filter((row) => row.branch === branch);
+  }, [branch, data.branchSummary, isAllBranches, selectedBranchId]);
 
   return {
     range,

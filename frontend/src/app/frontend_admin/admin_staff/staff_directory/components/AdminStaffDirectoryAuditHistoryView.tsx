@@ -62,7 +62,7 @@ export function AdminStaffDirectoryAuditHistoryView({ staffId }: AdminStaffDirec
       <button
         type="button"
         onClick={onToggle}
-        className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1"
+        className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
         aria-label={`${label}, sort ${active ? (direction === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
       >
         <span>{label}</span>
@@ -84,7 +84,7 @@ export function AdminStaffDirectoryAuditHistoryView({ staffId }: AdminStaffDirec
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 border-b border-border">
         <h2 className="text-lg font-semibold text-text-primary">{t('HISTORY_TITLE')}</h2>
         <div className="relative min-w-56 max-w-sm">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
+          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
             maxLength={100}
             type="text"
@@ -94,7 +94,8 @@ export function AdminStaffDirectoryAuditHistoryView({ staffId }: AdminStaffDirec
               setHistoryPage(0);
             }}
             placeholder={t('SEARCH_HISTORY_PLACEHOLDER')}
-            className="w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
+            aria-label={t('SEARCH_HISTORY_PLACEHOLDER')}
+            className="min-h-11 w-full rounded-lg border border-border bg-card py-2 ps-9 pe-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-focus-ring"
           />
         </div>
       </div>
@@ -108,8 +109,32 @@ export function AdminStaffDirectoryAuditHistoryView({ staffId }: AdminStaffDirec
         </div>
       )}
 
-      <div className="w-full overflow-x-auto">
-        <table className="w-full text-left text-sm">
+      <div className="space-y-3 p-3 md:hidden">
+        {isLoading && paginatedHistory.length === 0 ? (
+          <p className="p-4 text-center text-sm text-text-secondary">{t('LOADING_HISTORY')}</p>
+        ) : paginatedHistory.length === 0 ? (
+          <p className="p-4 text-center text-sm text-text-secondary">{t('EMPTY_HISTORY')}</p>
+        ) : (
+          paginatedHistory.map((entry) => {
+            const isSuccess = entry.status.toUpperCase() === 'SUCCESS';
+            return (
+              <article key={`m-${entry.id}`} className="rounded-lg border border-border bg-surface-highlight p-3.5 space-y-2 text-sm">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-semibold text-text-primary">{entry.managerName}</span>
+                  <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${isSuccess ? 'bg-success-bg text-success-text' : 'bg-danger-bg text-danger-text'}`}>
+                    {isSuccess ? t('STATUS_SUCCESS') : (entry.failureReason ?? t('STATUS_FAILED'))}
+                  </span>
+                </div>
+                <div className="text-xs text-text-secondary">{formatAdminStaffTimestamp(entry.occurredAt)}</div>
+                <div className="text-xs text-text-secondary break-words">{entry.device} · {entry.ipAddress}</div>
+              </article>
+            );
+          })
+        )}
+      </div>
+
+      <div className="hidden w-full overflow-x-auto md:block">
+        <table className="w-full text-start text-sm">
           <thead>
             <tr className="h-12 bg-surface uppercase text-xs text-text-secondary font-semibold border-b border-border">
               {renderSortableHeader(t('HISTORY_COLUMN_MANAGER'), historySortField === 'managerName', historySortDirection, () => toggleHistorySort('managerName'))}

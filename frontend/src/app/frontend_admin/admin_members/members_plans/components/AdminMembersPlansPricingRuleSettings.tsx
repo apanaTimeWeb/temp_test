@@ -1,6 +1,6 @@
 'use client';
 
-import { ApiResponseError } from '@/lib/apiSchema';
+import { resolveAdminMembersPlansErrorMessage } from '@/app/frontend_admin/admin_members/members_plans/utils/resolveAdminMembersPlansErrorMessage';
 import {
   useAdminPricingRules,
   useAdminPricingRulesMutation,
@@ -18,6 +18,8 @@ import { toast } from '@/lib/toast';
 
 export function AdminMembersPlansPricingRuleSettings() {
   const t = useTranslations('ADMIN_PLANS');
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
   const locale = useLocale();
   const currencySymbol = getAdminMembersPlansCurrencySymbol(locale);
   const pricingQuery = useAdminPricingRules(true);
@@ -37,10 +39,10 @@ export function AdminMembersPlansPricingRuleSettings() {
       onSuccess: (saved) => {
         setDraftConfig(saved);
         setIsEditing(false);
-        toast.success('Pricing rules saved successfully.', { id: 'admin-plans-pricing-rules-saved' });
+        toast.success(t('PRICING_RULES_UPDATED'), { id: 'admin-plans-pricing-rules-saved' });
       },
       onError: (err) => {
-        toast.error(err instanceof ApiResponseError ? err.message : 'Failed to save pricing rules.', {
+        toast.error(resolveAdminMembersPlansErrorMessage(err, (k) => t(k), 'PERSISTENCE_BLOCKED'), {
           id: 'admin-plans-pricing-rules-error',
         });
       },
@@ -56,9 +58,9 @@ export function AdminMembersPlansPricingRuleSettings() {
     <div className="mb-6 rounded-2xl border border-border bg-card p-5 shadow-card">
       {pricingQuery.isError && (
         <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger bg-danger-bg px-4 py-2.5 text-xs text-danger-text">
-          <span>Failed to load pricing rules from database. Showing default reference values.</span>
+          <span>{tOr('PRICING_LOAD_ERROR', 'Failed to load pricing rules from database. Showing default reference values.')}</span>
           <button type="button" onClick={() => void pricingQuery.refetch()} className="rounded-lg border border-danger bg-card px-3 py-1 font-semibold hover:bg-surface-hover">
-            Retry
+            {t('RETRY')}
           </button>
         </div>
       )}
@@ -69,14 +71,14 @@ export function AdminMembersPlansPricingRuleSettings() {
               <Percent size={16} aria-hidden="true" />
             </div>
             <h2 className="text-base font-bold text-text-primary tracking-tight">
-              Shift Multiplier & Tenure Discount Engine
+              {t('PRICING_ENGINE_TITLE')}
             </h2>
             <span className="rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
-              Auto-Applied in New Admission
+              {tOr('PRICING_AUTO_BADGE', 'Auto-Applied in New Admission')}
             </span>
           </div>
           <p className="text-xs text-text-secondary mt-1">
-            Manager New Admission auto-calculates plan rates based on these shift rules, tenure tiers, and add-on surcharges.
+            {tOr('PRICING_ENGINE_SUBTITLE', 'Manager New Admission auto-calculates plan rates based on these shift rules, tenure tiers, and add-on surcharges.')}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -87,7 +89,7 @@ export function AdminMembersPlansPricingRuleSettings() {
                 onClick={handleCancel}
                 className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
               >
-                Cancel
+                {t('CANCEL')}
               </button>
               <button
                 type="button"
@@ -96,16 +98,17 @@ export function AdminMembersPlansPricingRuleSettings() {
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover shadow-card disabled:opacity-50 motion-safe:transition-colors"
               >
                 {saveMutation.isPending && <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />}
-                <span>{saveMutation.isPending ? 'Saving...' : 'Save Pricing Rules'}</span>
+                <span>{saveMutation.isPending ? tOr('PRICING_SAVING', 'Saving...') : tOr('PRICING_SAVE_BTN', 'Save Pricing Rules')}</span>
               </button>
             </>
           ) : (
             <button
               type="button"
+              disabled={pricingQuery.isError || pricingQuery.isPending}
               onClick={() => setIsEditing(true)}
               className="inline-flex min-h-11 items-center rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-semibold text-primary-text hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-opacity shadow-card"
             >
-              Configure Rates & Discounts
+              {tOr('PRICING_CONFIGURE_BTN', 'Configure Rates & Discounts')}
             </button>
           )}
         </div>
@@ -117,12 +120,12 @@ export function AdminMembersPlansPricingRuleSettings() {
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-text-primary">{tier.name}</span>
               <span className="text-xs font-semibold text-primary-text font-mono">
-                {tier.months} {tier.months === 1 ? 'Month' : 'Months'}
+                {tier.months} {tier.months === 1 ? tOr('PRICING_MONTH_ONE', 'Month') : tOr('PRICING_MONTH_OTHER', 'Months')}
               </span>
             </div>
             <div className="mt-2.5 flex items-center justify-between">
               <span className="text-xs text-text-secondary flex items-center gap-1">
-                <Percent size={12} className="text-text-secondary" aria-hidden="true" /> Discount Rate
+                <Percent size={12} className="text-text-secondary" aria-hidden="true" /> {tOr('PRICING_DISCOUNT_RATE', 'Discount Rate')}
               </span>
               {isEditing ? (
                 <div className="flex items-center gap-1">
@@ -140,7 +143,7 @@ export function AdminMembersPlansPricingRuleSettings() {
                         setDraftConfig({ ...draftConfig, durationTiers: nextTiers });
                       }
                     }}
-                    className="w-16 rounded-lg border border-border bg-input px-2 py-0.5 text-right text-xs font-bold text-text-primary focus:outline-none focus:border-border-focus"
+                    className="w-16 rounded-lg border border-border bg-input px-2 py-0.5 text-end text-xs font-bold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus"
                   />
                   <span className="text-xs text-text-secondary">%</span>
                 </div>
@@ -152,7 +155,7 @@ export function AdminMembersPlansPricingRuleSettings() {
                       : 'border-border bg-card text-text-secondary'
                   }`}
                 >
-                  {tier.discountPercent > 0 ? `${tier.discountPercent}% Off` : 'Standard Rate'}
+                  {tier.discountPercent > 0 ? tOr('PRICING_OFF_SUFFIX', `${tier.discountPercent}% Off`, { pct: tier.discountPercent }) : tOr('PRICING_STANDARD_RATE', 'Standard Rate')}
                 </span>
               )}
             </div>
@@ -167,8 +170,11 @@ export function AdminMembersPlansPricingRuleSettings() {
               <Lock size={16} aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-text-primary">Locker Monthly Fee</p>
-              <p className="text-xs text-text-secondary">Added to monthly shift rate</p>
+              <p className="text-xs font-semibold text-text-primary">{t('PRICING_LOCKER_FEE')}</p>
+              <p className="text-xs text-text-secondary">{t('PRICING_LOCKER_SUB')}</p>
+              <p className="mt-0.5 text-xs text-text-secondary">
+                {tOr('PRICING_LOCKER_FALLBACK_NOTE', 'Fallback only — Lockers Matrix policy takes priority when set')}
+              </p>
             </div>
           </div>
           {isEditing ? (
@@ -180,7 +186,7 @@ export function AdminMembersPlansPricingRuleSettings() {
                 step="50"
                 value={draftConfig.lockerMonthlyFee}
                 onChange={(e) => setDraftConfig({ ...draftConfig, lockerMonthlyFee: Math.max(0, Number(e.target.value) || 0) })}
-                className="w-20 rounded-lg border border-border bg-input px-2 py-1 text-right text-xs font-bold text-text-primary focus:outline-none focus:border-border-focus"
+                className="w-20 rounded-lg border border-border bg-input px-2 py-1 text-end text-xs font-bold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus"
               />
             </div>
           ) : (
@@ -207,7 +213,7 @@ export function AdminMembersPlansPricingRuleSettings() {
                 step="50"
                 value={draftConfig.reservedSeatMonthlyFee}
                 onChange={(e) => setDraftConfig({ ...draftConfig, reservedSeatMonthlyFee: Math.max(0, Number(e.target.value) || 0) })}
-                className="w-20 rounded-lg border border-border bg-input px-2 py-1 text-right text-xs font-bold text-text-primary focus:outline-none focus:border-border-focus"
+                className="w-20 rounded-lg border border-border bg-input px-2 py-1 text-end text-xs font-bold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus"
               />
             </div>
           ) : (
@@ -221,8 +227,8 @@ export function AdminMembersPlansPricingRuleSettings() {
               <Layers size={16} aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-text-primary">Multi-Shift Combo Discount</p>
-              <p className="text-xs text-text-secondary">When 2+ shifts selected</p>
+              <p className="text-xs font-semibold text-text-primary">{t('PRICING_MULTI_SHIFT')}</p>
+              <p className="text-xs text-text-secondary">{t('PRICING_MULTI_SHIFT_SUB')}</p>
             </div>
           </div>
           {isEditing ? (
@@ -233,13 +239,13 @@ export function AdminMembersPlansPricingRuleSettings() {
                 max="50"
                 value={draftConfig.multiShiftDiscountPercent}
                 onChange={(e) => setDraftConfig({ ...draftConfig, multiShiftDiscountPercent: Math.max(0, Math.min(50, Number(e.target.value) || 0)) })}
-                className="w-16 rounded-lg border border-border bg-input px-2 py-1 text-right text-xs font-bold text-text-primary focus:outline-none focus:border-border-focus"
+                className="w-16 rounded-lg border border-border bg-input px-2 py-1 text-end text-xs font-bold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus"
               />
               <span className="text-xs text-text-secondary">%</span>
             </div>
           ) : (
             <span className="rounded-lg border border-success bg-success-bg px-2.5 py-1 text-xs font-bold text-success-text">
-              {config.multiShiftDiscountPercent}% Combo Off
+              {t('PRICING_COMBO_OFF', { pct: config.multiShiftDiscountPercent })}
             </span>
           )}
         </div>

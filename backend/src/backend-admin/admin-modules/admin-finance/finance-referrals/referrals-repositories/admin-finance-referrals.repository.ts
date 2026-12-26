@@ -3,9 +3,13 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { AdminFinanceReferralsConflictException } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-exceptions/admin-finance-referrals.exceptions.js';
 import {
+  findActiveReferralForMember,
   findReferralBalance,
+  lockReferralForDelete,
   memberExistsForReferralBranch,
+  queryReferralVouchers,
   queryReferralsList,
 } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-repositories/admin-finance-referrals-read.repository.js';
 import {
@@ -13,6 +17,7 @@ import {
   insertReferralAndLedger,
   insertReferralAuditLog,
   insertReferralOutboxEvent,
+  softDeleteReferralAndReverse,
 } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-repositories/admin-finance-referrals-write.repository.js';
 
 import type { EntityManager } from 'typeorm';
@@ -21,6 +26,7 @@ import type {
   AdminFinanceReferralVoucherDomain,
 } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-domain/admin-finance-referrals.domain.js';
 import type {
+  LockedReferralForDelete,
   ReferralAuditLogInput,
   ReferralCreateInput,
   ReferralOutboxEventInput,
@@ -49,9 +55,29 @@ export class AdminFinanceReferralsRepository {
     manager: EntityManager,
     input: ReferralCreateInput,
   ): Promise<AdminFinanceReferralDomain | null> {
-    const exists = await memberExistsForReferralBranch(manager, input.libraryId, input.branchId, input.referrerMemberId);
-    if (!exists) return null;
+    const referrer = await memberExistsForReferralBranch(manager, input.libraryId, input.branchId, input.referrerMemberId);
+    if (!referrer) return null;
+    const refName = referrer.name?.trim().toLowerCase() || '';
+    const refCode = referrer.memberCode?.trim().toLowerCase() || '';
+    const refDigits = (referrer.phone ?? '').replace(/\D/g, '');
+    for (const raw of input.referredMemberNames) {
+      const candidate = raw.trim().toLowerCase();
+      const candDigits = raw.replace(/\D/g, '');
+      const phoneMatch = refDigits.length >= 7 && candDigits === refDigits;
+      if (candidate && (candidate === refName || candidate === refCode || phoneMatch)) {
+        throw new AdminFinanceReferralsConflictException('Member cannot refer themselves');
+      }
+    }
     return insertReferralAndLedger(manager, input);
+  }
+
+  findActiveReferralForMember(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string,
+    memberId: string,
+  ): Promise<{ id: string } | null> {
+    return findActiveReferralForMember(manager, libraryId, branchId, memberId);
   }
 
   findReferralBalance(
@@ -61,6 +87,15 @@ export class AdminFinanceReferralsRepository {
     branchId?: string,
   ): Promise<{ id: string; balanceMinor: string } | null> {
     return findReferralBalance(manager, libraryId, referralId, branchId);
+  }
+
+  listVouchersByReferralId(
+    manager: EntityManager,
+    libraryId: string,
+    referralId: string,
+    branchId?: string,
+  ): Promise<AdminFinanceReferralVoucherDomain[]> {
+    return queryReferralVouchers(manager, libraryId, referralId, branchId);
   }
 
   issueVoucher(
@@ -79,5 +114,21 @@ export class AdminFinanceReferralsRepository {
 
   recordOutboxEvent(manager: EntityManager, input: ReferralOutboxEventInput): Promise<void> {
     return insertReferralOutboxEvent(manager, input);
+  }
+
+  lockReferralForDelete(
+    manager: EntityManager,
+    libraryId: string,
+    referralId: string,
+    branchId?: string,
+  ): Promise<LockedReferralForDelete | null> {
+    return lockReferralForDelete(manager, libraryId, referralId, branchId);
+  }
+
+  softDeleteReferral(
+    manager: EntityManager,
+    input: { libraryId: string; referralId: string; referrerMemberId: string; bonusEarnedMinor: string; currency: string; branchId?: string },
+  ): Promise<boolean> {
+    return softDeleteReferralAndReverse(manager, input);
   }
 }

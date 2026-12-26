@@ -29,9 +29,9 @@ export default function AdminDashboardOverviewMain() {
           : t('HORIZON_THIS_MONTH');
 
   const executiveKpis = [
-    { id: 'kpi-branches', title: t('KPI_BRANCHES_TITLE'), periodBadge: periodLabel, value: data.rawMetrics.branches, subtext: data.rawMetrics.branchesSub, Icon: Building2, theme: 'bg-info-bg text-info-text border border-info' },
-    { id: 'kpi-members', title: t('KPI_MEMBERS_TITLE'), periodBadge: periodLabel, value: data.rawMetrics.members, subtext: data.rawMetrics.membersSub, Icon: Users, theme: 'bg-success-bg text-success-text border border-success' },
-    { id: 'kpi-occupancy', title: t('KPI_OCCUPANCY_TITLE'), periodBadge: periodLabel, value: data.rawMetrics.occupancy, subtext: data.rawMetrics.occupancySub, Icon: Armchair, theme: 'bg-primary-subtle text-primary-text border border-border-focus' },
+    { id: 'kpi-branches', title: t('KPI_BRANCHES_TITLE'), periodBadge: null, value: data.rawMetrics.branches, subtext: '', Icon: Building2, theme: 'bg-info-bg text-info-text border border-info' },
+    { id: 'kpi-members', title: t('KPI_MEMBERS_TITLE'), periodBadge: null, value: data.rawMetrics.members, subtext: data.rawMetrics.membersSub, Icon: Users, theme: 'bg-success-bg text-success-text border border-success' },
+    { id: 'kpi-occupancy', title: t('KPI_OCCUPANCY_TITLE'), periodBadge: null, value: data.rawMetrics.occupancy, subtext: data.rawMetrics.occupancySub, Icon: Armchair, theme: 'bg-primary-subtle text-primary-text border border-border-focus' },
     {
       id: 'kpi-revenue',
       title: data.timeRange === 'today' ? t('KPI_REVENUE_TODAY') : data.timeRange === 'this_week' ? t('KPI_REVENUE_WEEK') : data.timeRange === 'custom' ? t('KPI_REVENUE_CUSTOM') : t('KPI_REVENUE_MONTH'),
@@ -73,17 +73,21 @@ export default function AdminDashboardOverviewMain() {
         onClearCustomDates={data.clearCustomDates}
       />
 
-      <AdminDashboardOverviewSectionErrorBoundary sectionName="kpis">
-        <AdminDashboardOverviewKpis kpis={executiveKpis} sectionLabel={t('KPI_SECTION_LABEL')} isLoading={data.isLoading} loadingLabel={t('LOADING_OVERVIEW_LABEL')} />
-      </AdminDashboardOverviewSectionErrorBoundary>
+      {!data.isCustomRangeInvalid && (
+        <>
+          <AdminDashboardOverviewSectionErrorBoundary sectionName="kpis">
+            <AdminDashboardOverviewKpis kpis={executiveKpis} sectionLabel={t('KPI_SECTION_LABEL')} isLoading={data.isLoading} loadingLabel={t('LOADING_OVERVIEW_LABEL')} />
+          </AdminDashboardOverviewSectionErrorBoundary>
 
-      <AdminDashboardOverviewSectionErrorBoundary sectionName="pulse">
-        <AdminDashboardOperationsPulse remoteOverview={data.remoteOverview} isLoading={data.isLoading} syncStatus={data.syncStatus} />
-      </AdminDashboardOverviewSectionErrorBoundary>
+          <AdminDashboardOverviewSectionErrorBoundary sectionName="pulse">
+            <AdminDashboardOperationsPulse remoteOverview={data.remoteOverview} isLoading={data.isLoading} syncStatus={data.syncStatus} />
+          </AdminDashboardOverviewSectionErrorBoundary>
 
-      <AdminDashboardOverviewSectionErrorBoundary sectionName="leaderboard">
-        <AdminDashboardBranchLeaderboard timeRange={data.timeRange} customStartDate={data.customStartDate} customEndDate={data.customEndDate} />
-      </AdminDashboardOverviewSectionErrorBoundary>
+          <AdminDashboardOverviewSectionErrorBoundary sectionName="leaderboard">
+            <AdminDashboardBranchLeaderboard timeRange={data.timeRange} customStartDate={data.customStartDate} customEndDate={data.customEndDate} />
+          </AdminDashboardOverviewSectionErrorBoundary>
+        </>
+      )}
 
       <AdminDashboardOverviewDestinations
         destinations={ADMIN_DASHBOARD_DESTINATIONS}
@@ -92,11 +96,6 @@ export default function AdminDashboardOverviewMain() {
         getTitle={(key) => t(`LIBRARY_${key}_TITLE`)}
         getUnavailable={(key) => t(`LIBRARY_${key}_UNAVAILABLE`)}
       />
-
-      <aside role="status" className="sr-only">
-        <h2>{t('LIBRARY_DATA_PENDING_TITLE')}</h2>
-        <p>{t('LIBRARY_DATA_PENDING_DESCRIPTION')}</p>
-      </aside>
     </div>
   );
 }

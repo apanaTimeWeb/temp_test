@@ -1,5 +1,5 @@
 'use client';
-import type { SelectValueProps } from '@/app/frontend_admin/components/ui/select/types/AdminUiSelectComponentTypes';
+import type { SelectValueProps } from '@/components/ui/select/Select.types';
 
 
 /** Placeholder metadata consumed by the owning Select primitive. */

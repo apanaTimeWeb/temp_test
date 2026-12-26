@@ -33,7 +33,7 @@ export class AdminSettingsProfileWriteRepository {
   ) {}
 
   /**
-   * [Scope: TENANT_DB] Upserts tenant profile settings atomically matching UQ_adm_prof_set_library_id.
+   * [Scope: TENANT_DB] Upserts tenant profile settings matching UQ_adm_prof_set_library_id and syncs public.libraries metadata.
    */
   async upsertProfile(manager: EntityManager, input: UpsertProfileSettingInput): Promise<AdminSettingsProfileDomain> {
     const computedInitials = input.initials ?? deriveProfileInitials(input.libraryName);
@@ -42,7 +42,7 @@ export class AdminSettingsProfileWriteRepository {
       `INSERT INTO public.admin_profile_settings
         (id, library_id, library_name, initials, contact_email, contact_phone, business_timezone, currency_code, logo_url, bio, revision)
        VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10, 0)
-       ON CONFLICT (library_id)
+       ON CONFLICT (library_id) WHERE deleted_at IS NULL
        DO UPDATE SET
          deleted_at = NULL,
          library_name = EXCLUDED.library_name,
@@ -79,23 +79,51 @@ export class AdminSettingsProfileWriteRepository {
     if (!rows[0]) {
       throw new AdminSettingsProfileTransactionFailedException();
     }
+    await manager.query(
+      `UPDATE public.libraries
+          SET name = $2,
+              contact_email = $3,
+              contact_phone = $4,
+              timezone = $5,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE id = $1::uuid AND deleted_at IS NULL`,
+      [input.libraryId, input.libraryName, input.contactEmail, input.contactPhone, input.businessTimezone],
+    );
     return this.mapper.toDomain(rows[0]);
   }
 
   /**
-   * [Scope: MASTER_DB] Updates user password hash and clears temporary password flag.
-   * Cross-role superadmin_users_directory_records sync is decoupled via ADMIN.SETTINGS_PROFILE.PASSWORD_CHANGED outbox event (Rule 0A.2).
+   * [Scope: MASTER_DB] Updates user password hash, clears temp flag, checks 0-row, and revokes other active sessions.
    */
-  async updateUserPassword(manager: EntityManager, userId: string, passwordHash: string): Promise<void> {
-    await manager.query(
+  async updateUserPassword(manager: EntityManager, userId: string, passwordHash: string, exceptSessionId?: string): Promise<void> {
+    const updated = extractReturningRows(await manager.query(
       `UPDATE public.users
        SET password_hash = $1,
            is_temporary_password = false,
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $2::uuid`,
+       WHERE id = $2::uuid AND deleted_at IS NULL
+       RETURNING id::text AS id`,
       [passwordHash, userId],
+    )) as Array<{ id: string }>;
+    if (updated.length === 0) {
+      throw new AdminSettingsProfileTransactionFailedException();
+    }
+    const revokeParams: unknown[] = [userId];
+    const exceptSql = exceptSessionId ? ` AND id <> $2::uuid` : '';
+    if (exceptSessionId) revokeParams.push(exceptSessionId);
+    await manager.query(
+      `UPDATE public.user_sessions
+          SET status = 'REVOKED', revoked_at = NOW(), updated_at = NOW(), revision = revision + 1
+        WHERE user_id = $1::uuid AND deleted_at IS NULL AND revoked_at IS NULL
+          AND LOWER(status) = 'active' AND (expires_at IS NULL OR expires_at > NOW())${exceptSql}`,
+      revokeParams,
     );
+  }
+
+  /** Post-commit targeted auth cache invalidation for a user after password change. */
+  async invalidateUserAuthCache(userId: string): Promise<void> {
+    await this.authContext?.invalidateUser(userId);
   }
 
   /**

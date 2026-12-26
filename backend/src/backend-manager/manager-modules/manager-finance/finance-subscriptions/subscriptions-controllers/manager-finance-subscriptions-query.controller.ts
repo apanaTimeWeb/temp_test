@@ -11,6 +11,8 @@ import {
 } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
+import { CorePlanCapabilityGuard } from '@/core/feature-governance/core-plan-capability.guard.js';
+import { RequirePlanCapability } from '@/core/feature-governance/core-require-plan-capability.decorator.js';
 import { MANAGER_SUBSCRIPTIONS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-constants/manager-finance-subscriptions.constants.js';
 import { ManagerFinanceSubscriptionsQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-dto/manager-finance-subscriptions.dto.js';
 import { mapManagerFinanceSubscriptionsListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-mappers/manager-finance-subscriptions-rag.mapper.js';
@@ -62,6 +64,8 @@ export class ManagerFinanceSubscriptionsQueryController {
   }
 
   @Get('export-csv')
+  @UseGuards(CorePlanCapabilityGuard)
+  @RequirePlanCapability('exportAccess')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SUBSCRIPTIONS_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Export member subscriptions as formula-safe CSV' })

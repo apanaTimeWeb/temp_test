@@ -59,6 +59,26 @@ describe('admin_seats_matrix audit enhancements', () => {
     ).toBe('Safe fallback');
     expect(
       resolveAdminSeatsMatrixErrorMessage(
+        new ApiResponseError('MATRIX_DB_ERROR'),
+        dict,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSeatsMatrixErrorMessage(
+        new ApiResponseError('relation "admin_seats" does not exist'),
+        dict,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSeatsMatrixErrorMessage(
+        new ApiResponseError('Validation failed', {
+          validationErrors: [{ field: 'seatCode', message: 'ADMIN.SEAT_MATRIX.INVALID' }],
+        }),
+        dict,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSeatsMatrixErrorMessage(
         new ApiResponseError('timeout', { statusCode: 408, errorCode: 'TIMEOUT' }),
         dict,
       ),

@@ -21,10 +21,8 @@ import {
   BulkNotifyManagerRenewalsDto,
   RenewManagerMemberDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-dto/manager-finance-renewals.dto.js';
-import type {
-  RenewalBulkNotifyResult,
-  RenewalCsvImportResult,
-} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-bulk.helper.js';
+import type { RenewalBulkNotifyResult } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-bulk-notify.helper.js';
+import type { RenewalCsvImportResult } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-csv-import.helper.js';
 import { ManagerFinanceRenewalsService } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-services/manager-finance-renewals.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';

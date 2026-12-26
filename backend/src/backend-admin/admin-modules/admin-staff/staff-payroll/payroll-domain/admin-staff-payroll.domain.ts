@@ -3,6 +3,17 @@
 
 export type AdminPayrollDisbursalStatus = 'PENDING' | 'DISBURSED' | 'ON_HOLD';
 
+export interface AdminStaffPayrollAttendanceSummary {
+  readonly absentDays: number;
+  readonly halfDays: number;
+  readonly unpaidLeaveDays: number;
+  readonly presentDays: number;
+  readonly lateDays: number;
+  readonly approvedPaidLeaveDays: number;
+  readonly calendarDaysInMonth: number;
+  readonly suggestedLopMinor: string;
+}
+
 export interface AdminStaffPayrollDomain {
   readonly id: string;
   readonly libraryId: string;
@@ -24,6 +35,7 @@ export interface AdminStaffPayrollDomain {
   readonly paymentMethod: string | null;
   readonly transactionRef: string | null;
   readonly attendanceStats: Record<string, number> | null;
+  readonly attendanceSummary?: AdminStaffPayrollAttendanceSummary | null;
   readonly disbursedAt: string | null;
   readonly revision: number;
   readonly createdAt: string;

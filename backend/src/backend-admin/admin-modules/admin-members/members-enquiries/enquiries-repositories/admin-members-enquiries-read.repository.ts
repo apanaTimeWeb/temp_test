@@ -51,7 +51,8 @@ export async function queryEnquiriesList(
     `SELECT e.id::text AS id, e.library_id::text AS library_id, e.branch_id::text AS branch_id, b.name AS branch_name,
             e.name, e.phone, e.preferred_shift, e.source, e.handled_by, e.status::text AS status, e.lost_reason, e.notes,
             e.enquiry_date::text AS enquiry_date, e.converted_member_id::text AS converted_member_id,
-            lf.latest_follow_up_date, e.created_at
+            CASE WHEN e.status::text IN ('CONVERTED', 'LOST') THEN NULL ELSE lf.latest_follow_up_date END AS latest_follow_up_date,
+            e.created_at
        FROM public.admin_enquiries e
        LEFT JOIN public.branches b ON b.id = e.branch_id AND b.library_id = e.library_id AND b.deleted_at IS NULL
        LEFT JOIN LATERAL (
@@ -76,9 +77,16 @@ export async function queryEnquiryById(
   const rows = (await manager.query(
     `SELECT e.id::text AS id, e.library_id::text AS library_id, e.branch_id::text AS branch_id, b.name AS branch_name,
             e.name, e.phone, e.preferred_shift, e.source, e.handled_by, e.status::text AS status, e.lost_reason, e.notes,
-            e.enquiry_date::text AS enquiry_date, e.converted_member_id::text AS converted_member_id, e.created_at
+            e.enquiry_date::text AS enquiry_date, e.converted_member_id::text AS converted_member_id,
+            CASE WHEN e.status::text IN ('CONVERTED', 'LOST') THEN NULL ELSE lf.latest_follow_up_date END AS latest_follow_up_date,
+            e.created_at
        FROM public.admin_enquiries e
        LEFT JOIN public.branches b ON b.id = e.branch_id AND b.library_id = e.library_id AND b.deleted_at IS NULL
+       LEFT JOIN LATERAL (
+         SELECT MAX(fu.follow_up_date)::text AS latest_follow_up_date
+           FROM public.admin_enquiry_follow_ups fu
+          WHERE fu.library_id = e.library_id AND fu.enquiry_id = e.id AND fu.deleted_at IS NULL
+       ) lf ON TRUE
       WHERE e.library_id = $1::uuid AND e.id = $2::uuid
         AND ($3::uuid IS NULL OR e.branch_id = $3::uuid) AND e.deleted_at IS NULL
       LIMIT 1`,

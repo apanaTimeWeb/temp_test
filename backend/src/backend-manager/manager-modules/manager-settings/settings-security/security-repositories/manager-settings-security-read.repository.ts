@@ -97,18 +97,27 @@ export async function readSecurityOverview(
     }
 
     const mfaRows = (await manager.query(
-      `SELECT status, secret_ref, last_verified_at::text AS last_verified_at
-         FROM public.user_mfa_enrollments
-        WHERE user_id = $1::uuid AND method = 'TOTP' AND deleted_at IS NULL
-        ORDER BY created_at DESC, id DESC
+      `SELECT mfa.status,
+              CASE WHEN UPPER(COALESCE(mfa.status, '')) IN ('RESET', 'DISABLED') THEN NULL ELSE mfa.secret_ref END AS secret_ref,
+              CASE
+                WHEN COALESCE(u.mfa_enabled, false) AND (mfa.id IS NULL OR UPPER(COALESCE(mfa.status, '')) IN ('ACTIVE', 'VERIFIED', 'ENROLLED'))
+                  THEN COALESCE(mfa.last_verified_at, mfa.enrolled_at, u.mfa_enrolled_at)::text
+                ELSE NULL
+              END AS last_verified_at,
+              (COALESCE(u.mfa_enabled, false) AND (mfa.id IS NULL OR UPPER(COALESCE(mfa.status, '')) IN ('ACTIVE', 'VERIFIED', 'ENROLLED'))) AS mfa_enabled
+         FROM public.users u
+         LEFT JOIN public.user_mfa_enrollments mfa
+           ON mfa.user_id = u.id AND mfa.method = 'TOTP' AND mfa.deleted_at IS NULL
+        WHERE u.id = $1::uuid AND u.deleted_at IS NULL
+        ORDER BY mfa.created_at DESC NULLS LAST, mfa.id DESC NULLS LAST
         LIMIT 1`,
       [actorUserId],
-    )) as Array<{ status: string; secret_ref: string | null; last_verified_at: string | null }>;
+    )) as Array<{ status: string | null; secret_ref: string | null; last_verified_at: string | null; mfa_enabled: boolean | null }>;
 
     const mfaRow = mfaRows[0];
-    const secretKey = mfaRow?.secret_ref?.trim() ?? '';
+    const secretKey = typeof mfaRow?.secret_ref === 'string' ? mfaRow.secret_ref.trim() : '';
     const accountLabel = encodeURIComponent(profile?.email || actorUserId);
-    const mfaEnabled = mfaRow ? mfaRow.status.toUpperCase() === 'ACTIVE' : policy.mfaRequired;
+    const mfaEnabled = mfaRow ? Boolean(mfaRow.mfa_enabled) : false;
     twoFactor = {
       enabled: mfaEnabled,
       secretKey,

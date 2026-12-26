@@ -25,9 +25,8 @@ function getAdminFinanceDateFnsLocale(): Locale {
 
 export function minorToMajor(amountMinor: number, currency: string, locale: string): number {
   if (!Number.isSafeInteger(amountMinor) || amountMinor < 0) throw new RangeError('Finance currency amounts must be safe nonnegative integers in minor units.');
-  const safeMinor = amountMinor;
   const fractionDigits = new Intl.NumberFormat(locale, { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
-  return safeMinor / (10 ** fractionDigits);
+  return amountMinor / (10 ** fractionDigits);
 }
 
 export function majorToMinor(amountMajor: number, currency: string, locale: string): number {
@@ -40,9 +39,8 @@ export function majorToMinor(amountMajor: number, currency: string, locale: stri
 
 export function formatCurrency(amountMinor: number, currency: string, locale: string): string {
   if (!Number.isSafeInteger(amountMinor) || amountMinor < 0) throw new RangeError('Finance currency amounts must be safe nonnegative integers in minor units.');
-  const safeMinor = amountMinor;
   const fractionDigits = new Intl.NumberFormat(locale, { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
-  return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(safeMinor / (10 ** fractionDigits));
+  return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(amountMinor / (10 ** fractionDigits));
 }
 
 /** API-record formatter: absent currency/unit metadata is unknown, never silently treated as INR or paise. */
@@ -79,16 +77,8 @@ export function matchesAdminFinancePaymentDateRange(
   if (Number.isNaN(payDate.getTime())) return false;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  if (timeRange === 'today') {
-    const todayEnd = new Date(today);
-    todayEnd.setHours(23, 59, 59, 999);
-    return payDate >= today && payDate <= todayEnd;
-  }
-  if (timeRange === 'this_week') {
-    const weekStart = new Date(today);
-    weekStart.setDate(today.getDate() - today.getDay());
-    return payDate >= weekStart;
-  }
+  if (timeRange === 'today') return payDate >= today && payDate <= new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999);
+  if (timeRange === 'this_week') return payDate >= new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay());
   if (timeRange === 'this_month') return payDate >= new Date(today.getFullYear(), today.getMonth(), 1);
   if (customStartDate) {
     const start = parseAdminFinanceDisplayDate(customStartDate);
@@ -101,5 +91,25 @@ export function matchesAdminFinancePaymentDateRange(
     if (payDate > end) return false;
   }
   return true;
+}
+
+export function resolvePaymentStatusBadgeClass(status: string): string {
+  if (status === 'valid') return 'border-success bg-success-bg text-success-text';
+  if (status === 'pending') return 'border-warning bg-warning-bg text-warning-text';
+  return 'border-danger bg-danger-bg text-danger-text';
+}
+
+export function resolvePaymentStatusLabel(status: string, labels: { valid: string; deleted: string; unknown: string }): string {
+  if (status === 'valid') return labels.valid;
+  if (status === 'reversed') return 'Reversed';
+  if (status === 'refunded') return 'Refunded';
+  if (status === 'voided') return 'Voided';
+  if (status === 'pending') return 'Pending';
+  if (status === 'deleted') return labels.deleted;
+  return labels.unknown;
+}
+
+export function isHiddenNonValidPaymentStatus(status: string): boolean {
+  return status === 'deleted' || status === 'reversed' || status === 'refunded' || status === 'voided';
 }
 

@@ -28,6 +28,14 @@ interface Props {
 
 export function AdminStaffAttendanceOverviewSection({ model }: Props) {
   const t = useTranslations('ADMIN_STAFF_ATTENDANCE');
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
+  const exportLabels = {
+    csvSuccess: (count: number) => tOr('TOAST_EXPORT_CSV', `Exported ${count} staff attendance records to CSV`, { count }),
+    excelSuccess: (count: number) => tOr('TOAST_EXPORT_EXCEL', `Exported ${count} staff attendance records to Excel (.xls)`, { count }),
+    monthlyCsvSuccess: (count: number, month: string) => tOr('TOAST_EXPORT_MONTHLY_CSV', `Exported Monthly Attendance Register (${count} rows, ${month}) to CSV`, { count, month }),
+    monthlyExcelSuccess: (count: number, month: string) => tOr('TOAST_EXPORT_MONTHLY_EXCEL', `Exported Monthly Attendance Register (${count} rows, ${month}) to Excel (.xls)`, { count, month }),
+  };
   const { filters, setTab, setStatusFilter, setSelectedShift, setSearchQuery, kpis } = model;
 
   const kpiCards = [
@@ -60,9 +68,9 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => downloadStaffAttendanceCsv(model.records, model.filters.selectedDate)}
+            onClick={() => downloadStaffAttendanceCsv(model.records, model.filters.selectedDate, exportLabels)}
             disabled={model.records.length === 0}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-info bg-info-bg px-3 py-1.5 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-info bg-info-bg px-3 py-2 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             title={t('EXPORT_CSV')}
           >
             <Download size={14} strokeWidth={2} />
@@ -70,9 +78,9 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
           </button>
           <button
             type="button"
-            onClick={() => downloadStaffAttendanceExcel(model.records, model.filters.selectedDate)}
+            onClick={() => downloadStaffAttendanceExcel(model.records, model.filters.selectedDate, exportLabels)}
             disabled={model.records.length === 0}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             title={t('EXPORT_EXCEL')}
           >
             <FileSpreadsheet size={14} strokeWidth={2} />
@@ -82,7 +90,7 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
             type="button"
             onClick={() => printStaffAttendanceRoster(model.records, model.filters.selectedDate, kpis.attendanceRatePercent)}
             disabled={model.records.length === 0}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-primary bg-info-bg px-3 py-1.5 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-primary bg-info-bg px-3 py-2 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             title={t('EXPORT_PRINT')}
           >
             <Printer size={14} strokeWidth={2} />
@@ -90,9 +98,9 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
           </button>
           <button
             type="button"
-            onClick={() => downloadMonthlyAttendanceRegisterCsv(model.records, model.filters.selectedDate)}
+            onClick={() => downloadMonthlyAttendanceRegisterCsv(model.records, model.filters.selectedDate, exportLabels)}
             disabled={model.records.length === 0}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-info bg-info-bg px-3 py-1.5 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-info bg-info-bg px-3 py-2 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             title={t('EXPORT_MONTHLY_CSV')}
           >
             <Download size={14} strokeWidth={2} />
@@ -100,9 +108,9 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
           </button>
           <button
             type="button"
-            onClick={() => downloadMonthlyAttendanceRegisterExcel(model.records, model.filters.selectedDate)}
+            onClick={() => downloadMonthlyAttendanceRegisterExcel(model.records, model.filters.selectedDate, exportLabels)}
             disabled={model.records.length === 0}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-purple-text bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple-text hover:opacity-90 motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-purple-text bg-purple-bg px-3 py-2 text-xs font-semibold text-purple-text hover:opacity-90 motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             title={t('EXPORT_MONTHLY_EXCEL')}
           >
             <FileSpreadsheet size={14} strokeWidth={2} />
@@ -110,15 +118,17 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
           </button>
         </div>
 
-        <div className="flex rounded-lg border border-border bg-surface p-1">
+        <div role="tablist" aria-label={t('PAGE_TITLE')} className="flex rounded-lg border border-border bg-surface p-1">
           {(['logs', 'roster', 'leaves'] as const).map((tabId) => {
             const labelKey = tabId === 'logs' ? 'TAB_LOGS' : tabId === 'roster' ? 'TAB_ROSTER' : 'TAB_LEAVES';
             return (
               <button
                 key={tabId}
                 type="button"
+                role="tab"
+                aria-selected={filters.tab === tabId}
                 onClick={() => setTab(tabId)}
-                className={`min-h-9 rounded-md px-3.5 py-1.5 text-xs font-semibold motion-safe:transition-all ${
+                className={`min-h-11 rounded-md px-3.5 py-2 text-xs font-semibold motion-safe:transition-all ${
                   filters.tab === tabId ? 'bg-card text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
@@ -131,23 +141,27 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text" />
+          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text" />
           <input
             maxLength={100}
             type="text"
             value={filters.searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('SEARCH_PLACEHOLDER')}
-            className="min-h-11 w-full rounded-lg border border-border bg-input pl-9 pr-3 text-sm text-text-primary placeholder:text-text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            aria-label={t('SEARCH_PLACEHOLDER')}
+            className="min-h-11 w-full rounded-lg border border-border bg-input ps-9 pe-3 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
         {filters.tab === 'logs' && (
           <div className="flex items-center gap-2">
+            <label htmlFor="att-status-filter" className="sr-only">{t('ALL_STATUSES')}</label>
             <select
+              id="att-status-filter"
+              aria-label={t('ALL_STATUSES')}
               value={filters.statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="min-h-11 rounded-lg border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 rounded-lg border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <option value="all">{t('ALL_STATUSES')}</option>
               <option value="PRESENT">{t('STATUS_PRESENT')}</option>
@@ -159,10 +173,13 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
         )}
 
         <div className="flex items-center gap-2">
+          <label htmlFor="att-shift-filter" className="sr-only">{t('ALL_SHIFTS')}</label>
           <select
+            id="att-shift-filter"
+            aria-label={t('ALL_SHIFTS')}
             value={filters.selectedShift}
             onChange={(e) => setSelectedShift(e.target.value)}
-            className="min-h-11 rounded-lg border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 rounded-lg border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <option value="all">{t('ALL_SHIFTS')}</option>
             <option value="MORNING">{t('SHIFT_MORNING')}</option>

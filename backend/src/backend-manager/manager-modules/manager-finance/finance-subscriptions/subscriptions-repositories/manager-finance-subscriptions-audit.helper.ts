@@ -81,6 +81,10 @@ export async function recordSubscriptionAuditAndOutbox(
   }
 }
 
+const SUBSCRIPTION_ASSET_ACCOUNTS: Readonly<Record<string, string>> = Object.freeze({
+  CASH: 'CASH_RECEIPTS', UPI: 'UPI_CLEARING', CARD: 'CARD_SETTLEMENT', BANK: 'BANK_SETTLEMENT', BANK_TRANSFER: 'BANK_SETTLEMENT',
+});
+
 export async function insertSubscriptionPayment(
   manager: EntityManager,
   input: {
@@ -101,13 +105,12 @@ export async function insertSubscriptionPayment(
     [paymentId, input.libraryId, input.branchId, receiptNumber, input.memberId, input.businessDate, input.amountMinorText, input.currency, input.mode, input.referenceNo, input.receivedBy, input.remark.slice(0, 255)],
   );
   if (BigInt(input.amountMinorText) > 0n) {
+    const assetAccount = SUBSCRIPTION_ASSET_ACCOUNTS[String(input.mode).toUpperCase()] ?? 'CASH_RECEIPTS';
     await manager.query(
-      `INSERT INTO public.ledger_entries
-         (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
-       VALUES
-         ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
-         ($7::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
-      [randomUUID(), input.libraryId, randomUUID(), input.mode === 'CASH' ? 'CASH_RECEIPTS' : `${input.mode}_RECEIPTS`, input.amountMinorText, input.currency, randomUUID()],
+      `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+       VALUES ($1::uuid, $2::uuid, $8::uuid, 'SUBSCRIPTION', $9::uuid, $10::date, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+              ($7::uuid, $2::uuid, $8::uuid, 'SUBSCRIPTION', $9::uuid, $10::date, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
+      [randomUUID(), input.libraryId, randomUUID(), assetAccount, input.amountMinorText, input.currency, randomUUID(), input.branchId, paymentId, input.businessDate],
     );
   }
   return { paymentId, receiptNumber };

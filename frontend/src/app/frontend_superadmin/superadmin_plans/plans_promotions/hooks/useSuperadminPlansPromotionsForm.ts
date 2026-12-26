@@ -121,20 +121,9 @@ export function useSuperadminPlansPromotionsForm({ tCopy, locale, onCreate, onUp
         payload.discountKind === 'PERCENT'
           ? `${Number(Number(payload.discountPercent ?? 0).toFixed(2))}%`
           : FormatCurrency(Number(payload.discountAmountMinor ?? 0), payload.currency ?? 'INR', locale);
-      setPromoPreview({
-        code: payload.code,
-        discount: discountText,
-        expiry: trimmedExpiry || tCopy('COPY.PROMO_NO_EXPIRY'),
-        maxUses: payload.maxUses,
-      });
-      setEditingPromo(null);
-      setShowModal(false);
-      reset(EMPTY_PROMO_VALUES);
-      showFeedback(
-        editingPromo
-          ? tCopy('COPY.PROMO_TOAST_UPDATED', { code: payload.code })
-          : tCopy('COPY.PROMO_TOAST_CREATED', { code: payload.code }),
-      );
+      setPromoPreview({ code: payload.code, discount: discountText, expiry: trimmedExpiry || tCopy('COPY.PROMO_NO_EXPIRY'), maxUses: payload.maxUses });
+      setEditingPromo(null); setShowModal(false); reset(EMPTY_PROMO_VALUES);
+      showFeedback(editingPromo ? tCopy('COPY.PROMO_TOAST_UPDATED', { code: payload.code }) : tCopy('COPY.PROMO_TOAST_CREATED', { code: payload.code }));
     } catch (err) {
       const resolved = resolvePlansPromotionsError(err);
       const baseMsg = tCopy(resolved.key);

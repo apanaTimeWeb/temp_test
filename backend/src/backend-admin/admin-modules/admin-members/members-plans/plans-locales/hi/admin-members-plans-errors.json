@@ -1,12 +1,12 @@
 {
   "errors": {
     "admin_members_plans": {
-      "validationFailed": "Membership plan request data sahi nahi hai.",
-      "unauthorized": "Login actor ID zaroori hai.",
-      "notFound": "Membership plan record nahi mila.",
-      "conflict": "Is naam ka membership plan pehle se bana hua hai.",
-      "databaseUnavailable": "Database abhi uplabdh nahi hai.",
-      "transactionFailed": "Membership plan transaction poora nahi ho saka."
+      "validationFailed": "सदस्यता योजना अनुरोध डेटा अमान्य है।",
+      "unauthorized": "प्रमाणीकृत उपयोगकर्ता पहचान आवश्यक है।",
+      "notFound": "सदस्यता योजना रिकॉर्ड नहीं मिला।",
+      "conflict": "इस नाम की सदस्यता योजना पहले से मौजूद है।",
+      "databaseUnavailable": "डेटाबेस अभी उपलब्ध नहीं है।",
+      "transactionFailed": "सदस्यता योजना लेनदेन पूरा नहीं हो सका।"
     }
   }
 }

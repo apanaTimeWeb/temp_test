@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { Logger } from '@nestjs/common';
 import type { DataSource, EntityManager } from 'typeorm';
 
 import {
@@ -63,7 +64,9 @@ describe('AdminCommunicationNotificationCenter unit suite', () => {
 
   it('validates safe actionLink schemes and escapes LIKE wildcards', () => {
     assert.equal(isSafeActionLink('/admin/admin_finance/finance_payments'), true);
-    assert.equal(isSafeActionLink('https://example.com/notice'), true);
+    assert.equal(isSafeActionLink('https://example.com/notice'), false);
+    assert.equal(isSafeActionLink('/\\evil.com/phish'), false);
+    assert.equal(isSafeActionLink('/admin/../secret'), false);
     assert.equal(isSafeActionLink('javascript:alert(1)'), false);
     assert.equal(isSafeActionLink('data:text/html,hi'), false);
     assert.equal(isSafeActionLink('//evil.com/phish'), false);
@@ -91,6 +94,35 @@ describe('AdminCommunicationNotificationCenter unit suite', () => {
     assert.ok(queries[0]?.sql.includes('ANY($2::public.admin_notifications_priority_enum[])'));
     assert.ok(queries[0]?.sql.includes("ESCAPE '\\'"));
     assert.ok(queries[1]?.sql.includes('ORDER BY n.created_at DESC, n.id DESC'));
+    assert.equal((res.meta as { unreadCount?: number })?.unreadCount, 1);
+  });
+
+  it('includes nullable branch_id library-wide alerts and emits unified admin_notifications audit/outbox envelopes', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        if (sql.includes('COUNT(*)')) return [{ total: '2' }];
+        if (sql.includes('INSERT INTO public.admin_notifications')) return [makeRow({ branch_id: null, branch_name: 'All Branches' })];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(manager) } as unknown as DataSource;
+    const service = new AdminCommunicationNotificationCenterService(ds, new AdminCommunicationNotificationCenterRepository());
+
+    await service.listNotifications(LIBRARY_ID, BRANCH_ID);
+    assert.ok(calls.some((c) => c.sql.includes('n.branch_id IS NULL')));
+
+    const created = await service.createNotification(LIBRARY_ID, { title: 'Network Alert', message: 'System update' }, ACTOR);
+    assert.equal(created.data.branchId, null);
+    const auditCall = calls.find((c) => c.sql.includes('INSERT INTO public.audit_logs'));
+    assert.ok(auditCall?.sql.includes("'admin_notifications'"));
+    assert.ok(auditCall?.sql.includes('detail'));
+    const outboxCall = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
+    const envelope = JSON.parse(String(outboxCall?.params[4] ?? '{}')) as Record<string, unknown>;
+    assert.equal(envelope.eventName, ADMIN_NOTIFICATION_CENTER_EVENTS.CREATED);
+    assert.equal(envelope.actorId, ACTOR_ID);
+    assert.equal(typeof envelope.occurredAt, 'string');
   });
 
   it('rejects unauthenticated actors and unsafe actionLink URLs', async () => {
@@ -107,17 +139,17 @@ describe('AdminCommunicationNotificationCenter unit suite', () => {
     );
   });
 
-  it('runs create, markRead, markAllRead, and dismiss inside transactions with FOR UPDATE, audit_logs, and outbox_events', async () => {
+  it('runs create, markRead, markAllRead, and dismiss inside transactions with FOR UPDATE, per-user reads, audit_logs, and outbox_events', async () => {
     const calls: Array<{ sql: string; params?: unknown[] }> = [];
     let txCount = 0;
     const manager = {
       query: async (sql: string, params?: unknown[]) => {
         calls.push({ sql, params });
         if (sql.includes('INSERT INTO public.admin_notifications')) return [makeRow()];
-        if (sql.includes('FOR UPDATE OF n')) return [makeRow()];
-        if (sql.includes('SET is_read = true') && sql.includes('id = $2::uuid')) return [makeRow({ is_read: true })];
-        if (sql.includes('SET is_read = true') && sql.includes('is_read = false')) return [{ id: NOTIF_ID }];
-        if (sql.includes('SET deleted_at = NOW()')) return [{ id: NOTIF_ID }];
+        if (sql.includes('FOR UPDATE OF n')) return [makeRow({ is_read: sql.includes('is_read') && calls.some((c) => c.sql.includes('WITH target AS')) })];
+        if (sql.includes('WITH target AS') && sql.includes('admin_notification_reads')) return [makeRow({ is_read: !sql.includes('false AS is_read') })];
+        if (sql.includes('LEFT JOIN public.admin_notification_reads nr') && sql.includes('ON CONFLICT (notification_id, user_id) DO UPDATE')) return [{ id: NOTIF_ID }];
+        if (sql.includes('dismissed_at = COALESCE') && sql.includes('admin_notification_reads')) return [{ id: NOTIF_ID }];
         if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
         return [];
       },
@@ -131,13 +163,18 @@ describe('AdminCommunicationNotificationCenter unit suite', () => {
     const read = await service.markRead(LIBRARY_ID, NOTIF_ID, BRANCH_ID, ACTOR);
     assert.equal(read.data.isRead, true);
 
+    const unread = await service.markUnread(LIBRARY_ID, NOTIF_ID, BRANCH_ID, ACTOR);
+    assert.equal(unread.data.isRead, false);
+
     const allRead = await service.markAllRead(LIBRARY_ID, BRANCH_ID, ACTOR);
     assert.equal(allRead.data.updatedCount, 1);
 
     const dismissed = await service.dismissNotification(LIBRARY_ID, NOTIF_ID, BRANCH_ID, ACTOR);
     assert.equal(dismissed.data.deleted, true);
-    assert.equal(txCount, 4);
+    assert.equal(txCount, 5);
     assert.ok(calls.some((c) => c.sql.includes('FOR UPDATE OF n')));
+    assert.ok(!calls.some((c) => c.sql.includes('UPDATE public.admin_notifications')));
+    assert.equal(calls.filter((c) => c.sql.includes('ON CONFLICT (notification_id, user_id) DO UPDATE')).length, 4);
     for (const ev of Object.values(ADMIN_NOTIFICATION_CENTER_EVENTS)) {
       assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs') && c.params?.[4] === ev));
       assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params?.[2] === ev));
@@ -149,10 +186,48 @@ describe('AdminCommunicationNotificationCenter unit suite', () => {
       AdminNotificationCenterNotFoundException,
     );
 
-    const failDs = { isInitialized: true, manager: { query: async () => { throw new Error('raw sql secret'); } } } as unknown as DataSource;
-    await assert.rejects(
-      () => new AdminCommunicationNotificationCenterService(failDs, new AdminCommunicationNotificationCenterRepository()).listNotifications(LIBRARY_ID),
-      (e: unknown) => e instanceof AdminNotificationCenterTransactionFailedException && !e.message.includes('raw sql'),
-    );
+    const logged: string[] = [];
+    const origWarn = Logger.prototype.warn;
+    Logger.prototype.warn = function (msg: unknown) {
+      logged.push(String(msg));
+    };
+    try {
+      const failDs = { isInitialized: true, manager: { query: async () => { throw new Error('raw sql secret'); } } } as unknown as DataSource;
+      await assert.rejects(
+        () => new AdminCommunicationNotificationCenterService(failDs, new AdminCommunicationNotificationCenterRepository()).listNotifications(LIBRARY_ID),
+        (e: unknown) => e instanceof AdminNotificationCenterTransactionFailedException && !e.message.includes('raw sql'),
+      );
+      assert.equal(logged.length, 1);
+      assert.equal(logged[0], 'NOTIFICATION_CENTER_DB_ERROR name=Error pgCode=none');
+      assert.ok(!logged[0]?.includes('raw sql secret'));
+    } finally {
+      Logger.prototype.warn = origWarn;
+    }
+  });
+
+  it('isolates listNotifications and unreadCount per user via admin_notification_reads LEFT JOIN (AD-U33-B01)', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        if (sql.includes('COUNT(*)')) return [{ total: '3' }];
+        return [makeRow({ is_read: true })];
+      },
+    } as unknown as EntityManager;
+    const service = new AdminCommunicationNotificationCenterService({ isInitialized: true, manager } as unknown as DataSource, new AdminCommunicationNotificationCenterRepository());
+
+    const res = await service.listNotifications(LIBRARY_ID, BRANCH_ID, undefined, undefined, 'true', 1, 10, undefined, undefined, ACTOR_ID);
+    assert.equal(res.data[0]?.isRead, true);
+    assert.equal((res.meta as { unreadCount?: number })?.unreadCount, 3);
+    for (const q of queries) {
+      assert.ok(q.sql.includes('LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.user_id ='));
+      assert.ok(q.sql.includes('nr.dismissed_at IS NULL'));
+      if (!q.sql.includes('GROUP BY n.category')) {
+        assert.ok(q.sql.includes('COALESCE(nr.is_read, n.is_read)'));
+      }
+      assert.ok(q.params.includes(ACTOR_ID));
+    }
+    assert.ok(queries[0]?.sql.includes('COALESCE(nr.is_read, n.is_read) = false'));
+    assert.ok(queries[2]?.sql.includes('COALESCE(nr.is_read, n.is_read) = false'));
   });
 });

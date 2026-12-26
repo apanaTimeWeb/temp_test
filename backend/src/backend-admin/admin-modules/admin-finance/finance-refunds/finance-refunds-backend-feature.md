@@ -4,7 +4,7 @@ owner_role: "admin"
 domain: "admin-finance"
 module_version: "1.3.0"
 api_contract_source: "finance-refunds-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "VERIFIED_MODULE_SCOPE"
 portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
@@ -38,9 +38,9 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 3. Controller & Endpoint Inventory
 | Controller | Method | Path | Handler | Guards / Roles |
 |---|---|---|---|---|
-| `admin-finance-refunds-command.controller` | POST | `/api/v1/admin/finance/refunds` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-finance-refunds-command.controller` | PATCH | `/api/v1/admin/finance/refunds/:id/status` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-finance-refunds-query.controller` | GET | `/api/v1/admin/finance/refunds` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-finance-refunds-command.controller` | POST | `/api/v1/admin/finance/refunds` | `createRefund` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:finance-refunds')`, `ADMIN, LIBRARY_OWNER`) |
+| `admin-finance-refunds-command.controller` | PATCH | `/api/v1/admin/finance/refunds/:id/status` | `updateStatus` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:finance-refunds')`, `ADMIN, LIBRARY_OWNER`) |
+| `admin-finance-refunds-query.controller` | GET | `/api/v1/admin/finance/refunds` | `listRefunds` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:finance-refunds')`, `ADMIN, LIBRARY_OWNER`) |
 
 ## 4. Frozen API Contract
 - Full request/response contract maintained in `finance-refunds-backend-contract.md`.
@@ -56,12 +56,12 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - **GET `/api/v1/admin/finance/refunds`**: Guards -> `admin-finance-refunds-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
+- Controller guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:finance-refunds')`); roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
 - Tenant scope: verified `libraryId` (and `branchId` via `resolveAuthorizedBranchId`); client headers never override verified identity authority.
 
 ## 8. Data and State Architecture
-- Owned entities: `admin-finance-refunds-refund.entity.ts` -> `public.admin_refunds`.
-- Migrations: `1796500000012-AdminFinanceRefunds-CreateTable.ts`.
+- Owned entities: `admin-finance-refunds-refund.entity.ts` -> `public.admin_refunds` (incl. `transaction_utr`, `beneficiary_account`, `receipt_number`, `notes`).
+- Migrations: `1796500000012-AdminFinanceRefunds-CreateTable.ts`, `1796600000122-AdminFinanceRefunds-AddDisbursementColumns.ts`.
 
 ## 9. Repository Layer & Query Methods
 - Repositories (3): `admin-finance-refunds-read.repository.ts`, `admin-finance-refunds-write.repository.ts`, `admin-finance-refunds.repository.ts`.
@@ -71,7 +71,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - No feature-local Redis cache keys defined inside `finance-refunds`; cache invalidation (where applicable) uses `CoreAuthorizationContextService`.
 
 ## 11. Event Emitter & Consumer Registry
-- Emitted Rule 50 events (registered in `src/core/event-registry.constants.ts`): `FINANCE.REFUND.CREATED`, `FINANCE.REFUND.STATUS_UPDATED`.
+- Emitted Rule 50 events (registered in `src/core/event-registry.constants.ts:238-239`): `FINANCE.REFUND.CREATED`, `FINANCE.REFUND.STATUS_UPDATED`.
 - Consumed events: none.
 
 ## 12. Background Jobs & Distributed Queue Tasks
@@ -82,10 +82,11 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 14. Error & Exception Registry
 - Typed module exceptions emit `errorCode`, `messageKey`, and applicable `validationErrors`.
-- EN/HI Roman Hinglish locales: `1` error keys, `1` message keys (zero Devanagari, parity verified).
+- EN/HI locales (HI in Devanagari): `6` error keys, `3` message keys.
+- Unexpected DB/ORM errors emit PII-free NestJS `Logger` line `REFUNDS_DB_ERROR name=<errName> pgCode=<code|none>`.
 
 ## 15. Security, PII & Audit Logging Requirements
-- PII fields stripped in `?format=rag` mappers (Rule 117) while preserving the `ApiSuccess` envelope.
+- PII fields stripped in `?format=rag` mappers (Rule 117) including `beneficiaryAccount`/`beneficiary_account`, `transactionUtr`/`transaction_utr`, `receiptNumber`/`receipt_number` while preserving the `ApiSuccess` envelope.
 - Mutations record `public.audit_logs` with verified JWT `actorId` (`401` if missing) inside the same database transaction.
 
 ## 16. Approved External & Infrastructure Dependencies
@@ -98,11 +99,11 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 18. ADR & Preserved Module Notes
 - **Routes**: `POST /api/v1/admin/finance/refunds`, `PATCH /api/v1/admin/finance/refunds/:id/status`, `GET /api/v1/admin/finance/refunds`
-- **Guards**: `JwtAuthGuard`, `RolesGuard` (`AdminRole.ADMIN`, `AdminRole.LIBRARY_OWNER`)
+- **Guards**: `JwtAuthGuard`, `RolesGuard`, `CoreFeatureEntitlementGuard` (`@RequireFeature('admin:finance-refunds')`, `AdminRole.ADMIN`, `AdminRole.LIBRARY_OWNER`)
 - **Owned Table**: `public.admin_refunds` (`admin_refunds_status_enum`: `PENDING`, `REQUESTED`, `APPROVED`, `PROCESSED`, `DISBURSED`, `REJECTED`)
 - **Related Tables (authorized write/join)**: `public.ledger_entries` (balanced double-entry on `PROCESSED|DISBURSED`), `public.audit_logs`, `public.outbox_events` (`FINANCE.REFUND.CREATED`, `FINANCE.REFUND.STATUS_UPDATED`), `public.admin_members`/`public.branches`/`public.libraries` (read joins/tz), `public.admin_payments`/`public.admin_security_deposits` (optional link ownership checks).
 - `⚠️` Live PG schema drift (`1796500000012` untouched per Rule 24): live `public.admin_refunds.status` is PG enum `admin_refunds_status_enum` (default `'REQUESTED'`).
-- **Applied Migration (untouched, Rule 24)**: `refunds-migrations/1796500000012-AdminFinanceRefunds-CreateTable.ts`
+- **Applied Migrations (untouched, Rule 24)**: `refunds-migrations/1796500000012-AdminFinanceRefunds-CreateTable.ts`, `refunds-migrations/1796600000122-AdminFinanceRefunds-AddDisbursementColumns.ts`
 - `finance-refunds.module.ts`
 - `refunds-constants/admin-finance-refunds.constants.ts`
 - `refunds-types/admin-finance-refunds.types.ts`
@@ -129,3 +130,4 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 |---|---|---|---|
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |
 | 1.3.0 | 2026-12-20 | AI Auditor | Unit 16 re-audit fixes: `ParseUUIDPipe` on `PATCH :id/status`, `ADMIN_FINANCE_REFUNDS_DEFAULT_CURRENCY` constant replacing raw `'INR'` literals in DTO/service, removed stray empty `@nestjs/common` import and bound `ADMIN_FINANCE_REFUNDS_EVENT_SCHEMA_VERSION` in `write.repository.ts`, added `studentName` to RAG `PII_KEYS` (and removed from `title` fallback), updated unit spec, logged live PG enum drift (`⚠️`). |
+| 1.4.0 | 2026-12-26 | Antigravity | Unit 16 deep audit fixes: redacted `beneficiaryAccount`/`beneficiary_account`, `transactionUtr`/`transaction_utr`, `receiptNumber`/`receipt_number` in RAG mapper; mapped 4 live disbursement columns from `1796600000122` on `AdminFinanceRefundsRefundEntity`; added PII-free NestJS `Logger` (`REFUNDS_DB_ERROR`) in service; synced contract/feature docs (`CoreFeatureEntitlementGuard`, `1796600000122`, `event-registry:238-239`, Devanagari HI `6/3`). |

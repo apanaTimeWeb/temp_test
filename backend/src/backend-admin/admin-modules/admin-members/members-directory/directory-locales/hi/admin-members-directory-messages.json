@@ -1,12 +1,17 @@
 {
   "ADMIN": {
-    "MEMBERS_LISTED": "Members list successfully mil gayi.",
-    "MEMBER_RETRIEVED": "Member profile successfully mil gaya.",
-    "MEMBER_LEDGER_RETRIEVED": "Member ledger successfully mil gaya.",
-    "MEMBER_CREATED": "Member successfully enroll ho gaya.",
-    "MEMBER_UPDATED": "Member successfully update ho gaya.",
-    "MEMBER_DELETED": "Member successfully remove ho gaya.",
-    "MEMBER_WAIVER_GRANTED": "Member fee waiver successfully grant ho gaya.",
-    "MEMBER_OPTIONS_LISTED": "Member form options successfully mil gaye."
+    "MEMBERS_LISTED": "सदस्य सूची सफलतापूर्वक प्राप्त हुई।",
+    "MEMBER_RETRIEVED": "सदस्य प्रोफ़ाइल सफलतापूर्वक प्राप्त हुई।",
+    "MEMBER_LEDGER_RETRIEVED": "सदस्य खाता बही सफलतापूर्वक प्राप्त हुई।",
+    "MEMBER_CREATED": "सदस्य सफलतापूर्वक पंजीकृत हुआ।",
+    "MEMBER_UPDATED": "सदस्य विवरण सफलतापूर्वक अपडेट हुआ।",
+    "MEMBER_DELETED": "सदस्य सफलतापूर्वक हटाया गया।",
+    "MEMBER_WAIVER_GRANTED": "सदस्य शुल्क छूट सफलतापूर्वक स्वीकृत हुई।",
+    "MEMBER_OPTIONS_LISTED": "सदस्य फ़ॉर्म विकल्प सफलतापूर्वक प्राप्त हुए।",
+    "MEMBER_METADATA_OPTIONS_LISTED": "सदस्य मेटाडेटा विकल्प सफलतापूर्वक प्राप्त हुए।",
+    "MEMBER_METADATA_OPTION_CREATED": "सदस्य मेटाडेटा विकल्प सफलतापूर्वक बनाया गया।",
+    "MEMBER_METADATA_OPTION_DELETED": "सदस्य मेटाडेटा विकल्प सफलतापूर्वक हटाया गया।",
+    "MEMBER_RENEWAL_REMINDERS_LISTED": "सदस्य नवीनीकरण अनुस्मारक सफलतापूर्वक प्राप्त हुए।",
+    "MEMBER_RENEWAL_REMINDER_RECORDED": "सदस्य नवीनीकरण अनुस्मारक सफलतापूर्वक दर्ज हुआ।"
   }
 }

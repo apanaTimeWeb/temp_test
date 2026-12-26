@@ -6,7 +6,7 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Armchair, Building2, Layers, Plus, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from '@/lib/toast';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
@@ -34,7 +34,13 @@ export default function AdminSeatsMatrixBulkGenerateModal({
     : defaultBranchName
       ? [{ id: defaultBranchName, name: defaultBranchName }]
       : [];
-  const [selectedBranch, setSelectedBranch] = useState(defaultBranchName || branchChoices[0]?.name || '');
+  const firstBranchName = availableBranches[0]?.name ?? defaultBranchName;
+  const [selectedBranch, setSelectedBranch] = useState(defaultBranchName || firstBranchName);
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedBranch(defaultBranchName || firstBranchName);
+    }
+  }, [isOpen, defaultBranchName, firstBranchName]);
   const [prefix, setPrefix] = useState('');
   const [startNum, setStartNum] = useState(1);
   const [endNum, setEndNum] = useState(50);
@@ -113,10 +119,11 @@ export default function AdminSeatsMatrixBulkGenerateModal({
           </div>
           <button
             type="button"
+            data-testid="admin_seat_matrix-bulk-close"
             onClick={onClose}
             aria-label="Close modal"
             title="Close modal"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -168,7 +175,7 @@ export default function AdminSeatsMatrixBulkGenerateModal({
                 id="bulk-seat-category"
                 value={hallCategory}
                 onChange={(e) => setHallCategory(e.target.value)}
-                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
+                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring"
               >
                 <option value="Standard Dedicated">Standard Dedicated Desk</option>
                 <option value="Premium Reserved Cabin">Premium Private Cabin</option>
@@ -181,12 +188,12 @@ export default function AdminSeatsMatrixBulkGenerateModal({
               <label htmlFor="bulk-seat-prefix" className="text-xs font-semibold text-text-secondary">Seat Prefix (Optional)</label>
               <input
                 id="bulk-seat-prefix"
-                maxLength={100}
+                maxLength={24}
                 type="text"
                 placeholder="e.g. S-, A-, CAB-"
                 value={prefix}
                 onChange={(e) => setPrefix(e.target.value)}
-                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono"
               />
               <span className="text-xs text-text-secondary">Leave blank for numeric seats (1, 2, 3...)</span>
             </div>
@@ -197,7 +204,7 @@ export default function AdminSeatsMatrixBulkGenerateModal({
                 id="bulk-seat-status"
                 value={defaultStatus}
                 onChange={(e) => setDefaultStatus(e.target.value === 'maintenance' ? 'maintenance' : 'free')}
-                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
+                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring"
               >
                 <option value="free">Available Free (Ready for Allotment)</option>
                 <option value="maintenance">Under Maintenance / Inspection</option>
@@ -206,12 +213,12 @@ export default function AdminSeatsMatrixBulkGenerateModal({
 
             <div className="space-y-1.5">
               <label htmlFor="bulk-seat-start" className="text-xs font-semibold text-text-secondary">From Seat Number</label>
-              <input id="bulk-seat-start" type="number" min={1} max={9999} value={startNum} onChange={(e) => setStartNum(Number(e.target.value))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono" />
+              <input id="bulk-seat-start" type="number" min={1} max={9999} value={startNum} onChange={(e) => setStartNum(Number(e.target.value))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono" />
             </div>
 
             <div className="space-y-1.5">
               <label htmlFor="bulk-seat-end" className="text-xs font-semibold text-text-secondary">To Seat Number</label>
-              <input id="bulk-seat-end" type="number" min={startNum} max={9999} value={endNum} onChange={(e) => setEndNum(Number(e.target.value))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono" />
+              <input id="bulk-seat-end" type="number" min={startNum} max={9999} value={endNum} onChange={(e) => setEndNum(Number(e.target.value))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono" />
             </div>
           </div>
 
@@ -230,12 +237,12 @@ export default function AdminSeatsMatrixBulkGenerateModal({
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {previewList.map((id) => (
                   <span key={id} className="rounded-md border border-border bg-card px-2 py-0.5 text-xs font-mono font-bold text-text-primary">
-                    S-{id}
+                    {id}
                   </span>
                 ))}
                 {totalSeatsToGenerate > 6 && (
                   <span className="text-xs text-text-secondary self-center">
-                    ... up to S-{prefix ? `${prefix}${endNum}` : endNum}
+                    ... up to {prefix ? `${prefix}${endNum}` : endNum}
                   </span>
                 )}
               </div>
@@ -246,14 +253,15 @@ export default function AdminSeatsMatrixBulkGenerateModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+              className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
+              data-testid="admin_seat_matrix-bulk-submit"
               disabled={totalSeatsToGenerate <= 0}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Plus size={15} aria-hidden="true" />
               <span>Generate {totalSeatsToGenerate} Seats</span>

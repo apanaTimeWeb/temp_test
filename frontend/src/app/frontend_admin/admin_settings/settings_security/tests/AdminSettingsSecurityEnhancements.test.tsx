@@ -71,6 +71,26 @@ describe('Admin Settings Security Enhancements', () => {
     ).toBe('Safe fallback');
     expect(
       resolveAdminSettingsSecurityErrorMessage(
+        new ApiResponseError('SECURITY_DB_ERROR'),
+        messages,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSettingsSecurityErrorMessage(
+        new ApiResponseError('relation "admin_security_policies" does not exist'),
+        messages,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSettingsSecurityErrorMessage(
+        new ApiResponseError('Validation failed', {
+          validationErrors: [{ field: 'ipAllowlist', message: 'ADMIN.SECURITY.INVALID_IP' }],
+        }),
+        messages,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSettingsSecurityErrorMessage(
         new ApiResponseError('IP allowlist contains invalid entry'),
         messages,
       ),

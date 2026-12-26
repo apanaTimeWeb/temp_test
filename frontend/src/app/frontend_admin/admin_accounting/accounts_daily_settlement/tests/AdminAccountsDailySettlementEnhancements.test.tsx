@@ -7,11 +7,17 @@ import en from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/
 import hi from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/locales/admin_accounts_daily_settlement_hi.json';
 import { escapeSettlementExcelCell } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/adminAccountsDailySettlementCsvExcel';
 import { resolveAdminAccountsDailySettlementErrorMessage } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/resolveAdminAccountsDailySettlementErrorMessage';
-import { fetchDailySettlementKpis } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/api/admin_accounts_daily_settlement.api';
+import {
+  fetchDailySettlementKpis,
+  fetchDailySettlements,
+} from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/api/admin_accounts_daily_settlement.api';
 import {
   formatSettlementDate,
   isSafeSettlementHttpUrl,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
+import { render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { AdminAccountsDailySettlementMobileCard } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementMobileCard';
 import { ApiResponseError } from '@/lib/apiSchema';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -71,6 +77,24 @@ describe('accounts_daily_settlement enhancements & security regressions', () => 
         msgs,
       ),
     ).toBe('Settlement already verified.');
+    expect(
+      resolveAdminAccountsDailySettlementErrorMessage(
+        new ApiResponseError('upstream timeout', { statusCode: 504 }),
+        msgs,
+      ),
+    ).toBe('TIME_ERR');
+    expect(
+      resolveAdminAccountsDailySettlementErrorMessage(
+        new ApiResponseError('ADMIN_SETTLEMENT_CONFLICT', { statusCode: 409 }),
+        msgs,
+      ),
+    ).toBe('GEN_ERR');
+    expect(
+      resolveAdminAccountsDailySettlementErrorMessage(
+        new ApiResponseError('TypeORM queryfailed constraint violation', { statusCode: 400 }),
+        msgs,
+      ),
+    ).toBe('GEN_ERR');
     expect(resolveAdminAccountsDailySettlementErrorMessage(new Error('Failed to fetch'), msgs)).toBe('NET_ERR');
   });
 
@@ -120,5 +144,203 @@ describe('accounts_daily_settlement enhancements & security regressions', () => 
     expect(isSafeSettlementHttpUrl('javascript:alert(1)')).toBe(false);
     expect(isSafeSettlementHttpUrl('data:text/html,<svg>')).toBe(false);
     expect(formatSettlementDate('2026-11-01', 'en-IN')).toContain('01');
+  });
+
+  it('throws explicit ApiResponseError instead of silent BIGINT truncation or Zod crash', async () => {
+    apiFetchSpy.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-overflow-1',
+      data: [
+        {
+          id: 's-big',
+          date: '2026-11-01',
+          branchId: 'b-1',
+          branchName: 'Main',
+          shiftName: 'Morning',
+          managerId: 'm-1',
+          managerName: 'Asha',
+          openingCashMinor: '0',
+          cashCollectedMinor: '9007199254740993',
+          upiCollectedMinor: '0',
+          expensesPaidMinor: '0',
+          expectedClosingCashMinor: '9007199254740993',
+          actualHandoverCashMinor: '0',
+          differenceMinor: '0',
+          status: 'PENDING_APPROVAL',
+          createdAt: '2026-11-01T10:00:00Z',
+        },
+      ],
+    });
+    await expect(fetchDailySettlements()).rejects.toMatchObject({
+      name: 'ApiResponseError',
+      errorCode: 'SETTLEMENT_INTEGER_OVERFLOW',
+    });
+  });
+
+  it('renders mobile card audit fields (discrepancy reason, approvedBy) with dynamic locale formatting', () => {
+    const flaggedRecord = {
+      id: 's-flag',
+      date: '2026-11-01',
+      branchId: 'b-1',
+      branchName: 'North Campus',
+      shiftName: 'Evening Shift',
+      managerId: 'm-1',
+      managerName: 'Priya Singh',
+      openingCash: 100000,
+      cashCollected: 500000,
+      upiCollected: 200000,
+      expensesPaid: 50000,
+      expectedClosingCash: 550000,
+      actualHandoverCash: 500000,
+      difference: -50000,
+      status: 'DISCREPANCY_FLAGGED' as const,
+      discrepancyReason: 'CASH_SHORTAGE',
+      resolutionAction: 'DEDUCT_SALARY' as const,
+      adminNotes: 'Verified against CCTV',
+      createdAt: '2026-11-01T18:00:00Z',
+    };
+
+    const { rerender } = render(
+      <NextIntlClientProvider locale="en-IN" messages={en}>
+        <AdminAccountsDailySettlementMobileCard record={flaggedRecord} onApprove={vi.fn()} onFlag={vi.fn()} />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('North Campus')).toBeInTheDocument();
+    expect(screen.getByText(/Evening Shift/)).toBeInTheDocument();
+    expect(screen.getByText(/Physical Cash Shortage/)).toBeInTheDocument();
+    expect(screen.getByText('Deduct: Salary')).toBeInTheDocument();
+    expect(screen.getByText('Verified against CCTV')).toBeInTheDocument();
+    expect(screen.getByText('₹5,500.00')).toBeInTheDocument();
+
+    rerender(
+      <NextIntlClientProvider locale="hi-IN" messages={hi}>
+        <AdminAccountsDailySettlementMobileCard
+          record={{ ...flaggedRecord, status: 'APPROVED', discrepancyReason: null, resolutionAction: null, approvedBy: 'Admin Satyam' }}
+          onApprove={vi.fn()}
+          onFlag={vi.fn()}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('Admin Satyam')).toBeInTheDocument();
+    expect(screen.getByText(/नवंबर|नव॰|01/)).toBeInTheDocument();
+  });
+
+  it('AD-U24-B09 & B14: preserves currency, Intl minor-unit exponent, KPI filters, businessDate, byCurrency, and surplus', async () => {
+    const {
+      adminAccountsDailySettlementFormatCurrency,
+      formatMinorUnitsPlain,
+      parseMajorUnitsToMinor,
+    } = await import(
+      '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters'
+    );
+    expect(adminAccountsDailySettlementFormatCurrency(5000, 'en-US', 'JPY')).toContain('5,000');
+    expect(adminAccountsDailySettlementFormatCurrency(5000, 'en-US', 'JPY')).not.toContain('.00');
+    expect(formatMinorUnitsPlain(12500, 'KWD')).toBe('12.500');
+    expect(formatMinorUnitsPlain(5000, 'JPY')).toBe('5000');
+    expect(parseMajorUnitsToMinor('12.345', 'KWD')).toBe(12345);
+    expect(parseMajorUnitsToMinor('5000', 'JPY')).toBe(5000);
+    expect(parseMajorUnitsToMinor('50.5', 'JPY')).toBeNull();
+
+    apiFetchSpy.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-kpi-b14',
+      data: {
+        currency: 'USD',
+        businessDate: '2026-12-20',
+        timezone: 'America/New_York',
+        dateScope: { mode: 'range', startDate: '2026-12-01', endDate: '2026-12-20' },
+        expectedCashMinor: '10000',
+        clearedCashMinor: '7000',
+        pendingHandoverMinor: '3000',
+        discrepancyShortageMinor: '500',
+        discrepancySurplusMinor: '250',
+        totalPendingCount: 1,
+        totalFlaggedCount: 2,
+        byCurrency: [
+          {
+            currency: 'USD',
+            totalSettlements: 2,
+            pendingApprovalCount: 1,
+            approvedCount: 1,
+            discrepancyCount: 0,
+            expectedCashMinor: '10000',
+            clearedCashMinor: '7000',
+            pendingHandoverMinor: '3000',
+            discrepancyShortageMinor: '0',
+            discrepancySurplusMinor: '0',
+          },
+          {
+            currency: 'JPY',
+            totalSettlements: 1,
+            pendingApprovalCount: 0,
+            approvedCount: 0,
+            discrepancyCount: 1,
+            expectedCashMinor: '5000',
+            clearedCashMinor: '0',
+            pendingHandoverMinor: '0',
+            discrepancyShortageMinor: '500',
+            discrepancySurplusMinor: '250',
+          },
+        ],
+      },
+    });
+    const kpi = await fetchDailySettlementKpis({
+      branchId: 'br-9',
+      startDate: '2026-12-01',
+      endDate: '2026-12-20',
+      search: 'alice',
+    });
+    expect(apiFetchSpy).toHaveBeenLastCalledWith(
+      '/api/v1/admin/accounts/daily-settlements/kpis?branchId=br-9&startDate=2026-12-01&endDate=2026-12-20&search=alice',
+    );
+    expect(kpi.currency).toBe('USD');
+    expect(kpi.businessDate).toBe('2026-12-20');
+    expect(kpi.discrepancySurplusAmount).toBe(250);
+    expect(kpi.byCurrency).toHaveLength(2);
+    expect(kpi.byCurrency?.[1]?.currency).toBe('JPY');
+
+    const { AdminAccountsDailySettlementKpis } = await import(
+      '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementKpis'
+    );
+    render(
+      <NextIntlClientProvider locale="en-US" messages={en}>
+        <AdminAccountsDailySettlementKpis records={[]} kpis={kpi} />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByTestId('admin_accounts_daily_settlement-by-currency')).toHaveTextContent('JPY');
+    expect(screen.getAllByText(/\$100\.00/).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('renders DATE_SCOPE_ALL subtitle for all-dates KPI mode and keeps EN/HI parity for new keys', async () => {
+    expect(en.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.KPI_LOAD_ERROR).toBeTruthy();
+    expect(hi.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.KPI_LOAD_ERROR).toBeTruthy();
+    expect(en.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.KPIS.DATE_SCOPE_ALL).toBeTruthy();
+    expect(hi.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.KPIS.DATE_SCOPE_ALL).toBeTruthy();
+    expect(en.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_APPROVE.SLIP_LABEL).toBeTruthy();
+    expect(hi.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_APPROVE.SLIP_LABEL).toBeTruthy();
+
+    const { AdminAccountsDailySettlementKpis } = await import(
+      '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementKpis'
+    );
+    render(
+      <NextIntlClientProvider locale="en-IN" messages={en}>
+        <AdminAccountsDailySettlementKpis
+          records={[]}
+          kpis={{
+            expectedCashToday: 0,
+            clearedCashToday: 0,
+            pendingHandoverAmount: 0,
+            discrepancyShortageAmount: 0,
+            totalPendingCount: 0,
+            totalFlaggedCount: 0,
+            currency: 'INR',
+            dateScope: { mode: 'all', startDate: null, endDate: null },
+          }}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('Across all recorded shifts')).toBeInTheDocument();
   });
 });

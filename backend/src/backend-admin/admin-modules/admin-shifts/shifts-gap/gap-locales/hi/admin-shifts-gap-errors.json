@@ -1,9 +1,9 @@
 {
   "errors": {
     "admin_shifts_gap": {
-      "validationFailed": "Shift gap query parameters sahi nahi hain.",
-      "databaseUnavailable": "Database abhi uplabdh nahi hai.",
-      "queryFailed": "Shift gap analytics query poori nahi ho saki."
+      "validationFailed": "शिफ्ट अंतराल क्वेरी पैरामीटर अमान्य हैं।",
+      "databaseUnavailable": "डेटाबेस अस्थायी रूप से अनुपलब्ध है।",
+      "queryFailed": "शिफ्ट अंतराल विश्लेषण क्वेरी विफल हुई।"
     }
   }
 }

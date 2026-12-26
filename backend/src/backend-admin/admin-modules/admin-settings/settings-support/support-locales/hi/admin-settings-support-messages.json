@@ -1,8 +1,10 @@
 {
   "ADMIN": {
-    "SETTINGS_SUPPORT_LISTED": "Support tickets successfully mil gaye.",
-    "SETTINGS_SUPPORT_RETRIEVED": "Support ticket successfully mil gaya.",
-    "SETTINGS_SUPPORT_CREATED": "Support ticket successfully ban gaya.",
-    "SETTINGS_SUPPORT_ANNOUNCEMENTS_LISTED": "Platform announcements successfully mil gayi."
+    "SETTINGS_SUPPORT_LISTED": "सपोर्ट टिकट सफलतापूर्वक प्राप्त हुए।",
+    "SETTINGS_SUPPORT_RETRIEVED": "सपोर्ट टिकट सफलतापूर्वक प्राप्त हुआ।",
+    "SETTINGS_SUPPORT_CREATED": "सपोर्ट टिकट सफलतापूर्वक बनाया गया।",
+    "SETTINGS_SUPPORT_REPLIED": "सपोर्ट टिकट पर उत्तर सफलतापूर्वक जोड़ा गया।",
+    "SETTINGS_SUPPORT_ATTACHMENT_UPLOADED": "सपोर्ट टिकट अटैचमेंट सफलतापूर्वक अपलोड किया गया।",
+    "SETTINGS_SUPPORT_ANNOUNCEMENTS_LISTED": "प्लेटफ़ॉर्म घोषणाएँ सफलतापूर्वक प्राप्त हुईं।"
   }
 }

@@ -26,9 +26,12 @@ export function matchesAdminEnquiriesEnquirySearch(enquiry: Enquiry, rawSearch: 
 
   const nameMatches = enquiry.name.toLocaleLowerCase().includes(query);
   if (nameMatches) return true;
+  if (enquiry.source && enquiry.source.toLocaleLowerCase().includes(query)) return true;
 
+  // Avoid treating alphanumeric queries like "R1" as phone-digit substring "1".
+  if (/[a-z]/i.test(query)) return false;
   const normalizedPhoneQuery = rawSearch.replace(/\D/g, '');
-  if (!normalizedPhoneQuery) return false;
+  if (normalizedPhoneQuery.length < 3) return false;
 
   const normalizedPhone = enquiry.phone.replace(/\D/g, '');
   return normalizedPhone.includes(normalizedPhoneQuery);

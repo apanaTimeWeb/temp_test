@@ -33,7 +33,7 @@
       "GST_NUMBER_SAMPLE_IDENTIFIER": "GST नंबर / नमूना पहचानकर्ता",
       "LIBRARIES": "लाइब्रेरी",
       "LIBRARY_NAME": "लाइब्रेरी का नाम",
-      "LIFETIME_REVENUE_SAMPLE": "कुल जीवनकाल राजस्व (नमूना)",
+      "LIFETIME_REVENUE_SAMPLE": "मासिक MRR",
       "LOADING_SAMPLE_LIBRARY_RECORDS": "पंजीकृत लाइब्रेरी लोड हो रही हैं…",
       "LOCATION": "स्थान",
       "MAINTENANCE": "रखरखाव",

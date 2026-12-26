@@ -19,8 +19,8 @@ const DEPOSIT_SELECT_COLS = `
   m.name AS student_name, m.member_code AS smart_id, m.phone AS student_phone,
   sd.deposit_amount_minor::text AS deposit_amount_minor,
   sd.deduction_amount_minor::text AS deduction_amount_minor,
-  sd.currency, sd.deduction_reason, sd.collected_by, sd.collected_date,
-  sd.refunded_date, sd.seat_code, sd.status::text AS status, sd.created_at`;
+  sd.currency, sd.deduction_reason, sd.collected_by, sd.collected_date::text AS collected_date,
+  sd.refunded_date::text AS refunded_date, sd.seat_code, sd.status::text AS status, sd.created_at`;
 
 const DEPOSIT_FROM_JOINS = `
   FROM public.admin_security_deposits sd
@@ -96,6 +96,23 @@ export async function checkMemberInBranch(
   return Boolean(rows[0]);
 }
 
+export async function findActiveHeldDeposit(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+  memberId: string,
+): Promise<{ id: string } | null> {
+  const rows = (await manager.query(
+    `SELECT id::text AS id
+       FROM public.admin_security_deposits
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+        AND status = 'HELD'::public.admin_security_deposits_status_enum AND deleted_at IS NULL
+      LIMIT 1 FOR UPDATE`,
+    [libraryId, branchId, memberId],
+  )) as Array<{ id: string }>;
+  return rows[0] ?? null;
+}
+
 export async function lockDepositForUpdate(
   manager: EntityManager,
   libraryId: string,
@@ -106,7 +123,7 @@ export async function lockDepositForUpdate(
     `SELECT sd.id::text AS id, sd.library_id::text AS library_id, sd.branch_id::text AS branch_id,
             sd.member_id::text AS member_id, sd.deposit_amount_minor::text AS deposit_amount_minor,
             sd.deduction_amount_minor::text AS deduction_amount_minor, sd.currency,
-            sd.deduction_reason, sd.collected_by, sd.collected_date, sd.refunded_date,
+            sd.deduction_reason, sd.collected_by, sd.collected_date::text AS collected_date, sd.refunded_date::text AS refunded_date,
             sd.seat_code, sd.status::text AS status, sd.created_at
        FROM public.admin_security_deposits sd
       WHERE sd.library_id = $1::uuid
@@ -117,4 +134,18 @@ export async function lockDepositForUpdate(
     [libraryId, depositId, branchId ?? null],
   )) as DepositSqlRow[];
   return rows[0] ?? null;
+}
+
+export async function findActorDisplayNameById(
+  manager: EntityManager,
+  actorId: string,
+): Promise<string> {
+  const rows = (await manager.query(
+    `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), ''), 'Administrator') AS display_name
+       FROM public.users
+      WHERE id = $1::uuid AND deleted_at IS NULL
+      LIMIT 1`,
+    [actorId],
+  )) as Array<{ display_name?: string }>;
+  return String(rows[0]?.display_name ?? '').trim() || 'Administrator';
 }

@@ -5,8 +5,10 @@ import { randomBytes, randomUUID } from 'node:crypto';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
+import { AdminMembersDirectoryValidationException } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-exceptions/admin-members-directory.exceptions.js';
 import { formatMemberDateOnly } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-mappers/admin-members-directory.mapper.js';
 import { queryMemberById } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-read.repository.js';
+import { syncSubscriptionOnWaiverGrant } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-subscription-sync.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -24,16 +26,18 @@ export async function queryMemberLedger(
   const member = await queryMemberById(manager, libraryId, memberId, branchId);
   if (!member) return null;
 
-  const [payments, incidents, auditRows, waivers] = await Promise.all([
+  const [payments, incidents, auditRows, waivers, attendanceRows] = await Promise.all([
     manager.query(
-      `SELECT id::text AS id, receipt_number, payment_date,
-              amount_minor::text AS amount_minor, late_fee_minor::text AS late_fee_minor,
-              currency, mode::text AS mode, txn_id, status::text AS status, remark
-         FROM public.admin_payments
-        WHERE library_id = $1::uuid AND member_id = $2::uuid AND deleted_at IS NULL
-        ORDER BY payment_date DESC, created_at DESC, id DESC LIMIT 50`,
+      `SELECT p.id::text AS id, p.receipt_number, p.payment_date::text AS payment_date,
+              p.amount_minor::text AS amount_minor, p.late_fee_minor::text AS late_fee_minor,
+              p.currency, p.mode::text AS mode, p.txn_id, p.status::text AS status, p.remark,
+              p.plan_name AS plan_name, p.shift_name AS shift_name,
+              p.period_start::text AS period_start, p.period_end::text AS period_end
+         FROM public.admin_payments p
+        WHERE p.library_id = $1::uuid AND p.member_id = $2::uuid AND p.deleted_at IS NULL
+        ORDER BY p.payment_date DESC, p.created_at DESC, p.id DESC LIMIT 50`,
       [libraryId, memberId],
-    ) as Promise<Array<{ id: string; receipt_number: string; payment_date: Date | string; amount_minor: string; late_fee_minor: string; currency: string; mode: string; txn_id: string | null; status: string; remark: string | null }>>,
+    ) as Promise<Array<{ id: string; receipt_number: string; payment_date: Date | string; amount_minor: string; late_fee_minor: string; currency: string; mode: string; txn_id: string | null; status: string; remark: string | null; plan_name?: string | null; shift_name?: string | null; period_start?: Date | string | null; period_end?: Date | string | null }>>,
     manager.query(
       `SELECT id::text AS id, COALESCE(created_at, now())::text AS occurred_at,
               COALESCE(reason, 'Blacklist / Discipline Flag') AS reason, status::text AS status
@@ -50,13 +54,25 @@ export async function queryMemberLedger(
       [libraryId, memberId],
     ) as Promise<Array<{ id: string; operation: string; outcome: string; detail: string | null; occurred_at: string }>>,
     manager.query(
-      `SELECT id::text AS id, receipt_number, granted_at::date AS granted_date,
+      `SELECT id::text AS id, receipt_number, granted_at::date::text AS granted_date,
               category, amount_minor::text AS amount_minor, currency, reason, status
          FROM public.admin_member_waivers
         WHERE library_id = $1::uuid AND member_id = $2::uuid AND deleted_at IS NULL
         ORDER BY granted_at DESC, id DESC LIMIT 50`,
       [libraryId, memberId],
     ) as Promise<Array<{ id: string; receipt_number: string; granted_date: Date | string; category: string; amount_minor: string; currency: string; reason: string; status: string }>>,
+    manager.query(
+      `SELECT a.id::text AS id, a.attendance_date::text AS attendance_date, a.status::text AS status,
+              a.in_time, a.out_time, a.check_in_method::text AS check_in_method,
+              a.is_overstay, a.overstay_minutes, a.excused, a.leave_reason,
+              sh.name AS shift_name, st.seat_code AS seat_number
+         FROM public.manager_member_attendances a
+         LEFT JOIN public.admin_shifts sh ON sh.id = a.shift_id AND sh.library_id = a.library_id AND sh.deleted_at IS NULL
+         LEFT JOIN public.admin_seats st ON st.id = a.seat_id AND st.library_id = a.library_id AND st.deleted_at IS NULL
+        WHERE a.library_id = $1::uuid AND a.member_id = $2::uuid AND ($3::uuid IS NULL OR a.branch_id = $3::uuid) AND a.deleted_at IS NULL
+        ORDER BY a.attendance_date DESC, a.created_at DESC, a.id DESC LIMIT 60`,
+      [libraryId, memberId, branchId ?? null],
+    ) as Promise<Array<{ id: string; attendance_date: Date | string; status: string; in_time: string | null; out_time: string | null; check_in_method: string; is_overstay: boolean; overstay_minutes: number; excused: boolean; leave_reason: string | null; shift_name: string | null; seat_number: string | null }>>,
   ]);
 
   return {
@@ -68,11 +84,22 @@ export async function queryMemberLedger(
       id: p.id, receiptNumber: p.receipt_number, date: formatMemberDateOnly(p.payment_date),
       amountMinor: p.amount_minor, lateFeeMinor: p.late_fee_minor, currency: p.currency,
       mode: p.mode, ref: p.txn_id, status: p.status, remark: p.remark,
+      planName: p.plan_name ?? null,
+      shiftName: p.shift_name ?? null,
+      periodStart: p.period_start ? formatMemberDateOnly(p.period_start) : null,
+      periodEnd: p.period_end ? formatMemberDateOnly(p.period_end) : null,
     })),
     waivers: waivers.map((w) => ({
       id: w.id, receiptNumber: w.receipt_number, date: formatMemberDateOnly(w.granted_date),
       category: w.category, amountMinor: w.amount_minor, currency: w.currency,
       reason: w.reason, status: w.status,
+    })),
+    attendances: (Array.isArray(attendanceRows) ? attendanceRows : []).map((a) => ({
+      id: a.id, attendanceDate: formatMemberDateOnly(a.attendance_date), status: a.status,
+      inTime: a.in_time ?? null, outTime: a.out_time ?? null, checkInMethod: a.check_in_method ?? 'MANUAL',
+      isOverstay: Boolean(a.is_overstay), overstayMinutes: Number(a.overstay_minutes ?? 0),
+      excused: Boolean(a.excused), leaveReason: a.leave_reason ?? null,
+      shiftName: a.shift_name ?? null, seatNumber: a.seat_number ?? null,
     })),
     incidents: incidents.map((inc) => ({
       id: inc.id, occurredAt: inc.occurred_at, item: 'Membership Conduct / Compliance',
@@ -89,8 +116,19 @@ export async function queryMemberLedger(
 export async function insertMemberWaiverAndLedger(
   manager: EntityManager,
   input: MemberWaiverInput,
-  member: { id: string; branchId: string; currency: string },
+  member: { id: string; branchId: string; currency: string; dueFeeMinor?: string | number | bigint },
 ): Promise<AdminMemberWaiverDomain | null> {
+  const lockedRows = (await manager.query(
+    `SELECT due_fee_minor::text AS due_fee_minor
+       FROM public.admin_members
+      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+      FOR UPDATE`,
+    [input.libraryId, member.id],
+  )) as Array<{ due_fee_minor: string }>;
+  const currentDue = BigInt(lockedRows[0]?.due_fee_minor ?? member.dueFeeMinor ?? '0');
+  const requestedWaiver = BigInt(input.amountMinor);
+  if (requestedWaiver <= 0n) return null;
+  if (requestedWaiver > currentDue) throw new AdminMembersDirectoryValidationException('Waiver amount cannot exceed current member due balance');
   const waiverId = randomUUID();
   const receiptNumber = `WAV-${new Date().getUTCFullYear()}-${randomBytes(4).toString('hex').toUpperCase()}`;
   const rows = extractReturningRows(
@@ -98,7 +136,7 @@ export async function insertMemberWaiverAndLedger(
       `INSERT INTO public.admin_member_waivers
          (id, library_id, branch_id, member_id, receipt_number, category, amount_minor, currency, reason, status)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7::bigint, $8, $9, 'APPROVED')
-       RETURNING id::text AS id, receipt_number, granted_at::date AS granted_date,
+       RETURNING id::text AS id, receipt_number, granted_at::date::text AS granted_date,
                  category, amount_minor::text AS amount_minor, currency, reason, status`,
       [waiverId, input.libraryId, member.branchId, member.id, receiptNumber, input.category, String(input.amountMinor), member.currency, input.reason],
     ),
@@ -115,6 +153,7 @@ export async function insertMemberWaiverAndLedger(
       WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
     [input.libraryId, member.id, String(input.amountMinor)],
   );
+  await syncSubscriptionOnWaiverGrant(manager, input.libraryId, member.branchId, member.id, String(input.amountMinor));
 
   await manager.query(
     `INSERT INTO public.ledger_entries (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)

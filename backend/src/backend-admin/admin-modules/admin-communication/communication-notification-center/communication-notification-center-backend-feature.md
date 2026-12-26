@@ -12,7 +12,7 @@ portability_score: "MODULE_SCOPED_PASS (host/env follow-ups tracked in AI_REPAIR
 # Admin communication-notification-center Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope:** 5 HTTP routes under `/api/v1/admin/communication/notifications`; `AdminCommunicationNotificationCenterService`; concern-split repositories (`read`, `write`, facade); owned table `public.admin_notifications`.
+- **In-Scope:** 6 HTTP routes under `/api/v1/admin/communication/notifications`; `AdminCommunicationNotificationCenterService`; concern-split repositories (`read`, `write`, facade); owned tables `public.admin_notifications` and `public.admin_notification_reads` (per-user read/dismiss isolation).
 - **Non-Scope / Delegated:** Auth (`JwtAuthGuard`), RBAC (`RolesGuard`), tenant extraction (`AdminTenantScope`), idempotency interceptor, global exception filter, BullMQ outbox relay, and `admin-navigation-shell.controller.ts` live in `admin-core/` or `src/core/`.
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -20,7 +20,7 @@ portability_score: "MODULE_SCOPED_PASS (host/env follow-ups tracked in AI_REPAIR
 |---|---|---|
 | `communication-notification-center.module.ts` | module | NestJS module registration |
 | `notification-center-constants/...constants.ts` | constants | Priority enum, Rule 50 events, messages, error codes |
-| `notification-center-controllers/...command.controller.ts` | controller | 4 mutation routes (`POST`, `PATCH mark-all-read`, `PATCH :id/read`, `DELETE :id`) |
+| `notification-center-controllers/...command.controller.ts` | controller | 5 mutation routes (`POST`, `PATCH mark-all-read`, `PATCH :id/read`, `PATCH :id/unread`, `DELETE :id`) |
 | `notification-center-controllers/...query.controller.ts` | controller | 1 query route (`GET`) with `?format=rag` |
 | `notification-center-domain/...domain.ts` | domain | Pure domain types |
 | `notification-center-dto/...dto.ts` | dto | Create, ListQuery, MarkAllReadQuery DTOs |
@@ -43,6 +43,7 @@ portability_score: "MODULE_SCOPED_PASS (host/env follow-ups tracked in AI_REPAIR
 | `CommandController.createNotification` | `POST` | `/api/v1/admin/communication/notifications` | `JwtAuthGuard`, `RolesGuard` | `ADMIN`, `LIBRARY_OWNER` | Required |
 | `CommandController.markAllRead` | `PATCH` | `/api/v1/admin/communication/notifications/mark-all-read` | `JwtAuthGuard`, `RolesGuard` | `ADMIN`, `LIBRARY_OWNER` | Required |
 | `CommandController.markRead` | `PATCH` | `/api/v1/admin/communication/notifications/:id/read` | `JwtAuthGuard`, `RolesGuard` | `ADMIN`, `LIBRARY_OWNER` | Required |
+| `CommandController.markUnread` | `PATCH` | `/api/v1/admin/communication/notifications/:id/unread` | `JwtAuthGuard`, `RolesGuard` | `ADMIN`, `LIBRARY_OWNER` | Required |
 | `CommandController.dismissNotification` | `DELETE` | `/api/v1/admin/communication/notifications/:id` | `JwtAuthGuard`, `RolesGuard` | `ADMIN`, `LIBRARY_OWNER` | Naturally idempotent |
 
 ## 4. Frozen API Contract
@@ -64,7 +65,7 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_communication/
 - All `RETURNING` subqueries qualify `public.admin_notifications.branch_id` and `public.admin_notifications.library_id`.
 
 ## 8. Database Schema & Migrations (Live PG Parity)
-- Owner table: `public.admin_notifications` (`TENANT_DB`). Live PG `library_os_master` columns (14) and `admin_notifications_priority_enum` (`LOW`, `MEDIUM`, `HIGH`, `URGENT`) match entity 100%; 3 indexes present (`PK_1fecd1cab747b7ab6e850091901`, `IDX_adm_notif_gym_read`, `idx_adm_notif_branch`) — no duplicate index found on live PG. Applied migration `1796500000006` untouched (Rule 24).
+- Owner tables: `public.admin_notifications` (`TENANT_DB`, 16 live cols incl. nullable `branch_id`, `source_notice_id`, `target_roles`) and `public.admin_notification_reads` (`9` live cols, `UQ_adm_notif_reads_notif_user`, `FK_adm_notif_reads_notif_id` `ON DELETE CASCADE`). `admin_notifications_priority_enum` (`LOW`, `MEDIUM`, `HIGH`, `URGENT`). Applied migrations `1796500000006` and `1796600000138` untouched (Rule 24).
 - `highOnly` filter uses bound enum array `ANY($N::public.admin_notifications_priority_enum[])` (`[AdminNotificationPriority.HIGH, AdminNotificationPriority.URGENT]`), and `createNotification` defaults to `AdminNotificationPriority.MEDIUM` (Rule 95).
 - Shared tables written in-transaction: `public.audit_logs`, `public.outbox_events`. Read-only join: `public.branches`.
 
@@ -83,7 +84,7 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_communication/
 - Timestamps stored as `timestamptz` and serialized as ISO-8601 UTC strings. No `DATE`-only columns.
 
 ## 13. Events & Outbox Contracts
-- `COMMUNICATION.NOTIFICATION.{CREATED,READ,ALL_READ,DISMISSED}` (schema v1, `status: 'PENDING'`).
+- `COMMUNICATION.NOTIFICATION.{CREATED,READ,UNREAD,ALL_READ,DISMISSED}` (schema v1, `status: 'PENDING'`). Note: `UNREAD` registration in `src/core/event-registry.constants.ts` is tracked as a core follow-up.
 
 ## 14. Caching, Jobs & Queues
 - None owned locally. BullMQ/Redis outbox relay is a host concern.

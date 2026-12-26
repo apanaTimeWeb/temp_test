@@ -10,21 +10,12 @@ export interface AdminFinanceSecurityDepositsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email',
-  'phone',
-  'mobile',
-  'studentName',
-  'studentPhone',
-  'studentEmail',
-  'smartId',
-  'collectedBy',
-  'password',
-  'passwordHash',
-  'token',
-  'secret',
-  'otp',
-  'aadhaar',
-  'pan',
+  'email', 'phone', 'mobile', 'studentName', 'studentPhone', 'studentEmail', 'smartId', 'collectedBy',
+  'libraryId', 'library_id', 'branchId', 'branch_id', 'branchName', 'branch_name',
+  'tenantId', 'tenant_id', 'memberId', 'member_id', 'seatCode', 'seat_code',
+  'deductionReason', 'deduction_reason', 'notes', 'transactionRef', 'transaction_ref', 'utr',
+  'beneficiaryAccount', 'beneficiary_account',
+  'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
 
 export function mapAdminFinanceSecurityDepositsToRag(item: unknown, index = 0): AdminFinanceSecurityDepositsRagDocument {

@@ -1,8 +1,8 @@
 {
-  "ADMIN.COMPLAINTS.VALIDATION_FAILED": "Complaint details invalid hain. Kripya sabhi fields sahi format mein bhejein.",
-  "ADMIN.COMPLAINTS.UNAUTHORIZED": "Authentication required. Valid login session ke saath dobara koshish karein.",
-  "ADMIN.COMPLAINTS.NOT_FOUND": "Requested complaint ya branch is library mein nahi mila.",
-  "ADMIN.COMPLAINTS.CONFLICT": "Complaint request process karte waqt conflict aaya.",
-  "ADMIN.COMPLAINTS.DATABASE_UNAVAILABLE": "Complaints database abhi unavailable hai. Kripya thodi der baad try karein.",
-  "ADMIN.COMPLAINTS.TRANSACTION_FAILED": "Complaint operation save nahi ho saka. Kripya dobara koshish karein."
+  "ADMIN.COMPLAINTS.VALIDATION_FAILED": "शिकायत विवरण अमान्य है। कृपया सभी फ़ील्ड सही प्रारूप में भेजें।",
+  "ADMIN.COMPLAINTS.UNAUTHORIZED": "प्रमाणीकरण आवश्यक है। कृपया मान्य लॉगिन सत्र के साथ पुनः प्रयास करें।",
+  "ADMIN.COMPLAINTS.NOT_FOUND": "अनुरोधित शिकायत या शाखा इस लाइब्रेरी में नहीं मिली।",
+  "ADMIN.COMPLAINTS.CONFLICT": "शिकायत अनुरोध संसाधित करते समय विरोधाभास आया।",
+  "ADMIN.COMPLAINTS.DATABASE_UNAVAILABLE": "शिकायत डेटाबेस अस्थायी रूप से अनुपलब्ध है। कृपया थोड़ी देर बाद प्रयास करें।",
+  "ADMIN.COMPLAINTS.TRANSACTION_FAILED": "शिकायत कार्य सहेजा नहीं जा सका। कृपया पुनः प्रयास करें।"
 }

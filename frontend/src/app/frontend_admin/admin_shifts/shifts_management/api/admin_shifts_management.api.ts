@@ -6,8 +6,9 @@ export async function fetchAdminShifts(branchId?: string, page = 1, limit = 100)
     page: String(page),
     limit: String(limit),
   });
-  if (branchId && branchId !== 'all' && branchId !== 'ALL') {
-    params.set('branchId', branchId);
+  const normalizedBranchId = branchId?.trim();
+  if (normalizedBranchId && normalizedBranchId.toUpperCase() !== 'ALL') {
+    params.set('branchId', normalizedBranchId);
   }
   return apiFetch<unknown>(`${ADMIN_SHIFTS_MANAGEMENT_API.LIST}?${params.toString()}`, { method: 'GET' });
 }

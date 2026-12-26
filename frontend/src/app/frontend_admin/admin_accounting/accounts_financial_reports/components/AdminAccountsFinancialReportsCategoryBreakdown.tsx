@@ -11,6 +11,10 @@ const CATEGORY_TRANSLATION_KEY: Record<string, string> = {
   Internet: 'CATEGORY_INTERNET',
   Salary: 'CATEGORY_SALARY',
   Miscellaneous: 'CATEGORY_MISCELLANEOUS',
+  Utilities: 'CATEGORY_UTILITIES',
+  Stationery: 'CATEGORY_STATIONERY',
+  Cleaning: 'CATEGORY_CLEANING',
+  Rent: 'CATEGORY_RENT',
 };
 
 const CATEGORY_BAR_COLORS: Record<string, string> = {
@@ -19,12 +23,18 @@ const CATEGORY_BAR_COLORS: Record<string, string> = {
   Internet: 'bg-primary',
   Salary: 'bg-danger',
   Miscellaneous: 'bg-success',
+  Utilities: 'bg-info',
+  Stationery: 'bg-primary',
+  Cleaning: 'bg-success',
+  Rent: 'bg-danger',
 };
 
 export function AdminAccountsFinancialReportsCategoryBreakdown({
   categories,
+  currency = 'INR',
 }: {
   categories?: readonly AdminAccountingFinancialReportCategoryRow[];
+  currency?: string;
 }) {
   const locale = useLocale();
   const t = useTranslations('ADMIN_ACCOUNTING.FINANCIAL_REPORTS');
@@ -42,13 +52,14 @@ export function AdminAccountsFinancialReportsCategoryBreakdown({
         ) : sourceCategories.map((category) => {
           const pct = Math.min(100, Math.max(0, Math.round(category.pct)));
           const barColor = CATEGORY_BAR_COLORS[category.category] ?? 'bg-primary';
-          const label = CATEGORY_TRANSLATION_KEY[category.category] ? t(CATEGORY_TRANSLATION_KEY[category.category]) : category.category;
+          const labelKey = CATEGORY_TRANSLATION_KEY[category.category];
+          const label = labelKey && typeof t.has === 'function' && t.has(labelKey) ? t(labelKey) : category.category;
           return (
             <div key={category.category} className="space-y-1.5">
               <div className="flex justify-between gap-4 text-xs">
                 <span className="font-semibold text-text-primary">{label}</span>
                 <span className="font-mono text-text-secondary">
-                  {formatAdminAccountingCurrency(category.amountMinor, locale)}{' '}
+                  {formatAdminAccountingCurrency(category.amountMinor, locale, currency)}{' '}
                   <span className="font-bold text-text-primary">({pct}%)</span>
                 </span>
               </div>

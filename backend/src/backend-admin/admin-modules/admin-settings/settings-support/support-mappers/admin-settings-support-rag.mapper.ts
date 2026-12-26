@@ -9,38 +9,32 @@ export interface AdminSettingsSupportRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email',
-  'contactEmail',
-  'contact_email',
-  'userEmail',
-  'user_email',
-  'actorEmail',
-  'actor_email',
-  'requesterEmail',
-  'phone',
-  'mobile',
-  'phoneNumber',
-  'mobileNumber',
-  'contactPhone',
-  'contact_phone',
-  'ipAddress',
-  'ip_address',
-  'password',
-  'passwordHash',
-  'token',
-  'secret',
-  'otp',
-  'aadhaar',
-  'pan',
+const PII_KEYS_LOWER = new Set([
+  'email', 'contactemail', 'contact_email', 'useremail', 'user_email',
+  'actoremail', 'actor_email', 'requesteremail',
+  'phone', 'mobile', 'phonenumber', 'mobilenumber', 'contactphone', 'contact_phone',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
+  'userid', 'user_id', 'memberid', 'member_id', 'assigneeid', 'assignee_id',
+  'createdbyuserid', 'created_by_user_id', 'createdbyname', 'created_by_name',
+  'superadminticketid', 'superadmin_ticket_id', 'attachmentstoragekey', 'attachment_storage_key',
+  'messages', 'description', 'body', 'notes', 'internalnotes', 'resolutionnotes', 'resolution_notes', 'attachments',
+  'ipaddress', 'ip_address',
+  'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
+
+function scrubRagValue(value: unknown, depth = 0): unknown {
+  if (depth > 4 || value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v, depth + 1);
+  }
+  return out;
+}
 
 export function mapAdminSettingsSupportToRag(item: unknown, index = 0): AdminSettingsSupportRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
-  }
+  const metadata = scrubRagValue(rec) as Record<string, unknown>;
   const id = typeof rec.id === 'string' ? rec.id : 'admin-settings-support-' + String(index);
   const title =
     (typeof rec.subject === 'string' && rec.subject) ||

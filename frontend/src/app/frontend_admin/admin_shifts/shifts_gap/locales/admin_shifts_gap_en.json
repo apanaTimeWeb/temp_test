@@ -1,5 +1,5 @@
 {
-  "ADMIN_SHIFTS": {
+  "ADMIN_SHIFTS_GAP": {
     "exportMatrix": "Export Matrix",
     "printFloorPlan": "Print Floor Plan",
     "notifyStudents": "Notify Students",
@@ -266,7 +266,7 @@
     "demoActionRequiredApi": "This action is disabled until the approved API and permission contract is supplied.",
     "viewMaintenanceLog": "View Maintenance Log",
     "searchSmartIdAria": "Search students by name or Smart ID",
-    "maintenanceHistoryUnavailable": "Live maintenance history, seat identifiers, current statuses and overdue counters are unavailable because no verified maintenance API contract is supplied. Sample records are hidden and changes are disabled.",
+    "maintenanceHistoryUnavailable": "Maintenance history is temporarily unavailable. Please retry.",
     "seatHistoryUnavailable": "Named seat-history sample records are hidden outside explicit demo mode because no live history API contract is supplied.",
     "statusBeforeLabel": "Status before",
     "statusAfterLabel": "Status after",
@@ -337,8 +337,8 @@
     "migrationValidationFailed": "Check the required shift, seat, custom time range, and payment reference before continuing.",
     "totalMonthlyGapOpportunity": "Total Monthly Gap Opportunity: {amount}/mo",
     "negativeRatePerDay": "-{amount}/day",
-    "gapHeroBadge": "Seat Capacity Optimization",
-    "gapHeroSubtitle": "Comprehensive audit of unassigned desk gaps, low-occupancy shift intervals, and recoverable revenue leakage",
+    "gapHeroBadge": "Shift-Slot Capacity (Seats × Shifts)",
+    "gapHeroSubtitle": "Measures unfilled shift-slots across Morning, Evening, Night & Full Day shifts. For per-desk physical vacancy, open Seat Gap Report.",
     "allShiftsOverview": "All Shifts Overview",
     "gapLiveHint": "Showing real-time desk vacancy and idle gap opportunities",
     "gapLoadError": "Failed to load shift gap analytics",

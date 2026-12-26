@@ -66,11 +66,11 @@ export function AdminSystemKpiCard({ title, value, subtitle, icon, trend, trendL
       </svg>
 
       <div className="relative z-10 flex items-start justify-between gap-2">
-        <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-text-secondary truncate">{title}</span>
+        <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-text-secondary break-words leading-tight">{title}</span>
         {icon && (
           <div
             className={joinClasses(
-              'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-xs motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110',
+              'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-card motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110',
               theme.iconBox
             )}
             aria-hidden="true"
@@ -88,7 +88,7 @@ export function AdminSystemKpiCard({ title, value, subtitle, icon, trend, trendL
         {(subtitle || trend || trendLabel) && (
           <div className="mt-3.5 flex flex-wrap items-center gap-2 pt-2.5 border-t border-border text-xs">
             {(trend || trendLabel) && (
-              <span className={joinClasses('inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold text-micro shadow-xs', trendClass)}>
+              <span className={joinClasses('inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold text-badge shadow-card', trendClass)}>
                 {trend && <TrendIcon size={12} aria-hidden="true" />}
                 {trendLabel && <span>{trendLabel}</span>}
               </span>

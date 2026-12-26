@@ -7,13 +7,14 @@ import { ApiResponseError } from '@/lib/apiSchema';
 export type AdminSeatBackendStatus = 'FREE' | 'OCCUPIED' | 'EXPIRING' | 'MAINTENANCE' | 'BROKEN';
 
 function toApiError(
-  res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string },
+  res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string; validationErrors?: unknown },
   fallbackMessage: string,
 ): ApiResponseError {
   return new ApiResponseError(res.message || fallbackMessage, {
     errorCode: res.errorCode,
     statusCode: res.statusCode,
     requestId: res.requestId,
+    validationErrors: Array.isArray(res.validationErrors) ? res.validationErrors : undefined,
   });
 }
 
@@ -49,7 +50,7 @@ export async function fetchAdminSeats(branchId?: string): Promise<Array<Record<s
         : 1;
     totalPages = metaTotalPages;
     page += 1;
-  } while (page <= totalPages && page <= 20);
+  } while (page <= totalPages && page <= 100);
   return allRows;
 }
 
@@ -58,6 +59,8 @@ export async function createAdminSeat(
     branchId: string;
     seatCode: string;
     zoneLabel?: string;
+    floorLabel?: string;
+    shiftId?: string;
     status?: AdminSeatBackendStatus;
     maintenanceNote?: string;
   },
@@ -78,9 +81,11 @@ export async function updateAdminSeatStatus(
   seatId: string,
   body: {
     seatCode?: string;
-    zoneLabel?: string;
+    zoneLabel?: string | null;
+    floorLabel?: string | null;
+    shiftId?: string | null;
     status?: AdminSeatBackendStatus;
-    maintenanceNote?: string;
+    maintenanceNote?: string | null;
     lastMaintenanceDate?: string;
   },
   idempotencyKey: string,
@@ -94,6 +99,38 @@ export async function updateAdminSeatStatus(
     throw toApiError(res, 'Failed to update seat status');
   }
   return res.data;
+}
+
+export interface AdminSeatShiftOption {
+  id: string;
+  branchId: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+}
+
+export async function fetchAdminSeatShifts(branchId?: string): Promise<AdminSeatShiftOption[]> {
+  const params = new URLSearchParams();
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') {
+    params.set('branchId', branchId);
+  }
+  const qs = params.toString();
+  const res = await apiFetch<unknown>(`${ADMIN_SEATS_MANAGEMENT_API.SHIFTS}${qs ? `?${qs}` : ''}`, {
+    method: 'GET',
+  });
+  if (!res.success || !Array.isArray(res.data)) return [];
+  return res.data
+    .map((item) => {
+      const r = item as Record<string, unknown>;
+      return {
+        id: typeof r.id === 'string' ? r.id : '',
+        branchId: typeof r.branchId === 'string' ? r.branchId : '',
+        name: typeof r.name === 'string' ? r.name : '',
+        startTime: typeof r.startTime === 'string' ? r.startTime : '',
+        endTime: typeof r.endTime === 'string' ? r.endTime : '',
+      };
+    })
+    .filter((item) => Boolean(item.id && item.name));
 }
 
 export async function deleteAdminSeat(seatId: string, idempotencyKey: string): Promise<unknown> {

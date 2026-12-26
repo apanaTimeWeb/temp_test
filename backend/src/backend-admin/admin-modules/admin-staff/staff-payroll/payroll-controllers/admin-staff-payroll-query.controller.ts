@@ -11,7 +11,7 @@ import { RequireFeature } from '@/core/feature-governance/core-require-feature.d
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
-import { mapAdminStaffPayrollListToRag } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-mappers/admin-staff-payroll-rag.mapper.js';
+import { mapAdminStaffPayrollListToRag, mapAdminStaffPayrollToRag } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-mappers/admin-staff-payroll-rag.mapper.js';
 import { ADMIN_STAFF_PAYROLL_RATE_TIER } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-constants/admin-staff-payroll.constants.js';
 import { AdminStaffPayrollListQueryDto } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-dto/admin-staff-payroll.dto.js';
 import { AdminStaffPayrollService } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-services/admin-staff-payroll.service.js';
@@ -31,7 +31,7 @@ export class AdminStaffPayrollQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_PAYROLL_RATE_TIER)
   @ApiOperation({ summary: 'List monthly staff payroll entries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'payrollMonth', required: false, description: 'YYYY-MM' })
   @ApiQuery({ name: 'status', required: false })
@@ -57,15 +57,18 @@ export class AdminStaffPayrollQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_PAYROLL_RATE_TIER)
   @ApiOperation({ summary: 'Get formatted salary slip details for a payroll record' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'Salary slip retrieved successfully' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Payroll entry not found' })
-  getSlip(
+  async getSlip(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
     @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
-    return this.service.getSlip(libraryId, id, tenantContext?.branchId);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminStaffPayrollDomain> | unknown> {
+    const res = await this.service.getSlip(libraryId, id, tenantContext?.branchId);
+    return format === 'rag' ? { ...res, format: 'rag', data: mapAdminStaffPayrollToRag(res.data) } : res;
   }
 }

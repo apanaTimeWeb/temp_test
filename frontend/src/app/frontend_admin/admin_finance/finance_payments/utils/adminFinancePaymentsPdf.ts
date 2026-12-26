@@ -69,7 +69,7 @@ export function downloadPaymentReceiptPdf(payment: AdminFinancePayment): void {
         ? [{ desc: 'Late Payment Fee Assessment', amount: `${ccy} ${majorLateFee.toLocaleString('en-IN')}` }]
         : []),
     ],
-    totals: { label: 'TOTAL AMOUNT PAID', value: `${ccy} ${majorAmount.toLocaleString('en-IN')}` },
+    totals: { label: 'TOTAL AMOUNT PAID', value: `${ccy} ${(majorAmount + majorLateFee).toLocaleString('en-IN')}` },
     footer: 'This is an electronically generated receipt verified by Smart Library Treasury. No signature required.',
   });
 

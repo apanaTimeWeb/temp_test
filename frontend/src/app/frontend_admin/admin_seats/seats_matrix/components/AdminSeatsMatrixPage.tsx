@@ -17,7 +17,7 @@ import {
   ADMIN_SEAT_MATRIX_STATUS_FILTER_OPTIONS,
 } from '@/app/frontend_admin/admin_seats/seats_matrix/constants/admin_seats_matrix.constants';
 import { useAdminSeatsMatrixMutations } from '@/app/frontend_admin/admin_seats/seats_matrix/hooks/useAdminSeatsMatrixMutations';
-import { useAdminSeatMatrixSeatMatrix } from '@/app/frontend_admin/admin_seats/seats_matrix/hooks/useAdminSeatsMatrixSeatMatrix';
+import { useAdminSeatMatrixOptions, useAdminSeatMatrixSeatMatrix } from '@/app/frontend_admin/admin_seats/seats_matrix/hooks/useAdminSeatsMatrixSeatMatrix';
 import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/admin_seats/seats_matrix/types/AdminSeatsMatrixTypes';
 import { printSeatMatrixRosterHtml } from '@/app/frontend_admin/admin_seats/seats_matrix/utils/adminSeatsMatrixPrintHtml';
 import {
@@ -25,12 +25,12 @@ import {
   exportSeatMatrixExcelFile,
 } from '@/app/frontend_admin/admin_seats/seats_matrix/utils/adminSeatsMatrixSpreadsheet';
 import { resolveAdminSeatsMatrixErrorMessage } from '@/app/frontend_admin/admin_seats/seats_matrix/utils/resolveAdminSeatsMatrixErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { format } from 'date-fns';
 import { Clock, Filter, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 type SeatStatusFilter = (typeof ADMIN_SEAT_MATRIX_STATUS_FILTER_OPTIONS)[number];
 
@@ -42,9 +42,9 @@ export function AdminSeatMatrixSeatMatrixPage() {
   const t = useTranslations('ADMIN_SEAT_MATRIX');
   const { allocateSeat, vacateSeat, toggleMaintenance, quickShiftChange, bulkGenerateSeats, isMutating } = useAdminSeatsMatrixMutations();
 
-  const { selectedBranch, isAllBranches, branches } = useAdminBranch();
-  const [activeBranchFilter, setActiveBranchFilter] = useState('All Branches');
-  const [activeTab, setActiveTab] = useAdminApplicationInfrastructureUrlQueryState<(typeof ADMIN_SEAT_MATRIX_SHIFTS)[number]>('shift', 'All', { validValues: ADMIN_SEAT_MATRIX_SHIFTS });
+  const { selectedBranch, selectedBranchId, isAllBranches, branches } = useAdminBranch();
+  const activeBranchFilter = !isAllBranches && selectedBranch ? selectedBranch.name : 'All Branches';
+  const [activeTab, setActiveTab] = useAdminApplicationInfrastructureUrlQueryState<string>('shift', 'All');
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<SeatStatusFilter>('status', 'all', { validValues: ADMIN_SEAT_MATRIX_STATUS_FILTER_OPTIONS });
   const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const [viewMode, setViewMode] = useAdminApplicationInfrastructureUrlQueryState<'grid' | 'table'>('view', 'grid', { validValues: ['grid', 'table'] });
@@ -53,12 +53,26 @@ export function AdminSeatMatrixSeatMatrixPage() {
   const [isBulkGenerateOpen, setIsBulkGenerateOpen] = useState(false);
 
   const seatMatrixQuery = useAdminSeatMatrixSeatMatrix();
-  const rawSeats = seatMatrixQuery.data ?? [];
+  const optionsQuery = useAdminSeatMatrixOptions(selectedBranchId, true);
+  const rawSeats = useMemo(() => seatMatrixQuery.data ?? [], [seatMatrixQuery.data]);
   const isPending = seatMatrixQuery.isPending;
 
-  useEffect(() => {
-    setActiveBranchFilter(!isAllBranches && selectedBranch ? selectedBranch.name : 'All Branches');
-  }, [isAllBranches, selectedBranch]);
+  const shiftTabs = useMemo(() => {
+    const names = new Set<string>(['All']);
+    for (const sh of optionsQuery.data?.shifts ?? []) {
+      if (sh.name?.trim()) names.add(sh.name.trim());
+    }
+    for (const s of rawSeats) {
+      if (s.shift?.trim()) names.add(s.shift.trim());
+    }
+    return names.size > 1 ? Array.from(names) : [...ADMIN_SEAT_MATRIX_SHIFTS];
+  }, [optionsQuery.data?.shifts, rawSeats]);
+
+  const shiftTimingsHint = useMemo(() => {
+    const list = optionsQuery.data?.shifts ?? [];
+    if (list.length === 0) return 'Shift Timings: Live DB shifts';
+    return `Shift Timings: ${list.slice(0, 4).map((sh) => `${sh.name} (${sh.startTime}–${sh.endTime})`).join(' • ')}`;
+  }, [optionsQuery.data?.shifts]);
 
   const branchFilteredSeats = useMemo(() => {
     if (isAllBranches || activeBranchFilter === 'All Branches') return rawSeats;
@@ -73,11 +87,16 @@ export function AdminSeatMatrixSeatMatrixPage() {
     return branchFilteredSeats.filter((seat) => {
       if (activeTab !== 'All') {
         const dots = computeSeatShiftOccupancy(seat);
-        if (activeTab === 'Morning' && seat.status !== 'free' && seat.status !== 'maintenance' && !dots.morning) return false;
-        if (activeTab === 'Afternoon' && seat.status !== 'free' && seat.status !== 'maintenance' && !dots.afternoon) return false;
-        if (activeTab === 'Evening' && seat.status !== 'free' && seat.status !== 'maintenance' && !dots.evening) return false;
-        if (activeTab === 'Night' && seat.status !== 'free' && seat.status !== 'maintenance' && !dots.night) return false;
-        if (activeTab === 'Full Day' && seat.status !== 'free' && seat.status !== 'maintenance' && seat.shift !== 'Full Day') return false;
+        const tabLower = activeTab.trim().toLowerCase();
+        const seatShiftLower = (seat.shift ?? '').trim().toLowerCase();
+        const isFreeOrMaint = seat.status === 'free' || seat.status === 'maintenance';
+        if (!isFreeOrMaint) {
+          if (tabLower === 'morning' && !dots.morning && seatShiftLower !== tabLower) return false;
+          else if (tabLower === 'afternoon' && !dots.afternoon && seatShiftLower !== tabLower) return false;
+          else if (tabLower === 'evening' && !dots.evening && seatShiftLower !== tabLower) return false;
+          else if (tabLower === 'night' && !dots.night && seatShiftLower !== tabLower) return false;
+          else if (!['morning', 'afternoon', 'evening', 'night'].includes(tabLower) && seatShiftLower !== tabLower) return false;
+        }
       }
       if (statusFilter !== 'all' && seat.status !== statusFilter) return false;
       const q = searchQuery.trim().toLowerCase();
@@ -99,8 +118,8 @@ export function AdminSeatMatrixSeatMatrixPage() {
   const stats = useMemo(() => {
     const total = branchFilteredSeats.length;
     const free = branchFilteredSeats.filter((s) => s.status === 'free').length;
-    const occupied = branchFilteredSeats.filter((s) => s.status === 'occupied').length;
-    const expiringOrMaint = branchFilteredSeats.filter((s) => s.status === 'expiring' || s.status === 'maintenance').length;
+    const occupied = branchFilteredSeats.filter((s) => s.status === 'occupied' || s.status === 'expiring' || s.status === 'expired').length;
+    const expiringOrMaint = branchFilteredSeats.filter((s) => s.status === 'expiring' || s.status === 'expired' || s.status === 'maintenance').length;
     const occupancyRate = total > 0 ? Math.round((occupied / total) * 100) : 0;
     return { total, free, occupied, expiringOrMaint, occupancyRate };
   }, [branchFilteredSeats]);
@@ -155,7 +174,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
       <div className="rounded-2xl border border-border bg-card p-4 shadow-card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
           <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Seat Shifts">
-            {ADMIN_SEAT_MATRIX_SHIFTS.map((tab) => {
+            {shiftTabs.map((tab) => {
               const isSelected = activeTab === tab;
               return (
                 <button
@@ -175,40 +194,43 @@ export function AdminSeatMatrixSeatMatrixPage() {
           </div>
           <div className="text-xs text-text-secondary font-medium flex items-center gap-2">
             <Clock size={14} className="text-primary-text" aria-hidden="true" />
-            <span>Shift Timings: M (08–12) • A (12–16) • E (16–20) • N (20–06)</span>
+            <span>{shiftTimingsHint}</span>
           </div>
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="flex flex-col gap-2.5 flex-1 min-w-0 w-full sm:flex-row sm:flex-wrap sm:items-center">
             <div className="relative">
-              <Filter size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
+              <Filter size={13} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(parseStatusFilter(e.target.value))}
                 aria-label="Filter seats by status"
-                className="min-h-11 w-full sm:w-auto pl-8 pr-7 py-2 text-xs rounded-xl border border-border bg-input text-text-primary font-semibold focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus cursor-pointer"
+                className="min-h-11 w-full sm:w-auto ps-8 pe-7 py-2 text-xs rounded-xl border border-border bg-input text-text-primary font-semibold focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring cursor-pointer"
               >
                 <option value="all">All Statuses ({branchFilteredSeats.length})</option>
                 <option value="free">Available Free ({branchFilteredSeats.filter((s) => s.status === 'free').length})</option>
                 <option value="occupied">Occupied Only ({branchFilteredSeats.filter((s) => s.status === 'occupied').length})</option>
                 <option value="expiring">Expiring Soon ({branchFilteredSeats.filter((s) => s.status === 'expiring').length})</option>
+                <option value="expired">Expired ({branchFilteredSeats.filter((s) => s.status === 'expired').length})</option>
                 <option value="maintenance">Maintenance ({branchFilteredSeats.filter((s) => s.status === 'maintenance').length})</option>
               </select>
             </div>
 
             <div className="relative flex-1 min-w-0 w-full sm:min-w-52 sm:max-w-sm">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
+              <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
               <input
                 maxLength={100}
                 type="text"
+                data-testid="admin_seat_matrix-search-input"
+                aria-label="Search seats by seat ID, student name, phone, or plan"
                 placeholder="Search seat (S-01), student, phone, plan..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="min-h-11 w-full pl-8 pr-11 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
+                className="min-h-11 w-full ps-8 pe-11 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
               {searchQuery && (
-                <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className="inline-flex h-11 w-11 items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary">
+                <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className="inline-flex h-11 w-11 items-center justify-center absolute end-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
                   <X size={14} aria-hidden="true" />
                 </button>
               )}

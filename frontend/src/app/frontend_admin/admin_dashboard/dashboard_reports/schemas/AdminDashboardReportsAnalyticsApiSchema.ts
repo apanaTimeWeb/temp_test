@@ -15,12 +15,14 @@ export const AdminDashboardBranchSummaryRowSchema = z.object({
   totalSeats: z.number().optional(),
   revenueMinor: z.union([z.string(), z.number()]).optional(),
   expenseMinor: z.union([z.string(), z.number()]).optional(),
+  refundMinor: z.union([z.string(), z.number()]).optional(),
 });
 
 export const AdminDashboardMonthlySeriesPointSchema = z.object({
   month: z.string(),
   revenueMinor: z.union([z.string(), z.number()]),
   expenseMinor: z.union([z.string(), z.number()]),
+  refundMinor: z.union([z.string(), z.number()]).optional(),
   newMembers: z.number().optional(),
   exitedMembers: z.number().optional(),
 });
@@ -38,7 +40,9 @@ export const AdminDashboardReportsAnalyticsApiRecordSchema = z
     currencyCode: z.string().optional(),
     totalRevenueMinor: z.union([z.string(), z.number()]).optional(),
     totalExpenseMinor: z.union([z.string(), z.number()]).optional(),
+    totalRefundMinor: z.union([z.string(), z.number()]).optional(),
     netProfitMinor: z.union([z.string(), z.number()]).optional(),
+    totalActiveMembers: z.number().optional(),
     shiftOccupancy: z.array(AdminDashboardShiftOccupancyPointSchema).optional(),
     branchSummary: z.array(AdminDashboardBranchSummaryRowSchema).optional(),
     monthlySeries: z.array(AdminDashboardMonthlySeriesPointSchema).optional(),

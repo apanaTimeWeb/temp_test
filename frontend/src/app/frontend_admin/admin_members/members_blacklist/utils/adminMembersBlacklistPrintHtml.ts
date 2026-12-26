@@ -3,12 +3,12 @@ import { escapeBlacklistHtml } from '@/app/frontend_admin/admin_members/members_
 
 export function printBlacklistRosterHtml(records: readonly AdminBlacklistRecord[]): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'width=900,height=700,noopener,noreferrer');
+  const printWindow = window.open('', '_blank', 'width=900,height=700');
   if (!printWindow) { window.print(); return; }
   printWindow.opener = null;
   const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const html = `
-    <!DOCTYPE html><html><head><title>Smart Library - Security Blacklist Roster</title>
+    <!DOCTYPE html><html><head><title>Security Blacklist Roster</title>
       <style>
         @page { size: landscape; margin: 10mm; }
         body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; margin: 0; padding: 15px; }
@@ -24,12 +24,12 @@ export function printBlacklistRosterHtml(records: readonly AdminBlacklistRecord[
     </head>
     <body>
       <div class="header">
-        <div><div class="title">Smart Library Network · Restricted Members Blacklist</div><div class="subtitle">Confidential Disciplinary Record · Total Records: ${records.length}</div></div>
+        <div><div class="title">Restricted Members Blacklist</div><div class="subtitle">Confidential Disciplinary Record · Total Records: ${records.length}</div></div>
         <div class="meta"><div><strong>Generated:</strong> ${dateStr}</div><div><strong>Security:</strong> Central Access Control</div></div>
       </div>
       <table><thead><tr><th>Student Name</th><th>Phone</th><th>Reason</th><th>Reported By</th><th>Date</th><th>Prev Seat</th><th>Status</th></tr></thead>
       <tbody>${records.map((r) => `<tr><td><strong>${escapeBlacklistHtml(r.name)}</strong></td><td>${escapeBlacklistHtml(r.phone || '—')}</td><td>${escapeBlacklistHtml(r.reason)}</td><td>${escapeBlacklistHtml(r.blacklistedBy || 'Admin')}</td><td>${escapeBlacklistHtml(r.blacklistedOn || '—')}</td><td>${escapeBlacklistHtml(r.previousSeat || '—')}</td><td><span class="badge">${escapeBlacklistHtml(r.status || 'Blacklisted')}</span></td></tr>`).join('')}</tbody></table>
-      <div class="footer"><span>Smart Library Security & Compliance Registry</span><span>Page 1 of 1</span></div>
+      <div class="footer"><span>Security & Compliance Registry</span><span>Page 1 of 1</span></div>
       <script>window.onload = function() { window.print(); };</script>
     </body></html>
   `;
@@ -38,19 +38,19 @@ export function printBlacklistRosterHtml(records: readonly AdminBlacklistRecord[
   printWindow.document.close();
 }
 
-export function printDisciplinaryMemoHtml(record: AdminBlacklistRecord): void {
+export function printDisciplinaryMemoHtml(record: AdminBlacklistRecord, categoryLabels?: Record<string, string>): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'width=850,height=900,noopener,noreferrer');
+  const printWindow = window.open('', '_blank', 'width=850,height=900');
   if (!printWindow) { window.print(); return; }
   printWindow.opener = null;
   const isNetwork = record.banScope === 'NETWORK_WIDE' || !record.banScope;
-  const catLabels: Record<string, string> = {
-    THEFT_STOLEN_PROPERTY: 'Theft / Stolen Property (चोरी)',
-    INDISCIPLINE_MISCONDUCT: 'Gross Indiscipline & Misconduct (अनुशासनहीनता)',
-    PHYSICAL_ALTERCATION: 'Physical Altercation & Threat (मारपीट/अभद्र व्यवहार)',
-    PROPERTY_VANDALISM: 'Property Damage & Vandalism (संपत्ति तोड़फोड़)',
-    UNAUTHORIZED_OCCUPANCY: 'Unauthorized Seat Occupancy (अवैध कब्जा)',
-    FEE_DEFAULT_FRAUD: 'Severe Fee Fraud & Default (फीस धोखाधड़ी)',
+  const catLabels: Record<string, string> = categoryLabels ?? {
+    THEFT_STOLEN_PROPERTY: 'Theft / Stolen Property',
+    INDISCIPLINE_MISCONDUCT: 'Gross Indiscipline & Misconduct',
+    PHYSICAL_ALTERCATION: 'Physical Altercation & Threat',
+    PROPERTY_VANDALISM: 'Property Damage & Vandalism',
+    UNAUTHORIZED_OCCUPANCY: 'Unauthorized Seat Occupancy',
+    FEE_DEFAULT_FRAUD: 'Severe Fee Fraud & Default',
     OTHER: 'Disciplinary Policy Violation',
   };
   const html = `
@@ -76,7 +76,7 @@ export function printDisciplinaryMemoHtml(record: AdminBlacklistRecord): void {
     </head>
     <body>
       <div class="watermark">BLACKLISTED</div>
-      <div class="header"><div class="logo">Smart Library Network · Disciplinary Council</div><div class="subtitle">Central Governance & Security Administration</div><div class="badge-order">FORMAL EXPULSION & DISCIPLINARY ORDER</div></div>
+      <div class="header"><div class="logo">Library Network · Disciplinary Council</div><div class="subtitle">Central Governance & Security Administration</div><div class="badge-order">FORMAL EXPULSION & DISCIPLINARY ORDER</div></div>
       <div class="meta-grid">
         <div class="meta-item"><span class="meta-label">Member Name</span><span class="meta-val">${escapeBlacklistHtml(record.name)}</span></div>
         <div class="meta-item"><span class="meta-label">Registered Phone</span><span class="meta-val">${escapeBlacklistHtml(record.phone || '—')}</span></div>

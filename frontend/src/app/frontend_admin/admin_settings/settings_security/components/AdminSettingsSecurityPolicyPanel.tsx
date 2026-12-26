@@ -17,16 +17,20 @@ import { useForm } from 'react-hook-form';
 import { toast } from '@/lib/toast';
 import { z } from 'zod';
 
+const IPV4_OR_CIDR_RE = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\/(?:3[0-2]|[12]?\d))?$/;
+const IPV6_OR_CIDR_RE = /^[0-9a-fA-F:]+(?:\/(?:12[0-8]|1[01]\d|[1-9]?\d))?$/;
+
 const PolicyFormSchema = z.object({
-  maxFailedAttempts: z.coerce.number().int().min(1, 'Minimum 1 attempt').max(50, 'Maximum 50 attempts'),
+  maxFailedAttempts: z.coerce.number().int().min(3, 'Minimum 3 attempts').max(50, 'Maximum 50 attempts'),
   sessionTimeoutMinutes: z.coerce.number().int().min(5, 'Minimum 5 minutes').max(1440, 'Maximum 1440 minutes'),
   mfaRequired: z.boolean(),
   ipAllowlistText: z
     .string()
     .max(4000, 'IP allowlist is too long')
+    .refine((val) => parseIpAllowlist(val).length <= 100, 'Maximum 100 IP or CIDR entries allowed')
     .refine(
-      (val) => parseIpAllowlist(val).every((entry) => entry.length <= 64 && !/\s/.test(entry)),
-      'Each IP or CIDR entry must be up to 64 non-whitespace characters',
+      (val) => parseIpAllowlist(val).every((entry) => entry.length <= 64 && (IPV4_OR_CIDR_RE.test(entry) || (entry.includes(':') && IPV6_OR_CIDR_RE.test(entry)))),
+      'Each entry must be a valid IPv4/IPv6 address or CIDR range',
     ),
 });
 
@@ -69,7 +73,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
         mfaRequired: values.mfaRequired,
         ipAllowlist: parseIpAllowlist(values.ipAllowlistText),
       });
-      toast.success('Security policy updated', { id: 'admin-security-policy-saved' });
+      toast.success(t('POLICY_SAVED_TOAST'), { id: 'admin-security-policy-saved' });
       setEditing(false);
     } catch (err) {
       toast.error(resolveAdminSettingsSecurityErrorMessage(err, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('TOAST_POLICY_UPDATE_ERROR') }), { id: 'admin-security-policy-error' });
@@ -90,7 +94,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
         <button
           type="button"
           onClick={() => setEditing(true)}
-          disabled={isLoading}
+          disabled={isLoading || isError || !policy}
           data-testid="admin_security-AdminSettingsSecurityMain-control-open-policy-editor"
           className="admin-btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
         >
@@ -109,19 +113,20 @@ export default function AdminSettingsSecurityPolicyPanel() {
       )}
 
       {isLoading && !policy ? (
-        <div role="status" className="mt-5 p-6 text-center text-sm text-text-secondary">Loading security policy...</div>
+        <div role="status" className="mt-5 p-6 text-center text-sm text-text-secondary">{t('POLICY_LOADING')}</div>
       ) : (
         <div className="mt-5 space-y-3">
           <article className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-card p-4">
             <div>
               <h3 className="font-semibold text-text-primary">{t('POLICY_PASSWORD_TITLE')}</h3>
               <p className="mt-1 text-sm text-text-secondary">
-                Lock accounts automatically after {policy?.maxFailedAttempts ?? 5} failed sign-in attempts.
+                {t('POLICY_LOCKOUT_DESC', { count: policy?.maxFailedAttempts ?? 5 })}
               </p>
             </div>
             <button
               type="button"
               onClick={() => setEditing(true)}
+              disabled={isError || !policy}
               data-testid="admin_security-AdminSettingsSecurityMain-control-edit-password-policy"
               className="admin-btn-ghost min-h-11"
             >
@@ -133,7 +138,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
             <div>
               <h3 className="font-semibold text-text-primary">{t('POLICY_TWO_FACTOR_TITLE')}</h3>
               <p className="mt-1 text-sm text-text-secondary">
-                Require two-factor authentication for staff and branch manager logins.
+                {t('POLICY_TWO_FACTOR_DESCRIPTION')}
               </p>
             </div>
             <span
@@ -156,6 +161,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
             <button
               type="button"
               onClick={() => setEditing(true)}
+              disabled={isError || !policy}
               data-testid="admin_security-AdminSettingsSecurityMain-control-edit-ip-allowlist"
               className="admin-btn-ghost min-h-11"
             >
@@ -167,12 +173,13 @@ export default function AdminSettingsSecurityPolicyPanel() {
             <div>
               <h3 className="font-semibold text-text-primary">{t('POLICY_SESSION_TIMEOUT_TITLE')}</h3>
               <p className="mt-1 text-sm text-text-secondary">
-                Sign out idle staff sessions after {policy?.sessionTimeoutMinutes ?? 60} minutes of inactivity.
+                {t('POLICY_TIMEOUT_DESC', { minutes: policy?.sessionTimeoutMinutes ?? 60 })}
               </p>
             </div>
             <button
               type="button"
               onClick={() => setEditing(true)}
+              disabled={isError || !policy}
               data-testid="admin_security-AdminSettingsSecurityMain-control-edit-session-policy"
               className="admin-btn-ghost min-h-11"
             >
@@ -183,17 +190,22 @@ export default function AdminSettingsSecurityPolicyPanel() {
       )}
 
       {editing && (
-        <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen && !isSaving) setEditing(false); }}>
+        <Dialog open onOpenChange={(nextOpen) => {
+          if (!nextOpen && !isSaving) {
+            if (policy) form.reset({ maxFailedAttempts: policy.maxFailedAttempts, sessionTimeoutMinutes: policy.sessionTimeoutMinutes, mfaRequired: policy.mfaRequired, ipAllowlistText: Array.isArray(policy.ipAllowlist) ? policy.ipAllowlist.join(', ') : '' });
+            setEditing(false);
+          }
+        }}>
           <DialogContent className="relative w-full max-w-md rounded-xl border border-border bg-overlay p-6 shadow-dialog">
             <DialogTitle className="text-lg font-bold text-text-primary">{t('LOGIN_SECURITY_TITLE')}</DialogTitle>
             <DialogDescription className="mt-1 text-sm text-text-secondary">
-              Configure live security thresholds persisted for this tenant library.
+              {t('POLICY_DIALOG_DESC')}
             </DialogDescription>
 
             <form onSubmit={form.handleSubmit(handleSave)} className="mt-4 space-y-4">
               <div>
                 <label htmlFor="sec-max-failed" className="block text-xs font-semibold text-text-secondary">
-                  Max Failed Login Attempts (1–50)
+                  {t('POLICY_MAX_FAILED_LABEL')}
                 </label>
                 <input
                   id="sec-max-failed"
@@ -211,14 +223,14 @@ export default function AdminSettingsSecurityPolicyPanel() {
 
               <div>
                 <label htmlFor="sec-session-timeout" className="block text-xs font-semibold text-text-secondary">
-                  Idle Session Timeout (5–1440 minutes)
+                  {t('POLICY_TIMEOUT_LABEL')}
                 </label>
                 <input
                   id="sec-session-timeout"
                   type="number"
                   min={5}
                   max={1440}
-                  step={5}
+                  step={1}
                   {...form.register('sessionTimeoutMinutes')}
                   className="admin-input mt-1 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary"
                 />

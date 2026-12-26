@@ -124,12 +124,10 @@ export class ManagerFinanceFinesPaymentsRepository {
     );
 
     await manager.query(
-      `INSERT INTO public.ledger_entries
-         (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
-       VALUES
-         ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
-         ($7::uuid, $2::uuid, $3::uuid, 'FINE_REVENUE', 'CREDIT', $5::bigint, $6)`,
-      [randomUUID(), libraryId, randomUUID(), input.mode === 'CASH' ? 'CASH_RECEIPTS' : `${input.mode}_RECEIPTS`, paidNowBig.toString(), currency, randomUUID()],
+      `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+       VALUES ($1::uuid, $2::uuid, $8::uuid, 'FINE_PAYMENT', $9::uuid, $10::date, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+              ($7::uuid, $2::uuid, $8::uuid, 'FINE_PAYMENT', $9::uuid, $10::date, $3::uuid, 'FINE_REVENUE', 'CREDIT', $5::bigint, $6)`,
+      [randomUUID(), libraryId, randomUUID(), ({ UPI: 'UPI_CLEARING', CARD: 'CARD_SETTLEMENT', BANK: 'BANK_SETTLEMENT', BANK_TRANSFER: 'BANK_SETTLEMENT' } as Record<string, string>)[String(input.mode).toUpperCase()] ?? 'CASH_RECEIPTS', paidNowBig.toString(), currency, randomUUID(), fine.branch_id, paymentId, input.businessDate],
     );
 
     await manager.query(

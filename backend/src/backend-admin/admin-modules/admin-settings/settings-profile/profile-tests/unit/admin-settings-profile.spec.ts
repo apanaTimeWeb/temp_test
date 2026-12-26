@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Unit specification covering 8 states, pagination, RAG envelope, actor auth, SQL contracts, audit/outbox, and error mapping for admin-settings-profile (Rule 11, Gate 8-9).
 
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -10,6 +11,7 @@ import { createAdminSettingsProfileHarness } from '@/backend-admin/admin-modules
 import { AdminSettingsProfileQueryController } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-controllers/admin-settings-profile-query.controller.js';
 import { mapAdminSettingsProfileListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-mappers/admin-settings-profile-rag.mapper.js';
 import { AdminSettingsProfileMapper } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-mappers/admin-settings-profile.mapper.js';
+import { AdminSettingsProfileMasterReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-master-read.repository.js';
 import { AdminSettingsProfileReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-read.repository.js';
 import { AdminSettingsProfileSubscriptionRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-subscription.repository.js';
 import { AdminSettingsProfileWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-write.repository.js';
@@ -42,17 +44,23 @@ describe('AdminSettingsProfile unit suite', () => {
   it('strips PII including licenseKey and preserves response envelope on ?format=rag', async () => {
     const ragList = mapAdminSettingsProfileListToRag([
       {
-        id: LIB_ID, libraryName: 'Takshila Central Library', contactEmail: 'owner@takshila.org',
+        id: LIB_ID, libraryId: LIB_ID, libraryName: 'Takshila Central Library', contactEmail: 'owner@takshila.org',
         contactPhone: '+919876543210', ipAddress: '192.0.2.10', licenseKey: 'LIC-SECRET-123',
         businessTimezone: 'Asia/Kolkata',
+        nested: { library_id: LIB_ID, contact_email: 'hidden@takshila.org', ok: true },
       },
     ]) as Array<{ title: string; metadata: Record<string, unknown> }>;
 
     assert.equal(ragList[0].title, 'Takshila Central Library');
+    assert.equal('libraryId' in ragList[0].metadata, false);
     assert.equal('contactEmail' in ragList[0].metadata, false);
     assert.equal('contactPhone' in ragList[0].metadata, false);
     assert.equal('ipAddress' in ragList[0].metadata, false);
     assert.equal('licenseKey' in ragList[0].metadata, false);
+    const nested = ragList[0].metadata.nested as Record<string, unknown>;
+    assert.equal('library_id' in nested, false);
+    assert.equal('contact_email' in nested, false);
+    assert.equal(nested.ok, true);
     assert.equal(ragList[0].metadata.businessTimezone, 'Asia/Kolkata');
 
     const ctrl = new AdminSettingsProfileQueryController({
@@ -241,8 +249,7 @@ describe('AdminSettingsProfile unit suite', () => {
     assert.ok(sqls[0].includes('ORDER BY last_seen_at DESC, id DESC'));
     assert.ok(sqls[1].includes('ORDER BY occurred_at DESC, id DESC'));
     assert.ok(sqls[2].includes('FOR UPDATE'));
-    assert.ok(sqls[3].includes('ON CONFLICT (library_id)'));
-    assert.equal(sqls[3].includes('ON CONFLICT (library_id) WHERE deleted_at IS NULL'), false);
+    assert.ok(sqls[3].includes('ON CONFLICT (library_id) WHERE deleted_at IS NULL'));
 
     const outboxCalls: Array<{ sql: string; params: unknown[] }> = [];
     const pwSqls: string[] = [];
@@ -250,6 +257,7 @@ describe('AdminSettingsProfile unit suite', () => {
       query: async (sql: string, params: unknown[] = []) => {
         pwSqls.push(sql);
         if (sql.includes('outbox_events')) outboxCalls.push({ sql, params });
+        if (sql.includes('UPDATE public.users')) return [{ id: USER_ID }];
         return [];
       },
     } as unknown as EntityManager;
@@ -296,5 +304,45 @@ describe('AdminSettingsProfile unit suite', () => {
     assert.ok(subSqls.some((s) => s.includes('public.admin_lockers')));
     assert.deepEqual(summary.quotas.seats, { used: 20, total: 50, limit: 50, isUnlimited: false, isExceeded: false, overBy: 0 });
     assert.deepEqual(summary.quotas.lockers, { used: 3, total: 2, limit: 2, isUnlimited: false, isExceeded: true, overBy: 1 });
+  });
+
+  it('enforces split-DB separation between TENANT_DB and MASTER_DB read repositories (AD-U03-B15)', async () => {
+    const mapper = new AdminSettingsProfileMapper();
+    const masterReadRepo = new AdminSettingsProfileMasterReadRepository(mapper);
+    const readRepo = new AdminSettingsProfileReadRepository(mapper, masterReadRepo);
+    const activeTxManager = {
+      queryRunner: { isTransactionActive: true },
+      query: async () => [],
+    } as unknown as EntityManager;
+
+    await assert.rejects(
+      () => readRepo.findLibraryFallback(activeTxManager, LIB_ID),
+      /SPLIT_DB\.CROSS_TRANSACTION_READ_FORBIDDEN/,
+    );
+    await assert.rejects(
+      () => masterReadRepo.listUserSessions(activeTxManager, USER_ID),
+      /SPLIT_DB\.CROSS_TRANSACTION_READ_FORBIDDEN/,
+    );
+    await assert.rejects(
+      () => masterReadRepo.listUserLoginHistory(activeTxManager, USER_ID),
+      /SPLIT_DB\.CROSS_TRANSACTION_READ_FORBIDDEN/,
+    );
+
+    const tenantSqls: string[] = [];
+    const masterSqls: string[] = [];
+    const tenantMgr = { query: async (sql: string) => { tenantSqls.push(sql); return []; } } as unknown as EntityManager;
+    const masterMgr = { query: async (sql: string) => { masterSqls.push(sql); return []; } } as unknown as EntityManager;
+    await readRepo.findByLibraryId(tenantMgr, LIB_ID);
+    await readRepo.findLibraryFallback(masterMgr, LIB_ID);
+    assert.ok(tenantSqls.every((s) => s.includes('admin_profile_settings')));
+    assert.ok(masterSqls.every((s) => s.includes('public.libraries') && !s.includes('admin_profile_settings')));
+  });
+
+  it('keeps EN and HI error/message catalogs in 1:1 parity', () => {
+    for (const kind of ['errors', 'messages'] as const) {
+      const en = JSON.parse(readFileSync(`src/backend-admin/admin-modules/admin-settings/settings-profile/profile-locales/en/admin-settings-profile-${kind}.json`, 'utf8')) as Record<string, string>;
+      const hi = JSON.parse(readFileSync(`src/backend-admin/admin-modules/admin-settings/settings-profile/profile-locales/hi/admin-settings-profile-${kind}.json`, 'utf8')) as Record<string, string>;
+      assert.deepEqual(Object.keys(en).sort(), Object.keys(hi).sort());
+    }
   });
 });

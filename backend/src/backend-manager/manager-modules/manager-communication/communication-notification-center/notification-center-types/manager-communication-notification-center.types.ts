@@ -17,6 +17,7 @@ export interface ManagerNotificationListFilters {
   readonly branchId?: string;
   readonly page?: number;
   readonly limit?: number;
+  readonly userId?: string;
 }
 
 export interface ManagerNotificationRow {

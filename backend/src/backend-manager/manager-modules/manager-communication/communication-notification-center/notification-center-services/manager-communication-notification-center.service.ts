@@ -67,6 +67,7 @@ export class ManagerCommunicationNotificationCenterService {
         branchId: scopedBranchId,
         page: pagination?.page,
         limit: pagination?.limit,
+        userId: actor.actorId,
       });
       return {
         success: true,

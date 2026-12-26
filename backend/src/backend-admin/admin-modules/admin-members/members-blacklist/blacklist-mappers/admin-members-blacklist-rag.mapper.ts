@@ -13,12 +13,38 @@ const PII_KEYS = new Set([
   'email',
   'phone',
   'mobile',
+  'name',
   'studentName',
+  'student_name',
   'studentPhone',
   'studentEmail',
+  'memberId',
+  'member_id',
+  'libraryId',
+  'library_id',
+  'branchId',
+  'branch_id',
+  'branchName',
+  'branch_name',
+  'previousSeat',
+  'previous_seat',
+  'reason',
+  'pardonReason',
+  'pardon_reason',
+  'incidentDetails',
+  'incident_details',
+  'incidentNotes',
+  'incident_notes',
+  'incidentLocation',
+  'incident_location',
+  'notes',
+  'evidenceNotes',
   'blacklistedBy',
+  'blacklisted_by',
   'pardonedBy',
+  'pardoned_by',
   'firRefNo',
+  'fir_ref_no',
   'password',
   'passwordHash',
   'token',
@@ -36,7 +62,6 @@ export function mapAdminMembersBlacklistToRag(item: unknown, index = 0): AdminMe
   }
   const id = typeof rec.id === 'string' ? rec.id : `admin-members-blacklist-${String(index)}`;
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
     id;
   return {

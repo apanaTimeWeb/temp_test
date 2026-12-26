@@ -4,7 +4,7 @@ owner_role: "admin"
 domain: "admin-members"
 module_version: "1.3.0"
 api_contract_source: "members-directory-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "VERIFIED_MODULE_SCOPE"
 portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
@@ -13,8 +13,8 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 # Admin members-directory Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 8 HTTP route(s), 1 service file(s), 4 repository file(s), 1 entity file(s) under `admin-members/members-directory`.
-- **Non-Scope / Delegated**: JWT verification (`JwtAuthGuard`), role gating (`RolesGuard`), durable idempotency interceptor (`AdminCoreIdempotencyInterceptor`), and response envelope are `admin-core` / host concerns. Sibling sub-modules are never imported (Rule 0A.2).
+- **In-Scope**: 13 HTTP route(s) across 3 controllers (`Command`, `Metadata`, `Query`), 2 service file(s), 5 repository file(s) + 2 helpers, 1 entity file(s) (`BE_SRC=23` non-test/non-migration/non-contract `.ts` files) under `admin-members/members-directory`.
+- **Non-Scope / Delegated**: JWT verification (`JwtAuthGuard`), role gating (`RolesGuard`), feature gating (`CoreFeatureEntitlementGuard` + `@RequireFeature('admin:members-directory')`), quota policy (`CoreQuotaPolicyService`), durable idempotency interceptor (`AdminCoreIdempotencyInterceptor` / `IdempotencyInterceptor`), and response envelope are `admin-core` / host concerns. Sibling sub-modules are never imported (Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
 | File | Role |
@@ -72,8 +72,8 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Tenant scope: verified `libraryId` (and `branchId` via `resolveAuthorizedBranchId`); client headers never override verified identity authority.
 
 ## 8. Data and State Architecture
-- Owned entities: `admin-members-directory-member.entity.ts` -> `public.admin_members`.
-- Migrations: `1796500000017-AdminMembersDirectory-CreateTable.ts`, `1796500000035-AdminMembersDirectory-PartialUniqueAndWaivers.ts`.
+- Owned entities: `admin-members-directory-member.entity.ts` -> `public.admin_members`. Auxiliary owned tables: `public.admin_member_waivers`, `public.admin_member_metadata_options`, `public.admin_member_renewal_reminders`.
+- Migrations (5): `1796500000017`, `1796500000035`, `1796600000064-AddPhotoColumns`, `1796600000134-AddStatusChangedAt`, `1796600000140-CreateMetadataAndRemindersTables`.
 
 ## 9. Repository Layer & Query Methods
 - Repositories (4): `admin-members-directory-ledger.repository.ts`, `admin-members-directory-read.repository.ts`, `admin-members-directory-write.repository.ts`, `admin-members-directory.repository.ts`.
@@ -94,7 +94,8 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 14. Error & Exception Registry
 - Typed module exceptions emit `errorCode`, `messageKey`, and applicable `validationErrors`.
-- EN/HI Roman Hinglish locales: `1` error keys, `1` message keys (zero Devanagari, parity verified).
+- EN/HI locales (Devanagari HI): `6` error keys, `13` message keys.
+- `mapPgError` emits PII-free NestJS `Logger` lines: `MEMBERS_DIRECTORY_DB_ERROR` and `MEMBERS_METADATA_DB_ERROR`.
 
 ## 15. Security, PII & Audit Logging Requirements
 - PII fields stripped in `?format=rag` mappers (Rule 117) while preserving the `ApiSuccess` envelope.
@@ -117,7 +118,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Split bloated `base.repository.ts` into `read`/`write`/`ledger` + thin facade and removed unused `admin-members-directory-base.repository.ts`.
 - Added `assertActor` (`401`) and `FOR UPDATE OF m` pessimistic locks on `updateMember`, `deleteMember`, `grantWaiver`.
 - Added explicit PG enum casts for `admin_members`, `admin_seats`, `admin_lockers`, `admin_membership_plans`, `admin_payments`, `admin_blacklist_entries`.
-- **Unit 21 Fixes (v1.3.0)**: Added `ParseUUIDPipe` on all 5 `:id` routes (`PATCH :id`, `POST :id/waivers`, `DELETE :id`, `GET :id/ledger`, `GET :id`), extracted `ADMIN_MEMBERS_DIRECTORY_DEFAULT_CURRENCY` and `ADMIN_MEMBERS_DIRECTORY_EVENT_SCHEMA_VERSION` constants (`$6::int` in `insertMemberOutboxEvent`), removed stray empty `@nestjs/common` import in `write.repository.ts`, and redacted `'name'` from RAG `PII_KEYS` and `title`.
+- **Unit 21 Fixes (2026-12-26)**: **P0 live-DB crash fix** — removed nonexistent `revision` column from all 4 `public.manager_member_subscriptions` queries in `write.repository.ts` & `subscription-sync.helper.ts` (`42703` broke `POST`/`PATCH`/`DELETE`/`POST /waivers` on real PG 18.4!); cast `join_date::text`, `expiry_date::text`, `payment_date::text`, `granted_at::date::text`; replaced raw `'WAIVER_EXCEEDS_DUE_BALANCE'` exception message with friendly validation message; hardened RAG mapper to recursive case-insensitive scrub adding `library_id`/`branch_id`/`branch_name`/`tenant_id`/`student_name`/`parent_phone`/`parent_email`/`photo_url`; added PII-free NestJS `Logger` in both services; synced 13 routes across 3 controllers, 5 migrations, `event-registry:171-174`, and Devanagari HI `6/13` locale counts.
 
 ## 19. Rule Compliance Checklist Summary
 - Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.

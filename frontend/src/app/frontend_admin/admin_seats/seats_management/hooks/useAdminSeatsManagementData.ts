@@ -8,9 +8,13 @@ import {
 } from '@/app/frontend_admin/admin_seats/seats_management/api/admin_seats_management.query_keys';
 import {
   fetchAdminSeats,
+  fetchAdminSeatShifts,
   type AdminSeatBackendStatus,
 } from '@/app/frontend_admin/admin_seats/seats_management/api/admin_seats_management.api';
-import { useAdminSeatsManagementMutations } from '@/app/frontend_admin/admin_seats/seats_management/hooks/useAdminSeatsManagementMutations';
+import {
+  useAdminSeatsManagementMutations,
+  type SeatsManagementMutationMessages,
+} from '@/app/frontend_admin/admin_seats/seats_management/hooks/useAdminSeatsManagementMutations';
 import type { Seat, SeatStatus } from '@/app/frontend_admin/admin_seats/seats_management/types/AdminSeatsManagementComponentTypes';
 import { getCurrentUser } from '@/lib/auth';
 import { displayValue } from '@/lib/display_value';
@@ -24,7 +28,7 @@ function mapSeatRow(
 ): Seat {
   const st = String(r.status ?? '').trim().toUpperCase();
   const seatStatus: SeatStatus =
-    st === 'BROKEN' ? 'Broken' : st === 'MAINTENANCE' || r.isActive === false ? 'Maintenance' : 'Working';
+    st === 'BROKEN' ? 'Broken' : st === 'MAINTENANCE' || r.isActive === false ? 'Maintenance' : st === 'OCCUPIED' ? 'Occupied' : 'Working';
   const branchId = typeof r.branchId === 'string' ? r.branchId : '';
   const maintenanceRaw = r.lastMaintenanceDate ?? r.lastMaintenance ?? '';
   return {
@@ -32,6 +36,7 @@ function mapSeatRow(
     seatNo: displayValue(r.seatCode ?? r.seatNumber ?? r.seatNo),
     branch: displayValue(r.branchName ?? branchNameById.get(branchId) ?? fallbackBranchName),
     branchId: branchId || undefined,
+    shiftId: typeof r.shiftId === 'string' && r.shiftId ? r.shiftId : null,
     zoneLabel: typeof r.zoneLabel === 'string' ? r.zoneLabel : undefined,
     maintenanceNote: typeof r.maintenanceNote === 'string' ? r.maintenanceNote : undefined,
     status: seatStatus,
@@ -41,6 +46,7 @@ function mapSeatRow(
 }
 
 export function mapUiStatusToBackend(status: SeatStatus): AdminSeatBackendStatus {
+  if (status === 'Occupied') return 'OCCUPIED';
   if (status === 'Broken') return 'BROKEN';
   if (status === 'Maintenance') return 'MAINTENANCE';
   return 'FREE';
@@ -59,11 +65,12 @@ export function useAdminSeatsManagementData(
   selectedBranchId: string | undefined,
   selectedBranchName: string | undefined,
   branches: readonly { id: string; name: string }[],
+  mutationMessages?: SeatsManagementMutationMessages,
 ) {
   const scope = buildSessionScope(selectedBranchId);
   const scopeKey = buildSeatsManagementScopeKey(scope);
   const prevScopeKeyRef = useRef(scopeKey);
-  const mutations = useAdminSeatsManagementMutations();
+  const mutations = useAdminSeatsManagementMutations(mutationMessages);
 
   const seatsQuery = useQuery({
     queryKey: ADMIN_SEATS_MANAGEMENT_QUERY_KEYS.list(scope),
@@ -77,6 +84,12 @@ export function useAdminSeatsManagementData(
     },
   });
 
+  const shiftsQuery = useQuery({
+    queryKey: ADMIN_SEATS_MANAGEMENT_QUERY_KEYS.shifts(scope),
+    queryFn: () => fetchAdminSeatShifts(selectedBranchId),
+    staleTime: 60_000,
+  });
+
   const seats = useMemo(() => {
     const branchNameById = new Map((branches ?? []).map((b) => [b.id, b.name]));
     return (seatsQuery.data ?? []).map((raw) => mapSeatRow(raw, branchNameById, selectedBranchName));
@@ -84,7 +97,9 @@ export function useAdminSeatsManagementData(
 
   return {
     seats,
-    isLoading: seatsQuery.isLoading,
+    shifts: shiftsQuery.data ?? [],
+    isLoading: seatsQuery.isPending,
+    isPending: seatsQuery.isPending,
     isError: seatsQuery.isError,
     error: seatsQuery.error,
     refetch: seatsQuery.refetch,

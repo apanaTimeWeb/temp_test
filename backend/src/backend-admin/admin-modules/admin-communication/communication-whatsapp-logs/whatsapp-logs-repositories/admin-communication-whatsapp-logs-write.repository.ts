@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import { ADMIN_WA_LOGS_OUTBOX_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-constants/admin-communication-whatsapp-logs.constants.js';
+import { AdminWhatsappLogsTransactionFailedException } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-exceptions/admin-communication-whatsapp-logs.exceptions.js';
 
 import { mapAdminWhatsappLogRow } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-mappers/admin-communication-whatsapp-logs.mapper.js';
 
@@ -23,7 +24,7 @@ import type {
 
 const RETURNING_WITH_JOINS = `RETURNING *,
   (SELECT b.name FROM public.branches b WHERE b.id = public.admin_whatsapp_logs.branch_id AND b.library_id = public.admin_whatsapp_logs.library_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name,
-  (SELECT m.name FROM public.admin_members m WHERE m.id = public.admin_whatsapp_logs.member_id AND m.library_id = public.admin_whatsapp_logs.library_id AND m.deleted_at IS NULL LIMIT 1) AS student_name`;
+  (SELECT m.name FROM public.admin_members m WHERE m.id = public.admin_whatsapp_logs.member_id AND m.library_id = public.admin_whatsapp_logs.library_id AND m.branch_id = public.admin_whatsapp_logs.branch_id AND m.deleted_at IS NULL LIMIT 1) AS student_name`;
 
 const INSERT_SQL = `INSERT INTO public.admin_whatsapp_logs (
   library_id, branch_id, member_id, template_id, recipient_phone,
@@ -51,7 +52,9 @@ export async function insertAdminWhatsappLog(
       input.providerMessageId,
     ]),
   ) as AdminWhatsappLogSqlRow[];
-  return mapAdminWhatsappLogRow(rows[0]!);
+  const row = rows[0];
+  if (!row) throw new AdminWhatsappLogsTransactionFailedException();
+  return mapAdminWhatsappLogRow(row);
 }
 
 export async function updateAdminWhatsappLogStatusRow(

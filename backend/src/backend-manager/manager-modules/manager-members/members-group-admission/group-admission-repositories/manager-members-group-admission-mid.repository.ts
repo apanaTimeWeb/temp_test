@@ -92,8 +92,15 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
          FROM public.admin_membership_plans
         WHERE library_id = $1::uuid AND deleted_at IS NULL
           AND status = 'ACTIVE'::public.admin_membership_plans_status_enum
+          AND (
+            $2::uuid IS NULL
+            OR NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL
+            OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')
+            OR LOWER(BTRIM(branch_applicability)) = LOWER($2::text)
+            OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.id = $2::uuid AND b.library_id = $1::uuid AND b.deleted_at IS NULL LIMIT 1), '')
+          )
         ORDER BY price_minor ASC, id ASC LIMIT 100`,
-      [libraryId],
+      [libraryId, resolvedBranchId ?? null],
     )) as Array<{ id: string; name: string; priceMinor: string }>;
     const plans = rawPlans.map((p) => ({ id: p.id, name: p.name, priceMinor: parseSafeGroupMinor(p.priceMinor) }));
 

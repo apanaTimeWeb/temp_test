@@ -2,7 +2,7 @@
 
 ## Verified Tailwind v3.4 semantic tokens (`frontend/tailwind.config.js`)
 - Surfaces & cards: `bg-card`, `bg-surface`, `bg-surface-hover`, `bg-input`, `bg-overlay`, `bg-skeleton-base`
-- Borders & focus: `border-border`, `border-primary`, `border-info`, `border-success`, `border-warning`, `border-danger`, `ring-border-focus`
+- Borders & focus: `border-border`, `border-primary`, `border-info`, `border-success`, `border-warning`, `border-danger`, `ring-focus-ring`
 - Text: `text-text-primary`, `text-text-secondary`, `text-primary-text`, `text-on-primary`, `text-on-success`, `text-info-text`, `text-success-text`, `text-warning-text`, `text-danger-text`
 - Status backgrounds: `bg-primary`, `bg-info-bg`, `bg-success`, `bg-success-bg`, `bg-warning-bg`, `bg-danger-bg`
 - Typography scale: `text-xs`, `text-sm`, `text-base`, `text-2xl`, `text-4xl`
@@ -10,7 +10,7 @@
 
 ## Removed invalid token aliases (fixed)
 - `border-border-input` -> `border-border`
-- `focus-visible:ring-focus-ring` / `focus-visible:ring-primary` -> `focus-visible:ring-border-focus`
+- `focus-visible:ring-focus-ring` / `focus-visible:ring-primary` -> `focus-visible:ring-focus-ring`
 - `text-body` -> `text-sm`
 - `text-section-title` -> `text-base`
 
@@ -19,5 +19,5 @@
 
 ## Responsive & Accessibility contract
 - Desktop `DataGrid` inside `hidden md:block overflow-x-auto` paired with mobile card stack (`AdminCommunicationWhatsappLogsMobileCards`).
-- Controls keep `min-h-11` touch targets and `focus-visible:ring-2 focus-visible:ring-border-focus`.
+- Controls keep `min-h-11` touch targets and `focus-visible:ring-2 focus-visible:ring-focus-ring`.
 - Animations and transitions are gated with `motion-safe:`.

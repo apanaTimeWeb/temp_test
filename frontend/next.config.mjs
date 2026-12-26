@@ -118,6 +118,14 @@ const nextConfig = {
         destination: '/frontend_admin/admin_dashboard/dashboard_overview',
       },
       {
+        source: '/admin/reports',
+        destination: '/frontend_admin/admin_dashboard/dashboard_reports',
+      },
+      {
+        source: '/admin/dashboard_reports',
+        destination: '/frontend_admin/admin_dashboard/dashboard_reports',
+      },
+      {
         source: '/admin/:path*',
         destination: '/frontend_admin/:path*',
       },

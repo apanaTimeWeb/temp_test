@@ -28,16 +28,24 @@ function hashPasswordFingerprint(input: string): string {
   return (h >>> 0).toString(16);
 }
 
+type SaveProfileBody = {
+  libraryName: string;
+  contactEmail: string;
+  contactPhone: string;
+  bio?: string;
+  businessTimezone?: string;
+  currencyCode?: string;
+  initials?: string;
+  logoUrl?: string;
+};
+
 export function useAdminSettingsProfileMutations() {
   const queryClient = useQueryClient();
   const saveKeyRef = useRef<FingerprintedKey>(null);
   const passwordKeyRef = useRef<FingerprintedKey>(null);
 
   const saveMutation = useMutation({
-    mutationFn: async (vars: {
-      body: { libraryName: string; contactEmail: string; contactPhone: string; bio?: string };
-      idempotencyKey: string;
-    }) => {
+    mutationFn: async (vars: { body: SaveProfileBody; idempotencyKey: string }) => {
       const res = await updateAdminProfile(vars.body, vars.idempotencyKey);
       if (!res.success) {
         throw toProfileApiError(res, 'Failed to save profile settings.');
@@ -67,7 +75,7 @@ export function useAdminSettingsProfileMutations() {
     },
   });
 
-  const saveProfile = async (body: { libraryName: string; contactEmail: string; contactPhone: string; bio?: string }) => {
+  const saveProfile = async (body: SaveProfileBody) => {
     if (saveMutation.isPending) return undefined;
     const idempotencyKey = resolveIdempotencyKey(saveKeyRef, JSON.stringify({ op: 'SAVE_PROFILE', body }));
     return saveMutation.mutateAsync({ body, idempotencyKey });

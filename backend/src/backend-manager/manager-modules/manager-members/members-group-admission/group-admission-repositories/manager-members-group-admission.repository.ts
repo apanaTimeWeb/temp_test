@@ -17,6 +17,7 @@ import {
   type GroupOutboxEventItem,
 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-audit.helper.js';
 import { ManagerMembersGroupAdmissionRepositoryMid } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-mid.repository.js';
+import { assertGroupApplicantsNotBlacklisted } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-sql.helper.js';
 import {
   SQL_CHECK_SHIFTS,
   SQL_INSERT_SEAT_HISTORY,
@@ -56,11 +57,17 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
     if (!(await this.branchBelongsToLibrary(manager, libraryId, input.branchId))) {
       throw new ManagerGroupAdmissionNotFoundException('Branch not found');
     }
+    await assertGroupApplicantsNotBlacklisted(manager, libraryId, input.branchId, input.members);
     const planRows = (await manager.query(
       `SELECT id, duration_days, currency FROM public.admin_membership_plans
         WHERE library_id = $1::uuid AND id = $2::uuid
-          AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL LIMIT 1`,
-      [libraryId, input.planId],
+          AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL
+          AND (NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL
+            OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')
+            OR LOWER(BTRIM(branch_applicability)) = LOWER($3::text)
+            OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.id = $3::uuid AND b.library_id = $1::uuid AND b.deleted_at IS NULL LIMIT 1), ''))
+        LIMIT 1`,
+      [libraryId, input.planId, input.branchId],
     )) as Array<{ id: string; duration_days: number; currency: string }>;
     const plan = planRows[0];
     if (!plan) throw new ManagerGroupAdmissionNotFoundException('Active membership plan not found');
@@ -170,12 +177,10 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
     ]);
     if (BigInt(input.amountPaidMinor) > 0n) {
       await manager.query(
-        `INSERT INTO public.ledger_entries
-           (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
-         VALUES
-           ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
-           ($7::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
-        [randomUUID(), libraryId, randomUUID(), input.paymentMode === 'CASH' ? 'CASH_RECEIPTS' : `${input.paymentMode}_RECEIPTS`, String(input.amountPaidMinor), currency, randomUUID()],
+        `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES ($1::uuid, $2::uuid, $8::uuid, 'GROUP_ADMISSION', $9::uuid, $10::date, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+                ($7::uuid, $2::uuid, $8::uuid, 'GROUP_ADMISSION', $9::uuid, $10::date, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
+        [randomUUID(), libraryId, randomUUID(), ({ UPI: 'UPI_CLEARING', CARD: 'CARD_SETTLEMENT', BANK: 'BANK_SETTLEMENT', BANK_TRANSFER: 'BANK_SETTLEMENT' } as Record<string, string>)[String(input.paymentMode).toUpperCase()] ?? 'CASH_RECEIPTS', String(input.amountPaidMinor), currency, randomUUID(), input.branchId, paymentId, joinDate],
       );
     }
     outboxEvents.push({

@@ -3,15 +3,15 @@ feature: "admin_members_coupons"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "verified-backend-controller"
-last_verified_date: "2026-12-20"
-last_verified_commit: "working-tree-unit-7"
+last_verified_date: "2026-12-26"
+last_verified_commit: "working-tree-unit-20"
 documentation_status: "current"
 portability_score: "8/8"
 ---
 
 # Members Coupons — Autonomous Submodule Specification
 
-Current working-tree inventory (2026-12-19): **37 total files** (**16 executable business source files**, target 5–20; **4 route entries**; **3 docs**; **1 url_config**; **1 host-stubs contract**; **2 locale catalogs**; **1 mock scenario file**; **9 test/harness files**). Rule 11 status: **COMPLIANT**.
+Current working-tree inventory (2026-12-26): **38 total files** (**17 executable business source files**, target 5–20; **4 route entries**; **3 docs**; **1 url_config**; **1 host-stubs contract**; **2 locale catalogs**; **1 mock scenario file**; **9 test/harness files**). Rule 11 status: **COMPLIANT**.
 
 ## 1. Scope and Non-Scope
 
@@ -21,9 +21,9 @@ This submodule owns `/admin/admin_members/members_coupons`, providing discount c
 
 Route entries: `page.tsx`, `loading.tsx` (structural skeleton), `error.tsx` (localized retry boundary), `not-found.tsx` (localized link to `ADMIN_ROUTES.MEMBERS_COUPONS`).
 
-Business source files (16):
+Business source files (17):
 - `api/` (2): `admin_members_coupons.query_keys.ts`, `admin_members_coupons_api.ts`
-- `components/` (6): `AdminMembersCouponsDialog.tsx`, `AdminMembersCouponsFlyerModal.tsx`, `AdminMembersCouponsMain.tsx`, `AdminMembersCouponsOverviewSection.tsx`, `AdminMembersCouponsPage.tsx`, `AdminMembersCouponsPreviewCard.tsx`
+- `components/` (7): `AdminMembersCouponsDialog.tsx`, `AdminMembersCouponsEditDialog.tsx`, `AdminMembersCouponsFlyerModal.tsx`, `AdminMembersCouponsMain.tsx`, `AdminMembersCouponsOverviewSection.tsx`, `AdminMembersCouponsPage.tsx`, `AdminMembersCouponsPreviewCard.tsx`
 - `constants/` (1): `admin_members_coupons.constants.ts`
 - `hooks/` (1): `useAdminMembersCouponsPageHooks.ts`
 - `schemas/` (1): `AdminMembersCouponsSchema.ts`
@@ -39,6 +39,7 @@ Business source files (16):
 
 Verified 1:1 against read-only backend `backend/src/backend-admin/admin-modules/admin-members/members-coupons/`:
 - `GET /api/v1/admin/members/coupons` — list coupons (`status`, `format`, `page`, `limit`, `search`, `branchApplicability`)
+- `GET /api/v1/admin/members/coupons/kpis` — server coupon KPI summary (`branchId`, `branchApplicability`)
 - `POST /api/v1/admin/members/coupons` — create coupon (`Idempotency-Key` required)
 - `PATCH /api/v1/admin/members/coupons/:id` — update coupon (`Idempotency-Key`)
 - `DELETE /api/v1/admin/members/coupons/:id` — soft-delete coupon (`Idempotency-Key`)
@@ -152,4 +153,11 @@ All failure envelopes preserve `errorCode`, `statusCode`, and `requestId` via `t
   - Replaced `min-w-[280px]` / `min-w-[200px]` → `min-w-64` / `min-w-48` and `focus:ring-primary` → `focus-visible:ring-focus-ring` in `AdminMembersCouponsOverviewSection.tsx`.
   - Routed all 3 mutation error toasts in `AdminMembersCouponsPage.tsx` through `resolveAdminMembersCouponsErrorMessage()` (eliminating raw `ApiResponseError.message` leaks).
   - Upgraded `createMutation` and `updateMutation` idempotency fingerprints in `useAdminMembersCouponsPageHooks.ts` to full-payload `JSON.stringify`.
-  - Open `⚠️` notes: `locales/admin_members_coupons_hi.json` retains Devanagari (asserted by regression test), raw `sonner` imports (host `src/lib/toast.ts` missing), `ADMIN_SHELL` test-mock warning, and live runtime/CI blockers.
+- **2026-12-26 (Unit 20 Combined Audit & Repair):**
+  - Fixed invalid `fallbackKey` strings (`'Failed to create coupon.'` / `'Failed to delete coupon.'` / misleading `'MUTATIONS_UNAVAILABLE'`) in `AdminMembersCouponsPage.tsx`; added real `CREATE_FAILED`, `UPDATE_FAILED`, `DELETE_FAILED` EN/HI locale keys (also merged additively into `admin_merged_{en,hi}.json`).
+  - Removed dangling `aria-describedby="admin-coupons-mutation-note"` on delete button in `AdminMembersCouponsPage.tsx`.
+  - Hardened `resolveAdminMembersCouponsErrorMessage.ts` with `UNSAFE_MESSAGE_PATTERN` (PG/SQL/ORM keyword masking), `TIMEOUT`/`NETWORK_ERROR` `errorCode` checks, and `RAW_BACKEND_CODE_PATTERN` `{4,}`.
+  - Updated `contracts/host-stubs.d.ts` from stale `AdminBranchProvider` to `@/app/frontend_admin/lib/adminBranchContext` (+3 optional props) and added `@/lib/toast` ambient stub.
+  - Applied RTL logical CSS (`ms-`/`start-`/`end-`/`ps-`/`pe-`/`text-start`/`text-end`) across `Dialog`, `FlyerModal`, `OverviewSection`, and `PreviewCard`, and replaced `focus:ring-primary` with `focus-visible:ring-focus-ring`.
+  - Synced exact `FE_EXEC=17` (incl. `AdminMembersCouponsEditDialog.tsx`) and all `5` BE routes (incl. `GET /kpis`).
+  - Open `⚠️` notes: `AdminMembersCouponsEditDialog.tsx` uses controlled `useState` instead of RHF+Zod (`26`); `adminMembersCouponsPrintHtml.ts` retains escaped `document.write` + `opener=null`; live server boot (`00.07`/`00.11`/`10`), `00.05`, `28`/`29`, and FE SCA (`4` vulns) remain open.

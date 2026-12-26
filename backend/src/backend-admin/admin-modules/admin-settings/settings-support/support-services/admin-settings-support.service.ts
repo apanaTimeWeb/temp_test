@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -17,6 +17,8 @@ import {
 import {
   AdminSettingsSupportCreateTicketDto,
   AdminSettingsSupportListQueryDto,
+  AdminSettingsSupportReplyDto,
+  AdminSettingsSupportUpdateStatusDto,
 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-dto/admin-settings-support.dto.js';
 import {
   AdminSettingsSupportDatabaseUnavailableException,
@@ -35,6 +37,8 @@ import {
 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-attachment.helper.js';
 import { AdminSettingsSupportReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-read.repository.js';
 import { AdminSettingsSupportWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-write.repository.js';
+import { executeTicketStatusUpdate } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-status.helper.js';
+import { AdminSettingsSupportMapper } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-mappers/admin-settings-support.mapper.js';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
@@ -47,6 +51,7 @@ import type { AdminSettingsSupportActor } from '@/backend-admin/admin-modules/ad
 
 @Injectable()
 export class AdminSettingsSupportService {
+  private readonly logger = new Logger(AdminSettingsSupportService.name);
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminSettingsSupportReadRepository,
@@ -69,18 +74,13 @@ export class AdminSettingsSupportService {
     return { actorId: actorId.toLowerCase(), actorRole: actor?.actorRole?.trim() || 'ADMIN' };
   }
 
-  private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminSettingsSupportDatabaseUnavailableException();
-    return this.dataSource;
-  }
-
+  private assertDb(): DataSource { if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminSettingsSupportDatabaseUnavailableException(); return this.dataSource; }
   private mapPgError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = extractSupportPgErrorCode(err);
     if (code === '23505') throw new AdminSettingsSupportIdempotencyConflictException('Support ticket conflict');
-    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') {
-      throw new AdminSettingsSupportValidationException('Invalid database input or constraint violation');
-    }
+    if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminSettingsSupportValidationException('Invalid database input or constraint violation');
+    this.logger.error(`SETTINGS_SUPPORT_DB_ERROR code=${code || 'NONE'} name=${err instanceof Error ? err.name : 'UnknownError'}`);
     throw new AdminSettingsSupportTransactionFailedException();
   }
 
@@ -157,6 +157,7 @@ export class AdminSettingsSupportService {
           libraryId: validLibraryId, branchId, category: dto.category,
           subject: dto.subject.trim(), description: dto.description.trim(),
           priority: (dto.priority ?? 'MEDIUM').toUpperCase(),
+          createdByUserId: verifiedActor.actorId, createdByRole: verifiedActor.actorRole,
         });
         await this.writeRepository.writeAuditLog(manager, {
           libraryId: validLibraryId, actorId: verifiedActor.actorId, actorRole: verifiedActor.actorRole,
@@ -209,6 +210,67 @@ export class AdminSettingsSupportService {
       await deleteAdminSupportAttachmentQuietly(validLibraryId, savedMeta.storageKey);
       this.mapPgError(err);
     }
+  }
+
+  /** Appends an authenticated admin reply to an existing support ticket atomically. */
+  async replyToTicket(
+    libraryId: string | undefined,
+    ticketId: string,
+    rawInput: unknown,
+    actor?: AdminSettingsSupportActor,
+    branchId?: string,
+  ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
+    const verifiedActor = this.assertActor(actor);
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validTicketId = this.assertUuid(ticketId, 'ticketId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminSettingsSupportValidationException('Invalid reply payload');
+    const dto = plainToInstance(AdminSettingsSupportReplyDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0 || dto.message.trim().length < 2) {
+      throw new AdminSettingsSupportValidationException('Reply message must be 2–4000 characters');
+    }
+    const requestId = randomUUID();
+    try {
+      return await this.assertDb().transaction(async (manager) => {
+        const updated = await this.writeRepository.addReplyToTicket(
+          manager, validLibraryId, validTicketId, validBranchId, verifiedActor.actorId, dto.message.trim(),
+        );
+        await this.writeRepository.writeAuditLog(manager, {
+          libraryId: validLibraryId, actorId: verifiedActor.actorId, actorRole: verifiedActor.actorRole,
+          operation: ADMIN_SETTINGS_SUPPORT_EVENTS.TICKET_REPLIED, resourceId: updated.id, requestId,
+          reason: `Reply added to ${updated.ticketCode}`,
+          newValue: { ticketCode: updated.ticketCode, repliesCount: updated.repliesCount },
+        });
+        await this.writeRepository.writeOutboxEvent(manager, {
+          eventType: ADMIN_SETTINGS_SUPPORT_EVENTS.TICKET_REPLIED, aggregateId: updated.id,
+          payload: { libraryId: validLibraryId, ticketId: updated.id, ticketCode: updated.ticketCode, actorId: verifiedActor.actorId, requestId },
+        });
+        return { success: true, message: ADMIN_SETTINGS_SUPPORT_MESSAGES.REPLIED, data: updated, requestId, statusCode: HttpStatus.OK };
+      });
+    } catch (err) {
+      this.mapPgError(err);
+    }
+  }
+
+  /** Closes or reopens an admin support ticket atomically with audit log and outbox event. */
+  async updateTicketStatus(
+    libraryId: string | undefined, ticketId: string, rawInput: unknown, actor?: AdminSettingsSupportActor, branchId?: string,
+  ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
+    const verifiedActor = this.assertActor(actor);
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validTicketId = this.assertUuid(ticketId, 'ticketId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const dto = rawInput && typeof rawInput === 'object' ? plainToInstance(AdminSettingsSupportUpdateStatusDto, rawInput) : null;
+    if (!dto || validateSync(dto, { whitelist: true, forbidNonWhitelisted: true }).length > 0) throw new AdminSettingsSupportValidationException('Status must be OPEN or CLOSED');
+    const requestId = randomUUID();
+    try {
+      const ticket = await this.assertDb().transaction((manager) => executeTicketStatusUpdate(manager, this.writeRepository, new AdminSettingsSupportMapper(), {
+        libraryId: validLibraryId, ticketId: validTicketId, branchId: validBranchId, status: dto.status,
+        actorId: verifiedActor.actorId, actorRole: verifiedActor.actorRole, eventType: ADMIN_SETTINGS_SUPPORT_EVENTS.TICKET_STATUS_UPDATED, requestId,
+      }));
+      return { success: true, message: ADMIN_SETTINGS_SUPPORT_MESSAGES.STATUS_UPDATED, data: ticket, requestId, statusCode: HttpStatus.OK };
+    } catch (err) { this.mapPgError(err); }
   }
 
   /** Streams a verified attachment buffer scoped to the tenant and optional branch. */

@@ -17,7 +17,7 @@ export function printReferralsLeaderboard(
   timeRangeLabel: string,
 ) {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'noopener,noreferrer,width=850,height=750');
+  const printWindow = window.open('', '_blank', 'width=850,height=750');
   if (!printWindow) { window.print(); return; }
   printWindow.opener = null;
   const html = `
@@ -52,7 +52,8 @@ export function printReferralsLeaderboard(
   printWindow.document.close();
 }
 
-export function buildReferralVoucherPrintHtml(voucher: ReferralPayoutVoucher, amountRupees: number) {
+export function buildReferralVoucherPrintHtml(voucher: ReferralPayoutVoucher, amountRupees: number, libraryName?: string) {
+  const brandLabel = libraryName?.trim() || 'Library';
   return `
     <!DOCTYPE html><html><head><title>Referral Bonus Payout Voucher - ${escapeReferralsHtml(voucher.voucherId)}</title>
       <style>
@@ -73,17 +74,17 @@ export function buildReferralVoucherPrintHtml(voucher: ReferralPayoutVoucher, am
     </head>
     <body>
       <div class="header">
-        <div><div class="logo">SMART LIBRARY NETWORK</div><div style="font-size: 11px; color: #64748b;">Referral Rewards & Student Payout Department · Branch: ${escapeReferralsHtml(voucher.branch)}</div></div>
+        <div><div class="logo">${escapeReferralsHtml(brandLabel)}</div><div style="font-size: 11px; color: #64748b;">Referral Rewards & Student Payout Department · Branch: ${escapeReferralsHtml(voucher.branch)}</div></div>
         <div style="text-align: right;"><span class="badge" style="background:#dcfce7; color:#15803d;">REFERRAL PAYOUT VOUCHER</span><div style="font-size: 12px; font-weight: bold; margin-top: 4px;">Voucher: ${escapeReferralsHtml(voucher.voucherId)}</div><div style="font-size: 10px; color: #64748b;">Date: ${escapeReferralsHtml(voucher.disbursedAt)}</div></div>
       </div>
       <div class="grid">
         <div class="box"><div class="box-title">Student Beneficiary</div><div style="font-size: 13px; font-weight: bold;">${escapeReferralsHtml(voucher.studentName)}</div><div>Smart ID: <strong>${escapeReferralsHtml(voucher.smartId)}</strong></div><div>Branch: ${escapeReferralsHtml(voucher.branch)}</div></div>
-        <div class="box"><div class="box-title">Settlement Channel</div><div>Mode: <strong>${voucher.mode === 'fee_adjustment' ? 'Adjusted in Next Month Desk Fee' : 'Direct Reward Payout (' + escapeReferralsHtml(voucher.subChannel || 'UPI') + ')'}</strong></div>${voucher.invoiceCreditNote ? `<div>Credit Note Ref: <strong>${escapeReferralsHtml(voucher.invoiceCreditNote)}</strong></div>` : ''}${voucher.utrReference ? `<div>Transaction UTR: <strong>${escapeReferralsHtml(voucher.utrReference)}</strong></div>` : ''}<div>Authorized By: <strong>${escapeReferralsHtml(voucher.authorizedBy)}</strong></div></div>
+        <div class="box"><div class="box-title">Settlement Channel</div><div>Mode: <strong>${voucher.mode === 'fee_adjustment' ? 'Fee Credit Note (apply manually on next fee receipt)' : 'Direct Reward Payout (' + escapeReferralsHtml(voucher.subChannel || 'UPI') + ')'}</strong></div>${voucher.invoiceCreditNote ? `<div>Credit Note Ref: <strong>${escapeReferralsHtml(voucher.invoiceCreditNote)}</strong></div>` : ''}${voucher.utrReference ? `<div>Transaction UTR: <strong>${escapeReferralsHtml(voucher.utrReference)}</strong></div>` : ''}<div>Authorized By: <strong>${escapeReferralsHtml(voucher.authorizedBy)}</strong></div></div>
       </div>
       <table><thead><tr><th>Disbursement Particulars</th><th style="text-align: right;">Amount (${escapeReferralsHtml(voucher.currency ?? 'INR')})</th></tr></thead>
       <tbody><tr><td>Referral Bonus Earned Clearance (${escapeReferralsHtml(voucher.studentName)})</td><td style="text-align: right; font-family: monospace; font-size: 13px; font-weight: bold;">${escapeReferralsHtml(formatAdminFinanceReferralsInr(amountRupees, 2, voucher.currency ?? 'INR'))}</td></tr>${voucher.notes ? `<tr><td colspan="2" style="color: #64748b; font-size: 10px;"><strong>Accounting Remarks:</strong> ${escapeReferralsHtml(voucher.notes)}</td></tr>` : ''}</tbody></table>
       <div class="net-box"><span style="font-size: 12px; color: #065f46; font-weight: bold;">TOTAL DISBURSED BONUS: </span><span style="font-size: 18px; font-weight: 800; color: #047857;">${escapeReferralsHtml(formatAdminFinanceReferralsInr(amountRupees, 2, voucher.currency ?? 'INR'))}</span></div>
-      <div class="footer"><div class="signature-box"><span>Student Signature / Acknowledgement</span><br/><small style="color: #64748b;">(${escapeReferralsHtml(voucher.studentName)})</small></div><div class="signature-box"><span>Admin / Cashier Signature</span><br/><small style="color: #64748b;">(Smart Library Accounts)</small></div></div>
+      <div class="footer"><div class="signature-box"><span>Student Signature / Acknowledgement</span><br/><small style="color: #64748b;">(${escapeReferralsHtml(voucher.studentName)})</small></div><div class="signature-box"><span>Admin / Cashier Signature</span><br/><small style="color: #64748b;">(${escapeReferralsHtml(brandLabel)} Accounts)</small></div></div>
       <script>window.onload = function() { window.print(); };</script>
     </body></html>
   `;

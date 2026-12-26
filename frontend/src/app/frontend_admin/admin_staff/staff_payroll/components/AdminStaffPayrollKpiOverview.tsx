@@ -2,8 +2,9 @@
 
 import { getDynamicPayrollMonths } from '@/app/frontend_admin/admin_staff/staff_payroll/constants/admin_staff_payroll.constants';
 import type { AdminStaffPayrollModel } from '@/app/frontend_admin/admin_staff/staff_payroll/types/AdminStaffPayrollTypes';
+import { formatAdminStaffPayrollCurrency } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/formatAdminStaffPayrollCurrency';
 import { Calendar, CheckCircle2, Clock, Search, TrendingDown, Users, Wallet } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 interface Props {
@@ -12,16 +13,18 @@ interface Props {
 
 export function AdminStaffPayrollKpiOverview({ model }: Props) {
   const t = useTranslations('ADMIN_STAFF_PAYROLL');
+  const locale = useLocale();
+  const intlLocale = locale === 'hi' ? 'hi-IN' : 'en-IN';
   const { filters, setSelectedMonth, setStatusFilter, setSearchQuery, kpis, availableMonths } = model;
-  const monthOptions = useMemo(() => getDynamicPayrollMonths(availableMonths ?? []), [availableMonths]);
+  const monthOptions = useMemo(() => getDynamicPayrollMonths(availableMonths ?? [], intlLocale), [availableMonths, intlLocale]);
   const progressPercent = kpis.totalPayrollAmount > 0 ? Math.round((kpis.disbursedAmount / kpis.totalPayrollAmount) * 100) : 0;
 
   const cards = [
-    { label: t('KPI_TOTAL_PAYROLL'), value: `₹${kpis.totalPayrollAmount.toLocaleString('en-IN')}`, sub: t('KPI_SUB_TOTAL'), border: 'admin-kpi-surface--info', iconBg: 'border-info bg-info-bg text-info-text', valueColor: 'text-text-primary', Icon: Wallet },
-    { label: t('KPI_DISBURSED_AMOUNT'), value: `₹${kpis.disbursedAmount.toLocaleString('en-IN')}`, sub: t('KPI_SUB_DISBURSED'), border: 'admin-kpi-surface--success', iconBg: 'border-success bg-success-bg text-success-text', valueColor: 'text-success-text', Icon: CheckCircle2 },
-    { label: t('KPI_PENDING_AMOUNT'), value: `₹${kpis.pendingAmount.toLocaleString('en-IN')}`, sub: t('KPI_SUB_PENDING'), border: 'admin-kpi-surface--warning', iconBg: 'border-warning bg-warning-bg text-warning-text', valueColor: 'text-warning-text', Icon: Clock },
+    { label: t('KPI_TOTAL_PAYROLL'), value: formatAdminStaffPayrollCurrency(kpis.totalPayrollAmount, 2, intlLocale), sub: t('KPI_SUB_TOTAL'), border: 'admin-kpi-surface--info', iconBg: 'border-info bg-info-bg text-info-text', valueColor: 'text-text-primary', Icon: Wallet },
+    { label: t('KPI_DISBURSED_AMOUNT'), value: formatAdminStaffPayrollCurrency(kpis.disbursedAmount, 2, intlLocale), sub: t('KPI_SUB_DISBURSED'), border: 'admin-kpi-surface--success', iconBg: 'border-success bg-success-bg text-success-text', valueColor: 'text-success-text', Icon: CheckCircle2 },
+    { label: t('KPI_PENDING_AMOUNT'), value: formatAdminStaffPayrollCurrency(kpis.pendingAmount, 2, intlLocale), sub: kpis.onHoldStaffCount > 0 ? `${t('KPI_SUB_PENDING')} · ${t('STATUS_ON_HOLD')}: ${kpis.onHoldStaffCount} (${formatAdminStaffPayrollCurrency(kpis.onHoldAmount, 2, intlLocale)})` : t('KPI_SUB_PENDING'), border: 'admin-kpi-surface--warning', iconBg: 'border-warning bg-warning-bg text-warning-text', valueColor: 'text-warning-text', Icon: Clock },
     { label: t('KPI_TOTAL_STAFF'), value: kpis.totalStaffCount, sub: t('KPI_SUB_STAFF'), border: 'admin-kpi-surface--primary', iconBg: 'border-primary bg-info-bg text-primary-text', valueColor: 'text-text-primary', Icon: Users },
-    { label: t('KPI_TOTAL_DEDUCTIONS'), value: `₹${kpis.totalDeductions.toLocaleString('en-IN')}`, sub: t('KPI_SUB_DEDUCTIONS'), border: 'admin-kpi-surface--danger', iconBg: 'border-danger bg-danger-bg text-danger-text', valueColor: 'text-danger-text', Icon: TrendingDown },
+    { label: t('KPI_TOTAL_DEDUCTIONS'), value: formatAdminStaffPayrollCurrency(kpis.totalDeductions, 2, intlLocale), sub: t('KPI_SUB_DEDUCTIONS'), border: 'admin-kpi-surface--danger', iconBg: 'border-danger bg-danger-bg text-danger-text', valueColor: 'text-danger-text', Icon: TrendingDown },
   ] as const;
 
   return (
@@ -68,9 +71,9 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 lg:flex-row lg:items-center lg:justify-between shadow-xs">
+      <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 lg:flex-row lg:items-center lg:justify-between shadow-card">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5 mr-1">
+          <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5 me-1">
             <Calendar size={14} />
             {t('FILTER_PERIOD')}
           </span>
@@ -79,7 +82,7 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
               type="button"
               onClick={() => setSelectedMonth('')}
               className={`min-h-11 rounded-lg px-3 py-2 text-xs font-medium motion-safe:transition-all ${
-                filters.selectedMonth === '' ? 'bg-primary text-on-primary shadow-xs' : 'bg-surface text-text-secondary hover:bg-card-hover'
+                filters.selectedMonth === '' ? 'bg-primary text-on-primary shadow-card' : 'bg-surface text-text-secondary hover:bg-card-hover'
               }`}
             >
               {t('ALL_MONTHS')}
@@ -92,7 +95,7 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
                   type="button"
                   onClick={() => setSelectedMonth(m.id)}
                   className={`min-h-11 rounded-lg px-3 py-2 text-xs font-medium motion-safe:transition-all ${
-                    isSelected ? 'bg-primary text-on-primary shadow-xs' : 'bg-surface text-text-secondary hover:bg-card-hover'
+                    isSelected ? 'bg-primary text-on-primary shadow-card' : 'bg-surface text-text-secondary hover:bg-card-hover'
                   }`}
                 >
                   {m.label}
@@ -107,7 +110,7 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
             aria-label={t('FILTER_STATUS')}
             value={filters.statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="min-h-11 rounded-lg border border-border bg-input px-3 py-2 text-xs font-medium text-text-primary focus:border-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
+            className="min-h-11 rounded-lg border border-border bg-input px-3 py-2 text-xs font-medium text-text-primary focus:border-primary focus:outline-none focus:ring-1 focus:ring-focus-ring"
           >
             <option value="all">{t('ALL_STATUSES')}</option>
             <option value="PENDING">{t('STATUS_PENDING')}</option>
@@ -116,14 +119,14 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
           </select>
 
           <div className="relative w-full sm:w-64">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
+            <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" />
             <input
               maxLength={100}
               type="text"
               placeholder={t('SEARCH_PLACEHOLDER')}
               value={filters.searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-border bg-input py-2 pl-8 pr-3 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
+              className="min-h-11 w-full rounded-lg border border-border bg-input py-2 ps-8 pe-3 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-focus-ring"
             />
           </div>
         </div>

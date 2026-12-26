@@ -6,7 +6,7 @@
 | Surfaces | `bg-card`, `bg-overlay`, `bg-surface-highlight`, `bg-surface-hover`, `bg-input`, `bg-primary-subtle` | raw hex colors |
 | Borders | `border-border`, `border-border-focus`, `border-danger`, `border-warning` | `border-border-input` |
 | Text | `text-text-primary`, `text-text-secondary`, `text-primary-text`, `text-danger-text`, `text-warning-text`, `text-on-primary`, `text-on-danger` | `text-primary` |
-| Focus Rings | `focus-visible:ring-border-focus` | `focus-visible:ring-primary`, `focus-visible:ring-focus-ring` |
+| Focus Rings | `focus-visible:ring-focus-ring` (verified in `frontend/tailwind.config.js`) | `focus-visible:ring-primary` |
 | Typography | `text-xs`, `text-sm`, `text-lg` | `text-micro`, `text-caption`, `text-body` |
 | Motion | `motion-safe:transition-colors`, `motion-safe:transition-opacity`, `motion-safe:duration-base` | unguarded transitions |
 

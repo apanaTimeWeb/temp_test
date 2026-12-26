@@ -16,12 +16,18 @@ import {
   UpdateManagerWhatsappTemplateDto,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-dto/manager-communication-whatsapp-templates.dto.js';
 import {
+  ManagerCommunicationWhatsappTemplatesConflictException,
   ManagerCommunicationWhatsappTemplatesDatabaseUnavailableException,
   ManagerCommunicationWhatsappTemplatesForbiddenException,
   ManagerCommunicationWhatsappTemplatesNotFoundException,
   ManagerCommunicationWhatsappTemplatesTransactionFailedException,
   ManagerCommunicationWhatsappTemplatesValidationException,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.js';
+import {
+  extractWhatsappTemplateTokens,
+  ManagerCommunicationWhatsappTemplatesMapper,
+  normalizeWhatsappTemplateCategory,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-mappers/manager-communication-whatsapp-templates.mapper.js';
 import { mapManagerCommunicationWhatsappTemplatesListToRag } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-mappers/manager-communication-whatsapp-templates-rag.mapper.js';
 import { ManagerCommunicationWhatsappTemplatesReadRepository } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-repositories/manager-communication-whatsapp-templates-read.repository.js';
 import { ManagerCommunicationWhatsappTemplatesRepository } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-repositories/manager-communication-whatsapp-templates.repository.js';
@@ -89,12 +95,13 @@ describe('ManagerCommunicationWhatsappTemplates unit suite', () => {
   });
 
   it('uses WRITE rate tier on command controller and returns envelope-wrapped PII-stripped RAG on both GET routes', async () => {
-    const cmdSrc = fs.readFileSync(
-      path.join(MODULE_ROOT, 'whatsapp-templates-controllers/manager-communication-whatsapp-templates-command.controller.ts'),
-      'utf8',
-    );
+    const controllerRel = 'whatsapp-templates-controllers/manager-communication-whatsapp-templates-command.controller.ts';
+    const compiledPath = path.join(MODULE_ROOT, controllerRel);
+    const srcPath = compiledPath.replace(`${path.sep}dist${path.sep}`, `${path.sep}src${path.sep}`);
+    const cmdSrc = fs.readFileSync(fs.existsSync(compiledPath) ? compiledPath : srcPath, 'utf8');
     assert.equal(cmdSrc.includes('RATE_TIERS.READ'), false);
     assert.match(cmdSrc, /RATE_TIERS\.WRITE/);
+    assert.match(cmdSrc, /@Roles\(ManagerRole\.MANAGER, ManagerRole\.BRANCH_MANAGER, ManagerRole\.ADMIN, ManagerRole\.LIBRARY_OWNER, ManagerRole\.OWNER\)/);
 
     const rag = mapManagerCommunicationWhatsappTemplatesListToRag(
       MANAGERCOMMUNICATIONWHATSAPPTEMPLATES_8_STATES.populated.items,
@@ -155,17 +162,41 @@ describe('ManagerCommunicationWhatsappTemplates unit suite', () => {
     const res = await service.updateTemplate(
       LIB_ID,
       TPL_ID,
-      { body: 'Updated {{student_name}}', title: 'New', dispatchMode: 'MANUAL_FREE_WEB' },
-      { actorId: ACTOR_ID, actorRole: 'MANAGER', requestId: TPL_ID },
+      { body: 'Updated {{student_name}}', title: 'New', dispatchMode: 'MANUAL_FREE_WEB', expectedRevision: 1 },
+      { actorId: ACTOR_ID, actorRole: 'ADMIN', requestId: TPL_ID },
     );
 
     assert.equal(res.data.revision, 2);
     assert.equal(res.data.dispatchMode, 'MANUAL_FREE_WEB');
     assert.ok(queries.some((q) => q.sql.includes('FOR UPDATE')));
     assert.ok(queries.some((q) => q.sql.includes('::public.admin_whatsapp_templates_dispatch_mode_enum')));
+    assert.ok(queries.some((q) => q.sql.includes('revision = $6::int')));
+    const audit = queries.find((q) => q.sql.includes('INSERT INTO public.audit_logs'));
+    assert.equal(audit?.params[3], MANAGER_WHATSAPP_TEMPLATES_EVENTS.UPDATED);
+    assert.equal(audit?.params[4], 'admin_whatsapp_template');
     const outbox = queries.find((q) => q.sql.includes('INSERT INTO public.outbox_events'));
     assert.ok(outbox);
     assert.equal(outbox.params[2], MANAGER_WHATSAPP_TEMPLATES_EVENTS.UPDATED);
+
+    const stale = makeService(async (sql) => (sql.includes('FOR UPDATE') ? [{ id: TPL_ID, title: 'Old', dispatchMode: 'AUTO_API_SINGLE', revision: 4 }] : []));
+    await assert.rejects(
+      () => stale.service.updateTemplate(LIB_ID, TPL_ID, { body: 'Stale', expectedRevision: 1 }, { actorId: ACTOR_ID, actorRole: 'ADMIN' }),
+      ManagerCommunicationWhatsappTemplatesConflictException,
+    );
+
+    const singleBrace = makeService(async (sql) => (sql.includes('FROM public.admin_whatsapp_templates') ? [makeTemplateRow({ body: 'Hi {name}, {planname} due {duedate} at {libraryname} ({amount}).' })] : []));
+    const previewRes = await singleBrace.service.previewTemplate(LIB_ID, TPL_ID, {
+      studentName: 'Riya', amount: 'INR 500', dueDate: '2026-07-01', planName: 'Gold Monthly', libraryName: 'Central Library',
+    });
+    assert.equal(previewRes.data.renderedPreview, 'Hi Riya, Gold Monthly due 2026-07-01 at Central Library (INR 500).');
+    assert.deepEqual(extractWhatsappTemplateTokens('Hi {name}, {planname} due {duedate} at {libraryname}.'), ['name', 'planname', 'duedate', 'libraryname']);
+    assert.equal(normalizeWhatsappTemplateCategory(null), 'GENERAL');
+    assert.equal(normalizeWhatsappTemplateCategory('   '), 'GENERAL');
+    assert.equal(ManagerCommunicationWhatsappTemplatesMapper.toDomain(makeTemplateRow({ category: '' })).category, 'GENERAL');
+    assert.equal(ManagerCommunicationWhatsappTemplatesMapper.toEntity({ category: '  ' }).category, null);
+    const catFilter = makeService(async (sql) => (sql.includes('COUNT(*)::int AS total') ? [{ total: 0 }] : []));
+    await catFilter.service.listTemplates(LIB_ID, { category: 'GENERAL' });
+    assert.ok(catFilter.queries[0]?.sql.includes("COALESCE(NULLIF(BTRIM(category), ''), 'GENERAL')"));
   });
 
   it('blocks cross-branch test dispatch (403) and logs masked audit_logs + outbox event on valid dispatch', async () => {

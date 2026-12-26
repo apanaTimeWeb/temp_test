@@ -6,8 +6,10 @@ import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
 import { ADMIN_MEMBERS_PLANS_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-constants/admin-members-plans.constants.js';
 import { AdminMembersPlansListQueryDto } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-dto/admin-members-plans.dto.js';
@@ -17,11 +19,13 @@ import { AdminMembersPlansService } from '@/backend-admin/admin-modules/admin-me
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminMembersPlanDomain,
+  AdminMembersPlansKpisDomain,
   AdminMembersPricingRulesDomain,
 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
 
 @ApiTags('Admin Members - Plans')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('admin:members-plans')
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
 @Controller('api/v1/admin/members/plans')
 export class AdminMembersPlansQueryController {
@@ -31,7 +35,7 @@ export class AdminMembersPlansQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_PLANS_RATE_TIER)
   @ApiOperation({ summary: 'List membership plans for tenant' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Read-only tenant header; rejected with 403 unless matching verified JWT libraryId' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Membership plans listed' })
   @ApiQuery({ name: 'status', required: false, enum: ['ACTIVE', 'INACTIVE'] })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
@@ -46,11 +50,28 @@ export class AdminMembersPlansQueryController {
     return query.format === 'rag' ? mapAdminMembersPlansListToRag(res) : res;
   }
 
+  @Get('kpis')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_MEMBERS_PLANS_RATE_TIER)
+  @ApiOperation({ summary: 'Get membership plans KPI summary for tenant' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Read-only tenant header; rejected with 403 unless matching verified JWT libraryId' })
+  @ApiQuery({ name: 'branchId', required: false, description: 'Optional branch UUID scoping totalSubscribers' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Membership plan KPIs retrieved' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid branchId or tenant context' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  getKpis(
+    @AdminTenantId() libraryId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @Query('branchId') branchId?: string,
+  ): Promise<ApiSuccess<AdminMembersPlansKpisDomain>> {
+    return this.service.getKpis(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
+  }
+
   @Get('pricing-rules')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_PLANS_RATE_TIER)
   @ApiOperation({ summary: 'Get shift multiplier & tenure discount pricing rules for tenant' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Read-only tenant header; rejected with 403 unless matching verified JWT libraryId' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Pricing rules retrieved' })
   getPricingRules(@AdminTenantId() libraryId?: string): Promise<ApiSuccess<AdminMembersPricingRulesDomain | null>> {
     return this.service.getPricingRules(libraryId);

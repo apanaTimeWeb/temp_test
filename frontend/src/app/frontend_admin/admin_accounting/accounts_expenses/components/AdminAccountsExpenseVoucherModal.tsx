@@ -15,6 +15,7 @@ import {
   Building2, CheckCircle2, Clock, CreditCard, ExternalLink, FileText,
   Printer, Receipt, Share2, Tag, User, X, XCircle,
 } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 interface AdminAccountsExpenseVoucherModalProps {
   expense: AdminAccountingExpense | null;
@@ -31,6 +32,8 @@ export function AdminAccountsExpenseVoucherModal({
   onApprove,
   onReject,
 }: AdminAccountsExpenseVoucherModalProps) {
+  const locale = useLocale();
+  const t = useTranslations('ADMIN_ACCOUNTING.EXPENSES');
   if (!isOpen || !expense) return null;
 
   const voucherNo = expense.voucherNo ?? `EXP-${String(expense.id).padStart(4, '0')}`;
@@ -42,13 +45,13 @@ export function AdminAccountsExpenseVoucherModal({
 
   const handlePrint = () => {
     if (typeof window === 'undefined') return;
-    const printWindow = window.open('', '_blank', 'noopener,noreferrer,width=750,height=800');
+    const printWindow = window.open('', '_blank', 'width=750,height=800');
     if (!printWindow) {
       window.print();
       return;
     }
     printWindow.opener = null;
-    printWindow.document.write(buildExpenseVoucherPrintHtml(expense, voucherNo, vendor, claimant, isApproved));
+    printWindow.document.write(buildExpenseVoucherPrintHtml(expense, voucherNo, vendor, claimant, isApproved, locale));
     printWindow.document.close();
     printWindow.focus();
     setTimeout(() => {
@@ -59,7 +62,7 @@ export function AdminAccountsExpenseVoucherModal({
 
   const handleShareWhatsApp = () => {
     const text = encodeURIComponent(
-      `*Library Operational Expense Voucher*\nRef: ${voucherNo}\nBranch: ${displayValue(expense.branchName)}\nCategory: ${expense.category}\nVendor: ${vendor}\nItem: ${expense.description}\nAmount: ${formatAdminAccountingCurrency(expense.amount, 'en')}\nClaimed By: ${claimant}\nStatus: ${expense.status ?? 'APPROVED'}\nAuthorized By: ${displayValue(expense.approvedBy)}`
+      `*Library Operational Expense Voucher*\nRef: ${voucherNo}\nBranch: ${displayValue(expense.branchName)}\nCategory: ${expense.category}\nVendor: ${vendor}\nItem: ${expense.description}\nAmount: ${formatAdminAccountingCurrency(expense.amount, locale, expense.currency ?? 'INR')}\nClaimed By: ${claimant}\nStatus: ${expense.status ?? 'APPROVED'}\nAuthorized By: ${displayValue(expense.approvedBy)}`
     );
     const popup = window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
@@ -75,18 +78,18 @@ export function AdminAccountsExpenseVoucherModal({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <DialogTitle className="text-base font-bold text-text-primary">Expense Audit Voucher</DialogTitle>
+                <DialogTitle className="text-base font-bold text-text-primary">{t('VOUCHER_MODAL_TITLE')}</DialogTitle>
                 <span className="rounded bg-danger-bg border border-danger px-2 py-0.5 text-xs font-mono font-bold text-danger-text">
                   {voucherNo}
                 </span>
               </div>
-              <p className="text-xs text-text-secondary mt-0.5">Central Accounting &amp; Branch Ledger Audit Record</p>
+              <p className="text-xs text-text-secondary mt-0.5">{t('VOUCHER_MODAL_SUBTITLE')}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close voucher dialog"
+            aria-label={t('VOUCHER_MODAL_CLOSE_ARIA')}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
           >
             <X className="h-5 w-5" aria-hidden="true" />
@@ -96,47 +99,47 @@ export function AdminAccountsExpenseVoucherModal({
         <div className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-xl border border-border bg-card p-4 flex flex-col justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Total Expense Amount</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('VOUCHER_TOTAL_AMOUNT')}</span>
               <div className="text-2xl sm:text-3xl font-extrabold text-text-primary font-mono mt-1">
-                {formatAdminAccountingCurrency(expense.amount, 'en')}
+                {formatAdminAccountingCurrency(expense.amount, locale, expense.currency ?? 'INR')}
               </div>
               <div className="flex items-center gap-2 mt-2">
                 <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-secondary">
                   <CreditCard className="h-3 w-3" aria-hidden="true" />
-                  Mode: <strong className="uppercase">{expense.mode}</strong>
+                  {t('VOUCHER_MODE_LABEL')} <strong className="uppercase">{expense.mode}</strong>
                 </span>
                 {expense.isPettyCashRequest && (
                   <span className="rounded bg-warning-bg border border-warning px-2 py-0.5 text-xs font-semibold text-warning-text">
-                    Petty Cash
+                    {t('PETTY_CASH_BADGE')}
                   </span>
                 )}
               </div>
             </div>
 
             <div className="rounded-xl border border-border bg-card p-4 flex flex-col justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Approval Status</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('VOUCHER_APPROVAL_STATUS')}</span>
               <div className="mt-1">
                 {isApproved && (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-3 py-1 text-xs font-bold text-success-text">
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    Approved &amp; Disbursed
+                    {t('VOUCHER_APPROVED_DISBURSED')}
                   </span>
                 )}
                 {isPending && (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-warning bg-warning-bg px-3 py-1 text-xs font-bold text-warning-text">
                     <Clock className="h-4 w-4" aria-hidden="true" />
-                    Pending Admin Approval
+                    {t('VOUCHER_PENDING_ADMIN')}
                   </span>
                 )}
                 {isRejected && (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-danger bg-danger-bg px-3 py-1 text-xs font-bold text-danger-text">
                     <XCircle className="h-4 w-4" aria-hidden="true" />
-                    Rejected by Admin
+                    {t('VOUCHER_REJECTED_ADMIN')}
                   </span>
                 )}
               </div>
               <p className="text-xs text-text-secondary mt-2">
-                Record Date: <strong className="text-text-primary">{expense.date}</strong>
+                {t('VOUCHER_RECORD_DATE')} <strong className="text-text-primary">{expense.date}</strong>
               </p>
             </div>
           </div>
@@ -145,16 +148,16 @@ export function AdminAccountsExpenseVoucherModal({
             <div className="rounded-xl border border-border bg-card p-4 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-secondary">
                 <Building2 className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
-                Vendor / Payee Information
+                {t('VOUCHER_VENDOR_SECTION')}
               </div>
               <div>
                 <p className="text-sm font-bold text-text-primary">{vendor}</p>
                 <p className="text-xs text-text-secondary mt-0.5 flex items-center gap-1">
                   <Tag className="h-3 w-3" aria-hidden="true" />
-                  Category: <span className="font-medium text-text-primary">{expense.category}</span>
+                  {t('VOUCHER_CATEGORY_LABEL')} <span className="font-medium text-text-primary">{expense.category}</span>
                 </p>
                 <p className="text-xs text-text-secondary mt-0.5">
-                  Branch: <span className="font-semibold text-text-primary">{displayValue(expense.branchName)}</span>
+                  {t('VOUCHER_BRANCH_LABEL')} <span className="font-semibold text-text-primary">{displayValue(expense.branchName)}</span>
                 </p>
               </div>
             </div>
@@ -162,39 +165,39 @@ export function AdminAccountsExpenseVoucherModal({
             <div className="rounded-xl border border-border bg-card p-4 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-secondary">
                 <User className="h-3.5 w-3.5 text-text-secondary" aria-hidden="true" />
-                Staff &amp; Authorization Details
+                {t('VOUCHER_STAFF_SECTION')}
               </div>
               <div className="space-y-1 text-xs">
                 <div>
-                  <span className="text-text-secondary">Incurred / Claimed By:</span>
+                  <span className="text-text-secondary">{t('VOUCHER_CLAIMED_BY')}</span>
                   <p className="font-bold text-text-primary">{claimant}</p>
                 </div>
                 <div>
-                  <span className="text-text-secondary">Authorized By:</span>
-                  <p className="font-bold text-text-primary">{displayValue(expense.approvedBy, isApproved ? '—' : 'Pending Review')}</p>
+                  <span className="text-text-secondary">{t('VOUCHER_AUTHORIZED_BY')}</span>
+                  <p className="font-bold text-text-primary">{displayValue(expense.approvedBy, isApproved ? '—' : t('VOUCHER_PENDING_REVIEW'))}</p>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">Expense Purpose &amp; Notes</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">{t('VOUCHER_PURPOSE_SECTION')}</span>
             <p className="text-sm font-semibold text-text-primary">{expense.description}</p>
             {expense.notes && (
               <div className="rounded-lg bg-surface-highlight p-2.5 text-xs text-text-secondary border border-border">
-                <strong className="text-text-primary">Manager Notes: </strong>
+                <strong className="text-text-primary">{t('VOUCHER_MANAGER_NOTES')} </strong>
                 {expense.notes}
               </div>
             )}
             {expense.rejectionReason && (
               <div className="rounded-lg bg-danger-bg p-2.5 text-xs text-danger-text border border-danger">
-                <strong>Rejection Audit Reason: </strong>
+                <strong>{t('VOUCHER_REJECTION_AUDIT')} </strong>
                 {expense.rejectionReason}
               </div>
             )}
             {isSafeExpenseHttpUrl(expense.receiptUrl) && expense.receiptUrl && (
               <div className="pt-2 flex items-center justify-between border-t border-border mt-3 text-xs">
-                <span className="text-text-secondary">Supporting Quotation / Receipt Bill:</span>
+                <span className="text-text-secondary">{t('VOUCHER_ATTACHMENT_LABEL')}</span>
                 <a
                   href={expense.receiptUrl}
                   target="_blank"
@@ -202,7 +205,7 @@ export function AdminAccountsExpenseVoucherModal({
                   className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                  View Original Attachment
+                  {t('VOUCHER_VIEW_ATTACHMENT')}
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>
               </div>
@@ -218,7 +221,7 @@ export function AdminAccountsExpenseVoucherModal({
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
-              Print Voucher
+              {t('VOUCHER_PRINT')}
             </button>
             <button
               type="button"
@@ -226,7 +229,7 @@ export function AdminAccountsExpenseVoucherModal({
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
             >
               <Share2 className="h-4 w-4" aria-hidden="true" />
-              WhatsApp
+              {t('VOUCHER_WHATSAPP')}
             </button>
           </div>
 
@@ -234,11 +237,11 @@ export function AdminAccountsExpenseVoucherModal({
             {isPending && onApprove && (
               <button
                 type="button"
-                onClick={() => { onApprove(expense); onClose(); }}
+                onClick={() => onApprove(expense)}
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-success px-3 py-2 text-xs font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card"
               >
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                Approve &amp; Release Cash
+                {t('VOUCHER_APPROVE_RELEASE')}
               </button>
             )}
             {isPending && onReject && (
@@ -248,7 +251,7 @@ export function AdminAccountsExpenseVoucherModal({
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
               >
                 <XCircle className="h-4 w-4" aria-hidden="true" />
-                Reject
+                {t('REJECT')}
               </button>
             )}
             <button
@@ -256,7 +259,7 @@ export function AdminAccountsExpenseVoucherModal({
               onClick={onClose}
               className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             >
-              Close
+              {t('VOUCHER_CLOSE')}
             </button>
           </div>
         </div>

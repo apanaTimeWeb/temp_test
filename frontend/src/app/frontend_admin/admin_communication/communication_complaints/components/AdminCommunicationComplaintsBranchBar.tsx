@@ -2,7 +2,7 @@
 
 import { ADMIN_COMMUNICATION_COMPLAINT_STATUS } from '@/app/frontend_admin/admin_communication/communication_complaints/constants/admin_communication_complaints.constants';
 import type { CStatus, Complaint } from '@/app/frontend_admin/admin_communication/communication_complaints/types/AdminCommunicationComplaintsComponentTypes';
-import type { AdminBranchItem } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants';
+import type { AdminBranchItem } from '@/app/frontend_admin/lib/adminBranchContext';
 import { AlertCircle, CheckCircle2, FileSpreadsheet, MessageSquare, Printer, RefreshCw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -19,6 +19,10 @@ interface AdminCommunicationComplaintsBranchBarProps {
   tabs: (CStatus | 'All')[];
   search: string;
   onSearchChange: (val: string) => void;
+  priorityFilter?: 'all' | 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+  onPriorityFilterChange?: (val: 'all' | 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT') => void;
+  hqEscalatedOnly?: boolean;
+  onHqEscalatedOnlyChange?: (val: boolean) => void;
   onExportCsv?: () => void;
   onExportExcel?: () => void;
   onPrint?: () => void;
@@ -33,6 +37,10 @@ export function AdminCommunicationComplaintsBranchBar({
   tabs,
   search,
   onSearchChange,
+  priorityFilter = 'all',
+  onPriorityFilterChange,
+  hqEscalatedOnly = false,
+  onHqEscalatedOnlyChange,
   onExportCsv,
   onExportExcel,
   onPrint,
@@ -41,7 +49,8 @@ export function AdminCommunicationComplaintsBranchBar({
 
   const branchFilteredComplaints = useMemo(() => {
     if (isAllBranches || !selectedBranch) return complaints;
-    return complaints.filter((c) => !c.branchName || c.branchName.toLowerCase().includes(selectedBranch.name.toLowerCase()));
+    const target = selectedBranch.name.trim().toLowerCase();
+    return complaints.filter((c) => c.branchName?.trim().toLowerCase() === target);
   }, [isAllBranches, selectedBranch, complaints]);
 
   const statusCounts = useMemo(() => ({
@@ -86,13 +95,13 @@ export function AdminCommunicationComplaintsBranchBar({
                 key={status}
                 onClick={() => setTab(status)}
                 aria-pressed={isSelected}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors ${
+                className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
                   isSelected ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
                 <Icon size={13} className={isSelected ? 'text-on-primary' : 'text-text-secondary'} aria-hidden="true" />
                 <span>{label}</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-xs font-bold ${isSelected ? 'bg-card text-primary-text' : badgeColor}`}>
+                <span className={`px-1.5 py-0.5 rounded-full text-xs font-bold ${isSelected ? 'bg-card text-primary-text' : badgeColor}`}>
                   {count}
                 </span>
               </button>
@@ -102,59 +111,73 @@ export function AdminCommunicationComplaintsBranchBar({
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-60 max-w-sm flex-1">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
+            <Search size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
             <input
               maxLength={100}
               type="text"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search student, seat/room, ticket ID, title..."
-              aria-label="Search complaints"
-              className="w-full pl-9 pr-11 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus min-h-11"
+              placeholder={t('COMPLAINT_SEARCH_PLACEHOLDER')}
+              aria-label={t('COMPLAINT_SEARCH_ARIA')}
+              className="w-full ps-9 pe-11 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
-                className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center text-xs text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded-xl"
-                aria-label="Clear complaint search"
+                className="absolute end-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center text-xs text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-xl"
+                aria-label={t('COMPLAINT_SEARCH_CLEAR_ARIA')}
               >
                 ✕
               </button>
             )}
           </div>
 
+          {onPriorityFilterChange && (
+            <select aria-label={t('COMPLAINT_PRIORITY_FILTER_ARIA')} value={priorityFilter} onChange={(e) => onPriorityFilterChange(e.target.value as 'all' | 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT')} className="min-h-11 rounded-xl border border-border bg-input px-3 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+              <option value="all">{t('COMPLAINT_PRIORITY_ALL')}</option>
+              <option value="URGENT">{t('COMPLAINT_PRIORITY_URGENT')}</option>
+              <option value="HIGH">{t('PRIORITY_HIGH')}</option>
+              <option value="MEDIUM">{t('PRIORITY_MEDIUM')}</option>
+              <option value="LOW">{t('COMPLAINT_PRIORITY_LOW')}</option>
+            </select>
+          )}
+          {onHqEscalatedOnlyChange && (
+            <button type="button" aria-pressed={hqEscalatedOnly} onClick={() => onHqEscalatedOnlyChange(!hqEscalatedOnly)} className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${hqEscalatedOnly ? 'border-danger bg-danger-bg text-danger-text' : 'border-border bg-card text-text-secondary hover:bg-surface-hover'}`}>
+              {t('COMPLAINT_HQ_ESCALATED_BADGE')}
+            </button>
+          )}
           {onPrint && (
             <button
               type="button"
               onClick={onPrint}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
-              title="Print Complaints Summary Report"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
+              title={t('COMPLAINT_PRINT_TITLE')}
             >
               <Printer size={14} className="text-text-secondary" aria-hidden="true" />
-              <span>Print</span>
+              <span>{t('COMPLAINT_PRINT_LABEL')}</span>
             </button>
           )}
           {onExportCsv && (
             <button
               type="button"
               onClick={onExportCsv}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
-              title="Export Complaints to CSV"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
+              title={t('COMPLAINT_EXPORT_CSV_TITLE')}
             >
               <FileSpreadsheet size={14} className="text-success-text" aria-hidden="true" />
-              <span>CSV</span>
+              <span>{t('COMPLAINT_EXPORT_CSV_SHORT')}</span>
             </button>
           )}
           {onExportExcel && (
             <button
               type="button"
               onClick={onExportExcel}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors shadow-card"
-              title="Export Complaints to Formatted Excel (.xls)"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
+              title={t('COMPLAINT_EXPORT_EXCEL_TITLE')}
             >
               <FileSpreadsheet size={14} className="text-info-text" aria-hidden="true" />
-              <span>Excel</span>
+              <span>{t('COMPLAINT_EXPORT_EXCEL_SHORT')}</span>
             </button>
           )}
         </div>

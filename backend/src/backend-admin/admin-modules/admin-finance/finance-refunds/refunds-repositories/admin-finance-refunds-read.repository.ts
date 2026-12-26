@@ -11,11 +11,10 @@ import type { AdminFinanceRefundDomain } from '@/backend-admin/admin-modules/adm
 import type { RefundListFilter, RefundSqlRow } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-types/admin-finance-refunds.types.js';
 
 const TENANT_TZ_CTE = `WITH tz AS (
-  SELECT COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC') AS tz
-    FROM public.libraries l
-   WHERE l.id = $1::uuid
-     AND l.deleted_at IS NULL
-   LIMIT 1
+  SELECT COALESCE(
+    (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
+    'UTC'
+  ) AS tz
 )`;
 
 const REFUND_SELECT_COLS = `
@@ -26,7 +25,7 @@ const REFUND_SELECT_COLS = `
   r.payment_id::text AS payment_id, r.security_deposit_id::text AS security_deposit_id,
   r.exit_date, r.deposit_held_minor::text AS deposit_held_minor,
   r.deduction_amount_minor::text AS deduction_amount_minor, r.refund_amount_minor::text AS refund_amount_minor,
-  r.currency, r.reason, r.payment_method, r.rejection_reason, r.processed_date,
+  r.currency, r.reason, r.payment_method, r.rejection_reason, r.transaction_utr, r.beneficiary_account, r.receipt_number, r.notes, r.processed_date,
   r.status::text AS status, r.processed_by, r.created_at`;
 
 const REFUND_FROM_JOINS = `
@@ -48,8 +47,15 @@ export async function queryRefundsList(
     whereSql += ` AND r.branch_id = $${params.length}::uuid`;
   }
   if (filter.status) {
-    params.push(filter.status);
-    whereSql += ` AND r.status = $${params.length}::public.admin_refunds_status_enum`;
+    const st = filter.status.trim().toUpperCase();
+    if (st === 'PENDING' || st === 'REQUESTED') {
+      whereSql += ` AND r.status::text IN ('PENDING', 'REQUESTED')`;
+    } else if (st === 'PROCESSED' || st === 'DISBURSED') {
+      whereSql += ` AND r.status::text IN ('PROCESSED', 'DISBURSED')`;
+    } else {
+      params.push(st);
+      whereSql += ` AND r.status = $${params.length}::public.admin_refunds_status_enum`;
+    }
   }
   if (filter.dateFrom) {
     params.push(filter.dateFrom);
@@ -62,7 +68,7 @@ export async function queryRefundsList(
   if (filter.search) {
     params.push(`%${escapeRefundsLikePattern(filter.search)}%`);
     const idx = params.length;
-    whereSql += ` AND (r.reason ILIKE $${idx} ESCAPE '\\' OR COALESCE(r.payment_method, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(m.name, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(m.member_code, '') ILIKE $${idx} ESCAPE '\\')`;
+    whereSql += ` AND (r.reason ILIKE $${idx} ESCAPE '\\' OR COALESCE(r.payment_method, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(m.name, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(m.member_code, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(b.name, '') ILIKE $${idx} ESCAPE '\\')`;
   }
 
   const countRows = (await manager.query(
@@ -106,8 +112,8 @@ export async function verifyMemberAndOptionalLinks(
     const payRows = (await manager.query(
       `SELECT id::text AS id FROM public.admin_payments
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
-          AND id = $4::uuid AND deleted_at IS NULL
-        LIMIT 1`,
+          AND id = $4::uuid AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL
+        FOR UPDATE`,
       [libraryId, branchId, memberId, paymentId],
     )) as Array<{ id: string }>;
     if (!payRows[0]) return 'PAYMENT_NOT_FOUND';
@@ -117,8 +123,8 @@ export async function verifyMemberAndOptionalLinks(
     const depRows = (await manager.query(
       `SELECT id::text AS id FROM public.admin_security_deposits
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
-          AND id = $4::uuid AND deleted_at IS NULL
-        LIMIT 1`,
+          AND id = $4::uuid AND status::text = 'HELD' AND deleted_at IS NULL
+        FOR UPDATE`,
       [libraryId, branchId, memberId, securityDepositId],
     )) as Array<{ id: string }>;
     if (!depRows[0]) return 'DEPOSIT_NOT_FOUND';

@@ -3,10 +3,8 @@
 
 import { Injectable } from '@nestjs/common';
 
-import {
-  ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_CURRENCY,
-  ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_TIMEZONE,
-} from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-constants/admin-accounting-daily-settlement.constants.js';
+import { queryServerCashbookSummary } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-cashbook.helper.js';
+import { queryDailySettlementKpis } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-kpi.helper.js';
 import {
   escapeLikePattern,
   mapSettlementRow,
@@ -16,9 +14,10 @@ import type { EntityManager } from 'typeorm';
 import type {
   AdminAccountingDailySettlementDomain,
   AdminAccountingDailySettlementKpisDomain,
+  AdminAccountingServerCashbookSummary,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-domain/admin-accounting-daily-settlement.domain.js';
 import type {
-  KpiQueryRow,
+  SettlementKpiFilters,
   SettlementListFilters,
   SettlementListResult,
   SettlementRow,
@@ -33,7 +32,17 @@ const SELECT_COLUMNS = `s.id::text AS id, s.library_id::text AS library_id, s.br
   s.actual_handover_cash_minor::text AS actual_handover_cash_minor,
   s.difference_minor::text AS difference_minor, s.currency, s.bank_deposit_slip_url,
   s.bank_reference_number, s.manager_notes, s.admin_notes, s.status,
-  s.discrepancy_reason, s.resolution_action, s.approved_by, s.approved_at, s.created_at`;
+  s.discrepancy_reason, s.resolution_action,
+  CASE
+    WHEN s.approved_by ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+      COALESCE(
+        (SELECT NULLIF(TRIM(st.name), '') FROM public.admin_staff st WHERE st.library_id = s.library_id AND (st.id::text = s.approved_by OR st.master_user_id::text = s.approved_by) AND st.deleted_at IS NULL LIMIT 1),
+        (SELECT NULLIF(TRIM(u.display_name), '') FROM public.users u WHERE u.id::text = s.approved_by AND u.deleted_at IS NULL LIMIT 1),
+        s.approved_by
+      )
+    ELSE s.approved_by
+  END AS approved_by,
+  s.approved_at, s.created_at`;
 
 const FROM_JOIN = `FROM public.admin_daily_settlements s
   LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL`;
@@ -47,6 +56,15 @@ export class AdminAccountingDailySettlementReadRepository {
       [branchId, libraryId],
     )) as Array<{ ok?: number }>;
     return rows.length > 0;
+  }
+
+  /** [Scope: MASTER_GLOBAL] Resolves display name for a verified actor UUID without leaking raw SQL into services (Rule 7). */
+  async findActorDisplayName(manager: EntityManager, actorId: string): Promise<string | null> {
+    const rows = (await manager.query(
+      `SELECT NULLIF(TRIM(display_name), '') AS name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [actorId],
+    )) as Array<{ name?: string | null }>;
+    return rows[0]?.name ?? null;
   }
 
   /** [Scope: TENANT_DB] Lists daily settlements with pagination, filters, and escaped LIKE search. */
@@ -111,53 +129,25 @@ export class AdminAccountingDailySettlementReadRepository {
     return rows[0] ? mapSettlementRow(rows[0]) : null;
   }
 
-  /** [Scope: TENANT_DB] Aggregates daily settlement KPIs in the tenant's business timezone (Rule 71, Rule 82A). */
-  async getKpis(
+  /** [Scope: TENANT_DB] Aggregates daily settlement KPIs in the tenant's business timezone with per-currency grouping (Rule 71, Rule 82A). */
+  getKpis(
     manager: EntityManager,
     libraryId: string,
     branchId?: string,
+    filters?: SettlementKpiFilters,
   ): Promise<AdminAccountingDailySettlementKpisDomain> {
-    const rows = (await manager.query(
-      `WITH tenant_tz AS (
-         SELECT COALESCE(
-           (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
-           $3::text
-         ) AS tz
-       )
-       SELECT
-         COUNT(*)::int AS total_settlements,
-         COUNT(*) FILTER (WHERE s.status = 'PENDING_APPROVAL')::int AS pending_approval_count,
-         COUNT(*) FILTER (WHERE s.status = 'APPROVED')::int AS approved_count,
-         COUNT(*) FILTER (WHERE s.status = 'DISCREPANCY_FLAGGED')::int AS discrepancy_count,
-         COALESCE(SUM(s.cash_collected_minor), 0)::text AS total_cash_collected_minor,
-         COALESCE(SUM(s.upi_collected_minor), 0)::text AS total_upi_collected_minor,
-         COALESCE(SUM(s.difference_minor), 0)::text AS total_difference_minor,
-         COALESCE(SUM(s.expected_closing_cash_minor) FILTER (WHERE s.settlement_date = (NOW() AT TIME ZONE tenant_tz.tz)::date), 0)::text AS expected_cash_minor,
-         COALESCE(SUM(s.actual_handover_cash_minor) FILTER (WHERE s.settlement_date = (NOW() AT TIME ZONE tenant_tz.tz)::date AND s.status = 'APPROVED'), 0)::text AS cleared_cash_minor,
-         COALESCE(SUM(s.expected_closing_cash_minor) FILTER (WHERE s.status = 'PENDING_APPROVAL'), 0)::text AS pending_handover_minor,
-         COALESCE(SUM(ABS(s.difference_minor)) FILTER (WHERE s.status = 'DISCREPANCY_FLAGGED' AND s.difference_minor < 0), 0)::text AS discrepancy_shortage_minor,
-         COALESCE(MAX(s.currency), $4::text) AS currency
-       FROM public.admin_daily_settlements s
-       CROSS JOIN tenant_tz
-       WHERE s.library_id = $1::uuid AND ($2::uuid IS NULL OR s.branch_id = $2::uuid) AND s.deleted_at IS NULL`,
-      [libraryId, branchId ?? null, ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_TIMEZONE, ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_CURRENCY],
-    )) as KpiQueryRow[];
-    const r = rows[0];
-    return {
-      totalSettlements: Number(r?.total_settlements ?? 0),
-      pendingApprovalCount: Number(r?.pending_approval_count ?? 0),
-      approvedCount: Number(r?.approved_count ?? 0),
-      discrepancyCount: Number(r?.discrepancy_count ?? 0),
-      totalCashCollectedMinor: String(r?.total_cash_collected_minor ?? '0'),
-      totalUpiCollectedMinor: String(r?.total_upi_collected_minor ?? '0'),
-      totalDifferenceMinor: String(r?.total_difference_minor ?? '0'),
-      expectedCashMinor: String(r?.expected_cash_minor ?? '0'),
-      clearedCashMinor: String(r?.cleared_cash_minor ?? '0'),
-      pendingHandoverMinor: String(r?.pending_handover_minor ?? '0'),
-      discrepancyShortageMinor: String(r?.discrepancy_shortage_minor ?? '0'),
-      totalPendingCount: Number(r?.pending_approval_count ?? 0),
-      totalFlaggedCount: Number(r?.discrepancy_count ?? 0),
-      currency: r?.currency ?? ADMIN_ACCOUNTING_SETTLEMENT_DEFAULT_CURRENCY,
-    };
+    return queryDailySettlementKpis(manager, libraryId, branchId, filters);
+  }
+
+  /** [Scope: TENANT_DB] Derives server-verified cashbook totals including cash deposits and cash refunds (AD-U24-B02, S15 #3). */
+  getServerCashbookSummary(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string,
+    settlementDate: string,
+    currency: string,
+    client: { openingCashMinor: string | number; cashCollectedMinor: string | number; expensesPaidMinor: string | number; actualHandoverCashMinor: string | number },
+  ): Promise<AdminAccountingServerCashbookSummary> {
+    return queryServerCashbookSummary(manager, libraryId, branchId, settlementDate, currency, client);
   }
 }

@@ -19,15 +19,10 @@ function getShiftDurationHours(startTime: string, endTime: string): number {
 
 function isShiftOvernight(startTime: string, endTime: string): boolean {
   if (!startTime || !endTime) return false;
-  return parseMinutes(endTime) <= parseMinutes(startTime);
+  return parseMinutes(endTime) < parseMinutes(startTime);
 }
 
-function getBranchBadgeClass(branchName?: string): string {
-  if (!branchName) return 'border-info bg-info-bg text-info-text';
-  const lower = branchName.toLowerCase();
-  if (lower.includes('downtown')) return 'border-border-focus bg-primary-subtle text-primary-text';
-  if (lower.includes('westside')) return 'border-success bg-success-bg text-success-text';
-  if (lower.includes('north')) return 'border-purple-text bg-purple-bg text-purple-text';
+function getBranchBadgeClass(): string {
   return 'border-info bg-info-bg text-info-text';
 }
 
@@ -45,7 +40,8 @@ export function AdminShiftsManagementCard({
   const locale = useLocale();
   const duration = getShiftDurationHours(shift.startTime, shift.endTime);
   const overnight = isShiftOvernight(shift.startTime, shift.endTime);
-  const branchBadgeClass = getBranchBadgeClass(shift.branchName);
+  const branchBadgeClass = getBranchBadgeClass();
+  const isOverbooked = shift.capacity > 0 && shift.occupancy > shift.capacity;
   const occupancyPct = Math.min(100, Math.max(0, Math.round((shift.occupancy / Math.max(1, shift.capacity)) * 100)));
 
   return (
@@ -101,7 +97,7 @@ export function AdminShiftsManagementCard({
           </div>
           <div className="w-24 h-2 overflow-hidden rounded-full bg-surface-highlight" role="progressbar" aria-valuenow={occupancyPct} aria-valuemin={0} aria-valuemax={100}>
             <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" className="h-full w-full block">
-              <rect x={0} y={0} width={occupancyPct} height={8} rx={4} className="fill-primary" />
+              <rect x={0} y={0} width={occupancyPct} height={8} rx={4} className={isOverbooked ? 'fill-danger' : 'fill-primary'} />
             </svg>
           </div>
         </div>

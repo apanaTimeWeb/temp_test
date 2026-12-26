@@ -1,5 +1,6 @@
 {
-  "ADMIN.FINANCE_PAYMENTS_LISTED": "Payments safaltapoorvak aa gaye.",
-  "ADMIN.FINANCE_PAYMENT_CREATED": "Payment safaltapoorvak record ho gaya.",
-  "ADMIN.FINANCE_PAYMENT_REVERSED": "Payment safaltapoorvak reverse ho gaya."
+  "ADMIN.FINANCE_PAYMENTS_LISTED": "भुगतान सूची सफलतापूर्वक प्राप्त हुई।",
+  "ADMIN.FINANCE_PAYMENT_CREATED": "भुगतान सफलतापूर्वक दर्ज किया गया।",
+  "ADMIN.FINANCE_PAYMENT_REVERSED": "भुगतान सफलतापूर्वक उलटा गया।",
+  "ADMIN.FINANCE_FINES_WAIVERS_LISTED": "जुर्माना और छूट सूची सफलतापूर्वक प्राप्त हुई।"
 }

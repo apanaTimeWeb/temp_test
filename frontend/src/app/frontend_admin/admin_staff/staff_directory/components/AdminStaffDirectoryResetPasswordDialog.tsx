@@ -73,12 +73,16 @@ export function AdminStaffDirectoryResetPasswordDialog({
   const submitForm = form.handleSubmit(
     async (values) => {
       if (!manager || !onSubmit) return;
-      const result = await onSubmit(manager.id, {
-        mode: values.mode,
-        ...(values.mode === 'manual' && values.password ? { password: values.password.trim() } : {}),
-        requirePasswordChange: values.requirePasswordChange,
-      });
-      setResetResult(result);
+      try {
+        const result = await onSubmit(manager.id, {
+          mode: values.mode,
+          ...(values.mode === 'manual' && values.password ? { password: values.password.trim() } : {}),
+          requirePasswordChange: values.requirePasswordChange,
+        });
+        setResetResult(result);
+      } catch {
+        // Mutation hook surfaces localized error toast; prevent unhandled rejection.
+      }
     },
     () => {
       window.requestAnimationFrame(() => {
@@ -126,9 +130,13 @@ export function AdminStaffDirectoryResetPasswordDialog({
                   </span>
                   <button
                     type="button"
-                    onClick={() => {
-                      if (navigator?.clipboard) {
-                        void navigator.clipboard.writeText(resetResult.temporaryPassword);
+                    onClick={async () => {
+                      if (!navigator?.clipboard) {
+                        toast.error('Clipboard access is unavailable in this browser.', { id: 'admin-staff-reset-pwd-copy-err' });
+                        return;
+                      }
+                      try {
+                        await navigator.clipboard.writeText(resetResult.temporaryPassword);
                         setCopied(true);
                         toast.success(t('CREDS_PASSWORD_COPIED'), { id: 'admin-staff-reset-pwd-copy' });
                         if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
@@ -136,9 +144,11 @@ export function AdminStaffDirectoryResetPasswordDialog({
                           setCopied(false);
                           copyTimerRef.current = null;
                         }, 2000);
+                      } catch {
+                        toast.error('Could not copy password. Please copy it manually.', { id: 'admin-staff-reset-pwd-copy-err' });
                       }
                     }}
-                    className="min-h-9 min-w-9 inline-flex items-center justify-center rounded text-text-secondary hover:text-text-primary"
+                    className="min-h-11 min-w-11 inline-flex items-center justify-center rounded text-text-secondary hover:text-text-primary"
                     aria-label={t('CREDS_COPY_PASSWORD')}
                     title={t('CREDS_COPY_PASSWORD')}
                   >
@@ -204,13 +214,13 @@ export function AdminStaffDirectoryResetPasswordDialog({
                       placeholder={t('RESET_PASSWORD_MANUAL_PLACEHOLDER')}
                       aria-invalid={Boolean(passwordError)}
                       aria-describedby={passwordError ? 'admin-staff-reset-manual-password-error' : undefined}
-                      className="admin-input pr-11"
+                      className="admin-input pe-11"
                       {...form.register('password')}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-9 min-w-9 inline-flex items-center justify-center rounded text-text-secondary hover:text-text-primary"
+                      className="absolute end-0.5 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded text-text-secondary hover:text-text-primary"
                       aria-label={showPassword ? t('RESET_PASSWORD_HIDE') : t('RESET_PASSWORD_SHOW')}
                     >
                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -224,7 +234,7 @@ export function AdminStaffDirectoryResetPasswordDialog({
                 </div>
               )}
 
-              <label className="flex items-start gap-2.5 text-sm text-text-primary cursor-pointer select-none">
+              <label className="flex min-h-11 items-center gap-2.5 text-sm text-text-primary cursor-pointer select-none">
                 <input
                   type="checkbox"
                   className="mt-0.5 h-4 w-4 rounded border-border accent-primary"

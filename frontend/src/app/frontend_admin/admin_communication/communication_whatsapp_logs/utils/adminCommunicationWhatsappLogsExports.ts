@@ -10,14 +10,14 @@ export function formatLocalWhatsappExportDate(date = new Date()): string {
 export function escapeWhatsappCsvCell(value: unknown): string {
   const text = String(value ?? '');
   const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
-  const safeText = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+  const safeText = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@|]/.test(text) ? `'${text}` : text;
   return `"${safeText.replaceAll('"', '""')}"`;
 }
 
 export function escapeWhatsappExcelCell(value: unknown): string {
   const text = String(value ?? '');
   const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
-  const safeText = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+  const safeText = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@|]/.test(text) ? `'${text}` : text;
   return safeText
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
@@ -26,13 +26,21 @@ export function escapeWhatsappExcelCell(value: unknown): string {
     .replaceAll("'", '&#39;');
 }
 
+export function maskWhatsappPhone(phone: string | null | undefined): string {
+  const raw = String(phone ?? '').trim();
+  if (!raw || raw === '—') return '—';
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length >= 4) return `***${digits.slice(-4)}`;
+  return '****';
+}
+
 export function exportWhatsappLogsToCsv(visibleLogs: readonly AdminCommunicationWhatsappLog[]): void {
   const headers = ['Dispatch ID', 'Date & Time', 'Student Name', 'Mobile Number', 'Template Type', 'Dispatch Mode', 'Status', 'Error Diagnostic', 'Target Branch'];
   const rows = visibleLogs.map((l) => [
-    `WA-00${l.id}`,
+    `WA-${l.id.slice(0, 8)}`,
     l.dateTime,
     l.student,
-    l.phone,
+    maskWhatsappPhone(l.phone),
     l.type,
     l.dispatchMode === 'auto_api_single' ? 'Server API (1x Auto)' : 'WhatsApp Web (Free)',
     l.status,
@@ -55,7 +63,7 @@ export function exportWhatsappLogsToExcel(visibleLogs: readonly AdminCommunicati
   const tableRows = visibleLogs
     .map(
       (l) =>
-        `<tr><td>#WA-00${escapeWhatsappExcelCell(l.id)}</td><td>${escapeWhatsappExcelCell(l.dateTime)}</td><td>${escapeWhatsappExcelCell(l.student)}</td><td>${escapeWhatsappExcelCell(l.phone)}</td><td>${escapeWhatsappExcelCell(l.type)}</td><td>${l.dispatchMode === 'auto_api_single' ? 'Server API (1x Auto)' : 'WhatsApp Web (Free)'}</td><td>${escapeWhatsappExcelCell(l.status)}</td><td>${escapeWhatsappExcelCell(l.error || 'None')}</td><td>${escapeWhatsappExcelCell(l.branch || '—')}</td></tr>`
+        `<tr><td>#WA-${escapeWhatsappExcelCell(l.id.slice(0, 8))}</td><td>${escapeWhatsappExcelCell(l.dateTime)}</td><td>${escapeWhatsappExcelCell(l.student)}</td><td style="mso-number-format:'\\@';">${escapeWhatsappExcelCell(maskWhatsappPhone(l.phone))}</td><td>${escapeWhatsappExcelCell(l.type)}</td><td>${l.dispatchMode === 'auto_api_single' ? 'Server API (1x Auto)' : 'WhatsApp Web (Free)'}</td><td>${escapeWhatsappExcelCell(l.status)}</td><td>${escapeWhatsappExcelCell(l.error || 'None')}</td><td>${escapeWhatsappExcelCell(l.branch || '—')}</td></tr>`
     )
     .join('');
   const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"/></head><body><table border="1"><thead><tr style="background:#075e54;color:#fff;"><th>ID</th><th>Date</th><th>Student</th><th>Phone</th><th>Template</th><th>Dispatch Mode</th><th>Status</th><th>Error</th><th>Branch</th></tr></thead><tbody>${tableRows}</tbody></table></body></html>`;

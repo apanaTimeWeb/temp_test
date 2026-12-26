@@ -10,6 +10,7 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Download, FileSpreadsheet, Plus, Upload, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
 
@@ -34,6 +35,7 @@ export function AdminShiftsManagementImportModal({
   onImportShifts,
   defaultBranchName = 'All Branches',
 }: AdminShiftsManagementImportModalProps) {
+  const t = useTranslations('ADMIN_SHIFTS');
   const [parsedRows, setParsedRows] = useState<ParsedImportShift[]>([]);
   const [fileName, setFileName] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -49,12 +51,16 @@ export function AdminShiftsManagementImportModal({
       ['Full Day Dedicated 24x7', '00:00', '23:59', '2000', '24', defaultBranchName],
     ];
 
-    const csvContent = '\uFEFF' + [headers.join(','), ...sampleRows.map((r) => r.map((c) => `"${c}"`).join(','))].join('\r\n');
+    const escapeCsv = (cell: string) => {
+      const safe = /^[=+\-@\t\r]/.test(cell) ? `'${cell}` : cell;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...sampleRows.map((r) => r.map(escapeCsv).join(','))].join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'smart_library_shifts_import_template.csv';
+    link.download = 'shifts-import-template.csv';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -87,35 +93,35 @@ export function AdminShiftsManagementImportModal({
       let inQuotes = false;
       for (let c = 0; c < line.length; c++) {
         const char = line[c];
-        if (char === '"') inQuotes = !inQuotes;
-        else if (char === ',' && !inQuotes) {
-          values.push(currentVal.trim().replace(/^["']|["']$/g, ''));
+        if (char === '"') {
+          if (inQuotes && line[c + 1] === '"') { currentVal += '"'; c += 1; }
+          else inQuotes = !inQuotes;
+        } else if (char === ',' && !inQuotes) {
+          values.push(currentVal.trim());
           currentVal = '';
         } else currentVal += char;
       }
-      values.push(currentVal.trim().replace(/^["']|["']$/g, ''));
+      values.push(currentVal.trim());
 
-      const name = (nameIdx >= 0 && values[nameIdx] ? values[nameIdx] : (values[0] || '')).trim();
-      const startTime = padTimeHHmm(startIdx >= 0 && values[startIdx] ? values[startIdx] : '06:00');
-      const endTime = padTimeHHmm(endIdx >= 0 && values[endIdx] ? values[endIdx] : '14:00');
-      const priceStr = priceIdx >= 0 && values[priceIdx] ? values[priceIdx] : '700';
-      const capStr = capIdx >= 0 && values[capIdx] ? values[capIdx] : '24';
-      const branch = branchIdx >= 0 && values[branchIdx] ? values[branchIdx] : defaultBranchName;
-      const monthlyPrice = Math.max(0, parseInt(priceStr.replace(/\D/g, '') || '700', 10));
-      const capacity = Math.min(5000, Math.max(1, parseInt(capStr.replace(/\D/g, '') || '24', 10)));
+      const name = (nameIdx >= 0 ? (values[nameIdx] ?? '') : (values[0] ?? '')).trim();
+      const startTime = padTimeHHmm(startIdx >= 0 ? (values[startIdx] ?? '') : '');
+      const endTime = padTimeHHmm(endIdx >= 0 ? (values[endIdx] ?? '') : '');
+      const priceRaw = (priceIdx >= 0 ? (values[priceIdx] ?? '') : '').replace(/[₹,\s]/g, '');
+      const capRaw = (capIdx >= 0 ? (values[capIdx] ?? '') : '').replace(/[,\s]/g, '');
+      const branch = (branchIdx >= 0 ? (values[branchIdx] ?? '') : '') || defaultBranchName;
+      const parsedPrice = priceRaw ? Number(priceRaw) : NaN;
+      const parsedCap = capRaw ? Number(capRaw) : NaN;
+      const isValidPrice = Number.isFinite(parsedPrice) && parsedPrice >= 0 && parsedPrice <= 1_000_000;
+      const isValidCap = Number.isInteger(parsedCap) && parsedCap >= 1 && parsedCap <= 5000;
+      const monthlyPrice = isValidPrice ? parsedPrice : 0;
+      const capacity = isValidCap ? parsedCap : 0;
       const isValidName = name.length >= 2 && name.length <= 80;
-      const isValidTimes = /^([01]\d|2[0-3]):[0-5]\d$/.test(startTime) && /^([01]\d|2[0-3]):[0-5]\d$/.test(endTime);
-
-      rows.push({
-        name,
-        startTime,
-        endTime,
-        monthlyPrice,
-        capacity,
-        branchName: branch || defaultBranchName,
-        isValid: isValidName && isValidTimes,
-        validationError: !isValidName ? 'Shift name must be 2–80 chars' : !isValidTimes ? 'Invalid time format (HH:MM)' : undefined,
-      });
+      const isValidTimes = /^([01]\d|2[0-3]):[0-5]\d$/.test(startTime) && /^([01]\d|2[0-3]):[0-5]\d$/.test(endTime) && startTime !== endTime;
+      const validationError = !isValidName ? 'Shift name must be 2–80 chars'
+        : !isValidTimes ? 'Invalid or identical time format (HH:MM)'
+          : !isValidPrice ? 'Monthly fee must be a non-negative number'
+            : !isValidCap ? 'Capacity must be an integer between 1 and 5000' : undefined;
+      rows.push({ name, startTime, endTime, monthlyPrice, capacity, branchName: branch || defaultBranchName, isValid: !validationError, validationError });
     }
 
     setParsedRows(rows);
@@ -200,17 +206,17 @@ export function AdminShiftsManagementImportModal({
             </div>
             <div>
               <DialogTitle className="text-base sm:text-lg font-bold text-text-primary tracking-tight">
-                Bulk Import Shift Schedules (CSV)
+                {t('importModalTitle')}
               </DialogTitle>
-              <p className="text-xs text-text-secondary">Upload multiple shift timings, monthly fees, and desk capacities at once</p>
+              <p className="text-xs text-text-secondary">{t('importModalSubtitle')}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
-            title="Close modal"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+            aria-label={t('closeModalAria')}
+            title={t('closeModalAria')}
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -219,8 +225,8 @@ export function AdminShiftsManagementImportModal({
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-border-focus bg-primary-subtle p-4">
             <div className="space-y-0.5">
-              <span className="text-xs font-semibold text-primary-text">Need the exact CSV layout?</span>
-              <p className="text-xs text-text-secondary">Columns: Shift Name, Start Time, End Time, Monthly Fee, Desk Capacity, Branch.</p>
+              <span className="text-xs font-semibold text-primary-text">{t('importLayoutHelpTitle')}</span>
+              <p className="text-xs text-text-secondary">{t('importLayoutHelpCols')}</p>
             </div>
             <button
               type="button"
@@ -228,7 +234,7 @@ export function AdminShiftsManagementImportModal({
               className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-border-focus bg-card px-3.5 py-1.5 text-xs font-semibold text-primary-text hover:bg-surface-hover motion-safe:transition-colors shadow-card shrink-0"
             >
               <Download size={14} aria-hidden="true" />
-              <span>Download Template</span>
+              <span>{t('importDownloadTemplate')}</span>
             </button>
           </div>
 
@@ -251,8 +257,8 @@ export function AdminShiftsManagementImportModal({
                   <FileSpreadsheet size={24} aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-text-primary">Click or drag &amp; drop Shift CSV file here</p>
-                  <p className="text-xs text-text-secondary mt-1">Accepts UTF-8 comma separated (.csv) shift schedules</p>
+                  <p className="text-sm font-semibold text-text-primary">{t('importDropTitle')}</p>
+                  <p className="text-xs text-text-secondary mt-1">{t('importDropSubtitle')}</p>
                 </div>
               </button>
             </div>
@@ -272,7 +278,7 @@ export function AdminShiftsManagementImportModal({
             onClick={onClose}
             className="rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
           >
-            Cancel
+            {t('cancel')}
           </button>
           <button
             type="button"
@@ -281,7 +287,7 @@ export function AdminShiftsManagementImportModal({
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Plus size={15} aria-hidden="true" />
-            <span>Import {validCount > 0 ? `${validCount} Shifts` : 'Shifts'}</span>
+            <span>{validCount > 0 ? t('importSubmitCount', { count: validCount }) : t('importSubmitEmpty')}</span>
           </button>
         </div>
       </DialogContent>

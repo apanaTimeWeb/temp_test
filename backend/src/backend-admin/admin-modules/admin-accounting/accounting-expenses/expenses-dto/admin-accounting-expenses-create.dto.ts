@@ -3,11 +3,13 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, IsUrl, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 import { ADMIN_ACCOUNTING_EXPENSE_MODES } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-constants/admin-accounting-expenses.constants.js';
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const trimStr = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
 export class AdminAccountingExpenseCreateDto {
   @ApiProperty({ format: 'uuid' })
@@ -25,12 +27,14 @@ export class AdminAccountingExpenseCreateDto {
   declare categoryId?: string;
 
   @ApiProperty({ example: 'Electricity', maxLength: 80 })
+  @Transform(trimStr)
   @IsString()
   @MinLength(2)
   @MaxLength(80)
   declare categoryName: string;
 
   @ApiProperty({ example: 'Monthly electricity bill', maxLength: 255 })
+  @Transform(trimStr)
   @IsString()
   @MinLength(3)
   @MaxLength(255)
@@ -50,6 +54,7 @@ export class AdminAccountingExpenseCreateDto {
 
   @ApiPropertyOptional({ example: 'Satyam Gupta (Admin)', maxLength: 120 })
   @IsOptional()
+  @Transform(trimStr)
   @IsString()
   @MinLength(2)
   @MaxLength(120)
@@ -61,13 +66,16 @@ export class AdminAccountingExpenseCreateDto {
 
   @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
+  @Transform(trimStr)
   @IsString()
   @MaxLength(120)
   declare vendorName?: string;
 
-  @ApiPropertyOptional({ maxLength: 1000, description: 'Safe http/https bill or receipt URL.' })
+  @ApiPropertyOptional({ maxLength: 1000, description: 'Safe http/https bill or receipt URL or single-slash relative upload path.' })
   @IsOptional()
-  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
+  @Transform(trimStr)
+  @IsString()
+  @Matches(/^(https?:\/\/[^\s"'<>]+|\/(?!\/)[^\s"'<>\\]*)$/i, { message: 'receiptUrl must be an http(s) URL or safe relative path.' })
   @MaxLength(1000)
   declare receiptUrl?: string;
 
@@ -78,12 +86,14 @@ export class AdminAccountingExpenseCreateDto {
 
   @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
+  @Transform(trimStr)
   @IsString()
   @MaxLength(120)
   declare requestedBy?: string;
 
   @ApiPropertyOptional({ maxLength: 2000 })
   @IsOptional()
+  @Transform(trimStr)
   @IsString()
   @MaxLength(2000)
   declare notes?: string;

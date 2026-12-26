@@ -70,6 +70,11 @@ export const PUBLIC_AUTH_SIGN_IN_ERRORS = {
     errorCode: 'AUTH.SIGN_IN.ROLE_NOT_ASSIGNED',
     messageKey: 'errors.auth_sign_in.roleNotAssigned',
   },
+  IP_NOT_ALLOWED: {
+    error: 'FORBIDDEN',
+    errorCode: 'AUTH.SIGN_IN.IP_NOT_ALLOWED',
+    messageKey: 'errors.auth_sign_in.ipNotAllowed',
+  },
   DATABASE_UNAVAILABLE: {
     error: 'SERVICE_UNAVAILABLE',
     errorCode: 'AUTH.SIGN_IN.DATABASE_UNAVAILABLE',

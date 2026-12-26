@@ -11,6 +11,7 @@ import {
   adminDashboardReportsAnalyticsFormatNumber,
   resolveAdminReportsChartPalette,
 } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/utils/AdminDashboardReportsFormatters';
+import { formatAdminDashboardReportsMonthLabel } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/utils/AdminDashboardReportsDateUtils';
 import type { ApexOptions } from 'apexcharts';
 import { Activity, Building2, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -52,6 +53,8 @@ export default function AdminDashboardReportsAnalyticsSecondaryInsightsSection({
     dataLabels: { enabled: false },
     xaxis: {
       categories: revenue.map((point) => {
+        const localizedMonth = formatAdminDashboardReportsMonthLabel(point.month, locale);
+        if (localizedMonth) return localizedMonth;
         const key = ADMIN_DASHBOARD_REPORTS_ANALYTICS_PERIOD_LABEL_KEYS[point.month as keyof typeof ADMIN_DASHBOARD_REPORTS_ANALYTICS_PERIOD_LABEL_KEYS];
         return key ? t(key) : point.month;
       }),
@@ -72,6 +75,8 @@ export default function AdminDashboardReportsAnalyticsSecondaryInsightsSection({
     dataLabels: { enabled: false },
     xaxis: {
       categories: growth.map((point) => {
+        const localizedMonth = formatAdminDashboardReportsMonthLabel(point.month, locale);
+        if (localizedMonth) return localizedMonth;
         const key = ADMIN_DASHBOARD_REPORTS_ANALYTICS_PERIOD_LABEL_KEYS[point.month as keyof typeof ADMIN_DASHBOARD_REPORTS_ANALYTICS_PERIOD_LABEL_KEYS];
         return key ? t(key) : point.month;
       }),

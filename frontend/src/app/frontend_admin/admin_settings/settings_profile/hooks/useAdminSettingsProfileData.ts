@@ -36,7 +36,7 @@ function useProfileScope(): { scope: AdminSettingsProfileQueryScope; scopeKey: s
   return { scope, scopeKey, canKeep };
 }
 
-export function useAdminSettingsProfileRecord(enabled = true) {
+export function useAdminSettingsProfileQuery(enabled = true) {
   const { scope, canKeep } = useProfileScope();
   const profileQuery = useQuery({
     queryKey: ADMIN_SETTINGS_PROFILE_QUERY_KEYS.detail(scope),
@@ -51,7 +51,11 @@ export function useAdminSettingsProfileRecord(enabled = true) {
       return res.data;
     },
   });
-  return profileQuery.data ?? null;
+  return { profile: profileQuery.data ?? null, isLoading: profileQuery.isPending, isError: profileQuery.isError, error: profileQuery.error, reload: profileQuery.refetch };
+}
+
+export function useAdminSettingsProfileRecord(enabled = true) {
+  return useAdminSettingsProfileQuery(enabled).profile;
 }
 
 export function useAdminSettingsProfileSubscription(enabled = true) {

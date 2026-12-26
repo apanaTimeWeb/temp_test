@@ -115,6 +115,7 @@ describe('ManagerSettingsHelpSupport behavioral unit suite', () => {
     assert.equal(anns.meta?.totalPages, 0);
     assert.equal(queries.some((q) => q.sql.includes('CURRENT_DATE')), false);
     assert.equal(queries.some((q) => q.sql.includes('valid_till >= $2::date')), true);
+    assert.equal(queries.some((q) => q.sql.includes("COALESCE(status, 'PUBLISHED') = 'PUBLISHED'")), true);
   });
 
   it('pings DB in getSystemStatus and reports DEGRADED when SELECT 1 throws', async () => {

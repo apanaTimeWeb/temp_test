@@ -5,7 +5,7 @@
 - Backend read-only API owners:
   - `GET /api/v1/admin/settings/branches` (`admin-settings-branches-query.controller.ts`)
   - `PUT /api/v1/admin/settings/branches/:branchId` (`admin-settings-branches-command.controller.ts`, requires `Idempotency-Key`)
-- Authorization: `JwtAuthGuard`, `RolesGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`, tenant scoped via `x-library-id`.
+- Authorization: `JwtAuthGuard`, `RolesGuard`, `CoreFeatureEntitlementGuard`, `@RequireFeature('admin:settings-branches')`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`, tenant scoped via `x-library-id`.
 
 ## Core Features
 1. **Branch Directory & KPIs**: Lists all tenant branches across paginated API fetches (up to 20 pages, `limit=100`) with Total, Active, and Inactive summary badges.
@@ -24,4 +24,8 @@
 - Switched HTTP status constants in `constants/admin_settings_branches.constants.ts` to `http-status-codes` `StatusCodes` and replaced hardcoded `500` in `api/admin_settings_branches.api.ts`.
 - Replaced `sm:min-w-[240px]` → `sm:min-w-60` in `components/AdminSettingsBranchesPanel.tsx`.
 - Upgraded `saveKeyRef` and `toggleKeyRef` in `hooks/useAdminSettingsBranchesData.ts` to `JSON.stringify` fingerprinted `{ sig, key }` refs and preserved `errorCode`/`statusCode`/`requestId` via `toApiError()`.
-- Open `⚠️` notes: raw `sonner` import (`src/lib/toast.ts` missing), Devanagari in `locales/admin_settings_branches_hi.json`, short feature doc (pending full 22-section expansion), and live runtime/CI blockers.
+- Open `⚠️` notes: Devanagari in `locales/admin_settings_branches_hi.json`, short feature doc (pending full 22-section expansion), and live runtime/CI blockers.
+
+## Unit 28 Re-Audit & Repair (2026-12-26)
+- **BE (`BE_SRC=15`):** Moved inline `FOR UPDATE` snapshot SQL from `service.ts` to `readRepository.findSettingsForUpdate`; added PII-free NestJS `Logger` `SETTINGS_BRANCHES_DB_ERROR` in `mapPgError`; added `branchid`/`branch_id` to RAG mapper `PII_KEYS_LOWER`; added nested RAG PII & EN/HI catalog parity tests; synced BE docs (`CoreFeatureEntitlementGuard`, Devanagari HI).
+- **FE (`FE_EXEC=11`):** Hardened `resolveAdminSettingsBranchesErrorMessage.ts` (`RAW_BACKEND_CODE_PATTERN`, `typeorm`/`column "`/`relation "`/SQL DML, `validationErrors[0]` safe fallback); converted RTL utilities (`AdminSettingsBranchesPanel.tsx`, `AdminSettingsBranchesTable.tsx`); standardized `ring-focus-ring` across all 5 UI/boundary files; added `@/app/frontend_admin/lib/adminBranchContext` & `@/lib/toast` to `contracts/host-stubs.d.ts`; removed stale `sonner` note (all prod source uses `@/lib/toast`).

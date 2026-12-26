@@ -1,11 +1,22 @@
 // RESPONSIBILITY: Unit specification covering 8 states, actor checks, date safety, enum casts, RAG envelope, audit/outbox, and conflict handling for admin-staff-attendance.
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
 
 import { ADMINSTAFFATTENDANCE_8_STATES } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-tests/fixtures/admin-staff-attendance-8states.fixture.js';
 import { createAdminStaffAttendanceHarness } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-tests/harness/admin-staff-attendance.harness.js';
 import { mapAdminStaffAttendanceListToRag } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-mappers/admin-staff-attendance-rag.mapper.js';
+import {
+  AdminStaffAttendanceMarkDto,
+  AdminStaffAttendanceRegularizeDto,
+  AdminStaffRosterUpsertDto,
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-dto/admin-staff-attendance.dto.js';
+import { AdminStaffLeaveCreateDto } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-dto/admin-staff-attendance-extra.dto.js';
 import {
   formatAttendanceDateOnly,
   isValidAttendanceCalendarDate,
@@ -15,6 +26,7 @@ import { AdminStaffAttendanceWriteRepository } from '@/backend-admin/admin-modul
 import { AdminStaffAttendanceService } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-services/admin-staff-attendance.service.js';
 import {
   AdminStaffAttendanceConflictException,
+  AdminStaffAttendanceTransactionFailedException,
   AdminStaffAttendanceUnauthorizedException,
   AdminStaffAttendanceValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-exceptions/admin-staff-attendance.exceptions.js';
@@ -57,7 +69,8 @@ describe('AdminStaffAttendance unit suite', () => {
     assert.equal(rag.success, true);
     assert.equal(rag.format, 'rag');
     assert.equal(rag.meta.total, 1);
-    assert.equal(rag.data[0].title, 'Asha Rao');
+    assert.notEqual(rag.data[0].title, 'Asha Rao');
+    assert.equal('staffName' in rag.data[0].metadata, false);
     assert.equal('email' in rag.data[0].metadata, false);
     assert.equal('contactEmail' in rag.data[0].metadata, false);
     assert.equal('ipAddress' in rag.data[0].metadata, false);
@@ -152,11 +165,82 @@ describe('AdminStaffAttendance unit suite', () => {
     await readRepo.findLeaveForUpdate(manager, LIB_ID, LEAVE_ID, BRANCH_ID);
 
     const joined = queries.join('\n');
+    assert.match(joined, /s\.staff_code AS staff_code/);
     assert.match(joined, /::public\.admin_staff_attendance_status_enum/);
     assert.match(joined, /::public\.admin_staff_leave_requests_status_enum/);
     assert.match(joined, /ORDER BY a\.attendance_date DESC, a\.created_at DESC, a\.id DESC/);
     assert.match(joined, /ORDER BY r\.created_at DESC, r\.id DESC/);
     assert.match(joined, /ORDER BY l\.created_at DESC, l\.id DESC/);
     assert.match(joined, /FOR UPDATE/);
+  });
+
+  it('trims DTO strings safely before MaxLength/blank guards while preserving non-strings', () => {
+    const padded = plainToInstance(AdminStaffAttendanceMarkDto, {
+      branchId: BRANCH_ID, staffId: STAFF_ID, attendanceDate: ' 2026-12-20 ', status: 'PRESENT',
+      shiftName: `  ${'A'.repeat(80)}  `, totalHours: ' 8.00 ',
+    });
+    assert.equal(validateSync(padded).length, 0);
+    assert.equal(padded.attendanceDate, '2026-12-20');
+    assert.equal(padded.shiftName?.length, 80);
+
+    const nonString = plainToInstance(AdminStaffAttendanceMarkDto, {
+      branchId: BRANCH_ID, staffId: STAFF_ID, attendanceDate: '2026-12-20', status: 'PRESENT', shiftName: 123,
+    });
+    assert.equal(nonString.shiftName, 123);
+    assert.ok(validateSync(nonString).some((e) => e.property === 'shiftName'));
+
+    const blankReg = plainToInstance(AdminStaffAttendanceRegularizeDto, {
+      branchId: BRANCH_ID, staffId: STAFF_ID, attendanceDate: '2026-12-20', status: 'PRESENT', regularizationNote: '   ',
+    });
+    assert.ok(validateSync(blankReg).some((e) => e.property === 'regularizationNote'));
+
+    const blankRoster = plainToInstance(AdminStaffRosterUpsertDto, {
+      branchId: BRANCH_ID, staffId: STAFF_ID, shiftType: '  ', timing: '07:00 - 15:00', daysActive: [' Mon ', '  '],
+    });
+    const rosterProps = validateSync(blankRoster).map((e) => e.property);
+    assert.ok(rosterProps.includes('shiftType'));
+    assert.ok(rosterProps.includes('daysActive'));
+
+    const blankLeave = plainToInstance(AdminStaffLeaveCreateDto, {
+      branchId: BRANCH_ID, staffId: STAFF_ID, fromDate: ' 2026-12-10 ', toDate: ' 2026-12-12 ', leaveType: 'CASUAL', daysCount: 3, reason: '   ',
+    });
+    assert.ok(validateSync(blankLeave).some((e) => e.property === 'reason'));
+  });
+
+  it('redacts nested/snake_case PII in RAG mapper and keeps error logger PII-free', async () => {
+    const rag = mapAdminStaffAttendanceListToRag([
+      {
+        id: LEAVE_ID,
+        attendanceDate: '2026-12-20',
+        library_id: LIB_ID,
+        branch_id: BRANCH_ID,
+        full_name: 'Hidden Name',
+        nested: { user_email: 'hidden@lib.test', phone_number: '9999900000', status: 'PRESENT' },
+      },
+    ]) as Array<{ metadata: { nested: Record<string, unknown> } & Record<string, unknown> }>;
+    assert.equal('library_id' in rag[0].metadata, false);
+    assert.equal('branch_id' in rag[0].metadata, false);
+    assert.equal('full_name' in rag[0].metadata, false);
+    assert.equal('user_email' in rag[0].metadata.nested, false);
+    assert.equal('phone_number' in rag[0].metadata.nested, false);
+    assert.equal(rag[0].metadata.nested.status, 'PRESENT');
+
+    const ds = { isInitialized: true, manager: {} } as unknown as DataSource;
+    const failSvc = new AdminStaffAttendanceService(
+      ds,
+      { listAttendance: async () => { throw new Error('secret-sql-param-leak'); } } as unknown as AdminStaffAttendanceReadRepository,
+      {} as AdminStaffAttendanceWriteRepository,
+    );
+    await assert.rejects(() => failSvc.listAttendance(LIB_ID), AdminStaffAttendanceTransactionFailedException);
+  });
+
+  it('maintains EN/HI backend locale catalog parity with Devanagari Hindi text', () => {
+    const base = join(process.cwd(), 'src/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-locales');
+    for (const kind of ['errors', 'messages'] as const) {
+      const en = JSON.parse(readFileSync(join(base, 'en', `admin-staff-attendance-${kind}.json`), 'utf8')) as Record<string, string>;
+      const hi = JSON.parse(readFileSync(join(base, 'hi', `admin-staff-attendance-${kind}.json`), 'utf8')) as Record<string, string>;
+      assert.deepEqual(Object.keys(en).sort(), Object.keys(hi).sort());
+      assert.match(JSON.stringify(hi), /[\u0900-\u097F]/);
+    }
   });
 });

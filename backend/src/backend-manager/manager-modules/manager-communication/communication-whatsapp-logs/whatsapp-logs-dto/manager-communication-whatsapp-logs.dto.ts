@@ -34,11 +34,11 @@ export class ManagerWhatsappLogsQueryDto extends PaginationQueryDto {
   @IsUUID()
   branchId?: string;
 
-  @ApiPropertyOptional({ enum: ['QUEUED', 'SENT', 'DELIVERED', 'FAILED', 'PENDING', 'ERROR'] })
+  @ApiPropertyOptional({ enum: ['QUEUED', 'SENT', 'DELIVERED', 'READ', 'FAILED', 'PENDING', 'ERROR'] })
   @Transform(({ value }) => normalizeStatusInput(value))
   @IsOptional()
   @IsString()
-  @IsIn(['QUEUED', 'SENT', 'DELIVERED', 'FAILED'])
+  @IsIn(['QUEUED', 'SENT', 'DELIVERED', 'READ', 'FAILED'])
   @MaxLength(MANAGER_WHATSAPP_LOGS_LIMITS.STATUS_MAX)
   status?: string;
 

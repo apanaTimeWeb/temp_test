@@ -61,7 +61,8 @@ export class ManagerNavigationShellController {
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<ManagerNavigationNotificationItem[]>> {
     const scopedBranchId = resolveVerifiedBranchId(req, branchId);
-    return this.service.listNotifications(libraryId, scopedBranchId, req.requestId);
+    const actorId = req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub;
+    return this.service.listNotifications(libraryId, scopedBranchId, req.requestId, actorId);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -78,7 +79,8 @@ export class ManagerNavigationShellController {
     @Req() req: NavigationRequest,
   ): Promise<ApiSuccess<{ id: string }>> {
     const scopedBranchId = resolveVerifiedBranchId(req);
-    return this.service.markNotificationRead(libraryId, id, scopedBranchId, req.requestId);
+    const actorId = req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub;
+    return this.service.markNotificationRead(libraryId, id, scopedBranchId, req.requestId, actorId);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -94,7 +96,8 @@ export class ManagerNavigationShellController {
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<{ cleared: boolean; updatedCount: number }>> {
     const scopedBranchId = resolveVerifiedBranchId(req, branchId);
-    return this.service.markAllNotificationsRead(libraryId, scopedBranchId, req.requestId);
+    const actorId = req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub;
+    return this.service.markAllNotificationsRead(libraryId, scopedBranchId, req.requestId, actorId);
   }
 
   @Get('profile')

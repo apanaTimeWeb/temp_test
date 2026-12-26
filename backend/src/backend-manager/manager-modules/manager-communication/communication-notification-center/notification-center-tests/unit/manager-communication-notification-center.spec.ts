@@ -173,7 +173,7 @@ describe('ManagerCommunicationNotificationCenter unit suite', () => {
     assert.equal(outbox.params[2], MANAGER_NOTIFICATION_CENTER_EVENTS.CREATED);
   });
 
-  it('enforces FOR UPDATE, cross-branch 403, revision bump, and mapped markRead/clearAll/dismiss', async () => {
+  it('enforces FOR UPDATE OF n, cross-branch 403, per-user admin_notification_reads isolation, and mapped markRead/clearAll/dismiss', async () => {
     const cross = makeService(async (sql) => {
       if (sql.includes('FOR UPDATE')) return [{ id: NOTIF_ID, branchId: BRANCH_B, isRead: false, revision: 1 }];
       return [];
@@ -189,27 +189,30 @@ describe('ManagerCommunicationNotificationCenter unit suite', () => {
 
     const same = makeService(async (sql) => {
       if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
-      if (sql.includes('FOR UPDATE')) return [{ id: NOTIF_ID, branchId: BRANCH_A, isRead: false, revision: 1 }];
-      if (sql.includes('SET is_read = true') && sql.includes('AND id = $2::uuid')) return [makeNotificationRow({ isRead: true, revision: 2 })];
-      if (sql.includes('AND is_read = false')) return [{ id: NOTIF_ID }, { id: BRANCH_A }];
-      if (sql.includes('SET deleted_at = NOW()')) return [{ id: NOTIF_ID }];
+      if (sql.includes('FOR UPDATE OF n')) return [{ id: NOTIF_ID, branchId: BRANCH_A, isRead: false, revision: 1 }];
+      if (sql.includes('INSERT INTO public.admin_notification_reads') && sql.includes('WITH target AS')) return [makeNotificationRow({ isRead: true, revision: 1 })];
+      if (sql.includes('INSERT INTO public.admin_notification_reads') && sql.includes('COALESCE(nr.is_read, false) = false')) return [{ id: NOTIF_ID }, { id: BRANCH_A }];
+      if (sql.includes('INSERT INTO public.admin_notification_reads') && sql.includes('dismissed_at = COALESCE')) return [{ id: NOTIF_ID }];
       return [];
     });
 
     const readRes = await same.service.markRead(LIB_ID, NOTIF_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER' });
     assert.equal(readRes.data.isRead, true);
-    assert.equal(readRes.data.revision, 2);
+    assert.equal(readRes.data.revision, 1);
     assert.equal(readRes.data.recipient, 'Aarav Sharma');
     assert.equal(readRes.data.channel, 'WhatsApp');
 
     const clearRes = await same.service.clearAll(LIB_ID, BRANCH_A, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER' });
     assert.deepEqual(clearRes.data, { cleared: true, affectedCount: 2 });
+    const clearSql = same.queries.find((q) => q.sql.includes('COALESCE(nr.is_read, false) = false'))?.sql ?? '';
+    assert.equal(clearSql.includes('OR n.branch_id IS NULL'), true);
+    assert.equal(clearSql.includes('INSERT INTO public.admin_notification_reads'), true);
+    assert.equal(same.queries.some((q) => q.sql.includes('UPDATE public.admin_notifications')), false);
 
     const dismissRes = await same.service.dismissNotification(LIB_ID, NOTIF_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER' });
     assert.deepEqual(dismissRes.data, { deleted: true, id: NOTIF_ID });
 
-    assert.ok(same.queries.some((q) => q.sql.includes('FOR UPDATE')));
-    assert.ok(same.queries.some((q) => q.sql.includes('revision = revision + 1')));
+    assert.ok(same.queries.some((q) => q.sql.includes('FOR UPDATE OF n')));
     const emitted = same.queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).map((q) => q.params[2]);
     assert.deepEqual(emitted, [
       MANAGER_NOTIFICATION_CENTER_EVENTS.READ,
@@ -234,5 +237,54 @@ describe('ManagerCommunicationNotificationCenter unit suite', () => {
       throw new Error('pg connection reset');
     });
     await assert.rejects(() => failing.service.listNotifications(LIB_ID), ManagerCommunicationNotificationTransactionFailedException);
+  });
+
+  it('allows branch managers to mark-read and dismiss null branchId per-user without mutating admin_notifications and skips no-op audits', async () => {
+    const nullBranch = makeService(async (sql) => {
+      if (sql.includes('FOR UPDATE OF n')) return [{ id: NOTIF_ID, branchId: null, isRead: false, revision: 0 }];
+      if (sql.includes('FOR UPDATE')) return [{ id: NOTIF_ID, branchId: null, isRead: false, revision: 0 }];
+      if (sql.includes('INSERT INTO public.admin_notification_reads') && sql.includes('WITH target AS')) return [makeNotificationRow({ branchId: null, isRead: true, revision: 0 })];
+      if (sql.includes('INSERT INTO public.admin_notification_reads') && sql.includes('dismissed_at = COALESCE')) return [{ id: NOTIF_ID }];
+      if (sql.includes('SET is_read = true')) return [makeNotificationRow({ branchId: null, isRead: true, revision: 1 })];
+      return [];
+    });
+    const branchRead = await nullBranch.service.markRead(LIB_ID, NOTIF_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER' });
+    assert.equal(branchRead.data.isRead, true);
+    const branchDismiss = await nullBranch.service.dismissNotification(LIB_ID, NOTIF_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER' });
+    assert.deepEqual(branchDismiss.data, { deleted: true, id: NOTIF_ID });
+    assert.equal(nullBranch.queries.some((q) => q.sql.includes('UPDATE public.admin_notifications')), false);
+
+    // Without valid UUID actorId, legacy shared-row path still blocks branch manager from modifying library-wide rows
+    await assert.rejects(
+      () => nullBranch.service.markRead(LIB_ID, NOTIF_ID, { actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER' }),
+      ManagerCommunicationNotificationForbiddenException,
+    );
+    await assert.rejects(
+      () => nullBranch.service.dismissNotification(LIB_ID, NOTIF_ID, { actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER' }),
+      ManagerCommunicationNotificationForbiddenException,
+    );
+    const adminRead = await nullBranch.service.markRead(LIB_ID, NOTIF_ID, { actorId: ACTOR_ID, actorRole: 'ADMIN' });
+    assert.equal(adminRead.data.isRead, true);
+
+    const noop = makeService(async (sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('COUNT(*)::int AS total')) return [{ total: 1 }];
+      if (sql.includes('FOR UPDATE OF n')) return [{ id: NOTIF_ID, branchId: BRANCH_A, isRead: true, revision: 2 }];
+      if (sql.includes('SELECT') && !sql.includes('INSERT INTO') && sql.includes('FROM public.admin_notifications')) return [makeNotificationRow({ isRead: true, revision: 2 })];
+      return [];
+    });
+    const listRes = await noop.service.listNotifications(LIB_ID, BRANCH_A, { page: 1, limit: 10 }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER' });
+    assert.equal(listRes.data[0]?.isRead, true);
+    assert.equal(noop.queries.some((q) => q.sql.includes('LEFT JOIN public.admin_notification_reads nr') && q.sql.includes('nr.dismissed_at IS NULL') && q.sql.includes('COALESCE(nr.is_read, false)')), true);
+
+    const alreadyRead = await noop.service.markRead(LIB_ID, NOTIF_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER' });
+    assert.equal(alreadyRead.data.revision, 2);
+    assert.equal(noop.queries.some((q) => q.sql.includes('INSERT INTO public.admin_notification_reads')), false);
+    assert.equal(noop.queries.some((q) => q.sql.includes('UPDATE public.admin_notifications')), false);
+    assert.equal(noop.queries.some((q) => q.sql.includes('INSERT INTO public.audit_logs')), false);
+
+    const emptyClear = await noop.service.clearAll(LIB_ID, BRANCH_A, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER' });
+    assert.equal(emptyClear.data.affectedCount, 0);
+    assert.equal(noop.queries.some((q) => q.sql.includes('INSERT INTO public.audit_logs')), false);
   });
 });

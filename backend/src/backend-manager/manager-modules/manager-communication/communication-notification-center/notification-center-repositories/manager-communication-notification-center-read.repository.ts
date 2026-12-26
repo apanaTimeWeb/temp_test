@@ -6,7 +6,11 @@ import { Injectable } from '@nestjs/common';
 import { MANAGER_NOTIFICATION_CENTER_LIMITS } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-constants/manager-communication-notification-center.constants.js';
 import { ManagerCommunicationNotificationValidationException } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-exceptions/manager-communication-notification-center.exceptions.js';
 import { ManagerCommunicationNotificationCenterMapper } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-mappers/manager-communication-notification-center.mapper.js';
-import { NOTIFICATION_SELECT_COLUMNS } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-repositories/manager-communication-notification-center-audit.helper.js';
+import {
+  NOTIFICATION_SELECT_COLUMNS,
+  NOTIFICATION_SELECT_COLUMNS_USER,
+  toUuidOrNull,
+} from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-repositories/manager-communication-notification-center-audit.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerNotificationDomain } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-domain/manager-communication-notification-center.domain.js';
@@ -79,41 +83,37 @@ export class ManagerCommunicationNotificationCenterReadRepository {
     filters: ManagerNotificationListFilters,
   ): Promise<{ items: ManagerNotificationDomain[]; total: number; page: number; limit: number }> {
     const params: unknown[] = [libraryId];
-    const branchClause = filters.branchId ? ` AND branch_id = $2::uuid` : '';
-    if (filters.branchId) params.push(filters.branchId);
-
+    const userId = toUuidOrNull(filters.userId);
+    let userJoin = '';
+    let whereSql = `n.library_id = $1::uuid AND n.deleted_at IS NULL AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb`;
+    if (userId) {
+      params.push(userId);
+      userJoin = ` LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.user_id = $${params.length}::uuid`;
+      whereSql += ` AND nr.dismissed_at IS NULL`;
+    }
+    if (filters.branchId) {
+      params.push(filters.branchId);
+      whereSql += ` AND (n.branch_id = $${params.length}::uuid OR n.branch_id IS NULL)`;
+    }
+    const selectCols = userId ? NOTIFICATION_SELECT_COLUMNS_USER : NOTIFICATION_SELECT_COLUMNS;
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_NOTIFICATION_CENTER_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? MANAGER_NOTIFICATION_CENTER_LIMITS.LIST_LIMIT_MAX));
     const offset = (page - 1) * limit;
 
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total
-         FROM public.admin_notifications
-        WHERE library_id = $1::uuid
-          AND deleted_at IS NULL
-          AND COALESCE(target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb${branchClause}`,
+      `SELECT COUNT(*)::int AS total FROM public.admin_notifications n${userJoin} WHERE ${whereSql}`,
       params,
     )) as Array<{ total: number | string }>;
     const total = Number(countRows[0]?.total ?? 0);
 
     const rowParams = [...params, limit, offset];
     const rows = (await manager.query(
-      `SELECT ${NOTIFICATION_SELECT_COLUMNS}
-         FROM public.admin_notifications
-        WHERE library_id = $1::uuid
-          AND deleted_at IS NULL
-          AND COALESCE(target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb${branchClause}
-        ORDER BY created_at DESC, id DESC
-        LIMIT $${rowParams.length - 1}::int OFFSET $${rowParams.length}::int`,
+      `SELECT ${selectCols} FROM public.admin_notifications n${userJoin} WHERE ${whereSql}
+        ORDER BY n.created_at DESC, n.id DESC LIMIT $${rowParams.length - 1}::int OFFSET $${rowParams.length}::int`,
       rowParams,
     )) as ManagerNotificationRow[];
 
-    return {
-      items: rows.map((row) => ManagerCommunicationNotificationCenterMapper.toDomain(row)),
-      total,
-      page,
-      limit,
-    };
+    return { items: rows.map((row) => ManagerCommunicationNotificationCenterMapper.toDomain(row)), total, page, limit };
   }
 
   /**

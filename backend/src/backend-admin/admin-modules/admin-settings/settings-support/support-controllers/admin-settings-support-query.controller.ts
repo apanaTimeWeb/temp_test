@@ -36,7 +36,7 @@ export class AdminSettingsSupportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
   @ApiOperation({ summary: 'List support tickets for tenant' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'Support tickets listed successfully' })
@@ -58,7 +58,7 @@ export class AdminSettingsSupportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
   @ApiOperation({ summary: 'List active platform operational announcements' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Platform announcements listed successfully' })
   listAnnouncements(
     @AdminTenantId() libraryId?: string,
@@ -70,7 +70,7 @@ export class AdminSettingsSupportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
   @ApiOperation({ summary: 'Get support ticket detail by ID' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'Support ticket retrieved successfully' })

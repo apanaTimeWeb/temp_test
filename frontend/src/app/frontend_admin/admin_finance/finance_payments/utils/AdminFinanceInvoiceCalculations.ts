@@ -26,15 +26,15 @@ export function resolvePaymentMajorAmount(
 }
 
 export function calculateInvoiceAmounts(payment: AdminFinancePayment): InvoiceCalculations {
-  const invoiceNumber = `INV-${payment.receiptNumber.replace(/^REC-/, '')}`;
+  const invoiceNumber = `INV-${payment.receiptNumber.replace(/^(REC|RCP)-/, '')}`;
   const currencyCode = payment.currencyCode ?? 'INR';
-  const totalAmount = resolvePaymentMajorAmount(payment.amount, currencyCode, payment.amountUnit ?? 'major');
+  const totalAmount = resolvePaymentMajorAmount(payment.amount + (payment.lateFee ?? 0), currencyCode, payment.amountUnit ?? 'major');
   const fractionDigits =
     new Intl.NumberFormat('en-IN', { style: 'currency', currency: currencyCode }).resolvedOptions().maximumFractionDigits ?? 2;
-  const scale = totalAmount >= 100 && Number.isInteger(totalAmount) ? 1 : 10 ** fractionDigits;
+  const scale = 10 ** fractionDigits;
   const taxableAmount = Math.round((totalAmount / 1.18) * scale) / scale;
   const gstAmount = Math.round((totalAmount - taxableAmount) * scale) / scale;
-  const cgst = Math.round((gstAmount / 2) * scale) / scale;
+  const cgst = Math.floor((gstAmount * scale) / 2) / scale;
   const sgst = Math.round((gstAmount - cgst) * scale) / scale;
 
   return { invoiceNumber, totalAmount, taxableAmount, gstAmount, cgst, sgst };

@@ -53,7 +53,7 @@ const ASSET_HEADERS = [
   'AMC Status', 'AMC Vendor', 'AMC Expiry', 'Serial Number',
 ];
 
-export function exportAdminAssetsCsv(filteredRecords: AdminAssetRecord[]): void {
+export function exportAdminAssetsCsv(filteredRecords: AdminAssetRecord[], toastMessage?: string): void {
   const rows = filteredRecords.map((r) => [
     r.assetCode,
     r.name,
@@ -75,14 +75,21 @@ export function exportAdminAssetsCsv(filteredRecords: AdminAssetRecord[]): void 
     new Blob([csv], { type: 'text/csv;charset=utf-8' }),
     `admin-asset-register-audit-${toLocalCalendarIsoDate()}.csv`,
   );
-  toast.success(`Exported ${filteredRecords.length} asset records to CSV`, { id: 'admin-assets-csv-export' });
+  toast.success(toastMessage ?? `Exported ${filteredRecords.length} asset records to CSV`, { id: 'admin-assets-csv-export' });
 }
 
-export function exportAdminAssetsExcel(filteredRecords: AdminAssetRecord[]): void {
+export function exportAdminAssetsExcel(
+  filteredRecords: AdminAssetRecord[],
+  currency = 'INR',
+  locale = 'en-IN',
+  toastMessage?: string,
+): void {
+  const resolvedCurrency = /^[A-Z]{3}$/.test(currency.trim().toUpperCase()) ? currency.trim().toUpperCase() : 'INR';
+  const fmt = (minor: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: resolvedCurrency, maximumFractionDigits: 2 }).format(minor / 100);
   const rows = filteredRecords.map((r) => [
     r.assetCode, r.name, r.category, r.branchName, r.locationWithinBranch, r.purchaseDate,
-    `₹${(r.purchaseCost / 100).toLocaleString('en-IN')}`,
-    `₹${(r.currentBookValue / 100).toLocaleString('en-IN')}`,
+    fmt(r.purchaseCost),
+    fmt(r.currentBookValue),
     r.status.replace(/_/g, ' '), r.warrantyExpiryDate, r.amcStatus.replace(/_/g, ' '),
     r.amcVendorName ?? 'None', r.amcExpiryDate ?? '-', r.serialNumber ?? '-',
   ]);
@@ -104,5 +111,5 @@ export function exportAdminAssetsExcel(filteredRecords: AdminAssetRecord[]): voi
     new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }),
     `admin-asset-register-audit-${toLocalCalendarIsoDate()}.xls`,
   );
-  toast.success(`Exported ${filteredRecords.length} asset records to Excel (.xls)`, { id: 'admin-assets-excel-export' });
+  toast.success(toastMessage ?? `Exported ${filteredRecords.length} asset records to Excel (.xls)`, { id: 'admin-assets-excel-export' });
 }

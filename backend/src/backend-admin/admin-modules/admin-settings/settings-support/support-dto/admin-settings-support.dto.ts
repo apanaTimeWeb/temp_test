@@ -36,6 +36,20 @@ export class AdminSettingsSupportCreateTicketDto {
   declare priority?: (typeof SUPPORT_PRIORITIES)[number];
 }
 
+export class AdminSettingsSupportReplyDto {
+  @ApiProperty({ example: 'Issue persists after clearing browser cache.', minLength: 2, maxLength: 4000 })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(4000)
+  declare message: string;
+}
+
+export class AdminSettingsSupportUpdateStatusDto {
+  @ApiProperty({ enum: ['OPEN', 'CLOSED'], example: 'CLOSED' })
+  @IsIn(['OPEN', 'CLOSED'])
+  declare status: 'OPEN' | 'CLOSED';
+}
+
 export class AdminSettingsSupportDetailQueryDto {
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()

@@ -9,11 +9,13 @@ import {
 import type { EntityManager } from 'typeorm';
 import type {
   AdminMembersPlanDomain,
+  AdminMembersPlansKpisDomain,
   AdminMembersPricingRulesDomain,
 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
 import type {
   AdminMembershipPlanDbRow,
   AdminPlanListFilter,
+  AdminPlansKpisSqlRow,
 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-types/admin-members-plans.types.js';
 
 export async function queryPlansList(
@@ -59,6 +61,41 @@ export async function queryPlansList(
   return { items: rows.map(mapPlanRow), total };
 }
 
+export async function queryPlansKpis(
+  manager: EntityManager,
+  libraryId: string,
+  branchId?: string,
+): Promise<AdminMembersPlansKpisDomain> {
+  const params: unknown[] = [libraryId];
+  const memberBranchSql = branchId ? ` AND am.branch_id = $2::uuid` : '';
+  if (branchId) params.push(branchId);
+
+  const rows = (await manager.query(
+    `SELECT COUNT(*)::text AS total_plans,
+            COUNT(*) FILTER (WHERE p.status = 'ACTIVE'::public.admin_membership_plans_status_enum)::text AS active_plans,
+            COUNT(*) FILTER (WHERE p.status = 'INACTIVE'::public.admin_membership_plans_status_enum)::text AS inactive_plans,
+            COALESCE((
+              SELECT COUNT(*)::text
+                FROM public.admin_members am
+                INNER JOIN public.admin_membership_plans ap
+                  ON ap.id = am.plan_id AND ap.library_id = am.library_id AND ap.deleted_at IS NULL
+               WHERE am.library_id = $1::uuid
+                 AND am.status = 'ACTIVE'::public.admin_members_status_enum
+                 AND am.deleted_at IS NULL${memberBranchSql}
+            ), '0') AS total_subscribers
+       FROM public.admin_membership_plans p
+      WHERE p.library_id = $1::uuid AND p.deleted_at IS NULL`,
+    params,
+  )) as AdminPlansKpisSqlRow[];
+  const row = rows[0];
+  return {
+    totalPlans: Number.parseInt(String(row?.total_plans ?? '0'), 10) || 0,
+    activePlans: Number.parseInt(String(row?.active_plans ?? '0'), 10) || 0,
+    inactivePlans: Number.parseInt(String(row?.inactive_plans ?? '0'), 10) || 0,
+    totalSubscribers: Number.parseInt(String(row?.total_subscribers ?? '0'), 10) || 0,
+  };
+}
+
 export async function lockPlanForUpdate(
   manager: EntityManager,
   libraryId: string,
@@ -74,6 +111,23 @@ export async function lockPlanForUpdate(
     [libraryId, planId],
   )) as AdminMembershipPlanDbRow[];
   return rows[0] ?? null;
+}
+
+export async function hasActivePlanSubscribers(
+  manager: EntityManager,
+  libraryId: string,
+  planId: string,
+): Promise<boolean> {
+  const rows = (await manager.query(
+    `SELECT 1 AS found
+       FROM public.admin_members
+      WHERE library_id = $1::uuid AND plan_id = $2::uuid
+        AND status = 'ACTIVE'::public.admin_members_status_enum
+        AND deleted_at IS NULL
+      LIMIT 1`,
+    [libraryId, planId],
+  )) as Array<{ found: number }>;
+  return Boolean(rows[0]);
 }
 
 export async function queryPricingRules(

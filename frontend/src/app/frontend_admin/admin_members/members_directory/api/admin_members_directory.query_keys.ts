@@ -42,4 +42,8 @@ export const ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS = {
     [...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all, 'ledger', normalizeScope(scope), memberId] as const,
   options: (scope?: AdminMembersDirectoryQueryScope) =>
     [...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all, 'options', normalizeScope(scope)] as const,
+  metadataOptions: (scope?: AdminMembersDirectoryQueryScope) =>
+    [...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all, 'metadata_options', normalizeScope(scope)] as const,
+  renewalReminders: (scope?: AdminMembersDirectoryQueryScope) =>
+    [...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all, 'renewal_reminders', normalizeScope(scope)] as const,
 } as const;

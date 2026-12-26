@@ -29,7 +29,7 @@ function mapBlacklistRecord(record: Record<string, unknown>): AdminBlacklistReco
         ? nonBlank(typeof record.blacklistedOn === 'string' ? record.blacklistedOn : undefined)
         : nonBlank(typeof record.date === 'string' ? record.date : undefined),
     previousSeat: nonBlank(typeof record.previousSeat === 'string' ? record.previousSeat : undefined),
-    status: rawStatus === 'REVOKED' || rawStatus === 'PARDONED' ? 'Pardoned' : ADMIN_BLACKLIST_STATUS_VALUES[0],
+    status: rawStatus === 'REVOKED' || rawStatus === 'PARDONED' ? 'Pardoned' : rawStatus === 'EXPIRED' ? 'Expired' : ADMIN_BLACKLIST_STATUS_VALUES[0],
     ...(typeof record.branchId === 'string' ? { branchId: record.branchId } : {}),
     ...(typeof record.branchName === 'string' && record.branchName.trim()
       ? { branch: record.branchName.trim() }
@@ -54,23 +54,32 @@ function mapBlacklistRecord(record: Record<string, unknown>): AdminBlacklistReco
   };
 }
 
-export async function fetchAdminBlacklist(branchId?: string, opts?: { limit?: number }): Promise<AdminBlacklistRecord[]> {
+export async function fetchAdminBlacklist(branchId?: string, opts?: { page?: number; limit?: number }): Promise<AdminBlacklistRecord[]> {
   const endpoint = ADMIN_MEMBERS_BLACKLIST_API.LIST;
-  const qs = new URLSearchParams();
-  if (opts?.limit) qs.set('limit', String(opts.limit));
-  if (branchId && branchId.toUpperCase() !== 'ALL') qs.set('branchId', branchId);
-  const querySuffix = qs.toString() ? `?${qs.toString()}` : '';
-  const raw = await apiFetch<unknown>(`${endpoint}${querySuffix}`);
-  if (raw && typeof raw === 'object' && 'success' in raw && (raw as { success?: boolean }).success === false) {
-    const errObj = raw as { message?: unknown; errorCode?: string; statusCode?: number; requestId?: string };
-    const msg = typeof errObj.message === 'string' && errObj.message.trim().length > 0 ? errObj.message : 'Failed to load blacklist records.';
-    throw new ApiResponseError(msg, { errorCode: errObj.errorCode, statusCode: errObj.statusCode, requestId: errObj.requestId });
+  const fetchOne = async (page?: number) => {
+    const qs = new URLSearchParams();
+    if (opts?.limit) qs.set('limit', String(opts.limit));
+    if (page && page > 0) qs.set('page', String(page));
+    if (branchId && branchId.toUpperCase() !== 'ALL') qs.set('branchId', branchId);
+    const raw = await apiFetch<unknown>(`${endpoint}${qs.toString() ? `?${qs.toString()}` : ''}`);
+    if (raw && typeof raw === 'object' && 'success' in raw && (raw as { success?: boolean }).success === false) {
+      const errObj = raw as { message?: unknown; errorCode?: string; statusCode?: number; requestId?: string };
+      throw new ApiResponseError(typeof errObj.message === 'string' && errObj.message.trim().length > 0 ? errObj.message : 'Failed to load blacklist records.', { errorCode: errObj.errorCode, statusCode: errObj.statusCode, requestId: errObj.requestId });
+    }
+    const meta = raw && typeof raw === 'object' && 'meta' in raw ? (raw as { meta?: { total?: number; totalPages?: number } }).meta : undefined;
+    const payload = parseApiResponseData(normalizeArrayEnvelope(raw), AdminBlacklistApiResponseSchema);
+    return { items: payload.map((r) => mapBlacklistRecord(r as Record<string, unknown>)), meta };
+  };
+  if (opts?.page && opts.page > 0) return (await fetchOne(opts.page)).items;
+  const first = await fetchOne(1);
+  const byId = new Map<string, AdminBlacklistRecord>();
+  for (const r of first.items) byId.set(r.id, r);
+  const limit = opts?.limit && opts.limit > 0 ? opts.limit : 100;
+  const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / limit)) || 1));
+  for (let p = 2; p <= totalPages; p++) {
+    for (const r of (await fetchOne(p)).items) byId.set(r.id, r);
   }
-  const payload = parseApiResponseData(
-    normalizeArrayEnvelope(raw),
-    AdminBlacklistApiResponseSchema,
-  );
-  return payload.map((record) => mapBlacklistRecord(record as Record<string, unknown>));
+  return Array.from(byId.values());
 }
 
 export async function createAdminBlacklistEntry(payload: {

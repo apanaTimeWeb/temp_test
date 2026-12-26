@@ -27,9 +27,9 @@ function assertCouponUsable(coupon: ManagerCollectFeeCouponRow, branchName: stri
   }
   const appRaw = (coupon.branch_applicability ?? '').trim().toLowerCase();
   const isGlobal = !appRaw || appRaw === 'all' || appRaw === 'all branches';
-  if (!isGlobal && branchName) {
+  if (!isGlobal) {
     const targets = appRaw.split(',').map((s) => s.trim()).filter(Boolean);
-    if (!targets.includes(branchName.trim().toLowerCase())) {
+    if (!branchName || !targets.includes(branchName.trim().toLowerCase())) {
       throw new ManagerFinanceCollectFeeValidationException(
         `Coupon "${coupon.code}" is only valid for ${coupon.branch_applicability}`,
       );
@@ -94,7 +94,7 @@ export async function validateCouponQuery(
     code: coupon.code,
     discountType,
     discountValue,
-    discountMinor: computeCouponDiscountMinor(discountType, discountValue, input.amountMinor ?? 0),
+    discountMinor: computeCouponDiscountMinor(discountType, discountValue, input.amountMinor ?? 0, coupon.currency || 'INR'),
     currency: coupon.currency || 'INR',
     branchApplicability: coupon.branch_applicability,
     validUntil: coupon.valid_until,

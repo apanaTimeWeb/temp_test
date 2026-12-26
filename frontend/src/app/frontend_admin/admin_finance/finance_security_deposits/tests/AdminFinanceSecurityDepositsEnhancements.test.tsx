@@ -56,6 +56,30 @@ describe('admin_finance_security_deposits enhancements & security regressions', 
         msgs,
       ),
     ).toBe('Deposit already refunded.');
+    expect(
+      resolveAdminFinanceSecurityDepositsErrorMessage(
+        new ApiResponseError('Upstream timeout', { statusCode: 504 }),
+        msgs,
+      ),
+    ).toBe('TIME_ERR');
+    expect(
+      resolveAdminFinanceSecurityDepositsErrorMessage(
+        new ApiResponseError('ADMIN.FINANCE.DEPOSITS.CONFLICT', { statusCode: 409 }),
+        msgs,
+      ),
+    ).toBe('GEN_ERR');
+    expect(
+      resolveAdminFinanceSecurityDepositsErrorMessage(
+        new ApiResponseError('violates foreign key constraint', { statusCode: 400 }),
+        msgs,
+      ),
+    ).toBe('GEN_ERR');
+    expect(
+      resolveAdminFinanceSecurityDepositsErrorMessage(
+        new ApiResponseError('Any friendly 500 text', { statusCode: 500 }),
+        msgs,
+      ),
+    ).toBe('GEN_ERR');
     expect(resolveAdminFinanceSecurityDepositsErrorMessage(new Error('Failed to fetch'), msgs)).toBe('NET_ERR');
   });
 

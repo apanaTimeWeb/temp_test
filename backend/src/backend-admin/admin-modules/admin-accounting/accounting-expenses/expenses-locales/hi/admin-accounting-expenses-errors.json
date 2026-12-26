@@ -1,11 +1,11 @@
 {
-  "errors.admin_accounting_expenses.validationFailed": "Expense request mein validation galti hai.",
-  "errors.admin_accounting_expenses.branchNotFound": "Is library ke liye authorized branch nahi mili.",
-  "errors.admin_accounting_expenses.categoryNotFound": "Is library ke liye expense category nahi mili.",
-  "errors.admin_accounting_expenses.actorRequired": "Expense approve ya reject karne ke liye verified actor identity zaroori hai.",
-  "errors.admin_accounting_expenses.invalidDateRange": "startDate hamesha endDate se pehle ya barabar honi chahiye.",
-  "errors.admin_accounting_expenses.notFound": "Expense record nahi mila.",
-  "errors.admin_accounting_expenses.conflict": "Expense request pehle hi process ho chuki hai.",
-  "errors.admin_accounting_expenses.databaseUnavailable": "Database service abhi uplabdh nahi hai.",
-  "errors.admin_accounting_expenses.transactionFailed": "Expense kaam poora nahi ho saka. Kripya dobara koshish karein."
+  "errors.admin_accounting_expenses.validationFailed": "व्यय अनुरोध में सत्यापन त्रुटि है।",
+  "errors.admin_accounting_expenses.branchNotFound": "इस लाइब्रेरी के लिए अधिकृत शाखा नहीं मिली।",
+  "errors.admin_accounting_expenses.categoryNotFound": "इस लाइब्रेरी के लिए व्यय श्रेणी नहीं मिली।",
+  "errors.admin_accounting_expenses.actorRequired": "व्यय स्वीकृत या अस्वीकृत करने के लिए सत्यापित उपयोगकर्ता पहचान आवश्यक है।",
+  "errors.admin_accounting_expenses.invalidDateRange": "प्रारंभ तिथि हमेशा अंतिम तिथि से पहले या उसके बराबर होनी चाहिए।",
+  "errors.admin_accounting_expenses.notFound": "व्यय रिकॉर्ड नहीं मिला।",
+  "errors.admin_accounting_expenses.conflict": "व्यय अनुरोध पहले ही संसाधित हो चुका है।",
+  "errors.admin_accounting_expenses.databaseUnavailable": "डेटाबेस सेवा अस्थायी रूप से अनुपलब्ध है।",
+  "errors.admin_accounting_expenses.transactionFailed": "व्यय कार्य पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
 }

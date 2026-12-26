@@ -31,7 +31,7 @@ export default function ErrorBoundary({
         type="button"
         data-testid="admin_communication_communication_notification_center-error-control-001"
         onClick={reset}
-        className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors"
+        className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
       >
         {t('RETRY')}
       </button>

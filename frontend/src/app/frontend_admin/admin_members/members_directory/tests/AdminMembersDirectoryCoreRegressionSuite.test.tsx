@@ -330,7 +330,7 @@ describe("Consolidated from AdminMembersDirectorySecondaryViewsRegressionSuite.t
                 renderWithQueryClient(<Suite0_NextIntlClientProvider locale="en" messages={suite0_adminMembersEn}><TestCategories /></Suite0_NextIntlClientProvider>);
                 suite1_fireEvent.click(suite1_screen.getByRole('button', { name: 'Add Category' }));
                 suite1_fireEvent.change(suite1_screen.getByLabelText('Category name'), { target: { value: 'Session Category' } });
-                suite1_fireEvent.click(suite1_screen.getByRole('button', { name: 'Save demo category' }));
+                suite1_fireEvent.click(suite1_screen.getByRole('button', { name: 'Save category' }));
                 suite1_expect(suite1_screen.getByText('Session Category')).toBeTruthy();
             });
             suite1_it('handles secondary department view mutation safely when rendered directly', () => {
@@ -352,7 +352,7 @@ describe("Consolidated from AdminMembersDirectorySecondaryViewsRegressionSuite.t
                 suite1_fireEvent.click(suite1_screen.getByRole('button', { name: 'Add Department' }));
                 suite1_fireEvent.change(suite1_screen.getByLabelText('Department name'), { target: { value: 'Demo Robotics' } });
                 suite1_fireEvent.change(suite1_screen.getByLabelText('Department head'), { target: { value: 'Demo Head' } });
-                suite1_fireEvent.click(suite1_screen.getByRole('button', { name: 'Save demo department' }));
+                suite1_fireEvent.click(suite1_screen.getByRole('button', { name: 'Save department' }));
                 suite1_expect(suite1_screen.getByText('Demo Robotics')).toBeTruthy();
                 suite1_expect(suite1_screen.getByText('Demo Head')).toBeTruthy();
             });
@@ -373,7 +373,7 @@ describe("Consolidated from AdminMembersDirectorySecondaryViewsRegressionSuite.t
                 renderDemoScreen('hi');
                 suite1_fireEvent.click(suite1_screen.getByRole('button', { name: 'सदस्यता नवीनीकरण' }));
                 suite1_fireEvent.click(suite1_screen.getAllByRole('button', { name: 'रिमाइंडर भेजें' })[0]);
-                const recordedButtons = suite1_screen.getAllByRole('button', { name: 'रिमाइंडर दर्ज (डेमो)' });
+                const recordedButtons = suite1_screen.getAllByRole('button', { name: 'रिमाइंडर दर्ज' });
                 suite1_expect((recordedButtons[0] as HTMLButtonElement).disabled).toBe(true);
                 suite1_expect(suite1_screen.getAllByRole('button', { name: 'रिमाइंडर भेजें' }).length).toBeGreaterThan(0);
             });
@@ -390,10 +390,10 @@ describe("Consolidated from AdminMembersDirectorySecondaryViewsRegressionSuite.t
             });
             suite1_it('renders document and export controls in Hindi', () => {
                 renderLocalized('hi', <><Suite1_AdminMembersDirectoryDataToolsView mode="documents" members={sampleMembers} /><Suite1_AdminMembersDirectoryDataToolsView mode="export" members={sampleMembers} /></>);
-                suite1_expect(suite1_screen.getByRole('heading', { name: 'सभी सदस्य दस्तावेज़ — नमूना मेटाडेटा' })).toBeTruthy();
-                suite1_expect(suite1_screen.getByLabelText('सदस्य ID के आधार पर नमूना दस्तावेज़ खोजें')).toBeTruthy();
+                suite1_expect(suite1_screen.getByRole('heading', { name: 'सभी सदस्य दस्तावेज़' })).toBeTruthy();
+                suite1_expect(suite1_screen.getByLabelText('सदस्य ID के आधार पर दस्तावेज़ खोजें')).toBeTruthy();
                 suite1_expect(suite1_screen.getByRole('heading', { name: 'सदस्य डेटा निर्यात करें' })).toBeTruthy();
-                suite1_expect(suite1_screen.getByRole('button', { name: 'फ़िल्टर किया गया डेमो CSV निर्यात करें' })).toBeTruthy();
+                suite1_expect(suite1_screen.getByRole('button', { name: 'फ़िल्टर किया गया CSV निर्यात करें' })).toBeTruthy();
             });
             suite1_it('keeps English and Hindi catalogs in lockstep and translates every navigation label', () => {
                 const navKeys = [

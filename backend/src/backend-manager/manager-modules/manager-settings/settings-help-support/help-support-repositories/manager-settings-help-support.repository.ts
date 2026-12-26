@@ -111,10 +111,12 @@ export class ManagerSettingsHelpSupportRepository {
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'Open', '', 0, false, false, NOW(), NOW(), NULL) ON CONFLICT (id) DO NOTHING`,
       [superadminTicketId, libraryId, tenantName, normalizeManagerCategoryForSuperadmin(category), mapManagerPriorityToSuperadmin(priority), subject, description, ticketCode],
     );
+    const actorRows = actor.actorId ? ((await manager.query(`SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(email), ''), 'Branch Manager') AS display_name FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`, [actor.actorId])) as Array<{ display_name?: string }>) : [];
+    const createdByName = String(actorRows[0]?.display_name ?? '').trim() || 'Branch Manager';
     await manager.query(
-      `INSERT INTO public.admin_support_tickets (id, library_id, branch_id, superadmin_ticket_id, ticket_code, category, subject, description, replies_count, priority, status)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7, $8, 0, $9::public.admin_support_tickets_priority_enum, 'OPEN'::public.admin_support_tickets_status_enum)`,
-      [id, libraryId, branchId, superadminTicketId, ticketCode, category, subject, description, priority],
+      `INSERT INTO public.admin_support_tickets (id, library_id, branch_id, superadmin_ticket_id, ticket_code, category, subject, description, replies_count, priority, status, created_by_user_id, created_by_name, created_by_role)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7, $8, 0, $9::public.admin_support_tickets_priority_enum, 'OPEN'::public.admin_support_tickets_status_enum, $10::uuid, $11, $12)`,
+      [id, libraryId, branchId, superadminTicketId, ticketCode, category, subject, description, priority, actor.actorId ?? null, createdByName, actor.actorRole ?? 'MANAGER'],
     );
     await recordSupportTicketCreatedAuditAndOutbox(manager, { actor, libraryId, branchId, ticketId: id, ticketCode, category, priority });
     return this.getTicketById(manager, libraryId, id, branchId);

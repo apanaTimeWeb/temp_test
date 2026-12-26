@@ -4,7 +4,7 @@ import { ADMIN_SEATS_MATRIX_API } from '@/app/frontend_admin/admin_seats/seats_m
 import { AdminSeatMatrixSeatListSchema } from '@/app/frontend_admin/admin_seats/seats_matrix/schemas/AdminSeatsMatrixApiSchema';
 import { apiFetch } from '@/app/frontend_admin/lib/api';
 import { ApiResponseError, parseApiResponseData } from '@/lib/apiSchema';
-import type { z } from 'zod';
+import { z } from 'zod';
 
 interface ApiEnvelopeMeta {
   success?: boolean;
@@ -63,6 +63,12 @@ function normalizeSeatMatrixEnvelope(rawPayload: unknown): unknown {
   };
 }
 
+const AdminSeatMatrixOptionsSchema = z.object({
+  shifts: z.array(z.object({ id: z.string(), name: z.string(), startTime: z.string(), endTime: z.string() })).default([]),
+  plans: z.array(z.object({ id: z.string(), name: z.string(), durationDays: z.number() })).default([]),
+  lockers: z.array(z.object({ id: z.string(), lockerCode: z.string() })).default([]),
+});
+
 export interface AdminSeatMatrixOptionsResponse {
   shifts: Array<{ id: string; name: string; startTime: string; endTime: string }>;
   plans: Array<{ id: string; name: string; durationDays: number }>;
@@ -93,7 +99,7 @@ export async function fetchAdminSeatMatrixSeatMatrix(branchId?: string) {
         : undefined;
     totalPages = typeof metaTotal === 'number' && metaTotal > 0 ? metaTotal : 1;
     page += 1;
-  } while (page <= totalPages && page <= 20);
+  } while (page <= totalPages && page <= 100);
   return combined;
 }
 
@@ -106,7 +112,11 @@ export async function fetchAdminSeatMatrixOptions(branchId?: string): Promise<Ad
   if (!res?.success || !res.data) {
     return { shifts: [], plans: [], lockers: [] };
   }
-  return res.data;
+  const parsed = AdminSeatMatrixOptionsSchema.safeParse(res.data);
+  if (!parsed.success) {
+    throw new ApiResponseError('Malformed seat matrix options response');
+  }
+  return parsed.data;
 }
 
 export async function updateAdminSeatMatrixStatus(seatId: string, status: string, idempotencyKey: string) {

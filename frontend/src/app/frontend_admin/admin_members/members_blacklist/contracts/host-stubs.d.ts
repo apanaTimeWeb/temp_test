@@ -75,7 +75,7 @@ declare module '@/app/frontend_admin/admin_navigation/navigation_shell/constants
   };
 }
 
-declare module '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider' {
+declare module '@/app/frontend_admin/lib/adminBranchContext' {
   export interface AdminBranchItem {
     id: string;
     name: string;
@@ -91,6 +91,9 @@ declare module '@/app/frontend_admin/admin_navigation/navigation_shell/component
     selectedBranch: AdminBranchItem | null;
     setSelectedBranchId: (id: string) => void;
     isAllBranches: boolean;
+    branchesError?: string | null;
+    hasResolvedBranches?: boolean;
+    refreshBranches?: () => void;
   }
   export function useAdminBranch(): AdminBranchContextValue;
 }

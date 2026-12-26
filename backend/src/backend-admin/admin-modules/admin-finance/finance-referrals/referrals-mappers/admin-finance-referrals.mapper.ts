@@ -49,6 +49,9 @@ export function mapReferralRow(r: ReferralSqlRow): AdminFinanceReferralDomain {
             utrReference: r.latest_voucher_utr ?? null,
             authorizedBy: r.latest_voucher_authorized_by ?? 'ADMIN',
             notes: r.latest_voucher_notes ?? null,
+            ...(r.latest_voucher_student_upi !== undefined ? { studentUpi: r.latest_voucher_student_upi } : {}),
+            ...(r.latest_voucher_sub_channel !== undefined ? { subChannel: r.latest_voucher_sub_channel } : {}),
+            ...(r.latest_voucher_invoice_credit_note !== undefined ? { invoiceCreditNote: r.latest_voucher_invoice_credit_note } : {}),
             issuedAt:
               r.latest_voucher_issued_at instanceof Date
                 ? r.latest_voucher_issued_at.toISOString()
@@ -71,6 +74,9 @@ export function mapVoucherRow(v: VoucherSqlRow): AdminFinanceReferralVoucherDoma
     utrReference: v.utr_reference,
     authorizedBy: v.authorized_by,
     notes: v.notes,
+    ...(v.student_upi !== undefined ? { studentUpi: v.student_upi } : {}),
+    ...(v.sub_channel !== undefined ? { subChannel: v.sub_channel } : {}),
+    ...(v.invoice_credit_note !== undefined ? { invoiceCreditNote: v.invoice_credit_note } : {}),
     issuedAt: v.created_at instanceof Date ? v.created_at.toISOString() : String(v.created_at),
   };
 }

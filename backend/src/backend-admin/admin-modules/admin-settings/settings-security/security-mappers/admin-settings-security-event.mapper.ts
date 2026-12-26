@@ -3,6 +3,11 @@
 
 import { Injectable } from '@nestjs/common';
 
+import {
+  maskEmailValue,
+  maskIpValue,
+} from '@/backend-admin/admin-modules/admin-settings/settings-security/security-mappers/admin-settings-security.mapper.js';
+
 import type {
   AdminSecurityEventCategory,
   AdminSecurityEventTone,
@@ -40,9 +45,10 @@ function resolveEventCategory(operation: string): AdminSecurityEventCategory {
 function resolveEventTone(operation: string, outcome: string): AdminSecurityEventTone {
   const op = operation.toUpperCase();
   const out = outcome.toUpperCase();
+  if (op.includes('UNLOCK') || op.includes('ENABLE')) return 'success';
   if (out.includes('FAIL') || out.includes('DENY') || op.includes('LOCK') || op.includes('REVOKE')) return 'danger';
   if (op.includes('WARN') || op.includes('OVERRIDE')) return 'warning';
-  if (op.includes('UNLOCK') || op.includes('ENABLE') || op.includes('SUCCESS')) return 'success';
+  if (op.includes('SUCCESS')) return 'success';
   return 'info';
 }
 
@@ -54,12 +60,12 @@ export class AdminSettingsSecurityEventMapper {
       id: row.id,
       userId: row.user_id,
       userName: row.user_name,
-      userEmail: row.user_email,
+      userEmail: maskEmailValue(row.user_email) ?? '',
       userRole: row.user_role,
       device: row.device,
       browser: row.browser,
       location: row.location,
-      ipAddress: row.ip_address,
+      ipAddress: maskIpValue(row.ip_address),
       lastSeenAt: toIso(row.last_seen_at),
       startedAt: row.started_at ? toIso(row.started_at) : null,
       current: Boolean(currentSessionId && row.id.toLowerCase() === currentSessionId.toLowerCase()),
@@ -71,8 +77,8 @@ export class AdminSettingsSecurityEventMapper {
     return {
       id: row.id,
       userId: row.user_id,
-      account: row.account,
-      ipAddress: row.ip_address,
+      account: row.account.includes('@') ? (maskEmailValue(row.account) ?? row.account) : row.account,
+      ipAddress: maskIpValue(row.ip_address),
       device: row.device,
       browser: row.browser,
       failureReason: row.failure_reason,
@@ -89,11 +95,11 @@ export class AdminSettingsSecurityEventMapper {
       category: resolveEventCategory(row.operation),
       tone: resolveEventTone(row.operation, row.outcome),
       actorName: row.actor_name ?? 'System',
-      actorEmail: row.actor_email,
+      actorEmail: maskEmailValue(row.actor_email),
       resourceType: row.resource_type,
       resourceId: row.resource_id,
       reason: row.reason,
-      ipAddress: row.ip_address,
+      ipAddress: maskIpValue(row.ip_address),
       occurredAt: toIso(row.occurred_at),
     };
   }

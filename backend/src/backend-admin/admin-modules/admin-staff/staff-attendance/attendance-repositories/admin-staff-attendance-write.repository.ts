@@ -8,6 +8,7 @@ import { Injectable } from '@nestjs/common';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import { ADMIN_STAFF_ATTENDANCE_OUTBOX_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-constants/admin-staff-attendance.constants.js';
+import { AdminStaffAttendanceConflictException } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-exceptions/admin-staff-attendance.exceptions.js';
 import {
   type AdminStaffAttendanceSqlRow,
   type AdminStaffLeaveSqlRow,
@@ -33,7 +34,7 @@ import type {
 
 @Injectable()
 export class AdminStaffAttendanceWriteRepository {
-  /** Upserts daily staff attendance (restoring soft-deleted row on live non-partial unique conflict). */
+  /** Upserts daily staff attendance for active (non-deleted) rows matching the partial unique index. */
   async upsertAttendance(manager: EntityManager, input: UpsertAttendanceInput): Promise<AdminStaffAttendanceRecordDomain> {
     const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_staff_attendance (
@@ -44,17 +45,17 @@ export class AdminStaffAttendanceWriteRepository {
         $7, $8::numeric, $9::public.admin_staff_attendance_status_enum,
         $10::timestamptz, $11::timestamptz, $12
       )
-      ON CONFLICT (library_id, staff_id, attendance_date)
+      ON CONFLICT (library_id, staff_id, attendance_date) WHERE deleted_at IS NULL
       DO UPDATE SET
+        branch_id = EXCLUDED.branch_id,
         status = EXCLUDED.status,
         shift_name = COALESCE(EXCLUDED.shift_name, public.admin_staff_attendance.shift_name),
         shift_type = COALESCE(EXCLUDED.shift_type, public.admin_staff_attendance.shift_type),
         shift_timing = COALESCE(EXCLUDED.shift_timing, public.admin_staff_attendance.shift_timing),
-        total_hours = EXCLUDED.total_hours,
+        total_hours = COALESCE(EXCLUDED.total_hours, public.admin_staff_attendance.total_hours),
         check_in_at = COALESCE(EXCLUDED.check_in_at, public.admin_staff_attendance.check_in_at),
         check_out_at = COALESCE(EXCLUDED.check_out_at, public.admin_staff_attendance.check_out_at),
         regularization_note = COALESCE(EXCLUDED.regularization_note, public.admin_staff_attendance.regularization_note),
-        deleted_at = NULL,
         updated_at = NOW(),
         revision = public.admin_staff_attendance.revision + 1
       RETURNING id, library_id, branch_id, staff_id, attendance_date, shift_name, shift_type,
@@ -80,20 +81,31 @@ export class AdminStaffAttendanceWriteRepository {
     return mapRosterRow(rows[0]!);
   }
 
-  /** Creates a staff leave request with initial PENDING status. */
+  /** Creates a staff leave request with initial PENDING status after overlap guard and server-derived daysCount. */
   async createLeaveRequest(manager: EntityManager, input: CreateLeaveRequestInput): Promise<AdminStaffLeaveRequestDomain> {
+    const overlap = (await manager.query(
+      `SELECT id::text AS id FROM public.admin_staff_leave_requests
+        WHERE library_id = $1::uuid AND staff_id = $2::uuid AND deleted_at IS NULL
+          AND status::text IN ('PENDING', 'APPROVED')
+          AND from_date <= $4::date AND to_date >= $3::date
+        LIMIT 1`,
+      [input.libraryId, input.staffId, input.fromDate, input.toDate],
+    )) as Array<{ id?: string }>;
+    if (overlap[0]?.id) {
+      throw new AdminStaffAttendanceConflictException('Leave request overlaps an existing pending or approved leave');
+    }
     const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_staff_leave_requests (
         library_id, branch_id, staff_id, from_date, to_date, leave_type, days_count, reason, status
       ) VALUES (
         $1::uuid, $2::uuid, $3::uuid, $4::date, $5::date,
-        $6::public.admin_staff_leave_requests_leave_type_enum, $7, $8,
+        $6::public.admin_staff_leave_requests_leave_type_enum, ($5::date - $4::date + 1)::int, $7,
         'PENDING'::public.admin_staff_leave_requests_status_enum
       )
       RETURNING id, library_id, branch_id, staff_id, from_date, to_date,
                 leave_type::text AS leave_type, days_count, reason, status::text AS status,
                 created_at, updated_at`,
-      [input.libraryId, input.branchId, input.staffId, input.fromDate, input.toDate, input.leaveType, input.daysCount, input.reason],
+      [input.libraryId, input.branchId, input.staffId, input.fromDate, input.toDate, input.leaveType, input.reason],
     )) as AdminStaffLeaveSqlRow[];
     return mapLeaveRow(rows[0]!);
   }
@@ -118,6 +130,18 @@ export class AdminStaffAttendanceWriteRepository {
                   created_at, updated_at`,
       [libraryId, id, status, branchId ?? null],
     )) as AdminStaffLeaveSqlRow[];
+    if (rows[0] && status === 'APPROVED') {
+      const l = rows[0];
+      await manager.query(
+        `INSERT INTO public.admin_staff_attendance (library_id, branch_id, staff_id, attendance_date, total_hours, status, regularization_note)
+         SELECT $1::uuid, $2::uuid, $3::uuid, gs::date, 0::numeric, 'ON_LEAVE'::public.admin_staff_attendance_status_enum, $6
+           FROM generate_series($4::date, $5::date, '1 day'::interval) AS gs
+         ON CONFLICT (library_id, staff_id, attendance_date) WHERE deleted_at IS NULL
+         DO UPDATE SET branch_id = EXCLUDED.branch_id, status = 'ON_LEAVE'::public.admin_staff_attendance_status_enum,
+                       regularization_note = EXCLUDED.regularization_note, updated_at = NOW(), revision = public.admin_staff_attendance.revision + 1`,
+        [libraryId, l.branch_id, l.staff_id, l.from_date, l.to_date, `Approved leave (${l.leave_type})`],
+      );
+    }
     return rows[0] ? mapLeaveRow(rows[0]) : null;
   }
 

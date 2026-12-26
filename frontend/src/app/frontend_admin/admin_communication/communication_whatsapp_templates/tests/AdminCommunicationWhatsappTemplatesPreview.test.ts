@@ -4,6 +4,13 @@ import {
   fetchAdminWhatsappTemplates,
   updateAdminWhatsappTemplate,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/api/admin_communication_whatsapp_templates.api';
+import {
+  formatAdminWhatsappTemplatePreview,
+  isAdminCommunicationPhoneNumberValid,
+  resolveAdminWhatsappTemplateLabel,
+} from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/utils/AdminCommunicationWhatsappTemplatesWhatsappPhoneUtils';
+import { resolveAdminCommunicationWhatsappTemplatesErrorMessage } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/utils/resolveAdminCommunicationWhatsappTemplatesErrorMessage';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { describe, expect, it, vi } from 'vitest';
 
 const { apiFetchMock } = vi.hoisted(() => ({ apiFetchMock: vi.fn() }));
@@ -13,73 +20,98 @@ vi.mock('@/lib/api', () => ({
   createIdempotencyKey: () => 'idem-wa-tpl-test-key',
 }));
 
-describe('Admin Communication WhatsApp Templates Preview & Dispatch', () => {
-  const defaultTemplates = [
-    {
-      id: 'welcome',
-      labelKey: 'WHATSAPP_TEMPLATE_WELCOME',
-      body: 'Hello {name}, welcome to {libraryname}! Your seat is {seat}.',
-      category: 'Onboarding',
-      triggerEvent: 'Student admission confirmed',
-    },
-    {
-      id: 'fee_reminder',
-      labelKey: 'WHATSAPP_TEMPLATE_FEE_REMINDER',
-      body: 'Dear {name}, your fee of ₹{amount} is due on {duedate}.',
-      category: 'Finance',
-      triggerEvent: '3 days before due date',
-    },
-  ];
+describe('Admin Communication WhatsApp Templates Utils, Error Sanitizer & API Contracts', () => {
+  it('replaces dynamic placeholders via formatAdminWhatsappTemplatePreview and handles special regex chars', () => {
+    const raw = 'Hello {name}, welcome to {libraryname}! Seat {seat}, plan {planname}, fee ₹{amount} due {duedate} ({phone}).';
+    const formatted = formatAdminWhatsappTemplatePreview(raw, 'Smart $& Library');
 
-  it('formats preview with dynamic variable replacements', () => {
-    const template = defaultTemplates[0]!;
-    const formatted = template.body
-      .replace(/{name}/g, 'Rahul Sharma')
-      .replace(/{libraryname}/g, 'Smart Library')
-      .replace(/{seat}/g, 'S-08');
-
-    expect(formatted).toBe('Hello Rahul Sharma, welcome to Smart Library! Your seat is S-08.');
+    expect(formatted).toBe(
+      'Hello Rahul Sharma, welcome to Smart $& Library! Seat S-08, plan Full Day Dedicated, fee ₹1,000 due 25-Apr-2026 (+91 98765 43210).',
+    );
     expect(formatted).not.toContain('{name}');
+    expect(formatted).not.toContain('{libraryname}');
     expect(formatted).not.toContain('{seat}');
   });
 
-  it('supports adding a new custom template to templates state', () => {
-    const newTemplate = {
-      id: `custom_${Date.now()}`,
-      labelKey: 'Night Shift Expiry Warning',
-      icon: '💬',
-      category: 'Shifts',
-      triggerEvent: 'Night shift expiry in 2 days',
-      body: 'Hello {name}, your night shift at {libraryname} expires on {duedate}.',
-    };
-
-    const updatedList = [newTemplate, ...defaultTemplates];
-    expect(updatedList).toHaveLength(3);
-    expect(updatedList[0]?.labelKey).toBe('Night Shift Expiry Warning');
-    expect(updatedList[0]?.category).toBe('Shifts');
+  it('validates phone numbers accurately using isAdminCommunicationPhoneNumberValid', () => {
+    expect(isAdminCommunicationPhoneNumberValid('+91 98765-43210')).toBe(true);
+    expect(isAdminCommunicationPhoneNumberValid('9876543')).toBe(true);
+    expect(isAdminCommunicationPhoneNumberValid('12345')).toBe(false);
+    expect(isAdminCommunicationPhoneNumberValid('abc9876543210')).toBe(false);
+    expect(isAdminCommunicationPhoneNumberValid('   ')).toBe(false);
   });
 
-  it('supports editing an existing template in state', () => {
-    const templateToEdit = defaultTemplates[1]!;
-    const edited = {
-      ...templateToEdit,
-      body: 'Urgent: Dear {name}, please clear your outstanding fee ₹{amount} immediately.',
-      triggerEvent: 'On due date at 10 AM',
-    };
-
-    const updatedList = defaultTemplates.map((t) => (t.id === edited.id ? edited : t));
-    const found = updatedList.find((t) => t.id === 'fee_reminder');
-    expect(found?.body).toContain('Urgent: Dear {name}');
-    expect(found?.triggerEvent).toBe('On due date at 10 AM');
+  it('resolves custom title, translated key, and fallback safely via resolveAdminWhatsappTemplateLabel', () => {
+    const t = (key: string) => (key === 'WHATSAPP_TEMPLATE_WELCOME' ? 'Welcome Message' : `ADMIN_COMMUNICATION.${key}`);
+    expect(
+      resolveAdminWhatsappTemplateLabel(
+        { id: '1', labelKey: 'WHATSAPP_TEMPLATE_WELCOME', customTitle: 'Custom Welcome', icon: '💬', body: 'Hi' },
+        t,
+      ),
+    ).toBe('Custom Welcome');
+    expect(
+      resolveAdminWhatsappTemplateLabel(
+        { id: '2', labelKey: 'WHATSAPP_TEMPLATE_WELCOME', icon: '💬', body: 'Hi' },
+        t,
+      ),
+    ).toBe('Welcome Message');
+    expect(
+      resolveAdminWhatsappTemplateLabel({ id: '3', labelKey: 'UNKNOWN_KEY', icon: '💬', body: 'Hi' }, t),
+    ).toBe('UNKNOWN_KEY');
+    expect(
+      resolveAdminWhatsappTemplateLabel({ id: '4', labelKey: '', icon: '💬', body: 'Hi' }, t),
+    ).toBe('Untitled Template');
   });
 
-  it('creates a live WhatsApp Web dispatch link with encoded body', () => {
-    const phone = '9876543210';
-    const body = 'Hello Rahul Sharma, your fee of ₹1,000 is due on 25-Apr-2026.';
-    const waUrl = `https://wa.me/91${phone}?text=${encodeURIComponent(body)}`;
-    expect(waUrl).toBe(
-      'https://wa.me/919876543210?text=Hello%20Rahul%20Sharma%2C%20your%20fee%20of%20%E2%82%B91%2C000%20is%20due%20on%2025-Apr-2026.',
-    );
+  it('sanitizes internal SQL/stack errors and maps timeout/network codes cleanly', () => {
+    const custom = {
+      network: 'No network',
+      timeout: 'Timed out',
+      generic: 'Safe fallback',
+    };
+    expect(
+      resolveAdminCommunicationWhatsappTemplatesErrorMessage(
+        new ApiResponseError('postgres syntax error at SELECT * FROM secret', {
+          errorCode: 'DB_ERROR',
+          statusCode: 500,
+          requestId: 'r-1',
+        }),
+        custom,
+      ),
+    ).toBe('Safe fallback');
+
+    expect(
+      resolveAdminCommunicationWhatsappTemplatesErrorMessage(
+        new ApiResponseError('timeout', {
+          errorCode: 'TIMEOUT',
+          statusCode: 408,
+          requestId: 'r-2',
+        }),
+        custom,
+      ),
+    ).toBe('Timed out');
+
+    expect(
+      resolveAdminCommunicationWhatsappTemplatesErrorMessage(
+        new ApiResponseError('offline', {
+          errorCode: 'NETWORK_ERROR',
+          statusCode: 0,
+          requestId: 'r-3',
+        }),
+        custom,
+      ),
+    ).toBe('No network');
+
+    expect(
+      resolveAdminCommunicationWhatsappTemplatesErrorMessage(
+        new ApiResponseError('Template title already exists.', {
+          errorCode: 'CONFLICT',
+          statusCode: 409,
+          requestId: 'r-4',
+        }),
+        custom,
+      ),
+    ).toBe('Template title already exists.');
   });
 
   it('normalizes backend AUTO_API_SINGLE dispatchMode and forwards create/update/delete contracts', async () => {
@@ -112,7 +144,7 @@ describe('Admin Communication WhatsApp Templates Preview & Dispatch', () => {
       dispatchMode: 'auto_api_single',
     });
     expect(apiFetchMock).toHaveBeenCalledWith(
-      '/api/v1/admin/communication/whatsapp/templates?category=Onboarding&search=welcome&limit=100',
+      '/api/v1/admin/communication/whatsapp/templates?category=Onboarding&search=welcome&page=1&limit=100',
       { method: 'GET' },
     );
 

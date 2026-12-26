@@ -32,6 +32,9 @@ import { CoreAuditAddQueryIndexes1796479600012 } from '@/core/audit/migrations/m
 import { CoreEventInfrastructureAddOutboxPollIndex1796479600013 } from '@/core/event-infrastructure/migrations/master/1796479600013-CoreEventInfrastructure-AddOutboxPollIndex.js';
 import { CoreIdempotencyAddExpiryIndex1796479600014 } from '@/core/idempotency/migrations/master/1796479600014-CoreIdempotency-AddExpiryIndex.js';
 import { CoreIdempotencyAllowAnonymousActor1796600000060 } from '@/core/idempotency/migrations/master/1796600000060-CoreIdempotency-AllowAnonymousActor.js';
+import { CoreIdentityAddLoginAttemptTenantColumns1796600000108 } from '@/core/identity/migrations/master/1796600000108-CoreIdentity-AddLoginAttemptTenantColumns.js';
+import { CoreIdentityAddUserMfaColumns1796600000141 } from '@/core/identity/migrations/1796600000141-CoreIdentity-AddUserMfaColumns.js';
+import { CoreIdempotencyRedactSensitivePayloads1796600000111 } from '@/core/idempotency/migrations/master/1796600000111-CoreIdempotency-RedactSensitivePayloads.js';
 
 export const MASTER_CORE_ENTITIES = [
   CoreUsersEntity,
@@ -68,4 +71,7 @@ export const MASTER_CORE_MIGRATIONS = [
   CoreEventInfrastructureAddOutboxPollIndex1796479600013,
   CoreIdempotencyAddExpiryIndex1796479600014,
   CoreIdempotencyAllowAnonymousActor1796600000060,
+  CoreIdentityAddLoginAttemptTenantColumns1796600000108,
+  CoreIdempotencyRedactSensitivePayloads1796600000111,
+  CoreIdentityAddUserMfaColumns1796600000141,
 ];

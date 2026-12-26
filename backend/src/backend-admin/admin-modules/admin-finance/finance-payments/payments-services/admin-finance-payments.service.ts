@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -48,6 +48,8 @@ function toAuditSummary(p: AdminFinancePaymentDomain): Record<string, unknown> {
 
 @Injectable()
 export class AdminFinancePaymentsService {
+  private readonly logger = new Logger(AdminFinancePaymentsService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminFinancePaymentsRepository,
@@ -79,10 +81,12 @@ export class AdminFinancePaymentsService {
   private rethrowMappedError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = getPgErrorCode(err);
+    const errName = err instanceof Error ? err.name : 'UnknownError';
     if (code === '23505') throw new AdminFinancePaymentsConflictException('Duplicate payment receipt conflict');
     if (code === '22P02' || code === '22001' || code === '22003' || code === '22007' || code === '22008' || code === '23503') {
       throw new AdminFinancePaymentsValidationException('Invalid input value for payment operation');
     }
+    this.logger.error(`PAYMENTS_DB_ERROR name=${errName} pgCode=${code ?? 'none'}`);
     throw new AdminFinancePaymentsTransactionFailedException();
   }
 
@@ -147,6 +151,10 @@ export class AdminFinancePaymentsService {
     if (!isValidPaymentCalendarDate(dto.paymentDate)) {
       throw new AdminFinancePaymentsValidationException('paymentDate must be a valid YYYY-MM-DD calendar date', { paymentDate: ['Invalid calendar date'] }, [{ field: 'paymentDate', message: 'Invalid calendar date' }]);
     }
+    const maxAllowedDate = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    if (dto.paymentDate > maxAllowedDate) {
+      throw new AdminFinancePaymentsValidationException('paymentDate cannot be in the future', { paymentDate: ['Future payment date is not allowed'] }, [{ field: 'paymentDate', message: 'Future payment date is not allowed' }]);
+    }
 
     const ds = this.assertDb();
     const requestId = randomUUID();
@@ -154,6 +162,7 @@ export class AdminFinancePaymentsService {
       return await ds.transaction(async (manager) => {
         const memberOk = await this.repository.memberExists(manager, validLibraryId, dto.branchId.toLowerCase(), dto.memberId.toLowerCase());
         if (!memberOk) throw new AdminFinancePaymentsNotFoundException('Member not found for this branch');
+        const receivedByName = await this.repository.findActorDisplayName(manager, verifiedActor.actorId);
         const created = await this.repository.createPayment(manager, {
           libraryId: validLibraryId,
           branchId: dto.branchId.toLowerCase(),
@@ -165,7 +174,7 @@ export class AdminFinancePaymentsService {
           currency: dto.currency ?? ADMIN_FINANCE_PAYMENTS_DEFAULT_CURRENCY,
           mode: dto.mode,
           txnId: dto.txnId?.trim() || null,
-          receivedBy: verifiedActor.actorId,
+          receivedBy: receivedByName,
           remark: dto.remark?.trim() || null,
         });
         await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_FINANCE_PAYMENTS_EVENTS.CREATED, resourceId: created.id, requestId, oldValue: null, newValue: toAuditSummary(created) });
@@ -186,7 +195,7 @@ export class AdminFinancePaymentsService {
     const ds = this.assertDb();
     try {
       const items = await this.repository.listFinesAndWaivers(ds.manager, validLibraryId, validBranchId, limit);
-      return { success: true, message: 'FINES_WAIVERS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return { success: true, message: ADMIN_FINANCE_PAYMENTS_MESSAGES.FINES_WAIVERS_LISTED, data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.rethrowMappedError(err);
     }
@@ -208,7 +217,7 @@ export class AdminFinancePaymentsService {
       return await ds.transaction(async (manager) => {
         const updated = await this.repository.reversePayment(manager, validLibraryId, validId, validBranchId);
         if (!updated) throw new AdminFinancePaymentsNotFoundException('Payment not found');
-        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_FINANCE_PAYMENTS_EVENTS.REVERSED, resourceId: updated.id, requestId, oldValue: null, newValue: toAuditSummary(updated) });
+        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_FINANCE_PAYMENTS_EVENTS.REVERSED, resourceId: updated.id, requestId, oldValue: { status: 'PAID', amountMinor: updated.amountMinor, lateFeeMinor: updated.lateFeeMinor }, newValue: toAuditSummary(updated) });
         return { success: true, message: ADMIN_FINANCE_PAYMENTS_MESSAGES.REVERSED, data: updated, requestId, statusCode: HttpStatus.OK };
       });
     } catch (err) {

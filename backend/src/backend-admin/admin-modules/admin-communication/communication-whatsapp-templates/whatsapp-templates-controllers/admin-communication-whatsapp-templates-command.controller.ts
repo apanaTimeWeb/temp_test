@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin command controller for WhatsApp message templates with verified actor context and idempotency.
 // FLOW: HTTP request -> AdminCommunicationWhatsappTemplatesCommandController -> service -> ApiSuccess
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
@@ -25,6 +25,18 @@ import { AdminCommunicationWhatsappTemplatesService } from '@/backend-admin/admi
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminCommunicationWhatsappTemplateDomain } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.js';
+
+interface WhatsappTemplateHttpRequest {
+  readonly ip?: string;
+  readonly headers?: Record<string, string | string[] | undefined>;
+  readonly socket?: { readonly remoteAddress?: string };
+}
+
+function extractClientIp(req?: WhatsappTemplateHttpRequest): string | null {
+  const fwd = req?.headers?.['x-forwarded-for'];
+  const raw = typeof fwd === 'string' ? fwd : Array.isArray(fwd) ? fwd[0] : (req?.ip ?? req?.socket?.remoteAddress ?? null);
+  return raw ?? null;
+}
 
 @ApiTags('Admin Communication - WhatsApp Templates')
 @UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
@@ -51,10 +63,12 @@ export class AdminCommunicationWhatsappTemplatesCommandController {
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminCommunicationWhatsappTemplateCreateDto,
+    @Req() req?: WhatsappTemplateHttpRequest,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
     return this.service.createTemplate(libraryId, body, {
       actorId: tenantContext?.actorId,
       actorRole: tenantContext?.roles?.[0],
+      ipAddress: extractClientIp(req),
     });
   }
 
@@ -77,17 +91,21 @@ export class AdminCommunicationWhatsappTemplatesCommandController {
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: AdminCommunicationWhatsappTemplateUpdateDto,
+    @Req() req?: WhatsappTemplateHttpRequest,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
     return this.service.updateTemplate(libraryId, id, body, {
       actorId: tenantContext?.actorId,
       actorRole: tenantContext?.roles?.[0],
+      ipAddress: extractClientIp(req),
     });
   }
 
   @Delete(':id')
+  @UseInterceptors(IdempotencyInterceptor)
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_WA_TEMPLATES_RATE_TIER)
   @ApiOperation({ summary: 'Soft-delete a WhatsApp template' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiResponse({ status: HttpStatus.OK, description: 'WhatsApp template soft-deleted' })
@@ -100,10 +118,12 @@ export class AdminCommunicationWhatsappTemplatesCommandController {
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id', ParseUUIDPipe) id: string,
+    @Req() req?: WhatsappTemplateHttpRequest,
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.deleteTemplate(libraryId, id, {
       actorId: tenantContext?.actorId,
       actorRole: tenantContext?.roles?.[0],
+      ipAddress: extractClientIp(req),
     });
   }
 }

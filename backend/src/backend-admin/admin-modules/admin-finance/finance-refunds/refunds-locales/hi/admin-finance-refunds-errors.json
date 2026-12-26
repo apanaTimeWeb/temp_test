@@ -1,12 +1,12 @@
 {
   "errors": {
     "admin_finance_refunds": {
-      "validationFailed": "Refund request ka data sahi nahi hai.",
-      "unauthorized": "Refund manage karne ke liye login zaroori hai.",
-      "notFound": "Refund record ya juda hua record nahi mila.",
-      "conflict": "Refund pehle hi final ho chuka hai, ab badla nahi ja sakta.",
-      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
-      "transactionFailed": "Refund operation poora nahi ho saka."
+      "validationFailed": "रिफंड अनुरोध का डेटा अमान्य है।",
+      "unauthorized": "रिफंड प्रबंधित करने के लिए प्रमाणीकरण आवश्यक है।",
+      "notFound": "रिफंड रिकॉर्ड या संबंधित रिकॉर्ड नहीं मिला।",
+      "conflict": "रिफंड पहले ही अंतिम रूप ले चुका है और अब बदला नहीं जा सकता।",
+      "databaseUnavailable": "डेटाबेस सेवा अस्थायी रूप से अनुपलब्ध है।",
+      "transactionFailed": "रिफंड कार्य पूरा नहीं हो सका।"
     }
   }
 }

@@ -28,7 +28,7 @@ export function AdminAccountsExpensesRejectionModal({
   const rejectionSchema = useMemo(
     () =>
       z.object({
-        reason: z.string().trim().min(5, t('REJECTION_REASON_MIN')).max(1000, t('REJECTION_REASON_MAX')),
+        reason: z.string().trim().min(5, t('REJECTION_REASON_MIN')).max(255, t('REJECTION_REASON_MAX')),
       }),
     [t],
   );
@@ -42,11 +42,12 @@ export function AdminAccountsExpensesRejectionModal({
     defaultValues: { reason: '' },
   });
 
+  const expenseId = expense?.id ?? null;
   useEffect(() => {
-    if (expense) {
+    if (open && expenseId !== null) {
       reset({ reason: '' });
     }
-  }, [expense, reset]);
+  }, [open, expenseId, reset]);
 
   useEffect(() => {
     if (!open || !isDirty) return;
@@ -59,8 +60,8 @@ export function AdminAccountsExpensesRejectionModal({
   }, [isDirty, open]);
 
   const handleOpenChange = useCallback((nextOpen: boolean) => {
-    if (!nextOpen) onCancel();
-  }, [onCancel]);
+    if (!nextOpen && !isSubmitting) onCancel();
+  }, [isSubmitting, onCancel]);
 
   if (!expense) return null;
 
@@ -74,7 +75,7 @@ export function AdminAccountsExpensesRejectionModal({
         <form onSubmit={submitForm} className="space-y-4">
           <DialogHeader>
             <div className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-danger-text" />
+              <AlertTriangle className="h-5 w-5 text-danger-text" aria-hidden="true" />
               <DialogTitle>{t('REJECT_TITLE')}</DialogTitle>
             </div>
             <DialogDescription>{t('REJECT_DESCRIPTION')}</DialogDescription>
@@ -90,7 +91,7 @@ export function AdminAccountsExpensesRejectionModal({
               {t('REJECTION_REASON')}
             </label>
             <textarea
-              maxLength={1000}
+              maxLength={255}
               id="rejection-reason"
               rows={3}
               required

@@ -12,6 +12,7 @@ export const ADMIN_COMMUNICATION_NOTIFICATION_CATEGORIES: ReadonlyArray<{
   { id: 'CRM', labelKey: 'FILTER_CRM', icon: '📞' },
   { id: 'Operations', labelKey: 'FILTER_OPERATIONS', icon: '🪑' },
   { id: 'Attendance', labelKey: 'FILTER_ATTENDANCE', icon: '📅' },
+  { id: 'General', labelKey: 'FILTER_GENERAL', icon: '📌' },
   { id: 'High Only', labelKey: 'FILTER_HIGH_PRIORITY_ONLY', icon: '🔴' },
 ];
 
@@ -24,6 +25,7 @@ export const ADMIN_COMMUNICATION_NOTIFICATION_CENTER_HTTP_STATUS = {
   REQUEST_TIMEOUT: StatusCodes.REQUEST_TIMEOUT,
   TOO_MANY_REQUESTS: StatusCodes.TOO_MANY_REQUESTS,
   INTERNAL_SERVER_ERROR: StatusCodes.INTERNAL_SERVER_ERROR,
+  GATEWAY_TIMEOUT: StatusCodes.GATEWAY_TIMEOUT,
 } as const;
 
 export const ADMIN_COMMUNICATION_NOTIFICATION_CENTER_SKELETON_KPIS = [

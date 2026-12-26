@@ -1,6 +1,7 @@
 'use client';
 // Responsibility: Presentational table for Admin Finance Referrals ranking, sorting, and pagination.
 
+import { AdminFinanceReferralsDeleteButton } from '@/app/frontend_admin/admin_finance/finance_referrals/components/AdminFinanceReferralsDeleteButton';
 import type { AdminFinanceDemoReferrer } from '@/app/frontend_admin/admin_finance/finance_referrals/types/AdminFinanceReferralsTypes';
 import { formatAdminFinanceCurrency } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/AdminFinanceReferralsFormat';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
@@ -24,6 +25,8 @@ interface AdminFinanceReferralsTableProps {
   onToggleExpand: (id: number | null) => void;
   onRedeem?: (referrer: AdminFinanceDemoReferrer) => void;
   onViewVoucher?: (referrer: AdminFinanceDemoReferrer) => void;
+  onDelete?: (referrer: AdminFinanceDemoReferrer) => void;
+  isDeleting?: boolean;
 }
 
 export function AdminFinanceReferralsTable({
@@ -38,9 +41,7 @@ export function AdminFinanceReferralsTable({
   sortDirection,
   onToggleSort,
   expandedId,
-  onToggleExpand,
-  onRedeem,
-  onViewVoucher,
+  onToggleExpand, onRedeem, onViewVoucher, onDelete, isDeleting = false,
 }: AdminFinanceReferralsTableProps) {
   const t = useTranslations('ADMIN_FINANCE_REFERRALS');
 
@@ -50,12 +51,12 @@ export function AdminFinanceReferralsTable({
       <th
         scope="col"
         aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}
-        className={`py-3 px-4 whitespace-nowrap ${align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left'}`}
+        className={`py-3 px-4 whitespace-nowrap ${align === 'right' ? 'text-end' : align === 'center' ? 'text-center' : 'text-start'}`}
       >
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 cursor-pointer ${align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : ''}`}
+          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 cursor-pointer ${align === 'right' ? 'ms-auto' : align === 'center' ? 'mx-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -94,7 +95,7 @@ export function AdminFinanceReferralsTable({
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="font-bold text-text-primary">{r.name}</div>
-                    <div className="font-mono text-caption text-text-secondary">{r.smartId}</div>
+                    <div className="font-mono text-xs text-text-secondary">{r.smartId}</div>
                   </div>
                   <span className="inline-flex items-center justify-center rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-xs font-bold text-text-primary">
                     #{globalIndex + 1}
@@ -138,20 +139,16 @@ export function AdminFinanceReferralsTable({
                     </button>
                   ) : null}
                   {r.balance > 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => onRedeem?.(r)}
-                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border border-success bg-success-bg px-3 text-xs font-semibold text-success-text cursor-pointer"
-                    >
-                      <Wallet size={14} aria-hidden="true" />
-                      <span>{t('REDEEM')}</span>
+                    <button type="button" onClick={() => onRedeem?.(r)} className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border border-success bg-success-bg px-3 text-xs font-semibold text-success-text cursor-pointer">
+                      <Wallet size={14} aria-hidden="true" /><span>{t('REDEEM')}</span>
                     </button>
                   ) : null}
+                  <AdminFinanceReferralsDeleteButton referrer={r} disabled={isDeleting} onDelete={onDelete} testId={`admin_finance-referral-m-delete-${r.id}`} />
                 </div>
                 {isExpanded ? (
                   <div className="flex flex-wrap gap-1 pt-1">
-                    {r.referredNames.map((name: string) => (
-                      <span key={name} className="inline-flex min-h-6 items-center rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
+                    {r.referredNames.map((name: string, nameIdx: number) => (
+                      <span key={`${r.id}-${name}-${nameIdx}`} className="inline-flex min-h-6 items-center rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
                         {name}
                       </span>
                     ))}
@@ -164,17 +161,17 @@ export function AdminFinanceReferralsTable({
       </div>
 
       <div className="hidden md:block w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card overflow-x-auto">
-      <table className="w-full text-left">
+      <table className="w-full text-start">
         <thead>
           <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
-            <th className="text-left py-3 px-4">{t('RANK')}</th>
+            <th className="text-start py-3 px-4">{t('RANK')}</th>
             {renderSortableHeader('name', t('REFERRER'))}
-            <th className="text-left py-3 px-4">{t('REFERRED_STUDENTS')}</th>
+            <th className="text-start py-3 px-4">{t('REFERRED_STUDENTS')}</th>
             {renderSortableHeader('referredCount', t('REFERRED_COUNT'), 'center')}
             {renderSortableHeader('bonusEarned', t('BONUS_EARNED'), 'right')}
             {renderSortableHeader('redeemed', t('REDEEMED'), 'right')}
             {renderSortableHeader('balance', t('BALANCE'), 'right')}
-            <th className="text-right py-3 px-4">{t('ACTIONS')}</th>
+            <th className="text-end py-3 px-4">{t('ACTIONS')}</th>
           </tr>
         </thead>
         <tbody>
@@ -216,22 +213,22 @@ export function AdminFinanceReferralsTable({
                   </td>
                   <td className="py-3 px-4">
                     <div className="text-sm font-semibold text-text-primary">{r.name}</div>
-                    <div className="text-caption text-text-secondary font-mono">{r.smartId}</div>
+                    <div className="text-xs text-text-secondary font-mono">{r.smartId}</div>
                   </td>
                   <td className="py-3 px-4">
                     <button
                       type="button"
                       data-testid={`admin_finance-referral-expand-${r.id}`}
                       aria-expanded={isExpanded}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                       onClick={() => onToggleExpand(isExpanded ? null : r.id)}
                     >
                       {isExpanded ? '▲' : '▼'} {t(isExpanded ? 'COLLAPSE_STUDENTS' : 'EXPAND_STUDENTS')} ({r.referredNames.length})
                     </button>
                     {isExpanded && (
                       <div className="flex flex-wrap gap-1 mt-2">
-                        {r.referredNames.map((name: string) => (
-                          <span data-testid="admin_finance-page-state-005" key={name} className="inline-flex min-h-6 items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold capitalize whitespace-nowrap text-primary-text">
+                        {r.referredNames.map((name: string, nameIdx: number) => (
+                          <span data-testid={`admin_finance-referral-student-${r.id}-${nameIdx}`} key={`${r.id}-${name}-${nameIdx}`} className="inline-flex min-h-6 items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold capitalize whitespace-nowrap text-primary-text">
                             {name}
                           </span>
                         ))}
@@ -239,10 +236,10 @@ export function AdminFinanceReferralsTable({
                     )}
                   </td>
                   <td className="py-3 px-4 text-center font-bold text-sm text-text-primary font-mono">{r.referredNames.length}</td>
-                  <td className="py-3 px-4 text-right text-success-text font-bold font-mono">{formatAdminFinanceCurrency(r.bonusEarned, r.currency ?? 'INR')}</td>
-                  <td className="py-3 px-4 text-right text-sm text-text-primary font-mono">{formatAdminFinanceCurrency(r.redeemed, r.currency ?? 'INR')}</td>
-                  <td className="py-3 px-4 text-right font-bold text-sm text-text-primary font-mono">{formatAdminFinanceCurrency(r.balance, r.currency ?? 'INR')}</td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="py-3 px-4 text-end text-success-text font-bold font-mono">{formatAdminFinanceCurrency(r.bonusEarned, r.currency ?? 'INR')}</td>
+                  <td className="py-3 px-4 text-end text-sm text-text-primary font-mono">{formatAdminFinanceCurrency(r.redeemed, r.currency ?? 'INR')}</td>
+                  <td className="py-3 px-4 text-end font-bold text-sm text-text-primary font-mono">{formatAdminFinanceCurrency(r.balance, r.currency ?? 'INR')}</td>
+                  <td className="py-3 px-4 text-end">
                     <div className="inline-flex items-center justify-end gap-1.5">
                       {r.redeemed > 0 && onViewVoucher && (
                         <button
@@ -257,21 +254,15 @@ export function AdminFinanceReferralsTable({
                         </button>
                       )}
                       {r.balance > 0 ? (
-                        <button
-                          type="button"
-                          onClick={() => onRedeem?.(r)}
-                          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg hover:opacity-90 px-3 py-1 text-xs font-semibold text-success-text motion-safe:transition-opacity shadow-card cursor-pointer"
-                          title="Disburse / Redeem Referral Bonus"
-                          aria-label={`Redeem referral bonus for ${r.name}`}
-                        >
-                          <Wallet size={12} strokeWidth={2.5} aria-hidden="true" />
-                          <span>{t('REDEEM')}</span>
+                        <button type="button" onClick={() => onRedeem?.(r)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg hover:opacity-90 px-3 py-1 text-xs font-semibold text-success-text motion-safe:transition-opacity shadow-card cursor-pointer" title="Disburse / Redeem Referral Bonus" aria-label={`Redeem referral bonus for ${r.name}`}>
+                          <Wallet size={12} strokeWidth={2.5} aria-hidden="true" /><span>{t('REDEEM')}</span>
                         </button>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-secondary">
                           <CheckCircle2 size={11} className="text-success-text" aria-hidden="true" /> {t('SETTLED')}
                         </span>
                       )}
+                      <AdminFinanceReferralsDeleteButton referrer={r} disabled={isDeleting} onDelete={onDelete} testId={`admin_finance-referral-delete-${r.id}`} />
                     </div>
                   </td>
                 </tr>

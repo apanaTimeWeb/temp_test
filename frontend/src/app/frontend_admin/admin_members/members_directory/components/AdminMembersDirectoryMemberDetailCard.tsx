@@ -17,10 +17,14 @@ import {
   type WaiverSlipPreview,
 } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailData';
 import { printMemberDossierHtml } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailHtml';
-import { formatAdminMembersDirectoryCurrency } from '@/app/frontend_admin/admin_members/members_directory/utils/formatAdminMembersDirectoryCurrency';
+import {
+  formatAdminMembersDirectoryCurrency,
+  getAdminMembersDirectoryCurrencyMinorDivisor,
+} from '@/app/frontend_admin/admin_members/members_directory/utils/formatAdminMembersDirectoryCurrency';
 import { formatAdminMembersDate } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectorySpreadsheet';
 import { createIdempotencyKey } from '@/lib/api';
 import { ApiResponseError } from '@/lib/apiSchema';
+import { getCurrentUser } from '@/lib/auth';
 import { displayValue } from '@/lib/display_value';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Camera, Check, Copy, Mail, MessageSquare, Printer } from 'lucide-react';
@@ -31,7 +35,6 @@ import { toast } from '@/lib/toast';
 interface AdminMembersDirectoryMemberDetailCardProps {
   member: AdminMembersMember;
   detailTab: string;
-  onEdit?: (member: AdminMembersMember) => void;
   onSelectTab?: (tab: string) => void;
 }
 
@@ -44,7 +47,6 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
   const [previewReceipt, setPreviewReceipt] = useState<ReceiptPreview | null>(null);
   const [activityFilter, setActivityFilter] = useState<'all' | 'access' | 'billing' | 'admin'>('all');
   const [copiedField, setCopiedField] = useState<string | null>(null);
-  const [localWaivers, setLocalWaivers] = useState<MemberPaymentRecord[]>([]);
   const [showWaiverModal, setShowWaiverModal] = useState(false);
   const [waiverCategory, setWaiverCategory] = useState<WaiverCategory>('EWS_ASSISTANCE');
   const [waiverAmount, setWaiverAmount] = useState('1000');
@@ -53,8 +55,13 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
   const waiverKeyRef = useRef<{ signature: string; key: string } | null>(null);
 
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(member.id);
+  const currentUser = getCurrentUser('admin');
+  const ledgerScope = useMemo(
+    () => ({ libraryId: currentUser?.libraryId ?? null, branchId: member.branchId ?? null, userId: currentUser?.userId ?? 'anon', role: currentUser?.role ?? 'admin' }),
+    [currentUser?.libraryId, currentUser?.role, currentUser?.userId, member.branchId],
+  );
   const ledgerQuery = useQuery({
-    queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.ledger(member.id),
+    queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.ledger(member.id, ledgerScope),
     queryFn: () => fetchAdminMemberLedger(member.id),
     enabled: isUuid,
     retry: false,
@@ -65,10 +72,12 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
       grantAdminMemberWaiver(member.id, payload, idempotencyKey),
     onSuccess: (created) => {
       waiverKeyRef.current = null;
-      void queryClient.invalidateQueries({ queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.ledger(member.id) });
+      void queryClient.invalidateQueries({ queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.ledger(member.id, ledgerScope) });
       void queryClient.invalidateQueries({ queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all });
       const label = WAIVER_CATEGORY_LABELS[created.category as WaiverCategory] ?? created.category;
-      const formattedAmt = formatAdminMembersDirectoryCurrency(Math.round(Number(created.amountMinor) / 100), locale, 0, created.currency || currencyCode);
+      const resolvedCurrency = created.currency || currencyCode;
+      const divisor = getAdminMembersDirectoryCurrencyMinorDivisor(resolvedCurrency);
+      const formattedAmt = formatAdminMembersDirectoryCurrency(Number(created.amountMinor) / divisor, locale, divisor === 1 ? 0 : 2, resolvedCurrency);
       setShowWaiverModal(false);
       toast.success(`Fee waiver recorded: ${formattedAmt}`, { id: 'admin-member-waiver-success' });
       setPreviewWaiverSlip({
@@ -88,16 +97,17 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
   const status = t(({ Active: 'STATUS_ACTIVE', Expired: 'STATUS_EXPIRED', Suspended: 'STATUS_SUSPENDED', Blocked: 'STATUS_BLOCKED' } as const)[member.status] ?? 'STATUS_UNKNOWN');
   const expiryDate = formatAdminMembersDate(member.expiryDate, locale, t('UNKNOWN_DATE'));
   const initials = member.name.trim().slice(0, 2).toUpperCase() || 'ST';
-  const memberIdClean = member.id.replace(/\D/g, '') || '001';
 
   const paymentRecords = useMemo<MemberPaymentRecord[]>(() => {
     const dbWaivers: MemberPaymentRecord[] = (ledgerQuery.data?.waivers ?? []).map((w) => {
       const label = WAIVER_CATEGORY_LABELS[w.category as WaiverCategory] ?? w.category;
+      const cur = w.currency || currencyCode;
+      const div = getAdminMembersDirectoryCurrencyMinorDivisor(cur);
       return {
         id: w.receiptNumber,
         date: w.date,
         title: `Special Admin Credit: ${label}`,
-        amount: `-${formatAdminMembersDirectoryCurrency(Math.round(Number(w.amountMinor) / 100), locale, 0, w.currency || currencyCode)}`,
+        amount: `-${formatAdminMembersDirectoryCurrency(Number(w.amountMinor) / div, locale, div === 1 ? 0 : 2, cur)}`,
         mode: 'Admin Credit Memo',
         ref: 'AUTH-ADMIN',
         status: w.status,
@@ -106,24 +116,31 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
         reason: w.reason,
       };
     });
-    const dbRows: MemberPaymentRecord[] = (ledgerQuery.data?.payments ?? []).map((p) => ({
-      id: p.receiptNumber,
-      date: p.date,
-      title: p.remark || `Subscription Payment (${member.plan})`,
-      amount: formatAdminMembersDirectoryCurrency(Math.round(Number(p.amountMinor) / 100), locale, 0, p.currency || currencyCode),
-      mode: p.mode,
-      ref: p.ref ?? '—',
-      status: p.status,
-      isWaiver: false,
-      category: 'Subscription',
-      reason: p.remark ?? '',
-    }));
-    return isUuid ? [...dbWaivers, ...dbRows] : [...localWaivers, ...dbWaivers, ...dbRows];
-  }, [currencyCode, isUuid, ledgerQuery.data?.payments, ledgerQuery.data?.waivers, localWaivers, locale, member.plan]);
+    const dbRows: MemberPaymentRecord[] = (ledgerQuery.data?.payments ?? []).map((p) => {
+      const cur = p.currency || currencyCode;
+      const div = getAdminMembersDirectoryCurrencyMinorDivisor(cur);
+      const historicalPlan = typeof p.planName === 'string' && p.planName.trim().length > 0 ? p.planName.trim() : null;
+      return {
+        id: p.receiptNumber,
+        date: p.date,
+        title: p.remark || (historicalPlan ? `Subscription Payment (${historicalPlan})` : 'Subscription Payment'),
+        amount: formatAdminMembersDirectoryCurrency(Number(p.amountMinor) / div, locale, div === 1 ? 0 : 2, cur),
+        mode: p.mode,
+        ref: p.ref ?? '—',
+        status: p.status,
+        isWaiver: false,
+        category: 'Subscription',
+        reason: p.remark ?? '',
+        planName: p.planName ?? null,
+        shiftName: p.shiftName ?? null,
+        periodStart: p.periodStart ?? null,
+        periodEnd: p.periodEnd ?? null,
+      };
+    });
+    return [...dbWaivers, ...dbRows];
+  }, [currencyCode, ledgerQuery.data?.payments, ledgerQuery.data?.waivers, locale]);
 
-  const totalWaivedAmount = isUuid
-    ? (ledgerQuery.data?.waivers ?? []).reduce((sum, w) => sum + Math.round(Number(w.amountMinor) / 100), 0)
-    : localWaivers.reduce((sum, p) => sum + (parseInt(p.amount.replace(/\D/g, ''), 10) || 0), 0);
+  const totalWaivedAmount = (ledgerQuery.data?.waivers ?? []).reduce((sum, w) => sum + Number(w.amountMinor) / getAdminMembersDirectoryCurrencyMinorDivisor(w.currency || currencyCode), 0);
 
   const copyToClipboard = (text: string, label: string) => {
     if (navigator?.clipboard) {
@@ -160,8 +177,9 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
     if (waiverKeyRef.current?.signature !== sig) {
       waiverKeyRef.current = { signature: sig, key: createIdempotencyKey() };
     }
+    const divisor = getAdminMembersDirectoryCurrencyMinorDivisor(currencyCode);
     grantWaiverMutation.mutate({
-      payload: { category: waiverCategory, amountMinor: Math.round(amt * 100), reason: reasonText },
+      payload: { category: waiverCategory, amountMinor: Math.round(amt * divisor), reason: reasonText },
       idempotencyKey: waiverKeyRef.current.key,
     });
   };
@@ -172,7 +190,7 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
         <div className="flex items-center gap-4">
           <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-primary bg-primary-subtle font-mono text-lg font-bold text-primary-text shadow-card">
             <span>{initials}</span>
-            <div title="Member Avatar" className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-card border border-border text-text-secondary">
+            <div aria-hidden="true" className="absolute -bottom-1 -end-1 flex h-6 w-6 items-center justify-center rounded-full bg-card border border-border text-text-secondary">
               <Camera size={12} aria-hidden="true" />
             </div>
           </div>
@@ -188,21 +206,21 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={handleDirectWhatsApp} className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card" title="Chat on WhatsApp">
+          <button type="button" onClick={handleDirectWhatsApp} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card" title="Chat on WhatsApp">
             <MessageSquare size={14} aria-hidden="true" /> <span>WhatsApp</span>
           </button>
           {member.email && (
-            <a href={`mailto:${member.email}?subject=${encodeURIComponent('Smart Library Membership Update')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple-text hover:opacity-90 motion-safe:transition-opacity shadow-card">
+            <a href={`mailto:${member.email}?subject=${encodeURIComponent('Smart Library Membership Update')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card">
               <Mail size={14} aria-hidden="true" /> <span>Email</span>
             </a>
           )}
-          <button type="button" onClick={() => copyToClipboard(member.phone, 'Phone number')} className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover">
+          <button type="button" onClick={() => copyToClipboard(member.phone, 'Phone number')} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
             {copiedField === 'Phone number' ? <Check size={13} className="text-success-text" aria-hidden="true" /> : <Copy size={13} className="text-text-secondary" aria-hidden="true" />} <span>Copy Phone</span>
           </button>
-          <button type="button" onClick={() => copyToClipboard(member.email, 'Email address')} className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover">
+          <button type="button" onClick={() => copyToClipboard(member.email, 'Email address')} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
             {copiedField === 'Email address' ? <Check size={13} className="text-success-text" aria-hidden="true" /> : <Mail size={13} className="text-text-secondary" aria-hidden="true" />} <span>Copy Email</span>
           </button>
-          <button type="button" onClick={() => printMemberDossierHtml(member)} className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90">
+          <button type="button" onClick={() => printMemberDossierHtml(member)} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
             <Printer size={13} aria-hidden="true" /> <span>Print Dossier</span>
           </button>
         </div>

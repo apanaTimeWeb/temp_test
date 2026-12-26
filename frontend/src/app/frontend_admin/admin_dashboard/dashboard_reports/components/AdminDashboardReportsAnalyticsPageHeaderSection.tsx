@@ -30,10 +30,6 @@ export default function AdminDashboardReportsAnalyticsPageHeaderSection(props: A
 
   return (
     <section aria-label={t('PAGE_TITLE')} className="space-y-4">
-      <div role="status" className="sr-only">
-        <span>{t('LIVE_UNAVAILABLE_BANNER')}</span>
-      </div>
-
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-colors">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1 min-w-0">
@@ -50,6 +46,7 @@ export default function AdminDashboardReportsAnalyticsPageHeaderSection(props: A
               type="button"
               data-testid="admin_dashboard_reports-AdminDashboardReportsAnalytics-control-007"
               title={t('CSV_DEMO_TITLE')}
+              disabled={Boolean(props.isExportDisabled)}
               onClick={props.onExportCsv}
               className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-input border border-border hover:border-border-focus text-text-primary text-xs font-bold hover:bg-surface-hover shadow-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex-1 sm:flex-initial"
             >
@@ -107,9 +104,13 @@ export default function AdminDashboardReportsAnalyticsPageHeaderSection(props: A
             </div>
           </div>
 
-          <label className="sr-only">
+          {/* Hidden from Tab order; retained for programmatic/combobox accessibility contract while global branch switcher is authoritative. */}
+          <label htmlFor="admin-reports-branch-filter" className="sr-only">
             <span>{t('BRANCH_FILTER')}</span>
             <select
+              id="admin-reports-branch-filter"
+              name="branchFilter"
+              tabIndex={-1}
               data-testid="admin_dashboard_reports-AdminDashboardReportsAnalytics-control-003"
               aria-label={t('BRANCH_FILTER')}
               value={props.branch}
@@ -117,7 +118,7 @@ export default function AdminDashboardReportsAnalyticsPageHeaderSection(props: A
               className="sr-only"
             >
               <option value="All Branches">{t('ALL_BRANCHES')}</option>
-              {props.branchOptions.map((option) => (
+              {Array.from(new Set(props.branchOptions)).map((option) => (
                 <option key={option} value={option}>{option}</option>
               ))}
             </select>

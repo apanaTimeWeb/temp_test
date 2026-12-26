@@ -1,12 +1,20 @@
-import type { ADMIN_ACCOUNTING_EXPENSE_CATEGORIES } from '@/app/frontend_admin/admin_accounting/accounts_expenses/constants/admin_accounts_expenses.constants';
 import type { AdminAccountingExpense } from '@/app/frontend_admin/admin_accounting/accounts_expenses/schemas/AdminAccountsExpensesSchemas';
 import type { ReactNode } from 'react';
+
+export interface ExpenseCategoryOption {
+  id?: string;
+  name: string;
+  color?: string;
+  isDefault?: boolean;
+}
 
 export type AdminAccountsExpensesScenario = 'ACTIVE' | 'EMPTY' | 'SERVER_500' | 'TIMEOUT' | 'UNAUTHORIZED';
 
 export interface AdminAccountsExpensesAddPageProps {
   onSaveExpense: (expense: AdminAccountingExpense) => Promise<boolean> | void;
   onCancel: () => void;
+  categoryOptions?: readonly ExpenseCategoryOption[];
+  defaultCurrency?: string;
 }
 
 export interface AdminAccountingDeleteConfirmationDialogProps {
@@ -15,15 +23,17 @@ export interface AdminAccountingDeleteConfirmationDialogProps {
   description: string;
   confirmLabel: string;
   cancelLabel: string;
+  isSubmitting?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-export type AdminAccountsExpensesCategoryFilter = 'all' | (typeof ADMIN_ACCOUNTING_EXPENSE_CATEGORIES)[number];
+export type AdminAccountsExpensesCategoryFilter = 'all' | string;
 export type AdminAccountsExpensesStatusFilter = 'all' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED';
 
 export interface AdminAccountsExpensesFilterSectionProps {
   value: AdminAccountsExpensesCategoryFilter;
+  categoryOptions?: readonly ExpenseCategoryOption[];
   statusFilter?: AdminAccountsExpensesStatusFilter;
   searchQuery?: string;
   onSearchChange?: (val: string) => void;
@@ -51,12 +61,14 @@ export interface AdminAccountsExpensesKpiSectionProps {
   expenses: readonly AdminAccountingExpense[];
   visibleExpenses: readonly AdminAccountingExpense[];
   timeRangeLabel?: string;
+  isFiltered?: boolean;
 }
 
 export type AdminAccountsExpensesRouteView = 'list' | 'add';
 
 export interface AdminAccountsExpensesTableSectionProps {
   expenses: readonly AdminAccountingExpense[];
+  categoryColorsByName?: Readonly<Record<string, string>>;
   onRequestDelete: (expense: AdminAccountingExpense) => void;
   onRequestApprove?: (expense: AdminAccountingExpense) => void;
   onRequestReject?: (expense: AdminAccountingExpense) => void;

@@ -14,9 +14,11 @@ export interface StaffPayrollKpiSummary {
   totalPayrollAmount: number;
   disbursedAmount: number;
   pendingAmount: number;
+  onHoldAmount: number;
   totalStaffCount: number;
   disbursedStaffCount: number;
   pendingStaffCount: number;
+  onHoldStaffCount: number;
   totalDeductions: number;
 }
 
@@ -35,11 +37,13 @@ export interface AdminStaffPayrollModel {
   errorMessage: string | null;
   refetch: () => void;
   isDisbursing: boolean;
+  isUpdatingStatus: boolean;
   selectedRecordForSlip: StaffSalaryRecord | null;
   setSelectedRecordForSlip: (record: StaffSalaryRecord | null) => void;
   selectedRecordForDisbursal: StaffSalaryRecord | null;
   setSelectedRecordForDisbursal: (record: StaffSalaryRecord | null) => void;
   handleDisburseConfirm: (input: DisburseSalaryInput) => void;
   handleBulkDisburse: () => void;
+  handleToggleHoldStatus: (record: StaffSalaryRecord) => void;
 }
 

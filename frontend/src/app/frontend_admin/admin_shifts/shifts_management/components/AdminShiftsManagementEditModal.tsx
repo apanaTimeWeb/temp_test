@@ -6,17 +6,16 @@ import { getAdminShiftsManagementCurrencySymbol } from '@/app/frontend_admin/adm
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { Building2, Clock, IndianRupee, Moon, Power, Save, Sun, X } from 'lucide-react';
+import { Banknote, Building2, Clock, Moon, Power, Save, Sun, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from '@/lib/toast';
-import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export interface AdminShiftsManagementEditModalProps {
   isOpen: boolean;
   onClose: () => void;
   shift: AdminShiftsShift | null;
-  onSaveShift: (updatedShift: AdminShiftsShift) => void;
+  onSaveShift: (updatedShift: AdminShiftsShift) => void | boolean | Promise<void | boolean>;
   branches?: readonly { id: string; name: string }[];
 }
 
@@ -30,7 +29,9 @@ export function AdminShiftsManagementEditModal({
   branches = EMPTY_BRANCHES,
 }: AdminShiftsManagementEditModalProps) {
   const t = useTranslations('ADMIN_SHIFTS');
-  const currencySymbol = getAdminShiftsManagementCurrencySymbol(useLocale());
+  const getLabel = (key: string, fallback: string) =>
+    typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0]) ? t(key as Parameters<typeof t>[0]) : fallback;
+  const currencySymbol = getAdminShiftsManagementCurrencySymbol(useLocale(), shift?.currency ?? 'INR');
   const [name, setName] = useState('');
   const [startTime, setStartTime] = useState('06:00');
   const [endTime, setEndTime] = useState('14:00');
@@ -38,9 +39,10 @@ export function AdminShiftsManagementEditModal({
   const [capacity, setCapacity] = useState(24);
   const [branchName, setBranchName] = useState('All Branches');
   const [active, setActive] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    if (shift) {
+    if (isOpen && shift) {
       setName(shift.name);
       setStartTime(shift.startTime || '06:00');
       setEndTime(shift.endTime || '14:00');
@@ -49,14 +51,7 @@ export function AdminShiftsManagementEditModal({
       setBranchName(shift.branchName || branches[0]?.name || 'All Branches');
       setActive(shift.active);
     }
-  }, [shift]);
-
-  const branchOptions = useMemo(() => {
-    const names = new Set<string>(branches.map((b) => b.name));
-    if (branchName && !names.has(branchName)) names.add(branchName);
-    if (names.size === 0) names.add('All Branches');
-    return Array.from(names);
-  }, [branches, branchName]);
+  }, [isOpen, shift, branches]);
 
   const durationHours = useMemo(() => {
     if (!startTime || !endTime) return 0;
@@ -71,15 +66,15 @@ export function AdminShiftsManagementEditModal({
     if (!startTime || !endTime) return false;
     const [sH = 0, sM = 0] = startTime.split(':').map(Number);
     const [eH = 0, eM = 0] = endTime.split(':').map(Number);
-    return (eH * 60 + eM) <= (sH * 60 + sM);
+    return (eH * 60 + eM) < (sH * 60 + sM);
   }, [startTime, endTime]);
 
   if (!isOpen || !shift) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (name.trim().length < 2) {
-      toast.error('Shift name must be at least 2 characters.', { id: 'admin-shifts-edit-invalid' });
+      toast.error(getLabel('editModalNameError', 'Shift name must be at least 2 characters.'), { id: 'admin-shifts-edit-invalid' });
       const nameInput = document.getElementById('edit-shift-name');
       if (nameInput) nameInput.focus();
       return;
@@ -96,8 +91,13 @@ export function AdminShiftsManagementEditModal({
       active,
     };
 
-    onSaveShift(updated);
-    onClose();
+    setIsSaving(true);
+    try {
+      const ok = await onSaveShift(updated);
+      if (ok !== false) onClose();
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -110,17 +110,17 @@ export function AdminShiftsManagementEditModal({
             </div>
             <div>
               <DialogTitle className="text-base sm:text-lg font-bold text-text-primary tracking-tight">
-                Edit Study Shift &amp; Pricing
+                {getLabel('editModalTitle', 'Edit Study Shift & Pricing')}
               </DialogTitle>
-              <p className="text-xs text-text-secondary">Configure timetable hours, desk fee, and operational status</p>
+              <p className="text-xs text-text-secondary">{getLabel('editModalSubtitle', 'Configure timetable hours, desk fee, and operational status')}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
-            title="Close modal"
+            aria-label={getLabel('closeModalAria', 'Close modal')}
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+            title={getLabel('closeModalAria', 'Close modal')}
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -129,7 +129,7 @@ export function AdminShiftsManagementEditModal({
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
           <div className="space-y-1.5">
             <label htmlFor="edit-shift-name" className="text-xs font-semibold text-text-secondary">
-              Shift Title / Slot Name
+              {getLabel('editModalTitleLabel', 'Shift Title / Slot Name')}
             </label>
             <input
               id="edit-shift-name"
@@ -138,8 +138,8 @@ export function AdminShiftsManagementEditModal({
               value={name}
               aria-invalid={name.trim().length < 2}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Morning Shift (6 AM - 2 PM)"
-              className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-border-focus"
+              placeholder={getLabel('editModalNamePlaceholder', 'e.g. Morning Shift (6 AM - 2 PM)')}
+              className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring"
               required
             />
           </div>
@@ -148,28 +148,28 @@ export function AdminShiftsManagementEditModal({
             <div className="space-y-1.5">
               <label htmlFor="edit-shift-start" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
                 <Sun size={13} className="text-warning-text" aria-hidden="true" />
-                <span>Start Time</span>
+                <span>{getLabel('addModalStartTime', 'Start Time')}</span>
               </label>
               <input
                 id="edit-shift-start"
                 type="time"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono"
                 required
               />
             </div>
             <div className="space-y-1.5">
               <label htmlFor="edit-shift-end" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
                 <Moon size={13} className="text-primary-text" aria-hidden="true" />
-                <span>End Time</span>
+                <span>{getLabel('addModalEndTime', 'End Time')}</span>
               </label>
               <input
                 id="edit-shift-end"
                 type="time"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono"
                 required
               />
             </div>
@@ -179,12 +179,12 @@ export function AdminShiftsManagementEditModal({
             <div className="flex items-center gap-2">
               <Clock size={14} className="text-primary-text" aria-hidden="true" />
               <span className="text-text-secondary font-medium">
-                Slot Duration: <strong className="text-text-primary">{durationHours} Hours</strong>
+                {getLabel('editModalSlotDuration', 'Slot Duration:')} <strong className="text-text-primary">{t('hoursDurationLabel', { hours: durationHours })}</strong>
               </span>
             </div>
             {isOvernight && (
               <span className="inline-flex items-center gap-1 rounded-full border border-purple-text bg-purple-bg px-2 py-0.5 text-xs font-semibold text-purple-text">
-                <Moon size={10} aria-hidden="true" /> Crosses Midnight
+                <Moon size={10} aria-hidden="true" /> {getLabel('editModalOvernightBadge', 'Crosses Midnight')}
               </span>
             )}
           </div>
@@ -192,23 +192,24 @@ export function AdminShiftsManagementEditModal({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label htmlFor="edit-shift-fee" className="text-xs font-semibold text-text-secondary flex items-center gap-1">
-                <IndianRupee size={13} className="text-success-text" aria-hidden="true" />
+                <Banknote size={13} className="text-success-text" aria-hidden="true" />
                 <span>{t('monthlyFeeLabel', { currency: currencySymbol })}</span>
               </label>
               <input
                 id="edit-shift-fee"
                 type="number"
                 min={0}
-                max={50000}
+                max={1000000}
+                step="0.01"
                 value={monthlyPrice}
                 onChange={(e) => setMonthlyPrice(Number(e.target.value))}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono"
                 required
               />
             </div>
             <div className="space-y-1.5">
               <label htmlFor="edit-shift-capacity" className="text-xs font-semibold text-text-secondary">
-                Desk Capacity (Seats)
+                {getLabel('editModalCapacityLabel', 'Desk Capacity (Seats)')}
               </label>
               <input
                 id="edit-shift-capacity"
@@ -217,7 +218,7 @@ export function AdminShiftsManagementEditModal({
                 max={5000}
                 value={capacity}
                 onChange={(e) => setCapacity(Number(e.target.value))}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus font-mono"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono"
                 required
               />
             </div>
@@ -227,33 +228,31 @@ export function AdminShiftsManagementEditModal({
             <div className="space-y-1.5">
               <label htmlFor="edit-shift-branch" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
                 <Building2 size={13} className="text-primary-text" aria-hidden="true" />
-                <span>Applicable Branch</span>
+                <span>{getLabel('editModalBranchLabel', 'Applicable Branch')}</span>
               </label>
-              <SearchableCombobox
+              <input
                 id="edit-shift-branch"
-                options={branchOptions.map((b): ComboboxOption => ({ value: b, label: b }))}
+                type="text"
+                readOnly
                 value={branchName}
-                onChange={setBranchName}
-                placeholder="Select branch..."
-                searchPlaceholder="Search branch..."
-                clearable={false}
-                countLabel="branches"
+                title={getLabel('editModalBranchReadonlyTitle', 'Branch cannot be changed after creation; create a new shift for another branch.')}
+                className="w-full cursor-not-allowed rounded-xl border border-border bg-surface-highlight px-3.5 py-2.5 text-xs sm:text-sm text-text-secondary focus:outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
               <label htmlFor="edit-shift-status" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
                 <Power size={13} className="text-text-secondary" aria-hidden="true" />
-                <span>Active Status</span>
+                <span>{getLabel('editModalStatusLabel', 'Active Status')}</span>
               </label>
               <select
                 id="edit-shift-status"
                 value={active ? 'true' : 'false'}
                 onChange={(e) => setActive(e.target.value === 'true')}
-                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring"
               >
-                <option value="true">Active (Accepting Bookings)</option>
-                <option value="false">Inactive (Suspended)</option>
+                <option value="true">{getLabel('editModalStatusActive', 'Active (Accepting Bookings)')}</option>
+                <option value="false">{getLabel('editModalStatusInactive', 'Inactive (Suspended)')}</option>
               </select>
             </div>
           </div>
@@ -262,16 +261,17 @@ export function AdminShiftsManagementEditModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+              className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             >
-              Cancel
+              {t('cancel')}
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors cursor-pointer"
+              disabled={isSaving}
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer disabled:opacity-50"
             >
               <Save size={15} aria-hidden="true" />
-              <span>Save Changes</span>
+              <span>{isSaving ? getLabel('editModalSavingBtn', 'Saving...') : getLabel('editModalSaveBtn', 'Save Changes')}</span>
             </button>
           </div>
         </form>

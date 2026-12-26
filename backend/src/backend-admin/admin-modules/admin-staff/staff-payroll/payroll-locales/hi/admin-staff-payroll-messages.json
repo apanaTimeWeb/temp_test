@@ -1,6 +1,7 @@
 {
-  "ADMIN.STAFF_PAYROLL_LISTED": "Staff payroll records safaltapoorvak aa gaye.",
-  "ADMIN.STAFF_PAYROLL_SLIP_RETRIEVED": "Salary slip safaltapoorvak aa gayi.",
-  "ADMIN.STAFF_PAYROLL_CREATED": "Monthly payroll entry ban gayi.",
-  "ADMIN.STAFF_PAYROLL_DISBURSED": "Salary disburse ho gayi aur ledger mein darj ho gayi."
+  "ADMIN.STAFF_PAYROLL_LISTED": "कर्मचारी वेतन रिकॉर्ड सफलतापूर्वक प्राप्त हुए।",
+  "ADMIN.STAFF_PAYROLL_SLIP_RETRIEVED": "वेतन पर्ची सफलतापूर्वक प्राप्त हुई।",
+  "ADMIN.STAFF_PAYROLL_CREATED": "मासिक वेतन प्रविष्टि सफलतापूर्वक बनाई गई।",
+  "ADMIN.STAFF_PAYROLL_DISBURSED": "वेतन सफलतापूर्वक वितरित हुआ और खाता-बही में दर्ज किया गया।",
+  "ADMIN.STAFF_PAYROLL_STATUS_UPDATED": "वेतन स्थिति सफलतापूर्वक अपडेट की गई।"
 }

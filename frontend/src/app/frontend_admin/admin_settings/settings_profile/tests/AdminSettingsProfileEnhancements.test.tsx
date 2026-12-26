@@ -70,6 +70,26 @@ describe('Admin Settings Profile Enhancements', () => {
     ).toBe('Safe fallback');
     expect(
       resolveAdminSettingsProfileErrorMessage(
+        new ApiResponseError('PROFILE_DB_ERROR'),
+        messages,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSettingsProfileErrorMessage(
+        new ApiResponseError('relation "admin_profile_settings" does not exist'),
+        messages,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSettingsProfileErrorMessage(
+        new ApiResponseError('Validation failed', {
+          validationErrors: [{ field: 'contactEmail', message: 'ADMIN.PROFILE.INVALID' }],
+        }),
+        messages,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSettingsProfileErrorMessage(
         new ApiResponseError('Current password is incorrect'),
         messages,
       ),

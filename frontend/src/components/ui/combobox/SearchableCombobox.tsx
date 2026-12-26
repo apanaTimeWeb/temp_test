@@ -21,12 +21,17 @@ export interface SearchableComboboxProps {
   disabled?: boolean;
   clearable?: boolean;
   className?: string;
+  portalClassName?: string;
   id?: string;
   'aria-label'?: string;
   'aria-invalid'?: boolean;
   'aria-describedby'?: string;
   'data-testid'?: string;
   countLabel?: string;
+  singularCountLabel?: string;
+  clearSelectionLabel?: string;
+  clearSearchLabel?: string;
+  emptyMessage?: string;
   /** Controlled search value for server-side search. When provided, internal search state is ignored. */
   search?: string;
   /** Callback fired when search input changes. Use for server-side search with debouncing. */
@@ -42,12 +47,17 @@ export function SearchableCombobox({
   disabled = false,
   clearable = true,
   className = '',
+  portalClassName,
   id,
   'aria-label': ariaLabel,
   'aria-invalid': ariaInvalid,
   'aria-describedby': ariaDescribedBy,
   'data-testid': dataTestId,
   countLabel = 'options',
+  singularCountLabel,
+  clearSelectionLabel = 'Clear selection',
+  clearSearchLabel = 'Clear search',
+  emptyMessage = 'No matching results found',
   search: controlledSearch,
   onSearchChange,
 }: SearchableComboboxProps) {
@@ -93,32 +103,17 @@ export function SearchableCombobox({
     const triggerEl = containerRef.current;
     if (!triggerEl || typeof window === 'undefined') return;
     const rect = triggerEl.getBoundingClientRect();
-    const viewportPadding = 8;
-    const estimatedHeight = 290;
+    const pad = 8;
     const spaceBelow = window.innerHeight - rect.bottom;
-    const openAbove = spaceBelow < estimatedHeight && rect.top > spaceBelow;
-    const maxAllowedWidth = Math.max(200, window.innerWidth - viewportPadding * 2);
-    const width = rect.width > 0 ? Math.min(rect.width, maxAllowedWidth) : undefined;
-    const clampedLeft =
-      rect.width > 0
-        ? Math.max(viewportPadding, Math.min(rect.left, window.innerWidth - (width ?? 240) - viewportPadding))
-        : viewportPadding;
-
-    if (openAbove) {
-      setPopoverStyle({
-        bottom: Math.max(viewportPadding, window.innerHeight - rect.top + 6),
-        left: clampedLeft,
-        width,
-        minWidth: rect.width > 0 ? undefined : 220,
-      });
-    } else {
-      setPopoverStyle({
-        top: Math.max(viewportPadding, rect.bottom + 6),
-        left: clampedLeft,
-        width,
-        minWidth: rect.width > 0 ? undefined : 220,
-      });
-    }
+    const openAbove = spaceBelow < 290 && rect.top > spaceBelow;
+    const width = rect.width > 0 ? Math.min(rect.width, Math.max(200, window.innerWidth - pad * 2)) : undefined;
+    const left = rect.width > 0 ? Math.max(pad, Math.min(rect.left, window.innerWidth - (width ?? 240) - pad)) : pad;
+    const minWidth = rect.width > 0 ? undefined : 220;
+    setPopoverStyle(
+      openAbove
+        ? { bottom: Math.max(pad, window.innerHeight - rect.top + 6), left, width, minWidth }
+        : { top: Math.max(pad, rect.bottom + 6), left, width, minWidth },
+    );
   }, []);
 
   useLayoutEffect(() => {
@@ -174,7 +169,6 @@ export function SearchableCombobox({
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (disabled) return;
-
     if (!isOpen) {
       if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === ' ') {
         e.preventDefault();
@@ -189,31 +183,19 @@ export function SearchableCombobox({
       setSearch('');
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setHighlightedIndex((prev) =>
-        prev < filteredOptions.length - 1 ? prev + 1 : 0
-      );
+      setHighlightedIndex((prev) => (prev < filteredOptions.length - 1 ? prev + 1 : 0));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setHighlightedIndex((prev) =>
-        prev > 0 ? prev - 1 : filteredOptions.length - 1
-      );
+      setHighlightedIndex((prev) => (prev > 0 ? prev - 1 : filteredOptions.length - 1));
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (highlightedIndex >= 0 && highlightedIndex < filteredOptions.length) {
-        const target = filteredOptions[highlightedIndex];
-        if (!target.disabled) {
-          handleSelect(target.value);
-        }
-      }
+      const target = filteredOptions[highlightedIndex];
+      if (target && !target.disabled) handleSelect(target.value);
     }
   };
 
   return (
-    <div
-      ref={containerRef}
-      className={`relative w-full ${className}`}
-      onKeyDown={handleKeyDown}
-    >
+    <div ref={containerRef} className={`relative w-full ${className}`} onKeyDown={handleKeyDown}>
       {/* Trigger Button */}
       <button
         type="button"
@@ -226,14 +208,14 @@ export function SearchableCombobox({
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
         data-testid={dataTestId}
-        className={`w-full min-h-10 px-3 py-2 rounded-xl border bg-card text-left flex items-center justify-between gap-2 text-xs transition-colors focus:outline-none focus:ring-2 ${
+        className={`w-full min-h-10 px-3 py-2 rounded-xl border bg-card text-left flex items-center justify-between gap-2 text-xs motion-safe:transition-colors focus:outline-none focus-visible:ring-2 ${
           ariaInvalid
-            ? 'border-danger ring-2 ring-danger/30 focus:ring-danger'
-            : 'border-border focus:ring-primary'
+            ? 'border-danger ring-2 ring-danger/30 focus-visible:ring-danger'
+            : 'border-border focus-visible:ring-focus-ring'
         } ${
           disabled
-            ? 'opacity-50 cursor-not-allowed bg-muted text-disabled'
-            : `${ariaInvalid ? '' : 'hover:border-border-strong '}cursor-pointer text-text-primary`
+            ? 'opacity-50 cursor-not-allowed bg-surface-zebra text-text-disabled'
+            : `${ariaInvalid ? '' : 'hover:border-border-input '}cursor-pointer text-text-primary`
         }`}
       >
         <span className="truncate flex-1">
@@ -268,15 +250,16 @@ export function SearchableCombobox({
                   onChange('');
                 }
               }}
-              title="Clear selection"
-              className="p-0.5 rounded hover:bg-surface-hover text-secondary hover:text-primary transition-colors cursor-pointer"
+              title={clearSelectionLabel}
+              aria-label={clearSelectionLabel}
+              className="p-0.5 rounded hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <X size={13} />
             </span>
           )}
           <ChevronDown
             size={14}
-            className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+            className={`motion-safe:transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
           />
         </span>
       </button>
@@ -285,6 +268,8 @@ export function SearchableCombobox({
       {isOpen && (
         <SearchableComboboxPopover
           popoverRef={popoverRef}
+          anchorRef={containerRef}
+          portalClassName={portalClassName}
           positionStyle={popoverStyle}
           searchInputRef={searchInputRef}
           listboxRef={listboxRef}
@@ -296,6 +281,9 @@ export function SearchableCombobox({
           searchPlaceholder={searchPlaceholder}
           filteredOptions={filteredOptions}
           countLabel={countLabel}
+          singularCountLabel={singularCountLabel}
+          clearSearchLabel={clearSearchLabel}
+          emptyMessage={emptyMessage}
           value={value}
           highlightedIndex={highlightedIndex}
           onHighlight={setHighlightedIndex}

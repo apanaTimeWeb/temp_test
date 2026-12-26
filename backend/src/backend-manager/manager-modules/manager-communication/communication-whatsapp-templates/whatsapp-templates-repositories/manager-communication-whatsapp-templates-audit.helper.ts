@@ -33,6 +33,7 @@ function toUuidOrNull(value: string | undefined): string | null {
 
 export function maskPhoneForAudit(phone: string): string {
   const digits = phone.trim();
+  if (/^\*{2,}\d{4}$/.test(digits)) return digits;
   if (digits.length <= 4) return '****';
   return `${'*'.repeat(Math.max(2, digits.length - 4))}${digits.slice(-4)}`;
 }
@@ -45,7 +46,7 @@ export async function recordTemplateAuditAndOutbox(
   input: {
     readonly actor: ManagerWhatsappTemplatesActorContext;
     readonly libraryId: string;
-    readonly resourceType: 'admin_whatsapp_templates' | 'admin_whatsapp_logs';
+    readonly resourceType: 'admin_whatsapp_template' | 'admin_whatsapp_templates' | 'admin_whatsapp_logs';
     readonly resourceId: string;
     readonly aggregateId: string;
     readonly operation: string;

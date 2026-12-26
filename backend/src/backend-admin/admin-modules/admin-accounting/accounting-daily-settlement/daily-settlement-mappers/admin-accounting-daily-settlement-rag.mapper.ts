@@ -9,36 +9,38 @@ export interface AdminAccountingDailySettlementRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email',
-  'phone',
-  'mobile',
-  'password',
-  'passwordHash',
-  'token',
-  'accessToken',
-  'refreshToken',
-  'secret',
-  'otp',
-  'aadhaar',
-  'pan',
-  'bankAccountNumber',
-  'ifscCode',
+const PII_KEYS_LOWER = new Set([
+  'email', 'phone', 'phone_number', 'mobile', 'mobile_number', 'password', 'passwordhash', 'password_hash', 'token', 'accesstoken', 'refreshtoken',
+  'secret', 'otp', 'aadhaar', 'pan', 'bankaccountnumber', 'ifsccode', 'ifsc', 'upiid',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
+  'actorid', 'actor_id', 'userid', 'user_id', 'managerid', 'manager_id', 'staffid', 'staff_id',
+  'submittedby', 'submitted_by', 'verifiedby', 'verified_by', 'approvedby', 'approved_by', 'closedby', 'closed_by',
+  'name', 'fullname', 'full_name', 'managername', 'manager_name', 'staffname', 'staff_name', 'actorname', 'actor_name',
+  'submittedbyname', 'verifiedbyname', 'notes', 'remarks', 'managernotes', 'manager_notes', 'adminnotes', 'admin_notes',
+  'bankslipurl', 'bank_slip_url', 'bankdepositslipurl', 'bank_deposit_slip_url', 'bankreferencenumber', 'bank_reference_number',
+  'slipurl', 'slip_url', 'receipturl', 'receipt_url',
 ]);
+
+function scrubRagValue(value: unknown, depth = 0): unknown {
+  if (depth > 4 || value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v, depth + 1);
+  }
+  return out;
+}
 
 /**
  * Projects a single settlement/KPI object into a sanitized RAG document excluding PII and secrets.
  */
 export function mapAdminAccountingDailySettlementToRag(item: unknown, index = 0): AdminAccountingDailySettlementRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
-  }
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-accounting-daily-settlement-' + String(index);
+  const metadata = scrubRagValue(rec) as Record<string, unknown>;
+  const id = typeof rec.id === 'string' && rec.id ? rec.id : 'admin-accounting-daily-settlement-' + String(index);
   const title =
     (typeof rec.shiftName === 'string' && typeof rec.settlementDate === 'string' && `${rec.settlementDate} ${rec.shiftName}`) ||
-    (typeof rec.name === 'string' && rec.name) ||
+    (typeof rec.settlementDate === 'string' && rec.settlementDate) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||
     id;

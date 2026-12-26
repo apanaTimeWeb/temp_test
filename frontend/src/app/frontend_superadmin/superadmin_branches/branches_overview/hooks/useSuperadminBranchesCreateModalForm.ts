@@ -112,34 +112,15 @@ export function useSuperadminBranchesCreateModalForm({
       derivedModules[m.domain] = true;
     }
     const res = await onSubmit({
-      libraryId,
-      libraryName: parentLib?.name || 'Central Library',
-      code: normalizedCode,
-      name: name.trim(),
-      city: city.trim(),
-      state: state.trim(),
-      address: address.trim() || `${city.trim()} Central Premises`,
-      pinCode: pinCode.trim() || '201301',
-      phone: resolvedPhone,
-      email: email.trim(),
-      managerName: '',
-      managerEmail: '',
-      managerPhone: '',
-      adminName: 'Organization Admin',
-      adminEmail: 'admin@libraryos.io',
-      openingDate: new Date().toISOString().split('T')[0],
-      workingHours: normalizedWorkingHours,
-      weeklyHolidays: normalizedWeeklyHolidays,
-      capacity: parentLib?.seatLimit ?? 0,
-      activeMembers: 0,
-      physicalBooks: 0,
-      outstandingBooks: 0,
-      memberDues: 0,
-      cashBalance: 5000,
+      libraryId, libraryName: parentLib?.name || 'Central Library', code: normalizedCode, name: name.trim(),
+      city: city.trim(), state: state.trim(), address: address.trim() || `${city.trim()} Central Premises`,
+      pinCode: pinCode.trim() || '201301', phone: resolvedPhone, email: email.trim(),
+      managerName: '', managerEmail: '', managerPhone: '', adminName: 'Organization Admin', adminEmail: 'admin@libraryos.io',
+      openingDate: new Date().toISOString().split('T')[0], workingHours: normalizedWorkingHours, weeklyHolidays: normalizedWeeklyHolidays,
+      capacity: parentLib?.seatLimit ?? 0, activeMembers: 0, physicalBooks: 0, outstandingBooks: 0, memberDues: 0, cashBalance: 5000,
       plan: parentLib?.planName ?? parentLib?.planTier ?? 'Starter',
       allowedModules: Object.keys(derivedModules).length > 0 ? derivedModules : { dashboard: true },
     });
-
     if (!res.success) setErrorMsg(res.error || 'Failed to create branch');
     else onClose();
   };

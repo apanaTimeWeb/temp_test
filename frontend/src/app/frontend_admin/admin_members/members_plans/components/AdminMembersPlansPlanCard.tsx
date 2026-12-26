@@ -24,6 +24,7 @@ export function AdminMembersPlansPlanCard({
   isTogglingStatus = false,
 }: AdminMembersPlansPlanCardProps) {
   const t = useTranslations('ADMIN_PLANS');
+  const tOr = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
   const localizedStatus =
     plan.status === ADMIN_PLANS_STATUS_VALUES[0]
       ? t('STATUS_ACTIVE')
@@ -31,15 +32,12 @@ export function AdminMembersPlansPlanCard({
         ? t('STATUS_INACTIVE')
         : t('STATUS_UNKNOWN');
   const isActive = plan.status === ADMIN_PLANS_STATUS_VALUES[0];
-  const branchLabel = !plan.branchApplicability || plan.branchApplicability === 'ALL' ? 'All Branches' : plan.branchApplicability;
+  const allBranchesText = tOr('ALL_BRANCHES', 'All Branches');
+  const branchLabel = !plan.branchApplicability || plan.branchApplicability === 'ALL' || plan.branchApplicability === 'All Branches' ? allBranchesText : plan.branchApplicability;
   const branchBadgeClass =
-    branchLabel === 'All Branches'
+    branchLabel === allBranchesText
       ? 'border-info bg-info-bg text-info-text'
-      : branchLabel.includes('Downtown')
-        ? 'border-success bg-success-bg text-success-text'
-        : branchLabel.includes('Westside')
-          ? 'border-warning bg-warning-bg text-warning-text'
-          : 'border-border-focus bg-primary-subtle text-primary-text';
+      : 'border-border-focus bg-primary-subtle text-primary-text';
 
   return (
     <div
@@ -98,8 +96,8 @@ export function AdminMembersPlansPlanCard({
           <button
             type="button"
             disabled={isTogglingStatus}
-            aria-label={`${isActive ? 'Deactivate' : 'Activate'} ${plan.name}`}
-            title={isActive ? 'Deactivate plan' : 'Activate plan'}
+            aria-label={`${isActive ? tOr('PLAN_DEACTIVATE', 'Deactivate') : tOr('PLAN_ACTIVATE', 'Activate')} ${plan.name}`}
+            title={isActive ? tOr('PLAN_DEACTIVATE_TITLE', 'Deactivate plan') : tOr('PLAN_ACTIVATE_TITLE', 'Activate plan')}
             className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface-highlight text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             onClick={() => onToggleStatus(plan)}
           >

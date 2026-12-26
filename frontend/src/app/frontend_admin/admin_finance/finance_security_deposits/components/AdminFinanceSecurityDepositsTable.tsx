@@ -9,6 +9,7 @@ import {
   AlertTriangle, Armchair, ArrowDown, ArrowUp, ArrowUpDown,
   Building, Calendar, Minus, ShieldCheck, Undo2,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 function maskPhone(phone: string): string {
   const digits = phone.replace(/\s+/g, '');
@@ -21,7 +22,7 @@ const STATUS_BADGE: Record<string, string> = {
   forfeited: 'bg-danger-bg text-danger-text border-danger',
 };
 
-const STATUS_LABEL: Record<string, string> = {
+const STATUS_DEFAULT_LABEL: Record<string, string> = {
   held: 'In Escrow (Held)',
   refunded: 'Refunded (Cleared)',
   forfeited: 'Forfeited',
@@ -47,31 +48,33 @@ export interface AdminFinanceSecurityDepositsTableProps {
   labels: { student: string; seatBranch: string; deposit: string; status: string; collectedBy: string; collectedDate: string; deduction: string; refundedDate: string; actions: string; noDeposits: string };
 }
 
-function DepositStatusBadge({ status }: { status: string }) {
+function DepositStatusBadge({ status, tl }: { status: string; tl: (k: string, f: string) => string }) {
+  const key = status === 'held' ? 'BADGE_HELD_FULL' : status === 'refunded' ? 'BADGE_REFUNDED_FULL' : 'FORFEITED';
   return (
     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border shrink-0 ${STATUS_BADGE[status] || 'bg-card text-text-secondary border-border'}`}>
       <ShieldCheck size={12} aria-hidden="true" />
-      <span>{STATUS_LABEL[status] || status}</span>
+      <span>{tl(key, STATUS_DEFAULT_LABEL[status] || status)}</span>
     </span>
   );
 }
 
 function DepositRowActions({
-  deposit: d, mobile, onOpenRefund, onOpenDeduct,
+  deposit: d, mobile, onOpenRefund, onOpenDeduct, tl,
 }: {
   deposit: AdminFinanceSecurityDeposit;
   mobile?: boolean;
   onOpenRefund: (d: AdminFinanceSecurityDeposit) => void;
   onOpenDeduct: (d: AdminFinanceSecurityDeposit) => void;
+  tl: (k: string, f: string) => string;
 }) {
-  if (d.status !== 'held') return mobile ? null : <span className="text-text-secondary text-xs italic">Settled</span>;
+  if (d.status !== 'held') return mobile ? null : <span className="text-text-secondary text-xs italic">{tl('SETTLED_LABEL', 'Settled')}</span>;
   return (
     <div className={mobile ? 'flex flex-wrap items-center gap-2 pt-2 border-t border-border' : 'flex items-center justify-end gap-1.5'}>
-      <button type="button" onClick={() => onOpenRefund(d)} className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg text-xs font-semibold bg-success text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card cursor-pointer ${mobile ? 'flex-1 px-3 py-2' : 'px-2.5 py-1.5 motion-safe:transition-transform motion-safe:active:scale-95'}`} title="Process Exit Clearance & Release Deposit">
-        <Undo2 size={mobile ? 14 : 12} aria-hidden="true" /><span>Refund</span>
+      <button type="button" onClick={() => onOpenRefund(d)} className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg text-xs font-semibold bg-success text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card cursor-pointer ${mobile ? 'flex-1 px-3 py-2' : 'px-2.5 py-1.5 motion-safe:transition-transform motion-safe:active:scale-95'}`} title={tl('REFUND_ROW_TITLE', 'Process Exit Clearance & Release Deposit')}>
+        <Undo2 size={mobile ? 14 : 12} aria-hidden="true" /><span>{tl('REFUND_BTN', 'Refund')}</span>
       </button>
-      <button type="button" onClick={() => onOpenDeduct(d)} className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg text-xs font-semibold bg-card hover:bg-surface-hover border border-border text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${mobile ? 'flex-1 px-3 py-2' : 'px-2.5 py-1.5 motion-safe:transition-colors'}`} title="Log damage or penalty deduction">
-        <Minus size={mobile ? 14 : 12} className="text-danger-text" aria-hidden="true" /><span>Deduct</span>
+      <button type="button" onClick={() => onOpenDeduct(d)} className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg text-xs font-semibold bg-card hover:bg-surface-hover border border-border text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${mobile ? 'flex-1 px-3 py-2' : 'px-2.5 py-1.5 motion-safe:transition-colors'}`} title={tl('DEDUCT_ROW_TITLE', 'Log damage or penalty deduction')}>
+        <Minus size={mobile ? 14 : 12} className="text-danger-text" aria-hidden="true" /><span>{tl('DEDUCT_BTN', 'Deduct')}</span>
       </button>
     </div>
   );
@@ -81,11 +84,13 @@ export function AdminFinanceSecurityDepositsTable({
   paginated, sortField, sortDirection, onToggleSort, onOpenRefund, onOpenDeduct,
   totalRows, pageSize, onPageSizeChange, effectivePage, onPrevPage, onNextPage, labels,
 }: AdminFinanceSecurityDepositsTableProps) {
+  const t = useTranslations('ADMIN_FINANCE_SECURITY_DEPOSITS');
+  const tl = (k: string, f: string) => (typeof t.has === 'function' && t.has(k) ? t(k) : f);
   const renderSortableHeader = (field: DepositSortField, label: string, align: 'left' | 'right' = 'left') => {
     const isActive = sortField === field;
     return (
-      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className={`py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary ${align === 'right' ? 'text-right' : 'text-left'}`}>
-        <button type="button" onClick={() => onToggleSort(field)} className={`group inline-flex min-h-11 items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 motion-safe:transition-colors cursor-pointer ${align === 'right' ? 'ml-auto' : ''}`}>
+      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className={`py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary ${align === 'right' ? 'text-end' : 'text-start'}`}>
+        <button type="button" onClick={() => onToggleSort(field)} className={`group inline-flex min-h-11 items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 motion-safe:transition-colors cursor-pointer ${align === 'right' ? 'ms-auto' : ''}`}>
           <span>{label}</span>
           {isActive ? (sortDirection === 'asc' ? <ArrowUp size={13} className="text-primary-text font-bold shrink-0" aria-hidden="true" /> : <ArrowDown size={13} className="text-primary-text font-bold shrink-0" aria-hidden="true" />) : <ArrowUpDown size={13} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" aria-hidden="true" />}
         </button>
@@ -117,15 +122,17 @@ export function AdminFinanceSecurityDepositsTable({
                     <div className="font-mono text-xs text-text-secondary">{displayValue(d.smartId)}</div>
                     {d.phone ? <div className="text-xs text-text-secondary mt-0.5">{maskPhone(d.phone)}</div> : null}
                   </div>
-                  <DepositStatusBadge status={d.status} />
+                  <DepositStatusBadge status={d.status} tl={tl} />
                 </div>
                 <dl className="grid grid-cols-2 gap-2 text-xs">
-                  <div><dt className="text-text-secondary">{labels.deposit}</dt><dd className="font-bold text-text-primary">{formatAdminFinanceSecurityDepositsCurrency(d.depositAmount, 0, d.currency ?? 'INR')}</dd></div>
-                  <div><dt className="text-text-secondary">{labels.refundedDate}</dt><dd className="font-semibold text-text-primary">{d.status === 'held' ? formatAdminFinanceSecurityDepositsCurrency(netRefundable, 0, d.currency ?? 'INR') : d.refundedDate || '—'}</dd></div>
+                  <div><dt className="text-text-secondary">{labels.deposit}</dt><dd className="font-bold text-text-primary tabular-nums">{formatAdminFinanceSecurityDepositsCurrency(d.depositAmount, 0, d.currency ?? 'INR')}</dd></div>
+                  <div><dt className="text-text-secondary">{labels.refundedDate}</dt><dd className="font-semibold text-text-primary tabular-nums">{d.status === 'held' ? formatAdminFinanceSecurityDepositsCurrency(netRefundable, 0, d.currency ?? 'INR') : d.status === 'forfeited' ? (d.refundedDate || tl('RETAINED_LABEL', 'Retained')) : d.refundedDate || '—'}</dd></div>
+                  <div><dt className="text-text-secondary">{labels.deduction}</dt><dd className={d.deductionAmount > 0 ? 'font-bold text-danger-text tabular-nums' : 'text-text-secondary'}>{d.deductionAmount > 0 ? `- ${formatAdminFinanceSecurityDepositsCurrency(d.deductionAmount, 0, d.currency ?? 'INR')}` : '—'}</dd></div>
+                  <div><dt className="text-text-secondary">{labels.collectedBy}</dt><dd className="text-text-primary">{displayValue(d.collectedBy)}</dd></div>
                   <div><dt className="text-text-secondary">{labels.seatBranch}</dt><dd className="text-text-primary">{displayValue(d.seat)} · {displayValue(d.branch)}</dd></div>
-                  <div><dt className="text-text-secondary">{labels.collectedDate}</dt><dd className="text-text-primary">{displayValue(d.collectedDate)}</dd></div>
+                  <div><dt className="text-text-secondary">{labels.collectedDate}</dt><dd className="text-text-primary tabular-nums">{displayValue(d.collectedDate)}</dd></div>
                 </dl>
-                <DepositRowActions deposit={d} mobile onOpenRefund={onOpenRefund} onOpenDeduct={onOpenDeduct} />
+                <DepositRowActions deposit={d} mobile onOpenRefund={onOpenRefund} onOpenDeduct={onOpenDeduct} tl={tl} />
               </article>
             );
           })
@@ -133,23 +140,23 @@ export function AdminFinanceSecurityDepositsTable({
       </div>
 
       <div className="hidden md:block w-full overflow-x-auto rounded-xl border border-border">
-        <table className="w-full min-w-max text-left border-collapse">
+        <table className="w-full min-w-max text-start border-collapse">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface-highlight">
               {renderSortableHeader('studentName', labels.student, 'left')}
-              <th scope="col" className="text-left py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.seatBranch}</th>
+              <th scope="col" className="text-start py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.seatBranch}</th>
               {renderSortableHeader('depositAmount', labels.deposit, 'right')}
               {renderSortableHeader('status', labels.status, 'left')}
               {renderSortableHeader('collectedBy', labels.collectedBy, 'left')}
               {renderSortableHeader('collectedDate', labels.collectedDate, 'left')}
               {renderSortableHeader('deductionAmount', labels.deduction, 'right')}
               {renderSortableHeader('refundedDate', labels.refundedDate, 'left')}
-              <th scope="col" className="text-right py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.actions}</th>
+              <th scope="col" className="text-end py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.actions}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border bg-card text-xs">
             {paginated.length === 0 ? (
-              <tr><td colSpan={9} className="py-12">{emptyBlock('Try adjusting your search criteria, status filter, or time horizon.')}</td></tr>
+              <tr><td colSpan={9} className="py-12">{emptyBlock(tl('EMPTY_SUBTITLE', 'Try adjusting your search criteria, status filter, or time horizon.'))}</td></tr>
             ) : (
               paginated.map((d) => {
                 const netRefundable = Math.max(0, d.depositAmount - (d.deductionAmount || 0));
@@ -157,7 +164,7 @@ export function AdminFinanceSecurityDepositsTable({
                   <tr key={d.id} className="motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra group">
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-primary-subtle text-primary-text border border-border-focus flex items-center justify-center shrink-0 font-bold text-xs">{d.studentName.charAt(0)}</div>
+                        <div className="w-8 h-8 rounded-full bg-primary-subtle text-primary-text border border-border-focus flex items-center justify-center shrink-0 font-bold text-xs">{d.studentName.trim().charAt(0) || '—'}</div>
                         <div>
                           <div className="font-bold text-text-primary flex items-center gap-2"><span>{d.studentName}</span><span className="font-mono text-xs font-semibold text-text-secondary">({d.smartId})</span></div>
                           {d.phone ? <div className="text-xs text-text-secondary mt-0.5">{maskPhone(d.phone)}</div> : null}
@@ -166,30 +173,30 @@ export function AdminFinanceSecurityDepositsTable({
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="space-y-1">
-                        <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono font-bold text-text-primary bg-surface-highlight border border-border"><Armchair size={12} className="text-text-secondary" aria-hidden="true" /><span>Seat {d.seat || 'N/A'}</span></div>
+                        <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono font-bold text-text-primary bg-surface-highlight border border-border"><Armchair size={12} className="text-text-secondary" aria-hidden="true" /><span>{tl('SEAT_LABEL', 'Seat')} {d.seat || 'N/A'}</span></div>
                         <div className="text-xs text-text-secondary flex items-center gap-1"><Building size={11} aria-hidden="true" /><span>{displayValue(d.branch)}</span></div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-right"><span className="font-bold font-sans text-text-primary text-sm">{formatAdminFinanceSecurityDepositsCurrency(d.depositAmount, 0, d.currency ?? 'INR')}</span></td>
-                    <td className="py-3.5 px-4"><DepositStatusBadge status={d.status} /></td>
+                    <td className="py-3.5 px-4 text-end"><span className="font-bold font-sans text-text-primary text-sm tabular-nums">{formatAdminFinanceSecurityDepositsCurrency(d.depositAmount, 0, d.currency ?? 'INR')}</span></td>
+                    <td className="py-3.5 px-4"><DepositStatusBadge status={d.status} tl={tl} /></td>
                     <td className="py-3.5 px-4"><span className="text-text-secondary">{d.collectedBy}</span></td>
-                    <td className="py-3.5 px-4"><div className="flex items-center gap-1 text-text-secondary"><Calendar size={12} aria-hidden="true" /><span>{d.collectedDate}</span></div></td>
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-3.5 px-4"><div className="flex items-center gap-1 text-text-secondary tabular-nums"><Calendar size={12} aria-hidden="true" /><span>{d.collectedDate}</span></div></td>
+                    <td className="py-3.5 px-4 text-end">
                       {d.deductionAmount > 0 ? (
                         <div>
-                          <span className="font-bold text-danger-text">- {formatAdminFinanceSecurityDepositsCurrency(d.deductionAmount, 0, d.currency ?? 'INR')}</span>
-                          {d.deductionReason && <div className="text-xs text-text-secondary truncate max-w-36 ml-auto" title={d.deductionReason}>{d.deductionReason}</div>}
+                          <span className="font-bold text-danger-text tabular-nums">- {formatAdminFinanceSecurityDepositsCurrency(d.deductionAmount, 0, d.currency ?? 'INR')}</span>
+                          {d.deductionReason && <div className="text-xs text-text-secondary truncate max-w-36 ms-auto" title={d.deductionReason}>{d.deductionReason}</div>}
                         </div>
                       ) : <span className="text-text-secondary">—</span>}
                     </td>
                     <td className="py-3.5 px-4">
                       {d.status === 'refunded' ? (
-                        <div><div className="font-semibold text-success-text">Disbursed</div><div className="text-xs text-text-secondary">{d.refundedDate || 'Completed'}</div></div>
+                        <div><div className="font-semibold text-success-text">{tl('DISBURSED', 'Disbursed')}</div><div className="text-xs text-text-secondary tabular-nums">{d.refundedDate || tl('COMPLETED_LABEL', 'Completed')}</div></div>
                       ) : d.status === 'held' ? (
-                        <div className="text-text-secondary">Net: <strong className="text-text-primary font-bold">{formatAdminFinanceSecurityDepositsCurrency(netRefundable, 0, d.currency ?? 'INR')}</strong></div>
-                      ) : <span className="text-text-secondary text-xs">Retained</span>}
+                        <div className="text-text-secondary tabular-nums">{tl('NET_PREFIX', 'Net:')} <strong className="text-text-primary font-bold">{formatAdminFinanceSecurityDepositsCurrency(netRefundable, 0, d.currency ?? 'INR')}</strong></div>
+                      ) : <span className="text-text-secondary text-xs">{tl('RETAINED_LABEL', 'Retained')}</span>}
                     </td>
-                    <td className="py-3.5 px-4 text-right"><DepositRowActions deposit={d} onOpenRefund={onOpenRefund} onOpenDeduct={onOpenDeduct} /></td>
+                    <td className="py-3.5 px-4 text-end"><DepositRowActions deposit={d} onOpenRefund={onOpenRefund} onOpenDeduct={onOpenDeduct} tl={tl} /></td>
                   </tr>
                 );
               })
@@ -198,7 +205,7 @@ export function AdminFinanceSecurityDepositsTable({
         </table>
       </div>
 
-      <AdminTablePagination page={effectivePage} pageSize={pageSize} totalRows={totalRows} pageSizeOptions={[5, 10, 20, 50]} onPageChange={(nextPage) => { if (nextPage < effectivePage) onPrevPage(); else if (nextPage > effectivePage) onNextPage(); }} onPageSizeChange={onPageSizeChange} />
+      <AdminTablePagination page={effectivePage} pageSize={pageSize} totalRows={totalRows} pageSizeOptions={[5, 10, 20, 50]} onPageChange={(nextPage) => { if (nextPage < effectivePage) onPrevPage(); else if (nextPage > effectivePage) onNextPage(); }} onPageSizeChange={onPageSizeChange} labels={{ showing: tl('PAG_SHOWING', 'Showing'), of: tl('PAG_OF', 'of'), results: tl('PAG_RESULTS', 'results'), rowsPerPage: tl('PAG_ROWS', 'Rows per page:'), previous: tl('PAG_PREV', 'Previous'), next: tl('PAG_NEXT', 'Next'), page: tl('PAG_PAGE', 'Page') }} />
     </div>
   );
 }

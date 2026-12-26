@@ -14,6 +14,7 @@ import { ManagerNavigationShellService } from '@/backend-manager/manager-modules
 const LIB_A = '11111111-1111-4111-8111-111111111111';
 const BR_A = '33333333-3333-4333-8333-333333333333';
 const NOTIF = '66666666-6666-4666-8666-666666666666';
+const USER_A = '77777777-7777-4777-8777-777777777777';
 
 describe('ManagerNavigationShellService unit suite', () => {
   it('rejects missing tenant/actor (401), bumps revision, and returns 404 on 0-row read update', async () => {
@@ -33,8 +34,45 @@ describe('ManagerNavigationShellService unit suite', () => {
     assert.equal(queries.some((q) => q.sql.includes('revision = revision + 1')), true);
   });
 
+  it('uses per-user admin_notification_reads allowing branch managers to read and mark-read library-wide alerts', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const fakeDs = {
+      isInitialized: true,
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        if (sql.includes('SELECT n.id::text AS id')) {
+          return [{ id: NOTIF, title: 'System', message: 'Alert', category: 'General', priority: 'HIGH', is_read: false, created_at: new Date('2026-01-01T00:00:00.000Z'), branch_name: 'All Branches' }];
+        }
+        if (sql.includes('INSERT INTO public.admin_notification_reads')) return [[{ id: NOTIF }], 1];
+        return [];
+      },
+    };
+    const svc = new ManagerNavigationShellService(fakeDs as never);
+    const listRes = await svc.listNotifications(LIB_A, BR_A, 'req-1', USER_A);
+    assert.equal(listRes.data[0]?.isRead, false);
+    assert.match(queries[0]?.sql ?? '', /LEFT JOIN public\.admin_notification_reads nr/);
+    assert.match(queries[0]?.sql ?? '', /COALESCE\(nr\.is_read, false\) AS is_read/);
+    assert.match(queries[0]?.sql ?? '', /nr\.dismissed_at IS NULL/);
+    assert.deepEqual(queries[0]?.params, [LIB_A, BR_A, USER_A]);
+
+    const readRes = await svc.markNotificationRead(LIB_A, NOTIF, BR_A, 'req-2', USER_A);
+    assert.equal(readRes.data.id, NOTIF);
+    assert.match(queries[1]?.sql ?? '', /INSERT INTO public\.admin_notification_reads/);
+    assert.match(queries[1]?.sql ?? '', /OR n\.branch_id IS NULL/);
+    assert.match(queries[1]?.sql ?? '', /updated_at = NOW\(\)/);
+    assert.equal(queries[1]?.sql.includes('UPDATE public.admin_notifications'), false);
+    assert.deepEqual(queries[1]?.params, [LIB_A, NOTIF, BR_A, USER_A]);
+
+    const clearRes = await svc.markAllNotificationsRead(LIB_A, BR_A, 'req-3', USER_A);
+    assert.equal(clearRes.data.updatedCount, 1);
+    assert.match(queries[2]?.sql ?? '', /INSERT INTO public\.admin_notification_reads/);
+    assert.match(queries[2]?.sql ?? '', /OR n\.branch_id IS NULL/);
+    assert.match(queries[2]?.sql ?? '', /COALESCE\(nr\.is_read, false\) = false/);
+    assert.equal(queries[2]?.sql.includes('UPDATE public.admin_notifications'), false);
+    assert.deepEqual(queries[2]?.params, [LIB_A, BR_A, USER_A]);
+  });
+
   it('unwraps TypeORM [rows, count] tuples for read/clear-all and returns verified header profile', async () => {
-    const USER_A = '77777777-7777-4777-8777-777777777777';
     const fakeDs = {
       isInitialized: true,
       query: async (sql: string, params: unknown[] = []) => {

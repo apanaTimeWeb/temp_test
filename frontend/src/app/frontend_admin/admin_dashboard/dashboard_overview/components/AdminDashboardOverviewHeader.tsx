@@ -1,7 +1,7 @@
 'use client';
 // RESPONSIBILITY: Renders executive header banner, sync button, quick actions, and time-horizon filter bar for dashboard_overview.
 import type { AdminDashboardTimeRange } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/types/admin_dashboard_overview.types';
-import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
+import { ADMIN_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/config/admin_dashboard_overview.url_config';
 import { Clock, CreditCard, LayoutGrid, Receipt, RefreshCw, Users, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -58,7 +58,7 @@ export function AdminDashboardOverviewHeader({
             <button
               type="button"
               onClick={onSync}
-              disabled={isSyncing}
+              disabled={isSyncing || isCustomRangeInvalid}
               data-testid="admin_dashboard_dashboard_overview-sync-button"
               className="inline-flex min-w-36 items-center justify-center gap-2 min-h-11 px-4 rounded-xl border border-border bg-primary-subtle text-xs font-bold text-primary-text hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast shadow-card disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               title={t('SYNC_CENTRAL_TITLE')}
@@ -79,19 +79,19 @@ export function AdminDashboardOverviewHeader({
             <span className="text-xs font-bold uppercase tracking-wider text-text-secondary me-1">
               {t('QUICK_ACTIONS_LABEL')}
             </span>
-            <Link href={ADMIN_ROUTES.MEMBERS_DIRECTORY} className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
+            <Link href={ADMIN_DASHBOARD_OVERVIEW_ROUTES.MEMBERS_DIRECTORY} className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
               <Users size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
               <span>{t('QUICK_MEMBERS')}</span>
             </Link>
-            <Link href={ADMIN_ROUTES.SEATS_MATRIX} className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-info-bg text-info-text border border-info hover:opacity-90 text-xs font-semibold motion-safe:transition-opacity motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
+            <Link href={ADMIN_DASHBOARD_OVERVIEW_ROUTES.SEATS_MATRIX} className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-info-bg text-info-text border border-info hover:opacity-90 text-xs font-semibold motion-safe:transition-opacity motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
               <LayoutGrid size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
               <span>{t('QUICK_SEAT_MATRIX')}</span>
             </Link>
-            <Link href={ADMIN_ROUTES.FINANCE_PAYMENTS} className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-success-bg text-success-text border border-success hover:opacity-90 text-xs font-semibold motion-safe:transition-opacity motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
+            <Link href={ADMIN_DASHBOARD_OVERVIEW_ROUTES.FINANCE_PAYMENTS} className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-success-bg text-success-text border border-success hover:opacity-90 text-xs font-semibold motion-safe:transition-opacity motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
               <CreditCard size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
               <span>{t('QUICK_FINANCE')}</span>
             </Link>
-            <Link href={ADMIN_ROUTES.ACCOUNTS_DAILY_SETTLEMENT} className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-bg text-purple-text border border-border hover:opacity-90 text-xs font-semibold motion-safe:transition-opacity motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
+            <Link href={ADMIN_DASHBOARD_OVERVIEW_ROUTES.ACCOUNTS_DAILY_SETTLEMENT} className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-bg text-purple-text border border-border hover:opacity-90 text-xs font-semibold motion-safe:transition-opacity motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
               <Receipt size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
               <span>{t('QUICK_SETTLEMENT')}</span>
             </Link>
@@ -130,6 +130,9 @@ export function AdminDashboardOverviewHeader({
                 <label className="flex items-center gap-1.5 text-text-secondary">
                   <span className="text-xs font-semibold">{t('DATE_FROM')}</span>
                   <input
+                    id="admin-dashboard-overview-startDate"
+                    name="startDate"
+                    required
                     type="date"
                     value={customStartDate}
                     aria-invalid={isCustomRangeInvalid ? 'true' : undefined}
@@ -141,6 +144,9 @@ export function AdminDashboardOverviewHeader({
                 <label className="flex items-center gap-1.5 text-text-secondary">
                   <span className="text-xs font-semibold">{t('DATE_TO')}</span>
                   <input
+                    id="admin-dashboard-overview-endDate"
+                    name="endDate"
+                    required
                     type="date"
                     value={customEndDate}
                     aria-invalid={isCustomRangeInvalid ? 'true' : undefined}

@@ -32,7 +32,7 @@ export function openFinanceMailtoClient(email: string, subject: string, body: st
 }
 
 export function exportFinancePaymentsExcel(visible: readonly AdminFinancePayment[]) {
-  const headers = ['Receipt No', 'Date', 'Student Name', 'Smart ID', 'Amount', 'Currency', 'Payment Mode', 'Txn ID', 'Late Fee', 'Received By', 'Status'];
+  const headers = ['Receipt No', 'Date', 'Student Name', 'Smart ID', 'Amount', 'Currency', 'Payment Mode', 'Txn ID', 'Late Fee', 'Received By', 'Status', 'Remark'];
   const rows = visible.map((p) => {
     const ccy = p.currencyCode ?? 'INR';
     const unit = p.amountUnit ?? 'major';
@@ -48,6 +48,7 @@ export function exportFinancePaymentsExcel(visible: readonly AdminFinancePayment
       p.lateFee ? resolvePaymentMajorAmount(p.lateFee, ccy, unit) : 0,
       p.receivedBy,
       p.status.toUpperCase(),
+      p.remark ?? '',
     ];
   });
   const html = `
@@ -103,11 +104,13 @@ export function buildPaymentThermalReceiptHtml(payment: AdminFinancePayment) {
       <div class="row"><span>Description:</span><span>Subscription Fee</span></div>
       <div class="row"><span>Payment Mode:</span><span class="bold">${escapeReceiptHtml(payment.mode.toUpperCase())}</span></div>
       ${payment.txnId ? `<div class="row"><span>Txn Ref:</span><span>${escapeReceiptHtml(payment.txnId)}</span></div>` : ''}
+      <div class="row"><span>Base Fee:</span><span>${escapeReceiptHtml(formatAdminFinanceApiAmount(payment.amount, ccy, unit))}</span></div>
       ${payment.lateFee && payment.lateFee > 0 ? `<div class="row"><span>Late Fee:</span><span>${escapeReceiptHtml(formatAdminFinanceApiAmount(payment.lateFee, ccy, unit))}</span></div>` : ''}
       <div class="divider"></div>
-      <div class="row total-row"><span>TOTAL PAID:</span><span>${escapeReceiptHtml(formatAdminFinanceApiAmount(payment.amount, ccy, unit))}</span></div>
+      <div class="row total-row"><span>TOTAL PAID:</span><span>${escapeReceiptHtml(formatAdminFinanceApiAmount(payment.amount + (payment.lateFee ?? 0), ccy, unit))}</span></div>
       <div class="divider"></div>
       <div class="row"><span>Received By:</span><span>${escapeReceiptHtml(payment.receivedBy)}</span></div>
+      ${payment.remark ? `<div class="row"><span>Remark:</span><span>${escapeReceiptHtml(payment.remark)}</span></div>` : ''}
       <div class="row"><span>Status:</span><span class="bold">PAID & VERIFIED</span></div>
       <div class="footer"><p>*** Thank You for Choosing Smart Library ***<br/>Knowledge is the best investment.</p></div>
       <script>window.onload = function() { window.print(); };</script>

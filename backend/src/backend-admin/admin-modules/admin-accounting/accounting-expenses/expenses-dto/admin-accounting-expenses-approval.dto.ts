@@ -3,7 +3,8 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength, ValidateIf } from 'class-validator';
 
 export class AdminAccountingExpenseApprovalDto {
   @ApiProperty({ enum: ['APPROVED', 'REJECTED'] })
@@ -18,9 +19,12 @@ export class AdminAccountingExpenseApprovalDto {
   @MaxLength(120)
   declare approvedBy?: string;
 
-  @ApiPropertyOptional({ maxLength: 255 })
-  @IsOptional()
+  @ApiPropertyOptional({ maxLength: 255, description: 'Mandatory (5-255 chars) when status is REJECTED' })
+  @ValidateIf((o: AdminAccountingExpenseApprovalDto) => o.status === 'REJECTED')
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
+  @IsNotEmpty()
+  @MinLength(5)
   @MaxLength(255)
   declare rejectionReason?: string;
 }

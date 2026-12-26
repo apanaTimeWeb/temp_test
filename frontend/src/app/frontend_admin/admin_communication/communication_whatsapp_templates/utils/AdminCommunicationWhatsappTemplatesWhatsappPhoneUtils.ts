@@ -33,7 +33,7 @@ export function formatAdminWhatsappTemplatePreview(rawBody: string, libraryName:
     .replace(/{amount}/g, '1,000')
     .replace(/{duedate}/g, '25-Apr-2026')
     .replace(/{planname}/g, 'Full Day Dedicated')
-    .replace(/{libraryname}/g, libraryName)
+    .replace(/{libraryname}/g, () => libraryName)
     .replace(/{phone}/g, '+91 98765 43210')
     .replace(/{seat}/g, 'S-08');
 }

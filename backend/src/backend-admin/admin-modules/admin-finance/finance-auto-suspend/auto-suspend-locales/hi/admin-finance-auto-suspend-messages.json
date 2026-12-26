@@ -1,7 +1,7 @@
 {
-  "ADMIN.AUTO_SUSPEND_RULES_LISTED": "Auto-suspend rules safaltapoorvak aa gaye.",
-  "ADMIN.AUTO_SUSPEND_RULE_UPDATED": "Auto-suspend rule safaltapoorvak update ho gaya.",
-  "ADMIN.AUTO_SUSPEND_EXECUTED": "Auto-suspend run safaltapoorvak poora ho gaya.",
-  "ADMIN.AUTO_SUSPEND_MEMBERS_LISTED": "Suspended members safaltapoorvak aa gaye.",
-  "ADMIN.AUTO_SUSPEND_MEMBER_RESTORED": "Suspended member safaltapoorvak ACTIVE ho gaya."
+  "ADMIN.AUTO_SUSPEND_RULES_LISTED": "ऑटो-सस्पेंड नियम सफलतापूर्वक प्राप्त हुए।",
+  "ADMIN.AUTO_SUSPEND_RULE_UPDATED": "ऑटो-सस्पेंड नियम सफलतापूर्वक अपडेट हुआ।",
+  "ADMIN.AUTO_SUSPEND_EXECUTED": "ऑटो-सस्पेंड रन सफलतापूर्वक पूरा हुआ।",
+  "ADMIN.AUTO_SUSPEND_MEMBERS_LISTED": "निलंबित सदस्य सफलतापूर्वक प्राप्त हुए।",
+  "ADMIN.AUTO_SUSPEND_MEMBER_RESTORED": "निलंबित सदस्य सफलतापूर्वक सक्रिय किया गया।"
 }

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for CRM enquiry creation, status transitions, and follow-ups (Rule 48).
 // FLOW: HTTP request -> AdminMembersEnquiriesCommandController -> AdminMembersEnquiriesService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -17,6 +17,7 @@ import {
   AdminMembersEnquiryCreateDto,
   AdminMembersEnquiryFollowUpDto,
   AdminMembersEnquiryStatusUpdateDto,
+  AdminMembersEnquiryUpdateDto,
 } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-dto/admin-members-enquiries.dto.js';
 import { AdminMembersEnquiriesService } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-services/admin-members-enquiries.service.js';
 
@@ -36,7 +37,7 @@ export class AdminMembersEnquiriesCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Enquiry created' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid payload or date' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
@@ -57,7 +58,44 @@ export class AdminMembersEnquiriesCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Read-only tenant header; rejected with 403 unless matching verified JWT libraryId' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Enquiry updated' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Enquiry not found' })
+  @Patch(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_MEMBERS_ENQUIRIES_RATE_TIER)
+  @ApiOperation({ summary: 'Update enquiry lead profile fields' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  updateEnquiry(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: AdminMembersEnquiryUpdateDto,
+  ): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
+    return this.service.updateEnquiry(libraryId, id, body, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Read-only tenant header; rejected with 403 unless matching verified JWT libraryId' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Enquiry soft-deleted' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Enquiry not found' })
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_MEMBERS_ENQUIRIES_RATE_TIER)
+  @ApiOperation({ summary: 'Soft-delete an enquiry lead' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  deleteEnquiry(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ApiSuccess<{ deleted: boolean }>> {
+    return this.service.deleteEnquiry(libraryId, id, tenantContext?.branchId, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Read-only tenant header; rejected with 403 unless matching verified JWT libraryId' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Enquiry status updated' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid status payload' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
@@ -78,7 +116,7 @@ export class AdminMembersEnquiriesCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant override header' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Follow-up added' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid follow-up payload or date' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })

@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminStaffPayrollCreateButton } from '@/app/frontend_admin/admin_staff/staff_payroll/components/AdminStaffPayrollCreateButton';
 import { AdminStaffPayrollDisburseConfirmModal } from '@/app/frontend_admin/admin_staff/staff_payroll/components/AdminStaffPayrollDisburseConfirmModal';
 import { AdminStaffPayrollKpiOverview } from '@/app/frontend_admin/admin_staff/staff_payroll/components/AdminStaffPayrollKpiOverview';
 import { AdminStaffPayrollSalarySlipModal } from '@/app/frontend_admin/admin_staff/staff_payroll/components/AdminStaffPayrollSalarySlipModal';
@@ -10,13 +11,21 @@ import {
   exportStaffPayrollExcel,
 } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollExports';
 import { AlertCircle, CheckCheck, DollarSign, Download, FileSpreadsheet, RefreshCw } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { Toaster } from '@/lib/toast';
+import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
+import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
+import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
+import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
+import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 
 export function AdminStaffPayrollPage() {
   const t = useTranslations('ADMIN_STAFF_PAYROLL');
+  const locale = useLocale();
   const model = useAdminStaffPayroll();
-  const pendingCount = model.records.filter((r) => r.status === 'PENDING').length;
+  const [confirmBulkOpen, setConfirmBulkOpen] = useState(false);
+  const pendingCount = model.kpis.pendingStaffCount;
 
   return (
     <div className="space-y-6">
@@ -35,12 +44,13 @@ export function AdminStaffPayrollPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <AdminStaffPayrollCreateButton onSuccess={model.refetch} />
           <button
             type="button"
             data-testid="admin-staff-payroll-bulk-disburse-btn"
-            onClick={model.handleBulkDisburse}
+            onClick={() => setConfirmBulkOpen(true)}
             disabled={pendingCount === 0 || model.isDisbursing}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-primary shadow-md hover:opacity-90 motion-safe:transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-success shadow-md hover:opacity-90 motion-safe:transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={t('TITLE_BULK_DISBURSE')}
           >
             <CheckCheck size={14} />
@@ -48,8 +58,9 @@ export function AdminStaffPayrollPage() {
           </button>
           <button
             type="button"
+            data-testid="admin-staff-payroll-export-csv-btn"
             onClick={() => exportStaffPayrollCsv(model.records, model.filters.selectedMonth)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-xs"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
             title={t('TITLE_EXPORT_CSV')}
           >
             <Download size={13} className="text-text-secondary" />
@@ -57,9 +68,10 @@ export function AdminStaffPayrollPage() {
           </button>
           <button
             type="button"
-            onClick={() => exportStaffPayrollExcel(model.records, model.filters.selectedMonth)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-colors shadow-xs"
-            title={t('TITLE_EXPORT_EXCEL')}
+            data-testid="admin-staff-payroll-export-excel-btn"
+            onClick={() => exportStaffPayrollExcel(model.records, model.filters.selectedMonth, locale)}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
+            title={typeof t.has === 'function' && t.has('TITLE_EXPORT_EXCEL_CSV') ? t('TITLE_EXPORT_EXCEL_CSV') : 'Export Payroll Register as Excel-compatible CSV'}
           >
             <FileSpreadsheet size={13} />
             <span>{t('BTN_EXPORT_EXCEL')}</span>
@@ -78,8 +90,9 @@ export function AdminStaffPayrollPage() {
           </div>
           <button
             type="button"
+            data-testid="admin-staff-payroll-retry-btn"
             onClick={model.refetch}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <RefreshCw size={13} />
             <span>{t('ERR_RETRY')}</span>
@@ -102,14 +115,17 @@ export function AdminStaffPayrollPage() {
       ) : (
         <AdminStaffPayrollTable
           records={model.records}
+          isUpdatingStatus={model.isUpdatingStatus}
           onOpenSlip={model.setSelectedRecordForSlip}
           onOpenDisburse={model.setSelectedRecordForDisbursal}
+          onToggleHoldStatus={model.handleToggleHoldStatus}
         />
       )}
 
       <AdminStaffPayrollDisburseConfirmModal
         record={model.selectedRecordForDisbursal}
         isOpen={model.selectedRecordForDisbursal !== null}
+        isDisbursing={model.isDisbursing}
         onClose={() => model.setSelectedRecordForDisbursal(null)}
         onConfirm={model.handleDisburseConfirm}
       />
@@ -119,6 +135,31 @@ export function AdminStaffPayrollPage() {
         isOpen={model.selectedRecordForSlip !== null}
         onClose={() => model.setSelectedRecordForSlip(null)}
       />
+
+      <Dialog open={confirmBulkOpen} onOpenChange={(open) => { if (!open && !model.isDisbursing) setConfirmBulkOpen(false); }}>
+        <DialogContent className="space-y-4 max-w-md">
+          <DialogTitle>{t('TITLE_BULK_DISBURSE')}</DialogTitle>
+          <DialogDescription>
+            {typeof t.has === 'function' && t.has('BULK_DISBURSE_CONFIRM_DESC')
+              ? t('BULK_DISBURSE_CONFIRM_DESC', { count: pendingCount })
+              : `Confirm disbursing ${pendingCount} pending salary payout(s)? This posts immutable ledger entries.`}
+          </DialogDescription>
+          <DialogFooter>
+            <button type="button" disabled={model.isDisbursing} onClick={() => setConfirmBulkOpen(false)} className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+              {typeof t.has === 'function' && t.has('BTN_CANCEL') ? t('BTN_CANCEL') : 'Cancel'}
+            </button>
+            <button
+              type="button"
+              data-testid="admin-staff-payroll-bulk-disburse-confirm-btn"
+              disabled={model.isDisbursing || pendingCount === 0}
+              onClick={() => { setConfirmBulkOpen(false); model.handleBulkDisburse(); }}
+              className="min-h-11 rounded-md bg-success px-4 py-2 text-sm font-semibold text-on-success hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              {model.isDisbursing ? t('BTN_DISBURSING') : t('BTN_BULK_DISBURSE', { count: pendingCount })}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

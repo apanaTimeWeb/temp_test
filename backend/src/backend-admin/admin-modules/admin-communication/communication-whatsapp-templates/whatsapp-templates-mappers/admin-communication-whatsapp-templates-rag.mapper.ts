@@ -9,42 +9,44 @@ export interface AdminCommunicationWhatsappTemplatesRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email',
-  'phone',
-  'mobile',
-  'recipientPhone',
-  'contact',
-  'password',
-  'passwordHash',
-  'token',
-  'secret',
-  'apiKey',
-  'otp',
-  'aadhaar',
-  'pan',
-  'address',
-  'bankAccount',
-  'upiId',
-  'cardNumber',
+const PII_KEYS_LOWER = new Set([
+  'email', 'phone', 'mobile', 'recipientphone', 'recipient_phone', 'contact',
+  'password', 'passwordhash', 'token', 'secret', 'apikey', 'api_key', 'otp', 'aadhaar', 'pan',
+  'address', 'bankaccount', 'upiid', 'cardnumber',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
+  'createdby', 'created_by', 'updatedby', 'updated_by', 'userid', 'user_id',
+  'phone_number', 'mobile_number', 'password_hash', 'full_name', 'actor_name', 'actorid', 'actor_id', 'memberid', 'member_id',
 ]);
+
+const redactInlinePii = (text: string): string =>
+  text.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[REDACTED_EMAIL]').replace(/(?:\+?\d[\d\s\-()]{7,}\d)/g, '[REDACTED_PHONE]');
+
+function scrubRagValue(value: unknown, depth = 0): unknown {
+  if (depth > 4) return undefined;
+  if (typeof value === 'string') return redactInlinePii(value);
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v, depth + 1);
+  }
+  return out;
+}
 
 export function mapAdminCommunicationWhatsappTemplatesToRag(
   item: unknown,
   index = 0,
 ): AdminCommunicationWhatsappTemplatesRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
-  }
+  const metadata = scrubRagValue(rec) as Record<string, unknown>;
   const id = typeof rec.id === 'string' && rec.id ? rec.id : `admin-communication-whatsapp-templates-${String(index)}`;
-  const title =
+  const rawTitle =
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.templateKey === 'string' && rec.templateKey) ||
     (typeof rec.code === 'string' && rec.code) ||
     id;
+  const title = redactInlinePii(rawTitle);
   return {
     id,
     source: 'admin-communication-whatsapp-templates',

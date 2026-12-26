@@ -1,12 +1,12 @@
 {
   "errors": {
     "admin_seats_matrix": {
-      "validationFailed": "Seat matrix request data sahi nahi hai.",
-      "unauthorized": "Login actor ID zaroori hai.",
-      "notFound": "Seat, branch ya shift record nahi mila.",
-      "conflict": "Seat ya locker abhi available nahi hai ya code pehle se maujood hai.",
-      "databaseUnavailable": "Database abhi uplabdh nahi hai.",
-      "queryFailed": "Seat matrix operation poora nahi ho saka."
+      "validationFailed": "सीट मैट्रिक्स अनुरोध का डेटा अमान्य है।",
+      "unauthorized": "प्रमाणित उपयोगकर्ता पहचान आवश्यक है।",
+      "notFound": "सीट, शाखा या शिफ्ट रिकॉर्ड नहीं मिला।",
+      "conflict": "सीट या लॉकर अनुपलब्ध है, या सीट कोड पहले से मौजूद है।",
+      "databaseUnavailable": "डेटाबेस अस्थायी रूप से अनुपलब्ध है।",
+      "queryFailed": "सीट मैट्रिक्स कार्य पूरा नहीं हो सका।"
     }
   }
 }

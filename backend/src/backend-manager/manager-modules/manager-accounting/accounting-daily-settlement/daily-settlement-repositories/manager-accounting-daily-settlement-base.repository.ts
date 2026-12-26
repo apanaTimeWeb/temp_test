@@ -2,6 +2,7 @@
 // FLOW: ManagerAccountingDailySettlementRepository -> ManagerAccountingDailySettlementRepositoryBase -> PostgreSQL
 
 import {
+  MANAGER_DAILY_SETTLEMENT_DEFAULT_CURRENCY,
   MANAGER_DAILY_SETTLEMENT_DEFAULT_TIMEZONE,
   MANAGER_DAILY_SETTLEMENT_STATUS_ALIAS_MAP,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-constants/manager-accounting-daily-settlement.constants.js';
@@ -155,37 +156,25 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
     const params: unknown[] = [libraryId, targetDate];
     const branchFilter = query.branchId ? ` AND branch_id = $3::uuid` : '';
     if (query.branchId) params.push(query.branchId);
-
+    params.push(MANAGER_DAILY_SETTLEMENT_DEFAULT_CURRENCY);
+    const curIdx = `$${params.length}::text`;
     const rows = (await manager.query(
-      `SELECT
-        COALESCE((
-          SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint::text
-            FROM public.admin_payments
-           WHERE library_id = $1::uuid AND payment_date = $2::date AND mode = 'CASH'
-             AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL${branchFilter}
-        ), '0') AS "totalCashCollectedMinor",
-        COALESCE((
-          SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint::text
-            FROM public.admin_payments
-           WHERE library_id = $1::uuid AND payment_date = $2::date AND mode = 'UPI'
-             AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL${branchFilter}
-        ), '0') AS "totalUpiCollectedMinor",
-        COALESCE((
-          SELECT SUM(amount_minor)::bigint::text
-            FROM public.admin_expenses
-           WHERE library_id = $1::uuid AND expense_date = $2::date AND mode = 'CASH'
-             AND status::text = 'APPROVED' AND deleted_at IS NULL${branchFilter}
-        ), '0') AS "totalExpensesMinor",
-        COALESCE((
-          SELECT COUNT(*) FILTER (WHERE status::text IN ('PENDING_APPROVAL', 'DISCREPANCY_FLAGGED'))::int
-            FROM public.admin_daily_settlements
-           WHERE library_id = $1::uuid AND settlement_date = $2::date AND deleted_at IS NULL${branchFilter}
-        ), 0) AS "pendingCount",
-        COALESCE((
-          SELECT COUNT(*) FILTER (WHERE status::text = 'APPROVED')::int
-            FROM public.admin_daily_settlements
-           WHERE library_id = $1::uuid AND settlement_date = $2::date AND deleted_at IS NULL${branchFilter}
-        ), 0) AS "settledCount"`,
+      `WITH currency_ref AS (
+        SELECT COALESCE(
+          (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PAID', 'COMPLETED')${branchFilter} ORDER BY payment_date DESC, created_at DESC, id DESC LIMIT 1),
+          (SELECT currency FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'APPROVED'${branchFilter} ORDER BY expense_date DESC, created_at DESC, id DESC LIMIT 1),
+          ${curIdx}
+        ) AS code
+      )
+      SELECT
+        (COALESCE((SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint FROM public.admin_payments WHERE library_id = $1::uuid AND payment_date = $2::date AND mode = 'CASH' AND currency = currency_ref.code AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL${branchFilter}), 0)
+         + COALESCE((SELECT SUM(deposit_amount_minor)::bigint FROM public.admin_security_deposits WHERE library_id = $1::uuid AND collected_date = $2::date AND currency = currency_ref.code AND deleted_at IS NULL${branchFilter}), 0))::text AS "totalCashCollectedMinor",
+        COALESCE((SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint::text FROM public.admin_payments WHERE library_id = $1::uuid AND payment_date = $2::date AND mode = 'UPI' AND currency = currency_ref.code AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL${branchFilter}), '0') AS "totalUpiCollectedMinor",
+        (COALESCE((SELECT SUM(amount_minor)::bigint FROM public.admin_expenses WHERE library_id = $1::uuid AND expense_date = $2::date AND mode = 'CASH' AND currency = currency_ref.code AND status::text = 'APPROVED' AND deleted_at IS NULL${branchFilter}), 0)
+         + COALESCE((SELECT SUM(refund_amount_minor)::bigint FROM public.admin_refunds WHERE library_id = $1::uuid AND processed_date = $2::date AND UPPER(COALESCE(payment_method, 'CASH')) = 'CASH' AND currency = currency_ref.code AND status::text IN ('PROCESSED', 'DISBURSED') AND deleted_at IS NULL${branchFilter}), 0))::text AS "totalExpensesMinor",
+        COALESCE((SELECT COUNT(*) FILTER (WHERE status::text IN ('PENDING_APPROVAL', 'DISCREPANCY_FLAGGED'))::int FROM public.admin_daily_settlements WHERE library_id = $1::uuid AND settlement_date = $2::date AND deleted_at IS NULL${branchFilter}), 0) AS "pendingCount",
+        COALESCE((SELECT COUNT(*) FILTER (WHERE status::text = 'APPROVED')::int FROM public.admin_daily_settlements WHERE library_id = $1::uuid AND settlement_date = $2::date AND deleted_at IS NULL${branchFilter}), 0) AS "settledCount"
+      FROM currency_ref`,
       params,
     )) as ManagerDailySettlementKpiRow[];
 

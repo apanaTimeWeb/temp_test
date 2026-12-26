@@ -108,7 +108,7 @@ export function DialogContent({ className = '', children, ...surfaceProps }: Dia
   }
 
   return (
-    <div className="fixed inset-0 z-40 grid place-items-center p-4" onMouseDown={handleBackdropClick}>
+    <div className="fixed inset-0 z-30 grid place-items-center p-4" onMouseDown={handleBackdropClick}>
       <div aria-hidden="true" data-dialog-backdrop="true" className="absolute inset-0 cursor-default bg-overlay-backdrop" />
       <div
         ref={contentRef}

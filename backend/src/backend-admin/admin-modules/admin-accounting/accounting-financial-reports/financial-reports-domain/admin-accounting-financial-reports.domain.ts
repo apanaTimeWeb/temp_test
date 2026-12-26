@@ -5,6 +5,7 @@ export interface AdminFinancialReportMonthlyPoint {
   readonly month: string;
   readonly incomeMinor: string;
   readonly expenseMinor: string;
+  readonly refundMinor?: string;
   readonly netMinor: string;
 }
 

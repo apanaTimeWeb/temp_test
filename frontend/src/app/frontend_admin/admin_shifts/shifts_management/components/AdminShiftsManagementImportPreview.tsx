@@ -11,6 +11,7 @@ export interface ParsedImportShift {
   monthlyPrice: number;
   capacity: number;
   branchName: string;
+  currency?: string;
   isValid: boolean;
   validationError?: string;
 }
@@ -30,6 +31,8 @@ export function AdminShiftsManagementImportPreview({
 }: AdminShiftsManagementImportPreviewProps) {
   const t = useTranslations('ADMIN_SHIFTS');
   const locale = useLocale();
+  const getLabel = (key: string, fallback: string) =>
+    typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0]) ? t(key as Parameters<typeof t>[0]) : fallback;
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between rounded-xl border border-border bg-surface-highlight p-3">
@@ -40,33 +43,33 @@ export function AdminShiftsManagementImportPreview({
         </div>
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text">
-            <CheckCircle2 size={13} aria-hidden="true" /> {validCount} Valid
+            <CheckCircle2 size={13} aria-hidden="true" /> {validCount} {getLabel('importValidLabel', 'Valid')}
           </span>
           <button
             type="button"
             onClick={onReset}
-            className="text-xs text-text-secondary hover:text-text-primary underline ml-2"
+            className="text-xs text-text-secondary hover:text-text-primary underline ms-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
           >
-            Change File
+            {getLabel('importChangeFile', 'Change File')}
           </button>
         </div>
       </div>
 
       <div className="w-full rounded-xl border border-border bg-surface-highlight max-h-64 overflow-auto">
-        <table className="w-full text-left text-xs text-text-primary">
+        <table className="w-full text-start text-xs text-text-primary">
           <thead className="sticky top-0 bg-card border-b border-border font-semibold text-text-secondary whitespace-nowrap">
             <tr>
-              <th className="px-3.5 py-2">Status</th>
-              <th className="px-3.5 py-2">Shift Name</th>
-              <th className="px-3.5 py-2">Timing</th>
-              <th className="px-3.5 py-2">Price</th>
-              <th className="px-3.5 py-2">Capacity</th>
-              <th className="px-3.5 py-2">Branch</th>
+              <th className="px-3.5 py-2">{getLabel('importColStatus', 'Status')}</th>
+              <th className="px-3.5 py-2">{getLabel('importColName', 'Shift Name')}</th>
+              <th className="px-3.5 py-2">{getLabel('importColTiming', 'Timing')}</th>
+              <th className="px-3.5 py-2">{getLabel('importColPrice', 'Price')}</th>
+              <th className="px-3.5 py-2">{getLabel('importColCapacity', 'Capacity')}</th>
+              <th className="px-3.5 py-2">{getLabel('importColBranch', 'Branch')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {parsedRows.map((r) => (
-              <tr key={`${r.name}-${r.startTime}-${r.branchName}`} className={r.isValid ? '' : 'bg-danger-bg'}>
+            {parsedRows.map((r, idx) => (
+              <tr key={`${r.name}-${r.startTime}-${r.branchName}-${idx}`} className={r.isValid ? '' : 'bg-danger-bg'}>
                 <td className="px-3.5 py-2">
                   {r.isValid ? (
                     <span className="text-success-text font-semibold flex items-center gap-1">
@@ -80,7 +83,7 @@ export function AdminShiftsManagementImportPreview({
                 </td>
                 <td className="px-3.5 py-2 font-medium text-text-primary">{r.name}</td>
                 <td className="px-3.5 py-2 font-mono text-text-secondary">{r.startTime} → {r.endTime}</td>
-                <td className="px-3.5 py-2 text-success-text">{t('monthlyRatePerMo', { amount: formatAdminShiftsManagementCurrency(r.monthlyPrice, locale) })}</td>
+                <td className="px-3.5 py-2 text-success-text">{t('monthlyRatePerMo', { amount: formatAdminShiftsManagementCurrency(r.monthlyPrice, locale, r.currency ?? 'INR') })}</td>
                 <td className="px-3.5 py-2 text-text-secondary">{r.capacity} seats</td>
                 <td className="px-3.5 py-2 text-primary-text">{r.branchName}</td>
               </tr>

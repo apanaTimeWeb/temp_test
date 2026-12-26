@@ -190,7 +190,7 @@ export function AdminNavigationSidebar({
           <button
             data-testid="admin_sidebar-AdminNavigationSidebar-control-001"
             type="button"
-            className="admin-sidebar-toggle min-h-11 min-w-11 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2"
+            className="admin-sidebar-toggle min-h-11 min-w-11 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
             onClick={mobileOpen ? closeMobile : toggle}
             aria-expanded={mobileOpen ? true : !collapsed}
             aria-label={mobileOpen ? t('CLOSE_SIDEBAR') : t('TOGGLE_SIDEBAR')}
@@ -208,8 +208,8 @@ export function AdminNavigationSidebar({
               </span>
               <div className="flex flex-col min-w-0 justify-center">
                 <span className="admin-sidebar-brand-name flex items-center leading-none">
-                  <span className="text-text-primary font-extrabold tracking-tight">Library</span>
-                  <span className="text-primary-text font-black ml-0.5">OS</span>
+                  <span className="text-text-primary font-extrabold tracking-tight">{t('BRAND_PREFIX')}</span>
+                  <span className="text-primary-text font-black ms-0.5">{t('BRAND_SUFFIX')}</span>
                 </span>
                 <span className="text-xs font-bold uppercase tracking-normal text-primary-text leading-none mt-1 truncate">
                   {t('ADMINISTRATOR') ?? 'Admin'}
@@ -255,7 +255,7 @@ export function AdminNavigationSidebar({
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="admin-sidebar-search-empty-btn min-h-11 cursor-pointer"
+                className="admin-sidebar-search-empty-btn min-h-11 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 data-testid="admin-sidebar-search-empty-clear"
               >
                 {t('CLEAR_SEARCH') ?? 'Clear search'}

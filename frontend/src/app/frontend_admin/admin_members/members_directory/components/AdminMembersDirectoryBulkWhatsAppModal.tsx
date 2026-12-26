@@ -82,7 +82,7 @@ export default function AdminMembersDirectoryBulkWhatsAppModal({
               <p className="text-xs text-text-secondary">Semi-automated click-to-chat queue compliant with browser popup limits</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close dialog" className="rounded-lg p-1.5 text-text-secondary hover:bg-surface-hover hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+          <button type="button" onClick={onClose} aria-label="Close dialog" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
             <X size={18} aria-hidden="true" />
           </button>
         </div>
@@ -93,7 +93,7 @@ export default function AdminMembersDirectoryBulkWhatsAppModal({
             <div className="flex flex-wrap gap-2 mt-1.5">
               {PRESET_TEMPLATES.map((preset) => (
                 <button key={preset.id} type="button" onClick={() => setTemplate(preset.text)}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium motion-safe:transition-colors ${template === preset.text ? 'border-primary bg-primary text-on-primary shadow-card' : 'border-border bg-surface-highlight hover:bg-surface-hover text-text-secondary hover:text-text-primary'}`}>
+                  className={`min-h-11 rounded-lg border px-3 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${template === preset.text ? 'border-primary bg-primary text-on-primary shadow-card' : 'border-border bg-surface-highlight hover:bg-surface-hover text-text-secondary hover:text-text-primary'}`}>
                   {preset.title}
                 </button>
               ))}
@@ -125,7 +125,7 @@ export default function AdminMembersDirectoryBulkWhatsAppModal({
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Member Queue</span>
               {openedIds.size < members.length && (
-                <button type="button" onClick={handleOpenNextPending} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1 text-xs font-semibold text-on-primary hover:bg-primary-hover shadow-card">
+                <button type="button" onClick={handleOpenNextPending} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card">
                   <Send size={12} aria-hidden="true" /> Open Next Pending
                 </button>
               )}
@@ -148,7 +148,7 @@ export default function AdminMembersDirectoryBulkWhatsAppModal({
                           <CheckCircle2 size={13} aria-hidden="true" /> Opened
                         </span>
                       ) : (
-                        <button type="button" onClick={() => handleOpenChat(member)} className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:bg-success hover:text-on-success motion-safe:transition-colors">
+                        <button type="button" onClick={() => handleOpenChat(member)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:bg-success hover:text-on-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
                           <Send size={12} aria-hidden="true" /> Send <ExternalLink size={10} aria-hidden="true" />
                         </button>
                       )}
@@ -162,7 +162,7 @@ export default function AdminMembersDirectoryBulkWhatsAppModal({
 
         <div className="flex items-center justify-between border-t border-border px-6 py-3.5 bg-surface-highlight">
           <span className="text-xs text-text-secondary">{openedIds.size === members.length ? 'All member chats opened!' : `${members.length - openedIds.size} pending`}</span>
-          <button type="button" onClick={onClose} className="rounded-lg bg-card hover:bg-surface-hover px-4 py-2 text-xs font-semibold text-text-primary border border-border">
+          <button type="button" onClick={onClose} className="min-h-11 rounded-lg bg-card hover:bg-surface-hover px-4 py-2 text-xs font-semibold text-text-primary border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
             {openedIds.size === members.length ? 'All Done' : 'Close Queue'}
           </button>
         </div>

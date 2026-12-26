@@ -2,7 +2,7 @@
 
 import React, { type ButtonHTMLAttributes, type MouseEvent, type MouseEventHandler, type ReactElement, type ReactNode } from 'react';
 import { LoaderCircle } from 'lucide-react';
-import type { ButtonProps, ButtonAsChildElementProps } from '@/app/frontend_admin/components/ui/button/types/AdminUiButtonComponentTypes';
+import type { ButtonProps, ButtonAsChildElementProps } from '@/components/ui/button/Button.types';
 
 
 export function Button({

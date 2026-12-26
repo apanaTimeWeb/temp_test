@@ -1,8 +1,8 @@
 {
   "ADMIN": {
-    "SEATS_LISTED": "Seats list successfully mil gayi.",
-    "SEAT_CREATED": "Seat successfully ban gayi.",
-    "SEAT_UPDATED": "Seat successfully update ho gayi.",
-    "SEAT_DELETED": "Seat successfully delete ho gayi."
+    "SEATS_LISTED": "सीट सूची सफलतापूर्वक प्राप्त हुई।",
+    "SEAT_CREATED": "सीट सफलतापूर्वक बनाई गई।",
+    "SEAT_UPDATED": "सीट सफलतापूर्वक अपडेट की गई।",
+    "SEAT_DELETED": "सीट सफलतापूर्वक हटाई गई।"
   }
 }

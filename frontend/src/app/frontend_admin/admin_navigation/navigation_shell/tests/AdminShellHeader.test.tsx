@@ -201,9 +201,37 @@ describe('AdminShellHeader logout modal viewport centering contract', () => {
     fireEvent.click(markAllBtn);
     expect(screen.getByText('All caught up')).toBeTruthy();
 
-    // Press Escape closes dropdown
+    // Press Escape closes dropdown and restores focus to bell trigger
+    expect(bellBtn.className).toContain('min-h-11');
+    expect(bellBtn.className).toContain('min-w-11');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByTestId('admin-notifications-dropdown')).toBeNull();
+    expect(document.activeElement).toBe(bellBtn);
+  });
+
+  it('does not invoke mark-read API when clicking an already-read notification', () => {
+    render(
+      <AdminBranchProvider initialBranches={TEST_BRANCHES}>
+        <AdminShellHeader
+          initialNotifications={[
+            {
+              id: 'notif-already-read',
+              title: 'Read Alert',
+              description: 'Already read notification',
+              time: '10m ago',
+              category: 'System',
+              priority: 'info',
+              read: true,
+              branch: 'Downtown Central',
+            },
+          ]}
+        />
+      </AdminBranchProvider>,
+    );
+
+    fireEvent.click(screen.getByTestId('admin_header-AdminShellHeader-control-002'));
+    fireEvent.click(screen.getByRole('button', { name: /Read Alert/i }));
+    expect(shellApi.markAdminNavigationNotificationRead).not.toHaveBeenCalled();
   });
 
   it('shows empty notifications message when live notifications are empty and reverts mark-all-read on failure', async () => {
@@ -324,10 +352,12 @@ describe('AdminShellHeader logout modal viewport centering contract', () => {
       </QueryClientProvider>,
     );
 
-    // 1. Branch switch clears QueryClient cache
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
+    // 1. Branch switch invalidates branch-scoped caches without wiping entire QueryClient
     const selector = screen.getByRole('combobox');
     fireEvent.change(selector, { target: { value: 'BR-001' } });
-    expect(clearSpy).toHaveBeenCalledTimes(1);
+    expect(invalidateSpy).toHaveBeenCalledTimes(1);
+    expect(clearSpy).not.toHaveBeenCalled();
 
     // 2. Retry reuses the same UUIDv4 idempotencyKey
     const bellBtn = screen.getByTestId('admin_header-AdminShellHeader-control-002');
@@ -349,10 +379,71 @@ describe('AdminShellHeader logout modal viewport centering contract', () => {
     const secondKey = vi.mocked(shellApi.markAllAdminNavigationNotificationsRead).mock.calls[1]?.[1];
     expect(secondKey).toBe(firstKey);
 
-    // 3. Logout clears QueryClient cache
+    // 3. Logout clears QueryClient cache and removes persisted branch selection
     fireEvent.click(screen.getByTestId('admin_header-AdminShellHeader-control-003'));
     fireEvent.click(screen.getByTestId('admin_header-AdminShellHeader-control-logout'));
     fireEvent.click(screen.getByTestId('admin-logout-confirm'));
-    expect(clearSpy).toHaveBeenCalledTimes(2);
+    expect(clearSpy).toHaveBeenCalledTimes(1);
+    expect(window.localStorage.getItem('admin_selected_branch')).toBeNull();
+  });
+
+  it('AD-U33-B05: syncs Header Bell unreadCount whenever admin:notifications-updated fires (mark-read / mark-all-read / dismiss)', async () => {
+    vi.mocked(shellApi.fetchAdminNavigationNotifications)
+      .mockResolvedValueOnce({
+        success: true,
+        message: 'OK',
+        requestId: 'req-sync-1',
+        meta: { total: 3 },
+        data: [
+          {
+            id: '33333333-3333-4333-8333-333333333331',
+            title: 'Unread A',
+            description: 'Initial unread count 3',
+            time: '2026-12-25T10:00:00Z',
+            category: 'SYSTEM',
+            priority: 'high',
+            read: false,
+            branch: 'Main Branch',
+          },
+        ],
+      } as never)
+      .mockResolvedValueOnce({
+        success: true,
+        message: 'OK',
+        requestId: 'req-sync-2',
+        meta: { total: 2 },
+        data: [],
+      } as never)
+      .mockResolvedValueOnce({
+        success: true,
+        message: 'OK',
+        requestId: 'req-sync-3',
+        meta: { total: 0 },
+        data: [],
+      } as never);
+
+    render(
+      <AdminBranchProvider initialBranches={TEST_BRANCHES}>
+        <AdminShellHeader />
+      </AdminBranchProvider>,
+    );
+
+    const bellBtn = screen.getByTestId('admin_header-AdminShellHeader-control-002');
+    await waitFor(() => {
+      expect(bellBtn.getAttribute('aria-label')).toBe('3 unread notifications');
+    });
+
+    // Simulate mark-read or dismiss from Notification Center
+    window.dispatchEvent(new Event('admin:notifications-updated'));
+    await waitFor(() => {
+      expect(bellBtn.getAttribute('aria-label')).toBe('2 unread notifications');
+    });
+
+    // Simulate mark-all-read from Notification Center
+    window.dispatchEvent(new Event('admin:notifications-updated'));
+    await waitFor(() => {
+      expect(bellBtn.getAttribute('aria-label')).toBe('Notifications');
+    });
+    expect(shellApi.fetchAdminNavigationNotifications).toHaveBeenCalledTimes(3);
   });
 });

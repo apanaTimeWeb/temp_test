@@ -1,12 +1,12 @@
 {
   "errors": {
     "admin_lockers_matrix": {
-      "validationFailed": "Locker request ka data sahi nahi hai.",
-      "unauthorized": "Locker manage karne ke liye login zaroori hai.",
-      "notFound": "Locker, branch ya member record nahi mila.",
-      "conflict": "Locker code pehle se maujood hai ya member ke paas pehle se active locker hai.",
-      "databaseUnavailable": "Database service abhi uplabdh nahi hai.",
-      "transactionFailed": "Locker operation poora nahi ho saka."
+      "validationFailed": "अमान्य लॉकर अनुरोध डेटा प्रदान किया गया है।",
+      "unauthorized": "लॉकर प्रबंधित करने के लिए प्रमाणीकरण आवश्यक है।",
+      "notFound": "लॉकर, शाखा या सदस्य रिकॉर्ड नहीं मिला।",
+      "conflict": "लॉकर कोड पहले से मौजूद है या सदस्य के पास पहले से सक्रिय लॉकर है।",
+      "databaseUnavailable": "डेटाबेस सेवा अभी उपलब्ध नहीं है।",
+      "transactionFailed": "लॉकर कार्य पूरा नहीं हो सका।"
     }
   }
 }

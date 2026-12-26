@@ -31,7 +31,7 @@ const RETURNING_REFUND_COLS = `
   payment_id::text AS payment_id, security_deposit_id::text AS security_deposit_id,
   exit_date, deposit_held_minor::text AS deposit_held_minor,
   deduction_amount_minor::text AS deduction_amount_minor, refund_amount_minor::text AS refund_amount_minor,
-  currency, reason, payment_method, rejection_reason, processed_date,
+  currency, reason, payment_method, rejection_reason, transaction_utr, beneficiary_account, receipt_number, notes, processed_date,
   status::text AS status, processed_by, created_at`;
 
 export async function insertRefundRecord(
@@ -84,6 +84,10 @@ export async function updateRefundRecordAndLedger(
               processed_by = $4,
               rejection_reason = COALESCE($5, rejection_reason),
               payment_method = COALESCE($7, payment_method),
+              transaction_utr = COALESCE($8, transaction_utr),
+              beneficiary_account = COALESCE($9, beneficiary_account),
+              receipt_number = COALESCE($10, receipt_number),
+              notes = COALESCE($11, notes),
               processed_date = CASE
                 WHEN $3::text IN ('PROCESSED', 'DISBURSED') THEN COALESCE(
                   (SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date
@@ -102,29 +106,51 @@ export async function updateRefundRecordAndLedger(
           AND status::text NOT IN ('PROCESSED', 'DISBURSED', 'REJECTED')
           AND deleted_at IS NULL
         RETURNING ${RETURNING_REFUND_COLS}`,
-      [
-        libraryId,
-        refundId,
-        input.status,
-        input.processedBy,
-        input.rejectionReason,
-        branchId ?? null,
-        input.paymentMethod,
-      ],
+      [libraryId, refundId, input.status, input.processedBy, input.rejectionReason, branchId ?? null, input.paymentMethod, input.transactionUtr ?? null, input.beneficiaryAccount ?? null, input.receiptNumber ?? null, input.notes ?? null],
     ),
   ) as RefundSqlRow[];
   if (!rows[0]) return null;
   const settled = rows[0];
   if ((input.status === 'PROCESSED' || input.status === 'DISBURSED') && BigInt(settled.refund_amount_minor) > 0n) {
     const journalId = randomUUID();
+    const debitAccount = settled.security_deposit_id ? 'SECURITY_DEPOSIT_LIABILITY' : 'MEMBER_REFUND_EXPENSE';
+    const pmUpper = (input.paymentMethod ?? settled.payment_method ?? '').toUpperCase();
+    const creditAccount = pmUpper.includes('UPI')
+      ? 'UPI_CLEARING'
+      : (pmUpper.includes('BANK') || pmUpper.includes('IMPS') || pmUpper.includes('NEFT') || pmUpper.includes('RTGS'))
+        ? 'BANK_SETTLEMENT'
+        : 'CASH_RECEIPTS';
     await manager.query(
       `INSERT INTO public.ledger_entries
          (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
        VALUES
-         ($1::uuid, $2::uuid, $3::uuid, 'MEMBER_REFUND_EXPENSE', 'DEBIT', $4::bigint, $5),
-         ($6::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'CREDIT', $4::bigint, $5)`,
-      [randomUUID(), libraryId, journalId, String(settled.refund_amount_minor), settled.currency, randomUUID()],
+         ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+         ($7::uuid, $2::uuid, $3::uuid, $8, 'CREDIT', $5::bigint, $6)`,
+      [randomUUID(), libraryId, journalId, debitAccount, String(settled.refund_amount_minor), settled.currency, randomUUID(), creditAccount],
     );
+    if (settled.security_deposit_id) {
+      await manager.query(
+        `UPDATE public.admin_security_deposits
+            SET status = 'REFUNDED'::public.admin_security_deposits_status_enum,
+                refunded_date = COALESCE(refunded_date, CURRENT_DATE),
+                revision = revision + 1,
+                updated_at = CURRENT_TIMESTAMP
+          WHERE library_id = $1::uuid AND id = $2::uuid AND status::text = 'HELD' AND deleted_at IS NULL`,
+        [libraryId, settled.security_deposit_id],
+      );
+    }
+    if (settled.payment_id) {
+      await manager.query(
+        `UPDATE public.admin_payments
+            SET status = 'REFUNDED'::public.admin_payments_status_enum,
+                revision = revision + 1,
+                updated_at = CURRENT_TIMESTAMP
+          WHERE library_id = $1::uuid AND id = $2::uuid
+            AND status::text IN ('PAID', 'COMPLETED')
+            AND amount_minor <= $3::bigint AND deleted_at IS NULL`,
+        [libraryId, settled.payment_id, String(settled.refund_amount_minor)],
+      );
+    }
   }
   return mapRefundRow(settled);
 }

@@ -36,7 +36,7 @@ export function AdminFinanceReferralsTimeHorizonBar({
           <Calendar size={14} className="text-primary-text shrink-0" aria-hidden="true" />
           {t('PERIOD_LABEL')}
         </span>
-        <div className="flex items-center rounded-lg bg-surface-highlight p-1 border border-border">
+        <div className="flex flex-wrap items-center rounded-lg bg-surface-highlight p-1 border border-border gap-1">
           {(
             [
               { id: 'all', label: t('RANGE_ALL_TIME') },
@@ -49,8 +49,9 @@ export function AdminFinanceReferralsTimeHorizonBar({
             <button
               key={item.id}
               type="button"
+              aria-pressed={timeRange === item.id}
               onClick={() => setTimeRange(item.id)}
-              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors ${
+              className={`inline-flex min-h-11 items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer ${
                 timeRange === item.id
                   ? 'bg-primary text-on-primary shadow-card'
                   : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -61,13 +62,13 @@ export function AdminFinanceReferralsTimeHorizonBar({
           ))}
         </div>
         {timeRange === 'custom' && (
-          <div className="flex items-center gap-1.5 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <input
               type="date"
               value={customStartDate}
               onChange={(e) => setCustomStartDate(e.target.value)}
               aria-label="Start date"
-              className="rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
+              className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             <span className="text-text-secondary">{t('RANGE_TO')}</span>
             <input
@@ -75,7 +76,7 @@ export function AdminFinanceReferralsTimeHorizonBar({
               value={customEndDate}
               onChange={(e) => setCustomEndDate(e.target.value)}
               aria-label="End date"
-              className="rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-border-focus"
+              className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
         )}

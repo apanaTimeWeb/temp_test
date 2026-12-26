@@ -13,24 +13,46 @@ export interface AdminMemberWaiverResponse {
   status: string;
 }
 
+export interface AdminMemberLedgerPayment {
+  id: string;
+  receiptNumber: string;
+  date: string;
+  amountMinor: string;
+  lateFeeMinor: string;
+  currency: string;
+  mode: string;
+  ref: string | null;
+  status: string;
+  remark: string | null;
+  planName?: string | null;
+  shiftName?: string | null;
+  periodStart?: string | null;
+  periodEnd?: string | null;
+}
+
+export interface AdminMemberAttendanceLog {
+  id: string;
+  attendanceDate: string;
+  status: string;
+  inTime: string | null;
+  outTime: string | null;
+  checkInMethod: string;
+  isOverstay: boolean;
+  overstayMinutes: number;
+  excused: boolean;
+  leaveReason: string | null;
+  shiftName: string | null;
+  seatNumber: string | null;
+}
+
 export interface AdminMemberLedgerResponse {
   memberId: string;
   totalPaidMinor: string;
   dueFeeMinor: string;
   currency: string;
-  payments: Array<{
-    id: string;
-    receiptNumber: string;
-    date: string;
-    amountMinor: string;
-    lateFeeMinor: string;
-    currency: string;
-    mode: string;
-    ref: string | null;
-    status: string;
-    remark: string | null;
-  }>;
+  payments: AdminMemberLedgerPayment[];
   waivers?: AdminMemberWaiverResponse[];
+  attendances?: AdminMemberAttendanceLog[];
   incidents: Array<{
     id: string;
     occurredAt: string;

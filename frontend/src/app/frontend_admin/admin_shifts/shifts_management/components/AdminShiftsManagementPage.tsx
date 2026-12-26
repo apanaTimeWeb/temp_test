@@ -1,7 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminShiftsManagementPage view owned by admin_shifts_management.
 
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { AdminShiftsManagementAddModal } from '@/app/frontend_admin/admin_shifts/shifts_management/components/AdminShiftsManagementAddModal';
 import { AdminShiftsManagementCard } from '@/app/frontend_admin/admin_shifts/shifts_management/components/AdminShiftsManagementCard';
 import { AdminShiftsManagementDeleteDialog } from '@/app/frontend_admin/admin_shifts/shifts_management/components/AdminShiftsManagementDeleteDialog';
@@ -16,9 +16,9 @@ import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/A
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { Clock, Download, Plus, Printer, Search, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-const SECONDARY_BTN_CLS = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-3 py-2 font-medium text-primary-text motion-safe:transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 justify-start cursor-pointer';
+const SECONDARY_BTN_CLS = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-3 py-2 font-medium text-primary-text motion-safe:transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 justify-start cursor-pointer';
 
 function toLocalCalendarIsoDate(date: Date = new Date()): string {
   const year = date.getFullYear();
@@ -40,7 +40,25 @@ export function AdminShiftsManagementPage() {
   const handleAddShift = (newShift: AdminShiftsShift) => submitAddShift(newShift, fallbackBranchId);
 
   const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
+  const [searchInput, setSearchInput] = useState(searchQuery);
+  const prevSearchQueryRef = useRef(searchQuery);
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'active' | 'inactive'>('status', 'all', { validValues: ['all', 'active', 'inactive'] });
+
+  useEffect(() => {
+    if (prevSearchQueryRef.current !== searchQuery) {
+      prevSearchQueryRef.current = searchQuery;
+      setSearchInput(searchQuery);
+    }
+  }, [searchQuery]);
+
+  useEffect(() => {
+    if (searchInput === searchQuery) return;
+    const timer = setTimeout(() => {
+      prevSearchQueryRef.current = searchInput;
+      setSearchQuery(searchInput);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput, searchQuery, setSearchQuery]);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(9);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -48,10 +66,14 @@ export function AdminShiftsManagementPage() {
   const [editingShift, setEditingShift] = useState<AdminShiftsShift | null>(null);
   const [deletingShift, setDeletingShift] = useState<AdminShiftsShift | null>(null);
 
-  const visibleShifts = useMemo(() => shifts.filter((shift) => {
+  const branchScopedShifts = useMemo(() => shifts.filter((shift) => {
     if (!isAllBranches && selectedBranch) {
-      if (shift.branchId !== selectedBranch.id) return false;
+      return shift.branchId === selectedBranch.id;
     }
+    return true;
+  }), [shifts, isAllBranches, selectedBranch]);
+
+  const visibleShifts = useMemo(() => branchScopedShifts.filter((shift) => {
     if (statusFilter === 'active' && !shift.active) return false;
     if (statusFilter === 'inactive' && shift.active) return false;
     if (searchQuery.trim()) {
@@ -62,7 +84,7 @@ export function AdminShiftsManagementPage() {
       if (!matchesName && !matchesTimes && !matchesBranch) return false;
     }
     return true;
-  }), [shifts, isAllBranches, selectedBranch, statusFilter, searchQuery]);
+  }), [branchScopedShifts, statusFilter, searchQuery]);
 
   useEffect(() => {
     setPage(0);
@@ -74,13 +96,13 @@ export function AdminShiftsManagementPage() {
   );
 
   const shiftStats = useMemo(() => {
-    const total = visibleShifts.length;
-    const active = visibleShifts.filter((s) => s.active).length;
-    const totalCapacity = visibleShifts.reduce((acc, s) => acc + (s.capacity || 0), 0);
-    const totalOccupancy = visibleShifts.reduce((acc, s) => acc + (s.occupancy || 0), 0);
+    const total = branchScopedShifts.length;
+    const active = branchScopedShifts.filter((s) => s.active).length;
+    const totalCapacity = branchScopedShifts.reduce((acc, s) => acc + (s.capacity || 0), 0);
+    const totalOccupancy = branchScopedShifts.reduce((acc, s) => acc + (s.occupancy || 0), 0);
     const avgOccupancy = totalCapacity > 0 ? Math.round((totalOccupancy / totalCapacity) * 100) : 0;
     return { total, active, totalCapacity, totalOccupancy, avgOccupancy };
-  }, [visibleShifts]);
+  }, [branchScopedShifts]);
 
   const exportCsv = () => {
     const blob = new Blob([serializeAdminShiftsCsv(visibleShifts)], { type: 'text/csv;charset=utf-8;' });
@@ -110,7 +132,7 @@ export function AdminShiftsManagementPage() {
         <div className="flex flex-wrap items-center gap-2 admin-shared-action-row">
           <button
             type="button" data-testid="admin_shifts-page-control-add-shift"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 font-medium text-on-primary motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus shadow-card cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 font-medium text-on-primary motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card cursor-pointer"
             onClick={() => setIsAddModalOpen(true)}
           >
             <Plus size={18} strokeWidth={2} aria-hidden="true" /> {t('addShiftBtn')}
@@ -135,12 +157,12 @@ export function AdminShiftsManagementPage() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="relative flex-1 min-w-0 max-w-md">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+          <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
-            maxLength={100} type="text" value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            maxLength={100} type="text" value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             placeholder={t('searchShiftsPlaceholder')}
-            className="min-h-11 w-full rounded-md border border-border bg-input pl-9 pr-3 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-md border border-border bg-input ps-9 pe-3 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
         <div className="flex flex-wrap items-center gap-1">
@@ -206,7 +228,7 @@ export function AdminShiftsManagementPage() {
 
       <AdminShiftsManagementAddModal
         isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)}
-        onAddShift={(newShift) => { void handleAddShift(newShift); }} selectedBranchName={selectedBranch?.name}
+        onAddShift={(newShift) => handleAddShift(newShift)} selectedBranchName={selectedBranch?.name}
       />
       <AdminShiftsManagementEditModal
         isOpen={Boolean(editingShift)} onClose={() => setEditingShift(null)}

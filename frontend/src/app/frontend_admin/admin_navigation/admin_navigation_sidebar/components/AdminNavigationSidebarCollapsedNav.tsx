@@ -39,12 +39,17 @@ export function AdminNavigationSidebarCollapsedNav({
         if (groupMeta && groupMeta.submodules.length > 0 && visibleSubs.length === 0) {
           return null;
         }
-        const targetHref = hiddenSet.has(item.href) && visibleSubs.length > 0 ? visibleSubs[0]!.href : item.href;
+        const isPrimaryVisible = visibleSubs.some((s) => s.href === item.href) && !hiddenSet.has(item.href);
+        const firstUnlockedSub = visibleSubs.find((s) => !lockedSet.has(s.href));
+        const targetHref = isPrimaryVisible ? item.href : (firstUnlockedSub?.href ?? visibleSubs[0]?.href ?? item.href);
         const isGroupFullyLocked = visibleSubs.length > 0 && visibleSubs.every((s) => lockedSet.has(s.href));
         const Icon = item.icon;
-        const active = pathname ? isSidebarLinkActive(pathname, item.href) : false;
+        const active = pathname ? isSidebarLinkActive(pathname, targetHref) : false;
         const groupKey = item.labelKey ? item.labelKey.toLowerCase() : '';
         const colorMeta = ADMIN_NAV_GROUP_COLORS[groupKey] ?? DEFAULT_ADMIN_NAV_COLOR;
+        const baseLabel = t(item.labelKey ?? item.label);
+        const lockedLabel = t('LOCKED_SUFFIX');
+        const accessibleLabel = isGroupFullyLocked ? `${baseLabel} (${lockedLabel})` : baseLabel;
 
         return (
           <Link
@@ -55,10 +60,10 @@ export function AdminNavigationSidebarCollapsedNav({
             aria-current={active ? 'page' : undefined}
             key={item.href}
             href={targetHref}
-            title={t(item.labelKey ?? item.label)}
-            aria-label={t(item.labelKey ?? item.label)}
+            title={accessibleLabel}
+            aria-label={accessibleLabel}
             onClick={mobileOpen ? onMobileClose : undefined}
-            className={`admin-sidebar-link admin-sidebar-collapsed-link relative min-h-11 min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 ${
+            className={`admin-sidebar-link admin-sidebar-collapsed-link relative min-h-11 min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 ${
               active ? 'admin-sidebar-link-active' : ''
             }`}
           >
@@ -74,7 +79,7 @@ export function AdminNavigationSidebarCollapsedNav({
               />
             </span>
             {isGroupFullyLocked && (
-              <span className="absolute right-1 top-1 rounded-full bg-warning-bg p-0.5 text-warning-text" aria-hidden="true">
+              <span className="absolute end-1 top-1 rounded-full bg-warning-bg p-0.5 text-warning-text" aria-hidden="true">
                 <Lock size={10} strokeWidth={2.2} />
               </span>
             )}

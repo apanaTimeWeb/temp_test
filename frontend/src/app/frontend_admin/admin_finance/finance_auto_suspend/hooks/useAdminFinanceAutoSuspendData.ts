@@ -3,7 +3,7 @@
 
 import {
   fetchAdminAutoSuspendRules,
-  fetchAdminSuspendedMembers,
+  fetchAdminSuspendedMembersPage,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/api/admin_finance_auto_suspend.api';
 import {
   ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS,
@@ -16,6 +16,7 @@ import {
   ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG,
   mapSuspendedMemberRow,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/utils/adminFinanceAutoSuspendMapper';
+import type { AdminFinanceAutoSuspendSuspendedStudent } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/types/AdminFinanceAutoSuspendTypes';
 import { getCurrentUser } from '@/lib/auth';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
@@ -35,8 +36,9 @@ export function useAdminFinanceAutoSuspendData(
   selectedBranchName: string | undefined,
   fallbackBranchId: string | undefined,
 ) {
-  const [remindedStudents, setRemindedStudents] = useState<Record<number, string>>({});
+  const [remindedStudents, setRemindedStudents] = useState<Record<string, string>>({});
   const [manualOverridesCount, setManualOverridesCount] = useState(0);
+  const [lastRestoredStudent, setLastRestoredStudent] = useState<AdminFinanceAutoSuspendSuspendedStudent | null>(null);
   const scope = buildSessionScope(selectedBranchId);
   const scopeKey = buildAutoSuspendScopeKey(scope);
   const prevRulesScopeRef = useRef(scopeKey);
@@ -56,18 +58,21 @@ export function useAdminFinanceAutoSuspendData(
 
   const membersQuery = useQuery({
     queryKey: ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS.suspendedMembers(scope),
-    placeholderData: (previousData) => {
-      if (prevMembersScopeRef.current !== scopeKey) {
-        prevMembersScopeRef.current = scopeKey;
-        return undefined;
+    placeholderData: (prev) => (prevMembersScopeRef.current !== scopeKey ? ((prevMembersScopeRef.current = scopeKey), undefined) : prev),
+    queryFn: async () => {
+      const first = await fetchAdminSuspendedMembersPage(selectedBranchId, 1, 100);
+      const totalPages = Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? first.items.length) / 100)) || 1);
+      const maxPages = Math.min(totalPages, 50);
+      const items = [...first.items];
+      for (let p = 2; p <= maxPages; p++) {
+        items.push(...(await fetchAdminSuspendedMembersPage(selectedBranchId, p, 100)).items);
       }
-      return previousData;
+      return { items, total: first.meta?.total ?? items.length, truncated: totalPages > maxPages };
     },
-    queryFn: () => fetchAdminSuspendedMembers(selectedBranchId),
   });
 
   const { suspended, memberUuidMap } = useMemo(() => {
-    const rows = membersQuery.data ?? [];
+    const rows = membersQuery.data?.items ?? [];
     const uuidMap: Record<number, string> = {};
     const list = rows
       .filter((raw) => String(raw.status ?? '').toUpperCase() === 'SUSPENDED')
@@ -80,8 +85,10 @@ export function useAdminFinanceAutoSuspendData(
     const graceDays = firstRule?.overdueGraceDays ?? firstRule?.graceDays ?? firstRule?.daysBeforeSuspend;
     const maxAbsentDays = firstRule?.maxConsecutiveAbsentDays ?? firstRule?.absenteeThresholdDays;
     const releaseSeat = firstRule?.releaseSeatOnSuspend ?? firstRule?.autoReleaseSeat;
+    const ruleEnabled = typeof firstRule?.enabled === 'boolean' ? firstRule.enabled : true;
     return {
       ...ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG,
+      enabled: ruleEnabled,
       daysBeforeSuspend: typeof graceDays === 'number' ? graceDays : ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG.daysBeforeSuspend,
       ...(typeof maxAbsentDays === 'number' ? { maxConsecutiveAbsentDays: maxAbsentDays } : {}),
       ...(typeof releaseSeat === 'boolean' ? { releaseSeatOnSuspend: releaseSeat } : {}),
@@ -94,16 +101,21 @@ export function useAdminFinanceAutoSuspendData(
     scope,
     selectedBranchId,
     fallbackBranchId,
+    enabled: config.enabled ?? true,
     daysBeforeSuspend: config.daysBeforeSuspend,
     maxConsecutiveAbsentDays: config.maxConsecutiveAbsentDays,
     releaseSeatOnSuspend: config.releaseSeatOnSuspend,
     memberUuidMap,
-    onManualRestore: () => setManualOverridesCount((prev) => prev + 1),
+    onManualRestore: (student) => {
+      setManualOverridesCount((prev) => prev + 1);
+      setLastRestoredStudent(student);
+    },
   });
 
   const handleWhatsAppSentSuccess = (studentId: number) => {
+    const key = memberUuidMap[studentId] ?? String(studentId);
     const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    setRemindedStudents((prev) => ({ ...prev, [studentId]: timeStr }));
+    setRemindedStudents((prev) => ({ ...prev, [key]: timeStr }));
   };
 
   const refetch = async () => {
@@ -114,6 +126,8 @@ export function useAdminFinanceAutoSuspendData(
     config,
     suspended,
     remindedStudents,
+    lastRestoredStudent,
+    dismissLastRestored: () => setLastRestoredStudent(null),
     isLoading: rulesQuery.isPending || membersQuery.isPending,
     isError: rulesQuery.isError || membersQuery.isError,
     error: rulesQuery.error ?? membersQuery.error,
@@ -121,6 +135,9 @@ export function useAdminFinanceAutoSuspendData(
     refetch,
     handleRestoreStudent: mutations.handleRestoreStudent,
     handleToggleGraceDays: mutations.handleToggleGraceDays,
+    handleToggleEnabled: mutations.handleToggleEnabled,
+    handleToggleReleaseSeat: mutations.handleToggleReleaseSeat,
+    handleSavePolicyThresholds: mutations.handleSavePolicyThresholds,
     handleRunAutoSuspend: mutations.handleRunAutoSuspend,
     handleWhatsAppSentSuccess,
   };

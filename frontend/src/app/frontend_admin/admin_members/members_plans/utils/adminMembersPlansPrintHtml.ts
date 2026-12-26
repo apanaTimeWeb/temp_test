@@ -17,7 +17,7 @@ const PLANS_PRINT_CSS = `
 
 export function printPlansCatalogHtml(visiblePlans: readonly AdminPlansPlan[], branchName: string | undefined): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'width=900,height=700,noopener,noreferrer');
+  const printWindow = window.open('', '_blank', 'width=900,height=700');
   if (!printWindow) {
     window.print();
     return;
@@ -25,11 +25,11 @@ export function printPlansCatalogHtml(visiblePlans: readonly AdminPlansPlan[], b
   printWindow.opener = null;
   const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const html = `
-    <!DOCTYPE html><html><head><title>Smart Library - Fee Structure & Plans Catalog</title><style>${PLANS_PRINT_CSS}</style></head>
+    <!DOCTYPE html><html><head><title>Fee Structure & Plans Catalog</title><style>${PLANS_PRINT_CSS}</style></head>
       <body>
         <div class="header">
-          <div><div class="title">Smart Library Network · Membership Plans & Pricing Catalog</div><div class="subtitle">Scope: ${escapePlanHtml(branchName || 'All Branches')} · Total Plans: ${visiblePlans.length}</div></div>
-          <div class="meta"><div><strong>Generated:</strong> ${dateStr}</div><div><strong>Confidential:</strong> Admin Authorized View</div></div>
+          <div><div class="title">Membership Plans & Pricing Catalog</div><div class="subtitle">Scope: ${escapePlanHtml(branchName || 'All Branches')} · Total Plans: ${visiblePlans.length}</div></div>
+          <div class="meta"><div><strong>Generated:</strong> ${escapePlanHtml(dateStr)}</div><div><strong>Confidential:</strong> Admin Authorized View</div></div>
         </div>
         <table>
           <thead><tr><th>Plan Name</th><th>Price</th><th>Duration</th><th>Subscribers</th><th>Branch</th><th>Status</th><th>Key Features</th></tr></thead>
@@ -41,13 +41,13 @@ export function printPlansCatalogHtml(visiblePlans: readonly AdminPlansPlan[], b
                 <td>${escapePlanHtml(p.duration)} (${p.durationDays} days)</td>
                 <td>${p.subscribers} members</td>
                 <td>${escapePlanHtml(p.branchApplicability || 'All Branches')}</td>
-                <td><span class="badge badge-${p.status.toLowerCase()}">${escapePlanHtml(p.status)}</span></td>
+                <td><span class="badge badge-${p.status === 'Active' ? 'active' : 'inactive'}">${escapePlanHtml(p.status)}</span></td>
                 <td>${escapePlanHtml(p.features.join('; '))}</td>
               </tr>
             `).join('')}
           </tbody>
         </table>
-        <div class="footer"><span>Smart Library Plans Catalog</span><span>Page 1 of 1</span></div>
+        <div class="footer"><span>Membership Plans Catalog</span><span>Page 1 of 1</span></div>
         <script>window.onload = function() { window.print(); };</script>
       </body></html>
   `;

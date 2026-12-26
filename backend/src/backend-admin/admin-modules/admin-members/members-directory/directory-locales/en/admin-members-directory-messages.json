@@ -7,6 +7,11 @@
     "MEMBER_UPDATED": "Member updated successfully.",
     "MEMBER_DELETED": "Member removed successfully.",
     "MEMBER_WAIVER_GRANTED": "Member fee waiver granted successfully.",
-    "MEMBER_OPTIONS_LISTED": "Member form options retrieved successfully."
+    "MEMBER_OPTIONS_LISTED": "Member form options retrieved successfully.",
+    "MEMBER_METADATA_OPTIONS_LISTED": "Member metadata options retrieved successfully.",
+    "MEMBER_METADATA_OPTION_CREATED": "Member metadata option created successfully.",
+    "MEMBER_METADATA_OPTION_DELETED": "Member metadata option deleted successfully.",
+    "MEMBER_RENEWAL_REMINDERS_LISTED": "Member renewal reminders retrieved successfully.",
+    "MEMBER_RENEWAL_REMINDER_RECORDED": "Member renewal reminder recorded successfully."
   }
 }

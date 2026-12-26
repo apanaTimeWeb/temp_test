@@ -1,6 +1,10 @@
 'use client';
 
 import type { FinancialReportExportSpec } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsExportTypes';
+import {
+  formatAdminAccountingCurrency,
+  resolveSafeCurrency,
+} from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/AdminAccountsFinancialReportsFormatCurrency';
 
 const PRINT_STYLES = `
   @media print { @page { size: A4 portrait; margin: 15mm; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
@@ -35,11 +39,15 @@ function escapeFinancialHtml(value: unknown): string {
 
 export function printFinancialReport(spec: FinancialReportExportSpec): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'noopener,noreferrer,width=900,height=800');
+  const printWindow = window.open('', '_blank', 'width=900,height=800');
   if (!printWindow) return;
   printWindow.opener = null;
 
-  const totalProfitMinor = spec.totalIncomeMinor - spec.totalExpenseMinor;
+  const currency = resolveSafeCurrency(spec.currency);
+  const locale = spec.locale === 'hi' ? 'hi-IN' : spec.locale === 'en' ? 'en-IN' : (spec.locale || 'en-IN');
+  const fmt = (minor: number) => escapeFinancialHtml(formatAdminAccountingCurrency(minor, locale, currency));
+  const totalRefundsMinor = spec.totalRefundsMinor ?? 0;
+  const totalProfitMinor = spec.totalIncomeMinor - spec.totalExpenseMinor - totalRefundsMinor;
   const totalMargin = spec.totalIncomeMinor > 0 ? ((totalProfitMinor / spec.totalIncomeMinor) * 100).toFixed(1) : '0.0';
 
   const html = `
@@ -50,28 +58,29 @@ export function printFinancialReport(spec: FinancialReportExportSpec): void {
         <div class="meta-box">
           <div><strong>Horizon:</strong> ${escapeFinancialHtml(spec.period.toUpperCase())}</div>
           ${spec.customStartDate ? `<div><strong>Range:</strong> ${escapeFinancialHtml(spec.customStartDate)} to ${escapeFinancialHtml(spec.customEndDate)}</div>` : ''}
-          <div><strong>Date:</strong> ${escapeFinancialHtml(new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }))}</div>
+          <div><strong>Date:</strong> ${escapeFinancialHtml(new Date().toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' }))}</div>
           <div><strong>Status:</strong> Audited & Balanced</div>
         </div>
       </div>
       <div class="kpi-row">
-        <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div class="kpi-val val-green">₹${(spec.totalIncomeMinor / 100).toLocaleString('en-IN')}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Operating Expenses</div><div class="kpi-val val-red">₹${(spec.totalExpenseMinor / 100).toLocaleString('en-IN')}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Net Operating Profit</div><div class="kpi-val val-blue">₹${(totalProfitMinor / 100).toLocaleString('en-IN')} (${totalMargin}%)</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div class="kpi-val val-green">${fmt(spec.totalIncomeMinor)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Operating Expenses + Refunds</div><div class="kpi-val val-red">${fmt(spec.totalExpenseMinor + totalRefundsMinor)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Net Operating Profit</div><div class="kpi-val val-blue">${fmt(totalProfitMinor)} (${totalMargin}%)</div></div>
       </div>
       <div class="section-title">1. Revenue vs Expense Schedule</div>
-      <table><thead><tr><th>Period / Month</th><th>Total Revenue (INR)</th><th>Operating Expenses (INR)</th><th>Net Profit (INR)</th><th>Profit Margin (%)</th></tr></thead>
+      <table><thead><tr><th>Period / Month</th><th>Total Revenue (${currency})</th><th>Operating Expenses (${currency})</th><th>Net Profit (${currency})</th><th>Profit Margin (%)</th></tr></thead>
       <tbody>
         ${spec.rows.map((r) => {
-          const p = (r.incomeMinor - r.expenseMinor) / 100;
-          const m = r.incomeMinor > 0 ? (((r.incomeMinor - r.expenseMinor) / r.incomeMinor) * 100).toFixed(1) : '0.0';
-          return `<tr><td><strong>${escapeFinancialHtml(r.month)}</strong></td><td>₹${(r.incomeMinor / 100).toLocaleString('en-IN')}</td><td>₹${(r.expenseMinor / 100).toLocaleString('en-IN')}</td><td style="color: #047857; font-weight: 600;">₹${p.toLocaleString('en-IN')}</td><td>${m}%</td></tr>`;
+          const p = r.incomeMinor - r.expenseMinor - (r.refundMinor ?? 0);
+          const m = r.incomeMinor > 0 ? ((p / r.incomeMinor) * 100).toFixed(1) : '0.0';
+          return `<tr><td><strong>${escapeFinancialHtml(r.month)}</strong></td><td>${fmt(r.incomeMinor)}</td><td>${fmt(r.expenseMinor)}</td><td style="color: #047857; font-weight: 600;">${fmt(p)}</td><td>${m}%</td></tr>`;
         }).join('')}
-        <tr class="total-row"><td>TOTAL CONSOLIDATED</td><td>₹${(spec.totalIncomeMinor / 100).toLocaleString('en-IN')}</td><td>₹${(spec.totalExpenseMinor / 100).toLocaleString('en-IN')}</td><td style="color: #047857;">₹${(totalProfitMinor / 100).toLocaleString('en-IN')}</td><td>${totalMargin}%</td></tr>
+        ${totalRefundsMinor > 0 ? `<tr><td><strong>Fee Refunds</strong></td><td>${fmt(0)}</td><td>${fmt(totalRefundsMinor)}</td><td style="color: #dc2626;">${fmt(-totalRefundsMinor)}</td><td>—</td></tr>` : ''}
+        <tr class="total-row"><td>TOTAL CONSOLIDATED</td><td>${fmt(spec.totalIncomeMinor)}</td><td>${fmt(spec.totalExpenseMinor + totalRefundsMinor)}</td><td style="color: #047857;">${fmt(totalProfitMinor)}</td><td>${totalMargin}%</td></tr>
       </tbody></table>
       <div class="section-title">2. Operational Expense Category Breakdown</div>
-      <table><thead><tr><th>Expense Category</th><th>Disbursed Amount (INR)</th><th>Portfolio Share (%)</th></tr></thead>
-      <tbody>${spec.categories.map((c) => `<tr><td><strong>${escapeFinancialHtml(c.category)}</strong></td><td>₹${(c.amountMinor / 100).toLocaleString('en-IN')}</td><td>${c.pct}%</td></tr>`).join('')}</tbody></table>
+      <table><thead><tr><th>Expense Category</th><th>Disbursed Amount (${currency})</th><th>Portfolio Share (%)</th></tr></thead>
+      <tbody>${spec.categories.map((c) => `<tr><td><strong>${escapeFinancialHtml(c.category)}</strong></td><td>${fmt(c.amountMinor)}</td><td>${c.pct}%</td></tr>`).join('')}</tbody></table>
       <div class="signatures">
         <div class="sig-block"><div>Prepared By</div><strong>Chief Accounts Officer</strong></div>
         <div class="sig-block"><div>Audited & Reconciled By</div><strong>Internal Audit Committee</strong></div>

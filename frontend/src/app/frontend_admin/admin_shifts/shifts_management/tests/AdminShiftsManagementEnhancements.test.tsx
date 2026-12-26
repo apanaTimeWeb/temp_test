@@ -13,6 +13,10 @@ import {
   resolveAdminShiftsManagementErrorMessage,
   toShiftsApiError,
 } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/resolveAdminShiftsManagementErrorMessage';
+import {
+  buildShiftCreatePayload,
+  resolveShiftBranchId,
+} from '@/app/frontend_admin/admin_shifts/shifts_management/utils/adminShiftsManagementMapper';
 import { ApiResponseError } from '@/lib/apiSchema';
 import { describe, expect, it } from 'vitest';
 
@@ -50,6 +54,30 @@ describe('admin_shifts_management audit enhancements', () => {
         dict,
       ),
     ).toBe('Safe fallback');
+    expect(
+      resolveAdminShiftsManagementErrorMessage(
+        new ApiResponseError('SHIFTS_MANAGEMENT_DB_ERROR'),
+        dict,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminShiftsManagementErrorMessage(
+        new ApiResponseError('relation "admin_shifts" does not exist'),
+        dict,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminShiftsManagementErrorMessage(
+        new ApiResponseError('Database exploded', { statusCode: 500 }),
+        dict,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminShiftsManagementErrorMessage(
+        new ApiResponseError('Gateway timeout', { statusCode: 504 }),
+        dict,
+      ),
+    ).toBe('Timed out');
     expect(
       resolveAdminShiftsManagementErrorMessage(
         new ApiResponseError('timeout', { statusCode: 408, errorCode: 'TIMEOUT' }),
@@ -103,5 +131,36 @@ describe('admin_shifts_management audit enhancements', () => {
     ]) {
       expect(enKeys).toContain(required);
     }
+  });
+
+  it('validates full RFC 4122 UUIDs and normalizes ALL/all branch scopes consistently', () => {
+    const validUuid = '22222222-2222-4222-8222-222222222222';
+    const baseShift = {
+      id: 's1',
+      name: 'Morning',
+      startTime: '06:00',
+      endTime: '12:00',
+      capacity: 20,
+      occupancy: 0,
+      active: true,
+      branchName: 'Main',
+      monthlyPrice: 500,
+    };
+    expect(buildShiftCreatePayload(baseShift, validUuid).branchId).toBe(validUuid);
+    expect(buildShiftCreatePayload(baseShift, '22222222-2222-').branchId).toBeUndefined();
+    expect(buildShiftCreatePayload(baseShift, '22222222-2222-9222-8222-222222222222').branchId).toBeUndefined();
+    expect(resolveShiftBranchId('ALL', validUuid)).toBe(validUuid);
+    expect(resolveShiftBranchId(' all ', validUuid)).toBe(validUuid);
+    expect(resolveShiftBranchId('All', validUuid)).toBe(validUuid);
+    expect(
+      ADMIN_SHIFTS_MANAGEMENT_QUERY_KEYS.list({ libraryId: 'lib-1', branchId: 'ALL' }),
+    ).toEqual(
+      ADMIN_SHIFTS_MANAGEMENT_QUERY_KEYS.list({ libraryId: 'lib-1', branchId: 'all' }),
+    );
+    expect(
+      ADMIN_SHIFTS_MANAGEMENT_QUERY_KEYS.list({ libraryId: 'lib-1', branchId: undefined }),
+    ).toEqual(
+      ADMIN_SHIFTS_MANAGEMENT_QUERY_KEYS.list({ libraryId: 'lib-1', branchId: ' ALL ' }),
+    );
   });
 });

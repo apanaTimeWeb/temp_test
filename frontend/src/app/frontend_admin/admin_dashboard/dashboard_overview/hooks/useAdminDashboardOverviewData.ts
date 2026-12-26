@@ -21,7 +21,7 @@ import {
   deriveAdminDashboardOverviewMetrics,
 } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/deriveAdminDashboardOverviewMetrics';
 import { resolveAdminDashboardErrorMessage } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/resolveAdminDashboardErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { getCurrentUser } from '@/lib/auth';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
@@ -35,7 +35,7 @@ export function useAdminDashboardOverviewData() {
   const t = useTranslations('ADMIN_DASHBOARD');
   const locale = useLocale();
   const horizon = useAdminDashboardHorizonState();
-  const { selectedBranchId, selectedBranch, isAllBranches, branches } = useAdminBranch();
+  const { selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
 
   const isSpecificBranch =
     !isAllBranches &&
@@ -71,7 +71,7 @@ export function useAdminDashboardOverviewData() {
     prevScopeKeyRef.current = scopeKey;
   }, [scopeKey]);
 
-  const remoteOverview: AdminDashboardRemoteOverview | null = query.data ?? null;
+  const remoteOverview: AdminDashboardRemoteOverview | null = query.isError ? null : query.data ?? null;
   const activeCurrency = remoteOverview?.currency || ADMIN_DASHBOARD_DEFAULT_CURRENCY;
 
   const rawMetrics = useMemo(
@@ -79,12 +79,10 @@ export function useAdminDashboardOverviewData() {
       deriveAdminDashboardOverviewMetrics({
         remoteOverview,
         activeCurrency,
-        branchCount: isSpecificBranch ? '1' : String(branches.length),
-        isSpecificBranch,
         locale,
         t,
       }),
-    [activeCurrency, branches.length, isSpecificBranch, locale, remoteOverview, t],
+    [activeCurrency, locale, remoteOverview, t],
   );
 
   const dynamicRevenue = useMemo(
@@ -101,13 +99,14 @@ export function useAdminDashboardOverviewData() {
   );
 
   const handleSyncOverview = useCallback(async () => {
+    if (horizon.isCustomRangeInvalid) return;
     const res = await query.refetch();
     if (res.isError) {
       toast.error(resolveAdminDashboardErrorMessage(res.error, t, 'SYNC_FAILED_TOAST'), { id: ADMIN_DASHBOARD_TOAST_IDS.SYNC_OVERVIEW });
       return;
     }
     toast.success(t('SYNC_SUCCESS_TOAST'), { id: ADMIN_DASHBOARD_TOAST_IDS.SYNC_OVERVIEW });
-  }, [query, t]);
+  }, [horizon.isCustomRangeInvalid, query, t]);
 
   const syncStatus: AdminDashboardSyncStatus = query.isPending ? 'loading' : query.isError ? 'error' : query.isFetching ? 'syncing' : 'synced';
 

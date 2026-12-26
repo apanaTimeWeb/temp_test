@@ -172,6 +172,8 @@ describe('ManagerAssetsMaintenance behavioral unit suite', () => {
       query: async (sql: string, params: unknown[] = []) => {
         calls.push({ sql, params });
         if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('SELECT asset_id::text AS asset_id')) return [{ asset_id: ASSET_ID, branch_id: BRANCH_ID }];
+        if (sql.includes('FROM public.admin_assets') && sql.includes('FOR UPDATE')) return [{ id: ASSET_ID }];
         if (sql.includes('FOR UPDATE')) return [{ id: LOG_ID, branch_id: BRANCH_ID, asset_id: ASSET_ID, expense_id: null, issue: 'Leak', vendor_name: 'V'.repeat(150), cost_minor: '150000', currency: 'INR', status: 'IN_PROGRESS' }];
         if (sql.includes('FROM public.manager_asset_maintenance_logs l')) return [mockLogRow({ status: 'COMPLETED', expenseId: '77777777-7777-4777-8777-777777777777' })];
         if (sql.includes('DELETE') || sql.includes('deleted_at = NOW()')) return [[{ id: LOG_ID, branchId: BRANCH_ID, assetId: ASSET_ID, status: 'PENDING' }]];
@@ -181,6 +183,9 @@ describe('ManagerAssetsMaintenance behavioral unit suite', () => {
     const svc = makeService(em);
 
     await svc.updateStatus(LIB_ID, LOG_ID, { status: 'COMPLETED', costMinor: 150000 }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    const assetLockIdx = calls.findIndex((c) => c.sql.includes('FROM public.admin_assets') && c.sql.includes('FOR UPDATE'));
+    const logLockIdx = calls.findIndex((c) => c.sql.includes('FROM public.manager_asset_maintenance_logs') && c.sql.includes('FOR UPDATE'));
+    assert.ok(assetLockIdx >= 0 && logLockIdx > assetLockIdx);
     assert.equal(calls.find((c) => c.sql.includes('UPDATE public.admin_assets'))?.params[2], MANAGER_ASSET_STATUS_OPERATIONAL);
     const insExp = calls.find((c) => c.sql.includes('INSERT INTO public.admin_expenses'));
     assert.ok(insExp);
@@ -209,6 +214,29 @@ describe('ManagerAssetsMaintenance behavioral unit suite', () => {
       () => makeService({ query: async () => [] } as unknown as EntityManager).deleteLog(LIB_ID, LOG_ID, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
       ManagerAssetsMaintenanceNotFoundException,
     );
+  });
+
+  it('normalizes BANK_TRANSFER auto-expense mode -> BANK and handles non-UUID actor without PG 22P02 (AD-U25-B05)', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const em = {
+      query: async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('SELECT asset_id::text AS asset_id')) return [{ asset_id: ASSET_ID, branch_id: BRANCH_ID }];
+        if (sql.includes('FROM public.admin_assets') && sql.includes('FOR UPDATE')) return [{ id: ASSET_ID }];
+        if (sql.includes('FOR UPDATE')) return [{ id: LOG_ID, branch_id: BRANCH_ID, asset_id: ASSET_ID, expense_id: null, issue: 'Fix', vendor_name: null, cost_minor: '50000', currency: 'INR', status: 'PENDING' }];
+        if (sql.includes('FROM public.manager_asset_maintenance_logs l')) return [mockLogRow({ status: 'COMPLETED' })];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const readRepo = new ManagerAssetsMaintenanceReadRepository();
+    const repo = new ManagerAssetsMaintenanceRepository(readRepo);
+    await repo.updateStatus(em, LIB_ID, LOG_ID, 'COMPLETED' as never, 50000, 'non-uuid-actor', '2026-12-21', BRANCH_ID, 'BANK_TRANSFER');
+    assert.equal(calls.some((c) => c.sql.includes('FROM public.users')), false);
+    const insExp = calls.find((c) => c.sql.includes('INSERT INTO public.admin_expenses'));
+    assert.equal(insExp?.params[7], 'System');
+    assert.equal(insExp?.params[10], null);
+    assert.equal(insExp?.params[12], 'BANK');
   });
 
   it('exports multi-page formula-safe CSV', async () => {

@@ -33,7 +33,7 @@ portability_score: "STANDALONE_TSC_PASS"
 - URL query params: `q`, `status` (`all` | `active` | `inactive`).
 
 ## 4. API Contract (1:1 Backend Owner Verified)
-Base prefix: `/api/v1/admin/shifts` (`JwtAuthGuard`, `RolesGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`).
+Base prefix: `/api/v1/admin/shifts` (`JwtAuthGuard`, `RolesGuard`, `CoreFeatureEntitlementGuard`, `@RequireFeature('admin:shifts-management')`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`).
 - `GET` `ADMIN_SHIFTS_MANAGEMENT_API.LIST` — `listShifts`
 - `POST` `ADMIN_SHIFTS_MANAGEMENT_API.LIST` — `createShift` (`Idempotency-Key`)
 - `PATCH` `ADMIN_SHIFTS_MANAGEMENT_API.BY_ID(shiftId)` — `updateShift` (`Idempotency-Key`)
@@ -68,7 +68,7 @@ Base prefix: `/api/v1/admin/shifts` (`JwtAuthGuard`, `RolesGuard`, `@Roles(Admin
 
 ## 11. Localization Contract
 - Namespace: `ADMIN_SHIFTS` (`locales/admin_shifts_management_{en,hi}.json` synced with `frontend/src/lib/locales/admin_merged_{en,hi}.json`).
-- 361 EN / 361 HI keys with full parity (incl. `notFoundTitle`, `notFoundDescription`, `notFoundBackToShifts`, `errorNetwork`, `errorTimeout`, `errorGeneric`).
+- 413 EN / 413 HI keys with full parity (`hiDev=9128`, incl. `notFoundTitle`, `notFoundDescription`, `notFoundBackToShifts`, `errorNetwork`, `errorTimeout`, `errorGeneric`).
 
 ## 12. Accessibility
 - Semantic dialogs, `role="progressbar"` on occupancy bar (`aria-valuenow`, `aria-valuemin`, `aria-valuemax`), `role="status"`, `role="alert"`, `min-h-11` controls, `motion-safe:*` transitions.

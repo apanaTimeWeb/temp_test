@@ -29,12 +29,13 @@ function toUuidOrNull(value: string | undefined): string | null {
 export interface EnquiryAuditOutboxInput {
   readonly actor: ManagerEnquiryActorContext;
   readonly libraryId: string;
+  readonly resourceType?: 'admin_enquiry' | 'admin_enquiry_follow_up';
   readonly resourceId: string;
   readonly operation:
-    | 'ENQUIRY_CREATED'
-    | 'ENQUIRY_FOLLOW_UP_ADDED'
-    | 'ENQUIRY_STATUS_UPDATED'
-    | 'ENQUIRY_DELETED';
+    | 'MEMBER.ENQUIRY.CREATED'
+    | 'MEMBER.ENQUIRY.FOLLOW_UP_ADDED'
+    | 'MEMBER.ENQUIRY.STATUS_UPDATED'
+    | 'MEMBER.ENQUIRY.DELETED';
   readonly detail: string;
   readonly oldValue: Readonly<Record<string, unknown>>;
   readonly newValue: Readonly<Record<string, unknown>>;
@@ -53,6 +54,7 @@ export async function recordEnquiryAuditAndOutbox(
 ): Promise<void> {
   const actorId = toUuidOrNull(input.actor.actorId);
   const requestId = toUuidOrNull(input.actor.requestId);
+  const resourceType = input.resourceType ?? 'admin_enquiry';
 
   await manager.query(
     `INSERT INTO public.audit_logs (
@@ -60,13 +62,14 @@ export async function recordEnquiryAuditAndOutbox(
        resource_type, resource_id, request_id, library_id, old_value, new_value, detail
      ) VALUES (
        $1::uuid, $2::uuid, $3, $4, NOW(), 'SUCCESS',
-       'admin_enquiries', $5::text, $6::uuid, $7::uuid, $8::jsonb, $9::jsonb, $10
+       $5::text, $6::text, $7::uuid, $8::uuid, $9::jsonb, $10::jsonb, $11
      )`,
     [
       randomUUID(),
       actorId,
       input.actor.actorRole ?? null,
       input.operation,
+      resourceType,
       input.resourceId,
       requestId,
       input.libraryId,

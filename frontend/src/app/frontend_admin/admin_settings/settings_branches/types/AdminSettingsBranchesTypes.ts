@@ -25,6 +25,17 @@ export interface AdminSettingsBranchRecord {
   status: 'Active' | 'Inactive';
   timing?: string;
   totalCapacity?: number;
+  activeSeatCount?: number;
+}
+
+export interface AdminSettingsBranchQuota {
+  used: number;
+  limit: number | null;
+  remaining: number | null;
+  isUnlimited: boolean;
+  isExceeded: boolean;
+  subscriptionStatus: string;
+  planName: string | null;
 }
 
 export interface AdminSettingsBranchesHarnessProps {

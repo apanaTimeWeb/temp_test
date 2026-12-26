@@ -10,5 +10,6 @@ export const ADMIN_COMMUNICATION_NOTICES_API = {
   CREATE: '/api/v1/admin/communication/notices',
   UPDATE: (id: string) => `/api/v1/admin/communication/notices/${encodeURIComponent(id)}`,
   BROADCAST: (id: string) => `/api/v1/admin/communication/notices/${encodeURIComponent(id)}/broadcast`,
+  READ: (id: string) => `/api/v1/admin/communication/notices/${encodeURIComponent(id)}/read`,
   DELETE: (id: string) => `/api/v1/admin/communication/notices/${encodeURIComponent(id)}`,
 } as const;

@@ -41,7 +41,7 @@ export function AdminMembersDirectoryTablePagination({
             id="rows-per-page-members-directory"
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <option value={10}>10</option>
             <option value={25}>25</option>
@@ -51,22 +51,22 @@ export function AdminMembersDirectoryTablePagination({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="inline-flex items-center min-h-8 rounded-lg border border-border bg-card px-3 py-1 text-xs font-medium text-text-primary hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors"
+            className="inline-flex items-center min-h-11 rounded-lg border border-border bg-card px-3 py-1 text-xs font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors"
             disabled={currentPage === 0}
             onClick={() => onPageChange((current) => Math.max(0, current - 1))}
           >
-            <ChevronLeft size={14} className="mr-1 text-text-secondary" aria-hidden="true" /> {t('PAGINATION_PREVIOUS')}
+            <ChevronLeft size={14} className="me-1 text-text-secondary" aria-hidden="true" /> {t('PAGINATION_PREVIOUS')}
           </button>
           <span className="text-xs text-text-secondary">
             Page {currentPage + 1} of {pageCount}
           </span>
           <button
             type="button"
-            className="inline-flex items-center min-h-8 rounded-lg border border-border bg-card px-3 py-1 text-xs font-medium text-text-primary hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors"
+            className="inline-flex items-center min-h-11 rounded-lg border border-border bg-card px-3 py-1 text-xs font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors"
             disabled={currentPage >= pageCount - 1}
             onClick={() => onPageChange((current) => Math.min(pageCount - 1, current + 1))}
           >
-            {t('PAGINATION_NEXT')} <ChevronRight size={14} className="ml-1 text-text-secondary" aria-hidden="true" />
+            {t('PAGINATION_NEXT')} <ChevronRight size={14} className="ms-1 text-text-secondary" aria-hidden="true" />
           </button>
         </div>
       </div>

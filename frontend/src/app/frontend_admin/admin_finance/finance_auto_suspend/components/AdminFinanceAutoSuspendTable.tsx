@@ -9,6 +9,7 @@ import {
   AlertTriangle, Armchair, ArrowDown, ArrowUp, ArrowUpDown, Building,
   Calendar, Check, Clock, MessageCircle, QrCode, RotateCcw,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 function maskPhone(phone: string): string {
   const digits = phone.replace(/\s+/g, '');
@@ -34,7 +35,8 @@ export interface AdminFinanceAutoSuspendTableProps {
   onSendReminder: (student: AdminFinanceAutoSuspendSuspendedStudent) => void;
   onRestoreStudent: (student: AdminFinanceAutoSuspendSuspendedStudent) => void;
   onTestKioskScan: (student: AdminFinanceAutoSuspendSuspendedStudent) => void;
-  remindedStudents?: Record<number, string>;
+  isMutating?: boolean;
+  remindedStudents?: Record<string, string>;
   shiftLabels: Record<string, string>;
   labels: {
     student: string;
@@ -77,6 +79,7 @@ function AutoSuspendRowActions({
   onTestKioskScan,
   onSendReminder,
   onRestoreStudent,
+  isMutating = false,
 }: {
   student: AdminFinanceAutoSuspendSuspendedStudent;
   wasReminded?: string;
@@ -88,6 +91,7 @@ function AutoSuspendRowActions({
   onTestKioskScan: (s: AdminFinanceAutoSuspendSuspendedStudent) => void;
   onSendReminder: (s: AdminFinanceAutoSuspendSuspendedStudent) => void;
   onRestoreStudent: (s: AdminFinanceAutoSuspendSuspendedStudent) => void;
+  isMutating?: boolean;
 }) {
   return (
     <div className={mobile ? 'flex flex-wrap items-center gap-2 pt-2 border-t border-border' : 'flex items-center justify-end gap-1.5'}>
@@ -98,7 +102,7 @@ function AutoSuspendRowActions({
         {wasReminded ? <Check size={mobile ? 14 : 12} aria-hidden="true" /> : <MessageCircle size={mobile ? 14 : 12} aria-hidden="true" />}
         <span className={mobile ? '' : 'hidden sm:inline'}>{wasReminded ? `${sentPrefix} ${wasReminded}` : whatsappLabel}</span>
       </button>
-      <button type="button" onClick={() => onRestoreStudent(student)} className={`inline-flex min-h-11 ${mobile ? 'flex-1 justify-center gap-1.5 px-3 py-2' : 'items-center gap-1 px-2.5 py-1.5'} rounded-lg text-xs font-semibold bg-card hover:bg-surface-hover border border-border text-text-primary cursor-pointer motion-safe:transition-colors`} title={restoreLabel}>
+      <button type="button" disabled={isMutating} onClick={() => onRestoreStudent(student)} className={`inline-flex min-h-11 ${mobile ? 'flex-1 justify-center gap-1.5 px-3 py-2' : 'items-center gap-1 px-2.5 py-1.5'} rounded-lg text-xs font-semibold bg-card hover:bg-surface-hover border border-border text-text-primary cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors`} title={restoreLabel}>
         <RotateCcw size={mobile ? 14 : 12} className="text-text-secondary" aria-hidden="true" />
         <span className={mobile ? '' : 'hidden sm:inline'}>{restoreLabel}</span>
       </button>
@@ -121,15 +125,18 @@ export function AdminFinanceAutoSuspendTable({
   onSendReminder,
   onRestoreStudent,
   onTestKioskScan,
+  isMutating = false,
   remindedStudents = {},
   shiftLabels,
   labels,
 }: AdminFinanceAutoSuspendTableProps) {
+  const t = useTranslations('ADMIN_FINANCE_AUTO_SUSPEND');
+  const tl = (k: string, f: string) => (typeof t.has === 'function' && t.has(k) ? t(k) : f);
   const renderSortableHeader = (field: SuspendSortField, label: string) => {
     const isActive = sortField === field;
     return (
-      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className="text-left py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">
-        <button type="button" onClick={() => onToggleSort(field)} className="group inline-flex min-h-11 items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 motion-safe:transition-colors cursor-pointer">
+      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className="text-start py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">
+        <button type="button" onClick={() => onToggleSort(field)} className="group inline-flex min-h-11 items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 motion-safe:transition-colors cursor-pointer">
           <span>{label}</span>
           {isActive ? (sortDirection === 'asc' ? <ArrowUp size={13} className="text-primary-text font-bold shrink-0" aria-hidden="true" /> : <ArrowDown size={13} className="text-primary-text font-bold shrink-0" aria-hidden="true" />) : <ArrowUpDown size={13} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" aria-hidden="true" />}
         </button>
@@ -175,7 +182,7 @@ export function AdminFinanceAutoSuspendTable({
               </dl>
               <AutoSuspendRowActions
                 student={student}
-                wasReminded={remindedStudents[student.id]}
+                wasReminded={remindedStudents[student.memberUuid ?? String(student.id)]}
                 mobile
                 whatsappLabel={whatsappLabel}
                 restoreLabel={restoreLabel}
@@ -184,6 +191,7 @@ export function AdminFinanceAutoSuspendTable({
                 onTestKioskScan={onTestKioskScan}
                 onSendReminder={onSendReminder}
                 onRestoreStudent={onRestoreStudent}
+                isMutating={isMutating}
               />
             </article>
           ))
@@ -191,16 +199,16 @@ export function AdminFinanceAutoSuspendTable({
       </div>
 
       <div className="hidden md:block w-full overflow-x-auto rounded-xl border border-border">
-        <table className="w-full min-w-max text-left border-collapse">
+        <table className="w-full min-w-max text-start border-collapse">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface-highlight">
               {renderSortableHeader('studentName', labels.student)}
               {renderSortableHeader('seat', labels.seat)}
-              <th scope="col" className="text-left py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.branch}</th>
+              <th scope="col" className="text-start py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.branch}</th>
               {renderSortableHeader('duesAmount', labels.dues)}
               {renderSortableHeader('daysOverdue', labels.daysOverdue)}
               {renderSortableHeader('suspendedSince', labels.suspendedSince)}
-              <th scope="col" className="text-right py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.actions}</th>
+              <th scope="col" className="text-end py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.actions}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border bg-card text-xs">
@@ -211,7 +219,7 @@ export function AdminFinanceAutoSuspendTable({
                 <tr key={student.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-danger-bg text-danger-text border border-danger flex items-center justify-center shrink-0 font-bold text-xs">{student.studentName.charAt(0)}</div>
+                      <div className="w-8 h-8 rounded-full bg-danger-bg text-danger-text border border-danger flex items-center justify-center shrink-0 font-bold text-xs">{student.studentName.trim().charAt(0) || '—'}</div>
                       <div>
                         <div className="font-bold text-text-primary flex items-center gap-2">
                           <span>{displayValue(student.studentName)}</span>
@@ -231,10 +239,10 @@ export function AdminFinanceAutoSuspendTable({
                   <td className="py-3.5 px-4"><span className="font-bold text-danger-text">{formatAdminFinanceAutoSuspendCurrency(student.duesAmount, 0, student.currency)}</span><div className="text-xs text-text-secondary">{displayValue(student.planName)}</div></td>
                   <td className="py-3.5 px-4"><AutoSuspendOverdueBadge days={student.daysOverdue} formatDaysDue={labels.formatDaysDue} /></td>
                   <td className="py-3.5 px-4"><div className="flex items-center gap-1.5 text-text-secondary"><Calendar size={12} aria-hidden="true" /><span>{student.suspendedSince}</span></div></td>
-                  <td className="py-3.5 px-4 text-right">
+                  <td className="py-3.5 px-4 text-end">
                     <AutoSuspendRowActions
                       student={student}
-                      wasReminded={remindedStudents[student.id]}
+                      wasReminded={remindedStudents[student.memberUuid ?? String(student.id)]}
                       whatsappLabel={whatsappLabel}
                       restoreLabel={restoreLabel}
                       sentPrefix={sentPrefix}
@@ -242,6 +250,7 @@ export function AdminFinanceAutoSuspendTable({
                       onTestKioskScan={onTestKioskScan}
                       onSendReminder={onSendReminder}
                       onRestoreStudent={onRestoreStudent}
+                      isMutating={isMutating}
                     />
                   </td>
                 </tr>
@@ -265,6 +274,15 @@ export function AdminFinanceAutoSuspendTable({
           else onPrevPage();
         }}
         onPageSizeChange={onPageSizeChange}
+        labels={{
+          showing: tl('PAG_SHOWING', 'Showing'),
+          of: tl('PAG_OF', 'of'),
+          results: tl('PAG_RESULTS', 'defaulters'),
+          rowsPerPage: tl('ROWS_PER_PAGE', 'Rows per page:'),
+          previous: tl('PREV_PAGE', 'Previous Page'),
+          next: tl('NEXT_PAGE', 'Next Page'),
+          page: tl('PAG_PAGE', 'Page'),
+        }}
       />
     </div>
   );

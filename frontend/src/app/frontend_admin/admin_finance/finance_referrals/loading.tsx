@@ -20,7 +20,7 @@ export default function FeatureLoading() {
         <div className="h-8 w-56 rounded-lg bg-skeleton-base motion-safe:animate-pulse" />
         <div className="h-4 w-80 max-w-full rounded bg-skeleton-base motion-safe:animate-pulse" />
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {ADMIN_FINANCE_REFERRALS_SKELETON_KPIS.map((id) => (
           <div
             key={id}

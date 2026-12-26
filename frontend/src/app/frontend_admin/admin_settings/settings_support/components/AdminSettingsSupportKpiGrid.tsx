@@ -54,9 +54,9 @@ export function AdminSettingsSupportKpiGrid({
     },
     {
       key: 'sla',
-      label: t('KPI_SLA_LABEL'),
-      value: t('KPI_SLA_VALUE'),
-      badge: t('PRIORITY_SLA_CARD_BADGE'),
+      label: 'Resolution Rate',
+      value: total > 0 ? `${Math.round((resolved / total) * 100)}%` : '—',
+      badge: total > 0 ? `${resolved} / ${total} resolved` : 'No tickets yet',
       Icon: Zap,
       surfaceCls: 'admin-kpi-surface--info',
       iconBox: 'bg-info-bg border-info text-info-text',

@@ -40,7 +40,8 @@ export function exportSeatMatrixCsvFile(
 ) {
   const rows = [HEADERS, ...buildSeatRows(visible)];
   const csv = buildAdminSeatMatrixSeatMatrixCsv(rows);
-  downloadAdminSeatMatrixCsv(`smart-library-seat-matrix-${activeBranchFilter.replaceAll(' ', '_')}-${date}.csv`, csv);
+  const safeBranch = activeBranchFilter.replace(/[^a-zA-Z0-9_-]/g, '_');
+  downloadAdminSeatMatrixCsv(`smart-library-seat-matrix-${safeBranch}-${date}.csv`, csv);
   toast.success(`Exported ${visible.length} seat records to CSV`, { id: 'admin-seat-matrix-export-csv' });
 }
 
@@ -68,7 +69,8 @@ export function exportSeatMatrixExcelFile(
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `smart-library-seat-matrix-${activeBranchFilter.replaceAll(' ', '_')}-${date}.xls`;
+  const safeBranch = activeBranchFilter.replace(/[^a-zA-Z0-9_-]/g, '_');
+  link.download = `smart-library-seat-matrix-${safeBranch}-${date}.xls`;
   document.body.append(link);
   link.click();
   link.remove();

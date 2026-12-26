@@ -19,8 +19,8 @@ portability_score: "STANDALONE_TSC_PASS"
 ## 2. Screen Inventory
 - Route entry: `page.tsx` → `components/AdminFinancePaymentsMain.tsx` (`AdminErrorBoundary`) → `components/AdminFinancePaymentsPage.tsx`.
 - Boundary routes: `layout.tsx`, `loading.tsx` (client structural skeleton), `error.tsx` (localized retry boundary), `not-found.tsx`.
-- Business source files (**22 executable files** — cohesive single payments ledger aggregate):
-  - `components/` (6): `AdminFinancePaymentsMain.tsx`, `AdminFinancePaymentsPage.tsx`, `AdminFinancePaymentsKpiGrid.tsx`, `AdminFinancePaymentsMobileCards.tsx`, `AdminFinancePaymentInvoiceModal.tsx`, `AdminFinancePaymentReceiptModal.tsx`.
+- Business source files (**27 executable files** — cohesive `admin_payments` aggregate: 2 UI tabs [`payments` ledger + read-only `fines_waivers` audit] plus 10 print/PDF/CSV/Excel/invoice/receipt helpers for the same payment entity; NOT 3+ independent entity lifecycles so Rule 0I sibling split is not required).
+  - `components/` (10): `AdminFinancePaymentsMain.tsx`, `AdminFinancePaymentsPage.tsx`, `AdminFinancePaymentsKpiGrid.tsx`, `AdminFinancePaymentsMobileCards.tsx`, `AdminFinancePaymentInvoiceModal.tsx`, `AdminFinancePaymentReceiptModal.tsx`, `AdminFinancePaymentRecordButton.tsx`, `AdminFinancePaymentRecordModal.tsx`, `AdminFinancePaymentReverseButton.tsx`, `AdminFinanceFinesWaiversPanel.tsx`.
   - `hooks/` (1): `useAdminFinancePaymentsQuery.ts`.
   - `api/` (2): `admin_finance_payments.query_keys.ts`, `admin_finance_payments_api.ts`.
   - `constants/` (1): `admin_finance_payments.constants.ts`.
@@ -35,8 +35,10 @@ portability_score: "STANDALONE_TSC_PASS"
 
 ## 4. API Contract (1:1 Backend Owner Verified)
 Base prefix: `/api/v1/admin/finance/payments` (`JwtAuthGuard`, `RolesGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`).
-- `GET` `ADMIN_FINANCE_PAYMENTS_API.LIST` — `listPayments` (read-only ledger UI).
-- Backend also exposes `POST /` (`createPayment`) and `PATCH /:id/reverse` (`reversePayment`) for write workflows owned by the same module.
+- `GET` `ADMIN_FINANCE_PAYMENTS_API.LIST` — `listPayments`.
+- `GET` `ADMIN_FINANCE_PAYMENTS_API.FINES_WAIVERS` — `listFinesAndWaivers` (read-only Fines & Waivers Audit tab).
+- `POST` `ADMIN_FINANCE_PAYMENTS_API.LIST` — `createPayment` (`Idempotency-Key` required).
+- `PATCH` `ADMIN_FINANCE_PAYMENTS_API.REVERSE(paymentId)` — `reversePayment` (`Idempotency-Key` required).
 
 ## 5. Query Key Registry
 - Registry: `api/admin_finance_payments.query_keys.ts` (`ADMIN_FINANCE_PAYMENTS_QUERY_KEYS`, `buildFinancePaymentsScopeKey`).
@@ -55,7 +57,8 @@ Base prefix: `/api/v1/admin/finance/payments` (`JwtAuthGuard`, `RolesGuard`, `@R
 
 ## 9. Security & Privacy
 - `normalizePaymentsEnvelope()` preserves `errorCode`, `statusCode`, `requestId` on `ApiResponseError`.
-- `resolveAdminFinancePaymentsErrorMessage()` prevents raw internal/SQL/Prisma/stack error leaks.
+- `resolveAdminFinancePaymentsErrorMessage()` blocks `>= 500`, `408`/`504`, `navigator.onLine === false`, raw uppercase backend error codes, and SQL/ORM/stack error leaks across page, `RecordModal`, `ReverseButton`, and `FinesWaiversPanel`.
+- `AdminFinanceFinesWaiversPanel` now scopes its TanStack Query key via `ADMIN_FINANCE_PAYMENTS_QUERY_KEYS.list(scope, { resource: 'fines_waivers' })` (`libraryId`, `branchId`, `userId`, `role`).
 - `escapeFinanceExcelCell()` escapes all 5 HTML entities (`&`, `<`, `>`, `"`, `'`) and neutralizes formula injection (`=`, `+`, `-`, `@`) on both headers and cells.
 - WhatsApp popups and print windows enforce `noopener,noreferrer` and `opener = null`.
 
@@ -102,7 +105,7 @@ Base prefix: `/api/v1/admin/finance/payments` (`JwtAuthGuard`, `RolesGuard`, `@R
 - `tests/harness/{AdminFinancePaymentsHarness.tsx,AdminFinancePaymentsHarness.test.tsx,bootstrap.ts}` provide isolated scenario checks.
 
 ## 21. Portability
-- `contracts/host-stubs.d.ts` declares exact 1:1 ambient signatures (zero wildcards).
+- `contracts/host-stubs.d.ts` declares exact 1:1 ambient signatures (incl. `@/app/frontend_admin/lib/adminBranchContext` with optional `branchesError`, `hasResolvedBranches`, `refreshBranches`; zero wildcards).
 
 ## 22. Deliverables
 - Repaired module code, `constants/admin_finance_payments.constants.ts` (now uses `StatusCodes` from `http-status-codes`), `components/AdminFinancePaymentsMain.tsx`, `components/AdminFinancePaymentsPage.tsx` (strict `branchMatch` fail-closed + non-empty guards, DRY `useCallback` action handlers, `min-w-52`), `components/AdminFinancePaymentInvoiceModal.tsx` (`max-w-36`), `utils/resolveAdminFinancePaymentsErrorMessage.ts`, updated doc trio, synced EN/HI locales, and `tests/AdminFinancePaymentsEnhancements.test.tsx`.

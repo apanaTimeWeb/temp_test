@@ -27,3 +27,9 @@
    - `not-found.tsx` links back to `ADMIN_ACCOUNTS_FINANCIAL_REPORTS_ROUTES.ROOT`.
    - `useAdminAccountsFinancialReportsData` scopes TanStack Query keys by `role | libraryId | branchId | userId` and gates `placeholderData` via `prevScopeRef` to prevent cross-tenant/branch data flash.
    - Raw backend/stack error messages are sanitized via `resolveAdminAccountsFinancialReportsErrorMessage`.
+
+## Unit 3 Audit Fixes (2026-12-26)
+- Replaced raw HTTP status numbers in `constants/admin_accounts_financial_reports.constants.ts` with `StatusCodes` (`http-status-codes`, Rule 12).
+- Fixed stale `contracts/host-stubs.d.ts` branch provider stub path to `@/app/frontend_admin/lib/adminBranchContext` matching host 1:1.
+- Added missing `SERIES_REFUNDS` EN/HI locale key and synced into `frontend/src/lib/locales/admin_merged_{en,hi}.json`.
+- Note: Binary PDF stream (`AdminAccountsFinancialReportsPdfStream.ts`) uses Type1 Helvetica (Latin-1 only), so PDF text remains English ASCII.

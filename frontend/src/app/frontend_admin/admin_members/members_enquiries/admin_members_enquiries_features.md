@@ -3,15 +3,15 @@ feature: "admin_members_enquiries"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "verified-backend-controller"
-last_verified_date: "2026-12-20"
-last_verified_commit: "working-tree-unit-4"
+last_verified_date: "2026-12-26"
+last_verified_commit: "working-tree-unit-22"
 documentation_status: "current"
 portability_score: "8/8"
 ---
 
 # Members Enquiries (CRM) — Autonomous Submodule Specification
 
-Current working-tree inventory (2026-12-19): **40 total files** (**24 executable business source files**; **4 route entries**; **3 docs**; **1 url_config**; **1 host-stubs contract**; **2 locale catalogs**; **5 test/harness files**). Rule 11 status: **COMPLIANT** (single cohesive CRM backend aggregate under `/api/v1/admin/crm`).
+Current working-tree inventory (2026-12-26): **42 total files** (**26 executable business source files**; **4 route entries**; **3 docs**; **1 url_config**; **1 host-stubs contract**; **2 locale catalogs**; **5 test/harness files**). Rule 11 status: **COMPLIANT** (single cohesive CRM backend aggregate under `/api/v1/admin/crm`).
 
 ## 1. Scope and Non-Scope
 
@@ -160,4 +160,9 @@ All API helpers preserve `errorCode`, `statusCode`, and `requestId` on `ApiRespo
   - Replaced `min-h-[400px]` → `min-h-96` in `AdminMembersEnquiriesEnquiryDetailPageView.tsx`.
   - Fixed fail-open branch filter (`: true` leak when `branchId`/`preferredBranch` missing) in `useAdminMembersEnquiriesPage.tsx`.
   - Upgraded `submitEnquiry` and `addFollowUp` idempotency fingerprints to full-payload `JSON.stringify`.
-  - Open `⚠️` notes: `locales/admin_members_enquiries_hi.json` retains Devanagari, raw `sonner` imports (host `src/lib/toast.ts` missing), and live runtime/CI blockers.
+  - **2026-12-26 (Unit 22 Combined Audit & Repair):**
+    - Hardened `resolveAdminMembersEnquiriesErrorMessage.ts` with `UNSAFE_MESSAGE_PATTERN`, `TIMEOUT`/`NETWORK_ERROR` `errorCode` checks, and `RAW_BACKEND_CODE_PATTERN` `{4,}`.
+    - Updated `contracts/host-stubs.d.ts` from stale `AdminBranchProvider` to `@/app/frontend_admin/lib/adminBranchContext` (+3 opt. props) and added `@/lib/toast`.
+    - Converted all 22 physical RTL classes across 8 components + `constants/admin_members_enquiries.constants.ts` to logical CSS (`start-`/`end-`/`ps-`/`ms-`/`border-s-4`/`text-start`).
+    - Synced `FE_EXEC=26` and all 9 BE routes (incl. `PATCH /:id` & `DELETE /:id`).
+    - Open `⚠️` notes: `AdminMembersEnquiriesExportHelpers.ts` retains escaped `document.write` + `opener=null`; live server boot (`00.07`/`00.11`/`10`), `00.05`, `28`/`29`, and FE SCA (`4` vulns) remain open.

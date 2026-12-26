@@ -3,12 +3,17 @@ import {
   adminCommunicationNotificationCenterQueryKeys,
   buildNotificationCenterScopeKey,
 } from '@/app/frontend_admin/admin_communication/communication_notification_center/api/admin_communication_notification_center.query_keys';
+import { AdminCommunicationNotificationCreateModal } from '@/app/frontend_admin/admin_communication/communication_notification_center/components/AdminCommunicationNotificationCreateModal';
 import enMessages from '@/app/frontend_admin/admin_communication/communication_notification_center/locales/admin_communication_notification_center_en.json';
 import hiMessages from '@/app/frontend_admin/admin_communication/communication_notification_center/locales/admin_communication_notification_center_hi.json';
 import { isSafeAdminNotificationLink } from '@/app/frontend_admin/admin_communication/communication_notification_center/utils/AdminCommunicationNotificationCenterUtils';
 import { resolveAdminCommunicationNotificationCenterErrorMessage } from '@/app/frontend_admin/admin_communication/communication_notification_center/utils/resolveAdminCommunicationNotificationCenterErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
-import { describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+afterEach(() => cleanup());
 
 function flatten(obj: Record<string, unknown>, prefix = '', out: Record<string, unknown> = {}) {
   for (const [key, val] of Object.entries(obj)) {
@@ -120,5 +125,66 @@ describe('Admin Communication Notification Center Enhancements', () => {
     expect(isSafeAdminNotificationLink('https://evil.com/phish')).toBe(false);
     expect(isSafeAdminNotificationLink('')).toBe(false);
     expect(isSafeAdminNotificationLink(null)).toBe(false);
+  });
+
+  it('suppresses all 5xx and PG/TypeORM error strings and isolates unreadOnly query keys', () => {
+    const dict = { network: 'Net', timeout: 'Time', generic: 'Safe fallback' };
+    expect(
+      resolveAdminCommunicationNotificationCenterErrorMessage(
+        new ApiResponseError('Unexpected opaque server fault', { statusCode: 500 }),
+        dict,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminCommunicationNotificationCenterErrorMessage(
+        new ApiResponseError('duplicate key value violates unique constraint', { statusCode: 400 }),
+        dict,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminCommunicationNotificationCenterErrorMessage(
+        new ApiResponseError('column "foo" of relation "bar" does not exist', { statusCode: 400 }),
+        dict,
+      ),
+    ).toBe('Safe fallback');
+
+    const scope = { role: 'admin', libraryId: 'lib-1', branchId: 'br-1', userId: 'u-1' };
+    expect(
+      adminCommunicationNotificationCenterQueryKeys.list(scope, { category: 'All', unreadOnly: '1' }),
+    ).not.toEqual(
+      adminCommunicationNotificationCenterQueryKeys.list(scope, { category: 'All', unreadOnly: '0' }),
+    );
+  });
+
+  it('renders localized HI create alert modal with validation feedback and safe link guard', () => {
+    const onSubmit = vi.fn().mockResolvedValue(true);
+    const onClose = vi.fn();
+    render(
+      <NextIntlClientProvider locale="hi" messages={hiMessages}>
+        <AdminCommunicationNotificationCreateModal
+          open
+          isSaving={false}
+          activeBranchName="Karol Bagh"
+          onClose={onClose}
+          onSubmit={onSubmit}
+        />
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByText('Karol Bagh के लिए स्थायी अलर्ट भेजें।')).toBeTruthy();
+    const submitBtn = screen.getByTestId('admin-notif-create-submit-btn');
+    fireEvent.click(submitBtn);
+    expect(screen.getByRole('alert').textContent).toBe('अलर्ट का शीर्षक दर्ज करें।');
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('शीर्षक *'), { target: { value: 'Overdue Fee' } });
+    fireEvent.click(submitBtn);
+    expect(screen.getByRole('alert').textContent).toBe('अलर्ट का संदेश दर्ज करें।');
+
+    fireEvent.change(screen.getByLabelText('संदेश *'), { target: { value: 'Please review dues' } });
+    fireEvent.change(screen.getByLabelText('आंतरिक एक्शन लिंक (वैकल्पिक)'), { target: { value: 'https://evil.com' } });
+    fireEvent.click(submitBtn);
+    expect(screen.getByRole('alert').textContent).toBe('एक्शन लिंक एक सुरक्षित आंतरिक पथ होना चाहिए (जैसे /admin/admin_finance/finance_payments)।');
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });

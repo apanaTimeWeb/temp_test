@@ -16,7 +16,7 @@ import DialogHeader from '@/app/frontend_admin/components/ui/dialog/DialogHeader
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, ArrowRightCircle, CheckCircle2, CreditCard, Flag, Loader2, ShieldAlert } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -58,12 +58,13 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
   onConfirm,
 }: AdminAccountsDailySettlementDiscrepancyModalProps) {
   const t = useTranslations('ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_FLAG');
+  const locale = useLocale();
   const discrepancySchema = useMemo(
     () =>
       z.object({
         reason: z.enum(['CASH_SHORTAGE', 'MISSING_SLIP', 'UNAUTHORIZED_EXPENSE', 'RECORD_MISMATCH']),
         resolutionAction: z.enum(['DEDUCT_SALARY', 'CARRY_FORWARD', 'IMMEDIATE_DEPOSIT', 'WRITE_OFF']),
-        notes: z.string().trim().min(5, t('VALIDATION_NOTES_MIN')).max(1000, t('VALIDATION_NOTES_MAX')),
+        notes: z.string().trim().min(5, t('VALIDATION_NOTES_MIN')).max(2000, t('VALIDATION_NOTES_MAX')),
       }),
     [t],
   );
@@ -83,15 +84,22 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
     },
   });
 
+  const recordId = record?.id ?? null;
+  const existingReason = record?.discrepancyReason;
+  const existingAction = record?.resolutionAction;
+  const existingNotes = record?.adminNotes;
   useEffect(() => {
-    if (record) {
+    if (isOpen && recordId !== null) {
+      const validReason = existingReason === 'CASH_SHORTAGE' || existingReason === 'MISSING_SLIP' || existingReason === 'UNAUTHORIZED_EXPENSE' || existingReason === 'RECORD_MISMATCH'
+        ? existingReason
+        : 'CASH_SHORTAGE';
       reset({
-        reason: 'CASH_SHORTAGE',
-        resolutionAction: 'DEDUCT_SALARY',
-        notes: '',
+        reason: validReason,
+        resolutionAction: existingAction ?? 'DEDUCT_SALARY',
+        notes: existingNotes ?? '',
       });
     }
-  }, [record, reset]);
+  }, [isOpen, recordId, existingReason, existingAction, existingNotes, reset]);
 
   useEffect(() => {
     if (!isOpen || !isDirty || isSubmitting) return;
@@ -144,18 +152,18 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
             <div className="grid grid-cols-2 gap-2 border-t border-border pt-2">
               <div>
                 <span className="text-text-secondary">{t('EXPECTED')}:</span>
-                <p className="font-mono text-text-primary font-medium">{formatPaiseToRupees(record.expectedClosingCash)}</p>
+                <p className="font-mono text-text-primary font-medium">{formatPaiseToRupees(record.expectedClosingCash, locale, record.currency)}</p>
               </div>
               <div>
                 <span className="text-text-secondary">{t('REPORTED_HANDOVER')}:</span>
-                <p className="font-mono text-text-primary font-semibold">{formatPaiseToRupees(record.actualHandoverCash)}</p>
+                <p className="font-mono text-text-primary font-semibold">{formatPaiseToRupees(record.actualHandoverCash, locale, record.currency)}</p>
               </div>
             </div>
 
             <div className="border-t border-border pt-2 flex items-center justify-between">
               <span className="text-text-secondary">{t('CALCULATED_VARIANCE')}:</span>
               <span className={`font-mono font-bold ${record.difference < 0 ? 'text-danger-text' : 'text-success-text'}`}>
-                {formatPaiseToRupees(record.difference)}
+                {formatPaiseToRupees(record.difference, locale, record.currency)}
               </span>
             </div>
           </div>
@@ -220,7 +228,7 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
               {t('NOTES_LABEL')}
             </label>
             <textarea
-              maxLength={1000}
+              maxLength={2000}
               id="discrepancy-notes"
               rows={3}
               {...register('notes')}

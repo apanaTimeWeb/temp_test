@@ -132,6 +132,9 @@
     "DOMAIN_COMMUNICATION_SECTIONS": "संचार अनुभाग",
     "DOMAIN_SETTINGS_SECTIONS": "सेटिंग्स अनुभाग",
     "DOMAIN_SEATS_SHIFTS_LOCKERS_SECTIONS": "सीट, शिफ्ट और लॉकर अनुभाग",
-    "FEATURE_UPGRADE_BADGE": "अपग्रेड"
+    "FEATURE_UPGRADE_BADGE": "अपग्रेड",
+    "LOCKED_SUFFIX": "लॉक",
+    "BRAND_PREFIX": "Library",
+    "BRAND_SUFFIX": "OS"
   }
 }

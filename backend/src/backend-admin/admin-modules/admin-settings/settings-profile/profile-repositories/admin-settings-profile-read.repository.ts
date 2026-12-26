@@ -1,18 +1,13 @@
-// RESPONSIBILITY: Read repository for TENANT_DB admin_profile_settings and user session/login history (Rule 7, 39A, 75).
-// FLOW: AdminSettingsProfileService -> AdminSettingsProfileReadRepository -> PostgreSQL
+// RESPONSIBILITY: TENANT_DB read repository for admin_profile_settings; delegates MASTER_DB reads to AdminSettingsProfileMasterReadRepository (Rule 7, 39A, 39B, 75).
+// FLOW: AdminSettingsProfileService -> AdminSettingsProfileReadRepository (TENANT_DB) | AdminSettingsProfileMasterReadRepository (MASTER_DB)
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
-import {
-  ADMIN_SETTINGS_PROFILE_MAX_HISTORY,
-  ADMIN_SETTINGS_PROFILE_MAX_SESSIONS,
-} from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile.constants.js';
 import {
   AdminSettingsProfileMapper,
-  type AdminProfileLoginHistoryDbRow,
-  type AdminProfileSessionDbRow,
   type AdminSettingsProfileDbRow,
 } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-mappers/admin-settings-profile.mapper.js';
+import { AdminSettingsProfileMasterReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-master-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -34,7 +29,14 @@ const PROFILE_SELECT_COLUMNS = `
 
 @Injectable()
 export class AdminSettingsProfileReadRepository {
-  constructor(private readonly mapper: AdminSettingsProfileMapper) {}
+  private readonly masterReadRepo: AdminSettingsProfileMasterReadRepository;
+
+  constructor(
+    private readonly mapper: AdminSettingsProfileMapper,
+    @Optional() masterReadRepo?: AdminSettingsProfileMasterReadRepository,
+  ) {
+    this.masterReadRepo = masterReadRepo ?? new AdminSettingsProfileMasterReadRepository(mapper);
+  }
 
   /**
    * [Scope: TENANT_DB] Fetches active profile settings for the given library tenant.
@@ -52,7 +54,7 @@ export class AdminSettingsProfileReadRepository {
   }
 
   /**
-   * [Scope: TENANT_DB] Locks and fetches active profile settings inside a write transaction.
+   * [Scope: TENANT_DB] Locks and fetches active profile settings inside a TENANT_DB write transaction.
    */
   async findForUpdate(manager: EntityManager, libraryId: string): Promise<AdminSettingsProfileDomain | null> {
     const rows = (await manager.query(
@@ -66,75 +68,33 @@ export class AdminSettingsProfileReadRepository {
     return rows[0] ? this.mapper.toDomain(rows[0]) : null;
   }
 
-  /**
-   * [Scope: MASTER_DB] Reads fallback library metadata when admin_profile_settings is not yet initialized.
-   */
-  async findLibraryFallback(
+  /** [Scope: MASTER_DB] Delegates standalone library fallback lookup to MasterReadRepository. */
+  findLibraryFallback(
     manager: EntityManager,
     libraryId: string,
   ): Promise<AdminSettingsProfileLibraryFallbackRow | null> {
-    const rows = (await manager.query(
-      `SELECT id::text AS id, name, contact_email, contact_phone
-       FROM public.libraries
-       WHERE id = $1::uuid AND deleted_at IS NULL
-       LIMIT 1`,
-      [libraryId],
-    )) as AdminSettingsProfileLibraryFallbackRow[];
-    return rows[0] ?? null;
+    return this.masterReadRepo.findLibraryFallback(manager, libraryId);
   }
 
-  /**
-   * [Scope: MASTER_DB] Locks and fetches authenticated user credentials for password change.
-   */
-  async findUserForPasswordChange(
+  /** [Scope: MASTER_DB] Delegates credential lock lookup to MasterReadRepository. */
+  findUserForPasswordChange(
     manager: EntityManager,
     userId: string,
   ): Promise<AdminSettingsProfileUserCredentialRow | null> {
-    const rows = (await manager.query(
-      `SELECT id::text AS id, email, password_hash
-       FROM public.users
-       WHERE id = $1::uuid AND deleted_at IS NULL
-       FOR UPDATE`,
-      [userId],
-    )) as AdminSettingsProfileUserCredentialRow[];
-    return rows[0] ?? null;
+    return this.masterReadRepo.findUserForPasswordChange(manager, userId);
   }
 
-  /**
-   * [Scope: MASTER_DB] Lists active device sessions for the authenticated admin user with deterministic ordering.
-   */
-  async listUserSessions(
+  /** [Scope: MASTER_DB] Delegates standalone active session listing to MasterReadRepository. */
+  listUserSessions(
     manager: EntityManager,
     userId: string,
     currentSessionId?: string,
   ): Promise<AdminSettingsProfileSessionDomain[]> {
-    const rows = (await manager.query(
-      `SELECT id::text AS id, device, browser, location, ip_address::text AS ip_address, last_seen_at, started_at
-       FROM public.user_sessions
-       WHERE user_id = $1::uuid
-         AND deleted_at IS NULL
-         AND revoked_at IS NULL
-         AND LOWER(status) = 'active'
-         AND (expires_at IS NULL OR expires_at > NOW())
-       ORDER BY last_seen_at DESC, id DESC
-       LIMIT $2`,
-      [userId, ADMIN_SETTINGS_PROFILE_MAX_SESSIONS],
-    )) as AdminProfileSessionDbRow[];
-    return rows.map((r) => this.mapper.toSessionDomain(r, currentSessionId));
+    return this.masterReadRepo.listUserSessions(manager, userId, currentSessionId);
   }
 
-  /**
-   * [Scope: MASTER_DB] Lists recent authentication attempts for the authenticated admin user with deterministic ordering.
-   */
-  async listUserLoginHistory(manager: EntityManager, userId: string): Promise<AdminSettingsProfileLoginHistoryDomain[]> {
-    const rows = (await manager.query(
-      `SELECT id::text AS id, occurred_at, ip_address::text AS ip_address, device, browser, status, failure_reason
-       FROM public.user_login_attempts
-       WHERE user_id = $1::uuid
-       ORDER BY occurred_at DESC, id DESC
-       LIMIT $2`,
-      [userId, ADMIN_SETTINGS_PROFILE_MAX_HISTORY],
-    )) as AdminProfileLoginHistoryDbRow[];
-    return rows.map((r) => this.mapper.toLoginHistoryDomain(r));
+  /** [Scope: MASTER_DB] Delegates standalone login history listing to MasterReadRepository. */
+  listUserLoginHistory(manager: EntityManager, userId: string): Promise<AdminSettingsProfileLoginHistoryDomain[]> {
+    return this.masterReadRepo.listUserLoginHistory(manager, userId);
   }
 }

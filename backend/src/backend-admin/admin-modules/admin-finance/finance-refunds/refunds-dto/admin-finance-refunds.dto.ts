@@ -71,11 +71,7 @@ export class AdminFinanceRefundCreateDto {
   @MaxLength(255)
   declare reason: string;
 
-  @ApiPropertyOptional({ maxLength: 80 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(80)
-  declare paymentMethod?: string;
+  @ApiPropertyOptional({ maxLength: 80 }) @IsOptional() @IsString() @MaxLength(80) declare paymentMethod?: string;
 }
 
 export class AdminFinanceRefundStatusDto {
@@ -84,22 +80,14 @@ export class AdminFinanceRefundStatusDto {
   declare status: (typeof ADMIN_FINANCE_REFUND_STATUSES)[number];
 
   @ApiPropertyOptional({ maxLength: 120, deprecated: true, description: 'Ignored; server uses verified JWT actorId.' })
-  @IsOptional()
-  @IsString()
-  @MaxLength(120)
-  declare processedBy?: string;
+  @IsOptional() @IsString() @MaxLength(120) declare processedBy?: string;
 
-  @ApiPropertyOptional({ maxLength: 255 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(255)
-  declare rejectionReason?: string;
-
-  @ApiPropertyOptional({ maxLength: 80 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(80)
-  declare paymentMethod?: string;
+  @ApiPropertyOptional({ maxLength: 255 }) @IsOptional() @IsString() @MaxLength(255) declare rejectionReason?: string;
+  @ApiPropertyOptional({ maxLength: 80 }) @IsOptional() @IsString() @MaxLength(80) declare paymentMethod?: string;
+  @ApiPropertyOptional({ maxLength: 120 }) @IsOptional() @IsString() @MaxLength(120) declare transactionUtr?: string;
+  @ApiPropertyOptional({ maxLength: 120 }) @IsOptional() @IsString() @MaxLength(120) declare beneficiaryAccount?: string;
+  @ApiPropertyOptional({ maxLength: 80 }) @IsOptional() @IsString() @MaxLength(80) declare receiptNumber?: string;
+  @ApiPropertyOptional({ maxLength: 255 }) @IsOptional() @IsString() @MaxLength(255) declare notes?: string;
 }
 
 export class AdminFinanceRefundsListQueryDto extends PaginationQueryDto {

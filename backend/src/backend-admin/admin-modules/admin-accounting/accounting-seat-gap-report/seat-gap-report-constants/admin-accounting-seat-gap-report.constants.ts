@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Constants, Rule 50 event name, defaults, and structured error codes for seat gap reports (Rule 5, Rule 64).
+// RESPONSIBILITY: Constants, defaults, and structured error codes for seat gap reports (Rule 5, Rule 64).
 // FLOW: controller | service | exceptions -> admin-accounting-seat-gap-report.constants.ts
 
 export const ADMIN_ACCOUNTING_SEAT_GAP_RATE_TIER = 'ADMIN_FINANCE_REPORT_READ' as const;
@@ -15,10 +15,6 @@ export enum AdminSeatGapReportStatus {
   VACANT = 'vacant',
   MAINTENANCE = 'maintenance',
 }
-
-export const ADMIN_ACCOUNTING_SEAT_GAP_EVENTS = {
-  GENERATED: 'ACCOUNTING.SEAT_GAP_REPORT.GENERATED',
-} as const;
 
 export const ADMIN_ACCOUNTING_SEAT_GAP_ERRORS = {
   VALIDATION_FAILED: {

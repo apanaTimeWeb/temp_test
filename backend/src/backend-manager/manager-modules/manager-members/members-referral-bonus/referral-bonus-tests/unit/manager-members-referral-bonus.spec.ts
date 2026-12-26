@@ -88,6 +88,7 @@ describe('ManagerMembersReferralBonus unit suite', () => {
   it('creates referral with revision+1, audit_logs, registered events, and blocks cross-branch 403', async () => {
     const repo = new ManagerMembersReferralBonusRepository();
     const { ds, calls } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
         return [{ id: MEMBER_ID, branch_id: BRANCH_A, currency: 'INR' }];
       }
@@ -108,6 +109,13 @@ describe('ManagerMembersReferralBonus unit suite', () => {
     );
     assert.equal(res.statusCode, 201);
     assert.ok(calls.some((c) => c.sql.includes('UPDATE public.admin_members') && c.sql.includes('revision = revision + 1')));
+    const createLedger = calls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.ok(createLedger);
+    assert.match(createLedger.sql, /branch_id,\s*source_type,\s*source_id,\s*entry_date/);
+    assert.match(createLedger.sql, /'REFERRAL_BONUS'/);
+    assert.equal(createLedger.params[6], BRANCH_A);
+    assert.equal(createLedger.params[7], calls.find((c) => c.sql.includes('INSERT INTO public.admin_referrals'))?.params[0]);
+    assert.equal(createLedger.params[8], '2026-12-21');
     assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')));
     const outboxTypes = calls.filter((c) => c.sql.includes('INSERT INTO public.outbox_events')).map((c) => c.params[2]);
     assert.deepEqual(outboxTypes, [MANAGER_MEMBERS_REFERRAL_BONUS_EVENTS.CREATED, MANAGER_MEMBERS_REFERRAL_BONUS_EVENTS.MEMBER_UPDATED]);
@@ -153,15 +161,44 @@ describe('ManagerMembersReferralBonus unit suite', () => {
   it('emits registered FINANCE.REFERRAL.DELETED outbox event on deleteReferralBonus', async () => {
     const repo = new ManagerMembersReferralBonusRepository();
     const { ds, calls } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('FROM public.admin_referrals') && sql.includes('FOR UPDATE')) {
-        return [{ id: REF_ID, branch_id: BRANCH_A }];
+        return [{ id: REF_ID, branch_id: BRANCH_A, referrer_member_id: MEMBER_ID, bonus_text: '50000', redeemed_text: '0', currency: 'INR' }];
       }
       return [];
     });
     const service = new ManagerMembersReferralBonusService(ds, repo);
     const out = await service.deleteReferralBonus(LIB_ID, REF_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, requestId: ACTOR_ID });
     assert.equal(out.data.deleted, true);
+    const revLedger = calls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.ok(revLedger);
+    assert.match(revLedger.sql, /branch_id,\s*source_type,\s*source_id,\s*entry_date/);
+    assert.match(revLedger.sql, /'REFERRAL_BONUS_REVERSAL'/);
+    assert.equal(revLedger.params[6], BRANCH_A);
+    assert.equal(revLedger.params[7], REF_ID);
+    assert.equal(revLedger.params[8], '2026-12-21');
     const ev = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
     assert.equal(ev?.params[2], MANAGER_MEMBERS_REFERRAL_BONUS_EVENTS.DELETED);
+    const audit = calls.find((c) => c.sql.includes('INSERT INTO public.audit_logs'));
+    assert.ok(audit?.sql.includes("'admin_referrals'"));
+
+    const transferred = makeMockDb(async (sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('COUNT(*)::int AS total')) return [{ total: 1 }];
+      return [{ id: REF_ID, branch_id: BRANCH_A, referrer_member_id: MEMBER_ID, referrer_name: 'Riya', referred_member_names: ['Kiran'], bonus_earned_minor: '50000', redeemed_minor: '0', balance_minor: '50000', currency: 'INR', created_at: '2026-12-21T10:00:00Z', latest_mode: null, latest_notes: null }];
+    });
+    const listSvc = new ManagerMembersReferralBonusService(transferred.ds, repo);
+    const listed = await listSvc.listReferrals(LIB_ID, {}, { actorId: ACTOR_ID, actorBranchId: BRANCH_A });
+    assert.equal(listed.data.length, 1);
+    const listSql = transferred.calls.find((c) => c.sql.includes('SELECT') && c.sql.includes('FROM public.admin_referrals r'))?.sql ?? '';
+    assert.ok(listSql.includes('LEFT JOIN public.admin_members m'));
+    assert.equal(listSql.includes('m.branch_id = r.branch_id'), false);
+    assert.equal(listSql.includes('v.branch_id = r.branch_id'), false);
+
+    const hasVoucher = makeMockDb(async (sql) => (sql.includes('FOR UPDATE') ? [{ id: REF_ID, branch_id: BRANCH_A, has_vouchers: true }] : []));
+    await assert.rejects(
+      () => new ManagerMembersReferralBonusService(hasVoucher.ds, repo).deleteReferralBonus(LIB_ID, REF_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_A }),
+      ManagerMembersReferralBonusValidationException,
+    );
   });
 });

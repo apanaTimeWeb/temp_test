@@ -9,5 +9,6 @@ export interface AdminFinanceAutoSuspendRuleDomain {
   readonly overdueGraceDays: number;
   readonly maxConsecutiveAbsentDays: number;
   readonly releaseSeatOnSuspend: boolean;
+  readonly sendWhatsappWarning?: boolean;
   readonly updatedAt: string;
 }

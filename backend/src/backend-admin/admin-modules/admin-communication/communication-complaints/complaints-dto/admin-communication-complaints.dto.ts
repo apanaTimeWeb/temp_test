@@ -3,7 +3,11 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+import { Transform } from 'class-transformer';
 import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+
+const cleanText = (v: unknown): unknown =>
+  typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/<[^>]*>/g, '').trim() : v;
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -33,11 +37,13 @@ export class AdminCommunicationComplaintCreateDto {
   anonymous?: boolean;
 
   @ApiProperty({ example: 'AC cooling not working in Hall A' })
+  @Transform(({ value }) => cleanText(value))
   @IsString()
   @MaxLength(160)
   subject!: string;
 
   @ApiProperty({ example: 'Temperature stays above 28C after 2 PM.' })
+  @Transform(({ value }) => cleanText(value))
   @IsString()
   @MaxLength(4000)
   description!: string;
@@ -48,24 +54,28 @@ export class AdminCommunicationComplaintCreateDto {
   priority?: AdminComplaintPriorityType;
 
   @ApiPropertyOptional({ example: 'HVAC & Cooling' })
+  @Transform(({ value }) => cleanText(value))
   @IsOptional()
   @IsString()
   @MaxLength(64)
   category?: string;
 
   @ApiPropertyOptional({ example: 'A-12' })
+  @Transform(({ value }) => cleanText(value))
   @IsOptional()
   @IsString()
   @MaxLength(40)
   seatNumber?: string;
 
   @ApiPropertyOptional({ example: 'Rahul Sharma' })
+  @Transform(({ value }) => cleanText(value))
   @IsOptional()
   @IsString()
   @MaxLength(120)
   studentName?: string;
 
   @ApiPropertyOptional({ example: '+919876543210' })
+  @Transform(({ value }) => cleanText(value))
   @IsOptional()
   @IsString()
   @MaxLength(32)
@@ -89,6 +99,7 @@ export class AdminCommunicationComplaintUpdateStatusDto {
   resolvedBy?: string;
 
   @ApiPropertyOptional({ example: 'Technician cleaned filter and refilled refrigerant.' })
+  @Transform(({ value }) => cleanText(value))
   @IsOptional()
   @IsString()
   @MaxLength(1000)

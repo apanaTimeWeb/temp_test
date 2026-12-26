@@ -5,7 +5,6 @@ import AdminMembersDirectoryBulkImportModal from '@/app/frontend_admin/admin_mem
 import { AdminMembersDirectoryRenewalsTabView } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryRenewalsTabView';
 import type { AdminMembersCategory, AdminMembersDemoMutationResult, AdminMembersDepartment } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import type { AdminMembersDirectorySecondaryViewsProps } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryComponentTypes';
-import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import { ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, Building, DownloadCloud, Tags, UploadCloud } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -76,7 +75,7 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
       <section className="admin-card admin-shared-card-padding" aria-labelledby="admin-members-plans-canonical-title">
         <h2 id="admin-members-plans-canonical-title" className="admin-shared-card-heading">{t('PLANS_TITLE')}</h2>
         <p className="mt-2 text-sm text-text-secondary">{t('PLANS_CANONICAL_DESCRIPTION')}</p>
-        <Link href={ADMIN_ROUTES.MEMBERS_PLANS} className="admin-btn-primary mt-4 inline-flex min-h-11 items-center gap-2">
+        <Link href="/admin/admin_members/members_plans" className="admin-btn-primary mt-4 inline-flex min-h-11 items-center gap-2">
           {t('OPEN_MEMBERSHIP_PLANS')} <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </section>
@@ -94,7 +93,7 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
           <button
             type="button"
             data-testid="admin_members-AdminMembersCategoriesView-control-001"
-            className="inline-flex items-center gap-2 rounded-xl border border-border bg-purple-bg px-4 py-2 text-xs font-semibold text-purple-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-purple-bg px-4 py-2 text-xs font-semibold text-purple-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card"
             aria-expanded={categoryCreating}
             aria-controls="admin-members-category-create"
             onClick={() => { setCategoryCreating((current) => !current); setCategoryError(null); }}
@@ -171,7 +170,7 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
           <h2 id="admin-members-departments-title" className="admin-shared-card-heading flex items-center gap-2">
             <Building size={20} className="text-info-text" aria-hidden="true" /> <span>{t('DEPARTMENTS_TITLE')}</span>
           </h2>
-          <button type="button" data-testid="admin_members-AdminMembersDepartmentsView-control-001" className="inline-flex items-center gap-2 rounded-xl border border-info bg-info-bg px-4 py-2 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card" aria-expanded={departmentCreating} aria-controls="admin-members-department-create" onClick={() => { setDepartmentCreating((current) => !current); setDepartmentError(null); }}>
+          <button type="button" data-testid="admin_members-AdminMembersDepartmentsView-control-001" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-info bg-info-bg px-4 py-2 text-xs font-semibold text-info-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card" aria-expanded={departmentCreating} aria-controls="admin-members-department-create" onClick={() => { setDepartmentCreating((current) => !current); setDepartmentError(null); }}>
             <Building size={16} aria-hidden="true" /> <span>{t('DEPARTMENT_ADD')}</span>
           </button>
         </div>
@@ -193,7 +192,7 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
           </form>
         )}
         <div className="w-full overflow-x-auto">
-          <table className="w-full min-w-100 border-collapse text-left text-sm">
+          <table className="w-full min-w-[25rem] border-collapse text-start text-sm">
             <thead className="whitespace-nowrap">
               <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
                 {renderDeptHeader('name', t('DEPARTMENT_NAME'))}
@@ -204,7 +203,7 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
             <tbody>
               {departments.map((department) => (
                 <tr key={department.name} className="h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
-                  <th scope="row" className="p-3 text-left font-medium text-text-primary flex items-center gap-2"><Building size={14} className="text-info-text shrink-0" aria-hidden="true" /> <span>{department.name}</span></th>
+                  <th scope="row" className="p-3 text-start font-medium text-text-primary flex items-center gap-2"><Building size={14} className="text-info-text shrink-0" aria-hidden="true" /> <span>{department.name}</span></th>
                   <td className="p-3">{department.head}</td>
                   <td className="p-3 font-semibold text-info-text">{department.members}</td>
                 </tr>
@@ -240,7 +239,7 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.href = url;
-                link.download = 'smart_library_members_import_template.csv';
+                link.download = 'members-import-template.csv';
                 link.click();
                 URL.revokeObjectURL(url);
               }

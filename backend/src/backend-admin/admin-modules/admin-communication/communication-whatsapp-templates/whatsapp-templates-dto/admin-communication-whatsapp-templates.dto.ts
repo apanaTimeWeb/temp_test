@@ -3,7 +3,11 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, Min } from 'class-validator';
+
+const stripUnsafeText = (v: unknown): unknown =>
+  typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/<[^>]*>/g, '').trim() : v;
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -19,9 +23,11 @@ export class AdminCommunicationWhatsappTemplateCreateDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(64)
+  @Matches(/^[a-z0-9][a-z0-9_-]{1,63}$/i, { message: 'templateKey must contain only letters, digits, underscores, or hyphens' })
   templateKey!: string;
 
   @ApiProperty({ example: 'Monthly Fee Reminder', maxLength: 120 })
+  @Transform(({ value }) => stripUnsafeText(value))
   @IsString()
   @IsNotEmpty()
   @MaxLength(120)
@@ -40,6 +46,7 @@ export class AdminCommunicationWhatsappTemplateCreateDto {
   icon?: string;
 
   @ApiProperty({ example: 'Hi {name}, your library fee of Rs.{amount} is due on {duedate}.', maxLength: 4000 })
+  @Transform(({ value }) => stripUnsafeText(value))
   @IsString()
   @IsNotEmpty()
   @MaxLength(4000)
@@ -55,10 +62,17 @@ export class AdminCommunicationWhatsappTemplateCreateDto {
   @IsOptional()
   @IsIn(ADMIN_WA_DISPATCH_MODE_VALUES)
   dispatchMode?: AdminWhatsappDispatchModeType;
+
+  @ApiPropertyOptional({ minimum: 0, description: 'Expected row revision for optimistic locking' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  expectedRevision?: number;
 }
 
 export class AdminCommunicationWhatsappTemplateUpdateDto {
   @ApiPropertyOptional({ maxLength: 120 })
+  @Transform(({ value }) => stripUnsafeText(value))
   @IsOptional()
   @IsString()
   @MaxLength(120)
@@ -77,6 +91,7 @@ export class AdminCommunicationWhatsappTemplateUpdateDto {
   icon?: string;
 
   @ApiPropertyOptional({ maxLength: 4000 })
+  @Transform(({ value }) => stripUnsafeText(value))
   @IsOptional()
   @IsString()
   @MaxLength(4000)
@@ -92,6 +107,12 @@ export class AdminCommunicationWhatsappTemplateUpdateDto {
   @IsOptional()
   @IsIn(ADMIN_WA_DISPATCH_MODE_VALUES)
   dispatchMode?: AdminWhatsappDispatchModeType;
+
+  @ApiPropertyOptional({ minimum: 0, description: 'Expected row revision for optimistic locking' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  expectedRevision?: number;
 }
 
 export class AdminCommunicationWhatsappTemplatesListQueryDto extends PaginationQueryDto {

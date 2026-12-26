@@ -10,6 +10,7 @@ import {
   ADMIN_COMMUNICATION_COMPLAINTS_MESSAGES,
 } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-constants/admin-communication-complaints.constants.js';
 import {
+  AdminCommunicationComplaintsConflictException,
   AdminCommunicationComplaintsNotFoundException,
   AdminCommunicationComplaintsTransactionFailedException,
   AdminCommunicationComplaintsUnauthorizedException,
@@ -174,13 +175,33 @@ describe('AdminCommunicationComplaints unit suite', () => {
     assert.equal(updateCall?.params?.[3], 'Asia/Kolkata');
     assert.equal(updateCall?.params?.[4], ACTOR_ID);
     assert.ok(calls.some((c) => c.sql.includes('FOR UPDATE OF c')));
-    assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')));
-    assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events')));
+    const statusAudit = calls.find((c) => c.sql.includes('INSERT INTO public.audit_logs'));
+    assert.ok(statusAudit?.sql.includes("'admin_complaints'"));
+    assert.ok(statusAudit?.sql.includes('detail'));
+    const statusOutbox = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
+    const statusEnvelope = JSON.parse(String(statusOutbox?.params?.[4] ?? '{}')) as Record<string, unknown>;
+    assert.equal(statusEnvelope.eventName, ADMIN_COMMUNICATION_COMPLAINTS_EVENTS.STATUS_UPDATED);
+    assert.equal(statusEnvelope.actorId, ACTOR_ID);
+    assert.equal(typeof statusEnvelope.occurredAt, 'string');
+    assert.equal((statusEnvelope.tenantScope as Record<string, unknown>)?.libraryId, LIBRARY_ID);
+    const oldAuditVal = JSON.parse(String(statusAudit?.params?.[7] ?? '{}')) as Record<string, unknown>;
+    assert.ok('resolvedBy' in oldAuditVal && 'resolvedDate' in oldAuditVal && 'resolvedNote' in oldAuditVal);
 
     calls.length = 0;
     await service.updateStatus(LIBRARY_ID, COMPLAINT_ID, { status: 'OPEN' }, BRANCH_ID, ACTOR);
     const reopenCall = calls.find((c) => c.sql.includes('UPDATE public.admin_complaints'));
     assert.ok(reopenCall?.sql.includes('resolved_date = NULL, resolved_by = NULL'));
+    assert.ok(reopenCall?.sql.includes('resolved_note = $'));
+
+    const resolvedDs = {
+      isInitialized: true,
+      manager: { query: async (sql: string) => (sql.includes('FOR UPDATE OF c') ? [makeRow({ status: 'RESOLVED' })] : []) },
+      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(resolvedDs.manager),
+    } as unknown as DataSource;
+    await assert.rejects(
+      () => new AdminCommunicationComplaintsService(resolvedDs, new AdminCommunicationComplaintsRepository()).updateStatus(LIBRARY_ID, COMPLAINT_ID, { status: 'RESOLVED', resolvedNote: 'Overwrite' }, BRANCH_ID, ACTOR),
+      (e: unknown) => e instanceof AdminCommunicationComplaintsConflictException,
+    );
 
     const missingDs = { isInitialized: true, manager: { query: async () => [] }, transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(missingDs.manager) } as unknown as DataSource;
     await assert.rejects(
@@ -192,6 +213,26 @@ describe('AdminCommunicationComplaints unit suite', () => {
     await assert.rejects(
       () => new AdminCommunicationComplaintsService(failDs, new AdminCommunicationComplaintsRepository()).listComplaints(LIBRARY_ID),
       (e: unknown) => e instanceof AdminCommunicationComplaintsTransactionFailedException && !e.message.includes('raw sql'),
+    );
+
+    const badMemberDs = {
+      isInitialized: true,
+      manager: {
+        query: async (sql: string) => {
+          if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+          if (sql.includes('FROM public.admin_members')) return [];
+          return [];
+        },
+      },
+      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(badMemberDs.manager),
+    } as unknown as DataSource;
+    await assert.rejects(
+      () => new AdminCommunicationComplaintsService(badMemberDs, new AdminCommunicationComplaintsRepository()).createComplaint(
+        LIBRARY_ID,
+        { branchId: BRANCH_ID, memberId: ACTOR_ID, subject: 'AC Issue', description: 'Needs cooling' },
+        ACTOR,
+      ),
+      (e: unknown) => e instanceof AdminCommunicationComplaintsNotFoundException,
     );
   });
 });

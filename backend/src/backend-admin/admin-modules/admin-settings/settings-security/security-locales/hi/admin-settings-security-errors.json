@@ -1,12 +1,12 @@
 {
   "errors": {
     "admin_settings_security": {
-      "validationFailed": "Security settings request data sahi nahi hai.",
-      "unauthorized": "Login actor ID zaroori hai.",
-      "notFound": "Security session ya user record nahi mila.",
-      "conflict": "Security settings mein takraav hai.",
-      "databaseUnavailable": "Database abhi uplabdh nahi hai.",
-      "transactionFailed": "Security settings kaam poora nahi ho saka."
+      "validationFailed": "सुरक्षा सेटिंग्स अनुरोध डेटा अमान्य है।",
+      "unauthorized": "प्रमाणीकृत उपयोगकर्ता पहचान आवश्यक है।",
+      "notFound": "सुरक्षा सत्र या उपयोगकर्ता रिकॉर्ड नहीं मिला।",
+      "conflict": "सुरक्षा सेटिंग्स में टकराव उत्पन्न हुआ।",
+      "databaseUnavailable": "डेटाबेस अभी उपलब्ध नहीं है।",
+      "transactionFailed": "सुरक्षा सेटिंग्स कार्य पूरा नहीं हो सका।"
     }
   }
 }

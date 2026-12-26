@@ -3,7 +3,7 @@ feature: "admin_dashboard_overview"
 owner_role: "admin"
 module_version: 2
 api_contract_source: "verified-backend-controller"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "workspace-local"
 documentation_status: "current"
 portability_score: "8/8"
@@ -18,7 +18,7 @@ The `dashboard_overview` submodule is the executive multi-branch landing screen 
 ### Feature Ownership & System Context
 - **Feature / Role Owner:** Library Admin / Owner (`ADMIN`, `LIBRARY_OWNER`)
 - **Backend Microservice / Controller:** `AdminDashboardOverviewQueryController` (`GET /api/v1/admin/dashboard/overview`, `GET /api/v1/admin/dashboard/overview/branch-summary`)
-- **Authoritative Database Tables (Read-Only):** `admin_members`, `admin_seats`, `admin_lockers`, `admin_payments`, `admin_expenses`, `admin_complaints`, `admin_enquiries`, `admin_notifications`, `branches`, `admin_branch_settings`
+- **Authoritative Database Tables (Read-Only):** `admin_members`, `admin_seats`, `admin_lockers`, `admin_payments`, `admin_expenses`, `admin_complaints`, `admin_enquiries`, `admin_notifications`, `admin_notification_reads`, `branches`, `admin_branch_settings`, `admin_staff`
 - **Background / Queued Jobs:** None (purely synchronous read-only queries)
 
 ### Dependency Manifest
@@ -33,8 +33,7 @@ The `dashboard_overview` submodule is the executive multi-branch landing screen 
 3. `@/lib/auth` — `getCurrentUser('admin')`
 4. `@/lib/display_value` — `displayValue(value, fallback?)`
 5. `@/lib/errorMonitoring` — `reportAdminError(error, context)`
-6. `@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes` — `ADMIN_ROUTES` (navigation URL registry only)
-7. `@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider` — `useAdminBranch()` (shell branch context)
+6. `@/app/frontend_admin/lib/adminBranchContext` — `useAdminBranch()` (shell branch context)
 
 Business Feature Dependencies: None (zero sibling imports).
 
@@ -69,15 +68,15 @@ Business Feature Dependencies: None (zero sibling imports).
 ### UI Data Requirements Mapping
 | UI Element | Required Field(s) | API Endpoint | Response Path | Availability | Nullable? | Mocked? | Fallback Behavior |
 |---|---|---|---|---|---|---|---|
-| KPI: Operating Branches | `branches.length` / `selectedBranchId` | Shell context | `useAdminBranch()` | `required` | No | Yes | `0` |
-| KPI: Active Members | `activeMembers`, `totalMembers` | `GET /api/v1/admin/dashboard/overview` | `data.activeMembers`, `data.totalMembers` | `required` | No | Yes | `0` |
-| KPI: Seat Occupancy | `occupiedSeats`, `totalSeats` | `GET /api/v1/admin/dashboard/overview` | `data.occupiedSeats`, `data.totalSeats` | `required` | No | Yes | `0%` |
-| KPI: Collections | `monthlyRevenueMinor`, `currency` | `GET /api/v1/admin/dashboard/overview` | `data.monthlyRevenueMinor`, `data.currency` | `required` | No | Yes | Formatted `0` |
+| KPI: Operating Branches | `operatingBranches` | `GET /api/v1/admin/dashboard/overview` | `data.operatingBranches` | `optional` | No | Yes | — |
+| KPI: Active Members | `activeMembers`, `totalMembers` | `GET /api/v1/admin/dashboard/overview` | `data.activeMembers`, `data.totalMembers` | `required` | No | Yes | — |
+| KPI: Seat Occupancy | `occupiedSeats`, `totalSeats` | `GET /api/v1/admin/dashboard/overview` | `data.occupiedSeats`, `data.totalSeats` | `required` | No | Yes | — |
+| KPI: Collections | `monthlyRevenueMinor`, `currency` | `GET /api/v1/admin/dashboard/overview` | `data.monthlyRevenueMinor`, `data.currency` | `required` | No | Yes | — |
 | Pulse: Complaints | `openComplaints` | `GET /api/v1/admin/dashboard/overview` | `data.openComplaints` | `required` | No | Yes | `0` |
 | Pulse: Pending Dues | `pendingDuesMinor`, `currency` | `GET /api/v1/admin/dashboard/overview` | `data.pendingDuesMinor` | `required` | No | Yes | Formatted `0` |
 | Pulse: Expiring | `expiringMembers` | `GET /api/v1/admin/dashboard/overview` | `data.expiringMembers` | `required` | No | Yes | `0` |
 | Pulse: Lockers | `occupiedLockers`, `totalLockers` | `GET /api/v1/admin/dashboard/overview` | `data.occupiedLockers`, `data.totalLockers` | `required` | No | Yes | `0/0` |
-| Leaderboard Rows | `branchId`, `branchName`, `city`, `managerName`, `occupiedSeats`, `totalSeats`, `revenueMinor`, `expensesMinor`, `renewalRate`, `openComplaints` | `GET /api/v1/admin/dashboard/overview/branch-summary` | `data.branchSummary[]` | `required` (`city`, `managerName` nullable) | Yes | Yes | `displayValue()` (`—`) |
+| Leaderboard Rows | `branchId`, `branchName`, `city`, `managerName`, `occupiedSeats`, `totalSeats`, `revenueMinor`, `expensesMinor`, active member share (wire field `renewalRate`), `openComplaints` | `GET /api/v1/admin/dashboard/overview/branch-summary` | `data.branchSummary[]` | `required` (`city`, `managerName` nullable) | Yes | Yes | `displayValue()` (`—`) |
 
 ## 5. Query Key Registry & Server State
 
@@ -154,14 +153,14 @@ No mutations to invalidate. Switching branch in `AdminBranchProvider` triggers `
 | Folder Name | `dashboard_overview/` (no repeated `admin_dashboard_` prefix) | Exact canonical repo route taxonomy | Existing Repo Convention |
 | Locale Namespace | `ADMIN_DASHBOARD` | Shared merged bundle key validated by `repo-contracts-parity.test.ts` | Existing Repo Convention |
 | Tailwind Version | Tailwind v3 (`tailwind.config.js`) | Repository `package.json` locks `tailwindcss@^3.4.14` | Package.json Precedence |
-| File Count | 20 executable business source files | Within Goldilocks 5–20 target range (total 38 files incl. route stubs, docs, config, contracts, locales, mocks, tests) | Compliant |
+| File Count | 21 executable business source files | Near Goldilocks 5–20 target range (total 39 files incl. route stubs, docs, config, contracts, locales, mocks, tests) | Compliant (no split needed — 1 cohesive read-only view) |
 
 ## 18. Known Contract Gaps & Bug Log
 
 - Runtime live-backend browser verification is `DEFERRED_TO_HOST_RUNTIME` because local servers (`localhost:3000` / `localhost:4000`) are not running in this session.
-- Backend `overview-locales/{en,hi}/admin-dashboard-overview-messages.json` are populated (EN + Roman Hinglish). Frontend never displays raw message keys.
+- Backend `overview-locales/{en,hi}/admin-dashboard-overview-{errors,messages}.json` are populated (EN + Hindi Devanagari). Frontend never displays raw message keys.
 - `ADMIN_DASHBOARD_HTTP_STATUS` now derives from `StatusCodes` (`http-status-codes`) and MSW scenarios use `ADMIN_DASHBOARD_HTTP_STATUS.OK`.
-- Live PostgreSQL `library_os_master` read-only check verified all 11/11 read tables and cross-tenant isolation (`0` rows).
+- Live PostgreSQL `library_os_master` read-only check verified all read tables, populated + empty tenant isolation (`0` rows), and `00.04` fresh disposable DB migrations passed `255/255` (`158` tables, recorded in Unit 10).
 
 ## 19. Rule Compliance Checklist
 

@@ -3,7 +3,9 @@ import {
   createAdminSupportTicket,
   fetchAdminSupportTicketDetail,
   fetchAdminSupportTickets,
+  uploadAdminSupportAttachment,
 } from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.api';
+import { toast } from '@/lib/toast';
 import adminShellEn from '@/app/frontend_admin/admin_navigation/navigation_shell/locales/admin_shell_en.json';
 import supportEn from '@/app/frontend_admin/admin_settings/settings_support/locales/admin_settings_support_en.json';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -16,13 +18,14 @@ const messages = {
   ...supportEn,
 };
 
+const routerReplaceMock = vi.fn();
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: routerReplaceMock }),
   usePathname: () => '/admin/admin_settings/settings_support',
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider', () => ({
+vi.mock('@/app/frontend_admin/lib/adminBranchContext', () => ({
   useAdminBranch: () => ({
     selectedBranchId: '22222222-2222-4222-8222-222222222222',
     selectedBranch: { id: '22222222-2222-4222-8222-222222222222', name: 'Main Branch' },
@@ -104,6 +107,9 @@ vi.mock('@/app/frontend_admin/admin_settings/settings_support/api/admin_settings
       createdAt: '2026-12-15T12:00:00.000Z',
     },
   })),
+  uploadAdminSupportAttachment: vi.fn(async () => {
+    throw new Error('Payload too large');
+  }),
 }));
 
 function renderPanel() {
@@ -175,6 +181,56 @@ describe('AdminSupportTicketsPanel', () => {
         expect.any(String),
       );
       expect(screen.getByText(/Ticket Reference:\s*SUP-88912/i)).toBeTruthy();
+    });
+  });
+
+  it('debounces search input by 300ms before updating URL query param', async () => {
+    vi.useFakeTimers();
+    try {
+      renderPanel();
+      const input = screen.getByTestId('admin_support-ticket-search-input');
+      fireEvent.change(input, { target: { value: 't' } });
+      fireEvent.change(input, { target: { value: 'tu' } });
+      fireEvent.change(input, { target: { value: 'turnstile' } });
+      expect(routerReplaceMock).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(299);
+      expect(routerReplaceMock).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(1);
+      expect(routerReplaceMock).toHaveBeenCalledTimes(1);
+      expect(routerReplaceMock.mock.calls[0]?.[0]).toContain('q=turnstile');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('surfaces attachment upload errors instead of swallowing them on ticket creation', async () => {
+    vi.mocked(uploadAdminSupportAttachment).mockRejectedValueOnce(new Error('Request timed out'));
+    const toastErrorSpy = vi.spyOn(toast, 'error');
+    renderPanel();
+
+    await waitFor(() => expect(screen.getByText('#SUP-40120')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('admin_support-AdminSettingsSupportMain-control-002'));
+
+    fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'bug' } });
+    fireEvent.change(screen.getByLabelText('Priority'), { target: { value: 'medium' } });
+    fireEvent.change(screen.getByLabelText('Subject'), { target: { value: 'Receipt upload issue' } });
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'Attachment upload failed during ticket submission.' } });
+
+    const fileInput = screen.getByLabelText(/attachment/i);
+    const pngFile = new File(['png-bytes'], 'proof.png', { type: 'image/png' });
+    fireEvent.change(fileInput, { target: { files: [pngFile] } });
+
+    fireEvent.click(screen.getByTestId('admin_support-AdminSettingsSupportMain-control-009'));
+
+    await waitFor(() => {
+      expect(vi.mocked(uploadAdminSupportAttachment)).toHaveBeenCalledWith(
+        '66666666-6666-4666-8666-666666666666',
+        pngFile,
+      );
+      expect(screen.getByTestId('admin_support-attachment-upload-error')).toBeTruthy();
+      expect(toastErrorSpy).toHaveBeenCalled();
     });
   });
 });

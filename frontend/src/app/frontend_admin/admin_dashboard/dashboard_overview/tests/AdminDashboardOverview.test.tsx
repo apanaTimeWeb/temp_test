@@ -78,7 +78,7 @@ describe('Admin dashboard overview canonical route and behavior', () => {
       '/admin/admin_seats/seats_matrix',
       '/admin/admin_finance/finance_payments',
     ]);
-    expect(screen.getByRole('status').textContent).toContain('No live Library KPI endpoint');
+    expect(screen.queryByText('No live Library KPI endpoint')).toBeNull();
     expect(screen.queryByText('Catalog')).toBeNull();
     expect(screen.queryByText('Circulation')).toBeNull();
   });
@@ -170,7 +170,9 @@ describe('Admin dashboard overview canonical route and behavior', () => {
       expect(screen.getAllByText(/Central Study Branch 1/).length).toBeGreaterThan(0);
     });
     expect(screen.getByText('Open Queue')).toBeTruthy();
-    expect(screen.getByText('Reconciliation')).toBeTruthy();
+    expect(screen.getByText('Outstanding')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'View members' }).getAttribute('href')).toBe('/admin/admin_members/members_directory');
+    expect(screen.getByRole('link', { name: 'Open locker matrix' }).getAttribute('href')).toBe('/admin/admin_lockers/lockers_matrix');
     expect(screen.getByText('Upcoming')).toBeTruthy();
     expect(screen.getByText('Status')).toBeTruthy();
     expect(screen.getAllByRole('progressbar').length).toBeGreaterThan(0);
@@ -203,6 +205,57 @@ describe('Admin dashboard overview canonical route and behavior', () => {
     await waitFor(() => {
       expect(screen.getByText('No branch metrics found')).toBeTruthy();
     });
+    const kpis = within(screen.getByRole('region', { name: en.ADMIN_DASHBOARD.KPI_SECTION_LABEL }));
+    expect(kpis.getAllByText('0')).toHaveLength(2);
+    expect(kpis.getByText('0%')).toBeTruthy();
+  });
+
+  it('shows the active-member share and the exact one-paise profit in both leaderboard layouts', async () => {
+    const fixture = ADMIN_DASHBOARD_OVERVIEW_SCENARIOS.ACTIVE_RECORDS;
+    apiFetchMock.mockImplementation(async (url: string) => url.includes('/branch-summary')
+      ? { ...fixture.leaderboardEnvelope, data: { currency: 'INR', branchSummary: [{
+        branchId: 'branch-1', branchName: 'Central', revenueMinor: '99950', expensesMinor: '99949', renewalRate: 75,
+      }] } }
+      : fixture.overviewEnvelope);
+    renderOverview();
+    await waitFor(() => expect(screen.getAllByText('+₹0.01')).toHaveLength(2));
+    expect(screen.getAllByText('₹999.50')).toHaveLength(2);
+    expect(screen.getAllByText('₹999.49')).toHaveLength(2);
+    expect(screen.getAllByText('75%')).toHaveLength(2);
+    expect(screen.getAllByText(en.ADMIN_DASHBOARD.LEADERBOARD_ACTIVE_MEMBER_PCT)).toHaveLength(2);
+  });
+
+  it('shows neutral break-even and no-warning states and includes manager details on mobile', async () => {
+    const fixture = ADMIN_DASHBOARD_OVERVIEW_SCENARIOS.ACTIVE_RECORDS;
+    apiFetchMock.mockImplementation(async (url: string) => url.includes('/branch-summary')
+      ? { ...fixture.leaderboardEnvelope, data: { currency: 'INR', branchSummary: [{
+        branchId: 'branch-1', branchName: 'West', managerName: 'Asha', city: 'Pune',
+        occupiedSeats: 1, totalSeats: 2, revenueMinor: '100', expensesMinor: '100', openComplaints: 0,
+      }] } }
+      : fixture.overviewEnvelope);
+    renderOverview();
+    const desktop = (await screen.findByText('West')).closest('tr')!;
+    const mobile = screen.getByText(/#1.*West/).closest('article')!;
+    for (const container of [desktop, mobile]) {
+      expect(container.textContent).toContain('Pune');
+      expect(container.textContent).toContain('Asha');
+      expect(within(container).getByText('₹0.00').classList.contains('text-text-secondary')).toBe(true);
+      expect(container.querySelector('.lucide-shield-alert')).toBeNull();
+      expect(within(container).getByText('—')).toBeTruthy();
+    }
+  });
+
+  it('shows the API branch count and applies the selected period only to collections', async () => {
+    mockSearchParams = new URLSearchParams('range=today');
+    renderOverview();
+    const kpis = within(screen.getByRole('region', { name: en.ADMIN_DASHBOARD.KPI_SECTION_LABEL }));
+    expect(await kpis.findByText('125')).toBeTruthy();
+    const cards = kpis.getAllByRole('article');
+    for (const card of cards) {
+      expect(card.querySelector('svg[viewBox="0 0 150 45"]')).toBeNull();
+      const badge = within(card).queryByText(en.ADMIN_DASHBOARD.HORIZON_TODAY);
+      expect(Boolean(badge)).toBe(Boolean(within(card).queryByText(en.ADMIN_DASHBOARD.KPI_REVENUE_TODAY)));
+    }
   });
 
   it('shows sanitized error banner and allows retry recovery on 500 server errors', async () => {
@@ -223,18 +276,47 @@ describe('Admin dashboard overview canonical route and behavior', () => {
     });
     expect(screen.queryByText(/Request failed with status 500/i)).toBeNull();
     expect(screen.getByText('Status: Sync failed')).toBeTruthy();
+    const kpis = within(screen.getByRole('region', { name: en.ADMIN_DASHBOARD.KPI_SECTION_LABEL }));
+    expect(kpis.getAllByText('—')).toHaveLength(4);
 
     shouldFail = false;
     fireEvent.click(screen.getByTestId('admin_dashboard_dashboard_overview-error-retry'));
     await waitFor(() => {
       expect(screen.queryByText('Failed to load dashboard overview')).toBeNull();
     });
+    expect(kpis.getByText('125')).toBeTruthy();
   });
 
   it('shows inline validation error when custom start date is after end date', () => {
     mockSearchParams = new URLSearchParams('range=custom&from=2026-06-20&to=2026-06-10');
     renderOverview('en');
-    expect(screen.getAllByText('Start date must be on or before end date.').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(en.ADMIN_DASHBOARD.CUSTOM_DATE_INVALID_RANGE).length).toBeGreaterThan(0);
+  });
+
+  it.each(['', '&from=2026-06-10', '&to=2026-06-10', '&from=2026-02-30&to=2026-03-01'])(
+    'keeps both queries idle for an invalid custom window %s', (params) => {
+      mockSearchParams = new URLSearchParams('range=custom' + params);
+      renderOverview();
+      const sync = screen.getByTestId('admin_dashboard_dashboard_overview-sync-button');
+      expect(sync.hasAttribute('disabled')).toBe(true);
+      fireEvent.click(sync);
+      expect(screen.getByRole('alert').textContent).toBe(en.ADMIN_DASHBOARD.CUSTOM_DATE_INVALID_RANGE);
+      expect(apiFetchMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it('loads both dashboard resources after completing a same-day custom range', async () => {
+    mockSearchParams = new URLSearchParams('range=custom&from=2028-02-29');
+    renderOverview();
+    expect(apiFetchMock).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText(en.ADMIN_DASHBOARD.DATE_TO), { target: { value: '2028-02-29' } });
+    await waitFor(() => expect(apiFetchMock).toHaveBeenCalledTimes(2));
+    const urls = apiFetchMock.mock.calls.map(([url]) => new URL(url, 'http://localhost'));
+    expect(urls.map(url => url.pathname).sort()).toEqual(['/api/v1/admin/dashboard/overview', '/api/v1/admin/dashboard/overview/branch-summary']);
+    for (const url of urls) {
+      expect(url.searchParams.get('startDate')).toBe('2028-02-29');
+      expect(url.searchParams.get('endDate')).toBe('2028-02-29');
+    }
   });
 
   it('includes role, userId, libraryId, and branchId in query keys for strict tenant isolation', () => {
@@ -263,11 +345,40 @@ describe('Admin dashboard overview canonical route and behavior', () => {
     ).toBe(en.ADMIN_DASHBOARD.LOAD_FAILED);
     expect(
       resolveAdminDashboardErrorMessage(
+        new ApiResponseError('relation "admin_members" violates foreign key constraint', { statusCode: 400 }),
+        t,
+        'LOAD_FAILED',
+      ),
+    ).toBe(en.ADMIN_DASHBOARD.LOAD_FAILED);
+    expect(
+      resolveAdminDashboardErrorMessage(
         new ApiResponseError('Invalid branch filter selected.', { statusCode: 400 }),
         t,
         'LOAD_FAILED',
       ),
     ).toBe('Invalid branch filter selected.');
+  });
+
+  it('sorts huge BigInt revenue/profit values accurately without Number precision loss', async () => {
+    const fixture = ADMIN_DASHBOARD_OVERVIEW_SCENARIOS.ACTIVE_RECORDS;
+    apiFetchMock.mockImplementation(async (url: string) => url.includes('/branch-summary')
+      ? {
+          ...fixture.leaderboardEnvelope,
+          data: {
+            currency: 'INR',
+            branchSummary: [
+              { branchId: 'b-low', branchName: 'Low Huge', revenueMinor: '900719925474099300', expensesMinor: '0' },
+              { branchId: 'b-high', branchName: 'High Huge', revenueMinor: '900719925474099301', expensesMinor: '0' },
+            ],
+          },
+        }
+      : fixture.overviewEnvelope);
+    renderOverview('en');
+    await waitFor(() => expect(screen.getAllByText('High Huge').length).toBeGreaterThan(0));
+    const table = screen.getByRole('table');
+    const bodyRows = within(table).getAllByRole('row').slice(1);
+    expect(bodyRows[0]?.textContent).toContain('High Huge');
+    expect(bodyRows[1]?.textContent).toContain('Low Huge');
   });
 
   it('isolates section render crashes inside AdminDashboardOverviewSectionErrorBoundary', () => {
@@ -288,5 +399,27 @@ describe('Admin dashboard overview canonical route and behavior', () => {
     expect(screen.getByText('This section could not be displayed')).toBeTruthy();
     expect(screen.getByText('Healthy Sibling Section')).toBeTruthy();
     spy.mockRestore();
+  });
+
+  it('removes dead no-live-API, book-library, and fake trend locale keys with EN/HI parity', () => {
+    const enKeys = Object.keys(en.ADMIN_DASHBOARD).sort();
+    const hiKeys = Object.keys(hi.ADMIN_DASHBOARD).sort();
+    expect(enKeys).toEqual(hiKeys);
+    for (const deadKey of [
+      'LIBRARY_CATALOG_TITLE',
+      'LIBRARY_CATALOG_UNAVAILABLE',
+      'LIBRARY_CIRCULATION_TITLE',
+      'LIBRARY_CIRCULATION_UNAVAILABLE',
+      'LIBRARY_DATA_PENDING_TITLE',
+      'LIBRARY_DATA_PENDING_DESCRIPTION',
+      'KPI_BRANCHES_TREND_ALL',
+      'KPI_BRANCHES_TREND_SINGLE',
+      'KPI_MEMBERS_TREND',
+      'KPI_OCCUPANCY_TREND',
+      'KPI_REVENUE_TREND',
+    ]) {
+      expect(enKeys).not.toContain(deadKey);
+    }
+    expect(en.ADMIN_DASHBOARD.LIBRARY_MEMBERS_UNAVAILABLE).not.toMatch(/not shown without/i);
   });
 });

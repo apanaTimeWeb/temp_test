@@ -15,7 +15,7 @@ import type {
   AdminDashboardTimeRange,
   BranchBenchmarkItem,
 } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/types/admin_dashboard_overview.types';
-import { formatAdminDashboardCurrency } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
+import { formatAdminDashboardCurrencyMinor } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Building2, RefreshCw, Trophy } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -37,7 +37,7 @@ export function AdminDashboardBranchLeaderboard({
   const [sortDirection, setSortDirection] = useState<AdminDashboardSortDirection>('desc');
   const virtualParentRef = useRef<HTMLDivElement | null>(null);
 
-  const formatRupees = (amount: number) => formatAdminDashboardCurrency(amount, locale, currency);
+  const formatAmount = (amount: bigint) => formatAdminDashboardCurrencyMinor(amount, locale, currency);
 
   const toggleSort = (metric: AdminDashboardSortMetric) => {
     if (sortBy === metric) setSortDirection((prev) => (prev === 'desc' ? 'asc' : 'desc'));
@@ -47,16 +47,17 @@ export function AdminDashboardBranchLeaderboard({
     }
   };
 
+  const compareBigInt = (a: bigint, b: bigint): number => (a < b ? -1 : a > b ? 1 : 0);
+
   const sortedBranches = useMemo(() => {
     return [...liveBranches]
-      .map((b) => ({ ...b, revenueDisplay: b.revenueMtdRupees, expensesDisplay: b.expensesMtdRupees, profitDisplay: b.netProfitRupees }))
       .sort((a, b) => {
         let diff = 0;
-        if (sortBy === 'profit') diff = a.profitDisplay - b.profitDisplay;
+        if (sortBy === 'profit') diff = compareBigInt(a.profitMinor, b.profitMinor);
         else if (sortBy === 'occupancy') diff = a.occupancyRate - b.occupancyRate;
-        else if (sortBy === 'renewal') diff = a.renewalRate - b.renewalRate;
-        else if (sortBy === 'revenue') diff = a.revenueDisplay - b.revenueDisplay;
-        else if (sortBy === 'expenses') diff = a.expensesDisplay - b.expensesDisplay;
+        else if (sortBy === 'activeMembers') diff = a.activeMemberPercent - b.activeMemberPercent;
+        else if (sortBy === 'revenue') diff = compareBigInt(a.revenueMinor, b.revenueMinor);
+        else if (sortBy === 'expenses') diff = compareBigInt(a.expensesMinor, b.expensesMinor);
         else if (sortBy === 'branch') return sortDirection === 'asc' ? a.name.localeCompare(b.name, locale) : b.name.localeCompare(a.name, locale);
         return sortDirection === 'asc' ? diff : -diff;
       });
@@ -139,13 +140,21 @@ export function AdminDashboardBranchLeaderboard({
       );
     }
 
+    const allRankedItems = sortedBranches.map((item, idx) => ({ item, rank: idx + 1 }));
+    const virtualItems = shouldVirtualize ? rowVirtualizer.getVirtualItems() : [];
     const visibleItems = shouldVirtualize
-      ? rowVirtualizer.getVirtualItems().map((vRow) => ({ item: sortedBranches[vRow.index]!, rank: vRow.index + 1 }))
-      : sortedBranches.map((item, idx) => ({ item, rank: idx + 1 }));
+      ? virtualItems.map((vRow) => allRankedItems[vRow.index]!).filter(Boolean)
+      : allRankedItems;
+    const totalVirtualHeight = shouldVirtualize ? rowVirtualizer.getTotalSize() : 0;
+    const paddingTop = shouldVirtualize && virtualItems.length > 0 ? virtualItems[0]!.start : 0;
+    const paddingBottom =
+      shouldVirtualize && virtualItems.length > 0
+        ? Math.max(0, totalVirtualHeight - virtualItems[virtualItems.length - 1]!.end)
+        : 0;
 
     return (
       <>
-        <AdminDashboardBranchLeaderboardMobileCards items={visibleItems} periodLabel={periodLabel} formatRupees={formatRupees} />
+        <AdminDashboardBranchLeaderboardMobileCards items={allRankedItems} periodLabel={periodLabel} formatAmount={formatAmount} />
         <div ref={virtualParentRef} className={`hidden md:block w-full overflow-x-auto rounded-xl border border-border ${shouldVirtualize ? 'max-h-96 overflow-y-auto' : ''}`}>
           <table className="w-full text-start text-xs border-collapse">
             <thead className="whitespace-nowrap sticky top-0 z-10 bg-surface-highlight">
@@ -156,12 +165,14 @@ export function AdminDashboardBranchLeaderboard({
                 {renderSortableHeader('revenue', t('LEADERBOARD_COL_REVENUE_PERIOD', { period: periodLabel }), 'end')}
                 {renderSortableHeader('expenses', t('LEADERBOARD_COL_EXPENSES_PERIOD', { period: periodLabel }), 'end')}
                 {renderSortableHeader('profit', t('LEADERBOARD_COL_PROFIT_PERIOD', { period: periodLabel }), 'end')}
-                {renderSortableHeader('renewal', t('LEADERBOARD_COL_RENEWAL_PCT'), 'center')}
+                {renderSortableHeader('activeMembers', t('LEADERBOARD_ACTIVE_MEMBER_PCT'), 'center')}
                 <th scope="col" className="p-3.5 uppercase font-bold text-text-secondary">{t('LEADERBOARD_COL_BOTTLENECK_ALERT')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {visibleItems.map(({ item, rank }) => <AdminDashboardBranchLeaderboardRow key={item.id} item={item} rank={rank} formatRupees={formatRupees} />)}
+              {paddingTop > 0 && <tr aria-hidden="true"><td colSpan={8} style={{ height: paddingTop }} /></tr>}
+              {visibleItems.map(({ item, rank }) => <AdminDashboardBranchLeaderboardRow key={item.id} item={item} rank={rank} formatAmount={formatAmount} />)}
+              {paddingBottom > 0 && <tr aria-hidden="true"><td colSpan={8} style={{ height: paddingBottom }} /></tr>}
             </tbody>
           </table>
         </div>

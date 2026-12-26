@@ -66,12 +66,17 @@ export class AdminShiftsManagementReadRepository {
     branchId?: string,
   ): Promise<AdminShiftsManagementDomain | null> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
-              name, start_time, end_time, monthly_price_minor::text AS monthly_fee_minor,
-              currency, capacity, CASE WHEN active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, created_at
-       FROM public.admin_shifts
-       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
-       FOR UPDATE`,
+      `SELECT s.id::text AS id, s.library_id::text AS library_id, s.branch_id::text AS branch_id,
+              (SELECT b.name FROM public.branches b WHERE b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name,
+              s.name, s.start_time, s.end_time, s.monthly_price_minor::text AS monthly_fee_minor,
+              s.currency, s.capacity,
+              (SELECT COUNT(*)::int FROM public.admin_members m
+                WHERE m.shift_id = s.id AND m.library_id = s.library_id AND m.branch_id = s.branch_id
+                  AND m.status = 'ACTIVE'::public.admin_members_status_enum AND m.deleted_at IS NULL) AS occupancy,
+              CASE WHEN s.active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, s.created_at
+       FROM public.admin_shifts s
+       WHERE s.library_id = $1::uuid AND s.id = $2::uuid AND ($3::uuid IS NULL OR s.branch_id = $3::uuid) AND s.deleted_at IS NULL
+       FOR UPDATE OF s`,
       [libraryId, shiftId, branchId ?? null],
     )) as AdminShiftDbRow[];
     return rows[0] ? this.mapper.toDomain(rows[0]) : null;

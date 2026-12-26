@@ -30,7 +30,7 @@ export default function ErrorBoundary({
         type="button"
         data-testid="admin_communication_communication_whatsapp_templates-error-control-001"
         onClick={reset}
-        className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"
+        className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
       >
         {t('ROUTE_ERROR_RETRY')}
       </button>

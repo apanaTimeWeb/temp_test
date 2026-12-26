@@ -2,10 +2,18 @@
 
 import type { AdminMemberLedgerResponse } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_ledger.api';
 import type { AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
-import type { ReceiptPreview, DocPreview } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailData';
-import { formatAdminMembersDirectoryCurrency } from '@/app/frontend_admin/admin_members/members_directory/utils/formatAdminMembersDirectoryCurrency';
+import {
+  formatHistoricalPaymentPeriod,
+  type DocPreview,
+  type ReceiptPreview,
+} from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailData';
+import {
+  formatAdminMembersDirectoryCurrency,
+  getAdminMembersDirectoryCurrencyMinorDivisor,
+} from '@/app/frontend_admin/admin_members/members_directory/utils/formatAdminMembersDirectoryCurrency';
+import { AdminMembersDirectoryDetailAttendanceTab } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailAttendanceTab';
 import { displayValue } from '@/lib/display_value';
-import { Activity, AlertTriangle, Clock, Eye, FileText, RotateCcw, ShieldCheck } from 'lucide-react';
+import { Activity, AlertTriangle, Eye, FileText, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useLocale } from 'next-intl';
 
 interface AdminMembersDirectoryDetailOperationsTabsProps {
@@ -37,14 +45,10 @@ export function AdminMembersDirectoryDetailOperationsTabs({
 
   if (detailTab === 'attendance') {
     return (
-      <div className="rounded-xl border border-border bg-card p-6 space-y-3">
-        <div className="flex items-center gap-2 text-sm font-bold text-text-primary">
-          <Clock size={16} className="text-primary-text" aria-hidden="true" /> Attendance Summary
-        </div>
-        <p className="text-xs text-text-secondary">
-          Consecutive absent days recorded: <strong className="text-text-primary font-mono">{member.consecutiveAbsent ?? 0}</strong>. Biometric punch logs will appear here once hardware check-in events are synced.
-        </p>
-      </div>
+      <AdminMembersDirectoryDetailAttendanceTab
+        consecutiveAbsent={member.consecutiveAbsent ?? 0}
+        attendances={ledger?.attendances ?? []}
+      />
     );
   }
 
@@ -57,9 +61,9 @@ export function AdminMembersDirectoryDetailOperationsTabs({
             <h3 className="text-xl font-bold text-text-primary">{displayValue(member.plan)}</h3>
             <p className="text-xs text-text-secondary mt-1">Assigned Branch: {displayValue(member.branch)}</p>
           </div>
-          <div className="text-right">
+          <div className="text-end">
             <p className="text-2xl font-bold text-text-primary font-mono">
-              {formatAdminMembersDirectoryCurrency(Math.round((member.totalPaidMinor ?? 0) / 100), locale, 0, currencyCode)}
+              {formatAdminMembersDirectoryCurrency((member.totalPaidMinor ?? 0) / getAdminMembersDirectoryCurrencyMinorDivisor(currencyCode), locale, getAdminMembersDirectoryCurrencyMinorDivisor(currencyCode) === 1 ? 0 : 2, currencyCode)}
             </p>
             <p className="text-xs text-text-secondary">Total Recorded Payments</p>
           </div>
@@ -81,25 +85,33 @@ export function AdminMembersDirectoryDetailOperationsTabs({
           <span className="text-xs text-success-text font-semibold bg-success-bg border border-success rounded-full px-3 py-1">{payments.length} Recorded</span>
         </div>
         <div className="w-full overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-start text-xs">
             <thead className="border-b border-border bg-surface-highlight text-text-secondary uppercase whitespace-nowrap">
-              <tr><th className="p-3 font-semibold">Receipt No</th><th className="p-3 font-semibold">Date</th><th className="p-3 font-semibold">Plan</th><th className="p-3 font-semibold">Valid Until</th><th className="p-3 font-semibold">Amount</th><th className="p-3 font-semibold">Mode</th><th className="p-3 font-semibold">Actions</th></tr>
+              <tr><th className="p-3 font-semibold">Receipt No</th><th className="p-3 font-semibold">Date</th><th className="p-3 font-semibold">Plan / Shift</th><th className="p-3 font-semibold">Period</th><th className="p-3 font-semibold">Amount</th><th className="p-3 font-semibold">Mode</th><th className="p-3 font-semibold">Actions</th></tr>
             </thead>
             <tbody className="divide-y divide-border">
               {payments.length === 0 ? (
                 <tr><td colSpan={7} className="p-6 text-center text-text-secondary">No renewal payments recorded yet.</td></tr>
               ) : (
                 payments.map((p) => {
-                  const formattedAmt = formatAdminMembersDirectoryCurrency(Math.round(Number(p.amountMinor) / 100), locale, 0, p.currency || currencyCode);
+                  const cur = p.currency || currencyCode;
+                  const div = getAdminMembersDirectoryCurrencyMinorDivisor(cur);
+                  const formattedAmt = formatAdminMembersDirectoryCurrency(Number(p.amountMinor) / div, locale, div === 1 ? 0 : 2, cur);
+                  const periodLabel = formatHistoricalPaymentPeriod(p.periodStart, p.periodEnd);
+                  const historicalPlan = typeof p.planName === 'string' && p.planName.trim().length > 0 ? p.planName.trim() : null;
+                  const historicalShift = typeof p.shiftName === 'string' && p.shiftName.trim().length > 0 ? p.shiftName.trim() : null;
                   return (
                     <tr key={p.id} className="hover:bg-surface-hover motion-safe:transition-colors">
                       <td className="p-3 font-mono font-semibold text-primary-text">{p.receiptNumber}</td>
                       <td className="p-3 text-text-primary">{p.date}</td>
-                      <td className="p-3 font-medium text-text-primary">{displayValue(member.plan)}</td>
-                      <td className="p-3 font-semibold text-warning-text">{expiryDate}</td>
+                      <td className="p-3 font-medium text-text-primary">
+                        <div>{displayValue(historicalPlan)}</div>
+                        {historicalShift ? <div className="text-xs font-normal text-text-secondary">{historicalShift}</div> : null}
+                      </td>
+                      <td className="p-3 font-semibold text-warning-text whitespace-nowrap">{periodLabel}</td>
                       <td className="p-3 font-bold text-text-primary">{formattedAmt}</td>
-                      <td className="p-3 text-text-secondary">{p.mode}</td>
-                      <td className="p-3"><button type="button" onClick={() => onPreviewReceipt({ id: p.receiptNumber, date: p.date, title: member.plan, amount: formattedAmt, mode: p.mode, ref: p.ref ?? '—' })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-card text-xs font-semibold text-info-text hover:bg-surface-hover"><Eye size={12} aria-hidden="true" /> View Slip</button></td>
+                      <td className="p-3 text-text-secondary">{p.mode}{p.ref ? ` · ${p.ref}` : ''}</td>
+                      <td className="p-3"><button type="button" onClick={() => onPreviewReceipt({ id: p.receiptNumber, date: p.date, title: historicalPlan ?? p.receiptNumber, amount: formattedAmt, mode: p.mode, ref: p.ref ?? '—' })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-card text-xs font-semibold text-info-text hover:bg-surface-hover"><Eye size={12} aria-hidden="true" /> View Slip</button></td>
                     </tr>
                   );
                 })
@@ -119,7 +131,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
           <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success-bg px-3 py-1 text-xs font-semibold text-success-text"><ShieldCheck size={13} aria-hidden="true" /> {incidents.length} Flag(s)</span>
         </div>
         <div className="w-full overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-start text-xs">
             <thead className="border-b border-border bg-surface-highlight text-text-secondary uppercase whitespace-nowrap">
               <tr><th className="p-3 font-semibold">Ref</th><th className="p-3 font-semibold">Date</th><th className="p-3 font-semibold">Item</th><th className="p-3 font-semibold">Reason</th><th className="p-3 font-semibold">Status</th></tr>
             </thead>
@@ -192,7 +204,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
                 {onPreviewDoc && (
                   <button
                     type="button"
-                    onClick={() => onPreviewDoc({ type: doc.type, number: doc.number ?? '—', fileName: doc.fileName ?? `${doc.type}.pdf`, note: doc.note })}
+                    onClick={() => onPreviewDoc({ type: doc.type, number: doc.number ?? '—', fileName: doc.fileName ?? `${doc.type}.pdf`, fileUrl: doc.fileUrl, note: doc.note })}
                     className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover"
                   >
                     <Eye size={12} aria-hidden="true" /> Preview

@@ -6,7 +6,7 @@ export type AdminDashboardTimeRange = 'today' | 'this_week' | 'this_month' | 'cu
 export type AdminDashboardSortMetric =
   | 'profit'
   | 'occupancy'
-  | 'renewal'
+  | 'activeMembers'
   | 'revenue'
   | 'expenses'
   | 'branch';
@@ -31,6 +31,7 @@ export interface AdminDashboardWindowParams {
 
 export interface AdminDashboardOverviewPayload {
   activeMembers?: number;
+  operatingBranches?: number;
   totalMembers?: number;
   expiringMembers?: number;
   occupiedSeats?: number;
@@ -67,6 +68,7 @@ export interface AdminDashboardBranchSummaryPayload {
 
 export interface AdminDashboardRemoteOverview {
   activeMembers?: number;
+  operatingBranches?: number;
   totalMembers?: number;
   expiringMembers?: number;
   occupiedSeats?: number;
@@ -90,14 +92,11 @@ export interface BranchBenchmarkItem {
   totalSeats: number;
   occupiedSeats: number;
   occupancyRate: number;
-  revenueMtdRupees: number;
-  expensesMtdRupees: number;
-  netProfitRupees: number;
-  renewalRate: number;
-  topBottleneck: string;
-  revenueDisplay?: number;
-  expensesDisplay?: number;
-  profitDisplay?: number;
+  revenueMinor: bigint;
+  expensesMinor: bigint;
+  profitMinor: bigint;
+  activeMemberPercent: number;
+  topBottleneck: string | null;
 }
 
 export interface AdminDashboardExecutiveKpiItem {
@@ -115,7 +114,6 @@ export interface AdminDashboardKpiThemeConfig {
   cardBorderBg: string;
   iconBox: string;
   iconColor: string;
-  strokeColor: string;
   badgeBg: string;
   trendColor: string;
 }
@@ -180,7 +178,7 @@ export interface AdminDashboardBranchLeaderboardProps {
 export interface AdminDashboardBranchLeaderboardRowProps {
   item: BranchBenchmarkItem;
   rank: number;
-  formatRupees: (amount: number) => string;
+  formatAmount: (amount: bigint) => string;
 }
 
 export interface AdminDashboardOverviewSectionErrorBoundaryProps {

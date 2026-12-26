@@ -44,6 +44,7 @@ export class AdminSettingsBranchesReadRepository {
               abs.manager_name,
               COALESCE(abs.timing_label, b.working_hours) AS timing_label,
               COALESCE(abs.total_capacity, b.capacity, 0) AS total_capacity,
+              (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = b.library_id AND s.branch_id = b.id AND s.deleted_at IS NULL) AS active_seat_count,
               CASE
                 WHEN abs.status IS NOT NULL THEN abs.status::text
                 WHEN lower(b.status) = 'active' THEN 'ACTIVE'
@@ -69,5 +70,21 @@ export class AdminSettingsBranchesReadRepository {
       [libraryId, branchId],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
+  }
+
+  /** Locks existing branch settings row for atomic audit snapshot diff inside a transaction. */
+  async findSettingsForUpdate(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string,
+  ): Promise<{ status?: string; total_capacity?: number; manager_name?: string | null; timing_label?: string | null } | null> {
+    const rows = (await manager.query(
+      `SELECT status::text AS status, total_capacity, manager_name, timing_label
+         FROM public.admin_branch_settings
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+        LIMIT 1 FOR UPDATE`,
+      [libraryId, branchId],
+    )) as Array<{ status?: string; total_capacity?: number; manager_name?: string | null; timing_label?: string | null }>;
+    return rows[0] ?? null;
   }
 }

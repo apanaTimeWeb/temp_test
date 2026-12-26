@@ -33,7 +33,7 @@ portability_score: "STANDALONE_TSC_PASS"
 - URL query param: `shiftFilter`.
 
 ## 4. API Contract (1:1 Backend Owner Verified)
-Base prefix: `/api/v1/admin/shifts/gap` (`JwtAuthGuard`, `RolesGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`).
+Base prefix: `/api/v1/admin/shifts/gap` (`JwtAuthGuard`, `RolesGuard`, `CoreFeatureEntitlementGuard`, `@RequireFeature('admin:shifts-gap')`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`).
 - `GET` `ADMIN_SHIFTS_GAP_API.LIST` — `getShiftGaps` (read-only analytics endpoint; no mutations).
 
 ## 5. Query Key Registry
@@ -62,8 +62,8 @@ Base prefix: `/api/v1/admin/shifts/gap` (`JwtAuthGuard`, `RolesGuard`, `@Roles(A
 - `AdminShiftsGapMain.tsx`: wraps page in `AdminErrorBoundary`.
 
 ## 11. Localization Contract
-- Namespace: `ADMIN_SHIFTS` (`locales/admin_shifts_gap_{en,hi}.json` synced with `frontend/src/lib/locales/admin_merged_{en,hi}.json`).
-- 399 EN / 399 HI keys with full parity (added collision-free `gapNotFound*` and `gapError*` keys).
+- Namespace: `ADMIN_SHIFTS_GAP` (`locales/admin_shifts_gap_{en,hi}.json` synced with `frontend/src/lib/locales/admin_merged_{en,hi}.json`; `error.tsx` & `not-found.tsx` updated from `ADMIN_SHIFTS` → `ADMIN_SHIFTS_GAP`).
+- 399 EN / 399 HI keys with full parity (`hiDev=8983`).
 
 ## 12. Accessibility
 - Accessible inline SVG utilization bars (`role="img"` and `role="progressbar"` with `aria-valuenow`/`aria-valuemin`/`aria-valuemax`), `role="status"`, `role="alert"`, `min-h-11` controls, `motion-safe:*` transitions.
@@ -102,7 +102,8 @@ Base prefix: `/api/v1/admin/shifts/gap` (`JwtAuthGuard`, `RolesGuard`, `@Roles(A
 ## 22. Deliverables
 - Repaired module code, `constants/admin_shifts_gap.constants.ts`, `components/AdminShiftsGapMain.tsx`, `utils/resolveAdminShiftsGapErrorMessage.ts`, updated doc trio, synced EN/HI locales, and `tests/AdminShiftsGapEnhancements.test.tsx`.
 
-## 23. Unit 30 Audit Fixes (2026-12-20)
+## 23. Unit 30 & Unit 32 Audit Fixes (2026-12-26)
+- Unit 32: fixed `error.tsx`/`not-found.tsx` i18n namespace (`ADMIN_SHIFTS` → `ADMIN_SHIFTS_GAP`), converted all 12 physical RTL classes to logical (`end-0`, `start-3`, `ps-9`, `pe-3`, `text-start`, `text-end`, `ps-3`, `border-s`), standardized `focus-visible:ring-focus-ring`, wrapped `getLocalizedRecommendation` in `useCallback` (`0` ESLint warnings), hardened error sanitizer (`RAW_BACKEND_CODE_PATTERN`, `500`/`504`, `navigator.onLine === false`, `typeorm`/SQL DML), and updated `host-stubs.d.ts` (`@/app/frontend_admin/lib/adminBranchContext`).
 - Replaced hardcoded HTTP status numbers in `constants/admin_shifts_gap.constants.ts` with `StatusCodes` from `http-status-codes`.
 - Extracted `ADMIN_SHIFTS_GAP_DEFAULT_CURRENCY` in `constants/admin_shifts_gap.constants.ts` and reused across `useAdminShiftsGapData.ts`, `AdminShiftsGapShiftGapPage.tsx`, `AdminShiftsGapOverstayAuditTable.tsx`, `AdminShiftsGapKpiGrid.tsx`, and `formatAdminShiftsGapCurrency.ts`.
 - Replaced arbitrary Tailwind widths (`min-w-[130px]`, `min-w-[220px]`) with canonical tokens (`min-w-36`, `min-w-56`) in `AdminShiftsGapOverstayAuditTable.tsx`.

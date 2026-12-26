@@ -4,7 +4,7 @@
 import { AdminAccountsFinancialReportsCategoryBreakdown } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/components/AdminAccountsFinancialReportsCategoryBreakdown';
 import { AdminAccountsFinancialReportsKpiCards } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/components/AdminAccountsFinancialReportsKpiCards';
 import { AdminAccountsFinancialReportsMonthlyChart } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/components/AdminAccountsFinancialReportsMonthlyChart';
-import { groupFinancialMonthlyRowsByPeriod } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/hooks/useAdminAccountsFinancialReportsData';
+import { groupFinancialMonthlyRowsByPeriod } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/utils/groupFinancialMonthlyRowsByPeriod';
 import type { AdminAccountsFinancialReportsDashboardProps } from '@/app/frontend_admin/admin_accounting/accounts_financial_reports/types/AdminAccountsFinancialReportsTypes';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -35,6 +35,7 @@ export function AdminAccountsFinancialReportsDashboard({
 
   const totalIncomeMinor = summary?.totalIncomeMinor ?? rows.reduce((sum, row) => sum + row.incomeMinor, 0);
   const totalExpenseMinor = summary?.totalExpenseMinor ?? rows.reduce((sum, row) => sum + row.expenseMinor, 0);
+  const currency = summary?.currency ?? 'INR';
 
   return (
     <div className="space-y-6">
@@ -44,9 +45,10 @@ export function AdminAccountsFinancialReportsDashboard({
         totalRefundsMinor={summary?.totalRefundsMinor}
         netProfitMinor={summary?.netProfitMinor}
         period={period}
+        currency={currency}
       />
-      <AdminAccountsFinancialReportsMonthlyChart rows={rows} period={period} />
-      <AdminAccountsFinancialReportsCategoryBreakdown categories={categories} />
+      <AdminAccountsFinancialReportsMonthlyChart rows={rows} period={period} currency={currency} />
+      <AdminAccountsFinancialReportsCategoryBreakdown categories={categories} currency={currency} />
     </div>
   );
 }

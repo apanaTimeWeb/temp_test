@@ -65,7 +65,7 @@ export async function queryMatrixOptions(
   const branchParams = branchId ? [libraryId, branchId] : [libraryId];
   const branchClause = branchId ? ' AND branch_id = $2::uuid' : '';
   const planBranchFilter = branchId
-    ? ` AND (branch_applicability IS NULL OR UPPER(branch_applicability) = 'ALL' OR branch_applicability ILIKE '%' || $2 || '%' ESCAPE '\\')`
+    ? ` AND (branch_applicability IS NULL OR UPPER(TRIM(branch_applicability)) IN ('ALL', 'ALL BRANCHES') OR branch_applicability ILIKE '%' || $2 || '%' ESCAPE '\\')`
     : '';
   const [shifts, plans, lockers] = await Promise.all([
     manager.query(

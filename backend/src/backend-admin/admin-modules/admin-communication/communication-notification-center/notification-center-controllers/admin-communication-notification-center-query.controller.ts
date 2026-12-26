@@ -67,6 +67,7 @@ export class AdminCommunicationNotificationCenterQueryController {
       query.limit,
       query.search,
       query.highOnly,
+      tenantContext?.actorId,
     );
     if (query.format === 'rag') {
       return mapAdminCommunicationNotificationCenterListToRag(res);

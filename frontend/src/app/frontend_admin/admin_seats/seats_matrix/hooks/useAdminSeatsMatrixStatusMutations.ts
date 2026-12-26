@@ -1,5 +1,5 @@
 'use client';
-// RESPONSIBILITY: Seat status, shift update, and bulk seat generation mutations with safe error handling.
+// RESPONSIBILITY: Seat status, shift update, and bounded bulk seat generation mutations.
 
 import { ADMIN_SEAT_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_seats/seats_matrix/api/admin_seats_matrix.query_keys';
 import {
@@ -12,37 +12,45 @@ import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/ad
 import { resolveAdminSeatsMatrixErrorMessage } from '@/app/frontend_admin/admin_seats/seats_matrix/utils/resolveAdminSeatsMatrixErrorMessage';
 import { createIdempotencyKey } from '@/app/frontend_admin/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useTranslations } from 'next-intl';
+import { useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
 
 type FingerprintedKey = { sig: string; key: string } | null;
-
-function resolveIdempotencyKey(ref: { current: FingerprintedKey }, sig: string): string {
-  if (ref.current?.sig !== sig) ref.current = { sig, key: createIdempotencyKey() };
-  return ref.current.key;
-}
+const resolveKey = (ref: { current: FingerprintedKey }, sig: string) =>
+  ref.current?.sig === sig ? ref.current.key : (ref.current = { sig, key: createIdempotencyKey() }).key;
 
 export function useAdminSeatsMatrixStatusMutations() {
+  const t = useTranslations('ADMIN_SEAT_MATRIX');
   const queryClient = useQueryClient();
+  const errorMessages = {
+    network: t('errorNetwork'),
+    timeout: t('errorTimeout'),
+    quotaExceeded: t('errorQuotaLimitExceeded'),
+    subscriptionSuspended: t('errorSubscriptionSuspended'),
+    subscriptionExpired: t('errorSubscriptionExpired'),
+    generic: t('errorGeneric'),
+  };
   const statusKeyRef = useRef<FingerprintedKey>(null);
   const shiftKeyRef = useRef<FingerprintedKey>(null);
+  const [isBulkGenerating, setIsBulkGenerating] = useState(false);
+
+  const invalidateSeatPeers = () => {
+    void queryClient.invalidateQueries({ queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.all });
+    void queryClient.invalidateQueries({ queryKey: ['admin', 'seats', 'management'] });
+    void queryClient.invalidateQueries({ queryKey: ['admin', 'shifts', 'gap'] });
+    void queryClient.invalidateQueries({ queryKey: ['admin_dashboard_overview'] });
+  };
 
   const statusMutation = useMutation({
     mutationFn: ({ uuid, status, idempotencyKey }: { uuid: string; status: string; idempotencyKey: string }) =>
       updateAdminSeatMatrixStatus(uuid, status, idempotencyKey),
-    onSuccess: () => {
-      statusKeyRef.current = null;
-      void queryClient.invalidateQueries({ queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.all });
-    },
+    onSuccess: () => { statusKeyRef.current = null; invalidateSeatPeers(); },
   });
-
   const shiftMutation = useMutation({
     mutationFn: ({ uuid, shiftName, idempotencyKey }: { uuid: string; shiftName: string; idempotencyKey: string }) =>
       updateAdminMatrixSeatShift(uuid, { shiftName }, idempotencyKey),
-    onSuccess: () => {
-      shiftKeyRef.current = null;
-      void queryClient.invalidateQueries({ queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.all });
-    },
+    onSuccess: () => { shiftKeyRef.current = null; invalidateSeatPeers(); },
   });
 
   const toggleMaintenance = (
@@ -51,30 +59,19 @@ export function useAdminSeatsMatrixStatusMutations() {
     onDone: () => void,
   ) => {
     if (!selectedSeat.uuid || !ADMIN_SEATS_MATRIX_UUID_PATTERN.test(selectedSeat.uuid)) {
-      toast.error('Unable to resolve seat ID for status update.', { id: 'admin-seat-matrix-status-error' });
+      toast.error(t('toastStatusSeatIdMissing'), { id: 'admin-seat-matrix-status-error' });
       return;
     }
     const status = targetStatus === 'maintenance' ? 'MAINTENANCE' : 'FREE';
-    const idempotencyKey = resolveIdempotencyKey(
-      statusKeyRef,
-      JSON.stringify({ op: 'STATUS', uuid: selectedSeat.uuid, status }),
-    );
-    statusMutation.mutate(
-      { uuid: selectedSeat.uuid, status, idempotencyKey },
-      {
-        onSuccess: () => {
-          if (targetStatus === 'maintenance') {
-            toast.info(`Seat S-${selectedSeat.id} marked as under maintenance`, { id: 'admin-seat-matrix-maint' });
-          } else {
-            toast.success(`Seat S-${selectedSeat.id} maintenance resolved. Marked available`, { id: 'admin-seat-matrix-maint' });
-          }
-          onDone();
-        },
-        onError: (err) => {
-          toast.error(resolveAdminSeatsMatrixErrorMessage(err), { id: 'admin-seat-matrix-status-error' });
-        },
+    const idempotencyKey = resolveKey(statusKeyRef, JSON.stringify({ op: 'STATUS', uuid: selectedSeat.uuid, status }));
+    statusMutation.mutate({ uuid: selectedSeat.uuid, status, idempotencyKey }, {
+      onSuccess: () => {
+        if (targetStatus === 'maintenance') toast.info(t('toastMaintenanceStarted', { id: selectedSeat.id }), { id: 'admin-seat-matrix-maint' });
+        else toast.success(t('toastMaintenanceResolved', { id: selectedSeat.id }), { id: 'admin-seat-matrix-maint' });
+        onDone();
       },
-    );
+      onError: (err) => toast.error(resolveAdminSeatsMatrixErrorMessage(err, errorMessages), { id: 'admin-seat-matrix-status-error' }),
+    });
   };
 
   const quickShiftChange = (
@@ -83,61 +80,60 @@ export function useAdminSeatsMatrixStatusMutations() {
     onUpdated: (s: AdminSeatMatrixSeatMatrixViewModel) => void,
   ) => {
     if (!selectedSeat.uuid || !ADMIN_SEATS_MATRIX_UUID_PATTERN.test(selectedSeat.uuid)) {
-      toast.error('Unable to resolve seat ID for shift update.', { id: 'admin-seat-matrix-shift-error' });
+      toast.error(t('toastShiftSeatIdMissing'), { id: 'admin-seat-matrix-shift-error' });
       return;
     }
-    const idempotencyKey = resolveIdempotencyKey(
-      shiftKeyRef,
-      JSON.stringify({ op: 'SHIFT', uuid: selectedSeat.uuid, shiftName: nextShift }),
-    );
-    shiftMutation.mutate(
-      { uuid: selectedSeat.uuid, shiftName: nextShift, idempotencyKey },
-      {
-        onSuccess: () => {
-          toast.success(`Shift for Seat S-${selectedSeat.id} updated to ${nextShift}`, { id: 'admin-seat-matrix-shift-update' });
-          onUpdated({ ...selectedSeat, shift: nextShift });
-        },
-        onError: (err) => {
-          toast.error(resolveAdminSeatsMatrixErrorMessage(err), { id: 'admin-seat-matrix-shift-error' });
-        },
+    const idempotencyKey = resolveKey(shiftKeyRef, JSON.stringify({ op: 'SHIFT', uuid: selectedSeat.uuid, shiftName: nextShift }));
+    shiftMutation.mutate({ uuid: selectedSeat.uuid, shiftName: nextShift, idempotencyKey }, {
+      onSuccess: () => {
+        toast.success(t('toastShiftUpdated', { id: selectedSeat.id, shift: nextShift }), { id: 'admin-seat-matrix-shift-update' });
+        onUpdated({ ...selectedSeat, shift: nextShift });
       },
-    );
+      onError: (err) => toast.error(resolveAdminSeatsMatrixErrorMessage(err, errorMessages), { id: 'admin-seat-matrix-shift-error' }),
+    });
   };
 
-  const bulkGenerateSeats = (newSeats: AdminSeatMatrixSeatMatrixViewModel[], targetBranchId: string | undefined) => {
+  const bulkGenerateSeats = async (
+    newSeats: AdminSeatMatrixSeatMatrixViewModel[],
+    targetBranchId: string | undefined,
+  ): Promise<{ okCount: number; failedCount: number }> => {
     if (!targetBranchId) {
-      toast.error('Select a branch before generating seats.', { id: 'admin-seat-matrix-bulk-error' });
-      return;
+      toast.error(t('toastBulkBranchRequired'), { id: 'admin-seat-matrix-bulk-error' });
+      return { okCount: 0, failedCount: newSeats.length };
     }
-    void Promise.allSettled(
-      newSeats.map((s) =>
-        createAdminMatrixSeat(
-          {
-            branchId: targetBranchId,
-            seatCode: String(s.id),
-            ...(s.plan ? { zoneLabel: s.plan } : {}),
-            status: s.status === 'maintenance' ? 'MAINTENANCE' : 'FREE',
-          },
-          createIdempotencyKey(),
-        ),
-      ),
-    ).then((results) => {
-      const okCount = results.filter((r) => r.status === 'fulfilled').length;
-      const rejected = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
-      if (okCount > 0) {
-        void queryClient.invalidateQueries({ queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.all });
-        toast.success(`Created ${okCount} seat(s) in branch.`, { id: 'admin-seat-matrix-bulk-success' });
+    if (isBulkGenerating) return { okCount: 0, failedCount: 0 };
+    setIsBulkGenerating(true);
+    let okCount = 0;
+    let failedCount = 0;
+    let firstError: unknown = null;
+    try {
+      for (let i = 0; i < newSeats.length; i += 5) {
+        const results = await Promise.allSettled(
+          newSeats.slice(i, i + 5).map((s) =>
+            createAdminMatrixSeat(
+              { branchId: targetBranchId, seatCode: String(s.id), ...(s.plan ? { zoneLabel: s.plan } : {}), status: s.status === 'maintenance' ? 'MAINTENANCE' : 'FREE' },
+              createIdempotencyKey(),
+            ),
+          ),
+        );
+        for (const r of results) {
+          if (r.status === 'fulfilled') okCount += 1;
+          else { failedCount += 1; if (!firstError) firstError = r.reason; }
+        }
       }
-      if (rejected.length > 0) {
-        toast.error(resolveAdminSeatsMatrixErrorMessage(rejected[0]?.reason), { id: 'admin-seat-matrix-bulk-error' });
-      }
-    });
+      if (okCount > 0) { invalidateSeatPeers(); toast.success(t('toastBulkCreated', { count: okCount }), { id: 'admin-seat-matrix-bulk-success' }); }
+      if (failedCount > 0) toast.error(t('toastBulkFailed', { count: failedCount, error: resolveAdminSeatsMatrixErrorMessage(firstError, errorMessages) }), { id: 'admin-seat-matrix-bulk-error' });
+      return { okCount, failedCount };
+    } finally {
+      setIsBulkGenerating(false);
+    }
   };
 
   return {
     toggleMaintenance,
     quickShiftChange,
     bulkGenerateSeats,
-    isStatusMutating: statusMutation.isPending || shiftMutation.isPending,
+    isBulkGenerating,
+    isStatusMutating: statusMutation.isPending || shiftMutation.isPending || isBulkGenerating,
   };
 }

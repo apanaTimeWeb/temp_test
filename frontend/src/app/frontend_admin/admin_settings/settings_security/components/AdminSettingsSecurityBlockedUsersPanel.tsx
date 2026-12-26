@@ -10,8 +10,10 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
+import { getCurrentUser } from '@/lib/auth';
 import { Loader2, Lock, Search, Unlock, UserRoundCheck, UserRoundX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -19,10 +21,12 @@ import { toast } from '@/lib/toast';
 
 export function AdminSecurityBlockedUsersPanel() {
   const t = useTranslations('ADMIN_SECURITY');
+  const currentUser = getCurrentUser('admin');
+  const currentUserId = (currentUser?.userId ?? currentUser?.id)?.toLowerCase() ?? null;
   const { users, isLoading, isError, error, reload, isUpdating, toggleUserStatus } = useAdminSecurityManagedUsers();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('blockedQ', '');
+  const [page, setPage] = useAdminApplicationInfrastructureUrlQueryState<number>('blockedPage', 0);
+  const [pageSize, setPageSize] = useAdminApplicationInfrastructureUrlQueryState<number>('blockedSize', 10);
   const [pendingAction, setPendingAction] = useState<{
     user: AdminSecurityManagedUserRecord;
     nextStatus: 'ACTIVE' | 'LOCKED';
@@ -80,7 +84,7 @@ export function AdminSecurityBlockedUsersPanel() {
           {t('BLOCKED_USERS_TITLE')}
         </h2>
         <div className="relative min-w-56 max-w-sm">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
+          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
             type="text"
             maxLength={100}
@@ -90,7 +94,7 @@ export function AdminSecurityBlockedUsersPanel() {
               setPage(0);
             }}
             placeholder={t('SEARCH_ACCOUNTS_PLACEHOLDER')}
-            className="min-h-11 w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
+            className="min-h-11 w-full rounded-lg border border-border bg-card py-1.5 ps-9 pe-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
           />
         </div>
       </div>
@@ -106,10 +110,10 @@ export function AdminSecurityBlockedUsersPanel() {
 
       <div className="mt-4 space-y-3">
         {isLoading && users.length === 0 ? (
-          <div role="status" className="p-6 text-center text-sm text-text-secondary">Loading tenant accounts...</div>
+          <div role="status" className="p-6 text-center text-sm text-text-secondary">{t('BLOCKED_LOADING')}</div>
         ) : filteredUsers.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-text-secondary">
-            No staff or manager accounts found for this library.
+            {t('BLOCKED_EMPTY')}
           </div>
         ) : (
           paginatedUsers.map((user) => {
@@ -154,13 +158,14 @@ export function AdminSecurityBlockedUsersPanel() {
                 ) : (
                   <button
                     type="button"
-                    disabled={isUpdating}
+                    disabled={isUpdating || (currentUserId !== null && user.id.toLowerCase() === currentUserId)}
+                    title={currentUserId !== null && user.id.toLowerCase() === currentUserId ? t('BLOCKED_SELF_LOCK_TOOLTIP') : undefined}
                     onClick={() => {
                       setReason('');
                       setPendingAction({ user, nextStatus: 'LOCKED' });
                     }}
                     data-testid={`admin_security-AdminSettingsSecurityMain-control-lock-${user.id}`}
-                    className="admin-btn-ghost-danger inline-flex min-h-11 items-center gap-2"
+                    className="admin-btn-ghost-danger inline-flex min-h-11 items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Lock size={18} strokeWidth={2} aria-hidden="true" />
                     <span>{t('LOCK_ACCOUNT')}</span>
@@ -189,18 +194,18 @@ export function AdminSecurityBlockedUsersPanel() {
         <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen && !isUpdating) setPendingAction(null); }}>
           <DialogContent className="relative w-full max-w-md rounded-xl border border-border bg-overlay p-6 shadow-dialog">
             <DialogTitle className="text-lg font-bold text-text-primary">
-              {pendingAction.nextStatus === 'LOCKED' ? 'Lock Staff Account' : 'Unlock Staff Account'}
+              {pendingAction.nextStatus === 'LOCKED' ? t('BLOCKED_DIALOG_LOCK_TITLE') : t('BLOCKED_DIALOG_UNLOCK_TITLE')}
             </DialogTitle>
             <DialogDescription className="mt-1 text-sm text-text-secondary">
               {pendingAction.nextStatus === 'LOCKED'
-                ? `Locking ${pendingAction.user.displayName} immediately revokes all active sessions.`
-                : `Restore sign-in access for ${pendingAction.user.displayName}.`}
+                ? t('BLOCKED_DIALOG_LOCK_DESC', { name: pendingAction.user.displayName })
+                : t('BLOCKED_DIALOG_UNLOCK_DESC', { name: pendingAction.user.displayName })}
             </DialogDescription>
 
             {pendingAction.nextStatus === 'LOCKED' && (
               <div className="mt-4">
                 <label htmlFor="sec-lock-reason" className="block text-xs font-semibold text-text-secondary">
-                  Reason (optional)
+                  {t('BLOCKED_REASON_LABEL')}
                 </label>
                 <input
                   id="sec-lock-reason"
@@ -208,7 +213,7 @@ export function AdminSecurityBlockedUsersPanel() {
                   maxLength={500}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="Suspicious activity or temporary suspension"
+                  placeholder={t('BLOCKED_REASON_PLACEHOLDER')}
                   className="admin-input mt-1 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary"
                 />
               </div>
@@ -228,8 +233,8 @@ export function AdminSecurityBlockedUsersPanel() {
                 disabled={isUpdating}
                 onClick={() => void handleConfirm()}
                 data-testid="admin_security-confirm-user-status-btn"
-                className={`inline-flex min-h-11 min-w-28 items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold text-on-primary disabled:opacity-50 ${
-                  pendingAction.nextStatus === 'LOCKED' ? 'bg-danger hover:opacity-90' : 'bg-primary hover:bg-primary-hover'
+                className={`inline-flex min-h-11 min-w-28 items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold disabled:opacity-50 ${
+                  pendingAction.nextStatus === 'LOCKED' ? 'bg-danger text-on-danger hover:opacity-90' : 'bg-primary text-on-primary hover:bg-primary-hover'
                 }`}
               >
                 {isUpdating && <Loader2 size={15} className="motion-safe:animate-spin" aria-hidden="true" />}

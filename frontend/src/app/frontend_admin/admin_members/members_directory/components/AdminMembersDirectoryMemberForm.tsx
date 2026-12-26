@@ -4,7 +4,7 @@
 import useAdminMembersDirectoryUnsavedChangesGuard from '@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryUnsavedChangesGuard';
 import { AdminMembersCreateSchema,type AdminMembersCreateFormValues,type AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import type { AdminMembersDirectoryMemberFormProps } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryComponentTypes';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -48,18 +48,12 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
 
-  const defaults = editingMember
-    ? {
-      name: editingMember.name,
-      email: editingMember.email,
-      phone: editingMember.phone,
-      plan: editingMember.plan,
-      branch: editingMember.branch || '',
-      shift: editingMember.shift || '',
-      seat: editingMember.seat || '',
-      locker: editingMember.locker || '',
-    }
-    : { name: '', email: '', phone: '', plan: '', branch: '', shift: '', seat: '', locker: '' };
+  const prefillName = !isEditing ? (model.prefillMember?.name ?? '') : '';
+  const prefillPhone = !isEditing ? (model.prefillMember?.phone ?? '') : '';
+  const defaults = useMemo<AdminMembersCreateFormValues>(() => editingMember
+    ? { name: editingMember.name, email: editingMember.email, phone: editingMember.phone, plan: editingMember.plan, branch: editingMember.branch || '', shift: editingMember.shift || '', seat: editingMember.seat || '', locker: editingMember.locker || '', category: editingMember.category || '', department: editingMember.department || '' }
+    : { name: prefillName, email: '', phone: prefillPhone, plan: '', branch: '', shift: '', seat: '', locker: '', category: '', department: '' },
+  [editingMember, prefillName, prefillPhone]);
 
   const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting, isDirty }, reset } = useForm<AdminMembersCreateFormValues>({
     resolver: zodResolver(AdminMembersCreateSchema),
@@ -70,7 +64,7 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
   useEffect(() => {
     reset(defaults);
     setConfirmDiscard(false);
-  }, [editingMember?.id, editingMember?.name, editingMember?.email, editingMember?.phone, editingMember?.plan, model.activeTab, reset]);
+  }, [defaults, model.activeTab, reset]);
 
   const handleBlockedNavigation = useCallback((href: string) => {
     setPendingNavigation(href);
@@ -122,6 +116,8 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
       ...(values.shift?.trim() ? { shift: values.shift.trim() } : {}),
       ...(values.seat?.trim() ? { seat: values.seat.trim() } : {}),
       ...(values.locker?.trim() ? { locker: values.locker.trim() } : {}),
+      ...(values.category?.trim() ? { category: values.category.trim() } : {}),
+      ...(values.department?.trim() ? { department: values.department.trim() } : {}),
     };
     if (editingMember) model.handleSaveDemoMember(editingMember, cleanedValues);
     else model.handleAddMember(cleanedValues);
@@ -138,7 +134,7 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
         </div>
         <div className="grid gap-1 text-sm">
           <label htmlFor={`${prefix}-email`}>{t('EMAIL')}</label>
-          <input id={`${prefix}-email`} className="admin-input" type="email" autoComplete="email" maxLength={254} aria-invalid={Boolean(errors.email)} {...register('email')} />
+          <input id={`${prefix}-email`} readOnly={isEditMode} title={isEditMode ? 'Email cannot be changed after admission' : undefined} className={`admin-input ${isEditMode ? 'opacity-60 cursor-not-allowed' : ''}`} type="email" autoComplete="email" maxLength={254} aria-invalid={Boolean(errors.email)} {...register('email')} />
           {errors.email && <p className="text-sm text-danger-text" role="alert">{validationMessage(errors.email.message)}</p>}
         </div>
         <div className="grid gap-1 text-sm">
@@ -148,12 +144,15 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
             className="admin-input font-mono"
             type="tel"
             autoComplete="tel"
-            maxLength={15}
+            maxLength={16}
             placeholder="Mobile number"
             aria-invalid={Boolean(errors.phone)}
             {...register('phone', {
               onChange: (e) => {
-                e.target.value = e.target.value.replace(/\D/g, '').slice(0, 15);
+                const raw = String(e.target.value ?? '');
+                const hasPlus = raw.startsWith('+');
+                const digits = raw.replace(/\D/g, '').slice(0, 15);
+                e.target.value = hasPlus ? `+${digits}` : digits;
               },
             })}
           />
@@ -187,7 +186,8 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
             onChange={(val) => setValue('branch', val, { shouldDirty: true, shouldValidate: true })}
             placeholder="Select Branch"
             searchPlaceholder="Search branch..."
-            clearable={true}
+            clearable={!isEditMode}
+            disabled={isEditMode}
             countLabel="branches"
           />
         </div>
@@ -196,13 +196,21 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
           <input id={`${prefix}-locker`} list={`locker-opts-${prefix}`} className="admin-input" placeholder="Select or type locker..." maxLength={50} {...register('locker')} />
           <datalist id={`locker-opts-${prefix}`}>{liveLockerOptions.map((code) => <option key={code} value={code}>{code}</option>)}</datalist>
         </div>
+        <div className="grid gap-1 text-sm">
+          <label htmlFor={`${prefix}-category`}>{t('MEMBER_CATEGORY_OPTIONAL')}</label>
+          <input id={`${prefix}-category`} className="admin-input" maxLength={64} {...register('category')} />
+        </div>
+        <div className="grid gap-1 text-sm">
+          <label htmlFor={`${prefix}-department`}>{t('MEMBER_DEPARTMENT_OPTIONAL')}</label>
+          <input id={`${prefix}-department`} className="admin-input" maxLength={80} {...register('department')} />
+        </div>
       </>
     );
   };
 
   if (isEditing && editingMember) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-overlay-backdrop p-4">
+      <div className="fixed inset-0 z-30 flex items-center justify-center overflow-y-auto bg-overlay-backdrop p-4">
         <section className="admin-card w-full max-w-2xl bg-overlay p-6" role="dialog" aria-modal="true" aria-labelledby="admin-members-edit-title">
           <h2 id="admin-members-edit-title" className="text-lg font-semibold">{t('MEMBER_EDIT_TITLE')}</h2>
           <form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={submit} noValidate>
@@ -215,7 +223,7 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
             </div>
           </form>
           {confirmDiscard && (
-            <div role="alertdialog" aria-modal="true" aria-labelledby="admin-members-discard-title" className="mt-4 rounded-lg border border-warning-bg bg-card p-4">
+            <div role="alertdialog" aria-modal="true" aria-labelledby="admin-members-discard-title" className="mt-4 rounded-lg border border-warning bg-card p-4">
               <h3 id="admin-members-discard-title" className="font-semibold text-text-primary">{t('UNSAVED_CHANGES_TITLE')}</h3>
               <p className="mt-2 text-text-secondary">{t('UNSAVED_CHANGES_DESCRIPTION')}</p>
               <div className="mt-4 flex justify-end gap-2">
@@ -243,7 +251,7 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
           </div>
         </form>
         {confirmDiscard && (
-          <div role="alertdialog" aria-modal="true" aria-labelledby="admin-members-create-discard-title" className="mt-4 rounded-lg border border-warning-bg bg-card p-4">
+          <div role="alertdialog" aria-modal="true" aria-labelledby="admin-members-create-discard-title" className="mt-4 rounded-lg border border-warning bg-card p-4">
             <h3 id="admin-members-create-discard-title" className="font-semibold text-text-primary">{t('UNSAVED_CHANGES_TITLE')}</h3>
             <p className="mt-2 text-text-secondary">{t('UNSAVED_CHANGES_DESCRIPTION')}</p>
             <div className="mt-4 flex justify-end gap-2">

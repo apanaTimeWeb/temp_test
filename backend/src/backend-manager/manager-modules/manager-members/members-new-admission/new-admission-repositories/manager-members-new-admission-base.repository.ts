@@ -81,16 +81,14 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
     }
     const appRaw = (coupon.branch_applicability ?? '').trim().toLowerCase();
     const isGlobal = !appRaw || appRaw === 'all' || appRaw === 'all branches';
-    if (!isGlobal && resolvedBranchName && !appRaw.split(',').map((s) => s.trim()).filter(Boolean).includes(resolvedBranchName.trim().toLowerCase())) {
+    if (!isGlobal && (!resolvedBranchName || !appRaw.split(',').map((s) => s.trim()).filter(Boolean).includes(resolvedBranchName.trim().toLowerCase()))) {
       throw new ManagerNewAdmissionValidationException(`Coupon "${coupon.code}" is only valid for ${coupon.branch_applicability}`);
     }
     const discountType = coupon.discount_type === 'PERCENT' ? 'PERCENT' : 'FLAT';
     const discountValue = Number(coupon.discount_value);
-    const discountMinor = computeCouponDiscountMinorBigInt(discountType, discountValue, Number(query.amountMinor ?? 0));
-    return {
-      couponId: coupon.id, code: coupon.code, discountType, discountValue, discountMinor,
-      currency: coupon.currency || 'INR', branchApplicability: coupon.branch_applicability, validUntil: coupon.valid_until,
-    };
+    const couponCurrency = coupon.currency || 'INR';
+    const discountMinor = computeCouponDiscountMinorBigInt(discountType, discountValue, Number(query.amountMinor ?? 0), couponCurrency);
+    return { couponId: coupon.id, code: coupon.code, discountType, discountValue, discountMinor, currency: couponCurrency, branchApplicability: coupon.branch_applicability, validUntil: coupon.valid_until };
   }
 
   async getAdmissionOptions(manager: EntityManager, libraryId: string, branchId: string): Promise<ManagerNewAdmissionOptionsDomain> {
@@ -99,12 +97,17 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
     }
     const plansRaw = (await manager.query(
       `SELECT id, price_minor::bigint::text AS "priceMinor", duration_days AS "durationDays",
-              COALESCE(duration_label, '') AS "durationLabel", name
+              COALESCE(duration_label, '') AS "durationLabel", name,
+              shift_rates_minor AS "shiftRatesMinor"
          FROM public.admin_membership_plans
         WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'::public.admin_membership_plans_status_enum
+          AND (NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL
+            OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')
+            OR LOWER(BTRIM(branch_applicability)) = LOWER($2::text)
+            OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.id = $2::uuid AND b.library_id = $1::uuid AND b.deleted_at IS NULL LIMIT 1), ''))
         ORDER BY price_minor ASC, id ASC LIMIT 100`,
-      [libraryId],
-    )) as Array<{ id: string; name: string; priceMinor: string; durationDays: number; durationLabel: string }>;
+      [libraryId, branchId],
+    )) as Array<{ id: string; name: string; priceMinor: string; durationDays: number; durationLabel: string; shiftRatesMinor?: Record<string, unknown> | null }>;
     const shiftsRaw = (await manager.query(
       `SELECT id, name, start_time AS "startTime", end_time AS "endTime", capacity,
               COALESCE(monthly_price_minor, 0)::bigint::text AS "monthlyPriceMinor"
@@ -147,7 +150,23 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
     const rawCfg = ruleRows[0]?.config ?? null;
     const rawTiers = Array.isArray(rawCfg?.durationTiers) ? rawCfg.durationTiers : [];
     return {
-      plans: plansRaw.map((p) => ({ ...p, priceMinor: parseSafeAdmissionMinor(p.priceMinor) })),
+      plans: plansRaw.map((p) => {
+        const sanitizedRates: Record<string, number> = {};
+        if (p.shiftRatesMinor && typeof p.shiftRatesMinor === 'object') {
+          for (const [k, v] of Object.entries(p.shiftRatesMinor)) {
+            const n = Number(v);
+            if (Number.isSafeInteger(n) && n >= 0) sanitizedRates[k] = n;
+          }
+        }
+        return {
+          id: p.id,
+          name: p.name,
+          priceMinor: parseSafeAdmissionMinor(p.priceMinor),
+          durationDays: p.durationDays,
+          durationLabel: p.durationLabel,
+          shiftRatesMinor: Object.keys(sanitizedRates).length > 0 ? sanitizedRates : null,
+        };
+      }),
       shifts: shiftsRaw.map((s) => ({ ...s, monthlyPriceMinor: parseSafeAdmissionMinor(s.monthlyPriceMinor) })),
       availableSeats, availableLockers, referrers,
       lockerPolicy: policyRaw[0] ? { monthlyRentMinor: parseSafeAdmissionMinor(policyRaw[0].monthlyRentMinor), securityDepositMinor: parseSafeAdmissionMinor(policyRaw[0].securityDepositMinor) } : null,

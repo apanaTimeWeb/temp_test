@@ -8,6 +8,7 @@ import {
   ConflictException,
   HttpStatus,
   Injectable,
+  Logger,
   Optional,
   ServiceUnavailableException,
   UnauthorizedException,
@@ -15,19 +16,42 @@ import {
   type ExecutionContext,
   type NestInterceptor,
 } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { catchError, from, of, switchMap, throwError, type Observable } from 'rxjs';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+import { SKIP_IDEMPOTENCY_PAYLOAD_STORAGE_KEY } from '@/backend-admin/admin-core/admin-decorators/admin-skip-idempotency-payload-storage.decorator.js';
+import { redactIdempotencyResponsePayload } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency-response-redaction.helper.js';
 
 import type { DataSource } from 'typeorm';
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-function computeFingerprint(method: string, path: string, body: unknown): string {
+function stableStringify(value: unknown): string {
+  if (value === undefined) return '"__UNDEFINED__"';
+  if (value === null) return 'null';
+  if (typeof value === 'bigint') return JSON.stringify({ __bigint: String(value) });
+  if (value instanceof Date) return JSON.stringify({ __date: Number.isNaN(value.getTime()) ? 'Invalid Date' : value.toISOString() });
+  if (typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((v) => stableStringify(v)).join(',')}]`;
+  const rec = value as Record<string, unknown>;
+  const sortedKeys = Object.keys(rec).sort();
+  return `{${sortedKeys.map((k) => `${JSON.stringify(k)}:${stableStringify(rec[k])}`).join(',')}}`;
+}
+
+function canonicalizeUrlPathAndQuery(rawUrl: string): { path: string; canonicalQuery: string } {
+  const [path = '', rawQuery = ''] = rawUrl.split('?');
+  if (!rawQuery) return { path, canonicalQuery: '' };
+  const params = new URLSearchParams(rawQuery);
+  const sorted = [...params.entries()].sort(([a, av], [b, bv]) => (a === b ? av.localeCompare(bv) : a.localeCompare(b)));
+  return { path, canonicalQuery: new URLSearchParams(sorted).toString() };
+}
+
+function computeFingerprint(method: string, path: string, canonicalQuery: string, body: unknown): string {
   return createHash('sha256')
-    .update(JSON.stringify({ method, path, body: body ?? null }))
+    .update(stableStringify({ method, path, query: canonicalQuery, body: body ?? null }))
     .digest('hex');
 }
 
@@ -40,9 +64,12 @@ interface StoredIdempotencyRow {
 
 @Injectable()
 export class AdminCoreIdempotencyInterceptor implements NestInterceptor {
+  private readonly logger = new Logger(AdminCoreIdempotencyInterceptor.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource?: DataSource,
-  ) {}
+    @Optional() private readonly reflector?: Reflector,
+  ) { }
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const http = context.switchToHttp();
@@ -59,7 +86,7 @@ export class AdminCoreIdempotencyInterceptor implements NestInterceptor {
       setHeader?(name: string, value: string): void;
     }>();
 
-    if (!request?.method || !['POST', 'PUT', 'PATCH'].includes(request.method)) {
+    if (!request?.method || !['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) {
       return next.handle();
     }
 
@@ -78,30 +105,25 @@ export class AdminCoreIdempotencyInterceptor implements NestInterceptor {
 
     const ds = this.dataSource;
     const branchId = request.tenantContext?.branchId?.trim().toLowerCase() ?? 'ALL';
-    const path = (request.url ?? '').split('?')[0] ?? '';
+    const { path, canonicalQuery } = canonicalizeUrlPathAndQuery(request.url ?? '');
     const tenantScopeKey = `${libraryId}:${branchId}`;
     const endpointKey = `${request.method}:${path}`;
-    const fingerprint = computeFingerprint(request.method, path, request.body);
+    const fingerprint = computeFingerprint(request.method, path, canonicalQuery, request.body);
     const scopeParams = [actorId, tenantScopeKey, endpointKey, key];
+    const skipPayloadStorage = this.reflector?.getAllAndOverride<boolean>(SKIP_IDEMPOTENCY_PAYLOAD_STORAGE_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]) === true;
 
-    return from(this.reserveOrReplay(ds, scopeParams, fingerprint)).pipe(
+    return from(this.reserveOrReplay(ds, scopeParams, fingerprint, skipPayloadStorage)).pipe(
       switchMap((result) => {
         if (result.replayed) {
+          if (skipPayloadStorage) throw new ConflictException('IDEMPOTENCY.SECRET_NOT_REPLAYABLE');
           response?.setHeader?.('X-Cache', 'IDEMPOTENCY_HIT');
           response?.status?.(result.statusCode);
           return of(result.body);
         }
         return next.handle().pipe(
-          switchMap((body) =>
-            from(
-              ds.query(
-                `UPDATE public.idempotency_keys
-                    SET status = 'COMPLETED', response_status = $5, response_payload = $6::jsonb, updated_at = NOW()
-                  WHERE actor_id = $1::uuid AND tenant_scope_key = $2 AND endpoint_key = $3 AND idempotency_key = $4::uuid`,
-                [...scopeParams, response?.statusCode ?? HttpStatus.OK, JSON.stringify(body ?? null)],
-              ),
-            ).pipe(switchMap(() => of(body))),
-          ),
           catchError((err: unknown) =>
             from(
               ds.query(
@@ -110,6 +132,28 @@ export class AdminCoreIdempotencyInterceptor implements NestInterceptor {
                 scopeParams,
               ),
             ).pipe(switchMap(() => throwError(() => err))),
+          ),
+          switchMap((body) =>
+            from(
+              ds.query(
+                `UPDATE public.idempotency_keys
+                    SET status = 'COMPLETED', response_status = $5, response_payload = $6::jsonb, updated_at = NOW()
+                  WHERE actor_id = $1::uuid AND tenant_scope_key = $2 AND endpoint_key = $3 AND idempotency_key = $4::uuid`,
+                [
+                  ...scopeParams,
+                  response?.statusCode ?? HttpStatus.OK,
+                  skipPayloadStorage ? null : JSON.stringify(redactIdempotencyResponsePayload(body ?? null)),
+                ],
+              ),
+            ).pipe(
+              catchError((err: unknown) => {
+                this.logger.error(
+                  `IDEMPOTENCY.COMPLETE_PERSIST_FAILED endpoint=${endpointKey} scope=${tenantScopeKey} key=${key} type=${err instanceof Error ? err.name : 'UnknownError'}`,
+                );
+                return of(body);
+              }),
+              switchMap(() => of(body)),
+            ),
           ),
         );
       }),
@@ -120,6 +164,7 @@ export class AdminCoreIdempotencyInterceptor implements NestInterceptor {
     ds: DataSource,
     scopeParams: string[],
     fingerprint: string,
+    skipPayloadStorage = false,
   ): Promise<{ replayed: true; statusCode: number; body: unknown } | { replayed: false }> {
     const inserted = extractReturningRows(
       await ds.query(
@@ -134,18 +179,35 @@ export class AdminCoreIdempotencyInterceptor implements NestInterceptor {
     if (inserted.length === 1) return { replayed: false };
 
     const rows = (await ds.query(
-      `SELECT request_fingerprint, status, response_status, response_payload
+      `SELECT request_fingerprint, status, response_status, response_payload, expires_at
          FROM public.idempotency_keys
         WHERE actor_id = $1::uuid AND tenant_scope_key = $2 AND endpoint_key = $3 AND idempotency_key = $4::uuid
         LIMIT 1`,
       scopeParams,
-    )) as StoredIdempotencyRow[];
+    )) as Array<StoredIdempotencyRow & { expires_at?: Date | string | null }>;
     const existing = rows[0];
     if (!existing) throw new ConflictException('IDEMPOTENCY.IN_PROGRESS');
+    const expired = existing.expires_at ? Date.parse(String(existing.expires_at)) <= Date.now() : false;
+    if (expired) {
+      const resetRows = extractReturningRows(
+        await ds.query(
+          `UPDATE public.idempotency_keys
+              SET request_fingerprint = $5, status = 'PENDING', response_status = NULL, response_payload = NULL,
+                  expires_at = NOW() + INTERVAL '24 hours', updated_at = NOW()
+            WHERE actor_id = $1::uuid AND tenant_scope_key = $2 AND endpoint_key = $3 AND idempotency_key = $4::uuid
+              AND expires_at <= NOW()
+            RETURNING id::text AS id`,
+          [...scopeParams, fingerprint],
+        ),
+      );
+      if (resetRows.length === 0) throw new ConflictException('IDEMPOTENCY.IN_PROGRESS');
+      return { replayed: false };
+    }
     if (existing.request_fingerprint.trim() !== fingerprint) {
       throw new ConflictException('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH');
     }
     if (existing.status === 'COMPLETED') {
+      if (skipPayloadStorage) throw new ConflictException('IDEMPOTENCY.SECRET_NOT_REPLAYABLE');
       return {
         replayed: true,
         statusCode: existing.response_status ?? HttpStatus.OK,

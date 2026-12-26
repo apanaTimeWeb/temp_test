@@ -56,7 +56,7 @@ export function AdminShellProfileMenu({
       <button
         type="button"
         data-testid="admin_header-AdminShellHeader-control-003"
-        className="admin-avatar-wrapper min-h-11 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="admin-avatar-wrapper min-h-11 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         onClick={onToggleOpen}
         aria-expanded={isOpen}
         aria-haspopup="true"

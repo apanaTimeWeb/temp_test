@@ -1,11 +1,26 @@
 // RESPONSIBILITY: Isolated types for admin branch settings, audit logs, and outbox events.
 // FLOW: repositories | services | controllers -> admin-settings-branches.types.ts
 
+export interface CreateBranchInput {
+  readonly libraryId: string;
+  readonly branchId: string;
+  readonly name: string;
+  readonly code: string;
+  readonly city: string;
+  readonly address: string | null;
+  readonly phone: string | null;
+  readonly email: string | null;
+  readonly managerName: string | null;
+  readonly timingLabel: string | null;
+  readonly totalCapacity: number;
+  readonly status: 'ACTIVE' | 'INACTIVE';
+}
+
 export interface UpsertBranchSettingInput {
   readonly libraryId: string;
   readonly branchId: string;
-  readonly managerName: string | null;
-  readonly timingLabel: string | null;
+  readonly managerName?: string | null;
+  readonly timingLabel?: string | null;
   readonly totalCapacity: number | null;
   readonly status: 'ACTIVE' | 'INACTIVE' | null;
   readonly phone?: string | null;

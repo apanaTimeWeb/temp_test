@@ -42,31 +42,31 @@ export class ManagerSettingsBranchInfoRepository {
   ): Promise<ManagerBranchInfoDomain> {
     if (branchId) await assertBranchInfoBelongsToLibrary(manager, libraryId, branchId);
     const params: unknown[] = [libraryId, MANAGER_BRANCH_INFO_DEFAULT_TIMEZONE];
-    const branchFilter = branchId ? ` AND bs.branch_id = $3::uuid` : '';
     if (branchId) params.push(branchId);
 
     const rows = (await manager.query(
       `SELECT
-        bs.id, bs.branch_id AS "branchId", b.name AS "branchName", b.code AS "branchCode",
-        b.city, b.address, b.phone, b.email, b.logo_url AS "libraryLogo",
-        bs.manager_name AS "managerName", bs.timing_label AS "timingLabel",
+        COALESCE(bs.id, b.id) AS id, b.id AS "branchId", b.name AS "branchName", b.code AS "branchCode",
+        b.city, COALESCE(NULLIF(bs.address_override, ''), b.address) AS address,
+        b.phone AS phone, b.email AS email, b.logo_url AS "libraryLogo",
+        bs.manager_name AS "managerName", COALESCE(NULLIF(bs.timing_label, ''), b.working_hours) AS "timingLabel",
         COALESCE(NULLIF(bs.timing_label, ''), b.working_hours) AS "workingHours",
         COALESCE(NULLIF(bs.total_capacity, 0), b.capacity, 0) AS "totalCapacity",
         bs.total_floors AS "totalFloors", b.shifts_count AS "shiftsCount",
         COALESCE(NULLIF(bs.establishment_date, ''), b.opening_date::text) AS "establishmentDate",
         (COALESCE(bs.created_at, b.created_at) AT TIME ZONE COALESCE(NULLIF(BTRIM(l.timezone), ''), $2))::date::text AS "profileCreatedDate",
-        (GREATEST(bs.updated_at, b.updated_at) AT TIME ZONE COALESCE(NULLIF(BTRIM(l.timezone), ''), $2))::date::text AS "lastUpdatedDate",
+        (GREATEST(COALESCE(bs.updated_at, b.updated_at), b.updated_at) AT TIME ZONE COALESCE(NULLIF(BTRIM(l.timezone), ''), $2))::date::text AS "lastUpdatedDate",
         COALESCE(NULLIF(BTRIM(l.timezone), ''), $2) AS timezone,
         bs.library_type AS "libraryType", bs.support_phone AS "supportPhone",
         bs.support_email AS "supportEmail", bs.wifi_ssid AS "wifiSsid",
         bs.wifi_password AS "wifiPassword", bs.wifi_security AS "wifiSecurity",
         bs.wifi_frequency AS "wifiFrequency", bs.wifi_instructions AS "wifiInstructions",
-        bs.status
-       FROM public.admin_branch_settings bs
-       JOIN public.branches b ON b.id = bs.branch_id AND b.library_id = bs.library_id AND b.deleted_at IS NULL
-       LEFT JOIN public.libraries l ON l.id = bs.library_id AND l.deleted_at IS NULL
-      WHERE bs.library_id = $1::uuid AND bs.deleted_at IS NULL${branchFilter}
-      ORDER BY bs.created_at ASC, bs.id ASC
+        COALESCE(bs.status::text, b.status::text, 'ACTIVE') AS status
+       FROM public.branches b
+       LEFT JOIN public.admin_branch_settings bs ON bs.branch_id = b.id AND bs.library_id = b.library_id AND bs.deleted_at IS NULL
+       LEFT JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
+      WHERE b.library_id = $1::uuid AND b.deleted_at IS NULL${branchId ? ' AND b.id = $3::uuid' : ''}
+      ORDER BY b.created_at ASC, b.id ASC
       LIMIT 1`,
       params,
     )) as ManagerBranchInfoRow[];
@@ -159,14 +159,10 @@ export class ManagerSettingsBranchInfoRepository {
     const actorId = toBranchUuidOrNull(actor.actorId);
     const requestId = toBranchUuidOrNull(actor.requestId);
     const changedFields = [
-      timingLabel !== null ? 'timingLabel' : null,
-      supportPhone !== null ? 'supportPhone' : null,
-      supportEmail !== null ? 'supportEmail' : null,
-      wifiSsid !== null ? 'wifiSsid' : null,
-      wifiPassword !== null ? 'wifiPassword' : null,
-      wifiSecurity !== null ? 'wifiSecurity' : null,
-      wifiFrequency !== null ? 'wifiFrequency' : null,
-      wifiInstructions !== null ? 'wifiInstructions' : null,
+      timingLabel !== null ? 'timingLabel' : null, supportPhone !== null ? 'supportPhone' : null,
+      supportEmail !== null ? 'supportEmail' : null, wifiSsid !== null ? 'wifiSsid' : null,
+      wifiPassword !== null ? 'wifiPassword' : null, wifiSecurity !== null ? 'wifiSecurity' : null,
+      wifiFrequency !== null ? 'wifiFrequency' : null, wifiInstructions !== null ? 'wifiInstructions' : null,
     ].filter((f): f is string => f !== null);
 
     await manager.query(
@@ -184,14 +180,15 @@ export class ManagerSettingsBranchInfoRepository {
         `Updated branch settings (${changedFields.join(', ') || 'no-op'})`.slice(0, 255),
       ],
     );
+    const outboxEventId = randomUUID();
     await manager.query(
       `INSERT INTO public.outbox_events (
          id, event_id, event_type, aggregate_id, payload, schema_version,
          available_at, attempt_count, status
        ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
       [
-        randomUUID(), randomUUID(), MANAGER_BRANCH_INFO_EVENTS.UPDATED, updated[0].id,
-        JSON.stringify({ libraryId, branchId: row.branch_id, actorId, requestId, changedFields, wifiPasswordChanged: wifiPassword !== null }),
+        randomUUID(), outboxEventId, MANAGER_BRANCH_INFO_EVENTS.UPDATED, updated[0].id,
+        JSON.stringify({ eventId: outboxEventId, libraryId, branchId: row.branch_id, actorId, requestId, changedFields, wifiPasswordChanged: wifiPassword !== null }),
       ],
     );
 

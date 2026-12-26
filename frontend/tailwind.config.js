@@ -6,6 +6,16 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontSize: {
+        'page-title': ['1.375rem', { lineHeight: '1.75rem' }],
+        'section-title': ['1rem', { lineHeight: '1.5rem' }],
+        badge: ['0.6875rem', { lineHeight: '1rem' }],
+        kpi: ['1.75rem', { lineHeight: '2.125rem' }],
+        'table-header': ['0.75rem', { lineHeight: '1rem' }],
+        body: ['0.875rem', { lineHeight: '1.25rem' }],
+        caption: ['0.75rem', { lineHeight: '1rem' }],
+        ui: ['0.8125rem', { lineHeight: '1.125rem' }],
+      },
       colors: {
         page: 'var(--color-bg-page, #050505)',
         sidebar: 'var(--color-bg-sidebar, #050505)',

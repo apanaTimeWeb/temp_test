@@ -106,7 +106,7 @@ describe('ManagerMembersAlumni behavioral suite', () => {
         return [{ id: MEM_ID, branch_id: BR_A, seat_id: SEAT_ID, locker_id: LOCKER_ID, currency: 'INR', status: 'ACTIVE' }];
       }
       if (sql.includes('SELECT id FROM public.manager_alumni_records')) return [];
-      if (sql.includes('UPDATE public.admin_security_deposits')) return [[{ id: DEP_ID }], 1];
+      if (sql.includes('UPDATE public.admin_security_deposits')) return [[{ id: DEP_ID, dep_text: '50000', ded_text: '10000', currency: 'INR' }], 1];
       return [sampleRow()];
     });
     const out = await repo.archiveMemberAsAlumni(ds.manager, LIB_ID, {
@@ -118,6 +118,15 @@ describe('ManagerMembersAlumni behavioral suite', () => {
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_seats') && q.sql.includes('revision = revision + 1')));
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_lockers') && q.sql.includes('revision = revision + 1')));
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_members') && q.sql.includes('revision = revision + 1')));
+    const ledgerRows = queries.filter((q) => q.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.equal(ledgerRows.length, 3);
+    for (const entry of ledgerRows) {
+      assert.match(entry.sql, /branch_id,\s*source_type,\s*source_id,\s*entry_date/);
+      assert.match(entry.sql, /'SECURITY_DEPOSIT'/);
+      assert.equal(entry.params?.[5], BR_A);
+      assert.equal(entry.params?.[6], DEP_ID);
+      assert.equal(entry.params?.[7], '2026-12-20');
+    }
     const outboxRows = queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events'));
     assert.deepEqual(
       outboxRows.map((q) => q.params?.[2]),

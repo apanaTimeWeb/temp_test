@@ -1,4 +1,5 @@
 export interface AdminFinanceAutoSuspendConfig {
+  enabled?: boolean;
   daysBeforeSuspend: number;
   maxConsecutiveAbsentDays?: number;
   releaseSeatOnSuspend?: boolean;
@@ -9,6 +10,7 @@ export interface AdminFinanceAutoSuspendConfig {
 
 export interface AdminFinanceAutoSuspendSuspendedStudent {
   id: number;
+  memberUuid?: string;
   studentId: number;
   studentName: string;
   smartId: string;

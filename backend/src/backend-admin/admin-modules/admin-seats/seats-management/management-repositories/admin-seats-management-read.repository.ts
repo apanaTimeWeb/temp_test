@@ -13,6 +13,8 @@ import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/a
 import type {
   AdminSeatDbRow,
   AdminSeatListFilter,
+  AdminSeatShiftDbRow,
+  AdminSeatShiftOption,
 } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-types/admin-seats-management.types.js';
 
 @Injectable()
@@ -91,15 +93,16 @@ export class AdminSeatsManagementReadRepository {
   }
 
   /** Checks whether a seat currently has an active assigned member. */
-  async hasActiveOccupant(manager: EntityManager, libraryId: string, seatId: string): Promise<boolean> {
+  async hasActiveOccupant(manager: EntityManager, libraryId: string, seatId: string, branchId?: string): Promise<boolean> {
     const rows = (await manager.query(
       `SELECT 1 AS occupied
          FROM public.admin_members m
         WHERE m.library_id = $1::uuid AND m.seat_id = $2::uuid
+          AND ($3::uuid IS NULL OR m.branch_id = $3::uuid)
           AND m.status = 'ACTIVE'::public.admin_members_status_enum
           AND m.deleted_at IS NULL
         LIMIT 1`,
-      [libraryId, seatId],
+      [libraryId, seatId, branchId ?? null],
     )) as Array<{ occupied: number }>;
     return Boolean(rows[0]);
   }
@@ -113,11 +116,39 @@ export class AdminSeatsManagementReadRepository {
     return Boolean(rows[0]);
   }
 
-  /** Checks whether optional shift belongs to tenant library. */
-  async shiftExists(manager: EntityManager, libraryId: string, shiftId: string): Promise<boolean> {
+  /** Lists active tenant-scoped shifts from public.admin_shifts for seat shift assignment. */
+  async listShiftsByLibraryId(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<AdminSeatShiftOption[]> {
     const rows = (await manager.query(
-      `SELECT id::text AS id FROM public.admin_shifts WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
-      [libraryId, shiftId],
+      `SELECT id::text AS id, branch_id::text AS branch_id, name, start_time, end_time
+         FROM public.admin_shifts
+        WHERE library_id = $1::uuid
+          AND ($2::uuid IS NULL OR branch_id = $2::uuid)
+          AND active = true
+          AND deleted_at IS NULL
+        ORDER BY branch_id ASC, start_time ASC, name ASC, id ASC`,
+      [libraryId, branchId ?? null],
+    )) as AdminSeatShiftDbRow[];
+    return rows.map((r) => ({
+      id: r.id,
+      branchId: r.branch_id,
+      name: r.name,
+      startTime: r.start_time,
+      endTime: r.end_time,
+    }));
+  }
+
+  /** Checks whether optional shift belongs to tenant library and optional branch. */
+  async shiftExists(manager: EntityManager, libraryId: string, shiftId: string, branchId?: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id FROM public.admin_shifts
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId, shiftId, branchId ?? null],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }

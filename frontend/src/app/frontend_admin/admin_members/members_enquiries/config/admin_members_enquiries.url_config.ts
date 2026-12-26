@@ -8,6 +8,8 @@ export const ADMIN_MEMBERS_ENQUIRIES_ROUTES = {
   ADD: '/admin/admin_members/members_enquiries?view=enquiries%2Fadd',
   DETAIL: (id: string) =>
     `/admin/admin_members/members_enquiries?view=enquiries%2Fdetail&id=${encodeURIComponent(id)}` as const,
+  CONVERT_TO_MEMBER: (name: string, phone: string) =>
+    `/admin/admin_members/members_directory?view=add&name=${encodeURIComponent(name)}&phone=${encodeURIComponent(phone)}` as const,
 } as const;
 
 export const ADMIN_MEMBERS_ENQUIRIES_API = {

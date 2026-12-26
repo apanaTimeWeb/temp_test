@@ -10,12 +10,15 @@ export interface AdminCommunicationComplaintAddModalProps {
   onClose: () => void;
   onSubmit: SubmitHandler<AdminCommunicationComplaintFormValues>;
   isDemoMode: boolean;
+  branches?: ReadonlyArray<{ id: string; name: string }>;
+  isAllBranches?: boolean;
 }
 
 export type CStatus = AdminCommunicationComplaintStatus;
 
 export interface Complaint {
   id: string;
+  branchId?: string;
   title: string;
   student: string;
   description: string;

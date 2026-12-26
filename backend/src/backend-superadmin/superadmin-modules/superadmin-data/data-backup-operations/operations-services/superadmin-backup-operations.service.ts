@@ -90,7 +90,7 @@ export class SuperadminBackupOperationsService {
     const now = new Date().toISOString();
     const snapshotNumber = `SNP-${id.slice(0, 8).toUpperCase()}`;
     try {
-      const artifact = await repo.runLocalBackupAsync(id);
+      const artifact = await repo.runLocalBackupAsync(id, { scope: parsed.data.scope, libraryId: parsed.data.libraryId ?? null });
       const entry: BackupOperationRecord = {
         id,
         kind: 'EXECUTION',

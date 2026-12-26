@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Query controller for seat gap & revenue loss reports with RAG projection (Rule 48, Rule 117).
-// FLOW: HTTP Request -> JwtAuthGuard -> RolesGuard -> AdminAccountingSeatGapReportQueryController -> Service
+// FLOW: HTTP Request -> JwtAuthGuard -> RolesGuard -> CoreFeatureEntitlementGuard -> CoreRateLimitTierGuard -> AdminAccountingSeatGapReportQueryController -> Service
 
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
@@ -7,7 +7,10 @@ import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { CorePlanCapabilityGuard } from '@/core/feature-governance/core-plan-capability.guard.js';
 import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
+import { RequirePlanCapability } from '@/core/feature-governance/core-require-plan-capability.decorator.js';
+import { CoreRateLimitTierGuard } from '@/core/http/guards/core-rate-limit-tier.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
@@ -20,9 +23,10 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminAccountingSeatGapSummaryDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-domain/admin-accounting-seat-gap-report.domain.js';
 
 @ApiTags('Admin Accounting - Seat Gap Report')
-@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard, CorePlanCapabilityGuard, CoreRateLimitTierGuard)
 @RequireFeature('admin:accounting-seat-gap-report')
-@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
+@RequirePlanCapability('advancedReports')
+@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER, AdminRole.OWNER, AdminRole.LIBRARY_ADMIN)
 @Controller('api/v1/admin/accounting/reports/seat-gap')
 export class AdminAccountingSeatGapReportQueryController {
   constructor(private readonly service: AdminAccountingSeatGapReportService) {}
@@ -42,6 +46,7 @@ export class AdminAccountingSeatGapReportQueryController {
   @ApiQuery({ name: 'search', required: false })
   @ApiQuery({ name: 'startDate', required: false, description: 'YYYY-MM-DD' })
   @ApiQuery({ name: 'endDate', required: false, description: 'YYYY-MM-DD' })
+  @ApiQuery({ name: 'range', required: false, enum: ['today', 'week', 'month', 'last_30_days'] })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async getSeatGapReport(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
@@ -56,7 +61,8 @@ export class AdminAccountingSeatGapReportQueryController {
       query?.search,
       query?.startDate,
       query?.endDate,
+      query?.range,
     );
-    return query?.format === 'rag' ? mapAdminAccountingSeatGapReportListToRag([res.data]) : res;
+    return query?.format === 'rag' ? mapAdminAccountingSeatGapReportListToRag(res) : res;
   }
 }

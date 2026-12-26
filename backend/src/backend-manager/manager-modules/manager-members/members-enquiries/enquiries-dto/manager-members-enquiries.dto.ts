@@ -8,6 +8,7 @@ import { ArrayMaxSize, ArrayMinSize, IsArray, IsDateString, IsIn, IsOptional, Is
 
 import {
   MANAGER_MEMBERS_ENQUIRIES_LIMITS,
+  MANAGER_MEMBERS_ENQUIRY_PHONE_RE,
   MANAGER_MEMBERS_ENQUIRY_STATUSES,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
@@ -16,6 +17,10 @@ function sanitizeOptional(value: unknown): unknown {
   if (typeof value !== 'string') return value;
   const clean = value.replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replaceAll(/<[^>]*>/g, '').trim();
   return clean.length > 0 ? clean : undefined;
+}
+
+function normalizePhone(value: unknown): unknown {
+  return typeof value === 'string' ? value.replace(/\s+/g, '') : value;
 }
 
 function normalizeUpper(value: unknown): unknown {
@@ -36,7 +41,11 @@ export class CreateManagerEnquiryDto {
   @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() branchId?: string;
   @ApiProperty({ maxLength: MANAGER_MEMBERS_ENQUIRIES_LIMITS.NAME_MAX })
   @Transform(({ value }) => sanitizeOptional(value) ?? '') @IsString() @MinLength(2) @MaxLength(MANAGER_MEMBERS_ENQUIRIES_LIMITS.NAME_MAX) name!: string;
-  @ApiProperty() @IsString() @Matches(/^\d{10}$/, { message: 'Enter a valid 10-digit mobile number' }) phone!: string;
+  @ApiProperty({ example: '9876543210' })
+  @Transform(({ value }: { value: unknown }) => normalizePhone(value))
+  @IsString()
+  @Matches(MANAGER_MEMBERS_ENQUIRY_PHONE_RE, { message: 'Enter a valid 10-digit mobile number' })
+  phone!: string;
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_ENQUIRIES_LIMITS.SHIFT_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_ENQUIRIES_LIMITS.SHIFT_MAX) preferredShift?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_ENQUIRIES_LIMITS.SOURCE_MAX })

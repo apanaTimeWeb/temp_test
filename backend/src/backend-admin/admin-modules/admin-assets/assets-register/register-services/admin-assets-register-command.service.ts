@@ -147,15 +147,16 @@ export class AdminAssetsRegisterCommandService {
     if (dto.name !== undefined && dto.name.trim().length === 0) {
       throw new AdminAssetsRegisterValidationException('name cannot be blank', [{ field: 'name', message: 'name cannot be blank' }]);
     }
+    if (dto.vendorName !== undefined && dto.vendorName.trim().length === 0) {
+      throw new AdminAssetsRegisterValidationException('vendorName cannot be blank', [{ field: 'vendorName', message: 'vendorName cannot be blank' }]);
+    }
     const patch = {
-      name: dto.name?.trim(),
-      category: dto.category,
-      locationWithinBranch: dto.locationWithinBranch?.trim(),
-      currentBookValueMinor: dto.currentBookValueMinor,
-      status: dto.status,
-      lastServiceDate: dto.lastServiceDate,
+      name: dto.name?.trim(), category: dto.category, locationWithinBranch: dto.locationWithinBranch?.trim(),
+      purchaseCostMinor: dto.purchaseCostMinor, currentBookValueMinor: dto.currentBookValueMinor,
+      vendorName: dto.vendorName?.trim(), vendorContact: dto.vendorContact === undefined ? undefined : (dto.vendorContact.trim() || null),
+      warrantyExpiryDate: dto.warrantyExpiryDate, status: dto.status, lastServiceDate: dto.lastServiceDate,
       nextScheduledServiceDate: dto.nextScheduledServiceDate,
-      serialNumber: dto.serialNumber?.trim(),
+      serialNumber: dto.serialNumber === undefined ? undefined : (dto.serialNumber.trim() || null),
       notes: dto.notes === undefined ? undefined : (dto.notes.trim() || null),
     };
     if (Object.values(patch).every((v) => v === undefined)) {
@@ -167,12 +168,20 @@ export class AdminAssetsRegisterCommandService {
       const updated = await this.runInTx(ds, async (manager) => {
         const before = await this.repository.getByIdForUpdate(manager, validLibraryId, validId, validBranchId);
         if (!before) throw new AdminAssetsRegisterNotFoundException();
+        if (dto.warrantyExpiryDate !== undefined || dto.purchaseCostMinor !== undefined || dto.currentBookValueMinor !== undefined) {
+          validateAssetDatesAndMoney({
+            purchaseDate: dto.warrantyExpiryDate !== undefined ? (before.purchaseDate ?? undefined) : undefined,
+            warrantyExpiryDate: dto.warrantyExpiryDate,
+            purchaseCostMinor: dto.purchaseCostMinor ?? before.purchaseCostMinor,
+            currentBookValueMinor: dto.currentBookValueMinor ?? before.currentBookValueMinor,
+          });
+        }
         const row = await this.repository.updateAsset(manager, validLibraryId, validId, patch, validBranchId);
         if (!row) throw new AdminAssetsRegisterNotFoundException();
         await this.writeAuditAndOutbox(
           manager, validLibraryId, trustedActor, ADMIN_ASSETS_REGISTER_EVENTS.UPDATED, row.id, requestId,
-          { name: before.name, status: before.status, currentBookValueMinor: before.currentBookValueMinor },
-          { name: row.name, status: row.status, currentBookValueMinor: row.currentBookValueMinor },
+          { name: before.name, status: before.status, purchaseCostMinor: before.purchaseCostMinor, currentBookValueMinor: before.currentBookValueMinor, vendorName: before.vendorName, warrantyExpiryDate: before.warrantyExpiryDate },
+          { name: row.name, status: row.status, purchaseCostMinor: row.purchaseCostMinor, currentBookValueMinor: row.currentBookValueMinor, vendorName: row.vendorName, warrantyExpiryDate: row.warrantyExpiryDate },
           { libraryId: validLibraryId, branchId: row.branchId, assetId: row.id, status: row.status, actorId: trustedActor.actorId },
         );
         return row;
@@ -205,8 +214,8 @@ export class AdminAssetsRegisterCommandService {
         if (!before) throw new AdminAssetsRegisterNotFoundException();
         const row = await this.repository.updateAmc(manager, validLibraryId, validId, {
           amcStatus: dto.amcStatus,
-          amcVendorName: dto.amcVendorName?.trim(),
-          amcVendorContact: dto.amcVendorContact?.trim(),
+          amcVendorName: dto.amcVendorName === undefined ? undefined : (dto.amcVendorName.trim() || null),
+          amcVendorContact: dto.amcVendorContact === undefined ? undefined : (dto.amcVendorContact.trim() || null),
           amcExpiryDate: dto.amcExpiryDate,
           lastServiceDate: dto.lastServiceDate,
           nextScheduledServiceDate: dto.nextScheduledServiceDate,
@@ -261,30 +270,11 @@ export class AdminAssetsRegisterCommandService {
   }
 
   private async writeAuditAndOutbox(
-    manager: EntityManager,
-    libraryId: string,
-    actor: { actorId: string; actorRole: string },
-    operation: string,
-    resourceId: string,
-    requestId: string,
-    oldValue: Record<string, unknown> | null,
-    newValue: Record<string, unknown> | null,
-    outboxPayload: Record<string, unknown>,
+    manager: EntityManager, libraryId: string, actor: { actorId: string; actorRole: string },
+    operation: string, resourceId: string, requestId: string,
+    oldValue: Record<string, unknown> | null, newValue: Record<string, unknown> | null, outboxPayload: Record<string, unknown>,
   ): Promise<void> {
-    await this.repository.insertAuditLog(manager, {
-      libraryId,
-      actorId: actor.actorId,
-      actorRole: actor.actorRole,
-      operation,
-      resourceId,
-      requestId,
-      oldValue,
-      newValue,
-    });
-    await this.repository.insertOutboxEvent(manager, {
-      eventType: operation,
-      aggregateId: resourceId,
-      payload: outboxPayload,
-    });
+    await this.repository.insertAuditLog(manager, { libraryId, actorId: actor.actorId, actorRole: actor.actorRole, operation, resourceId, requestId, oldValue, newValue });
+    await this.repository.insertOutboxEvent(manager, { eventType: operation, aggregateId: resourceId, payload: outboxPayload });
   }
 }

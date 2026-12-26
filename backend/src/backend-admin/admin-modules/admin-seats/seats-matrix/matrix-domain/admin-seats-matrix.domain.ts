@@ -9,7 +9,7 @@ export interface AdminSeatsMatrixCellDomain {
   readonly branchId: string;
   readonly branchName: string | null;
   readonly hardwareStatus: string;
-  readonly occupancyStatus: 'free' | 'occupied' | 'expiring' | 'maintenance';
+  readonly occupancyStatus: 'free' | 'occupied' | 'expiring' | 'expired' | 'maintenance';
   readonly studentName: string | null;
   readonly memberCode: string | null;
   readonly phone: string | null;

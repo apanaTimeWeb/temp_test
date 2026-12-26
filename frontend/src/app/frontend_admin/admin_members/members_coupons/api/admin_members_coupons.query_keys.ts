@@ -38,4 +38,6 @@ export const ADMIN_COUPONS_QUERY_KEYS = {
     [...ADMIN_COUPONS_QUERY_KEYS.all, 'detail', normalizeScope(scope)] as const,
   detail: (resourceId: string, scope?: AdminCouponsQueryScope) =>
     [...ADMIN_COUPONS_QUERY_KEYS.details(scope), resourceId] as const,
+  kpis: (scope?: AdminCouponsQueryScope) =>
+    [...ADMIN_COUPONS_QUERY_KEYS.all, 'kpis', normalizeScope(scope)] as const,
 } as const;

@@ -88,7 +88,11 @@ export async function updateAdminAssetRow(
   if (patch.name !== undefined) push('name', patch.name);
   if (patch.category !== undefined) push('category', patch.category);
   if (patch.locationWithinBranch !== undefined) push('location_within_branch', patch.locationWithinBranch);
+  if (patch.purchaseCostMinor !== undefined) push('purchase_cost_minor', patch.purchaseCostMinor, '::bigint');
   if (patch.currentBookValueMinor !== undefined) push('current_book_value_minor', patch.currentBookValueMinor, '::bigint');
+  if (patch.vendorName !== undefined) push('vendor_name', patch.vendorName);
+  if (patch.vendorContact !== undefined) push('vendor_contact', patch.vendorContact);
+  if (patch.warrantyExpiryDate !== undefined) push('warranty_expiry_date', patch.warrantyExpiryDate, '::date');
   if (patch.status !== undefined) push('status', patch.status, '::public.admin_assets_status_enum');
   if (patch.lastServiceDate !== undefined) push('last_service_date', patch.lastServiceDate, '::date');
   if (patch.nextScheduledServiceDate !== undefined) push('next_scheduled_service_date', patch.nextScheduledServiceDate, '::date');
@@ -162,7 +166,16 @@ export async function softDeleteAdminAssetRow(
       [libraryId, id, branchId ?? null],
     ),
   ) as Array<{ id: string }>;
-  return rows[0] ? { id: rows[0].id } : null;
+  if (!rows[0]) return null;
+  await manager.query(
+    `UPDATE public.manager_asset_maintenance_logs
+        SET deleted_at = NOW(), updated_at = NOW()
+      WHERE library_id = $1::uuid AND asset_id = $2::uuid
+        AND status IN ('PENDING'::public.manager_asset_maintenance_logs_status_enum, 'IN_PROGRESS'::public.manager_asset_maintenance_logs_status_enum)
+        AND deleted_at IS NULL`,
+    [libraryId, id],
+  );
+  return { id: rows[0].id };
 }
 
 export async function insertAssetAuditLog(manager: EntityManager, input: AdminAssetAuditLogInput): Promise<void> {
@@ -175,17 +188,10 @@ export async function insertAssetAuditLog(manager: EntityManager, input: AdminAs
 }
 
 export async function insertAssetOutboxEvent(manager: EntityManager, input: AdminAssetOutboxEventInput): Promise<void> {
+  const eventId = randomUUID();
   await manager.query(
-    `INSERT INTO public.outbox_events (
-       id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
-     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, NOW(), 0, 'PENDING')`,
-    [
-      randomUUID(),
-      randomUUID(),
-      input.eventType,
-      input.aggregateId,
-      JSON.stringify(input.payload),
-      ADMIN_ASSETS_REGISTER_OUTBOX_SCHEMA_VERSION,
-    ],
+    `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
+     VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, NOW(), 0, 'PENDING')`,
+    [randomUUID(), eventId, input.eventType, input.aggregateId, JSON.stringify({ ...input.payload, eventId }), ADMIN_ASSETS_REGISTER_OUTBOX_SCHEMA_VERSION],
   );
 }

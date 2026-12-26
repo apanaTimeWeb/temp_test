@@ -256,36 +256,15 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
                     )}
                   </td>
 
-                  {/* Timestamp */}
-                  <td className="px-4 py-3.5 text-xs text-text-secondary whitespace-nowrap">
-                    {new Date(log.createdAt).toLocaleString()}
-                  </td>
-
-                  {/* Actions */}
+                  <td className="px-4 py-3.5 text-xs text-text-secondary whitespace-nowrap">{new Date(log.createdAt).toLocaleString()}</td>
                   <td className="px-4 py-3.5 text-right whitespace-nowrap">
                     <div className="inline-flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                       {isFailed && (
-                        <button
-                          type="button"
-                          disabled={isRetrying}
-                          onClick={(e) => { void handleRetry(log, e); }}
-                          className="min-h-11 px-3 py-1.5 rounded-xl bg-danger hover:opacity-90 text-on-danger text-xs font-semibold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer shadow-sm motion-safe:active:scale-95 min-w-20 justify-center"
-                          data-testid={`table-retry-btn-${log.id}`}
-                        >
-                          <RefreshCw className={`w-3 h-3 ${isRetrying ? 'motion-safe:animate-spin' : ''}`} />
-                          <span>{isRetrying ? 'Retrying…' : 'Retry'}</span>
+                        <button type="button" disabled={isRetrying} onClick={(e) => { void handleRetry(log, e); }} className="min-h-11 px-3 py-1.5 rounded-xl bg-danger hover:opacity-90 text-on-danger text-xs font-semibold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer shadow-sm motion-safe:active:scale-95 min-w-20 justify-center" data-testid={`table-retry-btn-${log.id}`}>
+                          <RefreshCw className={`w-3 h-3 ${isRetrying ? 'motion-safe:animate-spin' : ''}`} /><span>{isRetrying ? 'Retrying…' : 'Retry'}</span>
                         </button>
                       )}
-
-                      <button
-                        type="button"
-                        onClick={() => setSelectedNotification(log)}
-                        className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl text-text-secondary hover:text-primary-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-                        title="View Full Timeline"
-                        aria-label="View Full Timeline"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </button>
+                      <button type="button" onClick={() => setSelectedNotification(log)} className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-xl text-text-secondary hover:text-primary-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer" title="View Full Timeline" aria-label="View Full Timeline"><Eye className="w-4 h-4" /></button>
                     </div>
                   </td>
                 </tr>
@@ -293,17 +272,7 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
             })}
           </tbody>
         </table>
-        <SuperadminCommunicationNotificationCenterPagination
-          page={safePage}
-          pageSize={pageSize}
-          totalItems={filteredLogs.length}
-          onPageChange={setPage}
-          onPageSizeChange={(nextSize) => {
-            setPageSize(nextSize);
-            setPage(0);
-          }}
-          itemLabel="notifications"
-        />
+        <SuperadminCommunicationNotificationCenterPagination page={safePage} pageSize={pageSize} totalItems={filteredLogs.length} onPageChange={setPage} onPageSizeChange={(nextSize) => { setPageSize(nextSize); setPage(0); }} itemLabel="notifications" />
       </div>
     </div>
   );

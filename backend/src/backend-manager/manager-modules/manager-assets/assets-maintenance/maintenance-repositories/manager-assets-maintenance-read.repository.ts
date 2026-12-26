@@ -136,4 +136,18 @@ export class ManagerAssetsMaintenanceReadRepository {
       params,
     )) as ManagerAssetOptionItem[];
   }
+
+  /** Counts remaining open maintenance tickets (PENDING/IN_PROGRESS) for an asset. */
+  async countOpenTicketsForAsset(manager: EntityManager, libraryId: string, assetId: string, excludeId?: string): Promise<number> {
+    const excludeSql = excludeId ? ` AND id <> $3::uuid` : '';
+    const params = excludeId ? [libraryId, assetId, excludeId] : [libraryId, assetId];
+    const rows = (await manager.query(
+      `SELECT COUNT(*)::int AS cnt FROM public.manager_asset_maintenance_logs
+        WHERE library_id = $1::uuid AND asset_id = $2::uuid${excludeSql}
+          AND status IN ('PENDING'::public.manager_asset_maintenance_logs_status_enum, 'IN_PROGRESS'::public.manager_asset_maintenance_logs_status_enum)
+          AND deleted_at IS NULL`,
+      params,
+    )) as Array<{ cnt: number }>;
+    return Number(rows[0]?.cnt ?? 0);
+  }
 }

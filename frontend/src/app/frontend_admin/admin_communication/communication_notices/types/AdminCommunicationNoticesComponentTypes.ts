@@ -15,7 +15,9 @@ export type NoticePriority = 'STANDARD' | 'URGENT' | 'EMERGENCY';
 
 export interface Notice {
   id: string;
-  branchId?: string;
+  branchId?: string | null;
+  superadminNoticeId?: string | null;
+  audienceScope?: 'ALL_BRANCHES' | 'SINGLE_BRANCH';
   title: string;
   message: string;
   validTill: string;
@@ -23,9 +25,12 @@ export interface Notice {
   postedDate: string;
   status: AdminCommunicationNoticesStatus;
   targetBranch?: string;
-  channels?: Array<'whatsapp' | 'email' | 'sms'>;
+  channels?: Array<'in_app' | 'push' | 'whatsapp' | 'email' | 'sms'>;
   priority?: NoticePriority;
   isEmergency?: boolean;
+  isPinned?: boolean;
+  lifecycleStatus?: string;
+  readCount?: number;
 }
 
 export interface AdminCommunicationNoticesHarnessProps {

@@ -57,6 +57,47 @@ export class AdminAccountingExpensesListQueryDto extends PaginationQueryDto {
   declare format?: 'json' | 'rag';
 }
 
+export class AdminAccountingExpensesKpisQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare categoryId?: string;
+
+  @ApiPropertyOptional({ example: 'Electricity', maxLength: 80 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  declare categoryName?: string;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare search?: string;
+
+  @ApiPropertyOptional({ example: '2026-11-01' })
+  @IsOptional()
+  @IsString()
+  @Matches(ISO_DATE_RE, { message: 'startDate must be formatted as YYYY-MM-DD.' })
+  declare startDate?: string;
+
+  @ApiPropertyOptional({ example: '2026-11-30' })
+  @IsOptional()
+  @IsString()
+  @Matches(ISO_DATE_RE, { message: 'endDate must be formatted as YYYY-MM-DD.' })
+  declare endDate?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  declare format?: 'json' | 'rag';
+}
+
 export class AdminAccountingExpensesFormatQueryDto {
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()

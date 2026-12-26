@@ -13,6 +13,10 @@
   - `GET /api/v1/admin/settings/security/users`
   - `PATCH /api/v1/admin/settings/security/users/:userId/status` (`Idempotency-Key` required)
   - `GET /api/v1/admin/settings/security/events`
+  - `GET /api/v1/admin/settings/security/mfa/status`
+  - `POST /api/v1/admin/settings/security/mfa/setup`
+  - `POST /api/v1/admin/settings/security/mfa/verify`
+  - `POST /api/v1/admin/settings/security/mfa/disable`
 - Guards: `JwtAuthGuard`, `RolesGuard`, `@Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)`, tenant header `x-library-id`.
 
 ## Core Features
@@ -35,4 +39,8 @@
 - Added `toSecurityApiError()` in `utils/resolveAdminSettingsSecurityErrorMessage.ts` and routed all 10 `ApiResponseError` throws across all 4 hooks through it to preserve `errorCode`/`statusCode`/`requestId`.
 - Upgraded idempotency keys in `useAdminSettingsSecurityPanels.ts` (now includes `reason`), `useAdminSettingsSecuritySessions.ts` (`revokeAllKeyRef` now fingerprints `scope`), and `useAdminSettingsSecurityTabState.ts` (`policyKeyRef` now fingerprints `body`).
 - Replaced arbitrary Tailwind classes `min-w-[220px]` → `min-w-56` (`BlockedUsersPanel`, `FailedLoginsPanel`) and `min-w-[200px]` → `min-w-52` (`EventsPanel`).
-- Open `⚠️` notes: 4 raw `sonner` imports (`src/lib/toast.ts` missing), Devanagari in `locales/admin_settings_security_hi.json`, short FE feature doc (pending full 22-section expansion), and live runtime/CI blockers.
+- Open `⚠️` notes: Devanagari in `locales/admin_settings_security_hi.json`, short FE feature doc (pending full 22-section expansion), and live runtime/CI blockers.
+
+## Unit 30 Re-Audit & Repair (2026-12-26)
+- **BE (`BE_SRC=23`):** Added `password_hash` to RAG mapper `PII_KEYS_LOWER`; added PII-free NestJS `Logger` `SETTINGS_SECURITY_DB_ERROR` in `mapPgError` (kept `<=300L`); added BE EN/HI catalog parity test; synced contract doc (`14` routes incl. `4` MFA endpoints + `4` events registered v1 in `event-registry.constants.ts`).
+- **FE (`FE_EXEC=20`):** Hardened `resolveAdminSettingsSecurityErrorMessage.ts` (`RAW_BACKEND_CODE_PATTERN`, `typeorm`/`column "`/`relation "`/SQL DML, `validationErrors[0]` safe fallback); converted RTL utilities across `AuditTrailPanel`, `BlockedUsersPanel`, `DeviceSessionsPanel`, `EventsPanel`, `FailedLoginsPanel`; standardized `ring-focus-ring` across all 6 UI/boundary files; updated `contracts/host-stubs.d.ts` (`@/app/frontend_admin/lib/adminBranchContext` + `@/lib/toast`); removed stale `4 raw sonner imports` note (`sonner=0`).

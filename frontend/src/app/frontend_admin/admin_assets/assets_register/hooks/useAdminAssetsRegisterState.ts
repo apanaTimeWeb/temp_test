@@ -12,7 +12,7 @@ import { ADMIN_ASSET_CATEGORIES } from '@/app/frontend_admin/admin_assets/assets
 import type { AdminAssetRecord, AdminAssetsRegisterFilterParams } from '@/app/frontend_admin/admin_assets/assets_register/types/AdminAssetsRegisterTypes';
 import { isExpiringSoon } from '@/app/frontend_admin/admin_assets/assets_register/utils/AdminAssetsRegisterFormatters';
 import { resolveAdminAssetsRegisterErrorMessage } from '@/app/frontend_admin/admin_assets/assets_register/utils/resolveAdminAssetsRegisterErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { getCurrentUser } from '@/lib/auth';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -105,7 +105,7 @@ export function useAdminAssetsRegisterState(initialRecords?: AdminAssetRecord[])
     if (tabFilter === 'WARRANTY_ALERT' && !isExpiringSoon(r.warrantyExpiryDate)) return false;
     if (tabFilter === 'ACTIVE_AMC' && r.amcStatus !== 'ACTIVE_AMC') return false;
     if (tabFilter === 'NEEDS_SERVICE' && r.status !== 'MAINTENANCE_REQUIRED' && r.status !== 'UNDER_REPAIR') return false;
-    if (branchFilter !== 'ALL' && r.branchId.toLowerCase() !== branchFilter.toLowerCase() && !r.branchName.toLowerCase().includes(branchFilter.toLowerCase())) return false;
+    if (branchFilter !== 'ALL' && r.branchId.toLowerCase() !== branchFilter.toLowerCase() && r.branchName.trim().toLowerCase() !== branchFilter.trim().toLowerCase()) return false;
     if (categoryFilter !== 'ALL' && r.category !== categoryFilter) return false;
     if (debouncedSearch.trim()) {
       const q = debouncedSearch.toLowerCase().trim();
@@ -114,15 +114,17 @@ export function useAdminAssetsRegisterState(initialRecords?: AdminAssetRecord[])
     return true;
   }), [records, tabFilter, branchFilter, categoryFilter, debouncedSearch]);
 
-  const errorMessage = listQuery.isError
-    ? resolveAdminAssetsRegisterErrorMessage(listQuery.error, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('LOAD_FAILED') })
+  const combinedError = listQuery.error ?? kpisQuery.error;
+  const hasError = listQuery.isError || (initialRecords === undefined && kpisQuery.isError);
+  const errorMessage = hasError
+    ? resolveAdminAssetsRegisterErrorMessage(combinedError, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('LOAD_FAILED') })
     : '';
 
   return {
     records, kpis: initialRecords === undefined ? kpisQuery.data ?? null : null,
     isLoading: initialRecords === undefined ? listQuery.isLoading : false,
-    isFetching: listQuery.isFetching, isError: listQuery.isError, errorMessage,
-    refetch: () => listQuery.refetch(), filteredRecords,
+    isFetching: listQuery.isFetching || kpisQuery.isFetching, isError: hasError, errorMessage,
+    refetch: () => Promise.all([listQuery.refetch(), kpisQuery.refetch()]), filteredRecords,
     tabFilter, setTabFilter, branchFilter, setBranchFilter, categoryFilter, setCategoryFilter,
     searchQuery, setSearchQuery, availableBranches,
     isAddModalOpen, setIsAddModalOpen, activeAmcAsset, setActiveAmcAsset,

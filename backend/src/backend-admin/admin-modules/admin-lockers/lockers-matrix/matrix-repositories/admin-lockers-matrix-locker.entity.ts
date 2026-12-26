@@ -1,7 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for physical lockers inside a branch.
 // FLOW: repositories -> AdminLockersMatrixLockerEntity -> table admin_lockers
 
-import { Column, Entity, Index, Unique } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
@@ -17,7 +17,7 @@ export enum AdminLockerStatus {
  * TENANT_DB schema for physical lockers inside a branch.
  */
 @Entity('admin_lockers')
-@Unique('UQ_adm_lockers_gym_branch_code', ['libraryId', 'branchId', 'lockerCode'])
+@Index('UQ_adm_lockers_gym_branch_code_active', ['libraryId', 'branchId', 'lockerCode'], { unique: true, where: '"deleted_at" IS NULL' })
 @Index('IDX_adm_lockers_gym_branch_status', ['libraryId', 'branchId', 'status'])
 export class AdminLockersMatrixLockerEntity extends BaseBranchScopedEntity {
   @Column({ name: 'locker_code', type: 'varchar', length: 32, comment: 'Human-readable locker number (e.g., L-01).' })

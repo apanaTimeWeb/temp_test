@@ -62,6 +62,7 @@
   "SLIP_BASIC_SALARY": "मूल वेतन",
   "SLIP_BONUS": "शिफ्ट / प्रदर्शन बोनस",
   "SLIP_UNPAID_ABSENCES": "वेतनरहित अनुपस्थिति कटौती",
+  "SLIP_SUGGESTED_LOP": "सुझावित LOP (उपस्थिति संदर्भ)",
   "SLIP_NET_TRANSFER_NOTE": "शुद्ध वेतन बैंक में हस्तांतरित",
   "ERR_TITLE": "स्टाफ पेरोल लोड नहीं हो सका",
   "ERR_DESC": "स्टाफ वेतन और भुगतान डेटा लोड करते समय त्रुटि हुई।",
@@ -74,6 +75,7 @@
   "TITLE_EXPORT_CSV": "पेरोल रजिस्टर निर्यात करें (CSV)",
   "BTN_EXPORT_EXCEL": "एक्सेल शीट",
   "TITLE_EXPORT_EXCEL": "बैंक ट्रांसफर हेतु पेरोल रजिस्टर निर्यात करें (.xls)",
+  "TITLE_EXPORT_EXCEL_CSV": "पेरोल रजिस्टर Excel-संगत CSV के रूप में निर्यात करें",
   "KPI_SUB_TOTAL": "कुल सकल बजट",
   "KPI_SUB_DISBURSED": "संसाधित एवं भुगतानित",
   "KPI_SUB_PENDING": "अनुमोदन प्रतीक्षित",
@@ -112,5 +114,16 @@
   "PAGINATION_NEXT": "अगला",
   "PAGINATION_PAGE": "पृष्ठ",
   "PAYROLL_ERROR_NETWORK": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
-  "PAYROLL_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।"
+  "PAYROLL_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+  "ACTION_HOLD": "होल्ड पर रखें",
+  "ACTION_HOLD_SHORT": "रोकें",
+  "ACTION_RELEASE_HOLD": "होल्ड हटाएँ",
+  "ACTION_RELEASE_SHORT": "चालू करें",
+  "HOLD_DISBURSE_BLOCKED": "वेतन भुगतान से पहले होल्ड हटाएँ",
+  "TOAST_HOLD_SUCCESS": "{name} का पेरोल होल्ड पर रखा गया।",
+  "TOAST_RELEASE_SUCCESS": "{name} के पेरोल का होल्ड हटाया गया।",
+  "TOAST_STATUS_ERROR": "पेरोल स्थिति अपडेट करने में विफल।",
+  "BULK_DISBURSE_CONFIRM_DESC": "क्या आप {count} लंबित वेतन भुगतान जारी करने की पुष्टि करते हैं? इससे अपरिवर्तनीय लेज़र प्रविष्टियाँ दर्ज होंगी।",
+  "FIELD_NOTES": "नोट्स (वैकल्पिक)",
+  "FIELD_NOTES_PLACEHOLDER": "वैकल्पिक भुगतान या ऑडिट नोट..."
 }

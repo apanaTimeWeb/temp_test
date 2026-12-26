@@ -1,7 +1,7 @@
 'use client';
 // DATA FLOW: AdminSeatsMatrixPage -> useAdminSeatMatrixSeatMatrix -> admin_seats_matrix_api -> backend.
 
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import {
   ADMIN_SEAT_MATRIX_QUERY_KEYS,
   buildSeatMatrixScopeKey,
@@ -54,7 +54,7 @@ export function useAdminSeatMatrixSeatMatrix() {
         const status =
           !item.isActive || canonicalStatus === 'maintenance'
             ? ADMIN_SEAT_MATRIX_STATUS.MAINTENANCE
-            : canonicalStatus === 'occupied' || canonicalStatus === 'expiring' || canonicalStatus === 'free'
+            : canonicalStatus === 'occupied' || canonicalStatus === 'expiring' || canonicalStatus === 'expired' || canonicalStatus === 'free'
               ? canonicalStatus
               : 'unknown';
         const record = item as Record<string, unknown>;
@@ -79,11 +79,12 @@ export function useAdminSeatMatrixSeatMatrix() {
   });
 }
 
-export function useAdminSeatMatrixOptions(branchId?: string) {
+export function useAdminSeatMatrixOptions(branchId?: string, enabled = true) {
   const scope = buildSessionScope(branchId);
   return useQuery({
     queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.list(scope, { resource: 'seat-matrix-options' }),
     queryFn: () => fetchAdminSeatMatrixOptions(branchId),
+    enabled,
     staleTime: 60_000,
   });
 }

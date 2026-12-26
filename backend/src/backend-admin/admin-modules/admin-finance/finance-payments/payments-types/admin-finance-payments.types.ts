@@ -22,6 +22,10 @@ export interface AdminPaymentDbRow {
   readonly received_by: string | null;
   readonly status: string;
   readonly remark: string | null;
+  readonly plan_name?: string | null;
+  readonly shift_name?: string | null;
+  readonly period_start?: Date | string | null;
+  readonly period_end?: Date | string | null;
   readonly created_at: Date | string;
 }
 

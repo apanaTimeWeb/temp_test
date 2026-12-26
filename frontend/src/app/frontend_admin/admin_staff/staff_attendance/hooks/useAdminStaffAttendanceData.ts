@@ -40,10 +40,12 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
   const logsQuery = useQuery({
     queryKey: ADMIN_STAFF_ATTENDANCE_QUERY_KEYS.logs({ ...scope, attendanceDate }),
     placeholderData: keepIfSameScope,
-    queryFn: async (): Promise<StaffAttendanceRecord[]> => {
+    queryFn: async (): Promise<{ records: StaffAttendanceRecord[]; activeStaffCount: number | null }> => {
       const res = await fetchAdminStaffAttendance(effectiveBranchId, attendanceDate, 1, 100);
       if (!res.success || !Array.isArray(res.data)) throw toAttendanceApiError(res, 'Failed to load staff attendance.');
-      return normalizeAttendance(res.data);
+      const rawMeta = res.meta as Record<string, unknown> | undefined;
+      const activeStaffCount = typeof rawMeta?.activeStaffCount === 'number' ? rawMeta.activeStaffCount : null;
+      return { records: normalizeAttendance(res.data), activeStaffCount };
     },
   });
   const rosterQuery = useQuery({
@@ -65,7 +67,8 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
     },
   });
 
-  const records = useMemo(() => logsQuery.data ?? [], [logsQuery.data]);
+  const records = useMemo(() => logsQuery.data?.records ?? [], [logsQuery.data]);
+  const activeStaffCount = logsQuery.data?.activeStaffCount ?? null;
   const rosterSlots = useMemo(() => rosterQuery.data ?? [], [rosterQuery.data]);
   const leaveRequests = useMemo(() => leavesQuery.data ?? [], [leavesQuery.data]);
   const invalidateAll = () => queryClient.invalidateQueries({ queryKey: ADMIN_STAFF_ATTENDANCE_QUERY_KEYS.all });
@@ -92,25 +95,36 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
     const target = records.find((r) => r.id === input.recordId);
     const attendanceDt = target?.date || toLocalCalendarIsoDate();
     const checkInAt = toAttendanceIsoTimestampForDate(attendanceDt, input.clockIn);
-    const checkOutAt = toAttendanceIsoTimestampForDate(attendanceDt, input.clockOut);
+    if (input.clockIn?.trim() && !checkInAt) {
+      toast.error('Invalid clock-in time format. Use HH:MM AM/PM or 24-hour HH:MM.', { id: 'admin-staff-attendance-regularize-error' });
+      return false;
+    }
+    let checkOutAt = toAttendanceIsoTimestampForDate(attendanceDt, input.clockOut);
+    if (input.clockOut?.trim() && !checkOutAt) {
+      toast.error('Invalid clock-out time format. Use HH:MM AM/PM or 24-hour HH:MM.', { id: 'admin-staff-attendance-regularize-error' });
+      return false;
+    }
     let computedHours = target?.totalHours !== null && target?.totalHours !== undefined ? String(target.totalHours) : undefined;
     if (checkInAt && checkOutAt) {
       let diffMs = Date.parse(checkOutAt) - Date.parse(checkInAt);
-      if (diffMs <= 0) diffMs += 24 * 60 * 60 * 1000;
+      if (diffMs === 0) {
+        toast.error('Clock-out time cannot be identical to clock-in time.', { id: 'admin-staff-attendance-regularize-error' });
+        return false;
+      }
+      if (diffMs < 0) {
+        const nextDay = new Date(`${attendanceDt}T00:00:00Z`);
+        nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+        checkOutAt = toAttendanceIsoTimestampForDate(nextDay.toISOString().slice(0, 10), input.clockOut);
+        diffMs += 24 * 60 * 60 * 1000;
+      }
       computedHours = (diffMs / (1000 * 60 * 60)).toFixed(2);
     }
     try {
       const body: RegularizeBody = { branchId: target?.branchId ?? '', staffId: target?.staffId ?? '', attendanceDate: attendanceDt, status: input.newStatus, regularizationNote: (input.reason || 'Attendance regularized by Admin').slice(0, 255), ...(computedHours !== undefined ? { totalHours: computedHours } : {}), ...(checkInAt ? { checkInAt } : {}), ...(checkOutAt ? { checkOutAt } : {}) };
-      await regularizeMutation.mutateAsync({
-        body,
-        idempotencyKey: resolveKey(regularizeKeyRef, JSON.stringify(body)),
-      });
+      await regularizeMutation.mutateAsync({ body, idempotencyKey: resolveKey(regularizeKeyRef, JSON.stringify(body)) });
       toast.success(t('TOAST_REGULARIZE_SUCCESS', { name: target?.staffName ?? 'Staff Member' }), { id: 'admin-staff-attendance-regularize' });
       return true;
-    } catch (err) {
-      toast.error(fmtErr(err, 'TOAST_REGULARIZE_ERROR'), { id: 'admin-staff-attendance-regularize-error' });
-      return false;
-    }
+    } catch (err) { toast.error(fmtErr(err, 'TOAST_REGULARIZE_ERROR'), { id: 'admin-staff-attendance-regularize-error' }); return false; }
   }, [fmtErr, records, regularizeMutation, t]);
 
   const decideLeave = useCallback(async (leaveId: string, action: 'APPROVE' | 'REJECT') => {
@@ -128,5 +142,5 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
   const reload = useCallback(() => { void logsQuery.refetch(); void rosterQuery.refetch(); void leavesQuery.refetch(); }, [logsQuery, rosterQuery, leavesQuery]);
   const rawError = logsQuery.error ?? rosterQuery.error ?? leavesQuery.error;
   const isError = logsQuery.isError || rosterQuery.isError || leavesQuery.isError;
-  return { records, rosterSlots, leaveRequests, regularizeRecord, decideLeave, isLoading: logsQuery.isLoading || rosterQuery.isLoading || leavesQuery.isLoading, isError, error: rawError, errorMessage: isError ? fmtErr(rawError, 'ERR_DESC') : '', reload };
+  return { records, activeStaffCount, rosterSlots, leaveRequests, regularizeRecord, decideLeave, isRegularizing: regularizeMutation.isPending, isDecidingLeave: leaveDecisionMutation.isPending, pendingLeaveId: leaveDecisionMutation.isPending ? (leaveDecisionMutation.variables?.leaveId ?? null) : null, isLoading: logsQuery.isLoading || rosterQuery.isLoading || leavesQuery.isLoading, isError, error: rawError, errorMessage: isError ? fmtErr(rawError, 'ERR_DESC') : '', reload };
 }

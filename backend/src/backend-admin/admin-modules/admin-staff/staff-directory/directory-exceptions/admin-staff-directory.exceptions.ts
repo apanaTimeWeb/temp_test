@@ -38,6 +38,22 @@ export class AdminStaffDirectoryUnauthorizedException extends HttpException {
   }
 }
 
+export class AdminStaffDirectoryForbiddenException extends HttpException {
+  readonly errorCode = ADMIN_STAFF_DIRECTORY_ERRORS.FORBIDDEN.errorCode;
+  readonly messageKey = ADMIN_STAFF_DIRECTORY_ERRORS.FORBIDDEN.messageKey;
+  constructor(detail?: string) {
+    super(
+      {
+        error: ADMIN_STAFF_DIRECTORY_ERRORS.FORBIDDEN.error,
+        errorCode: ADMIN_STAFF_DIRECTORY_ERRORS.FORBIDDEN.errorCode,
+        messageKey: ADMIN_STAFF_DIRECTORY_ERRORS.FORBIDDEN.messageKey,
+        message: detail ?? ADMIN_STAFF_DIRECTORY_ERRORS.FORBIDDEN.messageKey,
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
+
 export class AdminStaffDirectoryNotFoundException extends HttpException {
   readonly errorCode = ADMIN_STAFF_DIRECTORY_ERRORS.NOT_FOUND.errorCode;
   readonly messageKey = ADMIN_STAFF_DIRECTORY_ERRORS.NOT_FOUND.messageKey;

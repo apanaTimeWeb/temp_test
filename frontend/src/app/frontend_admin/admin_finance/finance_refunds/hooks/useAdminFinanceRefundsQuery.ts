@@ -12,7 +12,7 @@ import {
 } from '@/app/frontend_admin/admin_finance/finance_refunds/api/admin_finance_refunds_api';
 import { getCurrentUser } from '@/lib/auth';
 import { useQuery } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 function buildSessionScope(branchId?: string): AdminFinanceRefundsQueryScope {
   const user = getCurrentUser('admin');
@@ -29,6 +29,11 @@ export default function useAdminFinanceRefundsQuery(params?: FetchAdminFinanceRe
   const scope = buildSessionScope(params?.branchId);
   const scopeKey = buildFinanceRefundsScopeKey(scope);
   const prevScopeKeyRef = useRef(scopeKey);
+  const isSameScope = prevScopeKeyRef.current === scopeKey;
+
+  useEffect(() => {
+    prevScopeKeyRef.current = scopeKey;
+  }, [scopeKey]);
 
   return useQuery({
     queryKey: ADMIN_FINANCE_REFUNDS_QUERY_KEYS.list(scope, {
@@ -38,13 +43,7 @@ export default function useAdminFinanceRefundsQuery(params?: FetchAdminFinanceRe
       dateFrom: params?.dateFrom,
       dateTo: params?.dateTo,
     }),
-    placeholderData: (previousData) => {
-      if (prevScopeKeyRef.current !== scopeKey) {
-        prevScopeKeyRef.current = scopeKey;
-        return undefined;
-      }
-      return previousData;
-    },
+    placeholderData: (previousData) => (isSameScope ? previousData : undefined),
     queryFn: async () => {
       const data = await fetchAdminFinanceRefunds(params);
       return data ?? [];

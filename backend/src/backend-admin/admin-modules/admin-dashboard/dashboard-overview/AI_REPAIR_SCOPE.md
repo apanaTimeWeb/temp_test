@@ -5,11 +5,14 @@
 - Strictly prohibited from creating or modifying files outside this folder.
 
 ## 2. Consumed Core Contracts (Budget <= 7)
-- Declared in `contracts/required-core-contracts.json` (4/7 slots):
+- Declared in `contracts/required-core-contracts.json` (6/7 slots):
   1. `JwtAuthGuard` (`@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js`)
   2. `RolesGuard` (`@/backend-admin/admin-core/admin-guards/admin-roles.guard.js`)
   3. `AdminTenantScope` (`@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js`)
   4. `ApiSuccess` (`@/core/types/api-response.types.js`)
+
+  5. `CoreFeatureEntitlementGuard` (core feature governance)
+  6. `RequireFeature` (core feature metadata)
 
 ## 3. Host Verification Commands
 - Isolated strict TypeScript compile (`tsconfig.unit11.json`)

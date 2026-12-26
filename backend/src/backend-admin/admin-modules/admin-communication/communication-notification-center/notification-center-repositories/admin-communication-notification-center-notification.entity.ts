@@ -3,7 +3,7 @@
 
 import { Column, Entity, Index } from 'typeorm';
 
-import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
 
 export enum AdminNotificationPriority {
   LOW = 'LOW',
@@ -13,11 +13,13 @@ export enum AdminNotificationPriority {
 }
 
 /**
- * TENANT_DB schema for persistent Admin notification center items (Rule 111).
+ * TENANT_DB schema for persistent Admin notification center items (Rule 111; nullable branch_id per migration 1796600000106).
  */
 @Entity('admin_notifications')
 @Index('IDX_adm_notif_gym_read', ['libraryId', 'isRead'])
-export class AdminCommunicationNotificationCenterNotificationEntity extends BaseBranchScopedEntity {
+export class AdminCommunicationNotificationCenterNotificationEntity extends BaseTenantEntity {
+  @Column({ name: 'branch_id', type: 'uuid', nullable: true, comment: 'Target branch UUID; NULL indicates a library-wide notification.' })
+  declare branchId: string | null;
 
   @Column({ name: 'title', type: 'varchar', length: 160, comment: 'Notification title.' })
   declare title: string;

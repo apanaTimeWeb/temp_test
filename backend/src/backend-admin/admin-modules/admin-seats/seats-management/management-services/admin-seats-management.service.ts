@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
@@ -37,15 +37,17 @@ import { AdminSeatsManagementWriteRepository } from '@/backend-admin/admin-modul
 import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-domain/admin-seats-management.domain.js';
-import type { AdminSeatActorContext } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-types/admin-seats-management.types.js';
+import type { AdminSeatActorContext, AdminSeatShiftOption } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-types/admin-seats-management.types.js';
 
 @Injectable()
 export class AdminSeatsManagementService {
+  private readonly logger = new Logger(AdminSeatsManagementService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminSeatsManagementReadRepository,
     private readonly writeRepository: AdminSeatsManagementWriteRepository,
-    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
+    @Inject(CoreQuotaPolicyService) private readonly quotaPolicy: CoreQuotaPolicyService,
   ) {}
 
   private assertUuid(value: string | undefined, field: string): string {
@@ -83,6 +85,8 @@ export class AdminSeatsManagementService {
     const code = typeof rec.code === 'string' ? rec.code : typeof rec.driverError?.code === 'string' ? rec.driverError.code : '';
     if (code === '23505') throw new AdminSeatsManagementConflictException('Seat code already exists in this branch');
     if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminSeatsManagementValidationException('Invalid seat data reference or constraint');
+    const errName = err instanceof Error ? err.name : 'UnknownError';
+    this.logger.error(`SEATS_MANAGEMENT_DB_ERROR code=${code || 'NONE'} name=${errName}`);
     throw new AdminSeatsManagementTransactionFailedException();
   }
 
@@ -108,6 +112,19 @@ export class AdminSeatsManagementService {
     }
   }
 
+  /** Lists active tenant/branch shifts for seat shift dropdown without cross-module coupling. */
+  async listShifts(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminSeatShiftOption[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const items = await this.readRepository.listShiftsByLibraryId(ds.manager, validLibraryId, validBranchId);
+      return { success: true, message: ADMIN_SEATS_MANAGEMENT_MESSAGES.LISTED, data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      this.mapPgError(err);
+    }
+  }
+
   /** Creates a seat atomically with branch/shift ownership checks, audit trail, and outbox event. */
   async createSeat(libraryId: string | undefined, rawInput: unknown, actor?: AdminSeatActorContext): Promise<ApiSuccess<AdminSeatsManagementDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
@@ -121,10 +138,8 @@ export class AdminSeatsManagementService {
     try {
       return await ds.transaction(async (manager) => {
         if (!(await this.readRepository.branchExists(manager, validLibraryId, branchId))) throw new AdminSeatsManagementNotFoundException('Branch not found');
-        if (shiftId && !(await this.readRepository.shiftExists(manager, validLibraryId, shiftId))) throw new AdminSeatsManagementNotFoundException('Shift not found');
-        if (this.quotaPolicy) {
-          await this.quotaPolicy.assertCanCreate({ executor: manager, libraryId: validLibraryId, resource: 'SEATS', delta: 1 });
-        }
+        if (shiftId && !(await this.readRepository.shiftExists(manager, validLibraryId, shiftId, branchId))) throw new AdminSeatsManagementNotFoundException('Shift not found in this branch');
+        await this.quotaPolicy.assertCanCreate({ executor: manager, libraryId: validLibraryId, resource: 'SEATS', delta: 1 });
         const created = await this.writeRepository.createSeat(manager, {
           libraryId: validLibraryId, branchId, seatCode: dto.seatCode.trim().toUpperCase(),
           zoneLabel: (dto.zoneLabel ?? dto.floorLabel)?.trim() ?? null, shiftId,
@@ -132,7 +147,8 @@ export class AdminSeatsManagementService {
         });
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_SEATS_MANAGEMENT_EVENTS.CREATED, resourceId: created.id, requestId,
-          oldValue: null, newValue: { seatCode: created.seatCode, status: created.status, branchId: created.branchId },
+          oldValue: null,
+          newValue: { seatCode: created.seatCode, zoneLabel: created.zoneLabel, shiftId: created.shiftId, status: created.status, branchId: created.branchId, maintenanceNote: created.maintenanceNote },
           payload: { libraryId: validLibraryId, branchId: created.branchId, seatId: created.id, seatCode: created.seatCode },
         });
         return { success: true, message: ADMIN_SEATS_MANAGEMENT_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
@@ -149,28 +165,58 @@ export class AdminSeatsManagementService {
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const { actorId, actorRole } = this.assertActor(actor);
     const dto = this.validateDto(AdminSeatsUpdateRequestDto, rawInput);
+    const hasUpdatableField =
+      dto.seatCode !== undefined ||
+      dto.zoneLabel !== undefined ||
+      dto.floorLabel !== undefined ||
+      dto.shiftId !== undefined ||
+      dto.status !== undefined ||
+      dto.maintenanceNote !== undefined ||
+      dto.lastMaintenanceDate !== undefined;
+    if (!hasUpdatableField) {
+      throw new AdminSeatsManagementValidationException('At least one updatable seat field is required');
+    }
     if (dto.seatCode !== undefined && !dto.seatCode.trim()) throw new AdminSeatsManagementValidationException('Seat code must not be blank');
     if (dto.lastMaintenanceDate !== undefined && !isValidSeatCalendarDate(dto.lastMaintenanceDate.trim())) {
       throw new AdminSeatsManagementValidationException('Invalid lastMaintenanceDate; expected YYYY-MM-DD');
     }
-    const shiftId = dto.shiftId?.toLowerCase();
+    const shiftId = dto.shiftId === undefined ? undefined : dto.shiftId === null ? null : dto.shiftId.toLowerCase();
     const requestId = randomUUID();
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
         const existing = await this.readRepository.findForUpdate(manager, validLibraryId, validSeatId, validBranchId);
         if (!existing) throw new AdminSeatsManagementNotFoundException('Seat not found');
-        if (shiftId && !(await this.readRepository.shiftExists(manager, validLibraryId, shiftId))) throw new AdminSeatsManagementNotFoundException('Shift not found');
+        if (shiftId && !(await this.readRepository.shiftExists(manager, validLibraryId, shiftId, existing.branch_id))) throw new AdminSeatsManagementNotFoundException('Shift not found in this branch');
+        const isUnsafeStatusChange =
+          dto.status !== undefined &&
+          (dto.status === 'FREE' || dto.status === 'MAINTENANCE' || dto.status === 'BROKEN');
+        const isSeatCodeChange =
+          dto.seatCode !== undefined && dto.seatCode.trim().toUpperCase() !== existing.seat_code.toUpperCase();
+        const isShiftChange =
+          shiftId !== undefined && shiftId !== (existing.shift_id?.toLowerCase() ?? null);
+        const isBranchChange = validBranchId !== undefined && validBranchId !== existing.branch_id.toLowerCase();
+        if (
+          (isUnsafeStatusChange || isSeatCodeChange || isShiftChange || isBranchChange) &&
+          (await this.readRepository.hasActiveOccupant(manager, validLibraryId, validSeatId, existing.branch_id))
+        ) {
+          throw new AdminSeatsManagementConflictException(
+            'Unassign active student before changing seat status, code, shift, or branch',
+          );
+        }
+        const rawZone = dto.zoneLabel !== undefined ? dto.zoneLabel : dto.floorLabel;
+        const zoneLabel = rawZone === undefined ? undefined : rawZone === null ? null : rawZone.trim();
+        const maintenanceNote = dto.maintenanceNote === undefined ? undefined : dto.maintenanceNote === null ? null : dto.maintenanceNote.trim();
         const updated = await this.writeRepository.updateSeat(manager, validLibraryId, validSeatId, {
-          seatCode: dto.seatCode?.trim().toUpperCase(), zoneLabel: (dto.zoneLabel ?? dto.floorLabel)?.trim(),
-          shiftId, status: dto.status, maintenanceNote: dto.maintenanceNote?.trim(),
+          seatCode: dto.seatCode?.trim().toUpperCase(), zoneLabel,
+          shiftId, status: dto.status, maintenanceNote,
           lastMaintenanceDate: dto.lastMaintenanceDate?.trim(),
         }, validBranchId);
         if (!updated) throw new AdminSeatsManagementNotFoundException('Seat not found');
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_SEATS_MANAGEMENT_EVENTS.UPDATED, resourceId: updated.id, requestId,
-          oldValue: { seatCode: existing.seat_code, status: existing.status },
-          newValue: { seatCode: updated.seatCode, status: updated.status },
+          oldValue: { seatCode: existing.seat_code, zoneLabel: existing.zone_label, shiftId: existing.shift_id, status: existing.status, maintenanceNote: existing.maintenance_note, lastMaintenanceDate: existing.last_maintenance_date },
+          newValue: { seatCode: updated.seatCode, zoneLabel: updated.zoneLabel, shiftId: updated.shiftId, status: updated.status, maintenanceNote: updated.maintenanceNote, lastMaintenanceDate: updated.lastMaintenanceDate },
           payload: { libraryId: validLibraryId, branchId: updated.branchId, seatId: updated.id, status: updated.status },
         });
         return { success: true, message: ADMIN_SEATS_MANAGEMENT_MESSAGES.UPDATED, data: updated, requestId, statusCode: HttpStatus.OK };
@@ -192,14 +238,14 @@ export class AdminSeatsManagementService {
       return await ds.transaction(async (manager) => {
         const existing = await this.readRepository.findForUpdate(manager, validLibraryId, validSeatId, validBranchId);
         if (!existing) throw new AdminSeatsManagementNotFoundException('Seat not found');
-        if (await this.readRepository.hasActiveOccupant(manager, validLibraryId, validSeatId)) {
+        if (await this.readRepository.hasActiveOccupant(manager, validLibraryId, validSeatId, existing.branch_id)) {
           throw new AdminSeatsManagementValidationException('Unassign active student before deleting seat');
         }
         const deleted = await this.writeRepository.softDeleteSeat(manager, validLibraryId, validSeatId, validBranchId);
         if (!deleted) throw new AdminSeatsManagementNotFoundException('Seat not found');
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_SEATS_MANAGEMENT_EVENTS.DELETED, resourceId: validSeatId, requestId,
-          oldValue: { seatCode: existing.seat_code, status: existing.status }, newValue: { deleted: true },
+          oldValue: { seatCode: existing.seat_code, zoneLabel: existing.zone_label, shiftId: existing.shift_id, status: existing.status, branchId: existing.branch_id }, newValue: { deleted: true },
           payload: { libraryId: validLibraryId, branchId: existing.branch_id, seatId: validSeatId },
         });
         return { success: true, message: ADMIN_SEATS_MANAGEMENT_MESSAGES.DELETED, data: { deleted: true }, requestId, statusCode: HttpStatus.OK };

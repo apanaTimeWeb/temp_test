@@ -9,49 +9,11 @@ import { ADMIN_BLACKLIST_QUERY_KEYS, buildBlacklistScopeKey } from '@/app/fronte
 import { createAdminBlacklistEntry, fetchAdminBlacklist, revokeAdminBlacklistEntry } from '@/app/frontend_admin/admin_members/members_blacklist/api/admin_members_blacklist_api';
 import type { AdminBlacklistFormSchemaType } from '@/app/frontend_admin/admin_members/members_blacklist/schemas/AdminMembersBlacklistSchema';
 import type { AdminBlacklistRecord } from '@/app/frontend_admin/admin_members/members_blacklist/types/AdminMembersBlacklistTypes';
+import { buildAdminMembersBlacklistPayload } from '@/app/frontend_admin/admin_members/members_blacklist/utils/buildAdminMembersBlacklistPayload';
 import { resolveAdminMembersBlacklistErrorMessage } from '@/app/frontend_admin/admin_members/members_blacklist/utils/resolveAdminMembersBlacklistErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
-
-function toLocalIsoCalendarDate(offsetDays = 0): string {
-  const d = new Date();
-  if (offsetDays) d.setDate(d.getDate() + offsetDays);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function computeBanValidUntil(duration?: string): string | undefined {
-  if (duration === 'TEMPORARY_30_DAYS') return toLocalIsoCalendarDate(30);
-  if (duration === 'TEMPORARY_90_DAYS') return toLocalIsoCalendarDate(90);
-  if (duration === 'TEMPORARY_180_DAYS') return toLocalIsoCalendarDate(180);
-  if (duration === 'TEMPORARY_1_YEAR') return toLocalIsoCalendarDate(365);
-  return undefined;
-}
-
-function buildBlacklistPayload(values: AdminBlacklistFormSchemaType, branchId?: string): Parameters<typeof createAdminBlacklistEntry>[0] {
-  const validBranchId = branchId && branchId.toUpperCase() !== 'ALL' ? branchId : undefined;
-  const banValidUntil = computeBanValidUntil(values.banDuration);
-  return {
-    ...(validBranchId ? { branchId: validBranchId } : {}),
-    studentName: values.name.trim(),
-    phone: values.phone.trim(),
-    reason: values.reason.trim(),
-    blacklistedBy: 'Admin',
-    ...(values.previousSeat?.trim() ? { previousSeat: values.previousSeat.trim() } : {}),
-    ...(values.category ? { category: values.category } : {}),
-    ...(values.banScope ? { banScope: values.banScope } : {}),
-    ...(values.banDuration ? { banDuration: values.banDuration } : {}),
-    ...(banValidUntil ? { banValidUntil } : {}),
-    incidentDate: values.incidentDate || toLocalIsoCalendarDate(),
-    ...(values.incidentLocation?.trim() ? { incidentLocation: values.incidentLocation.trim() } : {}),
-    ...(values.firRefNo?.trim() ? { firRefNo: values.firRefNo.trim() } : {}),
-    revokedSeat: values.revokeSeat ?? true,
-    revokedLocker: values.revokeLocker ?? true,
-    blockedBiometric: values.blockBiometric ?? true,
-    confiscatedDeposit: values.confiscateDeposit ?? false,
-    ...(values.incidentNotes?.trim() ? { incidentNotes: values.incidentNotes.trim() } : {}),
-  };
-}
 
 /** Owns live blacklist server-state orchestration and mutations. */
 export default function useAdminMembersBlacklistState() {
@@ -77,6 +39,9 @@ export default function useAdminMembersBlacklistState() {
   const prevScopeKeyRef = useRef<string>(scopeKey);
   const isSameScope = prevScopeKeyRef.current === scopeKey;
   useEffect(() => {
+    if (prevScopeKeyRef.current !== scopeKey) {
+      setSelectedRecord(null); setRemoveId(null); setShowForm(false); createKeyRef.current = null; revokeKeyRef.current = null;
+    }
     prevScopeKeyRef.current = scopeKey;
   }, [scopeKey]);
 
@@ -106,7 +71,7 @@ export default function useAdminMembersBlacklistState() {
   });
 
   const revokeMutation = useMutation({
-    mutationFn: ({ id, reason, idempotencyKey }: { id: string; reason: string; idempotencyKey: string; isRemoval?: boolean }) =>
+    mutationFn: ({ id, reason, idempotencyKey }: { id: string; reason: string; idempotencyKey: string; isRemoval?: boolean; onDone?: () => void }) =>
       revokeAdminBlacklistEntry(id, reason, idempotencyKey),
     onSuccess: (_data, variables) => {
       revokeKeyRef.current = null;
@@ -118,33 +83,35 @@ export default function useAdminMembersBlacklistState() {
       } else {
         setSelectedRecord((cur) => (cur?.id === variables.id ? { ...cur, status: 'Pardoned', pardonReason: variables.reason } : cur));
         toast.success(t('BAN_REVOKED_TOAST'), { id: `admin-blacklist-pardon-${variables.id}` });
+        variables.onDone?.();
       }
     },
     onError: (err, variables) => {
       toast.error(resolveError(err), {
         id: variables.isRemoval ? 'admin_members-members_blacklist-hooks-useAdminMembersBlacklistState-toast-50-3' : 'admin-blacklist-pardon-blocked',
       });
-      if (variables.isRemoval) setRemoveId(null);
     },
   });
 
   const submit = (values: AdminBlacklistFormSchemaType) => {
-    const payload = buildBlacklistPayload(values, selectedBranch?.id);
+    const payload = buildAdminMembersBlacklistPayload(values, selectedBranch?.id);
     const signature = JSON.stringify({ op: 'CREATE', payload });
     if (createKeyRef.current?.signature !== signature) createKeyRef.current = { signature, key: createIdempotencyKey() };
     createMutation.mutate({ payload, idempotencyKey: createKeyRef.current.key, banScope: values.banScope });
   };
 
-  const runRevoke = (id: string, reason: string, isRemoval: boolean) => {
+  const runRevoke = (id: string, reason: string, isRemoval: boolean, onDone?: () => void) => {
     const signature = JSON.stringify({ op: isRemoval ? 'REMOVE' : 'PARDON', id, reason: reason.trim() });
     if (revokeKeyRef.current?.signature !== signature) revokeKeyRef.current = { signature, key: createIdempotencyKey() };
-    revokeMutation.mutate({ id, reason, idempotencyKey: revokeKeyRef.current.key, isRemoval });
+    revokeMutation.mutate({ id, reason, idempotencyKey: revokeKeyRef.current.key, isRemoval, onDone });
   };
 
   return {
     recordsQuery, records, showForm, setShowForm, removeId, setRemoveId,
     selectedRecord, setSelectedRecord, submit,
-    pardonStudent: (id: string, reason: string) => runRevoke(id, reason, false),
+    isCreating: createMutation.isPending,
+    isRevoking: revokeMutation.isPending,
+    pardonStudent: (id: string, reason: string, onDone?: () => void) => runRevoke(id, reason, false, onDone),
     confirmRemove: () => { if (removeId) runRevoke(removeId, 'Removed by admin', true); },
   } as const;
 }

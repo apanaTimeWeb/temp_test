@@ -147,10 +147,10 @@ describe('AdminCommunicationNotificationCenter API adapter', () => {
     const items = await fetchAdminNotifications({ branchId: 'br-1', category: 'High Only', search: 'rahul' });
     expect(items).toHaveLength(1);
     expect(items[0]?.branchId).toBe('br-1');
-    expect(items[0]?.priority).toBe('High');
+    expect(items[0]?.priority).toBe('Urgent');
     expect(items[0]?.link).toBe('/admin/admin_finance/finance_payments');
     expect(apiFetchMock).toHaveBeenCalledWith(
-      '/api/v1/admin/communication/notifications?branchId=br-1&highOnly=true&search=rahul&limit=100',
+      '/api/v1/admin/communication/notifications?branchId=br-1&highOnly=true&search=rahul&page=1&limit=100',
       { method: 'GET' },
     );
 
@@ -208,6 +208,35 @@ describe('AdminCommunicationNotificationCenter API adapter', () => {
 
     const items = await fetchAdminNotifications();
     expect(items[0]?.link).toBe('');
-    expect(items[1]?.link).toBe('/admin/admin_dashboard/dashboard_overview');
+    expect(items[1]?.link).toBe('');
+  });
+
+  it('AD-U33-B05: returns canonical unfiltered meta.unreadCount without counting capped client rows', async () => {
+    const { fetchAdminNotificationsWithMeta } = await import(
+      '@/app/frontend_admin/admin_communication/communication_notification_center/api/admin_communication_notification_center.api'
+    );
+    apiFetchMock.mockReset();
+    apiFetchMock.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-nc-meta',
+      meta: { total: 1, page: 1, limit: 100, totalPages: 1, unreadCount: 17 },
+      data: [
+        {
+          id: 'notif-read-only',
+          title: 'Read row',
+          message: 'Filtered view shows only read row',
+          category: 'Finance',
+          priority: 'LOW',
+          isRead: true,
+          createdAt: '2026-06-01T08:00:00.000Z',
+        },
+      ],
+    });
+    const res = await fetchAdminNotificationsWithMeta({ category: 'Finance' });
+    expect(res.items).toHaveLength(1);
+    expect(res.items[0]?.read).toBe(true);
+    expect(res.unreadCount).toBe(17);
+    expect(res.total).toBe(1);
   });
 });

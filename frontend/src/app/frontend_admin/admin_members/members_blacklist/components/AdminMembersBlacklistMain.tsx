@@ -9,35 +9,35 @@ import AdminBlacklistRecordsSection from '@/app/frontend_admin/admin_members/mem
 import useAdminMembersBlacklistState from '@/app/frontend_admin/admin_members/members_blacklist/hooks/useAdminMembersBlacklistState';
 import type { AdminBlacklistFormSchemaType } from '@/app/frontend_admin/admin_members/members_blacklist/schemas/AdminMembersBlacklistSchema';
 import type { AdminBlacklistFormDialogProps, AdminBlacklistRecord } from '@/app/frontend_admin/admin_members/members_blacklist/types/AdminMembersBlacklistTypes';
-import {
-  exportBlacklistCsv,
-  exportBlacklistExcel,
-  formatAdminBlacklistDate,
-} from '@/app/frontend_admin/admin_members/members_blacklist/utils/adminMembersBlacklistCsvExcel';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { formatAdminBlacklistDate } from '@/app/frontend_admin/admin_members/members_blacklist/utils/adminMembersBlacklistCsvExcel';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { type DataGridCellParams, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { displayValue } from '@/lib/display_value';
-import { AlertOctagon, Download, FileSpreadsheet, X } from 'lucide-react';
+import { AlertOctagon, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Toaster } from '@/lib/toast';
 
 export { formatAdminBlacklistDate, AdminBlacklistFormDialog };
 export type { AdminBlacklistFormDialogProps };
 
-const BLACKLIST_CATEGORY_LABELS: Record<string, string> = {
-  THEFT_STOLEN_PROPERTY: '🚨 Theft / Chori',
-  INDISCIPLINE_MISCONDUCT: '⚡ Indiscipline',
-  PHYSICAL_ALTERCATION: '⚠️ Altercation',
-  PROPERTY_VANDALISM: '🔨 Vandalism',
-  UNAUTHORIZED_OCCUPANCY: '🚫 Illegal Seat',
-  FEE_DEFAULT_FRAUD: '💳 Fee Default',
-  OTHER: '⚠️ Disciplinary',
+const CATEGORY_LABEL_DEFAULTS: Record<string, string> = {
+  THEFT_STOLEN_PROPERTY: 'Theft / Stolen Property',
+  INDISCIPLINE_MISCONDUCT: 'Indiscipline',
+  PHYSICAL_ALTERCATION: 'Altercation',
+  PROPERTY_VANDALISM: 'Vandalism',
+  UNAUTHORIZED_OCCUPANCY: 'Unauthorized Seat',
+  FEE_DEFAULT_FRAUD: 'Fee Default',
+  OTHER: 'Disciplinary',
 };
 
 /** Renders blacklist records and dialogs; query and mutation orchestration belongs to the module hook. */
 export default function AdminMembersBlacklistMain() {
   const t = useTranslations('ADMIN_BLACKLIST');
+  const tl = useCallback(
+    (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback),
+    [t],
+  );
   const locale = useLocale();
   const {
     recordsQuery,
@@ -49,17 +49,24 @@ export default function AdminMembersBlacklistMain() {
     selectedRecord,
     setSelectedRecord,
     submit,
+    isRevoking,
     pardonStudent,
     confirmRemove,
   } = useAdminMembersBlacklistState();
   const [pardonTarget, setPardonTarget] = useState<AdminBlacklistRecord | null>(null);
   const [pardonReason, setPardonReason] = useState('');
+  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
+
+  useEffect(() => {
+    setPardonTarget(null);
+    setPardonReason('');
+  }, [selectedBranchId]);
 
   const columns = useMemo<readonly DataGridColumn<AdminBlacklistRecord>[]>(() => [
     { field: 'name', headerName: t('TABLE_STUDENT'), flex: 1.8, minWidth: 170, sortable: true },
     {
       field: 'banScope',
-      headerName: 'Ban Scope',
+      headerName: tl('TABLE_BAN_SCOPE', 'Ban Scope'),
       flex: 1.3,
       minWidth: 130,
       sortable: true,
@@ -71,20 +78,20 @@ export default function AdminMembersBlacklistMain() {
               isNetwork ? 'bg-danger-bg text-danger-text border-danger' : 'bg-warning-bg text-warning-text border-warning'
             }`}
           >
-            {isNetwork ? '🌐 Network-Wide' : `🏢 ${displayValue(data.branch)}`}
+            {isNetwork ? tl('SCOPE_NETWORK_BADGE', 'Network-Wide') : displayValue(data.branch)}
           </span>
         );
       },
     },
     {
       field: 'category',
-      headerName: 'Category',
+      headerName: tl('TABLE_CATEGORY', 'Category'),
       flex: 1.4,
       minWidth: 140,
       sortable: true,
       cellRenderer: ({ data }: DataGridCellParams<AdminBlacklistRecord>) => {
         const cat = data.category || 'INDISCIPLINE_MISCONDUCT';
-        return <span className="text-xs font-semibold text-text-secondary">{BLACKLIST_CATEGORY_LABELS[cat] || cat}</span>;
+        return <span className="text-xs font-semibold text-text-secondary">{tl(`CAT_${cat}`, CATEGORY_LABEL_DEFAULTS[cat] || cat)}</span>;
       },
     },
     { field: 'reason', headerName: t('TABLE_REASON'), flex: 2.2, minWidth: 200, sortable: true },
@@ -106,7 +113,11 @@ export default function AdminMembersBlacklistMain() {
       cellRenderer: ({ value }: DataGridCellParams<AdminBlacklistRecord>) =>
         value === 'Pardoned' ? (
           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
-            Pardoned
+            {tl('STATUS_PARDONED', 'Pardoned')}
+          </span>
+        ) : value === 'Expired' ? (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-surface-highlight text-text-secondary border border-border">
+            {tl('STATUS_EXPIRED', 'Expired')}
           </span>
         ) : (
           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-danger">
@@ -121,31 +132,31 @@ export default function AdminMembersBlacklistMain() {
       cellRenderer: ({ data }: DataGridCellParams<AdminBlacklistRecord>) => (
         <button
           type="button"
-          disabled={data.status === 'Pardoned'}
+          disabled={data.status === 'Pardoned' || data.status === 'Expired'}
           className="admin-btn-icon min-h-11 min-w-11 disabled:cursor-not-allowed disabled:opacity-50 text-danger-text hover:bg-danger-bg"
           aria-label={t('REMOVE_ARIA', { name: data.name })}
           onClick={(e) => {
             e.stopPropagation();
-            setRemoveId(data.id);
+            setPardonTarget(data);
+            setPardonReason('');
           }}
         >
           <X size={18} strokeWidth={2} aria-hidden="true" />
         </button>
       ),
     },
-  ], [t, locale, setRemoveId]);
+  ], [t, tl, locale]);
 
   const errorMessage = recordsQuery.isError ? t('LOAD_ERROR') : null;
-  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
   const visibleRecords = useMemo(() => {
     if (isAllBranches || !selectedBranch) return records;
     return records.filter((r) => {
       if (r.banScope === 'NETWORK_WIDE') return true;
       if (r.branchId) return r.branchId.toLowerCase() === selectedBranchId.toLowerCase();
       if (!r.branch) return false;
-      const rBranch = r.branch.toLowerCase();
-      const targetName = selectedBranch.name.toLowerCase();
-      return rBranch.includes(targetName) || targetName.includes(rBranch);
+      const rBranch = r.branch.trim().toLowerCase();
+      const targetName = selectedBranch.name.trim().toLowerCase();
+      return rBranch === targetName;
     });
   }, [records, isAllBranches, selectedBranch, selectedBranchId]);
 
@@ -163,27 +174,7 @@ export default function AdminMembersBlacklistMain() {
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => exportBlacklistCsv(visibleRecords, 'smart-library-blacklist-report.csv', true)}
-                disabled={visibleRecords.length === 0}
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-opacity disabled:opacity-40 disabled:cursor-not-allowed shadow-card"
-                title="Export Blacklist to CSV"
-              >
-                <Download size={14} aria-hidden="true" />
-                <span>Export CSV</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => exportBlacklistExcel(visibleRecords, 'smart-library-blacklist-report.xls', true)}
-                disabled={visibleRecords.length === 0}
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:opacity-40 disabled:cursor-not-allowed shadow-card"
-                title="Export Blacklist to Excel"
-              >
-                <FileSpreadsheet size={14} aria-hidden="true" />
-                <span>Excel</span>
-              </button>
-              <button
-                type="button"
-                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger shadow-card hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger shadow-card hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
                 onClick={() => setShowForm(true)}
               >
                 <AlertOctagon size={16} strokeWidth={2} aria-hidden="true" />
@@ -224,7 +215,8 @@ export default function AdminMembersBlacklistMain() {
           pardonReason={pardonReason}
           onChangePardonReason={setPardonReason}
           onClosePardon={() => { setPardonTarget(null); setPardonReason(''); }}
-          onConfirmPardon={pardonStudent}
+          onConfirmPardon={(id, reason) => pardonStudent(id, reason, () => { setPardonTarget(null); setPardonReason(''); })}
+          isSubmitting={isRevoking}
         />
       </div>
     </>

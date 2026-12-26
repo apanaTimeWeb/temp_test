@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Identity/RBAC/library read repository for public auth sign-in (Rule 7, 39A).
 // FLOW: PublicAuthSignInService -> PublicAuthSignInReadRepository -> Master PostgreSQL DataSource
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import {
   PublicAuthSignInMapper,
@@ -18,6 +18,8 @@ import type { PublicAuthSignInUserDomain } from '@/backend-public-auth/public-au
  */
 @Injectable()
 export class PublicAuthSignInReadRepository {
+  private readonly logger = new Logger(PublicAuthSignInReadRepository.name);
+
   constructor(private readonly mapper: PublicAuthSignInMapper = new PublicAuthSignInMapper()) {}
 
   /** Finds an active (non-deleted) user by normalized lowercase email. */
@@ -127,5 +129,38 @@ export class PublicAuthSignInReadRepository {
       [libraryId],
     )) as Array<{ id: string }>;
     return rows.length > 0;
+  }
+
+  /** Reads active tenant security policy (`admin_security_policies`) if present; returns null on PG 42P01. */
+  async findSecurityPolicy(
+    manager: EntityManager,
+    libraryId: string,
+  ): Promise<{ mfaRequired: boolean; sessionTimeoutMinutes: number; maxFailedAttempts: number; ipAllowlist: string[] } | null> {
+    let rows: Array<{ mfa_required: boolean; session_timeout_minutes: number; max_failed_attempts: number; ip_allowlist: unknown }>;
+    try {
+      rows = (await manager.query(
+        `SELECT mfa_required, session_timeout_minutes, max_failed_attempts, ip_allowlist
+         FROM public.admin_security_policies
+         WHERE library_id = $1::uuid AND deleted_at IS NULL
+         LIMIT 1`,
+        [libraryId],
+      )) as Array<{ mfa_required: boolean; session_timeout_minutes: number; max_failed_attempts: number; ip_allowlist: unknown }>;
+    } catch (err) {
+      const code = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
+      if (code === '42P01') {
+        this.logger.warn(`SIGN_IN.SECURITY_POLICY_TABLE_MISSING libraryId=${libraryId}`);
+        return null;
+      }
+      throw err;
+    }
+    const row = rows[0];
+    if (!row) return null;
+    const allowlist = Array.isArray(row.ip_allowlist) ? row.ip_allowlist.filter((ip): ip is string => typeof ip === 'string') : [];
+    return {
+      mfaRequired: Boolean(row.mfa_required),
+      sessionTimeoutMinutes: Number.isFinite(Number(row.session_timeout_minutes)) ? Number(row.session_timeout_minutes) : 60,
+      maxFailedAttempts: Number.isFinite(Number(row.max_failed_attempts)) ? Number(row.max_failed_attempts) : 5,
+      ipAllowlist: allowlist,
+    };
   }
 }

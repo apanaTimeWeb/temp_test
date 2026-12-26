@@ -8,7 +8,7 @@ Base path: `/api/v1/admin/communication/notifications` • Guards: `JwtAuthGuard
 ```
 List routes also return `meta: { total, page, limit, totalPages, hasNextPage, hasPrevPage }`.
 
-## Public HTTP Endpoints (5 Routes)
+## Public HTTP Endpoints (6 Routes)
 
 ### 1. `GET /api/v1/admin/communication/notifications`
 - **Query DTO:** `AdminCommunicationNotificationCenterListQueryDto` (`branchId?`, `category?`, `priority?`, `highOnly?` `'true'|'false'`, `unreadOnly?` `'true'|'false'`, `search?` max 120 escaped with `ESCAPE '\\'`, `page?`, `limit?` max 100, `format?` `'json'|'rag'`)
@@ -31,16 +31,22 @@ List routes also return `meta: { total, page, limit, totalPages, hasNextPage, ha
 - **Status:** `200 OK` (`ADMIN.NOTIF.MARKED_READ`) | `400` | `401` | `403` | `404` | `503`
 - **Side Effects:** `FOR UPDATE OF n`, `is_read = true, revision = revision + 1`, atomic `audit_logs` + `outbox_events` (`COMMUNICATION.NOTIFICATION.READ` v1).
 
-### 5. `DELETE /api/v1/admin/communication/notifications/:id`
-- **Headers:** `Authorization: Bearer <jwt>`, `x-library-id` (Optional). Naturally idempotent soft-delete.
+### 5. `PATCH /api/v1/admin/communication/notifications/:id/unread`
+- **Headers:** `Authorization: Bearer <jwt>`, `Idempotency-Key: <uuid-v4>` (Required), `x-library-id` (Optional)
+- **Status:** `200 OK` (`ADMIN.NOTIF.MARKED_UNREAD`) | `400` | `401` | `403` | `404` | `503`
+- **Side Effects:** `FOR UPDATE OF n`, upserts `public.admin_notification_reads` (`is_read = false, read_at = NULL`), atomic `audit_logs` + `outbox_events` (`COMMUNICATION.NOTIFICATION.UNREAD` v1).
+
+### 6. `DELETE /api/v1/admin/communication/notifications/:id`
+- **Headers:** `Authorization: Bearer <jwt>`, `x-library-id` (Optional). Naturally idempotent per-user dismiss.
 - **Status:** `200 OK` (`ADMIN.NOTIF.DISMISSED`) | `400` | `401` | `403` | `404` | `503`
-- **Side Effects:** `FOR UPDATE OF n`, sets `deleted_at = NOW(), revision = revision + 1`, atomic `audit_logs` + `outbox_events` (`COMMUNICATION.NOTIFICATION.DISMISSED` v1).
+- **Side Effects:** `FOR UPDATE OF n`, upserts `public.admin_notification_reads` (`dismissed_at = NOW(), is_read = true`), atomic `audit_logs` + `outbox_events` (`COMMUNICATION.NOTIFICATION.DISMISSED` v1).
 
 ## Emitted Domain Events (Rule 50, v1 via `public.outbox_events`)
 | Event | Constant | Aggregate |
 |---|---|---|
 | `COMMUNICATION.NOTIFICATION.CREATED` | `ADMIN_NOTIFICATION_CENTER_EVENTS.CREATED` | `notificationId` |
 | `COMMUNICATION.NOTIFICATION.READ` | `ADMIN_NOTIFICATION_CENTER_EVENTS.READ` | `notificationId` |
+| `COMMUNICATION.NOTIFICATION.UNREAD` | `ADMIN_NOTIFICATION_CENTER_EVENTS.UNREAD` | `notificationId` |
 | `COMMUNICATION.NOTIFICATION.ALL_READ` | `ADMIN_NOTIFICATION_CENTER_EVENTS.ALL_READ` | `branchId ?? libraryId` |
 | `COMMUNICATION.NOTIFICATION.DISMISSED` | `ADMIN_NOTIFICATION_CENTER_EVENTS.DISMISSED` | `notificationId` |
 

@@ -1,12 +1,12 @@
 {
   "errors": {
     "admin_members_enquiries": {
-      "validationFailed": "Member enquiry request data invalid hai.",
-      "unauthorized": "Authenticated actor ID zaroori hai.",
-      "notFound": "Enquiry ya linked record nahi mila.",
-      "conflict": "Enquiry record mein conflict hai.",
-      "databaseUnavailable": "Database abhi unavailable hai.",
-      "transactionFailed": "Enquiry transaction complete nahi ho saka."
+      "validationFailed": "Member enquiry request data is invalid.",
+      "unauthorized": "Authenticated actor ID is required.",
+      "notFound": "Enquiry or linked record not found.",
+      "conflict": "Conflict detected on enquiry record.",
+      "databaseUnavailable": "Database is currently unavailable.",
+      "transactionFailed": "Enquiry transaction could not be completed."
     }
   }
 }

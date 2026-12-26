@@ -96,8 +96,8 @@ export class SettleManagerShiftDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @MaxLength(500)
-  @Matches(/^(https?:\/\/[^\s"'<>]+|\/[^\s"'<>]+)$/i, {
-    message: 'bankDepositSlipUrl must be an http(s) URL or relative path',
+  @Matches(/^(https?:\/\/[^\s"'<>]+|\/(?!\/)[^\s"'<>\\]*)$/i, {
+    message: 'bankDepositSlipUrl must be an http(s) URL or safe relative path',
   })
   bankDepositSlipUrl?: string;
 

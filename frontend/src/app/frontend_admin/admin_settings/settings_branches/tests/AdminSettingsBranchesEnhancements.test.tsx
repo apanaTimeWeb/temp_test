@@ -31,6 +31,8 @@ vi.mock('sonner', () => ({
 
 vi.mock('@/app/frontend_admin/admin_settings/settings_branches/api/admin_settings_branches.api', () => ({
   fetchAdminSettingsBranchesEnvelope: (...args: unknown[]) => fetchMock(...args),
+  fetchAdminSettingsBranchQuotaEnvelope: vi.fn(async () => ({ success: true, data: null, message: 'OK' })),
+  createAdminSettingsBranchEnvelope: vi.fn(),
   upsertAdminSettingsBranchEnvelope: vi.fn(),
 }));
 
@@ -82,6 +84,26 @@ describe('Admin Settings Branches Enhancements', () => {
     expect(
       resolveAdminSettingsBranchesErrorMessage(
         new ApiResponseError('PrismaClientKnownRequestError: SQL syntax near WHERE'),
+        messages,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSettingsBranchesErrorMessage(
+        new ApiResponseError('BRANCH_DB_ERROR'),
+        messages,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSettingsBranchesErrorMessage(
+        new ApiResponseError('relation "admin_branch_settings" does not exist'),
+        messages,
+      ),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminSettingsBranchesErrorMessage(
+        new ApiResponseError('Validation failed', {
+          validationErrors: [{ field: 'email', message: 'ADMIN.BRANCH.INVALID_EMAIL' }],
+        }),
         messages,
       ),
     ).toBe('Safe fallback');

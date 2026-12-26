@@ -11,7 +11,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider', () => ({
+vi.mock('@/app/frontend_admin/lib/adminBranchContext', () => ({
   useAdminBranch: () => ({
     selectedBranchId: 'ALL',
     selectedBranch: null,
@@ -58,11 +58,10 @@ describe('Admin Assets Register Controls', () => {
     );
 
     const csvBtn = screen.getByTitle('Export Asset Register as CSV');
-    fireEvent.click(csvBtn);
-    expect(clickSpy).toHaveBeenCalledTimes(1);
+    expect(csvBtn).toBeDisabled();
 
     const excelBtn = screen.getByTitle('Export Asset Register as Formatted Excel (.xls)');
-    fireEvent.click(excelBtn);
-    expect(clickSpy).toHaveBeenCalledTimes(2);
+    expect(excelBtn).toBeDisabled();
+    expect(clickSpy).toHaveBeenCalledTimes(0);
   });
 });

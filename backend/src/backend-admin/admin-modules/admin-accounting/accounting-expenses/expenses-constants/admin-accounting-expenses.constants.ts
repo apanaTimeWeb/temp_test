@@ -3,7 +3,31 @@
 
 export const ADMIN_ACCOUNTING_EXPENSES_RATE_TIER = 'ADMIN_STANDARD' as const;
 export const ADMIN_ACCOUNTING_EXPENSES_DEFAULT_CURRENCY = 'INR' as const;
+export const ADMIN_ACCOUNTING_EXPENSES_DEFAULT_TIMEZONE = 'Asia/Kolkata' as const;
 export const ADMIN_ACCOUNTING_EXPENSES_AUTO_APPROVAL_LIMIT_MINOR = 200_000 as const;
+export const ADMIN_ACCOUNTING_EXPENSES_AUTO_APPROVAL_LIMIT_BY_CURRENCY: Readonly<Record<string, number>> = {
+  INR: 200_000,
+  USD: 2_500,
+  EUR: 2_500,
+  GBP: 2_000,
+  AED: 9_000,
+  SGD: 3_500,
+  AUD: 4_000,
+  CAD: 3_500,
+  JPY: 3_500,
+  KRW: 30_000,
+  BHD: 10_000,
+  KWD: 8_000,
+  OMR: 10_000,
+};
+
+/** Returns the currency-aware auto-approval ceiling in minor units; unconfigured currencies fail closed (0). */
+export function resolveExpenseAutoApprovalLimitMinor(currency?: string): number {
+  const code = currency?.trim().toUpperCase() || ADMIN_ACCOUNTING_EXPENSES_DEFAULT_CURRENCY;
+  return Object.prototype.hasOwnProperty.call(ADMIN_ACCOUNTING_EXPENSES_AUTO_APPROVAL_LIMIT_BY_CURRENCY, code)
+    ? ADMIN_ACCOUNTING_EXPENSES_AUTO_APPROVAL_LIMIT_BY_CURRENCY[code]!
+    : 0;
+}
 export const ADMIN_ACCOUNTING_EXPENSES_OUTBOX_SCHEMA_VERSION = 1 as const;
 
 export const ADMIN_ACCOUNTING_EXPENSE_STATUSES = [
@@ -79,6 +103,8 @@ export const ADMIN_ACCOUNTING_EXPENSES_ERRORS = {
 
 export const ADMIN_ACCOUNTING_EXPENSES_MESSAGES = {
   CATEGORIES_LISTED: 'messages.admin_accounting_expenses.categoriesListed',
+  CATEGORY_CREATED: 'messages.admin_accounting_expenses.categoryCreated',
+  KPIS_RETRIEVED: 'messages.admin_accounting_expenses.kpisRetrieved',
   LISTED: 'messages.admin_accounting_expenses.listed',
   CREATED: 'messages.admin_accounting_expenses.created',
   RETRIEVED: 'messages.admin_accounting_expenses.retrieved',

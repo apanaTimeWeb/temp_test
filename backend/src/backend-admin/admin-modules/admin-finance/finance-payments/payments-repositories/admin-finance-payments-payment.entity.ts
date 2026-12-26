@@ -67,4 +67,16 @@ export class AdminFinancePaymentsPaymentEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'remark', type: 'varchar', length: 255, nullable: true, comment: 'Optional payment note.' })
   declare remark: string | null;
+
+  @Column({ name: 'plan_name', type: 'varchar', length: 120, nullable: true, comment: 'Historical plan name snapshot at payment time.' })
+  declare planName: string | null;
+
+  @Column({ name: 'shift_name', type: 'varchar', length: 120, nullable: true, comment: 'Historical shift name snapshot at payment time.' })
+  declare shiftName: string | null;
+
+  @Column({ name: 'period_start', type: 'date', nullable: true, comment: 'Historical billing period start (YYYY-MM-DD).' })
+  declare periodStart: string | null;
+
+  @Column({ name: 'period_end', type: 'date', nullable: true, comment: 'Historical billing period end (YYYY-MM-DD).' })
+  declare periodEnd: string | null;
 }

@@ -2,9 +2,9 @@
 feature: "admin-seats-management"
 owner_role: "admin"
 domain: "admin-seats"
-module_version: "1.3.0"
+module_version: "1.4.0"
 api_contract_source: "seats-management-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "VERIFIED_MODULE_SCOPE"
 portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
@@ -13,7 +13,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 # Admin seats-management Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 4 HTTP route(s), 1 service file(s), 2 repository file(s), 1 entity file(s) under `admin-seats/seats-management`.
+- **In-Scope**: 5 HTTP route(s), 1 service file(s), 2 repository file(s), 1 entity file(s) (`BE_SRC=15`) under `admin-seats/seats-management`.
 - **Non-Scope / Delegated**: JWT verification (`JwtAuthGuard`), role gating (`RolesGuard`), durable idempotency interceptor (`AdminCoreIdempotencyInterceptor`), and response envelope are `admin-core` / host concerns. Sibling sub-modules are never imported (Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -38,10 +38,11 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 3. Controller & Endpoint Inventory
 | Controller | Method | Path | Handler | Guards / Roles |
 |---|---|---|---|---|
-| `admin-seats-management-command.controller` | POST | `/api/v1/admin/seats` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-seats-management-command.controller` | PATCH | `/api/v1/admin/seats/:id` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-seats-management-command.controller` | DELETE | `/api/v1/admin/seats/:id` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-seats-management-query.controller` | GET | `/api/v1/admin/seats` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-seats-management-command.controller` | POST | `/api/v1/admin/seats` | `createSeat` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-seats-management-command.controller` | PATCH | `/api/v1/admin/seats/:id` | `updateSeat` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-seats-management-command.controller` | DELETE | `/api/v1/admin/seats/:id` | `deleteSeat` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-seats-management-query.controller` | GET | `/api/v1/admin/seats/shifts` | `listShifts` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-seats-management-query.controller` | GET | `/api/v1/admin/seats` | `listSeats` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`ADMIN, LIBRARY_OWNER`) |
 
 ## 4. Frozen API Contract
 - Full request/response contract maintained in `seats-management-backend-contract.md`.
@@ -63,7 +64,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 8. Data and State Architecture
 - Owned entities: `admin-seats-management-seat.entity.ts` -> `public.admin_seats`.
-- Migrations: `1796500000020-AdminSeatsManagement-CreateTable.ts`, `1796500000037-AdminSeatsManagement-PartialUniqueActiveCode.ts`.
+- Migrations: `1796500000020-AdminSeatsManagement-CreateTable.ts`, `1796500000037-AdminSeatsManagement-PartialUniqueActiveCode.ts`, `1796600000151-AdminSeatsManagement-PartialUniqueActiveCodeFix.ts`.
 
 ## 9. Repository Layer & Query Methods
 - Repositories (2): `admin-seats-management-read.repository.ts`, `admin-seats-management-write.repository.ts`.
@@ -73,7 +74,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - No feature-local Redis cache keys defined inside `seats-management`; cache invalidation (where applicable) uses `CoreAuthorizationContextService`.
 
 ## 11. Event Emitter & Consumer Registry
-- Emitted Rule 50 events (registered in `src/core/event-registry.constants.ts`): `ADMIN.SEATS_MANAGEMENT.CREATED`, `ADMIN.SEATS_MANAGEMENT.UPDATED`, `ADMIN.SEATS_MANAGEMENT.DELETED`.
+- Emitted Rule 50 events (registered in `src/core/event-registry.constants.ts:179-181`): `ADMIN.SEATS_MANAGEMENT.CREATED`, `ADMIN.SEATS_MANAGEMENT.UPDATED`, `ADMIN.SEATS_MANAGEMENT.DELETED`.
 - Consumed events: none.
 
 ## 12. Background Jobs & Distributed Queue Tasks
@@ -84,7 +85,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 14. Error & Exception Registry
 - Typed module exceptions emit `errorCode`, `messageKey`, and applicable `validationErrors`.
-- EN/HI Roman Hinglish locales: `1` error keys, `1` message keys (zero Devanagari, parity verified).
+- EN/HI locales: `en/` clean English, `hi/` clean Devanagari Hindi (`errors` + `messages`, exact key parity verified, zero Roman Hinglish).
 
 ## 15. Security, PII & Audit Logging Requirements
 - PII fields stripped in `?format=rag` mappers (Rule 117) while preserving the `ApiSuccess` envelope.
@@ -107,7 +108,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - Wrapped `updateSeat` and `deleteSeat` in `ds.transaction` with `FOR UPDATE OF s` lock (eliminating occupant check race on delete) and committed `public.audit_logs` + Rule 50 `public.outbox_events` (`ADMIN.SEATS_MANAGEMENT.{CREATED,UPDATED,DELETED}`).
 - Added explicit PG enum casts (`::public.admin_seats_status_enum`, `::public.admin_members_status_enum` — removed invalid `'EXPIRING'` value from member status filter so live PG never throws `22P02`), `shiftExists` tenant ownership check on create/update, `ESCAPE '\\'` on `ILIKE`, and `, s.id ASC` / `, m.id DESC` tie-breakers.
 - Added local-getter `formatSeatDateOnly`, strict `YYYY-MM-DD` regex + calendar-date validation on `lastMaintenanceDate`, non-blank `seatCode` guard on `updateSeat`, and `@IsIn(['json','rag'])`.
-- **Unit 24 Fixes (v1.3.0)**: Added `ParseUUIDPipe` on `PATCH :id` and `DELETE :id`, extracted `ADMIN_SEATS_MANAGEMENT_EVENT_SCHEMA_VERSION` constant and bound `$6::int` in `writeOutboxEvent`.
+- **Unit 26 Re-Audit Fixes (2026-12-26)**: Upgraded RAG mapper to recursive case-insensitive `PII_KEYS_LOWER` scrub (incl. `assigned_to`, `library_id`, `branch_id`, `branch_name`, `tenant_id`, `student_name`, `member_name`); added PII-free NestJS `Logger` `SEATS_MANAGEMENT_DB_ERROR` in `mapPgError`; synced docs to `5` routes (incl. `GET /shifts`), `CoreFeatureEntitlementGuard`, `3` migrations (incl. `1796600000151`), `event-registry:179-181`, and `BE_SRC=15`.
 
 ## 19. Rule Compliance Checklist Summary
 - Strict TS (`NodeNext`): `TSC_ALL_EXIT=0`.
@@ -130,4 +131,5 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | 1.3.0 | 2026-12-20 | Antigravity | Unit 24 audit fixes: `ParseUUIDPipe` on `PATCH :id` & `DELETE :id`, outbox schema-version constant (`$6::int`). |
+| 1.4.0 | 2026-12-25 | Wave8 Worker A | Converted `hi/` locales to clean Devanagari Hindi, added empty-`PATCH` guard (`400`), enriched `oldValue`/`newValue` audit metadata on create/update/delete, and synced entitlement/quota notes in contract docs. |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

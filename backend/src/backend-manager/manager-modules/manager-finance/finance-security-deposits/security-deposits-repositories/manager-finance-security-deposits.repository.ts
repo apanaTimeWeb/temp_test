@@ -84,8 +84,9 @@ export class ManagerFinanceSecurityDepositsRepository {
   ): Promise<ManagerFinanceSecurityDepositDomain> {
     const dep = await this.lockOpenDeposit(manager, libraryId, id, actor);
     const depositBig = parseSafeDepositMinor(dep.deposit_amount_minor_text, 'deposit_amount_minor');
-    const deductBig = parseSafeDepositMinor(dep.deduction_amount_minor_text, 'deduction_amount_minor');
-    const refundableBig = depositBig > deductBig ? depositBig - deductBig : 0n;
+    const rawDeduct = parseSafeDepositMinor(dep.deduction_amount_minor_text, 'deduction_amount_minor');
+    const dedBig = rawDeduct > depositBig ? depositBig : rawDeduct;
+    const refundableBig = depositBig - dedBig;
     const processedBy = actor.actorId?.trim() || 'Manager';
     const currency = dep.currency || 'INR';
 
@@ -103,6 +104,14 @@ export class ManagerFinanceSecurityDepositsRepository {
       { eventType: MANAGER_SECURITY_DEPOSITS_EVENTS.DEPOSIT_SETTLED, aggregateId: id, payload: { memberId: dep.member_id, branchId: dep.branch_id, outcome: 'REFUNDED', refundableMinor: depositMinorToSafeNumber(refundableBig, 'refundableMinor') } },
     ];
 
+    if (depositBig > 0n) {
+      const journalId = randomUUID();
+      const creditAcct = ({ UPI: 'UPI_CLEARING', CARD: 'CARD_SETTLEMENT', BANK: 'BANK_SETTLEMENT', BANK_TRANSFER: 'BANK_SETTLEMENT' } as Record<string, string>)[String(input.mode).toUpperCase()] ?? 'CASH_RECEIPTS';
+      await manager.query(`INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency) VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $4::bigint, $5)`, [randomUUID(), libraryId, journalId, depositBig.toString(), currency, dep.branch_id, id, input.businessDate]);
+      if (refundableBig > 0n) await manager.query(`INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency) VALUES ($1::uuid, $2::uuid, $7::uuid, 'SECURITY_DEPOSIT', $8::uuid, $9::date, $3::uuid, $4, 'CREDIT', $5::bigint, $6)`, [randomUUID(), libraryId, journalId, creditAcct, refundableBig.toString(), currency, dep.branch_id, id, input.businessDate]);
+      if (dedBig > 0n) await manager.query(`INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency) VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'DEPOSIT_FORFEIT_INCOME', 'CREDIT', $4::bigint, $5)`, [randomUUID(), libraryId, journalId, dedBig.toString(), currency, dep.branch_id, id, input.businessDate]);
+    }
+
     if (refundableBig > 0n) {
       const refundId = randomUUID();
       await manager.query(
@@ -114,17 +123,9 @@ export class ManagerFinanceSecurityDepositsRepository {
           $9, $10, $11::date, $12, $13, 'PROCESSED'::public.admin_refunds_status_enum)`,
         [
           refundId, libraryId, dep.branch_id, dep.member_id, dep.id,
-          depositBig.toString(), deductBig.toString(), refundableBig.toString(),
+          depositBig.toString(), dedBig.toString(), refundableBig.toString(),
           currency, input.mode, input.businessDate, input.reason, processedBy,
         ],
-      );
-      await manager.query(
-        `INSERT INTO public.ledger_entries
-           (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
-         VALUES
-           ($1::uuid, $2::uuid, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $4::bigint, $5),
-           ($6::uuid, $2::uuid, $3::uuid, $7, 'CREDIT', $4::bigint, $5)`,
-        [randomUUID(), libraryId, randomUUID(), refundableBig.toString(), currency, randomUUID(), input.mode === 'CASH' ? 'CASH_RECEIPTS' : `${input.mode}_RECEIPTS`],
       );
       outboxEvents.push({
         eventType: MANAGER_SECURITY_DEPOSITS_EVENTS.REFUND_CREATED,

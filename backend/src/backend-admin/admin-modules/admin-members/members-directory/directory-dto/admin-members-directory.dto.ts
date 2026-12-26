@@ -96,13 +96,13 @@ export class AdminMembersDirectoryUpdateDto {
   @IsOptional() @IsUUID()
   declare shiftId?: string;
 
-  @ApiPropertyOptional({ format: 'uuid' })
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
   @IsOptional() @IsUUID()
-  declare seatId?: string;
+  declare seatId?: string | null;
 
-  @ApiPropertyOptional({ format: 'uuid' })
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
   @IsOptional() @IsUUID()
-  declare lockerId?: string;
+  declare lockerId?: string | null;
 
   @ApiPropertyOptional({ enum: MEMBER_STATUSES })
   @IsOptional() @IsIn(MEMBER_STATUSES)

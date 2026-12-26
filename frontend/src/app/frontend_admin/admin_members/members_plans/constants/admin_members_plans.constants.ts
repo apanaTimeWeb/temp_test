@@ -18,8 +18,6 @@ export const ADMIN_MEMBERS_PLANS_HTTP_STATUS = {
 export const ADMIN_MEMBERS_PLANS_SKELETON_KPIS = ['kpi-1', 'kpi-2', 'kpi-3', 'kpi-4'] as const;
 export const ADMIN_MEMBERS_PLANS_SKELETON_CARDS = ['card-1', 'card-2', 'card-3', 'card-4', 'card-5', 'card-6'] as const;
 
-export const LIBRARY_PRICING_STORAGE_KEY = 'LIBRARY_OS_PRICING_CONFIG_V1';
-
 export const DEFAULT_LIBRARY_PRICING_CONFIG: LibraryPricingConfig = {
   shifts: [
     { id: 'Morning', name: 'Morning Shift', startTime: '06:00 AM', endTime: '02:00 PM', monthlyPrice: 700, hours: '06:00 AM – 02:00 PM', badge: '8 Hrs' },

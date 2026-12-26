@@ -42,14 +42,38 @@ export class ManagerAccountingExpensesReadRepository {
   }
 
   /**
-   * Verifies that an optional expense category UUID belongs to the authenticated library (prevents cross-tenant FK links).
+   * Resolves an active, non-deleted expense category owned by the authenticated library (returns authoritative name).
    */
-  async categoryBelongsToLibrary(manager: EntityManager, libraryId: string, categoryId: string): Promise<boolean> {
+  async findActiveCategoryById(
+    manager: EntityManager,
+    libraryId: string,
+    categoryId: string,
+  ): Promise<{ id: string; name: string } | null> {
     const rows = (await manager.query(
-      `SELECT 1 AS ok FROM public.admin_expense_categories WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      `SELECT id::text AS id, name FROM public.admin_expense_categories
+        WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL AND COALESCE(is_active, true) = true LIMIT 1`,
       [categoryId, libraryId],
+    )) as Array<{ id: string; name: string }>;
+    return rows[0] ?? null;
+  }
+
+  /**
+   * Checks whether an active non-deleted expense already uses the given voucher number inside the tenant (case-insensitive).
+   */
+  async existsByVoucherNo(manager: EntityManager, libraryId: string, voucherNo: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT 1 AS ok FROM public.admin_expenses
+        WHERE library_id = $1::uuid AND LOWER(BTRIM(voucher_no)) = LOWER(BTRIM($2)) AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, voucherNo],
     )) as Array<{ ok?: number }>;
     return rows.length > 0;
+  }
+
+  /**
+   * Verifies that an optional active expense category UUID belongs to the authenticated library (prevents cross-tenant FK links).
+   */
+  async categoryBelongsToLibrary(manager: EntityManager, libraryId: string, categoryId: string): Promise<boolean> {
+    return (await this.findActiveCategoryById(manager, libraryId, categoryId)) !== null;
   }
 
   /**

@@ -24,12 +24,20 @@ export const MANAGER_MEMBERS_ENQUIRIES_LIMITS = Object.freeze({
   SOURCE_MAX: 64,
   STAFF_NAME_MAX: 120,
   REASON_MAX: 255,
-  NOTES_MAX: 500,
+  NOTES_MAX: 2000,
 });
 
-// Registered in src/core/event-registry.constants.ts (lines 234-236).
+export const MANAGER_MEMBERS_ENQUIRY_PHONE_RE = /^\d{10}$/;
+
+export const MANAGER_MEMBERS_ENQUIRIES_AUDIT_RESOURCE_TYPES = Object.freeze({
+  ENQUIRY: 'admin_enquiry',
+  FOLLOW_UP: 'admin_enquiry_follow_up',
+});
+
+// Registered in src/core/event-registry.constants.ts (lines 243-247).
 export const MANAGER_MEMBERS_ENQUIRIES_EVENTS = Object.freeze({
   CREATED: 'MEMBER.ENQUIRY.CREATED',
+  DELETED: 'MEMBER.ENQUIRY.DELETED',
   FOLLOW_UP_ADDED: 'MEMBER.ENQUIRY.FOLLOW_UP_ADDED',
   STATUS_UPDATED: 'MEMBER.ENQUIRY.STATUS_UPDATED',
 });

@@ -41,6 +41,7 @@ export class ManagerAccountingExpensesRepository {
     expenseDate: string,
     requestedBy: string,
     dto: CreateManagerExpenseDto,
+    authoritativeCategoryName?: string,
   ): Promise<ManagerAccountingExpenseDomain> {
     const id = randomUUID();
     const compactDate = expenseDate.replaceAll('-', '').slice(0, 8);
@@ -63,7 +64,7 @@ export class ManagerAccountingExpensesRepository {
           branchId,
           expenseDate,
           dto.categoryId ?? null,
-          dto.categoryName.trim(),
+          (authoritativeCategoryName ?? dto.categoryName).trim(),
           dto.description.trim(),
           String(dto.amountMinor),
           MANAGER_EXPENSES_DEFAULT_CURRENCY,

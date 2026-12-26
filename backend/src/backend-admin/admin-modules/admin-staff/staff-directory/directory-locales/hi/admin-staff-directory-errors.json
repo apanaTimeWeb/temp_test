@@ -1,8 +1,8 @@
 {
-  "ADMIN.STAFF.VALIDATION_FAILED": "Staff directory ka input sahi nahi hai.",
-  "ADMIN.STAFF.UNAUTHORIZED": "Is action ke liye verified admin login zaroori hai.",
-  "ADMIN.STAFF.NOT_FOUND": "Is library ya branch mein staff profile ya active session nahi mila.",
-  "ADMIN.STAFF.CONFLICT": "Is email ya username se staff profile ya platform user pehle se maujood hai.",
-  "ADMIN.STAFF.DATABASE_UNAVAILABLE": "Staff directory database abhi uplabdh nahi hai.",
-  "ADMIN.STAFF.TRANSACTION_FAILED": "Staff directory operation poora nahi ho saka. Kripya dobara koshish karein."
+  "ADMIN.STAFF.VALIDATION_FAILED": "कर्मचारी निर्देशिका का डेटा अमान्य है।",
+  "ADMIN.STAFF.UNAUTHORIZED": "इस कार्य के लिए प्रमाणित एडमिन लॉगिन आवश्यक है।",
+  "ADMIN.STAFF.NOT_FOUND": "इस लाइब्रेरी या शाखा में कर्मचारी प्रोफ़ाइल या सक्रिय सत्र नहीं मिला।",
+  "ADMIN.STAFF.CONFLICT": "इस ईमेल या यूज़रनेम से कर्मचारी प्रोफ़ाइल या प्लेटफ़ॉर्म उपयोगकर्ता पहले से मौजूद है।",
+  "ADMIN.STAFF.DATABASE_UNAVAILABLE": "कर्मचारी निर्देशिका डेटाबेस कनेक्शन अस्थायी रूप से अनुपलब्ध है।",
+  "ADMIN.STAFF.TRANSACTION_FAILED": "कर्मचारी निर्देशिका कार्य पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
 }

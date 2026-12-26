@@ -7,7 +7,7 @@ import {
   type WaiverCategory,
   type WaiverSlipPreview,
 } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailData';
-import { printWaiverSlipHtml } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailHtml';
+import { downloadReceiptSlipHtml, printReceiptSlipHtml, printWaiverSlipHtml } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailHtml';
 import { getAdminMembersDirectoryCurrencySymbol } from '@/app/frontend_admin/admin_members/members_directory/utils/formatAdminMembersDirectoryCurrency';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
@@ -56,6 +56,8 @@ export function AdminMembersDirectoryDetailModals({
   onCloseWaiverSlip,
 }: AdminMembersDirectoryDetailModalsProps) {
   const t = useTranslations('ADMIN_MEMBERS');
+  const getLabel = (key: string, fallback: string) =>
+    typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0]) ? t(key as Parameters<typeof t>[0]) : fallback;
   const currencySymbol = getAdminMembersDirectoryCurrencySymbol(useLocale(), member.currencyCode ?? 'INR');
   return (
     <>
@@ -76,10 +78,28 @@ export function AdminMembersDirectoryDetailModals({
                 </div>
               </div>
               <div className="flex items-center justify-between text-xs text-text-secondary pt-2">
-                <span>File: {previewDoc.fileName}</span>
-                <button type="button" onClick={() => { toast.success(`Downloaded ${previewDoc.fileName}`, { id: 'admin-member-doc-download' }); onCloseDoc(); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary text-on-primary font-semibold hover:bg-primary-hover motion-safe:transition-colors">
-                  <Download size={13} aria-hidden="true" /> Download
-                </button>
+                <span>File: {previewDoc.fileName || '—'}</span>
+                {(() => {
+                  const rawUrl = previewDoc.fileUrl?.trim() ?? '';
+                  const safeUrl = /^(https?:\/\/|\/(?!\/))/i.test(rawUrl) ? rawUrl : '';
+                  return (
+                    <button
+                      type="button"
+                      disabled={!safeUrl}
+                      title={safeUrl ? `Download ${previewDoc.fileName || 'document'}` : 'No downloadable file is attached yet'}
+                      onClick={() => {
+                        if (!safeUrl) return;
+                        const popup = window.open(safeUrl, '_blank', 'noopener,noreferrer');
+                        if (popup) popup.opener = null;
+                        else toast.error('Popup was blocked by the browser. Please allow popups to download.', { id: 'admin-member-doc-download' });
+                        onCloseDoc();
+                      }}
+                      className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary text-on-primary font-semibold hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+                    >
+                      <Download size={13} aria-hidden="true" /> {safeUrl ? 'Download' : 'No file attached'}
+                    </button>
+                  );
+                })()}
               </div>
             </>
           )}
@@ -104,8 +124,8 @@ export function AdminMembersDirectoryDetailModals({
                 <div className="rounded-lg bg-success-bg border border-success p-2 text-center text-xs text-success-text font-semibold">✓ Confirmed & Reconciled in Central Treasury Ledger</div>
               </div>
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
-                <button type="button" onClick={() => { toast.success(`Printed receipt ${previewReceipt.id}`, { id: 'admin-member-receipt-print' }); onCloseReceipt(); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover"><Printer size={13} aria-hidden="true" /> Print Slip</button>
-                <button type="button" onClick={() => { toast.success(`Downloaded voucher ${previewReceipt.id}.pdf`, { id: 'admin-member-receipt-pdf' }); onCloseReceipt(); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-success text-on-success font-semibold text-xs hover:opacity-90"><Download size={13} aria-hidden="true" /> Download PDF</button>
+                <button type="button" onClick={() => { if (printReceiptSlipHtml(member, previewReceipt)) toast.success(`Opened print view for receipt ${previewReceipt.id}`, { id: 'admin-member-receipt-print' }); onCloseReceipt(); }} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover"><Printer size={13} aria-hidden="true" /> Print Slip</button>
+                <button type="button" onClick={() => { if (downloadReceiptSlipHtml(member, previewReceipt)) toast.success(`Downloaded voucher ${previewReceipt.id}.html`, { id: 'admin-member-receipt-pdf' }); onCloseReceipt(); }} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-success text-on-success font-semibold text-xs hover:opacity-90"><Download size={13} aria-hidden="true" /> Download Voucher</button>
               </div>
             </>
           )}
@@ -134,17 +154,17 @@ export function AdminMembersDirectoryDetailModals({
                 }}
                 className="w-full rounded-lg border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
-                <option value="EWS_ASSISTANCE">EWS Financial Hardship Concession (आर्थिक रूप से कमजोर छात्र)</option>
-                <option value="MERIT_SCHOLARSHIP">Merit Scholarship Concession (मेधावी छात्र छात्रवृत्ति)</option>
-                <option value="LATE_FEE_WAIVER">Late Fee Penalty Full/Partial Waive-Off (विलंब शुल्क माफी)</option>
-                <option value="SPECIAL_ADMIN_DISCRETION">Admin Discretion Special Discount (विशेष एडमिन छूट)</option>
+                <option value="EWS_ASSISTANCE">{getLabel('WAIVER_TYPE_EWS', 'EWS Financial Hardship Concession')}</option>
+                <option value="MERIT_SCHOLARSHIP">{getLabel('WAIVER_TYPE_MERIT', 'Merit Scholarship Concession')}</option>
+                <option value="LATE_FEE_WAIVER">{getLabel('WAIVER_TYPE_LATE_FEE', 'Late Fee Penalty Full/Partial Waive-Off')}</option>
+                <option value="SPECIAL_ADMIN_DISCRETION">{getLabel('WAIVER_TYPE_ADMIN', 'Admin Discretion Special Discount')}</option>
               </select>
             </div>
             <div>
               <label htmlFor="admin-waiver-amount" className="block text-text-secondary font-medium mb-1">{t('WAIVER_AMOUNT_LABEL')} ({currencySymbol})</label>
               <div className="relative">
-                <span className="absolute left-3 top-2 text-text-secondary font-bold">{currencySymbol}</span>
-                <input id="admin-waiver-amount" type="number" min="50" step="50" value={waiverAmount} onChange={(e) => onChangeWaiverAmount(e.target.value)} className="w-full pl-8 pr-3 py-2 rounded-lg border border-border bg-input text-text-primary font-mono font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" placeholder="e.g. 1000" />
+                <span className="absolute start-3 top-2 text-text-secondary font-bold">{currencySymbol}</span>
+                <input id="admin-waiver-amount" type="number" min="50" step="50" value={waiverAmount} onChange={(e) => onChangeWaiverAmount(e.target.value)} className="w-full ps-8 pe-3 py-2 rounded-lg border border-border bg-input text-text-primary font-mono font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" placeholder="e.g. 1000" />
               </div>
             </div>
             <div>
@@ -176,7 +196,7 @@ export function AdminMembersDirectoryDetailModals({
                 <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Beneficiary Student:</span><span className="font-semibold text-text-primary">{member.name} ({member.id})</span></div>
                 <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Concession Type:</span><span className="text-text-primary font-medium">{previewWaiverSlip.category}</span></div>
                 <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Sanction Date:</span><span className="text-text-primary">{previewWaiverSlip.date}</span></div>
-                <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Justification:</span><span className="text-text-primary text-right max-w-xs">{previewWaiverSlip.reason}</span></div>
+                <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Justification:</span><span className="text-text-primary text-end max-w-xs">{previewWaiverSlip.reason}</span></div>
                 <div className="flex justify-between pt-1 text-sm font-bold"><span className="text-text-primary">Approved Discount / Waiver:</span><span className="text-info-text font-mono text-base">{previewWaiverSlip.amount}</span></div>
                 <div className="rounded-lg bg-info-bg border border-info p-2 text-center text-xs text-info-text font-semibold">✓ Sanctioned under Executive Admin Power · Dues Adjusted</div>
               </div>

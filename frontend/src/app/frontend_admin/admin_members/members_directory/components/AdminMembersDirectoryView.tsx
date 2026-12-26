@@ -21,7 +21,7 @@ import type {
   AdminMembersDirectoryViewMAINDASHBOARDVIEWSSectionProps,
   AdminMembersDirectoryViewProps,
 } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryComponentTypes';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { ArrowLeft, MessageSquare, RotateCcw, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -64,7 +64,7 @@ export default function AdminMembersDirectoryView({ model }: AdminMembersDirecto
             <button
               type="button"
               data-testid="admin_members-AdminMembersDirectoryView-control-001"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
               aria-label={t('BACK_TO_LIST')}
               title={t('BACK_TO_LIST')}
               onClick={() => setViewingMember(null)}
@@ -87,7 +87,7 @@ export default function AdminMembersDirectoryView({ model }: AdminMembersDirecto
             <p className="mt-1 text-xs sm:text-sm text-text-secondary">
               {viewingMember
                 ? t('MEMBER_DETAIL_SUMMARY', {
-                    id: viewingMember.id,
+                    id: viewingMember.memberCode ?? viewingMember.id,
                     status: t(
                       viewingMember.status === 'Active' ? 'STATUS_ACTIVE'
                         : viewingMember.status === 'Expired' ? 'STATUS_EXPIRED'
@@ -116,7 +116,7 @@ export default function AdminMembersDirectoryView({ model }: AdminMembersDirecto
                 aria-current={isActive ? 'page' : undefined}
                 aria-pressed={isActive}
                 onClick={() => setActiveTab(item.id)}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold motion-safe:transition-colors ${
+                className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
                   isActive ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
@@ -136,7 +136,7 @@ export default function AdminMembersDirectoryView({ model }: AdminMembersDirecto
                 aria-current={isActive ? 'page' : undefined}
                 aria-pressed={isActive}
                 onClick={() => setDetailTab(item.id)}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold motion-safe:transition-colors ${
+                className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
                   isActive ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
@@ -172,14 +172,6 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
     );
   }, [isAllBranches, selectedBranch, dummyMembers]);
 
-  const toggleSelectOne = (id: string) => {
-    setSelectedMemberIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  };
-  const toggleSelectAll = () => {
-    const allIds = branchFilteredMembers.map((m) => m.id);
-    setSelectedMemberIds((prev) => (prev.length === allIds.length ? [] : allIds));
-  };
-
   const memberListConfig = {
     all: { titleKey: 'NAV_ALL_MEMBERS', filterStatus: undefined },
     active: { titleKey: 'NAV_ACTIVE', filterStatus: ADMIN_MEMBERS_STATUS_VALUES[0] },
@@ -188,6 +180,20 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
     blocked: { titleKey: 'NAV_BLOCKED', filterStatus: ADMIN_MEMBERS_STATUS_VALUES[3] },
   }[activeTab as 'all' | 'active' | 'expired' | 'suspended' | 'blocked'];
 
+  const tabFilteredMembers = useMemo(() => {
+    if (!memberListConfig?.filterStatus) return branchFilteredMembers;
+    return branchFilteredMembers.filter((m) => m.status === memberListConfig.filterStatus);
+  }, [branchFilteredMembers, memberListConfig?.filterStatus]);
+
+  const toggleSelectOne = (id: string) => {
+    setSelectedMemberIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+  const toggleSelectAll = () => {
+    const visibleIds = tabFilteredMembers.map((m) => m.id);
+    const allSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedMemberIds.includes(id));
+    setSelectedMemberIds(allSelected ? [] : visibleIds);
+  };
+
   return (
     <div className="space-y-6">
       {!viewingMember && memberListConfig && (
@@ -195,13 +201,13 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="admin-members-list-title" className="text-base sm:text-lg font-bold text-text-primary tracking-tight">{t(memberListConfig.titleKey)}</h2>
             <div className="flex flex-wrap items-center gap-2.5">
-              <button type="button" onClick={() => setIsBulkImportOpen(true)} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-1.5 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-opacity shadow-card" title={t('BULK_IMPORT_CSV_TITLE')}>
+              <button type="button" onClick={() => setIsBulkImportOpen(true)} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-semibold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card" title={t('BULK_IMPORT_CSV_TITLE')}>
                 <Upload size={14} aria-hidden="true" /> {t('BULK_IMPORT_CSV')}
               </button>
-              <button type="button" onClick={() => setIsBulkWhatsAppOpen(true)} disabled={branchFilteredMembers.length === 0} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:opacity-40 shadow-card">
-                <MessageSquare size={14} aria-hidden="true" /> {t('BULK_WHATSAPP_COUNT', { count: selectedMemberIds.length > 0 ? selectedMemberIds.length : branchFilteredMembers.length })}
+              <button type="button" onClick={() => setIsBulkWhatsAppOpen(true)} disabled={tabFilteredMembers.length === 0} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity disabled:opacity-40 shadow-card">
+                <MessageSquare size={14} aria-hidden="true" /> {t('BULK_WHATSAPP_COUNT', { count: selectedMemberIds.length > 0 ? tabFilteredMembers.filter((m) => selectedMemberIds.includes(m.id)).length : tabFilteredMembers.length })}
               </button>
-              <button type="button" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-warning bg-warning-bg px-3.5 py-1.5 text-xs font-semibold text-warning-text hover:opacity-90 motion-safe:transition-opacity shadow-card" onClick={() => setActiveTab('renewal')}>
+              <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-warning bg-warning-bg px-3.5 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card" onClick={() => setActiveTab('renewal')}>
                 <RotateCcw size={15} aria-hidden="true" /> <span>{t('NAV_RENEWAL')}</span>
               </button>
             </div>
@@ -231,7 +237,7 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
       <AdminMembersDirectoryBulkWhatsAppModal
         isOpen={isBulkWhatsAppOpen}
         onClose={() => setIsBulkWhatsAppOpen(false)}
-        members={selectedMemberIds.length > 0 ? branchFilteredMembers.filter((m) => selectedMemberIds.includes(m.id)) : branchFilteredMembers}
+        members={selectedMemberIds.length > 0 ? tabFilteredMembers.filter((m) => selectedMemberIds.includes(m.id)) : tabFilteredMembers}
       />
 
       <Dialog open={Boolean(memberToDelete)} onOpenChange={(open) => { if (!open) setMemberToDelete(null); }}>
@@ -250,7 +256,7 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
                 await model.handleDeleteMember(memberToDelete.id);
                 setMemberToDelete(null);
               }}
-              className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-primary disabled:opacity-50"
+              className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger disabled:opacity-50"
             >
               {model.isDeleting ? 'Deleting...' : 'Delete Member'}
             </button>

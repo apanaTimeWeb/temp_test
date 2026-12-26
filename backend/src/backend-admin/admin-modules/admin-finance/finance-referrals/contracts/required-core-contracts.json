@@ -52,6 +52,7 @@
   ],
   "emittedEvents": [
     "FINANCE.REFERRAL.CREATED",
+    "FINANCE.REFERRAL.DELETED",
     "FINANCE.REFERRAL.VOUCHER_ISSUED"
   ],
   "consumedEvents": [],

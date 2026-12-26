@@ -1,8 +1,8 @@
 {
-  "ADMIN.STAFF_ATT.VALIDATION_FAILED": "Staff attendance, roster ya leave request ka input sahi nahi hai.",
-  "ADMIN.STAFF_ATT.UNAUTHORIZED": "Is action ke liye verified admin login zaroori hai.",
-  "ADMIN.STAFF_ATT.NOT_FOUND": "Is library ya branch mein staff leave request nahi mili.",
-  "ADMIN.STAFF_ATT.CONFLICT": "Yeh leave request pehle hi decide ho chuki hai ya duplicate record hai.",
-  "ADMIN.STAFF_ATT.DATABASE_UNAVAILABLE": "Attendance database abhi uplabdh nahi hai.",
-  "ADMIN.STAFF_ATT.TRANSACTION_FAILED": "Staff attendance operation poora nahi ho saka. Kripya dobara koshish karein."
+  "ADMIN.STAFF_ATT.VALIDATION_FAILED": "कर्मचारी उपस्थिति, रोस्टर या अवकाश अनुरोध का डेटा अमान्य है।",
+  "ADMIN.STAFF_ATT.UNAUTHORIZED": "इस कार्य के लिए प्रमाणित एडमिन लॉगिन आवश्यक है।",
+  "ADMIN.STAFF_ATT.NOT_FOUND": "इस लाइब्रेरी या शाखा में कर्मचारी अवकाश अनुरोध नहीं मिला।",
+  "ADMIN.STAFF_ATT.CONFLICT": "यह अवकाश अनुरोध पहले ही निर्णीत हो चुका है या मौजूदा रिकॉर्ड की प्रतिलिपि है।",
+  "ADMIN.STAFF_ATT.DATABASE_UNAVAILABLE": "उपस्थिति डेटाबेस कनेक्शन अस्थायी रूप से अनुपलब्ध है।",
+  "ADMIN.STAFF_ATT.TRANSACTION_FAILED": "कर्मचारी उपस्थिति कार्य पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
 }

@@ -1,11 +1,11 @@
 {
   "ADMIN": {
-    "SETTINGS_PROFILE_RETRIEVED": "Profile settings successfully mil gayi.",
-    "SETTINGS_PROFILE_UPDATED": "Profile settings update ho gayi.",
-    "PASSWORD_UPDATED": "Password successfully update ho gaya.",
-    "PROFILE_SESSIONS_LISTED": "Active sessions successfully mil gaye.",
-    "PROFILE_SESSION_REVOKED": "Session successfully revoke ho gaya.",
-    "PROFILE_HISTORY_LISTED": "Login history successfully mil gayi.",
-    "PROFILE_SUBSCRIPTION_RETRIEVED": "Subscription summary successfully mil gayi."
+    "SETTINGS_PROFILE_RETRIEVED": "प्रोफ़ाइल सेटिंग्स सफलतापूर्वक प्राप्त हुईं।",
+    "SETTINGS_PROFILE_UPDATED": "प्रोफ़ाइल सेटिंग्स सफलतापूर्वक अपडेट हुईं।",
+    "PASSWORD_UPDATED": "पासवर्ड सफलतापूर्वक अपडेट हुआ।",
+    "PROFILE_SESSIONS_LISTED": "सक्रिय सत्र सफलतापूर्वक प्राप्त हुए।",
+    "PROFILE_SESSION_REVOKED": "सत्र सफलतापूर्वक समाप्त किया गया।",
+    "PROFILE_HISTORY_LISTED": "लॉगिन इतिहास सफलतापूर्वक प्राप्त हुआ।",
+    "PROFILE_SUBSCRIPTION_RETRIEVED": "सदस्यता सारांश सफलतापूर्वक प्राप्त हुआ।"
   }
 }

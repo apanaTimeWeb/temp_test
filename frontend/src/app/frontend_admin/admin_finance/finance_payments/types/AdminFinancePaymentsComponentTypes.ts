@@ -4,7 +4,7 @@ export type AdminFinancePaymentAmountUnit = 'minor' | 'major';
 
 export type AdminFinancePaymentMode2 = 'cash' | 'upi' | 'card' | 'bank' | 'unknown';
 
-export type AdminFinancePaymentStatus3 = 'valid' | 'deleted' | 'unknown';
+export type AdminFinancePaymentStatus3 = 'valid' | 'reversed' | 'refunded' | 'voided' | 'pending' | 'deleted' | 'unknown';
 
 export interface AdminFinancePayment {
   id: string | number;
@@ -24,6 +24,7 @@ export interface AdminFinancePayment {
   branch?: string;
   studentPhone?: string;
   studentEmail?: string;
+  remark?: string;
 }
 
 export type AdminFinancePaymentsScenario = "ACTIVE" | "EMPTY" | "SERVER_500" | "TIMEOUT" | "UNAUTHORIZED";

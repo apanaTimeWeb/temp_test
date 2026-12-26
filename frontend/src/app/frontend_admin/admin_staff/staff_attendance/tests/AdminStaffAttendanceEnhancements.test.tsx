@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { renderHook } from '@testing-library/react';
+import { vi } from 'vitest';
 import {
   ADMIN_STAFF_ATTENDANCE_QUERY_KEYS,
   buildStaffAttendanceScopeKey,
@@ -20,11 +22,15 @@ import {
 import { ApiResponseError } from '@/lib/apiSchema';
 
 describe('staff_attendance enhancements', () => {
-  it('sanitizes unsafe internal/Prisma/SQL ApiResponseError messages', () => {
+  it('sanitizes unsafe internal/Prisma/SQL/raw-code/5xx ApiResponseError messages', () => {
     const err = new ApiResponseError('PrismaClientKnownRequestError: SQL syntax stack trace', {
       statusCode: ADMIN_STAFF_ATTENDANCE_HTTP_STATUS.INTERNAL_SERVER_ERROR,
     });
     expect(resolveAdminStaffAttendanceErrorMessage(err, { generic: 'Safe fallback' })).toBe('Safe fallback');
+    expect(resolveAdminStaffAttendanceErrorMessage(new ApiResponseError('STAFF_ATTENDANCE_DB_ERROR'), { generic: 'Safe fallback' })).toBe('Safe fallback');
+    expect(resolveAdminStaffAttendanceErrorMessage(new ApiResponseError('relation "admin_staff_attendance" does not exist'), { generic: 'Safe fallback' })).toBe('Safe fallback');
+    expect(resolveAdminStaffAttendanceErrorMessage(new ApiResponseError('Gateway timeout', { statusCode: 504 }), { timeout: 'Timed out' })).toBe('Timed out');
+    expect(resolveAdminStaffAttendanceErrorMessage(new ApiResponseError('Server crash', { statusCode: 500 }), { generic: 'Safe fallback' })).toBe('Safe fallback');
   });
 
   it('maps timeout and network errors and converts 12h/24h clocks to ISO timestamps', () => {
@@ -57,5 +63,28 @@ describe('staff_attendance enhancements', () => {
     expect(ADMIN_STAFF_ATTENDANCE_SKELETON_KPIS.length).toBe(4);
     expect(ADMIN_STAFF_ATTENDANCE_SKELETON_ROWS.length).toBe(5);
     expect(ADMIN_STAFF_ATTENDANCE_ROUTES.INDEX).toBe('/admin/admin_staff/staff_attendance');
+  });
+
+  it('normalizes empty globalBranchId safely to all in useAdminStaffAttendance', async () => {
+    vi.doMock('@/app/frontend_admin/lib/adminBranchContext', () => ({
+      useAdminBranch: () => ({ selectedBranchId: '' }),
+    }));
+    vi.doMock('@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState', () => ({
+      useAdminApplicationInfrastructureUrlQueryState: (_k: string, initial: unknown) => [initial, vi.fn()],
+    }));
+    vi.doMock('@/app/frontend_admin/admin_staff/staff_attendance/hooks/useAdminStaffAttendanceData', () => ({
+      useAdminStaffAttendanceData: () => ({
+        records: [], rosterSlots: [], leaveRequests: [],
+        regularizeRecord: vi.fn(), decideLeave: vi.fn(),
+        isRegularizing: false, isDecidingLeave: false, pendingLeaveId: null,
+        isLoading: false, isError: false, error: null, errorMessage: '', reload: vi.fn(),
+      }),
+    }));
+    const { useAdminStaffAttendance } = await import('@/app/frontend_admin/admin_staff/staff_attendance/hooks/useAdminStaffAttendance');
+    const { result } = renderHook(() => useAdminStaffAttendance());
+    expect(result.current.filters.selectedBranchId).toBe('all');
+    vi.doUnmock('@/app/frontend_admin/lib/adminBranchContext');
+    vi.doUnmock('@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState');
+    vi.doUnmock('@/app/frontend_admin/admin_staff/staff_attendance/hooks/useAdminStaffAttendanceData');
   });
 });

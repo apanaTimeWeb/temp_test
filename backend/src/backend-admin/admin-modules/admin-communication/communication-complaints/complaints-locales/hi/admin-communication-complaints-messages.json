@@ -1,5 +1,5 @@
 {
-  "ADMIN.COMPLAINTS.LISTED": "Complaints list successfully fetch ho gayi.",
-  "ADMIN.COMPLAINTS.CREATED": "Nayi complaint successfully submit ho gayi.",
-  "ADMIN.COMPLAINTS.UPDATED": "Complaint status successfully update ho gaya."
+  "ADMIN.COMPLAINTS.LISTED": "शिकायतों की सूची सफलतापूर्वक प्राप्त हुई।",
+  "ADMIN.COMPLAINTS.CREATED": "नई शिकायत सफलतापूर्वक दर्ज हुई।",
+  "ADMIN.COMPLAINTS.UPDATED": "शिकायत स्थिति सफलतापूर्वक अपडेट हुई।"
 }

@@ -20,6 +20,7 @@ const mockCoupons: AdminCouponsCoupon[] = [
     code: 'FLAT500',
     discount: 500,
     type: 'Flat',
+    currencyCode: 'INR',
     expiry: '2026-11-30',
     maxUses: 50,
     usedCount: 5,
@@ -47,7 +48,7 @@ describe('Coupon Flyers & Vouchers Modal (Coupons)', () => {
     expect(screen.getByText('50% OFF')).toBeTruthy();
     expect(screen.getByText('₹500 FLAT')).toBeTruthy();
 
-    fireEvent.click(screen.getByTitle('Close modal'));
+    fireEvent.click(screen.getByRole('button', { name: 'Close flyer modal' }));
     expect(onClose).toHaveBeenCalled();
   });
 });

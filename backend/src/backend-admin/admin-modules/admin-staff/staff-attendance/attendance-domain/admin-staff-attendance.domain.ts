@@ -12,6 +12,7 @@ export interface AdminStaffAttendanceRecordDomain {
   readonly branchName?: string | null;
   readonly staffId: string;
   readonly staffName: string | null;
+  readonly staffCode?: string | null;
   readonly role?: string | null;
   readonly attendanceDate: string;
   readonly shiftName: string | null;
@@ -33,6 +34,7 @@ export interface AdminStaffRosterSlotDomain {
   readonly branchName?: string | null;
   readonly staffId: string;
   readonly staffName: string | null;
+  readonly staffCode?: string | null;
   readonly role?: string | null;
   readonly shiftType: string;
   readonly timing: string;
@@ -48,6 +50,7 @@ export interface AdminStaffLeaveRequestDomain {
   readonly branchName?: string | null;
   readonly staffId: string;
   readonly staffName: string | null;
+  readonly staffCode?: string | null;
   readonly role?: string | null;
   readonly fromDate: string;
   readonly toDate: string;

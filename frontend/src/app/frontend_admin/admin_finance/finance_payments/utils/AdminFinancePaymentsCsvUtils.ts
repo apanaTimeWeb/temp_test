@@ -11,6 +11,7 @@ export interface AdminFinancePaymentsCsvRecord {
   lateFee?: number;
   receivedBy: string;
   status: string;
+  remark?: string;
 }
 
 function escapeAdminFinanceCsvCell(value: unknown): string {
@@ -21,14 +22,16 @@ function escapeAdminFinanceCsvCell(value: unknown): string {
 
 /** Exports only loaded ledger rows and preserves each row's declared currency/unit; absent metadata stays unknown. */
 export interface AdminFinancePaymentsCsvLabels {
-  receipt: string; date: string; student: string; smartId: string; amount: string; currency: string; amountUnit: string; mode: string; lateFee: string; receivedBy: string; status: string;
+  receipt: string; date: string; student: string; smartId: string; amount: string; currency: string; amountUnit: string; mode: string; lateFee: string; receivedBy: string; status: string; remark?: string;
 }
 
 export function buildAdminFinancePaymentsCsv(records: readonly AdminFinancePaymentsCsvRecord[], headerLabels: AdminFinancePaymentsCsvLabels): string {
-  const header = [headerLabels.receipt, headerLabels.date, headerLabels.student, headerLabels.smartId, headerLabels.amount, headerLabels.currency, headerLabels.amountUnit, headerLabels.mode, headerLabels.lateFee, headerLabels.receivedBy, headerLabels.status];
+  const includeRemark = Boolean(headerLabels.remark);
+  const header = [headerLabels.receipt, headerLabels.date, headerLabels.student, headerLabels.smartId, headerLabels.amount, headerLabels.currency, headerLabels.amountUnit, headerLabels.mode, headerLabels.lateFee, headerLabels.receivedBy, headerLabels.status, ...(includeRemark ? [headerLabels.remark] : [])];
   const rows: readonly (readonly unknown[])[] = [header, ...records.map((payment) => [
     payment.receiptNumber, payment.date, payment.studentName, payment.smartId, payment.amount,
     payment.currencyCode ?? 'unknown', payment.amountUnit ?? 'unknown', payment.mode, payment.lateFee ?? '', payment.receivedBy, payment.status,
+    ...(includeRemark ? [payment.remark ?? ''] : []),
   ])];
   return `\uFEFF${rows.map((row) => row.map(escapeAdminFinanceCsvCell).join(',')).join('\r\n')}`;
 }

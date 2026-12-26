@@ -28,14 +28,25 @@ export function bigIntMinorToSafeNumber(value: bigint, field: string): number {
   return Number(value);
 }
 
+function getCollectFeeCurrencyFactor(currency = 'INR'): bigint {
+  const code = /^[A-Z]{3}$/.test(currency.toUpperCase()) ? currency.toUpperCase() : 'INR';
+  try {
+    const digits = new Intl.NumberFormat('en-US', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2;
+    return 10n ** BigInt(digits);
+  } catch {
+    return 100n;
+  }
+}
+
 export function computeCouponDiscountMinor(
   discountType: 'FLAT' | 'PERCENT',
   discountValue: number,
   amountMinor: number,
+  currency = 'INR',
 ): number {
   const val = BigInt(Math.max(0, Math.trunc(discountValue)));
   const amt = BigInt(Math.max(0, Math.trunc(amountMinor)));
-  const raw = discountType === 'FLAT' ? val * 100n : (amt * val + 50n) / 100n;
+  const raw = discountType === 'FLAT' ? val * getCollectFeeCurrencyFactor(currency) : (amt * val + 50n) / 100n;
   const clamped = amt > 0n && raw > amt ? amt : raw;
   return bigIntMinorToSafeNumber(clamped, 'discountMinor');
 }
@@ -44,12 +55,13 @@ export function computeCouponCreditMinor(
   discountType: 'FLAT' | 'PERCENT',
   discountValue: number,
   paidAmountMinor: number,
+  currency = 'INR',
 ): bigint {
   const val = BigInt(Math.max(0, Math.trunc(discountValue)));
   const paid = BigInt(Math.max(0, Math.trunc(paidAmountMinor)));
-  if (discountType === 'FLAT') return val * 100n;
-  const clampedPct = val > 99n ? 99n : val;
-  const denom = 100n - clampedPct;
+  if (discountType === 'FLAT') return val * getCollectFeeCurrencyFactor(currency);
+  if (val >= 100n) return 0n;
+  const denom = 100n - val;
   const gross = (paid * 100n + denom / 2n) / denom;
   return gross > paid ? gross - paid : 0n;
 }

@@ -16,7 +16,7 @@ import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogD
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { useAdminCreateSupportTicket, type CreatedSupportTicketItem } from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportData';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft,CheckCircle2,Send,Ticket } from 'lucide-react';
 import { useLocale,useTranslations } from 'next-intl';
@@ -33,8 +33,10 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
   const locale = useLocale();
   const { submitTicket } = useAdminCreateSupportTicket();
   const { selectedBranch, branches } = useAdminBranch();
+  const [pickedBranchId, setPickedBranchId] = useState<string>('');
   const [createdTicket, setCreatedTicket] = useState<CreatedSupportTicketItem | null>(null);
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
+  const [attachmentError, setAttachmentError] = useState<string | null>(null);
   const { register, handleSubmit, reset, formState: { errors, isSubmitting, isDirty } } = useForm<AdminSupportTicketFormValues>({
     resolver: zodResolver(AdminSupportTicketSchema),
     defaultValues: { category: 'other', priority: 'medium', subject: '', description: '' },
@@ -46,17 +48,19 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
   const discardDraft = () => { const destination = pendingHref; reset({ category: 'other', priority: 'medium', subject: '', description: '' }); setPendingHref(null); setShowDiscardDialog(false); if (destination) router.push(destination); else onCancel(); };
 
   const handleCreateTicket = handleSubmit(async (values) => {
+    const resolvedBranchId = selectedBranch?.id ?? (pickedBranchId || branches[0]?.id);
     await submitTicket(
       {
-        branchId: selectedBranch?.id ?? branches[0]?.id,
+        branchId: resolvedBranchId,
         category: values.category,
         priority: values.priority,
         subject: values.subject,
         description: values.description,
         attachmentFile,
       },
-      (ticket) => {
+      (ticket, meta) => {
         setCreatedTicket(ticket);
+        setAttachmentError(meta?.attachmentError ?? null);
         setAttachmentFile(null);
         reset({ category: 'other', priority: 'medium', subject: '', description: '' });
       },
@@ -77,9 +81,10 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
           </div>
         </div>
 
-        <p role="status" className="rounded-xl border border-success bg-success-bg p-3.5 text-xs text-success-text font-medium">
-          {t('TICKET_REFERENCE_LABEL', { ref: ticketRef })}
-        </p>
+        <p role="status" className="rounded-xl border border-success bg-success-bg p-3.5 text-xs text-success-text font-medium">{t('TICKET_REFERENCE_LABEL', { ref: ticketRef })}</p>
+        {attachmentError && (
+          <p role="alert" data-testid="admin_support-attachment-upload-error" className="rounded-xl border border-danger bg-danger-bg p-3.5 text-xs text-danger-text font-medium">{attachmentError}</p>
+        )}
 
         <dl className="grid gap-3.5 sm:grid-cols-2 rounded-2xl border border-border bg-surface-highlight p-4 sm:p-5">
           <div>
@@ -96,7 +101,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
           </div>
           <div>
             <dt className="text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('FIELD_CREATED_AT')}</dt>
-            <dd className="text-sm font-mono text-text-secondary mt-1">{format(new Date(createdTicket.createdAt), 'PPpp', { locale: locale === 'hi' ? hi : enIN })}</dd>
+            <dd className="text-sm font-mono text-text-secondary mt-1">{Number.isNaN(new Date(createdTicket.createdAt).getTime()) ? '—' : format(new Date(createdTicket.createdAt), 'PPpp', { locale: locale === 'hi' ? hi : enIN })}</dd>
           </div>
           <div className="sm:col-span-2 pt-2 border-t border-border">
             <dt className="text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('FIELD_DESCRIPTION')}</dt>
@@ -105,7 +110,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
         </dl>
 
         <div className="flex flex-wrap gap-2.5 pt-2">
-          <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors cursor-pointer" onClick={() => setCreatedTicket(null)}>
+          <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors cursor-pointer" onClick={() => { setCreatedTicket(null); setAttachmentError(null); }}>
             <Ticket size={14} aria-hidden="true" />
             <span>{t('CREATE_ANOTHER_TICKET')}</span>
           </button>
@@ -139,6 +144,16 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
       </div>
 
       <form data-testid="admin_support-AdminSettingsSupportMain-control-006" onSubmit={handleCreateTicket} noValidate className="space-y-4">
+        {!selectedBranch && branches.length > 1 && (
+          <div>
+            <label htmlFor="admin-support-ticket-branch" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">
+              {typeof t.has === 'function' && t.has('BRANCH_LABEL' as Parameters<typeof t.has>[0]) ? t('BRANCH_LABEL' as Parameters<typeof t>[0]) : 'Branch'}
+            </label>
+            <select id="admin-support-ticket-branch" data-testid="admin_support-ticket-branch" value={pickedBranchId || branches[0]?.id || ''} onChange={(e) => setPickedBranchId(e.target.value)} className="w-full min-h-11 rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+              {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+            </select>
+          </div>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="admin-support-ticket-category" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">
@@ -147,7 +162,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             <select
               id="admin-support-ticket-category"
               data-testid="admin_support-AdminSettingsSupportMain-control-007"
-              className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
+              className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
               aria-invalid={Boolean(errors.category)}
               aria-describedby={errors.category ? 'admin-support-ticket-category-error' : undefined}
               {...register('category')}
@@ -173,7 +188,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             <select
               id="admin-support-ticket-priority"
               data-testid="admin_support-AdminSettingsSupportMain-control-008"
-              className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
+              className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
               aria-invalid={Boolean(errors.priority)}
               aria-describedby={errors.priority ? 'admin-support-ticket-priority-error' : undefined}
               {...register('priority')}
@@ -200,7 +215,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
           <input
             id="admin-support-ticket-subject"
             type="text"
-            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
             placeholder={t('SUBJECT_PLACEHOLDER')}
             maxLength={160}
             {...register('subject')}
@@ -221,7 +236,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
           </label>
           <textarea
             id="admin-support-ticket-description"
-            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-border-focus min-h-28 resize-y"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring min-h-28 resize-y"
             placeholder={t('DESCRIPTION_PLACEHOLDER')}
             maxLength={4000}
             {...register('description')}
@@ -239,44 +254,17 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
         <AdminSettingsSupportAttachmentInput file={attachmentFile} onChange={setAttachmentFile} />
 
         <div className="flex items-center justify-end gap-2.5 pt-2">
-          <button
-            type="button"
-            className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors cursor-pointer"
-            onClick={requestCancel}
-          >
-            {t('CANCEL')}
-          </button>
-          <button
-            data-testid="admin_support-AdminSettingsSupportMain-control-009"
-            type="submit"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors cursor-pointer"
-            disabled={isSubmitting}
-          >
-            <Send size={14} strokeWidth={2} aria-hidden="true" />
-            <span>{t('SUBMIT_TICKET')}</span>
-          </button>
+          <button type="button" className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors cursor-pointer" onClick={requestCancel}>{t('CANCEL')}</button>
+          <button data-testid="admin_support-AdminSettingsSupportMain-control-009" type="submit" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors cursor-pointer" disabled={isSubmitting}><Send size={14} strokeWidth={2} aria-hidden="true" /><span>{t('SUBMIT_TICKET')}</span></button>
         </div>
       </form>
-
       <Dialog open={showDiscardDialog} onOpenChange={(open) => { if (!open) { setShowDiscardDialog(false); setPendingHref(null); } }}>
         <DialogContent className="space-y-4 rounded-2xl border border-border bg-overlay text-text-primary p-6 shadow-dialog max-w-md">
           <DialogTitle className="text-base font-bold text-text-primary">{t('UNSAVED_CHANGES_TITLE')}</DialogTitle>
           <DialogDescription className="text-xs text-text-secondary">{t('UNSAVED_CHANGES_DESCRIPTION')}</DialogDescription>
           <DialogFooter className="flex items-center justify-end gap-2 pt-2 border-t border-border">
-            <button
-              type="button"
-              className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors cursor-pointer"
-              onClick={() => { setShowDiscardDialog(false); setPendingHref(null); }}
-            >
-              {t('UNSAVED_CHANGES_STAY')}
-            </button>
-            <button
-              type="button"
-              className="min-h-11 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger shadow-card hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
-              onClick={discardDraft}
-            >
-              {t('UNSAVED_CHANGES_LEAVE')}
-            </button>
+            <button type="button" className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors cursor-pointer" onClick={() => { setShowDiscardDialog(false); setPendingHref(null); }}>{t('UNSAVED_CHANGES_STAY')}</button>
+            <button type="button" className="min-h-11 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger shadow-card hover:opacity-90 motion-safe:transition-opacity cursor-pointer" onClick={discardDraft}>{t('UNSAVED_CHANGES_LEAVE')}</button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

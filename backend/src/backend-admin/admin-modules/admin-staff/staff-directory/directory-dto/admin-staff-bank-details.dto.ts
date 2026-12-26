@@ -18,7 +18,10 @@ export class AdminStaffBankDetailsDto {
   @ApiPropertyOptional({ example: 'HDFC0001234' })
   @IsOptional()
   @IsString()
-  @MaxLength(20)
+  @MaxLength(11)
+  @Matches(/^[A-Z]{4}0[A-Z0-9]{6}$/, {
+    message: 'ifsc must be a valid 11-character uppercase Indian IFSC code (e.g. HDFC0001234)',
+  })
   ifsc?: string;
 
   @ApiPropertyOptional({ example: 'HDFC Bank' })

@@ -7,6 +7,12 @@ export interface AdminShiftsManagementQueryScope {
   role?: string | null;
 }
 
+function normalizeBranchId(branchId?: string | null): string {
+  const trimmed = branchId?.trim();
+  if (!trimmed || trimmed.toUpperCase() === 'ALL') return 'all';
+  return trimmed;
+}
+
 function normalizeScope(scope?: AdminShiftsManagementQueryScope) {
   const base: {
     libraryId: string | null;
@@ -15,7 +21,7 @@ function normalizeScope(scope?: AdminShiftsManagementQueryScope) {
     role?: string | null;
   } = {
     libraryId: scope?.libraryId ?? null,
-    branchId: scope?.branchId ?? 'all',
+    branchId: normalizeBranchId(scope?.branchId),
   };
   if (scope?.userId !== undefined) base.userId = scope.userId;
   if (scope?.role !== undefined) base.role = scope.role;

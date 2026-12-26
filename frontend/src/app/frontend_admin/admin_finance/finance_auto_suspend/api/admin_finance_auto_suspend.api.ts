@@ -33,8 +33,8 @@ export async function fetchAdminAutoSuspendRules(branchId?: string) {
   return z.array(AdminAutoSuspendRuleSchema).parse(list);
 }
 
-export async function fetchAdminSuspendedMembers(branchId?: string) {
-  const params = new URLSearchParams({ limit: '100' });
+export async function fetchAdminSuspendedMembersPage(branchId?: string, page = 1, limit = 100) {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (branchId && branchId.toUpperCase() !== 'ALL') {
     params.set('branchId', branchId);
   }
@@ -45,14 +45,17 @@ export async function fetchAdminSuspendedMembers(branchId?: string) {
     : typeof data === 'object' && data !== null && Array.isArray((data as { items?: unknown }).items)
       ? (data as { items: unknown[] }).items
       : [];
-  return z.array(AdminSuspendedMemberSchema).parse(rows);
+  return { items: z.array(AdminSuspendedMemberSchema).parse(rows), meta: res.success ? res.meta : undefined };
+}
+
+export async function fetchAdminSuspendedMembers(branchId?: string) {
+  return (await fetchAdminSuspendedMembersPage(branchId)).items;
 }
 
 export async function restoreAdminSuspendedMember(memberId: string, idempotencyKey: string) {
   const res = await apiFetch<unknown>(ADMIN_FINANCE_AUTO_SUSPEND_API.MEMBER_BY_ID(memberId), {
     method: 'PATCH',
     idempotencyKey,
-    body: JSON.stringify({ status: 'ACTIVE' }),
   });
   return assertApiSuccess(res, 'Failed to restore student access.');
 }

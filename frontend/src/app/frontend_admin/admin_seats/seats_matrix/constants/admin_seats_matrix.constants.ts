@@ -21,6 +21,7 @@ export const ADMIN_SEAT_MATRIX_STATUS = {
   FREE: 'free',
   OCCUPIED: 'occupied',
   EXPIRING: 'expiring',
+  EXPIRED: 'expired',
   MAINTENANCE: 'maintenance',
 } as const;
 
@@ -38,6 +39,7 @@ export const ADMIN_SEAT_MATRIX_STATUS_FILTER_OPTIONS = [
   'free',
   'occupied',
   'expiring',
+  'expired',
   'maintenance',
 ] as const;
 
@@ -58,4 +60,4 @@ export const ADMIN_SEAT_MATRIX_SEAT_STATUS_BADGE_CLASS = {
 export type AdminSeatMatrixSeatStatus =
   keyof typeof ADMIN_SEAT_MATRIX_SEAT_STATUS_BADGE_CLASS;
 
-export const ADMIN_SEATS_MATRIX_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-/i;
+export const ADMIN_SEATS_MATRIX_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

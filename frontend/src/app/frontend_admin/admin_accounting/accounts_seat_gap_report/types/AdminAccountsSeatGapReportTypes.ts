@@ -11,10 +11,19 @@ export interface AdminAccountingSeatGapRow {
   floor: string;
   lastOccupied: string;
   gapDays: number;
+  estimatedDailyRateMinor?: number;
   revenueLoss: number;
   currency?: string;
   status: AdminAccountingSeatGapRowStatus;
+  branchId?: string;
   branch?: string;
+}
+
+export interface AdminAccountingSeatGapReportResult {
+  rows: AdminAccountingSeatGapRow[];
+  totalMatchingSeats: number;
+  isTruncated: boolean;
+  currency: string;
 }
 
 export interface AdminAccountsSeatGapReportHarnessProps {

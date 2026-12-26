@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
@@ -33,10 +33,12 @@ import type { AdminMemberActorContext, MemberOptionsResult } from '@/backend-adm
 
 @Injectable()
 export class AdminMembersDirectoryService {
+  private readonly logger = new Logger(AdminMembersDirectoryService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminMembersDirectoryRepository,
-    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
+    @Inject(CoreQuotaPolicyService) private readonly quotaPolicy: CoreQuotaPolicyService,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
@@ -74,9 +76,20 @@ export class AdminMembersDirectoryService {
 
   private mapPgError(err: unknown): never {
     if (err instanceof HttpException) throw err;
-    const rec = (err && typeof err === 'object' ? err : {}) as { code?: unknown; driverError?: { code?: unknown } };
+    if (err instanceof Error && err.message === 'WAIVER_EXCEEDS_DUE_BALANCE') {
+      throw new AdminMembersDirectoryValidationException('Waiver amount cannot exceed current member due balance');
+    }
+    const rec = (err && typeof err === 'object' ? err : {}) as { name?: unknown; code?: unknown; constraint?: unknown; driverError?: { code?: unknown; constraint?: unknown } };
     const code = typeof rec.code === 'string' ? rec.code : typeof rec.driverError?.code === 'string' ? rec.driverError.code : '';
-    if (code === '23505') throw new AdminMembersDirectoryConflictException('Member with this email already exists');
+    const errName = err instanceof Error ? err.name : typeof rec.name === 'string' ? rec.name : 'UnknownError';
+    const constraint = String(rec.constraint ?? rec.driverError?.constraint ?? '').toLowerCase();
+    this.logger.error(`MEMBERS_DIRECTORY_DB_ERROR name=${errName} pgCode=${code || 'none'}`);
+    if (code === '23505') {
+      if (constraint.includes('email')) throw new AdminMembersDirectoryConflictException('Member with this email already exists');
+      if (constraint.includes('member_code')) throw new AdminMembersDirectoryConflictException('Generated member code conflicted; please retry');
+      if (constraint.includes('receipt')) throw new AdminMembersDirectoryConflictException('Receipt number already exists');
+      throw new AdminMembersDirectoryConflictException('Duplicate member record conflict');
+    }
     if (code === '22P02' || code === '22003' || code === '23503' || code === '23514') throw new AdminMembersDirectoryValidationException('Invalid member data reference or constraint');
     throw new AdminMembersDirectoryTransactionFailedException();
   }
@@ -148,9 +161,7 @@ export class AdminMembersDirectoryService {
     try {
       return await ds.transaction(async (manager) => {
         if (!(await this.repository.branchExists(manager, validLibraryId, branchId))) throw new AdminMembersDirectoryNotFoundException('Branch not found');
-        if (this.quotaPolicy) {
-          await this.quotaPolicy.assertCanCreate({ executor: manager, libraryId: validLibraryId, resource: 'MEMBERS', delta: 1 });
-        }
+        await this.quotaPolicy.assertCanCreate({ executor: manager, libraryId: validLibraryId, resource: 'MEMBERS', delta: 1 });
         const created = await this.repository.createMember(manager, {
           libraryId: validLibraryId, branchId, name: dto.name.trim(), email: dto.email.trim().toLowerCase(), phone: dto.phone.replace(/\s+/g, ''),
           planId: dto.planId?.toLowerCase() ?? null, shiftId: dto.shiftId?.toLowerCase() ?? null, seatId: dto.seatId?.toLowerCase() ?? null,
@@ -188,7 +199,8 @@ export class AdminMembersDirectoryService {
         }
         const updated = await this.repository.updateMember(manager, validLibraryId, validMemberId, {
           name: dto.name?.trim(), phone: dto.phone?.replace(/\s+/g, ''), planId: dto.planId?.toLowerCase(), shiftId: dto.shiftId?.toLowerCase(),
-          seatId: dto.seatId?.toLowerCase(), lockerId: dto.lockerId?.toLowerCase(), status: dto.status, feeStatus: dto.feeStatus,
+          seatId: dto.seatId === null ? null : dto.seatId?.toLowerCase(),
+          lockerId: dto.lockerId === null ? null : dto.lockerId?.toLowerCase(), status: dto.status, feeStatus: dto.feeStatus,
           expiryDate, category: dto.category?.trim(), department: dto.department?.trim(),
         }, validBranchId);
         if (!updated) throw new AdminMembersDirectoryNotFoundException('Member not found');

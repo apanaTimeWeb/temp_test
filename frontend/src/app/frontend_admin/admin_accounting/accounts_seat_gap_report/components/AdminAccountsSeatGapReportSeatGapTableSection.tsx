@@ -7,15 +7,39 @@ import { DataGrid, type DataGridColumn } from '@/app/frontend_admin/components/u
 import { displayValue } from '@/lib/display_value';
 import { useLocale, useTranslations } from 'next-intl';
 
-export default function AdminAccountingSeatGapTableSection({ rows, columns, emptyMessage, title }: {
+const SEAT_GAP_SHIFT_LABEL_KEYS: Record<string, string> = {
+  morning: 'MORNING',
+  afternoon: 'AFTERNOON',
+  evening: 'EVENING',
+  night: 'NIGHT',
+  'full day': 'FULL_DAY',
+  '24-hour': 'TWENTY_FOUR_HOUR',
+  unassigned: 'UNASSIGNED',
+};
+
+export default function AdminAccountingSeatGapTableSection({ rows, columns, emptyMessage, title, page: controlledPage, onPageChange: controlledOnPageChange }: {
   rows: readonly AdminAccountingSeatGapRow[];
   columns: DataGridColumn<AdminAccountingSeatGapRow>[];
   emptyMessage: string;
   title: string;
+  page?: number;
+  onPageChange?: (page: number) => void;
 }) {
-  const [urlTablePage0, setUrlTablePage0] = useAdminApplicationInfrastructureUrlQueryState<number>('admin-accounting-admin-accounting-seat-gap-table-section-1-page', 0);
+  const [urlTablePage0, setUrlTablePage0] = useAdminApplicationInfrastructureUrlQueryState<number>('page', 0);
+  const activePage = controlledPage ?? urlTablePage0;
+  const setActivePage = controlledOnPageChange ?? setUrlTablePage0;
   const locale = useLocale();
   const t = useTranslations('ADMIN_ACCOUNTING.SEAT_GAP');
+  const gridLocale = locale.toLowerCase().startsWith('hi') ? 'hi' : 'en';
+  const formatShiftLabel = (shift: string | undefined) => {
+    if (!shift?.trim()) return displayValue(shift);
+    const key = SEAT_GAP_SHIFT_LABEL_KEYS[shift.trim().toLowerCase().replace(/\s+shift$/i, '')];
+    return key ? t(key) : shift;
+  };
+  const pageSize = 10;
+  const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+  const safePage = Math.min(Math.max(0, Number(activePage) || 0), totalPages - 1);
+  const mobileRows = rows.slice(safePage * pageSize, (safePage + 1) * pageSize);
 
   return (
     <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card p-4" aria-label={title}>
@@ -27,7 +51,7 @@ export default function AdminAccountingSeatGapTableSection({ rows, columns, empt
       ) : (
         <>
           <div className="space-y-3 md:hidden" aria-label={t('MOBILE_CARD_LIST_ARIA')}>
-            {rows.map((row) => (
+            {mobileRows.map((row) => (
               <article
                 key={row.seatId ?? `${row.branch ?? 'all'}-${row.seatNo}-${row.shift}-${row.floor}`}
                 className="rounded-xl border border-border bg-surface-highlight p-4 space-y-2.5"
@@ -38,7 +62,7 @@ export default function AdminAccountingSeatGapTableSection({ rows, columns, empt
                       {t('SEAT_NO')}: {displayValue(row.seatNo)}
                     </p>
                     <p className="text-xs text-text-secondary">
-                      {displayValue(row.floor)} · {displayValue(row.shift)}
+                      {displayValue(row.branch)} · {displayValue(row.floor)} · {formatShiftLabel(row.shift)}
                     </p>
                   </div>
                   <span
@@ -60,7 +84,7 @@ export default function AdminAccountingSeatGapTableSection({ rows, columns, empt
                     <span className="text-text-secondary block">{t('GAP_DAYS')}</span>
                     <span className="font-medium text-text-primary">{row.gapDays}d</span>
                   </div>
-                  <div className="text-right">
+                  <div className="text-end">
                     <span className="text-text-secondary block">{t('REVENUE_LOSS')}</span>
                     <span className="font-mono font-bold text-danger-text">
                       {formatAdminAccountingCurrency(row.revenueLoss, locale, row.currency ?? 'INR')}
@@ -69,17 +93,45 @@ export default function AdminAccountingSeatGapTableSection({ rows, columns, empt
                 </div>
               </article>
             ))}
+            {totalPages > 1 && (
+              <nav aria-label={title} className="flex items-center justify-between gap-2 pt-2 border-t border-border">
+                <button
+                  type="button"
+                  data-testid="admin_accounting-seat-gap-mobile-prev"
+                  disabled={safePage === 0}
+                  onClick={() => setActivePage(Math.max(0, safePage - 1))}
+                  className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  {t('PAGINATION_PREV')}
+                </button>
+                <span className="text-xs font-medium text-text-secondary tabular-nums">
+                  {t('PAGINATION_PAGE_OF', { page: safePage + 1, total: totalPages })}
+                </span>
+                <button
+                  type="button"
+                  data-testid="admin_accounting-seat-gap-mobile-next"
+                  disabled={safePage >= totalPages - 1}
+                  onClick={() => setActivePage(Math.min(totalPages - 1, safePage + 1))}
+                  className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  {t('PAGINATION_NEXT')}
+                </button>
+              </nav>
+            )}
           </div>
-          <div className="hidden md:block overflow-x-auto">
+          <div className="hidden md:block">
             <DataGrid
+              key={locale}
+              locale={gridLocale}
               rowData={[...rows]}
               columnDefs={columns}
+              getRowId={(row) => row.seatId ?? `${row.branch ?? 'all'}-${row.seatNo}-${row.shift}-${row.floor}`}
               rowHeight={56}
               pagination
-              pageSize={10}
+              pageSize={pageSize}
               emptyMessage={emptyMessage}
-              page={urlTablePage0}
-              onPageChange={setUrlTablePage0}
+              page={safePage}
+              onPageChange={setActivePage}
             />
           </div>
         </>

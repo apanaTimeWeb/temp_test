@@ -55,7 +55,7 @@ export function AdminLockersMatrixHeader({
           </span>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary flex items-center gap-2 mt-1">
             <KeyRound size={22} className="text-primary-text" aria-hidden="true" />
-            {selectedBranchName ? `${selectedBranchName} Locker Matrix` : t('lockerMatrixTitle')}
+            {selectedBranchName ? `${selectedBranchName} ${t('lockerMatrixTitle')}` : t('lockerMatrixTitle')}
           </h1>
           <p className="text-xs text-text-secondary mt-0.5">
             Real-time visual locker inventory, student key allotment, and branch maintenance audit
@@ -92,7 +92,7 @@ export function AdminLockersMatrixHeader({
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-primary bg-primary px-3.5 py-1.5 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card cursor-pointer"
           >
             <Plus size={14} aria-hidden="true" />
-            <span>Add Locker</span>
+            <span>{t('addLocker')}</span>
           </button>
           <button
             type="button"
@@ -140,7 +140,7 @@ export function AdminLockersMatrixHeader({
             title="Print Locker Custody & Allotment Roster"
           >
             <Printer size={14} aria-hidden="true" />
-            <span>Print</span>
+            <span>{t('print')}</span>
           </button>
         </div>
       </div>
@@ -178,7 +178,7 @@ export function AdminLockersMatrixHeader({
             onClick={onToggleAdd}
             className="min-h-11 rounded-xl border border-border bg-surface-highlight px-3.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            Cancel
+            {t('cancel')}
           </button>
         </form>
       )}

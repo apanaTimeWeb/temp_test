@@ -91,7 +91,11 @@ export interface AdminAssetUpdatePatch {
   readonly name?: string;
   readonly category?: AdminAssetCategory;
   readonly locationWithinBranch?: string;
+  readonly purchaseCostMinor?: string;
   readonly currentBookValueMinor?: string;
+  readonly vendorName?: string;
+  readonly vendorContact?: string | null;
+  readonly warrantyExpiryDate?: string | null;
   readonly status?: AdminAssetStatus;
   readonly lastServiceDate?: string | null;
   readonly nextScheduledServiceDate?: string | null;

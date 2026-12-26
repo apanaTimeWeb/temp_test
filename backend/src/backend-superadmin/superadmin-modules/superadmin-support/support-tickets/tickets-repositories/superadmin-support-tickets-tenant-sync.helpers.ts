@@ -32,12 +32,13 @@ export async function mirrorCreatedTicketToTenantTx(tx: SqlRunner, record: Suppo
   await tx.query(
     `INSERT INTO public.admin_support_tickets (
        id, library_id, branch_id, superadmin_ticket_id, ticket_code, category,
-       subject, description, priority, status, replies_count, messages, resolution_notes
+       subject, description, priority, status, replies_count, messages, resolution_notes,
+       created_by_name, created_by_role
      ) VALUES (
        $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6,
        $7, $8, $9::text::public.admin_support_tickets_priority_enum,
        $10::text::public.admin_support_tickets_status_enum,
-       $11::int, $12::jsonb, $13
+       $11::int, $12::jsonb, $13, 'Platform Support', 'SUPERADMIN'
      ) ON CONFLICT (id) DO NOTHING`,
     [
       randomUUID(), record.libraryId, branchId, record.id, ticketCode,

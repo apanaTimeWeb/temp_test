@@ -56,15 +56,6 @@ declare module '@/lib/auth' {
   ): { role?: string; userId?: string; libraryId?: string; [key: string]: unknown } | null;
 }
 
-declare module '@/lib/browserStorage' {
-  export interface BrowserStorageReadResult {
-    available: boolean;
-    value: string | null;
-  }
-  export function readBrowserStorageItem(key: string): BrowserStorageReadResult;
-  export function writeBrowserStorageItem(key: string, value: string): boolean;
-}
-
 declare module '@/lib/display_value' {
   export function displayValue(value: unknown, fallback?: string): string;
 }
@@ -84,7 +75,7 @@ declare module '@/app/frontend_admin/admin_navigation/navigation_shell/constants
   };
 }
 
-declare module '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider' {
+declare module '@/app/frontend_admin/lib/adminBranchContext' {
   export interface AdminBranchItem {
     id: string;
     name: string;
@@ -102,6 +93,20 @@ declare module '@/app/frontend_admin/admin_navigation/navigation_shell/component
     isAllBranches: boolean;
   }
   export function useAdminBranch(): AdminBranchContextValue;
+}
+
+declare module '@/lib/toast' {
+  export interface ToastOptions {
+    id?: string;
+    description?: string;
+    duration?: number;
+  }
+  export const toast: {
+    success(message: string, options?: ToastOptions): void;
+    error(message: string, options?: ToastOptions): void;
+    info(message: string, options?: ToastOptions): void;
+    warning(message: string, options?: ToastOptions): void;
+  };
 }
 
 declare module '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState' {

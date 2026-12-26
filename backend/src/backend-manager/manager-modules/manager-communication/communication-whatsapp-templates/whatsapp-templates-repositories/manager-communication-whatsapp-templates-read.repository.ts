@@ -9,7 +9,11 @@ import {
   ManagerCommunicationWhatsappTemplatesNotFoundException,
   ManagerCommunicationWhatsappTemplatesValidationException,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.js';
-import { ManagerCommunicationWhatsappTemplatesMapper } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-mappers/manager-communication-whatsapp-templates.mapper.js';
+import {
+  ManagerCommunicationWhatsappTemplatesMapper,
+  renderWhatsappTemplatePreview,
+  type WhatsappPreviewVars,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-mappers/manager-communication-whatsapp-templates.mapper.js';
 import { WHATSAPP_TEMPLATE_SELECT_COLUMNS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-repositories/manager-communication-whatsapp-templates-audit.helper.js';
 
 import type { EntityManager } from 'typeorm';
@@ -63,11 +67,11 @@ export class ManagerCommunicationWhatsappTemplatesReadRepository {
     let where = `library_id = $1::uuid AND deleted_at IS NULL`;
     if (filters.category) {
       params.push(filters.category);
-      where += ` AND LOWER(COALESCE(category, '')) = LOWER($${params.length})`;
+      where += ` AND LOWER(COALESCE(NULLIF(BTRIM(category), ''), 'GENERAL')) = LOWER($${params.length})`;
     }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (LOWER(title) LIKE LOWER($${params.length}) OR LOWER(body) LIKE LOWER($${params.length}))`;
+      params.push(`%${filters.search.replace(/[\\%_]/g, '\\$&')}%`);
+      where += ` AND (LOWER(title) LIKE LOWER($${params.length}) ESCAPE '\\' OR LOWER(body) LIKE LOWER($${params.length}) ESCAPE '\\')`;
     }
 
     const page = Math.max(1, filters.page ?? 1);
@@ -102,7 +106,7 @@ export class ManagerCommunicationWhatsappTemplatesReadRepository {
     manager: EntityManager,
     libraryId: string,
     id: string,
-    vars: { studentName?: string; amount?: string },
+    vars: WhatsappPreviewVars,
   ): Promise<ManagerWhatsappTemplatePreviewDomain> {
     const rows = (await manager.query(
       `SELECT ${WHATSAPP_TEMPLATE_SELECT_COLUMNS}
@@ -116,10 +120,6 @@ export class ManagerCommunicationWhatsappTemplatesReadRepository {
       throw new ManagerCommunicationWhatsappTemplatesNotFoundException('WhatsApp template not found');
     }
     const tpl = ManagerCommunicationWhatsappTemplatesMapper.toDomain(row);
-    const renderedPreview = tpl.body
-      .replaceAll(/\{\{student_name\}\}/gi, vars.studentName || '[Student Name]')
-      .replaceAll(/\{\{amount\}\}/gi, vars.amount || '[Amount]');
-
-    return { ...tpl, renderedPreview };
+    return { ...tpl, renderedPreview: renderWhatsappTemplatePreview(tpl.body, vars) };
   }
 }

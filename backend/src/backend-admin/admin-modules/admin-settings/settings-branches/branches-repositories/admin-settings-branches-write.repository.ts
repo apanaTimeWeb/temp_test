@@ -19,6 +19,7 @@ import type { AdminSettingsBranchDomain } from '@/backend-admin/admin-modules/ad
 import type {
   BranchSettingAuditLogInput,
   BranchSettingOutboxEventInput,
+  CreateBranchInput,
   UpsertBranchSettingInput,
 } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-types/admin-settings-branches.types.js';
 
@@ -26,45 +27,123 @@ import type {
 export class AdminSettingsBranchesWriteRepository {
   constructor(private readonly mapper: AdminSettingsBranchesMapper) {}
 
-  /** Upserts branch operational settings with explicit enum cast matching live PostgreSQL. */
-  async upsertBranchSetting(manager: EntityManager, input: UpsertBranchSettingInput): Promise<AdminSettingsBranchDomain> {
+  /** Inserts a new branch into public.branches and initializes admin_branch_settings atomically inside the active transaction. */
+  async createBranch(manager: EntityManager, input: CreateBranchInput): Promise<AdminSettingsBranchDomain> {
+    const dbStatus = input.status === 'INACTIVE' ? 'inactive' : 'active';
+    const branchRows = extractReturningRows(
+      await manager.query(
+        `INSERT INTO public.branches
+           (id, library_id, code, name, city, address, phone, email, working_hours, capacity, status)
+         VALUES
+           ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10::integer, $11)
+         RETURNING id::text AS id`,
+        [
+          input.branchId, input.libraryId, input.code, input.name, input.city,
+          input.address, input.phone, input.email, input.timingLabel, input.totalCapacity, dbStatus,
+        ],
+      ),
+    ) as Array<{ id?: string }>;
+    if (!branchRows[0]?.id) throw new AdminSettingsBranchesTransactionFailedException();
+
     const rows = extractReturningRows(
       await manager.query(
         `INSERT INTO public.admin_branch_settings
            (id, library_id, branch_id, manager_name, timing_label, total_capacity, status, support_phone, support_email, address_override)
-         VALUES (
-           $1::uuid, $2::uuid, $3::uuid, $4, $5, COALESCE($6::integer, 0),
-           COALESCE($7::text::public.admin_branch_settings_status_enum, 'ACTIVE'::public.admin_branch_settings_status_enum),
+         VALUES
+           ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6::integer, $7::text::public.admin_branch_settings_status_enum, $8, $9, $10)
+         RETURNING branch_id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
+                   $11::text AS name, $12::text AS code, $13::text AS city,
+                   address_override AS address, support_phone AS phone, support_email AS email,
+                   manager_name, timing_label, total_capacity, status::text AS status, updated_at`,
+        [
+          randomUUID(), input.libraryId, input.branchId, input.managerName, input.timingLabel,
+          input.totalCapacity, input.status, input.phone, input.email, input.address,
+          input.name, input.code, input.city,
+        ],
+      ),
+    ) as AdminSettingsBranchDbRow[];
+    if (!rows[0]) throw new AdminSettingsBranchesTransactionFailedException();
+    return this.mapper.toDomain({ ...rows[0], active_seat_count: 0 });
+  }
+
+  /** Upserts branch operational settings preserving live public.branches defaults on first write and allowing explicit null clears. */
+  async upsertBranchSetting(manager: EntityManager, input: UpsertBranchSettingInput): Promise<AdminSettingsBranchDomain> {
+    const hasManager = input.managerName !== undefined;
+    const hasTiming = input.timingLabel !== undefined;
+    const hasPhone = input.phone !== undefined;
+    const hasEmail = input.email !== undefined;
+    const hasAddress = input.address !== undefined;
+    const rows = extractReturningRows(
+      await manager.query(
+        `INSERT INTO public.admin_branch_settings
+           (id, library_id, branch_id, manager_name, timing_label, total_capacity, status, support_phone, support_email, address_override)
+         SELECT
+           $1::uuid, b.library_id, b.id, $4, COALESCE($5, b.working_hours), COALESCE($6::integer, b.capacity, 0),
+           COALESCE(
+             $7::text::public.admin_branch_settings_status_enum,
+             CASE WHEN LOWER(COALESCE(b.status, 'active')) = 'active' THEN 'ACTIVE'::public.admin_branch_settings_status_enum ELSE 'INACTIVE'::public.admin_branch_settings_status_enum END
+           ),
            $8, $9, $10
-         )
+         FROM public.branches b
+         WHERE b.library_id = $2::uuid AND b.id = $3::uuid AND b.deleted_at IS NULL
          ON CONFLICT (library_id, branch_id)
          DO UPDATE SET
            deleted_at = NULL,
-           manager_name = COALESCE(EXCLUDED.manager_name, admin_branch_settings.manager_name),
-           timing_label = COALESCE(EXCLUDED.timing_label, admin_branch_settings.timing_label),
+           manager_name = CASE WHEN $11::boolean THEN EXCLUDED.manager_name ELSE admin_branch_settings.manager_name END,
+           timing_label = CASE WHEN $12::boolean THEN $5 ELSE admin_branch_settings.timing_label END,
            total_capacity = CASE WHEN $6::integer IS NOT NULL THEN EXCLUDED.total_capacity ELSE admin_branch_settings.total_capacity END,
-           status = CASE WHEN $7::text IS NOT NULL THEN EXCLUDED.status ELSE admin_branch_settings.status END,
-           support_phone = COALESCE(EXCLUDED.support_phone, admin_branch_settings.support_phone),
-           support_email = COALESCE(EXCLUDED.support_email, admin_branch_settings.support_email),
-           address_override = COALESCE(EXCLUDED.address_override, admin_branch_settings.address_override),
+           status = CASE WHEN $7::text IS NOT NULL THEN $7::text::public.admin_branch_settings_status_enum ELSE admin_branch_settings.status END,
+           support_phone = CASE WHEN $13::boolean THEN EXCLUDED.support_phone ELSE admin_branch_settings.support_phone END,
+           support_email = CASE WHEN $14::boolean THEN EXCLUDED.support_email ELSE admin_branch_settings.support_email END,
+           address_override = CASE WHEN $15::boolean THEN EXCLUDED.address_override ELSE admin_branch_settings.address_override END,
            revision = admin_branch_settings.revision + 1,
            updated_at = CURRENT_TIMESTAMP
-         RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
+         RETURNING branch_id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
                    (SELECT b.name FROM public.branches b WHERE b.id = admin_branch_settings.branch_id AND b.library_id = admin_branch_settings.library_id AND b.deleted_at IS NULL LIMIT 1) AS name,
                    (SELECT b.code FROM public.branches b WHERE b.id = admin_branch_settings.branch_id AND b.library_id = admin_branch_settings.library_id AND b.deleted_at IS NULL LIMIT 1) AS code,
                    (SELECT b.city FROM public.branches b WHERE b.id = admin_branch_settings.branch_id AND b.library_id = admin_branch_settings.library_id AND b.deleted_at IS NULL LIMIT 1) AS city,
                    COALESCE(address_override, (SELECT b.address FROM public.branches b WHERE b.id = admin_branch_settings.branch_id AND b.library_id = admin_branch_settings.library_id AND b.deleted_at IS NULL LIMIT 1)) AS address,
                    COALESCE(support_phone, (SELECT b.phone FROM public.branches b WHERE b.id = admin_branch_settings.branch_id AND b.library_id = admin_branch_settings.library_id AND b.deleted_at IS NULL LIMIT 1)) AS phone,
                    COALESCE(support_email, (SELECT b.email FROM public.branches b WHERE b.id = admin_branch_settings.branch_id AND b.library_id = admin_branch_settings.library_id AND b.deleted_at IS NULL LIMIT 1)) AS email,
-                   manager_name, timing_label, total_capacity, status::text AS status, updated_at`,
+                   manager_name,
+                   COALESCE(timing_label, (SELECT b.working_hours FROM public.branches b WHERE b.id = admin_branch_settings.branch_id AND b.library_id = admin_branch_settings.library_id AND b.deleted_at IS NULL LIMIT 1)) AS timing_label,
+                   total_capacity, status::text AS status, updated_at`,
         [
-          randomUUID(), input.libraryId, input.branchId, input.managerName, input.timingLabel,
+          randomUUID(), input.libraryId, input.branchId, input.managerName ?? null, input.timingLabel ?? null,
           input.totalCapacity, input.status, input.phone ?? null, input.email ?? null, input.address ?? null,
+          hasManager, hasTiming, hasPhone, hasEmail, hasAddress,
         ],
       ),
     ) as AdminSettingsBranchDbRow[];
 
     if (!rows[0]) throw new AdminSettingsBranchesTransactionFailedException();
+
+    // Keep public.branches synchronized so SuperAdmin and global branch lookups never drift from admin_branch_settings.
+    await manager.query(
+      `UPDATE public.branches
+          SET working_hours = CASE WHEN $3::boolean THEN $4 ELSE working_hours END,
+              capacity = CASE WHEN $5::integer IS NOT NULL THEN $5::integer ELSE capacity END,
+              status = CASE WHEN $6::text IS NOT NULL THEN LOWER($6::text) ELSE status END,
+              phone = CASE WHEN $7::boolean THEN $8 ELSE phone END,
+              email = CASE WHEN $9::boolean THEN $10 ELSE email END,
+              address = CASE WHEN $11::boolean THEN $12 ELSE address END,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [
+        input.libraryId,
+        input.branchId,
+        hasTiming,
+        input.timingLabel ?? null,
+        input.totalCapacity,
+        input.status,
+        hasPhone,
+        input.phone ?? null,
+        hasEmail,
+        input.email ?? null,
+        hasAddress,
+        input.address ?? null,
+      ],
+    );
     return this.mapper.toDomain(rows[0]);
   }
 

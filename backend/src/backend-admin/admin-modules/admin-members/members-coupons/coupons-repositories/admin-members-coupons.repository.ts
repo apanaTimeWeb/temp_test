@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import {
   lockCouponForUpdate,
+  queryCouponsKpis,
   queryCouponsList,
 } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-repositories/admin-members-coupons-read.repository.js';
 import {
@@ -16,7 +17,10 @@ import {
 } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-repositories/admin-members-coupons-write.repository.js';
 
 import type { EntityManager } from 'typeorm';
-import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
+import type {
+  AdminMembersCouponDomain,
+  AdminMembersCouponsKpisDomain,
+} from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
 import type {
   CouponAuditLogInput,
   CouponCreateInput,
@@ -31,6 +35,10 @@ export class AdminMembersCouponsRepository {
   /** Lists tenant-scoped coupons with escaped search and deterministic sorting. */
   listByLibraryId(manager: EntityManager, filter: CouponListFilter): Promise<{ items: AdminMembersCouponDomain[]; total: number }> {
     return queryCouponsList(manager, filter);
+  }
+  /** Returns tenant-scoped coupon KPI counts evaluated against tenant timezone expiry date. */
+  getKpis(manager: EntityManager, libraryId: string, branchId?: string, branchApplicability?: string): Promise<AdminMembersCouponsKpisDomain> {
+    return queryCouponsKpis(manager, libraryId, branchId, branchApplicability);
   }
   /** Locks an active coupon row with FOR UPDATE inside a transaction. */
   findForUpdate(manager: EntityManager, libraryId: string, couponId: string): Promise<CouponSqlRow | null> {

@@ -193,7 +193,7 @@ export class ManagerAssetsMaintenanceService {
     try {
       const data = await ds.transaction(async (em) => {
         const today = await this.readRepository.resolveTenantBusinessDate(em, validLibraryId);
-        const outcome = await this.repository.updateStatus(em, validLibraryId, validId, nextStatus, dto.costMinor, validActorId, today, jwtBranchId);
+        const outcome = await this.repository.updateStatus(em, validLibraryId, validId, nextStatus, dto.costMinor, validActorId, today, jwtBranchId, dto.mode);
         await recordMaintenanceAuditAndOutbox(em, {
           libraryId: validLibraryId, branchId: outcome.log.branchId, actorId: validActorId, actorRole, requestId,
           operation: 'ASSET_MAINTENANCE_STATUS_UPDATED', eventType: MANAGER_ASSETS_MAINTENANCE_EVENTS.ASSET_UPDATED,

@@ -81,7 +81,7 @@ function escapeEnquiriesHtml(value: unknown): string {
 /** Prints a clean, high-resolution enquiry roster view with letterhead. */
 export function printAdminEnquiriesRoster(records: readonly Enquiry[]): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'noopener,noreferrer,width=900,height=700');
+  const printWindow = window.open('', '_blank', 'width=900,height=700');
   if (!printWindow) { window.print(); return; }
   printWindow.opener = null;
   const dateStr = escapeEnquiriesHtml(new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }));

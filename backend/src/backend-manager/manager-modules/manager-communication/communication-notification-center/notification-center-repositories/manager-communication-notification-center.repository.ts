@@ -11,8 +11,13 @@ import { ManagerCommunicationNotificationCenterMapper } from '@/backend-manager/
 import {
   lockOwnedNotification,
   NOTIFICATION_SELECT_COLUMNS,
+  NOTIFICATION_SELECT_COLUMNS_USER,
   recordNotificationAuditAndOutbox,
+  toUuidOrNull,
   unwrapReturningRows,
+  upsertAllUserNotificationsReadSql,
+  upsertUserNotificationDismissSql,
+  upsertUserNotificationReadSql,
 } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-repositories/manager-communication-notification-center-audit.helper.js';
 
 import type { EntityManager } from 'typeorm';
@@ -71,14 +76,33 @@ export class ManagerCommunicationNotificationCenterRepository {
     id: string,
     actor: ManagerNotificationActorContext,
   ): Promise<ManagerNotificationDomain> {
-    const current = await lockOwnedNotification(manager, libraryId, id, actor);
-    const updatedRaw = await manager.query(
-      `UPDATE public.admin_notifications
-          SET is_read = true, revision = revision + 1, updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        RETURNING ${NOTIFICATION_SELECT_COLUMNS}`,
-      [libraryId, id],
-    );
+    const userId = toUuidOrNull(actor.actorId);
+    const current = await lockOwnedNotification(manager, libraryId, id, actor, Boolean(userId), userId);
+    if (current.isRead) {
+      const existingRaw = userId
+        ? await manager.query(
+            `SELECT ${NOTIFICATION_SELECT_COLUMNS_USER} FROM public.admin_notifications n
+               LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.user_id = $3::uuid
+              WHERE n.library_id = $1::uuid AND n.id = $2::uuid AND n.deleted_at IS NULL AND nr.dismissed_at IS NULL`,
+            [libraryId, id, userId],
+          )
+        : await manager.query(
+            `SELECT ${NOTIFICATION_SELECT_COLUMNS} FROM public.admin_notifications
+              WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+            [libraryId, id],
+          );
+      const existingRow = unwrapReturningRows<ManagerNotificationRow>(existingRaw)[0];
+      if (!existingRow) throw new ManagerCommunicationNotificationNotFoundException('Notification not found');
+      return ManagerCommunicationNotificationCenterMapper.toDomain(existingRow);
+    }
+    const updatedRaw = userId
+      ? await upsertUserNotificationReadSql(manager, libraryId, id, userId)
+      : await manager.query(
+          `UPDATE public.admin_notifications SET is_read = true, revision = revision + 1, updated_at = NOW()
+            WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+            RETURNING ${NOTIFICATION_SELECT_COLUMNS}`,
+          [libraryId, id],
+        );
     const row = unwrapReturningRows<ManagerNotificationRow>(updatedRaw)[0];
     if (!row) throw new ManagerCommunicationNotificationNotFoundException('Notification not found');
     const domain = ManagerCommunicationNotificationCenterMapper.toDomain(row);
@@ -91,8 +115,8 @@ export class ManagerCommunicationNotificationCenterRepository {
       resourceId: domain.id,
       aggregateId: domain.id,
       detail: 'Marked notification as read',
-      oldValue: { isRead: current.isRead, revision: current.revision },
-      newValue: { isRead: domain.isRead, revision: domain.revision },
+      oldValue: { isRead: current.isRead, revision: current.revision, branchId: current.branchId },
+      newValue: { isRead: domain.isRead, revision: domain.revision, branchId: domain.branchId, title: domain.title, category: domain.category, priority: domain.priority },
       payload: { notificationId: domain.id, branchId: domain.branchId, isRead: true, revision: domain.revision },
     });
     return domain;
@@ -104,31 +128,35 @@ export class ManagerCommunicationNotificationCenterRepository {
     branchId: string | undefined,
     actor: ManagerNotificationActorContext,
   ): Promise<ManagerNotificationClearAllResult> {
+    const userId = toUuidOrNull(actor.actorId);
     const params: unknown[] = [libraryId];
     const branchClause = branchId ? ` AND branch_id = $2::uuid` : '';
     if (branchId) params.push(branchId);
 
-    const updatedRaw = await manager.query(
-      `UPDATE public.admin_notifications
-          SET is_read = true, revision = revision + 1, updated_at = NOW()
-        WHERE library_id = $1::uuid AND deleted_at IS NULL AND is_read = false
-          AND COALESCE(target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb${branchClause}
-        RETURNING id`,
-      params,
-    );
+    const updatedRaw = userId
+      ? await upsertAllUserNotificationsReadSql(manager, libraryId, userId, branchId)
+      : await manager.query(
+          `UPDATE public.admin_notifications SET is_read = true, revision = revision + 1, updated_at = NOW()
+            WHERE library_id = $1::uuid AND deleted_at IS NULL AND is_read = false
+              AND COALESCE(target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb${branchClause}
+            RETURNING id`,
+          params,
+        );
     const affectedCount = unwrapReturningRows<{ id: string }>(updatedRaw).length;
 
-    await recordNotificationAuditAndOutbox(manager, {
-      actor,
-      libraryId,
-      operation: 'NOTIFICATIONS_ALL_READ',
-      eventType: MANAGER_NOTIFICATION_CENTER_EVENTS.ALL_READ,
-      resourceId: branchId ?? libraryId,
-      aggregateId: branchId ?? libraryId,
-      detail: `Marked ${affectedCount} unread notifications as read`,
-      newValue: { branchId: branchId ?? null, affectedCount },
-      payload: { branchId: branchId ?? null, affectedCount },
-    });
+    if (affectedCount > 0) {
+      await recordNotificationAuditAndOutbox(manager, {
+        actor,
+        libraryId,
+        operation: 'NOTIFICATIONS_ALL_READ',
+        eventType: MANAGER_NOTIFICATION_CENTER_EVENTS.ALL_READ,
+        resourceId: branchId ?? libraryId,
+        aggregateId: branchId ?? libraryId,
+        detail: `Marked ${affectedCount} unread notifications as read`,
+        newValue: { branchId: branchId ?? null, affectedCount },
+        payload: { branchId: branchId ?? null, affectedCount },
+      });
+    }
     return { cleared: true, affectedCount };
   }
 
@@ -138,14 +166,15 @@ export class ManagerCommunicationNotificationCenterRepository {
     id: string,
     actor: ManagerNotificationActorContext,
   ): Promise<ManagerNotificationDismissResult> {
-    const current = await lockOwnedNotification(manager, libraryId, id, actor);
-    const updatedRaw = await manager.query(
-      `UPDATE public.admin_notifications
-          SET deleted_at = NOW(), revision = revision + 1, updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        RETURNING id`,
-      [libraryId, id],
-    );
+    const userId = toUuidOrNull(actor.actorId);
+    const current = await lockOwnedNotification(manager, libraryId, id, actor, Boolean(userId), userId);
+    const updatedRaw = userId
+      ? await upsertUserNotificationDismissSql(manager, libraryId, id, userId)
+      : await manager.query(
+          `UPDATE public.admin_notifications SET deleted_at = NOW(), revision = revision + 1, updated_at = NOW()
+            WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL RETURNING id`,
+          [libraryId, id],
+        );
     const updated = unwrapReturningRows<{ id: string }>(updatedRaw);
     if (!updated[0]) throw new ManagerCommunicationNotificationNotFoundException('Notification not found');
 
@@ -156,9 +185,9 @@ export class ManagerCommunicationNotificationCenterRepository {
       eventType: MANAGER_NOTIFICATION_CENTER_EVENTS.DISMISSED,
       resourceId: updated[0].id,
       aggregateId: updated[0].id,
-      detail: 'Dismissed notification (soft delete)',
+      detail: userId ? 'Dismissed notification for user' : 'Dismissed notification (soft delete)',
       oldValue: { deletedAt: null, revision: current.revision },
-      newValue: { deleted: true, revision: current.revision + 1 },
+      newValue: { deleted: true, revision: userId ? current.revision : current.revision + 1 },
       payload: { notificationId: updated[0].id, branchId: current.branchId },
     });
     return { deleted: true, id: updated[0].id };

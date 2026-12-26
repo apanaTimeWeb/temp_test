@@ -48,7 +48,7 @@ export function AdminNavigationSidebarNavGroup({
             ? 'admin_sidebar-AdminShellSidebar-link-admin-admin-dashboard'
             : `admin_sidebar-AdminNavigationSidebar-group-${group.id}`
         }
-        className={`admin-sidebar-group-btn min-h-11 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+        className={`admin-sidebar-group-btn min-h-11 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
           activeGroup ? 'is-active' : ''
         }`}
       >
@@ -83,7 +83,7 @@ export function AdminNavigationSidebarNavGroup({
               data-testid={`admin_sidebar-AdminNavigationSidebar-link-${sub.href
                 .replace(/[^a-zA-Z0-9]+/g, '-')
                 .replace(/^-|-$/g, '')}`}
-              className={`admin-sidebar-sublink min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+              className={`admin-sidebar-sublink min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                 subActive ? 'admin-sidebar-sublink-active' : ''
               }`}
             >
@@ -103,7 +103,7 @@ export function AdminNavigationSidebarNavGroup({
               {isLocked && (
                 <span
                   data-testid={`admin_sidebar-locked-badge-${sub.href.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '')}`}
-                  className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-warning-bg px-1.5 py-0.5 text-xs font-semibold text-warning-text"
+                  className="ms-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-warning-bg px-1.5 py-0.5 text-xs font-semibold text-warning-text"
                 >
                   <Lock size={11} strokeWidth={2} aria-hidden="true" />
                   <span>{t('FEATURE_UPGRADE_BADGE')}</span>

@@ -59,7 +59,7 @@ export function AdminAccountsExpensesApprovalModal({
 
             {expense.vendorName && (
               <div className="border-t border-border pt-2">
-                <span className="text-text-secondary">Vendor / Payee:</span>
+                <span className="text-text-secondary">{t('VENDOR')}:</span>
                 <p className="font-semibold text-text-primary">{expense.vendorName}</p>
               </div>
             )}
@@ -72,7 +72,7 @@ export function AdminAccountsExpensesApprovalModal({
               <div>
                 <span className="text-text-secondary">{t('AMOUNT')}:</span>
                 <p className="font-mono text-base font-bold text-text-primary">
-                  {formatAdminAccountingCurrency(expense.amount, locale)}
+                  {formatAdminAccountingCurrency(expense.amount, locale, expense.currency ?? 'INR')}
                 </p>
               </div>
             </div>
@@ -87,7 +87,7 @@ export function AdminAccountsExpensesApprovalModal({
 
             {isSafeExpenseHttpUrl(expense.receiptUrl) && expense.receiptUrl && (
               <div className="border-t border-border pt-2 flex items-center justify-between">
-                <span className="text-text-secondary">Attached Quotation / Bill:</span>
+                <span className="text-text-secondary">{t('ATTACHED_QUOTATION_LABEL')}</span>
                 <a
                   href={expense.receiptUrl}
                   target="_blank"

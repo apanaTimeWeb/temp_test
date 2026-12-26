@@ -5,6 +5,7 @@ import { ApiResponseError } from '@/lib/apiSchema';
 type TranslatorFn = (key: string) => string;
 
 const RAW_BACKEND_CODE_PATTERN = /^[A-Z0-9_.:-]+$/;
+const RAW_DB_OR_ORM_PATTERN = /\b(sql|prisma|typeorm|postgres|pg_|duplicate key|constraint|foreign key|violates|syntax error|column\s|relation\s)/i;
 
 /**
  * Resolves a plain-text user-facing error message without exposing stack traces,
@@ -30,7 +31,12 @@ export function resolveAdminDashboardReportsErrorMessage(
       return t(fallbackKey);
     }
     const msg = error.message.trim();
-    if (msg && !RAW_BACKEND_CODE_PATTERN.test(msg) && !/^Request failed with status \d+$/i.test(msg)) {
+    if (
+      msg &&
+      !RAW_BACKEND_CODE_PATTERN.test(msg) &&
+      !RAW_DB_OR_ORM_PATTERN.test(msg) &&
+      !/^Request failed with status \d+$/i.test(msg)
+    ) {
       return msg;
     }
     return t(fallbackKey);

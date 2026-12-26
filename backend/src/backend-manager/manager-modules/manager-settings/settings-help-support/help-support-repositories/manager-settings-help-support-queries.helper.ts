@@ -23,9 +23,9 @@ export async function listManagerAnnouncementsHelper(
   const page = Math.max(1, Number(query.page ?? 1));
   const limit = Math.min(100, Math.max(1, Number(query.limit ?? 50)));
   const params: unknown[] = [libraryId, businessDate];
-  const branchFilter = scopedBranchId ? ` AND branch_id = $3::uuid` : '';
+  const branchFilter = scopedBranchId ? ` AND (branch_id = $3::uuid OR branch_id IS NULL)` : '';
   if (scopedBranchId) params.push(scopedBranchId);
-  const where = `library_id = $1::uuid AND deleted_at IS NULL AND valid_till >= $2::date AND COALESCE(target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb AND (superadmin_notice_id IS NULL OR COALESCE(channels, '["IN_APP"]'::jsonb) @> '["IN_APP"]'::jsonb)${branchFilter}`;
+  const where = `library_id = $1::uuid AND deleted_at IS NULL AND valid_till >= $2::date AND COALESCE(status, 'PUBLISHED') = 'PUBLISHED' AND COALESCE(target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb AND (superadmin_notice_id IS NULL OR COALESCE(channels, '["IN_APP"]'::jsonb) @> '["IN_APP"]'::jsonb)${branchFilter}`;
   const countRows = (await manager.query(`SELECT COUNT(*)::int AS total FROM public.admin_notices WHERE ${where}`, params)) as Array<{ total: number }>;
   const rows = (await manager.query(
     `SELECT id, title, message, priority, created_at::text AS "createdAt"

@@ -1,7 +1,7 @@
 {
-  "messages.admin_accounting_settlement.listed": "Daily settlements ki list safaltapoorvak mil gayi.",
-  "messages.admin_accounting_settlement.created": "Daily settlement safaltapoorvak jama ho gaya.",
-  "messages.admin_accounting_settlement.retrieved": "Daily settlement ki detail mil gayi.",
-  "messages.admin_accounting_settlement.verified": "Daily settlement verification save ho gaya.",
-  "messages.admin_accounting_settlement.kpis": "Daily settlement KPI summary mil gayi."
+  "messages.admin_accounting_settlement.listed": "दैनिक निपटान सूची सफलतापूर्वक प्राप्त हुई।",
+  "messages.admin_accounting_settlement.created": "दैनिक निपटान सफलतापूर्वक जमा हो गया।",
+  "messages.admin_accounting_settlement.retrieved": "दैनिक निपटान विवरण सफलतापूर्वक प्राप्त हुआ।",
+  "messages.admin_accounting_settlement.verified": "दैनिक निपटान सत्यापन सफलतापूर्वक सहेजा गया।",
+  "messages.admin_accounting_settlement.kpis": "दैनिक निपटान केपीआई सारांश सफलतापूर्वक प्राप्त हुआ।"
 }

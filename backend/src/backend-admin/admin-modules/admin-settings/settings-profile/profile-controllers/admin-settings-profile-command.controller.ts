@@ -27,13 +27,17 @@ interface AuthenticatedProfileRequest {
     readonly sub?: string;
     readonly role?: string;
     readonly roles?: string[];
+    readonly sessionId?: unknown;
+    readonly sid?: unknown;
   };
 }
 
 function extractActor(req?: AuthenticatedProfileRequest): AdminSettingsProfileActor {
   const actorId = req?.user?.actorId ?? req?.user?.sub;
   const actorRole = req?.user?.role ?? req?.user?.roles?.[0] ?? AdminRole.ADMIN;
-  return { actorId, actorRole };
+  const rawSid = req?.user?.sessionId ?? req?.user?.sid;
+  const sessionId = typeof rawSid === 'string' ? rawSid : undefined;
+  return { actorId, actorRole, sessionId };
 }
 
 @ApiTags('Admin Settings - Profile')
@@ -49,7 +53,7 @@ export class AdminSettingsProfileCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
   @ApiOperation({ summary: 'Update admin library profile settings' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsProfileResponseDto })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid profile update payload' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })

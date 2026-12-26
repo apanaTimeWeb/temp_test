@@ -3,7 +3,7 @@ feature: "admin_finance_security_deposits"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "nestjs-source-verified"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "STATIC_AND_UNIT_VERIFIED_RUNTIME_DEFERRED"
 documentation_status: "current"
 portability_score: "STANDALONE_TSC_PASS"
@@ -19,8 +19,8 @@ portability_score: "STANDALONE_TSC_PASS"
 ## 2. Screen Inventory
 - Route entry: `page.tsx` → `components/AdminFinanceSecurityDepositsMain.tsx` (`AdminErrorBoundary`) → `components/AdminFinanceSecurityDepositsPage.tsx`.
 - Boundary routes: `layout.tsx`, `loading.tsx` (client structural skeleton), `error.tsx` (localized retry boundary), `not-found.tsx`.
-- Business source files (**21 executable files** — cohesive single security deposits aggregate):
-  - `components/` (9): `AdminFinanceSecurityDepositsMain.tsx`, `AdminFinanceSecurityDepositsPage.tsx`, `AdminFinanceSecurityDepositsTimeHorizonBar.tsx`, `AdminFinanceSecurityDepositsKpis.tsx`, `AdminFinanceSecurityDepositsFilterBar.tsx`, `AdminFinanceSecurityDepositsTable.tsx`, `AdminFinanceSecurityDepositsEmptyState.tsx`, `AdminFinanceSecurityDepositsRefundModal.tsx`, `AdminFinanceSecurityDepositsDeductionModal.tsx`.
+- Business source files (**22 executable files** — cohesive single `admin_security_deposits` aggregate):
+  - `components/` (10): `AdminFinanceSecurityDepositsMain.tsx`, `AdminFinanceSecurityDepositsPage.tsx`, `AdminFinanceSecurityDepositsTimeHorizonBar.tsx`, `AdminFinanceSecurityDepositsKpis.tsx`, `AdminFinanceSecurityDepositsFilterBar.tsx`, `AdminFinanceSecurityDepositsTable.tsx`, `AdminFinanceSecurityDepositsEmptyState.tsx`, `AdminFinanceSecurityDepositsCollectModal.tsx`, `AdminFinanceSecurityDepositsRefundModal.tsx`, `AdminFinanceSecurityDepositsDeductionModal.tsx`.
   - `hooks/` (2): `useAdminFinanceSecurityDepositsData.ts`, `useAdminFinanceSecurityDepositsMutations.ts`.
   - `api/` (2): `admin_finance_security_deposits.query_keys.ts`, `admin_finance_security_deposits.api.ts`.
   - `constants/` (1): `admin_finance_security_deposits.constants.ts`.
@@ -105,3 +105,4 @@ Base prefix: `/api/v1/admin/finance/security-deposits` (`JwtAuthGuard`, `RolesGu
 - `contracts/host-stubs.d.ts` matches real host signatures 1:1 without wildcard `@/components/ui/*`.
 - Doc trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`) matches the current working tree.
 - Unit 17 re-audit fixes (`2026-12-20`): `constants/admin_finance_security_deposits.constants.ts` uses `StatusCodes` (`http-status-codes`), `utils/adminFinanceSecurityDepositsExports.ts` enforces fail-closed `matchBranch` + local `formatLocalSecurityDepositsExportDate()`, `hooks/useAdminFinanceSecurityDepositsMutations.ts` fingerprints `REFUND`/`DEDUCT` with `JSON.stringify`, `FilterBar` uses `min-w-56`, and `Table` uses `min-w-max`/`max-w-36`.
+- Unit 17 deep audit fixes (`2026-12-26`): hardened `resolveAdminFinanceSecurityDepositsErrorMessage.ts` (`>=500`, `504`, `navigator.onLine === false`, `RAW_BACKEND_CODE_PATTERN`, extended PG/ORM keywords) + `GATEWAY_TIMEOUT` constant; synced `contracts/host-stubs.d.ts` to `@/app/frontend_admin/lib/adminBranchContext`; switched physical directional classes to RTL logical utilities across `DeductionModal`, `FilterBar`, `Kpis`, `Table` (also safe `studentName.trim().charAt(0) || '—'`), and `TimeHorizonBar`; updated `AdminFinanceSecurityDepositsEnhancements.test.tsx`. Note: `CollectModal`, `RefundModal`, and `DeductionModal` still use controlled `useState` rather than RHF+Zod (`26 = ⚠️`).

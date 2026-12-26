@@ -129,6 +129,7 @@ export class SuperadminUsersDirectorySecurityRepository implements UsersDirector
         const exists = unwrapSecurityRows<{ id: string }>(await tx.query(`SELECT id::text AS id FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL FOR UPDATE`, [userId]));
         if (exists.length === 0) throw new SuperadminUsersDirectoryNotFoundException(userId);
         await tx.query(`UPDATE public.user_mfa_enrollments SET status = 'RESET', secret_ref = NULL, last_verified_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE user_id = $1::uuid AND deleted_at IS NULL`, [userId]);
+        await tx.query(`UPDATE public.users SET mfa_enabled = false, mfa_secret_encrypted = NULL, mfa_enrolled_at = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = $1::uuid AND deleted_at IS NULL`, [userId]);
         await tx.query(`UPDATE public.superadmin_users_directory_records SET two_factor = false, updated_at = NOW() WHERE id = $1 AND deleted_at IS NULL`, [userId]);
         await appendSecurityAuditAndOutboxTx(tx, {
           actor, operation: 'SECURITY_MFA_RESET', eventType: SUPERADMIN_USERS_DIRECTORY_EVENTS.MFA_RESET,

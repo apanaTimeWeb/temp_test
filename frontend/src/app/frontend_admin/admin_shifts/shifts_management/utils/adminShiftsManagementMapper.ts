@@ -2,7 +2,7 @@ import { ADMIN_SHIFTS_MANAGEMENT_DEFAULT_CURRENCY } from '@/app/frontend_admin/a
 import type { AdminShiftsShift } from '@/app/frontend_admin/admin_shifts/shifts_management/types/AdminShiftsManagementTypes';
 import { displayValue } from '@/lib/display_value';
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-/i;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export function mapShiftRow(
   r: Record<string, unknown>,
@@ -31,7 +31,8 @@ export function mapShiftRow(
 }
 
 export function resolveShiftBranchId(selectedBranchId: string | undefined, fallbackBranchId: string | undefined): string | undefined {
-  return (selectedBranchId && selectedBranchId !== 'all' && selectedBranchId !== 'ALL' ? selectedBranchId : undefined) ?? fallbackBranchId;
+  const normalized = selectedBranchId?.trim();
+  return (normalized && normalized.toUpperCase() !== 'ALL' ? normalized : undefined) ?? fallbackBranchId;
 }
 
 export function buildShiftCreatePayload(shift: AdminShiftsShift, branchId: string | undefined) {

@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Command controller for staff payroll creation and disbursal (Rule 48, 116).
 // FLOW: HTTP request -> AdminStaffPayrollCommandController -> AdminStaffPayrollService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -17,6 +17,8 @@ import {
   AdminStaffPayrollCreateDto,
   AdminStaffPayrollDisburseDto,
 } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-dto/admin-staff-payroll.dto.js';
+import { AdminStaffPayrollUpdateStatusDto } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-dto/admin-staff-payroll-status.dto.js';
+import { AdminStaffPayrollUnauthorizedException } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-exceptions/admin-staff-payroll.exceptions.js';
 import { AdminStaffPayrollService } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-services/admin-staff-payroll.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -35,9 +37,14 @@ interface AuthenticatedPayrollRequest {
 }
 
 function extractActor(req?: AuthenticatedPayrollRequest): AdminStaffPayrollActor {
+  const rawRole = req?.user?.role ?? req?.user?.roles?.[0];
+  const actorRole = typeof rawRole === 'string' ? rawRole.trim().toUpperCase() : undefined;
+  if (!actorRole || (actorRole !== AdminRole.ADMIN && actorRole !== AdminRole.LIBRARY_OWNER)) {
+    throw new AdminStaffPayrollUnauthorizedException('Valid authenticated actor role is required');
+  }
   return {
     actorId: req?.user?.actorId ?? req?.user?.userId ?? req?.user?.sub ?? req?.user?.id,
-    actorRole: req?.user?.role ?? req?.user?.roles?.[0] ?? AdminRole.ADMIN,
+    actorRole,
   };
 }
 
@@ -51,7 +58,7 @@ export class AdminStaffPayrollCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_PAYROLL_RATE_TIER)
@@ -73,7 +80,7 @@ export class AdminStaffPayrollCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
-  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant library UUID header override' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @Post('disburse')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_PAYROLL_RATE_TIER)
@@ -89,5 +96,28 @@ export class AdminStaffPayrollCommandController {
     @Req() req?: AuthenticatedPayrollRequest,
   ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
     return this.service.disbursePayroll(libraryId, body, tenantContext?.branchId, extractActor(req));
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @Patch(':id/status')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_STAFF_PAYROLL_RATE_TIER)
+  @ApiOperation({ summary: 'Hold or release a payroll entry (strictly PENDING <-> ON_HOLD)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Payroll status updated successfully' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid status transition payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Payroll entry not found' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Disbursed/paid payroll or no-op same status' })
+  updateStatus(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: AdminStaffPayrollUpdateStatusDto,
+    @Req() req?: AuthenticatedPayrollRequest,
+  ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
+    return this.service.updatePayrollStatus(libraryId, id, body, tenantContext?.branchId, extractActor(req));
   }
 }

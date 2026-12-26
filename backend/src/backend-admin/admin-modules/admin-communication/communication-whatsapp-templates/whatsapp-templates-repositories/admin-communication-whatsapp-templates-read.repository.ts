@@ -25,7 +25,7 @@ export async function queryAdminWhatsappTemplatesList(
   let whereSql = ` WHERE library_id = $1::uuid AND deleted_at IS NULL`;
   if (category) {
     params.push(category);
-    whereSql += ` AND LOWER(COALESCE(category, '')) = LOWER($${params.length})`;
+    whereSql += ` AND LOWER(COALESCE(NULLIF(BTRIM(category), ''), 'GENERAL')) = LOWER($${params.length})`;
   }
   if (dispatchMode) {
     params.push(dispatchMode);
@@ -34,7 +34,7 @@ export async function queryAdminWhatsappTemplatesList(
   if (search) {
     params.push(`%${escapeWhatsappTemplateLikePattern(search)}%`);
     const idx = params.length;
-    whereSql += ` AND (template_key ILIKE $${idx} ESCAPE '\\' OR title ILIKE $${idx} ESCAPE '\\' OR body ILIKE $${idx} ESCAPE '\\')`;
+    whereSql += ` AND (template_key ILIKE $${idx} ESCAPE '\\' OR title ILIKE $${idx} ESCAPE '\\' OR body ILIKE $${idx} ESCAPE '\\' OR COALESCE(trigger_event, '') ILIKE $${idx} ESCAPE '\\')`;
   }
 
   const countRows = (await manager.query(
@@ -65,15 +65,14 @@ export async function findDuplicateWhatsappTemplateKey(
   templateKey: string,
 ): Promise<{ id: string; isSoftDeleted: boolean } | null> {
   const rows = (await manager.query(
-    `SELECT id, (deleted_at IS NOT NULL) AS is_soft_deleted
+    `SELECT id, false AS is_soft_deleted
        FROM public.admin_whatsapp_templates
-      WHERE library_id = $1::uuid AND LOWER(template_key) = LOWER($2)
-      ORDER BY (deleted_at IS NULL) DESC
+      WHERE library_id = $1::uuid AND LOWER(template_key) = LOWER($2) AND deleted_at IS NULL
       LIMIT 1`,
     [libraryId, templateKey],
   )) as Array<{ id: string; is_soft_deleted: boolean }>;
   if (!rows[0]) return null;
-  return { id: rows[0].id, isSoftDeleted: Boolean(rows[0].is_soft_deleted) };
+  return { id: rows[0].id, isSoftDeleted: false };
 }
 
 export async function findWhatsappTemplateByIdForUpdate(

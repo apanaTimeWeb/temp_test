@@ -5,16 +5,18 @@ import { useDialog } from '@/components/ui/dialog/Dialog';
 import { DialogTitle } from '@/components/ui/dialog/DialogTitle';
 import { DialogDescription } from '@/components/ui/dialog/DialogDescription';
 import { useTranslations } from 'next-intl';
-import type { DialogContentProps } from '@/app/frontend_admin/components/ui/dialog/types/AdminUiDialogComponentTypes';
+import type { DialogContentProps } from '@/components/ui/dialog/Dialog.types';
 
 
 function containsDialogSlot(children: ReactNode, slot: typeof DialogTitle | typeof DialogDescription): boolean {
   let found = false;
-  const targetName = (slot as any)?.name ?? (slot as any)?.displayName;
+  const slotMeta = slot as { name?: string; displayName?: string };
+  const targetName = slotMeta.name ?? slotMeta.displayName;
   Children.forEach(children, (child) => {
     if (!isValidElement(child) || found) return;
-    const type = child.type as any;
-    if (type === slot || (targetName && (type?.name === targetName || type?.displayName === targetName))) {
+    const type = child.type as string | { name?: string; displayName?: string };
+    const typeObj = typeof type === 'object' || typeof type === 'function' ? (type as { name?: string; displayName?: string }) : null;
+    if (type === slot || (targetName && (typeObj?.name === targetName || typeObj?.displayName === targetName))) {
       found = true;
       return;
     }
@@ -107,7 +109,7 @@ export function DialogContent({ className = '', children, ...surfaceProps }: Dia
   }
 
   return (
-    <div className="fixed inset-0 z-40 grid place-items-center p-4" onMouseDown={handleBackdropClick}>
+    <div className="fixed inset-0 z-30 grid place-items-center p-4" onMouseDown={handleBackdropClick}>
       <div aria-hidden="true" data-dialog-backdrop="true" className="absolute inset-0 cursor-default bg-overlay-backdrop" />
       <div
         ref={contentRef}

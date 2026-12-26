@@ -27,6 +27,7 @@ import type {
   AdminEnquiryFollowUpDbRow,
   AdminEnquiryFollowUpInput,
   AdminEnquiryOutboxEventInput,
+  AdminEnquiryUpdatePatch,
 } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-types/admin-members-enquiries.types.js';
 
 export async function insertEnquiryRecord(
@@ -61,6 +62,61 @@ export async function insertEnquiryRecord(
   return mapEnquiryRow(rows[0]);
 }
 
+export async function updateEnquiryRecord(
+  manager: EntityManager,
+  libraryId: string,
+  enquiryId: string,
+  patch: AdminEnquiryUpdatePatch,
+  branchId?: string,
+): Promise<AdminMembersEnquiryDomain | null> {
+  const rows = extractReturningRows(
+    await manager.query(
+      `UPDATE public.admin_enquiries
+          SET name = COALESCE($3, name),
+              phone = COALESCE($4, phone),
+              preferred_shift = CASE WHEN $10::boolean THEN $5 ELSE preferred_shift END,
+              source = CASE WHEN $11::boolean THEN $6 ELSE source END,
+              handled_by = CASE WHEN $12::boolean THEN $7 ELSE handled_by END,
+              notes = CASE WHEN $13::boolean THEN $8 ELSE notes END,
+              enquiry_date = COALESCE($9::date, enquiry_date),
+              revision = revision + 1,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($14::uuid IS NULL OR branch_id = $14::uuid) AND deleted_at IS NULL
+        RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, name, phone,
+                  preferred_shift, source, handled_by, status::text AS status, lost_reason, notes,
+                  enquiry_date::text AS enquiry_date, converted_member_id::text AS converted_member_id, created_at`,
+      [
+        libraryId, enquiryId, patch.name ?? null, patch.phone ?? null,
+        patch.preferredShift ?? null, patch.source ?? null, patch.handledBy ?? null, patch.notes ?? null,
+        patch.enquiryDate ?? null,
+        patch.preferredShift !== undefined, patch.source !== undefined, patch.handledBy !== undefined, patch.notes !== undefined,
+        branchId ?? null,
+      ],
+    ),
+  ) as AdminEnquiryDbRow[];
+  return rows[0] ? mapEnquiryRow(rows[0]) : null;
+}
+
+export async function softDeleteEnquiryRecord(
+  manager: EntityManager,
+  libraryId: string,
+  enquiryId: string,
+  branchId?: string,
+): Promise<boolean> {
+  const rows = extractReturningRows(
+    await manager.query(
+      `UPDATE public.admin_enquiries
+          SET deleted_at = clock_timestamp(), revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+        RETURNING id::text AS id`,
+      [libraryId, enquiryId, branchId ?? null],
+    ),
+  ) as Array<{ id: string }>;
+  return Boolean(rows[0]);
+}
+
 export async function updateEnquiryStatusRecord(
   manager: EntityManager,
   libraryId: string,
@@ -75,7 +131,7 @@ export async function updateEnquiryStatusRecord(
       `UPDATE public.admin_enquiries
           SET status = $3::varchar,
               lost_reason = CASE WHEN $3::varchar = 'LOST' THEN COALESCE($4::varchar, lost_reason) ELSE NULL END,
-              converted_member_id = COALESCE($5::uuid, converted_member_id),
+              converted_member_id = CASE WHEN $3::varchar = 'CONVERTED' THEN COALESCE($5::uuid, converted_member_id) ELSE NULL END,
               revision = revision + 1,
               updated_at = CURRENT_TIMESTAMP
         WHERE library_id = $1::uuid AND id = $2::uuid

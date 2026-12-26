@@ -2,7 +2,7 @@
 
 - Consumes canonical Tailwind v3 semantic tokens from `frontend/tailwind.config.js`:
   - Surfaces: `bg-page`, `bg-card`, `bg-overlay`, `bg-input`, `bg-surface-hover`, `bg-skeleton-base`, `bg-primary`.
-  - Borders & focus: `border-border`, `focus-visible:ring-border-focus`, `focus-visible:ring-focus-ring`.
+  - Borders & focus: `border-border`, `focus-visible:ring-focus-ring`.
   - Text: `text-text-primary`, `text-text-secondary`, `text-primary-text`, `text-on-primary`.
   - Semantic statuses: `bg-success-bg` / `text-success-text`, `bg-warning-bg` / `text-warning-text`, `bg-danger-bg` / `text-danger-text`, `text-info-text`.
   - Typography: `text-xs`, `text-sm`, `text-base`.

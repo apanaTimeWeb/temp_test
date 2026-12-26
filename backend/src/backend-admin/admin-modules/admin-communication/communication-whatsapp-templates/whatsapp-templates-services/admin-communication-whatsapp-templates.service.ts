@@ -2,8 +2,9 @@
 // FLOW: controllers -> AdminCommunicationWhatsappTemplatesService -> DataSource | AdminCommunicationWhatsappTemplatesRepository
 
 import { randomUUID } from 'node:crypto';
+import { isIP } from 'node:net';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -47,12 +48,20 @@ function getPgErrorCode(err: unknown): string | undefined {
   return rec.driverError && typeof rec.driverError.code === 'string' ? rec.driverError.code : undefined;
 }
 
+function normalizeAuditIpAddress(raw?: string | null): string | null {
+  if (!raw) return null;
+  const candidate = raw.split(',')[0]?.trim().replace(/^::ffff:/i, '');
+  return candidate && isIP(candidate) > 0 ? candidate : null;
+}
+
 function toAuditSummary(t: AdminCommunicationWhatsappTemplateDomain): Record<string, unknown> {
-  return { id: t.id, templateKey: t.templateKey, title: t.title, category: t.category, dispatchMode: t.dispatchMode, triggerEvent: t.triggerEvent };
+  return { id: t.id, templateKey: t.templateKey, title: t.title, category: t.category, icon: t.icon, body: t.body.slice(0, 1000), dispatchMode: t.dispatchMode, triggerEvent: t.triggerEvent, revision: t.revision ?? 0 };
 }
 
 @Injectable()
 export class AdminCommunicationWhatsappTemplatesService {
+  private readonly logger = new Logger(AdminCommunicationWhatsappTemplatesService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminCommunicationWhatsappTemplatesRepository,
@@ -66,12 +75,12 @@ export class AdminCommunicationWhatsappTemplatesService {
     return t;
   }
 
-  private assertActor(actor?: AdminWhatsappTemplateActorContext): { actorId: string; actorRole: string } {
+  private assertActor(actor?: AdminWhatsappTemplateActorContext): { actorId: string; actorRole: string; ipAddress: string | null } {
     const actorId = actor?.actorId?.trim().toLowerCase();
     if (!actorId || !ADMIN_WA_TEMPLATES_UUID_REGEX.test(actorId)) {
       throw new AdminWhatsappTemplatesUnauthorizedException('Verified actor identity is required');
     }
-    return { actorId, actorRole: actor?.actorRole?.trim() || 'ADMIN' };
+    return { actorId, actorRole: actor?.actorRole?.trim() || 'ADMIN', ipAddress: normalizeAuditIpAddress(actor?.ipAddress) };
   }
 
   private assertDb(): DataSource {
@@ -95,6 +104,10 @@ export class AdminCommunicationWhatsappTemplatesService {
   private rethrowMappedError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = getPgErrorCode(err);
+    const errName = err && typeof err === 'object' && 'name' in err && typeof err.name === 'string' && err.name
+      ? err.name
+      : 'UnknownError';
+    this.logger.warn(`WA_TEMPLATES_DB_ERROR name=${errName} pgCode=${code ?? 'none'}`);
     if (code === '23505') throw new AdminWhatsappTemplatesConflictException('Template key already exists for this library');
     if (code === '22P02' || code === '22001' || code === '22003' || code === '23503') {
       throw new AdminWhatsappTemplatesValidationException('Invalid input value for WhatsApp template');
@@ -113,6 +126,8 @@ export class AdminCommunicationWhatsappTemplatesService {
       requestId: string;
       oldValue: Record<string, unknown> | null;
       newValue: Record<string, unknown> | null;
+      detail?: string | null;
+      ipAddress?: string | null;
     },
   ): Promise<void> {
     await this.repository.recordAuditLog(manager, params);
@@ -120,7 +135,13 @@ export class AdminCommunicationWhatsappTemplatesService {
       eventType: params.operation,
       aggregateId: params.resourceId,
       payload: {
+        eventName: params.operation,
+        eventVersion: ADMIN_WA_TEMPLATES_EVENT_SCHEMA_VERSION,
         schemaVersion: ADMIN_WA_TEMPLATES_EVENT_SCHEMA_VERSION,
+        tenantScope: { libraryId: params.libraryId },
+        aggregateId: params.resourceId,
+        correlationId: params.requestId,
+        occurredAt: new Date().toISOString(),
         libraryId: params.libraryId,
         actorId: params.actorId,
         requestId: params.requestId,
@@ -146,6 +167,7 @@ export class AdminCommunicationWhatsappTemplatesService {
     });
     const ds = this.assertDb();
     try {
+      await this.repository.seedStarterTemplatesIfEmpty?.(ds.manager, validLibraryId);
       const { items, total } = await this.repository.listTemplates(
         ds.manager,
         validLibraryId,
@@ -188,7 +210,7 @@ export class AdminCommunicationWhatsappTemplatesService {
           triggerEvent: dto.triggerEvent?.trim() || null,
           dispatchMode: dto.dispatchMode ?? ADMIN_WA_TEMPLATES_DEFAULT_DISPATCH_MODE,
         });
-        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_WA_TEMPLATES_EVENTS.CREATED, resourceId: row.id, requestId, oldValue: null, newValue: toAuditSummary(row) });
+        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_WA_TEMPLATES_EVENTS.CREATED, resourceId: row.id, requestId, oldValue: null, newValue: toAuditSummary(row), detail: `Created WhatsApp template "${row.title}" (${row.templateKey})` });
         return row;
       });
       return { success: true, message: ADMIN_WA_TEMPLATES_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
@@ -226,8 +248,14 @@ export class AdminCommunicationWhatsappTemplatesService {
       const updated = await ds.transaction(async (manager) => {
         const existing = await this.repository.findByIdForUpdate(manager, validLibraryId, validId);
         if (!existing) throw new AdminWhatsappTemplatesNotFoundException();
-        const row = await this.repository.updateTemplate(manager, validLibraryId, validId, patch);
-        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_WA_TEMPLATES_EVENTS.UPDATED, resourceId: row.id, requestId, oldValue: toAuditSummary(existing), newValue: toAuditSummary(row) });
+        if (dto.expectedRevision !== undefined && existing.revision !== undefined && existing.revision !== dto.expectedRevision) {
+          throw new AdminWhatsappTemplatesConflictException('Template was modified by another user; refresh and try again');
+        }
+        const row = await this.repository.updateTemplate(manager, validLibraryId, validId, {
+          ...patch,
+          ...(dto.expectedRevision !== undefined ? { expectedRevision: dto.expectedRevision } : {}),
+        });
+        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_WA_TEMPLATES_EVENTS.UPDATED, resourceId: row.id, requestId, oldValue: toAuditSummary(existing), newValue: toAuditSummary(row), detail: `Updated WhatsApp template "${row.title}" (${row.templateKey}) [${Object.keys(patch).join(', ')}]` });
         return row;
       });
       return { success: true, message: ADMIN_WA_TEMPLATES_MESSAGES.UPDATED, data: updated, requestId, statusCode: HttpStatus.OK };
@@ -251,7 +279,7 @@ export class AdminCommunicationWhatsappTemplatesService {
         const existing = await this.repository.findByIdForUpdate(manager, validLibraryId, validId);
         if (!existing) throw new AdminWhatsappTemplatesNotFoundException();
         const result = await this.repository.softDeleteTemplate(manager, validLibraryId, validId);
-        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_WA_TEMPLATES_EVENTS.DELETED, resourceId: result.id, requestId, oldValue: toAuditSummary(existing), newValue: null });
+        await this.writeAuditAndOutbox(manager, { libraryId: validLibraryId, ...verifiedActor, operation: ADMIN_WA_TEMPLATES_EVENTS.DELETED, resourceId: result.id, requestId, oldValue: toAuditSummary(existing), newValue: null, detail: `Deleted WhatsApp template "${existing.title}" (${existing.templateKey})` });
         return result;
       });
       return { success: true, message: ADMIN_WA_TEMPLATES_MESSAGES.DELETED, data: deleted, requestId, statusCode: HttpStatus.OK };

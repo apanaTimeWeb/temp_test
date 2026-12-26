@@ -13,7 +13,7 @@ import type {
   StaffAttendanceKpiSummary,
   StaffAttendanceViewTab,
 } from '@/app/frontend_admin/admin_staff/staff_attendance/types/AdminStaffAttendanceTypes';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -22,34 +22,34 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
 
   const [tab, setTab] = useAdminApplicationInfrastructureUrlQueryState<StaffAttendanceViewTab>('tab', 'logs', { validValues: ['logs', 'roster', 'leaves'] });
   const [selectedBranchId, setSelectedBranchId] = useState<string>(globalBranchId || 'all');
-  const [selectedDate, setSelectedDateState] = useState<string>(() => toLocalCalendarIsoDate());
-  const [isDateFilterActive, setIsDateFilterActive] = useState<boolean>(false);
+  const [urlDate, setUrlDate] = useAdminApplicationInfrastructureUrlQueryState<string>('date', '');
+  const isDateFilterActive = /^\d{4}-\d{2}-\d{2}$/.test(urlDate);
+  const selectedDate = isDateFilterActive ? urlDate : toLocalCalendarIsoDate();
   const [selectedShift, setSelectedShift] = useAdminApplicationInfrastructureUrlQueryState<string>('shift', 'all');
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('status', 'all');
   const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const [inspectingRecord, setInspectingRecord] = useState<StaffAttendanceRecord | null>(null);
   const [regularizingRecord, setRegularizingRecord] = useState<StaffAttendanceRecord | null>(null);
 
-  const setSelectedDate = useCallback((date: string) => {
-    setSelectedDateState(date);
-    setIsDateFilterActive(true);
-  }, []);
+  const setSelectedDate = useCallback((date: string) => { setUrlDate(date); }, [setUrlDate]);
+  const clearDateFilter = useCallback(() => { setUrlDate(''); }, [setUrlDate]);
 
-  const clearDateFilter = useCallback(() => {
-    setIsDateFilterActive(false);
-  }, []);
-
+  const normalizedGlobalBranchId = globalBranchId?.trim() || 'all';
   useEffect(() => {
-    if (globalBranchId) setSelectedBranchId(globalBranchId);
-  }, [globalBranchId]);
+    setSelectedBranchId(normalizedGlobalBranchId);
+  }, [normalizedGlobalBranchId]);
 
-  const effectiveBranchId = selectedBranchId === 'all' && globalBranchId !== 'all' ? globalBranchId : selectedBranchId;
+  const effectiveBranchId = selectedBranchId === 'all' && normalizedGlobalBranchId !== 'all' ? normalizedGlobalBranchId : selectedBranchId;
   const {
     records,
+    activeStaffCount,
     rosterSlots,
     leaveRequests,
     regularizeRecord,
     decideLeave,
+    isRegularizing,
+    isDecidingLeave,
+    pendingLeaveId,
     isLoading,
     isError,
     error,
@@ -89,20 +89,32 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   }, [leaveRequests, effectiveBranchId, searchQuery]);
 
   const kpis: StaffAttendanceKpiSummary = useMemo(() => {
-    const totalStaff = filteredRecords.length;
+    const totalRecords = filteredRecords.length;
+    const totalStaff = typeof activeStaffCount === 'number'
+      ? activeStaffCount
+      : new Set([
+        ...filteredRoster.map((slot) => slot.staffId),
+        ...filteredRecords.map((r) => r.staffId),
+      ]).size;
     const presentCount = filteredRecords.filter((r) => r.status === 'PRESENT').length;
     const lateCount = filteredRecords.filter((r) => r.status === 'LATE').length;
     const absentCount = filteredRecords.filter((r) => r.status === 'ABSENT').length;
-    const onLeaveCount = filteredRecords.filter((r) => r.status === 'ON_LEAVE').length;
+    const onLeaveStaff = new Set(filteredRecords.filter((r) => r.status === 'ON_LEAVE').map((r) => r.staffId));
+    for (const leave of filteredLeaves) {
+      if (leave.status !== 'APPROVED') continue;
+      if (isDateFilterActive && selectedDate && (leave.startDate > selectedDate || leave.endDate < selectedDate)) continue;
+      onLeaveStaff.add(leave.staffId);
+    }
+    const onLeaveCount = onLeaveStaff.size;
     return {
       totalStaff,
       presentCount,
       lateCount,
       absentCount,
       onLeaveCount,
-      attendanceRatePercent: totalStaff > 0 ? Math.round(((presentCount + lateCount) / totalStaff) * 100) : 0,
+      attendanceRatePercent: totalRecords > 0 ? Math.round(((presentCount + lateCount) / totalRecords) * 100) : 0,
     };
-  }, [filteredRecords]);
+  }, [activeStaffCount, filteredRecords, filteredRoster, filteredLeaves, isDateFilterActive, selectedDate]);
 
   const handleRegularizeSubmit = useCallback((input: RegularizeAttendanceInput) => {
     void regularizeRecord(input).then((ok) => {
@@ -127,7 +139,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
     filters, setTab, setSelectedBranchId, setSelectedDate, setSelectedShift, setStatusFilter, setSearchQuery,
     kpis, records: filteredRecords, rosterSlots: filteredRoster, leaveRequests: filteredLeaves,
     inspectingRecord, setInspectingRecord, regularizingRecord, setRegularizingRecord,
-    handleRegularizeSubmit, handleLeaveAction,
+    handleRegularizeSubmit, handleLeaveAction, isRegularizing, isDecidingLeave, pendingLeaveId,
     isLoading, isError, error, errorMessage, reload, isDateFilterActive, clearDateFilter,
   };
 }

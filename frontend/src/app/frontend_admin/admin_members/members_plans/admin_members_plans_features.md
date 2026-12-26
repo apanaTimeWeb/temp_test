@@ -3,8 +3,8 @@ feature: "admin_members_plans"
 owner_role: "admin"
 module_version: 1
 api_contract_source: "verified-backend-controller"
-last_verified_date: "2026-12-20"
-last_verified_commit: "working-tree-unit-6"
+last_verified_date: "2026-12-26"
+last_verified_commit: "working-tree-unit-23"
 documentation_status: "current"
 portability_score: "8/8"
 ---
@@ -37,8 +37,9 @@ Business source files (21):
 
 ## 4. API Contract
 
-Verified 1:1 against read-only backend `backend/src/backend-admin/admin-modules/admin-members/members-plans/`:
+Verified 1:1 against backend `backend/src/backend-admin/admin-modules/admin-members/members-plans/`:
 - `GET /api/v1/admin/members/plans` — list plans (`status`, `format`, `page`, `limit`, `search`)
+- `GET /api/v1/admin/members/plans/kpis` — tenant-scoped plan KPIs (optional `branchId`)
 - `GET /api/v1/admin/members/plans/pricing-rules` — get pricing rules
 - `PUT /api/v1/admin/members/plans/pricing-rules` — upsert pricing rules (`Idempotency-Key` required)
 - `POST /api/v1/admin/members/plans` — create plan (`Idempotency-Key` required)
@@ -112,7 +113,7 @@ All failure envelopes preserve `errorCode`, `statusCode`, and `requestId` via `t
 ## 19. Rule Compliance Checklist
 
 - [x] `url_config.ts` exports strictly `ADMIN_MEMBERS_PLANS_ROUTES` and `ADMIN_MEMBERS_PLANS_API`.
-- [x] All 6 endpoints verified 1:1 against backend controllers.
+- [x] All 7 endpoints verified 1:1 against backend controllers (incl. `GET /kpis`).
 - [x] `ApiResponseError` preserves `errorCode`, `statusCode`, `requestId`.
 - [x] `userId`/`role` query-key isolation and scope-gated `placeholderData`.
 - [x] 5-entity `escapePlanHtml()` + Excel formula-injection neutralization.
@@ -146,4 +147,5 @@ All failure envelopes preserve `errorCode`, `statusCode`, and `requestId` via `t
   - Replaced `max-w-[400px]` → `max-w-md` (`AdminMembersPlansDeleteDialog.tsx`) and `sm:min-w-[240px]` → `sm:min-w-60` (`AdminMembersPlansPage.tsx`).
   - Routed all 3 mutation error toasts in `AdminMembersPlansPage.tsx` through `resolveAdminMembersPlansErrorMessage()` (eliminating raw `ApiResponseError.message` leaks).
   - Upgraded all 4 mutation hooks in `useAdminMembersPlansMain.ts` to full-payload `JSON.stringify` / `targetId` idempotency fingerprints.
-  - Open `⚠️` notes: `locales/admin_members_plans_hi.json` retains Devanagari, `Math.round(... * 100)` 2-decimal assumption in `AdminMembersPlansPage.tsx:78-86`, raw `sonner` imports (host `src/lib/toast.ts` missing), and live runtime/CI blockers.
+  - **Unit 23 Re-Audit (2026-12-26):** Hardened `resolveAdminMembersPlansErrorMessage.ts` (`UNSAFE_MESSAGE_PATTERN`, `TIMEOUT`/`NETWORK_ERROR` code handling, `safeFallback`); converted all 9 RTL directional classes to logical properties (`start-3`, `ps-9 pe-3`, `ms-3`, `end-0`, `text-start`, `text-end`); upgraded `focus-visible:ring-focus-ring` rings; aligned `features` `maxLength={4000}`; updated `contracts/host-stubs.d.ts` (`@/app/frontend_admin/lib/adminBranchContext` + `@/lib/toast`); localized CSV/Excel export toasts (`EXPORT_CSV_SUCCESS`, `EXPORT_EXCEL_SUCCESS`); escaped `dateStr` & locked badge class in `adminMembersPlansPrintHtml.ts`; wrapped `plans` in `useMemo` and removed unused `tOr` in `AdminMembersPlansPage.tsx`; synced `7` BE endpoints (removed stale `sonner` note).
+  - Open `⚠️` notes: `locales/admin_members_plans_hi.json` retains Devanagari, `Math.round(... * 100)` 2-decimal assumption replaced by `getCurrencyMinorDivisor()` (checked), and live runtime/CI blockers remain `DEFERRED_TO_HOST_RUNTIME`.

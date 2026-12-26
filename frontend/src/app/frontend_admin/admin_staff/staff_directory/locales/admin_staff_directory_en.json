@@ -244,6 +244,27 @@
     "SESSION_REVOKE_ERROR": "Failed to revoke session. Please try again.",
     "ERROR_QUOTA_LIMIT_EXCEEDED": "Your plan staff limit has been reached. Upgrade your plan to add more staff.",
     "ERROR_SUBSCRIPTION_SUSPENDED": "Your subscription is suspended. Please contact support to reactivate before adding staff.",
-    "ERROR_SUBSCRIPTION_EXPIRED": "Your subscription has expired. Please renew your plan before adding staff."
+    "ERROR_SUBSCRIPTION_EXPIRED": "Your subscription has expired. Please renew your plan before adding staff.",
+    "EMPLOYMENT_SECTION_TITLE": "Employment, Compensation & Bank Details (Optional)",
+    "STAFF_CODE": "Staff Code",
+    "STAFF_CODE_PLACEHOLDER": "e.g. STF-001",
+    "ROLE_LABEL": "Role / Designation",
+    "ROLE_LABEL_PLACEHOLDER": "e.g. Branch Manager",
+    "BASE_SALARY_MINOR": "Base Salary (Minor Units)",
+    "BASE_SALARY_PLACEHOLDER": "e.g. 2500000 (paise)",
+    "CURRENCY": "Currency (ISO-4217)",
+    "BANK_NAME": "Bank Name",
+    "BANK_NAME_PLACEHOLDER": "e.g. HDFC Bank",
+    "BANK_ACCOUNT_MASKED": "Masked Account No.",
+    "BANK_ACCOUNT_PLACEHOLDER": "e.g. XXXX1234",
+    "BANK_IFSC": "IFSC Code",
+    "BANK_IFSC_PLACEHOLDER": "e.g. HDFC0001234",
+    "PROFILE_STAFF_CODE": "Staff Code",
+    "PROFILE_COMPENSATION": "Monthly Base Salary",
+    "PROFILE_BANK_DETAILS": "Bank Details",
+    "VALIDATION_SALARY_MINOR": "Enter digits only (up to 18 digits).",
+    "VALIDATION_CURRENCY": "Use a 3-letter uppercase ISO-4217 currency code.",
+    "VALIDATION_ACCOUNT_MASKED": "Enter a masked account number (e.g. XXXX1234).",
+    "VALIDATION_IFSC": "Enter a valid 11-character IFSC code (e.g. HDFC0001234)."
   }
 }

@@ -713,7 +713,7 @@ suite1_describe('Original suite: AdminDashboardReportsContract.test.ts', () => {
       const localeEn = read('locales/admin_dashboard_reports_en.json');
       suite1_expect(analytics).not.toContain('isFrontendDemoModeEnabled');
       suite1_expect(analytics).toContain('useAdminDashboardReportsAnalyticsViewState()');
-      suite1_expect(headerSection).toContain('LIVE_UNAVAILABLE_BANNER');
+      suite1_expect(headerSection).not.toContain('LIVE_UNAVAILABLE_BANNER');
       suite1_expect(localeEn).toContain('REPORTS_DATA_PENDING');
       suite1_expect(library).not.toContain('admin_reports_main');
     });
@@ -747,7 +747,7 @@ suite1_describe('Original suite: AdminDashboardReportsContract.test.ts', () => {
       const library = read('page');
       suite1_expect(page).toContain("'analytics' | 'library'");
       suite1_expect(page).toContain('AdminDashboardReportsAnalyticsPanel');
-      suite1_expect(page).toContain('AdminDashboardReportsLibrary');
+      suite1_expect(page).toContain('AdminDashboardReportsLibraryView');
       suite1_expect(library).not.toContain('REPORTS_LEGACY_LINK');
       suite1_expect(library).not.toContain('/admin/admin_dashboard/dashboard_reports/admin_reports_main');
     });
@@ -841,11 +841,9 @@ suite2_describe('Original suite: AdminDashboardReportsAnalyticsPageHeaderSection
   }
 
   suite2_describe('AdminDashboardReportsAnalyticsPageHeaderSection', () => {
-    suite2_it('renders live status banner without demo mode', () => {
+    suite2_it('omits stale live-unavailable status banner', () => {
       renderHeader();
-      suite2_expect(suite2_screen.getByRole('status')).toHaveTextContent(
-        'Live report data is unavailable: the supplied scope does not define a complete reports DTO. Sample data is not shown outside demo mode.',
-      );
+      suite2_expect(suite2_screen.queryByRole('status')).toBeNull();
     });
   });
 });

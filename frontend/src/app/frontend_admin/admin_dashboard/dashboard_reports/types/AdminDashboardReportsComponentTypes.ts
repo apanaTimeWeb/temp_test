@@ -51,6 +51,7 @@ export interface AdminDashboardReportsAnalyticsIncomeExpensePoint {
   month: string;
   incomeMinor: number;
   expenseMinor: number;
+  refundMinor?: number;
 }
 
 export interface AdminDashboardReportsAnalyticsOccupancyItem {
@@ -75,12 +76,14 @@ export interface AdminDashboardReportsAnalyticsBranchSummary {
   branch: string;
   revenueMinor: number;
   expenseMinor: number;
+  refundMinor?: number;
   students: number;
   occupancy: number;
 }
 
 export interface AdminDashboardReportsAnalyticsDataset {
   currencyCode: string;
+  totalRefundMinor?: number;
   kpis: AdminDashboardReportsAnalyticsKpi[];
   incomeVsExpense: Record<AdminDashboardReportsAnalyticsRange, AdminDashboardReportsAnalyticsIncomeExpensePoint[]>;
   shiftOccupancy: AdminDashboardReportsAnalyticsOccupancyItem[];
@@ -97,6 +100,7 @@ export interface AdminDashboardReportsAnalyticsPageHeaderSectionProps {
   onBranchChange: (branch: string) => void;
   onPrint: () => void;
   onExportCsv: () => void;
+  isExportDisabled?: boolean;
 }
 
 export interface AdminDashboardReportsAnalyticsPrimaryChartsGridProps {

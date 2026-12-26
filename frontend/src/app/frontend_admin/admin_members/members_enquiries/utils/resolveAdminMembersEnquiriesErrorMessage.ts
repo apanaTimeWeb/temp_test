@@ -4,11 +4,13 @@ import { ApiResponseError } from '@/lib/apiSchema';
 
 type TranslatorFn = (key: string) => string;
 
-const RAW_BACKEND_CODE_PATTERN = /^[A-Z0-9_.:-]+$/;
+const RAW_BACKEND_CODE_PATTERN = /^[A-Z0-9_.:-]{4,}$/;
+const UNSAFE_MESSAGE_PATTERN =
+  /(postgres|relation "|column "|syntax error|violates|constraint|typeorm|queryfailederror|duplicate key|invalid input syntax|econnrefused|sqlstate|stack trace)/i;
 
 /**
  * Resolves a plain-text localized error message without leaking raw JS errors,
- * stack traces, or unlocalized backend exception keys.
+ * stack traces, SQL/ORM internals, or unlocalized backend exception keys.
  */
 export function resolveAdminMembersEnquiriesErrorMessage(
   error: unknown,
@@ -22,15 +24,24 @@ export function resolveAdminMembersEnquiriesErrorMessage(
     const status = error.statusCode;
     if (
       status === ADMIN_MEMBERS_ENQUIRIES_HTTP_STATUS.REQUEST_TIMEOUT ||
-      status === ADMIN_MEMBERS_ENQUIRIES_HTTP_STATUS.GATEWAY_TIMEOUT
+      status === ADMIN_MEMBERS_ENQUIRIES_HTTP_STATUS.GATEWAY_TIMEOUT ||
+      error.errorCode === 'TIMEOUT'
     ) {
       return t('ERRORS_TIMEOUT');
+    }
+    if (error.errorCode === 'NETWORK_ERROR') {
+      return t('ERRORS_NETWORK');
     }
     if (typeof status === 'number' && status >= ADMIN_MEMBERS_ENQUIRIES_HTTP_STATUS.INTERNAL_SERVER_ERROR) {
       return t(fallbackKey);
     }
     const msg = error.message.trim();
-    if (msg && !RAW_BACKEND_CODE_PATTERN.test(msg) && !/^Request failed with status \d+$/i.test(msg)) {
+    if (
+      msg &&
+      !RAW_BACKEND_CODE_PATTERN.test(msg) &&
+      !UNSAFE_MESSAGE_PATTERN.test(msg) &&
+      !/^Request failed with status \d+$/i.test(msg)
+    ) {
       return msg;
     }
     return t(fallbackKey);

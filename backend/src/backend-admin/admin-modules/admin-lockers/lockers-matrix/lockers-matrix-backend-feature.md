@@ -4,7 +4,7 @@ owner_role: "admin"
 domain: "admin-lockers"
 module_version: "1.3.0"
 api_contract_source: "lockers-matrix-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "VERIFIED_MODULE_SCOPE"
 portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
@@ -13,7 +13,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 # Admin lockers-matrix Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 6 HTTP route(s), 1 service file(s), 5 repository file(s), 2 entity file(s) under `admin-lockers/lockers-matrix`.
+- **In-Scope**: 8 HTTP route(s), 1 service file(s), 5 repository file(s), 2 entity file(s) under `admin-lockers/lockers-matrix`.
 - **Non-Scope / Delegated**: JWT verification (`JwtAuthGuard`), role gating (`RolesGuard`), durable idempotency interceptor (`AdminCoreIdempotencyInterceptor`), and response envelope are `admin-core` / host concerns. Sibling sub-modules are never imported (Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -42,12 +42,14 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 ## 3. Controller & Endpoint Inventory
 | Controller | Method | Path | Handler | Guards / Roles |
 |---|---|---|---|---|
-| `admin-lockers-matrix-command.controller` | POST | `/api/v1/admin/seats_shifts_lockers/lockers` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-lockers-matrix-command.controller` | POST | `/api/v1/admin/seats_shifts_lockers/lockers/bulk` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-lockers-matrix-command.controller` | PATCH | `/api/v1/admin/seats_shifts_lockers/lockers/:id` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-lockers-matrix-command.controller` | PUT | `/api/v1/admin/seats_shifts_lockers/lockers/policy` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-lockers-matrix-query.controller` | GET | `/api/v1/admin/seats_shifts_lockers/lockers` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
-| `admin-lockers-matrix-query.controller` | GET | `/api/v1/admin/seats_shifts_lockers/lockers/policy` | `HttpCode` | `JwtAuthGuard, RolesGuard` (`ADMIN, LIBRARY_OWNER`) |
+| `admin-lockers-matrix-command.controller` | POST | `/api/v1/admin/seats_shifts_lockers/lockers` | `createLocker` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:lockers-matrix')`, `ADMIN, LIBRARY_OWNER`) |
+| `admin-lockers-matrix-command.controller` | POST | `/api/v1/admin/seats_shifts_lockers/lockers/bulk` | `bulkCreateLockers` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:lockers-matrix')`, `ADMIN, LIBRARY_OWNER`) |
+| `admin-lockers-matrix-command.controller` | PATCH | `/api/v1/admin/seats_shifts_lockers/lockers/:id` | `updateLocker` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:lockers-matrix')`, `ADMIN, LIBRARY_OWNER`) |
+| `admin-lockers-matrix-command.controller` | DELETE | `/api/v1/admin/seats_shifts_lockers/lockers/:id` | `deleteLocker` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:lockers-matrix')`, `ADMIN, LIBRARY_OWNER`) |
+| `admin-lockers-matrix-command.controller` | PUT | `/api/v1/admin/seats_shifts_lockers/lockers/policy` | `upsertPolicy` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:lockers-matrix')`, `ADMIN, LIBRARY_OWNER`) |
+| `admin-lockers-matrix-query.controller` | GET | `/api/v1/admin/seats_shifts_lockers/lockers` | `listLockers` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:lockers-matrix')`, `ADMIN, LIBRARY_OWNER`) |
+| `admin-lockers-matrix-query.controller` | GET | `/api/v1/admin/seats_shifts_lockers/lockers/member-preview` | `previewMembers` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:lockers-matrix')`, `ADMIN, LIBRARY_OWNER`) |
+| `admin-lockers-matrix-query.controller` | GET | `/api/v1/admin/seats_shifts_lockers/lockers/policy` | `getPolicy` | `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:lockers-matrix')`, `ADMIN, LIBRARY_OWNER`) |
 
 ## 4. Frozen API Contract
 - Full request/response contract maintained in `lockers-matrix-backend-contract.md`.
@@ -66,12 +68,12 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - **GET `/api/v1/admin/seats_shifts_lockers/lockers/policy`**: Guards -> `admin-lockers-matrix-query.controller.HttpCode` -> local service -> concern-split repository -> PostgreSQL -> mapper -> `ApiSuccess`.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-- Controller guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
+- Controller guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:lockers-matrix')`); roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
 - Tenant scope: verified `libraryId` (and `branchId` via `resolveAuthorizedBranchId`); client headers never override verified identity authority.
 
 ## 8. Data and State Architecture
 - Owned entities: `admin-lockers-matrix-locker.entity.ts` -> `public.admin_lockers`, `admin-lockers-matrix-policy.entity.ts` -> `public.admin_locker_policies`.
-- Migrations: `1796500000014-AdminLockersMatrix-CreateTable.ts`, `1796500000032-AdminLockersMatrix-CreatePolicyTable.ts`.
+- Migrations: `1796500000014-AdminLockersMatrix-CreateTable.ts`, `1796500000032-AdminLockersMatrix-CreatePolicyTable.ts`, `1796600000144-AdminLockersMatrix-PartialUniqueActiveCode.ts`.
 
 ## 9. Repository Layer & Query Methods
 - Repositories (5): `admin-lockers-matrix-bulk-write.repository.ts`, `admin-lockers-matrix-policy.repository.ts`, `admin-lockers-matrix-read.repository.ts`, `admin-lockers-matrix-write.repository.ts`, `admin-lockers-matrix.repository.ts`.
@@ -81,7 +83,7 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 - No feature-local Redis cache keys defined inside `lockers-matrix`; cache invalidation (where applicable) uses `CoreAuthorizationContextService`.
 
 ## 11. Event Emitter & Consumer Registry
-- Emitted Rule 50 events (registered in `src/core/event-registry.constants.ts`): `ADMIN.LOCKERS_MATRIX.CREATED`, `ADMIN.LOCKERS_MATRIX.BULK_CREATED`, `ADMIN.LOCKERS_MATRIX.UPDATED`, `ADMIN.LOCKERS_MATRIX.POLICY_UPDATED`.
+- Emitted Rule 50 events (registered in `src/core/event-registry.constants.ts:163-167`): `ADMIN.LOCKERS_MATRIX.CREATED`, `ADMIN.LOCKERS_MATRIX.BULK_CREATED`, `ADMIN.LOCKERS_MATRIX.UPDATED`, `ADMIN.LOCKERS_MATRIX.DELETED`, `ADMIN.LOCKERS_MATRIX.POLICY_UPDATED`.
 - Consumed events: none.
 
 ## 12. Background Jobs & Distributed Queue Tasks
@@ -92,7 +94,8 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 
 ## 14. Error & Exception Registry
 - Typed module exceptions emit `errorCode`, `messageKey`, and applicable `validationErrors`.
-- EN/HI Roman Hinglish locales: `1` error keys, `1` message keys (zero Devanagari, parity verified).
+- EN/HI locales (HI in Devanagari): `6` error keys, `7` message keys (incl. `deleted`).
+- Unexpected DB/ORM errors emit PII-free NestJS `Logger` line `LOCKERS_MATRIX_DB_ERROR name=<errName> pgCode=<code|none>`.
 
 ## 15. Security, PII & Audit Logging Requirements
 - PII fields stripped in `?format=rag` mappers (Rule 117) while preserving the `ApiSuccess` envelope.
@@ -139,4 +142,5 @@ portability_score: "MODULE_SCOPED_VERIFIED (see host follow-ups)"
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | 1.3.0 | 2026-12-20 | Antigravity | Unit 18 audit fixes: `ParseUUIDPipe` on `PATCH :id`, currency & outbox schema-version constants, removed stray empty `@nestjs/common` imports, added `studentName` to RAG `PII_KEYS`, and noted live PG enum check. |
+| 1.4.0 | 2026-12-26 | Antigravity | Unit 18 deep audit fixes: registered missing `ADMIN.LOCKERS_MATRIX.DELETED` in `src/core/event-registry.constants.ts:165` (fixed relay `EVENT.CONTRACT.NOT_REGISTERED` crash!); added PII-free NestJS `Logger` (`LOCKERS_MATRIX_DB_ERROR`) in service; cast `allotted_date::text` & `expiry_date::text` in read/write repos; added snake_case PII keys (`smart_id`, `allotted_by_manager`, `allotted_by_staff_id`, `branchName`/`branch_name`) in RAG mapper; added `deleted` EN/HI message keys; synced contract/feature docs (`8` routes, `CoreFeatureEntitlementGuard`, `CoreQuotaPolicyService`, `1796600000144`, Devanagari HI `6/7`). |
 | 1.2.0 | 2026-12-20 | Antigravity | Synced full YAML + 22-section feature map from verified live source & contract scan (Rule 08). |

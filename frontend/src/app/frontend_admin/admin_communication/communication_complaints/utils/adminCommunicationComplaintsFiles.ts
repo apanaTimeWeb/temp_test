@@ -43,15 +43,19 @@ function triggerComplaintDownload(blob: Blob, filename: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const maskActor = (val: string | undefined): string => (!val || val === '—' ? '' : UUID_RE.test(val.trim()) ? 'Staff Member' : val);
+const formatTicketRef = (id: string): string => (UUID_RE.test(id.trim()) ? id.slice(0, 8) : id);
+
 export function exportComplaintsCsv(filtered: Complaint[]): void {
   const headers = [
     'Ticket ID', 'Title / Grievance Subject', 'Category', 'Priority', 'Complainant Student',
     'Phone', 'Seat / Room', 'Branch', 'Status', 'Date Logged', 'Resolved Date', 'Resolved By', 'Resolution Notes',
   ];
   const rows = filtered.map((c) => [
-    c.id, c.title, c.category ?? 'General', c.priority ?? 'MEDIUM', c.student,
+    formatTicketRef(c.id), c.title, c.category ?? 'General', c.priority ?? 'MEDIUM', c.student,
     c.studentPhone ?? '', c.seatNumber ?? '', c.branchName ?? '', c.status, c.date,
-    c.resolvedDate !== '—' ? c.resolvedDate : '', c.resolvedBy !== '—' ? c.resolvedBy : '', c.resolvedNote ?? '',
+    c.resolvedDate !== '—' ? c.resolvedDate : '', maskActor(c.resolvedBy), c.resolvedNote ?? '',
   ].map(escapeComplaintCsvCell));
   const csv = [headers.map(escapeComplaintCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\n');
   triggerComplaintDownload(
@@ -66,9 +70,9 @@ export function exportComplaintsExcel(filtered: Complaint[]): void {
     'Seat/Room', 'Branch', 'Status', 'Date Logged', 'Resolved Date', 'Resolved By', 'Resolution Notes',
   ];
   const rows = filtered.map((c) => [
-    c.id, c.title, c.category ?? 'General', c.priority ?? 'MEDIUM', c.student,
+    formatTicketRef(c.id), c.title, c.category ?? 'General', c.priority ?? 'MEDIUM', c.student,
     c.studentPhone ?? '—', c.seatNumber ?? '—', c.branchName ?? '—',
-    c.status, c.date, c.resolvedDate, c.resolvedBy, c.resolvedNote || '-',
+    c.status, c.date, c.resolvedDate, maskActor(c.resolvedBy) || '—', c.resolvedNote || '-',
   ]);
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
     <head><meta http-equiv="content-type" content="text/plain; charset=UTF-8"/><style>
@@ -88,7 +92,7 @@ export function exportComplaintsExcel(filtered: Complaint[]): void {
 
 export function printComplaintsReport(filtered: Complaint[], branchLabel: string): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'noopener,noreferrer,width=900,height=800');
+  const printWindow = window.open('', '_blank', 'width=900,height=800');
   if (!printWindow) return;
   printWindow.opener = null;
   const html = `<!DOCTYPE html><html><head><title>Student Complaints Audit Report</title><style>
@@ -105,9 +109,10 @@ export function printComplaintsReport(filtered: Complaint[], branchLabel: string
       <div class="header"><div><div class="title">SMART LIBRARY NETWORK - GRIEVANCES REPORT</div><div>Branch: ${escapeComplaintHtml(branchLabel)}</div></div>
       <div style="text-align: right;"><div>Date: ${escapeComplaintHtml(new Date().toLocaleDateString('en-IN'))}</div><div>Total Tickets: ${filtered.length}</div></div></div>
       <table><thead><tr><th>Ticket ID</th><th>Student Name</th><th>Seat/Room</th><th>Subject</th><th>Category</th><th>Status</th><th>Date Logged</th><th>Resolution</th></tr></thead>
-      <tbody>${filtered.map((c) => `<tr><td><strong>${escapeComplaintHtml(c.id)}</strong></td><td>${escapeComplaintHtml(c.student)}</td><td>${escapeComplaintHtml(c.seatNumber ?? '-')}</td><td>${escapeComplaintHtml(c.title)}</td><td>${escapeComplaintHtml(c.category ?? 'General')}</td><td><span class="badge ${c.status === 'Open' ? 'open' : c.status === 'In Progress' ? 'in-prog' : 'resolved'}">${escapeComplaintHtml(c.status)}</span></td><td>${escapeComplaintHtml(c.date)}</td><td>${c.status === 'Resolved' ? `${escapeComplaintHtml(c.resolvedNote)} (By ${escapeComplaintHtml(c.resolvedBy)})` : 'Pending'}</td></tr>`).join('')}</tbody></table>
+      <tbody>${filtered.map((c) => `<tr><td><strong>${escapeComplaintHtml(formatTicketRef(c.id))}</strong></td><td>${escapeComplaintHtml(c.student)}</td><td>${escapeComplaintHtml(c.seatNumber ?? '-')}</td><td>${escapeComplaintHtml(c.title)}</td><td>${escapeComplaintHtml(c.category ?? 'General')}</td><td><span class="badge ${c.status === 'Open' ? 'open' : c.status === 'In Progress' ? 'in-prog' : 'resolved'}">${escapeComplaintHtml(c.status)}</span></td><td>${escapeComplaintHtml(c.date)}</td><td>${c.status === 'Resolved' ? `${escapeComplaintHtml(c.resolvedNote)} (By ${escapeComplaintHtml(maskActor(c.resolvedBy) || 'Staff Member')})` : 'Pending'}</td></tr>`).join('')}</tbody></table>
       <script>window.onload = function() { window.print(); };</script>
     </body></html>`;
+  printWindow.document.open?.();
   printWindow.document.write(html);
   printWindow.document.close();
 }

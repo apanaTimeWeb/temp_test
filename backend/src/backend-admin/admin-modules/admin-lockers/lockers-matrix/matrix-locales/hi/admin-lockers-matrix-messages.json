@@ -1,12 +1,13 @@
 {
   "messages": {
     "admin_lockers_matrix": {
-      "listed": "Lockers list mil gayi.",
-      "created": "Locker ban gaya.",
-      "bulkCreated": "Lockers bulk mein ban gaye.",
-      "updated": "Locker update ho gaya.",
-      "policyFetched": "Locker policy mil gayi.",
-      "policySaved": "Locker policy save ho gayi."
+      "listed": "लॉकर सफलतापूर्वक लोड किए गए।",
+      "created": "लॉकर सफलतापूर्वक बनाया गया।",
+      "bulkCreated": "लॉकर सफलतापूर्वक थोक में बनाए गए।",
+      "updated": "लॉकर सफलतापूर्वक अपडेट किया गया।",
+      "deleted": "लॉकर सफलतापूर्वक हटाया गया।",
+      "policyFetched": "लॉकर नीति सफलतापूर्वक प्राप्त हुई।",
+      "policySaved": "लॉकर नीति सफलतापूर्वक सहेजी गई।"
     }
   }
 }

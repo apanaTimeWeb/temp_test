@@ -41,6 +41,24 @@ describe('admin_finance_referrals enhancements & security regressions', () => {
     ).toBe('GEN_ERR');
     expect(
       resolveAdminFinanceReferralsErrorMessage(
+        new ApiResponseError('Unexpected server error detail', { statusCode: 500 }),
+        msgs,
+      ),
+    ).toBe('GEN_ERR');
+    expect(
+      resolveAdminFinanceReferralsErrorMessage(
+        new ApiResponseError('ADMIN.FINANCE_REFERRALS.CONFLICT', { statusCode: 409 }),
+        msgs,
+      ),
+    ).toBe('GEN_ERR');
+    expect(
+      resolveAdminFinanceReferralsErrorMessage(
+        new ApiResponseError('Gateway timeout', { statusCode: 504 }),
+        msgs,
+      ),
+    ).toBe('TIME_ERR');
+    expect(
+      resolveAdminFinanceReferralsErrorMessage(
         new ApiResponseError('timeout', { statusCode: 408, errorCode: 'TIMEOUT' }),
         msgs,
       ),
@@ -73,11 +91,26 @@ describe('admin_finance_referrals enhancements & security regressions', () => {
     );
   });
 
-  it('keeps EN and HI locale parity for new referral keys', () => {
-    const requiredKeys = ['LOADING_REFERRALS', 'ERROR_NETWORK', 'ERROR_TIMEOUT'] as const;
+  it('keeps EN and HI locale parity and honest credit-note copy for referral keys', () => {
+    const requiredKeys = [
+      'LOADING_REFERRALS',
+      'ERROR_NETWORK',
+      'ERROR_TIMEOUT',
+      'VOUCHER_DEFAULT_LIBRARY',
+      'VOUCHER_WA_OPENED',
+      'VOUCHER_WA_MANUAL_NOTICE',
+      'VOUCHER_ADJUSTED_FEE',
+      'REDEEM_MODE_FEE_DESC',
+      'REDEEM_CREDIT_NOTE_DESC',
+      'CUSTOM_RANGE_INVALID',
+    ] as const;
     for (const key of requiredKeys) {
       expect(en.ADMIN_FINANCE_REFERRALS[key]).toBeTruthy();
       expect(hi.ADMIN_FINANCE_REFERRALS[key]).toBeTruthy();
     }
+    expect(en.ADMIN_FINANCE_REFERRALS.REDEEM_MODE_FEE_DESC).toMatch(/manually/i);
+    expect(en.ADMIN_FINANCE_REFERRALS.REDEEM_MODE_FEE_DESC).not.toMatch(/automatically/i);
+    expect(hi.ADMIN_FINANCE_REFERRALS.REDEEM_MODE_FEE_DESC).toContain('मैन्युअल');
+    expect(en.ADMIN_FINANCE_REFERRALS.REDEEM_CREDIT_NOTE_DESC).toMatch(/manually/i);
   });
 });

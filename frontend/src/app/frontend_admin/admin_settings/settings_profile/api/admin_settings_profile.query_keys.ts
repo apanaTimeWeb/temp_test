@@ -8,9 +8,9 @@ export interface AdminSettingsProfileQueryScope {
 export function buildSettingsProfileScopeKey(scope?: AdminSettingsProfileQueryScope): string {
   return [
     scope?.role ?? 'admin',
-    scope?.libraryId ?? '',
+    scope?.libraryId || 'none',
     scope?.branchId ?? 'all',
-    scope?.userId ?? '',
+    scope?.userId || 'none',
   ].join('|');
 }
 

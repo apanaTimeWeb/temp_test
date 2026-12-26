@@ -1,13 +1,16 @@
 'use client';
 // Responsibility: Modal dialog for inspecting, allocating, vacating, and maintaining library lockers.
 
+import { AdminLockersMatrixMemberPreview } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixMemberPreview';
 import { AdminLockersMatrixOccupiedPanel } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixOccupiedPanel';
+import type { AdminLockersMemberPreviewItem } from '@/app/frontend_admin/admin_lockers/lockers_matrix/schemas/AdminLockersMatrixApiSchema';
 import type { AdminLockersLockerMatrixViewModel } from '@/app/frontend_admin/admin_lockers/lockers_matrix/types/AdminLockersMatrixTypes';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { CheckCircle2, Info, KeyRound, ShieldCheck, Wrench, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { CheckCircle2, Info, KeyRound, ShieldCheck, Trash2, Wrench, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useState } from 'react';
 
 export const ADMIN_LOCKER_MATRIX_STATUS_CLASS = {
   free: 'border-success bg-success-bg text-success-text',
@@ -22,15 +25,14 @@ interface AdminLockersMatrixDetailModalProps {
   monthlyRent?: number;
   onClose: () => void;
   onAllocate?: (data: {
+    allottedMemberId?: string;
     student: string;
     smartId?: string;
-    phone?: string;
-    shift?: string;
     expiry?: string;
-    fee?: number;
   }) => void;
   onVacate?: () => void;
   onSetMaintenance?: (isMaintenance: boolean) => void;
+  onDelete?: () => void;
 }
 
 function getLocalThirtyDayExpiry(): string {
@@ -50,31 +52,41 @@ export function AdminLockersMatrixDetailModal({
   onAllocate,
   onVacate,
   onSetMaintenance,
+  onDelete,
 }: AdminLockersMatrixDetailModalProps) {
+  const t = useTranslations('ADMIN_LOCKERS');
+  const getLabel = (key: string, fallback: string) =>
+    typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0]) ? t(key as Parameters<typeof t>[0]) : fallback;
   const [studentName, setStudentName] = useState('');
   const [smartId, setSmartId] = useState('');
-  const [phone, setPhone] = useState('');
-  const [shift, setShift] = useState('');
-  const [monthlyFee, setMonthlyFee] = useState(monthlyRent);
+  const [selectedMember, setSelectedMember] = useState<AdminLockersMemberPreviewItem | null>(null);
   const [expiryDate, setExpiryDate] = useState(getLocalThirtyDayExpiry);
   const [formError, setFormError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const handleSelectMember = useCallback((member: AdminLockersMemberPreviewItem | null) => {
+    setSelectedMember(member);
+    if (member) {
+      setStudentName(member.name);
+      if (member.smartId) setSmartId(member.smartId);
+    }
+  }, []);
 
   useEffect(() => {
     if (locker) {
       setStudentName('');
       setSmartId('');
-      setPhone('');
-      setShift('');
-      setMonthlyFee(monthlyRent);
+      setSelectedMember(null);
       setExpiryDate(getLocalThirtyDayExpiry());
       setFormError(null);
+      setConfirmDelete(false);
     }
-  }, [locker, monthlyRent]);
+  }, [locker]);
 
   const handleAllocateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!studentName.trim()) {
-      setFormError('Please enter the student full name.');
+      setFormError(getLabel('lockerStudentRequiredError', 'Please enter the student full name.'));
       const studentInput = document.getElementById('locker-alloc-student');
       if (studentInput) {
         studentInput.setAttribute('aria-invalid', 'true');
@@ -84,12 +96,10 @@ export function AdminLockersMatrixDetailModal({
       return;
     }
     onAllocate?.({
+      ...(selectedMember?.id ? { allottedMemberId: selectedMember.id } : {}),
       student: studentName.trim(),
       smartId: smartId.trim() || undefined,
-      phone: phone.trim() || undefined,
-      shift,
       expiry: expiryDate,
-      fee: Number(monthlyFee) || monthlyRent,
     });
   };
 
@@ -119,8 +129,8 @@ export function AdminLockersMatrixDetailModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl p-1.5 text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors"
-              aria-label="Close"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-1.5 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+              aria-label={t('close')}
             >
               <X size={18} aria-hidden="true" />
             </button>
@@ -157,10 +167,17 @@ export function AdminLockersMatrixDetailModal({
                   required
                   placeholder="e.g. Aarav Sharma"
                   value={studentName}
-                  onChange={(e) => setStudentName(e.target.value)}
+                  onChange={(e) => { setStudentName(e.target.value); setSelectedMember(null); }}
                   className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none"
                 />
               </div>
+
+              <AdminLockersMatrixMemberPreview
+                branchId={locker.branchId}
+                query={smartId.trim().length >= 2 ? smartId : studentName}
+                selectedMember={selectedMember}
+                onSelectMember={handleSelectMember}
+              />
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -172,120 +189,88 @@ export function AdminLockersMatrixDetailModal({
                     maxLength={30}
                     type="text"
                     value={smartId}
-                    onChange={(e) => setSmartId(e.target.value)}
+                    onChange={(e) => { setSmartId(e.target.value); setSelectedMember(null); }}
                     className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary font-mono focus:border-border-focus focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="locker-alloc-phone" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
-                    Contact Phone
-                  </label>
-                  <input
-                    id="locker-alloc-phone"
-                    maxLength={15}
-                    type="tel"
-                    inputMode="tel"
-                    pattern="^[0-9+\s\(\)\-]{7,15}$"
-                    placeholder="e.g. 98XXXXXX10"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
-                    className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary font-mono focus:border-border-focus focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="locker-alloc-shift" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
-                    Student Shift
-                  </label>
-                  <input
-                    id="locker-alloc-shift"
-                    type="text"
-                    maxLength={80}
-                    placeholder="e.g. Morning, Full Day"
-                    value={shift}
-                    onChange={(e) => setShift(e.target.value)}
-                    className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none"
                   />
                 </div>
                 <div>
                   <label htmlFor="locker-alloc-fee" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
-                    Monthly Locker Fee
+                    Monthly Locker Fee (Policy Rate)
                   </label>
                   <input
                     id="locker-alloc-fee"
                     type="number"
-                    min="0"
-                    step="50"
-                    value={monthlyFee}
-                    onChange={(e) => setMonthlyFee(Number(e.target.value))}
-                    className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary font-mono focus:border-border-focus focus:outline-none"
+                    readOnly
+                    value={monthlyRent}
+                    aria-describedby="locker-alloc-fee-hint"
+                    className="w-full rounded-xl border border-border bg-surface-highlight px-3 py-2 text-xs text-text-secondary font-mono cursor-not-allowed"
                   />
+                  <p id="locker-alloc-fee-hint" className="mt-0.5 text-[11px] text-text-secondary">
+                    Synced from Locker Settings.
+                  </p>
                 </div>
               </div>
 
               <div>
                 <label htmlFor="locker-alloc-expiry" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
-                  Validity Expiry Date
+                  {getLabel('lockerValidityExpiryLabel', 'Validity Expiry Date')}
                 </label>
                 <input
                   id="locker-alloc-expiry"
-                  maxLength={100}
                   type="date"
                   value={expiryDate}
                   onChange={(e) => setExpiryDate(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary font-mono focus:border-border-focus focus:outline-none"
+                  className="min-h-11 w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary font-mono focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 />
               </div>
 
-              <div className="flex items-center justify-between border-t border-border pt-4 mt-2">
-                <button
-                  type="button"
-                  onClick={() => onSetMaintenance?.(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
-                >
-                  <Wrench size={13} aria-hidden="true" />
-                  Mark Maintenance
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 mt-2">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={onClose}
-                    className="rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors"
+                    onClick={() => onSetMaintenance?.(true)}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity cursor-pointer"
                   >
-                    Cancel
+                    <Wrench size={13} aria-hidden="true" />
+                    {getLabel('lockerMarkMaintenance', 'Mark Maintenance')}
                   </button>
-                  <button
-                    type="submit"
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-                  >
-                    <CheckCircle2 size={15} aria-hidden="true" />
-                    Allocate Locker
-                  </button>
+                  {onDelete && (
+                    confirmDelete ? (
+                      <button
+                        type="button"
+                        data-testid="admin-locker-confirm-delete-btn"
+                        onClick={() => { setConfirmDelete(false); onDelete(); }}
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-danger px-3 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                      >
+                        {getLabel('lockerConfirmDeleteBtn', 'Confirm Delete')}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        data-testid="admin-locker-delete-btn"
+                        onClick={() => setConfirmDelete(true)}
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-3 py-2 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                      >
+                        <Trash2 size={13} aria-hidden="true" />
+                        {getLabel('lockerDeleteBtn', 'Delete')}
+                      </button>
+                    )
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={onClose} className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">{t('cancel')}</button>
+                  <button type="submit" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"><CheckCircle2 size={15} aria-hidden="true" />{getLabel('lockerAllocateBtn', 'Allocate Locker')}</button>
                 </div>
               </div>
             </form>
-          ) : (
-            <AdminLockersMatrixOccupiedPanel
-              locker={locker}
-              monthlyRent={monthlyRent}
-              onClose={onClose}
-              onVacate={onVacate}
-              onSetMaintenance={onSetMaintenance}
-            />
-          )}
-
+          ) : <AdminLockersMatrixOccupiedPanel locker={locker} monthlyRent={monthlyRent} onClose={onClose} onVacate={onVacate} onSetMaintenance={onSetMaintenance} />}
           <div className="flex items-start gap-2 rounded-xl border border-border bg-surface-highlight p-3 text-xs text-text-secondary">
             <Info size={14} className="mt-0.5 shrink-0 text-primary-text" aria-hidden="true" />
-            <span>
-              <strong>Central Key Custody:</strong> Keys are tagged at the branch desk. Central Admin changes sync instantaneously across student audit logs.
-            </span>
+            <span><strong>Central Key Custody:</strong> Keys are tagged at the branch desk. Central Admin changes sync instantaneously across student audit logs.</span>
           </div>
         </div>
       </DialogContent>
     </Dialog>
   );
 }
-
 export default AdminLockersMatrixDetailModal;

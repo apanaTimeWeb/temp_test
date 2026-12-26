@@ -62,7 +62,7 @@ export function exportAdminFinanceRefundsCsv(refunds: AdminFinanceRefund[], fall
       r.rejectionReason ?? '—',
     ].map(escapeRefundCsvCell);
   });
-  const csv = [EXPORT_HEADERS.map(escapeRefundCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\n');
+  const csv = `\uFEFF${[EXPORT_HEADERS.map(escapeRefundCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\r\n')}`;
   triggerRefundDownload(
     new Blob([csv], { type: 'text/csv;charset=utf-8' }),
     `admin-finance-refunds-${formatLocalRefundsExportDate()}.csv`,

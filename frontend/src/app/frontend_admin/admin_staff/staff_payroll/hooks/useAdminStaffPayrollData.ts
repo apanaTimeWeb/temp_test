@@ -6,6 +6,7 @@ import {
   ADMIN_STAFF_PAYROLL_QUERY_KEYS,
   buildStaffPayrollScopeKey,
 } from '@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.query_keys';
+import { useAdminStaffPayrollStatusMutation } from '@/app/frontend_admin/admin_staff/staff_payroll/hooks/useAdminStaffPayrollStatusMutation';
 import type { DisburseSalaryInput, StaffSalaryRecord } from '@/app/frontend_admin/admin_staff/staff_payroll/schemas/AdminStaffPayrollSchema';
 import { normalizePayrollRecords } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollNormalizer';
 import { resolveAdminStaffPayrollErrorMessage, toPayrollApiError } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/resolveAdminStaffPayrollErrorMessage';
@@ -37,13 +38,15 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
     [t],
   );
 
-  const payrollQuery = useQuery<StaffSalaryRecord[], Error>({
+  const payrollQuery = useQuery<{ items: StaffSalaryRecord[]; activeStaffCount: number | null }, Error>({
     queryKey: ADMIN_STAFF_PAYROLL_QUERY_KEYS.list(scope),
     placeholderData: (prev) => (prevScopeRef.current === scopeKey ? prev : undefined),
     queryFn: async () => {
       const res = await fetchAdminStaffPayroll(effectiveBranchId);
       if (!res.success || !Array.isArray(res.data)) throw toPayrollApiError(res, t('TOAST_LOAD_ERROR'));
-      return normalizePayrollRecords(res.data);
+      const rawMeta = res.meta as { activeStaffCount?: unknown } | undefined;
+      const activeStaffCount = typeof rawMeta?.activeStaffCount === 'number' && Number.isFinite(rawMeta.activeStaffCount) && rawMeta.activeStaffCount >= 0 ? Math.trunc(rawMeta.activeStaffCount) : null;
+      return { items: normalizePayrollRecords(res.data), activeStaffCount };
     },
   });
 
@@ -53,11 +56,12 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
     }
   }, [fmtErr, payrollQuery.isError, payrollQuery.error]);
 
-  const records = payrollQuery.data ?? [];
+  const records = payrollQuery.data?.items ?? [];
+  const activeStaffCount = payrollQuery.data?.activeStaffCount ?? null;
 
   const disburseSingleMutation = useMutation({
     mutationFn: async (input: DisburseSalaryInput) => {
-      const sig = JSON.stringify({ payrollId: input.payrollId, paymentMethod: input.paymentMethod, transactionRef: input.transactionRef ?? '' });
+      const sig = JSON.stringify({ payrollId: input.payrollId, paymentMethod: input.paymentMethod, transactionRef: input.transactionRef ?? '', notes: input.notes ?? '' });
       const key =
         singleKeyRef.current && singleKeyRef.current.sig === sig
           ? singleKeyRef.current.key
@@ -107,21 +111,22 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
   });
 
   const isDisbursing = disburseSingleMutation.isPending || disburseBulkMutation.isPending;
+  const { isUpdatingStatus, toggleHoldStatus } = useAdminStaffPayrollStatusMutation(fmtErr, isDisbursing);
   const disburseSingle = useCallback(async (input: DisburseSalaryInput) => {
-    if (isDisbursing) return false;
+    if (isDisbursing || isUpdatingStatus) return false;
     try { await disburseSingleMutation.mutateAsync(input); return true; } catch { return false; }
-  }, [disburseSingleMutation, isDisbursing]);
+  }, [disburseSingleMutation, isDisbursing, isUpdatingStatus]);
 
   const disburseBulk = useCallback(async (selectedMonth: string) => {
-    if (isDisbursing) return;
+    if (isDisbursing || isUpdatingStatus) return;
     try { await disburseBulkMutation.mutateAsync(selectedMonth); } catch { /* Error toast handled in onError */ }
-  }, [disburseBulkMutation, isDisbursing]);
+  }, [disburseBulkMutation, isDisbursing, isUpdatingStatus]);
 
   const refetch = useCallback(() => { void payrollQuery.refetch(); }, [payrollQuery]);
   const errorMessage = payrollQuery.isError ? fmtErr(payrollQuery.error, 'TOAST_LOAD_ERROR') : null;
 
   return {
-    records, isLoading: payrollQuery.isLoading, isFetching: payrollQuery.isFetching, isError: payrollQuery.isError,
-    errorMessage, refetch, isDisbursing, disburseSingle, disburseBulk,
+    records, activeStaffCount, isLoading: payrollQuery.isLoading, isFetching: payrollQuery.isFetching, isError: payrollQuery.isError,
+    errorMessage, refetch, isDisbursing, isUpdatingStatus, disburseSingle, disburseBulk, toggleHoldStatus,
   };
 }

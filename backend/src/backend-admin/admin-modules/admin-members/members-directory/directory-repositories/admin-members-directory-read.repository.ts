@@ -23,7 +23,7 @@ const MEMBER_SELECT_COLS = `
   m.locker_id::text AS locker_id, lk.locker_code AS locker_number,
   m.enquiry_id::text AS enquiry_id, m.category, m.department,
   m.status::text AS status, m.fee_status::text AS fee_status,
-  m.join_date, m.expiry_date, m.total_paid_minor::text AS total_paid_minor,
+  m.join_date::text AS join_date, m.expiry_date::text AS expiry_date, m.total_paid_minor::text AS total_paid_minor,
   m.due_fee_minor::text AS due_fee_minor, m.currency, m.consecutive_absent_days,
   m.documents, m.created_at`;
 
@@ -97,7 +97,7 @@ export async function lockMemberForUpdate(
             m.master_user_id::text AS master_user_id, m.member_code, m.name, m.email, m.phone,
             m.plan_id::text AS plan_id, m.shift_id::text AS shift_id, m.seat_id::text AS seat_id,
             m.locker_id::text AS locker_id, m.enquiry_id::text AS enquiry_id, m.category, m.department,
-            m.status::text AS status, m.fee_status::text AS fee_status, m.join_date, m.expiry_date,
+            m.status::text AS status, m.fee_status::text AS fee_status, m.join_date::text AS join_date, m.expiry_date::text AS expiry_date,
             m.total_paid_minor::text AS total_paid_minor, m.due_fee_minor::text AS due_fee_minor,
             m.currency, m.consecutive_absent_days, m.documents, m.created_at
        FROM public.admin_members m
@@ -125,7 +125,7 @@ export async function queryMemberFormOptions(
   const branchParams = branchId ? [libraryId, branchId] : [libraryId];
   const branchClause = branchId ? ' AND branch_id = $2::uuid' : '';
   const planBranchClause = branchId
-    ? ` AND (branch_applicability IS NULL OR UPPER(branch_applicability) = 'ALL' OR branch_applicability ILIKE '%' || $2 || '%' ESCAPE '\\')`
+    ? ` AND (branch_applicability IS NULL OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches') OR LOWER(BTRIM(branch_applicability)) = LOWER(BTRIM($2)) OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.library_id = $1::uuid AND b.id = $2::uuid AND b.deleted_at IS NULL LIMIT 1), ''))`
     : '';
   const [plans, shifts, seats, lockers] = await Promise.all([
     manager.query(

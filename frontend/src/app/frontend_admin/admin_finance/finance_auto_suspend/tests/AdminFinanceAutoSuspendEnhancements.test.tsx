@@ -9,6 +9,7 @@ import {
   escapeAutoSuspendCsvCell,
   formatLocalAutoSuspendExportDate,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/utils/adminFinanceAutoSuspendExport';
+import { mapSuspendedMemberRow } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/utils/adminFinanceAutoSuspendMapper';
 import { resolveAdminFinanceAutoSuspendErrorMessage } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/utils/resolveAdminFinanceAutoSuspendErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
 import { describe, expect, it } from 'vitest';
@@ -47,6 +48,24 @@ describe('admin_finance_auto_suspend enhancements & security regressions', () =>
     ).toBe('GEN_ERR');
     expect(
       resolveAdminFinanceAutoSuspendErrorMessage(
+        new ApiResponseError('Unexpected upstream failure', { statusCode: 500 }),
+        msgs,
+      ),
+    ).toBe('GEN_ERR');
+    expect(
+      resolveAdminFinanceAutoSuspendErrorMessage(
+        new ApiResponseError('ADMIN.FINANCE_AUTO_SUSPEND.CONFLICT', { statusCode: 409 }),
+        msgs,
+      ),
+    ).toBe('GEN_ERR');
+    expect(
+      resolveAdminFinanceAutoSuspendErrorMessage(
+        new ApiResponseError('Gateway timeout', { statusCode: 504 }),
+        msgs,
+      ),
+    ).toBe('TIME_ERR');
+    expect(
+      resolveAdminFinanceAutoSuspendErrorMessage(
         new ApiResponseError('timeout', { statusCode: 408, errorCode: 'TIMEOUT' }),
         msgs,
       ),
@@ -83,10 +102,37 @@ describe('admin_finance_auto_suspend enhancements & security regressions', () =>
     expect(formatLocalAutoSuspendExportDate(new Date(2026, 11, 20, 0, 15, 0))).toBe('2026-12-20');
   });
 
-  it('keeps EN and HI locale parity for new auto-suspend error keys', () => {
-    expect(en.ADMIN_FINANCE_AUTO_SUSPEND.ERROR_NETWORK).toBeTruthy();
-    expect(hi.ADMIN_FINANCE_AUTO_SUSPEND.ERROR_NETWORK).toBeTruthy();
-    expect(en.ADMIN_FINANCE_AUTO_SUSPEND.ERROR_TIMEOUT).toBeTruthy();
-    expect(hi.ADMIN_FINANCE_AUTO_SUSPEND.ERROR_TIMEOUT).toBeTruthy();
+  it('prefers backend suspendedSince over updatedAt in mapSuspendedMemberRow', () => {
+    const mapped = mapSuspendedMemberRow(
+      {
+        id: 'mem-2',
+        name: 'Asha',
+        suspendedSince: '2026-04-01T08:00:00.000Z',
+        updatedAt: '2026-04-05T10:00:00.000Z',
+        createdAt: '2026-03-01T10:00:00.000Z',
+      },
+      0,
+      'Main',
+      {},
+    );
+    expect(mapped.suspendedSince).toBe('2026-04-01');
+  });
+
+  it('keeps EN and HI locale parity for new auto-suspend error & post-restore seat prompt keys', () => {
+    const requiredKeys = [
+      'ERROR_NETWORK',
+      'ERROR_TIMEOUT',
+      'POST_RESTORE_SEAT_PROMPT_TITLE',
+      'POST_RESTORE_SEAT_PROMPT_DESC',
+      'POST_RESTORE_SEAT_CTA',
+      'DISMISS_BANNER',
+      'CANCEL',
+      'QUEUE_HEADING',
+    ] as const;
+    for (const key of requiredKeys) {
+      expect(en.ADMIN_FINANCE_AUTO_SUSPEND[key]).toBeTruthy();
+      expect(hi.ADMIN_FINANCE_AUTO_SUSPEND[key]).toBeTruthy();
+    }
+    expect(urlConfig.ADMIN_FINANCE_AUTO_SUSPEND_ROUTES.SEATS_MATRIX).toBe('/admin/admin_seats/seats_matrix');
   });
 });

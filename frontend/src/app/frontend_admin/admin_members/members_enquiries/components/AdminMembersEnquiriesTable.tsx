@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminEnquiriesTable component owned by admin_enquiries; responsibility folder: admin_enquiries_table.
 
+import { ADMIN_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
 import { ADMIN_ENQUIRIES_ENQUIRY_STATUS_BADGE } from '@/app/frontend_admin/admin_members/members_enquiries/constants/admin_members_enquiries.constants';
 import type { Enquiry, EnquiryStatus } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import type {
@@ -10,7 +11,8 @@ import type {
 } from '@/app/frontend_admin/admin_members/members_enquiries/types/AdminMembersEnquiriesComponentTypes';
 import { formatAdminEnquiriesDate, maskPhone } from '@/app/frontend_admin/admin_members/members_enquiries/utils/AdminMembersEnquiriesTextUtils';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
-import { ArrowDown, ArrowUp, Clock, Eye, MessageSquare } from 'lucide-react';
+import { ArrowDown, ArrowUp, Clock, Eye, MessageSquare, UserPlus } from 'lucide-react';
+import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo } from 'react';
 
@@ -20,9 +22,15 @@ function getAdminEnquiriesEnquirySortValue(enquiry: Enquiry, field: AdminEnquiri
   return value === undefined || value === null ? '' : String(value);
 }
 
+function canConvertEnquiryToMember(status: EnquiryStatus): boolean {
+  return status === 'Visited' || status === 'Interested';
+}
+
 /** Accessible, sortable and paginated enquiry table with a mobile card-stack equivalent. */
 export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuickWhatsApp }: AdminEnquiriesTableProps) {
   const t = useTranslations('ADMIN_ENQUIRIES');
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
   const locale = useLocale();
   const statusLabel = (status: EnquiryStatus) => {
     const keys: Record<EnquiryStatus, string> = {
@@ -91,7 +99,7 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
     const direction = active ? sortDirection : 'none';
     return (
       <th scope="col" aria-sort={direction}>
-        <button type="button" className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('SORT_BY', { label })} onClick={() => toggleSort(field)}>
+        <button type="button" className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('SORT_BY', { label })} onClick={() => toggleSort(field)}>
           {label}
           {active && (sortDirection === 'ascending' ? <ArrowUp aria-hidden="true" size={14} /> : <ArrowDown aria-hidden="true" size={14} />)}
         </button>
@@ -124,7 +132,7 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
           <div className="w-full hidden overflow-x-auto md:block">
-            <table className="w-full border-collapse text-left text-sm">
+            <table className="w-full border-collapse text-start text-sm">
               <thead className="whitespace-nowrap">
                 <tr className="bg-surface-highlight uppercase text-xs font-semibold text-text-secondary border-b border-border tracking-wider h-12">
                   <th scope="col" className="px-3">#</th>
@@ -143,9 +151,9 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
                   <tr key={enquiry.id} className="hover:bg-surface-hover motion-safe:transition-colors h-14" data-testid={`admin_enquiries-AdminEnquiriesTable-row-${enquiry.id}`}>
                     <td className="w-12 text-xs font-mono text-text-secondary">{safePage * pageSize + index + 1}</td>
                     <td>
-                      <button type="button" className="min-w-48 min-h-11 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring flex items-center" onClick={() => onSelectEnquiry(enquiry)} aria-label={t('VIEW_DETAILS_FOR', { name: enquiry.name })}>
+                      <button type="button" className="min-w-48 min-h-11 rounded text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring flex items-center" onClick={() => onSelectEnquiry(enquiry)} aria-label={t('VIEW_DETAILS_FOR', { name: enquiry.name })}>
                         <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border-focus bg-primary-subtle font-bold text-primary-text text-xs" aria-hidden="true">{enquiry.avatar}</span>
-                        <span className="font-semibold text-text-primary hover:text-primary-text ml-2.5 motion-safe:transition-colors">{enquiry.name}</span>
+                        <span className="font-semibold text-text-primary hover:text-primary-text ms-2.5 motion-safe:transition-colors">{enquiry.name}</span>
                       </button>
                     </td>
                     <td className="select-none text-xs text-text-secondary font-mono">{maskPhone(enquiry.phone)}</td>
@@ -159,9 +167,20 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
                         <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors" aria-label={t('VIEW_DETAILS_FOR', { name: enquiry.name })} onClick={() => onSelectEnquiry(enquiry)}>
                           <Eye aria-hidden="true" size={16} strokeWidth={2} />
                         </button>
-                        <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity" title="Chat on WhatsApp" aria-label={`Chat with ${enquiry.name} on WhatsApp`} onClick={() => handleWhatsAppClick(enquiry)}>
+                        <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity" title={tOr('CHAT_ON_WHATSAPP', 'Chat on WhatsApp')} aria-label={tOr('CHAT_ON_WHATSAPP_ARIA', `Chat with ${enquiry.name} on WhatsApp`, { name: enquiry.name })} onClick={() => handleWhatsAppClick(enquiry)}>
                           <MessageSquare aria-hidden="true" size={16} strokeWidth={2} />
                         </button>
+                        {canConvertEnquiryToMember(enquiry.status) && (
+                          <Link
+                            data-testid={`admin_members_enquiries-table-convert-${enquiry.id}`}
+                            href={ADMIN_MEMBERS_ENQUIRIES_ROUTES.CONVERT_TO_MEMBER(enquiry.name, enquiry.phone)}
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border-focus bg-primary-subtle text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
+                            title={tOr('CONVERT_TO_MEMBER', 'Convert to Member')}
+                            aria-label={tOr('CONVERT_TO_MEMBER_ARIA', `Convert ${enquiry.name} to member`, { name: enquiry.name })}
+                          >
+                            <UserPlus aria-hidden="true" size={16} strokeWidth={2} />
+                          </Link>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -186,13 +205,22 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
                   <div><dt className="text-text-secondary">{t('DATE_ADDED')}</dt><dd className="text-text-primary">{formatAdminEnquiriesDate(enquiry.addedDate, locale)}</dd></div>
                   <div><dt className="text-text-secondary">{t('FOLLOW_UP')}</dt><dd>{renderFollowUpBadge(enquiry)}</dd></div>
                 </dl>
-                <div className="mt-3.5 flex gap-2 border-t border-border pt-3">
+                <div className="mt-3.5 flex flex-wrap gap-2 border-t border-border pt-3">
                   <button type="button" className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => onSelectEnquiry(enquiry)}>
                     <Eye aria-hidden="true" size={14} strokeWidth={2} /> {t('VIEW_DETAILS')}
                   </button>
                   <button type="button" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => handleWhatsAppClick(enquiry)}>
-                    <MessageSquare aria-hidden="true" size={14} strokeWidth={2} /> WhatsApp
+                    <MessageSquare aria-hidden="true" size={14} strokeWidth={2} /> {tOr('WHATSAPP_LABEL', 'WhatsApp')}
                   </button>
+                  {canConvertEnquiryToMember(enquiry.status) && (
+                    <Link
+                      data-testid={`admin_members_enquiries-table-m-convert-${enquiry.id}`}
+                      href={ADMIN_MEMBERS_ENQUIRIES_ROUTES.CONVERT_TO_MEMBER(enquiry.name, enquiry.phone)}
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    >
+                      <UserPlus aria-hidden="true" size={14} strokeWidth={2} /> {tOr('CONVERT_TO_MEMBER', 'Convert to Member')}
+                    </Link>
+                  )}
                 </div>
               </article>
             ))}

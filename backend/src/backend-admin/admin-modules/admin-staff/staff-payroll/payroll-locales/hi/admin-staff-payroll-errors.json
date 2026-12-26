@@ -1,8 +1,9 @@
 {
-  "ADMIN.STAFF_PAYROLL.VALIDATION_FAILED": "Staff payroll ka input sahi nahi hai ya net salary negative hai.",
-  "ADMIN.STAFF_PAYROLL.UNAUTHORIZED": "Is payroll action ke liye verified admin login zaroori hai.",
-  "ADMIN.STAFF_PAYROLL.NOT_FOUND": "Is library ya branch mein staff payroll record nahi mila.",
-  "ADMIN.STAFF_PAYROLL.CONFLICT": "Is mahine ka payroll pehle se maujood hai ya current status mein disburse nahi ho sakta.",
-  "ADMIN.STAFF_PAYROLL.DATABASE_UNAVAILABLE": "Payroll database abhi uplabdh nahi hai.",
-  "ADMIN.STAFF_PAYROLL.TRANSACTION_FAILED": "Payroll operation poora nahi ho saka. Kripya dobara koshish karein."
+  "ADMIN.STAFF_PAYROLL.VALIDATION_FAILED": "कर्मचारी वेतन का डेटा अमान्य है या शुद्ध देय वेतन ऋणात्मक है।",
+  "ADMIN.STAFF_PAYROLL.UNAUTHORIZED": "इस वेतन कार्य के लिए प्रमाणित एडमिन लॉगिन आवश्यक है।",
+  "ADMIN.STAFF_PAYROLL.FORBIDDEN": "आपको यह वेतन कार्य करने की अनुमति नहीं है।",
+  "ADMIN.STAFF_PAYROLL.NOT_FOUND": "इस लाइब्रेरी या शाखा में कर्मचारी वेतन रिकॉर्ड नहीं मिला।",
+  "ADMIN.STAFF_PAYROLL.CONFLICT": "इस माह का वेतन पहले से मौजूद है या वर्तमान स्थिति में वितरित नहीं किया जा सकता।",
+  "ADMIN.STAFF_PAYROLL.DATABASE_UNAVAILABLE": "वेतन डेटाबेस कनेक्शन अस्थायी रूप से अनुपलब्ध है।",
+  "ADMIN.STAFF_PAYROLL.TRANSACTION_FAILED": "वेतन कार्य पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
 }

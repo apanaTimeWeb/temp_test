@@ -220,6 +220,42 @@ import { SuperadminUsersDirectorySyncPermissions1796600000104 } from '@/backend-
 import { SuperadminNotificationCleanupDropUnusedLegacyTables1796600000105 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/overview-dispatch-migrations/1796600000105-SuperadminNotificationCleanup-DropUnusedLegacyTables.js';
 import { SuperadminNotificationFanoutAllowNullableBranchId1796600000106 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/overview-dispatch-migrations/1796600000106-SuperadminNotificationFanout-AllowNullableBranchId.js';
 import { CoreAuthorizationSupportAccessGrantsEnableTicketRecordLeases1796600000107 } from '@/core/authorization/migrations/master/1796600000107-CoreAuthorizationSupportAccessGrants-EnableTicketRecordLeases.js';
+import { CoreIdentityAddLoginAttemptTenantColumns1796600000108 } from '@/core/identity/migrations/master/1796600000108-CoreIdentity-AddLoginAttemptTenantColumns.js';
+import { AdminCoreRestoreDroppedIndexes1796600000109 } from '@/backend-admin/admin-core/admin-migrations/1796600000109-AdminCore-RestoreDroppedIndexes.js';
+import { AdminCoreAlignPartialUniqueConstraints1796600000110 } from '@/backend-admin/admin-core/admin-migrations/1796600000110-AdminCore-AlignPartialUniqueConstraints.js';
+import { CoreIdempotencyRedactSensitivePayloads1796600000111 } from '@/core/idempotency/migrations/master/1796600000111-CoreIdempotency-RedactSensitivePayloads.js';
+import { AdminStaffPayrollAddMakerCheckerAndChecks1796600000120 } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-migrations/1796600000120-AdminStaffPayroll-AddMakerCheckerAndChecks.js';
+import { AdminFinanceSecurityDepositsAddCheckConstraints1796600000121 } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-migrations/1796600000121-AdminFinanceSecurityDeposits-AddCheckConstraints.js';
+import { AdminFinanceRefundsAddDisbursementColumns1796600000122 } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-migrations/1796600000122-AdminFinanceRefunds-AddDisbursementColumns.js';
+import { AdminFinancePaymentsAddLedgerMetadataColumns1796600000123 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-migrations/1796600000123-AdminFinancePayments-AddLedgerMetadataColumns.js';
+import { AdminFinanceReferralsAddVoucherMetadataColumns1796600000124 } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-migrations/1796600000124-AdminFinanceReferrals-AddVoucherMetadataColumns.js';
+import { AdminFinanceAutoSuspendAddSuspendedSinceAndWarningFlag1796600000125 } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-migrations/1796600000125-AdminFinanceAutoSuspend-AddSuspendedSinceAndWarningFlag.js';
+import { AdminCommunicationNoticesAddSortIndexAndChecks1796600000126 } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-migrations/1796600000126-AdminCommunicationNotices-AddSortIndexAndChecks.js';
+import { AdminAccountingExpensesEnsureCategoryColumns1796600000127 } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-migrations/1796600000127-AdminAccountingExpenses-EnsureCategoryColumnsAndIndexes.js';
+import { AdminCommunicationNoticesAllowNullableBranchAndAuthor1796600000131 } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-migrations/1796600000131-AdminCommunicationNotices-AllowNullableBranchAndAuthor.js';
+import { AdminStaffDirectoryAddUniqueMasterUserIndex1796600000132 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-migrations/1796600000132-AdminStaffDirectory-AddUniqueMasterUserIndex.js';
+import { AdminAccountingExpensesAddPartialUniqueIndexes1796600000133 } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-migrations/1796600000133-AdminAccountingExpenses-AddPartialUniqueIndexes.js';
+import { AdminMembersAddStatusChangedAt1796600000134 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-migrations/1796600000134-AdminMembers-AddStatusChangedAt.js';
+import { AdminFinancePaymentsAddHistoricalSnapshotColumns1796600000135 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-migrations/1796600000135-AdminFinancePayments-AddHistoricalSnapshotColumns.js';
+import { AdminCoreAddSafeTenantForeignKeys1796600000136 } from '@/backend-admin/admin-core/admin-migrations/1796600000136-AdminCore-AddSafeTenantForeignKeys.js';
+import { AdminFinancePaymentsAddLedgerReceiptRef1796600000137 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-migrations/1796600000137-AdminFinancePayments-AddLedgerReceiptRef.js';
+import { AdminCommunicationNotificationsCreateReadsTable1796600000138 } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-migrations/1796600000138-AdminCommunicationNotifications-CreateReadsTable.js';
+import { AdminCommunicationNoticesAddPinningLifecycleAndReads1796600000139 } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-migrations/1796600000139-AdminCommunicationNotices-AddPinningLifecycleAndReads.js';
+import { AdminMembersCreateMetadataAndRemindersTables1796600000140 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-migrations/1796600000140-AdminMembers-CreateMetadataAndRemindersTables.js';
+import { CoreIdentityAddUserMfaColumns1796600000141 } from '@/core/identity/migrations/1796600000141-CoreIdentity-AddUserMfaColumns.js';
+import { AdminCommunicationWhatsappLogsAddReadStatus1796600000142 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-migrations/1796600000142-AdminCommunicationWhatsappLogs-AddReadStatus.js';
+import { AdminShiftsManagementPartialUniqueActiveName1796600000143 } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-migrations/1796600000143-AdminShiftsManagement-PartialUniqueActiveName.js';
+import { AdminLockersMatrixPartialUniqueActiveCode1796600000144 } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-migrations/1796600000144-AdminLockersMatrix-PartialUniqueActiveCode.js';
+import { AdminStaffPayrollPartialUniqueActiveMonth1796600000145 } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-migrations/1796600000145-AdminStaffPayroll-PartialUniqueActiveMonth.js';
+import { AdminStaffPartialUniqueActiveEmailUsername1796600000146 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-migrations/1796600000146-AdminStaff-PartialUniqueActiveEmailUsername.js';
+import { AdminStaffAttendancePartialUniqueActiveDate1796600000147 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-migrations/1796600000147-AdminStaffAttendance-PartialUniqueActiveDate.js';
+import { AdminSecurityPoliciesPartialUniqueActiveLibrary1796600000148 } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-migrations/1796600000148-AdminSecurityPolicies-PartialUniqueActiveLibrary.js';
+import { SuperadminBillingInvoicesPartialUniqueActiveInvoiceNumber1796600000149 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796600000149-SuperadminBillingInvoices-PartialUniqueActiveInvoiceNumber.js';
+import { AdminProfileSettingsPartialUniqueActiveLibrary1796600000150 } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-migrations/1796600000150-AdminProfileSettings-PartialUniqueActiveLibrary.js';
+import { AdminSeatsManagementPartialUniqueActiveCodeFix1796600000151 } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-migrations/1796600000151-AdminSeatsManagement-PartialUniqueActiveCodeFix.js';
+import { AdminCommunicationWhatsappTemplatesSeedStarter1796600000152 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-migrations/1796600000152-AdminCommunicationWhatsappTemplates-SeedStarterTemplates.js';
+import { AdminSettingsSupportAddCreatedByColumns1796600000153 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-migrations/1796600000153-AdminSettingsSupport-AddCreatedByColumns.js';
+import { SuperadminSecurityPoliciesSeedDefaults1796600000154 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-migrations/1796600000154-SuperadminSecurityPolicies-SeedDefaultPolicies.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -441,4 +477,40 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   SuperadminNotificationCleanupDropUnusedLegacyTables1796600000105,
   SuperadminNotificationFanoutAllowNullableBranchId1796600000106,
   CoreAuthorizationSupportAccessGrantsEnableTicketRecordLeases1796600000107,
+  CoreIdentityAddLoginAttemptTenantColumns1796600000108,
+  AdminCoreRestoreDroppedIndexes1796600000109,
+  AdminCoreAlignPartialUniqueConstraints1796600000110,
+  CoreIdempotencyRedactSensitivePayloads1796600000111,
+  AdminStaffPayrollAddMakerCheckerAndChecks1796600000120,
+  AdminFinanceSecurityDepositsAddCheckConstraints1796600000121,
+  AdminFinanceRefundsAddDisbursementColumns1796600000122,
+  AdminFinancePaymentsAddLedgerMetadataColumns1796600000123,
+  AdminFinanceReferralsAddVoucherMetadataColumns1796600000124,
+  AdminFinanceAutoSuspendAddSuspendedSinceAndWarningFlag1796600000125,
+  AdminCommunicationNoticesAddSortIndexAndChecks1796600000126,
+  AdminAccountingExpensesEnsureCategoryColumns1796600000127,
+  AdminCommunicationNoticesAllowNullableBranchAndAuthor1796600000131,
+  AdminStaffDirectoryAddUniqueMasterUserIndex1796600000132,
+  AdminAccountingExpensesAddPartialUniqueIndexes1796600000133,
+  AdminMembersAddStatusChangedAt1796600000134,
+  AdminFinancePaymentsAddHistoricalSnapshotColumns1796600000135,
+  AdminCoreAddSafeTenantForeignKeys1796600000136,
+  AdminFinancePaymentsAddLedgerReceiptRef1796600000137,
+  AdminCommunicationNotificationsCreateReadsTable1796600000138,
+  AdminCommunicationNoticesAddPinningLifecycleAndReads1796600000139,
+  AdminMembersCreateMetadataAndRemindersTables1796600000140,
+  CoreIdentityAddUserMfaColumns1796600000141,
+  AdminCommunicationWhatsappLogsAddReadStatus1796600000142,
+  AdminShiftsManagementPartialUniqueActiveName1796600000143,
+  AdminLockersMatrixPartialUniqueActiveCode1796600000144,
+  AdminStaffPayrollPartialUniqueActiveMonth1796600000145,
+  AdminStaffPartialUniqueActiveEmailUsername1796600000146,
+  AdminStaffAttendancePartialUniqueActiveDate1796600000147,
+  AdminSecurityPoliciesPartialUniqueActiveLibrary1796600000148,
+  SuperadminBillingInvoicesPartialUniqueActiveInvoiceNumber1796600000149,
+  AdminProfileSettingsPartialUniqueActiveLibrary1796600000150,
+  AdminSeatsManagementPartialUniqueActiveCodeFix1796600000151,
+  AdminCommunicationWhatsappTemplatesSeedStarter1796600000152,
+  AdminSettingsSupportAddCreatedByColumns1796600000153,
+  SuperadminSecurityPoliciesSeedDefaults1796600000154,
 ] as const;

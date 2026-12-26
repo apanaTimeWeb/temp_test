@@ -42,14 +42,23 @@ export function useAdminShiftsManagementData(
       return previousData;
     },
     queryFn: async () => {
-      const res = await fetchAdminShifts(selectedBranchId, 1, 100);
-      if (!res.success) throw toShiftsApiError(res, 'Failed to load shifts');
-      const rows = Array.isArray(res.data)
-        ? res.data
-        : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-          ? (res.data as { items: unknown[] }).items
-          : [];
-      return rows as Record<string, unknown>[];
+      const readRows = (data: unknown): Record<string, unknown>[] =>
+        (Array.isArray(data)
+          ? data
+          : data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items)
+            ? (data as { items: unknown[] }).items
+            : []) as Record<string, unknown>[];
+      const first = await fetchAdminShifts(selectedBranchId, 1, 100);
+      if (!first.success) throw toShiftsApiError(first, 'Failed to load shifts');
+      const byId = new Map<string, Record<string, unknown>>();
+      readRows(first.data).forEach((r, i) => byId.set(String(r.id ?? `0-${i}`), r));
+      const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / 100)) || 1));
+      for (let p = 2; p <= totalPages; p++) {
+        const next = await fetchAdminShifts(selectedBranchId, p, 100);
+        if (!next.success) throw toShiftsApiError(next, 'Failed to load shifts');
+        readRows(next.data).forEach((r, i) => byId.set(String(r.id ?? `${p}-${i}`), r));
+      }
+      return Array.from(byId.values());
     },
   });
 

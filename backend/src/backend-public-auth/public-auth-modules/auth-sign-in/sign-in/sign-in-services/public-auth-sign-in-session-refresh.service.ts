@@ -150,6 +150,21 @@ export class PublicAuthSignInSessionRefreshService {
         if (role !== PublicAuthSignInRole.SUPERADMIN && authClaims.libraryId && !(await this.readRepository.isLibraryActive(manager, authClaims.libraryId))) {
           throw new PublicAuthSignInRoleNotAssignedException();
         }
+        let policy: Awaited<ReturnType<PublicAuthSignInReadRepository['findSecurityPolicy']>> = null;
+        if (role !== PublicAuthSignInRole.SUPERADMIN && authClaims.libraryId && typeof this.readRepository.findSecurityPolicy === 'function') {
+          try {
+            policy = await this.readRepository.findSecurityPolicy(manager, authClaims.libraryId);
+          } catch (err) {
+            const pgCode = (err as { code?: string; driverError?: { code?: string } } | null)?.code ?? (err as { driverError?: { code?: string } } | null)?.driverError?.code;
+            if (pgCode !== '42P01') throw err;
+            this.logger.warn(`SIGN_IN.SECURITY_POLICY_TABLE_MISSING libraryId=${authClaims.libraryId} requestId=${requestId}`);
+          }
+        }
+        const startedRaw = session.startedAt ?? session.createdAt;
+        const startedMs = startedRaw instanceof Date ? startedRaw.getTime() : typeof startedRaw === 'string' ? Date.parse(startedRaw) : NaN;
+        if (policy && policy.sessionTimeoutMinutes > 0 && Number.isFinite(startedMs) && Date.now() - startedMs >= policy.sessionTimeoutMinutes * 60_000) {
+          throw new PublicAuthSignInRefreshTokenExpiredException();
+        }
 
         const issued = issueSessionTokenPair(
           {
@@ -159,34 +174,42 @@ export class PublicAuthSignInSessionRefreshService {
           },
           runtimeConfig,
         );
+        const policyCapMs = policy && policy.sessionTimeoutMinutes > 0
+          ? (Number.isFinite(startedMs) ? startedMs : Date.now()) + policy.sessionTimeoutMinutes * 60_000
+          : Number.POSITIVE_INFINITY;
+        const effectiveExpiryIso = new Date(Math.min(Date.parse(issued.refreshExpiresAt), policyCapMs)).toISOString();
         const rotated = await this.writeRepository.rotateSessionToken(manager, {
-          sessionId: session.sessionId, userId: session.userId, newSessionTokenHash: issued.sessionTokenHash, newExpiresAtIso: issued.refreshExpiresAt,
+          sessionId: session.sessionId, userId: session.userId, newSessionTokenHash: issued.sessionTokenHash, newExpiresAtIso: effectiveExpiryIso,
         });
         if (!rotated) throw new PublicAuthSignInRefreshTokenRevokedException();
 
         await this.writeRepository.insertOutboxEvent(manager, {
           eventType: PUBLIC_AUTH_SIGN_IN_EVENTS.SESSION_REFRESHED,
           aggregateId: session.sessionId,
-          payload: { sessionId: session.sessionId, userId: session.userId, role, expiresAt: issued.refreshExpiresAt },
+          payload: { sessionId: session.sessionId, userId: session.userId, role, expiresAt: effectiveExpiryIso },
         });
         await this.writeRepository.insertAuditLog(manager, {
           actorId: session.userId, actorRole: role.toUpperCase(), operation: PUBLIC_AUTH_SIGN_IN_AUDIT_ACTIONS.SESSION_REFRESHED,
           resourceType: 'user_session', resourceId: session.sessionId, requestId, detail: 'Session refresh token rotated',
-          newValue: { sessionId: session.sessionId, role, expiresAt: issued.refreshExpiresAt },
+          newValue: { sessionId: session.sessionId, role, expiresAt: effectiveExpiryIso },
         });
 
         const apiSuccess: ApiSuccess<PublicAuthSignInResponseDto> = {
-          success: true, message: 'AUTH.SESSION_REFRESHED', data: this.mapper.toResponseDto(issued.sessionDomain),
+          success: true, message: 'AUTH.SESSION_REFRESHED', data: this.mapper.toResponseDto({ ...issued.sessionDomain, refreshExpiresAt: effectiveExpiryIso }),
           requestId, statusCode: HttpStatus.OK,
         };
         if (trimmedKey) {
+          const redactedResponse: ApiSuccess<PublicAuthSignInResponseDto> = {
+            ...apiSuccess,
+            data: { ...apiSuccess.data, accessToken: '[REDACTED]', refreshToken: '[REDACTED]' },
+          };
           await this.writeRepository.saveIdempotencyRecord(manager, {
             idempotencyKey: trimmedKey, actorId: session.userId, requestFingerprint, responseStatus: HttpStatus.OK,
-            responsePayload: apiSuccess, endpointKey: 'POST:/auth/refresh',
+            responsePayload: redactedResponse, endpointKey: 'POST:/auth/refresh',
           });
         }
         warmPayload = {
-          actorId: session.userId, sessionId: session.sessionId, role, expiresAtMs: Date.parse(issued.refreshExpiresAt),
+          actorId: session.userId, sessionId: session.sessionId, role, expiresAtMs: Date.parse(effectiveExpiryIso),
           libraryId: authClaims.libraryId, branchId: authClaims.branchId, permissions: authClaims.permissions,
         };
         return apiSuccess;

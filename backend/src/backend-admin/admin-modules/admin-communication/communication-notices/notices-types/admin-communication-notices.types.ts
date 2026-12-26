@@ -6,14 +6,22 @@ import type { AdminNoticePriorityType } from '@/backend-admin/admin-modules/admi
 export interface AdminNoticeSqlRow {
   readonly id: string;
   readonly library_id: string;
-  readonly branch_id: string;
+  readonly branch_id: string | null;
   readonly branch_name?: string | null;
   readonly superadmin_notice_id: string | null;
   readonly title: string;
   readonly message: string;
   readonly valid_till: Date | string;
+  readonly is_pinned?: boolean | null;
+  readonly status?: string | null;
+  readonly publish_at?: Date | string | null;
+  readonly published_at?: Date | string | null;
+  readonly read_count?: number | string | null;
   readonly priority: string;
   readonly channels: string[] | null;
+  readonly created_by_id?: string | null;
+  readonly updated_by_id?: string | null;
+  readonly created_by_name?: string | null;
   readonly created_at: Date | string;
   readonly updated_at: Date | string;
 }
@@ -30,30 +38,42 @@ export interface AdminNoticeListFilter {
 
 export interface AdminNoticeCreateInput {
   readonly libraryId: string;
-  readonly branchId: string;
+  readonly branchId: string | null;
   readonly superadminNoticeId: string | null;
   readonly title: string;
   readonly message: string;
   readonly validTill: string;
+  readonly isPinned?: boolean;
+  readonly status?: string;
+  readonly publishAt?: string | null;
+  readonly publishedAt?: string | null;
   readonly priority: AdminNoticePriorityType;
   readonly channels: string[];
+  readonly createdById?: string | null;
+  readonly createdByName?: string | null;
 }
 
 export interface AdminNoticeUpdateInput {
   readonly libraryId: string;
   readonly id: string;
-  readonly branchId?: string;
+  readonly branchId?: string | null;
+  readonly setAllBranches?: boolean;
   readonly title?: string;
   readonly message?: string;
   readonly validTill?: string;
+  readonly isPinned?: boolean;
+  readonly status?: string;
+  readonly publishAt?: string | null;
+  readonly publishedAt?: string | null;
   readonly priority?: AdminNoticePriorityType;
   readonly channels?: string[];
+  readonly updatedById?: string | null;
   readonly scopedBranchId?: string;
 }
 
 export interface AdminNoticeBroadcastSqlRow {
   readonly id: string;
-  readonly branch_id: string;
+  readonly branch_id: string | null;
   readonly title: string;
   readonly channels: string[] | null;
   readonly updated_at: Date | string;

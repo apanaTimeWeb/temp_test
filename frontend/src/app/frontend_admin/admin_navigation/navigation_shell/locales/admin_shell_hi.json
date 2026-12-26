@@ -108,6 +108,8 @@
     "SUBSCRIPTION_SUSPENDED_DESCRIPTION": "आपकी लाइब्रेरी की सदस्यता अभी निलंबित है। प्लान पुनः सक्रिय होने तक सभी परिचालन मॉड्यूल बंद हैं। आपका डेटा सुरक्षित है।",
     "SUBSCRIPTION_EXPIRED_TITLE": "सदस्यता समाप्त हो गई है",
     "SUBSCRIPTION_EXPIRED_DESCRIPTION": "आपकी लाइब्रेरी की सदस्यता समाप्त या रद्द हो गई है। कार्य पुनः शुरू करने के लिए प्लान नवीनीकृत करें। आपका डेटा सुरक्षित है।",
-    "SUBSCRIPTION_VIEW_PLAN_CTA": "प्लान देखें और नवीनीकृत करें"
+    "SUBSCRIPTION_VIEW_PLAN_CTA": "प्लान देखें और नवीनीकृत करें",
+    "NOTIFICATIONS_LOAD_FAILED": "सूचनाएँ लोड करने में विफल। कृपया पुनः प्रयास करें।",
+    "NOTIFICATIONS_RETRY": "पुनः प्रयास करें"
   }
 }

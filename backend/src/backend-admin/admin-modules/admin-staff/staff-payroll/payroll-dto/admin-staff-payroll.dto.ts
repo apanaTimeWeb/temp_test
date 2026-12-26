@@ -57,7 +57,13 @@ export class AdminStaffPayrollCreateDto {
   @Matches(/^\d{4}-(0[1-9]|1[0-2])$/)
   payrollMonth!: string;
 
-  @ApiProperty({ example: '2500000' })
+  @ApiPropertyOptional({ example: '2500000', description: 'Canonical base salary in minor units before allowances (preferred; avoids double-counting)' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{1,18}$/)
+  baseSalaryMinor?: string;
+
+  @ApiProperty({ example: '2500000', description: 'Base/gross salary in minor units (legacy: treated as base before allowances unless baseSalaryMinor is supplied)' })
   @IsString()
   @Matches(/^\d{1,18}$/)
   grossAmountMinor!: string;
@@ -107,27 +113,18 @@ export class AdminStaffPayrollDisburseDto {
   @IsString()
   @MaxLength(120)
   transactionRef?: string;
+
+  @ApiPropertyOptional({ maxLength: 1000 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  notes?: string;
 }
 
 export class AdminStaffPayrollListQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
-  @IsUUID()
-  branchId?: string;
-
-  @ApiPropertyOptional({ example: '2026-12' })
-  @IsOptional()
-  @IsString()
-  @Matches(/^\d{4}-(0[1-9]|1[0-2])$/)
-  payrollMonth?: string;
-
-  @ApiPropertyOptional({ enum: ['PENDING', 'DISBURSED', 'ON_HOLD'] })
-  @IsOptional()
-  @IsIn(['PENDING', 'DISBURSED', 'ON_HOLD'])
-  status?: 'PENDING' | 'DISBURSED' | 'ON_HOLD';
-
-  @ApiPropertyOptional({ enum: ['json', 'rag'] })
-  @IsOptional()
-  @IsIn(['json', 'rag'])
-  format?: 'json' | 'rag';
+  @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() branchId?: string;
+  @ApiPropertyOptional({ example: '2026-12' }) @IsOptional() @IsString() @Matches(/^\d{4}-(0[1-9]|1[0-2])$/) payrollMonth?: string;
+  @ApiPropertyOptional({ enum: ['PENDING', 'DISBURSED', 'ON_HOLD'] }) @IsOptional() @IsIn(['PENDING', 'DISBURSED', 'ON_HOLD']) status?: 'PENDING' | 'DISBURSED' | 'ON_HOLD';
+  @ApiPropertyOptional({ maxLength: 100 }) @IsOptional() @IsString() @MaxLength(100) search?: string;
+  @ApiPropertyOptional({ enum: ['json', 'rag'] }) @IsOptional() @IsIn(['json', 'rag']) format?: 'json' | 'rag';
 }

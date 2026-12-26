@@ -43,4 +43,13 @@ export class AdminFinanceReferralsPayoutVoucherEntity extends BaseBranchScopedEn
 
   @Column({ name: 'notes', type: 'text', nullable: true, comment: 'Payout notes.' })
   declare notes: string | null;
+
+  @Column({ name: 'student_upi', type: 'varchar', length: 120, nullable: true, comment: 'Beneficiary UPI ID.' })
+  declare studentUpi: string | null;
+
+  @Column({ name: 'sub_channel', type: 'varchar', length: 40, nullable: true, comment: 'Disbursement sub-channel.' })
+  declare subChannel: string | null;
+
+  @Column({ name: 'invoice_credit_note', type: 'varchar', length: 120, nullable: true, comment: 'Fee credit note reference.' })
+  declare invoiceCreditNote: string | null;
 }

@@ -1,12 +1,12 @@
 {
   "errors": {
     "admin_members_directory": {
-      "validationFailed": "Member directory request data invalid hai.",
-      "unauthorized": "Authenticated actor ID zaroori hai.",
-      "notFound": "Member record nahi mila.",
-      "conflict": "Member email ya resource allocation conflict hai.",
-      "databaseUnavailable": "Database abhi unavailable hai.",
-      "transactionFailed": "Member transaction complete nahi ho saka."
+      "validationFailed": "Member directory request data is invalid.",
+      "unauthorized": "Authenticated actor ID is required.",
+      "notFound": "Member record not found.",
+      "conflict": "Member email or resource allocation conflict.",
+      "databaseUnavailable": "Database is currently unavailable.",
+      "transactionFailed": "Member transaction could not be completed."
     }
   }
 }

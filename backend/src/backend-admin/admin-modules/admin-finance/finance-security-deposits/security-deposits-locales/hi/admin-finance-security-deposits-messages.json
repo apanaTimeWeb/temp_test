@@ -1,9 +1,9 @@
 {
   "messages": {
     "admin_finance_deposits": {
-      "listed": "Security deposits list mil gayi.",
-      "created": "Security deposit save ho gaya.",
-      "settled": "Security deposit update ho gaya."
+      "listed": "सुरक्षा जमा सूची सफलतापूर्वक लोड हुई।",
+      "created": "सुरक्षा जमा सफलतापूर्वक दर्ज किया गया।",
+      "settled": "सुरक्षा जमा सफलतापूर्वक अपडेट किया गया।"
     }
   }
 }

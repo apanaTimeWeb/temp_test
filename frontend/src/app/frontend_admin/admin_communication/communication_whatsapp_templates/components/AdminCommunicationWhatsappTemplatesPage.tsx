@@ -12,16 +12,19 @@ import useAdminCommunicationWhatsappTemplateState from '@/app/frontend_admin/adm
 import type { AdminCommunicationWhatsappTemplate } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/types/AdminCommunicationWhatsappTemplatesWhatsappTemplateTypes';
 import {
   formatAdminWhatsappTemplatePreview,
-  isAdminCommunicationPhoneNumberValid,
   resolveAdminWhatsappTemplateLabel,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/utils/AdminCommunicationWhatsappTemplatesWhatsappPhoneUtils';
-import { ADMIN_BRAND_CONFIG } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBrandConfig';
 import { AlertTriangle, CheckCircle2, MessageSquare, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const TEMPLATES_PAGE_SIZE = 10;
+const VALID_DISPATCH_MODES = new Set(['ALL', 'AUTO_API_SINGLE', 'MANUAL_FREE_WEB']);
+function parseUrlPage(raw: string | null): number {
+  const n = Number.parseInt(raw ?? '1', 10);
+  return Number.isFinite(n) && n >= 1 ? n : 1;
+}
 
 export function AdminCommunicationWhatsappTemplatesPage() {
   const t = useTranslations('ADMIN_COMMUNICATION');
@@ -29,62 +32,62 @@ export function AdminCommunicationWhatsappTemplatesPage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const [selectedCategory, setSelectedCategory] = useState<string>(searchParams.get('category') ?? 'ALL');
-  const [searchQuery, setSearchQuery] = useState<string>(searchParams.get('q') ?? '');
-  const [debouncedSearch, setDebouncedSearch] = useState<string>(searchQuery);
+  const urlCategory = searchParams.get('category') ?? 'ALL';
+  const urlQuery = searchParams.get('q') ?? '';
+  const rawMode = (searchParams.get('dispatchMode') ?? 'ALL').toUpperCase();
+  const urlDispatchMode = VALID_DISPATCH_MODES.has(rawMode) ? rawMode : 'ALL';
+  const urlPage = parseUrlPage(searchParams.get('page'));
+  const [selectedCategory, setSelectedCategory] = useState<string>(urlCategory);
+  const [dispatchModeFilter, setDispatchModeFilter] = useState<string>(urlDispatchMode);
+  const [searchQuery, setSearchQuery] = useState<string>(urlQuery);
+  const [debouncedSearch, setDebouncedSearch] = useState<string>(urlQuery);
+  const [page, setPage] = useState(urlPage);
+  const lastPushedUrlRef = useRef(searchParams.toString());
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300);
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
+    const curStr = searchParams.toString();
+    if (curStr === lastPushedUrlRef.current) return;
+    lastPushedUrlRef.current = curStr;
+    setSelectedCategory(urlCategory); setDispatchModeFilter(urlDispatchMode);
+    setSearchQuery(urlQuery); setDebouncedSearch(urlQuery); setPage(urlPage);
+  }, [searchParams, urlCategory, urlDispatchMode, urlQuery, urlPage]);
 
+  useEffect(() => { const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300); return () => clearTimeout(timer); }, [searchQuery]);
   useEffect(() => {
     const next = new URLSearchParams(searchParams.toString());
     if (selectedCategory !== 'ALL') next.set('category', selectedCategory); else next.delete('category');
+    if (dispatchModeFilter !== 'ALL') next.set('dispatchMode', dispatchModeFilter); else next.delete('dispatchMode');
     if (debouncedSearch.trim()) next.set('q', debouncedSearch.trim()); else next.delete('q');
+    if (page > 1) next.set('page', String(page)); else next.delete('page');
     const nextStr = next.toString();
-    const curStr = searchParams.toString();
-    if (nextStr !== curStr) {
-      router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
-    }
-  }, [selectedCategory, debouncedSearch, pathname, router, searchParams]);
+    if (nextStr !== searchParams.toString()) { lastPushedUrlRef.current = nextStr; router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false }); }
+  }, [selectedCategory, dispatchModeFilter, debouncedSearch, page, pathname, router, searchParams]);
 
-  const {
-    templates,
-    isLoading,
-    isError,
-    errorMessage,
-    isSaving,
-    refetch,
-    activeId,
-    setActiveId,
-    showTest,
-    setShowTest,
-    testPhone,
-    setTestPhone,
-    toast,
-    setToast,
-    toastTimeoutRef,
-    saveTemplate,
-    deleteTemplate,
-  } = useAdminCommunicationWhatsappTemplateState({
-    category: selectedCategory,
-    search: debouncedSearch,
-  });
+  const { templates, isLoading, isError, errorMessage, isSaving, scopeKey, libraryName, refetch, activeId, setActiveId, showTest, setShowTest, testPhone, setTestPhone, toast, setToast, toastTimeoutRef, saveTemplate, deleteTemplate } = useAdminCommunicationWhatsappTemplateState({ category: selectedCategory, search: debouncedSearch, dispatchMode: dispatchModeFilter });
+
+  const prevScopeKeyRef = useRef(scopeKey);
+  useEffect(() => {
+    if (prevScopeKeyRef.current !== scopeKey) {
+      prevScopeKeyRef.current = scopeKey;
+      setSelectedCategory('ALL'); setPage(1);
+    }
+  }, [scopeKey]);
 
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState<AdminCommunicationWhatsappTemplate | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminCommunicationWhatsappTemplate | null>(null);
   const [formTitle, setFormTitle] = useState('');
+  const [formIcon, setFormIcon] = useState('💬');
   const [formCategory, setFormCategory] = useState('');
   const [formTrigger, setFormTrigger] = useState('');
   const [formBody, setFormBody] = useState('');
-  const [formDispatchMode, setFormDispatchMode] = useState<'auto_api_single' | 'manual_free_web'>('manual_free_web');
-  const [page, setPage] = useState(1);
-  const knownCategoriesRef = useRef<Set<string>>(new Set());
+  const [formDispatchMode, setFormDispatchMode] = useState<'auto_api_single' | 'manual_free_web'>('auto_api_single');
+  const [formSnapshot, setFormSnapshot] = useState('');
+  const [toastTone, setToastTone] = useState<'success' | 'error'>('success');
 
-  const showToast = (message: string) => {
+  const showToast = (message: string, tone: 'success' | 'error' = 'success') => {
     if (toastTimeoutRef.current !== null) window.clearTimeout(toastTimeoutRef.current);
+    setToastTone(tone);
     setToast(message);
     toastTimeoutRef.current = window.setTimeout(() => { setToast(''); toastTimeoutRef.current = null; }, 3000);
   };
@@ -95,20 +98,24 @@ export function AdminCommunicationWhatsappTemplatesPage() {
   );
 
   const formatPreview = (rawBody: string) =>
-    formatAdminWhatsappTemplatePreview(rawBody, ADMIN_BRAND_CONFIG.displayName || 'Smart Library');
+    formatAdminWhatsappTemplatePreview(rawBody, libraryName);
 
   const handleTest = () => {
-    if (!isAdminCommunicationPhoneNumberValid(testPhone)) {
-      showToast(t('WHATSAPP_TEST_PHONE_INVALID'));
+    const rawDigits = testPhone.replace(/\D/g, '');
+    if (!/^\d{7,15}$/.test(rawDigits)) {
+      const msg = typeof t.has === 'function' && t.has('WHATSAPP_TEST_PHONE_INVALID')
+        ? t('WHATSAPP_TEST_PHONE_INVALID')
+        : 'Enter a valid phone number (7–15 digits, with country code if outside India).';
+      showToast(msg, 'error');
       return;
     }
-    const activeTemplate = templates.find((tmpl) => tmpl.id === activeId) || templates[0];
-    if (!activeTemplate) { showToast(t('WHATSAPP_TEMPLATES_LOAD_FAILED')); return; }
-    const rawDigits = testPhone.replace(/\D/g, '');
-    const sanitizedPhone = rawDigits.length === 12 && rawDigits.startsWith('91') ? rawDigits.slice(2) : rawDigits;
-    const waUrl = `https://wa.me/91${sanitizedPhone}?text=${encodeURIComponent(formatPreview(activeTemplate.body))}`;
+    const waTarget = rawDigits.length === 10 && /^[6-9]/.test(rawDigits) ? `91${rawDigits}` : rawDigits;
+    const activeTemplate = templates.find((tmpl) => tmpl.id === activeId);
+    if (!activeTemplate) { showToast(t('WHATSAPP_TEMPLATES_LOAD_FAILED'), 'error'); return; }
+    const waUrl = `https://wa.me/${waTarget}?text=${encodeURIComponent(formatPreview(activeTemplate.body))}`;
     if (typeof window !== 'undefined') window.open(waUrl, '_blank', 'noopener,noreferrer');
-    showToast(`Test dispatch opened in WhatsApp Web for +91 ${sanitizedPhone}`);
+    showToast(t('WHATSAPP_TEST_OPENED_TOAST', { phone: waTarget }));
+    setTestPhone('');
     setShowTest(false);
   };
 
@@ -116,68 +123,68 @@ export function AdminCommunicationWhatsappTemplatesPage() {
     if (navigator?.clipboard?.writeText) {
       void navigator.clipboard
         .writeText(body)
-        .then(() => showToast(`"${label}" template copied to clipboard`))
-        .catch(() => undefined);
+        .then(() => showToast(t('WHATSAPP_TEMPLATE_COPIED_TOAST', { label })))
+        .catch(() => showToast(t('WHATSAPP_TEMPLATE_COPY_FAILED'), 'error'));
     } else {
-      showToast('Template copied');
+      showToast(t('WHATSAPP_TEMPLATE_CLIPBOARD_UNAVAILABLE'), 'error');
     }
   };
 
   const openCreateTemplate = () => {
-    setEditingTemplate(null);
-    setFormTitle('');
-    setFormCategory('Announcements');
-    setFormTrigger('Manual notification or event trigger');
-    setFormBody('Hello {name},\n\nThis is an official communication regarding your seat {seat} at {libraryname}.\n\nThank you,\nAdministration');
-    setFormDispatchMode('manual_free_web');
+    const initBody = 'Hello {name},\n\nThis is an official communication regarding your seat {seat} at {libraryname}.\n\nThank you,\nAdministration';
+    setEditingTemplate(null); setFormTitle(''); setFormIcon('💬'); setFormCategory('Announcements');
+    setFormTrigger('Manual notification or event trigger'); setFormBody(initBody); setFormDispatchMode('auto_api_single');
+    setFormSnapshot(JSON.stringify(['', '💬', 'Announcements', 'Manual notification or event trigger', initBody, 'auto_api_single']));
     setShowEditModal(true);
   };
 
   const openEditTemplate = (tmpl: AdminCommunicationWhatsappTemplate) => {
-    setEditingTemplate(tmpl);
-    setFormTitle(getTemplateLabel(tmpl));
-    setFormCategory(tmpl.category || 'General');
-    setFormTrigger(tmpl.triggerEvent || '');
-    setFormBody(tmpl.body);
-    setFormDispatchMode(tmpl.dispatchMode === 'auto_api_single' ? 'auto_api_single' : 'manual_free_web');
+    const initTitle = getTemplateLabel(tmpl);
+    const initIcon = tmpl.icon || '💬';
+    const initCat = tmpl.category || 'General';
+    const initTrig = tmpl.triggerEvent || '';
+    const initMode = tmpl.dispatchMode === 'auto_api_single' ? 'auto_api_single' : 'manual_free_web';
+    setEditingTemplate(tmpl); setFormTitle(initTitle); setFormIcon(initIcon); setFormCategory(initCat);
+    setFormTrigger(initTrig); setFormBody(tmpl.body); setFormDispatchMode(initMode);
+    setFormSnapshot(JSON.stringify([initTitle, initIcon, initCat, initTrig, tmpl.body, initMode]));
     setShowEditModal(true);
   };
 
+  const isEditDirty = showEditModal && formSnapshot !== JSON.stringify([formTitle, formIcon, formCategory, formTrigger, formBody, formDispatchMode]);
+
   const handleSaveTemplate = () => {
     if (!formTitle.trim() || !formBody.trim()) {
-      showToast(t('WHATSAPP_TEMPLATE_REQUIRED'));
+      showToast(t('WHATSAPP_TEMPLATE_REQUIRED'), 'error');
       return;
     }
     saveTemplate(
-      { editingTemplate, title: formTitle, category: formCategory, trigger: formTrigger, body: formBody, dispatchMode: formDispatchMode },
+      { editingTemplate, title: formTitle, icon: formIcon, category: formCategory, trigger: formTrigger, body: formBody, dispatchMode: formDispatchMode },
       showToast,
       () => setShowEditModal(false),
     );
   };
 
   const categories = useMemo(() => {
-    const nextSet = new Set<string>(knownCategoriesRef.current);
+    const nextSet = new Set<string>();
     templates.forEach((tmpl) => {
       if (tmpl.category) nextSet.add(tmpl.category);
     });
-    knownCategoriesRef.current = nextSet;
     return Array.from(nextSet);
   }, [templates]);
 
   const filteredTemplates = useMemo(() => {
     const q = debouncedSearch.trim().toLowerCase();
     return templates.filter((tmpl) => {
-      const matchesCategory = selectedCategory === 'ALL' || tmpl.category === selectedCategory;
+      const matchesCategory = selectedCategory === 'ALL' || (tmpl.category ?? '').toLowerCase() === selectedCategory.toLowerCase();
+      const tmplMode = tmpl.dispatchMode === 'auto_api_single' ? 'AUTO_API_SINGLE' : 'MANUAL_FREE_WEB';
+      const matchesMode = dispatchModeFilter === 'ALL' || tmplMode === dispatchModeFilter;
       const label = (getTemplateLabel(tmpl) || '').toLowerCase();
       const matchesSearch =
-        q === '' ||
-        String(tmpl.id ?? '').toLowerCase().includes(q) ||
-        label.includes(q) ||
-        String(tmpl.body ?? '').toLowerCase().includes(q) ||
-        Boolean(tmpl.triggerEvent && tmpl.triggerEvent.toLowerCase().includes(q));
-      return matchesCategory && matchesSearch;
+        q === '' || label.includes(q) || String(tmpl.templateKey ?? '').toLowerCase().includes(q) ||
+        String(tmpl.body ?? '').toLowerCase().includes(q) || Boolean(tmpl.triggerEvent && tmpl.triggerEvent.toLowerCase().includes(q));
+      return matchesCategory && matchesMode && matchesSearch;
     });
-  }, [templates, selectedCategory, debouncedSearch, getTemplateLabel]);
+  }, [templates, selectedCategory, dispatchModeFilter, debouncedSearch, getTemplateLabel]);
 
   const totalPages = Math.max(1, Math.ceil(filteredTemplates.length / TEMPLATES_PAGE_SIZE));
   useEffect(() => {
@@ -191,7 +198,7 @@ export function AdminCommunicationWhatsappTemplatesPage() {
       {isError && (
         <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text">
           <div className="flex items-center gap-2"><AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{errorMessage || t('WHATSAPP_TEMPLATES_LOAD_FAILED')}</span></div>
-          <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-colors cursor-pointer">
+          <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer">
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /><span>{t('WHATSAPP_RETRY_BTN')}</span>
           </button>
         </div>
@@ -202,32 +209,18 @@ export function AdminCommunicationWhatsappTemplatesPage() {
       )}
       {toast && (
         <div
-          className="fixed bottom-6 right-6 z-50 rounded-xl border border-success bg-card px-4 py-3 text-xs font-bold text-text-primary shadow-toast flex items-center gap-2"
-          role="status"
-          aria-live="polite"
+          className={`fixed bottom-6 end-6 z-50 rounded-xl border bg-card px-4 py-3 text-xs font-bold text-text-primary shadow-toast flex items-center gap-2 ${toastTone === 'error' ? 'border-danger' : 'border-success'}`}
+          role={toastTone === 'error' ? 'alert' : 'status'}
+          aria-live={toastTone === 'error' ? 'assertive' : 'polite'}
         >
-          <CheckCircle2 size={16} className="text-success-text shrink-0" />
+          {toastTone === 'error'
+            ? <AlertTriangle size={16} className="text-danger-text shrink-0" aria-hidden="true" />
+            : <CheckCircle2 size={16} className="text-success-text shrink-0" aria-hidden="true" />}
           <span>{toast}</span>
         </div>
       )}
       <AdminCommunicationWhatsappTemplatesTestModal showTest={showTest} setShowTest={setShowTest} testPhone={testPhone} setTestPhone={setTestPhone} onSendTest={handleTest} />
-      <AdminCommunicationWhatsappTemplatesEditModal
-        showEditModal={showEditModal}
-        setShowEditModal={setShowEditModal}
-        editingTemplate={editingTemplate}
-        formTitle={formTitle}
-        setFormTitle={setFormTitle}
-        formCategory={formCategory}
-        setFormCategory={setFormCategory}
-        formTrigger={formTrigger}
-        setFormTrigger={setFormTrigger}
-        formBody={formBody}
-        setFormBody={setFormBody}
-        formDispatchMode={formDispatchMode}
-        setFormDispatchMode={setFormDispatchMode}
-        isSaving={isSaving}
-        onSaveTemplate={handleSaveTemplate}
-      />
+      <AdminCommunicationWhatsappTemplatesEditModal showEditModal={showEditModal} setShowEditModal={setShowEditModal} editingTemplate={editingTemplate} formTitle={formTitle} setFormTitle={setFormTitle} formIcon={formIcon} setFormIcon={setFormIcon} formCategory={formCategory} setFormCategory={setFormCategory} formTrigger={formTrigger} setFormTrigger={setFormTrigger} formBody={formBody} setFormBody={setFormBody} formDispatchMode={formDispatchMode} setFormDispatchMode={setFormDispatchMode} isDirty={isEditDirty} isSaving={isSaving} onSaveTemplate={handleSaveTemplate} />
 
       {deleteTarget && (
         <AdminCommunicationWhatsappTemplatesDeleteDialog
@@ -249,7 +242,7 @@ export function AdminCommunicationWhatsappTemplatesPage() {
           <p className="mt-1 text-xs text-text-secondary">{t('WHATSAPP_TEMPLATES_SUBTITLE')}</p>
         </div>
 
-        <button type="button" data-testid="admin_communication-add-template-btn" onClick={openCreateTemplate} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-success shadow-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus motion-safe:transition-all cursor-pointer self-start sm:self-auto">
+        <button type="button" data-testid="admin_communication-add-template-btn" onClick={openCreateTemplate} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-success shadow-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer self-start sm:self-auto">
           <Plus size={16} />
           <span>{t('WHATSAPP_NEW_TEMPLATE_BTN')}</span>
         </button>
@@ -260,22 +253,31 @@ export function AdminCommunicationWhatsappTemplatesPage() {
         <span><strong>{t('WHATSAPP_COST_PROTECTION_TITLE')}</strong> {t('WHATSAPP_COST_PROTECTION_TEMPLATE_DESC')}</span>
       </div>
 
-      <AdminCommunicationWhatsappTemplatesKpiGrid templateCount={templates.length} categoryCount={categories.length} variableCount={ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_VARIABLES.length} />
+      <AdminCommunicationWhatsappTemplatesKpiGrid templateCount={templates.length} categoryCount={categories.length} variableCount={ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_VARIABLES.length} isFiltered={selectedCategory !== 'ALL' || dispatchModeFilter !== 'ALL' || Boolean(debouncedSearch.trim())} />
 
       <AdminCommunicationWhatsappTemplatesFilterBar
         categories={categories}
         totalCount={templates.length}
         selectedCategory={selectedCategory}
         onSelectCategory={(cat) => { setSelectedCategory(cat); setPage(1); }}
+        dispatchMode={dispatchModeFilter}
+        onDispatchModeChange={(mode) => { setDispatchModeFilter(mode); setPage(1); }}
         searchQuery={searchQuery}
         onSearchChange={(val) => { setSearchQuery(val); setPage(1); }}
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {paginatedTemplates.map((template) => (
-          <AdminCommunicationWhatsappTemplatesCard key={template.id} template={template} isSelected={activeId === template.id} onCopy={copyTemplateToClipboard} onEdit={openEditTemplate} onDelete={setDeleteTarget} onTest={(id) => { setActiveId(id); setShowTest(true); }} formatPreview={formatPreview} />
-        ))}
-      </div>
+      {paginatedTemplates.length === 0 ? (
+        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-card p-10 text-center">
+          <MessageSquare size={20} className="text-text-secondary" aria-hidden="true" />
+          <p className="text-sm font-semibold text-text-primary">{t('WHATSAPP_TEMPLATES_EMPTY')}</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {paginatedTemplates.map((template) => (
+            <AdminCommunicationWhatsappTemplatesCard key={template.id} template={template} libraryName={libraryName} isSelected={activeId === template.id} onCopy={copyTemplateToClipboard} onEdit={openEditTemplate} onDelete={setDeleteTarget} onTest={(id) => { setActiveId(id); setShowTest(true); }} formatPreview={formatPreview} />
+          ))}
+        </div>
+      )}
 
       <AdminCommunicationWhatsappTemplatesPagination
         page={page}

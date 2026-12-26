@@ -5,6 +5,7 @@
     "ACCOUNT_LOCKED": "कई विफल प्रयासों के कारण खाता अस्थायी रूप से लॉक है।",
     "ACCOUNT_INACTIVE": "खाता सक्रिय नहीं है।",
     "ROLE_NOT_ASSIGNED": "अनुरोधित भूमिका इस खाते को असाइन नहीं है।",
+    "IP_NOT_ALLOWED": "इस IP पते से साइन-इन की अनुमति नहीं है।",
     "IDEMPOTENCY_CONFLICT": "Idempotency-Key पहले ही किसी अन्य डेटा के साथ उपयोग की जा चुकी है।",
     "DATABASE_UNAVAILABLE": "प्रमाणीकरण डेटाबेस उपलब्ध नहीं है।",
     "SIGN_IN_TRANSACTION_FAILED": "अभी साइन इन पूरा नहीं हो सका। कृपया पुनः प्रयास करें।",

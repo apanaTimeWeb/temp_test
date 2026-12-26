@@ -2,7 +2,7 @@
 
 import AdminSettingsBranchesPanel from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesPanel';
 import AdminErrorBoundary from '@/app/frontend_admin/components/ui/admin-primitives/AdminPrimitiveErrorBoundary';
-import { Building2 } from 'lucide-react';
+import { Building2, Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export default function AdminSettingsBranchesMain() {
@@ -27,6 +27,11 @@ export default function AdminSettingsBranchesMain() {
             <p className="text-sm text-text-secondary">{t('PAGE_SUBTITLE')}</p>
           </div>
         </header>
+
+        <div role="note" data-testid="admin_branches-superadmin-creation-note" className="flex items-start gap-2.5 rounded-xl border border-info bg-info-bg px-4 py-3 text-xs sm:text-sm text-info-text">
+          <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <span>{typeof t.has === 'function' && t.has('SUPERADMIN_BRANCH_CREATION_NOTE') ? t('SUPERADMIN_BRANCH_CREATION_NOTE') : 'You can add new branches within your active plan quota. Upgrade your plan if you reach the branch limit.'}</span>
+        </div>
 
         <AdminSettingsBranchesPanel />
       </div>

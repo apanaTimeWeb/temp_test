@@ -2,24 +2,16 @@
 // RESPONSIBILITY: Displays live anti-fraud audit trail records from PostgreSQL with semantic risk tokens and pagination.
 // DATA FLOW: AdminSettingsSecurityPage -> useAdminSecurityFraudAlertsQuery -> GET /api/v1/admin/settings/security/fraud-alerts.
 
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { useAdminSecurityFraudAlertsQuery } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityFraudAlerts';
 import { resolveAdminSettingsSecurityErrorMessage } from '@/app/frontend_admin/admin_settings/settings_security/utils/resolveAdminSettingsSecurityErrorMessage';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
 import { format } from 'date-fns';
-import {
-  AlertTriangle,
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  CheckCircle2,
-  Info,
-  Search,
-  ShieldAlert,
-} from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, CheckCircle2, Info, Search, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 type AuditSortField = 'timestamp' | 'severity' | 'actionTitle' | 'targetEntity' | 'managerName';
 
@@ -34,13 +26,13 @@ export function AdminSettingsSecurityAuditTrailPanel() {
   const branchParam = isAllBranches ? undefined : selectedBranchId;
   const { alerts: auditSource, isLoading, isError, error, reload } = useAdminSecurityFraudAlertsQuery(branchParam);
 
-  const [severityFilter, setSeverityFilter] = useState<string>('ALL');
-  const [entityFilter, setEntityFilter] = useState<string>('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [severityFilter, setSeverityFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('auditSev', 'ALL', { validValues: ['ALL', 'HIGH_RISK', 'MEDIUM_WARNING', 'LOW_INFO'] });
+  const [entityFilter, setEntityFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('auditEntity', 'ALL', { validValues: ['ALL', 'FEE_DISCOUNT', 'SEAT_STATUS', 'PAYMENT', 'SECURITY_DEPOSIT', 'EXPENSE_OVERRIDE'] });
+  const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('auditQ', '');
   const [sortField, setSortField] = useState<AuditSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [page, setPage] = useAdminApplicationInfrastructureUrlQueryState<number>('auditPage', 0);
+  const [pageSize, setPageSize] = useAdminApplicationInfrastructureUrlQueryState<number>('auditSize', 10);
 
   const toggleSort = (field: AuditSortField) => {
     setPage(0);
@@ -74,9 +66,13 @@ export function AdminSettingsSecurityAuditTrailPanel() {
     });
   }, [auditSource, severityFilter, entityFilter, searchQuery, sortField, sortDirection]);
 
+  const filterKeyRef = useRef(`${severityFilter}|${entityFilter}|${searchQuery}`);
   useEffect(() => {
+    const nextKey = `${severityFilter}|${entityFilter}|${searchQuery}`;
+    if (filterKeyRef.current === nextKey) return;
+    filterKeyRef.current = nextKey;
     setPage(0);
-  }, [severityFilter, entityFilter, searchQuery]);
+  }, [severityFilter, entityFilter, searchQuery, setPage]);
 
   const paginatedLogs = useMemo(
     () => filteredLogs.slice(page * pageSize, (page + 1) * pageSize),
@@ -86,11 +82,11 @@ export function AdminSettingsSecurityAuditTrailPanel() {
   const renderSortableHeader = (field: AuditSortField, label: string, align: 'left' | 'center' = 'left') => {
     const isActive = sortField === field;
     return (
-      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className={`px-3.5 py-3 whitespace-nowrap ${align === 'center' ? 'text-center' : 'text-left'}`}>
+      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className={`px-3.5 py-3 whitespace-nowrap ${align === 'center' ? 'text-center' : 'text-start'}`}>
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className={`group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 ${align === 'center' ? 'mx-auto' : ''}`}
+          className={`group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${align === 'center' ? 'mx-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -139,10 +135,10 @@ export function AdminSettingsSecurityAuditTrailPanel() {
           <p className="mt-1 text-xl font-bold text-warning-text">{mediumCount}</p>
         </div>
         <div className="rounded-lg border border-border bg-card p-3 shadow-card">
-          <p className="text-xs text-text-secondary">Immutable Protection</p>
+          <p className="text-xs text-text-secondary">{t('AUDIT_STATUS_LABEL')}</p>
           <p className="mt-1 text-sm font-semibold text-success-text flex items-center gap-1">
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-            <span>Audit Lock Active</span>
+            <span>{t('AUDIT_APPEND_ONLY')}</span>
           </p>
         </div>
       </div>
@@ -159,21 +155,21 @@ export function AdminSettingsSecurityAuditTrailPanel() {
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-text-secondary pointer-events-none" aria-hidden="true" />
+            <Search className="absolute start-2.5 top-2.5 h-4 w-4 text-text-secondary pointer-events-none" aria-hidden="true" />
             <input
               maxLength={100}
               type="text"
               placeholder={t('AUDIT_SEARCH_PLACEHOLDER')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="min-h-11 w-full rounded-md border border-border bg-card pl-9 pr-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="min-h-11 w-full rounded-md border border-border bg-card ps-9 pe-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
 
           <select
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value)}
-            className="min-h-11 rounded-md border border-border bg-card px-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 rounded-md border border-border bg-card px-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <option value="ALL">{t('AUDIT_ALL_SEVERITIES')}</option>
             <option value="HIGH_RISK">{t('AUDIT_SEV_HIGH')}</option>
@@ -184,7 +180,7 @@ export function AdminSettingsSecurityAuditTrailPanel() {
           <select
             value={entityFilter}
             onChange={(e) => setEntityFilter(e.target.value)}
-            className="min-h-11 rounded-md border border-border bg-card px-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 rounded-md border border-border bg-card px-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <option value="ALL">{t('AUDIT_ALL_ENTITIES')}</option>
             <option value="FEE_DISCOUNT">{t('ENTITY_FEE_DISCOUNT')}</option>
@@ -198,13 +194,26 @@ export function AdminSettingsSecurityAuditTrailPanel() {
 
       <div className="rounded-xl border border-border bg-card shadow-card overflow-hidden">
         {isLoading && auditSource.length === 0 ? (
-          <div role="status" className="p-8 text-center text-sm text-text-secondary">Loading anti-fraud audit trail...</div>
+          <div role="status" className="p-8 text-center text-sm text-text-secondary">{t('AUDIT_LOADING')}</div>
         ) : paginatedLogs.length === 0 ? (
-          <div className="p-8 text-center text-sm text-text-secondary">No fraud alerts or audit logs match your filter.</div>
+          <div className="p-8 text-center text-sm text-text-secondary">{t('AUDIT_EMPTY')}</div>
         ) : (
           <>
-            <div className="w-full overflow-x-auto">
-              <table className="w-full text-left text-sm border-collapse" aria-label="Anti-Fraud Audit Trail">
+            <div className="space-y-3 p-4 md:hidden" aria-label={t('AUDIT_ARIA_LABEL')}>
+              {paginatedLogs.map((log) => (
+                <article key={log.id} className="rounded-lg border border-border bg-surface-highlight p-3 text-xs space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-text-primary">{log.actionTitle}</span>
+                    <span className="font-mono text-text-secondary">{formatAuditDate(log.timestamp)}</span>
+                  </div>
+                  <p className="text-primary-text font-medium">{log.targetEntity} · {log.severity}</p>
+                  <p className="text-text-secondary">{log.oldValue} → <span className="text-text-primary font-semibold">{log.newValue}</span></p>
+                  <p className="text-text-secondary">{log.managerName} ({log.branchName}) · IP: {log.ipAddress}</p>
+                </article>
+              ))}
+            </div>
+            <div className="w-full hidden overflow-x-auto md:block">
+              <table className="w-full text-start text-sm border-collapse" aria-label={t('AUDIT_ARIA_LABEL')}>
                 <thead>
                   <tr className="border-b border-border bg-surface-highlight text-xs font-semibold text-text-secondary uppercase tracking-wider">
                     {renderSortableHeader('timestamp', t('AUDIT_COL_TIMESTAMP'))}
@@ -225,19 +234,19 @@ export function AdminSettingsSecurityAuditTrailPanel() {
                         {log.severity === 'HIGH_RISK' && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger-text">
                             <ShieldAlert className="h-3 w-3" aria-hidden="true" />
-                            <span>High Risk</span>
+                            <span>{t('AUDIT_BADGE_HIGH')}</span>
                           </span>
                         )}
                         {log.severity === 'MEDIUM_WARNING' && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-warning-bg px-2 py-0.5 text-xs font-semibold text-warning-text">
                             <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                            <span>Warning</span>
+                            <span>{t('AUDIT_BADGE_WARNING')}</span>
                           </span>
                         )}
                         {log.severity === 'LOW_INFO' && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-secondary">
                             <Info className="h-3 w-3" aria-hidden="true" />
-                            <span>Info</span>
+                            <span>{t('AUDIT_BADGE_INFO')}</span>
                           </span>
                         )}
                       </td>

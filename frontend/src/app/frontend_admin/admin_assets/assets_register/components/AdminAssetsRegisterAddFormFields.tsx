@@ -82,7 +82,7 @@ export function AdminAssetsRegisterAddFormFields({
             value={assetCode}
             onChange={(e) => setAssetCode(e.target.value)}
             placeholder={tModal('ASSET_CODE_PLACEHOLDER')}
-            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary uppercase font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary uppercase font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
@@ -98,7 +98,7 @@ export function AdminAssetsRegisterAddFormFields({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={tModal('NAME_PLACEHOLDER')}
-            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
@@ -115,10 +115,10 @@ export function AdminAssetsRegisterAddFormFields({
             }))}
             value={category}
             onChange={(val) => setCategory(val as AdminAssetCategory)}
-            placeholder="Select category..."
-            searchPlaceholder="Search category..."
+            placeholder={tModal('CATEGORY_PLACEHOLDER')}
+            searchPlaceholder={tModal('CATEGORY_SEARCH')}
             clearable={false}
-            countLabel="categories"
+            countLabel={tModal('CATEGORY_COUNT')}
           />
         </div>
 
@@ -135,10 +135,10 @@ export function AdminAssetsRegisterAddFormFields({
             }))}
             value={branchId}
             onChange={setBranchId}
-            placeholder="Select branch..."
-            searchPlaceholder="Search branch..."
+            placeholder={tModal('BRANCH_PLACEHOLDER')}
+            searchPlaceholder={tModal('BRANCH_SEARCH')}
             clearable={false}
-            countLabel="branches"
+            countLabel={tModal('BRANCH_COUNT')}
           />
         </div>
 
@@ -154,7 +154,7 @@ export function AdminAssetsRegisterAddFormFields({
             value={locationWithinBranch}
             onChange={(e) => setLocationWithinBranch(e.target.value)}
             placeholder={tModal('LOCATION_PLACEHOLDER')}
-            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
@@ -167,12 +167,12 @@ export function AdminAssetsRegisterAddFormFields({
             id="modal-asset-cost"
             type="number"
             step="any"
-            min="1"
+            min="0.01"
             required
             value={purchaseCostRupees}
             onChange={(e) => setPurchaseCostRupees(e.target.value)}
             placeholder="48000"
-            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
@@ -187,7 +187,7 @@ export function AdminAssetsRegisterAddFormFields({
             required
             value={purchaseDate}
             onChange={(e) => setPurchaseDate(e.target.value)}
-            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
@@ -202,7 +202,7 @@ export function AdminAssetsRegisterAddFormFields({
             required
             value={warrantyExpiryDate}
             onChange={(e) => setWarrantyExpiryDate(e.target.value)}
-            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
@@ -218,7 +218,7 @@ export function AdminAssetsRegisterAddFormFields({
             value={vendorName}
             onChange={(e) => setVendorName(e.target.value)}
             placeholder={tModal('VENDOR_NAME_PLACEHOLDER')}
-            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
@@ -227,14 +227,14 @@ export function AdminAssetsRegisterAddFormFields({
           <label htmlFor="modal-asset-vcontact" className="font-semibold text-text-primary">
             {tModal('VENDOR_CONTACT_LABEL')} *
           </label>
-          <input maxLength={60}
+          <input maxLength={64}
             id="modal-asset-vcontact"
             type="text"
             required
             value={vendorContact}
             onChange={(e) => setVendorContact(e.target.value)}
             placeholder={tModal('VENDOR_CONTACT_PLACEHOLDER')}
-            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
@@ -247,7 +247,7 @@ export function AdminAssetsRegisterAddFormFields({
             id="modal-asset-amcstatus"
             value={amcStatus}
             onChange={(e) => setAmcStatus(e.target.value as AdminAssetAmcStatus)}
-            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             {ADMIN_ASSET_AMC_STATUSES.map((s) => (
               <option key={s} value={s}>
@@ -262,13 +262,13 @@ export function AdminAssetsRegisterAddFormFields({
           <label htmlFor="modal-asset-serial" className="font-semibold text-text-primary">
             {tModal('SERIAL_LABEL')}
           </label>
-          <input maxLength={60}
+          <input maxLength={120}
             id="modal-asset-serial"
             type="text"
             value={serialNumber}
             onChange={(e) => setSerialNumber(e.target.value)}
-            placeholder="FTKF50TV16U-001"
-            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            placeholder={tModal('SERIAL_PLACEHOLDER')}
+            className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
       </div>
@@ -283,8 +283,8 @@ export function AdminAssetsRegisterAddFormFields({
           rows={2}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="e.g. Free 4th quarter servicing included by vendor"
-          className="w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+          placeholder={tModal('NOTES_PLACEHOLDER')}
+          className="w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
       </div>
     </>

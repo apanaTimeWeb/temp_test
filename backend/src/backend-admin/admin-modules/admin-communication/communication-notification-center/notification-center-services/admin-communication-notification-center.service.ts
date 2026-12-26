@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -57,6 +57,8 @@ function flattenErrors(errors: ValidationError[], prefix = ''): AdminNotificatio
 /** Orchestrates tenant-scoped persistent in-app notification workflows. */
 @Injectable()
 export class AdminCommunicationNotificationCenterService {
+  private readonly logger = new Logger(AdminCommunicationNotificationCenterService.name);
+
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminCommunicationNotificationCenterRepository,
@@ -89,8 +91,10 @@ export class AdminCommunicationNotificationCenterService {
 
   private handleDbError(err: unknown): never {
     if (err instanceof HttpException) throw err;
-    const e = err as { code?: string; driverError?: { code?: string } };
+    const e = err as { name?: string; code?: string; driverError?: { code?: string } };
     const code = e?.code ?? e?.driverError?.code;
+    const errName = typeof e?.name === 'string' && e.name ? e.name : 'UnknownError';
+    this.logger.warn(`NOTIFICATION_CENTER_DB_ERROR name=${errName} pgCode=${code ?? 'none'}`);
     if (code === '23505') throw new AdminNotificationCenterConflictException('Notification conflict');
     if (code === '22P02' || code === '22001' || code === '22003' || code === '23503') {
       throw new AdminNotificationCenterValidationException('Invalid input value or reference');
@@ -101,27 +105,29 @@ export class AdminCommunicationNotificationCenterService {
   private async writeAuditAndOutbox(
     m: EntityManager, libraryId: string, actor: { actorId: string; actorRole: string }, op: string,
     id: string, aggId: string, requestId: string, oldVal: Record<string, unknown> | null, newVal: Record<string, unknown> | null,
-    payload: Record<string, unknown>,
+    payload: Record<string, unknown>, detail: string, branchId: string | null,
   ): Promise<void> {
-    await this.repository.insertAuditLog(m, { libraryId, actorId: actor.actorId, actorRole: actor.actorRole, operation: op, resourceId: id, requestId, oldValue: oldVal, newValue: newVal });
-    await this.repository.insertOutboxEvent(m, { eventType: op, aggregateId: aggId, payload });
+    await this.repository.insertAuditLog(m, { libraryId, actorId: actor.actorId, actorRole: actor.actorRole, operation: op, resourceId: id, requestId, detail, oldValue: oldVal, newValue: newVal });
+    await this.repository.insertOutboxEvent(m, { eventType: op, aggregateId: aggId, libraryId, branchId, actorId: actor.actorId, requestId, payload });
   }
 
   async listNotifications(
     libraryId?: string, branchId?: string, category?: string, priority?: AdminNotificationPriorityType,
-    unreadOnly?: string, page?: number, limit?: number, search?: string, highOnly?: string,
+    unreadOnly?: string, page?: number, limit?: number, search?: string, highOnly?: string, userId?: string,
   ): Promise<ApiSuccess<AdminCommunicationNotificationDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validUserId = userId?.trim() ? this.assertUuid(userId, 'userId') : undefined;
     const normCategory = category?.trim() && category.trim().toLowerCase() !== 'all' ? category.trim() : undefined;
     const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
     const ds = this.assertDb();
     try {
-      const { items, total } = await this.repository.listNotifications(ds.manager, {
-        libraryId: validLibraryId, branchId: validBranchId, category: normCategory, priority,
+      const { items, total, unreadCount, totalAlerts, highPriorityCount, byCategory } = await this.repository.listNotifications(ds.manager, {
+        libraryId: validLibraryId, userId: validUserId, branchId: validBranchId, category: normCategory, priority,
         unreadOnly: unreadOnly === 'true', highOnly: highOnly === 'true', page: safePage, limit: safeLimit, search: search?.trim() || undefined,
       });
-      return { success: true, message: ADMIN_NOTIFICATION_CENTER_MESSAGES.LISTED, data: items, meta: buildPaginationMeta(total, safePage, safeLimit), requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const meta = { ...buildPaginationMeta(total, safePage, safeLimit), unreadCount, totalAlerts, highPriorityCount, ...(byCategory ? { byCategory } : {}) };
+      return { success: true, message: ADMIN_NOTIFICATION_CENTER_MESSAGES.LISTED, data: items, meta, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) { this.handleDbError(err); }
   }
 
@@ -139,21 +145,24 @@ export class AdminCommunicationNotificationCenterService {
     if (!title || !message) throw new AdminNotificationCenterValidationException('title and message cannot be blank');
     const actionLink = dto.actionLink?.trim() || null;
     if (actionLink && !isSafeActionLink(actionLink)) {
-      throw new AdminNotificationCenterValidationException('actionLink must be a relative path or http/https URL', [{ field: 'actionLink', message: 'Unsafe URL scheme' }]);
+      throw new AdminNotificationCenterValidationException('actionLink must be an internal relative path', [{ field: 'actionLink', message: 'Unsafe URL scheme' }]);
     }
+    const targetBranchId = dto.branchId?.trim().toLowerCase() || null;
     const ds = this.assertDb();
     const requestId = randomUUID();
     try {
       const created = await this.runInTx(ds, async (manager) => {
-        if (!(await this.repository.branchBelongsToLibrary(manager, validLibraryId, dto.branchId.toLowerCase()))) {
+        if (targetBranchId && !(await this.repository.branchBelongsToLibrary(manager, validLibraryId, targetBranchId))) {
           throw new AdminNotificationCenterNotFoundException('Referenced branch does not exist for this library');
         }
         const row = await this.repository.createNotification(manager, {
-          libraryId: validLibraryId, branchId: dto.branchId.toLowerCase(), title, message,
+          libraryId: validLibraryId, branchId: targetBranchId, title, message,
           category: dto.category?.trim() || 'GENERAL', priority: dto.priority ?? AdminNotificationPriority.MEDIUM, icon: dto.icon?.trim() || null, actionLink,
         });
         await this.writeAuditAndOutbox(manager, validLibraryId, trustedActor, ADMIN_NOTIFICATION_CENTER_EVENTS.CREATED, row.id, row.id, requestId, null,
-          { category: row.category, priority: row.priority, isRead: false }, { libraryId: validLibraryId, branchId: row.branchId, notificationId: row.id });
+          { branchId: row.branchId, title: row.title, category: row.category, priority: row.priority, actionLink: row.actionLink, isRead: false },
+          { libraryId: validLibraryId, branchId: row.branchId, notificationId: row.id, category: row.category, priority: row.priority },
+          `Created notification (${row.category})`, row.branchId);
         return row;
       });
       return { success: true, message: ADMIN_NOTIFICATION_CENTER_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
@@ -169,15 +178,44 @@ export class AdminCommunicationNotificationCenterService {
     const requestId = randomUUID();
     try {
       const updated = await this.runInTx(ds, async (manager) => {
-        const before = await this.repository.getByIdForUpdate(manager, validLibraryId, validId, validBranchId);
+        const before = await this.repository.getByIdForUpdate(manager, validLibraryId, validId, validBranchId, trustedActor.actorId);
         if (!before) throw new AdminNotificationCenterNotFoundException();
-        const row = await this.repository.markRead(manager, validLibraryId, validId, validBranchId);
+        if (before.isRead) return before;
+        const row = await this.repository.markRead(manager, validLibraryId, validId, trustedActor.actorId, validBranchId);
         if (!row) throw new AdminNotificationCenterNotFoundException();
         await this.writeAuditAndOutbox(manager, validLibraryId, trustedActor, ADMIN_NOTIFICATION_CENTER_EVENTS.READ, row.id, row.id, requestId,
-          { isRead: before.isRead }, { isRead: true }, { libraryId: validLibraryId, branchId: row.branchId, notificationId: row.id });
+          { isRead: before.isRead, branchId: before.branchId, title: before.title, category: before.category, priority: before.priority },
+          { isRead: true, branchId: row.branchId, title: row.title, category: row.category, priority: row.priority },
+          { libraryId: validLibraryId, branchId: row.branchId, notificationId: row.id, isRead: true },
+          'Marked notification as read', row.branchId);
         return row;
       });
       return { success: true, message: ADMIN_NOTIFICATION_CENTER_MESSAGES.READ, data: updated, requestId, statusCode: HttpStatus.OK };
+    } catch (err) { this.handleDbError(err); }
+  }
+
+  async markUnread(libraryId: string | undefined, id: string, branchId?: string, actor?: AdminNotificationActorMeta): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const trustedActor = this.assertActor(actor);
+    const ds = this.assertDb();
+    const requestId = randomUUID();
+    try {
+      const updated = await this.runInTx(ds, async (manager) => {
+        const before = await this.repository.getByIdForUpdate(manager, validLibraryId, validId, validBranchId, trustedActor.actorId);
+        if (!before) throw new AdminNotificationCenterNotFoundException();
+        if (!before.isRead) return before;
+        const row = await this.repository.markUnread(manager, validLibraryId, validId, trustedActor.actorId, validBranchId);
+        if (!row) throw new AdminNotificationCenterNotFoundException();
+        await this.writeAuditAndOutbox(manager, validLibraryId, trustedActor, ADMIN_NOTIFICATION_CENTER_EVENTS.UNREAD, row.id, row.id, requestId,
+          { isRead: before.isRead, branchId: before.branchId, title: before.title, category: before.category, priority: before.priority },
+          { isRead: false, branchId: row.branchId, title: row.title, category: row.category, priority: row.priority },
+          { libraryId: validLibraryId, branchId: row.branchId, notificationId: row.id, isRead: false },
+          'Marked notification as unread', row.branchId);
+        return row;
+      });
+      return { success: true, message: ADMIN_NOTIFICATION_CENTER_MESSAGES.UNREAD, data: updated, requestId, statusCode: HttpStatus.OK };
     } catch (err) { this.handleDbError(err); }
   }
 
@@ -189,10 +227,14 @@ export class AdminCommunicationNotificationCenterService {
     const requestId = randomUUID();
     try {
       const res = await this.runInTx(ds, async (manager) => {
-        const result = await this.repository.markAllRead(manager, validLibraryId, validBranchId);
-        await this.writeAuditAndOutbox(manager, validLibraryId, trustedActor, ADMIN_NOTIFICATION_CENTER_EVENTS.ALL_READ,
-          validBranchId ?? validLibraryId, validBranchId ?? validLibraryId, requestId,
-          null, { updatedCount: result.updatedCount }, { libraryId: validLibraryId, branchId: validBranchId ?? null, updatedCount: result.updatedCount });
+        const result = await this.repository.markAllRead(manager, validLibraryId, trustedActor.actorId, validBranchId);
+        if (result.updatedCount > 0) {
+          await this.writeAuditAndOutbox(manager, validLibraryId, trustedActor, ADMIN_NOTIFICATION_CENTER_EVENTS.ALL_READ,
+            validBranchId ?? validLibraryId, validBranchId ?? validLibraryId, requestId,
+            null, { branchId: validBranchId ?? null, updatedCount: result.updatedCount },
+            { libraryId: validLibraryId, branchId: validBranchId ?? null, updatedCount: result.updatedCount },
+            `Marked ${result.updatedCount} unread notifications as read`, validBranchId ?? null);
+        }
         return result;
       });
       return { success: true, message: ADMIN_NOTIFICATION_CENTER_MESSAGES.ALL_READ, data: res, requestId, statusCode: HttpStatus.OK };
@@ -208,12 +250,15 @@ export class AdminCommunicationNotificationCenterService {
     const requestId = randomUUID();
     try {
       const res = await this.runInTx(ds, async (manager) => {
-        const before = await this.repository.getByIdForUpdate(manager, validLibraryId, validId, validBranchId);
+        const before = await this.repository.getByIdForUpdate(manager, validLibraryId, validId, validBranchId, trustedActor.actorId);
         if (!before) throw new AdminNotificationCenterNotFoundException();
-        const del = await this.repository.dismissNotification(manager, validLibraryId, validId, validBranchId);
+        const del = await this.repository.dismissNotification(manager, validLibraryId, validId, trustedActor.actorId, validBranchId);
         if (!del) throw new AdminNotificationCenterNotFoundException();
         await this.writeAuditAndOutbox(manager, validLibraryId, trustedActor, ADMIN_NOTIFICATION_CENTER_EVENTS.DISMISSED, del.id, del.id, requestId,
-          { isRead: before.isRead }, { deleted: true }, { libraryId: validLibraryId, branchId: before.branchId, notificationId: del.id });
+          { branchId: before.branchId, title: before.title, category: before.category, priority: before.priority, actionLink: before.actionLink, isRead: before.isRead },
+          { deleted: true, branchId: before.branchId },
+          { libraryId: validLibraryId, branchId: before.branchId, notificationId: del.id },
+          'Dismissed notification (soft delete)', before.branchId);
         return del;
       });
       return { success: true, message: ADMIN_NOTIFICATION_CENTER_MESSAGES.DISMISSED, data: res, requestId, statusCode: HttpStatus.OK };

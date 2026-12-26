@@ -15,22 +15,23 @@ export async function fetchAdminCommunicationComplaints(params?: {
   search?: string;
   limit?: number;
 }) {
-  const qs = new URLSearchParams();
-  if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') {
-    qs.set('branchId', params.branchId);
-  }
-  if (params?.status && params.status !== 'All') {
-    qs.set('status', STATUS_QUERY_MAP[params.status] ?? params.status);
-  }
-  if (params?.search?.trim()) {
-    qs.set('search', params.search.trim());
-  }
-  qs.set('limit', String(params?.limit ?? 100));
-  const url = qs.toString()
-    ? `${ADMIN_COMMUNICATION_COMPLAINTS_API.COMPLAINTS}?${qs.toString()}`
-    : ADMIN_COMMUNICATION_COMPLAINTS_API.COMPLAINTS;
-  const payload = await apiFetch<unknown>(url);
-  return parseApiResponseData(normalizeArrayEnvelope(payload), AdminCommunicationComplaintListSchema);
+  const limit = params?.limit ?? 100;
+  const fetchOne = async (page: number) => {
+    const qs = new URLSearchParams();
+    if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') qs.set('branchId', params.branchId);
+    if (params?.status && params.status !== 'All') qs.set('status', STATUS_QUERY_MAP[params.status] ?? params.status);
+    if (params?.search?.trim()) qs.set('search', params.search.trim());
+    qs.set('page', String(page));
+    qs.set('limit', String(limit));
+    const payload = await apiFetch<unknown>(`${ADMIN_COMMUNICATION_COMPLAINTS_API.COMPLAINTS}?${qs.toString()}`);
+    const meta = payload && typeof payload === 'object' && 'meta' in payload ? (payload as { meta?: { total?: number; totalPages?: number } }).meta : undefined;
+    return { items: parseApiResponseData(normalizeArrayEnvelope(payload), AdminCommunicationComplaintListSchema), meta };
+  };
+  const first = await fetchOne(1);
+  const byId = new Map(first.items.map((r) => [String(r.id), r]));
+  const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / limit)) || 1));
+  for (let p = 2; p <= totalPages; p++) for (const r of (await fetchOne(p)).items) byId.set(String(r.id), r);
+  return Array.from(byId.values());
 }
 
 export async function createAdminCommunicationComplaint(

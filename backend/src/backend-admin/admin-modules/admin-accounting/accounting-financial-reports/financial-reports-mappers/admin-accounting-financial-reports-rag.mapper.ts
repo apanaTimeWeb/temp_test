@@ -9,21 +9,31 @@ export interface AdminAccountingFinancialReportsRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'accessToken',
-  'refreshToken', 'secret', 'otp', 'aadhaar', 'pan', 'bankAccountNumber', 'ifscCode',
+const PII_KEYS_LOWER = new Set([
+  'email', 'phone', 'mobile', 'password', 'passwordhash', 'token', 'accesstoken',
+  'refreshtoken', 'secret', 'otp', 'aadhaar', 'pan', 'bankaccountnumber', 'ifsccode',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',
+  'userid', 'user_id', 'actorid', 'actor_id', 'memberid', 'member_id', 'staffid', 'staff_id',
+  'phone_number', 'mobile_number', 'password_hash', 'full_name', 'actor_name',
 ]);
+
+function scrubRagValue(value: unknown, depth = 0): unknown {
+  if (depth > 4 || value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v, depth + 1);
+  }
+  return out;
+}
 
 /** Projects a single financial report record into a sanitized RAG document excluding PII and secrets. */
 export function mapAdminAccountingFinancialReportsToRag(item: unknown, index = 0): AdminAccountingFinancialReportsRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
-  }
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-accounting-financial-reports-' + String(index);
+  const metadata = scrubRagValue(rec) as Record<string, unknown>;
   const start = typeof rec.startDate === 'string' && rec.startDate ? rec.startDate : 'ALL';
   const end = typeof rec.endDate === 'string' && rec.endDate ? rec.endDate : 'ALL';
+  const id = typeof rec.id === 'string' && rec.id ? rec.id : `admin-accounting-financial-reports-${start}-${end}-${String(index)}`;
   const title =
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||

@@ -24,12 +24,28 @@ describe('staff_payroll enhancements', () => {
     expect(resolveAdminStaffPayrollErrorMessage(err, { generic: 'Safe fallback' })).toBe('Safe fallback');
   });
 
-  it('maps timeout and network errors to localized messages', () => {
+  it('maps timeout, 504, 500+, raw backend codes, and network errors safely', () => {
     const timeoutErr = new ApiResponseError('timeout', {
       statusCode: ADMIN_STAFF_PAYROLL_HTTP_STATUS.REQUEST_TIMEOUT,
     });
+    const gwTimeoutErr = new ApiResponseError('upstream timed out', {
+      statusCode: ADMIN_STAFF_PAYROLL_HTTP_STATUS.GATEWAY_TIMEOUT,
+    });
+    const serverErr = new ApiResponseError('Something detailed', {
+      statusCode: ADMIN_STAFF_PAYROLL_HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    });
+    const rawCodeErr = new ApiResponseError('ADMIN_STAFF_PAYROLL_CONFLICT', {
+      statusCode: 409,
+    });
+    const ormErr = new ApiResponseError('TypeORM queryfailed constraint violation', {
+      statusCode: 400,
+    });
     const networkErr = new ApiResponseError('offline', { errorCode: 'NETWORK_ERROR' });
     expect(resolveAdminStaffPayrollErrorMessage(timeoutErr, { timeout: 'Timed out' })).toBe('Timed out');
+    expect(resolveAdminStaffPayrollErrorMessage(gwTimeoutErr, { timeout: 'Timed out' })).toBe('Timed out');
+    expect(resolveAdminStaffPayrollErrorMessage(serverErr, { generic: 'Safe fallback' })).toBe('Safe fallback');
+    expect(resolveAdminStaffPayrollErrorMessage(rawCodeErr, { generic: 'Safe fallback' })).toBe('Safe fallback');
+    expect(resolveAdminStaffPayrollErrorMessage(ormErr, { generic: 'Safe fallback' })).toBe('Safe fallback');
     expect(resolveAdminStaffPayrollErrorMessage(networkErr, { network: 'No internet' })).toBe('No internet');
   });
 

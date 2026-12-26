@@ -50,7 +50,7 @@ export interface AdminPlanUpdatePatch {
   readonly durationLabel?: string;
   readonly durationDays?: number;
   readonly features?: string[];
-  readonly shiftRatesMinor?: Record<string, number>;
+  readonly shiftRatesMinor?: Record<string, number> | null;
   readonly multiShiftDiscount?: string;
   readonly branchApplicability?: string;
   readonly status?: string;
@@ -72,4 +72,11 @@ export interface AdminPlanOutboxEventInput {
   readonly eventType: string;
   readonly aggregateId: string;
   readonly payload: Record<string, unknown>;
+}
+
+export interface AdminPlansKpisSqlRow {
+  readonly total_plans: string | number;
+  readonly active_plans: string | number;
+  readonly inactive_plans: string | number;
+  readonly total_subscribers: string | number;
 }

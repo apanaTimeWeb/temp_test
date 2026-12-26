@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  MANAGER_MEMBERS_ENQUIRIES_AUDIT_RESOURCE_TYPES,
   MANAGER_MEMBERS_ENQUIRIES_ERRORS,
   MANAGER_MEMBERS_ENQUIRIES_EVENTS,
   MANAGER_MEMBERS_ENQUIRIES_MESSAGES,
@@ -133,7 +134,10 @@ describe('ManagerMembersEnquiries unit suite', () => {
     const outbox = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
     assert.ok(outbox);
     assert.equal(outbox.params[2], MANAGER_MEMBERS_ENQUIRIES_EVENTS.CREATED);
-    assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')));
+    const audit = calls.find((c) => c.sql.includes('INSERT INTO public.audit_logs'));
+    assert.ok(audit);
+    assert.equal(audit.params[3], MANAGER_MEMBERS_ENQUIRIES_EVENTS.CREATED);
+    assert.equal(audit.params[4], MANAGER_MEMBERS_ENQUIRIES_AUDIT_RESOURCE_TYPES.ENQUIRY);
   });
 
   it('locks FOR UPDATE, bumps revision, rejects cross-branch follow-up/delete with 403, and emits registered events', async () => {
@@ -161,6 +165,9 @@ describe('ManagerMembersEnquiries unit suite', () => {
     );
     const outboxTypes = calls.filter((c) => c.sql.includes('INSERT INTO public.outbox_events')).map((c) => c.params[2]);
     assert.deepEqual(outboxTypes, [MANAGER_MEMBERS_ENQUIRIES_EVENTS.FOLLOW_UP_ADDED, MANAGER_MEMBERS_ENQUIRIES_EVENTS.STATUS_UPDATED]);
+    const followUpAudit = calls.find((c) => c.sql.includes('INSERT INTO public.audit_logs'));
+    assert.equal(followUpAudit?.params[3], MANAGER_MEMBERS_ENQUIRIES_EVENTS.FOLLOW_UP_ADDED);
+    assert.equal(followUpAudit?.params[4], MANAGER_MEMBERS_ENQUIRIES_AUDIT_RESOURCE_TYPES.ENQUIRY);
     assert.ok(calls.some((c) => c.sql.includes('revision = revision + 1')));
 
     await assert.rejects(

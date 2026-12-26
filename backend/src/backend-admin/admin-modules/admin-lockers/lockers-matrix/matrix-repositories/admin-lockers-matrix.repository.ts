@@ -8,13 +8,16 @@ import {
   checkMemberInBranch,
   findMemberIdByCodeOrName,
   lockLockerForUpdate,
+  queryLockerMemberPreview,
   queryLockersList,
+  type LockerMemberPreviewItem,
 } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix-read.repository.js';
 import {
   hasActiveMemberLocker,
   insertLockerAuditLog,
   insertLockerOutboxEvent,
   insertLockerRecord,
+  softDeleteLockerRecord,
   updateLockerRecord,
 } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix-write.repository.js';
 import {
@@ -54,6 +57,10 @@ export class AdminLockersMatrixRepository {
   findMemberByCodeOrName(manager: EntityManager, libraryId: string, branchId: string, smartId?: string, studentName?: string): Promise<string | undefined> {
     return findMemberIdByCodeOrName(manager, libraryId, branchId, smartId, studentName);
   }
+  /** Lists up to 8 read-only active member previews (masked phone + shift) for locker allocation confirmation. */
+  previewMembers(manager: EntityManager, libraryId: string, branchId: string | undefined, q: string): Promise<LockerMemberPreviewItem[]> {
+    return queryLockerMemberPreview(manager, libraryId, branchId, q);
+  }
   /** Locks an active locker row with FOR UPDATE inside a transaction. */
   findForUpdate(manager: EntityManager, libraryId: string, lockerId: string, branchId?: string): Promise<LockerSqlRow | null> {
     return lockLockerForUpdate(manager, libraryId, lockerId, branchId);
@@ -69,6 +76,10 @@ export class AdminLockersMatrixRepository {
   /** Updates locker status or allotment fields. */
   updateLocker(manager: EntityManager, libraryId: string, lockerId: string, patch: LockerUpdatePatch, branchId?: string): Promise<AdminLockersMatrixDomain | null> {
     return updateLockerRecord(manager, libraryId, lockerId, patch, branchId);
+  }
+  /** Soft-deletes a non-occupied locker record. */
+  softDeleteLocker(manager: EntityManager, libraryId: string, lockerId: string, branchId?: string): Promise<boolean> {
+    return softDeleteLockerRecord(manager, libraryId, lockerId, branchId);
   }
   /** Reads branch override or tenant default locker policy. */
   getPolicy(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminLockerPolicyDomain> {

@@ -17,11 +17,16 @@ export function createAdminCommunicationNoticeSchema(messages: Pick<AdminCommuni
   return z.object({
     title: z.string().trim().min(1, messages.noticeTitleRequired),
     message: z.string().trim().min(1, messages.noticeMessageRequired),
-    validTill: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, messages.noticeDateInvalid),
+    validTill: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, messages.noticeDateInvalid)
+      .refine((value) => isAdminCommunicationValidDate(value), messages.noticeDateInvalid),
     targetBranch: z.string().optional(),
     sendWhatsApp: z.boolean().optional(),
     sendEmail: z.boolean().optional(),
     sendSms: z.boolean().optional(),
+    sendInApp: z.boolean().optional(),
+    sendPush: z.boolean().optional(),
     priority: z.enum(['STANDARD', 'URGENT', 'EMERGENCY']).optional(),
     isEmergency: z.boolean().optional(),
   });
@@ -42,12 +47,19 @@ export function isAdminCommunicationValidDate(value: string): boolean {
 
 export const AdminCommunicationNoticeApiSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
-  branchId: z.string().optional(),
+  branchId: z.string().nullable().optional(),
   branchName: z.string().nullable().optional(),
+  audienceScope: z.enum(['ALL_BRANCHES', 'SINGLE_BRANCH']).optional(),
+  createdById: z.string().nullable().optional(),
+  createdByName: z.string().nullable().optional(),
+  superadminNoticeId: z.string().nullable().optional(),
   title: z.string(),
   message: z.string(),
   priority: z.string().optional(),
   channels: z.array(z.string()).optional(),
+  isPinned: z.boolean().optional(),
+  status: z.string().optional(),
+  readCount: z.number().int().nonnegative().optional(),
   createdAt: z.string().trim().min(1).max(64).refine((value) => isAdminCommunicationValidDate(value), 'Expected a valid creation date'),
   validTill: z.string().trim().min(1).max(64).refine((value) => isAdminCommunicationValidDate(value), 'Expected a valid expiry date'),
 });

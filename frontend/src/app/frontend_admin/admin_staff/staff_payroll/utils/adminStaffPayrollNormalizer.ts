@@ -6,18 +6,40 @@ function toInt(val: unknown): number {
   return Number.isFinite(n) ? Math.trunc(n) : 0;
 }
 
-function minorToRupees(val: unknown): number {
+function minorToMajor(val: unknown, currencyCode = 'INR'): number {
   const minor = typeof val === 'number' ? val : typeof val === 'string' ? Number(val) : 0;
-  return Number.isFinite(minor) ? Math.round(minor / 100) : 0;
+  if (!Number.isFinite(minor)) return 0;
+  const safeCurrency = /^[A-Z]{3}$/.test(currencyCode.trim().toUpperCase()) ? currencyCode.trim().toUpperCase() : 'INR';
+  let fractionDigits = 2;
+  try {
+    fractionDigits = new Intl.NumberFormat('en-IN', { style: 'currency', currency: safeCurrency }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    fractionDigits = 2;
+  }
+  return minor / (10 ** fractionDigits);
+}
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function resolveDisplayStaffCode(staffCode: unknown, staffId: unknown): string {
+  const code = typeof staffCode === 'string' ? staffCode.trim() : '';
+  if (code && !UUID_REGEX.test(code)) return code;
+  const fallback = typeof staffId === 'string' ? staffId.trim() : '';
+  if (fallback && !UUID_REGEX.test(fallback)) return fallback;
+  return '—';
 }
 
 export function normalizePayrollRecords(rows: Array<Record<string, unknown>>): StaffSalaryRecord[] {
   return rows.map((raw) => {
     const bank = (raw.bankDetails && typeof raw.bankDetails === 'object' ? raw.bankDetails : {}) as Record<string, unknown>;
     const stats = (raw.attendanceStats && typeof raw.attendanceStats === 'object' ? raw.attendanceStats : {}) as Record<string, unknown>;
+    const summary = (raw.attendanceSummary && typeof raw.attendanceSummary === 'object' ? raw.attendanceSummary : {}) as Record<string, unknown>;
+    const currency = typeof raw.currency === 'string' && raw.currency.trim() ? raw.currency.trim().toUpperCase() : 'INR';
+    const rawSuggestedLop = summary.suggestedLopMinor ?? raw.suggestedLopMinor;
+    const suggestedLop = rawSuggestedLop !== undefined && rawSuggestedLop !== null ? minorToMajor(rawSuggestedLop, currency) : undefined;
     return {
       id: String(raw.id ?? ''),
-      staffId: String(raw.staffCode ?? raw.staffId ?? ''),
+      staffId: resolveDisplayStaffCode(raw.staffCode, raw.staffId),
       staffName: displayValue(raw.staffName, '—'),
       role: displayValue(raw.role ?? raw.roleLabel, '—'),
       branchId: String(raw.branchId ?? ''),
@@ -26,19 +48,20 @@ export function normalizePayrollRecords(rows: Array<Record<string, unknown>>): S
       baseSalary:
         raw.baseSalary !== undefined
           ? toInt(raw.baseSalary)
-          : minorToRupees(raw.grossAmountMinor ?? raw.baseSalaryMinor),
+          : minorToMajor(raw.grossAmountMinor ?? raw.baseSalaryMinor, currency),
       allowances:
-        raw.allowances !== undefined ? toInt(raw.allowances) : minorToRupees(raw.allowancesMinor),
+        raw.allowances !== undefined ? toInt(raw.allowances) : minorToMajor(raw.allowancesMinor, currency),
       deductions:
-        raw.deductions !== undefined ? toInt(raw.deductions) : minorToRupees(raw.deductionsMinor),
+        raw.deductions !== undefined ? toInt(raw.deductions) : minorToMajor(raw.deductionsMinor, currency),
       advanceSalaryDeduction:
         raw.advanceSalaryDeduction !== undefined
           ? toInt(raw.advanceSalaryDeduction)
-          : minorToRupees(raw.advanceSalaryDeductionMinor ?? raw.advanceDeductionMinor),
+          : minorToMajor(raw.advanceSalaryDeductionMinor ?? raw.advanceDeductionMinor, currency),
+      ...(suggestedLop !== undefined ? { suggestedLop } : {}),
       netPayable:
         raw.netPayable !== undefined
           ? toInt(raw.netPayable)
-          : minorToRupees(raw.netAmountMinor ?? raw.netPayableMinor),
+          : minorToMajor(raw.netAmountMinor ?? raw.netPayableMinor, currency),
       status: (raw.status as StaffSalaryRecord['status']) ?? 'PENDING',
       disbursedAt: (raw.disbursedAt ?? null) as string | null,
       paymentMethod: (raw.paymentMethod ?? null) as StaffSalaryRecord['paymentMethod'],

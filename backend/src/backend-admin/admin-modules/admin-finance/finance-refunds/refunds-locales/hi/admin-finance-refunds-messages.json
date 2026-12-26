@@ -1,9 +1,9 @@
 {
   "messages": {
     "admin_finance_refunds": {
-      "listed": "Refunds list mil gayi.",
-      "created": "Refund request ban gayi.",
-      "updated": "Refund status update ho gaya."
+      "listed": "रिफंड सूची सफलतापूर्वक लोड हुई।",
+      "created": "रिफंड अनुरोध सफलतापूर्वक बनाया गया।",
+      "updated": "रिफंड स्थिति सफलतापूर्वक अपडेट हुई।"
     }
   }
 }

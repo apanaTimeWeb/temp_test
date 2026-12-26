@@ -31,14 +31,36 @@ export class AdminAccountingFinancialReportsMapper {
       const inc = BigInt(row.income_minor);
       const exp = BigInt(row.expense_minor);
       const ref = BigInt(row.refund_minor ?? '0');
-      return { month: row.month_key, incomeMinor: inc.toString(), expenseMinor: exp.toString(), netMinor: (inc - exp - ref).toString() };
+      return { month: row.month_key, incomeMinor: inc.toString(), expenseMinor: exp.toString(), refundMinor: ref.toString(), netMinor: (inc - exp - ref).toString() };
     });
 
-    const expenseByCategory: AdminFinancialReportCategoryBreakdown[] = categoryRows.map((row) => {
-      const amt = BigInt(row.amount_minor);
-      const pct = totalExpense > 0n ? Number((amt * 100n) / totalExpense) : 0;
-      return { category: row.category, amountMinor: amt.toString(), pct };
+    const mergedCats = new Map<string, { category: string; amt: bigint }>();
+    for (const row of categoryRows) {
+      const label = (row.category || 'Uncategorized').trim() || 'Uncategorized';
+      const key = label.toLowerCase();
+      const prev = mergedCats.get(key);
+      mergedCats.set(key, { category: prev?.category ?? label, amt: (prev?.amt ?? 0n) + BigInt(row.amount_minor) });
+    }
+    const mergedList = Array.from(mergedCats.values());
+    const pctParts = mergedList.map((entry, idx) => {
+      if (totalExpense <= 0n) return { idx, floor: 0, rem: 0n };
+      const scaled = entry.amt * 100n;
+      return { idx, floor: Number(scaled / totalExpense), rem: scaled % totalExpense };
     });
+    const pctValues = pctParts.map((p) => p.floor);
+    if (totalExpense > 0n && pctParts.length > 0) {
+      let leftover = 100 - pctValues.reduce((a, b) => a + b, 0);
+      const ranked = [...pctParts].sort((a, b) => (b.rem > a.rem ? 1 : b.rem < a.rem ? -1 : a.idx - b.idx));
+      for (let i = 0; i < ranked.length && leftover > 0; i += 1) {
+        pctValues[ranked[i]!.idx] += 1;
+        leftover -= 1;
+      }
+    }
+    const expenseByCategory: AdminFinancialReportCategoryBreakdown[] = mergedList.map((entry, idx) => ({
+      category: entry.category,
+      amountMinor: entry.amt.toString(),
+      pct: pctValues[idx] ?? 0,
+    }));
 
     return {
       libraryId: meta.libraryId,

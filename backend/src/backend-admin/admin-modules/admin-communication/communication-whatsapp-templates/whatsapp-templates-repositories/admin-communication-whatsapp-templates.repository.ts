@@ -19,6 +19,7 @@ import {
   softDeleteAdminWhatsappTemplateRow,
   updateAdminWhatsappTemplateRow,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-repositories/admin-communication-whatsapp-templates-write.repository.js';
+import { seedStarterWhatsappTemplatesIfEmpty } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-repositories/admin-communication-whatsapp-templates-seed.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { AdminCommunicationWhatsappTemplateDomain } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.js';
@@ -34,6 +35,10 @@ import type {
  */
 @Injectable()
 export class AdminCommunicationWhatsappTemplatesRepository {
+  seedStarterTemplatesIfEmpty(manager: EntityManager, libraryId: string): Promise<boolean> {
+    return seedStarterWhatsappTemplatesIfEmpty(manager, libraryId);
+  }
+
   listTemplates(
     manager: EntityManager,
     libraryId: string,
@@ -60,11 +65,7 @@ export class AdminCommunicationWhatsappTemplatesRepository {
   ): Promise<AdminCommunicationWhatsappTemplateDomain> {
     const dup = await findDuplicateWhatsappTemplateKey(manager, input.libraryId, input.templateKey);
     if (dup) {
-      throw new AdminWhatsappTemplatesConflictException(
-        dup.isSoftDeleted
-          ? 'Template key is already reserved by a deleted template in this library'
-          : 'Template key already exists for this library',
-      );
+      throw new AdminWhatsappTemplatesConflictException('Template key already exists for this library');
     }
     return insertAdminWhatsappTemplate(manager, input);
   }

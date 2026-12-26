@@ -7,11 +7,18 @@ import { useMemo } from 'react';
 import { fetchAdminNavigationEntitlements } from '@/app/frontend_admin/admin_navigation/navigation_shell/api/admin_navigation_shell.api';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { mapAdminModuleIdsToHrefs } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminFeatureModuleMap';
+import { getCurrentUser } from '@/lib/auth';
 import type {
   AdminFeatureDecision,
   AdminFeatureVisibility,
   AdminPortalEntitlementsPayload,
 } from '@/app/frontend_admin/admin_navigation/navigation_shell/schemas/admin_navigation_shell_entitlements.schema';
+
+const BILLING_RECOVERY_MODULES = new Set([
+  'admin:settings-profile',
+  'admin:settings-support',
+  'admin:settings-security',
+]);
 
 export interface AdminFeatureEntitlementState {
   readonly isPending: boolean;
@@ -27,12 +34,16 @@ export interface AdminFeatureEntitlementState {
 }
 
 export function useAdminFeatureEntitlements(): AdminFeatureEntitlementState {
-  const { selectedBranchId } = useAdminBranch();
+  const { selectedBranchId, selectedBranch } = useAdminBranch();
+  const currentUser = getCurrentUser('admin');
+  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? (typeof currentUser?.tenantId === 'string' ? currentUser.tenantId : null) ?? 'unknown';
+  const userId = typeof currentUser?.id === 'string' ? currentUser.id : typeof currentUser?.userId === 'string' ? currentUser.userId : 'anon';
+  const role = typeof currentUser?.role === 'string' ? currentUser.role : 'admin';
   const branchParam =
     selectedBranchId && selectedBranchId !== 'all' && selectedBranchId !== 'ALL' ? selectedBranchId : undefined;
 
   const query = useQuery({
-    queryKey: ['admin-navigation-entitlements', branchParam ?? 'all'],
+    queryKey: ['admin-navigation-entitlements', role, libraryId, branchParam ?? 'all', userId],
     queryFn: async () => {
       const res = await fetchAdminNavigationEntitlements(branchParam);
       if (!res.success || !res.data) {
@@ -60,7 +71,11 @@ export function useAdminFeatureEntitlements(): AdminFeatureEntitlementState {
       lockedHrefs: mapAdminModuleIdsToHrefs(lockedKeys),
       hiddenHrefs: mapAdminModuleIdsToHrefs(hiddenKeys),
       getDecision: (moduleId: string) => data?.decisions[moduleId] ?? null,
-      getVisibility: (moduleId: string) => data?.decisions[moduleId]?.visibility ?? 'VISIBLE',
+      getVisibility: (moduleId: string) => {
+        const resolved = data?.decisions[moduleId]?.visibility;
+        if (resolved) return resolved;
+        return BILLING_RECOVERY_MODULES.has(moduleId) ? 'VISIBLE' : 'HIDDEN';
+      },
     };
   }, [query.data, query.isError, query.isPending]);
 }

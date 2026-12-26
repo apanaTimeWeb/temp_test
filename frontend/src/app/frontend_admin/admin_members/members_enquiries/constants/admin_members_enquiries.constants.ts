@@ -44,11 +44,11 @@ export const ADMIN_ENQUIRIES_ENQUIRY_DOT_CLASSES: Record<EnquiryStatus, string> 
 export const ADMIN_ENQUIRIES_ENQUIRY_STATUS_FILTERS = ['All', ...ADMIN_ENQUIRIES_ENQUIRY_STATUS_VALUES] as const;
 
 export const ADMIN_ENQUIRIES_ENQUIRY_KANBAN_COLUMNS = [
-  { id: 'New', label: 'New', colorClass: 'text-primary-text', dotColor: 'bg-primary', cardClass: 'border-l-4 border-l-primary', badgeClass: 'bg-primary-subtle text-primary-text' },
-  { id: 'Visited', label: 'Visited', colorClass: 'text-warning-text', dotColor: 'bg-warning', cardClass: 'border-l-4 border-l-warning', badgeClass: 'bg-warning-bg text-warning-text' },
-  { id: 'Interested', label: 'Interested', colorClass: 'text-info-text', dotColor: 'bg-info', cardClass: 'border-l-4 border-l-info', badgeClass: 'bg-info-bg text-info-text' },
-  { id: 'Converted', label: 'Converted', colorClass: 'text-success-text', dotColor: 'bg-success', cardClass: 'border-l-4 border-l-success', badgeClass: 'bg-success-bg text-success-text' },
-  { id: 'Lost', label: 'Lost', colorClass: 'text-danger-text', dotColor: 'bg-danger', cardClass: 'border-l-4 border-l-danger', badgeClass: 'bg-surface-highlight text-text-secondary' },
+  { id: 'New', label: 'New', colorClass: 'text-primary-text', dotColor: 'bg-primary', cardClass: 'border-s-4 border-s-primary', badgeClass: 'bg-primary-subtle text-primary-text' },
+  { id: 'Visited', label: 'Visited', colorClass: 'text-warning-text', dotColor: 'bg-warning', cardClass: 'border-s-4 border-s-warning', badgeClass: 'bg-warning-bg text-warning-text' },
+  { id: 'Interested', label: 'Interested', colorClass: 'text-info-text', dotColor: 'bg-info', cardClass: 'border-s-4 border-s-info', badgeClass: 'bg-info-bg text-info-text' },
+  { id: 'Converted', label: 'Converted', colorClass: 'text-success-text', dotColor: 'bg-success', cardClass: 'border-s-4 border-s-success', badgeClass: 'bg-success-bg text-success-text' },
+  { id: 'Lost', label: 'Lost', colorClass: 'text-danger-text', dotColor: 'bg-danger', cardClass: 'border-s-4 border-s-danger', badgeClass: 'bg-surface-highlight text-text-secondary' },
 ] as const satisfies readonly {
   id: EnquiryStatus;
   label: string;

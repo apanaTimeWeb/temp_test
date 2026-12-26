@@ -3,7 +3,7 @@ feature: "admin-communication-whatsapp-templates"
 owner_role: "admin"
 module_version: "1.2.0"
 api_contract_source: "communication-whatsapp-templates-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "UPDATED_AFTER_UNIT10_AUDIT"
 portability_score: "7/7_CORE_CONTRACT_SLOTS_VERIFIED_WITH_HOST_ENV_FOLLOWUPS"
@@ -29,6 +29,7 @@ portability_score: "7/7_CORE_CONTRACT_SLOTS_VERIFIED_WITH_HOST_ENV_FOLLOWUPS"
 - `whatsapp-templates-mappers/admin-communication-whatsapp-templates.mapper.ts`
 - `whatsapp-templates-mappers/admin-communication-whatsapp-templates-rag.mapper.ts`
 - `whatsapp-templates-migrations/1796500000008-AdminCommunicationWhatsappTemplates-CreateTable.ts` (applied, untouched per Rule 24)
+- `whatsapp-templates-migrations/1796600000152-AdminCommunicationWhatsappTemplates-SeedStarterTemplates.ts` (unapplied; fixed PG `42P08` parameter cast bug)
 - `whatsapp-templates-repositories/admin-communication-whatsapp-templates-template.entity.ts`
 - `whatsapp-templates-repositories/admin-communication-whatsapp-templates-read.repository.ts`
 - `whatsapp-templates-repositories/admin-communication-whatsapp-templates-write.repository.ts`
@@ -70,7 +71,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_communic
 - Table: `public.admin_whatsapp_templates` (entity `AdminCommunicationWhatsappTemplatesTemplateEntity`).
 - Applied migration: `AdminCommunicationWhatsappTemplatesCreateTable1796500000008` (untouched per Rule 24).
 - Soft-delete policy: `deleted_at IS NULL` enforced on all list, lock, update, and soft-delete queries.
-- Live DB drift (`⚠️`): `dispatch_mode` is PostgreSQL enum `public.admin_whatsapp_templates_dispatch_mode_enum` (migration says `varchar(32)`); `UQ_adm_wa_tpl_gym_key` is non-partial unique index covering soft-deleted rows.
+- Live DB verified: `dispatch_mode` is PostgreSQL enum `public.admin_whatsapp_templates_dispatch_mode_enum` (applied migration `1796500000008` preserved per Rule 24); `UQ_adm_wa_tpl_gym_key_active` is a **partial** unique index on `(library_id, lower(template_key)) WHERE deleted_at IS NULL` (via `1796600000110`).
 
 ## 9. Repository Layer & Query Methods
 - `admin-communication-whatsapp-templates-read.repository.ts`: `queryAdminWhatsappTemplatesList`, `findDuplicateWhatsappTemplateKey`, `findWhatsappTemplateByIdForUpdate`.
@@ -85,7 +86,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_communic
 - `COMMUNICATION.WHATSAPP_TEMPLATE.UPDATED` (v1)
 - `COMMUNICATION.WHATSAPP_TEMPLATE.DELETED` (v1)
 - Consumed events: none.
-- Host registry sync (`src/core/event-registry.constants.ts`) is a shared follow-up (`⚠️`).
+- Host registry sync (`src/core/event-registry.constants.ts`): verified lines 225–227 register `CREATED`, `UPDATED`, `DELETED`.
 
 ## 12. Background Jobs & Distributed Queue Tasks
 - Not applicable (no BullMQ queue or cron job in this submodule).

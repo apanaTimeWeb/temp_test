@@ -1,12 +1,12 @@
 {
   "errors": {
     "admin_shifts_management": {
-      "validationFailed": "Shift request data sahi nahi hai.",
-      "unauthorized": "Login actor ID zaroori hai.",
-      "notFound": "Shift ya branch record nahi mila.",
-      "conflict": "Shift mein takraav hai.",
-      "databaseUnavailable": "Database abhi uplabdh nahi hai.",
-      "transactionFailed": "Shift kaam poora nahi ho saka."
+      "validationFailed": "शिफ्ट अनुरोध डेटा अमान्य है।",
+      "unauthorized": "प्रमाणित उपयोगकर्ता पहचान आवश्यक है।",
+      "notFound": "शिफ्ट या शाखा रिकॉर्ड नहीं मिला।",
+      "conflict": "शिफ्ट में विरोधाभास हुआ।",
+      "databaseUnavailable": "डेटाबेस अस्थायी रूप से अनुपलब्ध है।",
+      "transactionFailed": "शिफ्ट कार्य पूरा नहीं हो सका।"
     }
   }
 }

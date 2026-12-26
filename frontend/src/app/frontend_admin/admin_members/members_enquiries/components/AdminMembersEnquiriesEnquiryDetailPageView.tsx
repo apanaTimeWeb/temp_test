@@ -8,13 +8,16 @@ import useAdminEnquiriesEnquiryDetailPage from '@/app/frontend_admin/admin_membe
 import type { EnquiryStatus } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import type { AdminEnquiriesEnquiryDetailPageViewProps } from '@/app/frontend_admin/admin_members/members_enquiries/types/AdminMembersEnquiriesComponentTypes';
 import { formatAdminEnquiriesDate, getInitials, maskPhone } from '@/app/frontend_admin/admin_members/members_enquiries/utils/AdminMembersEnquiriesTextUtils';
-import { AlertCircle, ArrowLeft, Building2, CalendarDays, CheckCircle2, Clock, ExternalLink, Loader2, MessageSquare, Pencil, Phone, ShieldCheck, Tag, UserCheck } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Building2, CalendarDays, CheckCircle2, Clock, ExternalLink, Loader2, MessageSquare, Pencil, Phone, ShieldCheck, Tag, UserCheck, UserPlus } from 'lucide-react';
+import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Toaster } from '@/lib/toast';
 
 export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnquiriesEnquiryDetailPageViewProps) {
   const t = useTranslations('ADMIN_ENQUIRIES');
+  const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
   const locale = useLocale();
   const model = useAdminEnquiriesEnquiryDetailPage(params);
   const [showFollowUpForm, setShowFollowUpForm] = useState(false);
@@ -47,12 +50,12 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
     return (
       <div className="min-w-0 space-y-6">
         <div className="rounded-2xl border border-danger bg-danger-bg p-8 shadow-card" role="alert">
-          <p className="text-sm font-semibold text-danger-text">{model.error instanceof ApiResponseError ? model.error.message : 'Failed to load enquiry details'}</p>
+          <p className="text-sm font-semibold text-danger-text">{model.error instanceof ApiResponseError ? model.error.message : t('LOAD_FAILED')}</p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <button type="button" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover" onClick={() => void model.refetch()}>
-              Retry
+            <button type="button" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => void model.refetch()}>
+              {tOr('RETRY', 'Retry')}
             </button>
-            <button type="button" className="inline-flex min-h-10 items-center justify-center rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary" onClick={() => router.push(ADMIN_MEMBERS_ENQUIRIES_ROUTES.ROOT)}>
+            <button type="button" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => router.push(ADMIN_MEMBERS_ENQUIRIES_ROUTES.ROOT)}>
               {t('VIEW_BACK_TO_PIPELINE')}
             </button>
           </div>
@@ -70,7 +73,7 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
           </div>
           <h1 className="mt-4 text-xl font-bold text-text-primary">{t('VIEW_NOT_FOUND')}</h1>
           <p className="mt-1 text-sm text-text-secondary">{t('VIEW_NOT_AVAILABLE')}</p>
-          <button type="button" className="mt-6 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary shadow-card motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => router.push(ADMIN_MEMBERS_ENQUIRIES_ROUTES.ROOT)}>
+          <button type="button" className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary shadow-card motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => router.push(ADMIN_MEMBERS_ENQUIRIES_ROUTES.ROOT)}>
             {t('VIEW_BACK_TO_PIPELINE')}
           </button>
         </div>
@@ -88,7 +91,7 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
 
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-card">
         <div className="flex items-center gap-3.5 min-w-0">
-          <button type="button" data-testid="admin_enquiries-AdminEnquiriesEnquiryDetailPageView-control-001" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-highlight text-text-secondary shadow-card motion-safe:transition-colors hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => router.push(ADMIN_MEMBERS_ENQUIRIES_ROUTES.ROOT)} title={t('VIEW_BACK_TO_PIPELINE')} aria-label={t('VIEW_BACK_TO_PIPELINE')}>
+          <button type="button" data-testid="admin_enquiries-AdminEnquiriesEnquiryDetailPageView-control-001" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-highlight text-text-secondary shadow-card motion-safe:transition-colors hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => router.push(ADMIN_MEMBERS_ENQUIRIES_ROUTES.ROOT)} title={t('VIEW_BACK_TO_PIPELINE')} aria-label={t('VIEW_BACK_TO_PIPELINE')}>
             <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" />
           </button>
           <div className="min-w-0">
@@ -107,11 +110,19 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
           </div>
         </div>
 
-        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-success bg-success-bg px-4 py-2.5 text-xs font-semibold text-success-text shadow-card motion-safe:transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
-          <MessageSquare size={15} strokeWidth={2} aria-hidden="true" />
-          Quick WhatsApp
-          <ExternalLink size={12} className="opacity-70" aria-hidden="true" />
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          {(enquiry.status === 'Visited' || enquiry.status === 'Interested') && (
+            <Link data-testid="admin_members_enquiries-detail_page-convert" href={ADMIN_MEMBERS_ENQUIRIES_ROUTES.CONVERT_TO_MEMBER(enquiry.name, enquiry.phone)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border-focus bg-primary-subtle px-4 py-2.5 text-xs font-semibold text-primary-text shadow-card motion-safe:transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+              <UserPlus size={15} strokeWidth={2} aria-hidden="true" />
+              {tOr('CONVERT_TO_MEMBER', 'Convert to Member')}
+            </Link>
+          )}
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-success bg-success-bg px-4 py-2.5 text-xs font-semibold text-success-text shadow-card motion-safe:transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+            <MessageSquare size={15} strokeWidth={2} aria-hidden="true" />
+            Quick WhatsApp
+            <ExternalLink size={12} className="opacity-70" aria-hidden="true" />
+          </a>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -162,14 +173,14 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
           <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
             <h3 className="text-sm font-bold uppercase tracking-wider text-text-primary flex items-center gap-2">
               <ShieldCheck size={16} className="text-primary-text" aria-hidden="true" />
-              Manager SLA & Governance
+              {tOr('DETAIL_SLA_GOVERNANCE', 'Manager SLA & Governance')}
             </h3>
-            <p className="text-xs text-text-secondary mt-1">Operational follow-ups and admissions are executed by Branch Managers.</p>
+            <p className="text-xs text-text-secondary mt-1">{tOr('DETAIL_SLA_SUBTITLE', 'Operational follow-ups and admissions are executed by Branch Managers.')}</p>
 
             <div className="mt-5 space-y-4">
               <div data-testid="admin_enquiries-AdminEnquiriesEnquiryDetailPageView-state-005" className="rounded-xl border border-border bg-surface-highlight p-4">
                 <label htmlFor="admin-enquiry-stage-select" className="text-xs font-semibold uppercase tracking-wider text-text-secondary block">
-                  Current Lifecycle Stage
+                  {tOr('DETAIL_LIFECYCLE_STAGE', 'Current Lifecycle Stage')}
                 </label>
                 <div className="mt-2.5 flex items-center justify-between gap-2">
                   <select
@@ -186,40 +197,40 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
                     ))}
                   </select>
                   <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${statusBadgeCls}`}>
-                    {model.isUpdatingStatus ? 'Saving...' : 'Stage'}
+                    {model.isUpdatingStatus ? tOr('DETAIL_STAGE_SAVING', 'Saving...') : tOr('DETAIL_STAGE_BADGE', 'Stage')}
                   </span>
                 </div>
               </div>
 
               <div className="rounded-xl border border-border bg-surface-highlight p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Follow-up SLA Health</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">{tOr('DETAIL_SLA_HEALTH', 'Follow-up SLA Health')}</span>
                   <button
                     type="button"
                     data-testid="admin_enquiries-AdminEnquiriesEnquiryDetailPageView-control-007"
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary-text hover:opacity-90"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                     onClick={() => setShowFollowUpForm((v) => !v)}
                     aria-label={t('VIEW_EDIT_FOLLOWUP')}
                   >
                     <Pencil size={13} aria-hidden="true" />
-                    <span>{showFollowUpForm ? 'Close' : 'Add Follow-Up'}</span>
+                    <span>{showFollowUpForm ? tOr('DETAIL_CLOSE', 'Close') : tOr('DETAIL_ADD_FOLLOWUP', 'Add Follow-Up')}</span>
                   </button>
                 </div>
                 <div className="mt-1">
                   {enquiry.isOverdue ? (
                     <div className="flex items-start gap-2.5 p-3 rounded-lg border border-danger bg-danger-bg text-danger-text">
                       <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-                      <div><p className="text-xs font-bold">Overdue Follow-Up</p><p className="text-xs mt-0.5">Scheduled follow-up date has passed.</p></div>
+                      <div><p className="text-xs font-bold">{tOr('DETAIL_SLA_OVERDUE_TITLE', 'Overdue Follow-Up')}</p><p className="text-xs mt-0.5">{tOr('DETAIL_SLA_OVERDUE_DESC', 'Scheduled follow-up date has passed.')}</p></div>
                     </div>
                   ) : enquiry.isToday ? (
                     <div className="flex items-start gap-2.5 p-3 rounded-lg border border-warning bg-warning-bg text-warning-text">
                       <Clock size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-                      <div><p className="text-xs font-bold">Due Today</p><p className="text-xs mt-0.5">Scheduled to contact this prospect today.</p></div>
+                      <div><p className="text-xs font-bold">{tOr('DETAIL_SLA_TODAY_TITLE', 'Due Today')}</p><p className="text-xs mt-0.5">{tOr('DETAIL_SLA_TODAY_DESC', 'Scheduled to contact this prospect today.')}</p></div>
                     </div>
                   ) : (
                     <div className="flex items-start gap-2.5 p-3 rounded-lg border border-success bg-success-bg text-success-text">
                       <CheckCircle2 size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-                      <div><p className="text-xs font-bold">On Schedule</p><p className="text-xs mt-0.5">Follow-up scheduled in pipeline.</p></div>
+                      <div><p className="text-xs font-bold">{tOr('DETAIL_SLA_UPCOMING_TITLE', 'On Schedule')}</p><p className="text-xs mt-0.5">{tOr('DETAIL_SLA_UPCOMING_DESC', 'Follow-up scheduled in pipeline.')}</p></div>
                     </div>
                   )}
                 </div>
@@ -229,20 +240,26 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
                     onSubmit={async (e) => {
                       e.preventDefault();
                       if (!followUpRemark.trim()) return;
-                      await model.addFollowUp({
-                        followUpDate,
-                        remark: followUpRemark.trim(),
-                        byStaff: enquiry.handledBy || 'Admin',
-                      });
-                      setFollowUpRemark('');
-                      setShowFollowUpForm(false);
+                      try {
+                        const rawByStaff = (enquiry.handledBy ?? '').trim();
+                        const byStaff = rawByStaff && rawByStaff !== '—' && rawByStaff.length >= 2 ? rawByStaff : 'Admin';
+                        await model.addFollowUp({
+                          followUpDate,
+                          remark: followUpRemark.trim(),
+                          byStaff,
+                        });
+                        setFollowUpRemark('');
+                        setShowFollowUpForm(false);
+                      } catch {
+                        // Error toast handled by mutation hook; keep form open for retry.
+                      }
                     }}
                   >
-                    <input type="date" required value={followUpDate} onChange={(e) => setFollowUpDate(e.target.value)} className="w-full rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary" aria-label="Next follow-up date" />
-                    <textarea rows={2} maxLength={300} required placeholder="Enter call / visit follow-up note..." value={followUpRemark} onChange={(e) => setFollowUpRemark(e.target.value)} className="w-full rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-secondary" />
-                    <button type="submit" disabled={model.isAddingFollowUp || !followUpRemark.trim()} className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-on-primary disabled:opacity-50">
+                    <input type="date" required value={followUpDate} onChange={(e) => setFollowUpDate(e.target.value)} className="w-full rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary" aria-label={tOr('DETAIL_ADD_FOLLOWUP', 'Next follow-up date')} />
+                    <textarea rows={2} minLength={3} maxLength={255} required aria-label={tOr('DETAIL_ADD_FOLLOWUP', 'Follow-up note')} placeholder={tOr('DETAIL_FOLLOWUP_PLACEHOLDER', 'Enter call / visit follow-up note (min 3 chars)...')} value={followUpRemark} onChange={(e) => setFollowUpRemark(e.target.value)} className="w-full rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-secondary" />
+                    <button type="submit" disabled={model.isAddingFollowUp || followUpRemark.trim().length < 3} className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50">
                       {model.isAddingFollowUp && <Loader2 size={13} className="motion-safe:animate-spin" aria-hidden="true" />}
-                      <span>{model.isAddingFollowUp ? 'Saving...' : 'Save Follow-Up Note'}</span>
+                      <span>{model.isAddingFollowUp ? tOr('DETAIL_STAGE_SAVING', 'Saving...') : tOr('DETAIL_SAVE_FOLLOWUP', 'Save Follow-Up Note')}</span>
                     </button>
                   </form>
                 )}

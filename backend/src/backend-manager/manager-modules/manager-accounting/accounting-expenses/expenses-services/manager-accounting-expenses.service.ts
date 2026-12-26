@@ -217,11 +217,19 @@ export class ManagerAccountingExpensesService {
     try {
       const data = await ds.transaction(async (em) => {
         const branchId = await this.verifyWriteBranch(em, validLibraryId, candidateBranchId);
-        if (dto.categoryId && !(await this.readRepository.categoryBelongsToLibrary(em, validLibraryId, dto.categoryId))) {
-          throw new ManagerAccountingExpensesValidationException('Expense category not found in authenticated library.');
+        const requestedVoucher = dto.voucherNo?.trim();
+        if (requestedVoucher && (await this.readRepository.existsByVoucherNo(em, validLibraryId, requestedVoucher))) {
+          throw new ManagerAccountingExpensesConflictException('An expense with this voucher number already exists in this library.');
         }
+        const category = dto.categoryId
+          ? await this.readRepository.findActiveCategoryById(em, validLibraryId, dto.categoryId)
+          : null;
+        if (dto.categoryId && !category) {
+          throw new ManagerAccountingExpensesValidationException('Active expense category not found in authenticated library.');
+        }
+        const categoryName = category?.name?.trim() || dto.categoryName.trim();
         const expenseDate = validDate ?? (await this.readRepository.resolveTenantBusinessDate(em, validLibraryId));
-        const created = await this.repository.createExpense(em, validLibraryId, branchId, expenseDate, validActorId, dto);
+        const created = await this.repository.createExpense(em, validLibraryId, branchId, expenseDate, validActorId, dto, categoryName);
         await recordExpenseAuditAndOutbox(em, {
           libraryId: validLibraryId, branchId, actorId: validActorId, actorRole, requestId,
           operation: 'EXPENSE_CREATED', eventType: MANAGER_EXPENSES_EVENTS.CREATED, resourceId: created.id,

@@ -10,10 +10,12 @@ import type { EntityManager } from 'typeorm';
 import type {
   AdminAccountingDailySettlementDomain,
   AdminAccountingDailySettlementKpisDomain,
+  AdminAccountingServerCashbookSummary,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-domain/admin-accounting-daily-settlement.domain.js';
 import type {
   CreateSettlementInput,
   SettlementAuditLogInput,
+  SettlementKpiFilters,
   SettlementListFilters,
   SettlementListResult,
   SettlementOutboxEventInput,
@@ -36,6 +38,11 @@ export class AdminAccountingDailySettlementRepository {
   /** Checks whether a branch belongs to the tenant library and is active. */
   branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
     return this.readRepo.branchBelongsToLibrary(manager, libraryId, branchId);
+  }
+
+  /** Resolves display name for a verified actor UUID. */
+  findActorDisplayName(manager: EntityManager, actorId: string): Promise<string | null> {
+    return this.readRepo.findActorDisplayName(manager, actorId);
   }
 
   /** Lists daily settlements with pagination and filters. */
@@ -68,13 +75,26 @@ export class AdminAccountingDailySettlementRepository {
     return this.readRepo.getByIdForUpdate(manager, libraryId, settlementId, branchId);
   }
 
-  /** Aggregates daily settlement KPIs in the tenant business timezone. */
+  /** Aggregates daily settlement KPIs in the tenant business timezone with per-currency grouping. */
   getKpis(
     manager: EntityManager,
     libraryId: string,
     branchId?: string,
+    filters?: SettlementKpiFilters,
   ): Promise<AdminAccountingDailySettlementKpisDomain> {
-    return this.readRepo.getKpis(manager, libraryId, branchId);
+    return this.readRepo.getKpis(manager, libraryId, branchId, filters);
+  }
+
+  /** Derives server-verified cashbook totals from admin_payments and approved cash admin_expenses. */
+  getServerCashbookSummary(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string,
+    settlementDate: string,
+    currency: string,
+    client: { openingCashMinor: string | number; cashCollectedMinor: string | number; expensesPaidMinor: string | number; actualHandoverCashMinor: string | number },
+  ): Promise<AdminAccountingServerCashbookSummary> {
+    return this.readRepo.getServerCashbookSummary(manager, libraryId, branchId, settlementDate, currency, client);
   }
 
   /** Inserts a new daily settlement record with BigInt server-side balance math. */

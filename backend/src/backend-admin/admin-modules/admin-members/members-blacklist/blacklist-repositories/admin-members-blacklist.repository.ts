@@ -6,6 +6,8 @@ import { Injectable } from '@nestjs/common';
 import {
   checkBranchExists,
   checkMemberExists,
+  findActorDisplayNameById,
+  findMemberAuditSnapshotById,
   findMemberByPhoneDigits,
   lockBlacklistEntryForUpdate,
   queryBlacklistEntries,
@@ -45,6 +47,14 @@ export class AdminMembersBlacklistRepository {
   /** Looks up member ID by normalized trailing phone digits. */
   findMemberByPhone(manager: EntityManager, libraryId: string, digits: string, branchId: string | null): Promise<string | null> {
     return findMemberByPhoneDigits(manager, libraryId, digits, branchId);
+  }
+  /** Resolves display name of the verified authenticated actor from public.users. */
+  findActorDisplayName(manager: EntityManager, actorId: string): Promise<string> {
+    return findActorDisplayNameById(manager, actorId);
+  }
+  /** Fetches pre-block member status, seat_id, and locker_id snapshot for audit_logs. */
+  findMemberAuditSnapshot(manager: EntityManager, libraryId: string, memberId: string): Promise<Record<string, unknown> | null> {
+    return findMemberAuditSnapshotById(manager, libraryId, memberId);
   }
   /** Locks an active blacklist entry with FOR UPDATE inside a transaction. */
   findForUpdate(manager: EntityManager, libraryId: string, entryId: string, branchId?: string): Promise<BlacklistSqlRow | null> {

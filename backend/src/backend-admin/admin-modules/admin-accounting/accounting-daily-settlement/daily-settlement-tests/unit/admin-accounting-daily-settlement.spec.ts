@@ -136,13 +136,16 @@ describe('AdminAccountingDailySettlement unit suite', () => {
     assert.equal(calls.some((s) => s.includes('INSERT INTO public.admin_daily_settlements')), false);
   });
 
-  it('creates settlement with BigInt math, qualified RETURNING tenant predicate, audit log, and outbox event', async () => {
+  it('creates settlement with server-derived BigInt math, qualified RETURNING tenant predicate, audit log, and outbox event', async () => {
     const calls: Array<{ sql: string; params?: unknown[] }> = [];
     const manager = {
       query: async (sql: string, params?: unknown[]) => {
         calls.push({ sql, params });
+        if (sql.includes('INSERT INTO public.admin_daily_settlements')) return [makeRow({ status: String(params?.[18] ?? 'PENDING_APPROVAL') })];
         if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
-        if (sql.includes('INSERT INTO public.admin_daily_settlements')) return [makeRow()];
+        if (sql.includes('FROM public.libraries')) return [{ tz: 'Asia/Kolkata' }];
+        if (sql.includes('FROM public.admin_payments')) return [{ payment_count: 2, cash_collected_minor: '50000', upi_collected_minor: '25000', digital_collected_minor: '25000' }];
+        if (sql.includes('FROM public.admin_expenses')) return [{ expense_count: 1, cash_expenses_minor: '5000' }];
         return [];
       },
     } as unknown as EntityManager;
@@ -158,10 +161,25 @@ describe('AdminAccountingDailySettlement unit suite', () => {
     assert.match(insertCall.sql, /b\.library_id\s*=\s*public\.admin_daily_settlements\.library_id/);
     assert.equal(insertCall.params?.[11], '55000');
     assert.equal(insertCall.params?.[13], '-500');
+    assert.equal(insertCall.params?.[18], 'DISCREPANCY_FLAGGED');
     assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')));
     const outbox = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
     assert.ok(outbox);
     assert.equal(outbox.params?.[2], 'ACCOUNTING.DAILY_SETTLEMENT.CREATED');
+    const outboxPayload = JSON.parse(String(outbox.params?.[4])) as Record<string, unknown>;
+    assert.equal(outboxPayload.eventName, 'ACCOUNTING.DAILY_SETTLEMENT.CREATED');
+    assert.equal(outboxPayload.eventVersion, 1);
+    assert.deepEqual(outboxPayload.tenantScope, { libraryId: LIBRARY_ID, branchId: BRANCH_ID });
+    assert.equal(outboxPayload.aggregateId, SETTLEMENT_ID);
+    assert.equal(outboxPayload.actorId, ACTOR_ID);
+    assert.equal(outboxPayload.currency, 'INR');
+    await assert.rejects(
+      () => service.createSettlement(LIBRARY_ID, {
+        branchId: BRANCH_ID, settlementDate: '2026-12-13', shiftName: 'Morning Shift', managerId: MANAGER_ID,
+        openingCashMinor: 0, cashCollectedMinor: 0, upiCollectedMinor: 0, expensesPaidMinor: 0, actualHandoverCashMinor: 0,
+      }, undefined),
+      (e: unknown) => e instanceof AdminAccountingSettlementActorRequiredException,
+    );
   });
 
   it('rejects invalid URL protocol, bad date format, and returns field-level validationErrors', async () => {
@@ -185,12 +203,23 @@ describe('AdminAccountingDailySettlement unit suite', () => {
     const manager = {
       query: async (sql: string) => {
         queries.push(sql);
+        if (sql.includes('GROUP BY s.currency')) {
+          return [{
+            currency: 'INR', total_settlements: 3, pending_approval_count: 1, approved_count: 1, discrepancy_count: 1,
+            total_cash_collected_minor: '90000', total_upi_collected_minor: '40000', total_difference_minor: '-500',
+            expected_cash_minor: '55000', cleared_cash_minor: '30000', pending_handover_minor: '25000', discrepancy_shortage_minor: '500', discrepancy_surplus_minor: '0',
+          }, {
+            currency: 'USD', total_settlements: 1, pending_approval_count: 0, approved_count: 1, discrepancy_count: 0,
+            total_cash_collected_minor: '10000', total_upi_collected_minor: '0', total_difference_minor: '0',
+            expected_cash_minor: '10000', cleared_cash_minor: '10000', pending_handover_minor: '0', discrepancy_shortage_minor: '0', discrepancy_surplus_minor: '0',
+          }];
+        }
         if (sql.includes('WITH tenant_tz')) {
           return [{
             total_settlements: 4, pending_approval_count: 1, approved_count: 2, discrepancy_count: 1,
             total_cash_collected_minor: '90000', total_upi_collected_minor: '40000', total_difference_minor: '-500',
-            expected_cash_minor: '55000', cleared_cash_minor: '30000', pending_handover_minor: '25000', discrepancy_shortage_minor: '500',
-            currency: 'INR',
+            expected_cash_minor: '55000', cleared_cash_minor: '30000', pending_handover_minor: '25000', discrepancy_shortage_minor: '500', discrepancy_surplus_minor: '0',
+            currency: 'INR', business_date: '2026-12-13', timezone: 'Asia/Kolkata',
           }];
         }
         if (sql.includes('COUNT(*)')) return [{ total: 30 }];
@@ -204,9 +233,18 @@ describe('AdminAccountingDailySettlement unit suite', () => {
     assert.equal(kpis.data.clearedCashMinor, '30000');
     assert.equal(kpis.data.pendingHandoverMinor, '25000');
     assert.equal(kpis.data.discrepancyShortageMinor, '500');
+    assert.equal(kpis.data.discrepancySurplusMinor, '0');
     assert.equal(kpis.data.totalPendingCount, 1);
     assert.equal(kpis.data.totalFlaggedCount, 1);
     assert.equal(kpis.data.totalCashCollectedMinor, '90000');
+    assert.equal(kpis.data.businessDate, '2026-12-13');
+    assert.equal(kpis.data.byCurrency?.length, 2);
+    assert.ok(queries.some((q) => q.includes('s.currency = currency_ref.currency')));
+    assert.ok(queries.some((q) => q.includes('GROUP BY s.currency')));
+    await assert.rejects(
+      () => service.getKpis(LIBRARY_ID, BRANCH_ID, { startDate: '2026-12-20', endDate: '2026-12-10' }),
+      (e: unknown) => e instanceof AdminAccountingSettlementInvalidDateRangeException,
+    );
 
     const listed = await service.listSettlements(LIBRARY_ID, BRANCH_ID, { page: 2, limit: 10, search: '50%' });
     assert.equal(listed.meta?.total, 30);
@@ -246,9 +284,18 @@ describe('AdminAccountingDailySettlement unit suite', () => {
     assert.equal(updateCall?.params?.[4], ACTOR_ID);
     assert.equal(updateCall?.params?.[7], 'CASH_SHORTAGE');
     assert.equal(updateCall?.params?.[8], 52000);
-    assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')));
+    assert.equal(updateCall?.params?.[9], 'DISCREPANCY_FLAGGED');
+    assert.match(updateCall?.sql ?? '', /\$10::text = 'APPROVED'/);
+    assert.ok(calls.some((c) => c.sql.includes('FROM public.users')));
+    const auditCall = calls.find((c) => c.sql.includes('INSERT INTO public.audit_logs'));
+    assert.ok(auditCall);
+    const oldVal = JSON.parse(String(auditCall.params?.[7])) as Record<string, unknown>;
+    assert.ok('resolutionAction' in oldVal && 'discrepancyReason' in oldVal && 'adminNotes' in oldVal && 'approvedBy' in oldVal && 'approvedAt' in oldVal);
     const outbox = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
     assert.equal(outbox?.params?.[2], 'ACCOUNTING.DAILY_SETTLEMENT.DISCREPANCY_FLAGGED');
+    const outboxPayload = JSON.parse(String(outbox?.params?.[4])) as Record<string, unknown>;
+    assert.equal(outboxPayload.eventName, 'ACCOUNTING.DAILY_SETTLEMENT.DISCREPANCY_FLAGGED');
+    assert.deepEqual(outboxPayload.tenantScope, { libraryId: LIBRARY_ID, branchId: BRANCH_ID });
   });
 
   it('rejects re-verifying APPROVED settlement with 409 and maps DB 23505/22P02/unknown errors safely', async () => {
@@ -268,5 +315,214 @@ describe('AdminAccountingDailySettlement unit suite', () => {
       () => new AdminAccountingDailySettlementService({ isInitialized: true, manager: rawErrManager } as unknown as DataSource, new AdminAccountingDailySettlementRepository()).getKpis(LIBRARY_ID),
       (e: unknown) => e instanceof AdminAccountingSettlementTransactionFailedException && !String(e.getResponse()).includes('secret-stack'),
     );
+  });
+
+  it('overrides spoofed client cashbook totals with server-derived values, audits comparison, and auto-sets status (AD-U24-B02)', async () => {
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params?: unknown[]) => {
+        calls.push({ sql, params });
+        if (sql.includes('INSERT INTO public.admin_daily_settlements')) {
+          return [makeRow({
+            cash_collected_minor: String(params?.[8]),
+            upi_collected_minor: String(params?.[9]),
+            expenses_paid_minor: String(params?.[10]),
+            expected_closing_cash_minor: String(params?.[11]),
+            actual_handover_cash_minor: String(params?.[12]),
+            difference_minor: String(params?.[13]),
+            currency: String(params?.[14]),
+            status: String(params?.[18]),
+          })];
+        }
+        if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+        if (sql.includes('FROM public.libraries')) return [{ tz: 'Asia/Kolkata' }];
+        if (sql.includes('FROM public.admin_payments')) return [{ payment_count: 3, cash_collected_minor: '48000', upi_collected_minor: '22000', digital_collected_minor: '30000' }];
+        if (sql.includes('FROM public.admin_expenses')) return [{ expense_count: 1, cash_expenses_minor: '4000' }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const service = new AdminAccountingDailySettlementService({ isInitialized: true, manager } as unknown as DataSource, new AdminAccountingDailySettlementRepository());
+
+    // Case 1: Spoofed client totals with non-zero server difference -> DISCREPANCY_FLAGGED
+    const res = await service.createSettlement(LIBRARY_ID, {
+      branchId: BRANCH_ID, settlementDate: '2026-12-13', shiftName: 'Morning Shift', managerId: MANAGER_ID,
+      openingCashMinor: 10000, cashCollectedMinor: 999999, upiCollectedMinor: 888888, expensesPaidMinor: 777777, actualHandoverCashMinor: 54500,
+    }, ACTOR_ID, 'ADMIN');
+
+    assert.equal(res.data.serverCashbook?.hasServerRecords, true);
+    assert.equal(res.data.serverCashbook?.cashCollectedMinor, '48000');
+    assert.equal(res.data.serverCashbook?.digitalCollectedMinor, '30000');
+    assert.equal(res.data.serverCashbook?.cashExpensesMinor, '4000');
+    assert.equal(res.data.serverCashbook?.expectedClosingCashMinor, '54000');
+    assert.equal(res.data.serverCashbook?.differenceMinor, '500');
+    assert.equal(res.data.cashCollectedMinor, '48000');
+    assert.equal(res.data.upiCollectedMinor, '22000');
+    assert.equal(res.data.expensesPaidMinor, '4000');
+    assert.equal(res.data.expectedClosingCashMinor, '54000');
+    assert.equal(res.data.differenceMinor, '500');
+    assert.equal(res.data.currency, 'INR');
+    assert.equal(res.data.status, 'DISCREPANCY_FLAGGED');
+
+    const insertCall = calls.find((c) => c.sql.includes('INSERT INTO public.admin_daily_settlements'));
+    assert.equal(insertCall?.params?.[7], '10000');
+    assert.equal(insertCall?.params?.[8], '48000');
+    assert.equal(insertCall?.params?.[9], '22000');
+    assert.equal(insertCall?.params?.[10], '4000');
+    assert.equal(insertCall?.params?.[11], '54000');
+    assert.equal(insertCall?.params?.[12], '54500');
+    assert.equal(insertCall?.params?.[13], '500');
+    assert.equal(insertCall?.params?.[14], 'INR');
+    assert.equal(insertCall?.params?.[18], 'DISCREPANCY_FLAGGED');
+
+    const auditCall = calls.find((c) => c.sql.includes('INSERT INTO public.audit_logs'));
+    const auditNewVal = JSON.parse(String(auditCall?.params?.[8])) as { clientSubmitted: Record<string, unknown>; serverDerived: Record<string, unknown> };
+    assert.equal(auditNewVal.clientSubmitted.cashCollectedMinor, '999999');
+    assert.equal(auditNewVal.clientSubmitted.upiCollectedMinor, '888888');
+    assert.equal(auditNewVal.clientSubmitted.expensesPaidMinor, '777777');
+    assert.equal(auditNewVal.clientSubmitted.currency, null);
+    assert.equal(auditNewVal.serverDerived.cashCollectedMinor, '48000');
+    assert.equal(auditNewVal.serverDerived.upiCollectedMinor, '22000');
+    assert.equal(auditNewVal.serverDerived.expensesPaidMinor, '4000');
+    assert.equal(auditNewVal.serverDerived.expectedClosingCashMinor, '54000');
+    assert.equal(auditNewVal.serverDerived.differenceMinor, '500');
+
+    const outboxCall = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
+    const outboxPayload = JSON.parse(String(outboxCall?.params?.[4])) as { clientSubmitted: Record<string, unknown>; serverDerived: Record<string, unknown>; status: string };
+    assert.equal(outboxPayload.status, 'DISCREPANCY_FLAGGED');
+    assert.equal(outboxPayload.clientSubmitted.cashCollectedMinor, '999999');
+    assert.equal(outboxPayload.serverDerived.cashCollectedMinor, '48000');
+
+    // Case 2: Exact match (differenceMinor === 0n) -> PENDING_APPROVAL
+    calls.length = 0;
+    const balanced = await service.createSettlement(LIBRARY_ID, {
+      branchId: BRANCH_ID, settlementDate: '2026-12-13', shiftName: 'Afternoon Shift', managerId: MANAGER_ID,
+      openingCashMinor: 10000, cashCollectedMinor: 12345, upiCollectedMinor: 0, expensesPaidMinor: 0, actualHandoverCashMinor: 54000, currency: 'INR',
+    }, ACTOR_ID, 'ADMIN');
+    assert.equal(balanced.data.differenceMinor, '0');
+    assert.equal(balanced.data.status, 'PENDING_APPROVAL');
+    const balancedInsert = calls.find((c) => c.sql.includes('INSERT INTO public.admin_daily_settlements'));
+    assert.equal(balancedInsert?.params?.[18], 'PENDING_APPROVAL');
+  });
+
+  it('populates ledger_entries metadata when approving a settlement with non-zero difference', async () => {
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params?: unknown[]) => {
+        calls.push({ sql, params });
+        if (sql.includes('FOR UPDATE OF s')) return [makeRow({ status: 'DISCREPANCY_FLAGGED', difference_minor: '-500' })];
+        if (sql.includes('UPDATE public.admin_daily_settlements')) {
+          return [[makeRow({ status: 'APPROVED', difference_minor: '-500', approved_by: ACTOR_ID })], 1];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager, transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(manager) } as unknown as DataSource;
+    const service = new AdminAccountingDailySettlementService(ds, new AdminAccountingDailySettlementRepository());
+    const res = await service.verifySettlement(LIBRARY_ID, SETTLEMENT_ID, { status: 'APPROVED', adminNotes: 'Verified shortage' }, BRANCH_ID, ACTOR_ID, 'ADMIN');
+    assert.equal(res.data.status, 'APPROVED');
+    const ledgerCall = calls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.ok(ledgerCall);
+    assert.match(ledgerCall.sql, /branch_id,\s*source_type,\s*source_id,\s*entry_date/);
+    assert.match(ledgerCall.sql, /'DAILY_SETTLEMENT'/);
+    assert.equal(ledgerCall.params?.[1], LIBRARY_ID);
+    assert.equal(ledgerCall.params?.[3], 'CASH_SHORTAGE_EXPENSE');
+    assert.equal(ledgerCall.params?.[4], '500');
+    assert.equal(ledgerCall.params?.[5], 'INR');
+    assert.equal(ledgerCall.params?.[7], 'CASH_RECEIPTS');
+    assert.equal(ledgerCall.params?.[8], BRANCH_ID);
+    assert.equal(ledgerCall.params?.[9], SETTLEMENT_ID);
+    assert.equal(ledgerCall.params?.[10], '2026-12-13');
+  });
+
+  it('prevents case-insensitive duplicate shifts on the same day with pg_advisory_xact_lock(LOWER) while allowing distinct shifts (AD-U24-B03)', async () => {
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    let existingShiftMatch = true;
+    const manager = {
+      query: async (sql: string, params?: unknown[]) => {
+        calls.push({ sql, params });
+        if (sql.includes('INSERT INTO public.admin_daily_settlements')) return [makeRow({ shift_name: String(params?.[4] ?? 'Evening Shift') })];
+        if (sql.includes('pg_advisory_xact_lock')) return [];
+        if (sql.includes('LOWER(shift_name) = LOWER($4)')) return existingShiftMatch ? [{ id: SETTLEMENT_ID }] : [];
+        if (sql.includes('FROM public.libraries')) return [{ tz: 'Asia/Kolkata' }];
+        if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const service = new AdminAccountingDailySettlementService({ isInitialized: true, manager } as unknown as DataSource, new AdminAccountingDailySettlementRepository());
+
+    await assert.rejects(
+      () => service.createSettlement(LIBRARY_ID, {
+        branchId: BRANCH_ID, settlementDate: '2026-12-13', shiftName: 'morning shift', managerId: MANAGER_ID,
+        openingCashMinor: 0, cashCollectedMinor: 1000, upiCollectedMinor: 0, expensesPaidMinor: 0, actualHandoverCashMinor: 1000, currency: 'INR',
+      }, ACTOR_ID, 'ADMIN'),
+      (e: unknown) => e instanceof AdminAccountingSettlementConflictException,
+    );
+    const lockIdx = calls.findIndex((c) => c.sql.includes('pg_advisory_xact_lock'));
+    const dupIdx = calls.findIndex((c) => c.sql.includes('LOWER(shift_name) = LOWER($4)'));
+    assert.ok(lockIdx >= 0 && dupIdx > lockIdx);
+    assert.match(calls[lockIdx]?.sql ?? '', /LOWER\(\$4\)/);
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.admin_daily_settlements')), false);
+
+    existingShiftMatch = false;
+    const distinct = await service.createSettlement(LIBRARY_ID, {
+      branchId: BRANCH_ID, settlementDate: '2026-12-13', shiftName: 'Evening Shift', managerId: MANAGER_ID,
+      openingCashMinor: 0, cashCollectedMinor: 2000, upiCollectedMinor: 0, expensesPaidMinor: 0, actualHandoverCashMinor: 2000, currency: 'INR',
+    }, ACTOR_ID, 'ADMIN');
+    assert.equal(distinct.statusCode, HttpStatus.CREATED);
+    assert.equal(distinct.data.shiftName, 'Evening Shift');
+  });
+
+  it('returns dateScope.mode=all with real tenant timezone when no date filters match 0 rows', async () => {
+    const calls: string[] = [];
+    const manager = {
+      query: async (sql: string) => {
+        calls.push(sql);
+        if (sql.includes('LEFT JOIN filtered_s s ON TRUE')) {
+          return [{ total_settlements: 0, pending_approval_count: 0, approved_count: 0, discrepancy_count: 0, total_cash_collected_minor: '0', total_upi_collected_minor: '0', total_difference_minor: '0', expected_cash_minor: '0', cleared_cash_minor: '0', pending_handover_minor: '0', discrepancy_shortage_minor: '0', discrepancy_surplus_minor: '0', currency: 'USD', business_date: '2026-12-26', timezone: 'America/New_York' }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const service = new AdminAccountingDailySettlementService({ isInitialized: true, manager } as unknown as DataSource, new AdminAccountingDailySettlementRepository());
+    const res = await service.getKpis(LIBRARY_ID, BRANCH_ID, {});
+    assert.equal(res.data.dateScope?.mode, 'all');
+    assert.equal(res.data.currency, 'USD');
+    assert.equal(res.data.timezone, 'America/New_York');
+    assert.equal(res.data.businessDate, '2026-12-26');
+    assert.ok(calls.some((s) => s.includes('LEFT JOIN filtered_s s ON TRUE')));
+  });
+
+  it('posts shortage deduction to admin_staff_payrolls when approving a shortage settlement with DEDUCT_SALARY', async () => {
+    const queries: Array<{ sql: string; params?: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params?: unknown[]) => {
+        queries.push({ sql, params });
+        if (sql.includes('UPDATE public.admin_daily_settlements')) {
+          return [[makeRow({ status: 'APPROVED', resolution_action: 'DEDUCT_SALARY', difference_minor: '-5000', approved_by: ACTOR_ID, settlement_date: '2026-12-26', manager_id: MANAGER_ID })], 1];
+        }
+        if (sql.includes('FROM public.admin_staff\n')) {
+          return [{ id: '44444444-4444-4444-8444-444444444444', base_salary_minor: '1500000', currency: 'INR' }];
+        }
+        if (sql.includes('UPDATE public.admin_staff_payrolls')) return [[], 0];
+        if (sql.includes('FROM public.admin_staff_payrolls')) return [];
+        if (sql.includes('FOR UPDATE OF s')) return [makeRow({ status: 'DISCREPANCY_FLAGGED', difference_minor: '-5000', manager_id: MANAGER_ID })];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager, transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(manager) } as unknown as DataSource;
+    const service = new AdminAccountingDailySettlementService(ds, new AdminAccountingDailySettlementRepository());
+    await service.verifySettlement(
+      LIBRARY_ID, SETTLEMENT_ID,
+      { status: 'APPROVED', resolutionAction: 'DEDUCT_SALARY' },
+      BRANCH_ID, ACTOR_ID, 'ADMIN',
+    );
+    assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.ledger_entries')));
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_staff_payrolls') && q.sql.includes("status::text IN ('PENDING', 'ON_HOLD')")));
+    const insPayroll = queries.find((q) => q.sql.includes('INSERT INTO public.admin_staff_payrolls'));
+    assert.ok(insPayroll);
+    assert.equal(insPayroll.params?.[4], '2026-12');
+    assert.equal(insPayroll.params?.[5], '1500000');
+    assert.equal(insPayroll.params?.[6], '5000');
+    assert.equal(insPayroll.params?.[7], '1495000');
   });
 });

@@ -9,34 +9,29 @@ export interface AdminCommunicationWhatsappLogsRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email',
-  'phone',
-  'mobile',
-  'password',
-  'passwordHash',
-  'token',
-  'secret',
-  'otp',
-  'aadhaar',
-  'pan',
-  'recipientPhone',
-  'studentName',
-  'memberId',
-  'messageContent',
-  'recipient_phone',
-  'student_name',
-  'member_id',
-  'message_content',
+const PII_KEYS_LOWER = new Set([
+  'email', 'phone', 'mobile', 'password', 'passwordhash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'recipientphone', 'recipient_phone', 'studentname', 'student_name', 'memberid', 'member_id',
+  'messagecontent', 'message_content', 'message', 'errormessage', 'error_message',
+  'providermessageid', 'provider_message_id', 'libraryid', 'library_id', 'branchid', 'branch_id',
+  'tenantid', 'tenant_id', 'templateid', 'template_id', 'userid', 'user_id', 'actorid', 'actor_id',
+  'phone_number', 'mobile_number', 'password_hash', 'full_name', 'actor_name',
 ]);
+
+function scrubRagValue(value: unknown, depth = 0): unknown {
+  if (depth > 4 || value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v, depth + 1);
+  }
+  return out;
+}
 
 export function mapAdminCommunicationWhatsappLogsToRag(item: unknown, index = 0): AdminCommunicationWhatsappLogsRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
-  }
-  const id = typeof rec.id === 'string' ? rec.id : `admin-communication-whatsapp-logs-${String(index)}`;
+  const metadata = scrubRagValue(rec) as Record<string, unknown>;
+  const id = typeof rec.id === 'string' && rec.id ? rec.id : `admin-communication-whatsapp-logs-${String(index)}`;
   const title =
     (typeof rec.messageType === 'string' && rec.messageType) ||
     (typeof rec.name === 'string' && rec.name) ||

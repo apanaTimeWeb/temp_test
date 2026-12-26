@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminStaffPayrollHoldButton } from '@/app/frontend_admin/admin_staff/staff_payroll/components/AdminStaffPayrollHoldButton';
 import type { StaffSalaryRecord } from '@/app/frontend_admin/admin_staff/staff_payroll/schemas/AdminStaffPayrollSchema';
 import { sharePayrollSlipWhatsApp } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollExports';
 import { formatAdminStaffPayrollCurrency } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/formatAdminStaffPayrollCurrency';
@@ -10,8 +11,10 @@ import { useMemo, useState } from 'react';
 
 interface Props {
   records: StaffSalaryRecord[];
+  isUpdatingStatus?: boolean;
   onOpenSlip: (record: StaffSalaryRecord) => void;
   onOpenDisburse: (record: StaffSalaryRecord) => void;
+  onToggleHoldStatus?: (record: StaffSalaryRecord) => void;
 }
 
 type PayrollSortField = 'staffName' | 'branchName' | 'baseSalary' | 'allowances' | 'deductions' | 'netPayable' | 'status';
@@ -38,7 +41,7 @@ const STATUS_CONFIG: Record<'DISBURSED' | 'PENDING' | 'ON_HOLD', { bg: string; t
   ON_HOLD: { bg: 'bg-info-bg', text: 'text-info-text', border: 'border-info', dot: 'bg-info' },
 };
 
-export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: Props) {
+export function AdminStaffPayrollTable({ records, isUpdatingStatus = false, onOpenSlip, onOpenDisburse, onToggleHoldStatus }: Props) {
   const t = useTranslations('ADMIN_STAFF_PAYROLL');
   const [sortField, setSortField] = useState<PayrollSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -78,11 +81,11 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
   const renderSortableHeader = (field: PayrollSortField, label: string, align: 'left' | 'right' = 'left') => {
     const isActive = sortField === field;
     return (
-      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className={`px-3.5 py-2.5 whitespace-nowrap ${align === 'right' ? 'text-right' : 'text-left'}`}>
+      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className={`px-3.5 py-2.5 whitespace-nowrap ${align === 'right' ? 'text-end' : 'text-start'}`}>
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded px-1 -mx-1 cursor-pointer motion-safe:transition-colors ${align === 'right' ? 'ml-auto' : ''}`}
+          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 cursor-pointer motion-safe:transition-colors ${align === 'right' ? 'ms-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -108,8 +111,48 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
-      <div className="w-full overflow-x-auto">
-        <table className="w-full text-left text-xs border-collapse">
+      <div className="space-y-3 p-3 md:hidden" aria-label={t('COL_STAFF')}>
+        {paginatedRecords.map((r) => {
+          const isDisbursed = r.status === 'DISBURSED';
+          const statusConf = STATUS_CONFIG[r.status] || STATUS_CONFIG.PENDING;
+          return (
+            <article key={`m-${r.id}`} data-testid={`admin_staff_payroll-card-${r.id}`} className="rounded-xl border border-border bg-surface-highlight p-4 space-y-3 shadow-card">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="h-9 w-9 rounded-full bg-info-bg border border-info flex items-center justify-center text-info-text font-bold text-xs shrink-0">{getInitials(r.staffName)}</div>
+                  <div className="min-w-0">
+                    <div className="font-bold text-sm text-text-primary truncate">{r.staffName}</div>
+                    <div className="text-xs text-text-secondary truncate">{r.role} · {r.branchName}</div>
+                  </div>
+                </div>
+                <span className={`shrink-0 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold ${statusConf.bg} ${statusConf.text} ${statusConf.border}`}>
+                  <span className={`h-1.5 w-1.5 rounded-full ${statusConf.dot}`} />
+                  <span>{t(`STATUS_${r.status}`)}</span>
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 rounded-lg border border-border bg-card p-2.5 text-xs">
+                <div><span className="text-text-secondary block">{t('COL_BASE_SALARY')}</span><span className="font-mono font-semibold text-text-primary">{formatAdminStaffPayrollCurrency(r.baseSalary)}</span></div>
+                <div className="text-end"><span className="text-text-secondary block">{t('COL_NET_PAYABLE')}</span><span className="font-mono font-bold text-success-text">{formatAdminStaffPayrollCurrency(r.netPayable)}</span></div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border">
+                <button type="button" data-testid={`admin_staff_payroll-m-wa-${r.id}`} onClick={() => sharePayrollSlipWhatsApp(r)} aria-label={t('TITLE_WA_SLIP')} className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90">
+                  <MessageSquare size={14} aria-hidden="true" /><span>{t('ACTION_WA_SHORT')}</span>
+                </button>
+                <button type="button" data-testid={`admin_staff_payroll-m-slip-${r.id}`} onClick={() => onOpenSlip(r)} aria-label={t('ACTION_SLIP')} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-primary hover:bg-card-hover">
+                  <FileText size={14} aria-hidden="true" /><span>{t('ACTION_SLIP_SHORT')}</span>
+                </button>
+                <AdminStaffPayrollHoldButton record={r} disabled={isUpdatingStatus} compact testId={`admin_staff_payroll-m-hold-${r.id}`} onToggleHoldStatus={onToggleHoldStatus} />
+                <button type="button" data-testid={`admin_staff_payroll-m-disburse-${r.id}`} disabled={r.status !== 'PENDING' || isUpdatingStatus} onClick={() => onOpenDisburse(r)} aria-label={r.status === 'ON_HOLD' ? t('HOLD_DISBURSE_BLOCKED') : t('ACTION_DISBURSE')} title={r.status === 'ON_HOLD' ? t('HOLD_DISBURSE_BLOCKED') : t('ACTION_DISBURSE')} className={`ms-auto inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${r.status !== 'PENDING' || isUpdatingStatus ? 'bg-surface border border-border text-text-disabled cursor-not-allowed' : 'bg-success hover:opacity-90 text-on-success cursor-pointer'}`}>
+                  {isDisbursed ? <CheckCircle2 size={14} aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
+                  <span>{isDisbursed ? t('ACTION_PAID') : r.status === 'ON_HOLD' ? t('STATUS_ON_HOLD') : t('ACTION_DISBURSE_SHORT')}</span>
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <div className="hidden w-full overflow-x-auto md:block">
+        <table className="w-full text-start text-xs border-collapse">
           <thead className="border-b border-border bg-surface text-xs font-bold uppercase tracking-wider text-text-secondary">
             <tr>
               {renderSortableHeader('staffName', t('COL_STAFF'))}
@@ -119,8 +162,8 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
               {renderSortableHeader('deductions', t('COL_DEDUCTIONS'), 'right')}
               {renderSortableHeader('netPayable', t('COL_NET_PAYABLE'), 'right')}
               {renderSortableHeader('status', t('COL_STATUS'))}
-              <th className="px-3.5 py-2.5 whitespace-nowrap text-xs font-bold uppercase tracking-wider text-text-secondary">{t('COL_PAYMENT_INFO')}</th>
-              <th className="px-3.5 py-2.5 text-right whitespace-nowrap text-xs font-bold uppercase tracking-wider text-text-secondary">{t('COL_ACTIONS')}</th>
+              <th scope="col" className="px-3.5 py-2.5 whitespace-nowrap text-xs font-bold uppercase tracking-wider text-text-secondary">{t('COL_PAYMENT_INFO')}</th>
+              <th scope="col" className="px-3.5 py-2.5 text-end whitespace-nowrap text-xs font-bold uppercase tracking-wider text-text-secondary">{t('COL_ACTIONS')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -149,17 +192,17 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
                       <Building2 size={12} className="text-info-text shrink-0" /><span>{r.branchName}</span>
                     </span>
                   </td>
-                  <td className="px-3.5 py-2.5 text-right font-mono text-xs text-text-primary font-semibold whitespace-nowrap">{formatAdminStaffPayrollCurrency(r.baseSalary)}</td>
-                  <td className="px-3.5 py-2.5 text-right font-mono text-xs text-success-text font-bold whitespace-nowrap">+{formatAdminStaffPayrollCurrency(r.allowances)}</td>
-                  <td className="px-3.5 py-2.5 text-right font-mono text-xs whitespace-nowrap">
+                  <td className="px-3.5 py-2.5 text-end font-mono text-xs text-text-primary font-semibold whitespace-nowrap">{formatAdminStaffPayrollCurrency(r.baseSalary)}</td>
+                  <td className="px-3.5 py-2.5 text-end font-mono text-xs text-success-text font-bold whitespace-nowrap">+{formatAdminStaffPayrollCurrency(r.allowances)}</td>
+                  <td className="px-3.5 py-2.5 text-end font-mono text-xs whitespace-nowrap">
                     {r.deductions > 0 ? <span className="font-bold text-danger-text">-{formatAdminStaffPayrollCurrency(r.deductions)}</span> : <span className="text-text-secondary font-normal">{formatAdminStaffPayrollCurrency(0)}</span>}
                     {r.advanceSalaryDeduction > 0 && <div className="text-xs text-text-secondary font-sans font-normal mt-0.5">({t('ADV_PREFIX')}: -{formatAdminStaffPayrollCurrency(r.advanceSalaryDeduction)})</div>}
                   </td>
-                  <td className="px-3.5 py-2.5 text-right whitespace-nowrap">
-                    <span className="inline-flex items-center justify-end px-2.5 py-1 rounded-lg bg-success-bg border border-success font-mono text-xs font-bold text-success-text shadow-xs">{formatAdminStaffPayrollCurrency(r.netPayable)}</span>
+                  <td className="px-3.5 py-2.5 text-end whitespace-nowrap">
+                    <span className="inline-flex items-center justify-end px-2.5 py-1 rounded-lg bg-success-bg border border-success font-mono text-xs font-bold text-success-text shadow-card">{formatAdminStaffPayrollCurrency(r.netPayable)}</span>
                   </td>
                   <td className="px-3.5 py-2.5 whitespace-nowrap">
-                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shadow-xs ${statusConf.bg} ${statusConf.text} ${statusConf.border}`}>
+                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shadow-card ${statusConf.bg} ${statusConf.text} ${statusConf.border}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${statusConf.dot}`} />
                       <span>{t(`STATUS_${r.status}`)}</span>
                     </span>
@@ -173,25 +216,27 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
                     ) : r.status === 'PENDING' ? (
                       <span className="inline-flex items-center gap-1 text-xs text-warning-text font-medium bg-warning-bg border border-warning px-2 py-0.5 rounded-md"><Clock size={11} /><span>{t('AWAITING_AUTH')}</span></span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-xs text-info-text font-medium bg-info-bg border border-info px-2 py-0.5 rounded-md"><AlertCircle size={11} /><span>{t('HOLD_REVIEW')}</span></span>
+                      <span className="inline-flex items-center gap-1 text-xs text-info-text font-medium bg-info-bg border border-info px-2 py-0.5 rounded-md" title={t('HOLD_DISBURSE_BLOCKED')}><AlertCircle size={11} aria-hidden="true" /><span>{t('HOLD_REVIEW')}</span></span>
                     )}
                   </td>
-                  <td className="px-3.5 py-2.5 text-right whitespace-nowrap">
+                  <td className="px-3.5 py-2.5 text-end whitespace-nowrap">
                     <div className="flex items-center justify-end gap-1.5">
-                      <button type="button" onClick={() => sharePayrollSlipWhatsApp(r)} title={t('TITLE_WA_SLIP')} aria-label={t('TITLE_WA_SLIP')} className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-success bg-success-bg px-2.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-xs">
+                      <button type="button" data-testid={`admin_staff_payroll-wa-${r.id}`} onClick={() => sharePayrollSlipWhatsApp(r)} title={t('TITLE_WA_SLIP')} aria-label={t('TITLE_WA_SLIP')} className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-success bg-success-bg px-2.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-card">
                         <MessageSquare size={13} /><span className="hidden xl:inline">{t('ACTION_WA_SHORT')}</span>
                       </button>
-                      <button type="button" onClick={() => onOpenSlip(r)} title={t('ACTION_SLIP')} aria-label={t('ACTION_SLIP')} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer shadow-xs">
+                      <button type="button" data-testid={`admin_staff_payroll-slip-${r.id}`} onClick={() => onOpenSlip(r)} title={t('ACTION_SLIP')} aria-label={t('ACTION_SLIP')} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer shadow-card">
                         <FileText size={13} /><span className="hidden sm:inline">{t('ACTION_SLIP_SHORT')}</span>
                       </button>
+                      <AdminStaffPayrollHoldButton record={r} disabled={isUpdatingStatus} testId={`admin_staff_payroll-hold-${r.id}`} onToggleHoldStatus={onToggleHoldStatus} />
                       <button
                         type="button"
-                        disabled={r.status !== 'PENDING'}
+                        data-testid={`admin_staff_payroll-disburse-${r.id}`}
+                        disabled={r.status !== 'PENDING' || isUpdatingStatus}
                         onClick={() => onOpenDisburse(r)}
-                        title={t('ACTION_DISBURSE')}
-                        aria-label={t('ACTION_DISBURSE')}
-                        className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold motion-safe:transition-all shadow-xs ${
-                          r.status !== 'PENDING' ? 'bg-surface border border-border text-text-disabled cursor-not-allowed' : 'bg-success hover:opacity-90 text-on-primary cursor-pointer'
+                        title={r.status === 'ON_HOLD' ? t('HOLD_DISBURSE_BLOCKED') : t('ACTION_DISBURSE')}
+                        aria-label={r.status === 'ON_HOLD' ? t('HOLD_DISBURSE_BLOCKED') : t('ACTION_DISBURSE')}
+                        className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold motion-safe:transition-all shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                          r.status !== 'PENDING' || isUpdatingStatus ? 'bg-surface border border-border text-text-disabled cursor-not-allowed' : 'bg-success hover:opacity-90 text-on-success cursor-pointer'
                         }`}
                       >
                         {isDisbursed ? <CheckCircle2 size={13} /> : <Send size={13} />}

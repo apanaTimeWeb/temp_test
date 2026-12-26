@@ -1,4 +1,4 @@
-import { fetchAdminPlans, updateAdminPlan } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans_api';
+import { fetchAdminPlans, fetchAdminPlansKpis, updateAdminPlan } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans_api';
 import { ADMIN_MEMBERS_PLANS_API } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
 import { apiFetch } from '@/app/frontend_admin/lib/api';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -20,7 +20,7 @@ describe('fetchAdminPlans API contract boundary', () => {
     });
     const plans = await fetchAdminPlans();
     expect(ADMIN_MEMBERS_PLANS_API.LIST).toBe('/api/v1/admin/members/plans');
-    expect(apiFetch).toHaveBeenCalledWith(ADMIN_MEMBERS_PLANS_API.LIST);
+    expect(apiFetch).toHaveBeenCalledWith(`${ADMIN_MEMBERS_PLANS_API.LIST}?limit=100&page=1`);
     expect(plans).toHaveLength(1);
     expect(plans[0]?.name).toBe('Monthly Desk');
     expect(plans[0]?.status).toBe('Active');
@@ -35,7 +35,7 @@ describe('fetchAdminPlans API contract boundary', () => {
       data: [{ id: 'plan-2', name: 'JPY Pro', priceMinor: 5000, currency: 'JPY', durationDays: 30, status: 'INACTIVE' }],
     });
     const plans = await fetchAdminPlans({ limit: 100 });
-    expect(apiFetch).toHaveBeenCalledWith(`${ADMIN_MEMBERS_PLANS_API.LIST}?limit=100`);
+    expect(apiFetch).toHaveBeenCalledWith(`${ADMIN_MEMBERS_PLANS_API.LIST}?limit=100&page=1`);
     expect(plans[0]?.price).toBe(5000);
     expect(plans[0]?.status).toBe('Inactive');
 
@@ -54,5 +54,23 @@ describe('fetchAdminPlans API contract boundary', () => {
   it('rejects malformed envelopes via Zod schema validation', async () => {
     vi.mocked(apiFetch).mockResolvedValueOnce(undefined);
     await expect(fetchAdminPlans()).rejects.toThrow();
+  });
+
+  it('fetches server plans KPIs with optional branchId and falls back to null on failure (AD-U14-B11)', async () => {
+    expect(ADMIN_MEMBERS_PLANS_API.KPIS).toBe('/api/v1/admin/members/plans/kpis');
+    vi.mocked(apiFetch).mockResolvedValueOnce({
+      success: true,
+      data: { totalPlans: 12, activePlans: 9, inactivePlans: 3, totalSubscribers: 245 },
+    });
+    await expect(fetchAdminPlansKpis('br-1')).resolves.toEqual({
+      totalPlans: 12,
+      activePlans: 9,
+      inactivePlans: 3,
+      totalSubscribers: 245,
+    });
+    expect(apiFetch).toHaveBeenCalledWith(`${ADMIN_MEMBERS_PLANS_API.KPIS}?branchId=br-1`, { method: 'GET' });
+
+    vi.mocked(apiFetch).mockRejectedValueOnce(new Error('404 Not Found'));
+    await expect(fetchAdminPlansKpis()).resolves.toBeNull();
   });
 });

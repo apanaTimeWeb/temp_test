@@ -115,3 +115,13 @@ Base prefix: `/api/v1/admin/accounts/daily-settlements` (alias `/api/v1/admin/ac
 - Replaced both UTC `new Date().toISOString().slice(0, 10)` export filenames in `utils/adminAccountsDailySettlementCsvExcel.ts` with local `toLocalCalendarIsoDate()`.
 - Backend re-open fixes: added `ParseUUIDPipe` on all `4` `:id` params (`PATCH :id/verify`, `PATCH :id/approve`, `PATCH :id/flag-discrepancy`, `GET :id`), parameterized outbox `schema_version` (`$6::int` via `ADMIN_ACCOUNTING_SETTLEMENT_OUTBOX_SCHEMA_VERSION`), and confirmed `ACCOUNTING.DAILY_SETTLEMENT.*` registered in `src/core/event-registry.constants.ts:148-150`.
 - Open `⚠️` notes: raw `sonner` imports await shared `frontend/src/lib/toast.ts`; Vitest emits `ADMIN_SHELL` missing-message warnings; Devanagari in `hi.json`; host runtime/CI gates (ports 3000/4000, Redis/BullMQ, E2E tokens, disposable DB replay, SAST/SCA/`gitleaks`/`eslint`) remain pending.
+
+## 24. Unit 1 Deep Audit Fixes (2026-12-26)
+- Aligned `dateScope.mode` union to `'today' | 'range' | 'all'` across schema, types, and KPI card (`KPIS.DATE_SCOPE_ALL` in EN/HI + `admin_merged_{en,hi}.json`).
+- Replaced hardcoded `Deposit Slip:` in `AdminAccountsDailySettlementApprovalModal.tsx` with `t('SLIP_LABEL')`.
+- Propagated active `locale` to `printDailySettlementSummary`, `printDailySettlementVoucher` (including `formatSettlementDate(record.date, intlLocale)`), and `formattedCustomDate`.
+- Switched `DetailDrawer` query key to canonical `adminAccountsDailySettlementKeys.detail(...)`.
+- Replaced `shadow-sm` with semantic `shadow-card` in `AdminAccountsDailySettlementTable.tsx`.
+- Exposed live KPI query error banner (`KPI_LOAD_ERROR` + Retry) in `useAdminAccountsDailySettlementState.ts` / `AdminAccountsDailySettlementPage.tsx`, and upgraded initial loading skeleton to KPI + table row blocks.
+- Synced `contracts/host-stubs.d.ts` `AdminBranchItem` & `AdminBranchContextValue` optional fields 1:1 with `frontend/src/app/frontend_admin/lib/adminBranchContext.ts`.
+- Verified live browser UI testing skipped per user instruction (`no browser live ui testing is needed`).

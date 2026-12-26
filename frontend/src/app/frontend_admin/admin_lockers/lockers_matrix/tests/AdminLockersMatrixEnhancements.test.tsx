@@ -51,6 +51,18 @@ describe('admin_lockers_matrix audit enhancements', () => {
     expect(resolveAdminLockersMatrixErrorMessage(new ApiResponseError('Locker code already exists.'), dict)).toBe(
       'Locker code already exists.',
     );
+    expect(
+      resolveAdminLockersMatrixErrorMessage(new ApiResponseError('Upstream timeout', { statusCode: 504 }), dict),
+    ).toBe('Timed out');
+    expect(
+      resolveAdminLockersMatrixErrorMessage(new ApiResponseError('ADMIN.LOCKERS_MATRIX.CONFLICT', { statusCode: 409 }), dict),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminLockersMatrixErrorMessage(new ApiResponseError('violates foreign key constraint', { statusCode: 400 }), dict),
+    ).toBe('Safe fallback');
+    expect(
+      resolveAdminLockersMatrixErrorMessage(new ApiResponseError('Any friendly 500 text', { statusCode: 500 }), dict),
+    ).toBe('Safe fallback');
   });
 
   it('isolates query keys and scope keys across library, branch, user, and role', () => {

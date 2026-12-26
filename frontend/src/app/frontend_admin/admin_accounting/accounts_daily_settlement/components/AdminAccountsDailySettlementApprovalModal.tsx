@@ -3,9 +3,13 @@
 
 import type { ApproveSettlementPayload, DailySettlementRecord } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
 import {
+  formatMinorUnitsPlain,
   formatPaiseToRupees,
   formatSettlementDate,
+  getSettlementCurrencySpec,
+  getSettlementCurrencySymbol,
   isSafeSettlementHttpUrl,
+  parseMajorUnitsToMinor,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
@@ -42,7 +46,11 @@ export function AdminAccountsDailySettlementApprovalModal({
   onConfirm,
 }: AdminAccountsDailySettlementApprovalModalProps) {
   const t = useTranslations('ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_APPROVE');
+  const tRoot = useTranslations('ADMIN_ACCOUNTS_DAILY_SETTLEMENT');
   const locale = useLocale();
+
+  const currencySpec = getSettlementCurrencySpec(record?.currency);
+  const currencySymbol = getSettlementCurrencySymbol(record?.currency, locale);
 
   const approvalSchema = useMemo(
     () =>
@@ -55,10 +63,10 @@ export function AdminAccountsDailySettlementApprovalModal({
             const n = Number(val);
             return Number.isFinite(n) && n >= 0;
           }, t('VALIDATION_AMOUNT_INVALID'))
-          .refine((val) => /^\d+(?:\.\d{1,2})?$/.test(val), t('VALIDATION_AMOUNT_DECIMALS')),
+          .refine((val) => parseMajorUnitsToMinor(val, currencySpec.code) !== null, t('VALIDATION_AMOUNT_DECIMALS')),
         adminNotes: z.string().trim().max(2000, t('VALIDATION_NOTES_MAX')).optional(),
       }),
-    [t],
+    [t, currencySpec.code],
   );
 
   const {
@@ -74,14 +82,17 @@ export function AdminAccountsDailySettlementApprovalModal({
     },
   });
 
+  const recordId = record?.id ?? null;
+  const initialActualCash = record?.actualHandoverCash ?? 0;
+  const initialCurrency = currencySpec.code;
   useEffect(() => {
-    if (record) {
+    if (isOpen && recordId !== null) {
       reset({
-        verifiedRupees: (record.actualHandoverCash / 100).toString(),
+        verifiedRupees: formatMinorUnitsPlain(initialActualCash, initialCurrency),
         adminNotes: '',
       });
     }
-  }, [record, reset]);
+  }, [isOpen, recordId, initialActualCash, initialCurrency, reset]);
 
   useEffect(() => {
     if (!isOpen || !isDirty || isSubmitting) return;
@@ -97,12 +108,18 @@ export function AdminAccountsDailySettlementApprovalModal({
 
   const busy = isSubmitting || isFormSubmitting;
   const hasSafeSlipUrl = isSafeSettlementHttpUrl(record.bankDepositSlipUrl);
+  const KNOWN_REASONS = new Set(['CASH_SHORTAGE', 'MISSING_SLIP', 'UNAUTHORIZED_EXPENSE', 'RECORD_MISMATCH']);
+  const previousReason = record.discrepancyReason
+    ? (KNOWN_REASONS.has(record.discrepancyReason) ? tRoot(`MODAL_FLAG.REASONS.${record.discrepancyReason}`) : record.discrepancyReason)
+    : null;
+  const hasPreviousFlagContext = Boolean(record.status === 'DISCREPANCY_FLAGGED' || previousReason || record.adminNotes || record.resolutionAction);
 
   const onFormSubmit = async (values: ApprovalFormValues) => {
-    const parsedRupees = Number(values.verifiedRupees);
+    const minorNum = parseMajorUnitsToMinor(values.verifiedRupees, currencySpec.code);
+    if (minorNum === null) return;
     const payload: ApproveSettlementPayload = {
       settlementId: record.id,
-      verifiedCashAmount: Math.round(parsedRupees * 100),
+      verifiedCashAmount: minorNum,
       adminNotes: values.adminNotes?.trim() ? values.adminNotes.trim() : undefined,
     };
 
@@ -150,17 +167,17 @@ export function AdminAccountsDailySettlementApprovalModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-border pt-2">
               <div>
                 <span className="text-text-secondary">{t('EXPECTED')}:</span>
-                <p className="font-mono text-text-primary font-medium">{formatPaiseToRupees(record.expectedClosingCash, locale)}</p>
+                <p className="font-mono text-text-primary font-medium">{formatPaiseToRupees(record.expectedClosingCash, locale, currencySpec.code)}</p>
               </div>
               <div>
                 <span className="text-text-secondary">{t('ACTUAL')}:</span>
-                <p className="font-mono text-text-primary font-semibold">{formatPaiseToRupees(record.actualHandoverCash, locale)}</p>
+                <p className="font-mono text-text-primary font-semibold">{formatPaiseToRupees(record.actualHandoverCash, locale, currencySpec.code)}</p>
               </div>
             </div>
 
             {hasSafeSlipUrl && record.bankDepositSlipUrl ? (
               <div className="border-t border-border pt-2 flex items-center justify-between">
-                <span className="text-text-secondary">{t('BANK_REF')}:</span>
+                <span className="text-text-secondary">{t('SLIP_LABEL')}:</span>
                 <a
                   href={record.bankDepositSlipUrl}
                   target="_blank"
@@ -176,14 +193,31 @@ export function AdminAccountsDailySettlementApprovalModal({
             )}
           </div>
 
+          {hasPreviousFlagContext && (
+            <div className="rounded-lg border border-warning bg-warning-bg p-3 text-xs space-y-1">
+              <p className="font-semibold text-warning-text">
+                {typeof tRoot.has === 'function' && tRoot.has('PREVIOUS_FLAG_CONTEXT') ? tRoot('PREVIOUS_FLAG_CONTEXT') : 'Previous Audit / Discrepancy Context'}
+              </p>
+              {previousReason && (
+                <p className="text-text-primary"><span className="font-medium">{tRoot('MODAL_FLAG.REASON_LABEL')}:</span> {previousReason}</p>
+              )}
+              {record.resolutionAction && (
+                <p className="text-text-primary"><span className="font-medium">{typeof tRoot.has === 'function' && tRoot.has('RESOLUTION_ACTION') ? tRoot('RESOLUTION_ACTION') : 'Resolution'}:</span> {tRoot(`RESOLUTION.${record.resolutionAction}`)}</p>
+              )}
+              {record.adminNotes && (
+                <p className="text-text-secondary break-words">{record.adminNotes}</p>
+              )}
+            </div>
+          )}
+
           <div className="space-y-1.5">
             <label htmlFor="verified-cash-input" className="block text-sm font-medium text-text-primary">
-              {t('VERIFIED_AMOUNT_LABEL')}
+              {t('VERIFIED_AMOUNT_LABEL').replace('(₹)', `(${currencySpec.code} ${currencySymbol})`).replace('(INR)', `(${currencySpec.code})`)}
             </label>
             <input
               id="verified-cash-input"
               type="number"
-              step="0.01"
+              step={currencySpec.decimals === 0 ? '1' : `0.${'0'.repeat(currencySpec.decimals - 1)}1`}
               min="0"
               aria-invalid={errors.verifiedRupees ? 'true' : 'false'}
               aria-describedby={errors.verifiedRupees ? 'verified-cash-error' : undefined}

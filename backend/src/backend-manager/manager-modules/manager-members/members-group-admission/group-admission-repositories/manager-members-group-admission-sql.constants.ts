@@ -35,6 +35,15 @@ export const SQL_LOCK_LOCKERS = `SELECT id, status::text AS status
           AND id = ANY($3::uuid[]) AND deleted_at IS NULL
         FOR UPDATE`;
 
+export const SQL_CHECK_BLACKLIST_BATCH = `SELECT id::text AS id
+         FROM public.admin_blacklist_entries
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
+          AND status::text = 'BLACKLISTED'
+          AND (ban_valid_until IS NULL OR ban_valid_until >= (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date)
+          AND (ban_scope::text = 'NETWORK_WIDE' OR branch_id = $2::uuid)
+          AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\\D', '', 'g'), 10) = ANY($3::text[])
+        LIMIT 1`;
+
 export const SQL_CHECK_SHIFTS = `SELECT id
          FROM public.admin_shifts
         WHERE library_id = $1::uuid AND branch_id = $2::uuid

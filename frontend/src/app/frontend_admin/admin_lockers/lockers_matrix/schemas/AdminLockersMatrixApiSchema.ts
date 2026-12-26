@@ -19,3 +19,14 @@ export const AdminLockersPolicySchema = z.object({
   currency: z.string().default('INR'),
   updatedAt: z.string().optional(),
 }).passthrough();
+
+export const AdminLockersMemberPreviewItemSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  smartId: z.string().nullable().optional(),
+  phoneMasked: z.string(),
+  shiftName: z.string().nullable().optional(),
+});
+
+export const AdminLockersMemberPreviewListSchema = z.array(AdminLockersMemberPreviewItemSchema);
+export type AdminLockersMemberPreviewItem = z.infer<typeof AdminLockersMemberPreviewItemSchema>;

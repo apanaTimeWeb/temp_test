@@ -30,7 +30,7 @@ export function escapeStaffExcelCell(value: unknown): string {
 
 export function printManagerAppointmentLetter(creds: ManagerAppointmentCreds): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'width=800,height=650,noopener,noreferrer');
+  const printWindow = window.open('', '_blank', 'width=800,height=650');
   if (!printWindow) return;
   printWindow.opener = null;
   printWindow.document.open?.();
@@ -57,7 +57,7 @@ export function printManagerAppointmentLetter(creds: ManagerAppointmentCreds): v
           <tr><td>Username:</td><td><strong>@${escapeStaffHtml(creds.username)}</strong></td></tr>
           <tr><td>Temporary Password:</td><td><strong>${escapeStaffHtml(creds.tempPassword)}</strong></td></tr>
           <tr><td>Assigned Branch:</td><td><strong>${escapeStaffHtml(creds.branchName)}</strong></td></tr>
-          <tr><td>Manager Portal URL:</td><td>https://smartlibrary.app/manager/login</td></tr>
+          <tr><td>Portal Login URL:</td><td>${escapeStaffHtml(typeof window !== 'undefined' ? `${window.location.origin}/login` : '/login')}</td></tr>
         </table>
         <div style="font-size:11px;color:#64748b;">* Note: You will be prompted to set a new password on your initial login. Never share these credentials.</div>
       </div>
@@ -102,7 +102,7 @@ export function exportStaffDirectoryExcel(sortedManagers: readonly AdminStaffDir
 
 export function printStaffDirectoryRoster(sortedManagers: readonly AdminStaffDirectoryManager[]): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'width=900,height=700,noopener,noreferrer');
+  const printWindow = window.open('', '_blank', 'width=900,height=700');
   if (!printWindow) { window.print(); return; }
   printWindow.opener = null;
   const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });

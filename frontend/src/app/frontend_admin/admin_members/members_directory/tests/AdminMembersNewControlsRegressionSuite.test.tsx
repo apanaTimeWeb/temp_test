@@ -9,7 +9,7 @@ import { ADMIN_MEMBERS_FIXTURES } from '@/app/frontend_admin/admin_members/membe
 import adminMembersMessages from '@/app/frontend_admin/admin_members/members_directory/locales/admin_members_directory_en.json';
 import { apiFetch } from '@/lib/api';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -84,10 +84,10 @@ describe('Admin Members Directory - Newly Added Controls Regression Suite', () =
   });
 
   describe('Fee Waiver & Special Concession Governance', () => {
-    it('allows Admin to grant special fee waiver and displays concession credit in payment ledger', () => {
+    it('blocks fake RAM-only waivers for unsynced non-UUID records and persists real waivers via API', async () => {
       const sampleMember = ADMIN_MEMBERS_FIXTURES[0];
       const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-      render(
+      const { rerender } = render(
         <QueryClientProvider client={queryClient}>
           <NextIntlClientProvider locale="en" messages={adminMembersMessages}>
             <AdminMembersDirectoryMemberDetailCard
@@ -99,17 +99,42 @@ describe('Admin Members Directory - Newly Added Controls Regression Suite', () =
       );
 
       expect(screen.getByText(/Admin Exclusive Authority: Fee Concessions & Waivers/i)).toBeTruthy();
-
-      const grantBtn = screen.getByRole('button', { name: /Grant Fee Waiver \/ Discount/i });
-      fireEvent.click(grantBtn);
-
+      fireEvent.click(screen.getByRole('button', { name: /Grant Fee Waiver \/ Discount/i }));
       expect(screen.getByText(/Admin Sanction: Grant Special Fee Waiver/i)).toBeTruthy();
       expect(screen.getByText(/Signing Authority:/i)).toBeTruthy();
 
-      const authorizeBtn = screen.getByRole('button', { name: /Authorize & Credit Memo/i });
-      fireEvent.click(authorizeBtn);
+      fireEvent.click(screen.getByRole('button', { name: /Authorize & Credit Memo/i }));
+      expect(screen.queryByText('Official Concession Order')).toBeNull();
 
-      expect(screen.getByText('Official Concession Order')).toBeTruthy();
+      const uuidMember = { ...sampleMember, id: '33333333-3333-4333-8333-333333333333' };
+      vi.mocked(apiFetch as (...args: unknown[]) => Promise<unknown>).mockImplementation(async (url: unknown, init?: unknown) => {
+        const opts = (init as { method?: string } | undefined) ?? {};
+        if (opts.method === 'POST' && String(url).endsWith('/waivers')) {
+          return {
+            success: true,
+            message: 'OK',
+            requestId: 'req-waiver-ui',
+            data: { id: 'w-ui-1', receiptNumber: 'WAV-2026-2001', date: '2026-12-25', category: 'EWS_ASSISTANCE', amountMinor: '100000', currency: 'INR', reason: 'Fee concession approved by Admin.', status: 'APPROVED' },
+          };
+        }
+        return { success: true, message: 'OK', requestId: 'req-ledger-ui', data: { payments: [], waivers: [], dues: [], attendance: [], auditLogs: [] } };
+      });
+
+      rerender(
+        <QueryClientProvider client={queryClient}>
+          <NextIntlClientProvider locale="en" messages={adminMembersMessages}>
+            <AdminMembersDirectoryMemberDetailCard
+              member={uuidMember}
+              detailTab="paymentHistory"
+            />
+          </NextIntlClientProvider>
+        </QueryClientProvider>,
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: /Authorize & Credit Memo/i }));
+      await waitFor(() => {
+        expect(screen.getByText('Official Concession Order')).toBeTruthy();
+      });
       expect(screen.getByText(/Sanctioned under Executive Admin Power/i)).toBeTruthy();
       expect(screen.getByRole('button', { name: /Print Order Letter/i })).toBeTruthy();
     });
@@ -169,6 +194,112 @@ describe('Admin Members Directory - Newly Added Controls Regression Suite', () =
       );
       expect(screen.getByText('New This Month')).toBeTruthy();
       expect(screen.getByText('1')).toBeTruthy();
+    });
+
+    it('removes fake hardcoded sample plans/seats from Bulk Import CSV template and disables document download without safe fileUrl', async () => {
+      const capturedBlobs: Blob[] = [];
+      const origCreate = globalThis.URL.createObjectURL;
+      const origRevoke = globalThis.URL.revokeObjectURL;
+      globalThis.URL.createObjectURL = vi.fn((blob: Blob) => {
+        capturedBlobs.push(blob);
+        return 'blob:sample-csv';
+      });
+      globalThis.URL.revokeObjectURL = vi.fn();
+      const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+      try {
+        render(
+          <AdminMembersDirectoryBulkImportModal
+            isOpen={true}
+            onClose={vi.fn()}
+            onImport={vi.fn()}
+            defaultBranch="Main Branch"
+            availablePlans={['Live Monthly Plan']}
+            availableShifts={['Morning Live']}
+            availableSeats={['S-01']}
+          />,
+        );
+        fireEvent.click(screen.getByRole('button', { name: /Download Sample CSV/i }));
+        expect(capturedBlobs.length).toBe(1);
+        const csvText = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result ?? ''));
+          reader.onerror = reject;
+          reader.readAsText(capturedBlobs[0]);
+        });
+        expect(csvText).toContain('Live Monthly Plan');
+        expect(csvText).toContain('Morning Live');
+        expect(csvText).toContain('S-01');
+        expect(csvText).toContain('Main Branch');
+        for (const fake of ['Standard Monthly', 'Premium Dedicated', 'Quarterly Pro', 'Night Owl Plan', 'A-12', 'B-05', 'C-18', 'A-22', 'D-04']) {
+          expect(csvText).not.toContain(fake);
+        }
+      } finally {
+        clickSpy.mockRestore();
+        globalThis.URL.createObjectURL = origCreate;
+        globalThis.URL.revokeObjectURL = origRevoke;
+      }
+
+      const { AdminMembersDirectoryDetailModals } = await import(
+        '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailModals'
+      );
+      const baseProps = {
+        member: ADMIN_MEMBERS_FIXTURES[0],
+        onCloseDoc: vi.fn(),
+        previewReceipt: null,
+        onCloseReceipt: vi.fn(),
+        showWaiverModal: false,
+        onCloseWaiverModal: vi.fn(),
+        waiverCategory: 'EWS_ASSISTANCE' as const,
+        onChangeWaiverCategory: vi.fn(),
+        waiverAmount: '',
+        onChangeWaiverAmount: vi.fn(),
+        waiverReason: '',
+        onChangeWaiverReason: vi.fn(),
+        onGrantWaiver: vi.fn(),
+        previewWaiverSlip: null,
+        onCloseWaiverSlip: vi.fn(),
+      };
+      const { rerender } = render(
+        <NextIntlClientProvider locale="en" messages={adminMembersMessages}>
+          <AdminMembersDirectoryDetailModals
+            {...baseProps}
+            previewDoc={{ type: 'Aadhaar', number: 'XXXX-1234', fileName: 'aadhaar.pdf' }}
+          />
+        </NextIntlClientProvider>,
+      );
+      const disabledBtn = screen.getByRole('button', { name: /No file attached/i });
+      expect(disabledBtn).toBeDisabled();
+
+      // Unsafe javascript: URL must remain disabled.
+      rerender(
+        <NextIntlClientProvider locale="en" messages={adminMembersMessages}>
+          <AdminMembersDirectoryDetailModals
+            {...baseProps}
+            previewDoc={{ type: 'Aadhaar', number: 'XXXX-1234', fileName: 'aadhaar.pdf', fileUrl: 'javascript:alert(1)' }}
+          />
+        </NextIntlClientProvider>,
+      );
+      expect(screen.getByRole('button', { name: /No file attached/i })).toBeDisabled();
+
+      // Safe https URL enables Download and calls window.open with noopener,noreferrer.
+      const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
+      try {
+        rerender(
+          <NextIntlClientProvider locale="en" messages={adminMembersMessages}>
+            <AdminMembersDirectoryDetailModals
+              {...baseProps}
+              previewDoc={{ type: 'Aadhaar', number: 'XXXX-1234', fileName: 'aadhaar.pdf', fileUrl: 'https://cdn.example.com/aadhaar.pdf' }}
+            />
+          </NextIntlClientProvider>,
+        );
+        const dlBtn = screen.getByRole('button', { name: /^Download$/i });
+        expect(dlBtn).not.toBeDisabled();
+        fireEvent.click(dlBtn);
+        expect(openSpy).toHaveBeenCalledWith('https://cdn.example.com/aadhaar.pdf', '_blank', 'noopener,noreferrer');
+      } finally {
+        openSpy.mockRestore();
+      }
     });
   });
 });

@@ -55,6 +55,15 @@ export class ManagerMembersReferralBonusRepository extends ManagerMembersReferra
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $4::uuid AND deleted_at IS NULL`,
       [libraryId, member.branch_id, points, member.id],
     );
+    if (BigInt(bonusStr) > 0n) {
+      const entryDate = await this.resolveTenantBusinessDate(manager, libraryId);
+      await manager.query(
+        `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES ($1::uuid, $2::uuid, $7::uuid, 'REFERRAL_BONUS', $8::uuid, $9::date, $3::uuid, 'REFERRAL_PROMOTION_EXPENSE', 'DEBIT', $4::bigint, $5),
+                ($6::uuid, $2::uuid, $7::uuid, 'REFERRAL_BONUS', $8::uuid, $9::date, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'CREDIT', $4::bigint, $5)`,
+        [randomUUID(), libraryId, randomUUID(), bonusStr, member.currency || 'INR', randomUUID(), member.branch_id, id, entryDate],
+      );
+    }
     await recordReferralAuditAndOutbox(manager, {
       actor, libraryId, resourceId: id, operation: 'REFERRAL_BONUS_CREATED', detail: 'Referral bonus entry created',
       oldValue: {}, newValue: { branchId: member.branch_id, referrerMemberId: member.id, bonusMinor: bonusStr, pointsAdded: points },
@@ -131,14 +140,38 @@ export class ManagerMembersReferralBonusRepository extends ManagerMembersReferra
     actor: ManagerReferralActorContext = {},
   ): Promise<{ id: string; deleted: boolean }> {
     const rows = (await manager.query(
-      `SELECT id, branch_id FROM public.admin_referrals
+      `SELECT id, branch_id, referrer_member_id, COALESCE(bonus_earned_minor, 0)::bigint::text AS bonus_text, COALESCE(redeemed_minor, 0)::bigint::text AS redeemed_text, currency,
+              EXISTS (SELECT 1 FROM public.admin_referral_payout_vouchers v WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL) AS has_vouchers
+         FROM public.admin_referrals r
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
       [libraryId, referralId],
-    )) as Array<{ id: string; branch_id: string }>;
+    )) as Array<{ id: string; branch_id: string; referrer_member_id?: string | null; bonus_text?: string; redeemed_text?: string; currency?: string; has_vouchers?: boolean }>;
     const ref = rows[0];
     if (!ref) throw new ManagerMembersReferralBonusNotFoundException('Referral record not found');
     if (actor.actorBranchId && ref.branch_id !== actor.actorBranchId) {
       throw new ManagerMembersReferralBonusForbiddenException('Cross-branch access denied');
+    }
+    const bonusBig = BigInt(ref.bonus_text ?? '0');
+    const redeemedBig = BigInt(ref.redeemed_text ?? '0');
+    if (redeemedBig > 0n || Boolean(ref.has_vouchers)) {
+      throw new ManagerMembersReferralBonusValidationException('Cannot delete a referral bonus with redeemed payout vouchers');
+    }
+    if (bonusBig > 0n) {
+      const entryDate = await this.resolveTenantBusinessDate(manager, libraryId);
+      await manager.query(
+        `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES ($1::uuid, $2::uuid, $7::uuid, 'REFERRAL_BONUS_REVERSAL', $8::uuid, $9::date, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'DEBIT', $4::bigint, $5),
+                ($6::uuid, $2::uuid, $7::uuid, 'REFERRAL_BONUS_REVERSAL', $8::uuid, $9::date, $3::uuid, 'REFERRAL_PROMOTION_EXPENSE', 'CREDIT', $4::bigint, $5)`,
+        [randomUUID(), libraryId, randomUUID(), bonusBig.toString(), ref.currency || 'INR', randomUUID(), ref.branch_id, referralId, entryDate],
+      );
+      if (ref.referrer_member_id) {
+        const pts = minorToRoundedMajorBigInt(bonusBig);
+        await manager.query(
+          `UPDATE public.admin_members SET referral_points = GREATEST(0, COALESCE(referral_points, 0) - $3::bigint), revision = revision + 1, updated_at = NOW()
+            WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+          [libraryId, ref.referrer_member_id, pts.toString()],
+        );
+      }
     }
 
     await manager.query(

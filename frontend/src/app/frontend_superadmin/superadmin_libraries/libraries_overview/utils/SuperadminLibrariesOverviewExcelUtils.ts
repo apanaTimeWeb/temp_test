@@ -62,7 +62,7 @@ export function downloadSuperadminLibrariesExcel(
           <th scope="col">Active Students</th>
           <th scope="col">Plan</th>
           <th scope="col">Status</th>
-          <th scope="col">LTV Revenue</th>
+          <th scope="col">Monthly MRR</th>
           <th scope="col">Owner Name</th>
           <th scope="col">Contact Email</th>
           <th scope="col">Contact Phone</th>

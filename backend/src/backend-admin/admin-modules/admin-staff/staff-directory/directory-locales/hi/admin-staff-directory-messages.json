@@ -1,12 +1,12 @@
 {
-  "ADMIN.STAFF_LISTED": "Staff directory safaltapoorvak aa gayi.",
-  "ADMIN.STAFF_RETRIEVED": "Staff profile safaltapoorvak aa gayi.",
-  "ADMIN.STAFF_CREATED": "Staff profile ban gayi.",
-  "ADMIN.STAFF_UPDATED": "Staff profile update ho gayi.",
-  "ADMIN.STAFF_DELETED": "Staff profile deactivate aur delete ho gayi.",
-  "ADMIN.STAFF_PASSWORD_RESET": "Staff ke liye one-time password reset jaari ho gaya.",
-  "ADMIN.STAFF_SESSIONS_LISTED": "Active staff sessions safaltapoorvak aa gaye.",
-  "ADMIN.STAFF_SESSION_REVOKED": "Staff session revoke ho gaya.",
-  "ADMIN.STAFF_LOGIN_HISTORY_LISTED": "Staff login history safaltapoorvak aa gayi.",
-  "ADMIN.STAFF_ACTIVITY_LISTED": "Staff audit activity safaltapoorvak aa gayi."
+  "ADMIN.STAFF_LISTED": "कर्मचारी निर्देशिका सफलतापूर्वक प्राप्त हुई।",
+  "ADMIN.STAFF_RETRIEVED": "कर्मचारी प्रोफ़ाइल सफलतापूर्वक प्राप्त हुई।",
+  "ADMIN.STAFF_CREATED": "कर्मचारी प्रोफ़ाइल सफलतापूर्वक बनाई गई।",
+  "ADMIN.STAFF_UPDATED": "कर्मचारी प्रोफ़ाइल सफलतापूर्वक अपडेट हुई।",
+  "ADMIN.STAFF_DELETED": "कर्मचारी प्रोफ़ाइल सफलतापूर्वक निष्क्रिय कर हटाई गई।",
+  "ADMIN.STAFF_PASSWORD_RESET": "कर्मचारी के लिए एक बार का पासवर्ड रीसेट सफलतापूर्वक जारी किया गया।",
+  "ADMIN.STAFF_SESSIONS_LISTED": "सक्रिय कर्मचारी सत्र सफलतापूर्वक प्राप्त हुए।",
+  "ADMIN.STAFF_SESSION_REVOKED": "कर्मचारी सत्र सफलतापूर्वक समाप्त किया गया।",
+  "ADMIN.STAFF_LOGIN_HISTORY_LISTED": "कर्मचारी लॉगिन इतिहास सफलतापूर्वक प्राप्त हुआ।",
+  "ADMIN.STAFF_ACTIVITY_LISTED": "कर्मचारी ऑडिट गतिविधि सफलतापूर्वक प्राप्त हुई।"
 }

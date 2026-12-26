@@ -40,6 +40,11 @@ export function useAdminSeatsMatrixMutations() {
   const { toggleMaintenance, quickShiftChange, bulkGenerateSeats, isStatusMutating } =
     useAdminSeatsMatrixStatusMutations();
 
+  const invalidateSeatPeers = () => {
+    ([['admin', 'seats', 'management'], ['admin_lockers_matrix'], ['admin', 'shifts', 'gap'], ['admin_dashboard_overview']] as const).forEach((k) => void queryClient.invalidateQueries({ queryKey: k }));
+    void queryClient.invalidateQueries({ queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.all });
+  };
+
   const allocateMutation = useMutation({
     mutationFn: ({
       uuid,
@@ -50,19 +55,13 @@ export function useAdminSeatsMatrixMutations() {
       body: Parameters<typeof allocateAdminMatrixSeat>[1];
       idempotencyKey: string;
     }) => allocateAdminMatrixSeat(uuid, body, idempotencyKey),
-    onSuccess: () => {
-      allocateKeyRef.current = null;
-      void queryClient.invalidateQueries({ queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.all });
-    },
+    onSuccess: () => { allocateKeyRef.current = null; invalidateSeatPeers(); },
   });
 
   const vacateMutation = useMutation({
     mutationFn: ({ uuid, idempotencyKey }: { uuid: string; idempotencyKey: string }) =>
       vacateAdminMatrixSeat(uuid, idempotencyKey),
-    onSuccess: () => {
-      vacateKeyRef.current = null;
-      void queryClient.invalidateQueries({ queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.all });
-    },
+    onSuccess: () => { vacateKeyRef.current = null; invalidateSeatPeers(); },
   });
 
   const allocateSeat = (

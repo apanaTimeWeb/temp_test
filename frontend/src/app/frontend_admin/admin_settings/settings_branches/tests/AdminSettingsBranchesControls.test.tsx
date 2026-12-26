@@ -27,6 +27,15 @@ vi.mock('sonner', () => ({
 }));
 
 let mockBranchRows = [...ADMIN_SETTINGS_BRANCHES_FIXTURES];
+let mockQuota = {
+  used: 2,
+  limit: 3,
+  remaining: 1,
+  isUnlimited: false,
+  isExceeded: false,
+  subscriptionStatus: 'TRIAL',
+  planName: 'Professional Tier',
+};
 
 vi.mock('@/app/frontend_admin/admin_settings/settings_branches/api/admin_settings_branches.api', () => ({
   fetchAdminSettingsBranchesEnvelope: vi.fn(async () => ({
@@ -34,6 +43,33 @@ vi.mock('@/app/frontend_admin/admin_settings/settings_branches/api/admin_setting
     data: [...mockBranchRows],
     message: 'OK',
   })),
+  fetchAdminSettingsBranchQuotaEnvelope: vi.fn(async () => ({
+    success: true,
+    data: { ...mockQuota },
+    message: 'OK',
+  })),
+  createAdminSettingsBranchEnvelope: vi.fn(async (body: Record<string, unknown>) => {
+    const created = {
+      id: 'BR-NEW-001',
+      name: String(body.name ?? ''),
+      code: String(body.code ?? 'BR-AUTO01'),
+      city: String(body.city ?? ''),
+      manager: String(body.managerName ?? '—'),
+      phone: String(body.phone ?? '—'),
+      email: String(body.email ?? '—'),
+      address: String(body.address ?? '—'),
+      timing: String(body.timingLabel ?? '—'),
+      totalCapacity: Number(body.totalCapacity ?? 0),
+      status: body.status === 'INACTIVE' ? 'Inactive' as const : 'Active' as const,
+    };
+    mockBranchRows = [...mockBranchRows, created];
+    mockQuota = { ...mockQuota, used: mockQuota.used + 1, remaining: Math.max(0, (mockQuota.limit ?? 3) - (mockQuota.used + 1)) };
+    return {
+      success: true,
+      data: created,
+      message: 'Created',
+    };
+  }),
   upsertAdminSettingsBranchEnvelope: vi.fn(async (branchId: string, body: Record<string, unknown>) => {
     mockBranchRows = mockBranchRows.map((b) =>
       b.id === branchId
@@ -62,6 +98,15 @@ vi.mock('@/app/frontend_admin/admin_settings/settings_branches/api/admin_setting
 describe('Admin Settings Branches Controls', () => {
   afterEach(() => {
     mockBranchRows = [...ADMIN_SETTINGS_BRANCHES_FIXTURES];
+    mockQuota = {
+      used: 2,
+      limit: 3,
+      remaining: 1,
+      isUnlimited: false,
+      isExceeded: false,
+      subscriptionStatus: 'TRIAL',
+      planName: 'Professional Tier',
+    };
     vi.clearAllMocks();
   });
 
@@ -86,6 +131,8 @@ describe('Admin Settings Branches Controls', () => {
     expect(toggleBtn.textContent).toContain('Deactivate');
 
     fireEvent.click(toggleBtn);
+    const confirmBtn = await screen.findByTestId('admin-branch-confirm-deactivate-btn');
+    fireEvent.click(confirmBtn);
     await waitFor(() => {
       expect(toggleBtn.textContent).toContain('Activate');
     });
@@ -140,6 +187,62 @@ describe('Admin Settings Branches Controls', () => {
         }),
         expect.any(String),
       );
+    });
+  });
+
+  it('creates a new branch within plan quota, validates required fields, and blocks when quota reached or suspended', async () => {
+    const apiMod = await import('@/app/frontend_admin/admin_settings/settings_branches/api/admin_settings_branches.api');
+    const first = renderWithQueryClient(<AdminSettingsBranchesPanel />);
+
+    const badge = await screen.findByTestId('admin-branch-quota-badge');
+    expect(badge.textContent).toContain('2 / 3');
+
+    const addBtn = screen.getByTestId('admin-add-branch-button');
+    expect(addBtn).not.toBeDisabled();
+    fireEvent.click(addBtn);
+
+    expect(screen.getByText('Add New Branch')).toBeDefined();
+    // Submitting empty form surfaces required field errors without calling API.
+    fireEvent.click(screen.getByTestId('admin-create-branch-submit-button'));
+    expect(await screen.findByText('Branch name is required')).toBeDefined();
+    expect(screen.getByText('City is required')).toBeDefined();
+    expect(apiMod.createAdminSettingsBranchEnvelope).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText(/Branch Name/i), { target: { value: 'South City Branch' } });
+    fireEvent.change(screen.getByLabelText(/^City/i), { target: { value: 'Varanasi' } });
+    fireEvent.change(screen.getByLabelText(/Branch Code/i), { target: { value: 'sth-02' } });
+    fireEvent.click(screen.getByTestId('admin-create-branch-submit-button'));
+
+    await waitFor(() => {
+      expect(apiMod.createAdminSettingsBranchEnvelope).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'South City Branch', city: 'Varanasi', code: 'STH-02' }),
+        expect.any(String),
+      );
+    });
+    expect((await screen.findAllByText('South City Branch')).length).toBeGreaterThan(0);
+
+    // After hitting 3/3 quota, button must disable and warning banner must show.
+    await waitFor(() => {
+      expect(screen.getByTestId('admin-branch-quota-badge').textContent).toContain('3 / 3');
+      expect(screen.getByTestId('admin-add-branch-button')).toBeDisabled();
+      expect(screen.getByTestId('admin-branch-quota-blocked-banner').textContent).toContain('Branch limit reached');
+    });
+    first.unmount();
+
+    // Suspended subscription must also block creation even with remaining quota.
+    mockQuota = {
+      used: 1,
+      limit: 3,
+      remaining: 2,
+      isUnlimited: false,
+      isExceeded: false,
+      subscriptionStatus: 'SUSPENDED',
+      planName: 'Professional Tier',
+    };
+    renderWithQueryClient(<AdminSettingsBranchesPanel />);
+    await waitFor(() => {
+      expect(screen.getByTestId('admin-add-branch-button')).toBeDisabled();
+      expect(screen.getByTestId('admin-branch-quota-blocked-banner').textContent).toContain('subscription is inactive or expired');
     });
   });
 });

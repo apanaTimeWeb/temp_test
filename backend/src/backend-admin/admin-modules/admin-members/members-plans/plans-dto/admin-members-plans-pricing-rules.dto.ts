@@ -23,7 +23,7 @@ export class AdminMembersShiftPriceRuleDto {
   @MaxLength(32)
   declare endTime: string;
 
-  @IsNumber()
+  @IsInt()
   @Min(0)
   @Max(Number.MAX_SAFE_INTEGER)
   declare monthlyPrice: number;
@@ -70,12 +70,12 @@ export class AdminMembersPricingRulesUpsertDto {
   @Type(() => AdminMembersDurationTierRuleDto)
   declare durationTiers: AdminMembersDurationTierRuleDto[];
 
-  @IsNumber()
+  @IsInt()
   @Min(0)
   @Max(Number.MAX_SAFE_INTEGER)
   declare lockerMonthlyFee: number;
 
-  @IsNumber()
+  @IsInt()
   @Min(0)
   @Max(Number.MAX_SAFE_INTEGER)
   declare reservedSeatMonthlyFee: number;
@@ -85,12 +85,12 @@ export class AdminMembersPricingRulesUpsertDto {
   @Max(50)
   declare multiShiftDiscountPercent: number;
 
-  @IsNumber()
+  @IsInt()
   @Min(0)
   @Max(Number.MAX_SAFE_INTEGER)
   declare defaultRegistrationFee: number;
 
-  @IsNumber()
+  @IsInt()
   @Min(0)
   @Max(Number.MAX_SAFE_INTEGER)
   declare defaultSecurityDeposit: number;

@@ -10,6 +10,7 @@ export const ADMIN_MEMBERS_PLANS_ROUTES = {
 
 export const ADMIN_MEMBERS_PLANS_API = {
   LIST: '/api/v1/admin/members/plans',
+  KPIS: '/api/v1/admin/members/plans/kpis',
   DETAIL: (id: string): string => `/api/v1/admin/members/plans/${encodeURIComponent(id)}`,
   PRICING_RULES: '/api/v1/admin/members/plans/pricing-rules',
 } as const;

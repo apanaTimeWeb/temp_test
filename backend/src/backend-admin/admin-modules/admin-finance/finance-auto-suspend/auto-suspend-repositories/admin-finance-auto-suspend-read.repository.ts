@@ -52,7 +52,7 @@ export async function queryAutoSuspendRulesList(
   const offset = (Math.max(1, Math.trunc(page)) - 1) * safeLimit;
   const rows = (await manager.query(
     `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, enabled,
-            overdue_grace_days, max_consecutive_absent_days, release_seat_on_suspend, updated_at
+            overdue_grace_days, max_consecutive_absent_days, release_seat_on_suspend, send_whatsapp_warning, updated_at
        FROM public.admin_auto_suspend_rules
       WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
       ORDER BY updated_at DESC, id DESC
@@ -61,6 +61,33 @@ export async function queryAutoSuspendRulesList(
   )) as AutoSuspendRuleSqlRow[];
 
   return { items: rows.map(mapAutoSuspendRuleRow), total };
+}
+
+export async function findExistingRuleByBranch(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+): Promise<{
+  enabled?: boolean;
+  overdue_grace_days?: number;
+  max_consecutive_absent_days?: number;
+  release_seat_on_suspend?: boolean;
+  send_whatsapp_warning?: boolean;
+} | null> {
+  const rows = (await manager.query(
+    `SELECT enabled, overdue_grace_days, max_consecutive_absent_days, release_seat_on_suspend, send_whatsapp_warning
+       FROM public.admin_auto_suspend_rules
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+      LIMIT 1`,
+    [libraryId, branchId],
+  )) as Array<{
+    enabled?: boolean;
+    overdue_grace_days?: number;
+    max_consecutive_absent_days?: number;
+    release_seat_on_suspend?: boolean;
+    send_whatsapp_warning?: boolean;
+  }>;
+  return rows[0] ?? null;
 }
 
 export async function findMemberForRestoreLock(
@@ -114,7 +141,7 @@ export async function querySuspendedMembersList(
             m.due_fee_minor::text AS due_fee_minor,
             COALESCE(NULLIF(TRIM(m.currency), ''), $6::text) AS currency,
             GREATEST(0, COALESCE((bounds.today - m.expiry_date)::int, 0), COALESCE(m.consecutive_absent_days, 0))::int AS days_overdue,
-            m.status::text AS status, m.created_at, m.updated_at
+            m.status::text AS status, COALESCE(m.suspended_since, m.updated_at) AS suspended_since, m.created_at, m.updated_at
        FROM public.admin_members m
        CROSS JOIN bounds
        LEFT JOIN public.branches b ON b.id = m.branch_id AND b.library_id = m.library_id AND b.deleted_at IS NULL

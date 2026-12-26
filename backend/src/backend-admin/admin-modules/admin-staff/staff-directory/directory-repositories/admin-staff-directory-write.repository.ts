@@ -3,9 +3,8 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
-import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import { ADMIN_STAFF_DIRECTORY_OUTBOX_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
@@ -28,10 +27,6 @@ import type {
 
 @Injectable()
 export class AdminStaffDirectoryWriteRepository {
-  constructor(
-    @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
-  ) {}
-
   /** Inserts a new admin_staff record with explicit PG enum cast. */
   async createStaff(manager: EntityManager, input: CreateStaffInput, branchName: string | null): Promise<AdminStaffDirectoryDomain> {
     const rows = extractReturningRows(await manager.query(
@@ -90,22 +85,49 @@ export class AdminStaffDirectoryWriteRepository {
       params,
     )) as AdminStaffSqlRow[];
     if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
-    if (patch.status !== undefined && rows[0]!.master_user_id) {
-      await manager.query(`UPDATE public.users SET status = $2, updated_at = NOW() WHERE id = $1::uuid AND deleted_at IS NULL`, [rows[0]!.master_user_id, patch.status]);
-      if (patch.status !== 'ACTIVE') {
+    if ((patch.status !== undefined || patch.branchId !== undefined || patch.name !== undefined || patch.phone !== undefined) && rows[0]!.master_user_id) {
+      const masterUserId = rows[0]!.master_user_id;
+      const scopeGuard = `AND EXISTS (SELECT 1 FROM public.role_user_assignments rua INNER JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL WHERE rua.user_id = $1::uuid AND rua.library_id = $3::uuid AND LOWER(r.name) = 'manager' AND rua.deleted_at IS NULL)
+        AND NOT EXISTS (SELECT 1 FROM public.role_user_assignments rua2 INNER JOIN public.roles r2 ON r2.id = rua2.role_id AND r2.deleted_at IS NULL WHERE rua2.user_id = $1::uuid AND rua2.deleted_at IS NULL AND (rua2.library_id IS DISTINCT FROM $3::uuid OR LOWER(r2.name) <> 'manager'))`;
+      let shouldRevoke = false;
+      if (patch.branchId !== undefined) {
+        const updatedAssignments = extractReturningRows(await manager.query(
+          `UPDATE public.role_user_assignments rua
+              SET branch_ref_id = $2::uuid, updated_at = NOW()
+             FROM public.roles r
+            WHERE rua.user_id = $1::uuid AND rua.library_id = $3::uuid AND rua.role_id = r.id
+              AND LOWER(r.name) = 'manager' AND rua.deleted_at IS NULL AND r.deleted_at IS NULL
+              AND NOT EXISTS (SELECT 1 FROM public.role_user_assignments rua2 INNER JOIN public.roles r2 ON r2.id = rua2.role_id AND r2.deleted_at IS NULL WHERE rua2.user_id = $1::uuid AND rua2.deleted_at IS NULL AND (rua2.library_id IS DISTINCT FROM $3::uuid OR LOWER(r2.name) <> 'manager'))
+            RETURNING rua.id::text AS id`,
+          [masterUserId, patch.branchId, libraryId],
+        )) as Array<{ id: string }>;
+        if (updatedAssignments.length > 0) shouldRevoke = true;
+      }
+      if (patch.status !== undefined || patch.name !== undefined || patch.phone !== undefined) {
+        const userParams: unknown[] = [masterUserId, patch.status ?? null, libraryId, patch.name ?? null, patch.phone ?? null];
+        const updatedUsers = extractReturningRows(await manager.query(
+          `UPDATE public.users
+              SET status = COALESCE($2, status), display_name = COALESCE($4, display_name),
+                  phone = COALESCE($5, phone), revision = revision + 1, updated_at = NOW()
+            WHERE id = $1::uuid AND deleted_at IS NULL ${scopeGuard}
+            RETURNING id::text AS id`,
+          userParams,
+        )) as Array<{ id: string }>;
+        if (updatedUsers.length > 0 && patch.status !== undefined && patch.status !== 'ACTIVE') shouldRevoke = true;
+      }
+      if (shouldRevoke) {
         await manager.query(
-          `UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = NOW(), updated_at = NOW()
+          `UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = NOW(), revision = revision + 1, updated_at = NOW()
             WHERE user_id = $1::uuid AND revoked_at IS NULL AND deleted_at IS NULL AND (expires_at IS NULL OR expires_at > NOW())`,
-          [rows[0]!.master_user_id],
+          [masterUserId],
         );
       }
-      await this.authContext?.invalidateUser(rows[0]!.master_user_id);
     }
     return mapAdminStaffRowToDomain(rows[0]!);
   }
 
-  /** Soft-deletes a staff profile and deactivates/revokes any linked platform user account. */
-  async softDeleteStaff(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<{ id: string }> {
+  /** Soft-deletes a staff profile and deactivates/revokes any linked platform user account (cache invalidated post-commit by caller). */
+  async softDeleteStaff(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<{ id: string; masterUserId?: string | null }> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_staff
           SET deleted_at = NOW(), status = 'DEACTIVATED'::public.admin_staff_status_enum, revision = revision + 1, updated_at = NOW()
@@ -114,16 +136,21 @@ export class AdminStaffDirectoryWriteRepository {
       [libraryId, id, branchId ?? null],
     )) as Array<{ id: string; master_user_id: string | null }>;
     if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
+    let masterUserId: string | null = null;
     if (rows[0]!.master_user_id) {
-      await manager.query(`UPDATE public.users SET status = 'DEACTIVATED', deleted_at = NOW(), updated_at = NOW() WHERE id = $1::uuid AND deleted_at IS NULL`, [rows[0]!.master_user_id]);
-      await manager.query(
-        `UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = NOW(), updated_at = NOW()
-          WHERE user_id = $1::uuid AND revoked_at IS NULL AND deleted_at IS NULL AND (expires_at IS NULL OR expires_at > NOW())`,
-        [rows[0]!.master_user_id],
-      );
-      await this.authContext?.invalidateUser(rows[0]!.master_user_id);
+      const scopeGuard = `AND EXISTS (SELECT 1 FROM public.role_user_assignments rua INNER JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL WHERE rua.user_id = $1::uuid AND rua.library_id = $2::uuid AND LOWER(r.name) = 'manager' AND rua.deleted_at IS NULL)
+        AND NOT EXISTS (SELECT 1 FROM public.role_user_assignments rua2 INNER JOIN public.roles r2 ON r2.id = rua2.role_id AND r2.deleted_at IS NULL WHERE rua2.user_id = $1::uuid AND rua2.deleted_at IS NULL AND (rua2.library_id IS DISTINCT FROM $2::uuid OR LOWER(r2.name) <> 'manager'))`;
+      const deletedUsers = extractReturningRows(await manager.query(`UPDATE public.users SET status = 'DEACTIVATED', deleted_at = NOW(), revision = revision + 1, updated_at = NOW() WHERE id = $1::uuid AND deleted_at IS NULL ${scopeGuard} RETURNING id::text AS id`, [rows[0]!.master_user_id, libraryId])) as Array<{ id: string }>;
+      if (deletedUsers.length > 0) {
+        masterUserId = rows[0]!.master_user_id;
+        await manager.query(
+          `UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = NOW(), revision = revision + 1, updated_at = NOW()
+            WHERE user_id = $1::uuid AND revoked_at IS NULL AND deleted_at IS NULL AND (expires_at IS NULL OR expires_at > NOW())`,
+          [masterUserId],
+        );
+      }
     }
-    return { id: rows[0]!.id };
+    return { id: rows[0]!.id, masterUserId };
   }
 
   /** Writes an immutable audit log record within the active transaction. */
@@ -131,16 +158,17 @@ export class AdminStaffDirectoryWriteRepository {
     await manager.query(
       `INSERT INTO public.audit_logs (
         id, library_id, actor_id, actor_role, operation, occurred_at, outcome,
-        resource_type, resource_id, request_id, reason, old_value, new_value
+        resource_type, resource_id, request_id, reason, old_value, new_value, ip_address
       ) VALUES (
         $1::uuid, $2::uuid, $3::uuid, $4, $5, NOW(), 'SUCCESS',
-        $6, $7, $8::uuid, $9, $10::jsonb, $11::jsonb
+        $6, $7, $8::uuid, $9, $10::jsonb, $11::jsonb, $12::inet
       )`,
       [
         randomUUID(), entry.libraryId, entry.actorId, entry.actorRole, entry.operation,
         entry.resourceType, entry.resourceId, entry.requestId, entry.reason,
         entry.oldValue ? JSON.stringify(entry.oldValue) : null,
         entry.newValue ? JSON.stringify(entry.newValue) : null,
+        entry.ipAddress ?? null,
       ],
     );
   }

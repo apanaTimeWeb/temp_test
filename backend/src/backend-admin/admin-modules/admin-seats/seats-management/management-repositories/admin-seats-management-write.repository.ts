@@ -52,14 +52,17 @@ export class AdminSeatsManagementWriteRepository {
     patch: AdminSeatUpdatePatch,
     branchId?: string,
   ): Promise<AdminSeatsManagementDomain | null> {
+    const hasZoneLabel = patch.zoneLabel !== undefined;
+    const hasMaintenanceNote = patch.maintenanceNote !== undefined;
+    const hasShiftId = patch.shiftId !== undefined;
     const rows = extractReturningRows(
       await manager.query(
         `UPDATE public.admin_seats
             SET seat_code = COALESCE($3, seat_code),
-                zone_label = COALESCE($4, zone_label),
-                shift_id = COALESCE($5::uuid, shift_id),
+                zone_label = CASE WHEN $10::boolean THEN NULLIF($4, '') ELSE zone_label END,
+                shift_id = CASE WHEN $12::boolean THEN $5::uuid ELSE shift_id END,
                 status = COALESCE($6::public.admin_seats_status_enum, status),
-                maintenance_note = COALESCE($7, maintenance_note),
+                maintenance_note = CASE WHEN $11::boolean THEN NULLIF($7, '') ELSE maintenance_note END,
                 last_maintenance_date = COALESCE($8::date, last_maintenance_date),
                 revision = revision + 1,
                 updated_at = CURRENT_TIMESTAMP
@@ -78,6 +81,7 @@ export class AdminSeatsManagementWriteRepository {
         [
           libraryId, seatId, patch.seatCode ?? null, patch.zoneLabel ?? null, patch.shiftId ?? null,
           patch.status ?? null, patch.maintenanceNote ?? null, patch.lastMaintenanceDate ?? null, branchId ?? null,
+          hasZoneLabel, hasMaintenanceNote, hasShiftId,
         ],
       ),
     ) as AdminSeatDbRow[];

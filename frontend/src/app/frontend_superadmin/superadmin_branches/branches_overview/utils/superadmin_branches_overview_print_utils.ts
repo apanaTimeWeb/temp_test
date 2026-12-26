@@ -22,14 +22,7 @@ export function printSuperadminBranchesRoster(
     return;
   }
   printWindow.opener = null;
-  const dateStr = new Date().toLocaleDateString(locale, {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-
+  const dateStr = new Date().toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const totalCapacity = branches.reduce((acc, b) => acc + (b.capacity || 0), 0);
   const activeCount = branches.filter((b) => b.status === 'active').length;
   const totalDues = branches.reduce((acc, b) => acc + (b.memberDues || 0), 0);
@@ -107,16 +100,9 @@ export function printSuperadminBranchesRoster(
             `).join('')}
           </tbody>
         </table>
-        <div class="footer">
-          <span>Smart Library SaaS System · SuperAdmin Governance</span>
-          <span>Confidential — Internal System Output</span>
-        </div>
-        <script>
-          window.onload = function() { window.print(); }
-        </script>
-      </body>
-    </html>
-  `.trim();
+        <div class="footer"><span>Library SaaS System · SuperAdmin Governance</span><span>Confidential — Internal System Output</span></div>
+        <script>window.onload = function() { window.print(); }</script>
+      </body></html>`.trim();
 
   printWindow.document.open();
   printWindow.document.write(html);

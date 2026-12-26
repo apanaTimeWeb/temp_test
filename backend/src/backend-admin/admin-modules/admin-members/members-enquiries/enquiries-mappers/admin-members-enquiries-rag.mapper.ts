@@ -9,16 +9,31 @@ export interface AdminMembersEnquiriesRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'name', 'email', 'phone', 'mobile', 'parentPhone', 'parentEmail', 'address', 'dob', 'documents', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+const PII_KEYS_LOWER = new Set([
+  'name', 'studentname', 'student_name', 'email', 'phone', 'mobile',
+  'parentphone', 'parent_phone', 'parentemail', 'parent_email',
+  'address', 'dob', 'documents', 'notes', 'lostreason', 'lost_reason',
+  'handledby', 'handled_by', 'bystaff', 'by_staff_name',
+  'libraryid', 'library_id', 'branchid', 'branch_id', 'branchname', 'branch_name', 'tenantid', 'tenant_id',
+  'convertedmemberid', 'converted_member_id', 'followups', 'follow_ups',
+  'password', 'passwordhash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
+
+function scrubRagValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((item) => scrubRagValue(item));
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v);
+    }
+    return out;
+  }
+  return value;
+}
 
 export function mapAdminMembersEnquiriesToRag(item: unknown, index = 0): AdminMembersEnquiriesRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
-  }
+  const metadata = scrubRagValue(rec) as Record<string, unknown>;
   const id = typeof rec.id === 'string' ? rec.id : 'admin-members-enquiries-' + String(index);
   const title =
     (typeof rec.title === 'string' && rec.title) ||

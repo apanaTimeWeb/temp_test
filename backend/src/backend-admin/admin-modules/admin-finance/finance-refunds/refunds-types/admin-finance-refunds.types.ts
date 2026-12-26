@@ -26,6 +26,10 @@ export interface RefundSqlRow {
   readonly reason: string;
   readonly payment_method: string | null;
   readonly rejection_reason: string | null;
+  readonly transaction_utr?: string | null;
+  readonly beneficiary_account?: string | null;
+  readonly receipt_number?: string | null;
+  readonly notes?: string | null;
   readonly processed_date: Date | string | null;
   readonly status: string;
   readonly processed_by: string | null;
@@ -64,6 +68,10 @@ export interface RefundStatusUpdateInput {
   readonly processedBy: string;
   readonly rejectionReason: string | null;
   readonly paymentMethod: string | null;
+  readonly transactionUtr?: string | null;
+  readonly beneficiaryAccount?: string | null;
+  readonly receiptNumber?: string | null;
+  readonly notes?: string | null;
 }
 
 export interface RefundAuditLogInput {

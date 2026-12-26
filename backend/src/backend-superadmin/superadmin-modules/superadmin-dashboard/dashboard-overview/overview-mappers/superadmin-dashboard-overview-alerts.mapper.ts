@@ -55,7 +55,7 @@ export function buildOperationalAlerts(params: {
       timestamp: toIsoTimestamp(job.updated_at || job.created_at),
       entityName: 'Platform',
       actionLabel: 'View Audit',
-      actionHref: '/superadmin/superadmin_system/system_audit_logs',
+      actionHref: '/superadmin/superadmin_security/security_audit_logs',
     })),
     ...params.loginRows
       .filter((l) => l.status?.toUpperCase() !== 'SUCCESS')

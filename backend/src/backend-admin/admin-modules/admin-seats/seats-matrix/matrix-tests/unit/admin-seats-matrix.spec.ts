@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Unit specification for admin-seats-matrix covering 8 states, RAG PII, locks, enum casts, allocation, audit/outbox, and PG error mapping.
 
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -50,16 +51,39 @@ describe('AdminSeatsMatrix unit suite', () => {
   it('strips extended PII in RAG projection and preserves envelope', () => {
     const rag = mapAdminSeatsMatrixListToRag({
       success: true,
-      data: [{ id: 's-1', seatCode: 'A-01', studentName: 'Riya', memberCode: 'M1', phone: '9999999999', address: 'Hidden', dob: '2000-01-01', documents: [] }],
+      data: [{
+        id: 's-1',
+        seatCode: 'A-01',
+        studentName: 'Riya',
+        memberCode: 'M1',
+        phone: '9999999999',
+        address: 'Hidden',
+        dob: '2000-01-01',
+        branchName: 'Main Branch',
+        documents: [],
+        nested: { branch_name: 'Secret Branch', student_name: 'Hidden', ok: true },
+      }],
     }) as { format: string; data: Array<{ source: string; metadata: Record<string, unknown> }> };
     assert.equal(rag.format, 'rag');
     assert.equal(rag.data[0].source, 'admin-seats-matrix');
-    for (const k of ['studentName', 'memberCode', 'phone', 'address', 'dob', 'documents']) {
+    for (const k of ['studentName', 'memberCode', 'phone', 'address', 'dob', 'branchName', 'documents']) {
       assert.equal(k in rag.data[0].metadata, false);
     }
+    const nested = rag.data[0].metadata.nested as Record<string, unknown>;
+    assert.equal('branch_name' in nested, false);
+    assert.equal('student_name' in nested, false);
+    assert.equal(nested.ok, true);
     assert.equal(formatMatrixDateOnly(new Date(2026, 11, 20, 0, 0, 0, 0)), '2026-12-20');
     assert.equal(isValidMatrixCalendarDate('2026-02-29'), false);
     assert.equal(isValidMatrixCalendarDate('2024-02-29'), true);
+  });
+
+  it('keeps EN and HI error/message catalogs in 1:1 parity', () => {
+    for (const kind of ['errors', 'messages'] as const) {
+      const en = JSON.parse(readFileSync(`src/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-locales/en/admin-seats-matrix-${kind}.json`, 'utf8')) as Record<string, string>;
+      const hi = JSON.parse(readFileSync(`src/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-locales/hi/admin-seats-matrix-${kind}.json`, 'utf8')) as Record<string, string>;
+      assert.deepEqual(Object.keys(en).sort(), Object.keys(hi).sort());
+    }
   });
 
   it('maps occupancyStatus accurately and rejects invalid libraryId/pagination', async () => {
@@ -140,6 +164,8 @@ describe('AdminSeatsMatrix unit suite', () => {
     const alloc = await service.allocateSeat(LIB_ID, SEAT_ID, { studentName: 'Riya', shiftName: 'Morning', planName: 'Monthly', lockerCode: 'L-01' }, BRANCH_ID, { actorId: ACTOR_ID });
     assert.equal(alloc.data.status, 'OCCUPIED');
     assert.equal(queries.some((q) => q.sql.includes("admin_lockers_status_enum") && q.sql.includes('allotted_member_id IS NULL')), true);
+    assert.equal(queries.some((q) => q.sql.includes("'DUE'::public.admin_members_fee_status_enum")), true);
+    assert.equal(queries.some((q) => q.sql.includes("'PENDING'::public.admin_members_fee_status_enum")), false);
 
     const shiftRes = await service.updateSeatShift(LIB_ID, SEAT_ID, { shiftName: 'Morning', shiftId: SHIFT_ID }, BRANCH_ID, { actorId: ACTOR_ID });
     assert.equal(shiftRes.data.shiftId, SHIFT_ID);

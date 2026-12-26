@@ -5,6 +5,8 @@ import { Injectable } from '@nestjs/common';
 
 import {
   checkWhatsappLogBranchOwnership,
+  checkWhatsappLogMemberOwnership,
+  checkWhatsappLogTemplateOwnership,
   getAdminWhatsappLogByIdForUpdate,
   listAdminWhatsappLogs,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-repositories/admin-communication-whatsapp-logs-read.repository.js';
@@ -40,6 +42,14 @@ export class AdminCommunicationWhatsappLogsRepository {
 
   branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
     return checkWhatsappLogBranchOwnership(manager, libraryId, branchId);
+  }
+
+  memberBelongsToBranch(manager: EntityManager, libraryId: string, branchId: string, memberId: string): Promise<boolean> {
+    return checkWhatsappLogMemberOwnership(manager, libraryId, branchId, memberId);
+  }
+
+  templateBelongsToLibrary(manager: EntityManager, libraryId: string, templateId: string): Promise<boolean> {
+    return checkWhatsappLogTemplateOwnership(manager, libraryId, templateId);
   }
 
   createLog(manager: EntityManager, input: AdminWhatsappLogCreateInput): Promise<AdminCommunicationWhatsappLogDomain> {

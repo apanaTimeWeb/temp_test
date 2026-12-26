@@ -160,43 +160,16 @@ export class SuperadminWebhooksEndpointsReadRepository {
              updated_at = NOW()
            WHERE public.superadmin_webhooks_endpoints_records.deleted_at IS NULL
            RETURNING ${WEBHOOK_ENDPOINT_SELECT_COLUMNS}`,
-          [
-            record.id,
-            record.libraryId,
-            record.url,
-            record.description ?? null,
-            record.secretMasked ?? null,
-            JSON.stringify(record.events ?? []),
-            Boolean(record.enabled),
-            record.lastDeliveredAt ?? null,
-            record.successRate ?? null,
-            record.createdAt,
-          ],
+          [record.id, record.libraryId, record.url, record.description ?? null, record.secretMasked ?? null, JSON.stringify(record.events ?? []), Boolean(record.enabled), record.lastDeliveredAt ?? null, record.successRate ?? null, record.createdAt],
         ));
-        if (!rows[0]) {
-          throw new ConflictException({
-            errorCode: 'WEBHOOKS.ENDPOINTS.CONFLICT_DELETED',
-            message: 'Webhook endpoint record is soft-deleted and cannot be updated.',
-          });
-        }
+        if (!rows[0]) throw new ConflictException({ errorCode: 'WEBHOOKS.ENDPOINTS.CONFLICT_DELETED', message: 'Webhook endpoint record is soft-deleted and cannot be updated.' });
         await appendIntegrationsAuditAndOutbox(exec, {
-          actorId: actor?.actorId,
-          actorRole: actor?.roleId,
-          operation: 'WEBHOOK_ENDPOINT_SAVE',
-          eventType: 'WEBHOOK.ENDPOINT.SAVED',
-          resourceType: 'webhook_endpoint',
-          resourceId: record.id,
-          newValue: {
-            id: record.id,
-            libraryId: record.libraryId,
-            url: record.url,
-            enabled: record.enabled,
-          },
+          actorId: actor?.actorId, actorRole: actor?.roleId, operation: 'WEBHOOK_ENDPOINT_SAVE', eventType: 'WEBHOOK.ENDPOINT.SAVED',
+          resourceType: 'webhook_endpoint', resourceId: record.id,
+          newValue: { id: record.id, libraryId: record.libraryId, url: record.url, enabled: record.enabled },
         });
         return mapWebhookEndpointRow(rows[0]);
       });
-    } catch (error) {
-      this.handleError(error);
-    }
+    } catch (error) { this.handleError(error); }
   }
 }

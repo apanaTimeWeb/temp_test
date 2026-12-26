@@ -5,9 +5,18 @@ import { formatAdminFinanceAutoSuspendCurrency } from '@/app/frontend_admin/admi
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { AlertOctagon, CheckCircle2, Lock, QrCode, Unlock, X } from 'lucide-react';
+import { AlertOctagon, CheckCircle2, Info, Lock, QrCode, Unlock, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+
+const SHIFT_LABEL_KEYS: Record<string, string> = {
+  Morning: 'SHIFT_MORNING',
+  Afternoon: 'SHIFT_AFTERNOON',
+  Evening: 'SHIFT_EVENING',
+  Night: 'SHIFT_NIGHT',
+  'Full Day': 'SHIFT_FULL_DAY',
+};
 
 export interface AdminFinanceAutoSuspendKioskModalProps {
   isOpen: boolean;
@@ -22,18 +31,23 @@ export function AdminFinanceAutoSuspendKioskModal({
   suspendedStudents,
   initialStudent,
 }: AdminFinanceAutoSuspendKioskModalProps) {
+  const t = useTranslations('ADMIN_FINANCE_AUTO_SUSPEND');
+  const tl = (k: string, f: string, v?: Record<string, string | number>) => (typeof t.has === 'function' && t.has(k) ? t(k, v) : f);
+  const formatShift = (shift: string) => (SHIFT_LABEL_KEYS[shift] ? t(SHIFT_LABEL_KEYS[shift]) : shift);
   const [selectedStudentId, setSelectedStudentId] = useState<number | string>(
     initialStudent ? initialStudent.id : suspendedStudents[0]?.id || '',
   );
   const [scanResult, setScanResult] = useState<'idle' | 'denied' | 'granted'>('idle');
   const [scannedStudent, setScannedStudent] = useState<AdminFinanceAutoSuspendSuspendedStudent | null>(null);
 
+  const initialId = initialStudent?.id;
   useEffect(() => {
     if (!isOpen) return;
-    setSelectedStudentId(initialStudent ? initialStudent.id : suspendedStudents[0]?.id || '');
+    setSelectedStudentId(initialId ?? suspendedStudents[0]?.id ?? '');
     setScanResult('idle');
     setScannedStudent(null);
-  }, [isOpen, initialStudent, suspendedStudents]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, initialId]);
 
   const playAlertBuzzer = () => {
     try {
@@ -89,57 +103,72 @@ export function AdminFinanceAutoSuspendKioskModal({
             </div>
             <div>
               <DialogTitle className="text-base font-bold text-text-primary">
-                Entrance Turnstile QR Kiosk Simulator
+                {t('TEST_GATE_KIOSK')}
               </DialogTitle>
               <p className="text-xs text-text-secondary">
-                Simulate gate scanner behavior when a suspended defaulter scans their Smart Card / QR.
+                {tl('KIOSK_SUBTITLE', 'Simulate gate scanner behavior when a suspended defaulter scans their Smart Card / QR.')}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close simulator"
+            aria-label={tl('KIOSK_CLOSE_BTN', 'Close Simulator')}
             className="inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-colors"
           >
             <X size={18} aria-hidden="true" />
           </button>
         </div>
 
+        <div
+          data-testid="kiosk-simulation-banner"
+          role="status"
+          className="flex items-start gap-2.5 rounded-xl border border-warning bg-warning-bg px-3.5 py-2.5 text-xs text-warning-text"
+        >
+          <Info size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="space-y-0.5">
+            <p className="font-bold">{t('KIOSK_SIMULATION_BADGE')}</p>
+            <p className="opacity-90 leading-relaxed">
+              {t('KIOSK_SIMULATION_DESC')}
+            </p>
+          </div>
+        </div>
+
         <div className="space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="student-scan-select" className="text-xs font-semibold text-text-secondary">
-              Select Student to Simulate at Gate Scanner
+              {tl('KIOSK_SELECT_LABEL', 'Select Student to Simulate at Gate Scanner')}
             </label>
             <SearchableCombobox
               id="student-scan-select"
               options={[
                 ...suspendedStudents.map((s): ComboboxOption => ({
                   value: String(s.id),
-                  label: `⛔ ${s.studentName} (${s.smartId})`,
-                  subLabel: `Seat ${s.seat} · ${s.daysOverdue}d overdue`,
+                  label: `${s.studentName} (${s.smartId})`,
+                  subLabel: `${t('SEAT_PREFIX', { seat: s.seat })} · ${t('DAYS_DUE_BADGE', { days: s.daysOverdue })}`,
                 })),
-                { value: 'active-student-test', label: '✅ Regular Active Member (Dues Cleared)' },
+                { value: 'active-student-test', label: tl('KIOSK_ACTIVE_MEMBER_OPT', 'Regular Active Member (Dues Cleared)') },
               ]}
               value={String(selectedStudentId)}
               onChange={(val) => {
                 setSelectedStudentId(val);
                 setScanResult('idle');
               }}
-              placeholder="Select student..."
-              searchPlaceholder="Search student by name or ID..."
+              placeholder={tl('KIOSK_SELECT_PH', 'Select student...')}
+              searchPlaceholder={tl('KIOSK_SEARCH_PH', 'Search student by name or ID...')}
               clearable={false}
-              countLabel="students"
+              countLabel={tl('KIOSK_COUNT_LABEL', 'students')}
             />
           </div>
 
           <button
             type="button"
+            data-testid="kiosk-simulate-scan-btn"
             onClick={handleSimulateScan}
             className="min-h-11 w-full py-2.5 rounded-xl text-xs font-bold text-on-primary bg-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card cursor-pointer flex items-center justify-center gap-2"
           >
             <QrCode size={15} aria-hidden="true" />
-            <span>Simulate Gate QR Scan</span>
+            <span>{t('TEST_SCAN')}</span>
           </button>
 
           {scanResult === 'denied' && scannedStudent && (
@@ -148,28 +177,28 @@ export function AdminFinanceAutoSuspendKioskModal({
                 <Lock size={28} aria-hidden="true" />
               </div>
               <div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-danger-text text-card shadow-card">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-danger text-on-danger shadow-card">
                   <AlertOctagon size={13} aria-hidden="true" />
-                  Access Denied • Turnstile Locked
+                  {tl('KIOSK_DENIED_BADGE', 'Access Denied • Turnstile Locked')}
                 </span>
-                <h3 className="text-lg font-black text-danger-text mt-2">SEAT ACCESS SUSPENDED</h3>
+                <h3 className="text-lg font-black text-danger-text mt-2">{tl('KIOSK_DENIED_HEADING', 'SEAT ACCESS SUSPENDED')}</h3>
                 <p className="text-xs text-text-secondary mt-1">
-                  Dear <strong>{scannedStudent.studentName}</strong> ({scannedStudent.smartId}), your library seat{' '}
-                  <strong className="text-text-primary font-bold">{scannedStudent.seat}</strong> is locked due to{' '}
-                  <span className="text-danger-text font-bold">{scannedStudent.daysOverdue} days unpaid overdue fee</span>.
+                  {tl('KIOSK_DENIED_DESC', `Dear ${scannedStudent.studentName} (${scannedStudent.smartId}), your library seat ${scannedStudent.seat} is locked due to ${scannedStudent.daysOverdue} days unpaid overdue fee.`, {
+                    name: scannedStudent.studentName, smartId: scannedStudent.smartId, seat: scannedStudent.seat, days: scannedStudent.daysOverdue,
+                  })}
                 </p>
               </div>
 
-              <div className="bg-card border border-border p-3 rounded-xl text-xs space-y-1 text-left">
-                <div className="flex justify-between"><span className="text-text-secondary">Student Name:</span><span className="font-bold text-text-primary">{scannedStudent.studentName}</span></div>
+              <div className="bg-card border border-border p-3 rounded-xl text-xs space-y-1 text-start">
+                <div className="flex justify-between"><span className="text-text-secondary">{t('COL_STUDENT')}:</span><span className="font-bold text-text-primary">{scannedStudent.studentName}</span></div>
                 <div className="flex justify-between"><span className="text-text-secondary">Smart ID:</span><span className="font-mono text-text-primary">{scannedStudent.smartId}</span></div>
-                <div className="flex justify-between"><span className="text-text-secondary">Allotted Seat:</span><span className="font-bold text-text-primary">{scannedStudent.seat} ({scannedStudent.shift})</span></div>
-                <div className="flex justify-between"><span className="text-text-secondary">Pending Amount:</span><span className="font-bold text-danger-text">{formatAdminFinanceAutoSuspendCurrency(scannedStudent.duesAmount, 0, scannedStudent.currency)}</span></div>
-                <div className="flex justify-between"><span className="text-text-secondary">Branch:</span><span className="text-text-primary">{scannedStudent.branch}</span></div>
+                <div className="flex justify-between"><span className="text-text-secondary">{t('COL_SEAT_SHIFT')}:</span><span className="font-bold text-text-primary">{t('SEAT_PREFIX', { seat: scannedStudent.seat })} ({formatShift(scannedStudent.shift)})</span></div>
+                <div className="flex justify-between"><span className="text-text-secondary">{t('COL_DUES')}:</span><span className="font-bold text-danger-text tabular-nums">{formatAdminFinanceAutoSuspendCurrency(scannedStudent.duesAmount, 0, scannedStudent.currency)}</span></div>
+                <div className="flex justify-between"><span className="text-text-secondary">{t('COL_BRANCH')}:</span><span className="text-text-primary">{scannedStudent.branch}</span></div>
               </div>
 
               <p className="text-xs text-danger-text font-medium italic">
-                * Turnstile gate buzzer sounding. Please visit front desk to clear dues and restore access.
+                {tl('KIOSK_DENIED_FOOTNOTE', '* Turnstile gate buzzer sounding. Please visit front desk to clear dues and restore access.')}
               </p>
             </div>
           )}
@@ -180,12 +209,12 @@ export function AdminFinanceAutoSuspendKioskModal({
                 <Unlock size={28} aria-hidden="true" />
               </div>
               <div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-success-text text-card shadow-card">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-success text-on-success shadow-card">
                   <CheckCircle2 size={13} aria-hidden="true" />
-                  Access Granted • Turnstile Unlocked
+                  {tl('KIOSK_GRANTED_BADGE', 'Access Granted • Turnstile Unlocked')}
                 </span>
-                <h3 className="text-lg font-black text-success-text mt-2">WELCOME TO THE LIBRARY</h3>
-                <p className="text-xs text-text-secondary mt-1">Active subscription verified. Turnstile gate opened successfully.</p>
+                <h3 className="text-lg font-black text-success-text mt-2">{tl('KIOSK_GRANTED_HEADING', 'WELCOME TO THE LIBRARY')}</h3>
+                <p className="text-xs text-text-secondary mt-1">{tl('KIOSK_GRANTED_DESC', 'Active subscription verified. Turnstile gate opened successfully.')}</p>
               </div>
             </div>
           )}
@@ -193,7 +222,7 @@ export function AdminFinanceAutoSuspendKioskModal({
 
         <div className="flex justify-end pt-2 border-t border-border">
           <button type="button" onClick={onClose} className="min-h-11 px-4 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
-            Close Simulator
+            {tl('KIOSK_CLOSE_BTN', 'Close Simulator')}
           </button>
         </div>
       </DialogContent>

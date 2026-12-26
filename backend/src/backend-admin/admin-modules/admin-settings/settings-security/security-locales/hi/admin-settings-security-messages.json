@@ -1,14 +1,14 @@
 {
   "ADMIN": {
-    "SETTINGS_SECURITY_POLICY_RETRIEVED": "Security policy successfully mil gayi.",
-    "SETTINGS_SECURITY_POLICY_UPDATED": "Security policy update ho gayi.",
-    "SETTINGS_SECURITY_FRAUD_ALERTS_LISTED": "Fraud alerts successfully mil gaye.",
-    "SETTINGS_SECURITY_SESSIONS_LISTED": "Active sessions successfully mil gaye.",
-    "SETTINGS_SECURITY_SESSION_REVOKED": "Session successfully revoke ho gaya.",
-    "SETTINGS_SECURITY_SESSIONS_REVOKED": "Active sessions successfully revoke ho gaye.",
-    "SETTINGS_SECURITY_FAILED_LOGINS_LISTED": "Failed login attempts successfully mil gaye.",
-    "SETTINGS_SECURITY_USERS_LISTED": "Managed tenant users successfully mil gaye.",
-    "SETTINGS_SECURITY_USER_STATUS_UPDATED": "User account status update ho gaya.",
-    "SETTINGS_SECURITY_EVENTS_LISTED": "Security audit events successfully mil gaye."
+    "SETTINGS_SECURITY_POLICY_RETRIEVED": "सुरक्षा नीति सफलतापूर्वक प्राप्त हुई।",
+    "SETTINGS_SECURITY_POLICY_UPDATED": "सुरक्षा नीति सफलतापूर्वक अपडेट की गई।",
+    "SETTINGS_SECURITY_FRAUD_ALERTS_LISTED": "धोखाधड़ी अलर्ट सफलतापूर्वक प्राप्त हुए।",
+    "SETTINGS_SECURITY_SESSIONS_LISTED": "सक्रिय सत्र सफलतापूर्वक प्राप्त हुए।",
+    "SETTINGS_SECURITY_SESSION_REVOKED": "सत्र सफलतापूर्वक रद्द कर दिया गया।",
+    "SETTINGS_SECURITY_SESSIONS_REVOKED": "सक्रिय सत्र सफलतापूर्वक रद्द कर दिए गए।",
+    "SETTINGS_SECURITY_FAILED_LOGINS_LISTED": "विफल लॉगिन प्रयास सफलतापूर्वक प्राप्त हुए।",
+    "SETTINGS_SECURITY_USERS_LISTED": "प्रबंधित टेनेंट उपयोगकर्ता सफलतापूर्वक प्राप्त हुए।",
+    "SETTINGS_SECURITY_USER_STATUS_UPDATED": "उपयोगकर्ता खाते की स्थिति अपडेट की गई।",
+    "SETTINGS_SECURITY_EVENTS_LISTED": "सुरक्षा ऑडिट घटनाएँ सफलतापूर्वक प्राप्त हुईं।"
   }
 }

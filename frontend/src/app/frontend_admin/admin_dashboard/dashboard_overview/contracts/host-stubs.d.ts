@@ -75,21 +75,7 @@ declare module '@/lib/errorMonitoring' {
   export function reportAdminError(error: unknown, context: AdminErrorMonitoringContext): void;
 }
 
-declare module '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes' {
-  export const ADMIN_ROUTES: {
-    readonly DASHBOARD_OVERVIEW: string;
-    readonly MEMBERS_DIRECTORY: string;
-    readonly SEATS_MATRIX: string;
-    readonly FINANCE_PAYMENTS: string;
-    readonly ACCOUNTS_DAILY_SETTLEMENT: string;
-    readonly COMMUNICATION_COMPLAINTS: string;
-    readonly FINANCE_AUTO_SUSPEND: string;
-    readonly STAFF_ATTENDANCE: string;
-    readonly [key: string]: string | ((id: string) => string);
-  };
-}
-
-declare module '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider' {
+declare module '@/app/frontend_admin/lib/adminBranchContext' {
   export interface AdminBranchItem {
     id: string;
     name: string;
@@ -97,7 +83,7 @@ declare module '@/app/frontend_admin/admin_navigation/navigation_shell/component
     city?: string;
     libraryId?: string;
     status: 'Active' | 'Suspended';
-    isMain: boolean;
+    isMain?: boolean;
   }
   export interface AdminBranchContextValue {
     branches: readonly AdminBranchItem[];
@@ -105,6 +91,9 @@ declare module '@/app/frontend_admin/admin_navigation/navigation_shell/component
     selectedBranch: AdminBranchItem | null;
     setSelectedBranchId: (id: string) => void;
     isAllBranches: boolean;
+    branchesError?: string | null;
+    hasResolvedBranches?: boolean;
+    refreshBranches?: () => Promise<void>;
   }
   export function useAdminBranch(): AdminBranchContextValue;
 }

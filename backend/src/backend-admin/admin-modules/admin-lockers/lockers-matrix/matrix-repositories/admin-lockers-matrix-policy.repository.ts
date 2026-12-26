@@ -60,6 +60,7 @@ export async function upsertLockerPolicyRecord(
   input: LockerPolicyUpsertInput,
 ): Promise<AdminLockerPolicyDomain> {
   const targetBranch = input.branchId ?? null;
+  await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`locker_policy:${libraryId.toLowerCase()}:${targetBranch ?? 'default'}`]);
   const updated = extractReturningRows(
     await manager.query(
       `UPDATE public.admin_locker_policies

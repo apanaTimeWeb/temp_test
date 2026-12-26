@@ -13,6 +13,8 @@ export interface CreateSupportTicketInput {
   readonly subject: string;
   readonly description: string;
   readonly priority: string;
+  readonly createdByUserId?: string | null;
+  readonly createdByRole?: string | null;
 }
 
 export interface AdminSettingsSupportAuditInput {

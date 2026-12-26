@@ -6,7 +6,7 @@ import {
 } from '@/app/frontend_admin/admin_staff/staff_attendance/api/admin_staff_attendance.api';
 import { AdminStaffAttendanceHarness } from '@/app/frontend_admin/admin_staff/staff_attendance/tests/harness/AdminStaffAttendanceHarness';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => ({
@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider', () => ({
+vi.mock('@/app/frontend_admin/lib/adminBranchContext', () => ({
   useAdminBranch: () => ({
     selectedBranchId: '22222222-2222-4222-8222-222222222222',
     selectedBranch: { id: '22222222-2222-4222-8222-222222222222', name: 'Main Branch' },
@@ -92,10 +92,11 @@ describe('AdminStaffAttendance Live API Integration', () => {
   it('normalizes backend checkInAt, checkOutAt, totalHours string, and submits regularized clock-in/out ISO timestamps', async () => {
     renderPage();
 
-    expect(await screen.findByText('Asha Rao')).toBeTruthy();
-    expect(screen.getByText('07:20')).toBeTruthy();
-    expect(screen.getByText('15:35')).toBeTruthy();
-    expect(screen.getByText('8.25 hrs')).toBeTruthy();
+    expect((await screen.findAllByText('Asha Rao')).length).toBeGreaterThan(0);
+    const table = within(screen.getByRole('table'));
+    expect(table.getByText('07:20')).toBeTruthy();
+    expect(table.getByText('15:35')).toBeTruthy();
+    expect(table.getByText('8.25 hrs')).toBeTruthy();
 
     expect(vi.mocked(fetchAdminStaffAttendance)).toHaveBeenCalledWith(
       '22222222-2222-4222-8222-222222222222',
@@ -114,9 +115,9 @@ describe('AdminStaffAttendance Live API Integration', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'All Dates' }));
-    await waitFor(() => expect(screen.getByText('Asha Rao')).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByText('Asha Rao').length).toBeGreaterThan(0));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Regularize Punch' }));
+    fireEvent.click(within(screen.getByRole('table')).getByRole('button', { name: 'Regularize Punch' }));
     fireEvent.change(screen.getByPlaceholderText(/biometric sensor timeout/i), {
       target: { value: 'Approved shift adjustment' },
     });
@@ -140,11 +141,17 @@ describe('AdminStaffAttendance Live API Integration', () => {
   it('normalizes backend fromDate/toDate and EMERGENCY leave type and persists leave decision', async () => {
     renderPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Leave Requests' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Leave Requests' }));
     expect(await screen.findByText('Urgent medical checkup')).toBeTruthy();
     expect(screen.getAllByText(/2026-12-20 to 2026-12-21/).length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Approve' })[0]);
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Approve Leave Request?');
+    expect(vi.mocked(decideAdminStaffLeave)).not.toHaveBeenCalled();
+    const confirmBtn = Array.from(dialog.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Approve');
+    expect(confirmBtn).toBeTruthy();
+    fireEvent.click(confirmBtn!);
     await waitFor(() => {
       expect(vi.mocked(decideAdminStaffLeave)).toHaveBeenCalledWith(
         'leave-uuid-1',

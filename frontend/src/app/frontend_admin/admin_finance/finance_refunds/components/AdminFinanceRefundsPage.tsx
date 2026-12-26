@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminFinanceRefundsPage component owned by admin_finance; responsibility folder: components.
 
+import { AdminFinanceRefundCreateButton } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundCreateButton';
 import { AdminFinanceRefundDetailModal } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundDetailModal';
 import { AdminFinanceRefundDisburseModal, type RefundDisbursementPayload } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundDisburseModal';
 import { AdminFinanceRefundsKpiGrid } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundsKpiGrid';
@@ -22,7 +23,7 @@ import {
   mapAdminFinanceRefund,
 } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsScope';
 import { resolveAdminFinanceRefundsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/resolveAdminFinanceRefundsErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { Download, FileSpreadsheet, RotateCcw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -91,7 +92,7 @@ export function AdminFinanceRefundsPage() {
   );
 
   const isPending = refundsQuery.isPending && !rawRefundsData.length;
-  const loadError = refundsQuery.isError && !rawRefundsData.length
+  const loadError = refundsQuery.isError
     ? resolveAdminFinanceRefundsErrorMessage(refundsQuery.error, {
         network: t('REFUND_ERROR_NETWORK'),
         timeout: t('REFUND_ERROR_TIMEOUT'),
@@ -122,7 +123,7 @@ export function AdminFinanceRefundsPage() {
   const totalRefunded = useMemo(
     () =>
       timeFilteredRefunds
-        .filter((refund) => refund.status === 'processed')
+        .filter((refund) => refund.status === 'processed' && (refund.currencyCode ?? activeCurrencyCode) === activeCurrencyCode)
         .reduce(
           (sum, refund) =>
             sum + resolveRefundMajorAmount(refund.netRefund, refund.currencyCode ?? activeCurrencyCode, refund.amountUnit ?? 'major'),
@@ -137,6 +138,7 @@ export function AdminFinanceRefundsPage() {
   const handleConfirmDisburse = (refundId: string | number, payload: RefundDisbursementPayload) => {
     const idStr = String(refundId);
     mutateConfirmDisburse(refundId, payload, () => {
+      setDisburseModalRefund(null);
       const target = allRefunds.find((r) => String(r.id) === idStr);
       if (target) {
         setDetailModalRefund({
@@ -186,7 +188,7 @@ export function AdminFinanceRefundsPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative flex-1 min-w-60 max-w-md">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
             maxLength={100}
             type="text"
@@ -194,14 +196,14 @@ export function AdminFinanceRefundsPage() {
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t('SEARCH_PLACEHOLDER')}
             aria-label={t('SEARCH_PLACEHOLDER')}
-            className="min-h-11 w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-border-focus"
+            className="min-h-11 w-full ps-9 pe-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <label className="sr-only" htmlFor="finance-refund-status">{t('FILTER_REFUND_STATUS')}</label>
           <select
             id="finance-refund-status"
-            className="min-h-11 rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus w-40 cursor-pointer"
+            className="min-h-11 rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring w-40 cursor-pointer"
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value as 'all' | AdminFinanceRefund['status'])}
           >
@@ -222,11 +224,13 @@ export function AdminFinanceRefundsPage() {
             </button>
           )}
 
-          <div className="flex items-center gap-1.5 pl-2 border-l border-border">
+          <div className="flex items-center gap-1.5 ps-2 border-s border-border">
+            <AdminFinanceRefundCreateButton onSuccess={() => void refundsQuery.refetch()} />
             <button
               type="button"
+              disabled={filtered.length === 0}
               onClick={() => exportAdminFinanceRefundsCsv(filtered, selectedBranch?.name)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors shadow-card cursor-pointer"
               title="Export refunds to CSV"
             >
               <Download size={14} className="text-success-text" aria-hidden="true" />
@@ -234,8 +238,9 @@ export function AdminFinanceRefundsPage() {
             </button>
             <button
               type="button"
+              disabled={filtered.length === 0}
               onClick={() => exportAdminFinanceRefundsExcel(filtered, selectedBranch?.name)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors shadow-card cursor-pointer"
               title="Export refunds to Excel (.xls) for CA/Accountant"
             >
               <FileSpreadsheet size={14} className="text-success-text" aria-hidden="true" />
@@ -248,10 +253,10 @@ export function AdminFinanceRefundsPage() {
       {loadError ? (
         <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card p-6 text-center" role="alert">
           <p className="text-base font-semibold text-text-primary">{t('REFUND_UNABLE')}</p>
-          <p className="text-caption text-text-secondary">{loadError}</p>
+          <p className="text-xs text-text-secondary">{loadError}</p>
           <button
             type="button"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border px-3.5 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50 bg-card text-text-primary hover:bg-surface-hover motion-safe:transition-colors mt-3"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border px-3.5 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 bg-card text-text-primary hover:bg-surface-hover motion-safe:transition-colors mt-3"
             onClick={() => void refundsQuery.refetch()}
             disabled={refundsQuery.isFetching}
           >

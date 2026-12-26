@@ -6,7 +6,7 @@ import { SelectContent, type SelectContentProps } from '@/components/ui/select/S
 import { SelectItem, type SelectItemProps } from '@/components/ui/select/SelectItem';
 import { SelectTrigger, type SelectTriggerProps } from '@/components/ui/select/SelectTrigger';
 import { SelectValue, type SelectValueProps } from '@/components/ui/select/SelectValue';
-import type { SelectProps, SelectOption } from '@/app/frontend_admin/components/ui/select/types/AdminUiSelectComponentTypes';
+import type { SelectProps, SelectOption } from '@/components/ui/select/Select.types';
 
 
 export type { SelectContentProps, SelectItemProps, SelectTriggerProps, SelectValueProps };

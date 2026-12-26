@@ -17,6 +17,7 @@ import {
   ManagerNewAdmissionValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
 import { mapManagerMembersNewAdmissionListToRag } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-mappers/manager-members-new-admission-rag.mapper.js';
+import { resolvePlanShiftPriceMinor, validateAndNormalizeAdmissionAmounts } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-bill-guard.helper.js';
 import { ManagerMembersNewAdmissionRepository } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission.repository.js';
 import {
   assertValidAdmDate,
@@ -95,6 +96,7 @@ describe('ManagerMembersNewAdmission unit suite', () => {
   it('admits member atomically with tenant date, locks, revision+1, deposit, enquiry conversion, audit, and registered events', async () => {
     const repo = new ManagerMembersNewAdmissionRepository();
     const { ds, calls } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.admin_blacklist_entries')) return [];
       if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
       if (sql.includes('FROM public.admin_membership_plans')) return [{ id: PLAN_ID, price_minor: '100000', duration_days: 30, currency: 'INR' }];
@@ -127,6 +129,21 @@ describe('ManagerMembersNewAdmission unit suite', () => {
     assert.ok(calls.some((c) => c.sql.includes('UPDATE public.admin_seats') && c.sql.includes('revision = revision + 1')));
     assert.ok(calls.some((c) => c.sql.includes('UPDATE public.admin_lockers') && c.sql.includes('revision = revision + 1')));
     assert.ok(calls.some((c) => c.sql.includes('UPDATE public.admin_enquiries') && c.sql.includes('revision = revision + 1')));
+    const payInsert = calls.find((c) => c.sql.includes('INSERT INTO public.admin_payments'));
+    const depInsert = calls.find((c) => c.sql.includes('INSERT INTO public.admin_security_deposits'));
+    const ledgerInserts = calls.filter((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.ok(payInsert && depInsert);
+    assert.equal(ledgerInserts.length, 2);
+    assert.match(ledgerInserts[0].sql, /\bbranch_id,\s*source_type,\s*source_id,\s*entry_date\b/);
+    assert.ok(ledgerInserts[0].sql.includes("'ADMISSION'"));
+    assert.equal(ledgerInserts[0].params[7], BRANCH_A);
+    assert.equal(ledgerInserts[0].params[8], payInsert.params[0]);
+    assert.equal(ledgerInserts[0].params[9], '2026-12-21');
+    assert.match(ledgerInserts[1].sql, /\bbranch_id,\s*source_type,\s*source_id,\s*entry_date\b/);
+    assert.ok(ledgerInserts[1].sql.includes("'SECURITY_DEPOSIT'"));
+    assert.equal(ledgerInserts[1].params[7], BRANCH_A);
+    assert.equal(ledgerInserts[1].params[8], depInsert.params[0]);
+    assert.equal(ledgerInserts[1].params[9], '2026-12-21');
     assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')));
     const outboxTypes = calls.filter((c) => c.sql.includes('INSERT INTO public.outbox_events')).map((c) => c.params[2]);
     for (const ev of [
@@ -141,6 +158,7 @@ describe('ManagerMembersNewAdmission unit suite', () => {
     }
 
     const { ds: dupDs } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.admin_blacklist_entries')) return [];
       if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
       if (sql.includes('FROM public.admin_membership_plans')) return [{ id: PLAN_ID, price_minor: '100000', duration_days: 30, currency: 'INR' }];
@@ -158,5 +176,31 @@ describe('ManagerMembersNewAdmission unit suite', () => {
       }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID }),
       (err: unknown) => err instanceof Error && err.message.includes('already been converted'),
     );
+  });
+
+  it('resolves plan shiftRatesMinor override case-insensitively and enforces it in admission bill guard', () => {
+    assert.equal(resolvePlanShiftPriceMinor('100000', { morning: 80000, fullDay: 140000 }, 'Morning Shift'), 80000);
+    assert.equal(resolvePlanShiftPriceMinor('100000', { morning: 80000, fullDay: 140000 }, 'Full Day'), 140000);
+    assert.equal(resolvePlanShiftPriceMinor('100000', { morning: 80000 }, 'Night Shift'), '100000');
+    assert.equal(resolvePlanShiftPriceMinor('100000', null, 'Morning Shift'), '100000');
+
+    // Without coupon, discount exceeding shift-specific override (80000) when forcing net payable to 0 must reject.
+    assert.throws(() =>
+      validateAndNormalizeAdmissionAmounts({
+        amountPaidMinor: 0,
+        dueFeeMinor: 0,
+        discountMinor: 90000,
+        planPriceMinor: resolvePlanShiftPriceMinor('100000', { morning: 80000 }, 'Morning Shift'),
+        hasCoupon: false,
+      }),
+    );
+    const ok = validateAndNormalizeAdmissionAmounts({
+      amountPaidMinor: 80000,
+      dueFeeMinor: 0,
+      discountMinor: 0,
+      planPriceMinor: resolvePlanShiftPriceMinor('100000', { morning: 80000 }, 'Morning Shift'),
+      hasCoupon: false,
+    });
+    assert.equal(ok.netPayableBig, 80000n);
   });
 });

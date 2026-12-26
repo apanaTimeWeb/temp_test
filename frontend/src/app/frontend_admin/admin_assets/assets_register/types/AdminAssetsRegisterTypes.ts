@@ -81,3 +81,20 @@ export interface UpdateAmcPayload {
   notes?: string;
 }
 
+export interface UpdateAssetPayload {
+  assetId: string;
+  name?: string;
+  category?: AdminAssetCategory;
+  locationWithinBranch?: string;
+  purchaseCostMinor?: string;
+  currentBookValueMinor?: string;
+  vendorName?: string;
+  vendorContact?: string;
+  warrantyExpiryDate?: string;
+  status?: AdminAssetStatus;
+  lastServiceDate?: string;
+  nextScheduledServiceDate?: string;
+  serialNumber?: string;
+  notes?: string;
+}
+

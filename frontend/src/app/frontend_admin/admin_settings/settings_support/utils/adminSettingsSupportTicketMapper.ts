@@ -28,6 +28,9 @@ export interface LiveSupportTicketItem {
   attachmentName: string | null;
   attachmentMime: string | null;
   attachmentSizeBytes: number | null;
+  createdByUserId: string | null;
+  createdByName: string | null;
+  createdByRole: string | null;
   date: string;
 }
 
@@ -80,6 +83,9 @@ export function mapAdminSupportTicketDto(raw: Record<string, unknown>): LiveSupp
     attachmentName: typeof raw.attachmentName === 'string' && raw.attachmentName.trim() ? raw.attachmentName.trim() : null,
     attachmentMime: typeof raw.attachmentMime === 'string' && raw.attachmentMime.trim() ? raw.attachmentMime.trim() : null,
     attachmentSizeBytes: typeof raw.attachmentSizeBytes === 'number' ? raw.attachmentSizeBytes : null,
+    createdByUserId: typeof raw.createdByUserId === 'string' && raw.createdByUserId.trim() ? raw.createdByUserId.trim() : null,
+    createdByName: typeof raw.createdByName === 'string' && raw.createdByName.trim() ? raw.createdByName.trim() : null,
+    createdByRole: typeof raw.createdByRole === 'string' && raw.createdByRole.trim() ? raw.createdByRole.trim() : null,
     date: displayValue(String(raw.createdAt ?? '').slice(0, 10)),
   };
 }

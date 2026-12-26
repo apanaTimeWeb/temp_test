@@ -1,6 +1,6 @@
 # Admin dashboard-reports Frozen API & Event Contract
 
-Base path: `/api/v1/admin/reports` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
+Base path: `/api/v1/admin/reports` • Guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard, CorePlanCapabilityGuard` • Entitlement: `@RequireFeature('admin:dashboard-reports')`, `@RequirePlanCapability('advancedReports')` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
 ## Public HTTP Endpoints (Read-Only)
 
@@ -12,11 +12,11 @@ Base path: `/api/v1/admin/reports` • Guards: `JwtAuthGuard, RolesGuard` • Ro
   - `range?` (`thisMonth | last3Months | thisYear`, default `thisMonth`)
   - `format?` (`json | rag`)
 - **Timezone**: evaluated in tenant `public.libraries.timezone` (fallback `Asia/Kolkata`).
-- **Response**: `200 OK` `ApiSuccess<AdminDashboardReportsDomain>` (`libraryId`, `branchId`, `range`, `currencyCode`, `totalRevenueMinor`, `totalExpenseMinor`, `netProfitMinor`, `shiftOccupancy[]`, `branchSummary[]`, `monthlySeries[]`). `?format=rag` returns PII-redacted RAG docs.
+- **Response**: `200 OK` `ApiSuccess<AdminDashboardReportsDomain>` (`libraryId`, `branchId`, `range`, `currencyCode`, `totalRevenueMinor`, `totalExpenseMinor`, `totalRefundMinor`, `netProfitMinor`, `totalActiveMembers`, `shiftOccupancy[]`, `branchSummary[]`, `monthlySeries[]`). `?format=rag` returns recursively PII-redacted RAG docs (strips nested `branchId`/`libraryId`/`managerName`).
 - **Errors**: `400`, `401`, `403`, `500`, `503`.
 
 ## Declared Domain Events (Rule 50)
-- `DASHBOARD.REPORTS.GENERATED` (`ADMIN_DASHBOARD_REPORTS_EVENTS.GENERATED`) — read-only GET module does not write outbox rows; host `src/core/event-registry.constants.ts` sync tracked as host follow-up (`⚠️`).
+- `DASHBOARD.REPORTS.GENERATED` (`ADMIN_DASHBOARD_REPORTS_EVENTS.GENERATED`) — read-only GET module does not write outbox rows; registered in `src/core/event-registry.constants.ts`.
 
 ## Consumed Events
 None declared.

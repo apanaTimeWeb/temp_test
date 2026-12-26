@@ -1,15 +1,29 @@
 'use client';
 
+import { fetchAdminStaffPayrollSlip } from '@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.api';
 import type { StaffSalaryRecord } from '@/app/frontend_admin/admin_staff/staff_payroll/schemas/AdminStaffPayrollSchema';
+import { normalizePayrollRecords } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollNormalizer';
 import { sharePayrollSlipWhatsApp } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollExports';
 import { formatAdminStaffPayrollCurrency } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/formatAdminStaffPayrollCurrency';
+import {
+  resolveAdminStaffPayrollErrorMessage,
+  toPayrollApiError,
+} from '@/app/frontend_admin/admin_staff/staff_payroll/utils/resolveAdminStaffPayrollErrorMessage';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogHeader from '@/app/frontend_admin/components/ui/dialog/DialogHeader';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Building2, CheckCircle2, MessageSquare, Printer } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PAYMENT_MODE_KEYS = {
+  BANK_TRANSFER: 'MODE_BANK_TRANSFER',
+  UPI: 'MODE_UPI',
+  CASH: 'MODE_CASH',
+} as const;
 
 interface Props {
   record: StaffSalaryRecord | null;
@@ -17,16 +31,50 @@ interface Props {
   onClose: () => void;
 }
 
-export function AdminStaffPayrollSalarySlipModal({ record, isOpen, onClose }: Props) {
+export function AdminStaffPayrollSalarySlipModal({ record: initialRecord, isOpen, onClose }: Props) {
   const t = useTranslations('ADMIN_STAFF_PAYROLL');
+  const locale = useLocale();
+  const intlLocale = locale === 'hi' ? 'hi-IN' : 'en-IN';
+  const [liveSlip, setLiveSlip] = useState<StaffSalaryRecord | null>(null);
+  const [slipLoading, setSlipLoading] = useState(false);
+  const [slipError, setSlipError] = useState<string | null>(null);
+  const recordId = initialRecord?.id ?? '';
 
+  useEffect(() => {
+    setLiveSlip(null);
+    setSlipError(null);
+    if (!isOpen || !recordId || !UUID_PATTERN.test(recordId)) { setSlipLoading(false); return; }
+    let active = true;
+    setSlipLoading(true);
+    void fetchAdminStaffPayrollSlip(recordId)
+      .then((res) => {
+        if (!active) return;
+        if (!res.success || !res.data) { setSlipError(resolveAdminStaffPayrollErrorMessage(toPayrollApiError(res, 'Could not refresh live salary slip.'))); return; }
+        const [normalized] = normalizePayrollRecords([res.data]);
+        if (normalized) setLiveSlip(normalized);
+      })
+      .catch(() => { if (active) setSlipError('Could not refresh live salary slip; showing cached summary.'); })
+      .finally(() => { if (active) setSlipLoading(false); });
+    return () => { active = false; };
+  }, [isOpen, recordId]);
+
+  const record = liveSlip && liveSlip.id === initialRecord?.id ? liveSlip : initialRecord;
   if (!record) return null;
+
+  const displayRef = UUID_PATTERN.test(record.id) ? `REF-${record.id.slice(0, 8).toUpperCase()}` : record.id;
+  const disbursedDateText = record.disbursedAt && !Number.isNaN(Date.parse(record.disbursedAt))
+    ? new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium' }).format(new Date(record.disbursedAt))
+    : '—';
+  const methodKey = record.paymentMethod ? PAYMENT_MODE_KEYS[record.paymentMethod as keyof typeof PAYMENT_MODE_KEYS] : undefined;
+  const methodLabel = methodKey ? t(methodKey) : (record.paymentMethod ?? '—');
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle>{t('MODAL_SLIP_TITLE')}</DialogTitle>
+          {slipLoading ? <p role="status" className="text-xs text-text-secondary">Refreshing latest salary slip...</p> : null}
+          {slipError ? <p role="alert" className="text-xs text-warning-text">{slipError}</p> : null}
         </DialogHeader>
 
         <div id="salary-slip-printable" className="space-y-4 rounded-xl border border-border bg-card p-5 text-sm shadow-sm">
@@ -38,11 +86,11 @@ export function AdminStaffPayrollSalarySlipModal({ record, isOpen, onClose }: Pr
               </div>
               <p className="mt-0.5 text-xs text-text-secondary">{record.branchName} · {t('SLIP_DIVISION')}</p>
             </div>
-            <div className="text-right">
+            <div className="text-end">
               <span className="rounded bg-surface px-2 py-0.5 text-xs font-semibold uppercase text-text-secondary border border-border">
                 {record.month}
               </span>
-              <p className="mt-1 text-xs font-mono text-text-disabled">{t('SLIP_REF')}: {record.id}</p>
+              <p className="mt-1 text-xs font-mono text-text-secondary">{t('SLIP_REF')}: {displayRef}</p>
             </div>
           </div>
 
@@ -52,7 +100,7 @@ export function AdminStaffPayrollSalarySlipModal({ record, isOpen, onClose }: Pr
               <p><span className="text-text-secondary">{t('SLIP_EMP_ID')}:</span> <span className="font-mono">{record.staffId}</span></p>
               <p><span className="text-text-secondary">{t('SLIP_DESIGNATION')}:</span> {record.role}</p>
             </div>
-            <div className="space-y-1 text-right">
+            <div className="space-y-1 text-end">
               <p><span className="text-text-secondary">{t('SLIP_BANK_NAME')}:</span> {record.bankDetails.bankName}</p>
               <p><span className="text-text-secondary">{t('SLIP_ACC_NO')}:</span> <span className="font-mono">{record.bankDetails.accountNoMasked}</span></p>
               <p><span className="text-text-secondary">{t('SLIP_IFSC')}:</span> <span className="font-mono">{record.bankDetails.ifsc}</span></p>
@@ -69,14 +117,17 @@ export function AdminStaffPayrollSalarySlipModal({ record, isOpen, onClose }: Pr
           <div className="grid grid-cols-2 gap-4 border-t border-b border-border py-3 text-xs">
             <div className="space-y-1.5">
               <h4 className="font-bold text-text-primary uppercase tracking-wider text-xs">{t('SLIP_EARNINGS')}</h4>
-              <div className="flex justify-between text-text-secondary"><span>{t('SLIP_BASIC_SALARY')}</span><span className="font-mono text-text-primary">{formatAdminStaffPayrollCurrency(record.baseSalary)}</span></div>
-              <div className="flex justify-between text-text-secondary"><span>{t('SLIP_BONUS')}</span><span className="font-mono text-success-text">+{formatAdminStaffPayrollCurrency(record.allowances)}</span></div>
+              <div className="flex justify-between text-text-secondary"><span>{t('SLIP_BASIC_SALARY')}</span><span className="font-mono text-text-primary">{formatAdminStaffPayrollCurrency(record.baseSalary, 2, intlLocale)}</span></div>
+              <div className="flex justify-between text-text-secondary"><span>{t('SLIP_BONUS')}</span><span className="font-mono text-success-text">+{formatAdminStaffPayrollCurrency(record.allowances, 2, intlLocale)}</span></div>
             </div>
-            <div className="space-y-1.5 border-l border-border pl-4">
+            <div className="space-y-1.5 border-s border-border ps-4">
               <h4 className="font-bold text-text-primary uppercase tracking-wider text-xs">{t('SLIP_DEDUCTIONS')}</h4>
-              <div className="flex justify-between text-text-secondary"><span>{t('SLIP_UNPAID_ABSENCES')}</span><span className="font-mono text-danger-text">{record.deductions > 0 ? `-${formatAdminStaffPayrollCurrency(record.deductions)}` : formatAdminStaffPayrollCurrency(0)}</span></div>
+              <div className="flex justify-between text-text-secondary"><span>{t('SLIP_UNPAID_ABSENCES')}</span><span className="font-mono text-danger-text">{record.deductions > 0 ? `-${formatAdminStaffPayrollCurrency(record.deductions, 2, intlLocale)}` : formatAdminStaffPayrollCurrency(0, 2, intlLocale)}</span></div>
+              {record.suggestedLop !== undefined && record.suggestedLop > 0 && (
+                <div className="flex justify-between text-text-secondary"><span>{typeof t.has === 'function' && t.has('SLIP_SUGGESTED_LOP') ? t('SLIP_SUGGESTED_LOP') : 'Suggested LOP (ref.)'}</span><span className="font-mono text-warning-text">{formatAdminStaffPayrollCurrency(record.suggestedLop, 2, intlLocale)}</span></div>
+              )}
               {record.advanceSalaryDeduction > 0 && (
-                <div className="flex justify-between text-text-secondary"><span>{t('SLIP_ADVANCE_SETTLED')}</span><span className="font-mono text-warning-text">-{formatAdminStaffPayrollCurrency(record.advanceSalaryDeduction)}</span></div>
+                <div className="flex justify-between text-text-secondary"><span>{t('SLIP_ADVANCE_SETTLED')}</span><span className="font-mono text-warning-text">-{formatAdminStaffPayrollCurrency(record.advanceSalaryDeduction, 2, intlLocale)}</span></div>
               )}
             </div>
           </div>
@@ -84,14 +135,14 @@ export function AdminStaffPayrollSalarySlipModal({ record, isOpen, onClose }: Pr
           <div className="flex items-center justify-between rounded-xl bg-primary-subtle p-4">
             <div>
               <span className="text-xs font-semibold text-text-secondary block">{t('SLIP_NET_PAY')}</span>
-              <span className="text-xs text-text-disabled">{t('SLIP_NET_TRANSFER_NOTE')}</span>
+              <span className="text-xs text-text-secondary">{t('SLIP_NET_TRANSFER_NOTE')}</span>
             </div>
-            <div className="text-right">
-              <p className="text-2xl font-black text-primary-text font-mono">{formatAdminStaffPayrollCurrency(record.netPayable)}</p>
+            <div className="text-end">
+              <p className="text-2xl font-black text-primary-text font-mono">{formatAdminStaffPayrollCurrency(record.netPayable, 2, intlLocale)}</p>
               {record.status === 'DISBURSED' && (
                 <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text">
-                  <CheckCircle2 size={12} />
-                  {t('SLIP_DISBURSED_ON', { date: record.disbursedAt?.split('T')[0] ?? '—', method: record.paymentMethod ?? '—' })}
+                  <CheckCircle2 size={12} aria-hidden="true" />
+                  {t('SLIP_DISBURSED_ON', { date: disbursedDateText, method: methodLabel })}
                 </span>
               )}
             </div>

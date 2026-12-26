@@ -128,23 +128,13 @@ export function useSuperadminBranchesOverviewMutations({
   const suspendBranch = useCallback((id: string, reason: string) => updateStatus(id, 'suspended', 'SUSPEND', 'Branch access blocked. Sibling branches unaffected.', reason), [updateStatus]);
   const deactivateBranch = useCallback((id: string) => updateStatus(id, 'deactivated', 'DEACTIVATE', 'Branch set to operationally inactive'), [updateStatus]);
   const restoreBranch = useCallback((id: string) => updateStatus(id, 'active', 'RESTORE', 'Archived branch restored to active status per policy', undefined, false), [updateStatus]);
-
   const closeBranch = useCallback(async (id: string, notes: string, forceSoftwareDecommission = false): Promise<{ success: boolean; error?: string }> => {
     const target = branches.find((b) => b.id === id);
     if (!target) return { success: false, error: 'Branch not found' };
-    if (!forceSoftwareDecommission && target.memberDues > 0) {
-      return { success: false, error: `Cannot close branch! ₹${target.memberDues.toLocaleString('en-IN')} in member dues are pending settlement.` };
-    }
-    const exactDuesMinor = typeof target.memberDuesMinor === 'string' && /^\d+$/.test(target.memberDuesMinor)
-      ? Number(target.memberDuesMinor)
-      : Math.round((target.memberDues ?? 0) * 100);
-    const extra = {
-      outstandingBooks: target.outstandingBooks ?? 0,
-      memberDuesMinor: exactDuesMinor,
-      ...(forceSoftwareDecommission ? { forceOverride: true } : {}),
-    };
+    if (!forceSoftwareDecommission && target.memberDues > 0) return { success: false, error: `Cannot close branch! ₹${target.memberDues.toLocaleString('en-IN')} in member dues are pending settlement.` };
+    const exactDuesMinor = typeof target.memberDuesMinor === 'string' && /^\d+$/.test(target.memberDuesMinor) ? Number(target.memberDuesMinor) : Math.round((target.memberDues ?? 0) * 100);
+    const extra = { outstandingBooks: target.outstandingBooks ?? 0, memberDuesMinor: exactDuesMinor, ...(forceSoftwareDecommission ? { forceOverride: true } : {}) };
     return updateStatus(id, 'closed', 'CLOSE', forceSoftwareDecommission ? 'SuperAdmin software decommission & manager credentials revoked' : 'Soft-closed without hard deletion. Records archived.', notes, true, extra);
   }, [branches, updateStatus]);
-
   return { createBranch, updateBranch, activateBranch, suspendBranch, deactivateBranch, closeBranch, restoreBranch };
 }

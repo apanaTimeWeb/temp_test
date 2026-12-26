@@ -23,6 +23,11 @@ const generateSparkline = (seed: number) =>
 
 export function AdminAssetsRegisterKpis({ records, kpis }: AdminAssetsRegisterKpisProps) {
   const t = useTranslations('ADMIN_ASSETS_REGISTER.KPIS');
+  const tRoot = useTranslations('ADMIN_ASSETS_REGISTER');
+  const getBadge = (key: string, values: Record<string, number>, fallback: string) =>
+    typeof tRoot.has === 'function' && tRoot.has(`KPI_BADGES.${key}` as Parameters<typeof tRoot.has>[0])
+      ? tRoot(`KPI_BADGES.${key}` as Parameters<typeof tRoot>[0], values)
+      : fallback;
 
   const { totalCount, totalCapEx, amcCount, expiringCount } = useMemo(() => {
     if (kpis) {
@@ -56,7 +61,7 @@ export function AdminAssetsRegisterKpis({ records, kpis }: AdminAssetsRegisterKp
       title: t('TOTAL_ASSETS'),
       value: String(totalCount),
       subtitle: t('SUB_ASSETS'),
-      badge: `${records.length} Units Active`,
+      badge: getBadge('ACTIVE_UNITS', { count: records.length }, `${records.length} Units Active`),
       icon: Building2,
       surfaceCls: 'admin-kpi-surface--primary',
       iconBox: 'bg-primary-subtle border-border-focus text-primary-text',
@@ -67,7 +72,7 @@ export function AdminAssetsRegisterKpis({ records, kpis }: AdminAssetsRegisterKp
       title: t('TOTAL_CAPEX'),
       value: formatPaiseToRupees(totalCapEx),
       subtitle: t('SUB_CAPEX'),
-      badge: 'Cumulative CapEx',
+      badge: getBadge('CUMULATIVE_CAPEX', {}, 'Cumulative CapEx'),
       icon: IndianRupee,
       surfaceCls: 'admin-kpi-surface--success',
       iconBox: 'bg-success-bg border-success text-success-text',
@@ -78,7 +83,7 @@ export function AdminAssetsRegisterKpis({ records, kpis }: AdminAssetsRegisterKp
       title: t('ACTIVE_AMC'),
       value: String(amcCount),
       subtitle: t('SUB_AMC'),
-      badge: `${totalCount > 0 ? Math.round((amcCount / totalCount) * 100) : 0}% AMC Coverage`,
+      badge: getBadge('AMC_COVERAGE', { pct: totalCount > 0 ? Math.round((amcCount / totalCount) * 100) : 0 }, `${totalCount > 0 ? Math.round((amcCount / totalCount) * 100) : 0}% AMC Coverage`),
       icon: ShieldCheck,
       surfaceCls: 'admin-kpi-surface--info',
       iconBox: 'bg-info-bg border-info text-info-text',
@@ -89,7 +94,9 @@ export function AdminAssetsRegisterKpis({ records, kpis }: AdminAssetsRegisterKp
       title: t('WARRANTY_ALERTS'),
       value: String(expiringCount),
       subtitle: t('SUB_WARRANTY'),
-      badge: expiringCount > 0 ? 'Expiring in 30 Days' : 'All Warranties Valid',
+      badge: expiringCount > 0
+        ? getBadge('EXPIRING_30D', {}, 'Expiring in 30 Days')
+        : getBadge('ALL_VALID', {}, 'All Warranties Valid'),
       icon: AlertTriangle,
       surfaceCls: expiringCount > 0 ? 'admin-kpi-surface--warning' : 'admin-kpi-surface--info',
       iconBox: expiringCount > 0
@@ -113,7 +120,7 @@ export function AdminAssetsRegisterKpis({ records, kpis }: AdminAssetsRegisterKp
           >
             <svg
               aria-hidden="true"
-              className="absolute bottom-0 right-0 w-36 h-20 opacity-20 group-hover:opacity-35 motion-safe:transition-opacity pointer-events-none"
+              className="absolute bottom-0 end-0 w-36 h-20 opacity-20 group-hover:opacity-35 motion-safe:transition-opacity pointer-events-none"
               viewBox="0 0 150 45"
             >
               <path d={generateSparkline(i * 7 + 3)} fill="none" stroke={card.stroke} strokeWidth="3" strokeLinecap="round" />

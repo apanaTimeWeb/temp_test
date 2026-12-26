@@ -60,6 +60,12 @@ export async function insertReferralAndLedger(
          ($6::uuid, $2::uuid, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'CREDIT', $4::bigint, $5)`,
       [randomUUID(), input.libraryId, journalId, String(input.bonusEarnedMinor), input.currency, randomUUID()],
     );
+    const pts = (BigInt(input.bonusEarnedMinor) + 50n) / 100n;
+    await manager.query(
+      `UPDATE public.admin_members SET referral_points = COALESCE(referral_points, 0) + $3::bigint, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [input.libraryId, input.referrerMemberId, pts.toString()],
+    );
   }
   return mapReferralRow(rows[0]);
 }
@@ -90,11 +96,11 @@ export async function debitAndIssueVoucher(
   const rows = extractReturningRows(
     await manager.query(
       `INSERT INTO public.admin_referral_payout_vouchers
-         (id, library_id, branch_id, referral_id, amount_minor, currency, mode, utr_reference, authorized_by, notes, revision)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6, $7::public.admin_referral_payout_vouchers_mode_enum, $8, $9, $10, 0)
+         (id, library_id, branch_id, referral_id, amount_minor, currency, mode, utr_reference, authorized_by, notes, student_upi, sub_channel, invoice_credit_note, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6, $7::public.admin_referral_payout_vouchers_mode_enum, $8, $9, $10, $11, $12, $13, 0)
        RETURNING id::text AS id, branch_id::text AS branch_id, referral_id::text AS referral_id,
-                 amount_minor::text AS amount_minor, currency, mode, utr_reference, authorized_by, notes, created_at`,
-      [randomUUID(), libraryId, debited[0].branch_id, referralId, String(input.amountMinor), debited[0].currency, input.mode, input.utrReference, input.authorizedBy, input.notes],
+                 amount_minor::text AS amount_minor, currency, mode, utr_reference, authorized_by, notes, student_upi, sub_channel, invoice_credit_note, created_at`,
+      [randomUUID(), libraryId, debited[0].branch_id, referralId, String(input.amountMinor), debited[0].currency, input.mode, input.utrReference, input.authorizedBy, input.notes, input.studentUpi ?? null, input.subChannel ?? null, input.invoiceCreditNote ?? null],
     ),
   ) as VoucherSqlRow[];
   if (!rows[0]) throw new AdminFinanceReferralsTransactionFailedException();
@@ -117,7 +123,7 @@ export async function insertReferralAuditLog(manager: EntityManager, input: Refe
   await manager.query(
     `INSERT INTO public.audit_logs (
        id, library_id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, old_value, new_value
-     ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, NOW(), 'SUCCESS', 'admin_referral', $6, $7::uuid, $8::jsonb, $9::jsonb)`,
+     ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, NOW(), 'SUCCESS', 'admin_referrals', $6, $7::uuid, $8::jsonb, $9::jsonb)`,
     [randomUUID(), input.libraryId, input.actorId, input.actorRole, input.operation, input.resourceId, input.requestId, input.oldValue ? JSON.stringify(input.oldValue) : null, input.newValue ? JSON.stringify(input.newValue) : null],
   );
 }
@@ -129,4 +135,44 @@ export async function insertReferralOutboxEvent(manager: EntityManager, input: R
      ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::integer, NOW(), 0, 'PENDING')`,
     [randomUUID(), randomUUID(), input.eventType, input.aggregateId, JSON.stringify(input.payload), ADMIN_FINANCE_REFERRALS_EVENT_SCHEMA_VERSION],
   );
+}
+
+export async function softDeleteReferralAndReverse(
+  manager: EntityManager,
+  input: { libraryId: string; referralId: string; referrerMemberId: string; bonusEarnedMinor: string; currency: string; branchId?: string },
+): Promise<boolean> {
+  const deleted = extractReturningRows(
+    await manager.query(
+      `UPDATE public.admin_referrals
+          SET deleted_at = clock_timestamp(), revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+          AND redeemed_minor = 0 AND deleted_at IS NULL
+        RETURNING id::text AS id`,
+      [input.libraryId, input.referralId, input.branchId ?? null],
+    ),
+  ) as Array<{ id: string }>;
+  if (!deleted[0]) return false;
+
+  const bonusMinor = BigInt(input.bonusEarnedMinor || '0');
+  if (bonusMinor > 0n) {
+    const journalId = randomUUID();
+    await manager.query(
+      `INSERT INTO public.ledger_entries
+         (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+       VALUES
+         ($1::uuid, $2::uuid, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'DEBIT', $4::bigint, $5),
+         ($6::uuid, $2::uuid, $3::uuid, 'REFERRAL_PROMOTION_EXPENSE', 'CREDIT', $4::bigint, $5)`,
+      [randomUUID(), input.libraryId, journalId, bonusMinor.toString(), input.currency, randomUUID()],
+    );
+    const pts = (bonusMinor + 50n) / 100n;
+    await manager.query(
+      `UPDATE public.admin_members
+          SET referral_points = GREATEST(0, COALESCE(referral_points, 0) - $3::bigint),
+              revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [input.libraryId, input.referrerMemberId, pts.toString()],
+    );
+  }
+  return true;
 }

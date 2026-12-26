@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { plainToInstance } from 'class-transformer';
@@ -57,6 +57,7 @@ import type {
 
 @Injectable()
 export class AdminStaffAttendanceService {
+  private readonly logger = new Logger(AdminStaffAttendanceService.name);
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly readRepository: AdminStaffAttendanceReadRepository,
@@ -75,29 +76,22 @@ export class AdminStaffAttendanceService {
     return { actorId, actorRole: actor?.actorRole?.trim() || 'ADMIN' };
   }
 
-  private assertDb(): DataSource {
-    if (!this.dataSource?.isInitialized) throw new AdminStaffAttendanceDatabaseUnavailableException();
-    return this.dataSource;
-  }
-
+  private assertDb(): DataSource { if (!this.dataSource?.isInitialized) throw new AdminStaffAttendanceDatabaseUnavailableException(); return this.dataSource; }
   private assertCalendarDate(raw: string, field: string): string {
     const dateOnly = raw.trim().slice(0, 10);
     if (!isValidAttendanceCalendarDate(dateOnly)) throw new AdminStaffAttendanceValidationException(`Invalid calendar date for ${field}`, { [field]: ['Must be a valid YYYY-MM-DD calendar date'] });
     return dateOnly;
   }
-
   private assertTimeAndHours(totalHours: string | undefined, checkInAt?: string, checkOutAt?: string): void {
     if (totalHours !== undefined && Number(totalHours) > 24) throw new AdminStaffAttendanceValidationException('totalHours cannot exceed 24', { totalHours: ['totalHours must be <= 24'] });
     if (checkInAt && checkOutAt && Date.parse(checkOutAt) < Date.parse(checkInAt)) throw new AdminStaffAttendanceValidationException('checkOutAt cannot be before checkInAt', { checkOutAt: ['checkOutAt must be >= checkInAt'] });
   }
-
   private mapPgError(err: unknown): never {
     if (err instanceof HttpException) throw err;
     const code = extractAttendancePgErrorCode(err);
     if (code === '23505') throw new AdminStaffAttendanceConflictException('Duplicate staff attendance record');
-    if (code === '22P02' || code === '22003' || code === '22007' || code === '22008' || code === '23503' || code === '23514') {
-      throw new AdminStaffAttendanceValidationException('Invalid database input or constraint violation');
-    }
+    if (code === '22P02' || code === '22003' || code === '22007' || code === '22008' || code === '23503' || code === '23514') throw new AdminStaffAttendanceValidationException('Invalid database input or constraint violation');
+    this.logger.error(`STAFF_ATTENDANCE_DB_ERROR code=${code || 'NONE'} name=${err instanceof Error ? err.name : 'UnknownError'}`);
     throw new AdminStaffAttendanceTransactionFailedException();
   }
 
@@ -146,8 +140,8 @@ export class AdminStaffAttendanceService {
     const validDate = attendanceDate?.trim() ? this.assertCalendarDate(attendanceDate, 'attendanceDate') : undefined;
     const { page, limit, offset } = this.parsePage(query);
     try {
-      const { items, total } = await this.readRepository.listAttendance(this.assertDb().manager, validLibraryId, validBranchId, validStaffId, validDate, status?.trim() || undefined, limit, offset);
-      return { success: true, message: ADMIN_STAFF_ATTENDANCE_MESSAGES.ATTENDANCE_LISTED, data: items, meta: buildPaginationMeta(total, page, limit), requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const { items, total, activeStaffCount } = await this.readRepository.listAttendance(this.assertDb().manager, validLibraryId, validBranchId, validStaffId, validDate, status?.trim() || undefined, limit, offset);
+      return { success: true, message: ADMIN_STAFF_ATTENDANCE_MESSAGES.ATTENDANCE_LISTED, data: items, meta: { ...buildPaginationMeta(total, page, limit), ...(typeof activeStaffCount === 'number' ? { activeStaffCount } : {}) }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) { this.mapPgError(err); }
   }
 
@@ -160,11 +154,16 @@ export class AdminStaffAttendanceService {
     const verifiedActor = this.assertActor(actor);
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const attendanceDate = this.assertCalendarDate(dto.attendanceDate, 'attendanceDate');
+    const maxAllowedDate = new Date(Date.now() + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    if (attendanceDate > maxAllowedDate) {
+      throw new AdminStaffAttendanceValidationException('attendanceDate cannot be in the future');
+    }
     this.assertTimeAndHours(dto.totalHours, dto.checkInAt, dto.checkOutAt);
     const requestId = randomUUID();
     return this.runTx(async (manager) => {
       const [branchId, staffId] = [dto.branchId.toLowerCase(), dto.staffId.toLowerCase()];
       await this.ensureStaff(manager, validLibraryId, branchId, staffId);
+      const prev = typeof this.readRepository.findAttendanceSnapshot === 'function' ? await this.readRepository.findAttendanceSnapshot(manager, validLibraryId, staffId, attendanceDate) : null;
       const record = await this.writeRepository.upsertAttendance(manager, {
         libraryId: validLibraryId, branchId, staffId, attendanceDate, status: dto.status,
         shiftName: opts.regularizeNote ? null : (dto.shiftName?.trim() ?? null),
@@ -175,6 +174,7 @@ export class AdminStaffAttendanceService {
       await this.recordMutation(manager, {
         libraryId: validLibraryId, actor: verifiedActor, eventType: opts.eventType, resourceType: 'STAFF_ATTENDANCE',
         resourceId: record.id, requestId, reason: opts.regularizeNote ?? `Status ${dto.status} on ${attendanceDate}`,
+        oldValue: prev?.status ? { status: prev.status, totalHours: prev.total_hours ?? null, branchId: prev.branch_id ?? null } : null,
         newValue: { status: record.status, attendanceDate, totalHours: record.totalHours, ...(opts.regularizeNote ? { regularizationNote: record.regularizationNote } : {}) },
         payload: { libraryId: validLibraryId, branchId, staffId, recordId: record.id, status: record.status, attendanceDate, actorId: verifiedActor.actorId, requestId },
       });

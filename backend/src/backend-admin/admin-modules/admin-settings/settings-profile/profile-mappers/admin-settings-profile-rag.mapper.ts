@@ -9,21 +9,29 @@ export interface AdminSettingsProfileRagDocument {
   readonly metadata: Readonly<Record<string, unknown>>;
 }
 
-const PII_KEYS = new Set([
-  'email', 'contactEmail', 'contact_email',
-  'phone', 'contactPhone', 'contact_phone',
-  'mobile', 'ipAddress', 'ip_address',
-  'licenseKey', 'license_key',
+const PII_KEYS_LOWER = new Set([
+  'email', 'contactemail', 'contact_email',
+  'phone', 'contactphone', 'contact_phone',
+  'mobile', 'ipaddress', 'ip_address',
+  'licensekey', 'license_key',
+  'libraryid', 'library_id', 'tenantid', 'tenant_id', 'userid', 'user_id',
   'address', 'dob', 'documents',
-  'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
+
+function scrubRagValue(value: unknown, depth = 0): unknown {
+  if (depth > 4 || value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((v) => scrubRagValue(v, depth + 1));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!PII_KEYS_LOWER.has(k.toLowerCase())) out[k] = scrubRagValue(v, depth + 1);
+  }
+  return out;
+}
 
 export function mapAdminSettingsProfileToRag(item: unknown, index = 0): AdminSettingsProfileRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  const metadata: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
-  }
+  const metadata = scrubRagValue(rec) as Record<string, unknown>;
   const id = typeof rec.id === 'string' ? rec.id : 'admin-settings-profile-' + String(index);
   const title =
     (typeof rec.libraryName === 'string' && rec.libraryName) ||

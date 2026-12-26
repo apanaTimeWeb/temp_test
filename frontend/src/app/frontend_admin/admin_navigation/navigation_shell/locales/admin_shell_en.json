@@ -108,6 +108,8 @@
     "SUBSCRIPTION_SUSPENDED_DESCRIPTION": "Your library subscription is currently suspended. All operational modules are paused until your plan is reactivated. Your data is safe.",
     "SUBSCRIPTION_EXPIRED_TITLE": "Subscription expired",
     "SUBSCRIPTION_EXPIRED_DESCRIPTION": "Your library subscription has expired or been cancelled. Renew your plan to resume operations. Your existing data is safe.",
-    "SUBSCRIPTION_VIEW_PLAN_CTA": "View Plan & Renew"
+    "SUBSCRIPTION_VIEW_PLAN_CTA": "View Plan & Renew",
+    "NOTIFICATIONS_LOAD_FAILED": "Failed to load notifications. Please try again.",
+    "NOTIFICATIONS_RETRY": "Retry"
   }
 }

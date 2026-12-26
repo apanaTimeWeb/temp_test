@@ -2,6 +2,7 @@
 // FLOW: controllers -> service -> admin-staff-attendance-extra.dto.ts
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 
 import {
   IsDateString,
@@ -13,6 +14,7 @@ import {
   Max,
   MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
@@ -28,6 +30,8 @@ import type {
   AdminStaffLeaveType,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
 
+const trimStr = ({ value }: { value: unknown }): unknown => (typeof value === 'string' ? value.trim() : value);
+
 export class AdminStaffLeaveCreateDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()
@@ -38,10 +42,12 @@ export class AdminStaffLeaveCreateDto {
   staffId!: string;
 
   @ApiProperty({ example: '2026-12-10' })
+  @Transform(trimStr)
   @IsDateString()
   fromDate!: string;
 
   @ApiProperty({ example: '2026-12-12' })
+  @Transform(trimStr)
   @IsDateString()
   toDate!: string;
 
@@ -56,7 +62,9 @@ export class AdminStaffLeaveCreateDto {
   daysCount!: number;
 
   @ApiProperty({ example: 'Family function out of station' })
+  @Transform(trimStr)
   @IsString()
+  @MinLength(1)
   @MaxLength(255)
   reason!: string;
 }
@@ -80,6 +88,7 @@ export class AdminStaffAttendanceListQueryDto extends PaginationQueryDto {
 
   @ApiPropertyOptional({ example: '2026-12-07' })
   @IsOptional()
+  @Transform(trimStr)
   @IsDateString()
   attendanceDate?: string;
 

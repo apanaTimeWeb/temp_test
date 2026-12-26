@@ -38,4 +38,8 @@ export interface ManagerComplaintMemberOption {
 export interface ManagerComplaintResolveOutcome {
   readonly complaint: ManagerCommunicationComplaintDomain;
   readonly previousStatus: string;
+  readonly previousIsEscalatedToHq?: boolean;
+  readonly previousResolvedBy?: string | null;
+  readonly previousResolvedDate?: string | null;
+  readonly previousResolvedNote?: string | null;
 }

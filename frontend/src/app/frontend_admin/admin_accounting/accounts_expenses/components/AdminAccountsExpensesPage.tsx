@@ -27,10 +27,10 @@ import {
   exportAdminExpensesCsv,
   exportAdminExpensesExcel,
 } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/adminAccountsExpensesSpreadsheet';
-import { AlertTriangle, Calendar, RefreshCw } from 'lucide-react';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 export { AdminAccountingDeleteConfirmationDialog };
 
@@ -52,7 +52,8 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
   const searchParams = useSearchParams();
   const t = useTranslations('ADMIN_ACCOUNTING.EXPENSES');
 
-  const initialCat = (searchParams.get('category') as AdminAccountsExpensesCategoryFilter | null) ?? 'all';
+  const rawCat = searchParams.get('category')?.trim();
+  const initialCat: AdminAccountsExpensesCategoryFilter = rawCat ? rawCat : 'all';
   const rawStatus = searchParams.get('status') as AdminAccountsExpensesStatusFilter | null;
   const initialStatus: AdminAccountsExpensesStatusFilter = rawStatus && VALID_STATUS_FILTERS.has(rawStatus) ? rawStatus : 'all';
   const rawRange = searchParams.get('range') as AdminExpenseTimeRange | null;
@@ -69,6 +70,24 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
   const [customStartDate, setCustomStartDate] = useState(searchParams.get('from') ?? '');
   const [customEndDate, setCustomEndDate] = useState(searchParams.get('to') ?? '');
   const [viewingVoucher, setViewingVoucher] = useState<AdminAccountingExpense | null>(null);
+  const searchParamsStr = searchParams.toString();
+  const prevSearchParamsRef = useRef(searchParamsStr);
+
+  useEffect(() => {
+    if (prevSearchParamsRef.current === searchParamsStr) return;
+    prevSearchParamsRef.current = searchParamsStr;
+    const rc = searchParams.get('category')?.trim();
+    setCatFilter(rc ? rc : 'all');
+    const rs = searchParams.get('status') as AdminAccountsExpensesStatusFilter | null;
+    setStatusFilter(rs && VALID_STATUS_FILTERS.has(rs) ? rs : 'all');
+    const rr = searchParams.get('range') as AdminExpenseTimeRange | null;
+    setTimeRange(rr && VALID_TIME_RANGES.has(rr) ? rr : 'all');
+    const rq = searchParams.get('q') ?? '';
+    setSearchQuery(rq);
+    setDebouncedSearch(rq);
+    setCustomStartDate(searchParams.get('from') ?? '');
+    setCustomEndDate(searchParams.get('to') ?? '');
+  }, [searchParamsStr, searchParams]);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300);
@@ -86,6 +105,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
     const nextStr = next.toString();
     const curStr = searchParams.toString();
     if (nextStr !== curStr) {
+      prevSearchParamsRef.current = nextStr;
       router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
     }
   }, [catFilter, statusFilter, timeRange, debouncedSearch, customStartDate, customEndDate, pathname, router, searchParams]);
@@ -96,7 +116,9 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
   );
 
   const {
-    expenses, isLoading, isError, errorMessage, refetch, selectedBranch, isAllBranches,
+    expenses, summaryExpenses, isFiltered, droppedRowCount,
+    addCategoryOptions, filterCategoryOptions, categoryColorsByName,
+    isLoading, isError, errorMessage, refetch, selectedBranch, isAllBranches,
     isApprovingOrRejecting, handleAddExpense, handleDelete, handleApproveExpense, handleRejectExpense,
   } = useAdminAccountsExpensesData({
     status: statusFilter,
@@ -114,15 +136,21 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
   const timeRangeLabel = useMemo(() => t(TIME_RANGE_LABEL_KEYS[timeRange]), [t, timeRange]);
 
   if (view === 'add') {
+    const branchCurrency = summaryExpenses.find((e) => !selectedBranch?.id || e.branchId === selectedBranch.id)?.currency ?? summaryExpenses[0]?.currency ?? 'INR';
     return (
       <AdminAccountsExpensesAddPage
+        categoryOptions={addCategoryOptions}
+        defaultCurrency={branchCurrency}
         onSaveExpense={handleAddExpense}
         onCancel={() => router.push(ADMIN_ACCOUNTS_EXPENSES_ROUTES.route)}
       />
     );
   }
 
-  const pendingCount = expenses.filter((e) => e.status === 'PENDING_APPROVAL').length;
+  const pendingCount = summaryExpenses.filter((e) => e.status === 'PENDING_APPROVAL').length;
+  const excelSuccessToast = typeof t.has === 'function' && t.has('EXCEL_CSV_TOAST')
+    ? t('EXCEL_CSV_TOAST', { count: visibleExpenses.length })
+    : undefined;
 
   return (
     <div className="space-y-6 pb-10">
@@ -146,78 +174,72 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
         </div>
       )}
 
-      {isLoading && expenses.length === 0 && (
-        <div role="status" aria-label={t('LOADING_ARIA')} className="h-24 w-full rounded-xl border border-border bg-card motion-safe:animate-pulse" />
-      )}
-
-
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-        <AdminAccountsExpensesHeaderSection
-          onAddExpense={() => router.push(ADMIN_ACCOUNTS_EXPENSES_ROUTES.create)}
-          canMutate={true}
-          onExportCsv={() => exportAdminExpensesCsv(visibleExpenses)}
-          onExportExcel={() => exportAdminExpensesExcel(visibleExpenses)}
-        />
-        <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-border bg-surface-highlight p-2 shadow-card self-start max-w-full">
-          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-card p-1 border border-border max-w-full">
-            {(['all', 'today', 'this_week', 'this_month', 'last_month', 'custom'] as const).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setTimeRange(r)}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
-                  timeRange === r ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
-                }`}
-              >
-                {r === 'custom' && <Calendar className="h-3 w-3" aria-hidden="true" />}
-                {t(TIME_RANGE_LABEL_KEYS[r])}
-              </button>
-            ))}
-          </div>
-          {timeRange === 'custom' && (
-            <div className="flex items-center gap-1.5 text-xs">
-              <input type="date" value={customStartDate} onChange={(e) => setCustomStartDate(e.target.value)} aria-label={t('START_DATE_ARIA')} className="min-h-11 rounded-lg border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
-              <span className="text-text-secondary">{t('RANGE_TO')}</span>
-              <input type="date" value={customEndDate} onChange={(e) => setCustomEndDate(e.target.value)} aria-label={t('END_DATE_ARIA')} className="min-h-11 rounded-lg border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
-            </div>
-          )}
-        </div>
-      </div>
-
-      <AdminAccountsExpensesKpiSection expenses={expenses} visibleExpenses={visibleExpenses} timeRangeLabel={timeRangeLabel} />
-      <AdminAccountsExpensesFilterSection
-        value={catFilter}
-        statusFilter={statusFilter}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        onChange={setCatFilter}
-        onStatusChange={setStatusFilter}
-        pendingCount={pendingCount}
-        timeRange={timeRange}
-        onTimeRangeChange={setTimeRange}
-        customStartDate={customStartDate}
-        onCustomStartDateChange={setCustomStartDate}
-        customEndDate={customEndDate}
-        onCustomEndDateChange={setCustomEndDate}
-        onExportCsv={() => exportAdminExpensesCsv(visibleExpenses)}
-        onExportExcel={() => exportAdminExpensesExcel(visibleExpenses)}
-      />
-      <AdminAccountsExpensesTableSection
-        expenses={visibleExpenses}
-        onRequestDelete={setPendingDelete}
-        onRequestApprove={setPendingApprove}
-        onRequestReject={setPendingReject}
-        onViewVoucher={setViewingVoucher}
+      <AdminAccountsExpensesHeaderSection
+        onAddExpense={() => router.push(ADMIN_ACCOUNTS_EXPENSES_ROUTES.create)}
         canMutate={true}
       />
+
+      {droppedRowCount > 0 && (
+        <div role="status" className="flex items-center gap-2 rounded-xl border border-warning bg-warning-bg px-4 py-2.5 text-xs text-warning-text">
+          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            {typeof t.has === 'function' && t.has('DROPPED_ROWS_WARNING')
+              ? t('DROPPED_ROWS_WARNING', { count: droppedRowCount })
+              : `${droppedRowCount} expense record(s) could not be displayed due to invalid data format.`}
+          </span>
+        </div>
+      )}
+
+      {isLoading && expenses.length === 0 ? (
+        <div role="status" aria-label={t('LOADING_ARIA')} className="space-y-4">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {['kpi-1', 'kpi-2', 'kpi-3', 'kpi-4'].map((slot) => (
+              <div key={slot} className="h-32 rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
+            ))}
+          </div>
+          <div className="h-64 w-full rounded-xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
+        </div>
+      ) : (
+        <>
+          <AdminAccountsExpensesKpiSection expenses={summaryExpenses} visibleExpenses={visibleExpenses} timeRangeLabel={timeRangeLabel} isFiltered={isFiltered} />
+          <AdminAccountsExpensesFilterSection
+            value={catFilter}
+            categoryOptions={filterCategoryOptions}
+            statusFilter={statusFilter}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            onChange={setCatFilter}
+            onStatusChange={setStatusFilter}
+            pendingCount={pendingCount}
+            timeRange={timeRange}
+            onTimeRangeChange={setTimeRange}
+            customStartDate={customStartDate}
+            onCustomStartDateChange={setCustomStartDate}
+            customEndDate={customEndDate}
+            onCustomEndDateChange={setCustomEndDate}
+            onExportCsv={() => exportAdminExpensesCsv(visibleExpenses)}
+            onExportExcel={() => exportAdminExpensesExcel(visibleExpenses, excelSuccessToast)}
+          />
+          <AdminAccountsExpensesTableSection
+            expenses={visibleExpenses}
+            categoryColorsByName={categoryColorsByName}
+            onRequestDelete={setPendingDelete}
+            onRequestApprove={setPendingApprove}
+            onRequestReject={setPendingReject}
+            onViewVoucher={setViewingVoucher}
+            canMutate={true}
+          />
+        </>
+      )}
       <AdminAccountingDeleteConfirmationDialog
         open={pendingDelete !== null}
         title={t('DELETE_TITLE')}
         description={pendingDelete ? t('DELETE_DESCRIPTION', { description: pendingDelete.description }) : ''}
         confirmLabel={t('DELETE')}
         cancelLabel={t('CANCEL')}
+        isSubmitting={isApprovingOrRejecting}
         onCancel={() => setPendingDelete(null)}
-        onConfirm={() => { if (pendingDelete) void handleDelete(pendingDelete.id); setPendingDelete(null); }}
+        onConfirm={() => { if (pendingDelete) void handleDelete(pendingDelete.id).then((ok) => { if (ok) setPendingDelete(null); }); }}
       />
       <AdminAccountsExpensesApprovalModal expense={pendingApprove} open={pendingApprove !== null} isSubmitting={isApprovingOrRejecting} onConfirm={(id) => { void handleApproveExpense(id, () => setPendingApprove(null)); }} onCancel={() => setPendingApprove(null)} />
       <AdminAccountsExpensesRejectionModal expense={pendingReject} open={pendingReject !== null} isSubmitting={isApprovingOrRejecting} onConfirm={(id, reason) => { void handleRejectExpense(id, reason, () => setPendingReject(null)); }} onCancel={() => setPendingReject(null)} />

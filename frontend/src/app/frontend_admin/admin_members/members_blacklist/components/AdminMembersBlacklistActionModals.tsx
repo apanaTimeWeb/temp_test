@@ -17,6 +17,7 @@ interface AdminMembersBlacklistActionModalsProps {
   onChangePardonReason: (value: string) => void;
   onClosePardon: () => void;
   onConfirmPardon: (recordId: string, reason: string) => void;
+  isSubmitting?: boolean;
 }
 
 export function AdminMembersBlacklistActionModals({
@@ -28,8 +29,11 @@ export function AdminMembersBlacklistActionModals({
   onChangePardonReason,
   onClosePardon,
   onConfirmPardon,
+  isSubmitting = false,
 }: AdminMembersBlacklistActionModalsProps) {
   const t = useTranslations('ADMIN_BLACKLIST');
+  const tl = (key: string, fallback: string, values?: Record<string, string | number>) =>
+    typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
 
   return (
     <>
@@ -42,14 +46,15 @@ export function AdminMembersBlacklistActionModals({
           <div className="mt-6 flex justify-end gap-2.5">
             <button
               type="button"
-              className="rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
               onClick={onCloseRemove}
             >
               {t('CANCEL')}
             </button>
             <button
               type="button"
-              className="rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+              disabled={isSubmitting}
+              className="inline-flex min-h-11 items-center rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
               onClick={onConfirmRemove}
             >
               {t('CONFIRM')}
@@ -62,15 +67,15 @@ export function AdminMembersBlacklistActionModals({
         <DialogContent className="rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog max-w-md">
           <DialogTitle className="text-base font-bold text-text-primary tracking-tight flex items-center gap-2">
             <RotateCcw size={18} className="text-success-text" aria-hidden="true" />
-            <span>Revoke Ban & Pardon Student</span>
+            <span>{tl('PARDON_MODAL_TITLE', 'Revoke Ban & Pardon Student')}</span>
           </DialogTitle>
           <DialogDescription className="mt-2 text-xs text-text-secondary">
-            Lifting the ban will reinstate member access and restore turnstile permissions for <strong>{pardonTarget?.name}</strong>.
+            {tl('PARDON_MODAL_DESC', `Lifting the ban will reinstate member access and restore turnstile permissions for ${pardonTarget?.name ?? ''}.`, { name: pardonTarget?.name ?? '' })}
           </DialogDescription>
           <div className="mt-4 space-y-3">
             <div>
               <label htmlFor="admin-blacklist-pardon-reason" className="text-xs font-semibold text-text-secondary uppercase tracking-wider block mb-1">
-                Pardon Justification & Undertaking Note
+                {tl('PARDON_REASON_LABEL', 'Pardon Justification & Undertaking Note')}
               </label>
               <textarea
                 maxLength={1000}
@@ -78,7 +83,7 @@ export function AdminMembersBlacklistActionModals({
                 rows={3}
                 value={pardonReason}
                 onChange={(e) => onChangePardonReason(e.target.value)}
-                placeholder="e.g. Unconditional written apology submitted, full damages compensated, signed parent undertaking..."
+                placeholder={tl('PARDON_REASON_PLACEHOLDER', 'e.g. Unconditional written apology submitted, full damages compensated, signed parent undertaking...')}
                 className="w-full rounded-xl border border-border bg-input p-3 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
@@ -86,22 +91,21 @@ export function AdminMembersBlacklistActionModals({
           <div className="mt-6 flex justify-end gap-2.5">
             <button
               type="button"
-              className="rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               onClick={onClosePardon}
             >
-              Cancel
+              {t('CANCEL')}
             </button>
             <button
               type="button"
-              className="rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success hover:opacity-90 disabled:opacity-40"
-              disabled={!pardonReason.trim()}
+              className="inline-flex min-h-11 items-center rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40"
+              disabled={isSubmitting || !pardonReason.trim()}
               onClick={() => {
                 if (!pardonTarget) return;
                 onConfirmPardon(pardonTarget.id, pardonReason);
-                onClosePardon();
               }}
             >
-              Confirm & Reinstate Access
+              {tl('PARDON_CONFIRM_BTN', 'Confirm & Reinstate Access')}
             </button>
           </div>
         </DialogContent>

@@ -3,7 +3,7 @@
 Base path: `/api/v1/admin/settings/profile` • Guards: `JwtAuthGuard, RolesGuard` • Roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`
 
 ## Public HTTP Endpoints
-1. `GET /api/v1/admin/settings/profile` — `AdminSettingsProfileQueryController.getProfile` → `AdminSettingsProfileService.getProfile()` (optional `x-library-id`, `?format=json|rag` envelope-preserving RAG projection stripping PII incl. `contactEmail`, `contactPhone`, `ipAddress`, `licenseKey`).
+1. `GET /api/v1/admin/settings/profile` — `AdminSettingsProfileQueryController.getProfile` → `AdminSettingsProfileService.getProfile()` (optional `x-library-id`, `?format=json|rag` envelope-preserving recursive case-insensitive RAG projection stripping PII incl. `libraryId`/`tenantId`/`userId`, `contactEmail`, `contactPhone`, `ipAddress`, `licenseKey`, `passwordHash`).
 2. `PATCH /api/v1/admin/settings/profile` — `AdminSettingsProfileCommandController.updateProfile` → `AdminSettingsProfileService.updateProfile()` (`Idempotency-Key` required, verified actor required `401`, `FOR UPDATE`, `ON CONFLICT (library_id)` matching `UQ_adm_prof_set_library_id`, writes `audit_logs` + `outbox_events`).
 3. `PATCH /api/v1/admin/settings/profile/password` — `AdminSettingsProfileCommandController.changePassword` → `AdminSettingsProfileService.changePassword()` (`Idempotency-Key` required, verified actor required `401`, `class-validator` + password match/diff checks, scrypt verification, writes `audit_logs` + `outbox_events` with `mustChangePassword: false`; decoupled from direct `superadmin_users_directory_records` writes per Rule 0A.2).
 4. `GET /api/v1/admin/settings/profile/sessions` — `AdminSettingsProfileQueryController.listSessions` → `AdminSettingsProfileService.listSessions()` (verified actor required `401`, ordered `last_seen_at DESC, id DESC`).
@@ -23,5 +23,5 @@ Written inside the same DB transaction for `updateProfile`, `changePassword`, an
 None declared.
 
 ## Known Follow-Ups
-- `src/core/event-registry.constants.ts` registration for the 3 emitted events (`⚠️`).
+- All 3 emitted events (`UPDATED`, `PASSWORD_CHANGED`, `SESSION_REVOKED`) verified registered v1 in `src/core/event-registry.constants.ts`.
 - Direct cross-role write to `public.superadmin_users_directory_records.is_temporary_password` removed (2026-12-20); future Superadmin read-model sync should consume `ADMIN.SETTINGS_PROFILE.PASSWORD_CHANGED` from `public.outbox_events`.

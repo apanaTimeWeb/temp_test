@@ -21,6 +21,7 @@ export interface AdminNotificationSqlRow {
 
 export interface AdminNotificationListFilter {
   readonly libraryId: string;
+  readonly userId?: string;
   readonly branchId?: string;
   readonly category?: string;
   readonly priority?: AdminNotificationPriorityType;
@@ -33,7 +34,7 @@ export interface AdminNotificationListFilter {
 
 export interface AdminNotificationCreateInput {
   readonly libraryId: string;
-  readonly branchId: string;
+  readonly branchId: string | null;
   readonly title: string;
   readonly message: string;
   readonly category: string;
@@ -49,6 +50,7 @@ export interface AdminNotificationAuditLogInput {
   readonly operation: string;
   readonly resourceId: string;
   readonly requestId: string;
+  readonly detail?: string | null;
   readonly oldValue: Record<string, unknown> | null;
   readonly newValue: Record<string, unknown> | null;
 }
@@ -56,5 +58,9 @@ export interface AdminNotificationAuditLogInput {
 export interface AdminNotificationOutboxEventInput {
   readonly eventType: string;
   readonly aggregateId: string;
+  readonly libraryId?: string;
+  readonly branchId?: string | null;
+  readonly actorId?: string | null;
+  readonly requestId?: string | null;
   readonly payload: Record<string, unknown>;
 }

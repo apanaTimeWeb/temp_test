@@ -1,9 +1,9 @@
 ---
 feature: "admin-accounting-expenses"
 owner_role: "admin"
-module_version: "1.3.0"
+module_version: "1.4.0"
 api_contract_source: "accounting-expenses-backend-contract.md"
-last_verified_date: "2026-12-20"
+last_verified_date: "2026-12-26"
 last_verified_commit: "WORKING_TREE"
 documentation_status: "COMPLETE"
 portability_score: "SOURCE_VERIFIED_HOST_RUNTIME_NOTES"
@@ -145,3 +145,4 @@ Verified read-only against `frontend/src/app/frontend_admin/admin_accounting/acc
 | `1.1.0` | `2026-12-20` | AI Architect | Fixed live PG `42703` (`is_active`), fixed cross-tenant `RETURNING` subquery, concern-split repos & DTOs under Rule 75, added `FOR UPDATE` + `audit_logs` + `outbox_events` + trusted `actorId` + `receiptUrl`/`YYYY-MM-DD`/`MAX_SAFE_INTEGER` validation + EN/HI Roman Hinglish locales + complete Swagger + expanded tests |
 | `1.2.0` | `2026-12-20` | AI Architect | Replaced raw status literals with `AdminExpenseApprovalStatus` enum (Rule 95), added `AdminAccountingExpensesMapper.toEntity` (Rule 89), corrected stale `AdminCoreIdempotencyInterceptor` note, and verified live PG `INSERT`/`APPROVE UPDATE`/`SOFT DELETE` in rollback TX |
 | `1.3.0` | `2026-12-20` | AI Architect | Unit 2 Re-Open: added `ParseUUIDPipe` on `PATCH :id/approval`, `DELETE :id`, and `GET :id`; added `ADMIN_ACCOUNTING_EXPENSES_OUTBOX_SCHEMA_VERSION = 1 as const` and parameterized `outbox_events.schema_version` as `$6::int`; updated `event-registry.constants.ts:151-154` note |
+| `1.4.0` | `2026-12-26` | AI Architect | Fixed empty-result KPI bug (`filtered_e` CTE + `LEFT JOIN ... ON TRUE` + `COUNT(e.id)::int`) & `st.master_user_id` search parity between list and KPIs; extracted `findActorDisplayName` from service into `ReadRepository` facade; added PII-free `Logger` diagnostics in `mapUnexpectedError`; removed stale `@Unique('UQ_adm_exp_cat_gym_name')` decorator (replaced by partial index `UQ_adm_exp_cat_library_name_ci` in migration `1796600000133`); added `ACCOUNTING.EXPENSE_CATEGORY.CREATED` to `required-core-contracts.json`. Actual BE routes: `8` (`4` command: `POST /categories`, `POST /`, `PATCH /:id/approval`, `DELETE /:id`; `4` query: `GET /`, `GET /kpis`, `GET /categories`, `GET /:id`). All 3 migrations (`1796500000002`, `1796600000127`, `1796600000133`) registered & applied on `library_os_master` (`color` and `is_active` now present live; `admin_expenses`: `8` total / `4` active, `admin_expense_categories`: `0`). |

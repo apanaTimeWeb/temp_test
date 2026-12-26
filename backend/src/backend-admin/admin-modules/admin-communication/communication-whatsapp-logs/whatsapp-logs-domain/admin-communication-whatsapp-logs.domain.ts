@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure domain model for WhatsApp dispatch logs.
 // FLOW: AdminCommunicationWhatsappLogCreateDto | AdminCommunicationWhatsappLogsCommandController | AdminCommunicationWhatsappLogsQueryController | AdminCommunicationWhatsappLogsRepository | +2 more -> admin-communication-whatsapp-logs.domain.ts
 
-export type AdminWhatsappDeliveryStatusType = 'QUEUED' | 'SENT' | 'DELIVERED' | 'FAILED';
+export type AdminWhatsappDeliveryStatusType = 'QUEUED' | 'SENT' | 'DELIVERED' | 'READ' | 'FAILED';
 
 export interface AdminCommunicationWhatsappLogDomain {
   readonly id: string;

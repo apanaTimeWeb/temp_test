@@ -12,8 +12,8 @@ portability_score: "7/7_CORE_CONTRACT_SLOTS_VERIFIED_WITH_HOST_ENV_FOLLOWUPS"
 # Admin finance-referrals Backend Feature Map
 
 ## 1. Scope and Non-Scope
-- **In-Scope**: 3 HTTP routes under `/api/v1/admin/finance/referrals`: `GET /`, `POST /`, `POST /:id/vouchers`.
-- **Owned Tables**: `public.admin_referrals` and `public.admin_referral_payout_vouchers` (migration `1796500000011`).
+- **In-Scope**: 5 HTTP routes under `/api/v1/admin/finance/referrals`: `GET /`, `GET /:id/vouchers`, `POST /`, `POST /:id/vouchers`, `DELETE /:id`.
+- **Owned Tables**: `public.admin_referrals` and `public.admin_referral_payout_vouchers` (migrations `1796500000011`, `1796600000124`).
 - **Authorized Same-DB Targets**: `public.libraries` (tz), `public.admin_members` (ownership + read join), `public.branches` (read join), `public.ledger_entries` (balanced double-entry postings), `public.audit_logs`, `public.outbox_events`.
 - **Non-Scope / Delegated**: Auth (`JwtAuthGuard`), RBAC (`RolesGuard`), durable idempotency store, global exception filter, outbox relay; sibling submodules never imported (Rule 0A.2).
 
@@ -25,10 +25,11 @@ portability_score: "7/7_CORE_CONTRACT_SLOTS_VERIFIED_WITH_HOST_ENV_FOLLOWUPS"
 - `referrals-domain/admin-finance-referrals.domain.ts`
 - `referrals-dto/admin-finance-referrals.dto.ts`
 - `referrals-exceptions/admin-finance-referrals.exceptions.ts`
-- `referrals-locales/{en,hi}/admin-finance-referrals-{errors,messages}.json` (English + Roman Hinglish)
+- `referrals-locales/{en,hi}/admin-finance-referrals-{errors,messages}.json` (English + Devanagari Hindi)
 - `referrals-mappers/admin-finance-referrals.mapper.ts`
 - `referrals-mappers/admin-finance-referrals-rag.mapper.ts`
 - `referrals-migrations/1796500000011-AdminFinanceReferrals-CreateTables.ts` (applied, untouched per Rule 24)
+- `referrals-migrations/1796600000124-AdminFinanceReferrals-AddVoucherMetadataColumns.ts` (applied, adds `student_upi`, `sub_channel`, `invoice_credit_note` — mapped on entity)
 - `referrals-repositories/admin-finance-referrals-{referral,payout-voucher}.entity.ts`
 - `referrals-repositories/admin-finance-referrals-{read,write}.repository.ts`
 - `referrals-repositories/admin-finance-referrals.repository.ts`
@@ -54,7 +55,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 - `POST /:id/vouchers`: verified JWT `actorId` (`401`, ignores spoofed `dto.authorizedBy`) → tx → guarded debit (`404` missing vs `409` insufficient balance) → insert voucher (`::public.admin_referral_payout_vouchers_mode_enum`) → balanced `ledger_entries` journal → `audit_logs` + `outbox_events` (`FINANCE.REFERRAL.VOUCHER_ISSUED` v1).
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-- Guards: `JwtAuthGuard, RolesGuard`; roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
+- Guards: `JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard` (`@RequireFeature('admin:finance-referrals')`); roles: `AdminRole.ADMIN, AdminRole.LIBRARY_OWNER`.
 - `@AdminTenantId()` / `@AdminTenantScope()` / `resolveAuthorizedBranchId` enforce tenant & branch boundaries.
 
 ## 8. Data and State Architecture
@@ -62,8 +63,8 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 - `public.admin_referral_payout_vouchers`: positive `CHECK` constraint `CHK_adm_ref_vch_amt_pos`, FK `FK_adm_ref_vch_referral_id`, live enum `admin_referral_payout_vouchers_mode_enum`.
 
 ## 9. Repository Layer & Query Methods
-- `read.repository.ts`: `queryReferralsList`, `memberExistsForReferralBranch`, `findReferralBalance`.
-- `write.repository.ts`: `insertReferralAndLedger`, `debitAndIssueVoucher`, `insertReferralAuditLog`, `insertReferralOutboxEvent`.
+- `read.repository.ts`: `queryReferralsList`, `memberExistsForReferralBranch`, `findActiveReferralForMember`, `findReferralBalance`, `queryReferralVouchers`, `lockReferralForDelete`.
+- `write.repository.ts`: `insertReferralAndLedger`, `debitAndIssueVoucher`, `insertReferralAuditLog`, `insertReferralOutboxEvent`, `softDeleteReferralAndReverse`.
 - `repository.ts`: thin Injectable facade.
 
 ## 10. Caching Strategy & Redis Key Registry
@@ -72,7 +73,7 @@ Read-only parity checked against `frontend/src/app/frontend_admin/admin_finance/
 ## 11. Event Emitter & Consumer Registry
 - `FINANCE.REFERRAL.CREATED` (v1)
 - `FINANCE.REFERRAL.VOUCHER_ISSUED` (v1)
-- Host registry sync verified: `FINANCE.REFERRAL.CREATED` and `FINANCE.REFERRAL.VOUCHER_ISSUED` are registered in `backend/src/core/event-registry.constants.ts` (lines 225–226).
+- Host registry sync verified: `FINANCE.REFERRAL.{CREATED,DELETED,VOUCHER_ISSUED}` are registered in `backend/src/core/event-registry.constants.ts:235-237`.
 
 ## 12. Background Jobs & Distributed Queue Tasks
 - Not applicable (no BullMQ queue or cron job in submodule).

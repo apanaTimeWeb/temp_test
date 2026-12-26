@@ -111,10 +111,10 @@ export function useAdminLockerPolicy(branchId?: string) {
     queryFn: async () => {
       const policy = await fetchAdminLockerPolicy(branchId);
       return {
-        monthlyRent: Math.round(Number(policy.monthlyRentMinor) / 100),
-        securityDeposit: Math.round(Number(policy.securityDepositMinor) / 100),
-        lostKeyFee: Math.round(Number(policy.lostKeyFeeMinor) / 100),
-        lateFeePerDay: Math.round(Number(policy.lateFeePerDayMinor) / 100),
+        monthlyRent: Number(policy.monthlyRentMinor) / 100,
+        securityDeposit: Number(policy.securityDepositMinor) / 100,
+        lostKeyFee: Number(policy.lostKeyFeeMinor) / 100,
+        lateFeePerDay: Number(policy.lateFeePerDayMinor) / 100,
         currency: policy.currency || 'INR',
       };
     },

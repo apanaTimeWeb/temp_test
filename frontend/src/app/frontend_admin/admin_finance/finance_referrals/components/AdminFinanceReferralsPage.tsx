@@ -2,6 +2,8 @@
 // Responsibility: AdminFinanceReferralsPage component owned by admin_finance; responsibility folder: admin_finance_components_views.
 
 import { AdminFinanceReferralPayoutVoucherModal } from '@/app/frontend_admin/admin_finance/finance_referrals/components/AdminFinanceReferralPayoutVoucherModal';
+import { AdminFinanceReferralsCreateButton } from '@/app/frontend_admin/admin_finance/finance_referrals/components/AdminFinanceReferralsCreateButton';
+import { AdminFinanceReferralsDeleteModal } from '@/app/frontend_admin/admin_finance/finance_referrals/components/AdminFinanceReferralsDeleteModal';
 import { AdminFinanceReferralsKpiCards } from '@/app/frontend_admin/admin_finance/finance_referrals/components/AdminFinanceReferralsKpiCards';
 import { AdminFinanceReferralsRedeemModal } from '@/app/frontend_admin/admin_finance/finance_referrals/components/AdminFinanceReferralsRedeemModal';
 import {
@@ -25,7 +27,7 @@ import {
 } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/AdminFinanceReferralsFormat';
 import { printReferralsLeaderboard } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsPrintHtml';
 import { resolveAdminFinanceReferralsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/resolveAdminFinanceReferralsErrorMessage';
-import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { AlertCircle, RefreshCw, Users2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -39,6 +41,7 @@ export function AdminFinanceReferralsPage() {
   const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
 
   const [redeemTarget, setRedeemTarget] = useState<AdminFinanceDemoReferrer | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminFinanceDemoReferrer | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
   const [search, setSearch] = useState(() => searchParams?.get('q') ?? '');
   const [sortField, setSortField] = useState<ReferralsSortField | null>(null);
@@ -61,44 +64,44 @@ export function AdminFinanceReferralsPage() {
   const [timeRange, setTimeRangeState] = useState<AdminFinanceReferralsTimeHorizon>(
     isValidReferralHorizon(initialHorizon) ? initialHorizon : 'all',
   );
-  const [customStartDate, setCustomStartDate] = useState('');
-  const [customEndDate, setCustomEndDate] = useState('');
+  const [customStartDate, setCustomStartDate] = useState(() => searchParams?.get('from') ?? '');
+  const [customEndDate, setCustomEndDate] = useState(() => searchParams?.get('to') ?? '');
+  const isCustomRangeInvalid = timeRange === 'custom' && Boolean(customStartDate && customEndDate && customStartDate > customEndDate);
   const dateWindow = useMemo(
-    () => resolveReferralDateWindow(timeRange, customStartDate, customEndDate),
-    [timeRange, customStartDate, customEndDate],
+    () => (isCustomRangeInvalid ? {} : resolveReferralDateWindow(timeRange, customStartDate, customEndDate)),
+    [timeRange, customStartDate, customEndDate, isCustomRangeInvalid],
   );
 
   const {
-    referrers,
-    isLoading,
-    isError,
-    error,
-    refetch,
-    activeVoucher,
-    setActiveVoucher,
-    handleConfirmRedeem,
-    handleViewVoucher,
+    referrers, isLoading, isError, error, isDeleting, refetch,
+    activeVoucher, setActiveVoucher, handleConfirmRedeem, handleDeleteReferral, handleViewVoucher,
   } = useAdminFinanceReferralsData(selectedBranchId, selectedBranch?.name, dateWindow);
 
   const syncUrlParams = useCallback(
-    (next: { q?: string; range?: AdminFinanceReferralsTimeHorizon; page?: number }) => {
+    (next: { q?: string; range?: AdminFinanceReferralsTimeHorizon; page?: number; from?: string; to?: string }) => {
       if (!pathname || !router?.replace) return;
       const params = new URLSearchParams(searchParams?.toString() ?? '');
       const qVal = next.q !== undefined ? next.q : search;
       const rVal = next.range !== undefined ? next.range : timeRange;
       const pVal = next.page !== undefined ? next.page : page;
+      const fVal = next.from !== undefined ? next.from : customStartDate;
+      const tVal = next.to !== undefined ? next.to : customEndDate;
 
       if (qVal.trim()) params.set('q', qVal);
       else params.delete('q');
       if (rVal !== 'all') params.set('range', rVal);
       else params.delete('range');
+      if (rVal === 'custom' && fVal) params.set('from', fVal);
+      else params.delete('from');
+      if (rVal === 'custom' && tVal) params.set('to', tVal);
+      else params.delete('to');
       if (pVal > 0) params.set('page', String(pVal));
       else params.delete('page');
 
       const qs = params.toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
-    [pathname, router, searchParams, search, timeRange, page],
+    [pathname, router, searchParams, search, timeRange, page, customStartDate, customEndDate],
   );
 
   const setTimeRange = useCallback(
@@ -142,7 +145,7 @@ export function AdminFinanceReferralsPage() {
         !selectedBranch ||
         (r.branchId && selectedBranch.id
           ? r.branchId.toLowerCase() === selectedBranch.id.toLowerCase()
-          : Boolean(selectedName) && Boolean(r.branch?.toLowerCase().includes(selectedName)));
+          : Boolean(selectedName) && (r.branch ?? '').trim().toLowerCase() === selectedName);
       const matchSearch = !q || r.name.toLowerCase().includes(q) || r.smartId?.toLowerCase().includes(q) || r.referredNames.some((rn) => rn.toLowerCase().includes(q));
       return matchBranch && matchSearch;
     });
@@ -152,9 +155,10 @@ export function AdminFinanceReferralsPage() {
     () => filteredReferrers.reduce((a, referrer) => a + referrer.referredNames.length, 0),
     [filteredReferrers],
   );
+  const activeCurrency = filteredReferrers[0]?.currency ?? 'INR';
   const totalBonus = useMemo(
-    () => filteredReferrers.reduce((a, r) => a + r.bonusEarned, 0),
-    [filteredReferrers],
+    () => filteredReferrers.filter((r) => (r.currency ?? activeCurrency) === activeCurrency).reduce((a, r) => a + r.bonusEarned, 0),
+    [filteredReferrers, activeCurrency],
   );
   const topReferrer = useMemo(
     () => [...filteredReferrers].sort((left, right) => right.referredNames.length - left.referredNames.length)[0] ?? { name: '—', referredNames: [] as string[] },
@@ -184,16 +188,11 @@ export function AdminFinanceReferralsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
-            <Users2 size={13} aria-hidden="true" />
-            {t('BADGE_LABEL')}
-          </span>
-        </div>
+      <div className="flex flex-wrap items-start justify-between gap-3"><div className="space-y-1">
+        <div className="flex items-center gap-2"><span className="inline-flex items-center gap-1.5 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text"><Users2 size={13} aria-hidden="true" />{t('BADGE_LABEL')}</span></div>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">{t('TITLE')}</h1>
         <p className="text-xs sm:text-sm text-text-secondary max-w-2xl leading-relaxed">{t('SUBTITLE')}</p>
-      </div>
+      </div><AdminFinanceReferralsCreateButton onSuccess={() => void refetch()} /></div>
 
       {isError ? (
         <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text">
@@ -222,12 +221,17 @@ export function AdminFinanceReferralsPage() {
         timeRange={timeRange}
         setTimeRange={setTimeRange}
         customStartDate={customStartDate}
-        setCustomStartDate={(val) => { setCustomStartDate(val); setPage(0); }}
+        setCustomStartDate={(val) => { setCustomStartDate(val); setPage(0); syncUrlParams({ range: 'custom', from: val, page: 0 }); }}
         customEndDate={customEndDate}
-        setCustomEndDate={(val) => { setCustomEndDate(val); setPage(0); }}
+        setCustomEndDate={(val) => { setCustomEndDate(val); setPage(0); syncUrlParams({ range: 'custom', to: val, page: 0 }); }}
         timeRangeLabel={timeRangeLabel}
         activeCount={filteredReferrers.length}
       />
+      {isCustomRangeInvalid ? (
+        <div role="alert" className="rounded-xl border border-danger bg-danger-bg px-4 py-2 text-xs font-semibold text-danger-text">
+          {t('CUSTOM_RANGE_INVALID')}
+        </div>
+      ) : null}
 
       <AdminFinanceReferralsKpiCards
         totalReferrals={totalReferrals}
@@ -253,7 +257,7 @@ export function AdminFinanceReferralsPage() {
           setCustomEndDate('');
           setSortField(null);
           setPage(0);
-          syncUrlParams({ q: '', range: 'all', page: 0 });
+          syncUrlParams({ q: '', range: 'all', from: '', to: '', page: 0 });
         }}
         onExportCsv={() => exportReferralsCsv(filteredReferrers, selectedBranch?.name ?? t('ALL_BRANCHES'))}
         onExportExcel={() => exportReferralsExcel(filteredReferrers, selectedBranch?.name ?? t('ALL_BRANCHES'))}
@@ -275,9 +279,12 @@ export function AdminFinanceReferralsPage() {
         onToggleExpand={setExpanded}
         onRedeem={(ref) => setRedeemTarget(ref)}
         onViewVoucher={handleViewVoucher}
+        onDelete={(ref) => setDeleteTarget(ref)}
+        isDeleting={isDeleting}
       />
 
       <AdminFinanceReferralsRedeemModal referrer={redeemTarget} isOpen={Boolean(redeemTarget)} onClose={() => setRedeemTarget(null)} onConfirmRedeem={handleConfirmRedeem} />
+      <AdminFinanceReferralsDeleteModal referrer={deleteTarget} isDeleting={isDeleting} onCancel={() => setDeleteTarget(null)} onConfirm={handleDeleteReferral} />
       <AdminFinanceReferralPayoutVoucherModal voucher={activeVoucher} isOpen={Boolean(activeVoucher)} onClose={() => setActiveVoucher(null)} />
     </div>
   );

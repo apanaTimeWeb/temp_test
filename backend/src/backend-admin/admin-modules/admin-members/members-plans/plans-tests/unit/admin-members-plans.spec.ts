@@ -2,6 +2,8 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
 import { ADMINMEMBERSPLANS_8_STATES } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-tests/fixtures/admin-members-plans-8states.fixture.js';
 import { createAdminMembersPlansHarness } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-tests/harness/admin-members-plans.harness.js';
@@ -182,9 +184,63 @@ describe('AdminMembersPlans unit suite', () => {
     assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.MEMBERS_PLANS.PRICING_RULES_UPDATED'), true);
 
     const dupSvc = new AdminMembersPlansService(makeDs({ query: async () => { throw { driverError: { code: '23505' } }; } } as unknown as EntityManager), new AdminMembersPlansRepository());
-    await assert.rejects(() => dupSvc.listPlans(LIB_ID), AdminMembersPlansConflictException);
+    await assert.rejects(() => dupSvc.listPlans(LIB_ID), (err: unknown) => {
+      assert.ok(err instanceof AdminMembersPlansConflictException);
+      assert.equal((err.getResponse() as { message: string }).message, 'A duplicate membership plan record already exists');
+      return true;
+    });
+
+    const rulesDupSvc = new AdminMembersPlansService(makeDs({ query: async () => { throw { driverError: { code: '23505', constraint: 'UQ_admin_library_pricing_rules_library_id' } }; } } as unknown as EntityManager), new AdminMembersPlansRepository());
+    await assert.rejects(() => rulesDupSvc.upsertPricingRules(LIB_ID, rulesPayload, { actorId: ACTOR_ID }), (err: unknown) => {
+      assert.ok(err instanceof AdminMembersPlansConflictException);
+      assert.equal((err.getResponse() as { message: string }).message, 'Pricing rules already exist for this library');
+      return true;
+    });
+
+    await assert.rejects(() => dupSvc.listPlans(LIB_ID, undefined, 0, 10), AdminMembersPlansValidationException);
+    await assert.rejects(() => dupSvc.listPlans(LIB_ID, undefined, 1, 999), AdminMembersPlansValidationException);
 
     const badNumSvc = new AdminMembersPlansService(makeDs({ query: async () => { throw { code: '22003' }; } } as unknown as EntityManager), new AdminMembersPlansRepository());
     await assert.rejects(() => badNumSvc.listPlans(LIB_ID), AdminMembersPlansValidationException);
+  });
+
+  it('computes tenant-scoped plan KPIs with optional branchId subscriber filter and integer counts', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        return [{ total_plans: '7', active_plans: '5', inactive_plans: '2', total_subscribers: '42' }];
+      },
+    } as unknown as EntityManager;
+    const service = new AdminMembersPlansService(makeDs(manager), new AdminMembersPlansRepository());
+
+    await assert.rejects(() => service.getKpis(undefined), AdminMembersPlansValidationException);
+    await assert.rejects(() => service.getKpis(LIB_ID, 'not-a-uuid'), AdminMembersPlansValidationException);
+
+    const tenantRes = await service.getKpis(LIB_ID);
+    assert.equal(tenantRes.message, 'ADMIN.MEMBERS_PLANS_KPIS_RETRIEVED');
+    assert.deepEqual(tenantRes.data, { totalPlans: 7, activePlans: 5, inactivePlans: 2, totalSubscribers: 42 });
+    assert.equal(queries[0].sql.includes('COUNT(*) FILTER'), true);
+    assert.equal(queries[0].sql.includes('p.deleted_at IS NULL'), true);
+    assert.equal(queries[0].sql.includes('am.branch_id = $2::uuid'), false);
+    assert.deepEqual(queries[0].params, [LIB_ID]);
+
+    const branchId = '55555555-5555-4555-8555-555555555555';
+    const branchRes = await service.getKpis(LIB_ID, branchId);
+    assert.equal(branchRes.statusCode, 200);
+    assert.equal(queries[1].sql.includes('am.branch_id = $2::uuid'), true);
+    assert.deepEqual(queries[1].params, [LIB_ID, branchId]);
+  });
+
+  it('keeps EN and HI message and error locale catalogs in 1:1 parity incl. KPIS_RETRIEVED', () => {
+    const base = path.resolve(process.cwd(), 'src/backend-admin/admin-modules/admin-members/members-plans/plans-locales');
+    const enMsg = JSON.parse(readFileSync(path.join(base, 'en/admin-members-plans-messages.json'), 'utf8')) as { ADMIN: Record<string, string> };
+    const hiMsg = JSON.parse(readFileSync(path.join(base, 'hi/admin-members-plans-messages.json'), 'utf8')) as { ADMIN: Record<string, string> };
+    const enErr = JSON.parse(readFileSync(path.join(base, 'en/admin-members-plans-errors.json'), 'utf8')) as { errors: { admin_members_plans: Record<string, string> } };
+    const hiErr = JSON.parse(readFileSync(path.join(base, 'hi/admin-members-plans-errors.json'), 'utf8')) as { errors: { admin_members_plans: Record<string, string> } };
+    assert.deepEqual(Object.keys(hiMsg.ADMIN).sort(), Object.keys(enMsg.ADMIN).sort());
+    assert.equal(typeof enMsg.ADMIN.MEMBERS_PLANS_KPIS_RETRIEVED, 'string');
+    assert.equal(typeof hiMsg.ADMIN.MEMBERS_PLANS_KPIS_RETRIEVED, 'string');
+    assert.deepEqual(Object.keys(hiErr.errors.admin_members_plans).sort(), Object.keys(enErr.errors.admin_members_plans).sort());
   });
 });

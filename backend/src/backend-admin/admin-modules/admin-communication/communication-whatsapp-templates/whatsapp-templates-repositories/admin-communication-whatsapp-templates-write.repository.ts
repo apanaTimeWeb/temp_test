@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import { ADMIN_WA_TEMPLATES_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-constants/admin-communication-whatsapp-templates.constants.js';
+import { AdminWhatsappTemplatesTransactionFailedException } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/admin-communication-whatsapp-templates.exceptions.js';
 
 import { mapAdminWhatsappTemplateRow } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-mappers/admin-communication-whatsapp-templates.mapper.js';
 
@@ -43,7 +44,9 @@ export async function insertAdminWhatsappTemplate(
       ],
     ),
   ) as AdminWhatsappTemplateSqlRow[];
-  return mapAdminWhatsappTemplateRow(rows[0]!);
+  const row = rows[0];
+  if (!row) throw new AdminWhatsappTemplatesTransactionFailedException();
+  return mapAdminWhatsappTemplateRow(row);
 }
 
 export async function updateAdminWhatsappTemplateRow(
@@ -78,12 +81,17 @@ export async function updateAdminWhatsappTemplateRow(
     params.push(patch.dispatchMode);
     sets.push(`dispatch_mode = $${params.length}::public.admin_whatsapp_templates_dispatch_mode_enum`);
   }
+  let revisionClause = '';
+  if (patch.expectedRevision !== undefined) {
+    params.push(patch.expectedRevision);
+    revisionClause = ` AND revision = $${params.length}::int`;
+  }
 
   const rows = extractReturningRows(
     await manager.query(
       `UPDATE public.admin_whatsapp_templates
           SET ${sets.join(', ')}
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid${revisionClause} AND deleted_at IS NULL
         RETURNING id, library_id, template_key, title, category, icon, body, trigger_event, dispatch_mode, revision, created_at, updated_at`,
       params,
     ),
@@ -114,8 +122,8 @@ export async function insertWhatsappTemplateAuditLog(
 ): Promise<void> {
   await manager.query(
     `INSERT INTO public.audit_logs (
-       id, library_id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, old_value, new_value
-     ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, NOW(), 'SUCCESS', 'admin_whatsapp_template', $6, $7::uuid, $8::jsonb, $9::jsonb)`,
+       id, library_id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, old_value, new_value, detail, ip_address
+     ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, NOW(), 'SUCCESS', 'admin_whatsapp_template', $6, $7::uuid, $8::jsonb, $9::jsonb, $10, $11::inet)`,
     [
       randomUUID(),
       input.libraryId,
@@ -126,6 +134,8 @@ export async function insertWhatsappTemplateAuditLog(
       input.requestId,
       input.oldValue ? JSON.stringify(input.oldValue) : null,
       input.newValue ? JSON.stringify(input.newValue) : null,
+      input.detail ?? null,
+      input.ipAddress ?? null,
     ],
   );
 }
@@ -134,16 +144,17 @@ export async function insertWhatsappTemplateOutboxEvent(
   manager: EntityManager,
   input: AdminWhatsappTemplateOutboxEventInput,
 ): Promise<void> {
+  const eventId = randomUUID();
   await manager.query(
     `INSERT INTO public.outbox_events (
        id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
      ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, $6::int, NOW(), 0, 'PENDING')`,
     [
       randomUUID(),
-      randomUUID(),
+      eventId,
       input.eventType,
       input.aggregateId,
-      JSON.stringify(input.payload),
+      JSON.stringify({ ...input.payload, eventId }),
       ADMIN_WA_TEMPLATES_EVENT_SCHEMA_VERSION,
     ],
   );

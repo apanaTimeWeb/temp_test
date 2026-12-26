@@ -45,6 +45,16 @@ describe('Admin Settings Support Enhancements', () => {
     expect(resolveAdminSettingsSupportErrorMessage(new ApiResponseError('timeout', { statusCode: ADMIN_SETTINGS_SUPPORT_HTTP_STATUS.REQUEST_TIMEOUT }), messages)).toBe('Timed out');
     expect(resolveAdminSettingsSupportErrorMessage(new ApiResponseError('offline', { errorCode: 'NETWORK_ERROR' }), messages)).toBe('Network down');
     expect(resolveAdminSettingsSupportErrorMessage(new ApiResponseError('Postgres SQL syntax stack trace'), messages)).toBe('Safe fallback');
+    expect(resolveAdminSettingsSupportErrorMessage(new ApiResponseError('SUPPORT_DB_ERROR'), messages)).toBe('Safe fallback');
+    expect(resolveAdminSettingsSupportErrorMessage(new ApiResponseError('relation "admin_support_tickets" does not exist'), messages)).toBe('Safe fallback');
+    expect(
+      resolveAdminSettingsSupportErrorMessage(
+        new ApiResponseError('Validation failed', {
+          validationErrors: [{ field: 'subject', message: 'ADMIN.SUPPORT.INVALID' }],
+        }),
+        messages,
+      ),
+    ).toBe('Safe fallback');
     expect(resolveAdminSettingsSupportErrorMessage(new ApiResponseError('Ticket subject is required'), messages)).toBe('Ticket subject is required');
   });
 

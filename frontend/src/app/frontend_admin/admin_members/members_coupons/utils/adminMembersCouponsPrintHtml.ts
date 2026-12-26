@@ -33,21 +33,27 @@ const FLYER_STYLE = `
   @media print { .no-print { display: none; } }
 `;
 
-export function printCouponsRosterHtml(filteredCoupons: readonly AdminCouponsCoupon[]): void {
+function resolvePrintLocale(locale?: string): string {
+  if (locale === 'hi') return 'hi-IN';
+  if (locale === 'en') return 'en-IN';
+  return locale && locale.trim() ? locale : 'en-IN';
+}
+
+export function printCouponsRosterHtml(filteredCoupons: readonly AdminCouponsCoupon[], locale = 'en'): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'width=900,height=700,noopener,noreferrer');
+  const printWindow = window.open('', '_blank', 'width=900,height=700');
   if (!printWindow) { window.print(); return; }
   printWindow.opener = null;
-  const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const dateStr = new Date().toLocaleDateString(resolvePrintLocale(locale), { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const html = `
-    <!DOCTYPE html><html><head><title>Smart Library - Promotional Coupons & Discounts</title><style>${ROSTER_STYLE}</style></head>
+    <!DOCTYPE html><html><head><title>Promotional Coupons & Discounts</title><style>${ROSTER_STYLE}</style></head>
       <body>
-        <div class="header"><div><div class="title">Smart Library Network · Promotional Coupons Registry</div><div class="subtitle">Discounts & Referral Codes · Total Coupons: ${filteredCoupons.length}</div></div>
+        <div class="header"><div><div class="title">Library Network · Promotional Coupons Registry</div><div class="subtitle">Discounts & Referral Codes · Total Coupons: ${filteredCoupons.length}</div></div>
         <div class="meta"><div><strong>Generated:</strong> ${dateStr}</div><div><strong>Scope:</strong> Admin Authorized View</div></div></div>
         <table><thead><tr><th>Coupon Code</th><th>Discount</th><th>Type</th><th>Valid Until</th><th>Max Uses</th><th>Redeemed</th><th>Branch</th><th>Status</th></tr></thead>
-          <tbody>${filteredCoupons.map((c) => `<tr><td><strong style="font-family:monospace; color:#6b21a8;">${escapeCouponHtml(c.code)}</strong></td><td>${escapeCouponHtml(formatFlatCouponAmount(c))}</td><td>${escapeCouponHtml(c.type)}</td><td>${escapeCouponHtml(c.expiry || '—')}</td><td>${c.maxUses ?? '—'}</td><td>${c.usedCount ?? 0}</td><td>${escapeCouponHtml(c.branchApplicability || 'All Branches')}</td><td><span class="badge badge-${(c.status || 'Unknown').toLowerCase()}">${escapeCouponHtml(c.status || '—')}</span></td></tr>`).join('')}</tbody>
+          <tbody>${filteredCoupons.map((c) => `<tr><td><strong style="font-family:monospace; color:#6b21a8;">${escapeCouponHtml(c.code)}</strong></td><td>${escapeCouponHtml(formatFlatCouponAmount(c, locale))}</td><td>${escapeCouponHtml(c.type)}</td><td>${escapeCouponHtml(c.expiry || '—')}</td><td>${c.maxUses ?? '—'}</td><td>${c.usedCount ?? 0}</td><td>${escapeCouponHtml(c.branchApplicability || 'All Branches')}</td><td><span class="badge badge-${(c.status || 'Unknown').toLowerCase()}">${escapeCouponHtml(c.status || '—')}</span></td></tr>`).join('')}</tbody>
         </table>
-        <div class="footer"><span>Smart Library Marketing & Promotions</span><span>Page 1 of 1</span></div>
+        <div class="footer"><span>Marketing & Promotions</span><span>Page 1 of 1</span></div>
         <script>window.onload = function() { window.print(); };</script>
       </body></html>
   `;
@@ -56,21 +62,21 @@ export function printCouponsRosterHtml(filteredCoupons: readonly AdminCouponsCou
   printWindow.document.close();
 }
 
-export function printCouponFlyersHtml(displayCoupons: readonly AdminCouponsCoupon[]): void {
+export function printCouponFlyersHtml(displayCoupons: readonly AdminCouponsCoupon[], locale = 'en'): void {
   if (typeof window === 'undefined') return;
-  const printWindow = window.open('', '_blank', 'width=950,height=800,noopener,noreferrer');
+  const printWindow = window.open('', '_blank', 'width=950,height=800');
   if (!printWindow) { window.print(); return; }
   printWindow.opener = null;
   const html = `
-    <!DOCTYPE html><html><head><title>Smart Library - Printable Promotional Coupon Flyers</title><style>${FLYER_STYLE}</style></head>
+    <!DOCTYPE html><html><head><title>Printable Promotional Coupon Flyers</title><style>${FLYER_STYLE}</style></head>
       <body>
-        <div class="print-header"><div class="print-title">Smart Library Network · Promotional Voucher Sheets</div><div class="print-subtitle">Official Student Discount Flyers · Cut along dashed lines to distribute</div></div>
+        <div class="print-header"><div class="print-title">Promotional Voucher Sheets</div><div class="print-subtitle">Official Student Discount Flyers · Cut along dashed lines to distribute</div></div>
         <div class="flyers-grid">${displayCoupons.map((c) => `
           <div class="voucher">
-            <div class="voucher-header"><span class="brand-name">★ Smart Library Network</span><span class="branch-badge">${escapeCouponHtml(c.branchApplicability || 'All Branches')}</span></div>
-            <div style="text-align: center;"><div class="discount-type">Special Admission Offer</div><div class="discount-amount">${c.type === 'Percent' ? `${c.discount}% OFF` : `${escapeCouponHtml(formatFlatCouponAmount(c))} FLAT OFF`}</div></div>
+            <div class="voucher-header"><span class="brand-name">★ Library Network</span><span class="branch-badge">${escapeCouponHtml(c.branchApplicability || 'All Branches')}</span></div>
+            <div style="text-align: center;"><div class="discount-type">Special Admission Offer</div><div class="discount-amount">${c.type === 'Percent' ? `${c.discount}% OFF` : `${escapeCouponHtml(formatFlatCouponAmount(c, locale))} FLAT OFF`}</div></div>
             <div class="code-box">${escapeCouponHtml(c.code)}</div>
-            <div class="voucher-footer"><div class="terms">• Valid on study desk plans<br>• Present at front desk registration<br>• Valid until: ${escapeCouponHtml(c.expiry || '—')}</div><div style="text-align: right; font-weight: 700; color: #4338ca;">Verified Pass<br><span style="font-size: 7px; color: #94a3b8;">SLN-PROM-2026</span></div></div>
+            <div class="voucher-footer"><div class="terms">• Valid on study desk plans<br>• Present at front desk registration<br>• Valid until: ${escapeCouponHtml(c.expiry || '—')}</div><div style="text-align: right; font-weight: 700; color: #4338ca;">Verified Pass<br><span style="font-size: 7px; color: #94a3b8;">${escapeCouponHtml(c.code)}</span></div></div>
           </div>`).join('')}</div>
         <div class="cut-notice" style="margin-top: 20px;">✂ - - - Cut each voucher card along the borders for desk handout distribution - - - ✂</div>
         <script>window.onload = function() { window.print(); };</script>

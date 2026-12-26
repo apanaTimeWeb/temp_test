@@ -14,4 +14,5 @@ export interface SeatGapSqlRow {
   readonly monthly_price_minor: string | null;
   readonly seat_status: string;
   readonly currency?: string | null;
+  readonly total_count?: number | string | null;
 }
