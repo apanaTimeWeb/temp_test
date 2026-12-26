@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 export interface ManagerNavigationSessionProfile {
   userName: string;
   userEmail: string;
+  libraryName: string;
   branchLabel: string;
   tenantId: string;
   branchId: string | null;
@@ -23,6 +24,7 @@ export function useManagerNavigationSessionProfile(): ManagerNavigationSessionPr
   const [profile, setProfile] = useState<ManagerNavigationSessionProfile>({
     userName: '',
     userEmail: '',
+    libraryName: '',
     branchLabel: '',
     tenantId: 'active-tenant',
     branchId: null,
@@ -40,12 +42,12 @@ export function useManagerNavigationSessionProfile(): ManagerNavigationSessionPr
             ? parsed.name.trim()
             : '';
       const userEmail = typeof parsed.email === 'string' && parsed.email.trim() ? parsed.email.trim() : '';
+      const libraryName =
+        typeof parsed.libraryName === 'string' && parsed.libraryName.trim() ? parsed.libraryName.trim() : '';
       const branchLabel =
         typeof parsed.branchName === 'string' && parsed.branchName.trim()
           ? parsed.branchName.trim()
-          : typeof parsed.libraryName === 'string' && parsed.libraryName.trim()
-            ? parsed.libraryName.trim()
-            : '';
+          : '';
       const tenantId =
         typeof parsed.libraryId === 'string' && parsed.libraryId.trim()
           ? parsed.libraryId.trim()
@@ -55,7 +57,7 @@ export function useManagerNavigationSessionProfile(): ManagerNavigationSessionPr
       const branchId = typeof parsed.branchId === 'string' && parsed.branchId.trim() ? parsed.branchId.trim() : null;
       const userId = typeof parsed.id === 'string' && parsed.id.trim() ? parsed.id.trim() : 'active-manager';
 
-      setProfile({ userName, userEmail, branchLabel, tenantId, branchId, userId });
+      setProfile({ userName, userEmail, libraryName, branchLabel, tenantId, branchId, userId });
     } catch {
       // Safe fallback on malformed browser storage JSON
     }
@@ -68,6 +70,7 @@ export function useManagerNavigationSessionProfile(): ManagerNavigationSessionPr
         setProfile((prev) => ({
           userName: d.userName?.trim() || prev.userName,
           userEmail: d.userEmail?.trim() || prev.userEmail,
+          libraryName: d.libraryName?.trim() || prev.libraryName,
           branchLabel: d.branchLabel?.trim() || prev.branchLabel,
           tenantId: d.tenantId?.trim() || prev.tenantId,
           branchId: d.branchId ?? prev.branchId,

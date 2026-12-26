@@ -1,6 +1,7 @@
 'use client';
 
 import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
+import { isLockerDateExpired } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementFormatting';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { AlertTriangle, CheckCircle2, DoorClosed, User } from 'lucide-react';
 
@@ -58,9 +59,7 @@ export function ManagerLockersManagementGridView({
           const isOccupied = locker.status === 'Occupied';
           const isFree = locker.status === 'Free';
           const isMaintenance = locker.status === 'Maintenance';
-          const isExpired =
-            (isOccupied || locker.status === 'Expired') &&
-            Boolean(locker.expiryDate && new Date(locker.expiryDate) < new Date());
+          const isExpired = (isOccupied || locker.status === 'Expired') && isLockerDateExpired(locker.expiryDate);
 
           return (
             <div

@@ -51,11 +51,15 @@ export class CreateManagerNewAdmissionDto {
   @ApiPropertyOptional({ maxLength: MANAGER_NEW_ADMISSION_LIMITS.DEPARTMENT_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_NEW_ADMISSION_LIMITS.DEPARTMENT_MAX) department?: string;
   @ApiProperty({ format: 'uuid' }) @IsUUID() shiftId!: string;
+  @ApiPropertyOptional({ type: [String], description: 'Additional shift UUIDs for multi-shift admissions' })
+  @IsOptional() @IsArray() @ArrayMaxSize(10) @IsUUID('4', { each: true }) additionalShiftIds?: string[];
   @ApiProperty({ format: 'uuid' }) @IsUUID() seatId!: string;
   @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() lockerId?: string;
   @ApiProperty({ format: 'uuid' }) @IsUUID() planId!: string;
-  @ApiProperty({ minimum: 1, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsInt() @Min(1) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) amountPaidMinor!: number;
+  @ApiProperty({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) amountPaidMinor!: number;
   @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) dueFeeMinor?: number;
+  @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) registrationFeeMinor?: number;
+  @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) manualDiscountMinor?: number;
   @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(MANAGER_NEW_ADMISSION_LIMITS.AMOUNT_MAX) securityDepositMinor?: number;
   @ApiProperty({ enum: MANAGER_NEW_ADMISSION_PAYMENT_MODES })
   @Transform(({ value }) => normalizeUpper(value)) @IsIn(MANAGER_NEW_ADMISSION_PAYMENT_MODES) paymentMode!: string;

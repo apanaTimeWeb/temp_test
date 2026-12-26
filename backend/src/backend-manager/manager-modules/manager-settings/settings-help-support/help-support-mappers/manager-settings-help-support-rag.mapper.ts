@@ -1,6 +1,8 @@
 // RESPONSIBILITY: PII-free AI/RAG structured projection mapper for manager-settings-help-support (Rule 117).
 // FLOW: ManagerSettingsHelpSupportQueryController -> manager-settings-help-support-rag.mapper.ts -> envelope output
 
+import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface ManagerSettingsHelpSupportRagDocument {
   readonly id: string;
   readonly source: 'manager-settings-help-support';
@@ -18,7 +20,7 @@ export function mapManagerSettingsHelpSupportToRag(item: unknown, index = 0): Ma
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
-    if (!REDACTED_KEYS.has(k)) metadata[k] = v;
+    if (!REDACTED_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
   }
   const id = typeof rec.id === 'string' ? rec.id : `manager-settings-help-support-${String(index)}`;
   const title =

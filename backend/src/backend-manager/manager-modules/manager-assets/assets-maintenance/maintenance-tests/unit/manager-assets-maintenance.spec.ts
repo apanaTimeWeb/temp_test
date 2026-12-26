@@ -29,6 +29,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-exceptions/manager-assets-maintenance.exceptions.js';
 import {
   escapeCsvCell,
+  formatMinorToMajorCsv,
   parseSafeMinorInt,
 } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-mappers/manager-assets-maintenance.mapper.js';
 import { mapManagerAssetsMaintenanceListToRag } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-mappers/manager-assets-maintenance-rag.mapper.js';
@@ -84,17 +85,22 @@ describe('ManagerAssetsMaintenance behavioral unit suite', () => {
     assert.equal(createManagerAssetsMaintenanceHarness().buildMeta(50, 2, 25).totalPages, 2);
 
     const rag = mapManagerAssetsMaintenanceListToRag([
-      { id: LOG_ID, assetName: 'AC Unit', email: 'a@b.com', libraryId: LIB_ID },
+      { id: LOG_ID, assetName: 'AC Unit', email: 'a@b.com', libraryId: LIB_ID, branchId: BRANCH_ID, assetId: ASSET_ID, expenseId: 'e1' },
     ]) as Array<{ source: string; title: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'manager-assets-maintenance');
     assert.equal(rag[0].title, 'AC Unit');
     assert.equal('email' in rag[0].metadata, false);
     assert.equal('libraryId' in rag[0].metadata, false);
+    assert.equal('branchId' in rag[0].metadata, false);
+    assert.equal('assetId' in rag[0].metadata, false);
+    assert.equal('expenseId' in rag[0].metadata, false);
   });
 
-  it('sanitizes CSV formula injection and parses BigInt minor units safely', () => {
+  it('sanitizes CSV formula injection, formats major CSV units, and parses BigInt minor units safely', () => {
     assert.equal(escapeCsvCell('=SUM(A1)'), `"'=SUM(A1)"`);
     assert.equal(escapeCsvCell('  =SUM(A1)'), `"'  =SUM(A1)"`);
+    assert.equal(formatMinorToMajorCsv(150050, 'INR'), '1500.50');
+    assert.equal(formatMinorToMajorCsv(1500, 'JPY'), '1500');
     assert.equal(parseSafeMinorInt('3000000000', 'costMinor'), 3000000000);
     assert.throws(() => parseSafeMinorInt('9999999999999999999', 'costMinor'), ManagerAssetsMaintenanceValidationException);
   });
@@ -126,6 +132,7 @@ describe('ManagerAssetsMaintenance behavioral unit suite', () => {
     const res = await svc.listLogs(LIB_ID, { status: 'OPEN', page: 1, limit: 10 }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.equal(res.meta?.totalPages, 0);
     assert.equal(calls[0].params[2], 'PENDING');
+    assert.match(calls[1].sql, /LEFT JOIN public\.admin_assets/);
     assert.match(calls[1].sql, /l\.cost_minor::text/);
     assert.match(calls[1].sql, /ORDER BY l\.reported_date DESC, l\.created_at DESC, l\.id DESC/);
 
@@ -164,6 +171,34 @@ describe('ManagerAssetsMaintenance behavioral unit suite', () => {
       () => makeService(emRet).createLog(LIB_ID, { assetId: ASSET_ID, issue: 'Fix' }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
       (err: unknown) => err instanceof ManagerAssetsMaintenanceConflictException && err.getStatus() === HttpStatus.CONFLICT && err.errorCode === 'ASSETS.MAINTENANCE.ASSET_TERMINAL',
     );
+    await assert.rejects(
+      () => makeService(emRet).createLog(LIB_ID, { assetId: ASSET_ID, issue: 'Fix', scheduledDate: '2026-12-20' }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerAssetsMaintenanceValidationException,
+    );
+    const optCalls: string[] = [];
+    const emOpt = { query: async (sql: string) => { optCalls.push(sql); return []; } } as unknown as EntityManager;
+    await makeService(emOpt).listAssetOptions(LIB_ID, BRANCH_ID, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    assert.match(optCalls[0], /NOT IN \('RETIRED', 'DISPOSED'\)/);
+  });
+
+  it('counts OPEN tickets in countOpenTicketsForAsset and blocks deleting COMPLETED tickets (409)', async () => {
+    let countSql = '';
+    const em = {
+      query: async (sql: string) => {
+        if (sql.includes('COUNT(*)::int AS cnt')) { countSql = sql; return [{ cnt: 1 }]; }
+        if (sql.includes('FOR UPDATE')) return [{ id: LOG_ID, branchId: BRANCH_ID, assetId: ASSET_ID, status: 'COMPLETED' }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const readRepo = new ManagerAssetsMaintenanceReadRepository();
+    assert.equal(await readRepo.countOpenTicketsForAsset(em, LIB_ID, ASSET_ID), 1);
+    assert.match(countSql, /'OPEN'::public\.manager_asset_maintenance_logs_status_enum/);
+    assert.match(countSql, /'PENDING'::public\.manager_asset_maintenance_logs_status_enum/);
+    assert.match(countSql, /'IN_PROGRESS'::public\.manager_asset_maintenance_logs_status_enum/);
+    await assert.rejects(
+      () => makeService(em).deleteLog(LIB_ID, LOG_ID, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      (err: unknown) => err instanceof ManagerAssetsMaintenanceConflictException && err.errorCode === 'ASSETS.MAINTENANCE.ALREADY_COMPLETED',
+    );
   });
 
   it('completes ticket restoring asset to OPERATIONAL, auto-logs expense with enum casts, blocks COMPLETED re-edit, and deletes within branch', async () => {
@@ -174,15 +209,20 @@ describe('ManagerAssetsMaintenance behavioral unit suite', () => {
         if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
         if (sql.includes('SELECT asset_id::text AS asset_id')) return [{ asset_id: ASSET_ID, branch_id: BRANCH_ID }];
         if (sql.includes('FROM public.admin_assets') && sql.includes('FOR UPDATE')) return [{ id: ASSET_ID }];
+        if (sql.includes('FROM public.manager_asset_maintenance_logs') && sql.includes('FOR UPDATE') && !sql.includes('issue')) return [{ id: LOG_ID, branchId: BRANCH_ID, assetId: ASSET_ID, status: 'PENDING' }];
         if (sql.includes('FOR UPDATE')) return [{ id: LOG_ID, branch_id: BRANCH_ID, asset_id: ASSET_ID, expense_id: null, issue: 'Leak', vendor_name: 'V'.repeat(150), cost_minor: '150000', currency: 'INR', status: 'IN_PROGRESS' }];
         if (sql.includes('FROM public.manager_asset_maintenance_logs l')) return [mockLogRow({ status: 'COMPLETED', expenseId: '77777777-7777-4777-8777-777777777777' })];
-        if (sql.includes('DELETE') || sql.includes('deleted_at = NOW()')) return [[{ id: LOG_ID, branchId: BRANCH_ID, assetId: ASSET_ID, status: 'PENDING' }]];
+        if (sql.includes('deleted_at = NOW()')) return [[{ id: LOG_ID, branchId: BRANCH_ID, assetId: ASSET_ID, status: 'PENDING' }]];
         return [];
       },
     } as unknown as EntityManager;
     const svc = makeService(em);
 
-    await svc.updateStatus(LIB_ID, LOG_ID, { status: 'COMPLETED', costMinor: 150000 }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    await assert.rejects(
+      () => svc.updateStatus(LIB_ID, LOG_ID, { status: 'COMPLETED', costMinor: 150000 }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      (err: unknown) => err instanceof ManagerAssetsMaintenanceValidationException && err.errorCode === 'ASSETS.MAINTENANCE.VALIDATION_FAILED',
+    );
+    await svc.updateStatus(LIB_ID, LOG_ID, { status: 'COMPLETED', costMinor: 150000, mode: 'CASH' }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     const assetLockIdx = calls.findIndex((c) => c.sql.includes('FROM public.admin_assets') && c.sql.includes('FOR UPDATE'));
     const logLockIdx = calls.findIndex((c) => c.sql.includes('FROM public.manager_asset_maintenance_logs') && c.sql.includes('FOR UPDATE'));
     assert.ok(assetLockIdx >= 0 && logLockIdx > assetLockIdx);
@@ -251,8 +291,11 @@ describe('ManagerAssetsMaintenance behavioral unit suite', () => {
     } as unknown as EntityManager;
     const csv = await makeService(em).exportCsv(LIB_ID, {}, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.equal(csv.data.count, 101);
+    assert.equal(csv.data.totalMatching, 101);
+    assert.equal(csv.data.truncated, false);
     assert.equal(csv.data.filename, 'manager-asset-maintenance-2026-12-21.csv');
-    assert.equal(csv.data.csv.startsWith('Asset Code,Asset Name,Issue,Reported Date,Vendor,Cost (Paise),Status\n'), true);
+    assert.equal(csv.data.csv.startsWith('\uFEFFAsset Code,Asset Name,Issue,Reported Date,Scheduled Date,Completed Date,Vendor,Currency,Cost,Status\r\n'), true);
     assert.equal(csv.data.csv.includes(`"'=EVIL()"`), true);
+    assert.equal(csv.data.csv.includes(',"INR",1500.00,'), true);
   });
 });

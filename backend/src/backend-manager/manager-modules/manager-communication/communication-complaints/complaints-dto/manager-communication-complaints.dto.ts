@@ -4,7 +4,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { Type } from 'class-transformer';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -45,6 +46,20 @@ export class ManagerComplaintsQueryDto extends PaginationQueryDto {
   @IsString()
   @IsIn(['json', 'rag'])
   format?: 'json' | 'rag';
+}
+
+export class ManagerComplaintMemberOptionsQueryDto {
+  @ApiPropertyOptional({ description: 'Optional branch UUID (403 if outside JWT branch scope)' })
+  @IsOptional() @IsUUID() branchId?: string;
+
+  @ApiPropertyOptional({ maxLength: 100 })
+  @IsOptional() @Transform(({ value }) => sanitizeText(value)) @IsString() @MaxLength(100) search?: string;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: 100 })
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) limit?: number;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional() @IsString() @IsIn(['json', 'rag']) format?: 'json' | 'rag';
 }
 
 export class CreateManagerComplaintDto {
@@ -122,4 +137,12 @@ export class ResolveManagerComplaintDto {
   @IsOptional()
   @IsBoolean()
   escalateToHq?: boolean;
+
+  @ApiPropertyOptional({ description: 'Optimistic concurrency revision guard' })
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0)
+  expectedRevision?: number;
+
+  @ApiPropertyOptional({ description: 'Request WhatsApp notification dispatch intent for non-anonymous complaint' })
+  @IsOptional() @IsBoolean()
+  notifyStudent?: boolean;
 }

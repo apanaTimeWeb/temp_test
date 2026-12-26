@@ -6,8 +6,11 @@ import { randomUUID } from 'node:crypto';
 import { HttpException } from '@nestjs/common';
 
 import {
+  MANAGER_PAYMENT_PROMISE_MODE_ALIASES,
   MANAGER_PAYMENT_PROMISE_STATUSES,
+  MANAGER_PAYMENT_PROMISES_LIMITS,
   type ManagerPaymentPromiseLiveStatus,
+  type ManagerPaymentPromiseMode,
 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-constants/manager-finance-payment-promises.constants.js';
 import {
   ManagerFinancePaymentPromisesDatabaseUnavailableException,
@@ -20,7 +23,7 @@ import type { DataSource } from 'typeorm';
 import type { ManagerPtpActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-types/manager-finance-payment-promises.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})/;
+const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const FORMULA_PREFIX_RE = /^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/;
 const STATUS_SET = new Set<string>(MANAGER_PAYMENT_PROMISE_STATUSES);
 
@@ -73,6 +76,29 @@ export function normalizePtpStatusFilter(raw: string | undefined): ManagerPaymen
     throw new ManagerFinancePaymentPromisesValidationException(`Invalid payment promise status: ${clean}`);
   }
   return clean as ManagerPaymentPromiseLiveStatus;
+}
+
+export function normalizePtpPaymentMode(raw: string | undefined): ManagerPaymentPromiseMode {
+  const key = raw?.trim().toUpperCase() || 'CASH';
+  const mapped = MANAGER_PAYMENT_PROMISE_MODE_ALIASES[key];
+  if (!mapped) {
+    throw new ManagerFinancePaymentPromisesValidationException(`Unsupported payment mode: ${raw ?? ''}`);
+  }
+  return mapped;
+}
+
+export function assertPtpHorizon(expectedDate: string, businessDate: string): void {
+  const expMs = Date.parse(`${expectedDate}T00:00:00.000Z`);
+  const bizMs = Date.parse(`${businessDate}T00:00:00.000Z`);
+  const diffDays = Math.round((expMs - bizMs) / 86400000);
+  if (diffDays < 0) {
+    throw new ManagerFinancePaymentPromisesValidationException('Expected date cannot be in the past');
+  }
+  if (diffDays > MANAGER_PAYMENT_PROMISES_LIMITS.MAX_HORIZON_DAYS) {
+    throw new ManagerFinancePaymentPromisesValidationException(
+      `Expected date cannot exceed ${MANAGER_PAYMENT_PROMISES_LIMITS.MAX_HORIZON_DAYS} days from today`,
+    );
+  }
 }
 
 export function sanitizePtpText(raw: string | undefined, maxLen: number): string | undefined {

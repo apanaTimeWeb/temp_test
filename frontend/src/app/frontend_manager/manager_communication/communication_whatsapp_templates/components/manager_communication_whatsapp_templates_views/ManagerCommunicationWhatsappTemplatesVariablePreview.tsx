@@ -124,7 +124,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
   };
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div data-testid="manager_whatsapp_templates-preview-panel" className={`space-y-3 ${className}`}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
         <div>
           <div className="flex flex-wrap items-center gap-2">

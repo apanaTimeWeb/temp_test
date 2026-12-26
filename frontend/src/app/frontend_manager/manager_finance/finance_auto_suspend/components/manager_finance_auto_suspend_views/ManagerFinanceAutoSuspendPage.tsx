@@ -14,10 +14,7 @@ import ManagerFinanceAutoSuspendWhatsAppModal from '@/app/frontend_manager/manag
 import { useManagerFinanceAutoSuspendData } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/hooks/useManagerFinanceAutoSuspendData';
 import type { ManagerFinanceAutoSuspendRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendComponentTypes';
 import type { ManagerFinanceAutoSuspendSuspendedStudent as SuspendedStudent } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
-import {
-  dispatchBulkSuspendedWhatsApp,
-  exportAutoSuspendCsv,
-} from '@/app/frontend_manager/manager_finance/finance_auto_suspend/utils/ManagerFinanceAutoSuspendCsvAndWhatsapp';
+import { dispatchBulkSuspendedWhatsApp } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/utils/ManagerFinanceAutoSuspendCsvAndWhatsapp';
 import { Ban, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -30,6 +27,7 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
     suspended,
     restoreStudent,
     suspendStudent,
+    exportAutoSuspendCsvReport,
     isLoading,
     isRestoring,
     isSuspending,
@@ -37,7 +35,7 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
     refetch,
   } = useManagerFinanceAutoSuspendData();
   const [selectedWhatsAppStudent, setSelectedWhatsAppStudent] = useState<SuspendedStudent | null>(null);
-  const [remindedStudents, setRemindedStudents] = useState<Record<number, string>>({});
+  const [remindedStudents, setRemindedStudents] = useState<Record<string, string>>({});
   const [isKioskModalOpen, setIsKioskModalOpen] = useState(false);
   const [kioskInitialStudent, setKioskInitialStudent] = useState<SuspendedStudent | null>(null);
   const [page, setPage] = useState(0);
@@ -122,8 +120,11 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
           setIsKioskModalOpen(true);
         }}
         onExportCsv={() => {
-          exportAutoSuspendCsv(sortedRows);
-          toast.success(tManagerUi('toast_export_csv_success'), { id: 'autosuspend-export-csv-success' });
+          void exportAutoSuspendCsvReport({
+            search: searchQuery.trim() || undefined,
+          }).then((ok) => {
+            if (ok) toast.success(tManagerUi('toast_export_csv_success'), { id: 'autosuspend-export-csv-success' });
+          });
         }}
         onPrint={() => {
           if (typeof window !== 'undefined') window.print();
@@ -133,6 +134,7 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
 
       <ManagerFinanceAutoSuspendKpiGrid
         config={config}
+        hasError={Boolean(error)}
         labels={{
           daysBeforeSuspend: tManagerUi('days_before_suspend'),
           currentlySuspended: tManagerUi('currently_suspended'),
@@ -171,7 +173,7 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
               <h2 className="text-xl font-bold text-text-primary tracking-tight">{tManagerUi('suspended_students')}</h2>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-border">
                 <span className="w-1.5 h-1.5 rounded-full bg-danger" aria-hidden="true" />
-                {tManagerUi('active_suspensions_count', { count: filtered.length })}
+                {tManagerUi('active_suspensions_count', { count: filtered.filter((s) => !s.status || s.status === 'SUSPENDED').length })}
               </span>
             </div>
             <p className="text-xs text-text-secondary mt-1">{tManagerUi('suspended_students_subtitle')}</p>
@@ -263,10 +265,10 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
         isOpen={Boolean(selectedWhatsAppStudent)}
         student={selectedWhatsAppStudent}
         onClose={() => setSelectedWhatsAppStudent(null)}
-        onSentSuccess={(id) =>
+        onSentSuccess={(studentKey) =>
           setRemindedStudents((prev) => ({
             ...prev,
-            [id]: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            [studentKey]: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           }))
         }
       />

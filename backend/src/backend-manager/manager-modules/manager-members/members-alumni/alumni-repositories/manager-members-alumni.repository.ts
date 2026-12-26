@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Transactional SQL write repository for member alumni archival and soft deletion.
+// RESPONSIBILITY: Transactional SQL write repository for member alumni archival, subscription close, and soft delete.
 // FLOW: ManagerMembersAlumniService -> ManagerMembersAlumniRepository -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
@@ -13,6 +13,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-exceptions/manager-members-alumni.exceptions.js';
 import { recordAlumniAuditAndOutbox } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-repositories/manager-members-alumni-audit.helper.js';
 import { ManagerMembersAlumniReadRepository } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-repositories/manager-members-alumni-read.repository.js';
+import { settleDepositsOnAlumniArchival } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-repositories/manager-members-alumni-settle.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerMembersAlumniDomain } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-domain/manager-members-alumni.domain.js';
@@ -21,11 +22,13 @@ import type {
   ManagerAlumniArchiveInput,
 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-types/manager-members-alumni.types.js';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 @Injectable()
 export class ManagerMembersAlumniRepository {
   constructor(private readonly readRepo: ManagerMembersAlumniReadRepository) {}
 
-  /** Archives a member as alumni, releasing seat/locker/deposit atomically with enum casts & audit/outbox. */
+  /** Archives an active member as alumni, closing subscriptions and settling deposits/seat/locker atomically. */
   async archiveMemberAsAlumni(
     manager: EntityManager,
     libraryId: string,
@@ -43,65 +46,45 @@ export class ManagerMembersAlumniRepository {
     if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) {
       throw new ManagerMembersAlumniForbiddenException('Cross-branch access denied');
     }
+    if (member.status === 'BLOCKED') {
+      throw new ManagerMembersAlumniConflictException('Blocked members cannot be archived directly as alumni');
+    }
 
     const dupRows = (await manager.query(
-      `SELECT id FROM public.manager_alumni_records WHERE library_id = $1::uuid AND member_id = $2::uuid LIMIT 1`,
+      `SELECT id FROM public.manager_alumni_records
+        WHERE library_id = $1::uuid AND member_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
       [libraryId, member.id],
     )) as Array<{ id: string }>;
     if (dupRows[0]) {
       throw new ManagerMembersAlumniConflictException('Member is already archived in alumni records');
     }
 
-    // Live PG manager_alumni_records uses enums and has no revision column (ADR-001).
+    const actorUuid = actor.actorId && UUID_RE.test(actor.actorId.trim()) ? actor.actorId.trim().toLowerCase() : null;
+    const depSummary = await settleDepositsOnAlumniArchival(manager, {
+      libraryId, branchId: member.branch_id, memberId: member.id, leftDate: input.leftDate,
+      currency: member.currency || 'INR', actorId: actorUuid, depositStatus: input.depositSettlementStatus,
+    });
+
     const alumniId = randomUUID();
     await manager.query(
       `INSERT INTO public.manager_alumni_records (
         id, library_id, branch_id, member_id, left_date, duration_label, exam_name,
         designation, testimonial, current_status, deposit_settlement_status, deposit_amount_minor, currency
-      ) VALUES (
-        $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::date, $6, $7, $8, $9,
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::date, $6, $7, $8, $9,
         $10::public.manager_alumni_records_current_status_enum,
-        $11::public.manager_alumni_records_deposit_settlement_status_enum,
-        $12::bigint, $13
-      )`,
+        $11::public.manager_alumni_records_deposit_settlement_status_enum, $12::bigint, $13)`,
       [
         alumniId, libraryId, member.branch_id, member.id, input.leftDate,
         input.duration, input.exam, input.designation, input.testimonial,
-        input.currentStatus, input.depositSettlementStatus, BigInt(input.depositAmountMinor).toString(),
+        input.currentStatus, input.depositSettlementStatus, depSummary.totalDepositMinor.toString(),
         member.currency || 'INR',
       ],
     );
 
     const outboxEvents: Array<{ eventType: string; aggregateId: string; payload: Record<string, unknown> }> = [
       { eventType: MANAGER_MEMBERS_ALUMNI_EVENTS.MEMBER_UPDATED, aggregateId: member.id, payload: { branchId: member.branch_id, status: 'EXPIRED', alumniId } },
+      ...depSummary.outboxEvents,
     ];
-
-    if (input.depositSettlementStatus === 'REFUNDED' || input.depositSettlementStatus === 'SETTLED') {
-      const rawSettled: unknown = await manager.query(
-        `UPDATE public.admin_security_deposits
-            SET status = 'REFUNDED'::public.admin_security_deposits_status_enum, refunded_date = $3::date,
-                deduction_reason = COALESCE(deduction_reason, 'Settled upon alumni archival'), revision = revision + 1, updated_at = NOW()
-          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $4::uuid
-            AND status = 'HELD'::public.admin_security_deposits_status_enum AND deleted_at IS NULL
-          RETURNING id, COALESCE(deposit_amount_minor, 0)::bigint::text AS dep_text, COALESCE(deduction_amount_minor, 0)::bigint::text AS ded_text, currency`,
-        [libraryId, member.branch_id, input.leftDate, member.id],
-      );
-      // TypeORM PostgresQueryRunner returns [rows, affectedCount] for UPDATE ... RETURNING.
-      const settledDeps = (Array.isArray(rawSettled) && Array.isArray(rawSettled[0]) ? rawSettled[0] : Array.isArray(rawSettled) ? rawSettled : []) as Array<{ id?: string; dep_text?: string; ded_text?: string; currency?: string }>;
-      for (const dep of settledDeps) {
-        if (dep?.id) {
-          const depBig = BigInt(dep.dep_text ?? '0'); const rawDed = BigInt(dep.ded_text ?? '0');
-          const dedBig = rawDed > depBig ? depBig : rawDed > 0n ? rawDed : 0n; const netRef = depBig - dedBig; const cur = dep.currency || member.currency || 'INR';
-          if (depBig > 0n) {
-            const jId = randomUUID();
-            await manager.query(`INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency) VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $4::bigint, $5)`, [randomUUID(), libraryId, jId, depBig.toString(), cur, member.branch_id, dep.id, input.leftDate]);
-            if (netRef > 0n) await manager.query(`INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency) VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'CASH_RECEIPTS', 'CREDIT', $4::bigint, $5)`, [randomUUID(), libraryId, jId, netRef.toString(), cur, member.branch_id, dep.id, input.leftDate]);
-            if (dedBig > 0n) await manager.query(`INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency) VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'DEPOSIT_FORFEIT_INCOME', 'CREDIT', $4::bigint, $5)`, [randomUUID(), libraryId, jId, dedBig.toString(), cur, member.branch_id, dep.id, input.leftDate]);
-          }
-          outboxEvents.push({ eventType: MANAGER_MEMBERS_ALUMNI_EVENTS.DEPOSIT_SETTLED, aggregateId: dep.id, payload: { memberId: member.id, branchId: member.branch_id, outcome: 'REFUNDED' } });
-        }
-      }
-    }
 
     if (member.seat_id) {
       await manager.query(
@@ -123,11 +106,20 @@ export class ManagerMembersAlumniRepository {
         `UPDATE public.admin_lockers
             SET status = 'FREE'::public.admin_lockers_status_enum, allotted_member_id = NULL, allotted_date = NULL,
                 expiry_date = NULL, revision = revision + 1, updated_at = NOW()
-          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
-        [libraryId, member.branch_id, member.locker_id],
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid
+            AND allotted_member_id = $4::uuid AND deleted_at IS NULL`,
+        [libraryId, member.branch_id, member.locker_id, member.id],
       );
       outboxEvents.push({ eventType: MANAGER_MEMBERS_ALUMNI_EVENTS.LOCKER_UPDATED, aggregateId: member.locker_id, payload: { branchId: member.branch_id, status: 'FREE', releasedMemberId: member.id } });
     }
+
+    await manager.query(
+      `UPDATE public.manager_member_subscriptions
+          SET status = 'EXPIRED', revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+          AND status = 'ACTIVE' AND deleted_at IS NULL`,
+      [libraryId, member.branch_id, member.id],
+    );
 
     await manager.query(
       `UPDATE public.admin_members
@@ -140,7 +132,7 @@ export class ManagerMembersAlumniRepository {
       actor, libraryId, resourceId: alumniId, operation: 'MEMBER_ALUMNI_ARCHIVED',
       detail: `Member ${member.id} archived as alumni`,
       oldValue: { memberStatus: member.status, seatId: member.seat_id, lockerId: member.locker_id },
-      newValue: { alumniId, leftDate: input.leftDate, currentStatus: input.currentStatus, depositSettlementStatus: input.depositSettlementStatus },
+      newValue: { alumniId, leftDate: input.leftDate, currentStatus: input.currentStatus, depositSettlementStatus: input.depositSettlementStatus, depositAmountMinor: depSummary.totalDepositMinor.toString() },
       outboxEvents,
     });
     return this.readRepo.getById(manager, libraryId, alumniId, actor);
@@ -148,10 +140,7 @@ export class ManagerMembersAlumniRepository {
 
   /** Soft-deletes an alumni record within tenant and branch scope with audit logging. */
   async deleteAlumniRecord(
-    manager: EntityManager,
-    libraryId: string,
-    id: string,
-    actor: ManagerAlumniActorContext,
+    manager: EntityManager, libraryId: string, id: string, actor: ManagerAlumniActorContext,
   ): Promise<{ id: string }> {
     const existing = (await manager.query(
       `SELECT id, branch_id, member_id FROM public.manager_alumni_records

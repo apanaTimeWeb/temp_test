@@ -9,6 +9,7 @@ import {
 import { MANAGER_ATTENDANCE_ABSENTEE_REPORT_QUERY_KEYS } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/api/manager_attendance_absentee_report.query_keys';
 import { useManagerAttendanceAbsenteeExport } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/hooks/useManagerAttendanceAbsenteeExport';
 import type {
+  ManagerAttendanceAbsenteeReportQueryParams,
   ManagerAttendanceAbsenteeReportSampleAbsentee,
   ManagerAttendanceAbsenteeReportTenantScope,
 } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
@@ -61,12 +62,13 @@ export function useManagerAttendanceAbsenteeMutations(
   });
 
   const bulkMutation = useMutation({
-    mutationFn: async () => {
-      const tag = scope.branchId ?? 'all';
+    mutationFn: async (filters?: ManagerAttendanceAbsenteeReportQueryParams) => {
+      const merged = { ...(scope.branchId ? { branchId: scope.branchId } : {}), ...(filters ?? {}) };
+      const tag = JSON.stringify(merged);
       if (!bulkKeyRef.current || bulkKeyRef.current.tag !== tag) {
         bulkKeyRef.current = { tag, key: createIdempotencyKey() };
       }
-      const res = await sendManagerAbsenteeAlerts(bulkKeyRef.current.key, scope.branchId ? { branchId: scope.branchId } : undefined);
+      const res = await sendManagerAbsenteeAlerts(bulkKeyRef.current.key, merged);
       if (!res.success) throw res;
       return res.data;
     },
@@ -111,8 +113,8 @@ export function useManagerAttendanceAbsenteeMutations(
     try { await notifyMutation.mutateAsync(item); return true; } catch { return false; }
   }, [notifyMutation]);
 
-  const dispatchBulkAlerts = useCallback(async () => {
-    try { await bulkMutation.mutateAsync(); } catch { /* handled */ }
+  const dispatchBulkAlerts = useCallback(async (filters?: ManagerAttendanceAbsenteeReportQueryParams): Promise<boolean> => {
+    try { await bulkMutation.mutateAsync(filters); return true; } catch { return false; }
   }, [bulkMutation]);
 
   const updateExcused = useCallback(async (smartId: string, excused: boolean, reason?: string, duration?: string) => {

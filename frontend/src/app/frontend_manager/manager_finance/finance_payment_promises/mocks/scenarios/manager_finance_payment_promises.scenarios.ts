@@ -4,7 +4,7 @@ export const MANAGER_FINANCE_PAYMENT_PROMISES_SCENARIOS = {
   empty: [] as ManagerFinancePaymentPromisesPaymentPromiseSample[],
   populated: [
     {
-      id: 1,
+      id: '1',
       studentName: 'Aarav Sharma',
       smartId: 'LIB-1001',
       phone: '9876500001',

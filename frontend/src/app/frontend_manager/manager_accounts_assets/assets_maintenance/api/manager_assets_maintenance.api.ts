@@ -94,12 +94,13 @@ export async function updateManagerAssetsMaintenanceStatus(
   id: string,
   status: string,
   idempotencyKey: string,
+  mode?: string,
 ): Promise<ApiResponse<MaintenanceLogItem>> {
   try {
     const res = await apiFetch<unknown>(MANAGER_ASSETS_MAINTENANCE_API.UPDATE_STATUS(id), {
       method: 'PATCH',
       idempotencyKey,
-      body: JSON.stringify({ status }),
+      body: JSON.stringify(mode ? { status, mode } : { status }),
     });
     if (!res.success) return res;
     const parsed = ManagerAssetsMaintenanceItemSchema.safeParse(res.data);

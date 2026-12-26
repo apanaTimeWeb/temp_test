@@ -49,9 +49,13 @@ export function buildLiveAdmissionDerivedData(params: {
     badge: 'Available',
   }));
 
-  const lockerMonthlyFee = liveOptions.lockerPolicy
-    ? Math.round(liveOptions.lockerPolicy.monthlyRentMinor / 100)
-    : Math.max(0, Math.round(Number(pricingRules?.lockerMonthlyFee ?? 0) || 0));
+  const lockerMonthlyFee =
+    liveOptions.lockerPolicy &&
+    typeof liveOptions.lockerPolicy.monthlyRentMinor === 'number' &&
+    Number.isFinite(liveOptions.lockerPolicy.monthlyRentMinor) &&
+    liveOptions.lockerPolicy.monthlyRentMinor >= 0
+      ? Math.round(liveOptions.lockerPolicy.monthlyRentMinor / 100)
+      : Math.max(0, Math.round(Number(pricingRules?.lockerMonthlyFee ?? 0) || 0));
 
   const lockerOptions: ComboboxOption[] = [
     { value: '', label: 'No Locker Required' },

@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Thin query controller for manager help & support with verified actor and envelope RAG (Rule 48).
+// RESPONSIBILITY: Thin query controller for manager help & support with verified actor, entitlement guard, and envelope RAG (Rule 48).
 // FLOW: HTTP GET -> ManagerSettingsHelpSupportQueryController -> ManagerSettingsHelpSupportService -> response envelope
 
 import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Req, Res, SetMetadata, UseGuards } from '@nestjs/common';
@@ -6,6 +6,8 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 
 import type { Response } from 'express';
 
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import {
   ManagerTenantId,
@@ -44,7 +46,8 @@ function extractActor(req: AuthenticatedRequest): ManagerHelpSupportActorContext
 
 @ApiTags('Manager Settings - Help & Support')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('manager:settings-help-support')
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/settings/help-support')
 export class ManagerSettingsHelpSupportQueryController {

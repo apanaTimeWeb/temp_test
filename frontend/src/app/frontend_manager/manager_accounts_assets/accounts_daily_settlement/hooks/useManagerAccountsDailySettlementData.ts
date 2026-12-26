@@ -47,16 +47,21 @@ export function useManagerAccountsDailySettlementData(settlementDate: string, li
     queryKey: MANAGER_ACCOUNTS_DAILY_SETTLEMENT_QUERY_KEYS.scopedList(scope, settlementDate, 'all', 1, SETTLEMENT_MAX_QUERY_LIMIT),
     staleTime: 30_000,
     queryFn: async (): Promise<Entry[]> => {
-      const res = await fetchManagerDailySettlements({
-        date: settlementDate || undefined,
-        branchId: scope.branchId ?? undefined,
-        page: 1,
-        limit: SETTLEMENT_MAX_QUERY_LIMIT,
-      });
-      if (!res.success) {
-        throw new Error(resolveSettlementErrorMessage(res.errorCode, res.statusCode, res.message, tErrors, 'LOAD_FAILED'));
+      const combined: Entry[] = [];
+      for (let page = 1; page <= 20; page += 1) {
+        const res = await fetchManagerDailySettlements({
+          date: settlementDate || undefined,
+          branchId: scope.branchId ?? undefined,
+          page,
+          limit: SETTLEMENT_MAX_QUERY_LIMIT,
+        });
+        if (!res.success) {
+          throw new Error(resolveSettlementErrorMessage(res.errorCode, res.statusCode, res.message, tErrors, 'LOAD_FAILED'));
+        }
+        combined.push(...res.data);
+        if (!res.meta?.hasNextPage || res.data.length === 0) break;
       }
-      return res.data;
+      return combined;
     },
   });
 

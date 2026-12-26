@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Read-only parameterized SQL queries for manager notification center.
+// RESPONSIBILITY: Read-only parameterized SQL queries for manager notification center with masked member phones.
 // FLOW: service | write repository -> ManagerCommunicationNotificationCenterReadRepository -> PostgreSQL
 
 import { Injectable } from '@nestjs/common';
@@ -17,66 +17,45 @@ import type { ManagerNotificationDomain } from '@/backend-manager/manager-module
 import type {
   ManagerNotificationListFilters,
   ManagerNotificationMemberOption,
+  ManagerNotificationMemberOptionsFilters,
   ManagerNotificationQuickTemplate,
   ManagerNotificationRow,
 } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-types/manager-communication-notification-center.types.js';
 
+const MASKED_PHONE_SQL = `CASE
+  WHEN m.phone IS NULL OR BTRIM(m.phone) = '' THEN ''
+  WHEN LENGTH(REGEXP_REPLACE(m.phone, '\\D', '', 'g')) < 4 THEN '••••'
+  ELSE REPEAT('•', GREATEST(4, LENGTH(REGEXP_REPLACE(m.phone, '\\D', '', 'g')) - 4)) || RIGHT(REGEXP_REPLACE(m.phone, '\\D', '', 'g'), 4)
+END`;
+
+function escapeLikePattern(raw: string): string {
+  return raw.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');
+}
+
 @Injectable()
 export class ManagerCommunicationNotificationCenterReadRepository {
-  /**
-   * Verifies that a branch belongs to the caller's library tenant and is not soft-deleted.
-   */
-  async branchBelongsToLibrary(
-    manager: EntityManager,
-    libraryId: string,
-    branchId: string,
-  ): Promise<boolean> {
+  /** Verifies that a branch belongs to the caller's library tenant and is not soft-deleted. */
+  async branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
     const rows = (await manager.query(
-      `SELECT 1 AS ok
-         FROM public.branches
-        WHERE id = $1::uuid
-          AND library_id = $2::uuid
-          AND deleted_at IS NULL
-        LIMIT 1`,
+      `SELECT 1 AS ok FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
       [branchId, libraryId],
     )) as Array<{ ok: number }>;
     return rows.length > 0;
   }
 
-  /**
-   * Resolves the explicitly provided branch (after ownership check) or the earliest active library branch.
-   */
-  async resolveBranchId(
-    manager: EntityManager,
-    libraryId: string,
-    branchId?: string,
-  ): Promise<string> {
-    if (branchId) {
-      const owned = await this.branchBelongsToLibrary(manager, libraryId, branchId);
-      if (!owned) {
-        throw new ManagerCommunicationNotificationValidationException('Branch does not belong to this library');
-      }
-      return branchId;
-    }
-    const rows = (await manager.query(
-      `SELECT id
-         FROM public.branches
-        WHERE library_id = $1::uuid
-          AND deleted_at IS NULL
-        ORDER BY created_at ASC, id ASC
-        LIMIT 1`,
-      [libraryId],
-    )) as Array<{ id: string }>;
-    const resolved = rows[0]?.id;
-    if (!resolved) {
+  /** Requires an explicit tenant-owned branchId (no silent branches[0] fallback for multi-branch or 0-branch tenants). */
+  async resolveBranchId(manager: EntityManager, libraryId: string, branchId?: string): Promise<string> {
+    if (!branchId?.trim()) {
       throw new ManagerCommunicationNotificationValidationException('Valid branchId UUID is required');
     }
-    return resolved;
+    const owned = await this.branchBelongsToLibrary(manager, libraryId, branchId);
+    if (!owned) {
+      throw new ManagerCommunicationNotificationValidationException('Branch does not belong to this library');
+    }
+    return branchId;
   }
 
-  /**
-   * Lists tenant-scoped notifications with deterministic pagination and total count.
-   */
+  /** Lists tenant-scoped notifications. Inbox strictly enforces MANAGER target_roles; history shows tenant/branch records. */
   async listNotifications(
     manager: EntityManager,
     libraryId: string,
@@ -84,18 +63,24 @@ export class ManagerCommunicationNotificationCenterReadRepository {
   ): Promise<{ items: ManagerNotificationDomain[]; total: number; page: number; limit: number }> {
     const params: unknown[] = [libraryId];
     const userId = toUuidOrNull(filters.userId);
+    const isHistoryView = filters.view === 'history';
     let userJoin = '';
-    let whereSql = `n.library_id = $1::uuid AND n.deleted_at IS NULL AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb`;
-    if (userId) {
+    let whereSql = `n.library_id = $1::uuid AND n.deleted_at IS NULL`;
+    if (!isHistoryView) {
+      whereSql += ` AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb`;
+    }
+    if (userId && !isHistoryView) {
       params.push(userId);
       userJoin = ` LEFT JOIN public.admin_notification_reads nr ON nr.notification_id = n.id AND nr.user_id = $${params.length}::uuid`;
       whereSql += ` AND nr.dismissed_at IS NULL`;
     }
     if (filters.branchId) {
       params.push(filters.branchId);
-      whereSql += ` AND (n.branch_id = $${params.length}::uuid OR n.branch_id IS NULL)`;
+      whereSql += isHistoryView
+        ? ` AND n.branch_id = $${params.length}::uuid`
+        : ` AND (n.branch_id = $${params.length}::uuid OR n.branch_id IS NULL)`;
     }
-    const selectCols = userId ? NOTIFICATION_SELECT_COLUMNS_USER : NOTIFICATION_SELECT_COLUMNS;
+    const selectCols = userId && !isHistoryView ? NOTIFICATION_SELECT_COLUMNS_USER : NOTIFICATION_SELECT_COLUMNS;
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_NOTIFICATION_CENTER_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? MANAGER_NOTIFICATION_CENTER_LIMITS.LIST_LIMIT_MAX));
     const offset = (page - 1) * limit;
@@ -116,28 +101,36 @@ export class ManagerCommunicationNotificationCenterReadRepository {
     return { items: rows.map((row) => ManagerCommunicationNotificationCenterMapper.toDomain(row)), total, page, limit };
   }
 
-  /**
-   * Lists tenant/branch-scoped member options via authorized same-DB read join.
-   */
+  /** Lists tenant/branch-scoped member options with SQL-masked phones, search, and capped limit. */
   async listMemberOptions(
     manager: EntityManager,
     libraryId: string,
-    branchId?: string,
+    filters: ManagerNotificationMemberOptionsFilters = {},
   ): Promise<ManagerNotificationMemberOption[]> {
     const params: unknown[] = [libraryId];
     let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
-    if (branchId) {
-      params.push(branchId);
+    if (filters.branchId) {
+      params.push(filters.branchId);
       where += ` AND m.branch_id = $${params.length}::uuid`;
     }
-    params.push(MANAGER_NOTIFICATION_CENTER_LIMITS.MEMBER_OPTIONS_LIMIT);
+    const search = filters.search?.trim();
+    if (search) {
+      params.push(`%${escapeLikePattern(search)}%`);
+      const p = `$${params.length}`;
+      where += ` AND (m.name ILIKE ${p} ESCAPE '\\' OR COALESCE(m.member_code, '') ILIKE ${p} ESCAPE '\\' OR COALESCE(s.seat_code, '') ILIKE ${p} ESCAPE '\\')`;
+    }
+    const safeLimit = Math.min(
+      MANAGER_NOTIFICATION_CENTER_LIMITS.MEMBER_OPTIONS_LIMIT,
+      Math.max(1, filters.limit ?? MANAGER_NOTIFICATION_CENTER_LIMITS.MEMBER_OPTIONS_DEFAULT),
+    );
+    params.push(safeLimit);
 
     return (await manager.query(
       `SELECT
          m.id,
          m.member_code AS "memberCode",
          m.name,
-         m.phone,
+         ${MASKED_PHONE_SQL} AS phone,
          s.seat_code AS "seatCode",
          m.status
        FROM public.admin_members m
@@ -152,13 +145,8 @@ export class ManagerCommunicationNotificationCenterReadRepository {
     )) as ManagerNotificationMemberOption[];
   }
 
-  /**
-   * Lists tenant-scoped quick templates via authorized same-DB read from admin_whatsapp_templates.
-   */
-  async listQuickTemplates(
-    manager: EntityManager,
-    libraryId: string,
-  ): Promise<ManagerNotificationQuickTemplate[]> {
+  /** Lists tenant-scoped quick templates via authorized same-DB read from admin_whatsapp_templates. */
+  async listQuickTemplates(manager: EntityManager, libraryId: string): Promise<ManagerNotificationQuickTemplate[]> {
     return (await manager.query(
       `SELECT
          t.id::text AS id,

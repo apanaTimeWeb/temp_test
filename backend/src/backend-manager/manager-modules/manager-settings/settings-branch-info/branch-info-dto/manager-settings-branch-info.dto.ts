@@ -1,12 +1,14 @@
-// RESPONSIBILITY: Validated and sanitized DTOs aligned with live PG widths for manager branch info.
+// RESPONSIBILITY: Validated and sanitized DTOs aligned with live PG widths and explicit clear semantics for manager branch info.
 // FLOW: HTTP controllers -> ValidationPipe -> manager-settings-branch-info.dto.ts -> service
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform } from 'class-transformer';
-import { IsEmail, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsEmail, IsIn, IsOptional, IsString, IsUUID, MaxLength, ValidateIf } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
+export const ALLOWED_WIFI_SECURITIES = ['WPA', 'WPA2', 'WPA3', 'WEP', 'nopass'] as const;
 
 function cleanText(value: unknown): unknown {
   if (typeof value !== 'string') return value;
@@ -53,6 +55,7 @@ export class UpdateManagerBranchInfoDto {
   @ApiPropertyOptional({ maxLength: 254 })
   @Transform(({ value }) => cleanText(value))
   @IsOptional()
+  @ValidateIf((_, value) => value !== '' && value !== null && value !== undefined)
   @IsEmail()
   @MaxLength(254)
   supportEmail?: string;
@@ -71,10 +74,11 @@ export class UpdateManagerBranchInfoDto {
   @MaxLength(120)
   wifiPassword?: string;
 
-  @ApiPropertyOptional({ maxLength: 32 })
+  @ApiPropertyOptional({ enum: ALLOWED_WIFI_SECURITIES })
   @Transform(({ value }) => cleanText(value))
   @IsOptional()
   @IsString()
+  @IsIn(ALLOWED_WIFI_SECURITIES)
   @MaxLength(32)
   wifiSecurity?: string;
 

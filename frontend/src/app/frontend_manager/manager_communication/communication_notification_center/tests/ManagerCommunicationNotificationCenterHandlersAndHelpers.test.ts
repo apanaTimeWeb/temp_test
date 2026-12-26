@@ -3,7 +3,10 @@ import { managerNotificationCenterHandlers } from '@/app/frontend_manager/manage
 import {
   escapeNotificationCsvCell,
   formatNotificationLocalIsoDate,
+  mapRawToHistoryRow,
   maskNotificationPhone,
+  normalizeNotificationChannel,
+  normalizeNotificationStatus,
   NotificationCenterRequestError,
   resolveNotificationCenterErrorKey,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/utils/ManagerCommunicationNotificationCenterHelpers';
@@ -24,6 +27,26 @@ describe('notification center handlers & security helpers', () => {
     expect(escapeNotificationCsvCell('  =CMD()')).toBe(`"'  =CMD()"`);
     expect(escapeNotificationCsvCell('@evil')).toBe(`"'@evil"`);
     expect(formatNotificationLocalIsoDate(new Date(2026, 11, 21, 0, 5, 0))).toBe('2026-12-21');
+    expect(normalizeNotificationChannel('📢')).toBe('In-App');
+    expect(normalizeNotificationChannel('Email')).toBe('Email');
+    expect(normalizeNotificationStatus(undefined)).toBe('Queued');
+    expect(normalizeNotificationStatus('PROVIDER_NOT_CONFIGURED')).toBe('Not Configured');
+    const row = mapRawToHistoryRow({
+      id: 'n-1',
+      branchId: 'b-1',
+      title: 'Broadcast',
+      message: 'Body',
+      category: 'General',
+      icon: '📢',
+      channel: 'In-App',
+      recipient: 'Broadcast',
+      status: 'Queued',
+      isRead: false,
+      createdAt: '2026-12-21T10:00:00Z',
+    });
+    expect(row.channel).toBe('In-App');
+    expect(row.status).toBe('Queued');
+    expect(row.branchId).toBe('b-1');
   });
 
   it('maps HTTP statuses and domain/idempotency errorCodes to safe localized error keys', () => {

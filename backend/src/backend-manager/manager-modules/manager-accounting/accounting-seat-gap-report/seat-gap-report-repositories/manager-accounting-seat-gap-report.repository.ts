@@ -44,6 +44,23 @@ export class ManagerAccountingSeatGapReportRepository {
 
     if (existingShift[0]) {
       const prev = existingShift[0].active ? 'vacant' : 'maintenance';
+      if (status === 'maintenance') {
+        const businessDate = await resolveSeatGapBusinessDate(manager, libraryId);
+        const activeRows = (await manager.query(
+          `SELECT COUNT(*)::int AS active_count
+             FROM public.admin_members
+            WHERE library_id = $1::uuid AND branch_id = $2::uuid AND shift_id = $3::uuid
+              AND deleted_at IS NULL AND status = 'ACTIVE'
+              AND (expiry_date IS NULL OR expiry_date >= $4::date)`,
+          [libraryId, existingShift[0].branchId, id, businessDate],
+        )) as Array<{ active_count?: number }>;
+        if (Number(activeRows[0]?.active_count ?? 0) > 0) {
+          throw new ManagerAccountingSeatGapConflictException(
+            true,
+            'Cannot disable shift with active assigned members.',
+          );
+        }
+      }
       await manager.query(
         `UPDATE public.admin_shifts
             SET active = $3, revision = revision + 1, updated_at = NOW()
@@ -72,10 +89,14 @@ export class ManagerAccountingSeatGapReportRepository {
     if (!existingSeat[0]) {
       throw new ManagerAccountingSeatGapNotFoundException('Shift or seat gap record not found.');
     }
-    if (existingSeat[0].status === 'OCCUPIED' || existingSeat[0].status === 'EXPIRING') {
+    if (
+      existingSeat[0].status === 'OCCUPIED' ||
+      existingSeat[0].status === 'EXPIRING' ||
+      existingSeat[0].status === 'BROKEN'
+    ) {
       throw new ManagerAccountingSeatGapConflictException(
         true,
-        'Occupied or expiring seat cannot be toggled via seat gap report.',
+        'Occupied, expiring, or broken seat cannot be toggled via seat gap report.',
       );
     }
 
@@ -89,7 +110,7 @@ export class ManagerAccountingSeatGapReportRepository {
                 revision = revision + 1,
                 updated_at = NOW()
           WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $4::uuid
-            AND status::text NOT IN ('OCCUPIED', 'EXPIRING') AND deleted_at IS NULL
+            AND status::text NOT IN ('OCCUPIED', 'EXPIRING', 'BROKEN') AND deleted_at IS NULL
           RETURNING id::text AS id`,
         [libraryId, id, nextSeatStatus, existingSeat[0].branchId, businessDate],
       ),

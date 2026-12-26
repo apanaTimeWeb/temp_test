@@ -77,6 +77,7 @@ export class ManagerMembersAlumniService {
     libraryId?: string,
     branchId?: string,
     actor: ManagerAlumniActorContext = {},
+    opts?: { search?: string; page?: number; limit?: number },
   ): Promise<ApiSuccess<ManagerAlumniActiveMemberItem[]>> {
     const validLibraryId = assertAlumniUuid(libraryId, 'libraryId');
     const scopedBranchId = resolveScopedAlumniBranch(branchId, actor);
@@ -87,7 +88,7 @@ export class ManagerMembersAlumniService {
       }
       return {
         success: true, message: MANAGER_MEMBERS_ALUMNI_MESSAGES.ACTIVE_MEMBERS_LISTED,
-        data: await this.readRepo.listActiveMembers(ds.manager, validLibraryId, scopedBranchId),
+        data: await this.readRepo.listActiveMembers(ds.manager, validLibraryId, scopedBranchId, opts),
         requestId: resolveAlumniRequestId(actor), statusCode: HttpStatus.OK,
       };
     });

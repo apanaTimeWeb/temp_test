@@ -66,7 +66,7 @@ export function buildPendingCols(
                 disabled={isMutating}
                 data-testid={`collect-fine-btn-${row.id}`}
                 onClick={() => onCollectFine(row)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-success-bg text-success border border-success hover:bg-success hover:text-on-success motion-safe:transition-colors cursor-pointer disabled:opacity-50"
+                className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-success-bg text-success border border-success hover:bg-success hover:text-on-success motion-safe:transition-colors cursor-pointer disabled:opacity-50"
                 title={`Collect fine ${formatCurrency(row.amount)} from ${row.member}`}
               >
                 Collect
@@ -78,7 +78,7 @@ export function buildPendingCols(
                 disabled={isMutating}
                 data-testid={`waive-fine-btn-${row.id}`}
                 onClick={() => onWaiveFine(row)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-warning-bg text-warning border border-warning hover:opacity-90 motion-safe:transition-colors cursor-pointer disabled:opacity-50"
+                className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-warning-bg text-warning border border-warning hover:opacity-90 motion-safe:transition-colors cursor-pointer disabled:opacity-50"
                 title={`Waive fine for ${row.member}`}
               >
                 Waive
@@ -93,7 +93,7 @@ export function buildPendingCols(
                 type="button"
                 data-testid={`add-to-renewal-btn-${row.id}`}
                 onClick={() => onAddToRenewal && onAddToRenewal(row)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-primary-subtle text-text-primary hover:opacity-90 border border-border motion-safe:transition-colors cursor-pointer"
+                className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-primary-subtle text-text-primary hover:opacity-90 border border-border motion-safe:transition-colors cursor-pointer"
                 title={`Auto-add fine to next renewal bill for ${row.member}`}
               >
                 + Add to Next Renewal

@@ -40,16 +40,28 @@ export async function fetchManagerAlumni(): Promise<ManagerStudent[]> {
   return ManagerMembersAlumniListResponseSchema.parse(data);
 }
 
-export async function fetchManagerAlumniRecords() {
-  const res = await apiFetch<unknown>(MANAGER_MEMBERS_ALUMNI_API.RECORDS, { method: 'GET' });
+export async function fetchManagerAlumniRecords(params?: { page?: number; limit?: number; search?: string }) {
+  const qs = new URLSearchParams();
+  if (params?.page !== undefined) qs.set('page', String(params.page));
+  if (params?.limit !== undefined) qs.set('limit', String(params.limit));
+  if (params?.search) qs.set('search', params.search);
+  const queryStr = qs.toString();
+  const url = queryStr ? `${MANAGER_MEMBERS_ALUMNI_API.RECORDS}?${queryStr}` : MANAGER_MEMBERS_ALUMNI_API.RECORDS;
+  const res = await apiFetch<unknown>(url, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerMembersAlumniRecordsListSchema.safeParse(res.data);
   if (!parsed.success) return invalidContractResponse(res.requestId);
   return { ...res, data: parsed.data };
 }
 
-export async function fetchManagerAlumniActiveMembers() {
-  const res = await apiFetch<unknown>(MANAGER_MEMBERS_ALUMNI_API.MEMBERS_DIRECTORY, { method: 'GET' });
+export async function fetchManagerAlumniActiveMembers(params?: { search?: string; page?: number; limit?: number }) {
+  const qs = new URLSearchParams();
+  if (params?.search) qs.set('search', params.search);
+  if (params?.page !== undefined) qs.set('page', String(params.page));
+  if (params?.limit !== undefined) qs.set('limit', String(params.limit));
+  const queryStr = qs.toString();
+  const url = queryStr ? `${MANAGER_MEMBERS_ALUMNI_API.MEMBERS_DIRECTORY}?${queryStr}` : MANAGER_MEMBERS_ALUMNI_API.MEMBERS_DIRECTORY;
+  const res = await apiFetch<unknown>(url, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerMembersAlumniMembersListSchema.safeParse(res.data);
   if (!parsed.success) return invalidContractResponse(res.requestId);

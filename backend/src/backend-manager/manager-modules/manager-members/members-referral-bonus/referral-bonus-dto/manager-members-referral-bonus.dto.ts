@@ -18,10 +18,22 @@ function sanitizeOptional(value: unknown): unknown {
 export class ManagerReferralBonusListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() branchId?: string;
   @ApiPropertyOptional({ enum: ['json', 'rag'] }) @IsOptional() @IsIn(['json', 'rag']) format?: 'json' | 'rag';
+  @ApiPropertyOptional({ enum: ['Pending', 'Partial', 'Credited', 'Adjusted in Renewal'] })
+  @IsOptional() @IsIn(['Pending', 'Partial', 'Credited', 'Adjusted in Renewal'])
+  status?: string;
+  @ApiPropertyOptional({ enum: ['FEE_ADJUSTMENT', 'CASH_UPI'] })
+  @IsOptional() @IsIn(['FEE_ADJUSTMENT', 'CASH_UPI'])
+  method?: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_REFERRAL_BONUS_LIMITS.NAME_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional() @IsString() @MaxLength(MANAGER_REFERRAL_BONUS_LIMITS.NAME_MAX)
+  search?: string;
 }
 
 export class CreateManagerReferralBonusDto {
   @ApiProperty({ format: 'uuid' }) @IsUUID() referrerMemberId!: string;
+
+  @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() referredMemberId?: string;
 
   @ApiProperty({ maxLength: MANAGER_REFERRAL_BONUS_LIMITS.NAME_MAX })
   @Transform(({ value }) => sanitizeOptional(value) ?? '')
@@ -33,16 +45,25 @@ export class CreateManagerReferralBonusDto {
   bonusMinor!: number;
 }
 
+export const ALLOWED_REFERRAL_PAYOUT_METHODS = ['FEE_ADJUSTMENT', 'CASH_UPI', 'UPI', 'CASH'] as const;
+
 export class ApproveManagerReferralBonusDto {
   @ApiPropertyOptional({ minimum: 1, maximum: MANAGER_REFERRAL_BONUS_LIMITS.AMOUNT_MAX })
   @Type(() => Number) @IsOptional() @IsInt() @Min(1) @Max(MANAGER_REFERRAL_BONUS_LIMITS.AMOUNT_MAX)
   redeemAmountMinor?: number;
 
-  @ApiPropertyOptional({ maxLength: MANAGER_REFERRAL_BONUS_LIMITS.METHOD_MAX })
-  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_REFERRAL_BONUS_LIMITS.METHOD_MAX)
+  @ApiPropertyOptional({ enum: ALLOWED_REFERRAL_PAYOUT_METHODS })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() || undefined : value))
+  @IsOptional() @IsIn(ALLOWED_REFERRAL_PAYOUT_METHODS)
   method?: string;
 
   @ApiPropertyOptional({ maxLength: MANAGER_REFERRAL_BONUS_LIMITS.NOTES_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_REFERRAL_BONUS_LIMITS.NOTES_MAX)
   notes?: string;
+}
+
+export class ReverseManagerReferralVoucherDto {
+  @ApiPropertyOptional({ maxLength: MANAGER_REFERRAL_BONUS_LIMITS.NOTES_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_REFERRAL_BONUS_LIMITS.NOTES_MAX)
+  reason?: string;
 }

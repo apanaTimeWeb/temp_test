@@ -89,8 +89,9 @@ describe('ManagerFinanceAutoSuspend MSW handlers and phone safety', () => {
   it('rejects missing/short phone numbers instead of falling back to fake digits', () => {
     expect(normalizeWhatsAppDigits('')).toBeNull();
     expect(normalizeWhatsAppDigits('12345')).toBeNull();
-    expect(normalizeWhatsAppDigits('9876500001')).toBe('919876500001');
-    expect(normalizeWhatsAppDigits('09876500001')).toBe('919876500001');
+    expect(normalizeWhatsAppDigits('9876500001')).toBe('9876500001');
+    expect(normalizeWhatsAppDigits('09876500001')).toBe('9876500001');
+    expect(normalizeWhatsAppDigits('9876500001', '91')).toBe('919876500001');
 
     const result = dispatchBulkSuspendedWhatsApp(
       [{ id: 1, studentId: 1, studentName: 'No Phone', smartId: 'S1', seat: 'A1', shift: 'Morning', daysOverdue: 5, suspendedSince: '2026-10-01', phone: '' }],

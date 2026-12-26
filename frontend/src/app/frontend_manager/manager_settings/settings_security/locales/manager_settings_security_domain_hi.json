@@ -13,19 +13,16 @@
         "security_health": "सुरक्षा स्थिति",
         "security_health_good": "उत्कृष्ट",
         "security_health_action_needed": "2FA सक्रिय करें",
-
         "tab_password": "पासवर्ड",
         "tab_2fa": "टू-फैक्टर ऑथ (2FA)",
         "tab_sessions": "सक्रिय सत्र (Sessions)",
         "tab_history": "लॉगिन गतिविधि",
-
         "clarification_title": "सेटिंग्स का सही विभाजन समझें",
         "clarification_desc": "शाखा की व्यवस्था और मैनेजर की निजी सुरक्षा क्रेडेंशियल्स को पूरी तरह अलग रखा गया है।",
         "clarification_branch_info_title": "शाखा जानकारी (settings_branch_info)",
         "clarification_branch_info_desc": "लाइब्रेरी का पता, शाखा कोड, सीट क्षमता, दैनिक शिफ्ट, कार्य समय, और छात्रों के लिए फ्रंट डेस्क वाई-फाई पासवर्ड व प्रिंटेबल स्टैंडी क्यूआर।",
         "clarification_security_title": "सुरक्षा सेटिंग्स (settings_security)",
         "clarification_security_desc": "मैनेजर का निजी पासवर्ड, 2FA ऑथेंटिकेटर सेटअप, सक्रिय लॉगिन डिवाइस (मोबाइल/लैपटॉप) रिमोट लॉगआउट, और सुरक्षा ऑडिट ट्रेल।",
-
         "password_heading": "मैनेजर पासवर्ड बदलें",
         "password_subheading": "अपने मैनेजर पोर्टल का लॉगिन पासवर्ड अपडेट करें। सुरक्षा के लिए एक मजबूत और गोपनीय पासवर्ड चुनें।",
         "current_password": "वर्तमान पासवर्ड",
@@ -49,7 +46,6 @@
         "btn_updating": "अपडेट हो रहा है...",
         "password_updated_success": "पासवर्ड सफलतापूर्वक बदल दिया गया है!",
         "forgot_password_help": "वर्तमान पासवर्ड भूल गए? कृपया सुपरएडमिन से संपर्क करें।",
-
         "two_factor_heading": "टू-फैक्टर ऑथेंटिकेशन (2FA / TOTP)",
         "two_factor_subheading": "अपने खाते में अतिरिक्त सुरक्षा जोड़ें। पासवर्ड के साथ-साथ आपके मोबाइल ऐप का 6-अंकों का कोड आवश्यक होगा।",
         "two_factor_status_enabled": "टू-फैक्टर ऑथेंटिकेशन सक्रिय (ON) है",
@@ -79,7 +75,6 @@
         "confirm_disable_2fa_desc": "2FA बंद करने से आपका खाता कम सुरक्षित हो जाएगा। क्या आप आगे बढ़ना चाहते हैं?",
         "btn_confirm_disable": "हाँ, 2FA बंद करें",
         "btn_cancel": "रद्द करें",
-
         "sessions_heading": "सक्रिय लॉगिन डिवाइस (Active Sessions)",
         "sessions_subheading": "ये डिवाइस वर्तमान में आपके मैनेजर खाते से जुड़े हुए हैं। किसी अनजान डिवाइस को तुरंत रिमोट लॉगआउट करें।",
         "sessions_count_badge": "सक्रिय डिवाइस",
@@ -91,7 +86,6 @@
         "confirm_logout_all_title": "अन्य सभी डिवाइस से लॉगआउट करें?",
         "confirm_logout_all_desc": "इस वर्तमान ब्राउज़र के अलावा अन्य सभी फोन, लैपटॉप और कंप्यूटर तुरंत लॉगआउट हो जाएंगे।",
         "btn_confirm_logout_all": "हाँ, अन्य सभी सत्र समाप्त करें",
-
         "history_heading": "हालिया लॉगिन गतिविधि",
         "history_subheading": "सुरक्षा ऑडिट के लिए हाल के लॉगिन प्रयासों, IP पतों और डिवाइस विवरण की समीक्षा करें।",
         "filter_all": "सभी प्रयास",
@@ -104,7 +98,23 @@
         "col_details": "विवरण",
         "status_success": "सफल",
         "status_failed": "अवरुद्ध / विफल",
-        "no_history_records": "चुने गए फ़िल्टर के लिए कोई रिकॉर्ड नहीं मिला।"
+        "no_history_records": "चुने गए फ़िल्टर के लिए कोई रिकॉर्ड नहीं मिला।",
+        "badge_2fa_active": "2FA सक्रिय",
+        "badge_2fa_off": "2FA बंद",
+        "org_mfa_policy_required": "नीति द्वारा 2FA अनिवार्य",
+        "hide_password": "पासवर्ड छिपाएँ",
+        "show_password": "पासवर्ड दिखाएँ",
+        "passwords_do_not_match": "दोनों पासवर्ड मेल नहीं खाते",
+        "clipboard_failed": "क्लिपबोर्ड पर कॉपी नहीं हो सका।",
+        "no_active_sessions": "कोई सक्रिय लॉगिन डिवाइस सत्र नहीं मिला।",
+        "remote_session_badge": "रिमोट सत्र",
+        "online_now_badge": "अभी ऑनलाइन",
+        "confirm_revoke_single_title": "क्या इस डिवाइस सत्र को समाप्त करें?",
+        "authorized_login_detail": "अधिकृत लॉगिन सत्र",
+        "rows_label": "प्रति पृष्ठ पंक्तियाँ",
+        "server_batch_info": "बैच {page} / {totalPages} (कुल {total} लॉगिन)",
+        "previous_batch": "पिछला",
+        "next_batch": "अगला"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हो गया",

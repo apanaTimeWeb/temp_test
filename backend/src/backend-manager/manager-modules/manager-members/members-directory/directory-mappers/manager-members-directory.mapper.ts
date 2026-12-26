@@ -30,6 +30,10 @@ export function mapDirectoryUiStatus(raw: string): ManagerMembersDirectoryUiStat
       return 'Suspended';
     case 'BLOCKED':
       return 'Blocked';
+    case 'PENDING':
+      return 'Pending';
+    case 'ON_LEAVE':
+      return 'On Leave';
     default:
       return 'Active';
   }
@@ -55,7 +59,11 @@ export class ManagerMembersDirectoryMapper {
       gender: row.gender ?? undefined,
       department: row.department ?? undefined,
       emergencyContact: row.parent_phone ?? undefined,
+      // Live PG admin_members stores parent_email/parent_phone (no separate guardian_name column).
       guardian: row.parent_email ?? undefined,
+      parentEmail: row.parent_email ?? undefined,
+      securityDepositMinor: parseSafeDirectoryMinor(row.held_deposit_minor ?? 0, 'heldDepositMinor'),
+      securityDeposit: Number((parseSafeDirectoryMinor(row.held_deposit_minor ?? 0, 'heldDepositMinor') / 100).toFixed(2)),
       referralPoints: Math.max(0, Math.trunc(Number(row.referral_points ?? 0))),
       referredBy: row.referred_by_name ?? undefined,
       documents: Array.isArray(row.documents) ? row.documents : [],

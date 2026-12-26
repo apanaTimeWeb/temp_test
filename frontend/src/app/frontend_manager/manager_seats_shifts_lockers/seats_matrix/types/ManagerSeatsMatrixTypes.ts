@@ -1,4 +1,4 @@
-export type SeatStatus = 'free' | 'occupied' | 'expiring' | 'maintenance' | 'unknown';
+export type SeatStatus = 'free' | 'occupied' | 'expiring' | 'reserved' | 'maintenance' | 'broken' | 'unknown';
 export type ShiftType = string;
 export type LockerCellStatus = 'free' | 'occupied' | 'maintenance' | 'unknown';
 export type AllocationStatus = 'Active' | 'Expired' | 'Suspended' | 'unknown';
@@ -42,9 +42,11 @@ export interface SeatData {
   smartId?: string;
   memberId?: string;
   shift?: string;
+  shiftId?: string;
   expiry?: string;
   wing?: string;
   socketAvailable?: boolean;
+  maintenanceNote?: string;
   shiftAllocations?: Partial<Record<ShiftType, ShiftAllocationInfo>>;
 }
 export interface LockerData { uuid?: string; id: string; status: LockerCellStatus; student?: string; smartId?: string; location?: string; }
@@ -56,7 +58,7 @@ export interface RegisteredStudentCandidate {
   phone: string;
   preferredShift: ShiftType;
   exam: string;
-  gender: 'Male' | 'Female';
+  gender?: 'Male' | 'Female';
   photoUrl?: string;
 }
 export interface ManagerSeatsMatrixSeatHistoryRow { seatNo: string; studentName: string; smartId: string; shift: string; occupiedFrom: string; occupiedTill: string; duration: string; reason: SeatHistoryReason; }

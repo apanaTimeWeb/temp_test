@@ -13,7 +13,8 @@ export const LOCKER_SELECT_SQL = `
   m.name AS student_name, m.member_code AS smart_id,
   COALESCE(s.seat_code, l.seat_number) AS seat_number,
   l.key_number, l.allotted_date::text AS allotted_date, l.expiry_date::text AS expiry_date,
-  l.lost_key_reported, COALESCE(l.lost_key_fine_minor, 0)::bigint::text AS lost_key_fine_minor_text
+  l.lost_key_reported, COALESCE(l.lost_key_fine_minor, 0)::bigint::text AS lost_key_fine_minor_text,
+  COALESCE(dep.held_minor, 0)::bigint::text AS held_deposit_minor_text
 `;
 
 export const LOCKER_JOINS_SQL = `
@@ -28,6 +29,16 @@ export const LOCKER_JOINS_SQL = `
    AND s.library_id = l.library_id
    AND s.branch_id = l.branch_id
    AND s.deleted_at IS NULL
+  LEFT JOIN (
+    SELECT library_id, branch_id, member_id,
+           SUM(GREATEST(0, deposit_amount_minor - deduction_amount_minor))::bigint AS held_minor
+      FROM public.admin_security_deposits
+     WHERE status = 'HELD'::public.admin_security_deposits_status_enum AND deleted_at IS NULL
+     GROUP BY library_id, branch_id, member_id
+  ) dep
+    ON dep.library_id = l.library_id
+   AND dep.branch_id = l.branch_id
+   AND dep.member_id = l.allotted_member_id
 `;
 
 export function toLockerUuidOrNull(value: string | undefined): string | null {

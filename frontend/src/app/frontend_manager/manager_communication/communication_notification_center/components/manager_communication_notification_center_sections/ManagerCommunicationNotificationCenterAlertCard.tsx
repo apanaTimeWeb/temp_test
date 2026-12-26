@@ -10,7 +10,7 @@ interface ManagerCommunicationNotificationCenterAlertCardProps {
   notification: SystemNotificationItem;
   isSelected: boolean;
   onCardClick: (id: string) => void;
-  onToggleRead: (id: string, e?: React.MouseEvent) => void;
+  onToggleRead: (id: string, isRead: boolean, e?: React.MouseEvent) => void;
   onDelete: (id: string, e?: React.MouseEvent) => void;
 }
 
@@ -81,7 +81,7 @@ export function ManagerCommunicationNotificationCenterAlertCard({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={(e) => onToggleRead(notification.id, e)}
+              onClick={(e) => onToggleRead(notification.id, !notification.isRead, e)}
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:border-border-focus hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
               title={notification.isRead ? tUi('mark_as_unread') : tUi('mark_as_read')}
               aria-label={notification.isRead ? tUi('mark_as_unread') : tUi('mark_as_read')}
@@ -113,7 +113,7 @@ export function ManagerCommunicationNotificationCenterAlertCard({
           {!notification.isRead && (
             <button
               type="button"
-              onClick={(e) => onToggleRead(notification.id, e)}
+              onClick={(e) => onToggleRead(notification.id, true, e)}
               className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold px-3.5 rounded-lg bg-primary text-on-primary hover:opacity-95 cursor-pointer"
             >
               <Check size={13} aria-hidden="true" />

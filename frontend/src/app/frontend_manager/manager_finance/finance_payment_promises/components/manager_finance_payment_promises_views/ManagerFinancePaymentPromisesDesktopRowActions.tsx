@@ -1,7 +1,7 @@
 'use client';
 
 import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
-import { formatPromiseInr, getPromiseMajorUnits } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
+import { formatPromiseInr, promiseMinorToMajor } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
 import { CheckCircle, Edit3, Eye, IndianRupee } from 'lucide-react';
 
 interface ManagerFinancePaymentPromisesDesktopRowActionsProps {
@@ -32,7 +32,7 @@ export function ManagerFinancePaymentPromisesDesktopRowActions({
             data-testid={`collect-amount-btn-${p.id}`}
             onClick={() => onCollectAmount(p)}
             className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-primary text-on-primary hover:opacity-90 shadow-sm motion-safe:transition-opacity cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
-            title={`Open Fee Counter pre-filled with ${p.studentName} and ${formatPromiseInr(getPromiseMajorUnits(p.promisedAmount))}`}
+            title={`Open Fee Counter pre-filled with ${p.studentName} and ${formatPromiseInr(promiseMinorToMajor(p.promisedAmount))}`}
           >
             <IndianRupee size={11} /> Collect
           </button>

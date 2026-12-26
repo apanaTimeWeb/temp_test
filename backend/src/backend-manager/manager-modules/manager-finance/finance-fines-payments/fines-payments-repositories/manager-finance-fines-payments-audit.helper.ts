@@ -19,6 +19,7 @@ export const FINE_SELECT_SQL = `
   f.fine_type::text AS "fineType",
   COALESCE(f.amount_minor, 0)::bigint::text AS "amountMinorText",
   COALESCE(f.waived_minor, 0)::bigint::text AS "waivedMinorText",
+  COALESCE(f.paid_minor, 0)::bigint::text AS "paidMinorText",
   f.currency, f.days_overdue::int AS "daysOverdue",
   f.due_date::text AS "dueDate", f.waive_reason AS "waiveReason",
   f.status::text AS status, f.paid_at::text AS "paidAt"
@@ -66,7 +67,7 @@ export async function recordFineAuditAndOutbox(
        resource_type, resource_id, request_id, library_id, old_value, new_value, detail
      ) VALUES (
        $1::uuid, $2::uuid, $3, $4, NOW(), 'SUCCESS',
-       '${input.resourceType}', $5::text, $6::uuid, $7::uuid, $8::jsonb, $9::jsonb, $10
+       $11, $5::text, $6::uuid, $7::uuid, $8::jsonb, $9::jsonb, $10
      )`,
     [
       randomUUID(),
@@ -79,6 +80,7 @@ export async function recordFineAuditAndOutbox(
       JSON.stringify(input.oldValue),
       JSON.stringify(input.newValue),
       input.detail,
+      input.resourceType,
     ],
   );
 

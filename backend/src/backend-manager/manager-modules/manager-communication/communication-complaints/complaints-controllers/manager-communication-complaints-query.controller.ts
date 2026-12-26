@@ -12,7 +12,10 @@ import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decor
 import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 
 import { MANAGER_COMPLAINTS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-constants/manager-communication-complaints.constants.js';
-import { ManagerComplaintsQueryDto } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-dto/manager-communication-complaints.dto.js';
+import {
+  ManagerComplaintMemberOptionsQueryDto,
+  ManagerComplaintsQueryDto,
+} from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-dto/manager-communication-complaints.dto.js';
 import { mapManagerCommunicationComplaintsListToRag } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-mappers/manager-communication-complaints-rag.mapper.js';
 import { ManagerCommunicationComplaintsService } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-services/manager-communication-complaints.service.js';
 
@@ -73,9 +76,9 @@ export class ManagerCommunicationComplaintsQueryController {
   async listMemberOptions(
     @ManagerTenantId() libraryId: string | undefined,
     @Req() req: ManagerQueryRequest,
-    @Query() query: ManagerComplaintsQueryDto,
+    @Query() query: ManagerComplaintMemberOptionsQueryDto,
   ): Promise<ApiSuccess<ManagerComplaintMemberOption[]> | unknown> {
-    const res = await this.service.listMemberOptions(libraryId, query.branchId, extractActor(req));
+    const res = await this.service.listMemberOptions(libraryId, query.branchId, extractActor(req), query.search, query.limit);
     return query.format === 'rag' ? mapManagerCommunicationComplaintsListToRag(res) : res;
   }
 }

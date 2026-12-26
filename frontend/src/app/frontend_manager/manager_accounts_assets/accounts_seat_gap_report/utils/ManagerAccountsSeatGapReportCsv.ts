@@ -36,14 +36,19 @@ export function downloadServerSeatGapCsv(filename: string, csv: string): void {
 }
 
 export function exportSeatGapReportCsv(rows: GapRow[]): void {
-  const headers = ['Seat No', 'Shift', 'Floor', 'Last Occupied Date', 'Gap Days', 'Revenue Loss (INR)', 'Status']
-    .map(escapeSeatGapCsvCell)
-    .join(',');
+  const headers = [
+    'Seat / Shift', 'Shift', 'Floor', 'Last Occupied Date', 'Gap Days',
+    'Capacity', 'Occupied', 'Vacant Seats', 'Overbooked', 'Occupancy %',
+    'Currency', 'Revenue Loss', 'Status',
+  ].map(escapeSeatGapCsvCell).join(',');
   const csvRows = rows
     .map((r) =>
-      [r.seatNo, r.shift, r.floor, r.lastOccupied, r.gapDays, INR_FIXED_TWO.format(r.revenueLoss / 100), r.status]
-        .map(escapeSeatGapCsvCell)
-        .join(','),
+      [
+        r.seatNo, r.shift, r.floor, r.lastOccupied, r.gapDays,
+        r.totalCapacity ?? '', r.occupiedSeats ?? '', r.vacantSeats ?? '',
+        r.overbookedCount ?? '', r.occupancyPct !== undefined ? `${r.occupancyPct}%` : '',
+        r.currency ?? '', INR_FIXED_TWO.format(r.revenueLoss / 100), r.status,
+      ].map(escapeSeatGapCsvCell).join(','),
     )
     .join('\r\n');
   triggerCsvDownload(`${headers}\r\n${csvRows}`, `seat_gap_report_${formatLocalIsoDate(new Date())}.csv`);

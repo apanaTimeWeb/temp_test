@@ -18,7 +18,7 @@ import {
   ManagerAssetsRegisterNotFoundException,
   ManagerAssetsRegisterValidationException,
 } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-exceptions/manager-assets-register.exceptions.js';
-import { escapeCsvCell, parseSafeMinorInt } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-mappers/manager-assets-register.mapper.js';
+import { escapeCsvCell, formatMinorToMajorCsv, parseSafeMinorInt } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-mappers/manager-assets-register.mapper.js';
 import { mapManagerAssetsRegisterListToRag } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-mappers/manager-assets-register-rag.mapper.js';
 import { ManagerAssetsRegisterReadRepository } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-repositories/manager-assets-register-read.repository.js';
 import { ManagerAssetsRegisterRepository } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-repositories/manager-assets-register.repository.js';
@@ -71,15 +71,19 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
     assert.equal(Object.keys(MANAGERASSETSREGISTER_8_STATES).length, 8);
     const meta = createManagerAssetsRegisterHarness().buildMeta(50, 2, 25);
     assert.equal(meta.totalPages, 2);
-    const rag = mapManagerAssetsRegisterListToRag([{ ...mockAssetRow(), email: 'a@b.com', libraryId: LIB_ID }]) as Array<{ source: string; metadata: Record<string, unknown> }>;
+    const rag = mapManagerAssetsRegisterListToRag([{ ...mockAssetRow(), email: 'a@b.com', libraryId: LIB_ID, branchId: BRANCH_ID, serialNumber: 'SN-SECRET' }]) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'manager-assets-register');
     assert.equal('email' in rag[0].metadata, false);
     assert.equal('libraryId' in rag[0].metadata, false);
+    assert.equal('branchId' in rag[0].metadata, false);
+    assert.equal('serialNumber' in rag[0].metadata, false);
   });
 
-  it('sanitizes CSV formula injection and parses BigInt minor units safely', () => {
+  it('sanitizes CSV formula injection, formats major CSV units, and parses BigInt minor units safely', () => {
     assert.equal(escapeCsvCell('=SUM(A1)'), `"'=SUM(A1)"`);
     assert.equal(escapeCsvCell('  =SUM(A1)'), `"'  =SUM(A1)"`);
+    assert.equal(formatMinorToMajorCsv(4500050, 'INR'), '45000.50');
+    assert.equal(formatMinorToMajorCsv(4500, 'JPY'), '4500');
     assert.equal(parseSafeMinorInt('4500000', 'purchaseCostMinor'), 4500000);
     assert.throws(() => parseSafeMinorInt('999999999999999999999', 'purchaseCostMinor'), ManagerAssetsRegisterValidationException);
   });
@@ -106,7 +110,14 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
     assert.equal(q.status, 'UNDER_MAINTENANCE');
     assert.equal((await validate(q)).length, 0);
 
-    const u = plainToInstance(UpdateManagerAssetDto, { status: 'maintenance' });
+    const u = plainToInstance(UpdateManagerAssetDto, {
+      status: 'maintenance',
+      category: 'Electronics',
+      vendorName: 'Dell India',
+      serialNumber: 'DL-123',
+      purchaseCostMinor: 6000000,
+      currentBookValueMinor: 5000000,
+    });
     assert.equal(u.status, 'MAINTENANCE');
     assert.equal((await validate(u)).length, 0);
   });
@@ -155,13 +166,16 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
     const res = await cmd.createAsset(
       LIB_ID,
       { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
-      { name: 'Split AC', category: 'Appliance', purchaseCostMinor: 4500000 },
+      { name: 'Split AC', category: 'Appliance', purchaseCostMinor: 4500000, status: 'MAINTENANCE', warrantyExpiryDate: '2027-12-21' },
     );
     assert.equal(res.statusCode, HttpStatus.CREATED);
     const ins = calls.find((c) => c.sql.includes('INSERT INTO public.admin_assets'));
     assert.match(ins?.sql ?? '', /::public\.admin_assets_status_enum/);
     assert.match(ins?.sql ?? '', /::public\.admin_assets_amc_status_enum/);
-    assert.equal(ins?.params[11], ManagerAssetRegisterStatus.OPERATIONAL);
+    assert.equal(ins?.params[6], '');
+    assert.equal(ins?.params[10], '');
+    assert.equal(ins?.params[11], '2027-12-21');
+    assert.equal(ins?.params[12], ManagerAssetRegisterStatus.UNDER_REPAIR);
     assert.equal(calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'))?.params[2], MANAGER_ASSETS_REGISTER_EVENTS.CREATED);
 
     const emDup = {
@@ -176,14 +190,54 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
       () => makeService(emDup).createAsset(LIB_ID, { name: 'AC', category: 'Appliance', purchaseCostMinor: 100 }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
       ManagerAssetsRegisterConflictException,
     );
+
+    const emChk = {
+      query: async (sql: string) => {
+        if (sql.includes('FROM public.branches')) return [{ found: 1 }];
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('INSERT INTO public.admin_assets')) throw Object.assign(new Error('chk'), { code: '23514' });
+        return [];
+      },
+    } as unknown as EntityManager;
+    await assert.rejects(
+      () => makeService(emChk).createAsset(LIB_ID, { name: 'AC', category: 'Appliance', purchaseCostMinor: 100 }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerAssetsRegisterValidationException,
+    );
   });
 
-  it('updates with FOR UPDATE + enum cast + revision bump, soft-deletes in branch scope, and throws 404 when missing', async () => {
+  it('blocks deleting or retiring assets with open maintenance logs (409 CONFLICT) and validates book/warranty bounds', async () => {
+    const emOpenMaint = {
+      query: async (sql: string) => {
+        if (sql.includes('FOR UPDATE')) return [{ id: ASSET_ID, branch_id: BRANCH_ID, branchId: BRANCH_ID, assetCode: 'AST-001', name: 'AC', status: 'OPERATIONAL', purchase_date: '2026-01-01', purchase_cost_minor: '500000', current_book_value_minor: '400000' }];
+        if (sql.includes('manager_asset_maintenance_logs')) return [{ open_count: 2 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    await assert.rejects(
+      () => makeService(emOpenMaint).deleteAsset(LIB_ID, ASSET_ID, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerAssetsRegisterConflictException,
+    );
+    await assert.rejects(
+      () => makeService(emOpenMaint).updateAsset(LIB_ID, ASSET_ID, { status: 'RETIRED' }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerAssetsRegisterConflictException,
+    );
+    await assert.rejects(
+      () => makeService(emOpenMaint).updateAsset(LIB_ID, ASSET_ID, { currentBookValueMinor: 900000 }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerAssetsRegisterValidationException,
+    );
+    await assert.rejects(
+      () => makeService(emOpenMaint).updateAsset(LIB_ID, ASSET_ID, { warrantyExpiryDate: '2025-12-31' }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerAssetsRegisterValidationException,
+    );
+  });
+
+  it('updates expanded metadata fields with FOR UPDATE + enum cast + revision bump, soft-deletes cleanly, and throws 404 when missing', async () => {
     const calls: Array<{ sql: string; params: unknown[] }> = [];
     const em = {
       query: async (sql: string, params: unknown[] = []) => {
         calls.push({ sql, params });
-        if (sql.includes('FOR UPDATE')) return [{ id: ASSET_ID, branch_id: BRANCH_ID, name: 'Split AC', status: 'OPERATIONAL' }];
+        if (sql.includes('FOR UPDATE')) return [{ id: ASSET_ID, branch_id: BRANCH_ID, branchId: BRANCH_ID, assetCode: 'AST-001', name: 'Split AC', status: 'OPERATIONAL', purchase_date: '2026-01-01', purchase_cost_minor: '4500000', current_book_value_minor: '4500000' }];
+        if (sql.includes('manager_asset_maintenance_logs')) return [{ open_count: 0 }];
         if (sql.includes('FROM public.admin_assets') && sql.includes('LIMIT 1')) return [mockAssetRow({ status: 'UNDER_REPAIR' })];
         if (sql.includes('deleted_at = NOW()')) return [[{ id: ASSET_ID, branchId: BRANCH_ID, assetCode: 'AST-001', status: 'UNDER_REPAIR' }]];
         return [];
@@ -191,12 +245,13 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
     } as unknown as EntityManager;
     const svc = makeService(em);
 
-    const upd = await svc.updateAsset(LIB_ID, ASSET_ID, { status: 'MAINTENANCE' }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    const upd = await svc.updateAsset(LIB_ID, ASSET_ID, { status: 'MAINTENANCE', category: 'Electronics', vendorName: 'LG' }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.equal(upd.data.status, 'UNDER_REPAIR');
-    const updSql = calls.find((c) => c.sql.includes('UPDATE public.admin_assets') && c.sql.includes('COALESCE'));
+    const updSql = calls.find((c) => c.sql.includes('UPDATE public.admin_assets') && c.sql.includes('revision = revision + 1') && !c.sql.includes('deleted_at = NOW()'));
     assert.match(updSql?.sql ?? '', /::public\.admin_assets_status_enum/);
-    assert.match(updSql?.sql ?? '', /revision = revision \+ 1/);
-    assert.equal(updSql?.params[4], ManagerAssetRegisterStatus.UNDER_REPAIR);
+    assert.match(updSql?.sql ?? '', /category = \$/);
+    assert.match(updSql?.sql ?? '', /vendor_name = \$/);
+    assert.equal(updSql?.params.includes(ManagerAssetRegisterStatus.UNDER_REPAIR), true);
 
     const del = await svc.deleteAsset(LIB_ID, ASSET_ID, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.deepEqual(del.data, { id: ASSET_ID, deleted: true });
@@ -210,7 +265,7 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
     );
   });
 
-  it('exports multi-page formula-safe CSV and supports ?format=rag envelope on export', async () => {
+  it('exports multi-page formula-safe major-unit CSV and supports ?format=rag envelope on export', async () => {
     const em = {
       query: async (sql: string, params: unknown[] = []) => {
         if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
@@ -221,11 +276,14 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
       },
     } as unknown as EntityManager;
     const qCtrl = new ManagerAssetsRegisterQueryController(makeService(em));
-    const csv = (await qCtrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, {})) as { data: { count: number; filename: string; csv: string } };
+    const csv = (await qCtrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, {})) as { data: { count: number; totalMatching: number; truncated: boolean; filename: string; csv: string } };
     assert.equal(csv.data.count, 101);
+    assert.equal(csv.data.totalMatching, 101);
+    assert.equal(csv.data.truncated, false);
     assert.equal(csv.data.filename, 'manager-assets-2026-12-21.csv');
-    assert.equal(csv.data.csv.startsWith('Asset Code,Name,Category,Location,Cost (Paise),Vendor,Status\n'), true);
+    assert.equal(csv.data.csv.startsWith('\uFEFFAsset Code,Name,Category,Location,Currency,Purchase Cost,Book Value,Purchase Date,Warranty Expiry,Serial Number,Vendor,Status\r\n'), true);
     assert.equal(csv.data.csv.includes(`"'=EVIL()"`), true);
+    assert.equal(csv.data.csv.includes('45000.00,45000.00'), true);
 
     const rag = (await qCtrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, { format: 'rag' })) as { format: string };
     assert.equal(rag.format, 'rag');

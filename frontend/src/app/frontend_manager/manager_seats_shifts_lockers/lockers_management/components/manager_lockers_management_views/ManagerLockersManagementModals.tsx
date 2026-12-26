@@ -38,7 +38,7 @@ interface ManagerLockersManagementModalsProps {
   onTriggerLostKeyFromStudent: (locker: Locker) => void;
   lostKeyTarget: Locker | null;
   onCloseLostKey: () => void;
-  onConfirmLostKey: (lockerId: string, fineAmount: number, deductFromDeposit: boolean, vacateNow: boolean) => void;
+  onConfirmLostKey: (lockerId: string, fineAmount: number, deductFromDeposit: boolean, vacateNow: boolean, remarks?: string) => void;
 }
 
 export function ManagerLockersManagementModals({

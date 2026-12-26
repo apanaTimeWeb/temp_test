@@ -129,6 +129,6 @@ export class ManagerMembersEnquiriesCommandController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<{ deletedIds: string[]; count: number }>> {
-    return this.service.bulkDeleteEnquiries(libraryId, [id], extractVerifiedActor(req));
+    return this.service.deleteEnquiry(libraryId, id, extractVerifiedActor(req));
   }
 }

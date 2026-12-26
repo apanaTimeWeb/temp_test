@@ -12,7 +12,10 @@ import {
   ManagerFinanceFinesPaymentsNotFoundException,
   ManagerFinanceFinesPaymentsValidationException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-exceptions/manager-finance-fines-payments.exceptions.js';
-import { ManagerFinanceFinesPaymentsReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-repositories/manager-finance-fines-payments-read.repository.js';
+import {
+  ManagerFinanceFinesPaymentsReadRepository,
+  type ManagerPaymentLedgerRow,
+} from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-repositories/manager-finance-fines-payments-read.repository.js';
 import { ManagerFinanceFinesPaymentsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-repositories/manager-finance-fines-payments.repository.js';
 import {
   assertFinesDb,
@@ -78,25 +81,27 @@ export class ManagerFinanceFinesPaymentsService {
     });
   }
 
-  /** Lists all real admin_payments receipts for the Payments & Receipts tabs (branch-scoped). */
+  /** Lists paginated admin_payments receipts for the Payments & Receipts tabs (branch-scoped). */
   async listPaymentsLedger(
     libraryId: string | undefined,
     query: ManagerFinesPaymentsQueryDto,
     actor: ManagerFinesActorContext = {},
-  ): Promise<ApiSuccess<Array<{ id: string; receiptNumber: string; txnId: string | null; memberName: string; smartId: string | null; phone: string | null; amountMinor: number; lateFeeMinor: number; mode: string; status: string; paymentDate: string; receivedBy: string | null; remark: string | null }>>> {
+  ): Promise<ApiSuccess<ManagerPaymentLedgerRow[]>> {
     const validLibraryId = assertFinesUuid(libraryId, 'libraryId');
     const scopedBranchId = resolveScopedFinesBranch(query.branchId, actor);
     const ds = assertFinesDb(this.dataSource);
     return runFinesOp(async () => {
-      const items = await this.readRepo.listPaymentsLedger(ds.manager, validLibraryId, {
+      const res = await this.readRepo.listPaymentsLedger(ds.manager, validLibraryId, {
         branchId: scopedBranchId,
         search: sanitizeFinesText(query.search, MANAGER_FINES_PAYMENTS_LIMITS.SEARCH_MAX),
+        page: query.page,
         limit: query.limit,
       });
       return {
         success: true,
         message: MANAGER_FINES_PAYMENTS_MESSAGES.FINES_LISTED,
-        data: items,
+        data: res.items,
+        meta: buildPaginationMeta(res.total, res.page, res.limit),
         requestId: resolveFinesRequestId(actor),
         statusCode: HttpStatus.OK,
       };
@@ -120,6 +125,38 @@ export class ManagerFinanceFinesPaymentsService {
         throw new ManagerFinanceFinesPaymentsNotFoundException('Branch not found');
       }
       const businessDate = await this.readRepo.resolveTenantBusinessDate(ds.manager, validLibraryId);
+      const formatMinorMajor = (minor: number | bigint) => {
+        const val = BigInt(Math.trunc(Number(minor) || 0));
+        const abs = val < 0n ? -val : val;
+        return `${val < 0n ? '-' : ''}${(abs / 100n).toString()}.${String(abs % 100n).padStart(2, '0')}`;
+      };
+      if (query.kind === 'payments') {
+        const collected: ManagerPaymentLedgerRow[] = [];
+        let page = 1;
+        while (collected.length < MANAGER_FINES_PAYMENTS_LIMITS.EXPORT_MAX_ROWS) {
+          const chunk = await this.readRepo.listPaymentsLedger(ds.manager, validLibraryId, {
+            branchId: scopedBranchId, search, page, limit: MANAGER_FINES_PAYMENTS_LIMITS.LIST_LIMIT_MAX,
+          });
+          collected.push(...chunk.items);
+          if (chunk.items.length < MANAGER_FINES_PAYMENTS_LIMITS.LIST_LIMIT_MAX || collected.length >= chunk.total) break;
+          page += 1;
+        }
+        const rows = collected.slice(0, MANAGER_FINES_PAYMENTS_LIMITS.EXPORT_MAX_ROWS);
+        const header = ['Receipt Number', 'Transaction ID', 'Member', 'Smart ID', 'Amount (INR)', 'Late Fee (INR)', 'Currency', 'Mode', 'Status', 'Payment Date', 'Collected By', 'Remark'].join(',');
+        const lines = rows.map((r) => [
+          escapeFinesCsvCell(r.receiptNumber), escapeFinesCsvCell(r.txnId ?? ''), escapeFinesCsvCell(r.memberName),
+          escapeFinesCsvCell(r.smartId ?? ''), formatMinorMajor(r.amountMinor), formatMinorMajor(r.lateFeeMinor),
+          escapeFinesCsvCell(r.currency), escapeFinesCsvCell(r.mode), escapeFinesCsvCell(r.status),
+          escapeFinesCsvCell(r.paymentDate), escapeFinesCsvCell(r.receivedBy ?? ''), escapeFinesCsvCell(r.remark ?? ''),
+        ].join(','));
+        return {
+          success: true,
+          message: MANAGER_FINES_PAYMENTS_MESSAGES.FINES_EXPORTED,
+          data: { filename: `manager-payments-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: rows.length },
+          requestId: resolveFinesRequestId(actor),
+          statusCode: HttpStatus.OK,
+        };
+      }
       const collected: ManagerFinanceFineDomain[] = [];
       let page = 1;
       while (collected.length < MANAGER_FINES_PAYMENTS_LIMITS.EXPORT_MAX_ROWS) {
@@ -131,19 +168,15 @@ export class ManagerFinanceFinesPaymentsService {
         page += 1;
       }
       const rows = collected.slice(0, MANAGER_FINES_PAYMENTS_LIMITS.EXPORT_MAX_ROWS);
-      const formatInrMajor = (minor: number | bigint) => {
-        const val = BigInt(Math.trunc(Number(minor) || 0));
-        const abs = val < 0n ? -val : val;
-        const rupees = abs / 100n;
-        const paise = String(abs % 100n).padStart(2, '0');
-        return `${val < 0n ? '-' : ''}${rupees.toString()}.${paise}`;
-      };
-      const header = ['Smart ID', 'Name', 'Fine Type', 'Amount (INR)', 'Waived (INR)', 'Days Overdue', 'Due Date', 'Status'].join(',');
-      const lines = rows.map((r) => [
-        escapeFinesCsvCell(r.smartId), escapeFinesCsvCell(r.studentName), escapeFinesCsvCell(r.fineType),
-        formatInrMajor(r.amountMinor), formatInrMajor(r.waivedMinor), String(r.daysOverdue),
-        escapeFinesCsvCell(r.dueDate ?? ''), escapeFinesCsvCell(r.status),
-      ].join(','));
+      const header = ['Smart ID', 'Name', 'Fine Type', 'Amount (INR)', 'Paid (INR)', 'Waived (INR)', 'Remaining (INR)', 'Days Overdue', 'Due Date', 'Status'].join(',');
+      const lines = rows.map((r) => {
+        const remaining = Math.max(0, r.amountMinor - r.paidMinor - r.waivedMinor);
+        return [
+          escapeFinesCsvCell(r.smartId), escapeFinesCsvCell(r.studentName), escapeFinesCsvCell(r.fineType),
+          formatMinorMajor(r.amountMinor), formatMinorMajor(r.paidMinor), formatMinorMajor(r.waivedMinor), formatMinorMajor(remaining),
+          String(r.daysOverdue), escapeFinesCsvCell(r.dueDate ?? ''), escapeFinesCsvCell(r.status),
+        ].join(',');
+      });
       return {
         success: true,
         message: MANAGER_FINES_PAYMENTS_MESSAGES.FINES_EXPORTED,
@@ -197,9 +230,7 @@ export class ManagerFinanceFinesPaymentsService {
       actorBranchId: actor.actorBranchId ? assertFinesUuid(actor.actorBranchId, 'actorBranchId') : undefined,
     };
     const receivedBy =
-      sanitizeFinesText(actor.actorId, MANAGER_FINES_PAYMENTS_LIMITS.RECEIVED_BY_MAX) ??
-      sanitizeFinesText(dto.receivedBy, MANAGER_FINES_PAYMENTS_LIMITS.RECEIVED_BY_MAX) ??
-      'Manager';
+      sanitizeFinesText(actor.actorId, MANAGER_FINES_PAYMENTS_LIMITS.RECEIVED_BY_MAX) ?? 'SYSTEM';
     const ds = assertFinesDb(this.dataSource);
 
     return runFinesOp(async () => {

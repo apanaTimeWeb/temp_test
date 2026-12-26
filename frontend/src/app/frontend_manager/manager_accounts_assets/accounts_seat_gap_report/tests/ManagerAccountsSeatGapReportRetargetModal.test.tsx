@@ -110,7 +110,7 @@ describe('ManagerAccountsSeatGapReportRetargetModal', () => {
     expect(onOfferSent).toHaveBeenCalled();
   });
 
-  it('supports broadcasting offer to all matching leads', async () => {
+  it('supports honestly copying offer draft for all matching leads', async () => {
     const onOfferSent = vi.fn();
     const onClose = vi.fn();
     renderWithHarness(
@@ -123,10 +123,33 @@ describe('ManagerAccountsSeatGapReportRetargetModal', () => {
     );
 
     await screen.findByText('Amit Verma');
-    const broadcastBtn = screen.getByRole('button', { name: /Broadcast to All/i });
-    fireEvent.click(broadcastBtn);
+    const copyDraftBtn = screen.getByRole('button', { name: /Copy Draft for All/i });
+    fireEvent.click(copyDraftBtn);
 
-    expect(onOfferSent).toHaveBeenCalledWith(expect.anything(), 'broadcast_all');
-    expect(onClose).toHaveBeenCalled();
+    await vi.waitFor(() => {
+      expect(onOfferSent).toHaveBeenCalledWith(expect.anything(), 'broadcast_draft_copied');
+      expect(onClose).toHaveBeenCalled();
+    });
+  });
+
+  it('shows error toast and keeps modal open when clipboard copy rejects', async () => {
+    const { toast } = await import('sonner');
+    Object.assign(navigator, {
+      clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+    });
+    const onCloseFail = vi.fn();
+    renderWithHarness(
+      <ManagerAccountsSeatGapReportRetargetModal
+        isOpen={true}
+        seat={mockSeat}
+        onClose={onCloseFail}
+      />
+    );
+    await screen.findByText('Amit Verma');
+    fireEvent.click(screen.getByRole('button', { name: /Copy Draft for All/i }));
+    await vi.waitFor(() => {
+      expect(toast.error).toHaveBeenCalled();
+    });
+    expect(onCloseFail).not.toHaveBeenCalled();
   });
 });

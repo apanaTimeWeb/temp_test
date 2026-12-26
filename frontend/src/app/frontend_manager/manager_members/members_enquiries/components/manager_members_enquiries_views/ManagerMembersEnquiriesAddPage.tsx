@@ -3,7 +3,8 @@
 // DATA FLOW: Enquiries Main -> AddPage -> enquiry form UI.
 import { useManagerEnquiriesDialogFocus } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/ManagerMembersEnquiriesDialogFocus';
 import { useTranslations } from 'next-intl';
-import { useRef,useState } from 'react';
+import { useRef,useState,useMemo } from 'react';
+import { getCurrentUser } from '@/lib/auth';
 
 import { MANAGER_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
 
@@ -29,7 +30,11 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
   const router = useRouter();
   const dialogRef = useRef<HTMLElement>(null);
   const { confirm, dialog: unsavedConfirmDialog } = useManagerMembersEnquiriesConfirm();
-  const { submitEnquiry } = useManagerMembersEnquiriesAdd();
+  const tenantScope = useMemo(() => {
+    const user = getCurrentUser('manager');
+    return { tenantId: user?.tenantId ?? null, branchId: user?.branchId ?? null, userId: user?.id ?? null };
+  }, []);
+  const { submitEnquiry, isSubmitting } = useManagerMembersEnquiriesAdd(tenantScope);
   const { register, handleSubmit, watch, setValue, formState: { errors, isDirty } } = useForm<ManagerMembersEnquiriesAddEnquiryFormData>({
     resolver: zodResolver(managerCrmAddEnquirySchema),
     mode: 'onBlur',
@@ -77,16 +82,16 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
       >
         <div className="flex items-center justify-between border-b border-border pb-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary-text flex items-center justify-center">
               <PhoneCall size={20} aria-hidden="true" />
             </div>
             <div>
-              <h2 id="crm-new-enquiry-title" className="text-base font-bold text-primary">{tManagerUi('new_enquiry')}</h2>
+              <h2 id="crm-new-enquiry-title" className="text-base font-bold text-primary-text">{tManagerUi('new_enquiry')}</h2>
               <p className="text-xs text-text-secondary">{tManagerUi('capture_a_new_prospective_student')}</p>
             </div>
           </div>
-          <button type="button" className="text-text-secondary hover:text-primary p-1 rounded-lg hover:bg-surface-zebra cursor-pointer" onClick={handleClose} title={tManagerUi('close')} aria-label={tManagerUi('close')}>
-            <X size={18} />
+          <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-primary-text rounded-lg hover:bg-surface-zebra cursor-pointer" onClick={handleClose} title={tManagerUi('close')} aria-label={tManagerUi('close')}>
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
         {draftFeedback && <p className="crm-contract-warning text-xs p-2.5 rounded-xl bg-warning-bg border border-warning text-warning-text" role="status" aria-live="polite" data-testid="manager-crm-create-draft-feedback">{draftFeedback}</p>}
@@ -154,9 +159,9 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
             </div>
           </div>
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border shrink-0">
-            <button type="button" className="px-4 py-2 text-xs font-semibold rounded-xl border border-border text-text-secondary hover:text-primary hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer" onClick={handleClose}>{tManagerUi('cancel')}</button>
-            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-on-primary hover:bg-primary-hover cursor-pointer">
-              <Save size={14} />Save Enquiry
+            <button type="button" className="inline-flex min-h-11 items-center px-4 py-2 text-xs font-semibold rounded-xl border border-border text-text-secondary hover:text-primary-text hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer" onClick={handleClose}>{tManagerUi('cancel')}</button>
+            <button type="submit" disabled={isSubmitting} className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-on-primary hover:bg-primary-hover cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+              <Save size={14} aria-hidden="true" />{isSubmitting ? tManagerUi('saving') : tManagerUi('save_lead')}
             </button>
           </div>
         </form>

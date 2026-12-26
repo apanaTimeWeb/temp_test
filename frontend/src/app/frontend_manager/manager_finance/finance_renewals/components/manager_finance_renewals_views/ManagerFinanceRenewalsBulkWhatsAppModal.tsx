@@ -158,8 +158,9 @@ export function ManagerFinanceRenewalsBulkWhatsAppModal({
               Message Template Preview:
             </label>
             <textarea
-              maxLength={1000}
+              maxLength={255}
               id={templateId}
+              name="messageTemplate"
               rows={3}
               value={selectedTemplate}
               onChange={(e) => setSelectedTemplate(e.target.value)}

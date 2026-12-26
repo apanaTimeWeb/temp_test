@@ -33,6 +33,7 @@ export default function ManagerCommunicationComplaintsAddModal({
   onSubmit,
 }: ManagerCommunicationComplaintsAddModalProps) {
   const tUi = useTranslations('manager.manager_complaints.ui');
+  const tErrors = useTranslations('manager.manager_complaints.errors');
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const studentRef = useRef<HTMLInputElement | null>(null);
   const titleRef = useRef<HTMLInputElement | null>(null);
@@ -48,41 +49,29 @@ export default function ManagerCommunicationComplaintsAddModal({
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<'Normal' | 'Urgent'>('Normal');
   const [validationField, setValidationField] = useState<'student' | 'title' | 'description' | null>(null);
-
-  const membersSource = useManagerComplaintMembersOptions(isOpen);
+  const membersQuery = useManagerComplaintMembersOptions(isOpen);
+  const membersSource = membersQuery.options;
   useModalScrollLock(isOpen);
   useManagerComplaintsDialogFocus(dialogRef, onClose, isOpen);
 
   const studentOptions: ComboboxOption[] = useMemo(
-    () =>
-      membersSource.map((s) => ({
-        value: s.id,
-        label: s.name ? `${s.name} (${s.id})` : s.id,
-        subLabel: [s.seat, s.shift].filter(Boolean).join(' · ') || undefined,
-        badge: s.status || undefined,
-      })),
+    () => membersSource.map((s) => ({ value: s.id, label: s.name ? `${s.name} (${s.id})` : s.id, subLabel: [s.seat, s.shift].filter(Boolean).join(' · ') || undefined, badge: s.status || undefined })),
     [membersSource],
   );
-
   const quickLocationTags = useMemo(() => {
-    const selectedMember = membersSource.find((s) => s.id === selectedStudentId);
-    const ordered = [
-      ...(selectedMember?.seat ? [selectedMember.seat.trim()] : []),
-      ...membersSource.map((s) => (s.seat ?? '').trim()),
-    ].filter(Boolean);
-    return Array.from(new Set(ordered)).slice(0, 6);
+    const sel = membersSource.find((s) => s.id === selectedStudentId);
+    return Array.from(new Set([...(sel?.seat ? [sel.seat.trim()] : []), ...membersSource.map((s) => (s.seat ?? '').trim())].filter(Boolean))).slice(0, 6);
   }, [membersSource, selectedStudentId]);
 
   const handleSelectStudent = (studentId: string) => {
     setSelectedStudentId(studentId);
     const found = membersSource.find((s) => s.id === studentId);
-    if (found) {
-      setStudentName(found.name ? `${found.name} (${found.id})` : found.id);
-      setSeatNumber(found.seat ?? '');
-      setSeatTag(found.seat ? found.seat : '');
-      if (found.phone) setStudentPhone(found.phone);
-      if (validationField === 'student') setValidationField(null);
-    }
+    if (!found) return;
+    setStudentName(found.name ? `${found.name} (${found.id})` : found.id);
+    setSeatNumber(found.seat ?? '');
+    setSeatTag(found.seat ?? '');
+    setStudentPhone(found.phone && !found.phone.includes('•') ? found.phone : '');
+    if (validationField === 'student') setValidationField(null);
   };
 
   if (!isOpen) return null;
@@ -121,14 +110,8 @@ export default function ManagerCommunicationComplaintsAddModal({
 
     const ok = await onSubmit({
       memberId: validMemberUuid,
-      subject: `${category}: ${title.trim()}${priority === 'Urgent' ? ' [URGENT]' : ''}`.slice(
-        0,
-        MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.SUBJECT_MAX,
-      ),
-      description: (validMemberUuid
-        ? description.trim()
-        : `${studentName.trim()}\n${description.trim()}`
-      ).slice(0, MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.DESCRIPTION_MAX),
+      subject: title.trim().slice(0, MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.SUBJECT_MAX),
+      description: description.trim().slice(0, MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.DESCRIPTION_MAX),
       category: category.slice(0, MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.CATEGORY_MAX),
       priority: priority.toUpperCase(),
       seatNumber: assignedTag || undefined,
@@ -137,17 +120,9 @@ export default function ManagerCommunicationComplaintsAddModal({
 
     if (!ok) return;
 
-    toast.success(tUi('toast_complaint_added', { name: studentName.trim() }), {
-      id: 'manager-complaints-add-success',
-    });
-    setSelectedStudentId('');
-    setStudentName('');
-    setSeatNumber('');
-    setSeatTag('');
-    setStudentPhone('');
-    setTitle('');
-    setDescription('');
-    setPriority('Normal');
+    toast.success(tUi('toast_complaint_added', { name: studentName.trim() }), { id: 'manager-complaints-add-success' });
+    setSelectedStudentId(''); setStudentName(''); setSeatNumber(''); setSeatTag(''); setStudentPhone('');
+    setTitle(''); setDescription(''); setPriority('Normal');
     onClose();
   };
 
@@ -203,6 +178,14 @@ export default function ManagerCommunicationComplaintsAddModal({
             studentError={validationField === 'student'}
             studentRef={studentRef}
           />
+          {membersQuery.isError && (
+            <div role="alert" className="flex items-center justify-between gap-2 rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs text-danger-text">
+              <span>{tUi('members_load_error')}</span>
+              <button type="button" onClick={() => void membersQuery.refetch()} className="min-h-11 rounded border border-danger bg-card px-3 font-semibold hover:bg-surface-hover cursor-pointer">
+                {tErrors('RETRY')}
+              </button>
+            </div>
+          )}
 
           <ManagerCommunicationComplaintsLocationPriorityFields
             seatTag={seatTag}
@@ -218,6 +201,7 @@ export default function ManagerCommunicationComplaintsAddModal({
             </label>
             <select
               id="complaint-category"
+              name="category"
               className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-xs text-text-primary outline-none focus:border-border-focus"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
@@ -235,7 +219,8 @@ export default function ManagerCommunicationComplaintsAddModal({
             <input
               ref={titleRef}
               id="complaint-title"
-              maxLength={120}
+              name="subject"
+              maxLength={MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.SUBJECT_MAX}
               type="text"
               required
               aria-invalid={validationField === 'title'}
@@ -262,7 +247,8 @@ export default function ManagerCommunicationComplaintsAddModal({
             <textarea
               ref={descRef}
               id="complaint-description"
-              maxLength={1000}
+              name="description"
+              maxLength={MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.DESCRIPTION_MAX}
               required
               rows={3}
               aria-invalid={validationField === 'description'}

@@ -34,14 +34,16 @@ export const ManagerMembersDirectoryApiItemSchema = z.object({
   referralPoints: z.number().optional().nullable(),
   referredBy: z.string().optional().nullable(),
   isFrozen: z.boolean().optional().nullable(),
-}).passthrough();
+  securityDeposit: z.number().optional().nullable(),
+  securityDepositMinor: z.number().optional().nullable(),
+});
 
 /** Runtime Zod schema for directory list endpoint (`ApiSuccess<T[]>` or `{ items: T[] }`). */
 export const ManagerMembersDirectoryListApiSchema = z.union([
   z.array(ManagerMembersDirectoryApiItemSchema),
   z.object({
     items: z.array(ManagerMembersDirectoryApiItemSchema),
-  }).passthrough(),
+  }),
 ]);
 
 /** Runtime Zod schema for CSV export endpoint. */
@@ -49,4 +51,5 @@ export const ManagerMembersDirectoryExportCsvApiSchema = z.object({
   filename: z.string().min(1),
   csv: z.string(),
   count: z.number().int().nonnegative(),
+  truncated: z.boolean().optional(),
 });

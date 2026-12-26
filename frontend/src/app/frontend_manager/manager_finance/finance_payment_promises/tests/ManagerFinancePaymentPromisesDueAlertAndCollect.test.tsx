@@ -10,7 +10,7 @@ vi.mock('next-intl', () => ({
 
 describe('Module 16: Payment Promises - Due Date Alert & Direct Collect Link', () => {
   const samplePromise = {
-    id: 101,
+    id: '101',
     studentName: 'Rahul Kumar',
     smartId: 'STU101',
     promisedAmount: 120000,

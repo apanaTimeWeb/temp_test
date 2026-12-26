@@ -18,6 +18,7 @@ export interface ManagerMembersReferralBonusErrorBoundaryState {
 export type ReferralRow = {
   id: string;
   referrerMemberId?: string;
+  referredMemberId?: string;
   referrer: string;
   referred: string;
   date: string;
@@ -26,11 +27,16 @@ export type ReferralRow = {
   bonusMinor?: number;
   redeemedMinor?: number;
   balanceMinor?: number;
+  currency?: string;
   method: string;
+  latestMode?: string | null;
+  latestVoucherId?: string | null;
   appliedRenewalDate?: string;
   appliedDiscountAmount?: number;
   adjustedPlan?: string;
 };
+
+export type ReferralStatusFilter = 'All' | 'Credited' | 'Pending' | 'Partial' | 'Adjusted in Renewal';
 
 export interface ManagerMembersReferralBonusTenantScope {
   tenantId?: string | null;

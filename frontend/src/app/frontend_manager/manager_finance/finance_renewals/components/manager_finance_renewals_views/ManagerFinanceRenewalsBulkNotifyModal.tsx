@@ -134,6 +134,7 @@ export function ManagerFinanceRenewalsBulkNotifyModal({
             </label>
             <input
               id={subjectId}
+              name="subject"
               type="text"
               maxLength={160}
               value={subject}
@@ -147,8 +148,9 @@ export function ManagerFinanceRenewalsBulkNotifyModal({
             </label>
             <textarea
               id={messageId}
+              name="message"
               rows={4}
-              maxLength={1000}
+              maxLength={255}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               className="w-full rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"

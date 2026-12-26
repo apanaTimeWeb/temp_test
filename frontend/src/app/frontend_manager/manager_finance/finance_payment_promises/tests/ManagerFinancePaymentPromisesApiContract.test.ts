@@ -37,7 +37,7 @@ describe('manager_finance_payment_promises.api contracts', () => {
     const res = await fetchManagerPaymentPromises({ status: 'pending' });
     expect(res.success).toBe(true);
     if (res.success) {
-      expect(res.data[0].id).toBe(101);
+      expect(res.data[0].id).toBe('101');
       expect(res.data[0].promisedAmount).toBe(2500);
       expect(res.data[0].remarks).toBe('Requested extension');
       expect(res.data[0].status).toBe('pending');

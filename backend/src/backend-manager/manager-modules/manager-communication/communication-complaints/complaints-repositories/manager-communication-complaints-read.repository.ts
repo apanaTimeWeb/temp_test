@@ -20,10 +20,11 @@ const COMPLAINT_SELECT_COLS = `
   CASE WHEN c.anonymous THEN 'Anonymous' ELSE COALESCE(m.name, c.student_name) END AS "studentName",
   CASE WHEN c.anonymous THEN NULL ELSE m.member_code END AS "smartId",
   c.anonymous, c.subject, c.description, c.status::text AS status, c.priority::text AS priority,
-  c.category, c.is_escalated_to_hq AS "isEscalatedToHq", c.seat_number AS "seatNumber",
+  c.category, c.is_escalated_to_hq AS "isEscalatedToHq",
+  CASE WHEN c.anonymous THEN NULL ELSE c.seat_number END AS "seatNumber",
   CASE WHEN c.anonymous THEN NULL ELSE c.student_phone END AS "studentPhone",
   c.resolved_by AS "resolvedBy", c.resolved_date::text AS "resolvedDate",
-  c.resolved_note AS "resolvedNote", c.created_at::text AS "createdAt"`;
+  c.resolved_note AS "resolvedNote", c.revision AS revision, c.created_at::text AS "createdAt"`;
 
 /**
  * [Scope: TENANT_DB] Read-only queries across admin_complaints, admin_members, admin_seats, admin_shifts, branches, and libraries timezone.
@@ -127,12 +128,14 @@ export class ManagerCommunicationComplaintsReadRepository {
   }
 
   /**
-   * Lists branch-scoped member options for logging complaints.
+   * Lists branch-scoped member options with masked phones, optional search, and bounded limit <= 100.
    */
   async listMemberOptions(
     manager: EntityManager,
     libraryId: string,
     branchId?: string,
+    search?: string,
+    limit?: number,
   ): Promise<ManagerComplaintMemberOption[]> {
     const params: unknown[] = [libraryId];
     let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
@@ -140,15 +143,26 @@ export class ManagerCommunicationComplaintsReadRepository {
       params.push(branchId);
       where += ` AND m.branch_id = $${params.length}::uuid`;
     }
+    const q = search?.trim();
+    if (q) {
+      params.push(`%${q.replace(/[%_\\]/g, '\\$&')}%`);
+      where += ` AND (m.name ILIKE $${params.length} ESCAPE '\\' OR COALESCE(m.member_code, '') ILIKE $${params.length} ESCAPE '\\')`;
+    }
+    const boundedLimit = Math.min(100, Math.max(1, Number(limit ?? 50)));
+    params.push(boundedLimit);
     return (await manager.query(
-      `SELECT m.id::text AS id, m.member_code AS "memberCode", m.name, m.phone,
+      `SELECT m.id::text AS id, m.member_code AS "memberCode", m.name,
+              CASE
+                WHEN m.phone IS NULL OR LENGTH(REGEXP_REPLACE(m.phone, '\\D', '', 'g')) < 4 THEN NULL
+                ELSE '••••••' || RIGHT(REGEXP_REPLACE(m.phone, '\\D', '', 'g'), 4)
+              END AS phone,
               s.seat_code AS "seatCode", sh.name AS "shiftName", m.status::text AS status
          FROM public.admin_members m
          LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.branch_id = m.branch_id AND s.deleted_at IS NULL
          LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
         WHERE ${where}
         ORDER BY m.name ASC, m.id ASC
-        LIMIT 200`,
+        LIMIT $${params.length}::int`,
       params,
     )) as ManagerComplaintMemberOption[];
   }

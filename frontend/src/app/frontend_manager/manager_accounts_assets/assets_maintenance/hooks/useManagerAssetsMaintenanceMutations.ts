@@ -37,47 +37,44 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
   const createKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const statusKeyRef = useRef<{ id: string; status: string; key: string } | null>(null);
   const deleteKeyRef = useRef<{ id: string; key: string } | null>(null);
+  const pendingExpenseModeRef = useRef<Map<string, 'CASH' | 'BANK'>>(new Map());
 
-  const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS.scopedAll(sessionScope) });
-
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS.scopedAll(sessionScope) });
   const createMutation = useMutation({
     mutationFn: async (newLog: MaintenanceLogItem) => {
-      const payload = {
-        assetId: String(newLog.assetId ?? newLog.id),
-        issue: newLog.issue,
-        scheduledDate: newLog.scheduledDate || undefined,
-        vendorName: newLog.vendor || undefined,
-        costMinor: Math.max(0, Math.round(Number(newLog.cost || 0))),
-      };
+      const payload = { assetId: String(newLog.assetId ?? newLog.id), issue: newLog.issue, scheduledDate: newLog.scheduledDate || undefined, vendorName: newLog.vendor || undefined, costMinor: Math.max(0, Math.round(Number(newLog.cost || 0))) };
       const fingerprint = JSON.stringify(payload);
-      if (!createKeyRef.current || createKeyRef.current.fingerprint !== fingerprint) {
-        createKeyRef.current = { fingerprint, key: createIdempotencyKey() };
-      }
+      if (!createKeyRef.current || createKeyRef.current.fingerprint !== fingerprint) createKeyRef.current = { fingerprint, key: createIdempotencyKey() };
       const res = await createManagerAssetsMaintenanceOrder(payload, createKeyRef.current.key);
       if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
       return { newLog, created: res.data };
     },
     onSuccess: async ({ newLog, created }) => {
       createKeyRef.current = null;
+      const ticketKey = created.backendId ?? String(created.id);
+      if (newLog.cost > 0 && newLog.autoPostToExpenses !== false && newLog.expensePaymentSource) {
+        pendingExpenseModeRef.current.set(ticketKey, newLog.expensePaymentSource === 'bank_direct' ? 'BANK' : 'CASH');
+      }
       const sourceLabel = newLog.expensePaymentSource === 'bank_direct' ? tUi('bank_owner_direct') : tUi('petty_cash_float');
       const msg = newLog.cost > 0 && newLog.autoPostToExpenses !== false
         ? tUi('toast_created_with_expense', { amount: formatMaintenanceMinorInr(newLog.cost), source: sourceLabel })
         : tUi('toast_created', { assetName: newLog.assetName });
-      toast.success(msg, { id: `manager-maintenance-create-${created.backendId ?? created.id}` });
+      toast.success(msg, { id: `manager-maintenance-create-${ticketKey}` });
       await invalidate();
     },
   });
 
   const statusMutation = useMutation({
-    mutationFn: async (vars: { logItem: MaintenanceLogItem; nextStatus: string }) => {
+    mutationFn: async (vars: { logItem: MaintenanceLogItem; nextStatus: string; mode?: string }) => {
       const idStr = vars.logItem.backendId ?? String(vars.logItem.id);
       const backendStatus = vars.nextStatus === 'completed' ? 'COMPLETED' : vars.nextStatus === 'in-progress' ? 'IN_PROGRESS' : 'PENDING';
       if (!statusKeyRef.current || statusKeyRef.current.id !== idStr || statusKeyRef.current.status !== backendStatus) {
         statusKeyRef.current = { id: idStr, status: backendStatus, key: createIdempotencyKey() };
       }
-      const res = await updateManagerAssetsMaintenanceStatus(idStr, backendStatus, statusKeyRef.current.key);
+      const resolvedMode = vars.mode ?? (backendStatus === 'COMPLETED' ? pendingExpenseModeRef.current.get(idStr) : undefined);
+      const res = await updateManagerAssetsMaintenanceStatus(idStr, backendStatus, statusKeyRef.current.key, resolvedMode);
       if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
+      if (backendStatus === 'COMPLETED') pendingExpenseModeRef.current.delete(idStr);
       return vars;
     },
     onSuccess: async ({ logItem, nextStatus }) => {
@@ -123,8 +120,8 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
     catch (err) { toast.error(resolveMaintenanceErrorMessage(err, tErrors), { id: 'manager-maintenance-create-error' }); return false; }
   }, [createMutation, tErrors]);
 
-  const updateOrderStatus = useCallback(async (logItem: MaintenanceLogItem, nextStatus: string): Promise<boolean> => {
-    try { await statusMutation.mutateAsync({ logItem, nextStatus }); return true; }
+  const updateOrderStatus = useCallback(async (logItem: MaintenanceLogItem, nextStatus: string, mode?: string): Promise<boolean> => {
+    try { await statusMutation.mutateAsync({ logItem, nextStatus, mode }); return true; }
     catch (err) { toast.error(resolveMaintenanceErrorMessage(err, tErrors), { id: 'manager-maintenance-status-error' }); return false; }
   }, [statusMutation, tErrors]);
 
@@ -138,13 +135,8 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
   }, [exportCsvMutation]);
 
   return {
-    createOrder,
-    updateOrderStatus,
-    deleteOrder,
-    exportServerCsv,
-    isCreating: createMutation.isPending,
-    isUpdatingStatus: statusMutation.isPending,
-    isDeleting: deleteMutation.isPending,
-    isExportingCsv: exportCsvMutation.isPending,
+    createOrder, updateOrderStatus, deleteOrder, exportServerCsv,
+    isCreating: createMutation.isPending, isUpdatingStatus: statusMutation.isPending,
+    isDeleting: deleteMutation.isPending, isExportingCsv: exportCsvMutation.isPending,
   };
 }

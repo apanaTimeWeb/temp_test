@@ -1,0 +1,151 @@
+// RESPONSIBILITY: Signed QR token resolution, exact lookup (zero fuzzy name/phone), blacklist phone check, and subscription expiry guard (U26-B01, U26-B02, U26-B03, U26-B06, U26-B10).
+// FLOW: ManagerAttendanceQrScannerRepository -> manager-attendance-qr-scanner-guard.helper.ts -> PostgreSQL
+
+import { verifySignedIdCardQrPayload } from '@/core/utils/qr-id-token.utils.js';
+
+import { MANAGER_QR_SCANNER_EARLY_GRACE_MINUTES } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-constants/manager-attendance-qr-scanner.constants.js';
+import {
+  ManagerAttendanceQrScannerConflictException,
+  ManagerAttendanceQrScannerForbiddenException,
+  ManagerAttendanceQrScannerNotFoundException,
+  ManagerAttendanceQrScannerValidationException,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-exceptions/manager-attendance-qr-scanner.exceptions.js';
+import { computeEarlyShiftMinutes } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-mappers/manager-attendance-qr-scanner.mapper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { ScanManagerQrAttendanceDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-dto/manager-attendance-qr-scanner.dto.js';
+import type {
+  ManagerQrMemberDbRow,
+  ManagerQrScannerClock,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-types/manager-attendance-qr-scanner.types.js';
+
+const MEMBER_SELECT_SQL = `
+  SELECT m.id::text AS id, m.branch_id::text AS branch_id, m.member_code, m.name, m.status::text AS status,
+         m.expiry_date::text AS expiry_date, m.phone,
+         m.shift_id::text AS shift_id, m.seat_id::text AS seat_id,
+         sh.name AS shift_name, sh.start_time AS shift_start_time, sh.end_time AS shift_end_time, s.seat_code
+    FROM public.admin_members m
+    LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
+    LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.branch_id = m.branch_id AND s.deleted_at IS NULL`;
+
+/**
+ * Resolves a member using UUID, verified `idc1.` HMAC-SHA256 QR token, or exact member_code only.
+ * Fuzzy `name` and `phone` matching are permanently disabled to prevent proxy check-in spoofing (U26-B01).
+ */
+export async function resolveVerifiedQrMemberTx(
+  manager: EntityManager,
+  libraryId: string,
+  dto: ScanManagerQrAttendanceDto,
+  scopedBranchId?: string,
+): Promise<ManagerQrMemberDbRow> {
+  if (dto.memberId) {
+    const rows = (await manager.query(
+      `${MEMBER_SELECT_SQL}
+        WHERE m.library_id = $1::uuid AND m.id = $2::uuid
+          AND ($3::uuid IS NULL OR m.branch_id = $3::uuid)
+          AND m.deleted_at IS NULL
+        FOR UPDATE OF m`,
+      [libraryId, dto.memberId, scopedBranchId ?? null],
+    )) as ManagerQrMemberDbRow[];
+    if (!rows[0]) throw new ManagerAttendanceQrScannerNotFoundException('Member not found in tenant/branch scope.');
+    return rows[0];
+  }
+
+  const rawInput = dto.smartId?.trim() ?? '';
+  if (!rawInput) throw new ManagerAttendanceQrScannerValidationException('Either memberId or smartId is required');
+
+  let lookupCode = rawInput;
+  if (rawInput.startsWith('idc1.')) {
+    const verified = verifySignedIdCardQrPayload(rawInput);
+    if (!verified) {
+      throw new ManagerAttendanceQrScannerForbiddenException('Invalid or tampered QR token signature.');
+    }
+    if (verified.smartId) {
+      lookupCode = verified.smartId.trim();
+    } else if (verified.cardId) {
+      const cardRows = (await manager.query(
+        `SELECT member_id::text AS member_id FROM public.manager_member_id_cards
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, verified.cardId],
+      )) as Array<{ member_id?: string }>;
+      if (!cardRows[0]?.member_id) {
+        throw new ManagerAttendanceQrScannerNotFoundException('Signed QR card not found in tenant scope.');
+      }
+      lookupCode = cardRows[0].member_id;
+    } else {
+      throw new ManagerAttendanceQrScannerForbiddenException('Signed QR token missing member identity.');
+    }
+  }
+
+  const rows = (await manager.query(
+    `${MEMBER_SELECT_SQL}
+      WHERE m.library_id = $1::uuid
+        AND ($3::uuid IS NULL OR m.branch_id = $3::uuid)
+        AND m.deleted_at IS NULL
+        AND (LOWER(m.member_code) = LOWER($2) OR m.id::text = LOWER($2))
+      ORDER BY (LOWER(m.member_code) = LOWER($2)) DESC, m.id ASC
+      LIMIT 1
+      FOR UPDATE OF m`,
+    [libraryId, lookupCode, scopedBranchId ?? null],
+  )) as ManagerQrMemberDbRow[];
+  if (!rows[0]) throw new ManagerAttendanceQrScannerNotFoundException('Member not found in tenant/branch scope.');
+  return rows[0];
+}
+
+/**
+ * Enforces ACTIVE status, valid non-expired subscription (`expiry_date >= businessDate`),
+ * and member_id OR normalized last-10 phone blacklist blocking (U26-B02, U26-B03).
+ */
+export async function assertQrMemberEligibleTx(
+  manager: EntityManager,
+  libraryId: string,
+  member: ManagerQrMemberDbRow,
+  businessDate: string,
+): Promise<void> {
+  if (member.status !== 'ACTIVE') {
+    throw new ManagerAttendanceQrScannerConflictException(`Member status is ${member.status}; check-in denied`);
+  }
+  if (member.expiry_date && member.expiry_date.slice(0, 10) < businessDate) {
+    throw new ManagerAttendanceQrScannerConflictException('Member subscription has expired; renewal required before check-in.');
+  }
+  const phoneDigits = String(member.phone ?? '').replace(/\D/g, '').slice(-10);
+  const blRows = (await manager.query(
+    `SELECT id::text AS id FROM public.admin_blacklist_entries bl
+      WHERE bl.library_id = $1::uuid AND bl.status::text = 'BLACKLISTED' AND bl.deleted_at IS NULL
+        AND (bl.ban_valid_until IS NULL OR bl.ban_valid_until >= $4::date)
+        AND (bl.ban_scope::text = 'NETWORK_WIDE' OR bl.branch_id = $2::uuid)
+        AND (bl.member_id = $3::uuid OR ($5::text <> '' AND RIGHT(REGEXP_REPLACE(COALESCE(bl.phone, ''), '\\D', '', 'g'), 10) = $5::text))
+      LIMIT 1`,
+    [libraryId, member.branch_id, member.id, businessDate, phoneDigits.length >= 7 ? phoneDigits : ''],
+  )) as Array<{ id: string }>;
+  if (blRows.length > 0) {
+    throw new ManagerAttendanceQrScannerConflictException('Member is actively blacklisted; check-in denied');
+  }
+}
+
+/**
+ * Throws JSON-encoded `[EARLY_SHIFT_JSON]{...}` 409 conflict when scanning before shift grace (night-shift safe, zero pipe injection) (U26-B06, U26-B10).
+ */
+export function assertNotEarlyShift(
+  member: ManagerQrMemberDbRow,
+  clock: ManagerQrScannerClock,
+  shiftWindow: string | null,
+): void {
+  const earlyMinutes = computeEarlyShiftMinutes(
+    clock.businessMinutes,
+    member.shift_start_time,
+    member.shift_end_time,
+    MANAGER_QR_SCANNER_EARLY_GRACE_MINUTES,
+  );
+  if (earlyMinutes <= 0) return;
+  const hoursEarly = Math.round((earlyMinutes / 60) * 10) / 10;
+  const payload = JSON.stringify({
+    studentName: member.name,
+    smartId: member.member_code,
+    shiftName: member.shift_name ?? 'Assigned Shift',
+    shiftWindow: shiftWindow ?? member.shift_start_time ?? '',
+    currentTimeStr: clock.businessTime,
+    hoursEarly,
+  });
+  throw new ManagerAttendanceQrScannerConflictException(`[EARLY_SHIFT_JSON]${payload}`);
+}

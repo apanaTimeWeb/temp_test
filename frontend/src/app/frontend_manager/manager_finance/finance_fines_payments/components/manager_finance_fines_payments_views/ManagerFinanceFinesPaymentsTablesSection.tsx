@@ -32,6 +32,11 @@ export interface ManagerFinanceFinesPaymentsTablesSectionProps {
   emptySearchMessage: string;
   prevPageLabel: string;
   nextPageLabel: string;
+  serverPage?: number;
+  serverPageSize?: number;
+  serverTotal?: number;
+  onServerPageChange?: (page: number) => void;
+  onServerPageSizeChange?: (pageSize: number) => void;
 }
 
 const FINE_TYPE_OPTIONS = [
@@ -85,6 +90,11 @@ export default function ManagerFinanceFinesPaymentsTablesSection({
   emptySearchMessage,
   prevPageLabel,
   nextPageLabel,
+  serverPage = 1,
+  serverPageSize = 25,
+  serverTotal,
+  onServerPageChange,
+  onServerPageSizeChange,
 }: ManagerFinanceFinesPaymentsTablesSectionProps) {
   const isPendingTab = activeTab === 'pending' || activeTab === 'partiallyPaid';
   const isPaidTab = activeTab === 'paid';
@@ -128,7 +138,7 @@ export default function ManagerFinanceFinesPaymentsTablesSection({
         <button
           type="button"
           onClick={isPendingTab ? onExportPendingFinesCsv : isPaidTab ? onExportHistoryCsv : onExportReceiptsCsv}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3.5 rounded-xl border border-border bg-card hover:bg-surface-hover hover:border-primary text-text-secondary hover:text-text-primary motion-safe:transition-all cursor-pointer shadow-sm active:scale-95 shrink-0 self-start sm:self-center"
+          className="min-h-11 inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3.5 rounded-xl border border-border bg-card hover:bg-surface-hover hover:border-primary text-text-secondary hover:text-text-primary motion-safe:transition-all cursor-pointer shadow-sm active:scale-95 shrink-0 self-start sm:self-center"
           title={isPendingTab ? 'Export Fines CSV' : isPaidTab ? 'Export Payment History CSV' : 'Export Receipts CSV'}
         >
           <Download size={14} className="text-text-secondary" />
@@ -182,6 +192,29 @@ export default function ManagerFinanceFinesPaymentsTablesSection({
             columns={receiptsCols}
             labels={{ previous: prevPageLabel, next: nextPageLabel }}
           />
+        )}
+        {onServerPageChange && typeof serverTotal === 'number' && serverTotal > serverPageSize && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface-highlight px-3 py-2 text-xs text-text-secondary">
+            <span>Server ledger: {serverTotal} total records (page {serverPage} of {Math.max(1, Math.ceil(serverTotal / serverPageSize))})</span>
+            <div className="flex items-center gap-2">
+              {onServerPageSizeChange && (
+                <select
+                  id="fines-server-page-size"
+                  name="finesServerPageSize"
+                  aria-label="Server page size"
+                  value={serverPageSize}
+                  onChange={(e) => { onServerPageSizeChange(Number(e.target.value)); onServerPageChange(1); }}
+                  className="min-h-11 rounded border border-border bg-input px-2 text-xs text-text-primary"
+                >
+                  <option value={25}>25 / fetch</option>
+                  <option value={50}>50 / fetch</option>
+                  <option value={100}>100 / fetch</option>
+                </select>
+              )}
+              <button type="button" disabled={serverPage <= 1} onClick={() => onServerPageChange(Math.max(1, serverPage - 1))} className="min-h-11 px-3 rounded border border-border bg-card text-text-primary disabled:opacity-50 cursor-pointer">{prevPageLabel}</button>
+              <button type="button" disabled={serverPage >= Math.ceil(serverTotal / serverPageSize)} onClick={() => onServerPageChange(serverPage + 1)} className="min-h-11 px-3 rounded border border-border bg-card text-text-primary disabled:opacity-50 cursor-pointer">{nextPageLabel}</button>
+            </div>
+          </div>
         )}
       </div>
     </div>

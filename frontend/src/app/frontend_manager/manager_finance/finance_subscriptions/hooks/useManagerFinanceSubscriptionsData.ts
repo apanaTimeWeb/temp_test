@@ -1,11 +1,13 @@
 'use client';
-// DATA FLOW: Tenant scope -> TanStack Query v5 subscriptions list -> finance_subscriptions.api -> backend.
+// DATA FLOW: Tenant scope (library/branch/user) -> TanStack Query v5 subscriptions list -> finance_subscriptions.api -> backend.
 
-import { cancelManagerSubscription, fetchManagerSubscriptions, renewManagerSubscription, upgradeManagerSubscription } from '@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api';
+import { cancelManagerSubscription, exportManagerSubscriptionsReport, fetchManagerSubscriptions, renewManagerSubscription, upgradeManagerSubscription } from '@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api';
 import { MANAGER_FINANCE_SUBSCRIPTIONS_QUERY_KEYS } from '@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.query_keys';
 import type { ManagerFinanceSubscriptionsTenantScope, SubscriptionListRecord } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
 import { resolveSubscriptionsErrorKey, type SubscriptionsErrorMessageKey } from '@/app/frontend_manager/manager_finance/finance_subscriptions/utils/ManagerFinanceSubscriptionsFormatting';
+import { downloadServerSubscriptionsCsv } from '@/app/frontend_manager/manager_finance/finance_subscriptions/utils/ManagerFinanceSubscriptionsHelpers';
 import { createIdempotencyKey } from '@/lib/api';
+import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -16,30 +18,29 @@ export type { SubscriptionListRecord };
 
 type SubErrorCode = 'LOAD_FAILED' | 'RENEW_FAILED' | 'UPGRADE_FAILED' | 'CANCEL_FAILED';
 const EMPTY_ROWS: SubscriptionListRecord[] = [];
+const LIST_PAGE_LIMIT = 100;
+const LIST_MAX_PAGES = 10;
 
 class SubscriptionRequestError extends Error {
   constructor(public readonly code: SubscriptionsErrorMessageKey) { super(code); this.name = 'SubscriptionRequestError'; }
 }
 
-function parseSubscriptionsPayload(data: unknown): SubscriptionListRecord[] {
-  if (Array.isArray(data)) return data as SubscriptionListRecord[];
-  if (data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items)) {
-    return (data as { items: unknown[] }).items as SubscriptionListRecord[];
-  }
-  return [];
-}
-
-/** Manages live subscriptions list fetching and lifecycle mutations via TanStack Query v5. */
+/** Manages live paginated subscriptions fetching, server CSV export, and lifecycle mutations via TanStack Query v5. */
 export function useManagerFinanceSubscriptionsData(scope: ManagerFinanceSubscriptionsTenantScope = {}) {
   const tErrors = useTranslations('manager.manager_subscriptions.errors');
   const queryClient = useQueryClient();
+  const currentUser = getCurrentUser('manager');
   const renewKeyRef = useRef<{ fp: string; key: string } | null>(null);
   const upgradeKeyRef = useRef<{ fp: string; key: string } | null>(null);
   const cancelKeyRef = useRef<{ id: string; key: string } | null>(null);
 
   const tenantScope = useMemo(
-    () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
-    [scope.tenantId, scope.branchId, scope.userId],
+    () => ({
+      tenantId: scope.tenantId ?? currentUser?.libraryId ?? currentUser?.tenantId ?? null,
+      branchId: scope.branchId ?? currentUser?.branchId ?? null,
+      userId: scope.userId ?? currentUser?.userId ?? null,
+    }),
+    [scope.tenantId, scope.branchId, scope.userId, currentUser?.libraryId, currentUser?.tenantId, currentUser?.branchId, currentUser?.userId],
   );
   const listKey = MANAGER_FINANCE_SUBSCRIPTIONS_QUERY_KEYS.list(tenantScope);
   const invalidateAll = () => queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_SUBSCRIPTIONS_QUERY_KEYS.all(tenantScope) });
@@ -52,13 +53,19 @@ export function useManagerFinanceSubscriptionsData(scope: ManagerFinanceSubscrip
     queryKey: listKey,
     staleTime: 30_000,
     queryFn: async (): Promise<SubscriptionListRecord[]> => {
-      const res = await fetchManagerSubscriptions();
-      if (!res.success) {
-        const err = fail('manager_subscriptions.list_failed', 'LOAD_FAILED', res);
-        toast.error(tErrors(err.code), { id: 'subscriptions-load-error' });
-        throw err;
+      const collected: SubscriptionListRecord[] = [];
+      for (let page = 1; page <= LIST_MAX_PAGES; page += 1) {
+        const res = await fetchManagerSubscriptions({ page, limit: LIST_PAGE_LIMIT });
+        if (!res.success) {
+          const err = fail('manager_subscriptions.list_failed', 'LOAD_FAILED', res);
+          toast.error(tErrors(err.code), { id: 'subscriptions-load-error' });
+          throw err;
+        }
+        collected.push(...res.data);
+        const totalPages = res.meta?.totalPages;
+        if (res.data.length < LIST_PAGE_LIMIT || (typeof totalPages === 'number' && page >= totalPages)) break;
       }
-      return parseSubscriptionsPayload(res.data);
+      return collected;
     },
   });
 
@@ -97,22 +104,26 @@ export function useManagerFinanceSubscriptionsData(scope: ManagerFinanceSubscrip
     onError: (err) => { toast.error(tErrors(err instanceof SubscriptionRequestError ? err.code : 'CANCEL_FAILED'), { id: 'subscriptions-cancel-error' }); },
   });
 
-  const setRows = useCallback(
-    (updater: SetStateAction<SubscriptionListRecord[]>) => {
-      queryClient.setQueryData<SubscriptionListRecord[]>(listKey, (prev = []) => (typeof updater === 'function' ? updater(prev) : updater));
-    },
-    [listKey, queryClient],
-  );
+  const setRows = useCallback((updater: SetStateAction<SubscriptionListRecord[]>) => {
+    queryClient.setQueryData<SubscriptionListRecord[]>(listKey, (prev = []) => (typeof updater === 'function' ? updater(prev) : updater));
+  }, [listKey, queryClient]);
+
+  const exportSubscriptionsCsvReport = useCallback(async (params?: { status?: string; search?: string }): Promise<{ ok: boolean; count?: number; error?: string }> => {
+    const res = await exportManagerSubscriptionsReport(params);
+    if (!res.success) {
+      const msg = tErrors(resolveSubscriptionsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));
+      toast.error(msg, { id: 'subscriptions-export-error' });
+      return { ok: false, error: msg };
+    }
+    downloadServerSubscriptionsCsv(res.data.filename, res.data.csv);
+    return { ok: true, count: res.data.count };
+  }, [tErrors]);
 
   return {
-    rows: query.data ?? EMPTY_ROWS, setRows,
-    renewSubscription: renewMutation.mutateAsync,
-    upgradeSubscription: upgradeMutation.mutateAsync,
-    cancelSubscription: cancelMutation.mutateAsync,
-    isLoading: query.isPending,
-    isRenewing: renewMutation.isPending, isUpgrading: upgradeMutation.isPending, isCancelling: cancelMutation.isPending,
-    isError: query.isError,
-    error: query.error ? tErrors(query.error instanceof SubscriptionRequestError ? query.error.code : 'LOAD_FAILED') : null,
+    rows: query.data ?? EMPTY_ROWS, setRows, exportSubscriptionsCsvReport,
+    renewSubscription: renewMutation.mutateAsync, upgradeSubscription: upgradeMutation.mutateAsync, cancelSubscription: cancelMutation.mutateAsync,
+    isLoading: query.isPending, isRenewing: renewMutation.isPending, isUpgrading: upgradeMutation.isPending, isCancelling: cancelMutation.isPending,
+    isError: query.isError, error: query.error ? tErrors(query.error instanceof SubscriptionRequestError ? query.error.code : 'LOAD_FAILED') : null,
     refetch: query.refetch,
   };
 }

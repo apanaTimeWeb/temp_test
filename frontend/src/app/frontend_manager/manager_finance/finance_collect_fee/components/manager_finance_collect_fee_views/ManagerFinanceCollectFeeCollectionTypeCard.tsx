@@ -3,7 +3,6 @@
 import ManagerFinanceCollectFeeDurationSelector from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_views/ManagerFinanceCollectFeeDurationSelector';
 import {
   MANAGER_FINANCE_COLLECTION_TYPES,
-  STANDARD_CYCLE_AMOUNTS,
   type ManagerFinanceCollectionType,
 } from '@/app/frontend_manager/manager_finance/finance_collect_fee/constants/ManagerFinanceCollectFeeConstants';
 import type { ManagerFinanceCollectFeeStudent } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeTypes';
@@ -72,7 +71,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
       <div className="flex items-center justify-between">
         <p className="fin-section-label">What are you collecting today?</p>
         {selectedStudent && (
-          <span className="text-xs text-primary font-medium">Auto-fetch active for {selectedStudent.name}</span>
+          <span className="text-xs text-primary-text font-medium">Auto-fetch active for {selectedStudent.name}</span>
         )}
       </div>
 
@@ -93,7 +92,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
               }`}
             >
               <div className="flex items-center justify-between gap-1">
-                <span className={`text-xs font-bold leading-tight ${isSelected ? 'text-primary' : 'text-text-primary'}`}>
+                <span className={`text-xs font-bold leading-tight ${isSelected ? 'text-primary-text' : 'text-text-primary'}`}>
                   {opt.label}
                 </span>
                 {isDuesOption && studentHasDues && (
@@ -128,13 +127,17 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
 
         {collectionType === 'monthly' && (() => {
           const cycleMonths = Math.max(1, Number(monthsToRenew) || 1);
-          const resolvedCycleAmount = monthlyRate > 0 ? monthlyRate * cycleMonths : (STANDARD_CYCLE_AMOUNTS[monthsToRenew] ?? 0);
+          const resolvedCycleAmount = monthlyRate > 0 ? monthlyRate * cycleMonths : 0;
           return (
             <div className="space-y-1">
               <div className="text-text-primary font-medium flex items-center gap-1.5">
-                <Calendar size={14} className="shrink-0 text-primary" />
+                <Calendar size={14} className="shrink-0 text-primary-text" />
                 <span>
-                  Auto-fetched Plan Cycle Rate: <strong>{formatCollectFeeInr(resolvedCycleAmount)}</strong> for {monthsToRenew} Month(s).
+                  {resolvedCycleAmount > 0 ? (
+                    <>Auto-fetched Plan Cycle Rate: <strong>{formatCollectFeeInr(resolvedCycleAmount)}</strong> for {monthsToRenew} Month(s).</>
+                  ) : (
+                    <>Enter the plan renewal amount for {monthsToRenew} Month(s).</>
+                  )}
                 </span>
               </div>
               {studentDueMajor > 0 && (

@@ -73,9 +73,14 @@ export function useManagerIdCardGenerator(scope: ManagerMembersIdCardGeneratorTe
   });
 
   const recordPrintActivity = useCallback(
-    (vars: { memberId: string; cardId?: string; templateCode?: string }) => {
-      if (printMutation.isPending) return;
-      printMutation.mutate(vars);
+    async (vars: { memberId: string; cardId?: string; templateCode?: string }): Promise<boolean> => {
+      if (printMutation.isPending) return false;
+      try {
+        await printMutation.mutateAsync(vars);
+        return true;
+      } catch {
+        return false;
+      }
     },
     [printMutation],
   );

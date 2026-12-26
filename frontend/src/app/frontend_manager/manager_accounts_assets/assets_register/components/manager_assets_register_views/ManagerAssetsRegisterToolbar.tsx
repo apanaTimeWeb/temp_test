@@ -130,6 +130,8 @@ export function ManagerAssetsRegisterToolbar({
             aria-hidden="true"
           />
           <input
+            id="assets-register-search"
+            name="searchQuery"
             maxLength={MANAGER_ASSETS_REGISTER_LIMITS.SEARCH_MAX}
             type="text"
             value={searchQuery}
@@ -152,6 +154,8 @@ export function ManagerAssetsRegisterToolbar({
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <select
+            id="assets-register-category-filter"
+            name="categoryFilter"
             value={categoryFilter}
             onChange={(e) => onCategoryChange(e.target.value)}
             className="min-h-11 rounded-xl border border-border bg-card px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus focus:border-primary cursor-pointer w-full sm:w-auto"

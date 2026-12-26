@@ -89,7 +89,7 @@ export function ManagerDashboardOverviewRecentActivity({
                   <h2 className="text-base sm:text-lg font-bold text-text-primary">
                     {tManagerUi('recent_new_admissions')}
                   </h2>
-                  <span className="text-xs font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary border border-border">
+                  <span className="text-xs font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary-text border border-border">
                     [{activeScopeBadge}]
                   </span>
                 </div>
@@ -99,7 +99,7 @@ export function ManagerDashboardOverviewRecentActivity({
 
             <Link
               href={studentsHref}
-              className="inline-flex items-center gap-1 min-h-11 px-2 text-xs font-semibold text-primary hover:underline group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="inline-flex items-center gap-1 min-h-11 px-2 text-xs font-semibold text-primary-text hover:underline group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <span>{tManagerUi('view_all')}</span>
               <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-safe:transition-transform" />
@@ -115,7 +115,7 @@ export function ManagerDashboardOverviewRecentActivity({
             </ManagerDashboardOverviewEmptyState>
           ) : (
             <div className="w-full mgr-table-wrapper overflow-x-auto">
-              <table className="mgr-activity-table mgr-table w-full table-fixed text-left text-xs">
+              <table className="mgr-activity-table mgr-table w-full min-w-[420px] table-fixed text-left text-xs">
                 <thead className="whitespace-nowrap">
                   <tr className="border-b border-border text-text-secondary uppercase text-xs font-semibold tracking-wider">
                     <th scope="col" className="w-5/12 pb-2.5">{tManagerUi('name')}</th>
@@ -124,8 +124,8 @@ export function ManagerDashboardOverviewRecentActivity({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {admissions.map((row) => (
-                    <tr key={row.smartId} className="hover:bg-surface-hover motion-safe:transition-colors">
+                  {admissions.map((row, index) => (
+                    <tr key={`${row.smartId}-${index}`} className="hover:bg-surface-hover motion-safe:transition-colors">
                       <td className="w-5/12 py-3 truncate font-semibold text-text-primary">
                         <div className="flex items-center gap-2">
                           <div className="w-6 h-6 rounded-full bg-warning-bg text-warning-text font-bold text-xs flex items-center justify-center shrink-0">
@@ -166,7 +166,7 @@ export function ManagerDashboardOverviewRecentActivity({
                   <h2 className="text-base sm:text-lg font-bold text-text-primary">
                     {tManagerUi('recent_enquiries')}
                   </h2>
-                  <span className="text-xs font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary border border-border">
+                  <span className="text-xs font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary-text border border-border">
                     [{activeScopeBadge}]
                   </span>
                 </div>
@@ -176,7 +176,7 @@ export function ManagerDashboardOverviewRecentActivity({
 
             <Link
               href={enquiriesHref}
-              className="inline-flex items-center gap-1 min-h-11 px-2 text-xs font-semibold text-primary hover:underline group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="inline-flex items-center gap-1 min-h-11 px-2 text-xs font-semibold text-primary-text hover:underline group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <span>{tManagerUi('view_all')}</span>
               <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-safe:transition-transform" />
@@ -192,7 +192,7 @@ export function ManagerDashboardOverviewRecentActivity({
             </ManagerDashboardOverviewEmptyState>
           ) : (
             <div className="w-full mgr-table-wrapper overflow-x-auto">
-              <table className="mgr-activity-table mgr-table w-full table-fixed text-left text-xs">
+              <table className="mgr-activity-table mgr-table w-full min-w-[420px] table-fixed text-left text-xs">
                 <thead className="whitespace-nowrap">
                   <tr className="border-b border-border text-text-secondary uppercase text-xs font-semibold tracking-wider">
                     <th scope="col" className="w-5/12 pb-2.5">{tManagerUi('name')}</th>
@@ -213,7 +213,7 @@ export function ManagerDashboardOverviewRecentActivity({
                       </td>
                       <td className="w-4/12 py-3 font-mono text-xs text-text-secondary">
                         <span className="inline-flex items-center gap-1">
-                          <Phone size={10} className="text-primary" />
+                          <Phone size={10} className="text-primary-text" />
                           {maskManagerDashboardPhone(row.phone)}
                         </span>
                       </td>

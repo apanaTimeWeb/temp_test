@@ -13,19 +13,16 @@
         "security_health": "Security Health",
         "security_health_good": "Good",
         "security_health_action_needed": "2FA Recommended",
-        
         "tab_password": "Password",
         "tab_2fa": "Two-Factor Auth (2FA)",
         "tab_sessions": "Active Sessions",
         "tab_history": "Login Activity",
-
         "clarification_title": "Understanding Settings Separation",
         "clarification_desc": "Branch operational details are kept separate from your personal manager security credentials.",
         "clarification_branch_info_title": "Branch Info (settings_branch_info)",
         "clarification_branch_info_desc": "Library physical address, code, seating capacity, daily shifts, front desk hours, and student Wi-Fi credentials & printable standee QR.",
         "clarification_security_title": "Security Settings (settings_security)",
         "clarification_security_desc": "Your personal manager account password, authenticator 2FA setup, active device session monitoring with remote logout, and login audit trails.",
-
         "password_heading": "Change Manager Password",
         "password_subheading": "Update your manager portal login password. Choose a strong, unique password to prevent unauthorized access.",
         "current_password": "Current Password",
@@ -49,7 +46,6 @@
         "btn_updating": "Updating...",
         "password_updated_success": "Password changed successfully! Keep it confidential.",
         "forgot_password_help": "Forgot your current password? Please contact Superadmin to request a temporary reset code.",
-
         "two_factor_heading": "Two-Factor Authentication (TOTP)",
         "two_factor_subheading": "Add an extra layer of security. In addition to your password, you will be required to enter a 6-digit verification code from your authenticator app.",
         "two_factor_status_enabled": "Two-Factor Authentication is ACTIVE",
@@ -79,7 +75,6 @@
         "confirm_disable_2fa_desc": "Disabling 2FA makes your manager account more vulnerable to unauthorized access. Are you sure you want to proceed?",
         "btn_confirm_disable": "Yes, Disable 2FA",
         "btn_cancel": "Cancel",
-
         "sessions_heading": "Active Signed-In Devices",
         "sessions_subheading": "These devices are currently authenticated and active on your Manager account. Revoke any unrecognized or old device immediately.",
         "sessions_count_badge": "Active Devices",
@@ -91,7 +86,6 @@
         "confirm_logout_all_title": "Log out from all other devices?",
         "confirm_logout_all_desc": "This will immediately terminate active sessions on all phones, tablets, and computers except this current browser session.",
         "btn_confirm_logout_all": "Yes, Terminate Other Sessions",
-
         "history_heading": "Recent Login Activity",
         "history_subheading": "Review recent login attempts, IP addresses, and device signatures for security auditing.",
         "filter_all": "All Attempts",
@@ -104,7 +98,23 @@
         "col_details": "Details",
         "status_success": "Successful",
         "status_failed": "Blocked / Failed",
-        "no_history_records": "No login records found for the selected filter."
+        "no_history_records": "No login records found for the selected filter.",
+        "badge_2fa_active": "2FA Active",
+        "badge_2fa_off": "2FA Off",
+        "org_mfa_policy_required": "2FA Required by Policy",
+        "hide_password": "Hide password",
+        "show_password": "Show password",
+        "passwords_do_not_match": "Passwords do not match",
+        "clipboard_failed": "Could not copy to clipboard.",
+        "no_active_sessions": "No active signed-in device sessions found.",
+        "remote_session_badge": "Remote Session",
+        "online_now_badge": "Online Now",
+        "confirm_revoke_single_title": "Revoke this device session?",
+        "authorized_login_detail": "Authorized login session",
+        "rows_label": "Rows per page",
+        "server_batch_info": "Batch {page} of {totalPages} ({total} total logins)",
+        "previous_batch": "Previous",
+        "next_batch": "Next"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

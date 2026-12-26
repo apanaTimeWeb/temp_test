@@ -9,6 +9,7 @@ interface ManagerCommunicationWhatsappTemplatesHeaderProps {
   onOpenTestModal: () => void;
   onSave: () => void;
   isSaving?: boolean;
+  canEdit?: boolean;
 }
 
 export function ManagerCommunicationWhatsappTemplatesHeader({
@@ -16,6 +17,7 @@ export function ManagerCommunicationWhatsappTemplatesHeader({
   onOpenTestModal,
   onSave,
   isSaving = false,
+  canEdit = true,
 }: ManagerCommunicationWhatsappTemplatesHeaderProps) {
   const tUi = useTranslations('manager.manager_whatsapp_templates.ui');
 
@@ -27,7 +29,7 @@ export function ManagerCommunicationWhatsappTemplatesHeader({
             <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
               {tUi('whatsapp_templates')}
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface text-text-secondary border border-border">
               <ShieldCheck size={13} aria-hidden="true" />
               <span>{tUi('cost_protection_badge')}</span>
             </span>
@@ -38,6 +40,7 @@ export function ManagerCommunicationWhatsappTemplatesHeader({
         <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-center w-full sm:w-auto">
           <button
             type="button"
+            data-testid="manager_whatsapp_templates-header-test-btn"
             onClick={onOpenTestModal}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-border bg-card text-xs sm:text-sm font-semibold text-text-primary hover:bg-success-bg hover:text-success-text hover:border-success motion-safe:transition-colors cursor-pointer flex-1 sm:flex-initial"
           >
@@ -46,7 +49,8 @@ export function ManagerCommunicationWhatsappTemplatesHeader({
           </button>
           <button
             type="button"
-            disabled={isSaving}
+            data-testid="manager_whatsapp_templates-header-save-btn"
+            disabled={isSaving || !canEdit}
             onClick={onSave}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 px-5 py-2 rounded-xl border border-primary bg-primary text-xs sm:text-sm font-semibold text-on-primary hover:opacity-95 disabled:opacity-55 disabled:cursor-not-allowed motion-safe:transition-opacity cursor-pointer flex-1 sm:flex-initial"
           >

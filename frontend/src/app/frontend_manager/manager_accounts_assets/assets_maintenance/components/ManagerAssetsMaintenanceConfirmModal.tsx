@@ -6,13 +6,14 @@ import { displayValue } from '@/lib/display_value';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { AlertCircle, CheckCircle2, Loader2, Wrench, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
 
 export interface ManagerAssetsMaintenanceConfirmModalProps {
   isOpen: boolean;
   logItem: MaintenanceLogItem | null;
   nextStatus: string | null;
   isSubmitting?: boolean;
-  onConfirm: () => void;
+  onConfirm: (mode?: string) => void;
   onCancel: () => void;
 }
 
@@ -21,11 +22,17 @@ export function ManagerAssetsMaintenanceConfirmModal({
 }: ManagerAssetsMaintenanceConfirmModalProps) {
   const tUi = useTranslations('manager.manager_assets_maintenance.ui');
   const active = isOpen && Boolean(logItem) && Boolean(nextStatus);
+  const [selectedMode, setSelectedMode] = useState<'CASH' | 'UPI' | 'CARD' | 'BANK'>('CASH');
   useModalScrollLock(active);
   const dialogRef = useManagerAssetsMaintenanceDialogA11y(active, onCancel, isSubmitting);
 
+  useEffect(() => {
+    if (logItem) setSelectedMode(logItem.expensePaymentSource === 'bank_direct' ? 'BANK' : 'CASH');
+  }, [logItem]);
+
   if (!active || !logItem || !nextStatus) return null;
   const isCompleting = nextStatus === 'completed';
+  const needsPaymentMode = isCompleting && logItem.cost > 0;
 
   return (
     <div
@@ -71,6 +78,25 @@ export function ManagerAssetsMaintenanceConfirmModal({
             <AlertCircle size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
             <span>{tUi('confirm_transition_notice')}</span>
           </p>
+          {needsPaymentMode && (
+            <div className="pt-1">
+              <label htmlFor="maintenance-expense-mode" className="block text-xs font-semibold text-text-secondary mb-1">
+                {tUi('payment_mode_label')}
+              </label>
+              <select
+                id="maintenance-expense-mode"
+                name="mode"
+                value={selectedMode}
+                onChange={(e) => setSelectedMode(e.target.value as 'CASH' | 'UPI' | 'CARD' | 'BANK')}
+                className="w-full min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              >
+                <option value="CASH">{tUi('mode_cash')}</option>
+                <option value="UPI">{tUi('mode_upi')}</option>
+                <option value="CARD">{tUi('mode_card')}</option>
+                <option value="BANK">{tUi('mode_bank')}</option>
+              </select>
+            </div>
+          )}
         </div>
 
         <div className="mt-6 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-3 border-t border-border">
@@ -80,7 +106,7 @@ export function ManagerAssetsMaintenanceConfirmModal({
           <button
             type="button"
             disabled={isSubmitting}
-            onClick={onConfirm}
+            onClick={() => onConfirm(needsPaymentMode ? selectedMode : undefined)}
             className={`inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold hover:opacity-95 cursor-pointer border disabled:opacity-60 ${isCompleting ? 'bg-success border-success text-on-success' : 'bg-info border-info text-on-info'}`}
           >
             {isSubmitting ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : isCompleting ? <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" /> : <Wrench size={18} strokeWidth={2} aria-hidden="true" />}

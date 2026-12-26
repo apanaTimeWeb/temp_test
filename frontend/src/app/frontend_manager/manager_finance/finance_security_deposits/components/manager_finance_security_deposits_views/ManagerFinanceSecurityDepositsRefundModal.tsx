@@ -69,11 +69,16 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
   const toggleCheck = (key: keyof typeof checklist) => setChecklist((prev) => ({ ...prev, [key]: !prev[key] }));
   const handleVerifyAll = () => setChecklist({ lockerKeyReturned: true, idCardReturned: true, assetsReturned: true, deskInspected: true, duesCleared: true });
 
-  const appliedDamage = hasDamageDeduction ? Math.max(0, Math.min(refundTarget.depositAmount, damageAmount)) : 0;
-  const totalDeductions = (refundTarget.deductionAmount || 0) + appliedDamage;
-  const netRefundAmount = Math.max(0, refundTarget.depositAmount - totalDeductions);
+  const remainingBalance = Math.max(0, refundTarget.depositAmount - (refundTarget.deductionAmount || 0));
+  const damageInvalid = hasDamageDeduction && (!Number.isFinite(damageAmount) || damageAmount <= 0 || damageAmount > remainingBalance);
+  const appliedDamage = hasDamageDeduction ? Math.max(0, Math.min(remainingBalance, Number.isFinite(damageAmount) ? damageAmount : 0)) : 0;
+  const netRefundAmount = Math.max(0, remainingBalance - appliedDamage);
 
   const handleSubmit = (e: React.FormEvent) => {
+    if (damageInvalid) {
+      e.preventDefault();
+      return;
+    }
     const damagePayload = hasDamageDeduction && appliedDamage > 0
       ? { amountMajor: appliedDamage, reason: damageReason.trim() || 'Property/Key damage inspection deduction' }
       : undefined;
@@ -140,7 +145,7 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
                 <ShieldCheck size={14} className="text-text-primary" aria-hidden="true" />
                 <span>Mandatory Exit Clearance Checklist</span>
               </span>
-              <button type="button" onClick={handleVerifyAll} className="min-h-8 px-2 text-xs font-semibold text-primary-text hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+              <button type="button" onClick={handleVerifyAll} className="min-h-11 px-2 text-xs font-semibold text-primary-text hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
                 Verify All
               </button>
             </div>
@@ -154,7 +159,7 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
                 ['duesCleared', 'checklist-dues-cleared', 'All subscription dues and pending fines cleared'],
               ] as const).map(([key, testId, label]) => (
                 <label key={key} className="flex items-center gap-2 cursor-pointer text-text-primary select-none">
-                  <input type="checkbox" data-testid={testId} checked={checklist[key]} onChange={() => toggleCheck(key)} className="rounded focus-visible:ring-2 focus-visible:ring-focus-ring w-4 h-4" />
+                  <input id="financesecuritydepositsrefundmodal_input_1_1" type="checkbox" name={key} data-testid={testId} checked={checklist[key]} onChange={() => toggleCheck(key)} className="rounded focus-visible:ring-2 focus-visible:ring-focus-ring w-4 h-4" />
                   <span>{label}</span>
                 </label>
               ))}
@@ -171,16 +176,19 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
           <div className="p-3 bg-card rounded-xl border border-border space-y-2">
             <label className="flex items-center justify-between cursor-pointer select-none">
               <span className="text-xs font-semibold text-text-primary">Property Damage Deduction?</span>
-              <input type="checkbox" checked={hasDamageDeduction} onChange={(e) => setHasDamageDeduction(e.target.checked)} className="rounded focus-visible:ring-2 focus-visible:ring-focus-ring w-4 h-4" />
+              <input id="financesecuritydepositsrefundmodal_hasdamagededuction_2" type="checkbox" name="hasDamageDeduction" checked={hasDamageDeduction} onChange={(e) => setHasDamageDeduction(e.target.checked)} className="rounded focus-visible:ring-2 focus-visible:ring-focus-ring w-4 h-4" />
             </label>
             {hasDamageDeduction && (
               <div className="space-y-2 pt-2 border-t border-border text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <label htmlFor={damageAmountId} className="text-text-secondary">{`Deduction Amount (${getDepositCurrencySymbol()}):`}</label>
-                  <input id={damageAmountId} type="number" min="0" max={refundTarget.depositAmount} value={damageAmount} onChange={(e) => setDamageAmount(Number(e.target.value) || 0)} className="w-28 min-h-9 text-xs font-bold rounded border border-border bg-input px-2 py-1 text-right text-text-primary" />
+                  <input id={damageAmountId} name="damageAmount" type="number" min="0.01" step="0.01" max={remainingBalance > 0 ? remainingBalance : undefined} value={damageAmount} onChange={(e) => setDamageAmount(Number(e.target.value))} aria-invalid={damageInvalid} className="w-28 min-h-11 text-xs font-bold rounded border border-border bg-input px-2 py-1 text-right text-text-primary" />
                 </div>
+                {damageInvalid && (
+                  <p role="alert" className="text-xs text-danger-text">{`Enter an amount between 0.01 and ${formatDepositInr(remainingBalance)}.`}</p>
+                )}
                 <label htmlFor={damageReasonId} className="sr-only">Reason for damage deduction</label>
-                <input id={damageReasonId} maxLength={250} type="text" value={damageReason} onChange={(e) => setDamageReason(e.target.value)} placeholder="Reason for damage deduction" className="w-full min-h-9 text-xs rounded border border-border bg-input px-2.5 py-1 text-text-primary" />
+                <input id={damageReasonId} name="damageReason" maxLength={250} type="text" value={damageReason} onChange={(e) => setDamageReason(e.target.value)} placeholder="Reason for damage deduction" className="w-full min-h-11 text-xs rounded border border-border bg-input px-2.5 py-1 text-text-primary" />
               </div>
             )}
           </div>
@@ -200,13 +208,13 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
           {refundMode === 'upi' && (
             <div>
               <label htmlFor={refundRefId} className="text-xs font-semibold text-text-primary block mb-1">UPI Transaction Reference</label>
-              <input id={refundRefId} maxLength={100} type="text" className="mgr-input text-xs font-mono" placeholder="e.g. UPI/2026/987123" value={refundRef} onChange={(e) => onRefundRefChange(e.target.value)} />
+              <input id={refundRefId} name="refundRef" maxLength={120} type="text" className="mgr-input text-xs font-mono" placeholder="e.g. UPI/2026/987123" value={refundRef} onChange={(e) => onRefundRefChange(e.target.value)} />
             </div>
           )}
 
           <div className="flex justify-end gap-2.5 pt-3 border-t border-border">
             <button type="button" onClick={onClose} className="mgr-btn-ghost min-h-11 text-xs">Cancel</button>
-            <button type="submit" disabled={!allCleared} data-testid="confirm-deposit-refund-btn" className={`mgr-btn-primary min-h-11 text-xs flex items-center gap-1.5 motion-safe:transition-opacity ${!allCleared ? 'opacity-50 cursor-not-allowed' : ''}`} title={!allCleared ? 'Please verify all clearance items with student before releasing refund' : undefined}>
+            <button type="submit" disabled={!allCleared || damageInvalid} data-testid="confirm-deposit-refund-btn" className={`mgr-btn-primary min-h-11 text-xs flex items-center gap-1.5 motion-safe:transition-opacity ${!allCleared || damageInvalid ? 'opacity-50 cursor-not-allowed' : ''}`} title={!allCleared ? 'Please verify all clearance items with student before releasing refund' : undefined}>
               <CheckCircle size={14} aria-hidden="true" /> Confirm &amp; Release Refund
             </button>
           </div>

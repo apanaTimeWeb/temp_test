@@ -24,9 +24,13 @@ const SETTLEMENT_SELECT_COLS = `
   id::text AS id, branch_id::text AS "branchId", settlement_date::text AS "settlementDate",
   shift_name AS "shiftName", manager_id::text AS "managerId", manager_name AS "managerName",
   opening_cash_minor::text AS "openingCashMinor", cash_collected_minor::text AS "cashCollectedMinor",
-  upi_collected_minor::text AS "upiCollectedMinor", expenses_paid_minor::text AS "expensesPaidMinor",
+  upi_collected_minor::text AS "upiCollectedMinor",
+  COALESCE(card_collected_minor, 0)::text AS "cardCollectedMinor",
+  COALESCE(bank_collected_minor, 0)::text AS "bankCollectedMinor",
+  expenses_paid_minor::text AS "expensesPaidMinor",
   expected_closing_cash_minor::text AS "expectedClosingCashMinor",
   actual_handover_cash_minor::text AS "actualHandoverCashMinor",
+  COALESCE(retained_float_minor, 0)::text AS "retainedFloatMinor",
   difference_minor::text AS "differenceMinor", currency, bank_deposit_slip_url AS "bankDepositSlipUrl",
   bank_reference_number AS "bankReferenceNumber", manager_notes AS "managerNotes", status::text AS status`;
 
@@ -34,9 +38,6 @@ const SETTLEMENT_SELECT_COLS = `
  * [Scope: TENANT_DB] Read queries for admin_daily_settlements, admin_payments, admin_expenses, branches, and tenant timezone.
  */
 export abstract class ManagerAccountingDailySettlementRepositoryBase {
-  /**
-   * Verifies that the requested branch exists, is not soft-deleted, and belongs to the authenticated library.
-   */
   async branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
     const rows = (await manager.query(
       `SELECT 1 AS ok FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
@@ -45,9 +46,6 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
     return rows.length > 0;
   }
 
-  /**
-   * Resolves the earliest active branch for a library-scoped actor when branchId is omitted.
-   */
   async resolveDefaultBranchId(manager: EntityManager, libraryId: string): Promise<string | undefined> {
     const rows = (await manager.query(
       `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1`,
@@ -56,9 +54,6 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
     return rows[0]?.id;
   }
 
-  /**
-   * Resolves the current YYYY-MM-DD business date in the tenant's IANA timezone (Rules 71, 124).
-   */
   async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
     const rows = (await manager.query(
       `SELECT (NOW() AT TIME ZONE COALESCE(
@@ -67,12 +62,9 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
        ))::date::text AS "businessDate"`,
       [libraryId, MANAGER_DAILY_SETTLEMENT_DEFAULT_TIMEZONE],
     )) as Array<{ businessDate?: string }>;
-    return rows[0]?.businessDate ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    return rows[0]?.businessDate ?? new Intl.DateTimeFormat('en-CA', { timeZone: MANAGER_DAILY_SETTLEMENT_DEFAULT_TIMEZONE }).format(new Date());
   }
 
-  /**
-   * Lists paginated daily settlements scoped by libraryId, optional branchId, date, and enum/alias status.
-   */
   async listSettlements(
     manager: EntityManager,
     libraryId: string,
@@ -93,26 +85,19 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
       params.push([...mapped]);
       where += ` AND status::text = ANY($${params.length}::text[])`;
     }
-
     const page = Math.max(1, Number(query.page ?? 1));
     const limit = Math.min(100, Math.max(1, Number(query.limit ?? 20)));
     const offset = (page - 1) * limit;
 
     const [countRows, rows] = await Promise.all([
+      manager.query(`SELECT COUNT(*)::int AS total FROM public.admin_daily_settlements WHERE ${where}`, params) as Promise<Array<{ total: number }>>,
       manager.query(
-        `SELECT COUNT(*)::int AS total FROM public.admin_daily_settlements WHERE ${where}`,
-        params,
-      ) as Promise<Array<{ total: number }>>,
-      manager.query(
-        `SELECT ${SETTLEMENT_SELECT_COLS}
-           FROM public.admin_daily_settlements
-          WHERE ${where}
-          ORDER BY settlement_date DESC, created_at DESC, id DESC
+        `SELECT ${SETTLEMENT_SELECT_COLS} FROM public.admin_daily_settlements
+          WHERE ${where} ORDER BY settlement_date DESC, created_at DESC, id DESC
           LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`,
         [...params, limit, offset],
       ) as Promise<ManagerDailySettlementRow[]>,
     ]);
-
     return {
       items: rows.map((row) => ManagerAccountingDailySettlementMapper.toDomain(row)),
       total: Number(countRows[0]?.total ?? 0),
@@ -121,57 +106,50 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
     };
   }
 
-  /**
-   * Loads a single non-deleted settlement scoped by libraryId (and optional branchId).
-   */
-  async getSettlementById(
-    manager: EntityManager,
-    libraryId: string,
-    id: string,
-    branchId?: string,
-  ): Promise<ManagerDailySettlementDomain | undefined> {
+  async getSettlementById(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<ManagerDailySettlementDomain | undefined> {
     const rows = (await manager.query(
-      `SELECT ${SETTLEMENT_SELECT_COLS}
-         FROM public.admin_daily_settlements
-        WHERE library_id = $1::uuid AND id = $2::uuid
-          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
-          AND deleted_at IS NULL
-        LIMIT 1`,
+      `SELECT ${SETTLEMENT_SELECT_COLS} FROM public.admin_daily_settlements
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL LIMIT 1`,
       [libraryId, id, branchId ?? null],
     )) as ManagerDailySettlementRow[];
     return rows[0] ? ManagerAccountingDailySettlementMapper.toDomain(rows[0]) : undefined;
   }
 
   /**
-   * Aggregates daily cash, UPI, cash expenses, and settlement status counts using BIGINT precision and real PG enums.
+   * Aggregates daily CASH, UPI, CARD, BANK, held CASH-matched deposits, cash expenses, and cash refunds (U30-B01, U30-B05).
+   * Note: admin_security_deposits has no mode column, so only HELD deposits backed by a CASH payment row are counted in physical drawer cash.
    */
   async getKpis(
     manager: EntityManager,
     libraryId: string,
     query: ManagerDailySettlementListFilters,
   ): Promise<ManagerDailySettlementKpisDomain> {
-    const targetDate = query.date
-      ? query.date.slice(0, 10)
-      : await this.resolveTenantBusinessDate(manager, libraryId);
+    const targetDate = query.date ? query.date.slice(0, 10) : await this.resolveTenantBusinessDate(manager, libraryId);
     const params: unknown[] = [libraryId, targetDate];
     const branchFilter = query.branchId ? ` AND branch_id = $3::uuid` : '';
+    const depBranchFilter = query.branchId ? ` AND d.branch_id = $3::uuid` : '';
     if (query.branchId) params.push(query.branchId);
     params.push(MANAGER_DAILY_SETTLEMENT_DEFAULT_CURRENCY);
     const curIdx = `$${params.length}::text`;
     const rows = (await manager.query(
       `WITH currency_ref AS (
         SELECT COALESCE(
-          (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PAID', 'COMPLETED')${branchFilter} ORDER BY payment_date DESC, created_at DESC, id DESC LIMIT 1),
-          (SELECT currency FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'APPROVED'${branchFilter} ORDER BY expense_date DESC, created_at DESC, id DESC LIMIT 1),
+          (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid AND payment_date = $2::date AND deleted_at IS NULL AND status::text IN ('PAID', 'COMPLETED')${branchFilter} ORDER BY created_at DESC, id DESC LIMIT 1),
+          (SELECT currency FROM public.admin_expenses WHERE library_id = $1::uuid AND expense_date = $2::date AND deleted_at IS NULL AND status::text = 'APPROVED'${branchFilter} ORDER BY created_at DESC, id DESC LIMIT 1),
           ${curIdx}
         ) AS code
       )
       SELECT
+        currency_ref.code AS currency,
         (COALESCE((SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint FROM public.admin_payments WHERE library_id = $1::uuid AND payment_date = $2::date AND mode = 'CASH' AND currency = currency_ref.code AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL${branchFilter}), 0)
-         + COALESCE((SELECT SUM(deposit_amount_minor)::bigint FROM public.admin_security_deposits WHERE library_id = $1::uuid AND collected_date = $2::date AND currency = currency_ref.code AND deleted_at IS NULL${branchFilter}), 0))::text AS "totalCashCollectedMinor",
+         + COALESCE((SELECT SUM(d.deposit_amount_minor)::bigint FROM public.admin_security_deposits d
+            WHERE d.library_id = $1::uuid AND d.collected_date = $2::date AND d.status::text = 'HELD' AND d.currency = currency_ref.code AND d.deleted_at IS NULL${depBranchFilter}
+              AND EXISTS (SELECT 1 FROM public.admin_payments dp WHERE dp.library_id = d.library_id AND dp.member_id = d.member_id AND dp.payment_date = d.collected_date AND dp.mode = 'CASH' AND dp.currency = d.currency AND dp.status::text IN ('PAID', 'COMPLETED') AND dp.deleted_at IS NULL)), 0))::text AS "totalCashCollectedMinor",
         COALESCE((SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint::text FROM public.admin_payments WHERE library_id = $1::uuid AND payment_date = $2::date AND mode = 'UPI' AND currency = currency_ref.code AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL${branchFilter}), '0') AS "totalUpiCollectedMinor",
+        COALESCE((SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint::text FROM public.admin_payments WHERE library_id = $1::uuid AND payment_date = $2::date AND mode = 'CARD' AND currency = currency_ref.code AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL${branchFilter}), '0') AS "totalCardCollectedMinor",
+        COALESCE((SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::bigint::text FROM public.admin_payments WHERE library_id = $1::uuid AND payment_date = $2::date AND mode = 'BANK' AND currency = currency_ref.code AND status::text IN ('PAID', 'COMPLETED') AND deleted_at IS NULL${branchFilter}), '0') AS "totalBankCollectedMinor",
         (COALESCE((SELECT SUM(amount_minor)::bigint FROM public.admin_expenses WHERE library_id = $1::uuid AND expense_date = $2::date AND mode = 'CASH' AND currency = currency_ref.code AND status::text = 'APPROVED' AND deleted_at IS NULL${branchFilter}), 0)
-         + COALESCE((SELECT SUM(refund_amount_minor)::bigint FROM public.admin_refunds WHERE library_id = $1::uuid AND processed_date = $2::date AND UPPER(COALESCE(payment_method, 'CASH')) = 'CASH' AND currency = currency_ref.code AND status::text IN ('PROCESSED', 'DISBURSED') AND deleted_at IS NULL${branchFilter}), 0))::text AS "totalExpensesMinor",
+         + COALESCE((SELECT SUM(refund_amount_minor)::bigint FROM public.admin_refunds WHERE library_id = $1::uuid AND processed_date = $2::date AND UPPER(TRIM(payment_method)) = 'CASH' AND currency = currency_ref.code AND status::text IN ('PROCESSED', 'DISBURSED') AND deleted_at IS NULL${branchFilter}), 0))::text AS "totalExpensesMinor",
         COALESCE((SELECT COUNT(*) FILTER (WHERE status::text IN ('PENDING_APPROVAL', 'DISCREPANCY_FLAGGED'))::int FROM public.admin_daily_settlements WHERE library_id = $1::uuid AND settlement_date = $2::date AND deleted_at IS NULL${branchFilter}), 0) AS "pendingCount",
         COALESCE((SELECT COUNT(*) FILTER (WHERE status::text = 'APPROVED')::int FROM public.admin_daily_settlements WHERE library_id = $1::uuid AND settlement_date = $2::date AND deleted_at IS NULL${branchFilter}), 0) AS "settledCount"
       FROM currency_ref`,

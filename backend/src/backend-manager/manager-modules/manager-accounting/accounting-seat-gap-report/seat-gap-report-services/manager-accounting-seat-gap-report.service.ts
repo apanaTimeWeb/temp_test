@@ -20,7 +20,10 @@ import {
   ManagerAccountingSeatGapTransactionFailedException,
   ManagerAccountingSeatGapValidationException,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-exceptions/manager-accounting-seat-gap-report.exceptions.js';
-import { escapeCsvCell } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-mappers/manager-accounting-seat-gap-report.mapper.js';
+import {
+  escapeCsvCell,
+  formatMinorToMajorCsv,
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-mappers/manager-accounting-seat-gap-report.mapper.js';
 import {
   recordSeatGapAuditAndOutbox,
   resolveSeatGapBusinessDate,
@@ -130,18 +133,21 @@ export class ManagerAccountingSeatGapReportService {
     const ds = this.assertDb();
     try {
       const rows: ManagerSeatGapReportRowDomain[] = [];
+      let totalMatching = 0;
       let page = 1;
       while (rows.length < MANAGER_SEAT_GAP_MAX_EXPORT_ROWS) {
         const batch = await this.readRepository.getSeatGapReport(ds.manager, validLibraryId, validBranchId, {
           page,
           limit: MANAGER_SEAT_GAP_EXPORT_PAGE_SIZE,
         });
+        totalMatching = batch.total;
         rows.push(...batch.items);
         if (batch.items.length < MANAGER_SEAT_GAP_EXPORT_PAGE_SIZE || rows.length >= batch.total) break;
         page += 1;
       }
       const bounded = rows.slice(0, MANAGER_SEAT_GAP_MAX_EXPORT_ROWS);
-      const header = ['Shift', 'Timing', 'Capacity', 'Occupied', 'Vacant', 'Occupancy %', 'Actual Revenue (Paise)', 'Potential Revenue (Paise)', 'Revenue Gap (Paise)'].join(',');
+      const truncated = totalMatching > bounded.length;
+      const header = ['Shift', 'Timing', 'Capacity', 'Occupied', 'Vacant', 'Overbooked', 'Occupancy %', 'Currency', 'Actual Revenue', 'Potential Revenue', 'Revenue Gap', 'Status'].join(',');
       const lines = bounded.map((r) =>
         [
           escapeCsvCell(r.shiftName),
@@ -149,17 +155,20 @@ export class ManagerAccountingSeatGapReportService {
           String(r.totalCapacity),
           String(r.occupiedSeats),
           String(r.vacantSeats),
+          String(r.overbookedCount ?? Math.max(0, r.occupiedSeats - r.totalCapacity)),
           `${r.occupancyPct}%`,
-          String(r.actualRevenueMinor),
-          String(r.potentialRevenueMinor),
-          String(r.revenueGapMinor),
+          escapeCsvCell(r.currency),
+          formatMinorToMajorCsv(r.actualRevenueMinor, r.currency),
+          formatMinorToMajorCsv(r.potentialRevenueMinor, r.currency),
+          formatMinorToMajorCsv(r.revenueGapMinor, r.currency),
+          escapeCsvCell(r.status ?? 'vacant'),
         ].join(','),
       );
       const businessDate = await resolveSeatGapBusinessDate(ds.manager, validLibraryId);
       return {
         success: true,
         message: MANAGER_SEAT_GAP_MESSAGES.EXPORTED,
-        data: { filename: `manager-seat-gap-report-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length },
+        data: { filename: `manager-seat-gap-report-${businessDate}.csv`, csv: `\uFEFF${[header, ...lines].join('\r\n')}`, count: bounded.length, totalMatching, truncated },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };

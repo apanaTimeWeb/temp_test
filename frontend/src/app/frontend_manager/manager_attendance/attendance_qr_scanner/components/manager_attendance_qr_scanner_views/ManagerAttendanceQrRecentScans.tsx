@@ -16,8 +16,8 @@ export function ManagerAttendanceQrRecentScans({ recentScans }: ManagerAttendanc
   return (
     <section className="bg-card border border-border rounded-2xl p-6 shadow-card space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-bold text-primary flex items-center gap-2">
-          <Clock size={16} className="text-primary" aria-hidden="true" />
+        <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">
+          <Clock size={16} className="text-primary-text" aria-hidden="true" />
           <span>{tUi('recent_scans_title')}</span>
         </h2>
         <span className="text-xs font-mono text-text-secondary whitespace-nowrap shrink-0">
@@ -35,7 +35,7 @@ export function ManagerAttendanceQrRecentScans({ recentScans }: ManagerAttendanc
               className="p-3 rounded-xl border border-border bg-surface-highlight flex items-center justify-between gap-2 text-xs"
             >
               <div className="min-w-0">
-                <p className="font-bold text-primary truncate">{displayValue(entry.studentName)}</p>
+                <p className="font-bold text-text-primary truncate">{displayValue(entry.studentName)}</p>
                 <p className="text-xs font-mono text-text-secondary truncate">
                   {displayValue(entry.smartId)} · {displayValue(entry.seat)} · {displayValue(entry.shift)}
                 </p>

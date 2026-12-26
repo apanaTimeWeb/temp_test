@@ -10,7 +10,10 @@ import {
   MANAGER_ABSENTEE_REPORT_DEFAULT_LEAVE_REASON,
   ManagerAttendanceRecordStatus,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-constants/manager-attendance-absentee-report.constants.js';
-import { ManagerAttendanceAbsenteeReportNotFoundException } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-exceptions/manager-attendance-absentee-report.exceptions.js';
+import {
+  ManagerAttendanceAbsenteeReportConflictException,
+  ManagerAttendanceAbsenteeReportNotFoundException,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-exceptions/manager-attendance-absentee-report.exceptions.js';
 import { ManagerAttendanceAbsenteeReportReadRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-repositories/manager-attendance-absentee-report-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
@@ -34,17 +37,20 @@ export class ManagerAttendanceAbsenteeReportRepository {
     libraryId: string,
     memberId: string,
     branchId?: string,
-  ): Promise<{ id: string; branch_id: string }> {
+  ): Promise<{ id: string; branch_id: string; status?: string }> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, branch_id::text AS branch_id
+      `SELECT id::text AS id, branch_id::text AS branch_id, status::text AS status
          FROM public.admin_members
         WHERE library_id = $1::uuid AND id = $2::uuid
           AND ($3::uuid IS NULL OR branch_id = $3::uuid)
           AND deleted_at IS NULL
         FOR UPDATE`,
       [libraryId, memberId, branchId ?? null],
-    )) as Array<{ id: string; branch_id: string }>;
+    )) as Array<{ id: string; branch_id: string; status?: string }>;
     if (!rows[0]) throw new ManagerAttendanceAbsenteeReportNotFoundException('Member not found in tenant/branch scope.');
+    if (rows[0].status && rows[0].status.toUpperCase() !== 'ACTIVE') {
+      throw new ManagerAttendanceAbsenteeReportConflictException(`Cannot update absentee record for ${rows[0].status} member.`);
+    }
     return rows[0];
   }
 
@@ -76,14 +82,21 @@ export class ManagerAttendanceAbsenteeReportRepository {
       ),
     );
     if (!updated[0]) {
-      await manager.query(
-        `INSERT INTO public.manager_member_attendances (
-           id, library_id, branch_id, member_id, attendance_date, status, parent_notified
-         ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::date, $6::public.manager_member_attendances_status_enum, true)
-         ON CONFLICT (library_id, member_id, attendance_date)
-         DO UPDATE SET parent_notified = true, updated_at = NOW()`,
-        [randomUUID(), libraryId, member.branch_id, memberId, businessDate, ManagerAttendanceRecordStatus.ABSENT],
+      const inserted = extractReturning<{ id: string }>(
+        await manager.query(
+          `INSERT INTO public.manager_member_attendances (
+             id, library_id, branch_id, member_id, attendance_date, status, parent_notified
+           ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::date, $6::public.manager_member_attendances_status_enum, true)
+           ON CONFLICT (library_id, member_id, attendance_date) WHERE deleted_at IS NULL
+           DO UPDATE SET parent_notified = true, updated_at = NOW()
+           WHERE public.manager_member_attendances.status::text IN ('ABSENT', 'EXCUSED')
+           RETURNING id::text AS id`,
+          [randomUUID(), libraryId, member.branch_id, memberId, businessDate, ManagerAttendanceRecordStatus.ABSENT],
+        ),
       );
+      if (!inserted[0]) {
+        throw new ManagerAttendanceAbsenteeReportConflictException('Today attendance is already marked PRESENT/LATE; cannot record absentee notification on today row.');
+      }
     }
 
     const row = await this.readRepository.findMemberReportRow(manager, libraryId, memberId, member.branch_id);
@@ -127,19 +140,26 @@ export class ManagerAttendanceAbsenteeReportRepository {
       ),
     );
     if (!updated[0]) {
-      await manager.query(
-        `INSERT INTO public.manager_member_attendances (
-           id, library_id, branch_id, member_id, attendance_date, status, excused, leave_reason, leave_duration
-         ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::date, $6::public.manager_member_attendances_status_enum, $7::boolean, $8, $9)
-         ON CONFLICT (library_id, member_id, attendance_date)
-         DO UPDATE SET
-           status = EXCLUDED.status,
-           excused = EXCLUDED.excused,
-           leave_reason = EXCLUDED.leave_reason,
-           leave_duration = EXCLUDED.leave_duration,
-           updated_at = NOW()`,
-        [randomUUID(), libraryId, member.branch_id, memberId, businessDate, nextStatus, dto.excused, nextReason, nextDuration],
+      const inserted = extractReturning<{ id: string }>(
+        await manager.query(
+          `INSERT INTO public.manager_member_attendances (
+             id, library_id, branch_id, member_id, attendance_date, status, excused, leave_reason, leave_duration
+           ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::date, $6::public.manager_member_attendances_status_enum, $7::boolean, $8, $9)
+           ON CONFLICT (library_id, member_id, attendance_date) WHERE deleted_at IS NULL
+           DO UPDATE SET
+             status = EXCLUDED.status,
+             excused = EXCLUDED.excused,
+             leave_reason = EXCLUDED.leave_reason,
+             leave_duration = EXCLUDED.leave_duration,
+             updated_at = NOW()
+           WHERE public.manager_member_attendances.status::text IN ('ABSENT', 'EXCUSED')
+           RETURNING id::text AS id`,
+          [randomUUID(), libraryId, member.branch_id, memberId, businessDate, nextStatus, dto.excused, nextReason, nextDuration],
+        ),
       );
+      if (!inserted[0]) {
+        throw new ManagerAttendanceAbsenteeReportConflictException('Today attendance is already marked PRESENT/LATE; cannot overwrite with absentee/excused leave.');
+      }
     }
 
     const row = await this.readRepository.findMemberReportRow(manager, libraryId, memberId, member.branch_id);

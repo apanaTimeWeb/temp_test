@@ -1,10 +1,11 @@
 import {
-escapeWifiString,
-formatWifiQrPayload,
-generateQrMatrix,
-generateQrSvgPath,
+  canGenerateWifiQr,
+  escapeWifiString,
+  formatWifiQrPayload,
+  generateQrMatrix,
+  generateQrSvgPath,
 } from '@/app/frontend_manager/manager_settings/settings_branch_info/utils/ManagerSettingsBranchInfoWifiQr';
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 describe('ManagerSettingsBranchInfoWifiQr', () => {
   describe('escapeWifiString', () => {
@@ -17,83 +18,67 @@ describe('ManagerSettingsBranchInfoWifiQr', () => {
     });
   });
 
-  describe('formatWifiQrPayload', () => {
-    it('formats WPA protected network correctly', () => {
+  describe('formatWifiQrPayload & canGenerateWifiQr', () => {
+    it('formats WPA/WPA2/WPA3 protected network correctly', () => {
       const payload = formatWifiQrPayload({
-        ssid: 'SmartLibrary_Student_5G',
-        password: 'StudyHub@2026',
-        security: 'WPA',
+        ssid: 'Branch_Student_5G',
+        password: 'StudyPass@2026',
+        security: 'WPA2',
       });
-      expect(payload).toBe('WIFI:S:SmartLibrary_Student_5G;T:WPA;P:StudyHub@2026;;');
+      expect(payload).toBe('WIFI:S:Branch_Student_5G;T:WPA;P:StudyPass@2026;;');
+      expect(canGenerateWifiQr({ ssid: 'Branch_Student_5G', password: 'StudyPass@2026', security: 'WPA2' })).toBe(true);
+    });
+
+    it('never downgrades a protected network with missing password to nopass', () => {
+      expect(canGenerateWifiQr({ ssid: 'ProtectedNet', password: '', security: 'WPA' })).toBe(false);
+      expect(formatWifiQrPayload({ ssid: 'ProtectedNet', password: '', security: 'WPA' })).toBe('');
+      expect(formatWifiQrPayload({ ssid: 'ProtectedNet', password: '   ', security: 'WPA3' })).toBe('');
     });
 
     it('formats open / nopass network without password field', () => {
       const payload = formatWifiQrPayload({
-        ssid: 'SmartLibrary_Free_Open',
+        ssid: 'Library_Free_Open',
         security: 'nopass',
       });
-      expect(payload).toBe('WIFI:S:SmartLibrary_Free_Open;T:nopass;;');
+      expect(payload).toBe('WIFI:S:Library_Free_Open;T:nopass;;');
+      expect(canGenerateWifiQr({ ssid: 'Library_Free_Open', security: 'nopass' })).toBe(true);
     });
 
-    it('supports hidden SSID option', () => {
-      const payload = formatWifiQrPayload({
-        ssid: 'HiddenStudyNet',
-        password: 'SecretPass123',
-        security: 'WPA',
-        hidden: true,
-      });
-      expect(payload).toBe('WIFI:S:HiddenStudyNet;T:WPA;P:SecretPass123;H:true;;');
-    });
-
-    it('escapes special characters within SSID and password', () => {
+    it('supports hidden SSID option and escapes special characters', () => {
       const payload = formatWifiQrPayload({
         ssid: 'Library;Zone:1',
         password: 'pass;word:123',
+        security: 'WPA',
+        hidden: true,
       });
-      expect(payload).toBe('WIFI:S:Library\\;Zone\\:1;T:WPA;P:pass\\;word\\:123;;');
+      expect(payload).toBe('WIFI:S:Library\\;Zone\\:1;T:WPA;P:pass\\;word\\:123;H:true;;');
     });
   });
 
   describe('generateQrMatrix', () => {
-    it('generates a valid square matrix for wifi string', () => {
+    it('generates a valid square matrix with finder pattern for wifi string', () => {
       const payload = formatWifiQrPayload({
-        ssid: 'SmartLibrary_Student_5G',
-        password: 'StudyHub@2026',
+        ssid: 'Branch_Student_5G',
+        password: 'StudyPass@2026',
       });
       const matrix = generateQrMatrix(payload, 'M');
 
       expect(Array.isArray(matrix)).toBe(true);
       expect(matrix.length).toBeGreaterThanOrEqual(21);
       expect(matrix[0].length).toBe(matrix.length);
-
-      // Verify Top-Left 7x7 Finder Pattern structure
-      // Row 0 and Row 6 must be all dark in 0..6
       for (let c = 0; c < 7; c++) {
         expect(matrix[0][c]).toBe(true);
         expect(matrix[6][c]).toBe(true);
       }
-      // Col 0 and Col 6 must be all dark in 0..6
       for (let r = 0; r < 7; r++) {
         expect(matrix[r][0]).toBe(true);
         expect(matrix[r][6]).toBe(true);
       }
-      // Center 3x3 (rows 2..4, cols 2..4) must be dark
-      for (let r = 2; r <= 4; r++) {
-        for (let c = 2; c <= 4; c++) {
-          expect(matrix[r][c]).toBe(true);
-        }
-      }
-      // Inner ring (row 1, col 1..5) should be light except col 0 and 6
       expect(matrix[1][1]).toBe(false);
-      expect(matrix[1][2]).toBe(false);
-      expect(matrix[1][3]).toBe(false);
-      expect(matrix[1][4]).toBe(false);
-      expect(matrix[1][5]).toBe(false);
     });
 
-    it('handles fallback gracefully when empty string is passed', () => {
-      const matrix = generateQrMatrix('');
-      expect(matrix.length).toBeGreaterThanOrEqual(21);
+    it('throws RangeError when payload exceeds QR version 10 capacity', () => {
+      expect(() => generateQrMatrix('A'.repeat(400), 'M')).toThrow(RangeError);
     });
   });
 

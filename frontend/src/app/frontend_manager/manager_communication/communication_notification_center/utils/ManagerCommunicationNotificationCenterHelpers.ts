@@ -5,13 +5,13 @@ import type { ManagerNotificationRawRecord } from '@/app/frontend_manager/manage
 import type {
   ManagerCommunicationNotificationCenterNotificationHistoryRow,
   ManagerNotificationCenterErrorKey,
-  NotificationCenterChannel,
+  NotificationCenterDeliveryStatus,
+  NotificationCenterDisplayChannel,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
 
 export class NotificationCenterRequestError extends Error {
   public readonly statusCode: number;
   public readonly errorCode: string;
-
   constructor(statusCode: number, errorCode: string) {
     super(errorCode);
     this.name = 'NotificationCenterRequestError';
@@ -61,27 +61,36 @@ export function maskNotificationPhone(phone?: string | null): string {
   return `${'•'.repeat(Math.max(4, digits.length - 4))}${digits.slice(-4)}`;
 }
 
-export function normalizeNotificationChannel(raw: string | null | undefined): NotificationCenterChannel {
+export function normalizeNotificationChannel(raw: string | null | undefined): NotificationCenterDisplayChannel {
   const val = (raw ?? '').trim().toLowerCase();
   if (val === 'sms') return 'SMS';
   if (val === 'email') return 'Email';
-  return 'WhatsApp';
+  if (val === 'whatsapp') return 'WhatsApp';
+  return 'In-App';
+}
+
+export function normalizeNotificationStatus(raw: string | null | undefined): NotificationCenterDeliveryStatus {
+  const val = (raw ?? '').trim().toLowerCase();
+  if (val === 'delivered') return 'Delivered';
+  if (val === 'failed') return 'Failed';
+  if (val === 'not configured' || val === 'provider_not_configured') return 'Not Configured';
+  return 'Queued';
 }
 
 export function mapRawToHistoryRow(
   row: ManagerNotificationRawRecord,
 ): ManagerCommunicationNotificationCenterNotificationHistoryRow {
-  const recipient = (row.recipient || row.title || '—').trim();
-  const type = (row.category || 'Manual member notification').trim();
   const rawDate = row.createdAt ?? row.time ?? '';
   const date = /^\d{4}-\d{2}-\d{2}/.test(rawDate) ? rawDate.slice(0, 10) : rawDate || '—';
+  const iconChannel = normalizeNotificationChannel(row.icon);
   return {
     id: row.id,
-    recipient,
-    type,
+    branchId: row.branchId ?? null,
+    recipient: (row.recipient || row.title || '—').trim(),
+    type: (row.category || 'Manual member notification').trim(),
     date,
-    status: row.status === 'Failed' ? 'Failed' : 'Delivered',
-    channel: normalizeNotificationChannel(row.icon ?? row.channel),
+    status: normalizeNotificationStatus(row.status),
+    channel: iconChannel !== 'In-App' ? iconChannel : normalizeNotificationChannel(row.channel),
     message: row.message ?? row.body ?? row.desc ?? '',
   };
 }
@@ -92,27 +101,15 @@ export function formatNotificationLocalIsoDate(date: Date): string {
 
 export function escapeNotificationCsvCell(value: unknown): string {
   const text = String(value ?? '');
-  const safeText = /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
-  return `"${safeText.replace(/"/g, '""')}"`;
+  return `"${(/^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`;
 }
 
-export function exportNotificationHistoryCsv(
-  rows: ManagerCommunicationNotificationCenterNotificationHistoryRow[],
-): void {
-  const headers = ['Recipient', 'Type', 'Channel', 'Date', 'Status']
-    .map(escapeNotificationCsvCell)
-    .join(',');
-  const body = rows
-    .map((h) => [h.recipient, h.type, h.channel, h.date, h.status].map(escapeNotificationCsvCell).join(','))
-    .join('\r\n');
-  const blob = new Blob([`\uFEFF${headers}\r\n${body}`], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
+export function exportNotificationHistoryCsv(rows: ManagerCommunicationNotificationCenterNotificationHistoryRow[]): void {
+  const headers = ['Recipient', 'Type', 'Channel', 'Date', 'Status'].map(escapeNotificationCsvCell).join(',');
+  const body = rows.map((h) => [h.recipient, h.type, h.channel, h.date, h.status].map(escapeNotificationCsvCell).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([`\uFEFF${headers}\r\n${body}`], { type: 'text/csv;charset=utf-8' }));
   const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = `notification_history_${formatNotificationLocalIsoDate(new Date())}.csv`;
-  anchor.hidden = true;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
+  Object.assign(anchor, { href: url, download: `notification_history_${formatNotificationLocalIsoDate(new Date())}.csv`, hidden: true });
+  document.body.appendChild(anchor); anchor.click(); document.body.removeChild(anchor);
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

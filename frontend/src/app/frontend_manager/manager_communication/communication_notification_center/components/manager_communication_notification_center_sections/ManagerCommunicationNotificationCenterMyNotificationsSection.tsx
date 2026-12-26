@@ -14,6 +14,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
   const tErrors = useTranslations('manager.manager_notification_center.errors');
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [selectedNotificationId, setSelectedNotificationId] = useState<string | null>(null);
+  const [actionErrorKey, setActionErrorKey] = useState<string | null>(null);
   const {
     notificationList,
     toggleRead,
@@ -32,22 +33,40 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
 
   const unreadCount = notificationList.filter((n) => !n.isRead).length;
 
-  const handleToggleRead = (id: string, e?: React.MouseEvent) => {
+  const handleToggleRead = (id: string, isRead: boolean, e?: React.MouseEvent) => {
     e?.stopPropagation();
-    void toggleRead(id).catch(() => undefined);
+    setActionErrorKey(null);
+    void (async () => {
+      try {
+        await toggleRead(id, isRead);
+      } catch {
+        setActionErrorKey('UPDATE_FAILED');
+      }
+    })();
   };
 
   const handleMarkAllRead = () => {
-    void markAllRead().catch(() => undefined);
+    setActionErrorKey(null);
+    void (async () => {
+      try {
+        await markAllRead();
+      } catch {
+        setActionErrorKey('CLEAR_FAILED');
+      }
+    })();
   };
 
   const handleDeleteNotification = (id: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
-    void dismissNotification(id)
-      .then(() => {
+    setActionErrorKey(null);
+    void (async () => {
+      try {
+        await dismissNotification(id);
         setSelectedNotificationId((prev) => (prev === id ? null : prev));
-      })
-      .catch(() => undefined);
+      } catch {
+        setActionErrorKey('DISMISS_FAILED');
+      }
+    })();
   };
 
   const filteredNotifications = notificationList.filter((item) => {
@@ -62,6 +81,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
     { id: 'admissions', label: tUi('chip_admissions'), activeClass: 'bg-success-bg border-success text-success-text', badgeBorderClass: 'border-success' },
     { id: 'maintenance', label: tUi('chip_maintenance'), activeClass: 'bg-warning-bg border-warning text-warning-text', badgeBorderClass: 'border-warning' },
     { id: 'security', label: tUi('chip_security'), activeClass: 'bg-danger-bg border-danger text-danger-text', badgeBorderClass: 'border-danger' },
+    { id: 'general', label: tUi('general_tag'), activeClass: 'bg-info-bg border-info text-info-text', badgeBorderClass: 'border-info' },
   ];
 
   return (
@@ -129,6 +149,15 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
       </div>
 
       <div className="space-y-3">
+        {actionErrorKey && (
+          <div
+            role="alert"
+            className="p-3 rounded-xl border border-danger bg-danger-bg flex items-center gap-2 text-xs text-danger-text font-medium"
+          >
+            <AlertCircle size={15} aria-hidden="true" />
+            <span>{tErrors(actionErrorKey)}</span>
+          </div>
+        )}
         {isError ? (
           <div
             role="alert"

@@ -109,19 +109,18 @@ export function ManagerSeatsMatrixClient() {
     setPage(0);
   };
 
-  const handleConfirmSwap = async (sourceSeatId: string, targetSeatId: string, reason?: string) => {
-    const success = await swapSeats(sourceSeatId, targetSeatId, reason);
-    if (success) {
+  const handleConfirmSwap = async (sourceSeatId: string, targetSeatId: string, reason?: string): Promise<boolean> => {
+    try {
+      await swapSeats(sourceSeatId, targetSeatId, reason);
       toast.success(
-        `Seat ${sourceSeatId} successfully swapped with Seat ${targetSeatId}${
-          reason ? ` · ${reason}` : ''
-        }`,
-        { id: 'manager-seat-matrix-swap-success' }
+        `Seat ${sourceSeatId} successfully swapped with Seat ${targetSeatId}${reason ? ` · ${reason}` : ''}`,
+        { id: 'manager-seat-matrix-swap-success' },
       );
-    } else {
-      toast.error('Unable to swap seats. Please check allocations and try again.', {
-        id: 'manager-seat-matrix-swap-error',
-      });
+      return true;
+    } catch (err) {
+      const msg = err instanceof Error && err.message ? err.message : 'Unable to swap seats. Please check allocations and try again.';
+      toast.error(msg, { id: 'manager-seat-matrix-swap-error' });
+      return false;
     }
   };
 

@@ -14,7 +14,13 @@ export interface ManagerLockersManagementLostKeyModalProps {
   locker: Locker | null;
   policy?: ManagerLockerPolicy | null;
   dialogRef?: React.Ref<HTMLDivElement>;
-  onConfirmLostKey: (lockerId: string, fineAmount: number, deductFromDeposit: boolean, vacateNow: boolean) => void;
+  onConfirmLostKey: (
+    lockerId: string,
+    fineAmount: number,
+    deductFromDeposit: boolean,
+    vacateNow: boolean,
+    remarks?: string,
+  ) => void;
 }
 
 export function ManagerLockersManagementLostKeyModal({
@@ -26,17 +32,22 @@ export function ManagerLockersManagementLostKeyModal({
   onConfirmLostKey,
 }: ManagerLockersManagementLostKeyModalProps) {
   const defaultFine = policy ? policy.lostKeyFeeMinor / 100 : 0;
-  const depositHeld = policy ? policy.securityDepositMinor / 100 : null;
+  const depositHeld = typeof locker?.heldDepositMinor === 'number' ? locker.heldDepositMinor / 100 : null;
   const [fineAmount, setFineAmount] = useState<number>(defaultFine);
-  const [deductFromDeposit, setDeductFromDeposit] = useState<boolean>(depositHeld !== null);
+  const [deductFromDeposit, setDeductFromDeposit] = useState<boolean>(depositHeld !== null && depositHeld > 0);
   const [vacateNow, setVacateNow] = useState<boolean>(true);
+  const [remarks, setRemarks] = useState<string>('');
 
   useEffect(() => {
     if (isOpen) {
       setFineAmount(policy ? policy.lostKeyFeeMinor / 100 : 0);
-      setDeductFromDeposit(policy !== null);
+      setDeductFromDeposit(
+        typeof locker?.heldDepositMinor === 'number' ? locker.heldDepositMinor > 0 : false,
+      );
+      setVacateNow(true);
+      setRemarks('');
     }
-  }, [isOpen, locker?.lockerId, policy]);
+  }, [isOpen, locker?.lockerId, locker?.heldDepositMinor, policy]);
 
   if (!isOpen || !locker) return null;
 
@@ -45,7 +56,7 @@ export function ManagerLockersManagementLostKeyModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onConfirmLostKey(locker.lockerId, fineAmount, deductFromDeposit, vacateNow);
+    onConfirmLostKey(locker.lockerId, fineAmount, deductFromDeposit, vacateNow, remarks.trim() || undefined);
   };
 
   return (
@@ -130,13 +141,14 @@ export function ManagerLockersManagementLostKeyModal({
               </span>
               <input
                 id="lost-key-fine-input"
+                name="fineAmount"
                 data-testid="manager-lost-key-fine-input"
                 type="number"
                 min="0"
                 step="10"
                 value={fineAmount}
-                onChange={(e) => setFineAmount(Number(e.target.value) || 0)}
-                className="w-full h-10 pl-7 pr-3 rounded-xl border border-border bg-surface text-text-primary font-bold text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+                onChange={(e) => setFineAmount(Math.max(0, Number(e.target.value) || 0))}
+                className="w-full min-h-11 pl-7 pr-3 rounded-xl border border-border bg-surface text-text-primary font-bold text-xs focus:outline-none focus:ring-1 focus:ring-primary"
                 required
               />
             </div>
@@ -153,7 +165,7 @@ export function ManagerLockersManagementLostKeyModal({
               Penalty Settlement Mode
             </span>
             <label className="flex items-start gap-2.5 cursor-pointer">
-              <input
+              <input id="lockersmanagementlostkeymodal_settlementmode_1"
                 type="radio"
                 name="settlementMode"
                 checked={deductFromDeposit}
@@ -173,7 +185,7 @@ export function ManagerLockersManagementLostKeyModal({
             </label>
 
             <label className="flex items-start gap-2.5 cursor-pointer pt-1">
-              <input
+              <input id="lockersmanagementlostkeymodal_settlementmode_2"
                 type="radio"
                 name="settlementMode"
                 checked={!deductFromDeposit}
@@ -196,6 +208,8 @@ export function ManagerLockersManagementLostKeyModal({
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
+                id="lost-key-vacate-checkbox"
+                name="vacateNow"
                 data-testid="manager-lost-key-vacate-checkbox"
                 checked={vacateNow}
                 onChange={(e) => setVacateNow(e.target.checked)}
@@ -205,6 +219,23 @@ export function ManagerLockersManagementLostKeyModal({
                 Vacate locker immediately and mark as available for new allotment
               </span>
             </label>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="lost-key-remarks-input" className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
+              Remarks (Optional)
+            </label>
+            <textarea
+              id="lost-key-remarks-input"
+              name="remarks"
+              data-testid="manager-lost-key-remarks-input"
+              rows={2}
+              maxLength={255}
+              value={remarks}
+              onChange={(e) => setRemarks(e.target.value)}
+              placeholder="Note handover details or replacement lock reference..."
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
+            />
           </div>
 
           {/* Footer Actions */}

@@ -12,6 +12,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  ServiceUnavailableException,
   UnauthorizedException,
   type ExecutionContext,
 } from '@nestjs/common';
@@ -72,9 +73,13 @@ describe('manager-core security and reliability suite', () => {
     await assert.rejects(() => guard.canActivate(makeHttpCtx({ headers: { authorization: `Bearer ${signJwt({ alg: 'HS256' }, { ...basePayload, tokenType: 'refresh' })}` } })), UnauthorizedException);
     await assert.rejects(() => guard.canActivate(makeHttpCtx({ headers: { authorization: `Bearer ${signJwt({ alg: 'HS256' }, { ...basePayload, exp: '9999999999' })}` } })), UnauthorizedException);
 
-    // Reject cross-tenant header & cross-branch query/body with 403
+    // Reject cross-tenant header & cross-branch query/body/params with 403
     await assert.rejects(() => guard.canActivate(makeHttpCtx({ headers: { authorization: `Bearer ${signJwt({ alg: 'HS256' }, basePayload)}`, 'x-library-id': LIB_B } })), ForbiddenException);
     await assert.rejects(() => guard.canActivate(makeHttpCtx({ headers: { authorization: `Bearer ${signJwt({ alg: 'HS256' }, basePayload)}` }, query: { branchId: BR_B } })), ForbiddenException);
+    await assert.rejects(() => guard.canActivate(makeHttpCtx({ headers: { authorization: `Bearer ${signJwt({ alg: 'HS256' }, basePayload)}` }, params: { branchId: BR_B } })), ForbiddenException);
+
+    // Reject malformed non-UUID branchId claim with 401 (never collapse to all-branch access)
+    await assert.rejects(() => guard.canActivate(makeHttpCtx({ headers: { authorization: `Bearer ${signJwt({ alg: 'HS256' }, { ...basePayload, branchId: 'not-a-uuid' })}` } })), UnauthorizedException);
   });
 
   it('RolesGuard and resolveVerifiedBranchId enforce RBAC and branch scope', () => {
@@ -109,19 +114,40 @@ describe('manager-core security and reliability suite', () => {
     assert.deepEqual(replay, { created: true });
     assert.equal(headers['X-Cache'], 'IDEMPOTENCY_HIT');
 
-    // Changed payload with same key throws 409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH
+    // Changed payload OR changed query string with same key throws 409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH
     assert.throws(
       () => interceptor.intercept(makeHttpCtx({ method: 'POST', url: '/x', headers: { 'idempotency-key': IDEM_KEY }, body: { a: 999 }, tenantContext: { libraryId: LIB_A, actorId: ACTOR } }, res), { handle: () => of({}) }),
       (err: unknown) => err instanceof ConflictException && JSON.stringify((err as ConflictException).getResponse()).includes('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH'),
     );
+    await firstValueFrom(
+      interceptor.intercept(makeHttpCtx({ method: 'POST', url: `/q?branchId=${BR_A}`, headers: { 'idempotency-key': IDEM_KEY }, body: { ok: 1 }, tenantContext: { libraryId: LIB_A, actorId: ACTOR } }, res), { handle: () => of({ branch: 'A' }) }),
+    );
+    assert.throws(
+      () => interceptor.intercept(makeHttpCtx({ method: 'POST', url: `/q?branchId=${BR_B}`, headers: { 'idempotency-key': IDEM_KEY }, body: { ok: 1 }, tenantContext: { libraryId: LIB_A, actorId: ACTOR } }, res), { handle: () => of({ branch: 'B' }) }),
+      (err: unknown) => err instanceof ConflictException && JSON.stringify((err as ConflictException).getResponse()).includes('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH'),
+    );
 
-    // Verify inFlight cleanup on handler error & zero CREATE TABLE DDL with PG DataSource
+    // Production without initialized PostgreSQL fails closed with 503
+    const prevEnv = process.env.NODE_ENV;
+    try {
+      process.env.NODE_ENV = 'production';
+      assert.throws(
+        () => new IdempotencyInterceptor(undefined).intercept(makeHttpCtx({ method: 'POST', url: '/prod', headers: { 'idempotency-key': IDEM_KEY }, body: {} }, res), { handle: () => of({}) }),
+        ServiceUnavailableException,
+      );
+    } finally {
+      if (prevEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = prevEnv;
+    }
+
+    // Verify inFlight cleanup on handler error, zero CREATE TABLE DDL, and expired-key DO UPDATE overwrite
     const sqlLog: string[] = [];
     const pgInterceptor = new IdempotencyInterceptor({ isInitialized: true, query: async (sql: string) => { sqlLog.push(sql); return []; } } as never);
     await assert.rejects(() => firstValueFrom(pgInterceptor.intercept(makeHttpCtx({ method: 'PATCH', url: '/y', headers: { 'idempotency-key': IDEM_KEY }, body: { ok: 1 }, tenantContext: { libraryId: LIB_A, actorId: ACTOR } }), { handle: () => throwError(() => new Error('boom')) })));
     const retryAfterFail = await firstValueFrom(pgInterceptor.intercept(makeHttpCtx({ method: 'PATCH', url: '/y', headers: { 'idempotency-key': IDEM_KEY }, body: { ok: 1 }, tenantContext: { libraryId: LIB_A, actorId: ACTOR } }), { handle: () => of({ recovered: true }) }));
     assert.deepEqual(retryAfterFail, { recovered: true });
     assert.equal(sqlLog.some((s) => /CREATE TABLE/i.test(s)), false);
+    assert.equal(sqlLog.some((s) => /DO UPDATE/i.test(s) && /expires_at\s*<=\s*NOW\(\)/i.test(s)), true);
 
     // Optional Redis SETNX lease: BUSY -> 409, success -> acquires and releases cleanly
     let released = 0;

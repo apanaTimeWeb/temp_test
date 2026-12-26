@@ -38,15 +38,27 @@ function getCollectFeeCurrencyFactor(currency = 'INR'): bigint {
   }
 }
 
+function parseScaledDecimal(raw: number): { numerator: bigint; denominator: bigint } {
+  if (!Number.isFinite(raw) || raw <= 0) return { numerator: 0n, denominator: 1n };
+  const str = raw.toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+  const dot = str.indexOf('.');
+  if (dot < 0) return { numerator: BigInt(str), denominator: 1n };
+  const decimals = str.length - dot - 1;
+  return { numerator: BigInt(str.replace('.', '')), denominator: 10n ** BigInt(decimals) };
+}
+
 export function computeCouponDiscountMinor(
   discountType: 'FLAT' | 'PERCENT',
   discountValue: number,
   amountMinor: number,
   currency = 'INR',
 ): number {
-  const val = BigInt(Math.max(0, Math.trunc(discountValue)));
+  const scaled = parseScaledDecimal(discountValue);
   const amt = BigInt(Math.max(0, Math.trunc(amountMinor)));
-  const raw = discountType === 'FLAT' ? val * getCollectFeeCurrencyFactor(currency) : (amt * val + 50n) / 100n;
+  const raw =
+    discountType === 'FLAT'
+      ? (scaled.numerator * getCollectFeeCurrencyFactor(currency) + scaled.denominator / 2n) / scaled.denominator
+      : (amt * scaled.numerator + (scaled.denominator * 100n) / 2n) / (scaled.denominator * 100n);
   const clamped = amt > 0n && raw > amt ? amt : raw;
   return bigIntMinorToSafeNumber(clamped, 'discountMinor');
 }
@@ -57,12 +69,15 @@ export function computeCouponCreditMinor(
   paidAmountMinor: number,
   currency = 'INR',
 ): bigint {
-  const val = BigInt(Math.max(0, Math.trunc(discountValue)));
+  const scaled = parseScaledDecimal(discountValue);
   const paid = BigInt(Math.max(0, Math.trunc(paidAmountMinor)));
-  if (discountType === 'FLAT') return val * getCollectFeeCurrencyFactor(currency);
-  if (val >= 100n) return 0n;
-  const denom = 100n - val;
-  const gross = (paid * 100n + denom / 2n) / denom;
+  if (discountType === 'FLAT') {
+    return (scaled.numerator * getCollectFeeCurrencyFactor(currency) + scaled.denominator / 2n) / scaled.denominator;
+  }
+  const hundred = scaled.denominator * 100n;
+  if (scaled.numerator >= hundred) return 0n;
+  const denom = hundred - scaled.numerator;
+  const gross = (paid * hundred + denom / 2n) / denom;
   return gross > paid ? gross - paid : 0n;
 }
 
@@ -95,6 +110,7 @@ export class ManagerFinanceCollectFeeMapper {
       planName: row.planName ?? null,
       planPriceMinor: bigIntMinorToSafeNumber(parseSafeMinorBigInt(row.planPriceMinorText, 'planPriceMinor'), 'planPriceMinor'),
       dueFeeMinor: bigIntMinorToSafeNumber(parseSafeMinorBigInt(row.dueFeeMinorText, 'dueFeeMinor'), 'dueFeeMinor'),
+      openFineMinor: bigIntMinorToSafeNumber(parseSafeMinorBigInt(row.openFineMinorText ?? '0', 'openFineMinor'), 'openFineMinor'),
       currency: row.currency || 'INR',
       expiryDate: row.expiryDate ?? null,
     };

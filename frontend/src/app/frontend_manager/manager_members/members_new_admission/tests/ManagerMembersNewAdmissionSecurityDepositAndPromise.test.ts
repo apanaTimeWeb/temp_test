@@ -68,16 +68,16 @@ describe('Manager Members New Admission - Security Deposit & Partial Payment (To
     expect(paymentSource).toContain('Month End');
   });
 
-  it('automatically registers Payment Promise and Security Deposit on admission submission', () => {
+  it('automatically submits Payment Promise and Security Deposit via PostgreSQL API (zero localStorage persistence)', () => {
     const formSource =
       readSource('components/manager_members_new_admission_forms/ManagerMembersNewAdmissionAdmissionForm.tsx') +
+      readSource('hooks/useManagerMembersNewAdmissionSubmit.ts') +
       readSource('hooks/useManagerMembersNewAdmissionLiveData.ts') +
-      readSource('utils/ManagerMembersNewAdmissionStorageAndFormat.ts');
-    // Checks that browserStorage and dispatch events are wired for auto-creation
-    expect(formSource).toContain('manager_finance_payment_promises_records');
-    expect(formSource).toContain('manager_payment_promise_created');
-    expect(formSource).toContain('manager_finance_security_deposits_records');
-    expect(formSource).toContain('manager_security_deposit_collected');
+      readSource('utils/ManagerMembersNewAdmissionPayloadBuilder.ts');
+    expect(formSource).not.toContain('manager_finance_payment_promises_records');
+    expect(formSource).not.toContain('manager_finance_security_deposits_records');
+    expect(formSource).toContain('securityDepositMinor');
+    expect(formSource).toContain('promiseDueDate');
     expect(formSource).toContain('isPartialPayment: params.isPartial');
     expect(formSource).toContain('promiseDueDate: params.isPartial ? params.expectedDueDate : undefined');
     expect(formSource).toContain('securityDeposit: params.secDepositNum > 0 ? String(params.secDepositNum) : undefined');

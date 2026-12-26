@@ -7,8 +7,11 @@ import { Transform, Type } from 'class-transformer';
 import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import {
+  MANAGER_PAYMENT_PROMISE_MODE_ALIASES,
+  MANAGER_PAYMENT_PROMISE_MODES,
   MANAGER_PAYMENT_PROMISE_STATUSES,
   MANAGER_PAYMENT_PROMISES_LIMITS,
+  type ManagerPaymentPromiseMode,
 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-constants/manager-finance-payment-promises.constants.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -19,6 +22,20 @@ function sanitizeOptional(value: unknown): unknown {
     .replaceAll(/<[^>]*>/g, '')
     .trim();
   return clean.length > 0 ? clean : undefined;
+}
+
+function sanitizeNullable(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  return value
+    .replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replaceAll(/<[^>]*>/g, '')
+    .trim();
+}
+
+function normalizeMode(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const key = value.trim().toUpperCase();
+  return MANAGER_PAYMENT_PROMISE_MODE_ALIASES[key] ?? key;
 }
 
 function normalizeUpper(value: unknown): unknown {
@@ -69,7 +86,7 @@ export class CreateManagerPaymentPromiseDto {
   expectedDate!: string;
 
   @ApiPropertyOptional({ maxLength: MANAGER_PAYMENT_PROMISES_LIMITS.NOTES_MAX })
-  @Transform(({ value }) => sanitizeOptional(value))
+  @Transform(({ value }) => sanitizeNullable(value))
   @IsOptional()
   @IsString()
   @MaxLength(MANAGER_PAYMENT_PROMISES_LIMITS.NOTES_MAX)
@@ -91,9 +108,24 @@ export class UpdateManagerPaymentPromiseDto {
   promisedAmountMinor?: number;
 
   @ApiPropertyOptional({ maxLength: MANAGER_PAYMENT_PROMISES_LIMITS.NOTES_MAX })
-  @Transform(({ value }) => sanitizeOptional(value))
+  @Transform(({ value }) => sanitizeNullable(value))
   @IsOptional()
   @IsString()
   @MaxLength(MANAGER_PAYMENT_PROMISES_LIMITS.NOTES_MAX)
   notes?: string;
+}
+
+export class MarkPaymentPromisePaidDto {
+  @ApiPropertyOptional({ enum: [...MANAGER_PAYMENT_PROMISE_MODES, 'BANK_TRANSFER'], default: 'CASH' })
+  @Transform(({ value }) => normalizeMode(value))
+  @IsOptional()
+  @IsIn(MANAGER_PAYMENT_PROMISE_MODES)
+  mode?: ManagerPaymentPromiseMode;
+
+  @ApiPropertyOptional({ maxLength: MANAGER_PAYMENT_PROMISES_LIMITS.TXN_ID_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(MANAGER_PAYMENT_PROMISES_LIMITS.TXN_ID_MAX)
+  txnId?: string;
 }

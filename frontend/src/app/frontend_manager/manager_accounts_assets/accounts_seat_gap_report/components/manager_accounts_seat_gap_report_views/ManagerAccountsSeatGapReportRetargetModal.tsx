@@ -66,13 +66,20 @@ export function ManagerAccountsSeatGapReportRetargetModal({
     return buildRetargetWhatsAppMessage(seat, activeLead, selectedOfferType, libraryName);
   }, [seat, activeLead, selectedOfferType, libraryName]);
 
-  const handleCopyMessage = () => {
-    if (!generatedMessage || typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
-    void navigator.clipboard.writeText(generatedMessage);
-    setCopied(true);
-    toast.success(tUi('toast_retarget_copied'), { id: 'manager-seat-gap-copy-wa' });
-    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = window.setTimeout(() => { setCopied(false); copyTimerRef.current = null; }, 2500);
+  const handleCopyMessage = async () => {
+    if (!generatedMessage || typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      toast.error(tUi('toast_retarget_copy_failed'), { id: 'manager-seat-gap-copy-wa-error' });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(generatedMessage);
+      setCopied(true);
+      toast.success(tUi('toast_retarget_copied'), { id: 'manager-seat-gap-copy-wa' });
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => { setCopied(false); copyTimerRef.current = null; }, 2500);
+    } catch {
+      toast.error(tUi('toast_retarget_copy_failed'), { id: 'manager-seat-gap-copy-wa-error' });
+    }
   };
 
   const handleSendWhatsApp = () => {
@@ -88,12 +95,20 @@ export function ManagerAccountsSeatGapReportRetargetModal({
     onOfferSent?.(activeLead, selectedOfferType);
   };
 
-  const handleBroadcastAll = () => {
+  const handleCopyDraftForAll = async () => {
     if (generatedMessage && typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(generatedMessage);
+      try {
+        await navigator.clipboard.writeText(generatedMessage);
+        toast.info(tUi('toast_retarget_broadcast_notice', { count: matchingLeads.length }), { id: 'manager-seat-gap-broadcast' });
+      } catch {
+        toast.error(tUi('toast_retarget_copy_failed'), { id: 'manager-seat-gap-copy-wa-error' });
+        return;
+      }
+    } else {
+      toast.error(tUi('toast_retarget_copy_failed'), { id: 'manager-seat-gap-copy-wa-error' });
+      return;
     }
-    toast.info(tUi('toast_retarget_broadcast_notice', { count: matchingLeads.length }), { id: 'manager-seat-gap-broadcast' });
-    if (onOfferSent && activeLead) onOfferSent(activeLead, 'broadcast_all');
+    if (onOfferSent && activeLead) onOfferSent(activeLead, 'broadcast_draft_copied');
     onClose();
   };
 
@@ -131,7 +146,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
             <Clock size={18} strokeWidth={2} className="text-warning-text shrink-0" aria-hidden="true" />
             <span className="text-warning-text font-medium">{tUi('retarget_vacant_duration', { days: seat.gapDays })}</span>
             <span className="text-border">•</span>
-            <span className="text-danger-text font-medium">{tUi('retarget_revenue_lost', { amount: formatSeatGapMinorInr(seat.revenueLoss) })}</span>
+            <span className="text-danger-text font-medium">{tUi('retarget_revenue_lost', { amount: formatSeatGapMinorInr(seat.revenueLoss, seat.currency) })}</span>
           </div>
           <span className="text-xs text-warning-text font-semibold">{tUi('retarget_matching_leads_badge', { count: matchingLeads.length })}</span>
         </div>
@@ -160,7 +175,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
           <div>
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <span className="text-xs font-bold text-text-secondary uppercase tracking-wider">{tUi('retarget_step_3')}</span>
-              <button type="button" onClick={handleCopyMessage} className="inline-flex min-h-11 items-center gap-1.5 px-2.5 text-xs text-text-secondary hover:text-text-primary cursor-pointer rounded-lg hover:bg-surface-hover">
+              <button type="button" onClick={() => void handleCopyMessage()} className="inline-flex min-h-11 items-center gap-1.5 px-2.5 text-xs text-text-secondary hover:text-text-primary cursor-pointer rounded-lg hover:bg-surface-hover">
                 {copied ? <Check size={18} strokeWidth={2} className="text-success-text" aria-hidden="true" /> : <Copy size={18} strokeWidth={2} aria-hidden="true" />}
                 <span>{copied ? tUi('copied') : tUi('copy_text')}</span>
               </button>
@@ -179,9 +194,9 @@ export function ManagerAccountsSeatGapReportRetargetModal({
             {tUi('cancel')}
           </button>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <button type="button" disabled={matchingLeads.length === 0} onClick={handleBroadcastAll} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text text-xs font-semibold cursor-pointer disabled:opacity-50">
+            <button type="button" disabled={matchingLeads.length === 0} onClick={() => void handleCopyDraftForAll()} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text text-xs font-semibold cursor-pointer disabled:opacity-50">
               <Megaphone size={18} strokeWidth={2} aria-hidden="true" />
-              <span>{tUi('retarget_broadcast_btn', { count: matchingLeads.length })}</span>
+              <span>{tUi('retarget_copy_broadcast_btn', { count: matchingLeads.length })}</span>
             </button>
             <button type="button" disabled={!activeLead} onClick={handleSendWhatsApp} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-success text-on-success text-xs font-bold shadow-card cursor-pointer disabled:opacity-50">
               <Send size={18} strokeWidth={2} aria-hidden="true" />

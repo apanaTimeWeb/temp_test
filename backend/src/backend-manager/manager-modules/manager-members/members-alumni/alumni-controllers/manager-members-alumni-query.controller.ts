@@ -77,7 +77,11 @@ export class ManagerMembersAlumniQueryController {
     @Query() query: ManagerMembersAlumniListQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerAlumniActiveMemberItem[]> | unknown> {
-    const result = await this.service.listActiveMembers(libraryId, query.branchId, extractVerifiedActor(req));
+    const result = await this.service.listActiveMembers(libraryId, query.branchId, extractVerifiedActor(req), {
+      search: query.search,
+      page: query.page,
+      limit: query.limit,
+    });
     return query.format === 'rag' ? mapManagerMembersAlumniListToRag(result) : result;
   }
 }

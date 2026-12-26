@@ -2,6 +2,7 @@
 // DATA FLOW: Verified session scope -> TanStack Query v5 expenses queries -> accounts_expenses.api -> backend.
 
 import {
+  fetchManagerExpenseCategories,
   fetchManagerExpenses,
   fetchManagerExpensesBranchInfo,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/api/manager_accounts_expenses.api';
@@ -9,6 +10,7 @@ import {
   MANAGER_ACCOUNTS_EXPENSES_QUERY_KEYS,
   type ManagerAccountsExpensesQueryTenantScope,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/api/manager_accounts_expenses.query_keys';
+import { MANAGER_ACCOUNTING_EXPENSE_CATEGORIES } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
 import { useManagerAccountsExpensesMutations } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/useManagerAccountsExpensesMutations';
 import type { Expense } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
 import {
@@ -36,8 +38,19 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
     queryKey: MANAGER_ACCOUNTS_EXPENSES_QUERY_KEYS.scopedBranchInfo(sessionScope),
     staleTime: 60_000,
     queryFn: async () => {
-      const res = await fetchManagerExpensesBranchInfo();
-      if (!res.success) return { branchId: libraryId ?? sessionScope.branchId ?? null };
+      // U31-B02: NEVER fall back to libraryId as branchId!
+      const res = await fetchManagerExpensesBranchInfo(sessionScope.branchId);
+      if (!res.success) return { branchId: sessionScope.branchId ?? null };
+      return res.data;
+    },
+  });
+
+  const categoriesQuery = useQuery({
+    queryKey: [...MANAGER_ACCOUNTS_EXPENSES_QUERY_KEYS.scopedAll(sessionScope), 'categories'] as const,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const res = await fetchManagerExpenseCategories();
+      if (!res.success) return [];
       return res.data;
     },
   });
@@ -46,7 +59,9 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
     queryKey: MANAGER_ACCOUNTS_EXPENSES_QUERY_KEYS.scopedList(sessionScope),
     staleTime: 30_000,
     queryFn: async (): Promise<Expense[]> => {
-      const res = await fetchManagerExpenses();
+      const res = await fetchManagerExpenses(
+        sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined,
+      );
       if (!res.success) {
         throw new ExpensesDomainError(res.errorCode, res.statusCode);
       }
@@ -54,8 +69,15 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
     },
   });
 
-  const liveBranchId = branchQuery.data?.branchId ?? libraryId ?? sessionScope.branchId ?? '';
+  const liveBranchId = branchQuery.data?.branchId ?? sessionScope.branchId ?? '';
   const expenses = listQuery.data ?? [];
+  const categories = useMemo<string[]>(() => {
+    const dbNames = (categoriesQuery.data ?? []).map((c) => c.name.trim()).filter(Boolean);
+    if (dbNames.length === 0) return [...MANAGER_ACCOUNTING_EXPENSE_CATEGORIES];
+    const seen = new Set(dbNames.map((n) => n.toLowerCase()));
+    const extras = MANAGER_ACCOUNTING_EXPENSE_CATEGORIES.filter((c) => !seen.has(c.toLowerCase()));
+    return [...dbNames, ...extras];
+  }, [categoriesQuery.data]);
 
   const mutations = useManagerAccountsExpensesMutations({
     sessionScope,
@@ -65,9 +87,7 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
 
   const syncExpenses = useCallback(async (): Promise<void> => {
     const res = await listQuery.refetch();
-    if (res.isError) {
-      throw res.error;
-    }
+    if (res.isError) throw res.error;
   }, [listQuery]);
 
   const errorMessage = listQuery.isError
@@ -76,6 +96,7 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
 
   return {
     expenses,
+    categories,
     sessionScope,
     liveBranchId,
     addExpense: mutations.addExpense,
@@ -85,6 +106,7 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
     isPending: listQuery.isPending,
     isLoading: listQuery.isPending,
     isFetching: listQuery.isFetching,
+    isError: listQuery.isError,
     isCreating: mutations.isCreating,
     isDeleting: mutations.isDeleting,
     isExportingCsv: mutations.isExportingCsv,

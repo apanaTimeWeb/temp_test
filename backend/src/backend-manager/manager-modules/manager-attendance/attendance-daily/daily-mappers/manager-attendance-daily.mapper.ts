@@ -44,6 +44,8 @@ export class ManagerAttendanceDailyMapper {
       leaveReason: row.leave_reason ?? null,
       phone: row.phone ?? null,
       consecutiveAbsentDays: Number(row.consecutive_absent_days ?? 0),
+      isTurnoverVerified: Boolean(row.turnover_verified_at),
+      turnoverVerifiedAt: row.turnover_verified_at ?? null,
     };
   }
 

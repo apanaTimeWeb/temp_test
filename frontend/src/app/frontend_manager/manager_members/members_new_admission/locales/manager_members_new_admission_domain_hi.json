@@ -268,7 +268,10 @@
         "invalid_resource_title": "रिकॉर्ड आवश्यक है",
         "invalid_resource_description": "इस लिंक में मान्य रिकॉर्ड पहचानकर्ता नहीं है। सुविधा सूची पर लौटें और रिकॉर्ड फिर से खोलें।",
         "adjust_search_or_filters": "अपनी खोज या फ़िल्टर बदलकर देखें।",
-        "clear_filters": "फ़िल्टर हटाएँ"
+        "clear_filters": "फ़िल्टर हटाएँ",
+        "retry": "पुनः प्रयास करें",
+        "refundable_deposit_held": "वापसी योग्य सुरक्षा जमा (सुरक्षित)",
+        "total_to_collect_today": "आज कुल वसूली (शुल्क + सुरक्षा जमा)"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

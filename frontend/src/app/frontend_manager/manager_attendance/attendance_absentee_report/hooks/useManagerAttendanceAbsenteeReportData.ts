@@ -1,10 +1,11 @@
 'use client';
 // RESPONSIBILITY: TanStack Query v5 read hook for attendance_absentee_report with strict session/tenant scoping.
 
-import { fetchManagerAbsenteeReport } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/api/manager_attendance_absentee_report.api';
+import { fetchAllAbsenteeReportPages } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/api/manager_attendance_absentee_report.api';
 import { MANAGER_ATTENDANCE_ABSENTEE_REPORT_QUERY_KEYS } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/api/manager_attendance_absentee_report.query_keys';
 import { useManagerAttendanceAbsenteeMutations } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/hooks/useManagerAttendanceAbsenteeMutations';
 import type {
+  ManagerAttendanceAbsenteeReportQueryParams,
   ManagerAttendanceAbsenteeReportSampleAbsentee,
   ManagerAttendanceAbsenteeReportTenantScope,
 } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
@@ -16,6 +17,8 @@ import { getCurrentUser } from '@/lib/auth';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
+
+const EMPTY_ABSENTEE_ROWS: ManagerAttendanceAbsenteeReportSampleAbsentee[] = [];
 
 function mapAbsenteeRows(data: unknown): ManagerAttendanceAbsenteeReportSampleAbsentee[] {
   const rows = Array.isArray(data)
@@ -49,6 +52,7 @@ function mapAbsenteeRows(data: unknown): ManagerAttendanceAbsenteeReportSampleAb
 
 export function useManagerAttendanceAbsenteeReportData(
   scopeOverride?: ManagerAttendanceAbsenteeReportTenantScope,
+  filterParams?: Omit<ManagerAttendanceAbsenteeReportQueryParams, 'branchId' | 'page' | 'limit'>,
 ) {
   const tErrors = useTranslations('manager.manager_absentee_report.errors');
   const sessionUser = getCurrentUser('manager');
@@ -71,18 +75,17 @@ export function useManagerAttendanceAbsenteeReportData(
   );
 
   const reportQuery = useQuery({
-    queryKey: MANAGER_ATTENDANCE_ABSENTEE_REPORT_QUERY_KEYS.list(scope),
+    queryKey: MANAGER_ATTENDANCE_ABSENTEE_REPORT_QUERY_KEYS.list(scope, filterParams),
     staleTime: 30_000,
     queryFn: async () => {
-      const res = await fetchManagerAbsenteeReport(
-        scope.branchId ? { branchId: scope.branchId } : undefined,
-      );
+      const merged = { ...(scope.branchId ? { branchId: scope.branchId } : {}), ...(filterParams ?? {}) };
+      const res = await fetchAllAbsenteeReportPages(Object.keys(merged).length > 0 ? merged : undefined);
       if (!res.success) throw res;
       return mapAbsenteeRows(res.data);
     },
   });
 
-  const rowsList = reportQuery.data ?? [];
+  const rowsList = reportQuery.data ?? EMPTY_ABSENTEE_ROWS;
   const mutations = useManagerAttendanceAbsenteeMutations(rowsList, scope);
 
   const safeError = reportQuery.isError

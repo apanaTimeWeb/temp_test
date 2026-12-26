@@ -36,6 +36,13 @@ export function useManagerAttendanceMonthlyHistoryExport(
     },
     onSuccess: (payload) => {
       downloadServerMonthlyHistoryCsv(payload, selectedMonth);
+      if (payload.truncated) {
+        toast.warning(
+          tUi('toast_server_csv_truncated', { count: payload.count, total: payload.totalMatching ?? payload.count }),
+          { id: 'monthly-history-server-csv-success' },
+        );
+        return;
+      }
       toast.success(tUi('server_csv_exported', { count: payload.count }), {
         id: 'monthly-history-server-csv-success',
       });

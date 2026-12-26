@@ -3,6 +3,7 @@ import { SeatGapDomainError, resolveSeatGapErrorMessage } from '@/app/frontend_m
 import {
   buildRetargetWhatsAppMessage,
   filterGapRowsByTimeHorizon,
+  formatSeatGapMinorInr,
   maskSeatGapPhone,
   matchesShiftBucket,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
@@ -50,5 +51,12 @@ describe('ManagerAccountsSeatGapReport helpers & CSV safety', () => {
     expect(matchesShiftBucket('Night Shift E2E', 'Night')).toBe(true);
     expect(matchesShiftBucket('Evening Shift', 'Morning')).toBe(false);
     expect(matchesShiftBucket('Evening Shift', 'all')).toBe(true);
+  });
+
+  it('preserves exact decimals in minor-unit formatting and ignores non-ISO strings in date filter', () => {
+    expect(formatSeatGapMinorInr(123450, 'INR')).toBe('₹1,234.50');
+    expect(formatSeatGapMinorInr(120000, 'INR')).toBe('₹1,200');
+    const ratioRow: GapRow = { ...ROW, lastOccupied: '12/20 (60%)' };
+    expect(filterGapRowsByTimeHorizon([ratioRow], 'custom', '2026-04-01', '2026-04-30')).toHaveLength(1);
   });
 });

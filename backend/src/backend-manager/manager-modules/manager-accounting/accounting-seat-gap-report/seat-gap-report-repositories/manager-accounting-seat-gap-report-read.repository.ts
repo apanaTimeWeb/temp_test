@@ -4,6 +4,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { ManagerAccountingSeatGapReportMapper } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-mappers/manager-accounting-seat-gap-report.mapper.js';
+import { resolveSeatGapBusinessDate } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-repositories/manager-accounting-seat-gap-report-audit.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -36,11 +37,15 @@ export class ManagerAccountingSeatGapReportReadRepository {
     const page = Math.max(1, Number(pagination?.page ?? 1));
     const limit = Math.min(100, Math.max(1, Number(pagination?.limit ?? 50)));
     const offset = (page - 1) * limit;
+    const businessDate = await resolveSeatGapBusinessDate(manager, libraryId);
+    const dateIdx = params.length + 1;
+    const limitIdx = params.length + 2;
+    const offsetIdx = params.length + 3;
 
     const [countRows, rows] = await Promise.all([
       manager.query(
         `SELECT COUNT(*)::int AS total FROM public.admin_shifts sh
-          WHERE sh.library_id = $1::uuid AND sh.deleted_at IS NULL${branchFilter}`,
+          WHERE sh.library_id = $1::uuid AND sh.active = true AND sh.deleted_at IS NULL${branchFilter}`,
         params,
       ) as Promise<Array<{ total: number }>>,
       manager.query(
@@ -49,19 +54,38 @@ export class ManagerAccountingSeatGapReportReadRepository {
           sh.name AS shift_name,
           sh.branch_id::text AS branch_id,
           (sh.start_time || ' - ' || sh.end_time) AS timing,
-          COALESCE(sh.capacity, 0)::int AS total_capacity,
-          COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status = 'ACTIVE')::int AS occupied_seats,
+          CASE WHEN COALESCE(seat_cap.cnt, 0) > 0 THEN seat_cap.cnt ELSE COALESCE(sh.capacity, 0) END::int AS total_capacity,
+          COUNT(m.id) FILTER (
+            WHERE m.deleted_at IS NULL
+              AND m.status = 'ACTIVE'
+              AND (m.expiry_date IS NULL OR m.expiry_date >= $${dateIdx}::date)
+          )::int AS occupied_seats,
+          COALESCE(unassigned.cnt, 0)::int AS unassigned_branch_seats,
           COALESCE(sh.monthly_price_minor, 0)::text AS monthly_rate_minor,
           sh.currency,
           COALESCE(sh.active, true) AS is_active
          FROM public.admin_shifts sh
+         LEFT JOIN (
+           SELECT library_id, branch_id, shift_id, COUNT(*)::int AS cnt
+             FROM public.admin_seats
+            WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text <> 'BROKEN' AND shift_id IS NOT NULL
+            GROUP BY library_id, branch_id, shift_id
+         ) seat_cap
+           ON seat_cap.shift_id = sh.id AND seat_cap.library_id = sh.library_id AND seat_cap.branch_id = sh.branch_id
+         LEFT JOIN (
+           SELECT library_id, branch_id, COUNT(*)::int AS cnt
+             FROM public.admin_seats
+            WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text <> 'BROKEN' AND shift_id IS NULL
+            GROUP BY library_id, branch_id
+         ) unassigned
+           ON unassigned.library_id = sh.library_id AND unassigned.branch_id = sh.branch_id
          LEFT JOIN public.admin_members m
            ON m.shift_id = sh.id AND m.library_id = sh.library_id AND m.branch_id = sh.branch_id
-        WHERE sh.library_id = $1::uuid AND sh.deleted_at IS NULL${branchFilter}
-        GROUP BY sh.id, sh.name, sh.branch_id, sh.start_time, sh.end_time, sh.capacity, sh.monthly_price_minor, sh.currency, sh.active
+        WHERE sh.library_id = $1::uuid AND sh.active = true AND sh.deleted_at IS NULL${branchFilter}
+        GROUP BY sh.id, sh.name, sh.branch_id, sh.start_time, sh.end_time, sh.capacity, sh.monthly_price_minor, sh.currency, sh.active, seat_cap.cnt, unassigned.cnt
         ORDER BY sh.start_time ASC, sh.id ASC
-        LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`,
-        [...params, limit, offset],
+        LIMIT $${limitIdx}::int OFFSET $${offsetIdx}::int`,
+        [...params, businessDate, limit, offset],
       ) as Promise<ShiftGapSqlRow[]>,
     ]);
 
@@ -101,7 +125,7 @@ export class ManagerAccountingSeatGapReportReadRepository {
       ) as Promise<Array<{ total: number }>>,
       manager.query(
         `SELECT id::text AS id, name, phone,
-                COALESCE(preferred_shift, 'Morning') AS "preferredShift",
+                NULLIF(BTRIM(preferred_shift), '') AS "preferredShift",
                 status, enquiry_date::text AS "enquiryDate", created_at::text AS "createdAt"
            FROM public.admin_enquiries
           WHERE library_id = $1::uuid AND deleted_at IS NULL

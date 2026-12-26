@@ -1,5 +1,5 @@
 'use client';
-// RESPONSIBILITY: Scoped TanStack Query v5 hook for WhatsApp templates list, save, and test dispatch.
+// RESPONSIBILITY: Scoped TanStack Query v5 hook for WhatsApp templates list, optimistic-locked save, and test dispatch.
 
 import {
   fetchManagerWhatsappTemplates,
@@ -20,8 +20,10 @@ import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useCallback, useMemo, useRef, type SetStateAction } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
+
+const TEMPLATE_EDITOR_ROLES = new Set(['ADMIN', 'LIBRARY_OWNER', 'OWNER']);
 
 export interface UseManagerCommunicationWhatsappTemplatesDataOptions extends FetchManagerWhatsappTemplatesParams {
   libraryId?: string;
@@ -35,6 +37,12 @@ export function useManagerCommunicationWhatsappTemplatesData(
   const saveKeyRef = useRef<{ signature: string; key: string } | null>(null);
   const testKeyRef = useRef<{ signature: string; key: string } | null>(null);
   const user = getCurrentUser('manager');
+
+  const canEdit = useMemo(() => {
+    const rawRole = (user as { role?: string; roles?: string[] } | null);
+    const list = Array.isArray(rawRole?.roles) ? rawRole.roles : rawRole?.role ? [rawRole.role] : [];
+    return list.some((r) => TEMPLATE_EDITOR_ROLES.has(String(r).trim().toUpperCase()));
+  }, [user]);
 
   const scope = useMemo<ManagerWhatsappTemplatesTenantScope>(
     () => ({
@@ -63,15 +71,6 @@ export function useManagerCommunicationWhatsappTemplatesData(
     },
   });
 
-  const setTemplates = useCallback(
-    (updater: SetStateAction<Template[]>) => {
-      queryClient.setQueryData<Template[]>(listKey, (prev = []) =>
-        typeof updater === 'function' ? updater(prev) : updater,
-      );
-    },
-    [listKey, queryClient],
-  );
-
   const invalidateAll = useCallback(
     () =>
       queryClient.invalidateQueries({
@@ -81,14 +80,14 @@ export function useManagerCommunicationWhatsappTemplatesData(
   );
 
   const saveMutation = useMutation({
-    mutationFn: async (input: { id: string; body: string; title?: string }) => {
-      const signature = `${input.id}|${input.title ?? ''}|${input.body}`;
+    mutationFn: async (input: { id: string; body: string; title?: string; expectedRevision: number }) => {
+      const signature = `${input.id}|${input.expectedRevision}|${input.title ?? ''}|${input.body}`;
       if (!saveKeyRef.current || saveKeyRef.current.signature !== signature) {
         saveKeyRef.current = { signature, key: createIdempotencyKey() };
       }
       const res = await updateManagerWhatsappTemplate(
         input.id,
-        { body: input.body, title: input.title },
+        { body: input.body, title: input.title, expectedRevision: input.expectedRevision },
         saveKeyRef.current.key,
       );
       if (!res.success) {
@@ -108,14 +107,14 @@ export function useManagerCommunicationWhatsappTemplatesData(
   });
 
   const sendTestMutation = useMutation({
-    mutationFn: async (input: { id: string; phone: string; renderedMessage?: string }) => {
-      const signature = `${input.id}|${input.phone}|${input.renderedMessage ?? ''}`;
+    mutationFn: async (input: { id: string; phone: string }) => {
+      const signature = `${input.id}|${input.phone}`;
       if (!testKeyRef.current || testKeyRef.current.signature !== signature) {
         testKeyRef.current = { signature, key: createIdempotencyKey() };
       }
       const res = await sendTestManagerWhatsappTemplate(
         input.id,
-        { phone: input.phone, renderedMessage: input.renderedMessage, branchId: scope.branchId },
+        { phone: input.phone, branchId: scope.branchId },
         testKeyRef.current.key,
       );
       if (!res.success) {
@@ -135,7 +134,7 @@ export function useManagerCommunicationWhatsappTemplatesData(
 
   return {
     templates: query.data ?? [],
-    setTemplates,
+    canEdit,
     saveTemplate: saveMutation.mutateAsync,
     sendTest: sendTestMutation.mutateAsync,
     isSaving: saveMutation.isPending,

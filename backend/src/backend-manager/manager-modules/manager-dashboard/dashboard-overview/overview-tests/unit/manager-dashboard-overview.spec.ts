@@ -12,9 +12,11 @@ import {
   ManagerDashboardOverviewValidationException,
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-exceptions/manager-dashboard-overview.exceptions.js';
 import {
+  mapOverviewSeatStatus,
   parseSafeMinorInt,
   resolveOverviewDateRange,
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview.mapper.js';
+import { selectActiveShift } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview-shift.helper.js';
 import { mapManagerDashboardOverviewListToRag } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview-rag.mapper.js';
 import { ManagerDashboardOverviewCountsRepository } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-repositories/manager-dashboard-overview-counts.repository.js';
 import { ManagerDashboardOverviewRepository } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-repositories/manager-dashboard-overview.repository.js';
@@ -78,9 +80,32 @@ describe('ManagerDashboardOverview unit suite', () => {
       () => resolveOverviewDateRange('2026-12-21', { timeRange: 'custom', startDate: '2026-12-22', endDate: '2026-12-20' }),
       ManagerDashboardOverviewValidationException,
     );
+    assert.throws(
+      () => resolveOverviewDateRange('2026-12-21', { timeRange: 'custom', startDate: '2026-12-01' }),
+      ManagerDashboardOverviewValidationException,
+    );
+    assert.throws(
+      () => resolveOverviewDateRange('2026-12-21', { timeRange: 'custom', startDate: '2026-12-01', endDate: '2099-12-31' }),
+      ManagerDashboardOverviewValidationException,
+    );
     assert.equal(parseSafeMinorInt('125000', 'cashInDrawerMinor'), 125000);
-    assert.equal(parseSafeMinorInt('-5', 'cashInDrawerMinor'), 0);
+    assert.equal(parseSafeMinorInt('-5000', 'cashInDrawerMinor'), -5000);
     assert.throws(() => parseSafeMinorInt('99999999999999999999', 'cashInDrawerMinor'), ManagerDashboardOverviewValidationException);
+    assert.equal(mapOverviewSeatStatus('MAINTENANCE', true), 'maintenance');
+    assert.equal(mapOverviewSeatStatus('BROKEN', false), 'broken');
+    assert.equal(mapOverviewSeatStatus('EXPIRING', false), 'expiring');
+    assert.equal(mapOverviewSeatStatus('OCCUPIED', true), 'expiring');
+    assert.equal(mapOverviewSeatStatus('FREE', true), 'available');
+    const active = selectActiveShift(
+      [
+        { name: 'Morning', start_time: '06:00', end_time: '12:00' },
+        { name: 'Evening', start_time: '17:00', end_time: '21:00' },
+      ],
+      '18:30',
+    );
+    assert.equal(active?.shift.name, 'Evening');
+    assert.equal(active?.timeRemaining, 'Ends in 2h 30m');
+    assert.equal(selectActiveShift([{ name: 'Morning', start_time: '06:00', end_time: '12:00' }], '18:30'), null);
   });
 
   it('recursively scrubs nested PII in ?format=rag envelope and uses live PG enums without float casts or CURRENT_DATE', async () => {
@@ -92,13 +117,16 @@ describe('ManagerDashboardOverview unit suite', () => {
 
     const { service, queries } = makeService(async (sql) => {
       if (sql.includes('FROM public.branches WHERE')) return [{ ok: 1 }];
-      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FROM public.libraries')) return [{ timezone: 'Asia/Kolkata', businessDate: '2026-12-21', timeHHMM: '09:00' }];
+      if (sql.includes('FULL OUTER JOIN ref')) {
+        return [{ currency: 'USD', cash_minor_text: '30000', digital_minor_text: '75000' }];
+      }
       if (sql.includes('AS total_members')) {
         return [{
           total_members: 10, today_attendance: 6, new_enquiries_today: 2, total_seats: 20,
           occupied_seats: 12, fees_due_count: 3, renewals_due_count: 1, open_enquiries_count: 4,
           dropout_risk_count: 1, facility_tickets_count: 2, overstay_count: 0,
-          cash_minor_text: '50000', digital_minor_text: '75000', settlement_verified: true,
+          cash_minor_text: '0', digital_minor_text: '0', settlement_verified: true,
         }];
       }
       if (sql.includes('AS is_expiring')) return [{ seat_code: 'A-1', status: 'OCCUPIED', is_expiring: false }];
@@ -114,24 +142,30 @@ describe('ManagerDashboardOverview unit suite', () => {
 
     const jsonRes = (await ctrl.getOverview(LIB_ID, { branchId: BRANCH_A }, req)) as {
       success: boolean;
-      data: { cashDrawer: { totalCollectionsMinor: number; settlementStatus: string }; recentAdmissions: Array<{ smartId: string }> };
+      data: { cashDrawer: { totalCollectionsMinor: number; currency: string; settlementStatus: string }; recentAdmissions: Array<{ smartId: string }>; liveShift?: { currentShiftName: string; timeRemaining: string } };
     };
     assert.equal(jsonRes.success, true);
-    assert.equal(jsonRes.data.cashDrawer.totalCollectionsMinor, 125000);
+    assert.equal(jsonRes.data.cashDrawer.totalCollectionsMinor, 105000);
+    assert.equal(jsonRes.data.cashDrawer.currency, 'USD');
     assert.equal(jsonRes.data.cashDrawer.settlementStatus, 'verified');
     assert.equal(jsonRes.data.recentAdmissions[0].smartId, 'PENDING');
+    assert.equal(jsonRes.data.liveShift?.currentShiftName, 'Morning');
+    assert.equal(jsonRes.data.liveShift?.timeRemaining, 'Ends in 3h');
 
     const ragRes = (await ctrl.getOverview(LIB_ID, { branchId: BRANCH_A, format: 'rag' }, req)) as {
       success: boolean;
       format: string;
-      data: { metadata: { recentEnquiries: Array<Record<string, unknown>>; birthdays: Array<Record<string, unknown>>; recentAdmissions: Array<Record<string, unknown>> } };
+      data: { summary: string; metadata: { recentEnquiries: Array<Record<string, unknown>>; birthdays: Array<Record<string, unknown>>; recentAdmissions: Array<Record<string, unknown>> } };
     };
     assert.equal(ragRes.success, true);
     assert.equal(ragRes.format, 'rag');
     assert.equal('phone' in ragRes.data.metadata.recentEnquiries[0], false);
     assert.equal('name' in ragRes.data.metadata.recentEnquiries[0], false);
+    assert.equal('id' in ragRes.data.metadata.recentEnquiries[0], false);
+    assert.equal('id' in ragRes.data.metadata.birthdays[0], false);
     assert.equal('phone' in ragRes.data.metadata.birthdays[0], false);
     assert.equal('smartId' in ragRes.data.metadata.recentAdmissions[0], false);
+    assert.ok(ragRes.data.summary.includes('Total Members: 10'));
 
     queries.length = 0;
     await ctrl.getKpis(LIB_ID, { branchId: BRANCH_A }, req);
@@ -162,7 +196,13 @@ describe('ManagerDashboardOverview unit suite', () => {
     assert.ok(countsSql.includes("'PRESENT', 'LATE'"));
     assert.ok(countsSql.includes("'OCCUPIED', 'EXPIRING'"));
     assert.ok(countsSql.includes('is_escalated_to_hq = true'));
+    assert.ok(countsSql.includes('due_fee_minor'));
+    assert.ok(countsSql.includes('out_time IS NULL'));
+    assert.ok(countsSql.includes('AT TIME ZONE'));
     assert.ok(countsSql.includes('::bigint::text'));
+    const drawerSql = queries.find((q) => q.sql.includes('FULL OUTER JOIN ref'))!.sql;
+    assert.ok(drawerSql.includes('public.admin_refunds'));
+    assert.ok(drawerSql.includes('GROUP BY UPPER'));
   });
 
   it('enforces cross-branch 403 and propagates DB errors without fake fallbacks', async () => {

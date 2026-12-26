@@ -96,7 +96,7 @@ export function ManagerFinanceCollectFeeReceiptPreview({
                 { label: tManagerUi('date'), value: paymentDate ? formatDate(paymentDate) : formatDate(formatCollectFeeLocalIsoDate(new Date())) },
                 { label: tManagerUi('student'), value: selectedStudent?.name || '—' },
                 { label: tManagerUi('smart_id'), value: selectedStudent?.smartId || '—' },
-                { label: tManagerUi('phone_label'), value: selectedStudent ? `+91-${maskManagerCollectFeePhone(selectedStudent.phone)}` : '—' },
+                { label: tManagerUi('phone_label'), value: selectedStudent ? maskManagerCollectFeePhone(selectedStudent.phone) : '—' },
                 { label: tManagerUi('purpose_label'), value: collectionTypeLabel },
                 { label: tManagerUi('fee_category_label'), value: feeCategory },
                 ...(billingPeriod || billingMonth ? [{ label: tManagerUi('billing_period_label'), value: billingPeriod || billingMonth || '—' }] : []),

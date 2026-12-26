@@ -41,7 +41,9 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
 
   const statusButtons = [
     { id: 'all', label: tUi('all_status'), activeClass: 'bg-surface border-border-focus text-text-primary' },
+    { id: 'Queued', label: tUi('status_queued'), activeClass: 'bg-warning-bg border-warning text-warning-text' },
     { id: 'Delivered', label: tUi('delivered'), activeClass: 'bg-success-bg border-success text-success-text' },
+    { id: 'Not Configured', label: tUi('status_not_configured'), activeClass: 'bg-surface border-border-focus text-text-secondary' },
     { id: 'Failed', label: tUi('failed'), activeClass: 'bg-danger-bg border-danger text-danger-text' },
   ];
 
@@ -55,6 +57,8 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
             aria-hidden="true"
           />
           <input
+            id="manager-notification-history-search"
+            name="historySearch"
             maxLength={MANAGER_NOTIFICATION_CENTER_LIMITS.SEARCH_MAX}
             type="search"
             aria-label={tUi('search_history_aria')}
@@ -77,6 +81,8 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
 
         <div className="flex items-center gap-2">
           <select
+            id="manager-notification-history-type"
+            name="historyTypeFilter"
             aria-label={tUi('filter_by_message_type')}
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}

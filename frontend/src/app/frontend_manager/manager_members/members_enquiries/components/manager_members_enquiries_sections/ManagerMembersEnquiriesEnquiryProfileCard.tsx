@@ -30,7 +30,7 @@ export function ManagerMembersEnquiriesEnquiryProfileCard({
         </div>
         <div className="crm-lead-header-body flex-1">
           <div className="crm-lead-title-row flex items-center gap-3 flex-wrap">
-            <h1 id="crm-enquiry-profile-title" className="crm-lead-name text-xl font-bold text-primary">{enquiry.name}</h1>
+            <h1 id="crm-enquiry-profile-title" className="crm-lead-name text-xl font-bold text-primary-text">{enquiry.name}</h1>
             <span className={`crm-badge ${MANAGER_CRM_STATUS_BADGE[enquiry.status]}`}>{statusLabel}</span>
           </div>
           <p className="crm-lead-phone inline-flex items-center gap-1.5 text-xs text-warning font-mono mt-1">
@@ -51,9 +51,9 @@ export function ManagerMembersEnquiriesEnquiryProfileCard({
       <div className="crm-info-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <ManagerMembersEnquiriesInfoItem icon={<Tag size={14} className="text-info" aria-hidden="true" />} label={sourceFieldLabel} value={sourceLabel} />
         <ManagerMembersEnquiriesInfoItem icon={<Clock size={14} className="text-warning" aria-hidden="true" />} label={shiftFieldLabel} value={shiftLabel} />
-        <ManagerMembersEnquiriesInfoItem icon={<User size={14} className="text-primary" aria-hidden="true" />} label={handledByFieldLabel} value={handledByLabel} />
+        <ManagerMembersEnquiriesInfoItem icon={<User size={14} className="text-primary-text" aria-hidden="true" />} label={handledByFieldLabel} value={handledByLabel} />
         <ManagerMembersEnquiriesInfoItem icon={<MapPin size={14} className="text-danger" aria-hidden="true" />} label={branchFieldLabel} value={branchLabel} />
-        <ManagerMembersEnquiriesInfoItem icon={<CalendarDays size={14} className="text-primary" aria-hidden="true" />} label={enquiryDateLabel} value={formatManagerEnquiriesDisplayDate(enquiry.enquiryDate, locale, { today: todayLabel, yesterday: yesterdayLabel })} />
+        <ManagerMembersEnquiriesInfoItem icon={<CalendarDays size={14} className="text-primary-text" aria-hidden="true" />} label={enquiryDateLabel} value={formatManagerEnquiriesDisplayDate(enquiry.enquiryDate, locale, { today: todayLabel, yesterday: yesterdayLabel })} />
         <ManagerMembersEnquiriesInfoItem icon={<Phone size={14} className="text-success" aria-hidden="true" />} label={phoneMaskedLabel} value={maskManagerEnquiriesPhone(enquiry.phone)} />
       </div>
     </section>

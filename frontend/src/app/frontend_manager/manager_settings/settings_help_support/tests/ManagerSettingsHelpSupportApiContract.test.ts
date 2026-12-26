@@ -5,6 +5,8 @@ import {
   fetchManagerHelpSupportAnnouncements,
   fetchManagerHelpSupportSystemStatus,
   fetchManagerHelpSupportTickets,
+  replyManagerHelpSupportTicket,
+  updateManagerHelpSupportTicketStatus,
 } from '../api/manager_settings_help_support.api';
 import { MANAGER_SETTINGS_HELP_SUPPORT_API } from '../config/manager_settings_help_support.url_config';
 import { MANAGER_SETTINGS_HELP_SUPPORT_SCENARIOS } from '../mocks/scenarios/manager_settings_help_support.scenarios';
@@ -31,7 +33,7 @@ describe('manager_settings_help_support.api contract', () => {
 
     const res = await fetchManagerHelpSupportTickets();
 
-    expect(mockApiFetch).toHaveBeenCalledWith(MANAGER_SETTINGS_HELP_SUPPORT_API.LIST_TICKETS, {
+    expect(mockApiFetch).toHaveBeenCalledWith(`${MANAGER_SETTINGS_HELP_SUPPORT_API.LIST_TICKETS}`, {
       method: 'GET',
     });
     expect(res.success).toBe(true);
@@ -146,5 +148,51 @@ describe('manager_settings_help_support.api contract', () => {
     if (statusRes.success) {
       expect(statusRes.data.databaseConnected).toBe(true);
     }
+  });
+
+  it('preserves Urgent priority, attachment metadata, unknown roles, and calls reply/status endpoints', async () => {
+    mockApiFetch
+      .mockResolvedValueOnce({
+        success: true,
+        status: 200,
+        data: [{
+          id: '550e8400-e29b-41d4-a716-446655440011',
+          ticketCode: 'TKT-URG-1',
+          subject: 'Outage',
+          priority: 'URGENT',
+          status: 'OPEN',
+          attachmentName: 'log.pdf',
+          attachmentMime: 'application/pdf',
+          attachmentSizeBytes: 2048,
+          messages: [{ id: 'm1', sender: 'Ops', role: 'custom_role', timestamp: '2026-04-10T10:00:00Z', text: 'Investigating' }],
+          createdAt: '2026-04-10T10:00:00Z',
+        }],
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        status: 200,
+        data: { id: '550e8400-e29b-41d4-a716-446655440011', ticketCode: 'TKT-URG-1', subject: 'Outage', priority: 'URGENT', status: 'OPEN', repliesCount: 1 },
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        status: 200,
+        data: { id: '550e8400-e29b-41d4-a716-446655440011', ticketCode: 'TKT-URG-1', subject: 'Outage', priority: 'URGENT', status: 'CLOSED', repliesCount: 1 },
+      });
+
+    const list = await fetchManagerHelpSupportTickets({ page: 2, limit: 100 });
+    expect(mockApiFetch).toHaveBeenCalledWith(`${MANAGER_SETTINGS_HELP_SUPPORT_API.LIST_TICKETS}?page=2&limit=100`, { method: 'GET' });
+    expect(list.success).toBe(true);
+    if (list.success) {
+      expect(list.data[0].priority).toBe('Urgent');
+      expect(list.data[0].attachmentName).toBe('log.pdf');
+      expect(list.data[0].messages?.[0].role).toBe('support_agent');
+    }
+
+    const reply = await replyManagerHelpSupportTicket('550e8400-e29b-41d4-a716-446655440011', 'Any ETA?', 'idem-reply-1');
+    expect(reply.success).toBe(true);
+
+    const closed = await updateManagerHelpSupportTicketStatus('550e8400-e29b-41d4-a716-446655440011', 'CLOSED', 'idem-close-1');
+    expect(closed.success).toBe(true);
+    if (closed.success) expect(closed.data.status).toBe('Closed');
   });
 });

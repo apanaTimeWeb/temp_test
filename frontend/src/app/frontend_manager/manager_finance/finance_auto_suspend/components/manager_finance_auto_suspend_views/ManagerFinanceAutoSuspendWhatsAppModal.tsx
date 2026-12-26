@@ -11,7 +11,7 @@ export interface ManagerFinanceAutoSuspendWhatsAppModalProps {
   isOpen: boolean;
   student: SuspendedStudent | null;
   onClose: () => void;
-  onSentSuccess: (studentId: number) => void;
+  onSentSuccess: (studentKey: string) => void;
 }
 
 export default function ManagerFinanceAutoSuspendWhatsAppModal({
@@ -49,10 +49,16 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
 
   if (!isOpen || !student) return null;
 
-  const handleCopy = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      void navigator.clipboard.writeText(message);
+  const handleCopy = async () => {
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      toast.error(tManagerUi('toast_wa_copy_failed'), { id: 'autosuspend-wa-copy-error' });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(message);
       toast.success(tManagerUi('toast_wa_copy_success'), { id: 'autosuspend-wa-copy-success' });
+    } catch {
+      toast.error(tManagerUi('toast_wa_copy_failed'), { id: 'autosuspend-wa-copy-error' });
     }
   };
 
@@ -66,7 +72,7 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
     const popup = window.open(url, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
 
-    onSentSuccess(student.id);
+    onSentSuccess(student.backendId ?? String(student.id));
     toast.success(tManagerUi('toast_wa_send_success', { name: student.studentName }), {
       id: 'autosuspend-wa-send-success',
     });
@@ -140,19 +146,17 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
             {tManagerUi('wa_phone_label')}
           </label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-text-secondary pointer-events-none">
-              +91
-            </span>
             <input
               maxLength={15}
               id={phoneId}
+              name="phone"
               type="tel"
               inputMode="tel"
               pattern="^[0-9+\-\s()]{7,15}$"
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
               placeholder={tManagerUi('wa_phone_placeholder')}
-              className="mgr-input !pl-11 text-xs w-full font-mono"
+              className="mgr-input !pr-10 text-xs w-full font-mono"
             />
             <Phone size={14} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
           </div>
@@ -168,6 +172,7 @@ export default function ManagerFinanceAutoSuspendWhatsAppModal({
           <textarea
             maxLength={1000}
             id={msgId}
+            name="message"
             rows={6}
             value={message}
             onChange={(e) => setMessage(e.target.value)}

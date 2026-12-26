@@ -12,11 +12,11 @@ export const ManagerMembersGroupBatchItemSchema = z.object({
   shiftName: z.string().nullable().optional(),
   shift: z.string().nullable().optional(),
   status: z.string().nullable().optional(),
-}).passthrough();
+});
 
 export const ManagerMembersGroupBatchListSchema = z.union([
   z.array(ManagerMembersGroupBatchItemSchema),
-  z.object({ items: z.array(ManagerMembersGroupBatchItemSchema) }).passthrough(),
+  z.object({ items: z.array(ManagerMembersGroupBatchItemSchema) }),
 ]);
 
 export const ManagerMembersGroupOptionsSchema = z.object({
@@ -41,9 +41,15 @@ export const ManagerMembersGroupOptionsSchema = z.object({
     seat_code: z.string().optional(),
     status: z.string().optional(),
   })).optional(),
-}).passthrough();
+  availableLockers: z.array(z.object({
+    id: z.string(),
+    lockerCode: z.string(),
+    keyNumber: z.string().nullable().optional(),
+    status: z.string().optional(),
+  })).optional(),
+});
 
 export const ManagerMembersGroupCreateResponseSchema = z.object({
   id: z.string().optional(),
   batchId: z.string().optional(),
-}).passthrough();
+});

@@ -50,6 +50,21 @@ export class ManagerMembersEnquiriesNotFoundException extends HttpException {
   }
 }
 
+export class ManagerMembersEnquiriesConflictException extends HttpException {
+  readonly errorCode = MANAGER_MEMBERS_ENQUIRIES_ERRORS.CONFLICT.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_MEMBERS_ENQUIRIES_ERRORS.CONFLICT.error,
+        errorCode: MANAGER_MEMBERS_ENQUIRIES_ERRORS.CONFLICT.errorCode,
+        message: detail ?? MANAGER_MEMBERS_ENQUIRIES_ERRORS.CONFLICT.messageKey,
+      },
+      HttpStatus.CONFLICT,
+    );
+  }
+}
+
 export class ManagerMembersEnquiriesDatabaseUnavailableException extends HttpException {
   readonly errorCode = MANAGER_MEMBERS_ENQUIRIES_ERRORS.DATABASE_UNAVAILABLE.errorCode;
 

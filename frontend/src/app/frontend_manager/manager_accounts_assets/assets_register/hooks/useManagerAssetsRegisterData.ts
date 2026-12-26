@@ -33,11 +33,20 @@ export function useManagerAssetsRegisterData(libraryId?: string) {
   const query = useQuery({
     queryKey: MANAGER_ASSETS_REGISTER_QUERY_KEYS.scopedList(scope),
     queryFn: async () => {
-      const res = await fetchManagerAssetsRegister(
-        scope.branchId ? { branchId: scope.branchId } : undefined,
-      );
-      if (!res.success) throw res;
-      return res.data;
+      const pageSize = 100;
+      const all = [];
+      for (let page = 1; page <= 20; page += 1) {
+        const res = await fetchManagerAssetsRegister({
+          ...(scope.branchId ? { branchId: scope.branchId } : {}),
+          page,
+          limit: pageSize,
+        });
+        if (!res.success) throw res;
+        all.push(...res.data);
+        const total = res.meta?.total ?? all.length;
+        if (res.data.length < pageSize || all.length >= total) break;
+      }
+      return all;
     },
   });
 

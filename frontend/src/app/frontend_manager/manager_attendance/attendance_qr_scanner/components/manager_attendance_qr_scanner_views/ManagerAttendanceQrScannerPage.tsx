@@ -9,6 +9,7 @@ import { ManagerAttendanceQrScannerLoadingState } from '@/app/frontend_manager/m
 import { ManagerAttendanceQrScannerSectionErrorBoundary } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/components/manager_attendance_qr_scanner_views/ManagerAttendanceQrScannerSectionErrorBoundary';
 import { MANAGER_ATTENDANCE_QR_SCANNER_ROUTES } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/config/manager_attendance_qr_scanner.url_config';
 import { MANAGER_ATTENDANCE_QR_SCANNER_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/constants/ManagerAttendanceQrScannerConstants';
+import { useManagerAttendanceQrKioskLock } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/hooks/useManagerAttendanceQrKioskLock';
 import { useManagerAttendanceQrScanner } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/hooks/useManagerAttendanceQrScanner';
 import type { EarlyEntryWarningData } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/types/ManagerAttendanceQrScannerComponentTypes';
 import type { ManagerAttendanceQrScannerMainProps } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/types/ManagerAttendanceQrScannerMainTypes';
@@ -16,8 +17,6 @@ import { displayValue } from '@/lib/display_value';
 import { AlertCircle, ArrowRightLeft, CheckCircle2, ChevronRight, Lock, Maximize2, Search, UserCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useState } from 'react';
-import { toast } from 'sonner';
 
 export type { EarlyEntryWarningData };
 
@@ -29,10 +28,11 @@ export default function ManagerAttendanceQrScannerPage({
   const tUi = useTranslations('manager.manager_qr_scanner.ui');
   const tErrors = useTranslations('manager.manager_qr_scanner.errors');
 
-  const [isKioskMode, setIsKioskMode] = useState(false);
-  const [isUnlockModalOpen, setIsUnlockModalOpen] = useState(false);
-  const [sessionLockPin, setSessionLockPin] = useState('');
-  const [unlockPin, setUnlockPin] = useState('');
+  const {
+    isKioskMode, isUnlockModalOpen, setIsUnlockModalOpen,
+    sessionLockPin, setSessionLockPin, unlockPin, setUnlockPin,
+    hasSessionPin, handleLaunchKiosk, verifyOverridePin, handleUnlockKiosk,
+  } = useManagerAttendanceQrKioskLock((key, values) => tUi(key, values));
 
   const {
     manualInput, setManualInput, isSoundEnabled, setIsSoundEnabled,
@@ -40,32 +40,6 @@ export default function ManagerAttendanceQrScannerPage({
     isLoading, isError, recentErrorKey, refetchRecentScans,
     handleManualAction, isScanning,
   } = useManagerAttendanceQrScanner(smartId || id || '');
-
-  const hasSessionPin = sessionLockPin.length >= MANAGER_ATTENDANCE_QR_SCANNER_LIMITS.SESSION_PIN_MIN;
-
-  const handleLaunchKiosk = () => {
-    const trimmedPin = sessionLockPin.trim();
-    if (trimmedPin.length > 0 && trimmedPin.length < MANAGER_ATTENDANCE_QR_SCANNER_LIMITS.SESSION_PIN_MIN) {
-      toast.error(tUi('toast_pin_too_short', { min: MANAGER_ATTENDANCE_QR_SCANNER_LIMITS.SESSION_PIN_MIN }), {
-        id: 'qr-scanner-session-pin-short',
-      });
-      return;
-    }
-    setSessionLockPin(trimmedPin);
-    setUnlockPin('');
-    setIsKioskMode(true);
-  };
-
-  const handleUnlockKiosk = () => {
-    if (!hasSessionPin || unlockPin === sessionLockPin) {
-      setIsKioskMode(false);
-      setIsUnlockModalOpen(false);
-      setUnlockPin('');
-      toast.success(tUi('toast_kiosk_exit'), { id: 'qr-scanner-kiosk-exit' });
-      return;
-    }
-    toast.error(tUi('toast_kiosk_wrong_pin'), { id: 'qr-scanner-kiosk-wrong-pin' });
-  };
 
   if (isLoading && recentScans.length === 0) {
     return (
@@ -78,7 +52,7 @@ export default function ManagerAttendanceQrScannerPage({
   return (
     <div className="p-4 sm:p-6 space-y-6" data-route-view={view} data-route-id={id}>
       <nav className="flex items-center gap-1.5 text-xs font-semibold text-text-secondary uppercase tracking-wider" aria-label={tUi('breadcrumb_aria')}>
-        <Link href={MANAGER_ATTENDANCE_QR_SCANNER_ROUTES.attendance} className="text-text-secondary hover:text-primary no-underline">{tUi('attendance')}</Link>
+        <Link href={MANAGER_ATTENDANCE_QR_SCANNER_ROUTES.attendance} className="text-text-secondary hover:text-text-primary no-underline">{tUi('attendance')}</Link>
         <ChevronRight size={12} className="opacity-60" aria-hidden="true" />
         <span>{tUi('qr_scanner')}</span>
       </nav>
@@ -118,19 +92,20 @@ export default function ManagerAttendanceQrScannerPage({
             </label>
             <input
               id="kiosk-session-pin-input"
+              name="kioskSessionPin"
               type="password"
               autoComplete="new-password"
               maxLength={MANAGER_ATTENDANCE_QR_SCANNER_LIMITS.SESSION_PIN_MAX}
               placeholder={tUi('session_pin_placeholder')}
               value={sessionLockPin}
               onChange={(e) => setSessionLockPin(e.target.value)}
-              className="min-h-11 w-full sm:w-52 pl-9 pr-3 rounded-xl border border-border bg-card text-xs text-primary font-mono outline-none focus:border-border-focus"
+              className="min-h-11 w-full sm:w-52 pl-9 pr-3 rounded-xl border border-border bg-card text-xs text-text-primary font-mono outline-none focus:border-border-focus"
             />
           </div>
 
           <button
             type="button"
-            onClick={handleLaunchKiosk}
+            onClick={() => void handleLaunchKiosk()}
             className="inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-bold shadow-sm motion-safe:transition-colors cursor-pointer whitespace-nowrap"
             title={tUi('launch_kiosk_title')}
           >
@@ -144,7 +119,7 @@ export default function ManagerAttendanceQrScannerPage({
         <ManagerAttendanceQrEarlyWarningBanner
           warning={earlyEntryWarning}
           onDismiss={() => setEarlyEntryWarning(null)}
-          onOverride={() => handleManualAction('CHECK_IN', true)}
+          onOverride={(targetSmartId) => void handleManualAction('CHECK_IN', true, targetSmartId)}
           isBusy={isScanning}
         />
       )}
@@ -162,8 +137,8 @@ export default function ManagerAttendanceQrScannerPage({
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                 <div className="flex items-center gap-2 min-w-0">
-                  <UserCheck size={20} className="text-primary shrink-0" aria-hidden="true" />
-                  <h2 className="text-base font-bold text-primary break-words">{tUi('desk_console_title')}</h2>
+                  <UserCheck size={20} className="text-primary-text shrink-0" aria-hidden="true" />
+                  <h2 className="text-base font-bold text-text-primary break-words">{tUi('desk_console_title')}</h2>
                 </div>
                 <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-success-bg text-success-text border border-success whitespace-nowrap shrink-0">
                   {tUi('live_reception_badge')}
@@ -173,7 +148,7 @@ export default function ManagerAttendanceQrScannerPage({
               <p className="text-xs text-text-secondary">{tUi('desk_console_desc')}</p>
 
               <div className="space-y-2">
-                <label htmlFor="manual-scan-input" className="text-xs font-semibold text-primary block">
+                <label htmlFor="manual-scan-input" className="text-xs font-semibold text-text-primary block">
                   {tUi('manual_input_label')}
                 </label>
                 <div className="relative">
@@ -181,6 +156,7 @@ export default function ManagerAttendanceQrScannerPage({
                   <input
                     maxLength={MANAGER_ATTENDANCE_QR_SCANNER_LIMITS.SMART_ID_MAX}
                     id="manual-scan-input"
+                    name="manualScanInput"
                     type="text"
                     placeholder={tUi('manual_input_placeholder')}
                     value={manualInput}
@@ -188,10 +164,10 @@ export default function ManagerAttendanceQrScannerPage({
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
-                        handleManualAction('CHECK_IN');
+                        void handleManualAction('CHECK_IN');
                       }
                     }}
-                    className="min-h-11 pl-9 pr-3 text-xs w-full font-mono rounded-xl border border-border bg-surface-highlight text-primary outline-none focus:border-border-focus focus:bg-card"
+                    className="min-h-11 pl-9 pr-3 text-xs w-full font-mono rounded-xl border border-border bg-surface-highlight text-text-primary outline-none focus:border-border-focus focus:bg-card"
                     autoFocus
                   />
                 </div>
@@ -211,7 +187,7 @@ export default function ManagerAttendanceQrScannerPage({
                   type="button"
                   disabled={isScanning}
                   onClick={() => handleManualAction('CHECK_OUT')}
-                  className="min-h-11 rounded-xl border border-border bg-card text-primary text-xs font-semibold py-2.5 px-4 flex items-center justify-center gap-1.5 hover:border-danger hover:text-danger-text cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="min-h-11 rounded-xl border border-border bg-card text-text-primary text-xs font-semibold py-2.5 px-4 flex items-center justify-center gap-1.5 hover:border-danger hover:text-danger-text cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <ArrowRightLeft size={15} aria-hidden="true" />
                   <span>{tUi('action_record_checkout')}</span>
@@ -234,13 +210,13 @@ export default function ManagerAttendanceQrScannerPage({
                   </span>
                   <span className="text-xs text-text-secondary font-mono">{displayValue(recentLog.time)}</span>
                 </div>
-                <p className="text-sm font-bold text-primary">{displayValue(recentLog.studentName)}</p>
+                <p className="text-sm font-bold text-text-primary">{displayValue(recentLog.studentName)}</p>
                 {recentLog.overrideApplied && (
                   <p className="text-xs font-semibold text-warning-text">{tUi('override_applied_note')}</p>
                 )}
                 <div className="grid grid-cols-2 gap-2 text-xs text-text-secondary font-mono pt-1">
-                  <span>{tUi('label_smart_id')}: <strong className="text-primary">{displayValue(recentLog.smartId)}</strong></span>
-                  <span>{tUi('label_seat')}: <strong className="text-primary">{displayValue(recentLog.seat)}</strong></span>
+                  <span>{tUi('label_smart_id')}: <strong className="text-text-primary">{displayValue(recentLog.smartId)}</strong></span>
+                  <span>{tUi('label_seat')}: <strong className="text-text-primary">{displayValue(recentLog.seat)}</strong></span>
                 </div>
               </div>
             )}
@@ -265,7 +241,8 @@ export default function ManagerAttendanceQrScannerPage({
           hasSessionPin={hasSessionPin}
           unlockPin={unlockPin}
           onUnlockPinChange={setUnlockPin}
-          onUnlockKiosk={handleUnlockKiosk}
+          onUnlockKiosk={() => void handleUnlockKiosk()}
+          onVerifyOverridePin={verifyOverridePin}
           earlyEntryWarning={earlyEntryWarning}
           onDismissWarning={() => setEarlyEntryWarning(null)}
           recentLog={recentLog}

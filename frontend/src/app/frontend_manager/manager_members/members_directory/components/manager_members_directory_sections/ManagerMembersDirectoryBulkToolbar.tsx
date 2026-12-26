@@ -30,14 +30,14 @@ export function ManagerMembersDirectoryBulkToolbar({
         <span className="w-6 h-6 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center shrink-0">
           {selectedCount}
         </span>
-        <span className="text-xs font-bold text-primary">
+        <span className="text-xs font-bold text-primary-text">
           {selectedCount} Selected
         </span>
 
         <button
           type="button"
           onClick={onSelectAllFiltered}
-          className="text-xs text-primary hover:opacity-80 hover:underline font-medium ml-1 hidden sm:inline cursor-pointer"
+          className="text-xs text-primary-text hover:opacity-80 hover:underline font-medium ml-1 hidden sm:inline cursor-pointer"
         >
           Select All ({totalFilteredCount})
         </button>

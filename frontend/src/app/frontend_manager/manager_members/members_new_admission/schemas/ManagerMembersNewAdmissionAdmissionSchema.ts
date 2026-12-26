@@ -59,9 +59,9 @@ export const ManagerMembersNewAdmissionAdmissionSchema = z.object({
     .min(1, 'Amount paid is required')
     .refine((val) => {
       const num = Number(val);
-      return !isNaN(num) && num > 0;
+      return Number.isFinite(num) && num >= 0;
     }, {
-      message: 'Amount paid must be greater than 0',
+      message: 'Amount paid cannot be negative',
     }),
   paymentMode: z.string().min(1, 'Payment mode is required'),
   remarks: z.string().optional(),
@@ -74,7 +74,7 @@ export const ManagerMembersNewAdmissionAdmissionSchema = z.object({
     type: z.string(),
     number: z.string().optional(),
     fileName: z.string(),
-    status: z.enum(['Verified', 'Pending', 'Rejected']).default('Verified'),
+    status: z.enum(['Verified', 'Pending', 'Rejected']).default('Pending'),
     uploadDate: z.string(),
   }).superRefine((doc, ctx) => {
     if (doc.type === 'Aadhaar Card' && doc.number && doc.number.trim().length > 0) {

@@ -61,13 +61,32 @@ export function ManagerDashboardOverviewSeatMatrix({
           </Link>
         </div>
 
+        <div className="mb-4 flex flex-wrap items-center gap-3 text-badge text-text-secondary">
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-success-bg border border-success" aria-hidden="true" />{tManagerUi('available')}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-danger-bg border border-danger" aria-hidden="true" />{tManagerUi('occupied')}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-warning-bg border border-warning" aria-hidden="true" />{tManagerUi('expiring_soon')}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-info-bg border border-dashed border-info" aria-hidden="true" />{tManagerUi('seat_status_maintenance')}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-danger-bg border border-dashed border-danger" aria-hidden="true" />{tManagerUi('seat_status_broken')}</span>
+        </div>
+
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
           {seatData.map((seat) => {
+            const statusLabel =
+              seat.status === 'maintenance'
+                ? tManagerUi('seat_status_maintenance')
+                : seat.status === 'broken'
+                  ? tManagerUi('seat_status_broken')
+                  : seat.status === 'expiring'
+                    ? tManagerUi('expiring_soon')
+                    : seat.status === 'occupied'
+                      ? tManagerUi('occupied')
+                      : tManagerUi('available');
             return (
               <button
                 key={seat.id}
                 type="button"
-                aria-label={tManagerUi('open_students_filtered_by_seat_named', { seat: seat.id })}
+                aria-label={`${tManagerUi('open_students_filtered_by_seat_named', { seat: seat.id })} (${statusLabel})`}
+                title={`${seat.id} — ${statusLabel}`}
                 className={`h-16 w-full rounded-lg flex flex-col items-center justify-center gap-1 motion-safe:transition-all motion-safe:duration-base cursor-pointer border-2 motion-safe:hover:scale-105 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${SEAT_CLASS[seat.status] || 'bg-card text-text-secondary border-border'}`}
                 onClick={() =>
                   router.push(

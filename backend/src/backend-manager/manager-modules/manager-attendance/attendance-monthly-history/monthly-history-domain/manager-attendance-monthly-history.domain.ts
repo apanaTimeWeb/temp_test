@@ -6,7 +6,7 @@ export interface ManagerAttendanceMonthlyDayDomain {
   dateStr: string;
   dayOfWeek: string;
   isSunday: boolean;
-  status: 'present' | 'absent' | 'late' | 'holiday';
+  status: 'present' | 'absent' | 'late' | 'holiday' | 'leave';
   inTime: string;
   outTime: string;
   studyHours: number;
@@ -27,6 +27,7 @@ export interface ManagerStudentMonthlyAttendanceDomain {
   absentDays: number;
   lateDays: number;
   holidayDays: number;
+  leaveDays?: number;
   attendanceRate: number;
   totalStudyHours: number;
   dailyLogs: ManagerAttendanceMonthlyDayDomain[];

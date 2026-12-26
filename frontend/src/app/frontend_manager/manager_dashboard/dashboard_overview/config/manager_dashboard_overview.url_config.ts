@@ -12,7 +12,9 @@ export const MANAGER_DASHBOARD_OVERVIEW_ROUTES = {
   FINANCE_RENEWALS: '/frontend_manager/manager_finance/finance_renewals',
   COMMUNICATION_COMPLAINTS: '/frontend_manager/manager_communication/communication_complaints',
   ENGAGEMENT_ATTENDANCE: '/frontend_manager/manager_attendance/attendance_daily',
+  ENGAGEMENT_ABSENTEE_REPORT: '/frontend_manager/manager_attendance/attendance_absentee_report',
   ENGAGEMENT_QR_SCANNER: '/frontend_manager/manager_attendance/attendance_qr_scanner',
+  ACCOUNTS_DAILY_SETTLEMENT: '/frontend_manager/manager_accounts_assets/accounts_daily_settlement',
   SEATS_MATRIX: '/frontend_manager/manager_seats_shifts_lockers/seats_matrix',
 } as const;
 

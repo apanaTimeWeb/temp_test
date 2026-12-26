@@ -12,4 +12,6 @@ export interface ManagerSeatsHistoryRowDomain {
   duration: string;
   reason: string;
   status: string;
+  isDeleted?: boolean;
+  isTransferred?: boolean;
 }

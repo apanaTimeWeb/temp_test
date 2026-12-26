@@ -48,7 +48,7 @@ export function ManagerAssetsRegisterTableRow({
         <div className="flex flex-col">
           <span className="font-semibold text-text-primary text-xs">{displayValue(a.name)}</span>
           <span className="text-xs text-text-secondary font-mono">
-            {tUi('row_id_prefix', { id: String(a.id).slice(-4) })}
+            {a.assetCode ? a.assetCode : tUi('row_id_prefix', { id: String(a.id).slice(-4) })}
           </span>
         </div>
       </td>

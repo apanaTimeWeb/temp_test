@@ -18,9 +18,11 @@ import {
 import messages from '@/app/frontend_manager/manager_navigation/navigation/locales/manager_navigation_navigation_domain_en.json';
 
 describe('Manager feature entitlement gating', () => {
-  it('maps all 36 Manager submodules 1:1 with unique moduleIds and resolves /frontend_manager and /manager aliases', () => {
-    expect(MANAGER_FEATURE_ROUTE_MAPPINGS).toHaveLength(36);
-    expect(new Set(MANAGER_FEATURE_ROUTE_MAPPINGS.map((m) => m.moduleId)).size).toBe(36);
+  it('maps all 37 Manager submodules 1:1 with unique moduleIds and resolves /frontend_manager and /manager aliases', () => {
+    expect(MANAGER_FEATURE_ROUTE_MAPPINGS).toHaveLength(37);
+    expect(new Set(MANAGER_FEATURE_ROUTE_MAPPINGS.map((m) => m.moduleId)).size).toBe(37);
+    expect(resolveManagerModuleIdForPath('/manager')).toBe('manager:dashboard-overview');
+    expect(resolveManagerModuleIdForPath('/frontend_manager/manager_attendance/attendance_staff')).toBe('manager:attendance-staff');
     expect(resolveManagerModuleIdForPath('/frontend_manager/manager_accounts_assets/accounts_expenses')).toBe('manager:accounting-expenses');
     expect(resolveManagerModuleIdForPath('/manager/reports')).toBe('manager:dashboard-reports');
     expect(resolveManagerModuleIdForPath('/manager/manager_seats_shifts_lockers/lockers_management')).toBe('manager:lockers-management');

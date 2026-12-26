@@ -65,8 +65,8 @@ export function ManagerCommunicationNotificationCenterChannelPicker({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label
-          htmlFor="manager-notification-channel"
+        <span
+          id="manager-notification-channel-label"
           className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-text-primary"
         >
           <span className="w-5 h-5 rounded-md bg-success-bg border border-success text-success-text flex items-center justify-center shrink-0">
@@ -74,11 +74,11 @@ export function ManagerCommunicationNotificationCenterChannelPicker({
           </span>
           <span>{tUi('message_channel')}</span>
           <span className="text-danger-text font-bold" aria-hidden="true">*</span>
-        </label>
+        </span>
         <span className="text-xs text-text-secondary">{tUi('channel_picker_hint')}</span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div role="group" aria-labelledby="manager-notification-channel-label" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {NOTIFICATION_CHANNELS.map((ch) => {
           const isSelected = selectedChannel === ch.id;
           return (

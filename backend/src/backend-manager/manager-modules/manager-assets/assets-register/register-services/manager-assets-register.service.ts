@@ -9,11 +9,13 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import {
+  MANAGER_ASSETS_REGISTER_DEFAULT_CURRENCY,
   MANAGER_ASSETS_REGISTER_EVENTS,
   MANAGER_ASSETS_REGISTER_EXPORT_PAGE_SIZE,
   MANAGER_ASSETS_REGISTER_MAX_EXPORT_ROWS,
   MANAGER_ASSETS_REGISTER_MESSAGES,
   MANAGER_ASSET_REGISTER_STATUS_MAP,
+  ManagerAssetRegisterStatus,
 } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-constants/manager-assets-register.constants.js';
 import {
   ManagerAssetsRegisterConflictException,
@@ -23,7 +25,10 @@ import {
   ManagerAssetsRegisterTransactionFailedException,
   ManagerAssetsRegisterValidationException,
 } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-exceptions/manager-assets-register.exceptions.js';
-import { escapeCsvCell } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-mappers/manager-assets-register.mapper.js';
+import {
+  escapeCsvCell,
+  formatMinorToMajorCsv,
+} from '@/backend-manager/manager-modules/manager-assets/assets-register/register-mappers/manager-assets-register.mapper.js';
 import { recordAssetRegisterAuditAndOutbox } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-repositories/manager-assets-register-audit.helper.js';
 import { ManagerAssetsRegisterReadRepository } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-repositories/manager-assets-register-read.repository.js';
 import { ManagerAssetsRegisterRepository } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-repositories/manager-assets-register.repository.js';
@@ -99,8 +104,8 @@ export class ManagerAssetsRegisterService {
     if (err instanceof HttpException) throw err;
     const code = extractPgCode(err);
     if (code === '23505') throw new ManagerAssetsRegisterConflictException('Duplicate asset code conflict.');
-    if (code === '22P02' || code === '22001' || code === '23503') {
-      throw new ManagerAssetsRegisterValidationException('Invalid input or reference format.');
+    if (code === '22P02' || code === '22001' || code === '23503' || code === '23514') {
+      throw new ManagerAssetsRegisterValidationException('Invalid input or constraint violation.');
     }
     throw new ManagerAssetsRegisterTransactionFailedException();
   }
@@ -131,18 +136,27 @@ export class ManagerAssetsRegisterService {
     const ds = this.assertDb();
     try {
       const rows: ManagerAssetRegisterDomain[] = [];
+      let totalMatching = 0;
       let page = 1;
       while (rows.length < MANAGER_ASSETS_REGISTER_MAX_EXPORT_ROWS) {
         const batch = await this.readRepository.listAssets(ds.manager, validLibraryId, { branchId: validBranchId, status: mappedStatus, page, limit: MANAGER_ASSETS_REGISTER_EXPORT_PAGE_SIZE });
+        totalMatching = batch.total;
         rows.push(...batch.items);
         if (batch.items.length < MANAGER_ASSETS_REGISTER_EXPORT_PAGE_SIZE || rows.length >= batch.total) break;
         page += 1;
       }
       const bounded = rows.slice(0, MANAGER_ASSETS_REGISTER_MAX_EXPORT_ROWS);
+      const truncated = totalMatching > bounded.length;
       const businessDate = await this.readRepository.resolveTenantBusinessDate(ds.manager, validLibraryId);
-      const header = ['Asset Code', 'Name', 'Category', 'Location', 'Cost (Paise)', 'Vendor', 'Status'].join(',');
-      const lines = bounded.map((r) => [escapeCsvCell(r.assetCode), escapeCsvCell(r.name), escapeCsvCell(r.category), escapeCsvCell(r.locationWithinBranch ?? ''), String(r.purchaseCostMinor), escapeCsvCell(r.vendorName ?? ''), escapeCsvCell(r.status)].join(','));
-      return { success: true, message: MANAGER_ASSETS_REGISTER_MESSAGES.EXPORTED, data: { filename: `manager-assets-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const header = ['Asset Code', 'Name', 'Category', 'Location', 'Currency', 'Purchase Cost', 'Book Value', 'Purchase Date', 'Warranty Expiry', 'Serial Number', 'Vendor', 'Status'].join(',');
+      const lines = bounded.map((r) => [
+        escapeCsvCell(r.assetCode), escapeCsvCell(r.name), escapeCsvCell(r.category),
+        escapeCsvCell(r.locationWithinBranch ?? ''), escapeCsvCell(r.currency),
+        formatMinorToMajorCsv(r.purchaseCostMinor, r.currency), formatMinorToMajorCsv(r.currentBookValueMinor, r.currency),
+        escapeCsvCell(r.purchaseDate ?? ''), escapeCsvCell(r.warrantyExpiryDate ?? ''),
+        escapeCsvCell(r.serialNumber ?? ''), escapeCsvCell(r.vendorName ?? ''), escapeCsvCell(r.status),
+      ].join(','));
+      return { success: true, message: MANAGER_ASSETS_REGISTER_MESSAGES.EXPORTED, data: { filename: `manager-assets-${businessDate}.csv`, csv: `\uFEFF${[header, ...lines].join('\r\n')}`, count: bounded.length, totalMatching, truncated }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.mapError(err);
     }
@@ -156,6 +170,9 @@ export class ManagerAssetsRegisterService {
     const validActorId = this.assertUuid(actor?.actorId, 'actorId');
     const requestedBranchId = this.resolveBranchId(dto.branchId, actor);
     const explicitPurchaseDate = this.assertValidDate(dto.purchaseDate, 'purchaseDate');
+    const explicitWarrantyDate = this.assertValidDate(dto.warrantyExpiryDate, 'warrantyExpiryDate');
+    const resolvedStatus = dto.status ? MANAGER_ASSET_REGISTER_STATUS_MAP[dto.status] : ManagerAssetRegisterStatus.OPERATIONAL;
+    const resolvedCurrency = dto.currency?.trim().toUpperCase() || MANAGER_ASSETS_REGISTER_DEFAULT_CURRENCY;
     const actorRole = actor?.actorRole?.trim().toUpperCase() || actor?.roles?.[0]?.toUpperCase() || 'MANAGER';
     const requestId = randomUUID();
     const ds = this.assertDb();
@@ -166,7 +183,7 @@ export class ManagerAssetsRegisterService {
         const ownsBranch = await this.readRepository.branchBelongsToLibrary(em, validLibraryId, resolvedBranchId);
         if (!ownsBranch) throw new ManagerAssetsRegisterNotFoundException('Branch not found in tenant scope.');
         const purchaseDate = explicitPurchaseDate ?? (await this.readRepository.resolveTenantBusinessDate(em, validLibraryId));
-        const created = await this.repository.createAsset(em, validLibraryId, resolvedBranchId, purchaseDate, dto);
+        const created = await this.repository.createAsset(em, validLibraryId, resolvedBranchId, purchaseDate, dto, resolvedStatus, resolvedCurrency, explicitWarrantyDate);
         await recordAssetRegisterAuditAndOutbox(em, {
           libraryId: validLibraryId, branchId: created.branchId, actorId: validActorId, actorRole, requestId,
           operation: 'ASSET_CREATED', eventType: MANAGER_ASSETS_REGISTER_EVENTS.CREATED, assetId: created.id,
@@ -190,12 +207,16 @@ export class ManagerAssetsRegisterService {
     const validId = this.assertUuid(id, 'id');
     const jwtBranchId = actor?.branchId?.trim() ? this.assertUuid(actor.branchId, 'branchId') : undefined;
     const nextStatus = dto.status ? MANAGER_ASSET_REGISTER_STATUS_MAP[dto.status] : null;
+    const normalizedDates = {
+      ...(dto.purchaseDate !== undefined ? { purchaseDate: this.assertValidDate(dto.purchaseDate, 'purchaseDate') } : {}),
+      ...(dto.warrantyExpiryDate !== undefined ? { warrantyExpiryDate: this.assertValidDate(dto.warrantyExpiryDate, 'warrantyExpiryDate') } : {}),
+    };
     const actorRole = actor?.actorRole?.trim().toUpperCase() || actor?.roles?.[0]?.toUpperCase() || 'MANAGER';
     const requestId = randomUUID();
     const ds = this.assertDb();
     try {
       const data = await ds.transaction(async (em) => {
-        const outcome = await this.repository.updateAsset(em, validLibraryId, validId, dto, nextStatus, jwtBranchId);
+        const outcome = await this.repository.updateAsset(em, validLibraryId, validId, dto, nextStatus, normalizedDates, jwtBranchId);
         await recordAssetRegisterAuditAndOutbox(em, {
           libraryId: validLibraryId, branchId: outcome.asset.branchId, actorId: validActorId, actorRole, requestId,
           operation: 'ASSET_UPDATED', eventType: MANAGER_ASSETS_REGISTER_EVENTS.UPDATED, assetId: outcome.asset.id,

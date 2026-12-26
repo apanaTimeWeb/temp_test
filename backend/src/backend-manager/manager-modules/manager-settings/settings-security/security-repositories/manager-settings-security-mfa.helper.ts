@@ -1,68 +1,147 @@
-// RESPONSIBILITY: Keeps public.users and canonical public.user_mfa_enrollments synchronized inside the active transaction.
-// FLOW: ManagerSettingsSecurityRepository -> syncActorMfaState -> public.users | public.user_mfa_enrollments
+// RESPONSIBILITY: Real 2-step TOTP setup/verify/disable state machine synchronized across public.users and public.user_mfa_enrollments.
+// FLOW: ManagerSettingsSecurityRepository -> manager-settings-security-mfa.helper.ts -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
+import { ServiceUnavailableException } from '@nestjs/common';
+
+import { decryptMfaSecret, encryptMfaSecret } from '@/core/identity/helpers/core-mfa-cipher.helper.js';
+import { ManagerSettingsSecurityValidationException } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-exceptions/manager-settings-security.exceptions.js';
 import { extractSecurityReturningRows } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-mappers/manager-settings-security.mapper.js';
 import { generateRandomBase32TotpSecret } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-services/manager-settings-security-guard.helper.js';
+import { verifyTotpCode } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-services/manager-settings-security-totp.helper.js';
 
 import type { EntityManager } from 'typeorm';
 
-/**
- * [Scope: MASTER_DB] Synchronizes actor MFA state across public.users and public.user_mfa_enrollments.
- * Updates public.users first (matching Admin/SuperAdmin lock order), never invents fake
- * mfa_secret_encrypted, and clears secrets/timestamps on disable.
- */
-export async function syncActorMfaState(
+function protectMfaSecretForStorage(plaintext: string): string {
+  if (process.env.MFA_ENCRYPTION_KEY?.trim()) return encryptMfaSecret(plaintext);
+  if (process.env.NODE_ENV === 'production') {
+    throw new ServiceUnavailableException('MFA_ENCRYPTION_KEY is required in production');
+  }
+  return plaintext;
+}
+
+function unprotectStoredMfaSecret(stored: string): string {
+  if (stored.startsWith('v1:')) return decryptMfaSecret(stored);
+  return stored;
+}
+
+/** [Scope: MASTER_DB] Creates/refreshes a PENDING TOTP enrollment without activating MFA until verified. */
+export async function beginActorMfaSetup(
   manager: EntityManager,
   actorUserId: string,
-  enabled: boolean,
+  accountEmail?: string,
+): Promise<{ secretKey: string; qrPayload: string }> {
+  const secretKey = generateRandomBase32TotpSecret();
+  const storedSecret = protectMfaSecretForStorage(secretKey);
+  await manager.query(
+    `INSERT INTO public.user_mfa_enrollments
+       (id, user_id, method, status, enrolled_at, last_verified_at, secret_ref, created_at, updated_at, deleted_at)
+     VALUES ($1::uuid, $2::uuid, 'TOTP', 'PENDING', NULL, NULL, $3::text, NOW(), NOW(), NULL)
+     ON CONFLICT (user_id, method) DO UPDATE SET
+       status = CASE
+         WHEN UPPER(COALESCE(user_mfa_enrollments.status, '')) IN ('ACTIVE', 'VERIFIED', 'ENROLLED')
+           THEN user_mfa_enrollments.status
+         ELSE 'PENDING'
+       END,
+       secret_ref = CASE
+         WHEN UPPER(COALESCE(user_mfa_enrollments.status, '')) IN ('ACTIVE', 'VERIFIED', 'ENROLLED')
+           THEN user_mfa_enrollments.secret_ref
+         ELSE EXCLUDED.secret_ref
+       END,
+       deleted_at = NULL,
+       updated_at = NOW()`,
+    [randomUUID(), actorUserId, storedSecret],
+  );
+  const label = encodeURIComponent(accountEmail?.trim() || actorUserId);
+  return {
+    secretKey,
+    qrPayload: `otpauth://totp/SmartLibrary:${label}?secret=${secretKey}&issuer=SmartLibrary`,
+  };
+}
+
+/** [Scope: MASTER_DB] Verifies RFC 6238 TOTP code against PENDING secret and activates MFA atomically. */
+export async function verifyAndEnableActorMfa(
+  manager: EntityManager,
+  actorUserId: string,
+  totpCode: string,
 ): Promise<boolean> {
+  const rows = (await manager.query(
+    `SELECT status, secret_ref FROM public.user_mfa_enrollments
+      WHERE user_id = $1::uuid AND method = 'TOTP' AND deleted_at IS NULL LIMIT 1 FOR UPDATE`,
+    [actorUserId],
+  )) as Array<{ status: string | null; secret_ref: string | null }>;
+  const rawSecret = typeof rows[0]?.secret_ref === 'string' ? rows[0].secret_ref.trim() : '';
+  if (!rawSecret) {
+    throw new ManagerSettingsSecurityValidationException('Start 2FA setup before verifying a code');
+  }
+  const secret = unprotectStoredMfaSecret(rawSecret);
+  if (!verifyTotpCode(secret, totpCode)) {
+    throw new ManagerSettingsSecurityValidationException('Invalid 6-digit authenticator verification code');
+  }
+
   const userRows = extractSecurityReturningRows<{ id: string }>(
     await manager.query(
-      enabled
-        ? `UPDATE public.users
-              SET mfa_enabled = true,
-                  mfa_enrolled_at = COALESCE(mfa_enrolled_at, clock_timestamp()),
-                  revision = revision + 1,
-                  updated_at = CURRENT_TIMESTAMP
-            WHERE id = $1::uuid AND deleted_at IS NULL
-            RETURNING id::text AS id`
-        : `UPDATE public.users
-              SET mfa_enabled = false,
-                  mfa_secret_encrypted = NULL,
-                  mfa_enrolled_at = NULL,
-                  revision = revision + 1,
-                  updated_at = CURRENT_TIMESTAMP
-            WHERE id = $1::uuid AND deleted_at IS NULL
-            RETURNING id::text AS id`,
+      `UPDATE public.users
+          SET mfa_enabled = true,
+              mfa_secret_encrypted = $2::text,
+              mfa_enrolled_at = COALESCE(mfa_enrolled_at, clock_timestamp()),
+              revision = revision + 1,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE id = $1::uuid AND deleted_at IS NULL
+        RETURNING id::text AS id`,
+      [actorUserId, rawSecret.startsWith('v1:') ? rawSecret : protectMfaSecretForStorage(secret)],
+    ),
+  );
+  if (userRows.length === 0) return false;
+
+  await manager.query(
+    `UPDATE public.user_mfa_enrollments
+        SET status = 'ACTIVE', enrolled_at = COALESCE(enrolled_at, NOW()), last_verified_at = NOW(), updated_at = NOW()
+      WHERE user_id = $1::uuid AND method = 'TOTP' AND deleted_at IS NULL`,
+    [actorUserId],
+  );
+  return true;
+}
+
+/** [Scope: MASTER_DB] Verifies current TOTP code (when secret exists) and disables MFA cleanly. */
+export async function disableActorMfa(
+  manager: EntityManager,
+  actorUserId: string,
+  totpCode?: string,
+): Promise<boolean> {
+  const rows = (await manager.query(
+    `SELECT status, secret_ref FROM public.user_mfa_enrollments
+      WHERE user_id = $1::uuid AND method = 'TOTP' AND deleted_at IS NULL LIMIT 1 FOR UPDATE`,
+    [actorUserId],
+  )) as Array<{ status: string | null; secret_ref: string | null }>;
+  const rawSecret = typeof rows[0]?.secret_ref === 'string' ? rows[0].secret_ref.trim() : '';
+  const status = (rows[0]?.status ?? '').toUpperCase();
+  const isActive = status === 'ACTIVE' || status === 'VERIFIED' || status === 'ENROLLED';
+  if (isActive && rawSecret && (!totpCode || !verifyTotpCode(unprotectStoredMfaSecret(rawSecret), totpCode))) {
+    throw new ManagerSettingsSecurityValidationException('Valid 6-digit authenticator code is required to disable 2FA');
+  }
+
+  const userRows = extractSecurityReturningRows<{ id: string }>(
+    await manager.query(
+      `UPDATE public.users
+          SET mfa_enabled = false,
+              mfa_secret_encrypted = NULL,
+              mfa_enrolled_at = NULL,
+              revision = revision + 1,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE id = $1::uuid AND deleted_at IS NULL
+        RETURNING id::text AS id`,
       [actorUserId],
     ),
   );
   if (userRows.length === 0) return false;
 
-  const nextStatus = enabled ? 'ACTIVE' : 'DISABLED';
-  const generatedSecret = enabled ? generateRandomBase32TotpSecret() : null;
   await manager.query(
-    `INSERT INTO public.user_mfa_enrollments
-       (id, user_id, method, status, enrolled_at, last_verified_at, secret_ref, created_at, updated_at, deleted_at)
-     VALUES ($1::uuid, $2::uuid, 'TOTP', $3::text,
-             CASE WHEN $3::text = 'ACTIVE' THEN NOW() ELSE NULL END,
-             CASE WHEN $3::text = 'ACTIVE' THEN NOW() ELSE NULL END,
-             $4::text, NOW(), NOW(), NULL)
-     ON CONFLICT (user_id, method) DO UPDATE SET
-       status = EXCLUDED.status,
-       enrolled_at = CASE WHEN EXCLUDED.status = 'ACTIVE' THEN COALESCE(user_mfa_enrollments.enrolled_at, NOW()) ELSE NULL END,
-       last_verified_at = CASE WHEN EXCLUDED.status = 'ACTIVE' THEN NOW() ELSE NULL END,
-       secret_ref = CASE
-         WHEN EXCLUDED.status = 'DISABLED' THEN NULL
-         WHEN UPPER(COALESCE(user_mfa_enrollments.status, '')) IN ('ACTIVE', 'VERIFIED', 'ENROLLED')
-           THEN user_mfa_enrollments.secret_ref
-         ELSE COALESCE(NULLIF(BTRIM(user_mfa_enrollments.secret_ref), ''), EXCLUDED.secret_ref)
-       END,
-       deleted_at = NULL,
-       updated_at = NOW()`,
-    [randomUUID(), actorUserId, nextStatus, generatedSecret],
+    `UPDATE public.user_mfa_enrollments
+        SET status = 'DISABLED', enrolled_at = NULL, last_verified_at = NULL, secret_ref = NULL, updated_at = NOW()
+      WHERE user_id = $1::uuid AND method = 'TOTP' AND deleted_at IS NULL`,
+    [actorUserId],
   );
   return true;
 }

@@ -19,15 +19,12 @@ import { toast } from 'sonner';
 /** DATA FLOW: PasswordForm -> useManagerSettingsSecurityPassword (TanStack Query v5) -> changeManagerPassword API. */
 export function useManagerSettingsSecurityPassword() {
   const tErr = useTranslations('manager.manager_settings_security.errors');
+  const tUi = useTranslations('manager.manager_settings_security.ui');
   const queryClient = useQueryClient();
   const passwordKeyRef = useRef<{ fp: string; key: string } | null>(null);
 
   const mutation = useMutation({
-    mutationFn: async (body: {
-      currentPassword: string;
-      newPassword: string;
-      confirmPassword: string;
-    }) => {
+    mutationFn: async (body: { currentPassword: string; newPassword: string; confirmPassword: string }) => {
       const fp = fingerprintSecurityPayload(`${body.currentPassword}\0${body.newPassword}\0${body.confirmPassword}`);
       const slot = nextSecurityIdempotencyKey(passwordKeyRef.current, fp, createIdempotencyKey);
       passwordKeyRef.current = slot;
@@ -42,14 +39,10 @@ export function useManagerSettingsSecurityPassword() {
       passwordKeyRef.current = null;
       clearMustChangePassword('manager');
       void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
-      toast.success('Manager password updated successfully!', {
-        id: 'manager-security-password-updated',
-      });
+      toast.success(tUi('password_updated_success'), { id: 'manager-security-password-updated' });
     },
     onError: (err) => {
-      toast.error(tErr(resolveSecurityErrorKey(err)), {
-        id: 'manager-security-password-error',
-      });
+      toast.error(tErr(resolveSecurityErrorKey(err)), { id: 'manager-security-password-error' });
     },
   });
 

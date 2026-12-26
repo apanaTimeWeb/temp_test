@@ -10,6 +10,7 @@ export const SHIFT_TABS = [
 export const LEGEND_ITEMS = [
   { cls: 'ss-legend-dot--success', labelKey: 'legend_free' },
   { cls: 'ss-legend-dot--danger', labelKey: 'legend_occupied' },
+  { cls: 'ss-legend-dot--info', labelKey: 'legend_reserved' },
   { cls: 'ss-legend-dot--warning', labelKey: 'legend_expiring_within_7_days' },
   { cls: 'ss-legend-dot--maintenance', labelKey: 'legend_maintenance' },
 ] as const;

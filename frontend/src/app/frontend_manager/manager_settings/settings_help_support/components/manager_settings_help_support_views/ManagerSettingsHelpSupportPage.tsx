@@ -1,9 +1,9 @@
 'use client';
-// RESPONSIBILITY: Provide the page/orchestration entry component for the components feature. It does not own backend persistence or cross-feature business logic.
+// RESPONSIBILITY: Provide the page/orchestration entry component for settings_help_support with live tickets, status, and announcements.
 
-import { ArrowLeft,LifeBuoy,Plus } from 'lucide-react';
-import { useLocale,useTranslations } from 'next-intl';
-import { useMemo,useState } from 'react';
+import { ArrowLeft, LifeBuoy, Plus } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { ManagerSettingsHelpSupportTicketForm } from '@/app/frontend_manager/manager_settings/settings_help_support/components/manager_settings_help_support_forms/ManagerSettingsHelpSupportTicketForm';
@@ -22,15 +22,11 @@ export default function ManagerSettingsHelpSupportPage() {
   const locale = useLocale();
 
   const {
-    activeTab,
-    setActiveTab,
-    ticketTab,
-    setTicketTab,
-    myTickets,
-    announcements,
-    systemStatus,
-    isError,
-    refetch,
+    activeTab, setActiveTab,
+    ticketTab, setTicketTab,
+    myTickets, serverMeta, serverPage, setServerPage,
+    announcements, systemStatus, isSystemStatusError,
+    isError, refetch,
   } = useManagerHelpSupportPageState();
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -44,10 +40,7 @@ export default function ManagerSettingsHelpSupportPage() {
   const toggleSort = (field: TicketSortField) => {
     if (sortField === field) {
       if (sortDirection === 'asc') setSortDirection('desc');
-      else {
-        setSortField(null);
-        setSortDirection('asc');
-      }
+      else { setSortField(null); setSortDirection('asc'); }
     } else {
       setSortField(field);
       setSortDirection('asc');
@@ -71,15 +64,13 @@ export default function ManagerSettingsHelpSupportPage() {
   }, [myTickets, searchQuery, categoryFilter, statusFilter, priorityFilter]);
 
   const hasActiveFilters = Boolean(
-    searchQuery.trim() !== '' || categoryFilter !== 'all' || statusFilter !== 'all' || priorityFilter !== 'all'
+    searchQuery.trim() !== '' || categoryFilter !== 'all' || statusFilter !== 'all' || priorityFilter !== 'all',
   );
 
   const sortedTickets = useMemo(() => {
     if (!sortField) return filteredTickets;
     return [...filteredTickets].sort((a, b) => {
-      const aVal = a[sortField];
-      const bVal = b[sortField];
-      const cmp = String(aVal ?? '').localeCompare(String(bVal ?? ''), undefined, {
+      const cmp = String(a[sortField] ?? '').localeCompare(String(b[sortField] ?? ''), undefined, {
         numeric: true,
         sensitivity: 'base',
       });
@@ -111,7 +102,7 @@ export default function ManagerSettingsHelpSupportPage() {
     anchor.download = `support_tickets_${formatHelpSupportLocalIsoDate()}.csv`;
     anchor.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast.success('Support tickets exported to CSV successfully', { id: 'manager-support-tickets-export' });
+    toast.success(tManagerUi('tickets_exported_csv'), { id: 'manager-support-tickets-export' });
   };
 
   const handleResetFilters = () => {
@@ -123,76 +114,55 @@ export default function ManagerSettingsHelpSupportPage() {
   };
 
   return (
-    <div className="mgr-page-animate relative">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+    <div data-testid="manager_settings_help_support-page" className="mgr-page-animate relative space-y-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
         <div>
           <h1 className="mgr-page-title">{tManagerUi('help_support')}</h1>
-          <p className="text-sm text-text-secondary mt-1">
-            {tManagerUi('get_assistance_view_docs_and_track_support_tickets')}
-          </p>
+          <p className="text-sm text-text-secondary mt-1">{tManagerUi('get_assistance_view_docs_and_track_support_tickets')}</p>
         </div>
         {activeTab !== 'Support Tickets' && (
           <button
             type="button"
-            onClick={() => {
-              setActiveTab('Support Tickets');
-              setTicketTab('Create Ticket');
-            }}
-            className="mgr-btn-primary self-start md:self-auto"
+            data-testid="manager_settings_help_support-btn-raise-ticket"
+            onClick={() => { setActiveTab('Support Tickets'); setTicketTab('Create Ticket'); }}
+            className="mgr-btn-primary min-h-11 self-start md:self-auto"
           >
             <Plus size={16} /> {tManagerUi('raise_a_ticket')}
           </button>
         )}
       </div>
 
-      <ManagerSettingsHelpSupportTabs
-        tabs={MANAGER_HELP_SUPPORT_TABS}
-        activeTab={activeTab}
-        onSelect={setActiveTab}
-      />
+      <ManagerSettingsHelpSupportTabs tabs={MANAGER_HELP_SUPPORT_TABS} activeTab={activeTab} onSelect={setActiveTab} />
 
       {isError && (
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger"
-        >
-          <span>Unable to load support workspace data. Please retry.</span>
-          <button
-            type="button"
-            onClick={() => void refetch()}
-            className="min-h-11 rounded-lg border border-danger bg-card-bg px-3 py-1 font-semibold text-danger hover:opacity-90"
-          >
-            Retry
+        <div role="alert" data-testid="manager_settings_help_support-error-banner" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger">
+          <span>{tManagerUi('load_error_banner')}</span>
+          <button type="button" onClick={() => void refetch()} className="min-h-11 rounded-lg border border-danger bg-card px-3 py-1 font-semibold text-danger hover:opacity-90 cursor-pointer">
+            {tManagerUi('retry')}
+          </button>
+        </div>
+      )}
+
+      {isSystemStatusError && !isError && (
+        <div role="alert" data-testid="manager_settings_help_support-status-error" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning bg-warning-bg px-4 py-2.5 text-xs text-warning">
+          <span>{tManagerUi('system_status_error_banner')}</span>
+          <button type="button" onClick={() => void refetch()} className="min-h-11 rounded-lg border border-border bg-card px-3 py-1 font-semibold text-text-primary cursor-pointer">
+            {tManagerUi('retry')}
           </button>
         </div>
       )}
 
       {systemStatus && (
-        <div
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-default bg-card-bg px-4 py-2.5 text-xs"
-          aria-label="Platform operational status"
-        >
+        <div data-testid="manager_settings_help_support-status-bar" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2.5 text-xs" aria-label={tManagerUi('platform_status_label')}>
           <span className="font-semibold text-text-primary">
-            Platform Status:{' '}
-            <span
-              className={
-                systemStatus.databaseConnected ? 'text-success' : 'text-warning'
-              }
-            >
-              {systemStatus.databaseConnected ? 'OPERATIONAL' : 'DEGRADED'}
+            {tManagerUi('platform_status_label')}:{' '}
+            <span className={systemStatus.databaseConnected ? 'text-success' : 'text-warning'}>
+              {systemStatus.databaseConnected ? tManagerUi('status_operational') : tManagerUi('status_degraded')}
             </span>
           </span>
           <div className="flex flex-wrap items-center gap-2">
             {systemStatus.services.map((svc) => (
-              <span
-                key={svc.name}
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-medium ${
-                  svc.status === 'OPERATIONAL'
-                    ? 'bg-success-bg text-success'
-                    : 'bg-warning-bg text-warning'
-                }`}
-              >
+              <span key={svc.name} className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-medium ${svc.status === 'OPERATIONAL' ? 'bg-success-bg text-success' : 'bg-warning-bg text-warning'}`}>
                 {svc.name}: {svc.status}
               </span>
             ))}
@@ -200,52 +170,53 @@ export default function ManagerSettingsHelpSupportPage() {
         </div>
       )}
 
-      {/* ----------------- SUPPORT TICKETS ----------------- */}
       {activeTab === 'Support Tickets' && (
         <div className="motion-safe:transition-all motion-safe:duration-base">
-          {/* Sub Tabs */}
           <div className="flex items-center gap-4 mb-6">
             <button
               type="button"
-              onClick={() => {
-                setTicketTab('My Tickets');
-                setPage(0);
-              }}
+              data-testid="manager_settings_help_support-tab-my-tickets"
+              onClick={() => { setTicketTab('My Tickets'); setPage(0); }}
               aria-pressed={ticketTab === 'My Tickets'}
-              className={`pb-2 text-sm font-bold border-b-2 motion-safe:transition-colors ${
-                ticketTab === 'My Tickets'
-                  ? 'border-primary text-text-primary'
-                  : 'border-transparent text-text-secondary hover:text-text-primary'
-              }`}
+              className={`min-h-11 pb-2 text-sm font-bold border-b-2 motion-safe:transition-colors cursor-pointer ${ticketTab === 'My Tickets' ? 'border-primary text-text-primary' : 'border-transparent text-text-secondary hover:text-text-primary'}`}
             >
               {tManagerUi('my_tickets')}
             </button>
             <button
               type="button"
+              data-testid="manager_settings_help_support-tab-create-ticket"
               onClick={() => setTicketTab('Create Ticket')}
               aria-pressed={ticketTab === 'Create Ticket'}
-              className={`pb-2 text-sm font-bold border-b-2 motion-safe:transition-colors ${
-                ticketTab === 'Create Ticket'
-                  ? 'border-primary text-text-primary'
-                  : 'border-transparent text-text-secondary hover:text-text-primary'
-              }`}
+              className={`min-h-11 pb-2 text-sm font-bold border-b-2 motion-safe:transition-colors cursor-pointer ${ticketTab === 'Create Ticket' ? 'border-primary text-text-primary' : 'border-transparent text-text-secondary hover:text-text-primary'}`}
             >
               {tManagerUi('create_new_ticket')}
             </button>
           </div>
 
           {ticketTab === 'My Tickets' && (
-            <ManagerSettingsHelpSupportTicketsTable
-              filteredTickets={filteredTickets} paginatedTickets={paginatedTickets} totalAllTicketsCount={myTickets.length}
-              searchQuery={searchQuery} setSearchQuery={(q) => { setSearchQuery(q); setPage(0); }}
-              categoryFilter={categoryFilter} setCategoryFilter={(c) => { setCategoryFilter(c); setPage(0); }}
-              statusFilter={statusFilter} setStatusFilter={(s) => { setStatusFilter(s); setPage(0); }}
-              priorityFilter={priorityFilter} setPriorityFilter={(p) => { setPriorityFilter(p); setPage(0); }}
-              hasActiveFilters={hasActiveFilters} onResetFilters={handleResetFilters} onExportCsv={handleExportCsv}
-              sortField={sortField} sortDirection={sortDirection} toggleSort={toggleSort} locale={locale}
-              totalRows={totalRows} startItem={startItem} endItem={endItem} effectivePage={effectivePage}
-              pageCount={pageCount} pageSize={pageSize} setPageSize={setPageSize} setPage={setPage}
-            />
+            <>
+              <ManagerSettingsHelpSupportTicketsTable
+                filteredTickets={filteredTickets} paginatedTickets={paginatedTickets} totalAllTicketsCount={serverMeta?.total ?? myTickets.length}
+                searchQuery={searchQuery} setSearchQuery={(q) => { setSearchQuery(q); setPage(0); }}
+                categoryFilter={categoryFilter} setCategoryFilter={(c) => { setCategoryFilter(c); setPage(0); }}
+                statusFilter={statusFilter} setStatusFilter={(s) => { setStatusFilter(s); setPage(0); }}
+                priorityFilter={priorityFilter} setPriorityFilter={(p) => { setPriorityFilter(p); setPage(0); }}
+                hasActiveFilters={hasActiveFilters} onResetFilters={handleResetFilters} onExportCsv={handleExportCsv}
+                sortField={sortField} sortDirection={sortDirection} toggleSort={toggleSort} locale={locale}
+                totalRows={totalRows} startItem={startItem} endItem={endItem} effectivePage={effectivePage}
+                pageCount={pageCount} pageSize={pageSize} setPageSize={setPageSize} setPage={setPage}
+                onTicketUpdated={() => void refetch()}
+              />
+              {serverMeta && serverMeta.totalPages > 1 && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-2 text-xs text-text-secondary">
+                  <span>{tManagerUi('server_batch_info', { page: serverPage, totalPages: serverMeta.totalPages, total: serverMeta.total })}</span>
+                  <div className="flex items-center gap-2">
+                    <button type="button" disabled={serverPage <= 1} onClick={() => { setServerPage((p) => Math.max(1, p - 1)); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-3 font-semibold text-text-primary disabled:opacity-50 cursor-pointer">{tManagerUi('previous_batch')}</button>
+                    <button type="button" disabled={serverPage >= serverMeta.totalPages} onClick={() => { setServerPage((p) => p + 1); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-3 font-semibold text-text-primary disabled:opacity-50 cursor-pointer">{tManagerUi('next_batch')}</button>
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
           {ticketTab === 'Create Ticket' && (
@@ -253,26 +224,14 @@ export default function ManagerSettingsHelpSupportPage() {
               <div className="mgr-card p-6 sm:p-8 border border-border shadow-md">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-border">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-11 h-11 rounded-xl bg-primary-subtle border border-primary flex items-center justify-center text-text-primary shrink-0 shadow-sm">
-                      <LifeBuoy size={22} />
-                    </div>
+                    <div className="w-11 h-11 rounded-xl bg-primary-subtle border border-primary flex items-center justify-center text-text-primary shrink-0 shadow-sm"><LifeBuoy size={22} /></div>
                     <div>
-                      <h2 className="text-lg sm:text-xl font-bold text-text-primary">
-                        {tManagerUi('raise_a_support_ticket')}
-                      </h2>
-                      <p className="text-xs sm:text-sm text-text-secondary mt-0.5">
-                        {tManagerUi('draft_the_issue_details_below_submission_is_disabled_unt_ab6ecc')}
-                      </p>
+                      <h2 className="text-lg sm:text-xl font-bold text-text-primary">{tManagerUi('raise_a_support_ticket')}</h2>
+                      <p className="text-xs sm:text-sm text-text-secondary mt-0.5">{tManagerUi('create_ticket_live_subtitle')}</p>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setTicketTab('My Tickets')}
-                    className="mgr-btn-outline text-xs sm:text-sm inline-flex items-center gap-1.5 shrink-0 self-start sm:self-auto py-2 px-3.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-                    title="Back to tickets list"
-                  >
-                    <ArrowLeft size={14} />
-                    <span>{tManagerUi('my_tickets')}</span>
+                  <button type="button" onClick={() => setTicketTab('My Tickets')} className="mgr-btn-outline min-h-11 text-xs sm:text-sm inline-flex items-center gap-1.5 shrink-0 self-start sm:self-auto py-2 px-3.5 rounded-lg hover:bg-surface-hover cursor-pointer">
+                    <ArrowLeft size={14} /><span>{tManagerUi('my_tickets')}</span>
                   </button>
                 </div>
                 <ManagerSettingsHelpSupportTicketForm onCancel={() => setTicketTab('My Tickets')} />
@@ -282,7 +241,6 @@ export default function ManagerSettingsHelpSupportPage() {
         </div>
       )}
 
-      {/* ----------------- ANNOUNCEMENTS ----------------- */}
       {activeTab === 'Announcements' && (
         <ManagerSettingsHelpSupportAnnouncements announcements={announcements} locale={locale} />
       )}

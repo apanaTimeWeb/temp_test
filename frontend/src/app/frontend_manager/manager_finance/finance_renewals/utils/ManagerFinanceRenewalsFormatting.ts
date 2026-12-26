@@ -63,6 +63,8 @@ const RENEWALS_ERROR_CODE_MAP: Readonly<Record<string, RenewalsErrorMessageKey>>
   'MANAGER.RENEWALS.TRANSACTION_FAILED': 'SERVER_ERROR',
 };
 
+import { StatusCodes } from 'http-status-codes';
+
 export function resolveRenewalsErrorKey(
   statusCode: number | undefined,
   errorCode: string | undefined,
@@ -71,11 +73,11 @@ export function resolveRenewalsErrorKey(
   if (errorCode && Object.hasOwn(RENEWALS_ERROR_CODE_MAP, errorCode)) {
     return RENEWALS_ERROR_CODE_MAP[errorCode] as RenewalsErrorMessageKey;
   }
-  if (statusCode === 401) return 'UNAUTHORIZED';
-  if (statusCode === 403) return 'FORBIDDEN';
-  if (statusCode === 404) return 'NOT_FOUND';
-  if (statusCode === 409) return 'CONFLICT';
-  if (statusCode === 429) return 'RATE_LIMITED';
-  if (typeof statusCode === 'number' && statusCode >= 500) return 'SERVER_ERROR';
+  if (statusCode === StatusCodes.UNAUTHORIZED) return 'UNAUTHORIZED';
+  if (statusCode === StatusCodes.FORBIDDEN) return 'FORBIDDEN';
+  if (statusCode === StatusCodes.NOT_FOUND) return 'NOT_FOUND';
+  if (statusCode === StatusCodes.CONFLICT) return 'CONFLICT';
+  if (statusCode === StatusCodes.TOO_MANY_REQUESTS) return 'RATE_LIMITED';
+  if (typeof statusCode === 'number' && statusCode >= StatusCodes.INTERNAL_SERVER_ERROR) return 'SERVER_ERROR';
   return fallback;
 }

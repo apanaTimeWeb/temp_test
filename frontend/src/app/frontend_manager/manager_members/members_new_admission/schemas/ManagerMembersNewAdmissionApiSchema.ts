@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const ManagerMembersNewAdmissionBranchInfoSchema = z.object({
   branchId: z.string().min(1),
   branchName: z.string().nullable().optional(),
-}).passthrough();
+});
 
 export const ManagerMembersNewAdmissionOptionsSchema = z.object({
   plans: z.array(z.object({
@@ -12,6 +12,7 @@ export const ManagerMembersNewAdmissionOptionsSchema = z.object({
     priceMinor: z.coerce.number(),
     durationDays: z.coerce.number(),
     durationLabel: z.string().optional().default(''),
+    shiftRatesMinor: z.record(z.string(), z.coerce.number()).nullable().optional().default(null),
   })).default([]),
   shifts: z.array(z.object({
     id: z.string().min(1),
@@ -54,7 +55,7 @@ export const ManagerMembersNewAdmissionOptionsSchema = z.object({
     defaultSecurityDeposit: z.coerce.number().optional().default(0),
     lockerMonthlyFee: z.coerce.number().optional().default(0),
   }).nullable().optional().default(null),
-}).passthrough();
+});
 
 export const ManagerMembersNewAdmissionCouponValidationSchema = z.object({
   couponId: z.string().min(1),
@@ -65,13 +66,13 @@ export const ManagerMembersNewAdmissionCouponValidationSchema = z.object({
   currency: z.string().optional().default('INR'),
   branchApplicability: z.string().nullable().optional().default(null),
   validUntil: z.string(),
-}).passthrough();
+});
 
 export const ManagerMembersNewAdmissionCreateResponseSchema = z.object({
   id: z.string().optional(),
   smartId: z.string().optional(),
   memberCode: z.string().optional(),
-}).passthrough();
+});
 
 export const ManagerMembersNewAdmissionEnquiryPrefillSchema = z.object({
   id: z.string().min(1),
@@ -81,4 +82,4 @@ export const ManagerMembersNewAdmissionEnquiryPrefillSchema = z.object({
   preferredShift: z.string().nullable().optional().default(null),
   notes: z.string().nullable().optional().default(null),
   status: z.string().optional().default('NEW'),
-}).passthrough();
+});

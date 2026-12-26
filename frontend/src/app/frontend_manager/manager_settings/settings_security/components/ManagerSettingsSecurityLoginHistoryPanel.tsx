@@ -1,94 +1,72 @@
 'use client';
 
-import {
-AlertTriangle,
-ChevronLeft,
-ChevronRight,
-CheckCircle2,
-Globe,
-History,
-Laptop,
-MapPin,
-XCircle,
-} from 'lucide-react';
-import { useMemo,useState } from 'react';
 import type { ManagerLoginHistoryEntry } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
+import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Globe, History, Laptop, MapPin, XCircle } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useMemo, useState } from 'react';
 
 interface ManagerSettingsSecurityLoginHistoryPanelProps {
   history: ManagerLoginHistoryEntry[];
+  serverTotal?: number;
+  serverPage?: number;
+  serverLimit?: number;
+  onServerPageChange?: (page: number) => void;
 }
 
 export function ManagerSettingsSecurityLoginHistoryPanel({
   history,
+  serverTotal,
+  serverPage = 1,
+  serverLimit = 50,
+  onServerPageChange,
 }: ManagerSettingsSecurityLoginHistoryPanelProps) {
+  const tUi = useTranslations('manager.manager_settings_security.ui');
   const [filter, setFilter] = useState<'all' | 'success' | 'failed'>('all');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
-  const filteredHistory = useMemo(() => {
-    if (filter === 'all') return history;
-    return history.filter((item) => item.status === filter);
-  }, [history, filter]);
-
+  const filteredHistory = useMemo(() => (filter === 'all' ? history : history.filter((item) => item.status === filter)), [history, filter]);
   const totalPages = Math.max(1, Math.ceil(filteredHistory.length / pageSize));
   const effectivePage = Math.min(Math.max(0, page), totalPages - 1);
   const startItem = filteredHistory.length === 0 ? 0 : effectivePage * pageSize + 1;
   const endItem = Math.min((effectivePage + 1) * pageSize, filteredHistory.length);
+  const paginatedHistory = useMemo(() => filteredHistory.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize), [filteredHistory, effectivePage, pageSize]);
 
-  const paginatedHistory = useMemo(() => {
-    return filteredHistory.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize);
-  }, [filteredHistory, effectivePage, pageSize]);
+  const counts = useMemo(() => ({
+    all: history.length,
+    success: history.filter((h) => h.status === 'success').length,
+    failed: history.filter((h) => h.status === 'failed').length,
+  }), [history]);
 
-  const counts = useMemo(() => {
-    const success = history.filter((h) => h.status === 'success').length;
-    const failed = history.filter((h) => h.status === 'failed').length;
-    return { all: history.length, success, failed };
-  }, [history]);
+  const totalServerPages = serverTotal ? Math.max(1, Math.ceil(serverTotal / serverLimit)) : 1;
 
   return (
-    <div className="space-y-4">
+    <div data-testid="manager_settings_security-history-panel" className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
         <div>
           <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
             <History size={18} className="text-warning" />
-            <span>Recent Login Activity</span>
+            <span>{tUi('history_heading')}</span>
           </h2>
-          <p className="text-xs text-text-secondary mt-0.5">
-            Security audit logs of authentication attempts to your manager profile.
-          </p>
+          <p className="text-xs text-text-secondary mt-0.5">{tUi('history_subheading')}</p>
         </div>
 
-        <div className="flex items-center gap-1 rounded-lg border border-border bg-surface-highlight p-1 self-start sm:self-auto">
-          <button
-            type="button" onClick={() => { setFilter('all'); setPage(0); }}
-            className={`rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
-              filter === 'all' ? 'bg-warning-bg text-warning border border-warning' : 'text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            All ({counts.all})
+        <div className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-surface-highlight p-1 self-start sm:self-auto">
+          <button type="button" onClick={() => { setFilter('all'); setPage(0); }} className={`min-h-11 rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${filter === 'all' ? 'bg-warning-bg text-warning border border-warning' : 'text-text-secondary hover:text-text-primary'}`}>
+            {tUi('filter_all')} ({counts.all})
           </button>
-          <button
-            type="button" onClick={() => { setFilter('success'); setPage(0); }}
-            className={`rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
-              filter === 'success' ? 'bg-success-bg text-success border border-success' : 'text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            Success ({counts.success})
+          <button type="button" onClick={() => { setFilter('success'); setPage(0); }} className={`min-h-11 rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${filter === 'success' ? 'bg-success-bg text-success border border-success' : 'text-text-secondary hover:text-text-primary'}`}>
+            {tUi('filter_success')} ({counts.success})
           </button>
-          <button
-            type="button" onClick={() => { setFilter('failed'); setPage(0); }}
-            className={`rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
-              filter === 'failed' ? 'bg-danger-bg text-danger border border-danger' : 'text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            Blocked / Failed ({counts.failed})
+          <button type="button" onClick={() => { setFilter('failed'); setPage(0); }} className={`min-h-11 rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${filter === 'failed' ? 'bg-danger-bg text-danger border border-danger' : 'text-text-secondary hover:text-text-primary'}`}>
+            {tUi('filter_failed')} ({counts.failed})
           </button>
         </div>
       </div>
 
       {filteredHistory.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-6 text-center">
-          <p className="text-xs text-text-secondary">No login records found for this filter.</p>
+          <p className="text-xs text-text-secondary">{tUi('no_history_records')}</p>
         </div>
       ) : (
         <>
@@ -97,58 +75,27 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-border bg-surface-highlight text-xs font-semibold text-text-secondary whitespace-nowrap">
                   <tr>
-                    <th className="px-4 py-2.5">Timestamp</th>
-                    <th className="px-4 py-2.5">Status</th>
-                    <th className="px-4 py-2.5">Device & Browser</th>
-                    <th className="px-4 py-2.5">IP Address</th>
-                    <th className="px-4 py-2.5">Location</th>
-                    <th className="px-4 py-2.5">Security Detail</th>
+                    <th className="px-4 py-2.5">{tUi('col_timestamp')}</th>
+                    <th className="px-4 py-2.5">{tUi('col_status')}</th>
+                    <th className="px-4 py-2.5">{tUi('col_device_browser')}</th>
+                    <th className="px-4 py-2.5">{tUi('col_ip_location')}</th>
+                    <th className="px-4 py-2.5">{tUi('col_details')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {paginatedHistory.map((item) => (
-                    <tr key={item.id} className="hover:bg-surface-hover motion-safe:transition-colors">
+                    <tr key={item.id} className="hover:bg-surface-hover">
                       <td className="whitespace-nowrap px-4 py-3 font-medium text-text-primary">{item.timestamp}</td>
                       <td className="whitespace-nowrap px-4 py-3">
                         {item.status === 'success' ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success-bg px-2 py-0.2 text-xs font-bold text-success">
-                            <CheckCircle2 size={10} /> Success
-                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success-bg px-2 py-0.5 text-xs font-bold text-success"><CheckCircle2 size={10} /> {tUi('status_success')}</span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-danger bg-danger-bg px-2 py-0.2 text-xs font-bold text-danger">
-                            <XCircle size={10} /> Failed
-                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-full border border-danger bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger"><XCircle size={10} /> {tUi('status_failed')}</span>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-text-primary">
-                        <div className="flex items-center gap-1.5">
-                          <Laptop size={13} className="text-text-secondary" />
-                          <span>{item.device}</span>
-                          <span className="text-text-secondary">({item.browser})</span>
-                        </div>
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-text-secondary">
-                        <div className="flex items-center gap-1">
-                          <Globe size={11} className="text-text-secondary" />
-                          <span>{item.ip}</span>
-                        </div>
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-text-secondary">
-                        <div className="flex items-center gap-1">
-                          <MapPin size={11} className="text-text-secondary" />
-                          <span>{item.location}</span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-xs">
-                        {item.failureReason ? (
-                          <span className="inline-flex items-center gap-1 text-danger font-medium">
-                            <AlertTriangle size={12} className="shrink-0" />
-                            {item.failureReason}
-                          </span>
-                        ) : (
-                          <span className="text-text-secondary">Authorized login session</span>
-                        )}
-                      </td>
+                      <td className="whitespace-nowrap px-4 py-3 text-text-primary"><div className="flex items-center gap-1.5"><Laptop size={13} className="text-text-secondary" /><span>{item.device}</span><span className="text-text-secondary">({item.browser})</span></div></td>
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-text-secondary"><div className="flex items-center gap-2"><Globe size={11} /><span>{item.ip}</span><MapPin size={11} /><span>{item.location}</span></div></td>
+                      <td className="px-4 py-3 text-xs">{item.failureReason ? <span className="inline-flex items-center gap-1 text-danger font-medium"><AlertTriangle size={12} className="shrink-0" />{item.failureReason}</span> : <span className="text-text-secondary">{tUi('authorized_login_detail')}</span>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -162,78 +109,41 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-text-primary">{item.timestamp}</span>
                   {item.status === 'success' ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-success-bg border border-success px-2 py-0.2 text-xs font-bold text-success">
-                      <CheckCircle2 size={10} /> Success
-                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-success-bg border border-success px-2 py-0.5 text-xs font-bold text-success"><CheckCircle2 size={10} /> {tUi('status_success')}</span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-danger-bg border border-danger px-2 py-0.2 text-xs font-bold text-danger">
-                      <XCircle size={10} /> Failed
-                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-danger-bg border border-danger px-2 py-0.5 text-xs font-bold text-danger"><XCircle size={10} /> {tUi('status_failed')}</span>
                   )}
                 </div>
-                <div className="text-text-primary flex items-center gap-1.5">
-                  <Laptop size={12} className="text-text-secondary" />
-                  <span>{item.device}</span>
-                  <span className="text-text-secondary">({item.browser})</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-3 text-xs text-text-secondary pt-1 border-t border-border">
-                  <span className="font-mono">{item.ip}</span>
-                  <span>•</span>
-                  <span>{item.location}</span>
-                </div>
-                {item.failureReason && (
-                  <p className="text-xs text-danger font-medium flex items-center gap-1">
-                    <AlertTriangle size={11} />
-                    {item.failureReason}
-                  </p>
-                )}
+                <div className="text-text-primary flex items-center gap-1.5"><Laptop size={12} className="text-text-secondary" /><span>{item.device}</span><span className="text-text-secondary">({item.browser})</span></div>
+                <div className="flex flex-wrap items-center gap-3 text-xs text-text-secondary pt-1 border-t border-border"><span className="font-mono">{item.ip}</span><span>•</span><span>{item.location}</span></div>
+                {item.failureReason && <p className="text-xs text-danger font-medium flex items-center gap-1"><AlertTriangle size={11} />{item.failureReason}</p>}
               </div>
             ))}
           </div>
 
           <div className="mgr-sec-panel-surface flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 rounded-xl border text-xs text-text-secondary">
             <div className="flex items-center gap-3">
-              <span>
-                {filteredHistory.length === 0 ? 'Showing 0 records' : `Showing ${startItem}–${endItem} of ${filteredHistory.length} records`}
-              </span>
-              <div className="flex items-center gap-1.5 ml-2">
-                <span className="text-xs text-text-secondary">Rows:</span>
-                <select
-                  value={pageSize}
-                  onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }}
-                  className="rounded-lg border border-border bg-surface px-2 py-1 text-xs text-text-primary focus:outline-none cursor-pointer"
-                >
-                  {[5, 10, 20, 50].map((size) => (
-                    <option key={size} value={size}>{size}</option>
-                  ))}
-                </select>
-              </div>
+              <span>{startItem}–{endItem} / {filteredHistory.length}</span>
+              <select id="mgr-sec-history-size" name="historyPageSize" aria-label={tUi('rows_label')} value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2 py-1 text-xs text-text-primary cursor-pointer">
+                {[5, 10, 20, 50].map((size) => <option key={size} value={size}>{size}</option>)}
+              </select>
             </div>
-
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-warning bg-warning-bg text-warning hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
-                disabled={effectivePage <= 0}
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-              >
-                <ChevronLeft size={14} />
-                <span>Previous</span>
-              </button>
-              <span className="text-xs text-text-secondary px-1 font-mono">
-                Page {effectivePage + 1} of {totalPages}
-              </span>
-              <button
-                type="button"
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-warning bg-warning-bg text-warning hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
-                disabled={effectivePage >= totalPages - 1}
-                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-              >
-                <span>Next</span>
-                <ChevronRight size={14} />
-              </button>
+              <button type="button" className="min-h-11 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-warning bg-warning-bg text-warning disabled:opacity-30 text-xs font-semibold cursor-pointer" disabled={effectivePage <= 0} onClick={() => setPage((p) => Math.max(0, p - 1))}><ChevronLeft size={14} /></button>
+              <span className="text-xs text-text-secondary px-1 font-mono">{effectivePage + 1} / {totalPages}</span>
+              <button type="button" className="min-h-11 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-warning bg-warning-bg text-warning disabled:opacity-30 text-xs font-semibold cursor-pointer" disabled={effectivePage >= totalPages - 1} onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}><ChevronRight size={14} /></button>
             </div>
           </div>
+
+          {onServerPageChange && totalServerPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-2 text-xs text-text-secondary">
+              <span>{tUi('server_batch_info', { page: serverPage, totalPages: totalServerPages, total: serverTotal ?? history.length })}</span>
+              <div className="flex items-center gap-2">
+                <button type="button" disabled={serverPage <= 1} onClick={() => { onServerPageChange(Math.max(1, serverPage - 1)); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-3 font-semibold text-text-primary disabled:opacity-50 cursor-pointer">{tUi('previous_batch')}</button>
+                <button type="button" disabled={serverPage >= totalServerPages} onClick={() => { onServerPageChange(serverPage + 1); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-3 font-semibold text-text-primary disabled:opacity-50 cursor-pointer">{tUi('next_batch')}</button>
+              </div>
+            </div>
+          )}
         </>
       )}
     </div>

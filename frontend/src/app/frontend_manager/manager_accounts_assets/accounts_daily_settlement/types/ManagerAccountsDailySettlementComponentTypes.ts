@@ -82,6 +82,7 @@ export interface SettleShiftPayload {
   branchId?: string;
   settlementDate: string;
   actualHandoverCashMinor: number;
+  retainedFloatMinor?: number;
   openingCashMinor?: number;
   managerName?: string;
   managerNotes?: string;
@@ -107,9 +108,12 @@ export type Entry = {
   openingBalance: number;
   cashCollected: number;
   upiCollected: number;
+  cardCollected?: number;
+  bankCollected?: number;
   expenses: number;
   closingBalance: number;
   actualHandoverCashMinor?: number;
+  retainedFloatMinor?: number;
   differenceMinor?: number;
   currency?: string;
   bankDepositSlipUrl?: string | null;

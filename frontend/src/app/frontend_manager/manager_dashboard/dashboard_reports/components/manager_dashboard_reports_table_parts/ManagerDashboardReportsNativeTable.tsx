@@ -71,7 +71,7 @@ export default function ManagerDashboardReportsNativeTable<T extends object>({
                     {column.field && column.sortable !== false ? (
                       <button
                         type="button"
-                        className="group inline-flex items-center gap-1.5 min-h-9 text-left rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        className="group inline-flex items-center gap-1.5 min-h-11 text-left rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                         onClick={() => changeSort(String(column.field))}
                         aria-label={tManagerUi('sort_by_column', { column: colLabel, state: sortState })}
                       >
@@ -140,14 +140,14 @@ export default function ManagerDashboardReportsNativeTable<T extends object>({
             <label htmlFor={pageSizeSelectId} className="text-xs text-text-secondary whitespace-nowrap">
               {tManagerUi('rows_per_page')}
             </label>
-            <select
+            <select name="select_1_1"
               id={pageSizeSelectId}
               value={pageSize}
               onChange={(e) => {
                 setPageSize(Number(e.target.value));
                 setPage(0);
               }}
-              className="min-h-9 rounded border border-border bg-input px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded border border-border bg-input px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <option value={10}>10</option>
               <option value={25}>25</option>

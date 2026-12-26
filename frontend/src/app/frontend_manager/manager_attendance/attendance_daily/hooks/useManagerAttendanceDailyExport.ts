@@ -31,6 +31,13 @@ export function useManagerAttendanceDailyExport(
     },
     onSuccess: (payload) => {
       downloadServerDailyAttendanceCsv(payload.csv, payload.filename);
+      if (payload.truncated) {
+        toast.warning(
+          tUi('toast_server_csv_truncated', { count: payload.count, total: payload.totalMatching ?? payload.count }),
+          { id: 'attendance-daily-server-csv' },
+        );
+        return;
+      }
       toast.success(tUi('toast_server_csv_success'), { id: 'attendance-daily-server-csv' });
     },
     onError: (err) => {

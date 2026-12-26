@@ -184,6 +184,10 @@ describe('ManagerAccountingExpenses behavioral unit suite', () => {
       () => svc.createExpense(LIB_ID, { categoryName: 'Tea', description: 'Tea', amountMinor: 100, mode: ManagerExpensePaymentMode.CASH, categoryId: CATEGORY_ID }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
       ManagerAccountingExpensesValidationException,
     );
+    await assert.rejects(
+      () => svc.createExpense(LIB_ID, { categoryName: 'UnknownOrInactive', description: 'Tea', amountMinor: 100, mode: ManagerExpensePaymentMode.CASH }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerAccountingExpensesValidationException,
+    );
 
     const emNoBr = { query: async () => [] } as unknown as EntityManager;
     await assert.rejects(
@@ -228,11 +232,14 @@ describe('ManagerAccountingExpenses behavioral unit suite', () => {
     assert.equal(outbox?.params[2], MANAGER_EXPENSES_EVENTS.CREATED);
   });
 
-  it('soft-deletes within JWT branch scope, emits ACCOUNTING.EXPENSE.DELETED, and exports multi-page formula-safe CSV', async () => {
+  it('soft-deletes PENDING_APPROVAL under FOR UPDATE, blocks APPROVED delete with 409, and exports major-unit filtered CSV', async () => {
     const calls: Array<{ sql: string; params: unknown[] }> = [];
     const em = {
       query: async (sql: string, params: unknown[] = []) => {
         calls.push({ sql, params });
+        if (sql.includes('FOR UPDATE')) {
+          return [{ id: EXPENSE_ID, branchId: BRANCH_ID, status: 'PENDING_APPROVAL', amountMinor: '250000' }];
+        }
         if (sql.includes('UPDATE public.admin_expenses')) {
           return [[{ id: EXPENSE_ID, branchId: BRANCH_ID, status: 'PENDING_APPROVAL', amountMinor: '250000' }]];
         }
@@ -246,14 +253,44 @@ describe('ManagerAccountingExpenses behavioral unit suite', () => {
 
     const del = await svc.deleteExpense(LIB_ID, EXPENSE_ID, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.deepEqual(del.data, { id: EXPENSE_ID, deleted: true });
-    assert.equal(calls[0].params[2], BRANCH_ID);
+    assert.match(calls[0].sql, /FOR UPDATE/);
+    assert.match(calls[1].sql, /status::text = 'PENDING_APPROVAL'/);
+    assert.equal(calls[1].params[2], BRANCH_ID);
     const outbox = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
     assert.equal(outbox?.params[2], MANAGER_EXPENSES_EVENTS.DELETED);
 
-    const csv = await svc.exportCsv(LIB_ID, {}, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    // U31-B01: APPROVED expense MUST be rejected with 409 Conflict
+    const approvedEm = {
+      query: async (sql: string) => {
+        if (sql.includes('FOR UPDATE')) {
+          return [{ id: EXPENSE_ID, branchId: BRANCH_ID, status: 'APPROVED', amountMinor: '250000' }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    await assert.rejects(
+      () => makeService(approvedEm).deleteExpense(LIB_ID, EXPENSE_ID, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerAccountingExpensesConflictException,
+    );
+
+    const csv = await svc.exportCsv(LIB_ID, { category: 'Electricity', search: 'bill' }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.equal(csv.data.count, 101);
-    assert.equal(csv.data.csv.includes('Amount (Paise)'), true);
+    assert.equal(csv.data.truncated, false);
+    assert.equal(csv.data.csv.startsWith('\uFEFF'), true);
+    assert.equal(csv.data.csv.includes('\r\n'), true);
+    assert.equal(csv.data.csv.includes('Currency,Amount,Mode'), true);
+    assert.equal(csv.data.csv.includes('"2500.00"'), true);
     assert.equal(csv.data.csv.includes(`"'=CMD()"`), true);
+
+    // U31-B08: org ADMIN explicit query branchId honored
+    const ctxEm = {
+      query: async (sql: string) => {
+        if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ctx = await makeService(ctxEm).getBranchContext(LIB_ID, { actorId: ACTOR_ID }, OTHER_BRANCH_ID);
+    assert.equal(ctx.data.branchId, OTHER_BRANCH_ID);
 
     const svcDup = makeService({ query: async () => { throw { code: '23505' }; } } as unknown as EntityManager);
     await assert.rejects(() => svcDup.listExpenses(LIB_ID, {}), ManagerAccountingExpensesConflictException);
@@ -275,6 +312,7 @@ describe('ManagerAccountingExpenses behavioral unit suite', () => {
       query: async (sql: string, params: unknown[] = []) => {
         blankVoucherCalls.push({ sql, params });
         if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+        if (sql.includes('FROM public.admin_expense_categories')) return [{ id: CATEGORY_ID, name: 'Tea' }];
         if (sql.includes('INSERT INTO public.admin_expenses')) return [mockExpenseRow()];
         return [];
       },

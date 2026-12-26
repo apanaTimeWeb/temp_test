@@ -1,9 +1,10 @@
 'use client';
 
-import { Armchair, Calendar, CheckCircle2, Clock, Phone } from 'lucide-react';
+import { Armchair, Calendar, Clock, Phone } from 'lucide-react';
 
 interface ManagerSeatsMatrixStudentProfileBentoProps {
   seatId: string;
+  wing?: string;
   shift: string;
   shiftDisplay: string;
   expiry: string;
@@ -14,6 +15,7 @@ interface ManagerSeatsMatrixStudentProfileBentoProps {
 /** 4-block bento summary of seat, shift timings, plan expiry, and masked phone details. */
 export function ManagerSeatsMatrixStudentProfileBento({
   seatId,
+  wing,
   shift,
   shiftDisplay,
   expiry,
@@ -27,16 +29,10 @@ export function ManagerSeatsMatrixStudentProfileBento({
           <Armchair size={17} />
         </div>
         <div className="min-w-0 flex-1">
-          <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
-            Assigned Desk
-          </span>
+          <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block">Assigned Desk</span>
           <div className="flex items-center gap-2 mt-0.5">
-            <span className="text-sm font-black font-mono text-text-primary bg-primary-subtle px-2 py-0.5 rounded-md">
-              S-{seatId}
-            </span>
-            <span className="text-xs font-semibold text-text-secondary truncate">
-              AC Silent Hall
-            </span>
+            <span className="text-sm font-black font-mono text-text-primary bg-primary-subtle px-2 py-0.5 rounded-md">{seatId}</span>
+            <span className="text-xs font-semibold text-text-secondary truncate">{wing?.trim() || '—'}</span>
           </div>
         </div>
       </div>
@@ -46,10 +42,8 @@ export function ManagerSeatsMatrixStudentProfileBento({
           <Clock size={17} />
         </div>
         <div className="min-w-0 flex-1">
-          <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
-            Shift Timings
-          </span>
-          <p className="text-xs font-bold text-text-primary mt-0.5 truncate">{shift} Slot</p>
+          <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block">Shift</span>
+          <p className="text-xs font-bold text-text-primary mt-0.5 truncate">{shift}</p>
           <p className="text-xs text-text-secondary font-mono mt-0.5 truncate">{shiftDisplay}</p>
         </div>
       </div>
@@ -59,13 +53,8 @@ export function ManagerSeatsMatrixStudentProfileBento({
           <Calendar size={17} />
         </div>
         <div className="min-w-0 flex-1">
-          <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
-            Plan Expiry
-          </span>
-          <p className={`text-xs font-bold mt-0.5 ${isExpiring ? 'text-warning' : 'text-text-primary'}`}>
-            {expiry}
-          </p>
-          <p className="text-xs text-text-secondary mt-0.5">Monthly Reserved Plan</p>
+          <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block">Plan Expiry</span>
+          <p className={`text-xs font-bold mt-0.5 ${isExpiring ? 'text-warning' : 'text-text-primary'}`}>{expiry}</p>
         </div>
       </div>
 
@@ -74,13 +63,8 @@ export function ManagerSeatsMatrixStudentProfileBento({
           <Phone size={17} />
         </div>
         <div className="min-w-0 flex-1">
-          <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
-            Phone & SMS Alerts
-          </span>
+          <span className="text-xs font-bold text-text-secondary uppercase tracking-wider block">Phone</span>
           <p className="text-xs font-bold text-text-primary font-mono mt-0.5">{maskedPhone}</p>
-          <p className="text-xs text-success flex items-center gap-1 mt-0.5">
-            <CheckCircle2 size={11} /> Auto Reminders Enabled
-          </p>
         </div>
       </div>
     </div>

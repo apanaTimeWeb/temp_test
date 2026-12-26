@@ -42,6 +42,8 @@ interface NavigationRequest {
   readonly requestId?: string;
 }
 
+// NOTE (U00-B02): Shell bootstrap endpoints (/notifications, /profile, /entitlements) intentionally omit
+// CoreFeatureEntitlementGuard so locked/suspended/expired tenants can still fetch entitlements and render fallback UI.
 @ApiTags('Manager Navigation - Shell')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)

@@ -51,7 +51,8 @@ export function ManagerCommunicationComplaintsAddMemberFields({
           <input
             ref={studentRef}
             id="complaint-student-name"
-            maxLength={100}
+            name="studentName"
+            maxLength={120}
             type="text"
             required
             aria-invalid={studentError}
@@ -73,7 +74,8 @@ export function ManagerCommunicationComplaintsAddMemberFields({
           </label>
           <input
             id="complaint-phone"
-            maxLength={15}
+            name="studentPhone"
+            maxLength={32}
             type="tel"
             inputMode="tel"
             className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-xs font-mono text-text-primary outline-none focus:border-border-focus"

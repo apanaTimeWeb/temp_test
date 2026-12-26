@@ -1,15 +1,16 @@
-// RESPONSIBILITY: Thin command controller for manager help & support with verified actor and idempotency (Rule 48).
-// FLOW: HTTP POST -> ManagerSettingsHelpSupportCommandController -> ManagerSettingsHelpSupportService -> response envelope
+// RESPONSIBILITY: Thin command controller for manager help & support with entitlement guard, reply/status endpoints, and idempotency.
+// FLOW: HTTP POST/PATCH -> ManagerSettingsHelpSupportCommandController -> ManagerSettingsHelpSupportService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Req, SetMetadata, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Req, SetMetadata, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConsumes, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import {
   MAX_SUPPORT_ATTACHMENT_BYTES,
   type UploadedSupportFileLike,
 } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-repositories/manager-settings-help-support-attachment.helper.js';
-
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import {
   ManagerTenantId,
@@ -19,7 +20,11 @@ import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/mana
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
 import { MANAGER_HELP_SUPPORT_RATE_TIERS } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-constants/manager-settings-help-support.constants.js';
-import { CreateManagerSupportTicketDto } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-dto/manager-settings-help-support.dto.js';
+import {
+  CreateManagerSupportTicketDto,
+  ReplyManagerSupportTicketDto,
+  UpdateManagerSupportTicketStatusDto,
+} from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-dto/manager-settings-help-support.dto.js';
 import { ManagerSettingsHelpSupportService } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-services/manager-settings-help-support.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -44,7 +49,8 @@ function extractActor(req: AuthenticatedRequest): ManagerHelpSupportActorContext
 
 @ApiTags('Manager Settings - Help & Support')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('manager:settings-help-support')
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/settings/help-support')
 export class ManagerSettingsHelpSupportCommandController {
@@ -65,7 +71,40 @@ export class ManagerSettingsHelpSupportCommandController {
     return this.service.createTicket(libraryId, dto, extractActor(req));
   }
 
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_SUPPORT_ATTACHMENT_BYTES } }))
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post('tickets/:id/reply')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_HELP_SUPPORT_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Reply to an existing support ticket thread' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Reply appended and mirrored to HQ inbox' })
+  replyToTicket(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: ReplyManagerSupportTicketDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerSupportTicketDomain>> {
+    return this.service.replyToTicket(libraryId, id, dto, extractActor(req));
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Patch('tickets/:id/status')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_HELP_SUPPORT_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Close or reopen a support ticket' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Status updated and mirrored to HQ inbox' })
+  updateTicketStatus(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: UpdateManagerSupportTicketStatusDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerSupportTicketDomain>> {
+    return this.service.updateTicketStatus(libraryId, id, dto, extractActor(req));
+  }
+
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_SUPPORT_ATTACHMENT_BYTES } }), IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique UUIDv4 idempotency key for safe upload retries' })
   @ApiConsumes('multipart/form-data')
   @Post('tickets/:id/attachment')
   @HttpCode(HttpStatus.OK)

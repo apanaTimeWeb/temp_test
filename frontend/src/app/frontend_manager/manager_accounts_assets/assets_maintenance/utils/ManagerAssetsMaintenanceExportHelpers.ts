@@ -8,12 +8,14 @@ export function formatMaintenanceInrRupees(rupees: number): string {
   return INR_RUPEES_FORMATTER.format(rupees);
 }
 
-export function formatMaintenanceMinorInr(minorAmount: number): string {
-  return formatMaintenanceInrRupees(Math.round(minorAmount / 100));
+export function formatMaintenanceMinorInr(minorAmount: number, currency = 'INR'): string {
+  const safeMinor = Number.isFinite(minorAmount) ? minorAmount : 0;
+  const frac = Math.abs(Math.trunc(safeMinor)) % 100 !== 0;
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency, minimumFractionDigits: frac ? 2 : 0, maximumFractionDigits: 2 }).format(safeMinor / 100);
 }
 
 export function formatMaintenanceLocalIsoDate(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 }
 
 export const MAINTENANCE_CURRENCY_SYMBOL = INR_RUPEES_FORMATTER.format(0).replace(/[0-9.,\s]/g, '');

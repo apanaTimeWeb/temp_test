@@ -106,7 +106,7 @@ export function ManagerLockersManagementNativeTable<T extends object>({ rows, co
             <label htmlFor="rows-per-page-lockers" className="text-xs text-text-secondary whitespace-nowrap">
               Rows per page:
             </label>
-            <select
+            <select name="rows_per_page_lockers"
               id="rows-per-page-lockers"
               value={pageSize}
               onChange={(e) => {

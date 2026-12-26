@@ -52,6 +52,12 @@ export async function dispatchSubscriptionsBulkNotifyTx(
   const deliveryMode: SubscriptionBulkNotifyResult['deliveryMode'] = providerReady ? 'provider_configured_queued' : 'queued_outbox';
   const skipped: Array<{ subscriptionId: string; name: string; reason: string }> = [];
   const notificationIds: string[] = [];
+  const foundIds = new Set(rows.map((r) => r.subscription_id));
+  for (const requestedId of uniqueIds) {
+    if (!foundIds.has(requestedId)) {
+      skipped.push({ subscriptionId: requestedId, name: '—', reason: 'Subscription not found or belongs to another branch' });
+    }
+  }
 
   for (const r of rows) {
     const cleanPhone = (r.phone ?? '').replace(/\D/g, '');
@@ -75,7 +81,25 @@ export async function dispatchSubscriptionsBulkNotifyTx(
     await manager.query(
       `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
        VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
-      [randomUUID(), randomUUID(), MANAGER_SUBSCRIPTIONS_EVENTS.NOTIFICATION_CREATED, notifId, JSON.stringify({ libraryId, branchId: r.branch_id, memberId: r.member_id, subscriptionId: r.subscription_id, channel: input.channel })],
+      [
+        randomUUID(),
+        randomUUID(),
+        MANAGER_SUBSCRIPTIONS_EVENTS.NOTIFICATION_CREATED,
+        notifId,
+        JSON.stringify({
+          libraryId,
+          branchId: r.branch_id,
+          memberId: r.member_id,
+          subscriptionId: r.subscription_id,
+          channel: input.channel,
+          channels: [input.channel],
+          title,
+          body: body.slice(0, MANAGER_SUBSCRIPTIONS_LIMITS.NOTIF_BODY_MAX),
+          message: body.slice(0, MANAGER_SUBSCRIPTIONS_LIMITS.NOTIF_BODY_MAX),
+          ...(input.channel === 'SMS' && cleanPhone.length >= 10 ? { recipientPhone: r.phone?.trim() } : {}),
+          ...(input.channel === 'EMAIL' && cleanEmail.includes('@') ? { recipientEmail: cleanEmail } : {}),
+        }),
+      ],
     );
     notificationIds.push(notifId);
   }

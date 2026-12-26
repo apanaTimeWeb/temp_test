@@ -45,14 +45,17 @@ export type ManagerCommunicationNotificationCenterPageProps = {
 export type ManagerCommunicationNotificationCenterSortDirection = 'asc' | 'desc';
 
 export type NotificationCenterChannel = 'SMS' | 'Email' | 'WhatsApp';
+export type NotificationCenterDisplayChannel = NotificationCenterChannel | 'In-App';
+export type NotificationCenterDeliveryStatus = 'Queued' | 'Delivered' | 'Failed' | 'Not Configured';
 
 export interface ManagerCommunicationNotificationCenterNotificationHistoryRow {
   id: string;
+  branchId?: string | null;
   recipient: string;
   type: string;
   date: string;
-  status: 'Delivered' | 'Failed';
-  channel: NotificationCenterChannel;
+  status: NotificationCenterDeliveryStatus;
+  channel: NotificationCenterDisplayChannel;
   message?: string;
 }
 
@@ -76,7 +79,7 @@ export interface SystemNotificationItem {
   activeFill: string;
   activeGlowClass?: string;
   tag: string;
-  category: 'admissions' | 'maintenance' | 'security';
+  category: 'admissions' | 'maintenance' | 'security' | 'general';
   isRead: boolean;
 }
 

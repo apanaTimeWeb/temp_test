@@ -18,6 +18,7 @@ import {
   exportManagerAttendanceDailyCsv,
   formatDailyLocalIsoDate,
 } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyCsv';
+import { isStudentInTurnoverQueue } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyMapping';
 import {
   resolveDailyAttendanceErrorMessage,
   type DailyAttendanceErrorKey,
@@ -111,7 +112,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
   };
 
   const turnoverCount = useMemo(
-    () => data.students.filter((s) => Boolean(s.isOverstay) || (s.status === 'present' && Boolean(s.outTime) && s.outTime !== '—')).length,
+    () => data.students.filter(isStudentInTurnoverQueue).length,
     [data.students],
   );
 
@@ -179,7 +180,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
           </ManagerAttendanceDailySectionErrorBoundary>
 
           <ManagerAttendanceDailySectionErrorBoundary sectionName="kpis" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>
-            <ManagerAttendanceDailyKpis filtered={filtered} dateLabel={dateLabel} shift={shift} shiftLabel={shiftLabel} present={present} absent={absent} late={late} marked={marked} />
+            <ManagerAttendanceDailyKpis filtered={filtered} dateLabel={dateLabel} shift={shift} shiftLabel={shiftLabel} present={present} absent={absent} late={late} marked={marked} isError={data.isError} />
           </ManagerAttendanceDailySectionErrorBoundary>
 
           <ManagerAttendanceDailySectionErrorBoundary sectionName="table" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>

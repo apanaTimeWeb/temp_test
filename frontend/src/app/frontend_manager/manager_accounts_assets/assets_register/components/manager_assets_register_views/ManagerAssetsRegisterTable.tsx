@@ -156,11 +156,17 @@ export function ManagerAssetsRegisterTable({
                   <span>{statusLabel(a.status)}</span>
                 </span>
               </div>
-              <div className="flex items-center justify-between text-xs text-text-secondary">
-                <span>{displayValue(a.purchaseDate)}</span>
+              <div className="flex items-center justify-between text-xs text-text-secondary gap-2">
+                <span className="font-mono">{a.assetCode ? a.assetCode : displayValue(a.purchaseDate)}</span>
                 <span className="font-mono font-semibold text-success-text">
                   {formatCurrency(a.purchaseValue)}
                 </span>
+              </div>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-text-secondary">
+                <span>{tUi('field_serial')}: <span className="font-mono text-text-primary">{displayValue(a.serialNumber)}</span></span>
+                <span>{tUi('details_book_value')}: <span className="font-mono text-text-primary">{formatCurrency(a.currentValue)}</span></span>
+                <span>{tUi('col_purchase_date')}: <span className="text-text-primary">{displayValue(a.purchaseDate)}</span></span>
+                <span>{tUi('field_warranty_expiry')}: <span className="font-mono text-text-primary">{displayValue(a.warrantyExpiryDate)}</span></span>
               </div>
               <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
                 {onViewDetails && (

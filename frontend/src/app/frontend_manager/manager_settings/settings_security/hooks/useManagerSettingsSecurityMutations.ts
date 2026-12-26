@@ -1,9 +1,11 @@
 'use client';
 
 import {
+  disableManagerMfa,
   revokeManagerSecuritySession,
   revokeOtherManagerSecuritySessions,
-  updateManagerSecuritySettings,
+  setupManagerMfa,
+  verifyManagerMfa,
 } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api';
 import { MANAGER_SETTINGS_SECURITY_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.query_keys';
 import {
@@ -19,36 +21,71 @@ import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { toast } from 'sonner';
 
-/** DATA FLOW: useManagerSettingsSecurityData -> retry-safe Idempotency-Key mutations -> settings_security.api. */
+/** DATA FLOW: useManagerSettingsSecurityData -> retry-safe Idempotency-Key MFA/session mutations -> settings_security.api. */
 export function useManagerSettingsSecurityMutations(
   onSessionRevoked: (sessionId: string) => void,
   onOthersRevoked: () => void,
 ) {
   const tErr = useTranslations('manager.manager_settings_security.errors');
+  const tUi = useTranslations('manager.manager_settings_security.ui');
   const queryClient = useQueryClient();
-  const mfaKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const setupKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const verifyKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const disableKeyRef = useRef<{ fp: string; key: string } | null>(null);
   const revokeKeyRef = useRef<{ fp: string; key: string } | null>(null);
   const logoutAllKeyRef = useRef<{ fp: string; key: string } | null>(null);
 
-  const mfaMutation = useMutation({
-    mutationFn: async (enabled: boolean) => {
-      const slot = nextSecurityIdempotencyKey(mfaKeyRef.current, fingerprintSecurityPayload(String(enabled)), createIdempotencyKey);
-      mfaKeyRef.current = slot;
-      const res = await updateManagerSecuritySettings({ mfaRequired: enabled }, slot.key);
+  const setupMfaMutation = useMutation({
+    mutationFn: async () => {
+      const slot = nextSecurityIdempotencyKey(setupKeyRef.current, 'mfa-setup', createIdempotencyKey);
+      setupKeyRef.current = slot;
+      const res = await setupManagerMfa(slot.key);
       if (!res.success) {
-        logger.warn('Security policy update failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new SecurityApiError('Failed to update security policy', res.statusCode, res.errorCode);
+        logger.warn('MFA setup failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+        throw new SecurityApiError('Failed to start 2FA setup', res.statusCode, res.errorCode);
+      }
+      return res.data;
+    },
+    onSuccess: () => { setupKeyRef.current = null; },
+    onError: (err) => { toast.error(tErr(resolveSecurityErrorKey(err)), { id: 'manager-security-mfa-setup-error' }); },
+  });
+
+  const verifyMfaMutation = useMutation({
+    mutationFn: async (totpCode: string) => {
+      const slot = nextSecurityIdempotencyKey(verifyKeyRef.current, fingerprintSecurityPayload(totpCode), createIdempotencyKey);
+      verifyKeyRef.current = slot;
+      const res = await verifyManagerMfa(totpCode, slot.key);
+      if (!res.success) {
+        logger.warn('MFA verify failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+        throw new SecurityApiError('Invalid verification code', res.statusCode, res.errorCode);
       }
       return res.data;
     },
     onSuccess: () => {
-      mfaKeyRef.current = null;
+      verifyKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
-      toast.success('Security policy updated.', { id: 'manager-security-policy-updated' });
+      toast.success(tUi('two_factor_activated_toast'), { id: 'manager-security-2fa-enabled' });
     },
-    onError: (err) => {
-      toast.error(tErr(resolveSecurityErrorKey(err)), { id: 'manager-security-policy-error' });
+    onError: (err) => { toast.error(tErr(resolveSecurityErrorKey(err)), { id: 'manager-security-mfa-verify-error' }); },
+  });
+
+  const disableMfaMutation = useMutation({
+    mutationFn: async (totpCode?: string) => {
+      const slot = nextSecurityIdempotencyKey(disableKeyRef.current, fingerprintSecurityPayload(totpCode ?? 'disable'), createIdempotencyKey);
+      disableKeyRef.current = slot;
+      const res = await disableManagerMfa(totpCode, slot.key);
+      if (!res.success) {
+        logger.warn('MFA disable failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+        throw new SecurityApiError('Failed to disable 2FA', res.statusCode, res.errorCode);
+      }
+      return res.data;
     },
+    onSuccess: () => {
+      disableKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
+      toast.success(tUi('two_factor_disabled_toast'), { id: 'manager-security-2fa-disabled' });
+    },
+    onError: (err) => { toast.error(tErr(resolveSecurityErrorKey(err)), { id: 'manager-security-mfa-disable-error' }); },
   });
 
   const revokeSessionMutation = useMutation({
@@ -67,9 +104,7 @@ export function useManagerSettingsSecurityMutations(
       onSessionRevoked(sessionId);
       void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
     },
-    onError: (err) => {
-      toast.error(tErr(resolveSecurityErrorKey(err)), { id: 'manager-security-revoke-session-error' });
-    },
+    onError: (err) => { toast.error(tErr(resolveSecurityErrorKey(err)), { id: 'manager-security-revoke-session-error' }); },
   });
 
   const logoutAllMutation = useMutation({
@@ -88,10 +123,8 @@ export function useManagerSettingsSecurityMutations(
       onOthersRevoked();
       void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
     },
-    onError: (err) => {
-      toast.error(tErr(resolveSecurityErrorKey(err)), { id: 'manager-security-logout-all-error' });
-    },
+    onError: (err) => { toast.error(tErr(resolveSecurityErrorKey(err)), { id: 'manager-security-logout-all-error' }); },
   });
 
-  return { mfaMutation, revokeSessionMutation, logoutAllMutation };
+  return { setupMfaMutation, verifyMfaMutation, disableMfaMutation, revokeSessionMutation, logoutAllMutation };
 }

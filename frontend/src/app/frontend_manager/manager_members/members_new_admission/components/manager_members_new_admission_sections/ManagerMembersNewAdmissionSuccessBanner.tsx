@@ -1,5 +1,6 @@
 'use client';
 
+import { normalizeAdmissionWhatsAppPhone } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionMoneyAndPhone';
 import { formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { AlertCircle, CheckCircle2, IdCard, MessageSquare, UserPlus } from 'lucide-react';
 import Link from 'next/link';
@@ -57,6 +58,10 @@ export function ManagerMembersNewAdmissionSuccessBanner({
 
   const handleConfirmSendWhatsApp = () => {
     setShowWhatsAppConfirm(false);
+    if (!cleanPhone || cleanPhone.length < 7) {
+      toast.error('Cannot open WhatsApp: valid phone number is missing.', { id: 'admission-wa-missing-phone' });
+      return;
+    }
     const isPartial = student.isPartialPayment && Number(student.balanceDue) > 0;
     const depositText = student.securityDeposit && Number(student.securityDeposit) > 0
       ? `• Refundable Security Deposit: ${formatAdmissionInr(Number(student.securityDeposit))} (Held securely in student account)\n`
@@ -80,13 +85,17 @@ export function ManagerMembersNewAdmissionSuccessBanner({
       `— Central Library Administration`
     );
 
-    const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+    const targetPhone = normalizeAdmissionWhatsAppPhone(cleanPhone);
+    if (!targetPhone) {
+      toast.error(`Valid phone number missing for ${student.fullName}.`, { id: 'admission-wa-invalid' });
+      return;
+    }
     const url = `https://wa.me/${targetPhone}?text=${text}`;
     const popup = window.open(url, '_blank', 'noopener,noreferrer');
     if (popup) {
       popup.opener = null;
     }
-    toast.success(`WhatsApp message opened for ${student.fullName} (+91 ${cleanPhone})`, { id: 'admission-wa-success' });
+    toast.success(`WhatsApp message opened for ${student.fullName} (+${targetPhone})`, { id: 'admission-wa-success' });
   };
 
   const handleConfirmReset = () => {
@@ -114,8 +123,8 @@ export function ManagerMembersNewAdmissionSuccessBanner({
                 Smart ID: <strong className="text-text-primary font-mono">{student.smartId}</strong> • Seat: <strong className="text-text-primary">{student.seat || 'General'}</strong> • Shift: <strong className="text-text-primary">{student.shift}</strong> • Plan: <strong className="text-text-primary">{student.plan}</strong>
               </p>
               <div className="flex items-center gap-1.5 mt-1.5 text-xs font-semibold text-success-text">
-                <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
-                <span>System API: Auto-dispatched 1x Welcome SMS & Digital ID Link to +91 {cleanPhone}</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true" />
+                <span>Saved in PostgreSQL. Share welcome slip &amp; Digital ID manually via WhatsApp below.</span>
               </div>
             </div>
           </div>
@@ -124,13 +133,14 @@ export function ManagerMembersNewAdmissionSuccessBanner({
             {/* BUG-18 & BUG-19: Confirmation before WhatsApp with PII & accessible label */}
             <button
               type="button"
+              disabled={!cleanPhone || cleanPhone.length < 7}
               onClick={() => setShowWhatsAppConfirm(true)}
               aria-label="Send Welcome and ID Card via WhatsApp to student"
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer"
-              title="Resend ID Card via WhatsApp Web (Free • Zero API Cost)"
+              className="flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              title={cleanPhone && cleanPhone.length >= 7 ? 'Share ID Card via WhatsApp Web (Manual)' : 'Phone number missing'}
             >
               <MessageSquare size={15} />
-              <span>Resend via WhatsApp (Free)</span>
+              <span>Share via WhatsApp</span>
             </button>
 
             {/* BUG-21: Avoid passing PII (phone, name) in query parameters */}
@@ -176,7 +186,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
 
         {/* Refundable Security Deposit Tag */}
         {student.securityDeposit && Number(student.securityDeposit) > 0 && (
-          <div className="text-xs text-primary flex items-center gap-2 px-1">
+          <div className="text-xs text-primary-text flex items-center gap-2 px-1">
             <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
             <span>
               Refundable Security Deposit of <strong>{formatAdmissionInr(Number(student.securityDeposit))}</strong> recorded in Security Deposits ledger.
@@ -190,7 +200,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" role="dialog" aria-modal="true" aria-labelledby="wa-confirm-title">
           <div className="w-full max-w-md rounded-2xl bg-overlay border border-border p-6 shadow-dialog space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center text-primary">
+              <div className="w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center text-primary-text">
                 <MessageSquare size={20} />
               </div>
               <div>
@@ -201,7 +211,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
             <p className="text-xs text-text-secondary leading-relaxed">
               Are you sure you want to resend the digital admission slip and ID card (Free WhatsApp Web) to{' '}
               <strong className="text-text-primary">{student.fullName}</strong> at{' '}
-              <strong className="text-text-primary font-mono">+91 {cleanPhone}</strong>?
+              <strong className="text-text-primary font-mono">{cleanPhone.length === 10 ? `+91 ${cleanPhone}` : cleanPhone || '—'}</strong>?
             </p>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button

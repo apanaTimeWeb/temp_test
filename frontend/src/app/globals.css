@@ -607,9 +607,9 @@ html:not(.dark) .mgr-theme {
     margin: 8mm 6mm;
   }
 
-  *,
-  *::before,
-  *::after {
+  *:not(.print-target):not(.print-target *):not([class*="mgr-idcard-"]):not([class*="mgr-idcard-"] *):not([class*="mgr-qr-"]):not([class*="mgr-qr-"] *),
+  *:not(.print-target):not(.print-target *):not([class*="mgr-idcard-"]):not([class*="mgr-idcard-"] *):not([class*="mgr-qr-"]):not([class*="mgr-qr-"] *)::before,
+  *:not(.print-target):not(.print-target *):not([class*="mgr-idcard-"]):not([class*="mgr-idcard-"] *):not([class*="mgr-qr-"]):not([class*="mgr-qr-"] *)::after {
     background: transparent !important;
     background-image: none !important;
     color: #0f172a !important;
@@ -633,6 +633,11 @@ html:not(.dark) .mgr-theme {
   /* Hide navigation, sidebars, top headers, floating toolbars, inputs, buttons, toasts */
   #superadmin-navigation-sidebar,
   .sa-sidebar,
+  #manager-navigation-sidebar,
+  .mgr-sidebar,
+  .mgr-header,
+  #admin-navigation-sidebar,
+  .adm-sidebar,
   header,
   nav,
   button,
@@ -642,15 +647,26 @@ html:not(.dark) .mgr-theme {
   .no-print,
   [role="status"],
   [role="dialog"]:not(.print-target):not(:has(.print-target)),
-  .fixed,
-  .sticky,
+  .fixed:not(.print-target):not(:has(.print-target)),
+  .sticky:not(.print-target):not(:has(.print-target)),
   [data-testid*="breadcrumb"],
   [data-testid*="pagination"] {
     display: none !important;
   }
 
+  .print-target,
+  .print-target *,
+  [class*="mgr-idcard-"],
+  [class*="mgr-idcard-"] *,
+  [class*="mgr-qr-"],
+  [class*="mgr-qr-"] * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   main,
   .sa-main-content,
+  .mgr-main-content,
   #main-content,
   div[data-feature-module] {
     margin: 0 !important;

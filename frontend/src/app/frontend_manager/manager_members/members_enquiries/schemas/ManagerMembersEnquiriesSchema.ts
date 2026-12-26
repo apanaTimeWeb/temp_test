@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 export const managerCrmAddEnquirySchema = z.object({
   name: z.string().trim().min(2, 'Full name must be at least 2 characters'),
-  phone: z.string().regex(/^\d{10}$/, 'Enter a valid 10-digit mobile number'),
+  phone: z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number (starting with 6-9)'),
   preferredShift: z.string().optional(),
   source: z.string().optional(),
   handledBy: z.string().optional(),
@@ -45,6 +45,8 @@ export const managerCrmEnquirySchema = z.object({
   preferredBranch: z.string().nullable().optional(),
   followUps: z.array(managerCrmFollowUpSchema).nullable().optional(),
   convertedDate: z.string().nullable().optional(),
+  lostReason: z.string().nullable().optional(),
+  lostDate: z.string().nullable().optional(),
   isOverdue: z.boolean().optional(),
   isToday: z.boolean().optional(),
   isUpcoming: z.boolean().optional(),
@@ -53,6 +55,6 @@ export const managerCrmNormalizedEnquirySchema = z.object({
   id: z.string(), name: z.string(), phone: z.string(), shift: z.string(), status: z.enum(MANAGER_CRM_STATUS_VALUES),
   source: z.string(), handledBy: z.string(), addedDate: z.string(), enquiryDate: z.string(), preferredBranch: z.string(),
   avatar: z.string(), followUps: z.array(managerCrmFollowUpSchema), isOverdue: z.boolean().optional(), isToday: z.boolean().optional(),
-  isUpcoming: z.boolean().optional(), convertedDate: z.string().optional(),
+  isUpcoming: z.boolean().optional(), convertedDate: z.string().optional(), lostReason: z.string().optional(), lostDate: z.string().optional(),
 });
 export const managerCrmEnquiryResponseSchema = z.array(z.union([managerCrmEnquirySchema, managerCrmNormalizedEnquirySchema]));

@@ -136,6 +136,7 @@ export function ManagerFinanceSubscriptionsBulkNotifyModal({
             </label>
             <input
               id={subjectId}
+              name="subject"
               type="text"
               maxLength={160}
               value={subject}
@@ -149,6 +150,7 @@ export function ManagerFinanceSubscriptionsBulkNotifyModal({
             </label>
             <textarea
               id={messageId}
+              name="message"
               rows={4}
               maxLength={1000}
               value={message}

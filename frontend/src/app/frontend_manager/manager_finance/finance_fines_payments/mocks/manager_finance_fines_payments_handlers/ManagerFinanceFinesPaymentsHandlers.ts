@@ -4,12 +4,12 @@ import { http, HttpResponse } from 'msw';
 const REQ_ID = 'msw-finance-fines-payments';
 const SAMPLE_FINE = {
   id: '11111111-1111-4111-8111-111111111111',
-  memberName: 'Aarav Sharma',
+  studentName: 'Aarav Sharma',
   smartId: 'LIB-101',
   fineType: 'Overdue Book',
   amountMinor: 15000,
   status: 'PENDING',
-  issuedDate: '2026-12-01',
+  dueDate: '2026-12-01',
 };
 
 export const managerFinanceFinesPaymentsHandlers = [

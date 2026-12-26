@@ -29,32 +29,25 @@ function sanitizeOptionalText(value: unknown): unknown {
 
 export class ManagerWhatsappTemplatesQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
-  @IsUUID()
+  @IsOptional() @IsUUID()
   branchId?: string;
 
   @ApiPropertyOptional({ maxLength: MANAGER_WHATSAPP_TEMPLATES_LIMITS.CATEGORY_MAX })
   @Transform(({ value }) => sanitizeOptionalText(value))
-  @IsOptional()
-  @IsString()
-  @MaxLength(MANAGER_WHATSAPP_TEMPLATES_LIMITS.CATEGORY_MAX)
+  @IsOptional() @IsString() @MaxLength(MANAGER_WHATSAPP_TEMPLATES_LIMITS.CATEGORY_MAX)
   category?: string;
 
   @ApiPropertyOptional({ maxLength: MANAGER_WHATSAPP_TEMPLATES_LIMITS.SEARCH_MAX })
   @Transform(({ value }) => sanitizeOptionalText(value))
-  @IsOptional()
-  @IsString()
-  @MaxLength(MANAGER_WHATSAPP_TEMPLATES_LIMITS.SEARCH_MAX)
+  @IsOptional() @IsString() @MaxLength(MANAGER_WHATSAPP_TEMPLATES_LIMITS.SEARCH_MAX)
   search?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
-  @IsOptional()
-  @IsString()
-  @IsIn(['json', 'rag'])
+  @IsOptional() @IsString() @IsIn(['json', 'rag'])
   format?: 'json' | 'rag';
 }
 
-export class ManagerWhatsappTemplatePreviewQueryDto extends PaginationQueryDto {
+export class ManagerWhatsappTemplatePreviewQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @IsUUID()
@@ -86,6 +79,14 @@ export class ManagerWhatsappTemplatePreviewQueryDto extends PaginationQueryDto {
   @Transform(({ value }) => sanitizeOptionalText(value)) @IsOptional() @IsString() @MaxLength(120)
   libraryName?: string;
 
+  @ApiPropertyOptional({ maxLength: 64 })
+  @Transform(({ value }) => sanitizeOptionalText(value)) @IsOptional() @IsString() @MaxLength(64)
+  seat?: string;
+
+  @ApiPropertyOptional({ maxLength: 32 })
+  @Transform(({ value }) => sanitizeOptionalText(value)) @IsOptional() @IsString() @MaxLength(32)
+  phone?: string;
+
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
   @IsString()
@@ -114,11 +115,10 @@ export class UpdateManagerWhatsappTemplateDto {
   @IsIn(MANAGER_WHATSAPP_TEMPLATE_DISPATCH_MODES)
   dispatchMode?: ManagerWhatsappTemplateDispatchMode;
 
-  @ApiPropertyOptional({ minimum: 0, description: 'Expected row revision for optimistic locking' })
-  @IsOptional()
+  @ApiProperty({ minimum: 0, description: 'Required expected row revision for optimistic locking' })
   @IsInt()
   @Min(0)
-  expectedRevision?: number;
+  expectedRevision!: number;
 }
 
 export class SendTestManagerWhatsappTemplateDto {

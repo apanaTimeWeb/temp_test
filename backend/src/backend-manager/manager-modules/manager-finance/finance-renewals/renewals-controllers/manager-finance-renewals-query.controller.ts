@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin query controller for renewals with verified actor scope, Swagger, and envelope RAG (Rule 48, 117).
 // FLOW: HTTP GET -> ManagerFinanceRenewalsQueryController -> ManagerFinanceRenewalsService -> ApiSuccess envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
@@ -11,7 +11,9 @@ import {
 } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
 import { CorePlanCapabilityGuard } from '@/core/feature-governance/core-plan-capability.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { RequirePlanCapability } from '@/core/feature-governance/core-require-plan-capability.decorator.js';
 import { MANAGER_RENEWALS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
 import { ManagerFinanceRenewalsListQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-dto/manager-finance-renewals.dto.js';
@@ -40,7 +42,8 @@ function extractVerifiedActor(req: AuthenticatedRequest): ManagerRenewalsActorCo
 
 @ApiTags('Manager Finance - Renewals')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('manager:finance-renewals')
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/finance/renewals')
 export class ManagerFinanceRenewalsQueryController {
@@ -76,5 +79,30 @@ export class ManagerFinanceRenewalsQueryController {
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
     return this.service.exportCsv(libraryId, query, extractVerifiedActor(req));
+  }
+
+  @Get('linked-fine/:fineId')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_RENEWALS_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Fetch open payable balance for a linked fine during renewal checkout' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Linked fine summary envelope' })
+  getLinkedFineSummary(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('fineId', new ParseUUIDPipe()) fineId: string,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<{ id: string; fineType: string; remainingMinor: number; currency: string; status: string }>> {
+    return this.service.getLinkedFineSummary(libraryId, fineId, extractVerifiedActor(req));
+  }
+
+  @Get('plans')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_RENEWALS_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List active membership plans for renewal checkout' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Available membership plans envelope' })
+  listAvailablePlans(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; durationDays: number; priceMinor: number; currency: string }>>> {
+    return this.service.listAvailablePlans(libraryId, extractVerifiedActor(req));
   }
 }

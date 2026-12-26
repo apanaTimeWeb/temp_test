@@ -23,6 +23,7 @@ export function buildRenewalSelectSql(dateParam: string): string {
        WHERE pay.library_id = m.library_id
          AND pay.branch_id = m.branch_id
          AND pay.member_id = m.id
+         AND pay.status::text = 'PAID'
          AND pay.deleted_at IS NULL
     ) AS "lastPaymentDate",
     (m.expiry_date - ${dateParam}::date)::int AS "daysLeft",
@@ -80,7 +81,7 @@ export async function recordRenewalAuditAndOutbox(
        resource_type, resource_id, request_id, library_id, old_value, new_value, detail
      ) VALUES (
        $1::uuid, $2::uuid, $3, $4, NOW(), 'SUCCESS',
-       '${input.resourceType}', $5::text, $6::uuid, $7::uuid, $8::jsonb, $9::jsonb, $10
+       $11, $5::text, $6::uuid, $7::uuid, $8::jsonb, $9::jsonb, $10
      )`,
     [
       randomUUID(),
@@ -93,6 +94,7 @@ export async function recordRenewalAuditAndOutbox(
       JSON.stringify(input.oldValue),
       JSON.stringify(input.newValue),
       input.detail,
+      input.resourceType,
     ],
   );
 

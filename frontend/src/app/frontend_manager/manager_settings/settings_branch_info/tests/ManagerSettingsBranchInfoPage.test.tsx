@@ -1,8 +1,8 @@
 import '@testing-library/jest-dom/vitest';
-import ManagerSettingsBranchInfoPage from '@/app/frontend_manager/manager_settings/settings_branch_info/components/manager_settings_branch_info_views/ManagerSettingsBranchInfoPage';
+import { ManagerSettingsBranchInfoMain } from '@/app/frontend_manager/manager_settings/settings_branch_info/components/ManagerSettingsBranchInfoMain';
 import messagesHi from '@/app/frontend_manager/manager_settings/settings_branch_info/locales/manager_settings_branch_info_domain_hi.json';
 import { MANAGER_SETTINGS_BRANCH_INFO_SCENARIOS } from '@/app/frontend_manager/manager_settings/settings_branch_info/mocks/scenarios/manager_settings_branch_info.scenarios';
-import { ManagerSettingsBranchInfoHarness } from './harness/ManagerSettingsBranchInfoHarness';
+import { ManagerSettingsBranchInfoHarness } from '@/app/frontend_manager/manager_settings/settings_branch_info/tests/harness/ManagerSettingsBranchInfoHarness';
 import * as apiModule from '@/lib/api';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -24,6 +24,7 @@ vi.mock('sonner', () => ({
 
 describe('ManagerSettingsBranchInfoPage Integration', () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     mockApiFetch.mockResolvedValue({
       success: true,
       requestId: 'req_page_test',
@@ -33,28 +34,31 @@ describe('ManagerSettingsBranchInfoPage Integration', () => {
     });
     Object.assign(navigator, {
       clipboard: {
-        writeText: vi.fn().mockImplementation(() => Promise.resolve()),
+        writeText: vi.fn().mockResolvedValue(undefined),
       },
     });
   });
 
-  const renderComponent = () => {
-    return render(
+  const renderComponent = () =>
+    render(
       <ManagerSettingsBranchInfoHarness>
-        <ManagerSettingsBranchInfoPage />
-      </ManagerSettingsBranchInfoHarness>
+        <ManagerSettingsBranchInfoMain />
+      </ManagerSettingsBranchInfoHarness>,
     );
-  };
 
-  it('renders branch information header and student wifi connect card', async () => {
+  it('renders branch information header, student wifi card, and white QR background rect for dark mode', async () => {
     renderComponent();
 
+    expect(screen.getByTestId('manager_settings_branch_info-page')).toBeInTheDocument();
     expect(screen.getByText('Branch Information')).toBeInTheDocument();
     expect(screen.getByText('Student Wi-Fi Connect')).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByText('SmartLibrary_Student_5G')).toBeInTheDocument();
     });
     expect(screen.getByText('Print Desk Standee')).toBeInTheDocument();
+
+    const qrSvg = screen.getByTestId('manager_settings_branch_info-wifi-card-qr');
+    expect(qrSvg.querySelector('rect.fill-white')).not.toBeNull();
   });
 
   it('toggles password visibility between masked and plain text', async () => {
@@ -64,17 +68,10 @@ describe('ManagerSettingsBranchInfoPage Integration', () => {
       expect(screen.getByText('SmartLibrary_Student_5G')).toBeInTheDocument();
     });
 
-    // Initially masked
     expect(screen.getByText('••••••••••••')).toBeInTheDocument();
-
-    // Toggle reveal
-    const toggleBtn = screen.getByTitle('Show password');
-    fireEvent.click(toggleBtn);
+    fireEvent.click(screen.getByTitle('Show password'));
     expect(screen.getByText('StudyHub@2026')).toBeInTheDocument();
-
-    // Toggle hide
-    const hideBtn = screen.getByTitle('Hide password');
-    fireEvent.click(hideBtn);
+    fireEvent.click(screen.getByTitle('Hide password'));
     expect(screen.getByText('••••••••••••')).toBeInTheDocument();
   });
 
@@ -85,34 +82,26 @@ describe('ManagerSettingsBranchInfoPage Integration', () => {
       expect(screen.getByText('SmartLibrary_Student_5G')).toBeInTheDocument();
     });
 
-    const copySsidBtn = screen.getByTitle('Copy SSID');
-    fireEvent.click(copySsidBtn);
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('SmartLibrary_Student_5G');
+    fireEvent.click(screen.getByTitle('Copy SSID'));
+    await waitFor(() => {
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('SmartLibrary_Student_5G');
+    });
 
-    const copyPwdBtn = screen.getByTitle('Copy Password');
-    fireEvent.click(copyPwdBtn);
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('StudyHub@2026');
+    fireEvent.click(screen.getByTitle('Copy Password'));
+    await waitFor(() => {
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('StudyHub@2026');
+    });
   });
 
   it('opens and closes the student wifi standee modal via action buttons', () => {
     renderComponent();
 
-    // Initially modal is closed
     expect(screen.queryByText('Front Desk Acrylic Standee Preview')).not.toBeInTheDocument();
-
-    // Click Print Desk Standee button
-    const openModalBtn = screen.getByText('Print Desk Standee');
-    fireEvent.click(openModalBtn);
-
-    // Modal is now open
+    fireEvent.click(screen.getByText('Print Desk Standee'));
     expect(screen.getByText('Front Desk Acrylic Standee Preview')).toBeInTheDocument();
-    expect(screen.getByText('Scan with Phone Camera to Auto-Connect')).toBeInTheDocument();
+    expect(screen.getByText('Scan with Camera to Connect')).toBeInTheDocument();
 
-    // Close the modal
-    const closeBtn = screen.getByTitle('Close modal');
-    fireEvent.click(closeBtn);
-
-    // Modal is closed
+    fireEvent.click(screen.getByTitle('Close modal'));
     expect(screen.queryByText('Front Desk Acrylic Standee Preview')).not.toBeInTheDocument();
   });
 
@@ -123,22 +112,18 @@ describe('ManagerSettingsBranchInfoPage Integration', () => {
       expect(screen.getByText('SmartLibrary_Student_5G')).toBeInTheDocument();
     });
 
-    const shareBtn = screen.getByTitle('Copy complete branch profile to clipboard');
-    fireEvent.click(shareBtn);
-
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      expect.stringContaining('SmartLibrary_Student_5G')
-    );
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      expect.stringContaining('StudyHub@2026')
-    );
+    fireEvent.click(screen.getByTitle('Copy complete branch profile to clipboard'));
+    await waitFor(() => {
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expect.stringContaining('SmartLibrary_Student_5G'));
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expect.stringContaining('StudyHub@2026'));
+    });
   });
 
   it('renders correctly in Hindi locale with localized labels', () => {
     render(
       <ManagerSettingsBranchInfoHarness locale="hi" messages={messagesHi}>
-        <ManagerSettingsBranchInfoPage />
-      </ManagerSettingsBranchInfoHarness>
+        <ManagerSettingsBranchInfoMain />
+      </ManagerSettingsBranchInfoHarness>,
     );
 
     expect(screen.getByText('शाखा की जानकारी')).toBeInTheDocument();

@@ -9,6 +9,8 @@ import {
   ManagerTenantId,
   type ManagerTenantContext,
 } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
@@ -42,7 +44,8 @@ function extractVerifiedActor(req: AuthenticatedRequest): ManagerDirectoryActorC
 
 @ApiTags('Manager Members - Directory')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('manager:members-directory')
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/members/directory')
 export class ManagerMembersDirectoryCommandController {

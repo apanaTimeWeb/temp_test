@@ -533,7 +533,8 @@
         "kiosk_granted_title": "ACCESS GRANTED - WELCOME",
         "kiosk_granted_subtitle": "Membership Active • Turnstile Unlocked",
         "kiosk_flap_opened": "Turnstile Gate Flap Opened",
-        "kiosk_close_btn": "Close Scanner"
+        "kiosk_close_btn": "Close Scanner",
+        "toast_wa_copy_failed": "Could not copy message to clipboard. Please copy it manually."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

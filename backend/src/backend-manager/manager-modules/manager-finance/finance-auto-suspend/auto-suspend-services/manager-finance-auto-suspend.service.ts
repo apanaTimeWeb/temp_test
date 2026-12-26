@@ -122,7 +122,7 @@ export class ManagerFinanceAutoSuspendService {
         page += 1;
       }
       const rows = collected.slice(0, MANAGER_AUTO_SUSPEND_LIMITS.CSV_MAX_ROWS);
-      const header = ['Smart ID', 'Name', 'Phone', 'Seat', 'Status', 'Due Fee', 'Absent Days', 'Reason'].join(',');
+      const header = ['Smart ID', 'Name', 'Phone', 'Seat', 'Status', 'Due Fee (INR)', 'Absent Days', 'Reason'].join(',');
       const lines = rows.map((r) =>
         [
           escapeAutoSuspendCsvCell(r.smartId),
@@ -130,7 +130,7 @@ export class ManagerFinanceAutoSuspendService {
           escapeAutoSuspendCsvCell(r.phone),
           escapeAutoSuspendCsvCell(r.seatCode ?? ''),
           escapeAutoSuspendCsvCell(r.status),
-          String(r.dueFeeMinor),
+          (r.dueFeeMinor / 100).toFixed(2),
           String(r.consecutiveAbsentDays),
           escapeAutoSuspendCsvCell(r.reason),
         ].join(','),

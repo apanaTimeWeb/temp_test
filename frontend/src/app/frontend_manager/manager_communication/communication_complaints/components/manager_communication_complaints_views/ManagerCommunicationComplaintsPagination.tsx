@@ -40,6 +40,7 @@ export function ManagerCommunicationComplaintsPagination({
         <label htmlFor="complaints-rows-per-page">{tUi('rows_per_page')}</label>
         <select
           id="complaints-rows-per-page"
+          name="rowsPerPage"
           value={pageSize}
           onChange={(e) => {
             setPageSize(Number(e.target.value));

@@ -64,14 +64,32 @@ export class ManagerMembersDirectoryReadRepository {
       where += ` AND m.status = $${params.length}::public.admin_members_status_enum`;
     }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (m.name ILIKE $${params.length} OR m.phone ILIKE $${params.length} OR m.member_code ILIKE $${params.length})`;
+      const escaped = filters.search.replace(/[%_\\]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (m.name ILIKE $${params.length} ESCAPE '\\' OR m.phone ILIKE $${params.length} ESCAPE '\\' OR m.member_code ILIKE $${params.length} ESCAPE '\\')`;
+    }
+    if (filters.plan) {
+      params.push(filters.plan);
+      where += ` AND LOWER(COALESCE(pl.name, m.category, '')) = LOWER($${params.length})`;
+    }
+    if (filters.shift) {
+      params.push(filters.shift);
+      where += ` AND LOWER(COALESCE(sh.name, '')) = LOWER($${params.length})`;
+    }
+    if (filters.gender) {
+      params.push(filters.gender);
+      where += ` AND LOWER(COALESCE(m.gender, '')) = LOWER($${params.length})`;
+    }
+    if (filters.expiringWithinDays !== undefined && filters.expiringWithinDays >= 0) {
+      const businessDate = await this.resolveTenantBusinessDate(manager, libraryId);
+      params.push(businessDate, filters.expiringWithinDays);
+      where += ` AND m.expiry_date >= $${params.length - 1}::date AND m.expiry_date <= $${params.length - 1}::date + ($${params.length}::int * INTERVAL '1 day')`;
     }
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_MEMBERS_DIRECTORY_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 25));
 
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total FROM public.admin_members m WHERE ${where}`,
+      `SELECT COUNT(*)::int AS total ${DIR_JOINS_SQL} WHERE ${where}`,
       params,
     )) as Array<{ total: number | string }>;
 
@@ -114,19 +132,26 @@ export class ManagerMembersDirectoryReadRepository {
       `SELECT id, name, COALESCE(price_minor, 0)::bigint::text AS "priceMinorText", duration_days AS "durationDays"
          FROM public.admin_membership_plans
         WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'::public.admin_membership_plans_status_enum
-        ORDER BY price_minor ASC, id ASC LIMIT 100`,
-      [libraryId],
+          AND (
+            $2::uuid IS NULL
+            OR NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL
+            OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')
+            OR LOWER(BTRIM(branch_applicability)) = LOWER($2::text)
+            OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.id = $2::uuid AND b.library_id = $1::uuid AND b.deleted_at IS NULL LIMIT 1), '')
+          )
+        ORDER BY price_minor ASC, id ASC LIMIT 200`,
+      [libraryId, branchId ?? null],
     )) as Array<{ id: string; name: string; priceMinorText: string; durationDays: number }>;
     const shifts = (await manager.query(
-      `SELECT id, name, start_time::text AS "startTime", end_time::text AS "endTime" FROM public.admin_shifts WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true${branchClause} ORDER BY start_time ASC, id ASC LIMIT 100`,
+      `SELECT id, name, start_time::text AS "startTime", end_time::text AS "endTime" FROM public.admin_shifts WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true${branchClause} ORDER BY start_time ASC, id ASC LIMIT 200`,
       branchParams,
     )) as Array<{ id: string; name: string; startTime?: string | null; endTime?: string | null }>;
     const availableSeats = (await manager.query(
-      `SELECT id, seat_code AS "seatCode" FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL${branchClause} ORDER BY seat_code ASC, id ASC LIMIT 500`,
+      `SELECT id, seat_code AS "seatCode" FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'FREE'::public.admin_seats_status_enum${branchClause} ORDER BY seat_code ASC, id ASC LIMIT 1000`,
       branchParams,
     )) as Array<{ id: string; seatCode: string }>;
     const availableLockers = (await manager.query(
-      `SELECT id, locker_code AS "lockerCode" FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL${branchClause} ORDER BY locker_code ASC, id ASC LIMIT 500`,
+      `SELECT id, locker_code AS "lockerCode" FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'FREE'::public.admin_lockers_status_enum${branchClause} ORDER BY locker_code ASC, id ASC LIMIT 1000`,
       branchParams,
     )) as Array<{ id: string; lockerCode: string }>;
 

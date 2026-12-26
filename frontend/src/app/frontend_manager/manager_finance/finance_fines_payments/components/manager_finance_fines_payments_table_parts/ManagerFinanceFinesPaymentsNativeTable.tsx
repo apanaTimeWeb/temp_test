@@ -54,7 +54,7 @@ export default function ManagerFinanceFinesPaymentsNativeTable<T extends object>
                 return (
                   <th key={column.field ?? column.headerName ?? colLabel} scope="col" aria-sort={sortField === column.field ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className="px-3 py-3 font-semibold whitespace-nowrap">
                     {column.field && column.sortable !== false ? (
-                      <button type="button" className="group inline-flex items-center gap-1.5 min-h-9 text-left rounded-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => changeSort(String(column.field))} aria-label={tManagerUi('sort_by_column', { column: colLabel, state: sortState })}>
+                      <button type="button" className="group inline-flex items-center gap-1.5 min-h-11 text-left rounded-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => changeSort(String(column.field))} aria-label={tManagerUi('sort_by_column', { column: colLabel, state: sortState })}>
                         <span>{colLabel}</span>
                         {sortField === column.field ? (
                           sortDirection === 'asc' ? <ArrowUp size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" /> : <ArrowDown size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
@@ -104,7 +104,7 @@ export default function ManagerFinanceFinesPaymentsNativeTable<T extends object>
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-1.5">
             <label htmlFor={pageSizeSelectId} className="text-xs text-text-secondary whitespace-nowrap">{tManagerUi('rows_per_page')}</label>
-            <select id={pageSizeSelectId} value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }} className="min-h-9 rounded border border-border bg-input px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+            <select id={pageSizeSelectId} name="rowsPerPage" value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }} className="min-h-11 rounded border border-border bg-input px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
               <option value={10}>10</option><option value={25}>25</option><option value={50}>50</option>
             </select>
           </div>

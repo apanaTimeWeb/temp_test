@@ -43,6 +43,7 @@ export function ManagerAssetsRegisterTablePagination({
             </label>
             <select
               id="rows-per-page-assets-register"
+              name="rowsPerPage"
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
               className="min-h-11 rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"

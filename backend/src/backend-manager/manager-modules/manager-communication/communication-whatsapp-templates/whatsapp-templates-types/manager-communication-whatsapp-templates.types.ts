@@ -33,7 +33,7 @@ export interface ManagerWhatsappTemplateUpdateInput {
   readonly body: string;
   readonly title?: string;
   readonly dispatchMode?: ManagerWhatsappTemplateDispatchMode;
-  readonly expectedRevision?: number;
+  readonly expectedRevision: number;
 }
 
 export interface ManagerWhatsappTemplateTestResult {

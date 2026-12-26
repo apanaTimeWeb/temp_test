@@ -71,6 +71,28 @@ export const managerAccountsExpensesAddExpenseModalSchema = z.object({
     .max(MANAGER_EXPENSES_LIMITS.VOUCHER_NO_MAX, 'validation_voucher_too_long')
     .optional()
     .default(''),
+  vendorName: z
+    .string()
+    .trim()
+    .max(MANAGER_EXPENSES_LIMITS.VENDOR_NAME_MAX, 'validation_field_invalid')
+    .optional()
+    .default(''),
+  receiptUrl: z
+    .string()
+    .trim()
+    .max(MANAGER_EXPENSES_LIMITS.RECEIPT_URL_MAX, 'validation_field_invalid')
+    .refine(
+      (v) => v === '' || /^(https?:\/\/[^\s"'<>]+|\/(?!\/)[^\s"'<>\\]*)$/i.test(v),
+      'validation_field_invalid',
+    )
+    .optional()
+    .default(''),
+  notes: z
+    .string()
+    .trim()
+    .max(MANAGER_EXPENSES_LIMITS.NOTES_MAX, 'validation_notes_too_long')
+    .optional()
+    .default(''),
 });
 
 export type ManagerAccountsExpensesAddExpenseModalFormData = z.infer<

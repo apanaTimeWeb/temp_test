@@ -54,7 +54,7 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
     if (!current) {
       throw new ManagerCommunicationWhatsappTemplatesNotFoundException('WhatsApp template not found');
     }
-    if (input.expectedRevision !== undefined && Number(current.revision) !== input.expectedRevision) {
+    if (Number(current.revision) !== input.expectedRevision) {
       throw new ManagerCommunicationWhatsappTemplatesConflictException('Template was modified by another user; refresh and try again');
     }
 
@@ -65,9 +65,9 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
               dispatch_mode = COALESCE($5::public.admin_whatsapp_templates_dispatch_mode_enum, dispatch_mode),
               revision = revision + 1,
               updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND ($6::int IS NULL OR revision = $6::int) AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND revision = $6::int AND deleted_at IS NULL
         RETURNING ${WHATSAPP_TEMPLATE_SELECT_COLUMNS}`,
-      [libraryId, id, input.body, input.title ?? null, input.dispatchMode ?? null, input.expectedRevision ?? null],
+      [libraryId, id, input.body, input.title ?? null, input.dispatchMode ?? null, input.expectedRevision],
     );
     const row = unwrapReturningRows<ManagerWhatsappTemplateRow>(updatedRaw)[0];
     if (!row) {
@@ -78,7 +78,7 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
     await recordTemplateAuditAndOutbox(manager, {
       actor,
       libraryId,
-      resourceType: 'admin_whatsapp_template',
+      resourceType: 'admin_whatsapp_templates',
       resourceId: domain.id,
       aggregateId: domain.id,
       operation: MANAGER_WHATSAPP_TEMPLATES_EVENTS.UPDATED,
@@ -116,15 +116,16 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
       throw new ManagerCommunicationWhatsappTemplatesNotFoundException('WhatsApp template not found');
     }
 
-    const rendered =
-      input.renderedMessage ||
-      renderWhatsappTemplatePreview(tpl.body, {
-        studentName: 'Test Student',
-        amount: 'INR 1,200',
-        dueDate: '2026-01-31',
-        planName: 'Sample Plan',
-        libraryName: 'Sample Library',
-      });
+    // Always render server-side from approved DB template body (ignore any client-supplied renderedMessage to prevent spoofing).
+    const rendered = renderWhatsappTemplatePreview(tpl.body, {
+      studentName: 'Test Student',
+      amount: 'INR 1,200',
+      dueDate: '2026-01-31',
+      planName: 'Sample Plan',
+      libraryName: 'Sample Library',
+      seat: 'S-01',
+      phone: maskPhoneForAudit(input.phone),
+    });
     const logId = randomUUID();
     const dispatchMode = (tpl.dispatchMode || 'MANUAL_FREE_WEB').slice(0, 32);
 
@@ -165,6 +166,6 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
       },
     });
 
-    return { logId, templateId: tpl.id, phone: input.phone, message: rendered, status: 'QUEUED' };
+    return { logId, templateId: tpl.id, phone: maskPhoneForAudit(input.phone), message: rendered, status: 'QUEUED' };
   }
 }

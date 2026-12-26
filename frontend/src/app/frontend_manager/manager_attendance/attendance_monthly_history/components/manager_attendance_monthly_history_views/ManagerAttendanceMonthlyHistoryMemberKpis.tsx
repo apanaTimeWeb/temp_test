@@ -86,10 +86,10 @@ export function ManagerAttendanceMonthlyHistoryMemberKpis({
       </div>
 
       <div className="p-3.5 rounded-xl bg-card border border-border shadow-sm">
-        <span className="text-xs font-bold uppercase tracking-wider text-primary">
+        <span className="text-xs font-bold uppercase tracking-wider text-text-primary">
           {tUi('modal_kpi_hours')}
         </span>
-        <div className="mt-2 text-2xl font-black text-primary font-mono">{summary.totalStudyHours}h</div>
+        <div className="mt-2 text-2xl font-black text-text-primary font-mono">{summary.totalStudyHours}h</div>
         <p className="text-xs text-text-secondary mt-1">{tUi('modal_kpi_hours_hint')}</p>
       </div>
     </div>

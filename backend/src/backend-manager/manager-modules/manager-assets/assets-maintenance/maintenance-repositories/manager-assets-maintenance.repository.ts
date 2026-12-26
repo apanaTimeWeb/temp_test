@@ -15,6 +15,7 @@ import {
 import {
   ManagerAssetsMaintenanceConflictException,
   ManagerAssetsMaintenanceNotFoundException,
+  ManagerAssetsMaintenanceValidationException,
 } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-exceptions/manager-assets-maintenance.exceptions.js';
 import { ManagerAssetsMaintenanceReadRepository } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-repositories/manager-assets-maintenance-read.repository.js';
 
@@ -33,8 +34,13 @@ import type {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const normalizeExpenseMode = (raw?: ManagerAssetMaintenanceExpenseModeInput): ManagerAssetMaintenancePgExpenseMode => {
-  const upper = (raw ?? 'CASH').trim().toUpperCase();
-  return upper === 'BANK_TRANSFER' || upper === 'BANK' ? 'BANK' : upper === 'UPI' || upper === 'CARD' ? upper : 'CASH';
+  const upper = raw?.trim().toUpperCase();
+  if (!upper) {
+    throw new ManagerAssetsMaintenanceValidationException('Payment mode is required when completing a paid maintenance ticket.');
+  }
+  if (upper === 'BANK_TRANSFER' || upper === 'BANK') return 'BANK';
+  if (upper === 'UPI' || upper === 'CARD' || upper === 'CASH') return upper;
+  throw new ManagerAssetsMaintenanceValidationException(`Unsupported expense payment mode: ${upper}`);
 };
 const extractReturning = <T>(raw: unknown): T[] => (!Array.isArray(raw) ? [] : ((Array.isArray(raw[0]) ? raw[0] : raw) as T[]));
 
@@ -154,34 +160,34 @@ export class ManagerAssetsMaintenanceRepository {
    * Soft-deletes a maintenance log strictly scoped by libraryId and optional/forced branchId.
    */
   async softDeleteLog(
-    manager: EntityManager,
-    libraryId: string,
-    id: string,
-    branchId?: string,
+    manager: EntityManager, libraryId: string, id: string, branchId?: string,
   ): Promise<ManagerAssetMaintenanceDeleteOutcome> {
+    const locked = (await manager.query(
+      `SELECT id::text AS id, branch_id::text AS "branchId", asset_id::text AS "assetId", status::text AS status
+         FROM public.manager_asset_maintenance_logs
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL FOR UPDATE`,
+      [libraryId, id, branchId ?? null],
+    )) as Array<{ id: string; branchId: string; assetId: string; status: string }>;
+    if (!locked[0]) throw new ManagerAssetsMaintenanceNotFoundException('Maintenance log not found in tenant/branch scope.');
+    if (locked[0].status === ManagerAssetMaintenanceStatus.COMPLETED) {
+      throw new ManagerAssetsMaintenanceConflictException('ALREADY_COMPLETED', 'Completed maintenance log cannot be deleted.');
+    }
     const rows = extractReturning<{ id: string; branchId: string; assetId: string; status: string }>(
       await manager.query(
-        `UPDATE public.manager_asset_maintenance_logs
-            SET deleted_at = NOW(), updated_at = NOW()
-          WHERE library_id = $1::uuid AND id = $2::uuid
-            AND ($3::uuid IS NULL OR branch_id = $3::uuid)
-            AND deleted_at IS NULL
+        `UPDATE public.manager_asset_maintenance_logs SET deleted_at = NOW(), updated_at = NOW()
+          WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $3::uuid AND status::text <> 'COMPLETED' AND deleted_at IS NULL
           RETURNING id::text AS id, branch_id::text AS "branchId", asset_id::text AS "assetId", status::text AS status`,
-        [libraryId, id, branchId ?? null],
+        [libraryId, id, locked[0].branchId],
       ),
     );
-    if (!rows[0]) throw new ManagerAssetsMaintenanceNotFoundException('Maintenance log not found in tenant/branch scope.');
+    if (!rows[0]) throw new ManagerAssetsMaintenanceConflictException('ALREADY_COMPLETED', 'Maintenance log status changed concurrently.');
     const outcome = { id: rows[0].id, branchId: rows[0].branchId, assetId: rows[0].assetId, previousStatus: rows[0].status };
-    if (outcome.previousStatus !== ManagerAssetMaintenanceStatus.COMPLETED) {
-      if ((await this.readRepository.countOpenTicketsForAsset(manager, libraryId, outcome.assetId)) === 0) {
-        await manager.query(
-          `UPDATE public.admin_assets
-              SET status = $3::public.admin_assets_status_enum, revision = revision + 1, updated_at = NOW()
-            WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $4::uuid
-              AND status::text = $5::text AND deleted_at IS NULL`,
-          [libraryId, outcome.assetId, MANAGER_ASSET_STATUS_OPERATIONAL, outcome.branchId, MANAGER_ASSET_STATUS_UNDER_REPAIR],
-        );
-      }
+    if ((await this.readRepository.countOpenTicketsForAsset(manager, libraryId, outcome.assetId)) === 0) {
+      await manager.query(
+        `UPDATE public.admin_assets SET status = $3::public.admin_assets_status_enum, revision = revision + 1, updated_at = NOW()
+          WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $4::uuid AND status::text = $5::text AND deleted_at IS NULL`,
+        [libraryId, outcome.assetId, MANAGER_ASSET_STATUS_OPERATIONAL, outcome.branchId, MANAGER_ASSET_STATUS_UNDER_REPAIR],
+      );
     }
     return outcome;
   }

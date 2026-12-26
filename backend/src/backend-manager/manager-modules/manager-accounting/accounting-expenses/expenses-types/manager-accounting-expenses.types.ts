@@ -27,8 +27,17 @@ export interface ManagerExpenseRow {
 export interface ManagerExpensesListFilters {
   readonly branchId?: string;
   readonly status?: ManagerExpenseStatusFilter;
+  readonly category?: string;
+  readonly search?: string;
+  readonly dateFrom?: string;
+  readonly dateTo?: string;
   readonly page?: number;
   readonly limit?: number;
+}
+
+export interface ManagerExpenseCategoryItem {
+  readonly id: string;
+  readonly name: string;
 }
 
 export interface ManagerExpensesListResult {
@@ -49,6 +58,8 @@ export interface ManagerExpensesExportResult {
   readonly filename: string;
   readonly csv: string;
   readonly count: number;
+  readonly totalMatching?: number;
+  readonly truncated?: boolean;
 }
 
 export interface ManagerExpenseDeleteResult {

@@ -41,7 +41,7 @@ describe('manager_lockers_management.api contract', () => {
 
     const res = await fetchManagerLockers();
 
-    expect(mockApiFetch).toHaveBeenCalledWith(MANAGER_LOCKERS_MANAGEMENT_API.LOCKERS, {
+    expect(mockApiFetch).toHaveBeenCalledWith(`${MANAGER_LOCKERS_MANAGEMENT_API.LOCKERS}?page=1&limit=100`, {
       method: 'GET',
     });
     expect(res.success).toBe(true);

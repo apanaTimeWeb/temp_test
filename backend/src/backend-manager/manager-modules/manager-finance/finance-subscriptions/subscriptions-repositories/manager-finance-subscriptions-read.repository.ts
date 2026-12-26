@@ -67,8 +67,9 @@ export class ManagerFinanceSubscriptionsReadRepository {
       where += ` AND sub.status = $${params.length}::public.manager_member_subscriptions_status_enum`;
     }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (m.name ILIKE $${params.length} OR m.member_code ILIKE $${params.length} OR COALESCE(p.name, '') ILIKE $${params.length})`;
+      const escaped = filters.search.replace(/[%_\\]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (m.name ILIKE $${params.length} ESCAPE '\\' OR m.member_code ILIKE $${params.length} ESCAPE '\\' OR COALESCE(p.name, '') ILIKE $${params.length} ESCAPE '\\')`;
     }
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_SUBSCRIPTIONS_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 25));

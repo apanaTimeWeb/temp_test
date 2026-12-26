@@ -1,5 +1,10 @@
-// RESPONSIBILITY: Autonomous constants and types for manager-attendance/attendance-staff (S23 #1b).
+// RESPONSIBILITY: Autonomous constants and types for manager-attendance/attendance-staff (Rules 7, 64, 95).
 // FLOW: ManagerAttendanceStaff controllers | service | repository
+
+export const MANAGER_ATTENDANCE_STAFF_DEFAULT_TIMEZONE = 'Asia/Kolkata';
+export const MANAGER_ATTENDANCE_STAFF_MAX_LIMIT = 100;
+export const MANAGER_ATTENDANCE_STAFF_MAX_LEAVE_DAYS = 60;
+export const MANAGER_ATTENDANCE_STAFF_ORG_ROLES = new Set(['ADMIN', 'OWNER', 'SUPER_ADMIN', 'SUPERADMIN']);
 
 export const MANAGER_ATTENDANCE_STAFF_STATUSES = ['PRESENT', 'LATE', 'ABSENT', 'ON_LEAVE'] as const;
 export type ManagerStaffAttendanceStatus = (typeof MANAGER_ATTENDANCE_STAFF_STATUSES)[number];
@@ -23,6 +28,9 @@ export interface ManagerStaffRosterItem {
   readonly name: string;
   readonly roleLabel: string;
   readonly status: string;
+  readonly shiftType?: string | null;
+  readonly shiftTiming?: string | null;
+  readonly daysActive?: readonly string[];
 }
 
 export interface ManagerStaffAttendanceRecord {
@@ -54,4 +62,12 @@ export interface ManagerStaffAttendanceActor {
   readonly actorId?: string;
   readonly branchId?: string;
   readonly actorRole?: string;
+  readonly roles?: readonly string[];
+}
+
+export interface ManagerStaffPagedResult<T> {
+  readonly items: T[];
+  readonly total: number;
+  readonly page: number;
+  readonly limit: number;
 }

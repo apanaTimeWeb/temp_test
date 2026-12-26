@@ -41,9 +41,9 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
     setPendingStatusTransition({ logItem, nextStatus: currentStatus === 'pending' ? 'in-progress' : 'completed' });
   };
 
-  const handleConfirmUpdateStatus = async () => {
+  const handleConfirmUpdateStatus = async (mode?: string) => {
     if (!pendingStatusTransition) return;
-    const ok = await data.updateOrderStatus(pendingStatusTransition.logItem, pendingStatusTransition.nextStatus);
+    const ok = await data.updateOrderStatus(pendingStatusTransition.logItem, pendingStatusTransition.nextStatus, mode);
     if (ok) setPendingStatusTransition(null);
   };
 
@@ -134,6 +134,7 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
           completedPct={completedPct}
           inProgressPct={inProgressPct}
           pendingPct={pendingPct}
+          isError={Boolean(data.error)}
           labels={{ pending: tUi('pending'), inProgress: tUi('in_progress'), completed: tUi('completed') }}
         />
       </ManagerAssetsMaintenanceSectionErrorBoundary>
@@ -178,7 +179,7 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
       </ManagerAssetsMaintenanceSectionErrorBoundary>
 
       <ManagerAssetsMaintenanceAddModal isOpen={isAddModalOpen} isCreating={data.isCreating} onClose={() => setIsAddModalOpen(false)} onAddOrder={(log) => data.createOrder(log)} />
-      <ManagerAssetsMaintenanceConfirmModal isOpen={Boolean(pendingStatusTransition)} logItem={pendingStatusTransition?.logItem ?? null} nextStatus={pendingStatusTransition?.nextStatus ?? null} isSubmitting={data.isUpdatingStatus} onConfirm={() => void handleConfirmUpdateStatus()} onCancel={() => { if (!data.isUpdatingStatus) setPendingStatusTransition(null); }} />
+      <ManagerAssetsMaintenanceConfirmModal isOpen={Boolean(pendingStatusTransition)} logItem={pendingStatusTransition?.logItem ?? null} nextStatus={pendingStatusTransition?.nextStatus ?? null} isSubmitting={data.isUpdatingStatus} onConfirm={(mode) => void handleConfirmUpdateStatus(mode)} onCancel={() => { if (!data.isUpdatingStatus) setPendingStatusTransition(null); }} />
       <ManagerAssetsMaintenanceDetailsModal isOpen={Boolean(selectedDetailsItem)} logItem={selectedDetailsItem} formatCurrency={formatCurrency} onClose={() => setSelectedDetailsItem(null)} onAdvanceStatus={handleRequestUpdateStatus} />
       <ManagerAssetsMaintenanceDeleteDialog pendingDeleteItem={pendingDeleteItem} isDeleting={data.isDeleting} onCancel={() => { if (!data.isDeleting) setPendingDeleteItem(null); }} onConfirmDelete={async (itemId) => { const ok = await data.deleteOrder(itemId); if (ok) setPendingDeleteItem(null); }} />
     </div>

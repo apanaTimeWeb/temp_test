@@ -17,7 +17,7 @@ import type {
 
 export const MAINTENANCE_SELECT_COLS = `
   l.id::text AS id, l.branch_id::text AS "branchId", l.asset_id::text AS "assetId",
-  a.asset_code AS "assetCode", a.name AS "assetName",
+  COALESCE(a.asset_code, '') AS "assetCode", COALESCE(a.name, '') AS "assetName",
   a.location_within_branch AS "locationWithinBranch",
   l.expense_id::text AS "expenseId", l.issue,
   l.reported_date::text AS "reportedDate", l.scheduled_date::text AS "scheduledDate",
@@ -69,14 +69,14 @@ export class ManagerAssetsMaintenanceReadRepository {
       manager.query(
         `SELECT COUNT(*)::int AS total
            FROM public.manager_asset_maintenance_logs l
-           JOIN public.admin_assets a ON a.id = l.asset_id AND a.library_id = l.library_id AND a.deleted_at IS NULL
+           LEFT JOIN public.admin_assets a ON a.id = l.asset_id AND a.library_id = l.library_id
           WHERE ${where}`,
         params,
       ) as Promise<Array<{ total: number }>>,
       manager.query(
         `SELECT ${MAINTENANCE_SELECT_COLS}
            FROM public.manager_asset_maintenance_logs l
-           JOIN public.admin_assets a ON a.id = l.asset_id AND a.library_id = l.library_id AND a.deleted_at IS NULL
+           LEFT JOIN public.admin_assets a ON a.id = l.asset_id AND a.library_id = l.library_id
           WHERE ${where}
           ORDER BY l.reported_date DESC, l.created_at DESC, l.id DESC
           LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`,
@@ -104,7 +104,7 @@ export class ManagerAssetsMaintenanceReadRepository {
     const rows = (await manager.query(
       `SELECT ${MAINTENANCE_SELECT_COLS}
          FROM public.manager_asset_maintenance_logs l
-         JOIN public.admin_assets a ON a.id = l.asset_id AND a.library_id = l.library_id AND a.deleted_at IS NULL
+         LEFT JOIN public.admin_assets a ON a.id = l.asset_id AND a.library_id = l.library_id
         WHERE l.library_id = $1::uuid AND l.id = $2::uuid
           AND ($3::uuid IS NULL OR l.branch_id = $3::uuid)
           AND l.deleted_at IS NULL LIMIT 1`,
@@ -122,7 +122,7 @@ export class ManagerAssetsMaintenanceReadRepository {
     branchId?: string,
   ): Promise<ManagerAssetOptionItem[]> {
     const params: unknown[] = [libraryId];
-    let where = `library_id = $1::uuid AND deleted_at IS NULL`;
+    let where = `library_id = $1::uuid AND deleted_at IS NULL AND status::text NOT IN ('RETIRED', 'DISPOSED')`;
     if (branchId) {
       params.push(branchId);
       where += ` AND branch_id = $${params.length}::uuid`;
@@ -137,14 +137,14 @@ export class ManagerAssetsMaintenanceReadRepository {
     )) as ManagerAssetOptionItem[];
   }
 
-  /** Counts remaining open maintenance tickets (PENDING/IN_PROGRESS) for an asset. */
+  /** Counts remaining open maintenance tickets (OPEN/PENDING/IN_PROGRESS) for an asset. */
   async countOpenTicketsForAsset(manager: EntityManager, libraryId: string, assetId: string, excludeId?: string): Promise<number> {
     const excludeSql = excludeId ? ` AND id <> $3::uuid` : '';
     const params = excludeId ? [libraryId, assetId, excludeId] : [libraryId, assetId];
     const rows = (await manager.query(
       `SELECT COUNT(*)::int AS cnt FROM public.manager_asset_maintenance_logs
         WHERE library_id = $1::uuid AND asset_id = $2::uuid${excludeSql}
-          AND status IN ('PENDING'::public.manager_asset_maintenance_logs_status_enum, 'IN_PROGRESS'::public.manager_asset_maintenance_logs_status_enum)
+          AND status IN ('OPEN'::public.manager_asset_maintenance_logs_status_enum, 'PENDING'::public.manager_asset_maintenance_logs_status_enum, 'IN_PROGRESS'::public.manager_asset_maintenance_logs_status_enum)
           AND deleted_at IS NULL`,
       params,
     )) as Array<{ cnt: number }>;

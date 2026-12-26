@@ -62,7 +62,8 @@ describe('ManagerFinanceFinesPayments MSW handlers, CSV escaping & share safety'
     expect(resolveFinesErrorKey(429, undefined, 'LOAD_FAILED')).toBe('RATE_LIMITED');
     expect(resolveFinesErrorKey(400, 'MANAGER.FINES.VALIDATION_FAILED', 'WAIVE_FAILED')).toBe('WAIVE_FAILED');
     expect(normalizeFinesPhone('')).toBeNull();
-    expect(normalizeFinesPhone('9876500001')).toBe('919876500001');
+    expect(normalizeFinesPhone('9876500001')).toBe('9876500001');
+    expect(normalizeFinesPhone('9876500001', '91')).toBe('919876500001');
 
     const badReceipt = { id: '1', receiptNumber: 'R1', txnId: 'T1', member: 'A', plan: 'P', lateFee: 0, amount: 100, mode: 'CASH', date: '2026-12-01', status: 'PAID', phone: '', email: 'invalid', collectedBy: 'M' };
     expect(shareReceiptViaWhatsApp(badReceipt, String)).toBe(false);

@@ -267,7 +267,14 @@
         "toast_retarget_copied": "रीटारगेटिंग WhatsApp ऑफ़र कॉपी किया गया।",
         "toast_retarget_missing_phone": "WhatsApp नहीं खुल सकता: इस लीड का मान्य फ़ोन नंबर नहीं है।",
         "toast_retarget_draft_opened": "{name} के लिए WhatsApp ऑफ़र ड्राफ़्ट खोला गया।",
-        "toast_retarget_broadcast_notice": "{count} मेल खाने वाली लीड्स के लिए संदेश ड्राफ़्ट कॉपी किया गया (स्वचालित बल्क सेंड उपलब्ध नहीं)।"
+        "toast_retarget_broadcast_notice": "{count} मेल खाने वाली लीड्स के लिए संदेश ड्राफ़्ट कॉपी किया गया (स्वचालित बल्क सेंड उपलब्ध नहीं)।",
+        "toast_retarget_copy_failed": "संदेश क्लिपबोर्ड पर कॉपी नहीं हो सका। कृपया मैन्युअल रूप से कॉपी करें।",
+        "overbooked_badge": "ओवरबुक (+{count})",
+        "vacant_seats_count": "{count} खाली",
+        "occupancy_ratio_label": "{occupied}/{capacity} ({pct}%)",
+        "any_shift": "कोई भी शिफ्ट",
+        "unassigned_seats_notice": "शाखा की {count} सक्रिय सीट(ें) किसी शिफ्ट को आवंटित नहीं हैं और शिफ्ट कुल से अलग हैं।",
+        "retarget_copy_broadcast_btn": "सभी के लिए ड्राफ़्ट कॉपी करें ({count})"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

@@ -110,6 +110,7 @@
   .mgr-students-theme .mgr-idcard-preview-hint   { text-align: center; margin-top: 8px; }
   .mgr-students-theme .mgr-idcard-empty-card     { width: 100%; }
   @media print {
+  .mgr-students-theme .mgr-idcard { box-shadow: none !important; background: var(--color-bg-card) !important; color: var(--color-text-primary) !important; }
   .mgr-students-theme .mgr-idcard-stripe { animation: none !important; background-position: 0% 50% !important; }
   }
   @media print {

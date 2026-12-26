@@ -85,6 +85,8 @@ export function ManagerCommunicationWhatsappTemplatesTestModal({
           </label>
           <input
             id="test-phone-number-input"
+            name="testPhone"
+            data-testid="manager_whatsapp_templates-test-phone-input"
             className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-input text-sm font-mono text-text-primary outline-none focus:border-border-focus"
             placeholder={tManagerUi('test_phone_placeholder')}
             type="tel"
@@ -112,6 +114,7 @@ export function ManagerCommunicationWhatsappTemplatesTestModal({
           </button>
           <button
             type="button"
+            data-testid="manager_whatsapp_templates-test-submit-btn"
             disabled={isSending}
             onClick={onSendTest}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold px-5 rounded-xl bg-success hover:opacity-90 text-on-success cursor-pointer motion-safe:transition-opacity w-full sm:w-auto disabled:opacity-55"

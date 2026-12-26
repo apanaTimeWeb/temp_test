@@ -95,7 +95,7 @@ export class UpdateManagerAssetMaintenanceStatusDto {
   @Max(MANAGER_ASSETS_MAINTENANCE_MAX_COST_MINOR)
   costMinor?: number;
 
-  @ApiPropertyOptional({ enum: MANAGER_ASSET_MAINTENANCE_EXPENSE_MODES, default: 'CASH', description: 'Payment mode for auto-generated maintenance expense when completing ticket' })
+  @ApiPropertyOptional({ enum: MANAGER_ASSET_MAINTENANCE_EXPENSE_MODES, description: 'Required payment mode for auto-generated maintenance expense when completing a paid ticket' })
   @IsOptional()
   @Transform(({ value }) => normalizeUpper(value))
   @IsIn(MANAGER_ASSET_MAINTENANCE_EXPENSE_MODES)

@@ -46,7 +46,7 @@ export function ManagerMembersGroupAdmissionTableView({
               <tr key={row.id} className="border-b border-border last:border-0 hover:bg-surface-hover">
                 <td className="p-2.5 font-bold text-text-secondary">{index + 1}</td>
                 <td className="p-2">
-                  <input
+                  <input id="membersgroupadmissiontableview_full_name_1" name="full_name_1"
                     type="text"
                     maxLength={50}
                     className={`mgr-input py-1.5 text-xs ${isNameBad ? 'border-danger focus:border-danger' : ''}`}
@@ -63,7 +63,7 @@ export function ManagerMembersGroupAdmissionTableView({
                   />
                 </td>
                 <td className="p-2">
-                  <input
+                  <input id="membersgroupadmissiontableview_10_digit_mobile_6_9_2" name="10_digit_mobile_6_9_2"
                     type="tel"
                     inputMode="numeric"
                     pattern="[6-9][0-9]{9}"
@@ -86,7 +86,7 @@ export function ManagerMembersGroupAdmissionTableView({
                   />
                 </td>
                 <td className="p-2">
-                  <select
+                  <select id="membersgroupadmissiontableview_select_3_3" name="select_3_3"
                     className="mgr-select py-1.5 text-xs"
                     value={row.gender}
                     onChange={(e) => updateStudent(index, 'gender', e.target.value)}
@@ -97,7 +97,7 @@ export function ManagerMembersGroupAdmissionTableView({
                   </select>
                 </td>
                 <td className="p-2">
-                  <select
+                  <select id="membersgroupadmissiontableview_select_4_4" name="select_4_4"
                     className="mgr-select py-1.5 text-xs"
                     value={row.shift}
                     onChange={(e) => updateStudent(index, 'shift', e.target.value)}
@@ -110,7 +110,7 @@ export function ManagerMembersGroupAdmissionTableView({
                   </select>
                 </td>
                 <td className="p-2">
-                  <select
+                  <select id="membersgroupadmissiontableview_select_5_5" name="select_5_5"
                     className="mgr-select py-1.5 text-xs"
                     value={row.plan}
                     onChange={(e) => updateStudent(index, 'plan', e.target.value)}
@@ -123,7 +123,7 @@ export function ManagerMembersGroupAdmissionTableView({
                   </select>
                 </td>
                 <td className="p-2">
-                  <select
+                  <select id="membersgroupadmissiontableview_select_6_6" name="select_6_6"
                     className="mgr-select py-1.5 text-xs font-mono font-medium"
                     value={row.seatPreference || `S-${String(index + 1).padStart(2, '0')}`}
                     onChange={(e) => updateStudent(index, 'seatPreference', e.target.value)}

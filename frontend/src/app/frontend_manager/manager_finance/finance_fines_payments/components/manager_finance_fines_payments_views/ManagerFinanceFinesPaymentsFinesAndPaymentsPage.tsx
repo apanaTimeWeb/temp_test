@@ -1,6 +1,7 @@
 'use client';
 
 import { ManagerFinanceFinesPaymentsLoadingState } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/ManagerFinanceFinesPaymentsLoadingState';
+import { ManagerFinanceFinesPaymentsActionModal, type FineActionTarget } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsActionModal';
 import ManagerFinanceFinesPaymentsDashboardTab from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsDashboardTab';
 import ManagerFinanceFinesPaymentsHeaderBanner from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsHeaderBanner';
 import ManagerFinanceFinesPaymentsReceiptModal from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsReceiptModal';
@@ -61,9 +62,11 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
   const [fineTypeFilter, setFineTypeFilter] = useState('all');
   const [historyModeFilter, setHistoryModeFilter] = useState('all');
   const [renewalAddedFines, setRenewalAddedFines] = useState<Set<string>>(new Set());
+  const [actionTarget, setActionTarget] = useState<FineActionTarget | null>(null);
 
   const {
     timeHorizon, setTimeHorizon, customStartDate, setCustomStartDate, customEndDate, setCustomEndDate,
+    page, setPage, pageSize, setPageSize, finesTotal, ledgerTotal,
     timeHorizonLabel, livePendingFines, liveHistoryRows, receiptRows, filteredPendingFines, filteredHistoryRows, filteredReceiptRows,
     dashboardKpis, isLoading, isFetching, error, refetch, waiveFine, collectFine, isWaiving, isCollecting,
     handleExportReceiptsCsv, handleExportPendingFinesCsv, handleExportHistoryCsv,
@@ -88,19 +91,29 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
     router.push(`${MANAGER_FINANCE_FINES_PAYMENTS_ROUTES.RENEWALS}?${qs.toString()}`);
   }, [formatCurrency, router]);
 
-  const handleCollectFine = useCallback(async (fine: { id: string; member: string; amount: number }) => {
+  const handleCollectFine = useCallback((fine: { id: string; member: string; amount: number }) => {
+    setActionTarget({ kind: 'collect', fine });
+  }, []);
+
+  const handleWaiveFine = useCallback((fine: { id: string; member: string; amount: number }) => {
+    setActionTarget({ kind: 'waive', fine });
+  }, []);
+
+  const handleSubmitCollect = useCallback(async (payload: { id: string; member: string; amountPaidMinor: number; paymentMode: 'CASH' | 'UPI' | 'CARD' | 'BANK'; referenceId?: string }) => {
     try {
-      await collectFine({ id: fine.id, amountPaidMinor: fine.amount, paymentMode: 'CASH' });
-      toast.success(tManagerUi('toast_fine_collected', { amount: formatCurrency(fine.amount), member: fine.member }), { id: 'fines-collect-success' });
+      await collectFine({ id: payload.id, amountPaidMinor: payload.amountPaidMinor, paymentMode: payload.paymentMode, referenceId: payload.referenceId });
+      toast.success(tManagerUi('toast_fine_collected', { amount: formatCurrency(payload.amountPaidMinor), member: payload.member }), { id: 'fines-collect-success' });
+      setActionTarget(null);
     } catch {
       // Handled by hook onError toast
     }
   }, [collectFine, formatCurrency, tManagerUi]);
 
-  const handleWaiveFine = useCallback(async (fine: { id: string; member: string; amount: number }) => {
+  const handleSubmitWaive = useCallback(async (payload: { id: string; member: string; waiveAmountMinor: number; reason: string }) => {
     try {
-      await waiveFine({ id: fine.id, waiveAmountMinor: fine.amount, reason: 'Waived by branch manager' });
-      toast.success(tManagerUi('toast_fine_waived', { member: fine.member }), { id: 'fines-waive-success' });
+      await waiveFine({ id: payload.id, waiveAmountMinor: payload.waiveAmountMinor, reason: payload.reason });
+      toast.success(tManagerUi('toast_fine_waived', { member: payload.member }), { id: 'fines-waive-success' });
+      setActionTarget(null);
     } catch {
       // Handled by hook onError toast
     }
@@ -147,6 +160,7 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
     setTimeHorizon('all');
     setCustomStartDate('');
     setCustomEndDate('');
+    setPage(1);
   };
 
   const tabsWithCounts = useMemo(
@@ -179,49 +193,29 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
       data-route-id={_routeQuery.id}
     >
       <ManagerFinanceFinesPaymentsHeaderBanner
-        receiptsCount={filteredReceiptRows.length}
-        timeHorizonLabel={timeHorizonLabel}
-        isSyncing={isFetching}
-        onSyncLedger={() => void handleSyncLedger()}
-        onViewReceipts={() => setActiveTab('receipts')}
-        financeLabel={tManagerUi('finance')}
-        finesPaymentsTitle={tManagerUi('fines_payments')}
+        receiptsCount={filteredReceiptRows.length} timeHorizonLabel={timeHorizonLabel} isSyncing={isFetching}
+        onSyncLedger={() => void handleSyncLedger()} onViewReceipts={() => setActiveTab('receipts')}
+        financeLabel={tManagerUi('finance')} finesPaymentsTitle={tManagerUi('fines_payments')}
         scopeDescription={tManagerUi('manage_fine_collections_view_pending_dues_and_request_re_7b6cc6')}
         warningNotice={tManagerUi('this_page_displays_sample_financial_records_for_layout_r_04f8ef')}
-        onExportCsv={handleExportReceiptsCsv}
-        onPrint={() => window.print()}
+        onExportCsv={handleExportReceiptsCsv} onPrint={() => window.print()}
       />
 
       {error && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text" role="alert">
           <span>{error}</span>
-          <button
-            type="button"
-            onClick={() => void refetch()}
-            className="min-h-11 px-4 py-1.5 rounded-lg border border-danger bg-card text-danger-text font-semibold text-xs hover:bg-danger hover:text-on-danger cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-          >
-            {tManagerUi('retry')}
-          </button>
+          <button type="button" onClick={() => void refetch()} className="min-h-11 px-4 py-1.5 rounded-lg border border-danger bg-card text-danger-text font-semibold text-xs hover:bg-danger hover:text-on-danger cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{tManagerUi('retry')}</button>
         </div>
       )}
 
       <ManagerFinanceFinesPaymentsTimeHorizonBar
-        timeHorizon={timeHorizon}
-        onChangeTimeHorizon={setTimeHorizon}
-        customStartDate={customStartDate}
-        onCustomStartDateChange={setCustomStartDate}
-        customEndDate={customEndDate}
-        onCustomEndDateChange={setCustomEndDate}
+        timeHorizon={timeHorizon} onChangeTimeHorizon={setTimeHorizon} customStartDate={customStartDate}
+        onCustomStartDateChange={setCustomStartDate} customEndDate={customEndDate} onCustomEndDateChange={setCustomEndDate}
       />
 
       <ManagerFinanceFinesPaymentsTabsBar
-        tabs={tabsWithCounts}
-        activeTab={activeTab}
-        getTabLabel={(k) => tManagerUi(k)}
-        onSelectTab={(tabId) => {
-          setActiveTab(tabId);
-          handleResetFilters();
-        }}
+        tabs={tabsWithCounts} activeTab={activeTab} getTabLabel={(k) => tManagerUi(k)}
+        onSelectTab={(tabId) => { setActiveTab(tabId); handleResetFilters(); }}
       />
 
       <div className="mgr-card p-6 min-h-96 w-full shadow-card border border-border rounded-2xl bg-card">
@@ -268,9 +262,23 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
             emptySearchMessage={tManagerUi('no_receipts_found')}
             prevPageLabel={tManagerUi('previous_page')}
             nextPageLabel={tManagerUi('next_page')}
+            serverPage={page}
+            serverPageSize={pageSize}
+            serverTotal={activeTab === 'receipts' || activeTab === 'paid' ? ledgerTotal : finesTotal}
+            onServerPageChange={setPage}
+            onServerPageSizeChange={setPageSize}
           />
         )}
       </div>
+
+      <ManagerFinanceFinesPaymentsActionModal
+        target={actionTarget}
+        isSubmitting={isWaiving || isCollecting}
+        formatCurrency={formatCurrency}
+        onClose={() => setActionTarget(null)}
+        onSubmitCollect={handleSubmitCollect}
+        onSubmitWaive={handleSubmitWaive}
+      />
 
       <ManagerFinanceFinesPaymentsReceiptModal
         receipt={selectedReceipt}

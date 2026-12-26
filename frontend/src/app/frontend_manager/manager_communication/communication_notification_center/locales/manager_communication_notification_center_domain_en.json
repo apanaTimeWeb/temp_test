@@ -223,7 +223,7 @@
         "seat_prefix": "Seat",
         "recipient_search_placeholder": "Search member by name or ID, or choose Broadcast...",
         "recipient_search_input_placeholder": "Type member name or ID...",
-        "whatsapp_dispatch_note": "WhatsApp dispatch uses the verified member mobile number on record.",
+        "whatsapp_dispatch_note": "WhatsApp dispatch queues to the member mobile number on record (external provider required).",
         "message_char_count": "{count} / {max} characters",
         "clear_btn": "Clear",
         "print_as_flyer_title": "Convert this draft into a printable A4 noticeboard flyer",
@@ -302,7 +302,10 @@
         "flyer_modal_subtitle": "Prepare and print an A4 notice for the branch noticeboard.",
         "flyer_copied_btn": "Copied!",
         "flyer_copy_btn": "Copy Notice Text",
-        "flyer_print_btn": "Print A4 Flyer"
+        "flyer_print_btn": "Print A4 Flyer",
+        "status_queued": "Queued",
+        "status_not_configured": "Not Configured",
+        "in_app_channel": "In-App"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

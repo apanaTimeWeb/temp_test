@@ -1,5 +1,5 @@
 'use client';
-// RESPONSIBILITY: Scoped TanStack Query v5 hook for manager notifications list and read/clear/dismiss mutations.
+// RESPONSIBILITY: Scoped TanStack Query v5 hook for manager notifications list and read/unread/clear/dismiss mutations.
 
 import {
   clearAllManagerNotifications,
@@ -17,54 +17,62 @@ import {
 import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
 
+function resolveCategoryStyle(catLower: string): { category: SystemNotificationItem['category']; tone: string; border: string } {
+  if (catLower.includes('maint')) return { category: 'maintenance', tone: 'bg-warning-bg text-warning-text border-warning', border: 'border-l-4 border-l-warning' };
+  if (catLower.includes('secur') || catLower.includes('urgent')) return { category: 'security', tone: 'bg-danger-bg text-danger-text border-danger', border: 'border-l-4 border-l-danger' };
+  if (catLower.includes('admiss')) return { category: 'admissions', tone: 'bg-success-bg text-success-text border-success', border: 'border-l-4 border-l-success' };
+  return { category: 'general', tone: 'bg-info-bg text-info-text border-info', border: 'border-l-4 border-l-info' };
+}
+
 export function useManagerMyNotificationsData() {
   const queryClient = useQueryClient();
+  const locale = useLocale();
   const tUi = useTranslations('manager.manager_notification_center.ui');
   const tErrors = useTranslations('manager.manager_notification_center.errors');
   const scope = useManagerNotificationCenterScope();
-  const readKeyRef = useRef<{ id: string; key: string } | null>(null);
+  const readKeyRef = useRef<{ id: string; isRead: boolean; key: string } | null>(null);
   const dismissKeyRef = useRef<{ id: string; key: string } | null>(null);
   const clearAllKeyRef = useRef<string | null>(null);
+  const safeLocale = locale.toLowerCase().startsWith('hi') ? 'hi-IN' : 'en-US';
 
   const query = useQuery({
-    queryKey: MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.list(scope),
+    queryKey: [...MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.list(scope), 'inbox'],
     staleTime: 30_000,
     queryFn: async () => {
-      const res = await fetchManagerNotifications(scope.branchId);
+      const res = await fetchManagerNotifications(scope.branchId, 'inbox');
       if (!res.success) throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
       return res.data;
     },
   });
 
   const notificationList = useMemo<SystemNotificationItem[]>(() => {
+    const fmt = new Intl.DateTimeFormat(safeLocale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     return (query.data ?? []).map((row) => {
-      const cat = (row.category ?? 'General').toLowerCase();
+      const style = resolveCategoryStyle((row.category ?? 'General').toLowerCase());
       const rawTime = String(row.createdAt ?? row.time ?? '').trim();
       const parsedTime = rawTime ? new Date(rawTime.replace(/^(\d{4}-\d{2}-\d{2})\s+/, '$1T')) : null;
-      const displayTime = parsedTime && !Number.isNaN(parsedTime.getTime())
-        ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(parsedTime)
-        : rawTime;
+      const displayTime = parsedTime && !Number.isNaN(parsedTime.getTime()) ? fmt.format(parsedTime) : rawTime;
       return {
         id: row.id,
         title: row.title || tUi('system_notification_fallback_title'),
         desc: row.message ?? row.body ?? row.desc ?? '',
         time: displayTime,
         icon: Bell,
-        borderClass: 'border-l-4 border-l-success',
-        badgeClass: 'bg-success-bg text-success-text border-success',
-        iconBox: 'bg-success-bg text-success-text border-success',
-        activeFill: 'border-success',
-        activeGlowClass: 'bg-success-bg border-success',
+        borderClass: style.border,
+        badgeClass: style.tone,
+        iconBox: style.tone,
+        activeFill: 'border-border-focus',
+        activeGlowClass: 'bg-surface border-border-focus',
         tag: row.category || tUi('general_tag'),
-        category: (['admissions', 'maintenance', 'security'].includes(cat) ? cat : 'admissions') as SystemNotificationItem['category'],
+        category: style.category,
         isRead: row.isRead,
       };
     });
-  }, [query.data, tUi]);
+  }, [query.data, safeLocale, tUi]);
 
   const invalidateAll = useCallback(
     () => queryClient.invalidateQueries({ queryKey: MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.all(scope) }),
@@ -72,15 +80,17 @@ export function useManagerMyNotificationsData() {
   );
 
   const markReadMutation = useMutation({
-    mutationFn: async (id: string) => {
-      if (!readKeyRef.current || readKeyRef.current.id !== id) readKeyRef.current = { id, key: createIdempotencyKey() };
-      const res = await markManagerNotificationRead(id, readKeyRef.current.key);
+    mutationFn: async ({ id, isRead }: { id: string; isRead: boolean }) => {
+      if (!readKeyRef.current || readKeyRef.current.id !== id || readKeyRef.current.isRead !== isRead) {
+        readKeyRef.current = { id, isRead, key: createIdempotencyKey() };
+      }
+      const res = await markManagerNotificationRead(id, readKeyRef.current.key, isRead);
       if (!res.success) throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'UPDATE_FAILED');
       return res.data;
     },
-    onSuccess: async (_data, id) => {
+    onSuccess: async (_data, vars) => {
       readKeyRef.current = null;
-      toast.info(tUi('toast_status_updated'), { id: `manager-notif-read-${id}` });
+      toast.info(tUi('toast_status_updated'), { id: `manager-notif-read-${vars.id}` });
       await invalidateAll();
     },
     onError: (err) => {
@@ -125,7 +135,7 @@ export function useManagerMyNotificationsData() {
   return {
     notificationList,
     unreadCount: notificationList.filter((n) => !n.isRead).length,
-    toggleRead: useCallback((id: string) => markReadMutation.mutateAsync(id), [markReadMutation]),
+    toggleRead: useCallback((id: string, isRead: boolean) => markReadMutation.mutateAsync({ id, isRead }), [markReadMutation]),
     markAllRead: useCallback(() => clearAllMutation.mutateAsync(), [clearAllMutation]),
     dismissNotification: useCallback((id: string) => dismissMutation.mutateAsync(id), [dismissMutation]),
     isLoading: query.isLoading,

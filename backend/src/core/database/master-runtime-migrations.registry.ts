@@ -256,6 +256,17 @@ import { AdminSeatsManagementPartialUniqueActiveCodeFix1796600000151 } from '@/b
 import { AdminCommunicationWhatsappTemplatesSeedStarter1796600000152 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-migrations/1796600000152-AdminCommunicationWhatsappTemplates-SeedStarterTemplates.js';
 import { AdminSettingsSupportAddCreatedByColumns1796600000153 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-migrations/1796600000153-AdminSettingsSupport-AddCreatedByColumns.js';
 import { SuperadminSecurityPoliciesSeedDefaults1796600000154 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-migrations/1796600000154-SuperadminSecurityPolicies-SeedDefaultPolicies.js';
+import { ManagerCoreRestoreDroppedEnumLabels1796600000155 } from '@/backend-manager/manager-core/manager-migrations/1796600000155-ManagerCore-RestoreDroppedEnumLabels.js';
+import { ManagerCoreEnsureSubscriptionRevisionColumn1796600000156 } from '@/backend-manager/manager-core/manager-migrations/1796600000156-ManagerCore-EnsureSubscriptionRevisionColumn.js';
+import { ManagerCoreContractColumnsAndTables1796600000165 } from '@/backend-manager/manager-core/manager-migrations/1796600000165-ManagerCore-ContractColumnsAndTables.js';
+import { ManagerMembersAlumniPartialUniqueActiveMember1796600000157 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-migrations/1796600000157-ManagerMembersAlumni-PartialUniqueActiveMember.js';
+import { ManagerFinanceCollectFeeAddFinesPaidMinor1796600000158 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-migrations/1796600000158-ManagerFinanceCollectFee-AddFinesPaidMinor.js';
+import { ManagerFinanceFinesPaymentsAddPaidInvariantAndJoinTable1796600000159 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-migrations/1796600000159-ManagerFinanceFinesPayments-AddPaidInvariantAndJoinTable.js';
+import { ManagerFinancePaymentPromisesActiveMemberUnique1796600000160 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-migrations/1796600000160-ManagerFinancePaymentPromises-ActiveMemberUnique.js';
+import { ManagerSeatsMatrixAddSocketAvailable1796600000161 } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-migrations/1796600000161-ManagerSeatsMatrix-AddSocketAvailable.js';
+import { ManagerAttendanceDailyTurnoverVerifiedAndPartialUnique1796600000162 } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-migrations/1796600000162-ManagerAttendanceDaily-TurnoverVerifiedAndPartialUnique.js';
+import { ManagerAccountingDailySettlementPartialUniqueAndColumns1796600000163 } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-migrations/1796600000163-ManagerAccountingDailySettlement-PartialUniqueAndColumns.js';
+import { ManagerAssetsRegisterPartialUniqueAndChecks1796600000164 } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-migrations/1796600000164-ManagerAssetsRegister-PartialUniqueAndChecks.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -513,4 +524,15 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   AdminCommunicationWhatsappTemplatesSeedStarter1796600000152,
   AdminSettingsSupportAddCreatedByColumns1796600000153,
   SuperadminSecurityPoliciesSeedDefaults1796600000154,
+  ManagerCoreRestoreDroppedEnumLabels1796600000155,
+  ManagerCoreEnsureSubscriptionRevisionColumn1796600000156,
+  ManagerMembersAlumniPartialUniqueActiveMember1796600000157,
+  ManagerFinanceCollectFeeAddFinesPaidMinor1796600000158,
+  ManagerFinanceFinesPaymentsAddPaidInvariantAndJoinTable1796600000159,
+  ManagerFinancePaymentPromisesActiveMemberUnique1796600000160,
+  ManagerSeatsMatrixAddSocketAvailable1796600000161,
+  ManagerAttendanceDailyTurnoverVerifiedAndPartialUnique1796600000162,
+  ManagerAccountingDailySettlementPartialUniqueAndColumns1796600000163,
+  ManagerAssetsRegisterPartialUniqueAndChecks1796600000164,
+  ManagerCoreContractColumnsAndTables1796600000165,
 ] as const;

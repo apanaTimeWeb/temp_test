@@ -93,7 +93,7 @@ export function ManagerSettingsHelpSupportAttachmentField({
         <span className="text-xs text-text-secondary font-normal">{hint}</span>
       </div>
 
-      <input
+      <input name="manager_ticket_attachment"
         ref={inputRef}
         id="manager-ticket-attachment"
         data-testid="manager-ticket-attachment-input"
@@ -125,7 +125,7 @@ export function ManagerSettingsHelpSupportAttachmentField({
               setError(null);
               onFileChange(null);
             }}
-            className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-lg text-text-secondary hover:text-danger hover:bg-danger-bg cursor-pointer shrink-0"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-secondary hover:text-danger hover:bg-danger-bg cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             aria-label="Remove attachment"
           >
             <X size={16} />

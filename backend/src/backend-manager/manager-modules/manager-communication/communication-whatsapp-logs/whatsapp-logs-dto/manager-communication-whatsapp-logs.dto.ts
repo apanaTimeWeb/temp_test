@@ -1,10 +1,20 @@
 // RESPONSIBILITY: Validated and sanitized query DTO for manager WhatsApp delivery logs.
 // FLOW: QueryController -> ValidationPipe -> ManagerWhatsappLogsQueryDto -> service
 
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { Transform } from 'class-transformer';
-import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
+  IsIn,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  ValidateNested,
+} from 'class-validator';
 
 import {
   MANAGER_WHATSAPP_LOGS_LIMITS,
@@ -54,4 +64,53 @@ export class ManagerWhatsappLogsQueryDto extends PaginationQueryDto {
   @IsString()
   @IsIn(['json', 'rag'])
   format?: 'json' | 'rag';
+}
+
+export class BulkQueueWhatsappRecipientDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  memberId?: string;
+
+  @ApiProperty({ maxLength: 32 })
+  @IsString()
+  @MaxLength(32)
+  recipientPhone!: string;
+
+  @ApiPropertyOptional({ maxLength: 2000 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  messageContent?: string;
+}
+
+export class BulkQueueManagerWhatsappDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  branchId!: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  templateId?: string;
+
+  @ApiPropertyOptional({ maxLength: 32 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  messageType?: string;
+
+  @ApiPropertyOptional({ maxLength: 2000 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  defaultMessageContent?: string;
+
+  @ApiProperty({ type: [BulkQueueWhatsappRecipientDto], minItems: 1, maxItems: 100 })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  @ValidateNested({ each: true })
+  @Type(() => BulkQueueWhatsappRecipientDto)
+  recipients!: BulkQueueWhatsappRecipientDto[];
 }

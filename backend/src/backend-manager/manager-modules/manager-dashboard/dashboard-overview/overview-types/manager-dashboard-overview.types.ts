@@ -18,6 +18,20 @@ export interface OverviewDateRange {
   readonly startDate: string;
   readonly endDate: string;
   readonly businessDate: string;
+  readonly timezone?: string;
+  readonly currentTimeHHMM?: string;
+}
+
+export interface OverviewBusinessContext {
+  readonly businessDate: string;
+  readonly timezone: string;
+  readonly timeHHMM: string;
+}
+
+export interface OverviewCurrencyDrawerRow {
+  readonly currency: string;
+  readonly cash_minor_text: string;
+  readonly digital_minor_text: string;
 }
 
 export interface OverviewCountsRow {
@@ -34,6 +48,8 @@ export interface OverviewCountsRow {
   readonly overstay_count: number | string;
   readonly cash_minor_text: string;
   readonly digital_minor_text: string;
+  readonly currency?: string;
+  readonly currency_totals?: OverviewCurrencyDrawerRow[];
   readonly settlement_verified: boolean;
 }
 

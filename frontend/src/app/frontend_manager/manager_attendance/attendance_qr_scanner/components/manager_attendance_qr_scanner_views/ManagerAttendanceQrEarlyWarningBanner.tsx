@@ -8,7 +8,7 @@ import { useTranslations } from 'next-intl';
 interface ManagerAttendanceQrEarlyWarningBannerProps {
   warning: EarlyEntryWarningData;
   onDismiss: () => void;
-  onOverride: () => void;
+  onOverride: (explicitSmartId: string) => void;
   isBusy?: boolean;
 }
 
@@ -55,14 +55,14 @@ export function ManagerAttendanceQrEarlyWarningBanner({
         <button
           type="button"
           onClick={onDismiss}
-          className="min-h-11 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+          className="min-h-11 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
         >
           {tUi('early_warning_reject')}
         </button>
         <button
           type="button"
           disabled={isBusy}
-          onClick={onOverride}
+          onClick={() => onOverride(warning.smartId)}
           className="min-h-11 px-3.5 py-2 rounded-xl bg-danger text-on-danger text-xs font-bold motion-safe:transition-colors cursor-pointer shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {tUi('early_warning_override')}

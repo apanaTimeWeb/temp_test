@@ -94,7 +94,7 @@ export function ManagerDashboardOverviewLiveShiftBar({
 
           {typeof overstayCount === 'number' && overstayCount > 0 && (
             <Link
-              href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.REPORTS}
+              href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.ENGAGEMENT_ATTENDANCE}
               className="group flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-warning-bg border border-border text-warning-text hover:border-warning motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <AlertTriangle size={18} strokeWidth={2} className="text-warning-text shrink-0" aria-hidden="true" />

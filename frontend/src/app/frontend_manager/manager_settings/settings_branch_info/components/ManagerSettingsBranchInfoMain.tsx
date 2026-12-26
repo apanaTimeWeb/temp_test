@@ -1,5 +1,13 @@
 'use client';
-// RESPONSIBILITY: Provide the page/orchestration entry component for the settings branch info feature. It does not own backend persistence or cross-feature business logic.
+// RESPONSIBILITY: Provide the page entry component for settings_branch_info wrapped in an ErrorBoundary.
 
+import { ManagerSettingsBranchInfoErrorBoundary } from '@/app/frontend_manager/manager_settings/settings_branch_info/components/ManagerSettingsBranchInfoErrorBoundary';
 import ManagerSettingsBranchInfoPage from '@/app/frontend_manager/manager_settings/settings_branch_info/components/manager_settings_branch_info_views/ManagerSettingsBranchInfoPage';
-export function ManagerSettingsBranchInfoMain() { return <ManagerSettingsBranchInfoPage />; }
+
+export function ManagerSettingsBranchInfoMain() {
+  return (
+    <ManagerSettingsBranchInfoErrorBoundary>
+      <ManagerSettingsBranchInfoPage />
+    </ManagerSettingsBranchInfoErrorBoundary>
+  );
+}

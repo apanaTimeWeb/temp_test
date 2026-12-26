@@ -58,7 +58,12 @@ export class ManagerMembersReferralBonusService {
         throw new ManagerMembersReferralBonusNotFoundException('Branch not found');
       }
       const { items, total, page, limit } = await this.repository.listReferrals(ds.manager, validLibraryId, {
-        branchId: scopedBranchId, page: query.page, limit: query.limit,
+        branchId: scopedBranchId,
+        status: query.status,
+        method: query.method,
+        search: query.search,
+        page: query.page,
+        limit: query.limit,
       });
       return {
         success: true, message: MANAGER_MEMBERS_REFERRAL_BONUS_MESSAGES.LISTED, data: items,
@@ -101,6 +106,7 @@ export class ManagerMembersReferralBonusService {
   ): Promise<ApiSuccess<ManagerReferralBonusDomain>> {
     const validLibraryId = assertRefUuid(libraryId, 'libraryId');
     const referrerMemberId = assertRefUuid(dto.referrerMemberId, 'referrerMemberId');
+    const referredMemberId = dto.referredMemberId ? assertRefUuid(dto.referredMemberId, 'referredMemberId') : undefined;
     const referredMemberName = sanitizeRefText(dto.referredMemberName, MANAGER_REFERRAL_BONUS_LIMITS.NAME_MAX);
     if (!referredMemberName) throw new ManagerMembersReferralBonusValidationException('Referred member name is required');
     const scopedActor: ManagerReferralActorContext = { ...actor, actorBranchId: resolveScopedRefBranch(undefined, actor) };
@@ -108,7 +114,7 @@ export class ManagerMembersReferralBonusService {
     return runRefOp(async () => ({
       success: true, message: MANAGER_MEMBERS_REFERRAL_BONUS_MESSAGES.CREATED,
       data: await ds.transaction((em) => this.repository.createReferralBonus(em, validLibraryId, {
-        referrerMemberId, referredMemberName, bonusMinor: dto.bonusMinor,
+        referrerMemberId, referredMemberId, referredMemberName, bonusMinor: dto.bonusMinor,
       }, scopedActor)),
       requestId: resolveRefRequestId(actor), statusCode: HttpStatus.CREATED,
     }));
@@ -131,6 +137,29 @@ export class ManagerMembersReferralBonusService {
         method: sanitizeRefText(dto.method, MANAGER_REFERRAL_BONUS_LIMITS.METHOD_MAX),
         notes: sanitizeRefText(dto.notes, MANAGER_REFERRAL_BONUS_LIMITS.NOTES_MAX),
       }, scopedActor)),
+      requestId: resolveRefRequestId(actor), statusCode: HttpStatus.OK,
+    }));
+  }
+
+  async reverseReferralVoucher(
+    libraryId: string | undefined,
+    id: string,
+    voucherId: string,
+    reason: string | undefined,
+    actor: ManagerReferralActorContext = {},
+  ): Promise<ApiSuccess<ManagerReferralBonusDomain>> {
+    const validLibraryId = assertRefUuid(libraryId, 'libraryId');
+    const validId = assertRefUuid(id, 'id');
+    const validVoucherId = assertRefUuid(voucherId, 'voucherId');
+    const scopedActor: ManagerReferralActorContext = { ...actor, actorBranchId: resolveScopedRefBranch(undefined, actor) };
+    const ds = assertRefDb(this.dataSource);
+    return runRefOp(async () => ({
+      success: true, message: MANAGER_MEMBERS_REFERRAL_BONUS_MESSAGES.REVERSED,
+      data: await ds.transaction((em) => this.repository.reverseReferralVoucher(
+        em, validLibraryId, validId, validVoucherId,
+        sanitizeRefText(reason, MANAGER_REFERRAL_BONUS_LIMITS.NOTES_MAX),
+        scopedActor,
+      )),
       requestId: resolveRefRequestId(actor), statusCode: HttpStatus.OK,
     }));
   }

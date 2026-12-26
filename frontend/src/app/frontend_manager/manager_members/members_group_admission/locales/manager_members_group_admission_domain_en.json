@@ -43,7 +43,7 @@
         "admission_summary": "Admission Summary",
         "plan_ae2f98": "Plan",
         "seat_b90b32": "Seat",
-        "locker": "L",
+        "locker": "Locker",
         "base_amount": "Base Amount",
         "discount": "Discount",
         "total_payable": "Total Payable",
@@ -268,7 +268,8 @@
         "invalid_resource_title": "A record is required",
         "invalid_resource_description": "This link is missing a valid record identifier. Return to the feature list and open the record again.",
         "adjust_search_or_filters": "Try changing your search or filters.",
-        "clear_filters": "Clear filters"
+        "clear_filters": "Clear filters",
+        "retry": "Retry"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

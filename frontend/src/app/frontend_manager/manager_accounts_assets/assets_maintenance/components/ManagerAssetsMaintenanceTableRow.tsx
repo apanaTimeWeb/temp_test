@@ -84,7 +84,14 @@ export function ManagerAssetsMaintenanceTableRow({
             </button>
           )}
           {onDeleteLog && (
-            <button type="button" onClick={() => onDeleteLog(l.id)} aria-label={tUi('delete_record_aria', { assetName: l.assetName })} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-danger-text hover:bg-danger-bg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            <button
+              type="button"
+              disabled={l.status === 'completed'}
+              title={l.status === 'completed' ? tUi('delete_completed_disabled') : undefined}
+              onClick={() => onDeleteLog(l.id)}
+              aria-label={tUi('delete_record_aria', { assetName: l.assetName })}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-danger-text hover:bg-danger-bg cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            >
               <Trash2 size={18} strokeWidth={2} aria-hidden="true" />
             </button>
           )}

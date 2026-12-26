@@ -14,9 +14,12 @@ export interface ManagerDailySettlementRow {
   readonly openingCashMinor: string | number;
   readonly cashCollectedMinor: string | number;
   readonly upiCollectedMinor: string | number;
+  readonly cardCollectedMinor?: string | number;
+  readonly bankCollectedMinor?: string | number;
   readonly expensesPaidMinor: string | number;
   readonly expectedClosingCashMinor: string | number;
   readonly actualHandoverCashMinor: string | number;
+  readonly retainedFloatMinor?: string | number;
   readonly differenceMinor: string | number;
   readonly currency: string;
   readonly bankDepositSlipUrl: string | null;
@@ -28,9 +31,12 @@ export interface ManagerDailySettlementRow {
 export interface ManagerDailySettlementKpiRow {
   readonly totalCashCollectedMinor: string | number;
   readonly totalUpiCollectedMinor: string | number;
+  readonly totalCardCollectedMinor?: string | number;
+  readonly totalBankCollectedMinor?: string | number;
   readonly totalExpensesMinor: string | number;
   readonly pendingCount: string | number;
   readonly settledCount: string | number;
+  readonly currency?: string;
 }
 
 export interface ManagerDailySettlementListFilters {
@@ -59,6 +65,8 @@ export interface ManagerDailySettlementExportResult {
   readonly filename: string;
   readonly csv: string;
   readonly count: number;
+  readonly totalMatching?: number;
+  readonly truncated?: boolean;
 }
 
 export interface ManagerDailySettlementAuditLogInput {

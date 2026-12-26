@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Branch-scoped read SQL repository for manager seat allocation history.
+// RESPONSIBILITY: Branch-scoped immutable read SQL repository preserving deleted/transferred audit history.
 // FLOW: ManagerSeatsHistoryService -> ManagerSeatsHistoryRepository -> PostgreSQL
 
 import { Injectable } from '@nestjs/common';
@@ -13,17 +13,22 @@ import type {
   ManagerSeatsHistoryFilters,
 } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-types/manager-seats-history.types.js';
 
+// LEFT JOIN without deleted_at or current-branch filter preserves immutable audit trail for deleted/transferred rows.
 const HISTORY_JOINS = `
   FROM public.manager_seat_allocation_history h
-  JOIN public.admin_seats s
-    ON s.id = h.seat_id AND s.library_id = h.library_id AND s.branch_id = h.branch_id AND s.deleted_at IS NULL
-  JOIN public.admin_members m
-    ON m.id = h.member_id AND m.library_id = h.library_id AND m.branch_id = h.branch_id AND m.deleted_at IS NULL
+  LEFT JOIN public.admin_seats s
+    ON s.id = h.seat_id AND s.library_id = h.library_id
+  LEFT JOIN public.admin_members m
+    ON m.id = h.member_id AND m.library_id = h.library_id
   LEFT JOIN public.admin_shifts sh
-    ON sh.id = h.shift_id AND sh.library_id = h.library_id AND sh.branch_id = h.branch_id AND sh.deleted_at IS NULL
+    ON sh.id = h.shift_id AND sh.library_id = h.library_id
 `;
 
-/** [Scope: TENANT_DB] manager-seats-history.repository implementation. */
+function escapeLike(raw: string): string {
+  return raw.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');
+}
+
+/** [Scope: TENANT_DB] Immutable audit-trail read repository for manager seats history. */
 @Injectable()
 export class ManagerSeatsHistoryRepository {
   async branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
@@ -57,13 +62,22 @@ export class ManagerSeatsHistoryRepository {
       params.push(filters.status);
       where += ` AND h.status = $${params.length}::public.manager_seat_allocation_history_status_enum`;
     }
+    if (filters.dateFrom) {
+      params.push(filters.dateFrom);
+      where += ` AND h.occupied_from >= $${params.length}::date`;
+    }
+    if (filters.dateTo) {
+      params.push(filters.dateTo);
+      where += ` AND h.occupied_from <= $${params.length}::date`;
+    }
     if (filters.reason) {
-      params.push(`%${filters.reason}%`);
-      where += ` AND h.reason ILIKE $${params.length}`;
+      params.push(`%${escapeLike(filters.reason)}%`);
+      where += ` AND LOWER(COALESCE(h.reason, '')) LIKE LOWER($${params.length}) ESCAPE '\\'`;
     }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (s.seat_code ILIKE $${params.length} OR m.name ILIKE $${params.length} OR m.member_code ILIKE $${params.length})`;
+      params.push(`%${escapeLike(filters.search)}%`);
+      const idx = params.length;
+      where += ` AND (LOWER(COALESCE(s.seat_code, '')) LIKE LOWER($${idx}) ESCAPE '\\' OR LOWER(COALESCE(m.name, '')) LIKE LOWER($${idx}) ESCAPE '\\' OR LOWER(COALESCE(m.member_code, '')) LIKE LOWER($${idx}) ESCAPE '\\')`;
     }
 
     const page = Math.max(1, Number(filters.page ?? 1));
@@ -77,14 +91,16 @@ export class ManagerSeatsHistoryRepository {
 
     const rows = (await manager.query(
       `SELECT h.id, s.seat_code, h.member_id, m.name AS member_name, m.member_code,
-              COALESCE(sh.name, 'Full Day') AS shift_name,
+              sh.name AS shift_name,
               h.occupied_from::text AS occupied_from,
               h.occupied_till::text AS occupied_till,
-              h.duration_days, h.reason, h.status::text AS status
+              h.duration_days, h.reason, h.status::text AS status,
+              (m.deleted_at IS NOT NULL) AS member_deleted,
+              (m.id IS NOT NULL AND m.branch_id <> h.branch_id) AS member_transferred
        ${HISTORY_JOINS}
         WHERE ${where}
         ORDER BY h.occupied_from DESC, h.created_at DESC, h.id DESC
-        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+        LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`,
       [...params, limit, offset],
     )) as ManagerSeatHistorySqlRow[];
 

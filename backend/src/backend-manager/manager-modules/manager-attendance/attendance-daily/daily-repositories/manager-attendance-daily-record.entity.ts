@@ -1,7 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for daily member attendance, QR check-in, overstays & absentee tracking (Rule 39A).
 // FLOW: repositories -> ManagerAttendanceDailyRecordEntity -> table manager_member_attendances
 
-import { Check, Column, Entity, Index, Unique } from 'typeorm';
+import { Check, Column, Entity, Index } from 'typeorm';
 
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
@@ -22,7 +22,7 @@ export enum ManagerAttendanceCheckInMethod {
  * TENANT_DB schema for daily member attendance logs, QR scans, overstay flags, and excused leaves.
  */
 @Entity('manager_member_attendances')
-@Unique('UQ_mgr_mem_att_member_date', ['libraryId', 'memberId', 'attendanceDate'])
+@Index('UQ_mgr_mem_att_member_date_active', ['libraryId', 'memberId', 'attendanceDate'], { unique: true, where: '"deleted_at" IS NULL' })
 @Index('IDX_mgr_mem_att_gym_br_date', ['libraryId', 'branchId', 'attendanceDate'])
 @Index('IDX_mgr_mem_att_status', ['libraryId', 'branchId', 'status'])
 @Check('CHK_mgr_mem_att_overstay_nn', 'overstay_minutes >= 0')

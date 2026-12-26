@@ -239,7 +239,7 @@
         "toast_excel_exported": "Complaints exported to Excel.",
         "toast_no_phone": "No valid phone number is on record for this member.",
         "toast_resolved_wa_dispatched": "Complaint #{id} resolved and WhatsApp opened for {name}.",
-        "toast_resolved_notify_success": "Complaint #{id} resolved. Notification intent recorded for {name}.",
+        "toast_resolved_notify_success": "Complaint #{id} resolved. WhatsApp update queued for {name} (requires active provider keys for live delivery).",
         "toast_resolved_silent_success": "Complaint #{id} marked as resolved.",
         "toast_status_updated": "Complaint #{id} updated to {status}.",
         "toast_summary_copied": "Complaint summary copied.",
@@ -297,7 +297,9 @@
         "copy_btn": "Copy",
         "print_slip": "Print Slip",
         "banner_complaint_saved": "Complaint saved successfully to the branch register.",
-        "no_search_matches": "No complaints match your current search or filter criteria."
+        "no_search_matches": "No complaints match your current search or filter criteria.",
+        "toast_copy_failed": "Could not copy summary to clipboard. Please copy manually.",
+        "members_load_error": "Unable to load member options. Retry to link a member."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

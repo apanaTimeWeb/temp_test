@@ -58,7 +58,7 @@ export default function ManagerFinanceRenewalsTimeHorizonBar({
               key={opt.id}
               type="button"
               onClick={() => onChangeTimeHorizon(opt.id)}
-              className={`min-h-8 px-2.5 sm:px-3 py-1 text-xs font-medium rounded-lg motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 ${
+              className={`min-h-11 px-2.5 sm:px-3 py-2 text-xs font-medium rounded-lg motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 ${
                 timeHorizon === opt.id
                   ? 'bg-primary text-on-primary font-semibold shadow-sm'
                   : 'text-text-secondary hover:text-text-primary'
@@ -76,6 +76,7 @@ export default function ManagerFinanceRenewalsTimeHorizonBar({
               <span>From:</span>
               <input
                 id={startId}
+                name="customStartDate"
                 type="date"
                 value={customStartDate}
                 aria-invalid={isInvalidDateRange}
@@ -88,6 +89,7 @@ export default function ManagerFinanceRenewalsTimeHorizonBar({
               <span>To:</span>
               <input
                 id={endId}
+                name="customEndDate"
                 type="date"
                 value={customEndDate}
                 aria-invalid={isInvalidDateRange}

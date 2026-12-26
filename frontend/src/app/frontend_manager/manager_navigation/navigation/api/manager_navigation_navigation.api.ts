@@ -1,3 +1,5 @@
+import { StatusCodes } from 'http-status-codes';
+
 import { MANAGER_NAVIGATION_NAVIGATION_API } from '@/app/frontend_manager/manager_navigation/navigation/config/manager_navigation_navigation.url_config';
 import {
   ManagerNavigationNotificationsPayloadSchema,
@@ -8,7 +10,7 @@ import {
 import type { ApiResponse } from '@/lib/api';
 import { apiFetch } from '@/lib/api';
 
-const HTTP_STATUS_UNPROCESSABLE = 422;
+const HTTP_STATUS_UNPROCESSABLE = StatusCodes.UNPROCESSABLE_ENTITY;
 
 /** Fetches header notifications from the live backend and validates payload shape with Zod. */
 export async function fetchManagerHeaderNotifications(): Promise<
@@ -51,6 +53,7 @@ export async function markManagerHeaderNotificationRead(
 export interface ManagerNavigationProfileDto {
   userName?: string;
   userEmail?: string;
+  libraryName?: string;
   branchLabel?: string;
   tenantId?: string;
   branchId?: string | null;

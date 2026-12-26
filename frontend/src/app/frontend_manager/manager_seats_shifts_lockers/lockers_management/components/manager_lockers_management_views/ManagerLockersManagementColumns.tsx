@@ -3,6 +3,7 @@
 import type { ManagerLockersManagementNativeColumn as ColDef, ManagerLockersManagementNativeCellParams as ICellRendererParams } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_table_parts/ManagerLockersManagementNativeTable';
 import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import type { LockerStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementComponentTypes';
+import { isLockerDateExpired } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementFormatting';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { format, isValid, parseISO } from 'date-fns';
 import { enUS, hi } from 'date-fns/locale';
@@ -29,9 +30,7 @@ export function LockerStatusCell(props: { value?: unknown; data?: Locker }) {
   const status = props.value as LockerStatus;
   const locker = props.data as Locker;
   const isOverdue =
-    (status === 'Occupied' || status === 'Expired') &&
-    locker?.expiryDate &&
-    new Date(locker.expiryDate) < new Date();
+    (status === 'Occupied' || status === 'Expired') && isLockerDateExpired(locker?.expiryDate);
 
   const label = isOverdue
     ? 'Expired / Overdue'
@@ -68,7 +67,7 @@ export function KeyNumberCell(props: { data?: Locker }) {
         {keyTag}
       </span>
       {data.lostKeyReported && (
-        <span className="px-1.5 py-0.2 rounded text-xs font-bold bg-danger-bg text-danger border border-danger">
+        <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-danger-bg text-danger border border-danger">
           {data.lostKeyFine && data.lostKeyFine > 0 ? `Lost (-${formatManagerLockerInr(data.lostKeyFine)})` : 'Lost Key'}
         </span>
       )}
@@ -81,7 +80,7 @@ export function ExpiryCell(props: { data?: Locker }) {
   if (!data || !data.expiryDate || data.expiryDate === '—') {
     return <span className="text-text-secondary text-xs">—</span>;
   }
-  const isPast = new Date(data.expiryDate) < new Date();
+  const isPast = isLockerDateExpired(data.expiryDate);
   return (
     <div className="text-xs space-y-0.5">
       <span className={isPast && data.status !== 'Free' ? 'font-bold text-warning' : 'text-text-primary'}>

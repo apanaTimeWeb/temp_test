@@ -8,6 +8,7 @@ interface ManagerAccountsSeatGapReportKpisProps {
   totalLossFormatted: string;
   avgGapDays: number;
   maintenanceCount: number;
+  isError?: boolean;
   labels: {
     totalGapSeats: string;
     revenueLoss: string;
@@ -21,6 +22,7 @@ export function ManagerAccountsSeatGapReportKpis({
   totalLossFormatted,
   avgGapDays,
   maintenanceCount,
+  isError = false,
   labels,
 }: ManagerAccountsSeatGapReportKpisProps) {
   const tUi = useTranslations('manager.manager_seat_gap_report.ui');
@@ -30,7 +32,7 @@ export function ManagerAccountsSeatGapReportKpis({
       <div className="p-5 rounded-2xl border border-danger bg-danger-bg shadow-card flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold text-danger-text uppercase tracking-wider">{labels.totalGapSeats}</p>
-          <p className="text-2xl sm:text-3xl font-extrabold text-danger-text mt-1">{visibleCount}</p>
+          <p className="text-2xl sm:text-3xl font-extrabold text-danger-text mt-1">{isError ? '—' : visibleCount}</p>
           <span className="text-xs text-text-secondary font-medium">{tUi('kpi_vacant_hint')}</span>
         </div>
         <div className="w-11 h-11 rounded-xl bg-danger-bg text-danger-text border border-danger flex items-center justify-center shrink-0">
@@ -41,7 +43,7 @@ export function ManagerAccountsSeatGapReportKpis({
       <div className="p-5 rounded-2xl border border-warning bg-warning-bg shadow-card flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold text-warning-text uppercase tracking-wider">{labels.revenueLoss}</p>
-          <p className="text-2xl sm:text-3xl font-extrabold text-warning-text font-mono mt-1">{totalLossFormatted}</p>
+          <p className="text-2xl sm:text-3xl font-extrabold text-warning-text font-mono mt-1">{isError ? '—' : totalLossFormatted}</p>
           <span className="text-xs text-text-secondary font-medium">{tUi('kpi_loss_hint')}</span>
         </div>
         <div className="w-11 h-11 rounded-xl bg-warning-bg text-warning-text border border-warning flex items-center justify-center shrink-0">
@@ -53,7 +55,7 @@ export function ManagerAccountsSeatGapReportKpis({
         <div>
           <p className="text-xs font-semibold text-info-text uppercase tracking-wider">{labels.avgGapDays}</p>
           <p className="text-2xl sm:text-3xl font-extrabold text-info-text mt-1">
-            {tUi('days_count', { count: avgGapDays })}
+            {isError ? '—' : tUi('days_count', { count: avgGapDays })}
           </p>
           <span className="text-xs text-info-text font-medium">{tUi('kpi_avg_hint')}</span>
         </div>
@@ -65,7 +67,7 @@ export function ManagerAccountsSeatGapReportKpis({
       <div className="p-5 rounded-2xl border border-purple-text bg-purple-bg shadow-card flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold text-purple-text uppercase tracking-wider">{labels.underMaintenance}</p>
-          <p className="text-2xl sm:text-3xl font-extrabold text-purple-text mt-1">{maintenanceCount}</p>
+          <p className="text-2xl sm:text-3xl font-extrabold text-purple-text mt-1">{isError ? '—' : maintenanceCount}</p>
           <span className="text-xs text-purple-text font-medium">{tUi('kpi_maintenance_hint')}</span>
         </div>
         <div className="w-11 h-11 rounded-xl bg-purple-bg text-purple-text border border-purple-text flex items-center justify-center shrink-0">

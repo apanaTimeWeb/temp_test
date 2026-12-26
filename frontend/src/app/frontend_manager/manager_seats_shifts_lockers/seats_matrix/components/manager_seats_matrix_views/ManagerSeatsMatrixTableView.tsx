@@ -125,11 +125,15 @@ export function ManagerSeatsMatrixTableView({
                         ? 'bg-success-bg text-success border border-success'
                         : seat.status === 'occupied'
                           ? 'bg-danger-bg text-danger border border-danger'
-                          : seat.status === 'expiring'
-                            ? 'bg-warning-bg text-warning border border-warning'
-                            : seat.status === 'maintenance'
-                              ? 'bg-secondary text-text-secondary border border-border'
-                              : 'bg-floating text-text-secondary border border-border'
+                        : seat.status === 'expiring'
+                          ? 'bg-warning-bg text-warning border border-warning'
+                          : seat.status === 'reserved'
+                            ? 'bg-info-bg text-info-text border border-info'
+                            : seat.status === 'broken'
+                              ? 'bg-danger-bg text-danger border border-danger'
+                              : seat.status === 'maintenance'
+                                ? 'bg-secondary text-text-secondary border border-border'
+                                : 'bg-floating text-text-secondary border border-border'
                         }`}
                     >
                       {seat.status === 'free'
@@ -138,9 +142,13 @@ export function ManagerSeatsMatrixTableView({
                           ? tManagerUi('occupied')
                           : seat.status === 'expiring'
                             ? tManagerUi('expiring_soon')
-                            : seat.status === 'maintenance'
-                              ? tManagerUi('maintenance')
-                              : 'Unknown'}
+                            : seat.status === 'reserved'
+                              ? tManagerUi('reserved')
+                              : seat.status === 'broken'
+                                ? tManagerUi('broken')
+                                : seat.status === 'maintenance'
+                                  ? tManagerUi('maintenance')
+                                  : 'Unknown'}
                     </span>
                   </td>
                   <td className="py-3 px-4">
@@ -212,9 +220,10 @@ export function ManagerSeatsMatrixTableView({
             </label>
             <select
               id="rows-per-page-seats-matrix"
+              name="pageSize"
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="rounded border border-border bg-surface px-2 py-1 text-xs text-text-primary"
+              className="rounded border border-border bg-surface px-2 min-h-11 text-xs text-text-primary"
             >
               <option value={10}>10</option>
               <option value={25}>25</option>

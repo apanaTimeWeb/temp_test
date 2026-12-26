@@ -1,54 +1,62 @@
 'use client';
-// RESPONSIBILITY: Render the shift occupancy donut chart visualization using supplied feature data. It does not own backend persistence or cross-feature business logic.
+// RESPONSIBILITY: Render independent shift occupancy percentages as a 0-100% bar chart (never normalizing unrelated % as donut shares).
 import { ManagerDashboardReportsChartDataTable } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/components/manager_dashboard_reports_table_parts/ManagerDashboardReportsChartDataTable';
 import { useManagerDashboardReportsChartTheme } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/hooks/useManagerDashboardReportsChartTheme';
 import type { ManagerDashboardReportsSeriesPoint } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/types/ManagerDashboardReportsTypes';
 import { formatManagerDashboardReportsPercent } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/utils/ManagerDashboardReportsCurrency';
 import type { ApexOptions } from 'apexcharts';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 
 export function ManagerDashboardReportsShiftOccupancyChart({ data }: { data: ManagerDashboardReportsSeriesPoint[] }) {
   const tManagerUi = useTranslations('manager.manager_reports.ui');
+  const locale = useLocale();
   const chartTheme = useManagerDashboardReportsChartTheme();
 
   const options: ApexOptions = {
     chart: {
-      type: 'donut',
+      type: 'bar',
+      toolbar: { show: false },
       background: 'transparent',
       fontFamily: 'inherit',
     },
-    theme: {
-      mode: chartTheme.isDark ? 'dark' : 'light',
-    },
-    labels: data.map((item) => item.name ?? ''),
-    colors: [chartTheme.primary, chartTheme.success, chartTheme.warning, chartTheme.info],
-    stroke: {
-      show: true,
-      colors: [chartTheme.cardBg],
-      width: 2,
-    },
-    legend: {
-      position: 'bottom',
-      labels: {
-        colors: chartTheme.textSecondary,
+    theme: { mode: chartTheme.isDark ? 'dark' : 'light' },
+    plotOptions: {
+      bar: {
+        horizontal: true,
+        distributed: true,
+        borderRadius: 4,
+        barHeight: '60%',
       },
     },
+    colors: chartTheme.donutSliceColors,
+    xaxis: {
+      categories: data.map((item) => item.name ?? ''),
+      min: 0,
+      max: 100,
+      labels: {
+        style: { colors: chartTheme.textSecondary },
+        formatter: (val) => `${val}%`,
+      },
+      axisBorder: { color: chartTheme.grid },
+    },
+    yaxis: {
+      labels: { style: { colors: chartTheme.textSecondary } },
+    },
+    grid: {
+      borderColor: chartTheme.grid,
+      strokeDashArray: 4,
+    },
+    legend: { show: false },
     tooltip: {
       theme: chartTheme.isDark ? 'dark' : 'light',
-    },
-    plotOptions: {
-      pie: {
-        donut: {
-          size: '65%',
-        },
-      },
+      y: { formatter: (val) => formatManagerDashboardReportsPercent(Number(val), locale) },
     },
     dataLabels: {
       enabled: true,
-      formatter: (val) => formatManagerDashboardReportsPercent(Number(val)),
+      formatter: (val) => formatManagerDashboardReportsPercent(Number(val), locale),
     },
   };
 
@@ -59,10 +67,18 @@ export function ManagerDashboardReportsShiftOccupancyChart({ data }: { data: Man
         <p className="p-6 text-sm text-text-secondary" role="status">{tManagerUi('no_report_data_available')}</p>
       ) : (
         <>
-          <Chart type="donut" height={260} options={options} series={data.map((item) => item.value)} />
+          <Chart
+            type="bar"
+            height={260}
+            options={options}
+            series={[{ name: tManagerUi('occupancy'), data: data.map((item) => item.value) }]}
+          />
           <ManagerDashboardReportsChartDataTable
             caption={tManagerUi('shift_wise_occupancy')}
-            rows={data.map((item) => ({ label: item.name ?? item.date ?? item.day ?? '', value: String(item.value) }))}
+            rows={data.map((item) => ({
+              label: item.name ?? item.date ?? item.day ?? '',
+              value: formatManagerDashboardReportsPercent(item.value, locale),
+            }))}
           />
         </>
       )}

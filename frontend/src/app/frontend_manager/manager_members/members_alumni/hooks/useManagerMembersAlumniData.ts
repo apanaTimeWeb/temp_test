@@ -26,11 +26,18 @@ import { toast } from 'sonner';
 export { useManagerMembersAlumniActiveMembers } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniActiveMembers';
 
 const EMPTY_RECORDS: MembersAlumniRow[] = [];
-
-/** DATA FLOW: Tenant scope -> TanStack Query v5 alumni query -> idempotent POST/DELETE mutations -> cache reconciliation. */
-
-/** Manages live alumni records and idempotent alumni create/delete mutations via TanStack Query v5. */
-export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantScope = {}) {
+const DEFAULT_ALUMNI_LIMIT = 25;
+interface AlumniPageMeta { total: number; page: number; limit: number; totalPages: number }
+interface AlumniPageResult { items: MembersAlumniRow[]; meta: AlumniPageMeta }
+const buildMeta = (raw: unknown, count: number, page: number, limit: number): AlumniPageMeta => {
+  const m = raw as Partial<AlumniPageMeta> | undefined;
+  const total = typeof m?.total === 'number' ? m.total : count;
+  const effLimit = typeof m?.limit === 'number' && m.limit > 0 ? m.limit : limit;
+  const effPage = typeof m?.page === 'number' && m.page > 0 ? m.page : page;
+  return { total, page: effPage, limit: effLimit, totalPages: typeof m?.totalPages === 'number' ? m.totalPages : Math.max(0, Math.ceil(total / effLimit)) };
+};
+/** DATA FLOW: Tenant scope -> TanStack Query v5 paginated alumni query -> idempotent POST/DELETE mutations -> cache reconciliation. */
+export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantScope = {}, options?: { page?: number; limit?: number; search?: string }) {
   const tErrors = useTranslations('manager.manager_alumni.errors');
   const queryClient = useQueryClient();
   const createKeyRef = useRef<{ fp: string; key: string } | null>(null);
@@ -41,14 +48,18 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
     [scope.tenantId, scope.branchId, scope.userId],
   );
   const recordsKey = MANAGER_MEMBERS_ALUMNI_QUERY_KEYS.records(tenantScope);
+  const page = Math.max(1, options?.page ?? 1);
+  const limit = Math.max(1, Math.min(100, options?.limit ?? DEFAULT_ALUMNI_LIMIT));
+  const search = options?.search?.trim() || undefined;
+  const listParams = useMemo(() => ({ page, limit, ...(search ? { search } : {}) }), [page, limit, search]);
 
   const recordsQuery = useQuery({
-    queryKey: recordsKey,
+    queryKey: [...recordsKey, listParams] as const,
     staleTime: 30_000,
-    queryFn: async (): Promise<MembersAlumniRow[]> => {
+    queryFn: async (): Promise<AlumniPageResult> => {
       let res: Awaited<ReturnType<typeof fetchManagerAlumniRecords>>;
       try {
-        res = await fetchManagerAlumniRecords();
+        res = await fetchManagerAlumniRecords(listParams);
       } catch (err) {
         const meta = extractAlumniErrorMeta(err);
         const safeMsg = tErrors(resolveAlumniErrorKey(meta.statusCode, meta.errorCode, 'LOAD_FAILED'));
@@ -62,15 +73,20 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
         toast.error(safeMsg, { id: 'alumni-load-error' });
         throw new AlumniRequestError(safeMsg, res.statusCode, res.errorCode);
       }
-      return parseAlumniArrayPayload(res.data) as MembersAlumniRow[];
+      const items = parseAlumniArrayPayload(res.data) as MembersAlumniRow[];
+      return { items, meta: buildMeta(res.meta, items.length, page, limit) };
     },
   });
 
   const setRecords = useCallback(
     (updater: SetStateAction<MembersAlumniRow[]>) => {
-      queryClient.setQueryData<MembersAlumniRow[]>(recordsKey, (prev = []) => (typeof updater === 'function' ? updater(prev) : updater));
+      queryClient.setQueryData<AlumniPageResult>([...recordsKey, listParams], (prev) => {
+        const cur = prev?.items ?? EMPTY_RECORDS;
+        const nextItems = typeof updater === 'function' ? updater(cur) : updater;
+        return { items: nextItems, meta: prev?.meta ?? { total: nextItems.length, page, limit, totalPages: Math.max(0, Math.ceil(nextItems.length / limit)) } };
+      });
     },
-    [queryClient, recordsKey],
+    [queryClient, recordsKey, listParams, page, limit],
   );
 
   const createMutation = useMutation({
@@ -120,13 +136,12 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
     ? recordsQuery.error instanceof AlumniRequestError ? recordsQuery.error.message : tErrors('LOAD_FAILED')
     : null;
 
+  const items = recordsQuery.data?.items ?? EMPTY_RECORDS;
+  const meta = recordsQuery.data?.meta ?? buildMeta(undefined, items.length, page, limit);
   return {
-    records: recordsQuery.data ?? EMPTY_RECORDS,
-    setRecords, createAlumni, deleteAlumni,
-    isLoading: recordsQuery.isPending,
-    isError: recordsQuery.isError,
-    error: errorMessage,
-    refetch: recordsQuery.refetch,
+    records: items, meta, setRecords, createAlumni, deleteAlumni,
+    isLoading: recordsQuery.isPending, isError: recordsQuery.isError,
+    error: errorMessage, refetch: recordsQuery.refetch,
     isMutating: createMutation.isPending || deleteMutation.isPending,
   };
 }

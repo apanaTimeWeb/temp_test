@@ -14,6 +14,16 @@ const DEFAULT_COUNTRY_CODE = '91';
 const LOCAL_PHONE_LEN = 10;
 const LEADING_ZERO_LEN = 11;
 
+function getGraphemeInitials(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) return '—';
+  if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+    const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+    return Array.from(seg.segment(trimmed), (entry) => entry.segment).slice(0, 2).join('').toUpperCase();
+  }
+  return Array.from(trimmed).slice(0, 2).join('').toUpperCase();
+}
+
 export function ManagerDashboardOverviewBirthdayWidget({ birthdays = [] }: ManagerDashboardOverviewBirthdayWidgetProps) {
   const tManagerUi = useTranslations('manager.manager_dashboard.ui');
   const [wishedIds, setWishedIds] = useState<Record<string, boolean>>({});
@@ -74,7 +84,7 @@ export function ManagerDashboardOverviewBirthdayWidget({ birthdays = [] }: Manag
               >
                 <div className="flex items-start gap-3">
                   <div className="w-11 h-11 rounded-full bg-primary text-on-primary font-black text-body flex items-center justify-center shrink-0">
-                    {student.name.slice(0, 2).toUpperCase()}
+                    {getGraphemeInitials(student.name)}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="font-bold text-text-primary truncate">{displayValue(student.name)}</p>

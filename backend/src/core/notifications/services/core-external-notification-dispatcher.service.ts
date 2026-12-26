@@ -6,6 +6,7 @@ import type { DataSource } from 'typeorm';
 
 import {
   getExternalTransportReadiness,
+  sendEmailViaWebhook,
   sendPushViaWebhook,
   sendSmsViaWebhook,
   type ExternalTransportReadiness,
@@ -16,7 +17,7 @@ import {
   type TransportFetchFn,
 } from '@/core/notifications/adapters/core-whatsapp-cloud.adapter.js';
 
-export type ExternalNotificationChannel = 'WHATSAPP' | 'SMS' | 'PUSH';
+export type ExternalNotificationChannel = 'WHATSAPP' | 'SMS' | 'PUSH' | 'EMAIL';
 
 export const EXTERNAL_NOTIFICATION_EVENT_TYPES = Object.freeze([
   'COMMUNICATION.WHATSAPP_LOG.DISPATCHED',
@@ -76,7 +77,7 @@ function extractChannels(payload: Readonly<Record<string, unknown>>): readonly E
   const selected = new Set<ExternalNotificationChannel>();
   for (const item of rawList) {
     const upper = typeof item === 'string' ? item.trim().toUpperCase() : '';
-    if (upper === 'WHATSAPP' || upper === 'SMS' || upper === 'PUSH') selected.add(upper);
+    if (upper === 'WHATSAPP' || upper === 'SMS' || upper === 'PUSH' || upper === 'EMAIL') selected.add(upper);
   }
   return [...selected];
 }
@@ -131,11 +132,15 @@ export class CoreExternalNotificationDispatcherService {
     payload: Readonly<Record<string, unknown>>, readiness: ExternalTransportReadiness,
     env: NodeJS.ProcessEnv, fetchFn: TransportFetchFn | undefined, dataSource: DataSource | undefined, logger: Pick<Logger, 'log' | 'warn'>,
   ): Promise<ExternalNotificationChannelResult> {
-    if (!readiness.whatsappCloud) {
-      return { channel: 'WHATSAPP', ok: false, status: 'PROVIDER_NOT_CONFIGURED', providerMessageId: null, logUpdated: false };
-    }
     const logId = readUuid(payload, ['logId']);
     const libraryId = readUuid(payload, ['libraryId']);
+    if (!readiness.whatsappCloud) {
+      const notConfigured: ExternalTransportResult = { ok: false, status: 'PROVIDER_NOT_CONFIGURED', providerMessageId: null };
+      const logUpdated = logId && dataSource?.isInitialized
+        ? await this.persistWhatsappLogResult(dataSource, logId, libraryId, notConfigured, logger)
+        : false;
+      return { channel: 'WHATSAPP', ...notConfigured, logUpdated };
+    }
     const templateName = readString(payload, ['templateName', 'template']) || undefined;
     let to = readString(payload, ['recipientPhone', 'phone', 'to']);
     let text = readString(payload, ['messageContent', 'message', 'text', 'body']);
@@ -146,7 +151,7 @@ export class CoreExternalNotificationDispatcherService {
       text = text || row.text;
     }
     const res = await sendWhatsappCloudMessage({ to, text, templateName, env, fetchFn });
-    const logUpdated = logId && dataSource?.isInitialized && res.status !== 'PROVIDER_NOT_CONFIGURED'
+    const logUpdated = logId && dataSource?.isInitialized
       ? await this.persistWhatsappLogResult(dataSource, logId, libraryId, res, logger)
       : false;
     return { channel: 'WHATSAPP', ...res, logUpdated };
@@ -161,6 +166,7 @@ export class CoreExternalNotificationDispatcherService {
     for (const channel of extractChannels(payload)) {
       if (channel === 'WHATSAPP') out.push({ channel, ...(await sendWhatsappCloudMessage({ to: readString(payload, ['recipientPhone', 'phone', 'to']), text, templateName, env, fetchFn })) });
       else if (channel === 'SMS') out.push({ channel, ...(await sendSmsViaWebhook({ to: readString(payload, ['recipientPhone', 'phone', 'smsTo', 'to']), text, env, fetchFn })) });
+      else if (channel === 'EMAIL') out.push({ channel, ...(await sendEmailViaWebhook({ to: readString(payload, ['recipientEmail', 'email', 'to']), subject: title, text, env, fetchFn })) });
       else out.push({ channel, ...(await sendPushViaWebhook({ to: readString(payload, ['deviceToken', 'pushToken', 'fcmToken', 'to']), title, body: text, data, env, fetchFn })) });
     }
     return out;

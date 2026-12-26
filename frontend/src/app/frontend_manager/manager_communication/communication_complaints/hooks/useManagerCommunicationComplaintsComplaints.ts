@@ -57,13 +57,11 @@ export function useManagerComplaintStatusMutation(scope: ManagerCommunicationCom
 
   return useMutation({
     mutationFn: (params: { complaintId: string } & ResolveManagerComplaintPayload) => {
-      const sig = `${params.complaintId}|${params.status}|${params.resolvedNote ?? ''}|${params.escalateToHq ? '1' : '0'}`;
-      if (!statusKeyRef.current || statusKeyRef.current.sig !== sig) {
-        statusKeyRef.current = { sig, key: createIdempotencyKey() };
-      }
+      const sig = `${params.complaintId}|${params.status}|${params.resolvedNote ?? ''}|${params.escalateToHq ? '1' : '0'}|${params.expectedRevision ?? ''}|${params.notifyStudent ? '1' : '0'}`;
+      if (!statusKeyRef.current || statusKeyRef.current.sig !== sig) statusKeyRef.current = { sig, key: createIdempotencyKey() };
       return updateManagerComplaintStatus(
         params.complaintId,
-        { status: params.status, resolvedNote: params.resolvedNote, escalateToHq: params.escalateToHq },
+        { status: params.status, resolvedNote: params.resolvedNote, escalateToHq: params.escalateToHq, expectedRevision: params.expectedRevision, notifyStudent: params.notifyStudent },
         statusKeyRef.current.key,
       );
     },
@@ -142,5 +140,5 @@ export function useManagerComplaintMembersOptions(isOpen: boolean, scopeOrLibrar
     },
   });
 
-  return query.data ?? [];
+  return { options: query.data ?? [], isError: query.isError, isPending: query.isPending, refetch: query.refetch };
 }

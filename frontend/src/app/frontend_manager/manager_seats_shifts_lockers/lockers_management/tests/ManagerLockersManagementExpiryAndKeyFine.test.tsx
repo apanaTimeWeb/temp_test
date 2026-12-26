@@ -27,7 +27,18 @@ describe('Lockers Management - Plan Expiry and Lost Key Fine Direct Flow', () =>
     keyNumber: 'KEY-A02',
   };
 
-  it('renders lost key modal with key number, deposit, and fine deduction', () => {
+  const testPolicy = {
+    id: 'pol-1',
+    branchId: null,
+    source: 'library' as const,
+    monthlyRentMinor: 20000,
+    securityDepositMinor: 50000,
+    lostKeyFeeMinor: 15000,
+    lateFeePerDayMinor: 1000,
+    currency: 'INR',
+  };
+
+  it('renders lost key modal with key number, policy fine, and remarks', () => {
     const handleConfirm = vi.fn();
     const handleClose = vi.fn();
 
@@ -35,7 +46,8 @@ describe('Lockers Management - Plan Expiry and Lost Key Fine Direct Flow', () =>
       <ManagerLockersManagementLostKeyModal
         isOpen={true}
         onClose={handleClose}
-        locker={mockOccupiedLocker}
+        locker={{ ...mockOccupiedLocker, heldDepositMinor: 50000 }}
+        policy={testPolicy}
         onConfirmLostKey={handleConfirm}
       />
     );
@@ -45,18 +57,21 @@ describe('Lockers Management - Plan Expiry and Lost Key Fine Direct Flow', () =>
     expect(screen.getAllByText(/KEY-B04/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/Maria Vargas/i).length).toBeGreaterThanOrEqual(1);
 
-    // Default fine should be 150
+    // Default fine comes from configured policy (150)
     const fineInput = screen.getByTestId('manager-lost-key-fine-input') as HTMLInputElement;
     expect(fineInput.value).toBe('150');
+
+    const remarksInput = screen.getByTestId('manager-lost-key-remarks-input');
+    fireEvent.change(remarksInput, { target: { value: 'Re-keyed lock #B04' } });
 
     // Confirm submission
     const confirmBtn = screen.getByTestId('manager-confirm-lost-key-fine-btn');
     fireEvent.click(confirmBtn);
 
-    expect(handleConfirm).toHaveBeenCalledWith('B04', 150, true, true);
+    expect(handleConfirm).toHaveBeenCalledWith('B04', 150, true, true, 'Re-keyed lock #B04');
   });
 
-  it('allows customizing fine amount and toggles vacate checkbox', () => {
+  it('defaults fine to 0 and disables deposit deduction when policy and heldDepositMinor are missing', () => {
     const handleConfirm = vi.fn();
     const handleClose = vi.fn();
 
@@ -69,7 +84,8 @@ describe('Lockers Management - Plan Expiry and Lost Key Fine Direct Flow', () =>
       />
     );
 
-    const fineInput = screen.getByTestId('manager-lost-key-fine-input');
+    const fineInput = screen.getByTestId('manager-lost-key-fine-input') as HTMLInputElement;
+    expect(fineInput.value).toBe('0');
     fireEvent.change(fineInput, { target: { value: '250' } });
 
     const vacateCheckbox = screen.getByTestId('manager-lost-key-vacate-checkbox');
@@ -78,7 +94,7 @@ describe('Lockers Management - Plan Expiry and Lost Key Fine Direct Flow', () =>
     const confirmBtn = screen.getByTestId('manager-confirm-lost-key-fine-btn');
     fireEvent.click(confirmBtn);
 
-    expect(handleConfirm).toHaveBeenCalledWith('B04', 250, true, false);
+    expect(handleConfirm).toHaveBeenCalledWith('B04', 250, false, false, undefined);
   });
 
   it('captures key tag and links plan expiry date when allotting a free locker', () => {
@@ -90,6 +106,7 @@ describe('Lockers Management - Plan Expiry and Lost Key Fine Direct Flow', () =>
       <ManagerLockersManagementAssignModal
         locker={mockFreeLocker}
         dialogRef={dialogRef}
+        students={[{ uuid: 'mem-101', name: 'Aarav Sharma', smartId: 'LIB-101', exam: 'UPSC', plan: 'Morning' }]}
         onClose={handleClose}
         onAssign={handleAssign}
       />

@@ -2,12 +2,12 @@
 import type { ManagerExpensesTimeHorizon } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
 import type { Expense } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
 
-const INR_RUPEES_FORMATTER = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 const INR_FIXED_TWO = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
 const MS_PER_DAY = 86_400_000;
 
-export function formatExpensesInrRupees(rupees: number): string {
-  return INR_RUPEES_FORMATTER.format(rupees);
+export function formatExpensesInrRupees(rupees: number, currency = 'INR', locale = 'en-IN'): string {
+  if (!Number.isFinite(rupees)) return '—';
+  return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 }).format(rupees);
 }
 
 export function buildInitialDemoExpenses(mockRows: Expense[]): Expense[] {
@@ -16,7 +16,7 @@ export function buildInitialDemoExpenses(mockRows: Expense[]): Expense[] {
   return mockRows.map((exp, idx) => {
     const d = new Date(today);
     d.setDate(d.getDate() - (offsets[idx] ?? 25));
-    return { ...exp, date: new Intl.DateTimeFormat('en-CA').format(d) };
+    return { ...exp, date: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(d) };
   });
 }
 
@@ -49,7 +49,10 @@ export function isExpenseInTimeHorizon(
   if (timeHorizon === 'this_month') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
   if (timeHorizon === 'custom') {
     if (customStartDate && d.getTime() < new Date(`${customStartDate}T00:00:00`).getTime()) return false;
-    if (customEndDate && d.getTime() > new Date(`${customEndDate}T23:59:59`).getTime()) return false;
+    if (customEndDate) {
+      const endStart = new Date(`${customEndDate}T00:00:00`).getTime();
+      if (d.getTime() >= endStart + MS_PER_DAY) return false;
+    }
   }
   return true;
 }
@@ -112,5 +115,5 @@ export function exportExpensesToCsv(expenses: Expense[], timeHorizonLabel: strin
     ].map(escapeExpensesCsvCell).join(','))
     .join('\r\n');
   const slug = timeHorizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-  triggerCsvDownload(`${header}\r\n${rows}`, `expenses_ledger_${slug}_${new Intl.DateTimeFormat('en-CA').format(new Date())}.csv`);
+  triggerCsvDownload(`${header}\r\n${rows}`, `expenses_ledger_${slug}_${new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())}.csv`);
 }

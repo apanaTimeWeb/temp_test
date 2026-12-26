@@ -40,6 +40,7 @@ export interface ManagerDashboardReportsComplaintPoint {
 }
 
 export interface ManagerDashboardReportsTableAbsenteeRow {
+  id?: string;
   name: string;
   smartId: string;
   shift: string;
@@ -68,10 +69,12 @@ export interface ManagerDashboardReportsLockerRow {
 }
 
 export interface ManagerDashboardReportsMaintenanceRow {
+  id?: string;
   item: string;
   location: string;
   reported: string;
-  priority: 'High' | 'Medium' | 'Low';
+  status?: string;
+  priority?: 'High' | 'Medium' | 'Low' | null;
 }
 
 export interface ManagerDashboardReportsShiftProfitabilityRow {
@@ -79,7 +82,10 @@ export interface ManagerDashboardReportsShiftProfitabilityRow {
   timing: string;
   studentsCount: number;
   monthlyRate: number;
+  monthlyRateMinor?: number;
   grossRevenue: number;
+  grossRevenueMinor?: number;
+  currency?: string;
   collectionRate: string;
   marginRating: 'High' | 'Good' | 'Moderate';
 }

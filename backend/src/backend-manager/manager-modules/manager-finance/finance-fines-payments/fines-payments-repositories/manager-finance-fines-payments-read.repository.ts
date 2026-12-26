@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Read-only parameterized SQL queries for manager fines listing, detail lookup, and tenant business date.
+// RESPONSIBILITY: Read-only parameterized SQL queries for manager fines listing, detail lookup, paginated ledger, and tenant business date.
 // FLOW: service | write repo -> ManagerFinanceFinesPaymentsReadRepository -> PostgreSQL
 
 import { Injectable } from '@nestjs/common';
@@ -8,7 +8,11 @@ import {
   ManagerFinanceFinesPaymentsForbiddenException,
   ManagerFinanceFinesPaymentsNotFoundException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-exceptions/manager-finance-fines-payments.exceptions.js';
-import { ManagerFinanceFinesPaymentsMapper } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-mappers/manager-finance-fines-payments.mapper.js';
+import {
+  fineMinorToSafeNumber,
+  ManagerFinanceFinesPaymentsMapper,
+  parseSafeFineMinor,
+} from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-mappers/manager-finance-fines-payments.mapper.js';
 import {
   FINE_JOINS_SQL,
   FINE_SELECT_SQL,
@@ -21,6 +25,24 @@ import type {
   ManagerFinesListFilters,
   ManagerFineSqlRow,
 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-types/manager-finance-fines-payments.types.js';
+
+export interface ManagerPaymentLedgerRow {
+  id: string;
+  receiptNumber: string;
+  txnId: string | null;
+  memberName: string;
+  smartId: string | null;
+  phone: string | null;
+  email: string | null;
+  amountMinor: number;
+  lateFeeMinor: number;
+  currency: string;
+  mode: string;
+  status: string;
+  paymentDate: string;
+  receivedBy: string | null;
+  remark: string | null;
+}
 
 @Injectable()
 export class ManagerFinanceFinesPaymentsReadRepository {
@@ -60,11 +82,12 @@ export class ManagerFinanceFinesPaymentsReadRepository {
     }
     if (filters.status) {
       params.push(filters.status);
-      where += ` AND f.status = $${params.length}::public.manager_fines_status_enum`;
+      where += ` AND f.status::text = $${params.length}::text`;
     }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (m.name ILIKE $${params.length} OR m.member_code ILIKE $${params.length} OR COALESCE(p.receipt_number, '') ILIKE $${params.length})`;
+      const escaped = filters.search.replace(/[%_\\]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (m.name ILIKE $${params.length} ESCAPE '\\' OR m.member_code ILIKE $${params.length} ESCAPE '\\' OR COALESCE(p.receipt_number, '') ILIKE $${params.length} ESCAPE '\\')`;
     }
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_FINES_PAYMENTS_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 25));
@@ -111,12 +134,12 @@ export class ManagerFinanceFinesPaymentsReadRepository {
     return ManagerFinanceFinesPaymentsMapper.toDomain(row);
   }
 
-  /** Lists all real admin_payments receipts (admissions, renewals, collect fee, fines) in branch scope. */
+  /** Lists paginated admin_payments receipts with branch-scoped member join, currency, email, and safe BigInt math. */
   async listPaymentsLedger(
     manager: EntityManager,
     libraryId: string,
-    filters: { readonly branchId?: string; readonly search?: string; readonly limit?: number },
-  ): Promise<Array<{ id: string; receiptNumber: string; txnId: string | null; memberName: string; smartId: string | null; phone: string | null; amountMinor: number; lateFeeMinor: number; mode: string; status: string; paymentDate: string; receivedBy: string | null; remark: string | null }>> {
+    filters: { readonly branchId?: string; readonly search?: string; readonly page?: number; readonly limit?: number },
+  ): Promise<{ items: ManagerPaymentLedgerRow[]; total: number; page: number; limit: number }> {
     const params: unknown[] = [libraryId];
     let where = `p.library_id = $1::uuid AND p.deleted_at IS NULL`;
     if (filters.branchId) {
@@ -124,29 +147,46 @@ export class ManagerFinanceFinesPaymentsReadRepository {
       where += ` AND p.branch_id = $${params.length}::uuid`;
     }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (COALESCE(p.receipt_number, '') ILIKE $${params.length} OR COALESCE(m.name, '') ILIKE $${params.length} OR COALESCE(m.member_code, '') ILIKE $${params.length})`;
+      const escaped = filters.search.replace(/[%_\\]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (COALESCE(p.receipt_number, '') ILIKE $${params.length} ESCAPE '\\' OR COALESCE(m.name, '') ILIKE $${params.length} ESCAPE '\\' OR COALESCE(m.member_code, '') ILIKE $${params.length} ESCAPE '\\')`;
     }
-    const safeLimit = Math.min(100, Math.max(1, filters.limit ?? 50));
-    params.push(safeLimit);
+    const page = Math.max(1, filters.page ?? 1);
+    const limit = Math.min(MANAGER_FINES_PAYMENTS_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 50));
+    const joins = `
+      FROM public.admin_payments p
+      LEFT JOIN public.admin_members m
+        ON m.id = p.member_id AND m.library_id = p.library_id AND m.branch_id = p.branch_id AND m.deleted_at IS NULL`;
+
+    const countRows = (await manager.query(`SELECT COUNT(*)::int AS total ${joins} WHERE ${where}`, params)) as Array<{ total: number | string }>;
+    const rowParams = [...params, limit, (page - 1) * limit];
     const rows = (await manager.query(
       `SELECT p.id::text AS id, COALESCE(p.receipt_number, p.id::text) AS "receiptNumber", p.txn_id AS "txnId",
-              COALESCE(m.name, 'Member') AS "memberName", m.member_code AS "smartId", m.phone,
+              COALESCE(m.name, 'Member') AS "memberName", m.member_code AS "smartId", m.phone, m.email,
               COALESCE(p.amount_minor, 0)::bigint::text AS "amountMinorText",
               COALESCE(p.late_fee_minor, 0)::bigint::text AS "lateFeeMinorText",
+              COALESCE(p.currency, 'INR') AS currency,
               p.mode::text AS mode, p.status::text AS status, p.payment_date::text AS "paymentDate",
               p.received_by AS "receivedBy", p.remark
-         FROM public.admin_payments p
-         LEFT JOIN public.admin_members m ON m.id = p.member_id AND m.library_id = p.library_id AND m.deleted_at IS NULL
+        ${joins}
         WHERE ${where}
         ORDER BY p.payment_date DESC, p.created_at DESC, p.id DESC
-        LIMIT $${params.length}::int`,
-      params,
-    )) as Array<{ id: string; receiptNumber: string; txnId: string | null; memberName: string; smartId: string | null; phone: string | null; amountMinorText: string; lateFeeMinorText: string; mode: string; status: string; paymentDate: string; receivedBy: string | null; remark: string | null }>;
-    return rows.map((r) => ({
-      id: r.id, receiptNumber: r.receiptNumber, txnId: r.txnId, memberName: r.memberName, smartId: r.smartId, phone: r.phone,
-      amountMinor: Number(r.amountMinorText || '0'), lateFeeMinor: Number(r.lateFeeMinorText || '0'),
-      mode: r.mode, status: r.status, paymentDate: r.paymentDate, receivedBy: r.receivedBy, remark: r.remark,
-    }));
+        LIMIT $${rowParams.length - 1}::int OFFSET $${rowParams.length}::int`,
+      rowParams,
+    )) as Array<{ id: string; receiptNumber: string; txnId: string | null; memberName: string; smartId: string | null; phone: string | null; email: string | null; amountMinorText: string; lateFeeMinorText: string; currency: string; mode: string; status: string; paymentDate: string; receivedBy: string | null; remark: string | null }>;
+
+    return {
+      items: rows.map((r) => ({
+        id: r.id, receiptNumber: r.receiptNumber, txnId: r.txnId, memberName: r.memberName, smartId: r.smartId,
+        phone: r.phone, email: r.email,
+        amountMinor: fineMinorToSafeNumber(parseSafeFineMinor(r.amountMinorText, 'amountMinor'), 'amountMinor'),
+        lateFeeMinor: fineMinorToSafeNumber(parseSafeFineMinor(r.lateFeeMinorText, 'lateFeeMinor'), 'lateFeeMinor'),
+        currency: r.currency || 'INR',
+        mode: r.mode, status: r.status, paymentDate: r.paymentDate, receivedBy: r.receivedBy, remark: r.remark,
+      })),
+      total: Number(countRows[0]?.total ?? 0),
+      page,
+      limit,
+    };
   }
 }

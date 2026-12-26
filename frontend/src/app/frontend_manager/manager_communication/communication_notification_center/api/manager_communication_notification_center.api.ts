@@ -55,18 +55,46 @@ function withBranchQuery(base: string, params: Record<string, string | undefined
 
 export async function fetchManagerNotifications(
   branchId?: string,
+  view?: 'inbox' | 'history',
 ): Promise<ApiResponse<ManagerNotificationRawRecord[]>> {
-  const url = withBranchQuery(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.LIST, {
-    limit: String(MANAGER_NOTIFICATION_CENTER_LIMITS.LIST_LIMIT_MAX),
-    branchId,
-  });
-  const res = await apiFetch<unknown>(url, { method: 'GET' });
-  if (!res.success) return res;
-  const parsed = ManagerNotificationsListSchema.safeParse(res.data);
-  if (!parsed.success) {
-    return invalidContractResponse<ManagerNotificationRawRecord[]>(res.requestId);
+  const MAX_PAGES = 20;
+  const pageSize = MANAGER_NOTIFICATION_CENTER_LIMITS.LIST_LIMIT_MAX;
+  const collected: ManagerNotificationRawRecord[] = [];
+  let firstRequestId = '';
+  let firstMessage = 'OK';
+  let lastMeta: Record<string, unknown> | undefined;
+
+  for (let page = 1; page <= MAX_PAGES; page += 1) {
+    const url = withBranchQuery(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.LIST, {
+      limit: String(pageSize),
+      ...(page > 1 ? { page: String(page) } : {}),
+      branchId,
+      view,
+    });
+    const res = await apiFetch<unknown>(url, { method: 'GET' });
+    if (!res.success) return res;
+    const parsed = ManagerNotificationsListSchema.safeParse(res.data);
+    if (!parsed.success) {
+      return invalidContractResponse<ManagerNotificationRawRecord[]>(res.requestId);
+    }
+    if (!firstRequestId) {
+      firstRequestId = res.requestId;
+      firstMessage = res.message;
+    }
+    collected.push(...parsed.data);
+    const meta = (res as { meta?: { hasNextPage?: boolean; totalPages?: number } }).meta;
+    lastMeta = meta as Record<string, unknown> | undefined;
+    const hasMore = meta?.hasNextPage === true || (typeof meta?.totalPages === 'number' && page < meta.totalPages);
+    if (!hasMore) break;
   }
-  return { ...res, data: parsed.data };
+
+  return {
+    success: true,
+    message: firstMessage,
+    data: collected,
+    requestId: firstRequestId,
+    ...(lastMeta ? { meta: lastMeta } : {}),
+  } as ApiResponse<ManagerNotificationRawRecord[]>;
 }
 
 export async function sendManagerNotification(
@@ -89,10 +117,12 @@ export async function sendManagerNotification(
 export async function markManagerNotificationRead(
   id: string,
   idempotencyKey: string,
+  isRead = true,
 ): Promise<ApiResponse<ManagerNotificationRawRecord>> {
   const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.MARK_READ(id), {
     method: 'PATCH',
     idempotencyKey,
+    body: JSON.stringify({ isRead }),
   });
   if (!res.success) return res;
   const parsed = ManagerNotificationItemSchema.safeParse(res.data);

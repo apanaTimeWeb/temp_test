@@ -19,7 +19,7 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
     <div className="shrink-0 p-3 sm:p-3.5 rounded-xl border border-primary bg-surface space-y-2.5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Armchair size={17} className="text-primary shrink-0" />
+          <Armchair size={17} className="text-primary-text shrink-0" />
           <div>
             <div className="flex items-center gap-2">
               <h4 className="text-xs font-bold text-primary-text">Smart Adjacent Seat Allocation (For Friends & Groups)</h4>

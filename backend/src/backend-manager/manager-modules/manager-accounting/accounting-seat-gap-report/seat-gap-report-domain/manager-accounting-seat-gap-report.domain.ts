@@ -9,6 +9,8 @@ export interface ManagerSeatGapReportRowDomain {
   totalCapacity: number;
   occupiedSeats: number;
   vacantSeats: number;
+  overbookedCount?: number;
+  unassignedBranchSeats?: number;
   occupancyPct: number;
   monthlyRateMinor: number;
   actualRevenueMinor: number;

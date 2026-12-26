@@ -36,7 +36,12 @@ function normalizeCandidateRow(item: unknown): Record<string, unknown> {
           : 'Active';
   const optStr = (val: unknown) => (typeof val === 'string' && val.trim() ? val.trim() : undefined);
   const joinedVal = optStr(r.joined) ?? optStr(r.joinDate) ?? formatIdCardLocalIsoDate();
-  const phoneVal = optStr(r.phone) ?? 'Not set';
+  const phoneVal = optStr(r.phone) ?? '';
+  const rawPhotoUrl = optStr(r.photoUrl);
+  const rawAvatar = optStr(r.avatar) ?? rawPhotoUrl;
+  const avatarVal = rawAvatar && (/^https?:\/\//i.test(rawAvatar) || /^\/api\/v1\/manager\/members\/new-admission\/[0-9a-f-]+\/photo$/i.test(rawAvatar))
+    ? rawAvatar
+    : undefined;
   return {
     ...r,
     id: String(r.id ?? ''),
@@ -53,6 +58,9 @@ function normalizeCandidateRow(item: unknown): Record<string, unknown> {
     locker: optStr(r.locker),
     expiryDate: optStr(r.expiryDate),
     branch: optStr(r.branch),
+    brandName: optStr(r.brandName),
+    qrPayload: optStr(r.qrPayload),
+    cardStatus: optStr(r.cardStatus),
     college: optStr(r.college),
     wifiSsid: optStr(r.wifiSsid),
     wifiPassword: optStr(r.wifiPassword),
@@ -61,6 +69,8 @@ function normalizeCandidateRow(item: unknown): Record<string, unknown> {
     cardId: optStr(r.cardId),
     cardNumber: optStr(r.cardNumber),
     printCount: typeof r.printCount === 'number' ? Math.trunc(r.printCount) : undefined,
+    photoUrl: rawPhotoUrl,
+    avatar: avatarVal,
   };
 }
 

@@ -73,7 +73,20 @@ describe('manager_communication_notification_center.api contracts', () => {
     expect(readRes.success).toBe(true);
     expect(apiModule.apiFetch).toHaveBeenCalledWith(
       MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.MARK_READ('notif-1'),
-      { method: 'PATCH', idempotencyKey: 'idem-read-1' },
+      { method: 'PATCH', idempotencyKey: 'idem-read-1', body: JSON.stringify({ isRead: true }) },
+    );
+
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-2b',
+      data: { ...MANAGER_COMMUNICATION_NOTIFICATION_CENTER_SCENARIOS.notifications[0], isRead: false },
+    });
+    const unreadRes = await markManagerNotificationRead('notif-1', 'idem-unread-1', false);
+    expect(unreadRes.success).toBe(true);
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.MARK_READ('notif-1'),
+      { method: 'PATCH', idempotencyKey: 'idem-unread-1', body: JSON.stringify({ isRead: false }) },
     );
 
     mockApiFetch.mockResolvedValueOnce({

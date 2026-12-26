@@ -15,6 +15,18 @@ export function getDepositCurrencySymbol(): string {
   return formatDepositInr(0).replace(/[0-9.,\s]/g, '') || 'INR';
 }
 
+export function downloadServerSecurityDepositsCsv(filename: string, csv: string): void {
+  const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', filename);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
 export function exportSecurityDepositsCsv(rows: ManagerFinanceSecurityDepositsSampleDeposit[]): void {
   const headers = [
     'Student Name',

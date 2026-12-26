@@ -10,6 +10,8 @@ export interface SubscriptionRecord {
   studentName: string;
   smartId: string;
   plan: string;
+  planDurationDays?: number;
+  planPriceMinor?: number;
   shift: string;
   startDate: string;
   endDate: string;
@@ -67,15 +69,22 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
 
   if (!isOpen || !subscription) return null;
 
-  const currentMonthlyRate = subscription.total > 0 ? Math.round(subscription.total / 100) : 0;
-  const targetMonthlyRate = Math.max(0, Number(targetMonthlyRateInput) || 0);
+  // Normalize multi-month plan total into true 1-month rate (prevents free upgrade bug, MG-P4-U19-B05).
+  const cycleMonths = Math.max(1, Math.round((subscription.planDurationDays ?? 30) / 30));
+  const cycleTotalMinor = subscription.planPriceMinor && subscription.planPriceMinor > 0 ? subscription.planPriceMinor : subscription.total;
+  const currentMonthlyMinor = cycleTotalMinor > 0 ? Math.floor(cycleTotalMinor / cycleMonths) : 0;
+  const currentMonthlyRate = currentMonthlyMinor / 100;
+  const currentDailyRate = currentMonthlyRate / 30;
+  const [tw, tf = '00'] = Math.max(0, Number(targetMonthlyRateInput) || 0).toFixed(2).split('.');
+  const targetMonthlyMinor = Number(BigInt(tw) * 100n + BigInt(tf.padEnd(2, '0')));
+  const targetDailyRate = targetMonthlyMinor / 100 / 30;
   const remainingDays = Math.max(0, subscription.daysLeft);
-  const cycleDays = 30;
-  const currentDailyRate = currentMonthlyRate / cycleDays;
-  const targetDailyRate = targetMonthlyRate / cycleDays;
-  const unusedCredit = Math.round(remainingDays * currentDailyRate);
-  const targetCostForRemainingDays = Math.round(remainingDays * targetDailyRate);
-  const netProRataPayable = Math.max(0, targetCostForRemainingDays - unusedCredit);
+  const cycleDays = 30n;
+  const unusedCreditMinor = Number((BigInt(currentMonthlyMinor) * BigInt(remainingDays) + cycleDays / 2n) / cycleDays);
+  const targetCostMinor = Number((BigInt(targetMonthlyMinor) * BigInt(remainingDays) + cycleDays / 2n) / cycleDays);
+  const unusedCredit = unusedCreditMinor / 100;
+  const targetCostForRemainingDays = targetCostMinor / 100;
+  const netProRataPayable = Math.max(0, targetCostMinor - unusedCreditMinor) / 100;
 
   const handleUpgrade = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,6 +111,8 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
       onConfirmUpgrade(subscription.id, cleanPlan, cleanShift, netProRataPayable);
       toast.success(`Plan upgraded for ${subscription.studentName}: ${cleanShift} (${cleanPlan}) activated! Pro-rata collected: ${formatSubscriptionInr(netProRataPayable)}`, { id: 'subscriptions-upgrade-success' });
       onClose();
+    } catch {
+      toast.error('Unable to upgrade subscription. Please verify target plan/shift and retry.', { id: 'subscriptions-upgrade-error' });
     } finally {
       setIsSubmitting(false);
     }
@@ -146,17 +157,17 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor={planInputId} className="block text-xs font-semibold text-text-secondary mb-1">Target Plan Name *</label>
-              <input id={planInputId} type="text" maxLength={120} value={targetPlanName} onChange={(e) => setTargetPlanName(e.target.value)} placeholder="e.g. Premium Monthly" className="mgr-input w-full text-xs" />
+              <input id={planInputId} name="targetPlanName" type="text" maxLength={120} value={targetPlanName} onChange={(e) => setTargetPlanName(e.target.value)} placeholder="e.g. Premium Monthly" className="mgr-input w-full text-xs" />
             </div>
             <div>
               <label htmlFor={shiftInputId} className="block text-xs font-semibold text-text-secondary mb-1">Target Shift Name *</label>
-              <input id={shiftInputId} type="text" maxLength={80} value={targetShiftName} onChange={(e) => setTargetShiftName(e.target.value)} placeholder="Enter branch shift name" className="mgr-input w-full text-xs" />
+              <input id={shiftInputId} name="targetShiftName" type="text" maxLength={80} value={targetShiftName} onChange={(e) => setTargetShiftName(e.target.value)} placeholder="Enter branch shift name" className="mgr-input w-full text-xs" />
             </div>
           </div>
 
           <div>
             <label htmlFor={rateInputId} className="block text-xs font-semibold text-text-secondary mb-1">Target Monthly Rate (INR) *</label>
-            <input id={rateInputId} type="number" min="1" step="1" value={targetMonthlyRateInput} onChange={(e) => setTargetMonthlyRateInput(e.target.value)} placeholder="Enter new monthly plan rate" className="mgr-input w-full text-xs font-mono" />
+            <input id={rateInputId} name="targetMonthlyRate" type="number" min="0.01" step="0.01" value={targetMonthlyRateInput} onChange={(e) => setTargetMonthlyRateInput(e.target.value)} placeholder="Enter new monthly plan rate" className="mgr-input w-full text-xs font-mono" />
           </div>
 
           <div className="p-4 rounded-xl border border-border bg-primary-subtle space-y-2.5 text-xs" data-testid="pro-rata-calculator-breakdown">

@@ -15,6 +15,10 @@ export interface ManagerDirectoryListFilters {
   readonly branchId?: string;
   readonly status?: ManagerMemberLiveStatus;
   readonly search?: string;
+  readonly plan?: string;
+  readonly shift?: string;
+  readonly gender?: string;
+  readonly expiringWithinDays?: number;
   readonly page?: number;
   readonly limit?: number;
 }
@@ -42,6 +46,7 @@ export interface ManagerDirectorySqlRow {
   readonly parent_email: string | null;
   readonly referral_points: number | string;
   readonly referred_by_name: string | null;
+  readonly held_deposit_minor?: string | number | null;
   readonly documents: ManagerMembersDirectoryDocumentDomain[] | null;
 }
 

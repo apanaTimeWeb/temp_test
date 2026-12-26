@@ -22,8 +22,8 @@ export function ManagerMembersEnquiriesShiftBadge({
     case 'Afternoon':
     case 'Evening':
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary-subtle text-primary border border-primary">
-          <Sunset size={12} className="text-primary" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-primary">
+          <Sunset size={12} className="text-primary-text" />
           {label}
         </span>
       );
@@ -75,11 +75,11 @@ export function ManagerMembersEnquiriesTablePagination({
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-1.5">
           <label htmlFor="rows-per-page-members-enquiries" className="text-xs text-text-secondary whitespace-nowrap">Rows per page:</label>
-          <select
+          <select name="rows_per_page_members_enquiries"
             id="rows-per-page-members-enquiries"
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="menq-dark-select rounded-lg border px-2 py-1 text-xs text-primary outline-none focus:border-primary cursor-pointer"
+            className="menq-dark-select rounded-lg border px-2 py-1 text-xs text-primary-text outline-none focus:border-primary cursor-pointer"
           >
             <option value={10} className="menq-dark-option">10</option>
             <option value={25} className="menq-dark-option">25</option>
@@ -89,7 +89,7 @@ export function ManagerMembersEnquiriesTablePagination({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="px-3 py-1.5 rounded-lg border border-primary bg-primary-subtle text-xs font-semibold text-primary hover:text-on-primary hover:bg-primary hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-all"
+            className="px-3 py-1.5 rounded-lg border border-primary bg-primary-subtle text-xs font-semibold text-primary-text hover:text-on-primary hover:bg-primary hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-all"
             disabled={effectivePage <= 0}
             onClick={() => onPageChange(Math.max(0, effectivePage - 1))}
           >
@@ -98,7 +98,7 @@ export function ManagerMembersEnquiriesTablePagination({
           <span className="text-xs text-text-secondary px-1 font-medium">Page {effectivePage + 1} of {pageCount}</span>
           <button
             type="button"
-            className="px-3 py-1.5 rounded-lg border border-primary bg-primary-subtle text-xs font-semibold text-primary hover:text-on-primary hover:bg-primary hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-all"
+            className="px-3 py-1.5 rounded-lg border border-primary bg-primary-subtle text-xs font-semibold text-primary-text hover:text-on-primary hover:bg-primary hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-all"
             disabled={effectivePage >= pageCount - 1}
             onClick={() => onPageChange(Math.min(pageCount - 1, effectivePage + 1))}
           >

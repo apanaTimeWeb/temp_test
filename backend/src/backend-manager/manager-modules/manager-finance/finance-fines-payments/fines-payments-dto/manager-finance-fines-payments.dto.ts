@@ -60,14 +60,20 @@ export class ManagerFinesPaymentsQueryDto extends PaginationQueryDto {
   @IsString()
   @IsIn(['json', 'rag'])
   format?: 'json' | 'rag';
+
+  @ApiPropertyOptional({ enum: ['fines', 'payments'], default: 'fines' })
+  @IsOptional()
+  @IsString()
+  @IsIn(['fines', 'payments'])
+  kind?: 'fines' | 'payments';
 }
 
 export class WaiveManagerFineDto {
-  @ApiPropertyOptional({ minimum: 0, maximum: MANAGER_FINES_PAYMENTS_LIMITS.MAX_AMOUNT_MINOR })
+  @ApiPropertyOptional({ minimum: 1, maximum: MANAGER_FINES_PAYMENTS_LIMITS.MAX_AMOUNT_MINOR })
   @Type(() => Number)
   @IsOptional()
   @IsInt()
-  @Min(0)
+  @Min(1)
   @Max(MANAGER_FINES_PAYMENTS_LIMITS.MAX_AMOUNT_MINOR)
   waiveAmountMinor?: number;
 

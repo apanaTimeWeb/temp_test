@@ -63,8 +63,9 @@ export class ManagerFinanceSecurityDepositsReadRepository {
       where += ` AND d.status = $${params.length}::public.admin_security_deposits_status_enum`;
     }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (m.name ILIKE $${params.length} OR m.member_code ILIKE $${params.length} OR COALESCE(d.seat_code, '') ILIKE $${params.length})`;
+      const escaped = filters.search.replace(/[%_\\]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (m.name ILIKE $${params.length} ESCAPE '\\' OR m.member_code ILIKE $${params.length} ESCAPE '\\' OR COALESCE(d.seat_code, '') ILIKE $${params.length} ESCAPE '\\')`;
     }
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_SECURITY_DEPOSITS_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 25));

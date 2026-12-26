@@ -26,9 +26,12 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
   const {
     notifications,
     unreadCount,
+    isPending: isNotificationsPending,
+    isError: isNotificationsError,
     isMarkingAllRead,
     markAllAsRead: handleMarkAllAsRead,
     markAsRead: handleMarkAsRead,
+    refetch: refetchNotifications,
   } = useManagerNavigationNotifications({
     tenantId: sessionProfile.tenantId,
     branchId: sessionProfile.branchId,
@@ -36,7 +39,14 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
   });
 
   const displayName = sessionProfile.userName || tManagerUi('manager');
-  const displayBranch = sessionProfile.branchLabel || tManagerUi('main_branch');
+  const primaryWorkspaceName =
+    sessionProfile.libraryName || sessionProfile.branchLabel || tManagerUi('library_os');
+  const displayBranch =
+    sessionProfile.libraryName && sessionProfile.branchLabel
+      ? sessionProfile.branchLabel
+      : sessionProfile.branchId
+        ? tManagerUi('current_branch')
+        : tManagerUi('all_branches');
 
   // Dependency rationale: compute client local hour once after mount to avoid SSR hydration mismatch.
   useEffect(() => {
@@ -95,7 +105,7 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
           <div className="mgr-header-titles">
             <div className="mgr-header-branch-pill">
               <Building2 size={18} strokeWidth={2} className="mgr-header-branch-icon" aria-hidden="true" />
-              <span className="mgr-header-branch-name">{tManagerUi('central_library')}</span>
+              <span className="mgr-header-branch-name">{primaryWorkspaceName}</span>
               <span className="mgr-header-branch-badge">{displayBranch}</span>
             </div>
           </div>
@@ -109,6 +119,8 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
             isOpen={isNotificationsOpen}
             notifications={notifications}
             unreadCount={unreadCount}
+            isPending={isNotificationsPending}
+            isError={isNotificationsError}
             isMarkingAllRead={isMarkingAllRead}
             onToggleOpen={() => {
               setIsNotificationsOpen((prev) => !prev);
@@ -117,16 +129,12 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
             onClose={() => setIsNotificationsOpen(false)}
             onMarkAllAsRead={handleMarkAllAsRead}
             onMarkAsRead={handleMarkAsRead}
+            onRetry={() => void refetchNotifications()}
           />
 
           <div
             ref={profileMenuRef}
             className="mgr-avatar-container"
-            onMouseEnter={() => {
-              setIsProfileOpen(true);
-              setIsNotificationsOpen(false);
-            }}
-            onMouseLeave={() => setIsProfileOpen(false)}
           >
             <button
               type="button"
@@ -192,6 +200,7 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
                 <div className="mgr-profile-dropdown-footer">
                   <button
                     type="button"
+                    role="menuitem"
                     className="mgr-profile-logout-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                     onClick={() => {
                       setIsProfileOpen(false);

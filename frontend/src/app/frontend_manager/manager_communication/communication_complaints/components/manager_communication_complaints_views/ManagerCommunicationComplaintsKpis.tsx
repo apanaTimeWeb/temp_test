@@ -12,16 +12,18 @@ interface ManagerCommunicationComplaintsKpisProps {
     resolvedCount: number;
     resolutionRate: number;
   };
+  isPending?: boolean;
+  isError?: boolean;
 }
 
-export function ManagerCommunicationComplaintsKpis({ stats }: ManagerCommunicationComplaintsKpisProps) {
+export function ManagerCommunicationComplaintsKpis({ stats, isPending = false, isError = false }: ManagerCommunicationComplaintsKpisProps) {
   const tUi = useTranslations('manager.manager_complaints.ui');
 
   const cards = [
     {
       key: 'total',
       surface: 'bg-primary-subtle border-primary',
-      iconWrap: 'bg-card text-primary border-primary',
+      iconWrap: 'bg-card text-primary-text border-primary',
       textClass: 'text-text-secondary',
       valClass: 'text-text-primary',
       label: tUi('kpi_total_lodged'),
@@ -79,7 +81,9 @@ export function ManagerCommunicationComplaintsKpis({ stats }: ManagerCommunicati
               <span className="truncate">{label}</span>
               {pulse && <span className="w-2 h-2 rounded-full bg-danger motion-safe:animate-pulse shrink-0" aria-hidden="true" />}
             </span>
-            <span className={`text-xl sm:text-2xl font-extrabold tracking-tight font-mono ${valClass}`}>{value}</span>
+            <span className={`text-xl sm:text-2xl font-extrabold tracking-tight font-mono ${valClass}`}>
+              {isError ? '—' : isPending ? '…' : value}
+            </span>
           </div>
         </div>
       ))}

@@ -77,7 +77,10 @@ export class ManagerMembersIdCardGeneratorQueryController {
     @Query() query: ManagerIdCardListQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerIdCardCandidateDto[]> | unknown> {
-    const result = await this.service.listCandidates(libraryId, query.branchId, extractVerifiedActor(req));
+    const result = await this.service.listCandidates(libraryId, query.branchId, extractVerifiedActor(req), {
+      page: query.page,
+      limit: query.limit,
+    });
     return query.format === 'rag' ? mapManagerMembersIdCardGeneratorListToRag(result) : result;
   }
 

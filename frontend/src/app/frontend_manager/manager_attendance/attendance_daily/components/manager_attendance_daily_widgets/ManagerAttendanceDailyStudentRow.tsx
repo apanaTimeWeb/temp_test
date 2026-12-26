@@ -133,6 +133,7 @@ export function ManagerAttendanceDailyStudentRow({
             </label>
             <input
               id={`eng-attendance-in-${student.id}`}
+              name={`inTime-${student.id}`}
               type="time"
               className="w-28 min-h-11 px-2.5 py-1.5 rounded-lg text-xs bg-input text-text-primary border border-border focus:outline-none focus:ring-2 focus:ring-border-focus"
               value={student.inTime === '—' ? '' : student.inTime}
@@ -146,6 +147,7 @@ export function ManagerAttendanceDailyStudentRow({
             </label>
             <input
               id={`eng-attendance-out-${student.id}`}
+              name={`outTime-${student.id}`}
               type="time"
               className="w-28 min-h-11 px-2.5 py-1.5 rounded-lg text-xs bg-input text-text-primary border border-border focus:outline-none focus:ring-2 focus:ring-border-focus"
               value={student.outTime === '—' ? '' : student.outTime}
@@ -158,10 +160,10 @@ export function ManagerAttendanceDailyStudentRow({
               type="button"
               onClick={() => onMarkOut(student)}
               data-testid={`manager_attendance_daily-mark-out-${student.id}`}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-info-border bg-info-bg px-3 py-2 text-xs font-semibold text-info-text hover:bg-surface-hover cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-info bg-info-bg px-3 py-2 text-xs font-semibold text-info-text hover:bg-surface-hover cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               <LogOut size={14} strokeWidth={2} aria-hidden="true" />
-              <span>{student.outTime && student.outTime !== '—' ? 'Update OUT' : 'Mark OUT'}</span>
+              <span>{student.outTime && student.outTime !== '—' ? tUi('update_out_btn') : tUi('mark_out_btn')}</span>
             </button>
           )}
         </div>

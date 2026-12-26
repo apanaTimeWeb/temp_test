@@ -16,11 +16,12 @@ import { useRef } from 'react';
 import { toast } from 'sonner';
 
 export function useManagerBranchInfoMutations(
-  libraryId: string | undefined,
+  _libraryId: string | undefined,
   loadedBranchId: string | undefined,
   onSaved: () => void,
 ) {
   const tErrors = useTranslations('manager.manager_branch_info.errors');
+  const tUi = useTranslations('manager.manager_branch_info.ui');
   const queryClient = useQueryClient();
   const updateKeyRef = useRef<{ fp: string; key: string } | null>(null);
   const wifiKeyRef = useRef<{ fp: string; key: string } | null>(null);
@@ -32,17 +33,17 @@ export function useManagerBranchInfoMutations(
 
   const updateMutation = useMutation({
     mutationFn: async (data: ManagerSettingsBranchInfoDraft) => {
-      const branchId = (data as { branchId?: string }).branchId ?? libraryId;
+      const branchId = (data as { branchId?: string }).branchId ?? loadedBranchId;
       const body = {
         ...(branchId ? { branchId } : {}),
-        timingLabel: data.workingHours || undefined,
-        supportPhone: data.supportPhone || undefined,
-        supportEmail: data.supportEmail || undefined,
-        wifiSsid: data.wifiSsid || undefined,
-        wifiPassword: data.wifiPassword || undefined,
-        wifiSecurity: data.wifiSecurity || undefined,
-        wifiFrequency: data.wifiFrequency || undefined,
-        wifiInstructions: data.wifiInstructions || undefined,
+        timingLabel: data.workingHours ?? '',
+        supportPhone: data.supportPhone ?? '',
+        supportEmail: data.supportEmail ?? '',
+        wifiSsid: data.wifiSsid ?? '',
+        wifiPassword: data.wifiPassword ?? '',
+        wifiSecurity: data.wifiSecurity,
+        wifiFrequency: data.wifiFrequency ?? '',
+        wifiInstructions: data.wifiInstructions ?? '',
       };
       const res = await updateManagerBranchInfo(body, nextBranchInfoIdempotencyKey(updateKeyRef, JSON.stringify(body), createIdempotencyKey));
       if (!res.success) {
@@ -54,14 +55,14 @@ export function useManagerBranchInfoMutations(
     onSuccess: () => {
       updateKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_BRANCH_INFO_QUERY_KEYS.all });
-      toast.success('Branch settings updated successfully.', { id: 'branch-info-save-success' });
+      toast.success(tUi('branch_settings_saved'), { id: 'branch-info-save-success' });
       onSaved();
     },
     onError: (err) => showErr(err, 'branch-info-save-error'),
   });
 
   const wifiMutation = useMutation({
-    mutationFn: async (wifi: { ssid: string; password: string; security: 'WPA' | 'WEP' | 'nopass' }) => {
+    mutationFn: async (wifi: { ssid: string; password: string; security: 'WPA' | 'WPA2' | 'WPA3' | 'WEP' | 'nopass' }) => {
       const body = {
         ...(loadedBranchId ? { branchId: loadedBranchId } : {}),
         wifiSsid: wifi.ssid,
@@ -78,7 +79,7 @@ export function useManagerBranchInfoMutations(
     onSuccess: () => {
       wifiKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_BRANCH_INFO_QUERY_KEYS.all });
-      toast.success('Wi-Fi credentials saved.', { id: 'wifi-config-saved' });
+      toast.success(tUi('wifi_credentials_saved'), { id: 'wifi-config-saved' });
     },
     onError: (err) => showErr(err, 'wifi-config-save-error'),
   });

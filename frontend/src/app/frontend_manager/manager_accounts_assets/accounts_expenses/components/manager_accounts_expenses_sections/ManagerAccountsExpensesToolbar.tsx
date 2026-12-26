@@ -90,6 +90,8 @@ export function ManagerAccountsExpensesToolbar({
             aria-hidden="true"
           />
           <input
+            id="expenses-search-input"
+            name="searchQuery"
             maxLength={MANAGER_EXPENSES_LIMITS.SEARCH_MAX}
             type="text"
             value={searchQuery}

@@ -19,6 +19,8 @@ import { recordPaymentAuditAndOutbox } from '@/backend-manager/manager-modules/m
 import { ManagerFinanceCollectFeeReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee-read.repository.js';
 import {
   fulfillLinkedPromiseAndTrustTx,
+  isMemberPhoneBlacklistedTx,
+  postPaymentRevenueJournalTx,
   settleOpenFinesFifoTx,
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee-settlement.helper.js';
 
@@ -37,7 +39,7 @@ import type {
 export class ManagerFinanceCollectFeeRepository {
   constructor(private readonly readRepo: ManagerFinanceCollectFeeReadRepository) {}
 
-  /** Collects fee atomically with FOR UPDATE locks, BigInt math, enum casts, revision bump, audit, and outbox. */
+  /** Collects fee atomically with FOR UPDATE locks, BigInt math, split revenue/fine journals, blacklist check, audit, and outbox. */
   async collectFee(
     manager: EntityManager,
     libraryId: string,
@@ -51,36 +53,33 @@ export class ManagerFinanceCollectFeeRepository {
     const currency = member.currency || 'INR';
     const amountBig = BigInt(input.amountMinor);
     const lateFeeBig = BigInt(input.lateFeeMinor);
-    const couponCreditBig = coupon ? computeCouponCreditMinor(coupon.discountType, coupon.discountValue, input.amountMinor) : 0n;
+    const collectedTotalBig = amountBig + lateFeeBig;
     const prevDueBig = parseSafeMinorBigInt(member.due_fee_minor_text, 'due_fee_minor');
     const prevPaidBig = parseSafeMinorBigInt(member.total_paid_minor_text, 'total_paid_minor');
+    const rawCouponCreditBig = coupon ? computeCouponCreditMinor(coupon.discountType, coupon.discountValue, input.amountMinor, currency) : 0n;
+    // Cap coupon credit against existing due_fee_minor so zero-due payments never debit bogus expense/AR entries.
+    const couponCreditBig = rawCouponCreditBig > prevDueBig ? prevDueBig : rawCouponCreditBig;
     const nextDueBig = prevDueBig > amountBig + couponCreditBig ? prevDueBig - (amountBig + couponCreditBig) : 0n;
     const nextFeeStatus = nextDueBig === 0n ? 'PAID' : 'DUE';
 
+    const cycleTags = [
+      input.billingMonth ? `Cycle:${input.billingMonth}` : null,
+      input.monthsToRenew && input.monthsToRenew > 1 ? `Months:${input.monthsToRenew}` : null,
+      input.compositeItems?.length ? `Items:${input.compositeItems.map((i) => `${i.label}=${i.amountMinor}`).join(';')}` : null,
+    ].filter(Boolean);
+    const enrichedRemark = (cycleTags.length > 0 ? `${input.remark} | ${cycleTags.join(' | ')}` : input.remark).slice(0, 255);
     await manager.query(
-      `INSERT INTO public.admin_payments (
-        id, library_id, branch_id, receipt_number, member_id, coupon_id,
-        payment_date, amount_minor, late_fee_minor, currency, mode, txn_id, received_by, status, remark
-      ) VALUES (
-        $1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::uuid,
-        $7::date, $8::bigint, $9::bigint, $10, $11::public.admin_payments_mode_enum,
-        $12, $13, 'PAID'::public.admin_payments_status_enum, $14
-      )`,
-      [
-        paymentId, libraryId, member.branch_id, receiptNumber, member.id, coupon?.couponId ?? input.couponId ?? null,
-        input.businessDate, amountBig.toString(), lateFeeBig.toString(), currency, input.mode,
-        input.txnId ?? null, input.receivedBy, input.remark,
-      ],
+      `INSERT INTO public.admin_payments (id, library_id, branch_id, receipt_number, member_id, coupon_id, payment_date, amount_minor, late_fee_minor, currency, mode, txn_id, received_by, status, remark)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::uuid, $7::date, $8::bigint, $9::bigint, $10, $11::public.admin_payments_mode_enum, $12, $13, 'PAID'::public.admin_payments_status_enum, $14)`,
+      [paymentId, libraryId, member.branch_id, receiptNumber, member.id, coupon?.couponId ?? null, input.businessDate, amountBig.toString(), lateFeeBig.toString(), currency, input.mode, input.txnId ?? null, input.receivedBy, enrichedRemark],
     );
-    const collectedTotalBig = amountBig + lateFeeBig;
-    if (collectedTotalBig > 0n) {
-      await manager.query(
-        `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
-         VALUES ($1::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
-                ($7::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
-        [randomUUID(), libraryId, randomUUID(), ({ UPI: 'UPI_CLEARING', CARD: 'CARD_SETTLEMENT', BANK: 'BANK_SETTLEMENT', BANK_TRANSFER: 'BANK_SETTLEMENT' } as Record<string, string>)[String(input.mode).toUpperCase()] ?? 'CASH_RECEIPTS', collectedTotalBig.toString(), currency, randomUUID(), member.branch_id, paymentId, input.businessDate],
-      );
-    }
+
+    await postPaymentRevenueJournalTx(
+      manager,
+      { libraryId, branchId: member.branch_id, paymentId, businessDate: input.businessDate, mode: input.mode, amountBig, lateFeeBig, currency },
+      randomUUID(),
+      randomUUID,
+    );
     if (couponCreditBig > 0n) {
       await manager.query(
         `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
@@ -90,19 +89,25 @@ export class ManagerFinanceCollectFeeRepository {
       );
     }
 
+    const isBlacklisted =
+      nextDueBig === 0n && prevDueBig > 0n && String(member.status ?? '').toUpperCase() === 'SUSPENDED'
+        ? await isMemberPhoneBlacklistedTx(manager, libraryId, member.branch_id, member.phone)
+        : false;
+    const allowAutoReactivate = nextDueBig === 0n && prevDueBig > 0n && !isBlacklisted;
+
     await manager.query(
       `UPDATE public.admin_members
           SET total_paid_minor = COALESCE(total_paid_minor, 0) + $3::bigint,
               due_fee_minor = $4::bigint, fee_status = $5::public.admin_members_fee_status_enum,
-              status = (CASE WHEN $4::bigint = 0 AND status::text = 'SUSPENDED' THEN 'ACTIVE' ELSE status::text END)::public.admin_members_status_enum,
-              consecutive_absent_days = CASE WHEN $4::bigint = 0 AND status::text = 'SUSPENDED' THEN 0 ELSE consecutive_absent_days END,
+              status = (CASE WHEN $7::boolean AND status::text = 'SUSPENDED' THEN 'ACTIVE' ELSE status::text END)::public.admin_members_status_enum,
+              consecutive_absent_days = CASE WHEN $7::boolean AND status::text = 'SUSPENDED' THEN 0 ELSE consecutive_absent_days END,
               revision = revision + 1, updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, member.id, (amountBig + lateFeeBig).toString(), nextDueBig.toString(), nextFeeStatus],
+        WHERE library_id = $1::uuid AND branch_id = $6::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, member.id, collectedTotalBig.toString(), nextDueBig.toString(), nextFeeStatus, member.branch_id, allowAutoReactivate],
     );
     await settleOpenFinesFifoTx(manager, libraryId, member.branch_id, member.id, paymentId, lateFeeBig);
     if (input.promiseId) {
-      await fulfillLinkedPromiseAndTrustTx(manager, libraryId, member.branch_id, member.id, input.promiseId, input.businessDate);
+      await fulfillLinkedPromiseAndTrustTx(manager, libraryId, member.branch_id, member.id, input.promiseId, input.businessDate, collectedTotalBig);
     }
     await manager.query(
       `UPDATE public.manager_member_subscriptions
@@ -125,6 +130,9 @@ export class ManagerFinanceCollectFeeRepository {
     const snapshot = {
       paymentId, receiptNumber, amountMinor: input.amountMinor, lateFeeMinor: input.lateFeeMinor,
       discountMinor, couponCode: coupon?.code ?? null, mode: input.mode, remainingDueMinor, feeStatus: nextFeeStatus,
+      ...(input.billingMonth ? { billingMonth: input.billingMonth } : {}),
+      ...(input.monthsToRenew ? { monthsToRenew: input.monthsToRenew } : {}),
+      ...(input.compositeItems?.length ? { compositeItems: input.compositeItems } : {}),
     };
     await recordPaymentAuditAndOutbox(manager, {
       actor, libraryId, paymentId, memberId: member.id,
@@ -143,23 +151,16 @@ export class ManagerFinanceCollectFeeRepository {
     };
   }
 
-  private async lockMember(
-    manager: EntityManager,
-    libraryId: string,
-    memberId: string,
-    actor: ManagerCollectFeeActorContext,
-  ): Promise<ManagerCollectFeeLockedMemberRow> {
+  private async lockMember(manager: EntityManager, libraryId: string, memberId: string, actor: ManagerCollectFeeActorContext): Promise<ManagerCollectFeeLockedMemberRow> {
     const rows = (await manager.query(
-      `SELECT id, branch_id, status::text AS status, COALESCE(due_fee_minor, 0)::bigint::text AS due_fee_minor_text,
+      `SELECT id, branch_id, status::text AS status, phone, COALESCE(due_fee_minor, 0)::bigint::text AS due_fee_minor_text,
               COALESCE(total_paid_minor, 0)::bigint::text AS total_paid_minor_text, currency, revision
          FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
       [libraryId, memberId],
     )) as ManagerCollectFeeLockedMemberRow[];
     const member = rows[0];
     if (!member) throw new ManagerFinanceCollectFeeNotFoundException('Member not found');
-    if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) {
-      throw new ManagerFinanceCollectFeeForbiddenException('Cross-branch access denied');
-    }
+    if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) throw new ManagerFinanceCollectFeeForbiddenException('Cross-branch access denied');
     return member;
   }
 
@@ -180,11 +181,10 @@ export class ManagerFinanceCollectFeeRepository {
       if (!cRows[0]) throw new ManagerFinanceCollectFeeNotFoundException('Selected coupon was not found');
       code = cRows[0].code;
     }
-    const validated = await this.readRepo.validateCoupon(
-      manager, libraryId,
-      { code, memberId: member.id, branchId: member.branch_id, amountMinor: input.amountMinor, businessDate: input.businessDate },
-      actor, true,
-    );
+    const validated = await this.readRepo.validateCoupon(manager, libraryId, { code, memberId: member.id, branchId: member.branch_id, amountMinor: input.amountMinor, businessDate: input.businessDate }, actor, true);
+    if (input.couponId && validated.couponId.toLowerCase() !== input.couponId.toLowerCase()) {
+      throw new ManagerFinanceCollectFeeValidationException('Coupon ID does not match the provided coupon code');
+    }
     if (validated.discountType === 'FLAT' && member.currency && validated.currency && validated.currency.toUpperCase() !== member.currency.toUpperCase()) {
       throw new ManagerFinanceCollectFeeValidationException(`Coupon currency (${validated.currency}) does not match member currency (${member.currency})`);
     }

@@ -8,6 +8,7 @@ import { useManagerAssetsMaintenanceDialogA11y } from '@/app/frontend_manager/ma
 import { managerAssetsMaintenanceOrderSchema, type ManagerAssetsMaintenanceOrderFormData } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/schemas/ManagerAssetsMaintenanceSchema';
 import type { MaintenanceLogItem } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/types/ManagerAssetsMaintenanceTypes';
 import { MAINTENANCE_CURRENCY_SYMBOL, formatMaintenanceLocalIsoDate } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
+import { parseManagerAssetsMaintenanceDecimalToMinor } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceFormatting';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -111,7 +112,9 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, isCreating = false, o
       setError('assetName', { type: 'manual', message: tUi('validation_select_valid_asset') });
       return;
     }
-    const costMinor = Math.round((Number(data.cost) || 0) * 100);
+    const costMinor = data.cost !== undefined && String(data.cost).trim() !== ''
+      ? parseManagerAssetsMaintenanceDecimalToMinor(data.cost, 2)
+      : 0;
     const ok = await onAddOrder({
       id: Date.now(), assetId: matched.id, assetName: matched.name, issue: data.issue.trim(),
       reportedDate: formatMaintenanceLocalIsoDate(new Date()), scheduledDate: data.scheduledDate,
@@ -173,7 +176,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, isCreating = false, o
             {assetsQuery.isError && (
               <div role="alert" className="mt-1.5 flex items-center justify-between gap-2 rounded-lg border border-danger bg-danger-bg px-2.5 py-1.5 text-xs text-danger-text">
                 <span>{assetsQuery.error}</span>
-                <button type="button" onClick={() => void assetsQuery.refetch()} className="min-h-8 rounded border border-danger bg-card px-2 py-0.5 font-semibold hover:bg-surface-hover cursor-pointer">
+                <button type="button" onClick={() => void assetsQuery.refetch()} className="min-h-11 rounded border border-danger bg-card px-3 py-1 font-semibold hover:bg-surface-hover cursor-pointer">
                   {tErrors('RETRY')}
                 </button>
               </div>

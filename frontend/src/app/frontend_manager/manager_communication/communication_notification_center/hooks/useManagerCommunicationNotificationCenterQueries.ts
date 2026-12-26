@@ -74,10 +74,10 @@ export function useManagerSendNotificationMutation() {
 export function useManagerNotificationHistoryData() {
   const scope = useManagerNotificationCenterScope();
   const query = useQuery({
-    queryKey: MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.list(scope),
+    queryKey: [...MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.list(scope), 'history'],
     staleTime: 30_000,
     queryFn: async () => {
-      const res = await fetchManagerNotifications(scope.branchId);
+      const res = await fetchManagerNotifications(scope.branchId, 'history');
       if (!res.success) {
         throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
       }
@@ -106,7 +106,12 @@ export function useManagerNotificationMemberOptions() {
       return res.data;
     },
   });
-  return query.data ?? [];
+  return {
+    members: query.data ?? [],
+    isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: query.refetch,
+  };
 }
 
 export function useManagerNotificationQuickTemplates() {

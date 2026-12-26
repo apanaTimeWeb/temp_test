@@ -231,4 +231,34 @@ export class ManagerFinanceRenewalsService {
       return { success: true, message: MANAGER_RENEWALS_MESSAGES.BULK_NOTIFY_QUEUED, data, requestId: resolveRenewalsRequestId(actor), statusCode: HttpStatus.OK };
     });
   }
+
+  /** Returns the open payable summary of a single fine inside tenant/branch scope. */
+  async getLinkedFineSummary(
+    libraryId: string | undefined,
+    fineId: string,
+    actor: ManagerRenewalsActorContext = {},
+  ): Promise<ApiSuccess<{ id: string; fineType: string; remainingMinor: number; currency: string; status: string }>> {
+    const validLibraryId = assertRenewalsUuid(libraryId, 'libraryId');
+    const validFineId = assertRenewalsUuid(fineId, 'fineId');
+    const scopedBranchId = resolveScopedRenewalsBranch(undefined, actor);
+    const ds = assertRenewalsDb(this.dataSource);
+    return runRenewalsOp(async () => {
+      const summary = await this.readRepo.getLinkedFineSummary(ds.manager, validLibraryId, validFineId, scopedBranchId);
+      if (!summary) throw new ManagerFinanceRenewalsNotFoundException('Linked fine not found');
+      return { success: true, message: 'Linked fine loaded', data: summary, requestId: resolveRenewalsRequestId(actor), statusCode: HttpStatus.OK };
+    });
+  }
+
+  /** Lists active membership plans available for renewal checkout. */
+  async listAvailablePlans(
+    libraryId: string | undefined,
+    actor: ManagerRenewalsActorContext = {},
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; durationDays: number; priceMinor: number; currency: string }>>> {
+    const validLibraryId = assertRenewalsUuid(libraryId, 'libraryId');
+    const ds = assertRenewalsDb(this.dataSource);
+    return runRenewalsOp(async () => {
+      const plans = await this.readRepo.listAvailablePlans(ds.manager, validLibraryId);
+      return { success: true, message: 'Membership plans loaded', data: plans, requestId: resolveRenewalsRequestId(actor), statusCode: HttpStatus.OK };
+    });
+  }
 }

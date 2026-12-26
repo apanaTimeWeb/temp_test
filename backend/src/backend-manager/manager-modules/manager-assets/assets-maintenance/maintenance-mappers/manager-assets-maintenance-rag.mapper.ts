@@ -1,6 +1,8 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-assets-maintenance (Rule 117).
 // FLOW: ManagerAssetsMaintenanceQueryController -> manager-assets-maintenance-rag.mapper.ts -> sanitized RAG output
 
+import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface ManagerAssetsMaintenanceRagDocument {
   readonly id: string;
   readonly source: 'manager-assets-maintenance';
@@ -11,7 +13,7 @@ export interface ManagerAssetsMaintenanceRagDocument {
 
 const PII_KEYS = new Set([
   'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
-  'libraryId', 'library_id',
+  'libraryId', 'library_id', 'branchId', 'branch_id', 'assetId', 'expenseId',
 ]);
 
 /**
@@ -21,7 +23,7 @@ export function mapManagerAssetsMaintenanceToRag(item: unknown, index = 0): Mana
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
+    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
   }
   const id = typeof rec.id === 'string' ? rec.id : `manager-assets-maintenance-${String(index)}`;
   const title =

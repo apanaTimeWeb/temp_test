@@ -31,10 +31,12 @@ const BADGE_ICON: Record<string, typeof ShieldCheck> = {
   low: ShieldX,
 };
 
-function TrustGauge({ score, label }: { score: number; label: string }) {
+function TrustGauge({ score, badge, label }: { score: number; badge: string; label: string }) {
   const clampedScore = Math.min(100, Math.max(0, score));
-  const colorText = score >= 70 ? 'text-success-text' : score >= 40 ? 'text-warning-text' : 'text-danger-text';
-  const progressMod = score >= 70 ? 'fin-trust-progress--success' : score >= 40 ? 'fin-trust-progress--warning' : 'fin-trust-progress--danger';
+  const tier = badge.trim().toLowerCase();
+  // Drive gauge color from authoritative BE badge enum (zero hardcoded 70/40 mismatch, MG-P4-U21-B02).
+  const colorText = tier === 'reliable' ? 'text-success-text' : tier === 'moderate' ? 'text-warning-text' : 'text-danger-text';
+  const progressMod = tier === 'reliable' ? 'fin-trust-progress--success' : tier === 'moderate' ? 'fin-trust-progress--warning' : 'fin-trust-progress--danger';
 
   return (
     <div className="flex items-center gap-2.5 min-w-[110px]" title={`${score}/100 (${label})`}>
@@ -117,11 +119,10 @@ export function ManagerFinanceTrustScoresTable({
     );
   };
 
-  const badgeText = (badge: string) =>
-    badge === 'reliable' ? tManagerUi('reliable_9ad75f') : badge === 'moderate' ? tManagerUi('moderate') : tManagerUi('low_trust');
-
-  const gaugeLabel = (score: number) =>
-    score >= 70 ? tManagerUi('reliable_9ad75f') : score >= 40 ? tManagerUi('moderate') : tManagerUi('low_trust');
+  const badgeText = (badge: string) => {
+    const tier = badge.trim().toLowerCase();
+    return tier === 'reliable' ? tManagerUi('reliable_9ad75f') : tier === 'moderate' ? tManagerUi('moderate') : tManagerUi('low_trust');
+  };
 
   return (
     <div className="w-full fin-card overflow-x-auto">
@@ -166,7 +167,7 @@ export function ManagerFinanceTrustScoresTable({
                     <span className="fin-badge fin-badge--neutral">{shiftLabels[s.shift] ?? s.shift}</span>
                   </td>
                   <td className="py-3 px-4">
-                    <TrustGauge score={s.trustScore} label={gaugeLabel(s.trustScore)} />
+                    <TrustGauge score={s.trustScore} badge={s.badge} label={badgeText(s.badge)} />
                   </td>
                   <td className="py-3 px-4 text-center fin-text-body">{s.totalPromises}</td>
                   <td className="py-3 px-4 text-center">

@@ -6,6 +6,7 @@ function normalizeMemberStatus(rawStatus: unknown): ManagerMembersDirectoryRecor
   if (st === 'SUSPENDED') return 'Suspended';
   if (st === 'BLOCKED') return 'Blocked';
   if (st === 'ON_LEAVE') return 'On Leave';
+  if (st === 'PENDING') return 'Pending';
   return 'Active';
 }
 
@@ -43,6 +44,8 @@ export function mapManagerDirectoryRows(data: unknown): ManagerMembersDirectoryR
       referralPoints: typeof r.referralPoints === 'number' ? r.referralPoints : undefined,
       referredBy: typeof r.referredBy === 'string' && r.referredBy ? r.referredBy : undefined,
       isFrozen: typeof r.isFrozen === 'boolean' ? r.isFrozen : undefined,
+      securityDeposit: typeof r.securityDeposit === 'number' ? r.securityDeposit : undefined,
+      securityDepositMinor: typeof r.securityDepositMinor === 'number' ? r.securityDepositMinor : undefined,
       documents: Array.isArray(r.documents) ? (r.documents as ManagerMembersDirectoryRecord['documents']) : undefined,
     };
   });

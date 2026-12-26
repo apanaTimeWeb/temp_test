@@ -9,6 +9,7 @@ import {
   type GroupSortField,
 } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_tables/ManagerMembersGroupAdmissionRecentGroupsTable';
 import { MANAGER_MEMBERS_GROUP_ADMISSION_ROUTES } from '@/app/frontend_manager/manager_members/members_group_admission/config/manager_members_group_admission.url_config';
+import type { GroupBatchSubmitMeta } from '@/app/frontend_manager/manager_members/members_group_admission/hooks/useManagerMembersGroupAdmissionData';
 import { useManagerMembersGroupAdmissionData } from '@/app/frontend_manager/manager_members/members_group_admission/hooks/useManagerMembersGroupAdmissionData';
 import type { ManagerMembersGroupAdmissionGroupPageRouteProps } from '@/app/frontend_manager/manager_members/members_group_admission/types/ManagerMembersGroupAdmissionComponentTypes';
 import { sanitizeManagerGroupAdmissionCsvCell } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionCsv';
@@ -21,14 +22,15 @@ import { toast } from 'sonner';
 
 export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: ManagerMembersGroupAdmissionGroupPageRouteProps) {
   const tManagerUi = useTranslations('manager.manager_group_admission.ui');
-  const { recentGroups, admissionOptions, submitManualBatch, refreshBatches, isLoading, isError, error } = useManagerMembersGroupAdmissionData();
-  const [showBulkModal, setShowBulkModal] = useState(false);
-  const [showManualModal, setShowManualModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [sortField, setSortField] = useState<GroupSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  const { recentGroups, meta: batchMeta, admissionOptions, submitManualBatch, refreshAll, isLoading, isError, error, isSubmitting } =
+    useManagerMembersGroupAdmissionData({ branchId: null }, { page: page + 1, limit: pageSize });
+  const [showBulkModal, setShowBulkModal] = useState(false);
+  const [showManualModal, setShowManualModal] = useState(false);
 
   const toggleSort = (field: GroupSortField) => {
     if (sortField === field) {
@@ -62,10 +64,13 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
     });
   }, [filteredGroups, sortField, sortDirection]);
 
-  const totalRows = sortedGroups.length;
+  const isClientFiltered = searchQuery.trim().length > 0;
+  const totalRows = isClientFiltered ? sortedGroups.length : batchMeta.total;
   const pageCount = Math.max(1, Math.ceil(totalRows / pageSize));
   const effectivePage = Math.min(page, pageCount - 1);
-  const paginatedGroups = sortedGroups.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize);
+  const paginatedGroups = isClientFiltered
+    ? sortedGroups.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize)
+    : sortedGroups;
   const startItem = totalRows === 0 ? 0 : effectivePage * pageSize + 1;
   const endItem = Math.min((effectivePage + 1) * pageSize, totalRows);
 
@@ -83,14 +88,14 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
     toast.success('Sample CSV template downloaded successfully.', { id: 'group-csv-template' });
   };
 
-  const handleBulkConfirmBatch = async (confirmedBatchName: string, students: GroupStudentEntry[]): Promise<boolean> => {
-    const ok = await submitManualBatch(confirmedBatchName, students);
+  const handleBulkConfirmBatch = async (confirmedBatchName: string, students: GroupStudentEntry[], meta?: GroupBatchSubmitMeta): Promise<boolean> => {
+    const ok = await submitManualBatch(confirmedBatchName, students, meta);
     if (ok) setShowBulkModal(false);
     return ok;
   };
 
-  const handleManualConfirm = async (confirmedBatchName: string, students: GroupStudentEntry[]) => {
-    const ok = await submitManualBatch(confirmedBatchName, students);
+  const handleManualConfirm = async (confirmedBatchName: string, students: GroupStudentEntry[], meta?: GroupBatchSubmitMeta) => {
+    const ok = await submitManualBatch(confirmedBatchName, students, meta);
     if (ok) setShowManualModal(false);
   };
 
@@ -107,8 +112,8 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
       {isError && (
         <div role="alert" className="mb-4 p-3 rounded-xl border border-danger bg-danger-bg text-danger-text flex items-center justify-between gap-3 text-xs">
           <span>{error || 'Unable to load group admission data from server.'}</span>
-          <button type="button" onClick={() => void refreshBatches()} className="mgr-btn-ghost mgr-btn-sm min-h-11">
-            Retry
+          <button type="button" onClick={() => void refreshAll()} className="mgr-btn-ghost mgr-btn-sm min-h-11">
+            {tManagerUi('retry')}
           </button>
         </div>
       )}
@@ -196,6 +201,7 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
         isOpen={showBulkModal}
         onClose={() => setShowBulkModal(false)}
         recentGroupsCount={recentGroups.length}
+        admissionOptions={admissionOptions}
         onConfirmBatch={handleBulkConfirmBatch}
       />
 
@@ -205,6 +211,7 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
         onClose={() => setShowManualModal(false)}
         onConfirm={handleManualConfirm}
         admissionOptions={admissionOptions}
+        isSubmitting={isSubmitting}
       />
     </div>
   );

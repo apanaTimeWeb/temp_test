@@ -86,6 +86,13 @@ export interface ManagerAttendanceAbsenteeReportTenantScope {
 export interface ManagerAttendanceAbsenteeReportQueryParams {
   branchId?: string;
   minDays?: number;
+  shift?: string;
+  alertStatus?: 'all' | 'pending' | 'notified';
+  leaveStatus?: 'all' | 'unexcused_risk' | 'on_leave';
+  timeHorizon?: ManagerAbsenteeTimeHorizon;
+  fromDate?: string;
+  toDate?: string;
+  search?: string;
   page?: number;
   limit?: number;
 }

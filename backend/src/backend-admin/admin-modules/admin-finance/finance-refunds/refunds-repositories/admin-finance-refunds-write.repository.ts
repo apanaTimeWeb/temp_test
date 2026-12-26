@@ -4,7 +4,10 @@
 import { randomUUID } from 'node:crypto';
 
 import { ADMIN_FINANCE_REFUNDS_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-constants/admin-finance-refunds.constants.js';
-import { AdminFinanceRefundsTransactionFailedException } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-exceptions/admin-finance-refunds.exceptions.js';
+import {
+  AdminFinanceRefundsConflictException,
+  AdminFinanceRefundsTransactionFailedException,
+} from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-exceptions/admin-finance-refunds.exceptions.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
@@ -111,35 +114,43 @@ export async function updateRefundRecordAndLedger(
   ) as RefundSqlRow[];
   if (!rows[0]) return null;
   const settled = rows[0];
-  if ((input.status === 'PROCESSED' || input.status === 'DISBURSED') && BigInt(settled.refund_amount_minor) > 0n) {
-    const journalId = randomUUID();
-    const debitAccount = settled.security_deposit_id ? 'SECURITY_DEPOSIT_LIABILITY' : 'MEMBER_REFUND_EXPENSE';
-    const pmUpper = (input.paymentMethod ?? settled.payment_method ?? '').toUpperCase();
-    const creditAccount = pmUpper.includes('UPI')
-      ? 'UPI_CLEARING'
-      : (pmUpper.includes('BANK') || pmUpper.includes('IMPS') || pmUpper.includes('NEFT') || pmUpper.includes('RTGS'))
-        ? 'BANK_SETTLEMENT'
-        : 'CASH_RECEIPTS';
-    await manager.query(
-      `INSERT INTO public.ledger_entries
-         (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
-       VALUES
-         ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
-         ($7::uuid, $2::uuid, $3::uuid, $8, 'CREDIT', $5::bigint, $6)`,
-      [randomUUID(), libraryId, journalId, debitAccount, String(settled.refund_amount_minor), settled.currency, randomUUID(), creditAccount],
-    );
+  if (input.status === 'PROCESSED' || input.status === 'DISBURSED') {
     if (settled.security_deposit_id) {
+      const updatedDeposits = extractReturningRows(
+        await manager.query(
+          `UPDATE public.admin_security_deposits
+              SET status = 'REFUNDED'::public.admin_security_deposits_status_enum,
+                  refunded_date = COALESCE(refunded_date, CURRENT_DATE),
+                  revision = revision + 1,
+                  updated_at = CURRENT_TIMESTAMP
+            WHERE library_id = $1::uuid AND id = $2::uuid AND status::text = 'HELD' AND deleted_at IS NULL
+            RETURNING id::text AS id`,
+          [libraryId, settled.security_deposit_id],
+        ),
+      ) as Array<{ id: string }>;
+      if (updatedDeposits.length !== 1) {
+        throw new AdminFinanceRefundsConflictException('Security deposit is already refunded or forfeited');
+      }
+    }
+    if (BigInt(settled.refund_amount_minor) > 0n) {
+      const journalId = randomUUID();
+      const debitAccount = settled.security_deposit_id ? 'SECURITY_DEPOSIT_LIABILITY' : 'MEMBER_REFUND_EXPENSE';
+      const pmUpper = (input.paymentMethod ?? settled.payment_method ?? '').toUpperCase();
+      const creditAccount = pmUpper.includes('UPI')
+        ? 'UPI_CLEARING'
+        : (pmUpper.includes('BANK') || pmUpper.includes('IMPS') || pmUpper.includes('NEFT') || pmUpper.includes('RTGS'))
+          ? 'BANK_SETTLEMENT'
+          : 'CASH_RECEIPTS';
       await manager.query(
-        `UPDATE public.admin_security_deposits
-            SET status = 'REFUNDED'::public.admin_security_deposits_status_enum,
-                refunded_date = COALESCE(refunded_date, CURRENT_DATE),
-                revision = revision + 1,
-                updated_at = CURRENT_TIMESTAMP
-          WHERE library_id = $1::uuid AND id = $2::uuid AND status::text = 'HELD' AND deleted_at IS NULL`,
-        [libraryId, settled.security_deposit_id],
+        `INSERT INTO public.ledger_entries
+           (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+           ($1::uuid, $2::uuid, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+           ($7::uuid, $2::uuid, $3::uuid, $8, 'CREDIT', $5::bigint, $6)`,
+        [randomUUID(), libraryId, journalId, debitAccount, String(settled.refund_amount_minor), settled.currency, randomUUID(), creditAccount],
       );
     }
-    if (settled.payment_id) {
+    if (settled.payment_id && BigInt(settled.refund_amount_minor) > 0n) {
       await manager.query(
         `UPDATE public.admin_payments
             SET status = 'REFUNDED'::public.admin_payments_status_enum,

@@ -9,6 +9,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import {
+  MANAGER_DAILY_SETTLEMENT_ALLOWED_SHIFTS,
   MANAGER_DAILY_SETTLEMENT_EXPORT_PAGE_SIZE,
   MANAGER_DAILY_SETTLEMENT_MAX_EXPORT_ROWS,
   MANAGER_DAILY_SETTLEMENT_MAX_SHIFT_LENGTH,
@@ -22,7 +23,7 @@ import {
   ManagerAccountingDailySettlementTransactionFailedException,
   ManagerAccountingDailySettlementValidationException,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-exceptions/manager-accounting-daily-settlement.exceptions.js';
-import { escapeCsvCell } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-mappers/manager-accounting-daily-settlement.mapper.js';
+import { escapeCsvCell, formatMinorToMajorCsv } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-mappers/manager-accounting-daily-settlement.mapper.js';
 import { recordSettlementAuditAndOutbox } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-repositories/manager-accounting-daily-settlement-audit.helper.js';
 import { ManagerAccountingDailySettlementRepository } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-repositories/manager-accounting-daily-settlement.repository.js';
 
@@ -195,6 +196,7 @@ export class ManagerAccountingDailySettlementService {
     const ds = this.assertDb();
     try {
       const rows: ManagerDailySettlementDomain[] = [];
+      let totalMatching = 0;
       let page = 1;
       while (rows.length < MANAGER_DAILY_SETTLEMENT_MAX_EXPORT_ROWS) {
         const batch = await this.repository.listSettlements(ds.manager, validLibraryId, {
@@ -204,45 +206,34 @@ export class ManagerAccountingDailySettlementService {
           page,
           limit: MANAGER_DAILY_SETTLEMENT_EXPORT_PAGE_SIZE,
         });
+        totalMatching = batch.total;
         rows.push(...batch.items);
         if (batch.items.length < MANAGER_DAILY_SETTLEMENT_EXPORT_PAGE_SIZE || rows.length >= batch.total) break;
         page += 1;
       }
       const bounded = rows.slice(0, MANAGER_DAILY_SETTLEMENT_MAX_EXPORT_ROWS);
+      const truncated = totalMatching > bounded.length;
       const businessDate = (await this.repository.resolveTenantBusinessDate(ds.manager, validLibraryId)) || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
-      const header = [
-        'Date',
-        'Shift',
-        'Manager',
-        'Cash Collected (Paise)',
-        'UPI Collected (Paise)',
-        'Expenses (Paise)',
-        'Expected (Paise)',
-        'Handover (Paise)',
-        'Difference (Paise)',
-        'Status',
-      ].join(',');
-      const lines = bounded.map((r) =>
-        [
-          escapeCsvCell(r.settlementDate),
-          escapeCsvCell(r.shiftName),
-          escapeCsvCell(r.managerName),
-          String(r.cashCollectedMinor),
-          String(r.upiCollectedMinor),
-          String(r.expensesPaidMinor),
-          String(r.expectedClosingCashMinor),
-          String(r.actualHandoverCashMinor),
-          String(r.differenceMinor),
-          escapeCsvCell(r.status),
-        ].join(','),
-      );
+      const header = 'Date,Shift,Manager,Currency,Cash Collected,UPI Collected,Card Collected,Bank Collected,Expenses,Expected Closing,Actual Handover,Retained Float,Difference,Status';
+      const lines = bounded.map((r) => {
+        const c = r.currency || 'INR';
+        const fmt = (n: number) => escapeCsvCell(formatMinorToMajorCsv(n, c));
+        return [
+          escapeCsvCell(r.settlementDate), escapeCsvCell(r.shiftName), escapeCsvCell(r.managerName), escapeCsvCell(c),
+          fmt(r.cashCollectedMinor), fmt(r.upiCollectedMinor), fmt(r.cardCollectedMinor ?? 0), fmt(r.bankCollectedMinor ?? 0),
+          fmt(r.expensesPaidMinor), fmt(r.expectedClosingCashMinor), fmt(r.actualHandoverCashMinor), fmt(r.retainedFloatMinor ?? 0),
+          fmt(r.differenceMinor), escapeCsvCell(r.status),
+        ].join(',');
+      });
       return {
         success: true,
         message: MANAGER_DAILY_SETTLEMENT_MESSAGES.EXPORTED,
         data: {
           filename: `manager-daily-settlements-${businessDate}.csv`,
-          csv: [header, ...lines].join('\n'),
+          csv: `\uFEFF${[header, ...lines].join('\r\n')}`,
           count: bounded.length,
+          totalMatching,
+          truncated,
         },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
@@ -266,8 +257,14 @@ export class ManagerAccountingDailySettlementService {
     const candidateBranchId = this.resolveEffectiveBranchId(dto.branchId, actor);
     const validSettlementDate = this.assertValidDate(dto.settlementDate, 'settlementDate');
     const trimmedShift = shift?.replace(/[\u0000-\u001F\u007F]/g, '').trim();
-    if (!trimmedShift || trimmedShift.length > MANAGER_DAILY_SETTLEMENT_MAX_SHIFT_LENGTH) {
-      throw new ManagerAccountingDailySettlementValidationException(`Valid shift name (1-${MANAGER_DAILY_SETTLEMENT_MAX_SHIFT_LENGTH} chars) is required`);
+    if (
+      !trimmedShift ||
+      trimmedShift.length > MANAGER_DAILY_SETTLEMENT_MAX_SHIFT_LENGTH ||
+      !(MANAGER_DAILY_SETTLEMENT_ALLOWED_SHIFTS as readonly string[]).includes(trimmedShift.toUpperCase())
+    ) {
+      throw new ManagerAccountingDailySettlementValidationException(
+        `Valid shift name (${MANAGER_DAILY_SETTLEMENT_ALLOWED_SHIFTS.join(', ')}) is required`,
+      );
     }
     const ds = this.assertDb();
     const requestId = randomUUID();

@@ -56,6 +56,7 @@ export interface ManagerAlumniActiveMemberItem {
   readonly department: string | null;
   readonly status: string;
   readonly seat: string | null;
+  readonly heldDepositMinor: number;
   readonly securityDeposit: number;
 }
 

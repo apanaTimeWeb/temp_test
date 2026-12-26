@@ -72,14 +72,22 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
   const handleResend = useCallback(
     async (row: ManagerCommunicationNotificationCenterNotificationHistoryRow, e?: React.MouseEvent) => {
       e?.stopPropagation();
+      if (row.channel === 'In-App') {
+        toast.info('In-App notices cannot be re-dispatched as WhatsApp. Use the composer to choose an external channel.', {
+          id: `manager-notif-resend-inapp-${row.id}`,
+        });
+        return;
+      }
       try {
+        const channel = row.channel;
         await resendMutation.mutateAsync({
+          ...(row.branchId ? { branchId: row.branchId } : {}),
           recipient: row.recipient,
           type: row.type,
-          channel: row.channel,
+          channel,
           message: row.message || `${row.type} - ${row.recipient}`,
         });
-        toast.success(tUi('toast_notification_resent', { recipient: row.recipient, channel: row.channel }), {
+        toast.success(tUi('toast_notification_resent', { recipient: row.recipient, channel }), {
           id: `manager-notif-resend-${row.id}`,
         });
       } catch {

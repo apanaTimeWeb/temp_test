@@ -116,10 +116,10 @@ export function ManagerMembersNewAdmissionPaymentStructureSelector({
           <div className={`w-4 h-4 rounded-full border mt-0.5 flex items-center justify-center shrink-0 ${
             watchedPaymentType !== 'partial' ? 'border-success bg-success' : 'border-border'
           }`}>
-            {watchedPaymentType !== 'partial' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+            {watchedPaymentType !== 'partial' && <div className="w-1.5 h-1.5 rounded-full bg-card" />}
           </div>
           <div>
-            <p className="text-xs font-bold text-text-primary-text">Full Payment (Pay in Full)</p>
+            <p className="text-xs font-bold text-text-primary">Full Payment (Pay in Full)</p>
             <p className="text-xs text-text-secondary mt-0.5">
               Pay entire total fee of {formatAdmissionInr(finalPayable || 0)} today. No pending dues.
             </p>
@@ -148,12 +148,12 @@ export function ManagerMembersNewAdmissionPaymentStructureSelector({
           <div className={`w-4 h-4 rounded-full border mt-0.5 flex items-center justify-center shrink-0 ${
             watchedPaymentType === 'partial' ? 'border-warning bg-warning' : 'border-border'
           }`}>
-            {watchedPaymentType === 'partial' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+            {watchedPaymentType === 'partial' && <div className="w-1.5 h-1.5 rounded-full bg-card" />}
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <p className="text-xs font-bold text-text-primary-text">Partial Payment (Token Advance)</p>
-              <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-warning-bg text-warning-text">Auto Promise</span>
+              <p className="text-xs font-bold text-text-primary">Partial Payment (Token Advance)</p>
+              <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-warning-bg text-warning-text">Auto Promise</span>
             </div>
             <p className="text-xs text-text-secondary mt-0.5">
               Pay a token / partial amount today and auto-schedule a verified Payment Promise for the balance.

@@ -6,16 +6,14 @@ import { ExternalLink, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface DepositClearanceProps {
-  name: string;
-  phone: string;
+  memberId?: string;
   depositAmount: number;
   depositSettlementStatus: MembersAlumniRow['depositSettlementStatus'];
   onChangeSettlement: (val: MembersAlumniRow['depositSettlementStatus']) => void;
 }
 
 export function ManagerMembersAlumniDepositClearanceBox({
-  name,
-  phone,
+  memberId,
   depositAmount,
   depositSettlementStatus,
   onChangeSettlement,
@@ -38,7 +36,7 @@ export function ManagerMembersAlumniDepositClearanceBox({
           </div>
         </div>
         <a
-          href={getDepositSettlementFinanceUrl(name, phone)}
+          href={getDepositSettlementFinanceUrl(memberId)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex min-h-11 items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-warning-bg text-warning-text hover:opacity-90 border border-warning motion-safe:transition-colors shrink-0"
@@ -51,11 +49,11 @@ export function ManagerMembersAlumniDepositClearanceBox({
 
       <div className="flex flex-wrap items-center gap-4 pt-1.5 border-t border-warning text-xs">
         <label className="flex min-h-11 items-center gap-1.5 cursor-pointer text-text-primary font-medium">
-          <input type="radio" name="alumniDepositAction" value="Refunded" checked={depositSettlementStatus === 'Refunded'} onChange={() => onChangeSettlement('Refunded')} className="w-4 h-4 text-warning focus:ring-warning cursor-pointer" />
+          <input id="membersalumnidepositclearancebox_alumnidepositaction_1" type="radio" name="alumniDepositAction" value="Refunded" checked={depositSettlementStatus === 'Refunded'} onChange={() => onChangeSettlement('Refunded')} className="w-4 h-4 text-warning focus:ring-warning cursor-pointer" />
           <span>{tManagerUi('refund_deposit_now_label', { amount: formatAlumniInr(depositAmount) })}</span>
         </label>
         <label className="flex min-h-11 items-center gap-1.5 cursor-pointer text-text-secondary hover:text-text-primary">
-          <input type="radio" name="alumniDepositAction" value="Held" checked={depositSettlementStatus === 'Held'} onChange={() => onChangeSettlement('Held')} className="w-4 h-4 text-warning focus:ring-warning cursor-pointer" />
+          <input id="membersalumnidepositclearancebox_alumnidepositaction_2" type="radio" name="alumniDepositAction" value="Held" checked={depositSettlementStatus === 'Held'} onChange={() => onChangeSettlement('Held')} className="w-4 h-4 text-warning focus:ring-warning cursor-pointer" />
           <span>{tManagerUi('keep_held_label')}</span>
         </label>
       </div>

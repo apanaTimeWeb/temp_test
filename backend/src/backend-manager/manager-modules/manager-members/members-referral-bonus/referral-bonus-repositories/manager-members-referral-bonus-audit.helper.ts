@@ -12,6 +12,10 @@ export const REFERRAL_SELECT_SQL = `
   r.id, r.branch_id, r.referrer_member_id, m.name AS referrer_name,
   r.referred_member_names, r.bonus_earned_minor::text,
   r.redeemed_minor::text, r.balance_minor::text, r.currency, r.created_at::text,
+  to_char(r.created_at AT TIME ZONE COALESCE(NULLIF(BTRIM(l.timezone), ''), 'Asia/Kolkata'), 'YYYY-MM-DD') AS created_date,
+  (SELECT v.id::text FROM public.admin_referral_payout_vouchers v
+    WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL
+    ORDER BY v.created_at DESC, v.id DESC LIMIT 1) AS latest_voucher_id,
   (SELECT v.mode::text FROM public.admin_referral_payout_vouchers v
     WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL
     ORDER BY v.created_at DESC, v.id DESC LIMIT 1) AS latest_mode,
@@ -22,9 +26,10 @@ export const REFERRAL_SELECT_SQL = `
 
 export const REFERRAL_JOIN_SQL = `
   FROM public.admin_referrals r
+  LEFT JOIN public.libraries l
+    ON l.id = r.library_id AND l.deleted_at IS NULL
   LEFT JOIN public.admin_members m
-    ON m.id = r.referrer_member_id AND m.library_id = r.library_id
-   AND m.deleted_at IS NULL
+    ON m.id = r.referrer_member_id AND m.library_id = r.library_id AND m.deleted_at IS NULL
 `;
 
 function toUuidOrNull(value: string | undefined): string | null {
@@ -39,7 +44,7 @@ export async function recordReferralAuditAndOutbox(
     readonly actor: ManagerReferralActorContext;
     readonly libraryId: string;
     readonly resourceId: string;
-    readonly operation: 'REFERRAL_BONUS_CREATED' | 'REFERRAL_BONUS_APPROVED' | 'REFERRAL_BONUS_DELETED';
+    readonly operation: 'REFERRAL_BONUS_CREATED' | 'REFERRAL_BONUS_APPROVED' | 'REFERRAL_VOUCHER_REVERSED' | 'REFERRAL_BONUS_DELETED';
     readonly detail: string;
     readonly oldValue: Readonly<Record<string, unknown>>;
     readonly newValue: Readonly<Record<string, unknown>>;

@@ -105,11 +105,12 @@ export class ManagerFinanceSubscriptionsService {
         page += 1;
       }
       const rows = collected.slice(0, MANAGER_SUBSCRIPTIONS_LIMITS.EXPORT_MAX_ROWS);
-      const header = ['Smart ID', 'Name', 'Plan', 'Shift', 'Start Date', 'End Date', 'Total', 'Paid', 'Due', 'Status'].join(',');
+      const toMajor = (minor: number) => (minor / 100).toFixed(2);
+      const header = ['Smart ID', 'Name', 'Plan', 'Shift', 'Start Date', 'End Date', 'Total (INR)', 'Paid (INR)', 'Due (INR)', 'Status'].join(',');
       const lines = rows.map((r) => [
         escapeSubCsvCell(r.smartId), escapeSubCsvCell(r.studentName), escapeSubCsvCell(r.planName), escapeSubCsvCell(r.shiftName),
         escapeSubCsvCell(r.startDate), escapeSubCsvCell(r.endDate),
-        String(r.totalAmountMinor), String(r.paidAmountMinor), String(r.dueAmountMinor), escapeSubCsvCell(r.status),
+        toMajor(r.totalAmountMinor), toMajor(r.paidAmountMinor), toMajor(r.dueAmountMinor), escapeSubCsvCell(r.status),
       ].join(','));
       return {
         success: true, message: MANAGER_SUBSCRIPTIONS_MESSAGES.SUBSCRIPTIONS_EXPORTED,
@@ -146,11 +147,13 @@ export class ManagerFinanceSubscriptionsService {
     const reason = sanitizeSubText(dto.reason, MANAGER_SUBSCRIPTIONS_LIMITS.REASON_MAX) ?? 'Cancelled by manager';
     const scopedActor: ManagerSubscriptionActorContext = { ...actor, actorBranchId: resolveScopedSubBranch(undefined, actor) };
     const ds = assertSubDb(this.dataSource);
-    return runSubOp(async () => ({
-      success: true, message: MANAGER_SUBSCRIPTIONS_MESSAGES.SUBSCRIPTION_CANCELLED,
-      data: await ds.transaction((em) => this.repository.cancelSubscription(em, validLibraryId, validId, { reason }, scopedActor)),
-      requestId: resolveSubRequestId(actor), statusCode: HttpStatus.OK,
-    }));
+    return runSubOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.cancelSubscription(em, validLibraryId, validId, { reason, businessDate }, scopedActor);
+      });
+      return { success: true, message: MANAGER_SUBSCRIPTIONS_MESSAGES.SUBSCRIPTION_CANCELLED, data, requestId: resolveSubRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 
   async renewSubscription(
@@ -195,6 +198,7 @@ export class ManagerFinanceSubscriptionsService {
       const data = await ds.transaction(async (em) => {
         const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
         return this.repository.upgradeSubscription(em, validLibraryId, validId, {
+          targetPlanId: dto.targetPlanId, targetShiftId: dto.targetShiftId,
           newPlanName, newShiftName, netPayableMinor: dto.netPayableMinor, paymentMode, businessDate,
         }, scopedActor);
       });

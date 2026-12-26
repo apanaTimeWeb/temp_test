@@ -89,4 +89,34 @@ describe('ManagerDashboardOverviewDataSchema', () => {
     expect(result.operationalAlerts?.facilityTicketsCount).toBe(1);
     expect(result.birthdays).toHaveLength(1);
   });
+
+  it('supports maintenance/broken seats, signed negative net cash drawer, multi-currency totals, and empty birthday phone', () => {
+    const result = ManagerDashboardOverviewDataSchema.parse({
+      kpiData: [],
+      seatData: [
+        { id: 'M-1', status: 'maintenance' },
+        { id: 'B-1', status: 'broken' },
+      ],
+      actionItems: [],
+      recentAdmissions: [],
+      recentEnquiries: [],
+      cashDrawer: {
+        cashInDrawerMinor: -20000,
+        digitalCollectionsMinor: 10000,
+        totalCollectionsMinor: -10000,
+        currency: 'USD',
+        currencyTotals: [
+          { currency: 'USD', cashInDrawerMinor: -20000, digitalCollectionsMinor: 10000, totalCollectionsMinor: -10000 },
+        ],
+        settlementStatus: 'pending',
+      },
+      birthdays: [
+        { id: 'mem-2', name: 'Kavya', smartId: 'LIB-102', seat: 'A-1', shift: 'Morning', branch: '', phone: '' },
+      ],
+    });
+    expect(result.seatData[0].status).toBe('maintenance');
+    expect(result.seatData[1].status).toBe('broken');
+    expect(result.cashDrawer?.cashInDrawerMinor).toBe(-20000);
+    expect(result.birthdays?.[0].phone).toBe('');
+  });
 });

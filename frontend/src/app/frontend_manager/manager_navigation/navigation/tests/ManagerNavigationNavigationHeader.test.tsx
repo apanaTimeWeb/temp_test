@@ -159,4 +159,35 @@ describe('ManagerNavigationNavigationHeader notification dropdown contract', () 
     fireEvent.mouseDown(document.body);
     expect(screen.queryByTestId('manager-notifications-dropdown')).toBeNull();
   });
+
+  it('shows retryable error state instead of empty state when notifications fetch fails', async () => {
+    vi.spyOn(navApi, 'fetchManagerHeaderNotifications').mockResolvedValueOnce({
+      success: false,
+      message: 'Service unavailable',
+      data: null,
+      error: 'SERVICE_UNAVAILABLE',
+      errorCode: 'SERVER_ERROR',
+      statusCode: 500,
+      requestId: 'test-notif-error',
+    });
+
+    renderHeader();
+    fireEvent.click(screen.getByTestId('manager-bell-btn'));
+
+    expect(await screen.findByTestId('manager-notifications-error')).toBeTruthy();
+    expect(screen.queryByText('No notifications yet')).toBeNull();
+    expect(screen.getByTestId('manager-notifications-retry')).toBeTruthy();
+  });
+
+  it('opens profile menu on click with role=menuitem (not hover-only)', () => {
+    renderHeader();
+
+    const trigger = screen.getByTestId('manager-account-menu-trigger');
+    fireEvent.mouseEnter(trigger.parentElement!);
+    expect(screen.queryByRole('menu')).toBeNull();
+
+    fireEvent.click(trigger);
+    expect(screen.getByRole('menu')).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: /Log out/i })).toBeTruthy();
+  });
 });

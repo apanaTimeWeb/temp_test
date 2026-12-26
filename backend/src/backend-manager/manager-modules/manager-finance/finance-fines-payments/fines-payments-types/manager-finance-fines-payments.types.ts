@@ -38,6 +38,7 @@ export interface ManagerFineSqlRow {
   readonly fineType: string;
   readonly amountMinorText: string;
   readonly waivedMinorText: string;
+  readonly paidMinorText: string;
   readonly currency: string;
   readonly daysOverdue: number | string;
   readonly dueDate: string | null;
@@ -52,6 +53,7 @@ export interface ManagerFineLockedRow {
   readonly member_id: string;
   readonly amount_minor_text: string;
   readonly waived_minor_text: string;
+  readonly paid_minor_text: string;
   readonly currency: string;
   readonly status: ManagerFineLiveStatus;
 }

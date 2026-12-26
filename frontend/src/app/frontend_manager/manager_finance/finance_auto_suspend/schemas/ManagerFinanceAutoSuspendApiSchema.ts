@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 const RawAutoSuspendRowSchema = z.object({
   id: z.union([z.number(), z.string()]),
+  branchId: z.string().nullable().optional(),
   studentId: z.coerce.number().optional(),
   studentName: z.string().nullable().optional(),
   smartId: z.string().nullable().optional(),
@@ -19,21 +20,28 @@ const RawAutoSuspendRowSchema = z.object({
   expiryDate: z.string().nullable().optional(),
   phone: z.string().nullable().optional(),
   status: z.string().nullable().optional(),
-}).passthrough();
+  feeStatus: z.string().nullable().optional(),
+  dueFeeMinor: z.coerce.number().nullable().optional(),
+  reason: z.string().nullable().optional(),
+}).strict();
 
 const ConfigPatchSchema = z.object({
   daysBeforeSuspend: z.coerce.number().optional(),
   currentlySuspended: z.coerce.number().optional(),
   autoRestoredThisMonth: z.coerce.number().optional(),
   manualRestores: z.coerce.number().optional(),
-}).passthrough();
+}).strict();
 
 function normalizeRow(row: z.infer<typeof RawAutoSuspendRowSchema>, fallbackIndex: number): ManagerFinanceAutoSuspendSuspendedStudent {
-  const numericId = typeof row.id === 'number' ? row.id : Number.parseInt(String(row.id).replace(/\D/g, ''), 10);
-  const id = Number.isFinite(numericId) && numericId > 0 ? numericId : fallbackIndex + 1;
+  const rawId = String(row.id);
+  const id = typeof row.id === 'number' && Number.isFinite(row.id) && row.id > 0
+    ? row.id
+    : /^\d+$/.test(rawId) && Number(rawId) > 0 && Number.isSafeInteger(Number(rawId))
+      ? Number(rawId)
+      : fallbackIndex + 1;
   return {
     id,
-    backendId: String(row.id),
+    backendId: rawId,
     studentId: row.studentId ?? id,
     studentName: row.studentName ?? '',
     smartId: row.smartId ?? '',
@@ -62,7 +70,7 @@ export const ManagerFinanceAutoSuspendListSchema = z
     z.object({
       items: z.array(RawAutoSuspendRowSchema).optional().default([]),
       config: ConfigPatchSchema.optional(),
-    }).passthrough(),
+    }).strict(),
   ])
   .transform((payload): ManagerFinanceAutoSuspendPayload => {
     const rawRows = Array.isArray(payload) ? payload : payload.items;
@@ -83,6 +91,6 @@ export const ManagerFinanceAutoSuspendExportCsvSchema = z.object({
   filename: z.string(),
   csv: z.string(),
   count: z.coerce.number(),
-}).passthrough();
+}).strict();
 
 export type ManagerFinanceAutoSuspendExportCsvResult = z.infer<typeof ManagerFinanceAutoSuspendExportCsvSchema>;

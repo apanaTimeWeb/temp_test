@@ -8,8 +8,7 @@ import {
 } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/schemas/ManagerFinanceAutoSuspendApiSchema';
 import type { ManagerFinanceAutoSuspendSuspendedStudent } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
 import { apiFetch, type ApiFailure, type ApiResponse } from '@/lib/api';
-
-const HTTP_BAD_GATEWAY = 502;
+import { StatusCodes } from 'http-status-codes';
 
 function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
   const failure: ApiFailure = {
@@ -17,7 +16,7 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
     data: null,
     message: 'Unexpected response format from auto-suspend service.',
     errorCode: 'INVALID_RESPONSE_SCHEMA',
-    statusCode: HTTP_BAD_GATEWAY,
+    statusCode: StatusCodes.BAD_GATEWAY,
     requestId,
   };
   return failure;

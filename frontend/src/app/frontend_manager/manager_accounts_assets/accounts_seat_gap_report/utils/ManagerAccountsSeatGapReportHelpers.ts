@@ -15,8 +15,10 @@ export function formatSeatGapInrRupees(rupees: number): string {
   return INR_RUPEES_FORMATTER.format(rupees);
 }
 
-export function formatSeatGapMinorInr(minorAmount: number): string {
-  return formatSeatGapInrRupees(Math.round(minorAmount / 100));
+export function formatSeatGapMinorInr(minorAmount: number, currency = 'INR'): string {
+  const safeMinor = Number.isFinite(minorAmount) ? minorAmount : 0;
+  const frac = Math.abs(Math.trunc(safeMinor)) % 100 !== 0;
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency, minimumFractionDigits: frac ? 2 : 0, maximumFractionDigits: 2 }).format(safeMinor / 100);
 }
 
 export function formatSeatGapDailyRate(): string {
@@ -33,9 +35,7 @@ export function maskSeatGapPhone(phone: string): string {
 export function formatKnownIsoCalendarDate(value: string, locale: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return value;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
   const date = new Date(year, month - 1, day);
   if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return value;
   return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric' }).format(date);
@@ -71,8 +71,8 @@ export function filterGapRowsByTimeHorizon(
   const todayStr = formatLocalIsoDate(now);
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   return gapList.filter((r) => {
-    const recDate = parseLocalCalendarDate(r.lastOccupied) ?? new Date(r.lastOccupied);
-    if (Number.isNaN(recDate.getTime())) return true;
+    const recDate = parseLocalCalendarDate(r.lastOccupied);
+    if (!recDate) return true;
     const dateStr = formatLocalIsoDate(recDate);
     if (timeHorizon === 'today') return dateStr === todayStr;
     if (timeHorizon === 'this_week') {

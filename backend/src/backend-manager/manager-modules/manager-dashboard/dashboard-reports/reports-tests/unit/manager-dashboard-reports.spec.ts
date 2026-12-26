@@ -13,6 +13,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-exceptions/manager-dashboard-reports.exceptions.js';
 import {
   minorToMajorRounded,
+  parseSignedMinorInt,
   resolveReportDateBounds,
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-mappers/manager-dashboard-reports.mapper.js';
 import { mapManagerDashboardReportsListToRag } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-mappers/manager-dashboard-reports-rag.mapper.js';
@@ -56,11 +57,16 @@ describe('ManagerDashboardReports unit suite', () => {
     assert.equal(meta.hasPrevPage, true);
   });
 
-  it('validates calendar dates, UTC-safe report ranges, and BigInt minorToMajorRounded', () => {
+  it('validates calendar dates, Monday-aligned This Week, partial/future custom bounds, and signed BigInt math', () => {
     assert.deepEqual(resolveReportDateBounds('2026-12-21', 'This Week'), {
-      startDate: '2026-12-15',
+      startDate: '2026-12-21',
       endDate: '2026-12-21',
       businessDate: '2026-12-21',
+    });
+    assert.deepEqual(resolveReportDateBounds('2026-12-20', 'This Week'), {
+      startDate: '2026-12-14',
+      endDate: '2026-12-20',
+      businessDate: '2026-12-20',
     });
     assert.deepEqual(resolveReportDateBounds('2026-12-21', 'Last 30 Days'), {
       startDate: '2026-11-22',
@@ -75,9 +81,18 @@ describe('ManagerDashboardReports unit suite', () => {
       () => resolveReportDateBounds('2026-12-21', 'This Month', { startDate: '2026-12-22', endDate: '2026-12-20' }),
       ManagerDashboardReportsValidationException,
     );
+    assert.throws(
+      () => resolveReportDateBounds('2026-12-21', 'This Month', { startDate: '2026-12-01' }),
+      ManagerDashboardReportsValidationException,
+    );
+    assert.throws(
+      () => resolveReportDateBounds('2026-12-21', 'This Month', { startDate: '2026-12-01', endDate: '2099-12-31' }),
+      ManagerDashboardReportsValidationException,
+    );
     assert.equal(minorToMajorRounded('125050'), 1251);
     assert.equal(minorToMajorRounded('125049'), 1250);
-    assert.equal(minorToMajorRounded('-100'), 0);
+    assert.equal(minorToMajorRounded('-10050'), -101);
+    assert.equal(parseSignedMinorInt('-10050'), -10050);
   });
 
   it('uses live PG enums, branch-scoped asset join, BigInt math, and strips nested absentee PII in ?format=rag envelope', async () => {
@@ -109,21 +124,25 @@ describe('ManagerDashboardReports unit suite', () => {
       success: boolean;
       data: {
         absenteeRows: Array<{ smartId: string }>;
-        shiftProfitabilityRows: Array<{ monthlyRate: number; grossRevenue: number; marginRating: string }>;
-        maintenanceRows: Array<{ priority: string }>;
+        shiftProfitabilityRows: Array<{ monthlyRate: number; grossRevenue: number; grossRevenueMinor?: number; currency?: string; marginRating: string; collectionRate: string }>;
+        maintenanceRows: Array<{ status?: string; priority?: string | null }>;
       };
     };
     assert.equal(jsonRes.success, true);
     assert.equal(jsonRes.data.absenteeRows[0].smartId, 'PENDING');
     assert.equal(jsonRes.data.shiftProfitabilityRows[0].monthlyRate, 1201);
     assert.equal(jsonRes.data.shiftProfitabilityRows[0].grossRevenue, 12010);
+    assert.equal(jsonRes.data.shiftProfitabilityRows[0].grossRevenueMinor, 1201000);
+    assert.equal(jsonRes.data.shiftProfitabilityRows[0].collectionRate, '100%');
     assert.equal(jsonRes.data.shiftProfitabilityRows[0].marginRating, 'High');
-    assert.equal(jsonRes.data.maintenanceRows[0].priority, 'High');
+    assert.equal(jsonRes.data.maintenanceRows[0].priority, null);
+    assert.equal(jsonRes.data.maintenanceRows[0].status, 'PENDING');
 
     const ragRes = (await ctrl.getReports(LIB_ID, { branchId: BRANCH_A, format: 'rag' }, req)) as {
       success: boolean;
       format: string;
       data: {
+        summary: string;
         metadata: {
           absenteeRows: Array<Record<string, unknown>>;
           absenteesChartData: Array<Record<string, unknown>>;
@@ -135,12 +154,22 @@ describe('ManagerDashboardReports unit suite', () => {
     assert.equal(ragRes.format, 'rag');
     assert.equal('name' in ragRes.data.metadata.absenteeRows[0], false);
     assert.equal('smartId' in ragRes.data.metadata.absenteeRows[0], false);
+    assert.equal('id' in ragRes.data.metadata.absenteeRows[0], false);
     assert.equal('name' in ragRes.data.metadata.absenteesChartData[0], false);
     assert.equal(ragRes.data.metadata.complaintsData[0].name, 'AC');
+    assert.ok(ragRes.data.summary.includes('Active Members: 10'));
 
     const allSql = queries.map((q) => q.sql).join('\n');
     assert.equal(allSql.includes('CHECKED_IN'), false);
     assert.equal(allSql.includes('ALLOTTED'), false);
+    assert.equal(allSql.includes("'SUCCESS'"), false);
+    assert.equal(allSql.includes("'VERIFIED'"), false);
+    assert.equal(allSql.includes("'SETTLED'"), false);
+    assert.equal(allSql.includes('LIMIT 7'), false);
+    assert.ok(allSql.includes('sh.active = true'));
+    assert.ok(allSql.includes('p.branch_id = sh.branch_id'));
+    assert.ok(allSql.includes('public.admin_refunds'));
+    assert.ok(allSql.includes('AT TIME ZONE'));
     assert.ok(allSql.includes('a.branch_id = l.branch_id'));
     assert.ok(allSql.includes('p.payment_date BETWEEN $2::date AND $3::date'));
     assert.ok(allSql.includes("status::text = 'OCCUPIED'"));

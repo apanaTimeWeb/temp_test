@@ -44,7 +44,7 @@ export class ManagerMembersGroupAdmissionService {
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerMembersGroupAdmissionRepository,
-    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
+    @Inject(CoreQuotaPolicyService) private readonly quotaPolicy: CoreQuotaPolicyService,
   ) {}
 
   async listGroups(
@@ -115,21 +115,24 @@ export class ManagerMembersGroupAdmissionService {
         shiftId: assertGrpUuid(m.shiftId, 'shiftId'),
         seatId: assertGrpUuid(m.seatId, 'seatId'),
         lockerId: m.lockerId?.trim() ? assertGrpUuid(m.lockerId, 'lockerId') : undefined,
+        gender: sanitizeGrpText(m.gender, 24),
+        dob: sanitizeGrpText(m.dob, 10),
+        department: sanitizeGrpText(m.department, 80),
+        address: sanitizeGrpText(m.address, 255),
+        parentPhone: sanitizeGrpText(m.parentPhone, 10),
       };
     });
     const scopedActor: ManagerGroupActorContext = { ...actor, actorBranchId: resolveScopedGrpBranch(undefined, actor) };
     const ds = assertGrpDb(this.dataSource);
     return runGrpOp(async () => {
       const data = await ds.transaction(async (em) => {
-        if (this.quotaPolicy) {
-          await this.quotaPolicy.assertCanCreate({ executor: em, libraryId: validLibraryId, resource: 'MEMBERS', delta: members.length });
-        }
+        await this.quotaPolicy.assertCanCreate({ executor: em, libraryId: validLibraryId, resource: 'MEMBERS', delta: members.length });
         const businessDate = await this.repository.resolveTenantBusinessDate(em, validLibraryId);
         return this.repository.createGroupAdmission(em, validLibraryId, {
           branchId: validBranchId, groupName,
           organizationName: sanitizeGrpText(dto.organizationName, MANAGER_GROUP_ADMISSION_LIMITS.ORG_NAME_MAX) ?? null,
           coordinatorName, coordinatorPhone: dto.coordinatorPhone.trim(), planId: validPlanId,
-          discountMinor: dto.discountMinor ?? 0, amountPaidMinor: dto.amountPaidMinor, paymentMode, businessDate, members,
+          discountMinor: dto.discountMinor ?? 0, dueFeeMinor: dto.dueFeeMinor, amountPaidMinor: dto.amountPaidMinor, paymentMode, businessDate, members,
         }, scopedActor);
       });
       return {

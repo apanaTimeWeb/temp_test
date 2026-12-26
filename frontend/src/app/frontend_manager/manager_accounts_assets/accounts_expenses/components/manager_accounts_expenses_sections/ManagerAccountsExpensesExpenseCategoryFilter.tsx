@@ -1,5 +1,6 @@
 'use client';
 // RESPONSIBILITY: Category filter pills and full category dropdown for accounts_expenses.
+import { MANAGER_ACCOUNTING_EXPENSE_CATEGORIES } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
 import type { ManagerAccountsExpensesExpenseCategoryFilterProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
 import { Tag, TrendingUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -22,8 +23,13 @@ export default function ManagerAccountsExpensesExpenseCategoryFilter({
 }: ManagerAccountsExpensesExpenseCategoryFilterProps) {
   const tUi = useTranslations('manager.manager_expenses.ui');
   const topCategories = ['all', ...categories.slice(0, 5)];
-  const categoryLabel = (cat: string) =>
-    cat === 'all' ? labels.allCategories : tUi(`category_${cat.toLowerCase()}`);
+  const categoryLabel = (cat: string) => {
+    if (cat === 'all') return labels.allCategories;
+    const isKnown = (MANAGER_ACCOUNTING_EXPENSE_CATEGORIES as readonly string[]).some(
+      (k) => k.toLowerCase() === cat.toLowerCase(),
+    );
+    return isKnown ? tUi(`category_${cat.toLowerCase()}`) : cat;
+  };
 
   return (
     <div className="flex flex-col gap-3 p-3.5 sm:p-4 bg-card border border-border rounded-2xl shadow-card">
@@ -71,6 +77,7 @@ export default function ManagerAccountsExpensesExpenseCategoryFilter({
         </label>
         <select
           id="expense-category-dropdown-select"
+          name="categoryFilter"
           className="min-h-11 px-3 py-2 bg-input border border-border rounded-lg text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer w-full sm:w-auto"
           value={value}
           onChange={(e) => onChange(e.target.value)}

@@ -79,12 +79,18 @@ export function ManagerAssetsMaintenanceTable({
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
               <span>{displayValue(l.vendor)}</span>
-              <span className="font-mono">{displayValue(l.scheduledDate)}</span>
+              <span className="font-mono">{displayValue(l.reportedDate)} → {displayValue(l.scheduledDate)}</span>
             </div>
-            <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-              {onViewDetails && <button type="button" onClick={() => onViewDetails(l)} aria-label={tUi('view_details_aria', { assetName: l.assetName })} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-info-text"><Eye size={18} strokeWidth={2} aria-hidden="true" /><span>{tUi('view_action')}</span></button>}
-              {l.status !== 'completed' && <button type="button" onClick={() => onUpdateStatus(l.id, l.status)} className={`inline-flex min-h-11 items-center gap-1 rounded-lg border px-3 text-xs font-semibold ${l.status === 'pending' ? 'border-warning bg-warning-bg text-warning-text' : 'border-success bg-success-bg text-success-text'}`}>{l.status === 'pending' ? <><Wrench size={18} strokeWidth={2} aria-hidden="true" /><span>{tUi('start_work_action')}</span></> : <><CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" /><span>{tUi('complete_action')}</span></>}</button>}
-              {onDeleteLog && <button type="button" onClick={() => onDeleteLog(l.id)} aria-label={tUi('delete_record_aria', { assetName: l.assetName })} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text"><Trash2 size={18} strokeWidth={2} aria-hidden="true" /></button>}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${l.status === 'pending' ? 'bg-warning-bg text-warning-text border-warning' : l.status === 'in-progress' ? 'bg-info-bg text-info-text border-info' : 'bg-success-bg text-success-text border-success'}`}>
+                {l.status === 'pending' ? <Clock size={14} strokeWidth={2} aria-hidden="true" /> : l.status === 'in-progress' ? <Wrench size={14} strokeWidth={2} aria-hidden="true" /> : <CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" />}
+                <span>{l.status === 'pending' ? statusLabels.pending : l.status === 'in-progress' ? statusLabels.inProgress : statusLabels.completed}</span>
+              </span>
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                {onViewDetails && <button type="button" onClick={() => onViewDetails(l)} aria-label={tUi('view_details_aria', { assetName: l.assetName })} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-info-text"><Eye size={18} strokeWidth={2} aria-hidden="true" /><span>{tUi('view_action')}</span></button>}
+                {l.status !== 'completed' && <button type="button" onClick={() => onUpdateStatus(l.id, l.status)} className={`inline-flex min-h-11 items-center gap-1 rounded-lg border px-3 text-xs font-semibold ${l.status === 'pending' ? 'border-warning bg-warning-bg text-warning-text' : 'border-success bg-success-bg text-success-text'}`}>{l.status === 'pending' ? <><Wrench size={18} strokeWidth={2} aria-hidden="true" /><span>{tUi('start_work_action')}</span></> : <><CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" /><span>{tUi('complete_action')}</span></>}</button>}
+                {onDeleteLog && l.status !== 'completed' && <button type="button" onClick={() => onDeleteLog(l.id)} aria-label={tUi('delete_record_aria', { assetName: l.assetName })} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text"><Trash2 size={18} strokeWidth={2} aria-hidden="true" /></button>}
+              </div>
             </div>
           </article>
         ))}

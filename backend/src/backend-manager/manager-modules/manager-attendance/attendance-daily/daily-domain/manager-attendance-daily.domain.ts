@@ -21,4 +21,8 @@ export interface ManagerAttendanceDailyRecordDomain {
   phone?: string | null;
   consecutiveAbsentDays?: number;
   shiftEnd?: string | null;
+  isTurnoverVerified?: boolean;
+  turnoverVerifiedAt?: string | null;
+  businessDate?: string;
+  businessTime?: string;
 }

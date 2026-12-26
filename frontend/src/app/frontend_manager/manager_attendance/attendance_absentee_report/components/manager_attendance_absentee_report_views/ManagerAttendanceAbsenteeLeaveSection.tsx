@@ -77,6 +77,7 @@ export function ManagerAttendanceAbsenteeLeaveSection({
           </label>
           <select
             id="leave-reason-select"
+            name="leaveReasonPreset"
             value={selectedPresetKey}
             onChange={(e) => setSelectedPresetKey(e.target.value as (typeof LEAVE_PRESET_KEYS)[number])}
             className="w-full min-h-11 text-xs px-3 py-1.5 rounded-lg bg-card border border-border text-text-primary cursor-pointer outline-none focus:ring-2 focus:ring-border-focus"
@@ -95,6 +96,7 @@ export function ManagerAttendanceAbsenteeLeaveSection({
             <input
               maxLength={MANAGER_ATTENDANCE_ABSENTEE_LIMITS.LEAVE_DURATION_MAX}
               id="leave-days-input"
+              name="leaveDuration"
               type="text"
               placeholder={tUi('leave_duration_placeholder')}
               value={leaveDays}

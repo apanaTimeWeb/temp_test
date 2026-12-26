@@ -178,6 +178,7 @@ export default function ManagerCommunicationWhatsappLogsNativeTable<T extends ob
             </label>
             <select
               id="mwl-rows-per-page"
+              name="rowsPerPage"
               value={pageSize}
               onChange={(e) => {
                 setPageSize(Number(e.target.value));

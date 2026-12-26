@@ -74,6 +74,28 @@ export class RefundManagerSecurityDepositDto {
   @IsString()
   @MaxLength(MANAGER_SECURITY_DEPOSITS_LIMITS.REASON_MAX)
   reason?: string;
+
+  @ApiPropertyOptional({ maxLength: 120, description: 'Dedicated UPI/bank transaction reference (stored in transaction_utr)' })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  referenceId?: string;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: MANAGER_SECURITY_DEPOSITS_LIMITS.MAX_AMOUNT_MINOR })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(MANAGER_SECURITY_DEPOSITS_LIMITS.MAX_AMOUNT_MINOR)
+  deductionAmountMinor?: number;
+
+  @ApiPropertyOptional({ maxLength: MANAGER_SECURITY_DEPOSITS_LIMITS.REASON_MAX })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(MANAGER_SECURITY_DEPOSITS_LIMITS.REASON_MAX)
+  deductionReason?: string;
 }
 
 export class DeductManagerSecurityDepositDto {

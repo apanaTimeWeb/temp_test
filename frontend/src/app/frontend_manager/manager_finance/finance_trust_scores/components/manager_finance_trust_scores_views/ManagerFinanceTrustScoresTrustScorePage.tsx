@@ -6,7 +6,6 @@ import { ManagerFinanceTrustScoresTable, type TrustSortField } from '@/app/front
 import { useManagerFinanceTrustScoresData } from '@/app/frontend_manager/manager_finance/finance_trust_scores/hooks/useManagerFinanceTrustScoresData';
 import { useManagerTrustScoresUrlFilters } from '@/app/frontend_manager/manager_finance/finance_trust_scores/hooks/useManagerFinanceTrustScoresUrlFilters';
 import type { ManagerFinanceTrustScoresRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_trust_scores/types/ManagerFinanceTrustScoresComponentTypes';
-import { exportTrustScoresCsv } from '@/app/frontend_manager/manager_finance/finance_trust_scores/utils/ManagerFinanceTrustScoresHelpers';
 import { Download, Printer, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useMemo, useState } from 'react';
@@ -23,7 +22,7 @@ const URL_FILTERS = {
 export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: ManagerFinanceTrustScoresRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_trust_scores.ui');
   const tErrors = useTranslations('manager.manager_trust_scores.errors');
-  const { students, isLoading, isError, error, refetch } = useManagerFinanceTrustScoresData();
+  const { students, exportTrustScoresCsvReport, isLoading, isError, error, refetch } = useManagerFinanceTrustScoresData();
   const { values: urlFilters, setValue: setUrlFilter } = useManagerTrustScoresUrlFilters(URL_FILTERS);
   const searchInputId = useId();
   const levelFilterId = useId();
@@ -89,7 +88,8 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
   const effectivePage = Math.min(page, pageCount - 1);
   const paginated = sortedRows.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize);
 
-  const lowTrust = students.filter((s) => s.trustScore < 40).length;
+  // Align KPI low-trust count with authoritative BE badge enum (zero hardcoded <40 drift, MG-P4-U21-B02).
+  const lowTrust = students.filter((s) => s.badge.trim().toLowerCase() === 'low').length;
   const avg = students.length > 0
     ? Math.round(students.reduce((a, s) => a + s.trustScore, 0) / students.length)
     : 0;
@@ -99,8 +99,12 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
   };
 
   const handleExportCsv = () => {
-    exportTrustScoresCsv(sortedRows, shiftLabels);
-    toast.success(tManagerUi('exported_csv_notice'));
+    void exportTrustScoresCsvReport({
+      badge: levelFilter !== 'all' ? levelFilter.toUpperCase() : undefined,
+      search: searchQuery.trim() || undefined,
+    }).then((ok) => {
+      if (ok) toast.success(tManagerUi('exported_csv_notice'));
+    });
   };
 
   if (isLoading && students.length === 0) {
@@ -159,6 +163,7 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
         scoredCount={students.length}
         lowTrustCount={lowTrust}
         avgTrustScore={avg}
+        hasError={isError}
         scoredLabel={tManagerUi('scored_students')}
         lowTrustLabel={tManagerUi('low_trust_less_than_40')}
         avgLabel={tManagerUi('average_trust_score')}

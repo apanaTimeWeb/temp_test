@@ -31,6 +31,7 @@ interface ManagerAttendanceMonthlyHistoryRegisterProps {
   onSelectMonth?: (monthId: string) => void;
   onExportServerCsv?: () => void;
   isExportingServerCsv?: boolean;
+  isError?: boolean;
   monthOptions?: string[];
 }
 
@@ -42,6 +43,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
   onSelectMonth,
   onExportServerCsv,
   isExportingServerCsv = false,
+  isError = false,
   monthOptions: providedMonthOptions,
 }: ManagerAttendanceMonthlyHistoryRegisterProps) {
   const tUi = useTranslations('manager.manager_attendance_monthly_history.ui');
@@ -100,7 +102,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
   const lowAttendanceCount = filtered.filter(
     (s) => s.attendanceRate < MANAGER_ATTENDANCE_MONTHLY_HISTORY_LIMITS.ATTENDANCE_LOW_RATE,
   ).length;
-  const totalHoursLogged = filtered.reduce((acc, curr) => acc + curr.totalStudyHours, 0);
+  const totalHoursLogged = Math.round(filtered.reduce((acc, curr) => acc + curr.totalStudyHours, 0) * 10) / 10;
 
   const handlePrint = () => {
     window.print();
@@ -135,6 +137,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
         highAttendanceCount={highAttendanceCount}
         lowAttendanceCount={lowAttendanceCount}
         totalHoursLogged={totalHoursLogged}
+        isError={isError}
       />
 
       <ManagerAttendanceMonthlyHistoryRegisterTable

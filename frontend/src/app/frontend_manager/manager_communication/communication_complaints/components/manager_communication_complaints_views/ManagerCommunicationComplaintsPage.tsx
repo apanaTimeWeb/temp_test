@@ -82,15 +82,25 @@ export default function ManagerCommunicationComplaintsPage({
   useManagerComplaintsDialogFocus(dialogRef, closeComplaintDialog, Boolean(viewItem));
 
   const handleConfirmResolve = useCallback(
-    async (complaintId: string, resolvedNote: string): Promise<boolean> => {
+    async (
+      complaintId: string,
+      resolvedNote: string,
+      shouldSendWhatsApp: boolean,
+    ): Promise<boolean> => {
       try {
-        await statusMutation.mutateAsync({ complaintId, status: 'RESOLVED', resolvedNote });
+        await statusMutation.mutateAsync({
+          complaintId,
+          status: 'RESOLVED',
+          resolvedNote,
+          notifyStudent: shouldSendWhatsApp,
+          expectedRevision: resolveModalComplaint?.revision,
+        });
         return true;
       } catch {
         return false;
       }
     },
-    [statusMutation],
+    [statusMutation, resolveModalComplaint?.revision],
   );
 
   const handleStatusChange = useCallback(
@@ -172,7 +182,7 @@ export default function ManagerCommunicationComplaintsPage({
         body={tErrors('GENERIC_BODY')}
         retryLabel={tErrors('RETRY')}
       >
-        <ManagerCommunicationComplaintsKpis stats={stats} />
+        <ManagerCommunicationComplaintsKpis stats={stats} isPending={isPending} isError={isError} />
 
         <ManagerCommunicationComplaintsToolbar
           tab={tab}

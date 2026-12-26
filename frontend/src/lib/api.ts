@@ -17,6 +17,7 @@ import {
   refreshAuthSession,
 } from '@/lib/auth';
 import { frontendRuntimeConfig } from '@/lib/env';
+import { logger } from '@/lib/logger';
 import { StatusCodes } from 'http-status-codes';
 export type { ApiResponse, PaginationMeta, ValidationErrorItem } from '@/lib/apiSchema';
 export { ApiResponseError, ApiResponseEnvelopeSchema, nonEmptyApiMessage };
@@ -122,6 +123,8 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
     const authIdempotencyKey = init?.idempotencyKey?.trim();
     if (authIdempotencyKey && !authHeaders.has('Idempotency-Key')) {
       authHeaders.set('Idempotency-Key', authIdempotencyKey);
+    } else if (MUTATING_METHODS.has(authMethod) && !authHeaders.has('Idempotency-Key')) {
+      logger.warn('apiFetch: mutating auth request omitted idempotencyKey', { method: authMethod, url: urlString });
     }
     const { idempotencyKey: _authIdempotencyKey, locale: _authLocale, ...authRequestInit } = init || {};
 
@@ -152,11 +155,11 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
         }
         return res as unknown as ApiFetchResult<T>;
       }
-      if (frontendRuntimeConfig?.NEXT_PUBLIC_FRONTEND_DEMO_MODE !== 'true') {
+      if (process.env.NODE_ENV === 'production' || frontendRuntimeConfig?.NEXT_PUBLIC_FRONTEND_DEMO_MODE !== 'true') {
         return res as unknown as ApiFetchResult<T>;
       }
     } catch (err) {
-      if (frontendRuntimeConfig?.NEXT_PUBLIC_FRONTEND_DEMO_MODE !== 'true') {
+      if (process.env.NODE_ENV === 'production' || frontendRuntimeConfig?.NEXT_PUBLIC_FRONTEND_DEMO_MODE !== 'true') {
         throw err;
       }
     }
@@ -225,6 +228,7 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
   }
   if (idempotencyKey) headers.set('Idempotency-Key', idempotencyKey);
   else if (MUTATING_METHODS.has(method) && !headers.has('Idempotency-Key')) {
+    logger.warn('apiFetch: mutating request omitted idempotencyKey; generating fallback UUIDv4', { method, url: urlString });
     headers.set('Idempotency-Key', createIdempotencyKey());
   }
 
@@ -247,6 +251,10 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
     if (nextToken) {
       const retryHeaders = new Headers(headers);
       retryHeaders.set('Authorization', `Bearer ${nextToken.trim()}`);
+      if (MUTATING_METHODS.has(method)) {
+        const rotatedCsrf = readCsrfCookieToken();
+        if (rotatedCsrf) retryHeaders.set('X-CSRF-Token', rotatedCsrf);
+      }
       response = await fetch(finalUrl, {
         ...requestInit,
         credentials: requestInit.credentials ?? 'include',

@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const ManagerFinanceCollectFeeStudentLookupItemSchema = z.object({
   id: z.union([z.string(), z.number()]).optional(),
   memberId: z.union([z.string(), z.number()]).optional(),
+  branchId: z.string().nullable().optional(),
   name: z.string().nullable().optional(),
   fullName: z.string().nullable().optional(),
   studentName: z.string().nullable().optional(),
@@ -23,11 +24,11 @@ export const ManagerFinanceCollectFeeStudentLookupItemSchema = z.object({
   seatNumber: z.string().nullable().optional(),
   validUpto: z.string().nullable().optional(),
   expiryDate: z.string().nullable().optional(),
-}).passthrough();
+}).strict();
 
 export const ManagerFinanceCollectFeeLookupResponseSchema = z.union([
   z.array(ManagerFinanceCollectFeeStudentLookupItemSchema),
-  z.object({ data: z.array(ManagerFinanceCollectFeeStudentLookupItemSchema) }).passthrough(),
+  z.object({ data: z.array(ManagerFinanceCollectFeeStudentLookupItemSchema) }).strict(),
 ]);
 
 export const ManagerFinanceCollectFeeSubmitResponseSchema = z.object({
@@ -37,10 +38,14 @@ export const ManagerFinanceCollectFeeSubmitResponseSchema = z.object({
   memberId: z.string().optional(),
   amountMinor: z.coerce.number().optional(),
   lateFeeMinor: z.coerce.number().optional(),
+  discountMinor: z.coerce.number().optional(),
+  couponCode: z.string().nullable().optional(),
+  currency: z.string().optional(),
+  mode: z.string().optional(),
   remainingDueMinor: z.coerce.number().optional(),
   feeStatus: z.string().optional(),
   paymentDate: z.string().optional(),
-}).passthrough();
+}).strict();
 
 export const ManagerFinanceCollectFeeStudentPlanSchema = z.object({
   studentId: z.string(),
@@ -50,9 +55,10 @@ export const ManagerFinanceCollectFeeStudentPlanSchema = z.object({
   planName: z.string().nullable().optional(),
   planPriceMinor: z.coerce.number().optional(),
   dueFeeMinor: z.coerce.number().optional(),
+  openFineMinor: z.coerce.number().optional(),
   currency: z.string().nullable().optional(),
   expiryDate: z.string().nullable().optional(),
-}).passthrough();
+}).strict();
 
 export const ManagerFinanceCollectFeePaymentModesSchema = z.array(z.string());
 
@@ -65,4 +71,4 @@ export const ManagerFinanceCollectFeeCouponValidationSchema = z.object({
   currency: z.string().optional().default('INR'),
   branchApplicability: z.string().nullable().optional(),
   validUntil: z.string().optional(),
-}).passthrough();
+}).strict();

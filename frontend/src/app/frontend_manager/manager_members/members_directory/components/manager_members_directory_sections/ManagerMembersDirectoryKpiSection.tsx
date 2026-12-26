@@ -23,17 +23,17 @@ export function ManagerMembersDirectoryKpiSection({
       label: tManagerUi('kpi_total_members'),
       value: totalMembers,
       icon: Users,
-      iconColor: 'text-primary',
+      iconColor: 'text-primary-text',
       iconBg: 'bg-primary-subtle border border-primary',
-      valueColor: 'text-primary',
+      valueColor: 'text-primary-text',
       badge: timeHorizonLabel,
-      badgeStyle: 'bg-primary-subtle text-primary border border-primary',
+      badgeStyle: 'bg-primary-subtle text-primary-text border border-primary',
       subtext: 'All registered members',
-      strokeClass: 'text-primary',
+      strokeClass: 'text-primary-text',
       unselectedBg: 'border-primary md-kpi-total-idle hover:border-primary shadow-lg',
       activeBorder: 'border-2 border-primary shadow-xl md-kpi-total-active',
       activeTopBar: 'bg-primary md-kpi-total-bar',
-      activeTag: 'bg-primary-subtle text-primary border border-primary',
+      activeTag: 'bg-primary-subtle text-primary-text border border-primary',
     },
     {
       id: 'active',
@@ -61,7 +61,7 @@ export function ManagerMembersDirectoryKpiSection({
       icon: UserX,
       iconColor: 'text-danger',
       iconBg: 'bg-danger-bg border border-danger',
-      valueColor: expiredMembers > 0 ? 'text-danger' : 'text-primary',
+      valueColor: expiredMembers > 0 ? 'text-danger' : 'text-primary-text',
       badge: expiredMembers > 0 ? `${expiredMembers} Expired` : '0 Expired',
       badgeStyle: 'bg-danger-bg text-danger border border-danger',
       subtext: 'Needs renewal',
@@ -79,7 +79,7 @@ export function ManagerMembersDirectoryKpiSection({
       icon: UserMinus,
       iconColor: 'text-warning',
       iconBg: 'bg-warning-bg border border-warning',
-      valueColor: suspendedMembers > 0 ? 'text-warning' : 'text-primary',
+      valueColor: suspendedMembers > 0 ? 'text-warning' : 'text-primary-text',
       badge: suspendedMembers > 0 ? `${suspendedMembers} On Hold` : '0 On Hold',
       badgeStyle: 'bg-warning-bg text-warning border border-warning',
       subtext: 'Account on hold',
@@ -113,14 +113,9 @@ export function ManagerMembersDirectoryKpiSection({
               <div className={`absolute top-0 left-0 right-0 h-1 ${kpi.activeTopBar}`} />
             )}
 
-            {/* Decorative Sparkline */}
-            <svg aria-hidden="true" className={`absolute bottom-0 right-0 w-28 h-14 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none ${kpi.strokeClass}`} viewBox="0 0 150 45">
-              <path d="M0,32 Q25,12 50,26 T95,15 T135,24 T150,6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-            </svg>
-
             <div className="flex items-center justify-between gap-2 min-w-0 relative z-10">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className={`text-xs font-semibold uppercase tracking-wider truncate ${isSelected ? 'text-primary' : 'text-text-secondary'}`}>
+                <span className={`text-xs font-semibold uppercase tracking-wider truncate ${isSelected ? 'text-primary-text' : 'text-text-secondary'}`}>
                   {kpi.label}
                 </span>
                 {isSelected && (
@@ -146,7 +141,7 @@ export function ManagerMembersDirectoryKpiSection({
                   {kpi.badge}
                 </span>
               </div>
-              <p className={`mt-1 text-xs truncate ${isSelected ? 'text-primary font-medium' : 'text-text-secondary'}`}>
+              <p className={`mt-1 text-xs truncate ${isSelected ? 'text-primary-text font-medium' : 'text-text-secondary'}`}>
                 {kpi.subtext}
               </p>
             </div>

@@ -16,7 +16,17 @@ export const ENQUIRY_SELECT_SQL = `
 
 export const FOLLOW_UP_SELECT_SQL = `
   id, enquiry_id, follow_up_date::text AS follow_up_date,
-  COALESCE(TO_CHAR(created_at, 'HH12:MI AM'), '-') AS time_label,
+  COALESCE(
+    TO_CHAR(
+      created_at AT TIME ZONE COALESCE(
+        (SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l
+          WHERE l.id = public.admin_enquiry_follow_ups.library_id AND l.deleted_at IS NULL LIMIT 1),
+        'Asia/Kolkata'
+      ),
+      'HH12:MI AM'
+    ),
+    '-'
+  ) AS time_label,
   by_staff_name, remark
 `;
 

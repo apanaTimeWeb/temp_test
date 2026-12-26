@@ -184,7 +184,7 @@ export default function ManagerFinanceAutoSuspendKioskModal({
               </div>
 
               {scannedStudent && (
-                <div className="w-full bg-card/20 rounded-xl p-3 space-y-1 text-xs text-left text-on-danger border border-border">
+                <div className="w-full bg-overlay rounded-xl p-3 space-y-1 text-xs text-left text-text-primary border border-border">
                   <div className="flex justify-between">
                     <span>{tManagerUi('student')}:</span>
                     <span className="font-bold">

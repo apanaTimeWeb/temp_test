@@ -16,13 +16,15 @@ export interface ManagerMembersDirectoryRecord {
   phone: string;
   email: string;
   type: string;
-  status: 'Active' | 'Expired' | 'Suspended' | 'Blocked' | 'On Leave';
+  status: 'Active' | 'Expired' | 'Suspended' | 'Blocked' | 'On Leave' | 'Pending';
   joinDate: string;
   expiryDate: string;
   seat?: string;
   shift?: string;
   floor?: string;
   locker?: string;
+  securityDeposit?: number;
+  securityDepositMinor?: number;
   address?: string;
   dob?: string;
   gender?: string;
@@ -54,7 +56,8 @@ export type ManagerMembersDirectoryStatusLabelKey =
   | 'member_status_expired'
   | 'member_status_suspended'
   | 'member_status_blocked'
-  | 'member_status_on_leave';
+  | 'member_status_on_leave'
+  | 'member_status_pending';
 
 export interface ManagerMembersDirectoryKpiSectionProps {
   totalMembers: number;
@@ -114,8 +117,12 @@ export interface ManagerMembersDirectoryProfileUpdatePayload {
   type?: string;
   expiryDate?: string;
   shift?: string;
+  floor?: string;
   seat?: string;
   locker?: string;
+  clearSeat?: boolean;
+  clearLocker?: boolean;
+  status?: ManagerMembersDirectoryBackendStatus;
 }
 
 export interface ManagerMembersDirectoryGraduatePayload {
@@ -134,4 +141,5 @@ export interface ManagerMembersDirectoryExportCsvResult {
   filename: string;
   csv: string;
   count: number;
+  truncated?: boolean;
 }

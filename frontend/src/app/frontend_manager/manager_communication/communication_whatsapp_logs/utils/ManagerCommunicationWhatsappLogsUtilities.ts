@@ -85,7 +85,7 @@ export function exportWhatsappLogsToCsv(logs: WaLog[]): void {
         l.dateTime,
         maskManagerWhatsappLogsPhone(l.phone),
         l.student,
-        l.channelType || 'WhatsApp Web (Free)',
+        l.channelType || 'Unknown',
         l.type,
         l.status,
         l.error || '',

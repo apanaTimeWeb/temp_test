@@ -97,7 +97,7 @@ export function ManagerCommunicationComplaintsTableRow({
             : complaint.description}
         </span>
         {long && (
-          <button type="button" onClick={() => toggleDesc(complaint.id)} className="bg-transparent border-0 text-primary text-xs underline ml-1 cursor-pointer">
+          <button type="button" onClick={() => toggleDesc(complaint.id)} className="bg-transparent border-0 text-primary-text text-xs underline ml-1 cursor-pointer">
             {expanded ? tUi('less') : tUi('more')}
           </button>
         )}

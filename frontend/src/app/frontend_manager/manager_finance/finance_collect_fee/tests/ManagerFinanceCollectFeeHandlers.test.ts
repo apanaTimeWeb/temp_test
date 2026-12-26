@@ -52,7 +52,8 @@ describe('ManagerFinanceCollectFee MSW handlers and phone safety', () => {
   it('rejects missing or short phone numbers', () => {
     expect(normalizeCollectFeePhone('')).toBeNull();
     expect(normalizeCollectFeePhone('1234')).toBeNull();
-    expect(normalizeCollectFeePhone('9876500001')).toBe('919876500001');
-    expect(normalizeCollectFeePhone('09876500001')).toBe('919876500001');
+    expect(normalizeCollectFeePhone('9876500001')).toBe('9876500001');
+    expect(normalizeCollectFeePhone('09876500001')).toBe('9876500001');
+    expect(normalizeCollectFeePhone('9876500001', '91')).toBe('919876500001');
   });
 });

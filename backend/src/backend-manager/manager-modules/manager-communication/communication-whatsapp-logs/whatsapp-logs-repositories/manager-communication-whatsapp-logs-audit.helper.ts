@@ -16,7 +16,11 @@ export const WHATSAPP_LOG_SELECT_COLUMNS = `
   w.member_id AS "memberId",
   m.name AS "studentName",
   w.template_id AS "templateId",
-  w.recipient_phone AS "recipientPhone",
+  CASE
+    WHEN w.recipient_phone IS NULL OR BTRIM(w.recipient_phone) = '' THEN ''
+    WHEN LENGTH(REGEXP_REPLACE(w.recipient_phone, '\\D', '', 'g')) < 4 THEN '••••'
+    ELSE REPEAT('•', GREATEST(4, LENGTH(REGEXP_REPLACE(w.recipient_phone, '\\D', '', 'g')) - 4)) || RIGHT(REGEXP_REPLACE(w.recipient_phone, '\\D', '', 'g'), 4)
+  END AS "recipientPhone",
   w.status::text AS status,
   w.message_type AS "messageType",
   w.dispatch_mode AS "dispatchMode",

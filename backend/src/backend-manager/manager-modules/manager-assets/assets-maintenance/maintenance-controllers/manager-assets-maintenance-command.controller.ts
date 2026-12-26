@@ -86,12 +86,15 @@ export class ManagerAssetsMaintenanceCommandController {
     return this.service.updateStatus(libraryId, id, dto, extractVerifiedActor(req));
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique UUIDv4 idempotency key for safe retries' })
   @ApiParam({ name: 'id', description: 'Maintenance log UUID' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ASSETS_MAINTENANCE_RATE_TIERS.WRITE)
-  @ApiOperation({ summary: 'Soft delete a maintenance ticket log' })
+  @ApiOperation({ summary: 'Soft delete a non-completed maintenance ticket log' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Maintenance log soft-deleted' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Completed maintenance log cannot be deleted' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Log not found in tenant/branch scope' })
   deleteLog(
     @ManagerTenantId() libraryId: string | undefined,

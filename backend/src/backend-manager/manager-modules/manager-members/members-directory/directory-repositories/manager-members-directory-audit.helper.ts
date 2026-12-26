@@ -15,7 +15,12 @@ export const DIR_SELECT_SQL = `
   s.seat_code, sh.name AS shift_name, lk.locker_code,
   m.address, m.dob::text AS dob, m.gender, m.department,
   m.parent_phone, m.parent_email, COALESCE(m.referral_points, 0)::int AS referral_points,
-  ref.name AS referred_by_name, m.documents
+  ref.name AS referred_by_name, m.documents,
+  COALESCE((SELECT SUM(d.deposit_amount_minor - d.deduction_amount_minor)
+              FROM public.admin_security_deposits d
+             WHERE d.library_id = m.library_id AND d.branch_id = m.branch_id
+               AND d.member_id = m.id AND d.status = 'HELD'::public.admin_security_deposits_status_enum
+               AND d.deleted_at IS NULL), 0)::bigint::text AS held_deposit_minor
 `;
 
 export const DIR_JOINS_SQL = `

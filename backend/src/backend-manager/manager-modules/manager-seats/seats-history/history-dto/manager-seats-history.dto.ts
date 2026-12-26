@@ -4,7 +4,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform } from 'class-transformer';
-import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 
 import {
   MANAGER_SEATS_HISTORY_LIMITS,
@@ -47,6 +47,18 @@ export class ManagerSeatsHistoryQueryDto extends PaginationQueryDto {
   @IsString()
   @MaxLength(MANAGER_SEATS_HISTORY_LIMITS.REASON_MAX)
   reason?: string;
+
+  @ApiPropertyOptional({ example: '2026-01-01' })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'dateFrom must be YYYY-MM-DD' })
+  dateFrom?: string;
+
+  @ApiPropertyOptional({ example: '2026-12-31' })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'dateTo must be YYYY-MM-DD' })
+  dateTo?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()

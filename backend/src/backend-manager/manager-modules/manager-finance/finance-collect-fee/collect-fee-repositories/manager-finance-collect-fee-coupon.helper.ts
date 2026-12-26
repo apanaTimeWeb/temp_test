@@ -15,7 +15,11 @@ import type {
   ManagerCollectFeeCouponRow,
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-types/manager-finance-collect-fee.types.js';
 
-function assertCouponUsable(coupon: ManagerCollectFeeCouponRow, branchName: string | null): void {
+function assertCouponUsable(
+  coupon: ManagerCollectFeeCouponRow,
+  branchId: string | null,
+  branchName: string | null,
+): void {
   if (coupon.status !== 'ACTIVE') {
     throw new ManagerFinanceCollectFeeValidationException(`Coupon "${coupon.code}" is ${coupon.status.toLowerCase()}`);
   }
@@ -29,7 +33,9 @@ function assertCouponUsable(coupon: ManagerCollectFeeCouponRow, branchName: stri
   const isGlobal = !appRaw || appRaw === 'all' || appRaw === 'all branches';
   if (!isGlobal) {
     const targets = appRaw.split(',').map((s) => s.trim()).filter(Boolean);
-    if (!branchName || !targets.includes(branchName.trim().toLowerCase())) {
+    const idMatch = Boolean(branchId && targets.includes(branchId.trim().toLowerCase()));
+    const nameMatch = Boolean(branchName && targets.includes(branchName.trim().toLowerCase()));
+    if (!idMatch && !nameMatch) {
       throw new ManagerFinanceCollectFeeValidationException(
         `Coupon "${coupon.code}" is only valid for ${coupon.branch_applicability}`,
       );
@@ -86,7 +92,7 @@ export async function validateCouponQuery(
     throw new ManagerFinanceCollectFeeNotFoundException(`Coupon "${cleanCode.toUpperCase()}" was not found`);
   }
 
-  assertCouponUsable(coupon, branchName);
+  assertCouponUsable(coupon, resolvedBranchId, branchName);
   const discountType = coupon.discount_type === 'PERCENT' ? 'PERCENT' : 'FLAT';
   const discountValue = Number(coupon.discount_value);
   return {

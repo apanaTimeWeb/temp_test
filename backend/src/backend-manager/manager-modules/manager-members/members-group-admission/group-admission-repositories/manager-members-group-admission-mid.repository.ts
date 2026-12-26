@@ -99,7 +99,7 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
             OR LOWER(BTRIM(branch_applicability)) = LOWER($2::text)
             OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.id = $2::uuid AND b.library_id = $1::uuid AND b.deleted_at IS NULL LIMIT 1), '')
           )
-        ORDER BY price_minor ASC, id ASC LIMIT 100`,
+        ORDER BY price_minor ASC, id ASC LIMIT 200`,
       [libraryId, resolvedBranchId ?? null],
     )) as Array<{ id: string; name: string; priceMinor: string }>;
     const plans = rawPlans.map((p) => ({ id: p.id, name: p.name, priceMinor: parseSafeGroupMinor(p.priceMinor) }));
@@ -107,7 +107,7 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
     const shifts = (await manager.query(
       `SELECT id, name FROM public.admin_shifts
         WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true${branchClause}
-        ORDER BY start_time ASC, id ASC LIMIT 100`,
+        ORDER BY start_time ASC, id ASC LIMIT 200`,
       branchParams,
     )) as Array<{ id: string; name: string }>;
 
@@ -115,10 +115,18 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
       `SELECT id, seat_code AS "seatCode", status::text AS status FROM public.admin_seats
         WHERE library_id = $1::uuid AND deleted_at IS NULL
           AND status = 'FREE'::public.admin_seats_status_enum${branchClause}
-        ORDER BY seat_code ASC, id ASC LIMIT 500`,
+        ORDER BY seat_code ASC, id ASC LIMIT 1000`,
       branchParams,
     )) as Array<{ id: string; seatCode: string; status: string }>;
 
-    return { branchId: resolvedBranchId ?? undefined, plans, shifts, availableSeats, seats: availableSeats };
+    const availableLockers = (await manager.query(
+      `SELECT id, locker_code AS "lockerCode", key_number AS "keyNumber", status::text AS status FROM public.admin_lockers
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
+          AND status = 'FREE'::public.admin_lockers_status_enum${branchClause}
+        ORDER BY locker_code ASC, id ASC LIMIT 1000`,
+      branchParams,
+    )) as Array<{ id: string; lockerCode: string; keyNumber?: string | null; status: string }>;
+
+    return { branchId: resolvedBranchId ?? undefined, plans, shifts, availableSeats, seats: availableSeats, availableLockers };
   }
 }

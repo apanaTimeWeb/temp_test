@@ -9,7 +9,7 @@ import {
 } from '@/app/frontend_manager/manager_finance/finance_fines_payments/schemas/ManagerFinanceFinesPaymentsApiSchema';
 import { apiFetch, type ApiFailure, type ApiResponse } from '@/lib/api';
 
-const HTTP_BAD_GATEWAY = 502;
+import { StatusCodes } from 'http-status-codes';
 
 function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
   const failure: ApiFailure = {
@@ -17,7 +17,7 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
     data: null,
     message: 'Unexpected response format from fines & payments service.',
     errorCode: 'INVALID_RESPONSE_SCHEMA',
-    statusCode: HTTP_BAD_GATEWAY,
+    statusCode: StatusCodes.BAD_GATEWAY,
     requestId,
   };
   return failure;
@@ -26,7 +26,9 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
 export interface FetchManagerFinesPaymentsParams {
   status?: string;
   search?: string;
+  page?: number;
   limit?: number;
+  kind?: 'fines' | 'payments';
 }
 
 function buildQueryString(params?: FetchManagerFinesPaymentsParams): string {
@@ -34,7 +36,9 @@ function buildQueryString(params?: FetchManagerFinesPaymentsParams): string {
   const query = new URLSearchParams();
   if (params.status) query.set('status', params.status);
   if (params.search?.trim()) query.set('search', params.search.trim());
+  if (params.page !== undefined) query.set('page', String(params.page));
   if (params.limit !== undefined) query.set('limit', String(params.limit));
+  if (params.kind) query.set('kind', params.kind);
   const qs = query.toString();
   return qs ? `?${qs}` : '';
 }
@@ -117,8 +121,10 @@ export interface ManagerPaymentLedgerItem {
   memberName: string;
   smartId: string | null;
   phone: string | null;
+  email: string | null;
   amountMinor: number;
   lateFeeMinor: number;
+  currency: string;
   mode: string;
   status: string;
   paymentDate: string;

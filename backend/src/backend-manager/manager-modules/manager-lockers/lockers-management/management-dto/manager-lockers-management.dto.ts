@@ -43,6 +43,13 @@ export class ManagerLockersListQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsIn(['json', 'rag'])
   format?: 'json' | 'rag';
+
+  @ApiPropertyOptional({ maxLength: 100 })
+  @Transform(({ value }) => sanitizeOptional(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  search?: string;
 }
 
 export class CreateManagerLockerDto {

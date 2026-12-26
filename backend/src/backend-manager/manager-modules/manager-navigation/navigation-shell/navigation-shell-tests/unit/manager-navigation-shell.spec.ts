@@ -17,21 +17,24 @@ const NOTIF = '66666666-6666-4666-8666-666666666666';
 const USER_A = '77777777-7777-4777-8777-777777777777';
 
 describe('ManagerNavigationShellService unit suite', () => {
-  it('rejects missing tenant/actor (401), bumps revision, and returns 404 on 0-row read update', async () => {
+  it('rejects missing tenant/actor (401) and returns 404 on 0-row or dismissed read update', async () => {
     const queries: Array<{ sql: string; params: unknown[] }> = [];
     const fakeDs = {
       isInitialized: true,
       query: async (sql: string, params: unknown[] = []) => {
         queries.push({ sql, params });
-        if (sql.includes('UPDATE public.admin_notifications') && params[1] === NOTIF) return [];
         return [];
       },
     };
     const svc = new ManagerNavigationShellService(fakeDs as never);
     await assert.rejects(() => svc.listNotifications(undefined, undefined), UnauthorizedException);
+    await assert.rejects(() => svc.listNotifications(LIB_A, BR_A), UnauthorizedException);
+    await assert.rejects(() => svc.markNotificationRead(LIB_A, NOTIF, BR_A), UnauthorizedException);
+    await assert.rejects(() => svc.markAllNotificationsRead(LIB_A, BR_A), UnauthorizedException);
     await assert.rejects(() => svc.getHeaderProfile(LIB_A, undefined, BR_A), UnauthorizedException);
-    await assert.rejects(() => svc.markNotificationRead(LIB_A, NOTIF, BR_A), NotFoundException);
-    assert.equal(queries.some((q) => q.sql.includes('revision = revision + 1')), true);
+    await assert.rejects(() => svc.markNotificationRead(LIB_A, NOTIF, BR_A, 'req-404', USER_A), NotFoundException);
+    assert.match(queries[0]?.sql ?? '', /nr\.dismissed_at IS NULL/);
+    assert.match(queries[0]?.sql ?? '', /WHERE public\.admin_notification_reads\.dismissed_at IS NULL/);
   });
 
   it('uses per-user admin_notification_reads allowing branch managers to read and mark-read library-wide alerts', async () => {
@@ -72,28 +75,39 @@ describe('ManagerNavigationShellService unit suite', () => {
     assert.deepEqual(queries[2]?.params, [LIB_A, BR_A, USER_A]);
   });
 
-  it('unwraps TypeORM [rows, count] tuples for read/clear-all and returns verified header profile', async () => {
+  it('unwraps TypeORM [rows, count] tuples for read/clear-all and returns verified tenant-scoped header profile', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
     const fakeDs = {
       isInitialized: true,
       query: async (sql: string, params: unknown[] = []) => {
-        if (sql.includes('is_read = false')) return [[{ id: NOTIF }, { id: '88888888-8888-4888-8888-888888888888' }], 2];
-        if (sql.includes('UPDATE public.admin_notifications')) return [[{ id: String(params[1]) }], 1];
+        queries.push({ sql, params });
+        if (sql.includes('INSERT INTO public.admin_notification_reads') && params.length === 3) {
+          return [[{ id: NOTIF }, { id: '88888888-8888-4888-8888-888888888888' }], 2];
+        }
+        if (sql.includes('INSERT INTO public.admin_notification_reads') && params.length === 4) {
+          return [[{ id: String(params[1]) }], 1];
+        }
         if (sql.includes('FROM public.users')) {
-          return [{ display_name: 'Asha Manager', email: 'asha@example.com', branch_label: 'Main Branch' }];
+          return [{ display_name: 'Asha Manager', email: 'asha@example.com', branch_label: params[2] ? 'Main Branch' : 'All Branches' }];
         }
         return [];
       },
     };
     const svc = new ManagerNavigationShellService(fakeDs as never);
-    const readRes = await svc.markNotificationRead(LIB_A, NOTIF, BR_A);
+    const readRes = await svc.markNotificationRead(LIB_A, NOTIF, BR_A, 'req-read', USER_A);
     assert.equal(readRes.data.id, NOTIF);
-    const clearRes = await svc.markAllNotificationsRead(LIB_A, BR_A);
+    const clearRes = await svc.markAllNotificationsRead(LIB_A, BR_A, 'req-clear', USER_A);
     assert.equal(clearRes.data.updatedCount, 2);
     const profileRes = await svc.getHeaderProfile(LIB_A, USER_A, BR_A);
     assert.equal(profileRes.data.userName, 'Asha Manager');
     assert.equal(profileRes.data.branchLabel, 'Main Branch');
     assert.equal(profileRes.data.tenantId, LIB_A);
     assert.equal(profileRes.data.branchId, BR_A);
+    const profileAllRes = await svc.getHeaderProfile(LIB_A, USER_A, undefined);
+    assert.equal(profileAllRes.data.branchLabel, 'All Branches');
+    const profileSql = queries.find((q) => q.sql.includes('FROM public.users'))?.sql ?? '';
+    assert.match(profileSql, /role_user_assignments/);
+    assert.match(profileSql, /THEN 'All Branches'/);
   });
 
   it('returns branch-scoped MANAGER entitlements without leaking libraryId/branchId and fails closed', async () => {

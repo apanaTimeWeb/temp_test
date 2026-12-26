@@ -44,10 +44,13 @@ describe('ManagerAccountsDailySettlementPage integration', () => {
       data: {
         totalCashCollected: 730000,
         totalUpiCollected: 510000,
+        totalCardCollected: 0,
+        totalBankCollected: 0,
         totalExpenses: 60000,
         netClosingBalance: 1280000,
         pendingCount: 1,
         settledCount: 1,
+        currency: 'INR',
       },
     });
   });
@@ -161,10 +164,13 @@ describe('ManagerAccountsDailySettlementPage integration', () => {
       data: {
         totalCashCollected: 0,
         totalUpiCollected: 0,
+        totalCardCollected: 0,
+        totalBankCollected: 0,
         totalExpenses: 0,
         netClosingBalance: 0,
         pendingCount: 0,
         settledCount: 0,
+        currency: 'INR',
       },
     });
 

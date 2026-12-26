@@ -24,55 +24,52 @@ import {
 import { buildSafeWhatsAppUrl, maskAbsenteePhone } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportPhone';
 import { CheckCircle2, Eye, MessageSquare } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerAttendanceAbsenteeReportPage({ view, id }: ManagerAttendanceAbsenteeReportMainProps) {
   const tUi = useTranslations('manager.manager_absentee_report.ui');
   const tErrors = useTranslations('manager.manager_absentee_report.errors');
   const locale = useLocale();
-  const data = useManagerAttendanceAbsenteeReportData();
   const filters = useManagerAttendanceAbsenteeFilters();
   const debouncedSearch = useManagerAttendanceAbsenteeDebounce(filters.searchQuery, MANAGER_ATTENDANCE_ABSENTEE_LIMITS.DEBOUNCE_MS);
-
+  const serverFilters = useMemo(() => ({
+    ...(filters.threshold !== 'all' ? { minDays: Number(filters.threshold) } : {}),
+    ...(filters.shift !== 'All' ? { shift: filters.shift } : {}),
+    ...(filters.alertStatusFilter !== 'all' ? { alertStatus: filters.alertStatusFilter } : {}),
+    ...(filters.leaveStatusFilter !== 'all' ? { leaveStatus: filters.leaveStatusFilter } : {}),
+    ...(filters.timeHorizon !== 'all' ? { timeHorizon: filters.timeHorizon } : {}),
+    ...(filters.timeHorizon === 'custom' && filters.customStartDate ? { fromDate: filters.customStartDate } : {}),
+    ...(filters.timeHorizon === 'custom' && filters.customEndDate ? { toDate: filters.customEndDate } : {}),
+    ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
+  }), [filters.threshold, filters.shift, filters.alertStatusFilter, filters.leaveStatusFilter, filters.timeHorizon, filters.customStartDate, filters.customEndDate, debouncedSearch]);
+  const data = useManagerAttendanceAbsenteeReportData(undefined, serverFilters);
+  const [knownShifts, setKnownShifts] = useState<string[]>([]);
+  useEffect(() => {
+    setKnownShifts((prev) => {
+      const next = Array.from(new Set([...prev, ...data.rowsList.map((r) => r.shift).filter((s): s is string => Boolean(s && s.trim()))])).sort((a, b) => a.localeCompare(b));
+      return next.length === prev.length && next.every((v, i) => v === prev[i]) ? prev : next;
+    });
+  }, [data.rowsList]);
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
   const [selectedAbsentee, setSelectedAbsentee] = useState<ManagerAttendanceAbsenteeReportSampleAbsentee | null>(null);
-
-  const shiftLabels = useMemo<Record<string, string>>(
-    () => ({ Morning: tUi('morning'), Afternoon: tUi('afternoon'), Evening: tUi('evening'), Night: tUi('night'), 'Full Day': tUi('full_day') }),
-    [tUi],
-  );
-
+  const shiftLabels = useMemo<Record<string, string>>(() => ({ Morning: tUi('morning'), Afternoon: tUi('afternoon'), Evening: tUi('evening'), Night: tUi('night'), 'Full Day': tUi('full_day') }), [tUi]);
   const handleAlertWhatsApp = useCallback(async (item: ManagerAttendanceAbsenteeReportSampleAbsentee) => {
-    const body = tUi('wa_tmpl_standard_body', {
-      name: item.name, smartId: item.smartId, shift: item.shift,
-      daysAbsent: item.daysAbsent, lastSeen: item.lastSeen,
-    });
+    const body = tUi('wa_tmpl_standard_body', { name: item.name, smartId: item.smartId, shift: item.shift, daysAbsent: item.daysAbsent, lastSeen: item.lastSeen });
     const url = buildSafeWhatsAppUrl(item.parentPhone, body);
-    if (url) {
-      const popup = window.open(url, '_blank', 'noopener,noreferrer');
-      if (popup) popup.opener = null;
-    } else {
-      toast.warning(tUi('toast_no_phone', { name: item.name }), { id: `absentee-no-phone-${item.smartId}` });
-    }
+    if (!url) { toast.warning(tUi('toast_no_phone', { name: item.name }), { id: `absentee-no-phone-${item.smartId}` }); return; }
+    const popup = window.open(url, '_blank', 'noopener,noreferrer');
+    if (popup) popup.opener = null;
     const ok = await data.notifyParent(item);
-    if (ok && selectedAbsentee && selectedAbsentee.smartId === item.smartId) {
-      setSelectedAbsentee({ ...selectedAbsentee, notified: true });
-    }
+    if (ok && selectedAbsentee && selectedAbsentee.smartId === item.smartId) setSelectedAbsentee({ ...selectedAbsentee, notified: true });
   }, [data, selectedAbsentee, tUi]);
-
   const handleMarkExcused = useCallback(async (smartId: string, reason: string, duration?: string) => {
     const ok = await data.markExcused(smartId, reason, duration);
-    if (ok && selectedAbsentee && selectedAbsentee.smartId === smartId) {
-      setSelectedAbsentee({ ...selectedAbsentee, excused: true, leaveReason: reason, leaveDuration: duration });
-    }
+    if (ok && selectedAbsentee && selectedAbsentee.smartId === smartId) setSelectedAbsentee({ ...selectedAbsentee, excused: true, leaveReason: reason, leaveDuration: duration });
   }, [data, selectedAbsentee]);
-
   const handleRevokeExcused = useCallback(async (smartId: string) => {
     const ok = await data.revokeExcused(smartId);
-    if (ok && selectedAbsentee && selectedAbsentee.smartId === smartId) {
-      setSelectedAbsentee({ ...selectedAbsentee, excused: false, leaveReason: undefined });
-    }
+    if (ok && selectedAbsentee && selectedAbsentee.smartId === smartId) setSelectedAbsentee({ ...selectedAbsentee, excused: false, leaveReason: undefined });
   }, [data, selectedAbsentee]);
 
   const timeFilteredRows = useMemo(() => {
@@ -182,7 +179,7 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
         isExportingServerCsv={data.isExportingCsv}
         onPrint={() => window.print()}
         onExportCsv={handleExportCsv}
-        onExportServerCsv={() => void data.exportServerCsv(filters.threshold === 'all' ? undefined : Number(filters.threshold))}
+        onExportServerCsv={() => void data.exportServerCsv(serverFilters)}
         onOpenBulkWhatsApp={() => setIsBulkWhatsAppOpen(true)}
       />
 
@@ -193,13 +190,13 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
       />
 
       <ManagerAttendanceAbsenteeSectionErrorBoundary sectionName="kpis" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>
-        <ManagerAttendanceAbsenteeKpis totalFiltered={filtered.length} threshold={filters.threshold} criticalCount={critical.length} moderateCount={moderate.length} onLeaveCount={onLeaveStudents.length} notifiedCount={notifiedCount} />
+        <ManagerAttendanceAbsenteeKpis totalFiltered={filtered.length} threshold={filters.threshold} criticalCount={critical.length} moderateCount={moderate.length} onLeaveCount={onLeaveStudents.length} notifiedCount={notifiedCount} isError={data.isError} />
       </ManagerAttendanceAbsenteeSectionErrorBoundary>
 
       <ManagerAttendanceAbsenteeSectionErrorBoundary sectionName="toolbar" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>
         <ManagerAttendanceAbsenteeToolbar
           shift={filters.shift}
-          shiftOptions={Array.from(new Set(data.rowsList.map((r) => r.shift).filter((s): s is string => Boolean(s && s.trim())))).sort((a, b) => a.localeCompare(b))}
+          shiftOptions={knownShifts}
           onShiftChange={filters.setShift}
           alertStatusFilter={filters.alertStatusFilter} onAlertStatusChange={filters.setAlertStatusFilter}
           leaveStatusFilter={filters.leaveStatusFilter} onLeaveStatusChange={filters.setLeaveStatusFilter}
@@ -212,7 +209,14 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
 
       <ManagerAttendanceAbsenteeSectionErrorBoundary sectionName="table" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>
         <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-card">
-          {filtered.length === 0 ? (
+          {data.isError && filtered.length === 0 ? (
+            <div className="py-12 flex flex-col items-center justify-center text-center gap-3">
+              <p className="text-sm font-semibold text-danger-text">{tErrors('SECTION_FAILED')}</p>
+              <button type="button" onClick={() => void data.refetchReport()} className="min-h-11 px-4 py-1.5 rounded-xl border border-danger bg-card text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer">
+                {tErrors('RETRY')}
+              </button>
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="py-12 flex flex-col items-center justify-center text-center gap-2">
               <CheckCircle2 size={40} strokeWidth={1.75} className="text-success-text" aria-hidden="true" />
               <p className="text-base font-semibold text-text-primary">{tUi('no_absentees_above_threshold')}</p>
@@ -272,7 +276,10 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
       <ManagerAttendanceAbsenteeBulkWhatsAppModal
         isOpen={isBulkWhatsAppOpen} onClose={() => setIsBulkWhatsAppOpen(false)} absentees={filtered}
         isSubmitting={data.isSendingBulk}
-        onComplete={async () => { setIsBulkWhatsAppOpen(false); await data.dispatchBulkAlerts(); }}
+        onComplete={async () => {
+          const ok = await data.dispatchBulkAlerts(serverFilters);
+          if (ok) setIsBulkWhatsAppOpen(false);
+        }}
       />
     </div>
   );

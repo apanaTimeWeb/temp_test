@@ -80,7 +80,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
             <span>Payment Date</span>
             <span className="fin-text-danger">*</span>
           </label>
-          <input
+          <input name="manager_collect_fee_payment_date"
             id="manager-collect-fee-payment-date"
             type="date"
             max={todayDateStr}
@@ -100,7 +100,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
             <label className="fin-label" htmlFor="rbg4-managerfinancecollectfeepage-137">
               {labels.amountLabel} <span className="fin-text-danger">*</span>
             </label>
-            <span className="text-xs text-primary font-medium">
+            <span className="text-xs text-primary-text font-medium">
               {collectionType === 'dues'
                 ? 'Auto-filled Due'
                 : collectionType === 'monthly'
@@ -112,7 +112,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
           </div>
           <div className="relative mt-1">
             <IndianRupee size={14} className="absolute left-3 top-1/2 -translate-y-1/2 fin-icon-muted" />
-            <input
+            <input name="rbg4_managerfinancecollectfeepage_137"
               id="rbg4-managerfinancecollectfeepage-137"
               type="number"
               min="0.01"
@@ -179,7 +179,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
             </span>
             <span className="text-xs text-text-secondary">Mandatory for {mode.toUpperCase()}</span>
           </label>
-          <input
+          <input name="rbg4_managerfinancecollectfeepage_155"
             maxLength={100}
             id="rbg4-managerfinancecollectfeepage-155"
             className={`fin-input w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isTxnIdMissing && (isSubmitted || txnId !== '') ? 'border-danger bg-danger' : ''}`}
@@ -209,7 +209,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
         </label>
         <div className="relative mt-1">
           <UserCheck size={14} className="absolute left-3 top-1/2 -translate-y-1/2 fin-icon-muted" />
-          <input
+          <input name="rbg4_managerfinancecollectfeepage_collec"
             maxLength={100}
             id="rbg4-managerfinancecollectfeepage-collected-by"
             type="text"

@@ -51,6 +51,16 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
   useModalScrollLock(isOpen);
   useManagerNotificationCenterDialogFocus(dialogRef, onClose, isOpen);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    if (typeof customDraftTitle === 'string' && customDraftTitle.trim()) {
+      setNoticeTitle(customDraftTitle);
+    }
+    if (typeof customDraftBody === 'string' && customDraftBody.trim()) {
+      setNoticeBody(customDraftBody);
+    }
+  }, [isOpen, customDraftTitle, customDraftBody]);
+
   useEffect(() => () => {
     if (printTimerRef.current !== null) window.clearTimeout(printTimerRef.current);
     if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
@@ -125,7 +135,7 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-overlay overflow-y-auto print:hidden"
+      className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-overlay overflow-y-auto print:static print:inset-auto print:p-0 print:bg-transparent print:overflow-visible"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -136,9 +146,9 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="flyer-modal-title"
-        className="relative w-full max-w-5xl rounded-2xl border border-border bg-card text-text-primary shadow-dialog overflow-hidden my-auto flex flex-col max-h-[92vh]"
+        className="relative w-full max-w-5xl rounded-2xl border border-border bg-card text-text-primary shadow-dialog overflow-hidden my-auto flex flex-col max-h-[92vh] print:max-w-none print:max-h-none print:border-0 print:shadow-none print:rounded-none print:overflow-visible"
       >
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-surface shrink-0 gap-3">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-surface shrink-0 gap-3 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-warning-bg text-warning-text flex items-center justify-center border border-warning shrink-0">
               <FileText size={18} aria-hidden="true" />
@@ -166,7 +176,7 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start print:block print:p-0 print:overflow-visible">
           <ManagerCommunicationNotificationCenterFlyerSidebar
             selectedTemplateId={selectedTemplateId}
             onSelectTemplate={handleSelectTemplate}
@@ -200,7 +210,7 @@ export function ManagerCommunicationNotificationCenterFlyerModal({
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-t border-border bg-surface shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-t border-border bg-surface shrink-0 print:hidden">
           <button
             type="button"
             onClick={() => void handleCopyNotice()}

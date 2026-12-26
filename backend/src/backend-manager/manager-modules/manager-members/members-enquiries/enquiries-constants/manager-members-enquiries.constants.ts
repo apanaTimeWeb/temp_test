@@ -18,6 +18,7 @@ export type ManagerEnquiryStatusValue = (typeof MANAGER_MEMBERS_ENQUIRY_STATUSES
 export const MANAGER_MEMBERS_ENQUIRIES_LIMITS = Object.freeze({
   LIST_LIMIT_MAX: 100,
   BULK_DELETE_MAX: 100,
+  MAX_FOLLOW_UPS_PER_ENQUIRY: 100,
   SEARCH_MAX: 120,
   NAME_MAX: 120,
   SHIFT_MAX: 64,
@@ -27,7 +28,17 @@ export const MANAGER_MEMBERS_ENQUIRIES_LIMITS = Object.freeze({
   NOTES_MAX: 2000,
 });
 
-export const MANAGER_MEMBERS_ENQUIRY_PHONE_RE = /^\d{10}$/;
+export const MANAGER_MEMBERS_ENQUIRY_PHONE_RE = /^[6-9]\d{9}$/;
+
+export const MANAGER_MEMBERS_ENQUIRY_ALLOWED_TRANSITIONS: Readonly<
+  Record<ManagerEnquiryStatusValue, readonly ManagerEnquiryStatusValue[]>
+> = Object.freeze({
+  NEW: ['NEW', 'FOLLOW_UP', 'VISITED', 'LOST'],
+  FOLLOW_UP: ['FOLLOW_UP', 'VISITED', 'LOST'],
+  VISITED: ['VISITED', 'FOLLOW_UP', 'LOST'],
+  CONVERTED: [],
+  LOST: ['LOST', 'FOLLOW_UP', 'VISITED'],
+});
 
 export const MANAGER_MEMBERS_ENQUIRIES_AUDIT_RESOURCE_TYPES = Object.freeze({
   ENQUIRY: 'admin_enquiry',
@@ -67,6 +78,11 @@ export const MANAGER_MEMBERS_ENQUIRIES_ERRORS = Object.freeze({
     error: 'NOT_FOUND',
     errorCode: 'MANAGER.ENQUIRIES.NOT_FOUND',
     messageKey: 'MANAGER.ENQUIRIES.NOT_FOUND',
+  },
+  CONFLICT: {
+    error: 'CONFLICT',
+    errorCode: 'MANAGER.ENQUIRIES.CONFLICT',
+    messageKey: 'MANAGER.ENQUIRIES.CONFLICT',
   },
   DATABASE_UNAVAILABLE: {
     error: 'SERVICE_UNAVAILABLE',

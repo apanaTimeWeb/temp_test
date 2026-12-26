@@ -15,6 +15,7 @@ import {
 } from '@/app/frontend_manager/manager_accounts_assets/assets_register/schemas/ManagerAssetsRegisterAssetFormSchema';
 import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import { formatAssetsRegisterLocalIsoDate } from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterExportHelpers';
+import { parseManagerAssetsDecimalToMinor } from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterFormatting';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, Plus, ShieldCheck, X } from 'lucide-react';
@@ -120,7 +121,7 @@ export function ManagerAssetsRegisterAddModal({
   };
 
   const onValidSubmit = (data: ManagerAssetsRegisterAssetFormData) => {
-    const valInPaise = Math.round(Number(data.purchaseValue) * 100);
+    const valInPaise = parseManagerAssetsDecimalToMinor(data.purchaseValue, 2);
     onAddAsset({
       id: Date.now(),
       name: data.name.trim(),
@@ -135,8 +136,6 @@ export function ManagerAssetsRegisterAddModal({
       ...(data.notes?.trim() ? { notes: data.notes.trim() } : {}),
     });
     setShowDiscardBanner(false);
-    reset();
-    onClose();
   };
 
   return (

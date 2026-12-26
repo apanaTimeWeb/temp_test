@@ -19,6 +19,8 @@ export interface SeatMatrixRow {
   readonly seat_code: string;
   readonly status: string;
   readonly zone_label: string | null;
+  readonly socket_available?: boolean | null;
+  readonly maintenance_note?: string | null;
   readonly student_name: string | null;
   readonly student_gender: string | null;
   readonly smart_id: string | null;

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-attendance-absentee-report (Rule 117).
 // FLOW: ManagerAttendanceAbsenteeReportQueryController -> manager-attendance-absentee-report-rag.mapper.ts -> PII-stripped RAG output
 
+import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface ManagerAttendanceAbsenteeReportRagDocument {
   readonly id: string;
   readonly source: 'manager-attendance-absentee-report';
@@ -11,6 +13,7 @@ export interface ManagerAttendanceAbsenteeReportRagDocument {
 
 const PII_KEYS = new Set([
   'email', 'phone', 'mobile', 'parentPhone', 'parent_phone', 'parentEmail', 'parent_email',
+  'name', 'smartId', 'smart_id', 'memberId', 'member_id', 'branchId', 'branch_id',
   'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'libraryId', 'library_id',
 ]);
 
@@ -21,15 +24,14 @@ export function mapManagerAttendanceAbsenteeReportToRag(item: unknown, index = 0
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
+    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
   }
   const id =
     (typeof rec.memberId === 'string' && rec.memberId) ||
     (typeof rec.id === 'string' && rec.id) ||
     `manager-attendance-absentee-report-${String(index)}`;
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.smartId === 'string' && rec.smartId) ||
+    (typeof rec.daysAbsent === 'number' ? `${rec.daysAbsent}d absent` : '') ||
     id;
   const days = typeof rec.daysAbsent === 'number' ? ` (${rec.daysAbsent}d absent)` : '';
   return {

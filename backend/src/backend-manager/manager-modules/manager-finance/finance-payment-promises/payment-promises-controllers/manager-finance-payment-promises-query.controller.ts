@@ -79,7 +79,7 @@ export class ManagerFinancePaymentPromisesQueryController {
     @Query() query: ManagerPaymentPromisesQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseCandidateDomain[]> | unknown> {
-    const result = await this.service.listMemberCandidates(libraryId, extractVerifiedActor(req));
+    const result = await this.service.listMemberCandidates(libraryId, extractVerifiedActor(req), query.search);
     return query.format === 'rag' ? mapManagerFinancePaymentPromisesListToRag(result) : result;
   }
 

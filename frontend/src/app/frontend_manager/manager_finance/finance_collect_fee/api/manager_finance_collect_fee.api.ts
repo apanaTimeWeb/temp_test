@@ -7,6 +7,7 @@ import {
   ManagerFinanceCollectFeeSubmitResponseSchema,
 } from '@/app/frontend_manager/manager_finance/finance_collect_fee/schemas/ManagerFinanceCollectFeeApiSchema';
 import { apiFetch, type ApiResponse } from '@/lib/api';
+import { StatusCodes } from 'http-status-codes';
 import type { z } from 'zod';
 
 type CollectFeeLookupPayload = z.infer<typeof ManagerFinanceCollectFeeLookupResponseSchema>;
@@ -15,15 +16,13 @@ type CollectFeeStudentPlanPayload = z.infer<typeof ManagerFinanceCollectFeeStude
 type CollectFeePaymentModesPayload = z.infer<typeof ManagerFinanceCollectFeePaymentModesSchema>;
 export type CollectFeeCouponValidationPayload = z.infer<typeof ManagerFinanceCollectFeeCouponValidationSchema>;
 
-const HTTP_BAD_GATEWAY = 502;
-
 function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
   return {
     success: false,
     data: null,
     message: 'Unexpected response format from fee collection service.',
     errorCode: 'INVALID_RESPONSE_SCHEMA',
-    statusCode: HTTP_BAD_GATEWAY,
+    statusCode: StatusCodes.BAD_GATEWAY,
     requestId,
   };
 }
@@ -73,12 +72,14 @@ export async function submitManagerCollectFee(
     memberId: string;
     amountMinor: number;
     lateFeeMinor?: number;
+    paymentDate?: string;
+    billingMonth?: string;
+    monthsToRenew?: number;
     couponId?: string;
     couponCode?: string;
     promiseId?: string;
     mode: string;
     txnId?: string;
-    receivedBy?: string;
     remark?: string;
   },
   idempotencyKey: string,

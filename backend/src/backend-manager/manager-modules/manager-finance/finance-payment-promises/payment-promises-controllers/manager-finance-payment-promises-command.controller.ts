@@ -17,6 +17,7 @@ import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-i
 import { MANAGER_PAYMENT_PROMISES_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-constants/manager-finance-payment-promises.constants.js';
 import {
   CreateManagerPaymentPromiseDto,
+  MarkPaymentPromisePaidDto,
   UpdateManagerPaymentPromiseDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-dto/manager-finance-payment-promises.dto.js';
 import { ManagerFinancePaymentPromisesService } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-services/manager-finance-payment-promises.service.js';
@@ -93,8 +94,9 @@ export class ManagerFinancePaymentPromisesCommandController {
   markPaid(
     @ManagerTenantId() libraryId: string | undefined,
     @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: MarkPaymentPromisePaidDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain>> {
-    return this.service.markPaid(libraryId, id, extractVerifiedActor(req));
+    return this.service.markPaid(libraryId, id, extractVerifiedActor(req), dto);
   }
 }

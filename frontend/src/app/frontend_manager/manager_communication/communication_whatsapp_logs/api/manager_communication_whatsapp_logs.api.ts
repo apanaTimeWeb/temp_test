@@ -32,8 +32,9 @@ export interface FetchManagerWhatsappLogsParams {
   search?: string;
 }
 
-function buildQueryString(params?: FetchManagerWhatsappLogsParams): string {
+function buildQueryString(params?: FetchManagerWhatsappLogsParams, page = 1): string {
   const query = new URLSearchParams({ limit: String(MANAGER_WHATSAPP_LOGS_LIMITS.LIST_LIMIT_MAX) });
+  if (page > 1) query.set('page', String(page));
   if (params?.branchId?.trim()) query.set('branchId', params.branchId.trim());
   if (params?.status?.trim()) query.set('status', params.status.trim());
   if (params?.search?.trim()) query.set('search', params.search.trim());
@@ -43,16 +44,39 @@ function buildQueryString(params?: FetchManagerWhatsappLogsParams): string {
 export async function fetchManagerWhatsappLogs(
   params?: FetchManagerWhatsappLogsParams,
 ): Promise<ApiResponse<WaLog[]>> {
-  const qs = buildQueryString(params);
-  const res = await apiFetch<unknown>(`${MANAGER_COMMUNICATION_WHATSAPP_LOGS_API.LIST}${qs}`, {
-    method: 'GET',
-  });
-  if (!res.success) return res;
-  const parsed = ManagerWhatsappLogsListSchema.safeParse(res.data);
-  if (!parsed.success) {
-    return invalidContractResponse<WaLog[]>(res.requestId);
+  const MAX_PAGES = 20;
+  const collected: WaLog[] = [];
+  let firstRequestId = '';
+  let firstMessage = 'OK';
+  let lastMeta: Record<string, unknown> | undefined;
+
+  for (let page = 1; page <= MAX_PAGES; page += 1) {
+    const res = await apiFetch<unknown>(`${MANAGER_COMMUNICATION_WHATSAPP_LOGS_API.LIST}${buildQueryString(params, page)}`, {
+      method: 'GET',
+    });
+    if (!res.success) return res;
+    const parsed = ManagerWhatsappLogsListSchema.safeParse(res.data);
+    if (!parsed.success) {
+      return invalidContractResponse<WaLog[]>(res.requestId);
+    }
+    if (!firstRequestId) {
+      firstRequestId = res.requestId;
+      firstMessage = res.message;
+    }
+    collected.push(...parsed.data);
+    const meta = (res as { meta?: { hasNextPage?: boolean; totalPages?: number } }).meta;
+    lastMeta = meta as Record<string, unknown> | undefined;
+    const hasMore = meta?.hasNextPage === true || (typeof meta?.totalPages === 'number' && page < meta.totalPages);
+    if (!hasMore) break;
   }
-  return { ...res, data: parsed.data };
+
+  return {
+    success: true,
+    message: firstMessage,
+    data: collected,
+    requestId: firstRequestId,
+    ...(lastMeta ? { meta: lastMeta } : {}),
+  } as ApiResponse<WaLog[]>;
 }
 
 export async function resendManagerWhatsappLog(

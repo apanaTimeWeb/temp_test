@@ -41,6 +41,7 @@ export class ManagerFinanceFinesPaymentsMapper {
       fineType: row.fineType,
       amountMinor: fineMinorToSafeNumber(parseSafeFineMinor(row.amountMinorText, 'amountMinor'), 'amountMinor'),
       waivedMinor: fineMinorToSafeNumber(parseSafeFineMinor(row.waivedMinorText, 'waivedMinor'), 'waivedMinor'),
+      paidMinor: fineMinorToSafeNumber(parseSafeFineMinor(row.paidMinorText, 'paidMinor'), 'paidMinor'),
       currency: row.currency || 'INR',
       daysOverdue: Number(row.daysOverdue ?? 0),
       dueDate: row.dueDate ?? null,

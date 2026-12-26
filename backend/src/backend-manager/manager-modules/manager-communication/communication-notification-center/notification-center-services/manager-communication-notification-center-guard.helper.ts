@@ -9,6 +9,7 @@ import {
   ManagerCommunicationNotificationDatabaseUnavailableException,
   ManagerCommunicationNotificationForbiddenException,
   ManagerCommunicationNotificationTransactionFailedException,
+  ManagerCommunicationNotificationUnauthorizedException,
   ManagerCommunicationNotificationValidationException,
 } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-exceptions/manager-communication-notification-center.exceptions.js';
 
@@ -16,6 +17,14 @@ import type { DataSource } from 'typeorm';
 import type { ManagerNotificationActorContext } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-types/manager-communication-notification-center.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function assertNotificationActorUuid(val: string | undefined): string {
+  const trimmed = val?.trim().toLowerCase();
+  if (!trimmed || !UUID_RE.test(trimmed)) {
+    throw new ManagerCommunicationNotificationUnauthorizedException('Authenticated actor UUID is required');
+  }
+  return trimmed;
+}
 
 export function assertNotificationUuid(val: string | undefined, field: string): string {
   const trimmed = val?.trim().toLowerCase();

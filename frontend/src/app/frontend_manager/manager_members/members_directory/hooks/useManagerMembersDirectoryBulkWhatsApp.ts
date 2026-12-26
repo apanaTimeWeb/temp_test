@@ -1,7 +1,9 @@
 'use client';
 
 import { useCallback,useMemo,useState } from 'react';
+import { toast } from 'sonner';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+import { normalizeDirectoryWhatsAppPhone } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMoneyAndPhone';
 
 export function useManagerMembersDirectoryBulkWhatsApp(
   allMembers: ManagerMembersDirectoryRecord[],
@@ -41,9 +43,11 @@ export function useManagerMembersDirectoryBulkWhatsApp(
   }, []);
 
   const quickWhatsApp = useCallback((member: ManagerMembersDirectoryRecord) => {
-    let cleanPhone = member.phone.replace(/\D/g, '');
-    if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.slice(1);
-    const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+    const targetPhone = normalizeDirectoryWhatsAppPhone(member.phone);
+    if (!targetPhone) {
+      toast.error(`Valid phone number missing for ${member.name}.`, { id: `members-directory-wa-invalid-${member.id}` });
+      return;
+    }
     const text = encodeURIComponent(
       `Hello ${member.name}, this is Central Library Management regarding your membership (${member.id} • ${member.type} Plan). How may we assist you today? — Central Library Administration`
     );

@@ -1,5 +1,5 @@
 'use client';
-// RESPONSIBILITY: Top-level WhatsApp templates workspace coordinating scoped queries, editor card, preview, and test modal.
+// RESPONSIBILITY: Top-level WhatsApp templates workspace with local draft state (no TQ cache wipe), optimistic locking, RBAC parity, and test modal.
 
 import { ManagerCommunicationWhatsappTemplatesLoadingState } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/ManagerCommunicationWhatsappTemplatesLoadingState';
 import { TEMPLATE_CONFIGS } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesConfig';
@@ -48,7 +48,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
 
   const {
     templates,
-    setTemplates,
+    canEdit,
     saveTemplate,
     sendTest,
     isSaving,
@@ -59,12 +59,28 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
   } = useManagerCommunicationWhatsappTemplatesData();
 
   const [activeId, setActiveId] = useState('welcome');
+  const [draftBodies, setDraftBodies] = useState<Record<string, string>>({});
   const [showTest, setShowTest] = useState(false);
   const [testPhone, setTestPhone] = useState('');
   const [toastFeedback, setToastFeedback] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const focusTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+
+  const hasDirtyDraft = Object.entries(draftBodies).some(([id, body]) => {
+    const serverTpl = templates.find((t) => t.id === id);
+    return serverTpl ? serverTpl.body !== body : false;
+  });
+
+  useEffect(() => {
+    if (!hasDirtyDraft) return;
+    const handler = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [hasDirtyDraft]);
 
   useEffect(() => () => {
     if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
@@ -73,22 +89,25 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
 
   const active = templates.find((t) => t.id === activeId || t.templateKey === activeId) || templates[0];
   const effectiveActiveId = active?.id ?? activeId;
+  const activeBody = active ? (draftBodies[active.id] ?? active.body) : '';
   const activeConfig = TEMPLATE_CONFIGS[active?.templateKey ?? active?.id ?? 'welcome'] || TEMPLATE_CONFIGS.welcome;
 
-  const updateBody = (body: string) =>
-    setTemplates((prev) => prev.map((t) => (t.id === effectiveActiveId ? { ...t, body } : t)));
+  const updateBody = (body: string) => {
+    if (!canEdit || !active) return;
+    setDraftBodies((prev) => ({ ...prev, [active.id]: body }));
+  };
 
   const insertVar = (v: string) => {
-    if (!active) return;
+    if (!canEdit || !active) return;
     const el = textareaRef.current;
     if (!el) {
-      if (active.body.length + v.length <= MANAGER_WHATSAPP_TEMPLATES_LIMITS.BODY_MAX) {
-        updateBody(active.body + v);
+      if (activeBody.length + v.length <= MANAGER_WHATSAPP_TEMPLATES_LIMITS.BODY_MAX) {
+        updateBody(activeBody + v);
       }
       return;
     }
     const [start, end] = [el.selectionStart, el.selectionEnd];
-    const nextBody = active.body.slice(0, start) + v + active.body.slice(end);
+    const nextBody = activeBody.slice(0, start) + v + activeBody.slice(end);
     if (nextBody.length > MANAGER_WHATSAPP_TEMPLATES_LIMITS.BODY_MAX) return;
     updateBody(nextBody);
     if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
@@ -100,12 +119,22 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
   };
 
   const handleSave = async () => {
-    if (!active || isSaving) return;
+    if (!canEdit || !active || isSaving) return;
     try {
-      await saveTemplate({ id: active.id, body: active.body, title: active.label || undefined });
+      await saveTemplate({
+        id: active.id,
+        body: activeBody,
+        title: active.label || undefined,
+        expectedRevision: active.revision ?? 0,
+      });
     } catch {
       return;
     }
+    setDraftBodies((prev) => {
+      const next = { ...prev };
+      delete next[active.id];
+      return next;
+    });
     const msg = tUi('toast_template_saved', { name: templateLabel(active) });
     toast.success(msg, { id: 'manager-wa-tpl-save' });
     setToastFeedback(msg);
@@ -124,11 +153,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
       return;
     }
     try {
-      await sendTest({
-        id: active.id,
-        phone: clean,
-        renderedMessage: renderDefaultTemplatePreview(active.body ?? ''),
-      });
+      await sendTest({ id: active.id, phone: clean });
     } catch {
       return;
     }
@@ -141,13 +166,13 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
 
   if (errorKey && templates.length === 0) {
     return (
-      <div className="relative pb-12 space-y-6 max-w-7xl mx-auto" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
+      <div className="relative pb-12 space-y-6 max-w-7xl mx-auto" data-testid="manager_whatsapp_templates-error-state" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
         <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-danger-text font-medium">
             <AlertCircle size={16} aria-hidden="true" />
             <span>{tErrors(errorKey)}</span>
           </div>
-          <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center px-3.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer">
+          <button type="button" data-testid="manager_whatsapp_templates-retry-btn" onClick={() => void refetch()} className="inline-flex min-h-11 items-center px-3.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer">
             {tErrors('RETRY')}
           </button>
         </div>
@@ -157,7 +182,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
 
   if (!active) {
     return (
-      <div className="relative pb-12 space-y-6 max-w-7xl mx-auto" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
+      <div className="relative pb-12 space-y-6 max-w-7xl mx-auto" data-testid="manager_whatsapp_templates-empty-state" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
         <div role="status" className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-text-secondary">
           {tUi('empty_templates')}
         </div>
@@ -166,12 +191,13 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
   }
 
   return (
-    <div className="relative pb-12 space-y-6 max-w-7xl mx-auto" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
+    <div className="relative pb-12 space-y-6 max-w-7xl mx-auto" data-testid="manager_whatsapp_templates-page" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
       <ManagerCommunicationWhatsappTemplatesHeader
         toastFeedback={toastFeedback}
         onOpenTestModal={() => setShowTest(true)}
         onSave={() => void handleSave()}
         isSaving={isSaving}
+        canEdit={canEdit}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -187,16 +213,18 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
           <ManagerCommunicationWhatsappTemplatesSectionErrorBoundary fallbackTitle={tErrors('MODULE_ERROR')} retryLabel={tErrors('RETRY')}>
             <ManagerCommunicationWhatsappTemplatesEditorCard
               active={active}
+              draftBody={activeBody}
               activeConfig={activeConfig}
               label={templateLabel(active)}
               textareaRef={textareaRef}
               isSaving={isSaving}
+              canEdit={canEdit}
               onBodyChange={updateBody}
               onInsertVar={insertVar}
               onOpenTest={() => setShowTest(true)}
               onSave={() => void handleSave()}
             />
-            <ManagerCommunicationWhatsappTemplatesVariablePreview body={active.body} onUpdateBody={updateBody} />
+            <ManagerCommunicationWhatsappTemplatesVariablePreview body={activeBody} onUpdateBody={canEdit ? updateBody : undefined} />
           </ManagerCommunicationWhatsappTemplatesSectionErrorBoundary>
         </div>
       </div>

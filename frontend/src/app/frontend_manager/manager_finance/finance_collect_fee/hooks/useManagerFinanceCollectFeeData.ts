@@ -11,6 +11,7 @@ import { CollectFeeRequestError, mapCollectFeeStudentRows, resolveCollectFeeErro
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
@@ -20,8 +21,19 @@ export type CollectFeeValidatedCoupon = CollectFeeCouponValidationPayload;
 export { CollectFeeRequestError };
 
 export interface CollectFeeSubmitPayload {
-  memberId: string; amountMinor: number; lateFeeMinor?: number; couponId?: string;
-  couponCode?: string; promiseId?: string; mode: string; txnId?: string; receivedBy?: string; remark?: string;
+  memberId: string;
+  amountMinor: number;
+  lateFeeMinor?: number;
+  paymentDate?: string;
+  billingMonth?: string;
+  monthsToRenew?: number;
+  couponId?: string;
+  couponCode?: string;
+  promiseId?: string;
+  mode: string;
+  txnId?: string;
+  remark?: string;
+  compositeItems?: Array<{ id: string; label: string; amountMinor: number }>;
 }
 export interface CollectFeeSubmitResult {
   paymentId?: string; receiptNumber?: string; remainingDueMinor?: number; feeStatus?: string; paymentDate?: string;
@@ -73,7 +85,10 @@ export function useManagerFinanceCollectFeeData(
     staleTime: 300_000,
     queryFn: async () => {
       const res = await fetchManagerCollectFeePaymentModes();
-      if (!res.success) { logger.warn('Failed to fetch collect-fee payment modes', { errorCode: res.errorCode, statusCode: res.statusCode }); return []; }
+      if (!res.success) {
+        logger.warn('Failed to fetch collect-fee payment modes', { errorCode: res.errorCode, statusCode: res.statusCode });
+        throw new CollectFeeRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
+      }
       return res.data;
     },
   });
@@ -81,6 +96,7 @@ export function useManagerFinanceCollectFeeData(
     mutationFn: async (payload: CollectFeeSubmitPayload): Promise<CollectFeeSubmitResult> => {
       const signature = JSON.stringify({
         memberId: payload.memberId, amountMinor: payload.amountMinor, lateFeeMinor: payload.lateFeeMinor ?? 0,
+        paymentDate: payload.paymentDate ?? '', billingMonth: payload.billingMonth ?? '', monthsToRenew: payload.monthsToRenew ?? 1,
         couponId: payload.couponId ?? '', couponCode: payload.couponCode ?? '', promiseId: payload.promiseId ?? '',
         mode: payload.mode, txnId: payload.txnId ?? '',
       });
@@ -101,12 +117,13 @@ export function useManagerFinanceCollectFeeData(
   const validateCoupon = useCallback(async (code: string, memberId?: string, amountMinor?: number): Promise<{ ok: true; coupon: CollectFeeValidatedCoupon } | { ok: false; message: string }> => {
     const res = await validateManagerCollectFeeCoupon(code, memberId, amountMinor);
     if (!res.success || !res.data) {
-      return { ok: false, message: resolveError(new CollectFeeRequestError(res.success ? 502 : res.statusCode, res.success ? 'INVALID_RESPONSE_SCHEMA' : res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED') };
+      return { ok: false, message: resolveError(new CollectFeeRequestError(res.success ? StatusCodes.BAD_GATEWAY : res.statusCode, res.success ? 'INVALID_RESPONSE_SCHEMA' : res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED') };
     }
     return { ok: true, coupon: res.data };
   }, [resolveError]);
   return {
     students: lookupQuery.data ?? [], studentPlan: studentPlanQuery.data ?? null, paymentModes: paymentModesQuery.data ?? [],
+    paymentModesError: paymentModesQuery.isError ? resolveError(paymentModesQuery.error, 'LOAD_FAILED') : null,
     validateCoupon, submitCollection, isLoading: lookupQuery.isLoading, isFetching: lookupQuery.isFetching,
     isSubmitting: collectMutation.isPending, error: lookupQuery.isError ? resolveError(lookupQuery.error, 'LOAD_FAILED') : null, refetch: lookupQuery.refetch,
   };

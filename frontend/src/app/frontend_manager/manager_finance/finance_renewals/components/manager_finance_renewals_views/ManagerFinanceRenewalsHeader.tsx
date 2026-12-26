@@ -62,6 +62,8 @@ export default function ManagerFinanceRenewalsHeader({
       </div>
       <div className="flex gap-2.5 flex-wrap items-center">
         <input
+          id="renewals-csv-import-input"
+          name="renewalsCsvFile"
           type="file"
           ref={fileInputRef}
           onChange={onFileChange}

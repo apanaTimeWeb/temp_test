@@ -34,8 +34,8 @@ export function ManagerMembersEnquiriesKanban({ isEmpty, getCardsByStatus }: Man
   if (isEmpty) {
     return (
       <ManagerMembersEnquiriesEmptyState className="crm-empty-state menq-surface-card rounded-2xl border p-12 text-center shadow-xl" testId="manager-enquiries-kanban-empty">
-        <PhoneCall size={44} className="text-primary mx-auto mb-4 opacity-80" />
-        <p className="text-primary font-bold text-lg mb-2">{tManagerUi('no_enquiries_yet')}</p>
+        <PhoneCall size={44} className="text-primary-text mx-auto mb-4 opacity-80" />
+        <p className="text-primary-text font-bold text-lg mb-2">{tManagerUi('no_enquiries_yet')}</p>
         <p className="text-text-secondary text-sm mb-6">{tManagerUi('add_your_first_lead_to_start_the_pipeline')}</p>
         <button
           type="button"
@@ -58,9 +58,9 @@ export function ManagerMembersEnquiriesKanban({ isEmpty, getCardsByStatus }: Man
             <div className="crm-kanban-col-header flex items-center justify-between pb-2.5 border-b border-border">
               <div className="crm-kanban-col-header-left flex items-center gap-2">
                 {getColumnIcon(col.id, 15)}
-                <span className="crm-kanban-col-label font-bold text-xs uppercase tracking-wider text-primary">{columnLabel}</span>
+                <span className="crm-kanban-col-label font-bold text-xs uppercase tracking-wider text-primary-text">{columnLabel}</span>
               </div>
-              <span className="crm-col-count inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-xs font-bold bg-primary-subtle text-primary border border-primary">
+              <span className="crm-col-count inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-xs font-bold bg-primary-subtle text-primary-text border border-primary">
                 {cards.length}
               </span>
             </div>

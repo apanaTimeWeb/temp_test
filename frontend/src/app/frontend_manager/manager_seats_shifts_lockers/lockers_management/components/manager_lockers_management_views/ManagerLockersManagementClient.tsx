@@ -2,6 +2,7 @@
 
 import { ManagerLockersManagementNativeTable } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_table_parts/ManagerLockersManagementNativeTable';
 import { getLockerColumns } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementColumns';
+import { ManagerLockersManagementErrorBoundary } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_states/ManagerLockersManagementErrorBoundary';
 import { ManagerLockersManagementGridView } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementGridView';
 import { ManagerLockersManagementModals } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementModals';
 import { ManagerLockersManagementToolbar } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementToolbar';
@@ -11,7 +12,10 @@ import { useManagerLockersManagementData } from '@/app/frontend_manager/manager_
 import { managerSeatsLockerDraftSchema } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/schemas/ManagerLockersManagementDraftSchemas';
 import { sanitizeManagerLockersCsvCell } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCsv';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
-import { formatLockerLocalIsoDate } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementFormatting';
+import {
+  formatLockerLocalIsoDate,
+  isLockerDateExpired,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementFormatting';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, DoorClosed, Download, LayoutGrid, List, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -71,37 +75,46 @@ export function ManagerLockersManagementClient() {
       (s) => s.smartId === studentId || s.uuid === studentId || s.name === studentName,
     );
     const resolvedMemberId = matched?.uuid || studentId;
-    const ok = await assignLocker(showAssign.lockerId, studentName, resolvedMemberId, keyNumber, expiryDate);
-    if (!ok) return;
+    try {
+      await assignLocker(showAssign.lockerId, studentName, resolvedMemberId, keyNumber, expiryDate);
+    } catch {
+      return;
+    }
     toast.success(`Locker #${showAssign.lockerId} successfully allotted to ${studentName}`, {
       id: `locker-assign-${showAssign.lockerId}`,
     });
     setShowAssign(null);
   };
 
-  const handleConfirmLostKey = async (lockerId: string, fineAmount: number, deductFromDeposit: boolean, vacateNow: boolean) => {
-    const ok = await reportLostKey(lockerId, fineAmount, vacateNow, deductFromDeposit);
-    if (!ok) return;
-    const depositAmount = policy ? policy.securityDepositMinor / 100 : null;
+  const handleConfirmLostKey = async (lockerId: string, fineAmount: number, deductFromDeposit: boolean, vacateNow: boolean, modalRemarks?: string) => {
+    const target = lockers.find((l) => l.lockerId === lockerId);
+    const resolvedNotes = (modalRemarks ?? remarks).trim() || undefined;
+    try { await reportLostKey(lockerId, fineAmount, vacateNow, deductFromDeposit, resolvedNotes); } catch { return; }
+    const depositAmount = typeof target?.heldDepositMinor === 'number' ? target.heldDepositMinor / 100 : null;
     const refundSuffix = depositAmount !== null && deductFromDeposit ? ` (Net refund: ${formatManagerLockerInr(Math.max(0, depositAmount - fineAmount))})` : '';
     toast.success(
       vacateNow
         ? `Locker #${lockerId} vacated. ${formatManagerLockerInr(fineAmount)} lost key fine processed${refundSuffix}.`
         : `Lost key penalty of ${formatManagerLockerInr(fineAmount)} recorded on Locker #${lockerId}.`,
-      { id: `locker-lost-key-${lockerId}` }
+      { id: `locker-lost-key-${lockerId}` },
     );
     setLostKeyTarget(null);
+    setRemarks('');
   };
 
   const handleConfirmVacateLocker = async () => {
     if (!freeTarget) return;
     const configuredFine = policy ? policy.lostKeyFeeMinor / 100 : 0;
-    const depositAmount = policy ? policy.securityDepositMinor / 100 : null;
-    const ok =
-      keyStatus === 'lost'
-        ? await reportLostKey(freeTarget.lockerId, configuredFine, true, depositAmount !== null)
-        : await vacateLocker(freeTarget.lockerId);
-    if (!ok) return;
+    const depositAmount = typeof freeTarget.heldDepositMinor === 'number' ? freeTarget.heldDepositMinor / 100 : null;
+    try {
+      if (keyStatus === 'lost') {
+        await reportLostKey(freeTarget.lockerId, configuredFine, true, depositAmount !== null && depositAmount > 0, remarks.trim() || undefined);
+      } else {
+        await vacateLocker(freeTarget.lockerId);
+      }
+    } catch {
+      return;
+    }
     const netRefund = depositAmount !== null ? Math.max(0, depositAmount - (keyStatus === 'lost' ? configuredFine : 0)) : 0;
     toast.success(
       depositAmount !== null
@@ -124,8 +137,11 @@ export function ManagerLockersManagementClient() {
       toast.error(`Locker ${id} already exists`, { id: `locker-add-dup-${id}` });
       return;
     }
-    const ok = await createLocker(id, `KEY-${id}`);
-    if (!ok) return;
+    try {
+      await createLocker(id, `KEY-${id}`);
+    } catch {
+      return;
+    }
     toast.success(`Locker ${id} added successfully`, { id: `locker-add-ok-${id}` });
     setShowAddModal(false);
     reset({ lockerId: '' });
@@ -150,14 +166,14 @@ export function ManagerLockersManagementClient() {
   };
 
   const expiredLockersCount = useMemo(
-    () => lockers.filter((l) => (l.status === 'Occupied' || l.status === 'Expired') && Boolean(l.expiryDate && new Date(l.expiryDate) < new Date())).length,
-    [lockers]
+    () => lockers.filter((l) => (l.status === 'Occupied' || l.status === 'Expired') && isLockerDateExpired(l.expiryDate)).length,
+    [lockers],
   );
 
   const filtered = useMemo(() => {
     const q = mainTableSearch.trim().toLowerCase();
     return lockers.filter((l) => {
-      const isExpired = (l.status === 'Occupied' || l.status === 'Expired') && Boolean(l.expiryDate && new Date(l.expiryDate) < new Date());
+      const isExpired = (l.status === 'Occupied' || l.status === 'Expired') && isLockerDateExpired(l.expiryDate);
       const matchStatus = statusFilter === 'Expired' ? isExpired || l.status === 'Expired' : statusFilter === 'all' ? true : l.status === statusFilter;
       const matchQ = !q || l.lockerId.toLowerCase().includes(q) || (l.assignedTo && l.assignedTo.toLowerCase().includes(q)) || (l.studentId && l.studentId.toLowerCase().includes(q)) || (l.keyNumber && l.keyNumber.toLowerCase().includes(q));
       return matchStatus && matchQ;
@@ -177,7 +193,7 @@ export function ManagerLockersManagementClient() {
   );
 
   return (
-    <>
+    <ManagerLockersManagementErrorBoundary>
       <div className="ss-page !p-0 space-y-4 w-full min-w-0">
         <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-card space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3.5">
@@ -215,7 +231,7 @@ export function ManagerLockersManagementClient() {
             </div>
           </div>
 
-          <ManagerLockersManagementToolbar lockers={lockers} statusFilter={statusFilter} setStatusFilter={setStatusFilter} mainTableSearch={mainTableSearch} setMainTableSearch={setMainTableSearch} tManagerUi={tManagerUi} />
+          <ManagerLockersManagementToolbar lockers={lockers} isError={isError} statusFilter={statusFilter} setStatusFilter={setStatusFilter} mainTableSearch={mainTableSearch} setMainTableSearch={setMainTableSearch} tManagerUi={tManagerUi} />
 
           {isError && (
             <div role="alert" className="p-3 rounded-xl border border-danger bg-danger-bg text-danger text-xs flex items-center justify-between gap-2.5">
@@ -239,7 +255,7 @@ export function ManagerLockersManagementClient() {
           )}
         </div>
 
-        {filtered.length === 0 ? (
+        {!isError && filtered.length === 0 ? (
           <div className="ss-empty-state" role="status">
             <p className="ss-empty-state__icon">🔒</p>
             <p className="ss-empty-state__title">{statusFilter === 'all' ? tManagerUi('no_lockers_added_yet') : tManagerUi('no_lockers_match_current_filter')}</p>
@@ -274,15 +290,6 @@ export function ManagerLockersManagementClient() {
         onTriggerLostKeyFromStudent={(l) => { setSelectedLockerStudent(null); setLostKeyTarget(l); }}
         lostKeyTarget={lostKeyTarget} onCloseLostKey={() => setLostKeyTarget(null)} onConfirmLostKey={handleConfirmLostKey}
       />
-
-      <div className="hidden" aria-hidden="true">
-        <input
-          maxLength={30}
-          id="rbg4-managerseatsshiftslockerslockersclient-175"
-          disabled
-          title={tManagerUi('locker_assignment_unavailable_host_mutation_contract_not_e5fc07')}
-        />
-      </div>
-    </>
+    </ManagerLockersManagementErrorBoundary>
   );
 }

@@ -45,6 +45,7 @@ export function useManagerReports(
     queryKey: MANAGER_DASHBOARD_REPORTS_QUERY_KEYS.report(tenantScope, params),
     queryFn: () => fetchManagerReports(params),
     staleTime: REPORTS_STALE_TIME_MS,
+    enabled: scope?.enabled ?? true,
     retry: (failureCount, error) =>
       !(error instanceof ManagerDashboardReportsContractBlockedError) && failureCount < MAX_RETRY_COUNT,
   });

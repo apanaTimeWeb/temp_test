@@ -22,7 +22,10 @@ import {
   ManagerAssetsMaintenanceTransactionFailedException,
   ManagerAssetsMaintenanceValidationException,
 } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-exceptions/manager-assets-maintenance.exceptions.js';
-import { escapeCsvCell } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-mappers/manager-assets-maintenance.mapper.js';
+import {
+  escapeCsvCell,
+  formatMinorToMajorCsv,
+} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-mappers/manager-assets-maintenance.mapper.js';
 import { recordMaintenanceAuditAndOutbox } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-repositories/manager-assets-maintenance-audit.helper.js';
 import { ManagerAssetsMaintenanceReadRepository } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-repositories/manager-assets-maintenance-read.repository.js';
 import { ManagerAssetsMaintenanceRepository } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-repositories/manager-assets-maintenance.repository.js';
@@ -99,8 +102,8 @@ export class ManagerAssetsMaintenanceService {
     if (err instanceof HttpException) throw err;
     const code = extractPgCode(err);
     if (code === '23505') throw new ManagerAssetsMaintenanceConflictException('CONFLICT', 'Duplicate maintenance record conflict.');
-    if (code === '22P02' || code === '22001' || code === '23503') {
-      throw new ManagerAssetsMaintenanceValidationException('Invalid input or reference format.');
+    if (code === '22P02' || code === '22001' || code === '23503' || code === '23514') {
+      throw new ManagerAssetsMaintenanceValidationException('Invalid input or constraint violation.');
     }
     throw new ManagerAssetsMaintenanceTransactionFailedException();
   }
@@ -131,18 +134,25 @@ export class ManagerAssetsMaintenanceService {
     const ds = this.assertDb();
     try {
       const rows: ManagerAssetMaintenanceDomain[] = [];
+      let totalMatching = 0;
       let page = 1;
       while (rows.length < MANAGER_ASSETS_MAINTENANCE_MAX_EXPORT_ROWS) {
         const batch = await this.readRepository.listLogs(ds.manager, validLibraryId, { branchId: validBranchId, status: mappedStatus, page, limit: MANAGER_ASSETS_MAINTENANCE_EXPORT_PAGE_SIZE });
+        totalMatching = batch.total;
         rows.push(...batch.items);
         if (batch.items.length < MANAGER_ASSETS_MAINTENANCE_EXPORT_PAGE_SIZE || rows.length >= batch.total) break;
         page += 1;
       }
       const bounded = rows.slice(0, MANAGER_ASSETS_MAINTENANCE_MAX_EXPORT_ROWS);
+      const truncated = totalMatching > bounded.length;
       const businessDate = await this.readRepository.resolveTenantBusinessDate(ds.manager, validLibraryId);
-      const header = ['Asset Code', 'Asset Name', 'Issue', 'Reported Date', 'Vendor', 'Cost (Paise)', 'Status'].join(',');
-      const lines = bounded.map((r) => [escapeCsvCell(r.assetCode), escapeCsvCell(r.assetName), escapeCsvCell(r.issue), escapeCsvCell(r.reportedDate), escapeCsvCell(r.vendorName ?? ''), String(r.costMinor), escapeCsvCell(r.status)].join(','));
-      return { success: true, message: MANAGER_ASSETS_MAINTENANCE_MESSAGES.EXPORTED, data: { filename: `manager-asset-maintenance-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const header = ['Asset Code', 'Asset Name', 'Issue', 'Reported Date', 'Scheduled Date', 'Completed Date', 'Vendor', 'Currency', 'Cost', 'Status'].join(',');
+      const lines = bounded.map((r) => [
+        escapeCsvCell(r.assetCode), escapeCsvCell(r.assetName), escapeCsvCell(r.issue),
+        escapeCsvCell(r.reportedDate), escapeCsvCell(r.scheduledDate ?? ''), escapeCsvCell(r.completedDate ?? ''),
+        escapeCsvCell(r.vendorName ?? ''), escapeCsvCell(r.currency), formatMinorToMajorCsv(r.costMinor, r.currency), escapeCsvCell(r.status),
+      ].join(','));
+      return { success: true, message: MANAGER_ASSETS_MAINTENANCE_MESSAGES.EXPORTED, data: { filename: `manager-asset-maintenance-${businessDate}.csv`, csv: `\uFEFF${[header, ...lines].join('\r\n')}`, count: bounded.length, totalMatching, truncated }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.mapError(err);
     }
@@ -162,6 +172,9 @@ export class ManagerAssetsMaintenanceService {
     try {
       const data = await ds.transaction(async (em) => {
         const today = await this.readRepository.resolveTenantBusinessDate(em, validLibraryId);
+        if (scheduledDate && scheduledDate < today) {
+          throw new ManagerAssetsMaintenanceValidationException('Scheduled date cannot be earlier than reported date.');
+        }
         const created = await this.repository.createLog(em, validLibraryId, today, scheduledDate, dto, jwtBranchId);
         await recordMaintenanceAuditAndOutbox(em, {
           libraryId: validLibraryId, branchId: created.branchId, actorId: validActorId, actorRole, requestId,

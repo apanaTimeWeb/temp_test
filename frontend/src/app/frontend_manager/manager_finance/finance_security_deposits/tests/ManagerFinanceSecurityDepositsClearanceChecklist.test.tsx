@@ -59,4 +59,39 @@ describe('Module 17: Security Deposits - Exit Clearance Checklist', () => {
     fireEvent.click(confirmBtn);
     expect(handleConfirm).toHaveBeenCalledTimes(1);
   });
+
+  it('validates damage deduction against remaining balance instead of gross deposit (MG-P4-U18-B05)', () => {
+    const partialDeposit = {
+      ...sampleDeposit,
+      depositAmount: 1000,
+      deductionAmount: 600,
+      deductionReason: 'Locker key lost',
+    };
+    const handleConfirm = vi.fn();
+
+    render(
+      <ManagerFinanceSecurityDepositsRefundModal
+        refundTarget={partialDeposit}
+        onClose={vi.fn()}
+        refundMode="upi"
+        onRefundModeChange={vi.fn()}
+        refundRef="UTR-1"
+        onRefundRefChange={vi.fn()}
+        onConfirmRefund={handleConfirm}
+      />
+    );
+
+    fireEvent.click(screen.getByText('Verify All'));
+    fireEvent.click(screen.getByLabelText('Property Damage Deduction?'));
+    const dmgInput = screen.getByLabelText(/Deduction Amount/);
+    expect(dmgInput).toHaveAttribute('max', '400');
+
+    fireEvent.change(dmgInput, { target: { value: '800' } });
+    expect(screen.getByRole('alert')).toHaveTextContent(/400/);
+    expect(screen.getByTestId('confirm-deposit-refund-btn')).toBeDisabled();
+
+    fireEvent.change(dmgInput, { target: { value: '250' } });
+    expect(screen.getByTestId('net-refund-payable-amount')).toHaveTextContent(/150/);
+    expect(screen.getByTestId('confirm-deposit-refund-btn')).not.toBeDisabled();
+  });
 });

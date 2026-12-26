@@ -37,6 +37,8 @@ export interface ManagerQrMemberDbRow {
   readonly member_code: string;
   readonly name: string;
   readonly status: string;
+  readonly expiry_date?: string | null;
+  readonly phone?: string | null;
   readonly shift_id: string | null;
   readonly seat_id: string | null;
   readonly shift_name: string | null;

@@ -29,7 +29,7 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
     setDraftStatus(status);
   }, [status]);
 
-  const canChangeStatus = Boolean(onChangeStatus);
+  const canChangeStatus = Boolean(onChangeStatus) && status !== 'Converted';
   const buttonLabel = updateLabel ?? updateUnavailableLabel ?? 'Update';
 
   return (
@@ -39,14 +39,21 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
         <div className="crm-status-row flex items-center gap-3">
           <div className="crm-select-wrap flex-1">
             <select
-              className="crm-select menq-dark-select w-full border rounded-xl px-3 py-2 text-xs font-semibold text-primary outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+              id="crm-detail-status-select"
+              name="status"
+              className="crm-select menq-dark-select w-full border rounded-xl px-3 py-2 text-xs font-semibold text-primary-text outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
               value={draftStatus}
               onChange={(e) => setDraftStatus(e.target.value as ManagerMembersEnquiriesEnquiryStatus)}
               disabled={!canChangeStatus || isUpdatingStatus}
               aria-label={currentStatusLabel}
             >
               {statusOptions.map((option) => (
-                <option key={option} value={option} className="menq-dark-option">
+                <option
+                  key={option}
+                  value={option}
+                  disabled={option === 'Converted' && status !== 'Converted'}
+                  className="menq-dark-option"
+                >
                   {statusLabels[option]}
                 </option>
               ))}
@@ -95,7 +102,7 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
         {onSendLocation && (
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-primary-subtle border border-primary hover:bg-primary hover:text-on-primary text-primary font-bold text-xs motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-primary-subtle border border-primary hover:bg-primary hover:text-on-primary text-primary-text font-bold text-xs motion-safe:transition-all cursor-pointer"
             onClick={onSendLocation}
           >
             <MapPin size={15} aria-hidden="true" />

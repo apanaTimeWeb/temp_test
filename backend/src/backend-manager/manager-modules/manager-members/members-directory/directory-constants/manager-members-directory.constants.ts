@@ -27,7 +27,7 @@ export type ManagerMemberLiveStatus = (typeof MANAGER_MEMBERS_LIVE_STATUSES)[num
 
 export const MANAGER_MEMBERS_DIRECTORY_LIMITS = Object.freeze({
   LIST_LIMIT_MAX: 100,
-  EXPORT_MAX_ROWS: 1000,
+  EXPORT_MAX_ROWS: 5000,
   SEARCH_MAX: 120,
   NAME_MAX: 120,
   PHONE_MAX: 32,

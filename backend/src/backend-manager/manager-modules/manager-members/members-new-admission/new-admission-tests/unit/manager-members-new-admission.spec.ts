@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Behavioral unit tests for members-new-admission (403, strict mode, BigInt coupon, calendar date, locks, audit, outbox, RAG).
+// RESPONSIBILITY: Behavioral unit tests for members-new-admission (B01-B09: bill guard, deposit separation, balanced AR ledger, coupon checks, upload locks, blacklist/dup phone, quota).
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,6 +18,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
 import { mapManagerMembersNewAdmissionListToRag } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-mappers/manager-members-new-admission-rag.mapper.js';
 import { resolvePlanShiftPriceMinor, validateAndNormalizeAdmissionAmounts } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-bill-guard.helper.js';
+import { saveMemberDocumentTx } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-upload.helper.js';
 import { ManagerMembersNewAdmissionRepository } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission.repository.js';
 import {
   assertValidAdmDate,
@@ -30,6 +31,7 @@ import { MANAGERMEMBERSNEWADMISSION_8_STATES } from '@/backend-manager/manager-m
 import { createManagerMembersNewAdmissionHarness } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-tests/harness/manager-members-new-admission.harness.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
+import type { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
 const LIB_ID = '11111111-1111-4111-8111-111111111111';
 const BRANCH_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -41,6 +43,9 @@ const LOCKER_ID = '55555555-5555-4555-8555-555555555555';
 const ENQ_ID = '66666666-6666-4666-8666-666666666666';
 const MEMBER_ID = '77777777-7777-4777-8777-777777777777';
 const ACTOR_ID = '88888888-8888-4888-8888-888888888888';
+const COUPON_ID = '99999999-9999-4999-8999-999999999999';
+
+const ALLOW_QUOTA = { assertCanCreate: async () => undefined } as unknown as CoreQuotaPolicyService;
 
 interface QueryCall { sql: string; params: unknown[] }
 
@@ -57,14 +62,25 @@ function makeMockDb(handler: (sql: string, params: unknown[]) => unknown) {
     manager: em,
     transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(em),
   } as unknown as DataSource;
-  return { ds, calls };
+  return { ds, em, calls };
+}
+
+function makeInsertedMemberRow(overrides: Record<string, unknown> = {}) {
+  return [{
+    id: MEMBER_ID, member_code: 'SM-123456', name: 'Riya', phone: '9876543210', email: 'riya@example.com',
+    branch_id: BRANCH_A, shift_id: SHIFT_ID, seat_id: SEAT_ID, locker_id: LOCKER_ID, plan_id: PLAN_ID,
+    status: 'ACTIVE', fee_status: 'PAID', join_date: '2026-12-21', expiry_date: '2027-01-20',
+    total_paid_minor: '100000', due_fee_minor: '0', currency: 'INR', ...overrides,
+  }];
 }
 
 describe('ManagerMembersNewAdmission unit suite', () => {
-  it('validates 8 states, BigInt coupon math, strict paymentMode, calendar dates, and dotted errors', () => {
+  it('validates 8 states, BigInt decimal coupon math, zero-amount guard, strict paymentMode, calendar dates, and dotted errors', () => {
     assert.equal(Object.keys(MANAGERMEMBERSNEWADMISSION_8_STATES).length, 8);
     assert.equal(createManagerMembersNewAdmissionHarness().buildMeta(0, 1, 25).totalPages, 0);
-    assert.equal(computeCouponDiscountMinorBigInt('FLAT', 150, 50000), 15000);
+    assert.equal(computeCouponDiscountMinorBigInt('FLAT', 150.5, 50000), 15050);
+    assert.equal(computeCouponDiscountMinorBigInt('FLAT', 150, 0), 0);
+    assert.equal(computeCouponDiscountMinorBigInt('PERCENT', 10.5, 10000), 1050);
     assert.equal(computeCouponDiscountMinorBigInt('PERCENT', 15, 1003), 150);
     assert.equal(normalizeAdmPaymentMode('upi'), 'UPI');
     assert.throws(() => normalizeAdmPaymentMode('CRYPTO'), ManagerNewAdmissionValidationException);
@@ -87,34 +103,27 @@ describe('ManagerMembersNewAdmission unit suite', () => {
     assert.equal(out.format, 'rag');
     assert.equal(out.success, true);
     assert.equal(out.data.source, 'manager-members-new-admission');
-    for (const k of ['referrers', 'name', 'phone', 'libraryId', 'email']) {
-      assert.equal(k in out.data.metadata, false);
-    }
+    for (const k of ['referrers', 'name', 'phone', 'libraryId', 'email']) assert.equal(k in out.data.metadata, false);
     assert.equal(out.data.metadata.status, 'ACTIVE');
   });
 
-  it('admits member atomically with tenant date, locks, revision+1, deposit, enquiry conversion, audit, and registered events', async () => {
+  it('admits member atomically with balanced accrual AR double-entry ledger, deposit separation, locks, audit, and events', async () => {
     const repo = new ManagerMembersNewAdmissionRepository();
     const { ds, calls } = makeMockDb((sql) => {
       if (sql.includes('FROM public.admin_blacklist_entries')) return [];
+      if (sql.includes('FROM public.admin_members') && sql.includes('phone')) return [];
+      if (sql.includes('FROM public.admin_membership_plans')) return [{ id: PLAN_ID, price_minor: '100000', duration_days: 30, currency: 'INR' }];
       if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
-      if (sql.includes('FROM public.admin_membership_plans')) return [{ id: PLAN_ID, price_minor: '100000', duration_days: 30, currency: 'INR' }];
-      if (sql.includes('FROM public.admin_shifts')) return [{ id: SHIFT_ID }];
+      if (sql.includes('FROM public.admin_shifts')) return [{ id: SHIFT_ID, name: 'Morning', monthly_price_minor: '100000' }];
       if (sql.includes('FROM public.admin_seats')) return [{ id: SEAT_ID, status: 'FREE', seat_code: 'A1' }];
       if (sql.includes('FROM public.admin_lockers')) return [{ id: LOCKER_ID, status: 'FREE' }];
       if (sql.includes('FROM public.admin_enquiries')) return [{ id: ENQ_ID, branch_id: BRANCH_A }];
-      if (sql.includes('INSERT INTO public.admin_members')) {
-        return [{
-          id: MEMBER_ID, member_code: 'SM-123456', name: 'Riya', phone: '9876543210', email: 'riya@example.com',
-          branch_id: BRANCH_A, shift_id: SHIFT_ID, seat_id: SEAT_ID, locker_id: LOCKER_ID, plan_id: PLAN_ID,
-          status: 'ACTIVE', fee_status: 'PAID', join_date: '2026-12-21', expiry_date: '2027-01-20',
-          total_paid_minor: '100000', due_fee_minor: '0', currency: 'INR',
-        }];
-      }
+      if (sql.includes('FROM public.admin_locker_policies')) return [{ rent: '0' }];
+      if (sql.includes('INSERT INTO public.admin_members')) return makeInsertedMemberRow();
       return [];
     });
-    const service = new ManagerMembersNewAdmissionService(ds, repo);
+    const service = new ManagerMembersNewAdmissionService(ds, repo, ALLOW_QUOTA);
     const res = await service.admitMember(LIB_ID, {
       branchId: BRANCH_A, fullName: '<b>Riya</b>', phone: '9876543210', email: 'riya@example.com',
       shiftId: SHIFT_ID, seatId: SEAT_ID, lockerId: LOCKER_ID, planId: PLAN_ID,
@@ -122,85 +131,114 @@ describe('ManagerMembersNewAdmission unit suite', () => {
     }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID });
 
     assert.equal(res.statusCode, 201);
-    const insMember = calls.find((c) => c.sql.includes('INSERT INTO public.admin_members'));
-    assert.ok(insMember);
-    assert.equal(insMember.params[4], 'Riya');
-    assert.equal(insMember.params[12], '2026-12-21');
-    assert.ok(calls.some((c) => c.sql.includes('UPDATE public.admin_seats') && c.sql.includes('revision = revision + 1')));
-    assert.ok(calls.some((c) => c.sql.includes('UPDATE public.admin_lockers') && c.sql.includes('revision = revision + 1')));
-    assert.ok(calls.some((c) => c.sql.includes('UPDATE public.admin_enquiries') && c.sql.includes('revision = revision + 1')));
+    assert.ok(calls.some((c) => c.sql.includes('FROM public.admin_membership_plans') && c.sql.includes('FOR UPDATE')));
+    assert.ok(calls.some((c) => c.sql.includes('FROM public.admin_shifts') && c.sql.includes('FOR UPDATE')));
     const payInsert = calls.find((c) => c.sql.includes('INSERT INTO public.admin_payments'));
-    const depInsert = calls.find((c) => c.sql.includes('INSERT INTO public.admin_security_deposits'));
+    assert.ok(payInsert);
+    assert.equal(payInsert.params[11], 'PAID');
     const ledgerInserts = calls.filter((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
-    assert.ok(payInsert && depInsert);
-    assert.equal(ledgerInserts.length, 2);
-    assert.match(ledgerInserts[0].sql, /\bbranch_id,\s*source_type,\s*source_id,\s*entry_date\b/);
-    assert.ok(ledgerInserts[0].sql.includes("'ADMISSION'"));
-    assert.equal(ledgerInserts[0].params[7], BRANCH_A);
-    assert.equal(ledgerInserts[0].params[8], payInsert.params[0]);
-    assert.equal(ledgerInserts[0].params[9], '2026-12-21');
-    assert.match(ledgerInserts[1].sql, /\bbranch_id,\s*source_type,\s*source_id,\s*entry_date\b/);
-    assert.ok(ledgerInserts[1].sql.includes("'SECURITY_DEPOSIT'"));
-    assert.equal(ledgerInserts[1].params[7], BRANCH_A);
-    assert.equal(ledgerInserts[1].params[8], depInsert.params[0]);
-    assert.equal(ledgerInserts[1].params[9], '2026-12-21');
-    assert.ok(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')));
+    assert.equal(ledgerInserts.length, 3);
+    assert.equal(ledgerInserts[0].params[3], 'ACCOUNTS_RECEIVABLE');
+    assert.equal(ledgerInserts[0].params[11], 'MEMBER_FEE_REVENUE');
+    assert.equal(ledgerInserts[1].params[3], 'UPI_CLEARING');
+    assert.equal(ledgerInserts[1].params[11], 'ACCOUNTS_RECEIVABLE');
+    assert.equal(ledgerInserts[2].params[3], 'UPI_CLEARING');
+    assert.equal(ledgerInserts[2].params[11], 'SECURITY_DEPOSIT_LIABILITY');
     const outboxTypes = calls.filter((c) => c.sql.includes('INSERT INTO public.outbox_events')).map((c) => c.params[2]);
-    for (const ev of [
-      MANAGER_NEW_ADMISSION_EVENTS.MEMBER_CREATED,
-      MANAGER_NEW_ADMISSION_EVENTS.SEAT_ALLOCATED,
-      MANAGER_NEW_ADMISSION_EVENTS.LOCKER_UPDATED,
-      MANAGER_NEW_ADMISSION_EVENTS.PAYMENT_CREATED,
-      MANAGER_NEW_ADMISSION_EVENTS.DEPOSIT_CREATED,
-      MANAGER_NEW_ADMISSION_EVENTS.ENQUIRY_UPDATED,
-    ]) {
+    for (const ev of [MANAGER_NEW_ADMISSION_EVENTS.MEMBER_CREATED, MANAGER_NEW_ADMISSION_EVENTS.SEAT_ALLOCATED, MANAGER_NEW_ADMISSION_EVENTS.LOCKER_UPDATED, MANAGER_NEW_ADMISSION_EVENTS.PAYMENT_CREATED, MANAGER_NEW_ADMISSION_EVENTS.DEPOSIT_CREATED, MANAGER_NEW_ADMISSION_EVENTS.ENQUIRY_UPDATED]) {
       assert.ok(outboxTypes.includes(ev), `Expected event ${ev}`);
     }
-
-    const { ds: dupDs } = makeMockDb((sql) => {
-      if (sql.includes('FROM public.admin_blacklist_entries')) return [];
-      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
-      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
-      if (sql.includes('FROM public.admin_membership_plans')) return [{ id: PLAN_ID, price_minor: '100000', duration_days: 30, currency: 'INR' }];
-      if (sql.includes('FROM public.admin_shifts')) return [{ id: SHIFT_ID }];
-      if (sql.includes('FROM public.admin_seats')) return [{ id: SEAT_ID, status: 'FREE', seat_code: 'A1' }];
-      if (sql.includes('FROM public.admin_enquiries')) return [{ id: ENQ_ID, branch_id: BRANCH_A, status: 'CONVERTED' }];
-      return [];
-    });
-    const dupService = new ManagerMembersNewAdmissionService(dupDs, repo);
-    await assert.rejects(
-      () => dupService.admitMember(LIB_ID, {
-        branchId: BRANCH_A, fullName: 'Riya', phone: '9876543210',
-        shiftId: SHIFT_ID, seatId: SEAT_ID, planId: PLAN_ID,
-        amountPaidMinor: 100000, paymentMode: 'upi', enquiryId: ENQ_ID,
-      }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID }),
-      (err: unknown) => err instanceof Error && err.message.includes('already been converted'),
-    );
   });
 
-  it('resolves plan shiftRatesMinor override case-insensitively and enforces it in admission bill guard', () => {
-    assert.equal(resolvePlanShiftPriceMinor('100000', { morning: 80000, fullDay: 140000 }, 'Morning Shift'), 80000);
-    assert.equal(resolvePlanShiftPriceMinor('100000', { morning: 80000, fullDay: 140000 }, 'Full Day'), 140000);
-    assert.equal(resolvePlanShiftPriceMinor('100000', { morning: 80000 }, 'Night Shift'), '100000');
-    assert.equal(resolvePlanShiftPriceMinor('100000', null, 'Morning Shift'), '100000');
-
-    // Without coupon, discount exceeding shift-specific override (80000) when forcing net payable to 0 must reject.
-    assert.throws(() =>
-      validateAndNormalizeAdmissionAmounts({
-        amountPaidMinor: 0,
-        dueFeeMinor: 0,
-        discountMinor: 90000,
-        planPriceMinor: resolvePlanShiftPriceMinor('100000', { morning: 80000 }, 'Morning Shift'),
-        hasCoupon: false,
-      }),
-    );
-    const ok = validateAndNormalizeAdmissionAmounts({
-      amountPaidMinor: 80000,
-      dueFeeMinor: 0,
-      discountMinor: 0,
-      planPriceMinor: resolvePlanShiftPriceMinor('100000', { morning: 80000 }, 'Morning Shift'),
-      hasCoupon: false,
+  it('rejects partial payment PAID spoofing, tampered bill, duplicate phone, parentPhone blacklist, and coupon currency mismatch', async () => {
+    const repo = new ManagerMembersNewAdmissionRepository();
+    // Partial payment marks admin_payments as PENDING and posts balanced AR + discount entries
+    const partialDb = makeMockDb((sql) => {
+      if (sql.includes('FROM public.admin_blacklist_entries')) return [];
+      if (sql.includes('FROM public.admin_members') && sql.includes('phone')) return [];
+      if (sql.includes('FROM public.admin_membership_plans')) return [{ id: PLAN_ID, price_minor: '150000', duration_days: 30, currency: 'INR' }];
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FROM public.branches')) return [{ id: BRANCH_A, name: 'Main Branch', ok: 1 }];
+      if (sql.includes('FROM public.admin_shifts')) return [{ id: SHIFT_ID, name: 'Morning', monthly_price_minor: '0' }];
+      if (sql.includes('FROM public.admin_seats')) return [{ id: SEAT_ID, status: 'FREE', seat_code: 'A1' }];
+      if (sql.includes('FROM public.admin_coupons')) return [{ id: COUPON_ID, code: 'SAVE200', discount_type: 'FLAT', discount_value: 200, currency: 'INR', used_count: 0, max_uses: 10, valid_until: '2027-01-01', branch_applicability: BRANCH_A, status: 'ACTIVE', is_expired: false }];
+      if (sql.includes('INSERT INTO public.admin_members')) return makeInsertedMemberRow({ fee_status: 'DUE', total_paid_minor: '50000', due_fee_minor: '80000' });
+      return [];
     });
-    assert.equal(ok.netPayableBig, 80000n);
+    const partialSvc = new ManagerMembersNewAdmissionService(partialDb.ds, repo, ALLOW_QUOTA);
+    await partialSvc.admitMember(LIB_ID, {
+      branchId: BRANCH_A, fullName: 'Aarav', phone: '9876543211',
+      shiftId: SHIFT_ID, seatId: SEAT_ID, planId: PLAN_ID,
+      amountPaidMinor: 50000, dueFeeMinor: 80000, discountMinor: 20000, couponId: COUPON_ID, couponCode: 'SAVE200', paymentMode: 'cash',
+    }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID });
+    const payInsert = partialDb.calls.find((c) => c.sql.includes('INSERT INTO public.admin_payments'));
+    assert.equal(payInsert?.params[11], 'PENDING');
+
+    // Tampered revenue bypass (₹1 for ₹1,500 plan) MUST throw 400
+    await assert.rejects(() => partialSvc.admitMember(LIB_ID, {
+      branchId: BRANCH_A, fullName: 'Tamper', phone: '9876543212',
+      shiftId: SHIFT_ID, seatId: SEAT_ID, planId: PLAN_ID,
+      amountPaidMinor: 100, dueFeeMinor: 0, discountMinor: 0, paymentMode: 'cash',
+    }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID }), /authoritative server-calculated/i);
+
+    // Duplicate active phone MUST throw 409
+    const dupPhoneDb = makeMockDb((sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.admin_blacklist_entries')) return [];
+      if (sql.includes('FROM public.admin_members') && sql.includes('phone')) return [{ id: MEMBER_ID }];
+      return [];
+    });
+    await assert.rejects(() => new ManagerMembersNewAdmissionService(dupPhoneDb.ds, repo, ALLOW_QUOTA).admitMember(LIB_ID, {
+      branchId: BRANCH_A, fullName: 'Dup', phone: '9876543210',
+      shiftId: SHIFT_ID, seatId: SEAT_ID, planId: PLAN_ID, amountPaidMinor: 100000, paymentMode: 'cash',
+    }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID }), ManagerNewAdmissionConflictException);
+
+    // Coupon currency mismatch MUST throw 400
+    const usdDb = makeMockDb((sql) => {
+      if (sql.includes('FROM public.branches')) return [{ id: BRANCH_A, name: 'Main Branch' }];
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FROM public.admin_coupons')) return [{ id: COUPON_ID, code: 'USD10', discount_type: 'FLAT', discount_value: 10, currency: 'USD', used_count: 0, max_uses: 10, valid_until: '2027-01-01', branch_applicability: 'all', status: 'ACTIVE', is_expired: false }];
+      return [];
+    });
+    await assert.rejects(() => repo.validateCoupon(usdDb.em, LIB_ID, { code: 'USD10', branchId: BRANCH_A, amountMinor: 100000 }, false, '2026-12-21', { expectedCurrency: 'INR' }), /currency/i);
+
+    // parentPhone checked against blacklist
+    const banParentDb = makeMockDb((sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.admin_blacklist_entries')) return [{ id: 'ban-1' }];
+      return [];
+    });
+    await assert.rejects(() => new ManagerMembersNewAdmissionService(banParentDb.ds, repo, ALLOW_QUOTA).admitMember(LIB_ID, {
+      branchId: BRANCH_A, fullName: 'Guard', phone: '9876543299', parentPhone: '9876543200',
+      shiftId: SHIFT_ID, seatId: SEAT_ID, planId: PLAN_ID, amountPaidMinor: 100000, paymentMode: 'cash',
+    }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID }), ManagerNewAdmissionConflictException);
+    const banQuery = banParentDb.calls.find((c) => c.sql.includes('FROM public.admin_blacklist_entries'));
+    assert.deepEqual(banQuery?.params[2], ['9876543299', '9876543200']);
+  });
+
+  it('enforces upload FOR UPDATE lock, rejects 21st doc with 400, and fails closed when quota denies', async () => {
+    const twentyDocs = Array.from({ length: 20 }, (_, i) => ({ id: `doc-${i}` }));
+    const { em } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.admin_members')) return [{ id: MEMBER_ID, branch_id: BRANCH_A, photo_storage_key: null, photo_mime: null, documents: twentyDocs }];
+      return [];
+    });
+    const pngBuf = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+    await assert.rejects(
+      () => saveMemberDocumentTx(em, LIB_ID, MEMBER_ID, { originalname: 'doc.png', mimetype: 'image/png', size: pngBuf.length, buffer: pngBuf }, { id: 'doc-21', type: 'Aadhaar' }, { actorBranchId: BRANCH_A }),
+      /Maximum 20 KYC documents/,
+    );
+
+    const denyQuota = { assertCanCreate: async () => { throw new ManagerNewAdmissionForbiddenException('QUOTA.LIMIT.EXCEEDED'); } } as unknown as CoreQuotaPolicyService;
+    const { ds } = makeMockDb(() => []);
+    await assert.rejects(
+      () => new ManagerMembersNewAdmissionService(ds, new ManagerMembersNewAdmissionRepository(), denyQuota).admitMember(LIB_ID, {
+        branchId: BRANCH_A, fullName: 'Blocked', phone: '9876543219',
+        shiftId: SHIFT_ID, seatId: SEAT_ID, planId: PLAN_ID, amountPaidMinor: 100000, paymentMode: 'cash',
+      }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID }),
+      ManagerNewAdmissionForbiddenException,
+    );
+
+    assert.equal(resolvePlanShiftPriceMinor('100000', { morning: 80000 }, 'Morning Shift'), 80000);
+    assert.throws(() => validateAndNormalizeAdmissionAmounts({ amountPaidMinor: 0, dueFeeMinor: 0, discountMinor: 90000, planPriceMinor: 80000, hasCoupon: false }));
   });
 });

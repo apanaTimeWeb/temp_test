@@ -8,4 +8,6 @@ export const MANAGER_NAVIGATION_NAVIGATION_QUERY_KEYS = {
     [...MANAGER_NAVIGATION_NAVIGATION_QUERY_KEYS.all(scope), 'list'] as const,
   notifications: (scope: ManagerNavigationTenantScope) =>
     [...MANAGER_NAVIGATION_NAVIGATION_QUERY_KEYS.lists(scope), 'header-notifications'] as const,
+  entitlements: (scope: ManagerNavigationTenantScope) =>
+    [...MANAGER_NAVIGATION_NAVIGATION_QUERY_KEYS.all(scope), 'entitlements'] as const,
 };

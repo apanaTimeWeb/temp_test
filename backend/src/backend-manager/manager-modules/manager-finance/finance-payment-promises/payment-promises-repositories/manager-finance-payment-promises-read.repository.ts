@@ -60,13 +60,17 @@ export class ManagerFinancePaymentPromisesReadRepository {
     if (filters.status === 'OVERDUE') {
       params.push(filters.businessDate);
       where += ` AND ((p.status::text = 'PENDING' AND p.expected_date < $${params.length}::date) OR p.status::text = 'OVERDUE')`;
+    } else if (filters.status === 'PENDING') {
+      params.push(filters.businessDate);
+      where += ` AND p.status::text = 'PENDING' AND p.expected_date >= $${params.length}::date`;
     } else if (filters.status) {
       params.push(filters.status);
       where += ` AND p.status = $${params.length}::public.manager_payment_promises_status_enum`;
     }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (m.name ILIKE $${params.length} OR m.member_code ILIKE $${params.length})`;
+      const escaped = filters.search.replace(/[%_\\]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (m.name ILIKE $${params.length} ESCAPE '\\' OR m.member_code ILIKE $${params.length} ESCAPE '\\')`;
     }
     return { where, params };
   }
@@ -106,17 +110,23 @@ export class ManagerFinancePaymentPromisesReadRepository {
     };
   }
 
-  /** Lists branch-scoped member candidates eligible for a payment promise. */
+  /** Lists branch-scoped member candidates eligible for a payment promise with optional search. */
   async listMemberCandidates(
     manager: EntityManager,
     libraryId: string,
     branchId?: string,
+    search?: string,
   ): Promise<ManagerFinancePaymentPromiseCandidateDomain[]> {
     const params: unknown[] = [libraryId];
-    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text <> 'BLOCKED'`;
     if (branchId) {
       params.push(branchId);
       where += ` AND m.branch_id = $${params.length}::uuid`;
+    }
+    if (search) {
+      const escaped = search.replace(/[%_\\]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (m.name ILIKE $${params.length} ESCAPE '\\' OR m.member_code ILIKE $${params.length} ESCAPE '\\')`;
     }
     const rows = (await manager.query(
       `SELECT m.id, m.member_code AS "smartId", m.name, m.phone,

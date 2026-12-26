@@ -22,7 +22,9 @@ export default function ManagerCommunicationNotificationCenterPage({
   const tErrors = useTranslations('manager.manager_notification_center.errors');
   const [activeTab, setActiveTab] = useState<ActiveTabId>('my_notifications');
   const [isFlyerModalOpen, setIsFlyerModalOpen] = useState(false);
-  const { unreadCount } = useManagerMyNotificationsData();
+  const { unreadCount, isLoading: isInboxLoading, isError: isInboxError } = useManagerMyNotificationsData();
+
+  const unreadBadge = isInboxError ? '—' : isInboxLoading && unreadCount === 0 ? '…' : String(unreadCount);
 
   const tabs: Array<{
     id: ActiveTabId;
@@ -37,7 +39,7 @@ export default function ManagerCommunicationNotificationCenterPage({
       id: 'my_notifications',
       labelKey: 'tab_my_notifications',
       icon: Bell,
-      badge: String(unreadCount),
+      badge: unreadBadge,
       activeClass: 'bg-surface border-border-focus text-text-primary',
       activeIcon: 'text-text-primary',
       badgeActiveClass: 'bg-primary border-primary text-on-primary',

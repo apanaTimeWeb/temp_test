@@ -3,6 +3,9 @@ import { z } from 'zod';
 
 const RawWhatsappLogSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
+  branchId: z.string().optional(),
+  memberId: z.string().nullable().optional(),
+  templateId: z.string().nullable().optional(),
   dateTime: z.string().nullable().optional(),
   createdAt: z.string().nullable().optional(),
   student: z.string().nullable().optional(),
@@ -18,18 +21,18 @@ const RawWhatsappLogSchema = z.object({
   status: z.string().nullable().optional().default('Sent'),
   error: z.string().nullable().optional(),
   errorMessage: z.string().nullable().optional(),
-}).passthrough();
+  providerMessageId: z.string().nullable().optional(),
+  revision: z.number().int().min(0).optional(),
+}).strict();
 
-function normalizeType(raw: string | null | undefined): WaLog['type'] {
-  const lower = (raw ?? 'notice').trim().toLowerCase();
-  if (lower === 'welcome' || lower === 'fee_reminder' || lower === 'receipt' || lower === 'notice' || lower === 'renewal') {
-    return lower;
-  }
-  return 'notice';
+function normalizeType(raw: string | null | undefined): string {
+  const cleaned = (raw ?? 'notice').trim().toLowerCase();
+  return cleaned || 'notice';
 }
 
 function normalizeStatus(raw: string | null | undefined): WaLog['status'] {
   const lower = (raw ?? 'sent').trim().toLowerCase();
+  if (lower === 'read') return 'Read';
   if (lower === 'delivered') return 'Delivered';
   if (lower === 'pending' || lower === 'queued') return 'Pending';
   if (lower === 'failed' || lower === 'error') return 'Failed';
@@ -55,7 +58,7 @@ export const ManagerWhatsappLogItemSchema = RawWhatsappLogSchema.transform(norma
 export const ManagerWhatsappLogsListSchema = z
   .union([
     z.array(RawWhatsappLogSchema),
-    z.object({ items: z.array(RawWhatsappLogSchema) }).passthrough(),
+    z.object({ items: z.array(RawWhatsappLogSchema) }).strict(),
   ])
   .transform((payload): WaLog[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
@@ -66,6 +69,8 @@ export const ManagerWhatsappLogsExportCsvSchema = z.object({
   filename: z.string(),
   csv: z.string(),
   count: z.coerce.number(),
-}).passthrough();
+  totalMatching: z.coerce.number().optional(),
+  truncated: z.boolean().optional(),
+}).strict();
 
 export type ManagerWhatsappLogsExportCsvResult = z.infer<typeof ManagerWhatsappLogsExportCsvSchema>;

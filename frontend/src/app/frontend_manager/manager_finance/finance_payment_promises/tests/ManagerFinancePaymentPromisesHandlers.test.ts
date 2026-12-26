@@ -109,7 +109,7 @@ describe('ManagerFinancePaymentPromises MSW handlers and helper safety', () => {
   it('rejects missing/invalid phones in WhatsApp helpers and neutralizes CSV formulas', () => {
     const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
     const missing = openPromiseWhatsAppReminder({
-      id: 1,
+      id: 'promise-test-1',
       studentName: 'No Phone Student',
       smartId: 'LIB-1',
       promisedAmount: 100000,
@@ -123,7 +123,7 @@ describe('ManagerFinancePaymentPromises MSW handlers and helper safety', () => {
 
     const bulkNone = dispatchBulkPromiseWhatsApp([
       {
-        id: 1,
+        id: 'promise-test-1',
         studentName: 'No Phone Student',
         smartId: 'LIB-1',
         promisedAmount: 100000,

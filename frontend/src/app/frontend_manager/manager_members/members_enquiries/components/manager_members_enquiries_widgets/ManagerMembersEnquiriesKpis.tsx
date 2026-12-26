@@ -20,19 +20,19 @@ export function ManagerMembersEnquiriesKpis({ stats, horizonLabel }: ManagerMemb
       {/* KPI 1: Total Enquiries */}
       <div className="menq-kpi-indigo group relative overflow-hidden rounded-2xl border p-4 sm:p-5 shadow-lg motion-safe:transition-all motion-safe:duration-slow hover:scale-[1.01] hover:border-primary hover:shadow-xl flex flex-col justify-between">
         <svg aria-hidden="true" className="absolute bottom-0 right-0 w-32 h-16 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none" viewBox="0 0 150 45">
-          <path d="M0,32 Q25,12 50,26 T95,15 T135,24 T150,6" fill="none" stroke="currentColor" className="text-primary" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M0,32 Q25,12 50,26 T95,15 T135,24 T150,6" fill="none" stroke="currentColor" className="text-primary-text" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
         <div className="relative z-10">
           <div className="flex items-center justify-between gap-3 mb-3">
             <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider truncate">Total Leads</span>
-            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary border border-primary flex items-center justify-center shadow-sm shrink-0 motion-safe:transition-transform group-hover:scale-110">
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary-text border border-primary flex items-center justify-center shadow-sm shrink-0 motion-safe:transition-transform group-hover:scale-110">
               <Users size={18} />
             </div>
           </div>
           <div>
             <div className="flex items-baseline justify-between gap-2">
-              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary font-sans">{stats.total}</div>
-              <span className="text-xs sm:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary border border-primary whitespace-nowrap">
+              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary-text font-sans">{stats.total}</div>
+              <span className="text-xs sm:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-primary whitespace-nowrap">
                 {horizonLabel}
               </span>
             </div>
@@ -57,7 +57,7 @@ export function ManagerMembersEnquiriesKpis({ stats, horizonLabel }: ManagerMemb
           </div>
           <div>
             <div className="flex items-baseline justify-between gap-2">
-              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary font-sans">{stats.newLeads}</div>
+              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary-text font-sans">{stats.newLeads}</div>
               <span className="text-xs sm:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-info-bg text-info border border-info whitespace-nowrap">
                 {horizonLabel}
               </span>
@@ -81,7 +81,7 @@ export function ManagerMembersEnquiriesKpis({ stats, horizonLabel }: ManagerMemb
           </div>
           <div>
             <div className="flex items-baseline justify-between gap-2">
-              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary font-sans">{stats.activePipeline}</div>
+              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary-text font-sans">{stats.activePipeline}</div>
               <span className="text-xs sm:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-warning-bg text-warning border border-warning whitespace-nowrap">
                 {horizonLabel}
               </span>
@@ -107,7 +107,7 @@ export function ManagerMembersEnquiriesKpis({ stats, horizonLabel }: ManagerMemb
           </div>
           <div>
             <div className="flex items-baseline justify-between gap-2">
-              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary font-sans">{stats.converted}</div>
+              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary-text font-sans">{stats.converted}</div>
               <span className="text-xs sm:text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-success-bg text-success border border-success whitespace-nowrap">
                 {stats.conversionRate}% Rate
               </span>

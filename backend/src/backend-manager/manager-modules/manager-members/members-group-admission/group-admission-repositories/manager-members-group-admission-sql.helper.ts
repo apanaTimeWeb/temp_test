@@ -11,6 +11,26 @@ export async function assertGroupApplicantsNotBlacklisted(
   libraryId: string,
   branchId: string,
   members: ReadonlyArray<{ readonly phone: string }>,
+  coordinatorPhone?: string,
+): Promise<void> {
+  const phones = Array.from(
+    new Set(
+      [...members.map((m) => m.phone), ...(coordinatorPhone ? [coordinatorPhone] : [])]
+        .map((raw) => String(raw ?? '').replace(/\D/g, '').slice(-10))
+        .filter((digits) => digits.length >= 7),
+    ),
+  );
+  if (phones.length === 0) return;
+  const banRows = (await manager.query(SQL_CHECK_BLACKLIST_BATCH, [libraryId, branchId, phones])) as Array<{ id: string }>;
+  if (banRows[0]) {
+    throw new ManagerGroupAdmissionConflictException('One or more applicants or the coordinator are currently blacklisted');
+  }
+}
+
+export async function assertGroupPhonesNotActiveMembers(
+  manager: EntityManager,
+  libraryId: string,
+  members: ReadonlyArray<{ readonly phone: string }>,
 ): Promise<void> {
   const phones = Array.from(
     new Set(
@@ -20,9 +40,15 @@ export async function assertGroupApplicantsNotBlacklisted(
     ),
   );
   if (phones.length === 0) return;
-  const banRows = (await manager.query(SQL_CHECK_BLACKLIST_BATCH, [libraryId, branchId, phones])) as Array<{ id: string }>;
-  if (banRows[0]) {
-    throw new ManagerGroupAdmissionConflictException('One or more applicants are currently blacklisted and cannot be admitted');
+  const dupRows = (await manager.query(
+    `SELECT phone FROM public.admin_members
+      WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE'
+        AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\\D', '', 'g'), 10) = ANY($2::text[])
+      LIMIT 1`,
+    [libraryId, phones],
+  )) as Array<{ phone: string }>;
+  if (dupRows[0]) {
+    throw new ManagerGroupAdmissionConflictException('One or more member phone numbers already belong to active members');
   }
 }
 

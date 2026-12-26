@@ -4,6 +4,7 @@ import type {
   ManagerLockerPolicy,
   ManagerLockersManagementSampleLocker as Locker,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
+import { isLockerDateExpired } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementFormatting';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { AlertTriangle, ArrowRight, Calendar, DoorClosed, Key, KeyRound, ShieldCheck, User, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -28,11 +29,10 @@ export function ManagerLockersManagementStudentModal({
 }: ManagerLockersManagementStudentModalProps) {
   const router = useRouter();
   if (!locker) return null;
-  const depositAmount = policy ? policy.securityDepositMinor / 100 : null;
+  const depositAmount = typeof locker.heldDepositMinor === 'number' ? locker.heldDepositMinor / 100 : null;
 
   const isOccupied = locker.status === 'Occupied' || locker.status === 'Expired';
-  const isPlanExpired =
-    Boolean(isOccupied && locker.expiryDate && new Date(locker.expiryDate) < new Date());
+  const isPlanExpired = Boolean(isOccupied && isLockerDateExpired(locker.expiryDate));
   const keyTag = locker.keyNumber || `KEY-${locker.lockerId}`;
 
   return (
@@ -112,7 +112,7 @@ export function ManagerLockersManagementStudentModal({
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-bold text-text-primary truncate">{locker.assignedTo}</div>
                 <div className="text-xs text-text-secondary font-mono">
-                  Smart ID: {locker.studentId && locker.studentId !== '—' ? locker.studentId : 'LIB-REG'}
+                  Smart ID: {locker.studentId && locker.studentId !== '—' ? locker.studentId : '—'}
                 </div>
               </div>
             </div>
@@ -124,7 +124,7 @@ export function ManagerLockersManagementStudentModal({
                   <Calendar size={13} />
                   <span>Assigned Date</span>
                 </div>
-                <div className="font-semibold text-text-primary">{locker.assignedSince || 'Active'}</div>
+                <div className="font-semibold text-text-primary">{locker.assignedSince || '—'}</div>
               </div>
 
               <div className="p-3 rounded-xl bg-surface border border-border space-y-1">
@@ -138,10 +138,10 @@ export function ManagerLockersManagementStudentModal({
               <div className="p-3 rounded-xl bg-surface border border-border space-y-1">
                 <div className="flex items-center gap-1.5 text-text-secondary">
                   <ShieldCheck size={13} />
-                  <span>Security Deposit</span>
+                  <span>Held Security Deposit</span>
                 </div>
                 <div className="font-semibold text-success">
-                  {depositAmount !== null ? `${formatManagerLockerInr(depositAmount, true)} (Policy)` : 'Not configured'}
+                  {depositAmount !== null ? formatManagerLockerInr(depositAmount, true) : '—'}
                 </div>
               </div>
 
@@ -151,7 +151,7 @@ export function ManagerLockersManagementStudentModal({
                   <span>Seat Plan Tenure</span>
                 </div>
                 <div className={`font-semibold ${isPlanExpired ? 'text-warning' : 'text-text-primary'}`}>
-                  {locker.expiryDate ? `${locker.expiryDate}` : 'Active Plan'}
+                  {locker.expiryDate || '—'}
                 </div>
               </div>
             </div>

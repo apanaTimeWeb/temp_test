@@ -19,6 +19,8 @@ export interface ManagerReferralSqlRow {
   readonly balance_minor: string;
   readonly currency: string;
   readonly created_at: string;
+  readonly created_date?: string | null;
+  readonly latest_voucher_id?: string | null;
   readonly latest_mode: string | null;
   readonly latest_notes: string | null;
 }
@@ -30,10 +32,17 @@ export interface ManagerReferralMemberOption {
   readonly phone: string;
   readonly seatCode: string | null;
   readonly status: string;
+  readonly monthlyFeeMinor?: string;
+  readonly planName?: string | null;
+  readonly expiryDate?: string | null;
+  readonly currency?: string;
 }
 
 export interface ManagerReferralListFilters {
   readonly branchId?: string;
+  readonly status?: string;
+  readonly method?: string;
+  readonly search?: string;
   readonly page?: number;
   readonly limit?: number;
 }

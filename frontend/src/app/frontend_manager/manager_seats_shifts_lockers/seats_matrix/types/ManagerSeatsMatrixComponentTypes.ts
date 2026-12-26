@@ -9,7 +9,7 @@ export interface ManagerSeatsMatrixModalProps {
   candidates?: RegisteredStudentCandidate[];
   shifts?: SeatMatrixBranchShift[];
   onClose: () => void;
-  onUpdateSeat?: (seatId: string, updates: Partial<SeatData>) => void;
+  onUpdateSeat?: (seatId: string, updates: Partial<SeatData>) => Promise<boolean> | void;
   onOpenStudentProfile?: (seat: SeatData) => void;
   onOpenSwapModal?: (seat: SeatData) => void;
 }

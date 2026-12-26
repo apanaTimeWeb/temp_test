@@ -26,7 +26,10 @@ import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerWhatsappLogDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-domain/manager-communication-whatsapp-logs.domain.js';
-import type { ManagerWhatsappLogsQueryDto } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
+import type {
+  BulkQueueManagerWhatsappDto,
+  ManagerWhatsappLogsQueryDto,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
 import type {
   ManagerWhatsappLogsActorContext,
   ManagerWhatsappLogsCsvResult,
@@ -95,6 +98,7 @@ export class ManagerCommunicationWhatsappLogsService {
     return runWaOp(async () => {
       await this.ensureBranchAccess(ds.manager, validLibraryId, scopedBranchId);
       const collected: ManagerWhatsappLogDomain[] = [];
+      let totalMatching = 0;
       let page = 1;
       while (collected.length < MANAGER_WHATSAPP_LOGS_LIMITS.CSV_MAX_ROWS) {
         const res = await this.readRepository.listLogs(ds.manager, validLibraryId, {
@@ -104,13 +108,14 @@ export class ManagerCommunicationWhatsappLogsService {
           page,
           limit: MANAGER_WHATSAPP_LOGS_LIMITS.CSV_PAGE_SIZE,
         });
+        totalMatching = res.total;
         collected.push(...res.items);
         if (collected.length >= res.total || res.items.length === 0) break;
         page += 1;
       }
       const rows = collected.slice(0, MANAGER_WHATSAPP_LOGS_LIMITS.CSV_MAX_ROWS);
       const businessDate = await this.readRepository.resolveTenantBusinessDate(ds.manager, validLibraryId);
-      const header = ['Recipient', 'Phone', 'Type', 'Mode', 'Status', 'Created At'].join(',');
+      const header = ['Recipient', 'Phone', 'Type', 'Mode', 'Status', 'Created At'].map(escapeCsvCell).join(',');
       const lines = rows.map((r) =>
         [
           escapeCsvCell(r.studentName ?? ''),
@@ -126,8 +131,10 @@ export class ManagerCommunicationWhatsappLogsService {
         message: MANAGER_WHATSAPP_LOGS_MESSAGES.EXPORTED,
         data: {
           filename: `manager-whatsapp-logs-${businessDate}.csv`,
-          csv: [header, ...lines].join('\n'),
+          csv: `\uFEFF${[header, ...lines].join('\r\n')}`,
           count: rows.length,
+          totalMatching,
+          truncated: totalMatching > rows.length,
         },
         requestId: resolveWaRequestId(actor),
         statusCode: HttpStatus.OK,
@@ -150,6 +157,27 @@ export class ManagerCommunicationWhatsappLogsService {
       data: await ds.transaction((em) => this.repository.resendMessage(em, validLibraryId, validId, actor)),
       requestId: resolveWaRequestId(actor),
       statusCode: HttpStatus.CREATED,
+    }));
+  }
+
+  async bulkQueueMessages(
+    libraryId: string | undefined,
+    dto: BulkQueueManagerWhatsappDto,
+    actor: ManagerWhatsappLogsActorContext = {},
+  ): Promise<ApiSuccess<{ queuedIds: string[]; queuedCount: number; skippedCount: number; providerStatus: 'CONFIGURED' | 'PROVIDER_NOT_CONFIGURED' }>> {
+    const validLibraryId = assertWaUuid(libraryId, 'libraryId');
+    const validBranchId = assertWaUuid(dto.branchId, 'branchId');
+    const ds = assertWaDb(this.dataSource);
+
+    return runWaOp(async () => ({
+      success: true,
+      message: MANAGER_WHATSAPP_LOGS_MESSAGES.QUEUED,
+      data: await ds.transaction(async (em) => {
+        await this.ensureBranchAccess(em, validLibraryId, validBranchId);
+        return this.repository.bulkQueueMessages(em, validLibraryId, { ...dto, branchId: validBranchId }, actor);
+      }),
+      requestId: resolveWaRequestId(actor),
+      statusCode: HttpStatus.ACCEPTED,
     }));
   }
 }

@@ -71,10 +71,12 @@ describe('Manager Members Group Admission - Smart Adjacent Seat Allocation', () 
     expect(tableSource).toContain('ALL_SEAT_OPTIONS');
   });
 
-  it('auto-allocates adjacent seats during bulk CSV upload preview', () => {
+  it('uses live PostgreSQL free seats during bulk CSV upload preview (no fake S-01 fallback)', () => {
     const bulkSource = readSource('components/manager_members_group_admission_dialogs/ManagerMembersGroupAdmissionBulkModal.tsx');
-    expect(bulkSource).toContain('autoAllocateAdjacentSeats');
+    expect(bulkSource).toContain('liveFreeSeats');
+    expect(bulkSource).toContain('parseManagerGroupAdmissionCsv');
+    expect(bulkSource).toContain('MAX_CSV_BYTES');
     expect(bulkSource).toContain('Assigned Adjacent Seat');
-    expect(bulkSource).toContain('(Adjacent)');
+    expect(bulkSource).toContain('Auto-assign');
   });
 });

@@ -97,7 +97,7 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
       aria-labelledby={titleId}
       data-testid="manager-finance-post-payment-modal"
     >
-      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-success bg-card p-6 shadow-2xl space-y-5 motion-safe:animate-in zoom-in-95 motion-safe:duration-base">
+      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-success bg-card p-6 shadow-2xl space-y-5 motion-safe:animate-in zoom-in-95 motion-safe:duration-base print-target">
         <div className="flex flex-col items-center text-center space-y-2">
           <div className="w-14 h-14 rounded-full bg-success-bg border-2 border-success flex items-center justify-center text-success-text">
             <CheckCircle2 size={32} className="stroke-[2.5]" aria-hidden="true" />
@@ -152,7 +152,7 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
           </div>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 no-print">
           <button
             type="button"
             onClick={handlePrintThermal}

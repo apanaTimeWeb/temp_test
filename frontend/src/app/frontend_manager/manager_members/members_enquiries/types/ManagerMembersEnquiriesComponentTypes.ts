@@ -24,7 +24,7 @@ export interface ManagerMembersEnquiriesFollowUpFormPanelProps {
   nextFollowUpStatusClassName: string;
   editFollowUpLabel: string;
   onDirtyChange?: (dirty: boolean) => void;
-  onAddFollowUp?: (data: { date: string; remark: string }) => void;
+  onAddFollowUp?: (data: { date: string; remark: string }) => void | boolean | Promise<void | boolean>;
 }
 
 export interface ManagerMembersEnquiriesActivityTimelineProps {

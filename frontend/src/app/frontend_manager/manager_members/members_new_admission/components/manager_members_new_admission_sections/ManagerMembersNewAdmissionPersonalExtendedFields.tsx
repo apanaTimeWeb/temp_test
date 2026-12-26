@@ -132,7 +132,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
         </label>
         <div className="mgr-input-icon-wrap">
           <GraduationCap size={18} strokeWidth={2} className="mgr-input-icon" />
-          <input maxLength={120} id="admission-college" {...register('college')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Delhi University / Self-Study" />
+          <input maxLength={80} id="admission-college" {...register('college')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Delhi University / Self-Study" />
         </div>
       </div>
 
@@ -157,14 +157,14 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
           Library Branch <span className="text-xs font-semibold text-success">(Current Branch)</span>
         </label>
         <div className="mgr-input-icon-wrap">
-          <Building size={18} strokeWidth={2} className="mgr-input-icon text-primary" />
-          <input
+          <Building size={18} strokeWidth={2} className="mgr-input-icon text-primary-text" />
+          <input name="admission_branch"
             maxLength={100}
             id="admission-branch"
             type="text"
             readOnly
             value={branchName || 'Assigned Branch'}
-            className="mgr-input mgr-input-with-icon bg-surface font-semibold text-primary cursor-not-allowed"
+            className="mgr-input mgr-input-with-icon bg-surface font-semibold text-primary-text cursor-not-allowed"
             title="Branch is fixed to manager's authorized branch"
           />
           <input type="hidden" {...register('branch')} value={branchName || ''} />

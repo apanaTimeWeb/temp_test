@@ -74,6 +74,36 @@ export function ManagerAccountsSeatGapReportTable({
         ? 'bg-warning-bg text-warning-text border border-warning'
         : 'bg-info-bg text-info-text border border-info';
 
+  const renderOccupancyCell = (r: GapRow) => {
+    if (r.totalCapacity !== undefined) {
+      return displayValue(tUi('occupancy_ratio_label', { occupied: r.occupiedSeats ?? 0, capacity: r.totalCapacity, pct: r.occupancyPct ?? 0 }));
+    }
+    return displayValue(formatKnownIsoCalendarDate(r.lastOccupied, locale));
+  };
+
+  const renderGapBadge = (r: GapRow) => {
+    if ((r.overbookedCount ?? 0) > 0) {
+      return (
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-danger-bg text-danger-text border border-danger">
+          {tUi('overbooked_badge', { count: r.overbookedCount ?? 0 })}
+        </span>
+      );
+    }
+    if (r.totalCapacity !== undefined) {
+      const vacant = r.vacantSeats ?? Math.max(0, r.totalCapacity - (r.occupiedSeats ?? 0));
+      return (
+        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${vacant > 0 ? 'bg-warning-bg text-warning-text border border-warning' : 'bg-success-bg text-success-text border border-success'}`}>
+          {tUi('vacant_seats_count', { count: vacant })}
+        </span>
+      );
+    }
+    return (
+      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${badgeTone(r.gapDays)}`}>
+        {tUi('days_count', { count: r.gapDays })}
+      </span>
+    );
+  };
+
   const statusBadge = (status: GapRow['status']) =>
     status === 'vacant' ? (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning-text border border-warning">
@@ -157,12 +187,10 @@ export function ManagerAccountsSeatGapReportTable({
               <span className="font-mono font-bold text-sm text-danger-text">{formatCurrency(r.revenueLoss)}</span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className={`inline-flex items-center px-2 py-0.5 rounded-full font-semibold ${badgeTone(r.gapDays)}`}>
-                {tUi('days_count', { count: r.gapDays })}
-              </span>
+              {renderGapBadge(r)}
               {statusBadge(r.status)}
             </div>
-            <p className="text-xs text-text-secondary">{tUi('last_occupied')}: {formatKnownIsoCalendarDate(r.lastOccupied, locale) || '—'}</p>
+            <p className="text-xs text-text-secondary">{tUi('last_occupied')}: {renderOccupancyCell(r)}</p>
             {renderActions(r)}
           </article>
         ))}
@@ -188,12 +216,8 @@ export function ManagerAccountsSeatGapReportTable({
                 <td className="py-3 px-4 font-bold text-text-primary text-xs font-mono">{displayValue(r.seatNo)}</td>
                 <td className="py-3 px-4 text-xs text-text-primary font-medium">{shiftLabel(r.shift)}</td>
                 <td className="py-3 px-4 text-xs text-text-secondary">{displayValue(r.floor)}</td>
-                <td className="py-3 px-4 text-xs text-text-secondary whitespace-nowrap">{displayValue(formatKnownIsoCalendarDate(r.lastOccupied, locale))}</td>
-                <td className="py-3 px-4 text-right whitespace-nowrap">
-                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${badgeTone(r.gapDays)}`}>
-                    {tUi('days_count', { count: r.gapDays })}
-                  </span>
-                </td>
+                <td className="py-3 px-4 text-xs text-text-secondary whitespace-nowrap">{renderOccupancyCell(r)}</td>
+                <td className="py-3 px-4 text-right whitespace-nowrap">{renderGapBadge(r)}</td>
                 <td className="py-3 px-4 text-right font-mono font-bold text-xs text-danger-text whitespace-nowrap">{formatCurrency(r.revenueLoss)}</td>
                 <td className="py-3 px-4 whitespace-nowrap">{statusBadge(r.status)}</td>
                 <td className="py-3 px-4 text-right whitespace-nowrap">{renderActions(r)}</td>
@@ -211,6 +235,7 @@ export function ManagerAccountsSeatGapReportTable({
               <label htmlFor="rows-per-page-accounts-seat-gap" className="whitespace-nowrap">{tUi('rows_per_page')}</label>
               <select
                 id="rows-per-page-accounts-seat-gap"
+                name="rowsPerPage"
                 value={pageSize}
                 onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }}
                 className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"

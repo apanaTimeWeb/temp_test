@@ -44,7 +44,7 @@ export class ManagerSeatsMatrixService {
     @InjectDataSource()
     private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerSeatsMatrixRepository,
-    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
+    @Inject(CoreQuotaPolicyService) private readonly quotaPolicy: CoreQuotaPolicyService,
   ) {}
 
   async getSeatMatrix(
@@ -101,16 +101,20 @@ export class ManagerSeatsMatrixService {
     libraryId?: string,
     branchId?: string,
     actor: ManagerSeatsMatrixActorContext = {},
+    query: ManagerSeatsMatrixQueryDto = {},
   ): Promise<ApiSuccess<SeatMatrixCandidateRow[]>> {
     const validLibraryId = assertMatUuid(libraryId, 'libraryId');
     const scopedBranchId = resolveScopedMatBranch(branchId, actor);
     const ds = assertMatDb(this.dataSource);
     return runMatOp(async () => {
-      const data = await this.repository.listCandidates(ds.manager, validLibraryId, scopedBranchId);
+      const { items, total, page, limit } = await this.repository.listCandidatesPaged(
+        ds.manager, validLibraryId, scopedBranchId, query,
+      );
       return {
         success: true,
         message: 'MANAGER.SEATS_MATRIX.CANDIDATES_LISTED',
-        data,
+        data: items,
+        meta: buildPaginationMeta(total, page, limit),
         requestId: resolveMatRequestId(actor),
         statusCode: HttpStatus.OK,
       };
@@ -142,17 +146,21 @@ export class ManagerSeatsMatrixService {
     seatId: string,
     branchId?: string,
     actor: ManagerSeatsMatrixActorContext = {},
+    query: ManagerSeatsMatrixQueryDto = {},
   ): Promise<ApiSuccess<SeatMatrixHistoryItem[]>> {
     const validLibraryId = assertMatUuid(libraryId, 'libraryId');
     const validSeatId = assertMatUuid(seatId, 'seatId');
     const scopedBranchId = resolveScopedMatBranch(branchId, actor);
     const ds = assertMatDb(this.dataSource);
     return runMatOp(async () => {
-      const data = await this.repository.listSeatHistory(ds.manager, validLibraryId, validSeatId, scopedBranchId);
+      const { items, total, page, limit } = await this.repository.listSeatHistoryPaged(
+        ds.manager, validLibraryId, validSeatId, scopedBranchId, query,
+      );
       return {
         success: true,
         message: 'MANAGER.SEATS_MATRIX.HISTORY_LISTED',
-        data,
+        data: items,
+        meta: buildPaginationMeta(total, page, limit),
         requestId: resolveMatRequestId(actor),
         statusCode: HttpStatus.OK,
       };
@@ -169,9 +177,7 @@ export class ManagerSeatsMatrixService {
     const ds = assertMatDb(this.dataSource);
     return runMatOp(async () => {
       const data = await ds.transaction(async (em) => {
-        if (this.quotaPolicy) {
-          await this.quotaPolicy.assertCanCreate({ executor: em, libraryId: validLibraryId, resource: 'SEATS', delta: 1 });
-        }
+        await this.quotaPolicy.assertCanCreate({ executor: em, libraryId: validLibraryId, resource: 'SEATS', delta: 1 });
         return this.repository.createSeat(em, validLibraryId, dto, scopedBranchId, actor);
       });
       return { success: true, message: 'MANAGER.SEATS_MATRIX.CREATED', data, requestId: resolveMatRequestId(actor), statusCode: HttpStatus.CREATED };

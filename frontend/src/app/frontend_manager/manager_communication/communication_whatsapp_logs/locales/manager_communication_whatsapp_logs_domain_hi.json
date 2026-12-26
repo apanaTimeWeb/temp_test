@@ -204,7 +204,7 @@
         "next_page": "अगला पृष्ठ",
         "all_statuses": "सभी स्थितियाँ",
         "total_messages": "कुल संदेश",
-        "cost_protection_badge": "प्रदाता लागत सुरक्षा सक्रिय",
+        "cost_protection_badge": "डिस्पैच मोड लॉगिंग",
         "page_subtitle": "1x सर्वर API ट्रिगर और निःशुल्क क्लाइंट-साइड WhatsApp Web प्रेषण के ऑडिट लॉग्स।",
         "refresh_logs_title": "लॉग्स फ़ीड रीफ़्रेश करें",
         "export_csv_btn": "CSV एक्सपोर्ट",
@@ -242,7 +242,13 @@
         "copy_btn": "कॉपी",
         "copy_title": "संदेश क्लिपबोर्ड में कॉपी करें",
         "print_message_btn": "संदेश प्रिंट करें",
-        "print_message_title": "संदेश रसीद प्रिंट करें"
+        "print_message_title": "संदेश रसीद प्रिंट करें",
+        "status_read": "पढ़ा गया",
+        "unknown_mode": "अज्ञात",
+        "test_template": "टेम्पलेट टेस्ट",
+        "absentee": "अनुपस्थिति अलर्ट",
+        "ptp": "PTP रिमाइंडर",
+        "csv_truncated_notice": "CSV निर्यात हुआ (पहले 1,000 मेल खाते रिकॉर्ड; और कम करने के लिए फ़िल्टर लगाएं)।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

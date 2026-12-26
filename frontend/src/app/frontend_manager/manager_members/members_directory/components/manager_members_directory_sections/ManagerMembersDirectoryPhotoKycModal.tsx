@@ -76,15 +76,15 @@ export function ManagerMembersDirectoryPhotoKycModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-3 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-primary-subtle text-primary flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-primary-subtle text-primary-text flex items-center justify-center">
               <ShieldCheck size={20} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 id="kyc-modal-title" className="text-base font-bold text-primary">
+                <h2 id="kyc-modal-title" className="text-base font-bold text-primary-text">
                   {member.name}
                 </h2>
-                <span className="font-mono text-xs px-2 py-0.5 rounded bg-surface font-semibold text-primary border border-border">
+                <span className="font-mono text-xs px-2 py-0.5 rounded bg-surface font-semibold text-primary-text border border-border">
                   {member.id}
                 </span>
                 <span
@@ -103,7 +103,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-text-secondary hover:text-primary motion-safe:transition-colors p-1 rounded-lg hover:bg-surface-hover"
+            className="text-text-secondary hover:text-primary-text motion-safe:transition-colors p-1 rounded-lg hover:bg-surface-hover"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -121,7 +121,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
                 onClick={() => setIsZoomed(true)}
                 title="Click to View Pass"
               >
-                <span className="text-3xl font-black text-primary tracking-wider">{initials}</span>
+                <span className="text-3xl font-black text-primary-text tracking-wider">{initials}</span>
                 <div className="absolute inset-0 bg-page/80 opacity-0 group-hover:opacity-100 flex items-center justify-center motion-safe:transition-opacity text-text-primary gap-1 font-semibold text-xs">
                   <ZoomIn size={14} /> Zoom
                 </div>
@@ -137,7 +137,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
                 <span className="text-text-secondary flex items-center gap-1.5">
                   <Armchair size={14} /> Assigned Seat:
                 </span>
-                <span className="font-bold text-primary font-mono text-sm bg-primary-subtle px-2 py-0.5 rounded">
+                <span className="font-bold text-primary-text font-mono text-sm bg-primary-subtle px-2 py-0.5 rounded">
                   {member.seat || 'S-01 (General)'}
                 </span>
               </div>
@@ -146,7 +146,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
                 <span className="text-text-secondary flex items-center gap-1.5">
                   <Clock size={14} /> Shift Timing:
                 </span>
-                <span className="font-semibold text-primary">
+                <span className="font-semibold text-primary-text">
                   {member.shift || 'Morning (06:00 AM – 02:00 PM)'}
                 </span>
               </div>
@@ -155,7 +155,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
                 <span className="text-text-secondary flex items-center gap-1.5">
                   <GraduationCap size={14} /> Target Exam:
                 </span>
-                <span className="font-semibold text-primary">
+                <span className="font-semibold text-primary-text">
                   {member.preparationFor || 'UPSC Civil Services'}
                 </span>
               </div>
@@ -164,7 +164,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
                 <span className="text-text-secondary flex items-center gap-1.5">
                   <Phone size={14} /> Student Contact:
                 </span>
-                <span className="font-mono text-primary font-semibold">
+                <span className="font-mono text-primary-text font-semibold">
                   +91 {maskManagerMemberPhone(member.phone)}
                 </span>
               </div>
@@ -173,7 +173,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
                 <span className="text-text-secondary flex items-center gap-1.5">
                   <Calendar size={14} /> Plan Expiry:
                 </span>
-                <span className="font-semibold text-primary">
+                <span className="font-semibold text-primary-text">
                   {member.expiryDate || '—'} ({member.type} Plan)
                 </span>
               </div>
@@ -183,25 +183,25 @@ export function ManagerMembersDirectoryPhotoKycModal({
           {/* KYC Documents Section */}
           <div className="space-y-2">
             <h3 className="font-bold flex items-center gap-1.5 text-xs uppercase tracking-wider text-text-secondary">
-              <FileText size={14} className="text-primary" /> Verified KYC Documents ({documents.length} Attached)
+              <FileText size={14} className="text-primary-text" /> Verified KYC Documents ({documents.length} Attached)
             </h3>
             {documents.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {documents.map((doc) => (
                   <div key={doc.id} className="p-3 rounded-xl border border-border bg-card flex items-center justify-between hover:border-primary motion-safe:transition-colors">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-surface flex items-center justify-center text-primary shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-surface flex items-center justify-center text-primary-text shrink-0">
                         <FileText size={16} />
                       </div>
                       <div className="min-w-0">
-                        <p className="font-semibold text-primary truncate">{doc.type}</p>
+                        <p className="font-semibold text-primary-text truncate">{doc.type}</p>
                         <p className="text-xs text-text-secondary truncate">{doc.number ?? doc.fileName} · {doc.status}</p>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setSelectedDocPreview(`${doc.type} (${doc.number ?? doc.fileName})`)}
-                      className="px-2 py-1 rounded-lg border border-border hover:bg-surface text-text-secondary hover:text-primary motion-safe:transition-colors shrink-0"
+                      className="px-2 py-1 rounded-lg border border-border hover:bg-surface text-text-secondary hover:text-primary-text motion-safe:transition-colors shrink-0"
                     >
                       Preview
                     </button>
@@ -231,7 +231,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
           </div>
 
           <div className="flex items-center gap-2">
-            <button type="button" onClick={onClose} className="px-3.5 py-2 text-xs font-semibold rounded-xl border border-primary bg-primary-subtle text-primary hover:text-on-primary hover:bg-primary motion-safe:transition-all cursor-pointer">
+            <button type="button" onClick={onClose} className="px-3.5 py-2 text-xs font-semibold rounded-xl border border-primary bg-primary-subtle text-primary-text hover:text-on-primary hover:bg-primary motion-safe:transition-all cursor-pointer">
               Close
             </button>
             <button

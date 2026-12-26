@@ -12,14 +12,18 @@ interface ManagerAssetsMaintenanceKpisProps {
   completedPct: number;
   inProgressPct: number;
   pendingPct: number;
+  isError?: boolean;
   labels: { pending: string; inProgress: string; completed: string };
 }
 
 export function ManagerAssetsMaintenanceKpis({
   totalLogs, pendingCount, inProgressCount, completedCount, totalCostFormatted,
-  completedPct, inProgressPct, pendingPct, labels,
+  completedPct, inProgressPct, pendingPct, isError = false, labels,
 }: ManagerAssetsMaintenanceKpisProps) {
   const tUi = useTranslations('manager.manager_assets_maintenance.ui');
+  const safeCompleted = Math.min(100, Math.max(0, Math.round(completedPct)));
+  const safeInProgress = Math.min(100, Math.max(0, Math.round(inProgressPct)));
+  const safePending = Math.min(100, Math.max(0, Math.round(pendingPct)));
 
   return (
     <>
@@ -27,7 +31,7 @@ export function ManagerAssetsMaintenanceKpis({
         <div className="p-5 rounded-2xl border border-info bg-info-bg shadow-card flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-info-text uppercase tracking-wider">{tUi('kpi_total_orders')}</p>
-            <p className="text-2xl sm:text-3xl font-extrabold text-text-primary mt-1">{totalLogs}</p>
+            <p className="text-2xl sm:text-3xl font-extrabold text-text-primary mt-1">{isError ? '—' : totalLogs}</p>
             <span className="text-xs text-text-secondary font-medium">{tUi('kpi_total_orders_hint')}</span>
           </div>
           <div className="w-11 h-11 rounded-xl bg-primary-subtle text-primary-text border border-border flex items-center justify-center shrink-0">
@@ -38,7 +42,7 @@ export function ManagerAssetsMaintenanceKpis({
         <div className="p-5 rounded-2xl border border-warning bg-warning-bg shadow-card flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-warning-text uppercase tracking-wider">{labels.pending}</p>
-            <p className="text-2xl sm:text-3xl font-extrabold text-warning-text mt-1">{pendingCount}</p>
+            <p className="text-2xl sm:text-3xl font-extrabold text-warning-text mt-1">{isError ? '—' : pendingCount}</p>
             <span className="text-xs text-warning-text font-medium">{tUi('kpi_pending_hint')}</span>
           </div>
           <div className="w-11 h-11 rounded-xl bg-warning-bg text-warning-text border border-warning flex items-center justify-center shrink-0">
@@ -49,7 +53,7 @@ export function ManagerAssetsMaintenanceKpis({
         <div className="p-5 rounded-2xl border border-info bg-info-bg shadow-card flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-info-text uppercase tracking-wider">{labels.inProgress}</p>
-            <p className="text-2xl sm:text-3xl font-extrabold text-info-text mt-1">{inProgressCount}</p>
+            <p className="text-2xl sm:text-3xl font-extrabold text-info-text mt-1">{isError ? '—' : inProgressCount}</p>
             <span className="text-xs text-info-text font-medium">{tUi('kpi_in_progress_hint')}</span>
           </div>
           <div className="w-11 h-11 rounded-xl bg-info-bg text-info-text border border-info flex items-center justify-center shrink-0">
@@ -60,7 +64,7 @@ export function ManagerAssetsMaintenanceKpis({
         <div className="p-5 rounded-2xl border border-success bg-success-bg shadow-card flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-success-text uppercase tracking-wider">{labels.completed} ({completedCount})</p>
-            <p className="text-2xl sm:text-3xl font-extrabold text-success-text mt-1 font-mono">{totalCostFormatted}</p>
+            <p className="text-2xl sm:text-3xl font-extrabold text-success-text mt-1 font-mono">{isError ? '—' : totalCostFormatted}</p>
             <span className="text-xs text-success-text font-medium">{tUi('kpi_completed_hint')}</span>
           </div>
           <div className="w-11 h-11 rounded-xl bg-success-bg text-success-text border border-success flex items-center justify-center shrink-0">
@@ -74,10 +78,16 @@ export function ManagerAssetsMaintenanceKpis({
           <h3 className="text-xs sm:text-sm font-semibold text-text-primary">{tUi('resolution_summary_title')}</h3>
           <span className="text-xs text-text-secondary font-medium">{tUi('resolution_summary_count', { count: totalLogs })}</span>
         </div>
-        <div className="w-full h-2.5 rounded-full overflow-hidden flex bg-surface-highlight" role="presentation">
-          <div className={`bg-success h-full motion-safe:transition-all mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(completedPct)))}`} title={`${labels.completed} (${completedPct}%)`} />
-          <div className={`bg-info h-full motion-safe:transition-all mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(inProgressPct)))}`} title={`${labels.inProgress} (${inProgressPct}%)`} />
-          <div className={`bg-warning h-full motion-safe:transition-all mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(pendingPct)))}`} title={`${labels.pending} (${pendingPct}%)`} />
+        <div
+          className="w-full h-2.5 rounded-full overflow-hidden bg-surface-highlight"
+          role="img"
+          aria-label={`${labels.completed} (${safeCompleted}%), ${labels.inProgress} (${safeInProgress}%), ${labels.pending} (${safePending}%)`}
+        >
+          <svg viewBox="0 0 100 10" preserveAspectRatio="none" className="w-full h-full block" aria-hidden="true">
+            <rect x={0} y={0} width={safeCompleted} height={10} className="fill-success" />
+            <rect x={safeCompleted} y={0} width={safeInProgress} height={10} className="fill-info" />
+            <rect x={safeCompleted + safeInProgress} y={0} width={safePending} height={10} className="fill-warning" />
+          </svg>
         </div>
         <div className="flex flex-wrap gap-4 text-xs text-text-secondary pt-1">
           <span className="flex items-center gap-1.5 font-medium"><span className="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true" /> {labels.completed} ({completedPct}%)</span>

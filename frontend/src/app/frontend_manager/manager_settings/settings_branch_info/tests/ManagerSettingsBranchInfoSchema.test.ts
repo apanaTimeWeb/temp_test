@@ -4,7 +4,7 @@ import {
   nextBranchInfoIdempotencyKey,
   resolveBranchInfoErrorKey,
 } from '@/app/frontend_manager/manager_settings/settings_branch_info/utils/ManagerSettingsBranchInfoFormatting';
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 const validDraft = {
   branchName: 'Example Branch',
@@ -26,49 +26,48 @@ const validDraft = {
   supportEmail: 'support@example.com',
   profileCreatedDate: '2023-01-15',
   lastUpdatedDate: '2026-10-25',
-  wifiSsid: 'SmartLibrary_Student_5G',
-  wifiPassword: 'StudyHub@2026',
-  wifiSecurity: 'WPA' as const,
-  wifiFrequency: 'Dual-Band 5 GHz / 2.4 GHz High-Speed',
-  wifiInstructions: 'Scan to connect student Wi-Fi',
+  wifiSsid: 'Branch_Student_5G',
+  wifiPassword: 'BranchPass@2026',
+  wifiSecurity: 'WPA2' as const,
+  wifiFrequency: 'Dual-Band 5 GHz',
+  wifiInstructions: 'Ask front desk',
 };
 
 describe('managerBranchInfoDraftSchema', () => {
-  it('accepts a complete local draft without asserting persistence', () => {
+  it('accepts a complete draft including zero capacity and empty supportEmail clear', () => {
     expect(managerBranchInfoDraftSchema.safeParse(validDraft).success).toBe(true);
+    expect(managerBranchInfoDraftSchema.safeParse({ ...validDraft, totalSeatingCapacity: 0, supportEmail: '' }).success).toBe(true);
   });
 
-  it('rejects blank names and invalid email addresses', () => {
+  it('rejects blank names, invalid email addresses, and SSID/password over 120 chars', () => {
     expect(managerBranchInfoDraftSchema.safeParse({ ...validDraft, branchName: ' ' }).success).toBe(false);
     expect(managerBranchInfoDraftSchema.safeParse({ ...validDraft, email: 'invalid' }).success).toBe(false);
     expect(managerBranchInfoDraftSchema.safeParse({ ...validDraft, supportEmail: 'invalid-support' }).success).toBe(false);
+    expect(managerBranchInfoDraftSchema.safeParse({ ...validDraft, wifiSsid: 'a'.repeat(121) }).success).toBe(false);
+    expect(managerBranchInfoDraftSchema.safeParse({ ...validDraft, wifiPassword: 'p'.repeat(121) }).success).toBe(false);
   });
 
-  it('validates all branch operational and support fields', () => {
-    const result = managerBranchInfoDraftSchema.safeParse(validDraft);
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.data.libraryType).toBe('Private');
-      expect(result.data.totalSeatingCapacity).toBe(120);
-      expect(result.data.currency).toBe('INR (₹)');
-      expect(result.data.timezone).toBe('Asia/Kolkata (IST)');
-      expect(result.data.supportPhone).toBe('+91 9876543299');
-      expect(result.data.wifiSsid).toBe('SmartLibrary_Student_5G');
-      expect(result.data.wifiPassword).toBe('StudyHub@2026');
-      expect(result.data.wifiSecurity).toBe('WPA');
+  it('accepts WPA/WPA2/WPA3/WEP/nopass and rejects unsupported security protocols', () => {
+    for (const sec of ['WPA', 'WPA2', 'WPA3', 'WEP', 'nopass'] as const) {
+      expect(managerBranchInfoDraftSchema.safeParse({ ...validDraft, wifiSecurity: sec }).success).toBe(true);
     }
+    expect(managerBranchInfoDraftSchema.safeParse({ ...validDraft, wifiSecurity: 'UNKNOWN' }).success).toBe(false);
   });
 
-  it('provides default wifi configuration when wifi fields are omitted', () => {
+  it('defaults omitted wifi fields to empty strings instead of fabricated credentials', () => {
     const withoutWifi: Record<string, unknown> = { ...validDraft };
     delete withoutWifi.wifiSsid;
     delete withoutWifi.wifiPassword;
     delete withoutWifi.wifiSecurity;
+    delete withoutWifi.wifiFrequency;
+    delete withoutWifi.wifiInstructions;
     const result = managerBranchInfoDraftSchema.safeParse(withoutWifi);
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.wifiSsid).toBe('SmartLibrary_Student_5G');
-      expect(result.data.wifiPassword).toBe('StudyHub@2026');
+      expect(result.data.wifiSsid).toBe('');
+      expect(result.data.wifiPassword).toBe('');
+      expect(result.data.wifiFrequency).toBe('');
+      expect(result.data.wifiInstructions).toBe('');
       expect(result.data.wifiSecurity).toBe('WPA');
     }
   });

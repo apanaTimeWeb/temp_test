@@ -14,6 +14,7 @@ export function ManagerDashboardOverviewCashDrawerCard({
   digitalCollectionsMinor,
   totalCollectionsMinor,
   currency = 'INR',
+  currencyTotals,
   settlementStatus,
   timeRangeLabel,
 }: ManagerDashboardOverviewCashDrawerCardProps) {
@@ -110,16 +111,29 @@ export function ManagerDashboardOverviewCashDrawerCard({
                 {displayValue(managerDashboardOverviewFormatCurrency(totalCollectionsMinor, currency, locale))}
               </span>
             </div>
+            {currencyTotals && currencyTotals.length > 1 && (
+              <div className="space-y-1.5 mb-4" data-testid="manager-cash-drawer-multicurrency">
+                {currencyTotals.map((entry) => (
+                  <div
+                    key={entry.currency}
+                    className="flex items-center justify-between rounded-md border border-border bg-surface-highlight px-3 py-1.5 text-badge text-text-secondary"
+                  >
+                    <span className="font-semibold text-text-primary">{entry.currency}</span>
+                    <span>{displayValue(managerDashboardOverviewFormatCurrency(entry.totalCollectionsMinor, entry.currency, locale))}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </>
         )}
       </div>
 
       <div className="pt-3 border-t border-border flex justify-end">
         <Link
-          href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.FINANCE_COLLECT_FEE}
+          href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.ACCOUNTS_DAILY_SETTLEMENT}
           className="inline-flex items-center gap-1 text-caption font-semibold text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
         >
-          <span>{tManagerUi('collect_fee')}</span>
+          <span>{tManagerUi('cash_drawer_open_settlement')}</span>
           <ArrowUpRight size={18} strokeWidth={2} aria-hidden="true" />
         </Link>
       </div>

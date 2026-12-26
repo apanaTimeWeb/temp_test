@@ -43,7 +43,7 @@ export class ManagerFinanceRenewalsReadRepository {
 
   private buildWhere(libraryId: string, filters: ManagerRenewalsListFilters): { where: string; params: unknown[] } {
     const params: unknown[] = [libraryId, filters.businessDate];
-    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.expiry_date IS NOT NULL`;
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.expiry_date IS NOT NULL AND m.status::text <> 'BLOCKED'`;
     if (filters.filter === 'expired') {
       where += ` AND m.expiry_date < $2::date`;
     } else if (filters.filter === 'expiring_7') {
@@ -59,8 +59,9 @@ export class ManagerFinanceRenewalsReadRepository {
       where += ` AND m.branch_id = $${params.length}::uuid`;
     }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (m.name ILIKE $${params.length} OR m.member_code ILIKE $${params.length})`;
+      const escaped = filters.search.replace(/[%_\\]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (m.name ILIKE $${params.length} ESCAPE '\\' OR m.member_code ILIKE $${params.length} ESCAPE '\\')`;
     }
     return { where, params };
   }
@@ -95,5 +96,51 @@ export class ManagerFinanceRenewalsReadRepository {
       page,
       limit,
     };
+  }
+
+  /** Fetches the remaining open balance of a single fine inside tenant/branch scope. */
+  async getLinkedFineSummary(
+    manager: EntityManager,
+    libraryId: string,
+    fineId: string,
+    branchId?: string,
+  ): Promise<{ id: string; fineType: string; remainingMinor: number; currency: string; status: string } | null> {
+    const params: unknown[] = [libraryId, fineId];
+    const branchSql = branchId ? ` AND branch_id = $3::uuid` : '';
+    if (branchId) params.push(branchId);
+    const rows = (await manager.query(
+      `SELECT id::text AS id, fine_type AS "fineType", currency, status::text AS status,
+              GREATEST(0, COALESCE(amount_minor, 0) - COALESCE(waived_minor, 0) - COALESCE(paid_minor, 0))::bigint::text AS "remainingMinorText"
+         FROM public.manager_fines
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL${branchSql}
+        LIMIT 1`,
+      params,
+    )) as Array<{ id: string; fineType: string; currency: string; status: string; remainingMinorText: string }>;
+    const row = rows[0];
+    if (!row) return null;
+    const remBig = BigInt(row.remainingMinorText || '0');
+    const remainingMinor = remBig > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(remBig);
+    return { id: row.id, fineType: row.fineType, remainingMinor, currency: row.currency || 'INR', status: row.status };
+  }
+
+  /** Lists active membership plans inside tenant scope for the renewal checkout selector. */
+  async listAvailablePlans(
+    manager: EntityManager,
+    libraryId: string,
+  ): Promise<Array<{ id: string; name: string; durationDays: number; priceMinor: number; currency: string }>> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, name, COALESCE(duration_days, 30)::int AS "durationDays",
+              COALESCE(price_minor, 0)::bigint::text AS "priceMinorText", currency
+         FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
+        ORDER BY duration_days ASC, name ASC, id ASC
+        LIMIT 100`,
+      [libraryId],
+    )) as Array<{ id: string; name: string; durationDays: number; priceMinorText: string; currency: string }>;
+    return rows.map((r) => {
+      const pBig = BigInt(r.priceMinorText || '0');
+      const priceMinor = pBig > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(pBig);
+      return { id: r.id, name: r.name, durationDays: r.durationDays, priceMinor, currency: r.currency || 'INR' };
+    });
   }
 }

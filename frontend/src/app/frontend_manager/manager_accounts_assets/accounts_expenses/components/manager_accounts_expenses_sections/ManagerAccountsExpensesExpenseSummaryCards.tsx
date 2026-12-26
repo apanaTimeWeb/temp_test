@@ -6,6 +6,7 @@ import { Building, Calendar, TrendingDown, Wallet } from 'lucide-react';
 export default function ManagerAccountsExpensesExpenseSummaryCards({
   expenses,
   visibleExpenses,
+  isError = false,
   formatCurrency,
   labels,
 }: ManagerAccountsExpensesExpenseSummaryCardsProps) {
@@ -36,7 +37,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
         </div>
         <div className="mt-3">
           <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-danger-text font-mono">
-            {formatCurrency(totalOutflow)}
+            {isError ? '—' : formatCurrency(totalOutflow)}
           </div>
           <p className="mt-1 text-xs text-text-secondary">{labels.cumulativeRecordedOutflow}</p>
         </div>
@@ -53,7 +54,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
         </div>
         <div className="mt-3">
           <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-success-text font-mono">
-            {formatCurrency(pettyCashOutflow)}
+            {isError ? '—' : formatCurrency(pettyCashOutflow)}
           </div>
           <p className="mt-1 text-xs text-success-text">
             {labels.counterDrawerCash(pettyCashRows.length)}
@@ -72,7 +73,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
         </div>
         <div className="mt-3">
           <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-info-text font-mono">
-            {formatCurrency(bankOutflow)}
+            {isError ? '—' : formatCurrency(bankOutflow)}
           </div>
           <p className="mt-1 text-xs text-info-text">
             {labels.directBankUpi(bankRows.length)}
@@ -91,7 +92,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
         </div>
         <div className="mt-3">
           <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-warning-text font-mono">
-            {formatCurrency(activeHorizonOutflow)}
+            {isError ? '—' : formatCurrency(activeHorizonOutflow)}
           </div>
           <p className="mt-1 text-xs text-text-secondary">
             {totalEntries} {labels.entries} • {distinctCategories} {labels.categories}

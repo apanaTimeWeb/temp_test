@@ -1,6 +1,8 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-accounting-daily-settlement (Rule 117).
 // FLOW: ManagerAccountingDailySettlementQueryController -> manager-accounting-daily-settlement-rag.mapper.ts -> sanitized RAG output
 
+import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface ManagerAccountingDailySettlementRagDocument {
   readonly id: string;
   readonly source: 'manager-accounting-daily-settlement';
@@ -21,7 +23,7 @@ export function mapManagerAccountingDailySettlementToRag(item: unknown, index = 
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
+    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
   }
   const id = typeof rec.id === 'string' ? rec.id : `manager-accounting-daily-settlement-${String(index)}`;
   const title =

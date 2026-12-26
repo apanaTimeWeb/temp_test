@@ -23,6 +23,7 @@ export interface MaintenanceLogItem {
   scheduledDate: string;
   vendor: string;
   cost: number;
+  currency?: string;
   status: ManagerAssetsMaintenanceStatus;
   priority?: MaintenancePriority;
   type?: MaintenanceType;
@@ -62,6 +63,7 @@ export interface ManagerAssetsMaintenanceLog {
   scheduledDate: string;
   vendor: string;
   cost: number;
+  currency?: string;
   status: ManagerAssetsMaintenanceStatus;
 }
 

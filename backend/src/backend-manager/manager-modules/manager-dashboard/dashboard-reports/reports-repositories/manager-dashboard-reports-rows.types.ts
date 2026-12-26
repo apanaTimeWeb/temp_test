@@ -9,11 +9,13 @@ export interface SummaryCountsRow {
 }
 
 export interface ShiftOccupancyRow {
+  shift_id?: string;
   shift_name: string;
   start_time: string;
   end_time: string;
   capacity: number | string;
   monthly_price_minor: string;
+  currency?: string;
   students_count: number | string;
   paid_students: number | string;
   actual_collected_minor?: string;
@@ -31,6 +33,7 @@ export interface AttendanceTrendRow {
 }
 
 export interface AbsenteeRow {
+  id?: string;
   name: string;
   member_code: string | null;
   shift_name: string | null;
@@ -55,8 +58,9 @@ export interface LockerSummaryRow {
 }
 
 export interface MaintenanceRow {
+  id?: string;
   item_name: string;
   location_name: string | null;
-  reported_date: string;
+  reported_date: string | null;
   status: string;
 }

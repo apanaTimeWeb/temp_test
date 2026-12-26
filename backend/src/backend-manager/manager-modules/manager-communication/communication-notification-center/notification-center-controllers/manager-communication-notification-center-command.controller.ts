@@ -33,6 +33,7 @@ import { MANAGER_NOTIFICATION_CENTER_RATE_TIERS } from '@/backend-manager/manage
 import {
   CreateManagerNotificationDto,
   ManagerNotificationCenterQueryDto,
+  MarkManagerNotificationReadDto,
 } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-dto/manager-communication-notification-center.dto.js';
 import { ManagerCommunicationNotificationCenterService } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-services/manager-communication-notification-center.service.js';
 
@@ -89,15 +90,16 @@ export class ManagerCommunicationNotificationCenterCommandController {
   @Patch(':id/read')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_NOTIFICATION_CENTER_RATE_TIERS.WRITE)
-  @ApiOperation({ summary: 'Mark a notification as read' })
+  @ApiOperation({ summary: 'Mark a notification as read or unread for the current user' })
   @ApiParam({ name: 'id', format: 'uuid' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'Notification marked read envelope' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Notification read status updated envelope' })
   markRead(
     @ManagerTenantId() libraryId: string | undefined,
     @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: MarkManagerNotificationReadDto | undefined,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerNotificationDomain>> {
-    return this.service.markRead(libraryId, id, extractVerifiedActor(req));
+    return this.service.markRead(libraryId, id, extractVerifiedActor(req), body?.isRead ?? true);
   }
 
   @UseInterceptors(IdempotencyInterceptor)

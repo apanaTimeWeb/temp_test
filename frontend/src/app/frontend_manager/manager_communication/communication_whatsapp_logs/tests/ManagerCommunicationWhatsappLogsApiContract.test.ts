@@ -95,4 +95,30 @@ describe('manager_communication_whatsapp_logs.api contracts', () => {
       expect(res.data.count).toBe(1);
     }
   });
+
+  it('preserves READ status and exact unknown message types without collapsing to Sent or notice', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-read',
+      data: [
+        {
+          id: 'wa-read-1',
+          createdAt: '2026-12-20T10:00:00Z',
+          studentName: 'Meera',
+          recipientPhone: '••••••1234',
+          messageType: 'test_template',
+          dispatchMode: 'MANUAL_FREE_WEB',
+          messageContent: 'Hello',
+          status: 'READ',
+        },
+      ],
+    });
+    const res = await fetchManagerWhatsappLogs();
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data[0].status).toBe('Read');
+      expect(res.data[0].type).toBe('test_template');
+    }
+  });
 });

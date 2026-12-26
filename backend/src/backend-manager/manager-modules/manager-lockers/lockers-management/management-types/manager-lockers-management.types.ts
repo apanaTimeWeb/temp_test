@@ -30,6 +30,7 @@ export interface ManagerLockerSqlRow {
   readonly expiry_date: string | null;
   readonly lost_key_reported: boolean;
   readonly lost_key_fine_minor_text: string;
+  readonly held_deposit_minor_text?: string | null;
 }
 
 export interface ManagerLockerMemberOption {
@@ -51,7 +52,7 @@ export interface ManagerLockerCreateInput {
 export interface ManagerLockerPolicy {
   readonly id: string;
   readonly branchId: string | null;
-  readonly source: 'branch' | 'library';
+  readonly source: 'branch' | 'library' | 'pricing_rules';
   readonly monthlyRentMinor: number;
   readonly securityDepositMinor: number;
   readonly lostKeyFeeMinor: number;

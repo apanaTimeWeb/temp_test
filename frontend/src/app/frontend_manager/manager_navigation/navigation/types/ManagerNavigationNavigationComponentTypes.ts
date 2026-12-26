@@ -43,11 +43,14 @@ export interface ManagerNavigationNotificationsPopoverProps {
   isOpen: boolean;
   notifications: ManagerHeaderNotificationItem[];
   unreadCount: number;
+  isPending?: boolean;
+  isError?: boolean;
   isMarkingAllRead?: boolean;
   onToggleOpen: () => void;
   onClose: () => void;
   onMarkAllAsRead: () => void;
   onMarkAsRead: (id: string) => void;
+  onRetry?: () => void;
 }
 
 export interface ManagerNavigationSidebarLogoutModalProps {

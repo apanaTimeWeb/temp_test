@@ -1,10 +1,12 @@
-// RESPONSIBILITY: Transactional bulk CSV renewal import helper with member row locks, payments, and double-entry ledger writes.
-// FLOW: ManagerFinanceRenewalsService -> importRenewalsCsvTx -> PostgreSQL (admin_members, admin_payments, ledger_entries, audit_logs)
+// RESPONSIBILITY: Transactional bulk CSV renewal import helper with blacklist checks, subscription sync, ledger, and outbox.
+// FLOW: ManagerFinanceRenewalsService -> importRenewalsCsvTx -> PostgreSQL
 
 import { randomBytes, randomUUID } from 'node:crypto';
 
+import { MANAGER_RENEWALS_EVENTS } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
 import { addUtcDaysToIsoDate } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-mappers/manager-finance-renewals.mapper.js';
 import { recordRenewalAuditAndOutbox } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-audit.helper.js';
+import { isMemberBlacklistedTx } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-write.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ParsedRenewalCsvRow } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-csv-parse.helper.js';
@@ -32,9 +34,14 @@ export async function importRenewalsCsvTx(
   actor: ManagerRenewalsActorContext,
 ): Promise<RenewalCsvImportResult> {
   const errors: Array<{ row: number; smartId: string; reason: string }> = [];
+  const outboxEvents: Array<{ eventType: string; aggregateId: string; payload: Record<string, unknown> }> = [];
   let renewedCount = 0;
 
   for (const row of rows) {
+    if (row.validationError) {
+      errors.push({ row: row.rowNumber, smartId: row.smartId, reason: row.validationError });
+      continue;
+    }
     if (!row.smartId) {
       errors.push({ row: row.rowNumber, smartId: '', reason: 'Missing Smart ID' });
       continue;
@@ -43,7 +50,7 @@ export async function importRenewalsCsvTx(
     const branchClause = actor.actorBranchId ? ' AND m.branch_id = $3::uuid' : '';
     if (actor.actorBranchId) params.push(actor.actorBranchId);
     const found = (await manager.query(
-      `SELECT m.id, m.branch_id, m.plan_id, m.shift_id, m.expiry_date::text, m.currency,
+      `SELECT m.id, m.branch_id, m.plan_id, m.shift_id, m.status::text AS status, m.phone, m.expiry_date::text, m.currency,
               COALESCE(m.due_fee_minor, 0)::bigint::text AS prior_due_minor_text,
               COALESCE(p.duration_days, 30)::int AS duration_days,
               COALESCE(p.price_minor, 0)::bigint::text AS price_minor_text
@@ -52,19 +59,34 @@ export async function importRenewalsCsvTx(
         WHERE m.library_id = $1::uuid AND LOWER(m.member_code) = LOWER($2) AND m.deleted_at IS NULL${branchClause}
         LIMIT 1 FOR UPDATE OF m`,
       params,
-    )) as Array<{ id: string; branch_id: string; plan_id: string | null; shift_id: string | null; expiry_date: string | null; currency: string; prior_due_minor_text: string; duration_days: number; price_minor_text: string }>;
+    )) as Array<{ id: string; branch_id: string; plan_id: string | null; shift_id: string | null; status?: string; phone?: string | null; expiry_date: string | null; currency: string; prior_due_minor_text: string; duration_days: number; price_minor_text: string }>;
     const member = found[0];
     if (!member) {
       errors.push({ row: row.rowNumber, smartId: row.smartId, reason: 'Member not found in branch scope' });
       continue;
     }
+    if ((member.status ?? '').toUpperCase() === 'BLOCKED') {
+      errors.push({ row: row.rowNumber, smartId: row.smartId, reason: 'Blocked member cannot be renewed' });
+      continue;
+    }
+    if (await isMemberBlacklistedTx(manager, libraryId, member.id, member.branch_id, member.phone, businessDate)) {
+      errors.push({ row: row.rowNumber, smartId: row.smartId, reason: 'Blacklisted member cannot be renewed' });
+      continue;
+    }
+
     const baseStart = member.expiry_date && member.expiry_date > businessDate ? member.expiry_date : businessDate;
     const newExpiryDate = row.expiryDate ?? addUtcDaysToIsoDate(baseStart, member.duration_days || 30);
     const planPriceBig = BigInt(member.price_minor_text || '0');
     const priorDueBig = BigInt(member.prior_due_minor_text || '0');
     const paidBig = row.amountPaidMinor !== null ? BigInt(row.amountPaidMinor) : planPriceBig;
+    if (paidBig > BigInt(Number.MAX_SAFE_INTEGER) || paidBig < BigInt(Number.MIN_SAFE_INTEGER)) {
+      errors.push({ row: row.rowNumber, smartId: row.smartId, reason: 'Payment amount exceeds safe integer precision' });
+      continue;
+    }
     const totalDueBig = priorDueBig + planPriceBig > paidBig ? priorDueBig + planPriceBig - paidBig : 0n;
     const feeStatus = totalDueBig > 0n ? 'DUE' : 'PAID';
+    const currency = member.currency || 'INR';
+    const subscriptionId = randomUUID();
 
     await manager.query(
       `UPDATE public.admin_members
@@ -77,6 +99,26 @@ export async function importRenewalsCsvTx(
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $7::uuid AND deleted_at IS NULL`,
       [libraryId, member.branch_id, feeStatus, newExpiryDate, paidBig.toString(), totalDueBig.toString(), member.id],
     );
+    await manager.query(
+      `UPDATE public.manager_member_subscriptions
+          SET status = 'EXPIRED'::public.manager_member_subscriptions_status_enum, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+          AND status = 'ACTIVE'::public.manager_member_subscriptions_status_enum AND deleted_at IS NULL`,
+      [libraryId, member.branch_id, member.id],
+    );
+    await manager.query(
+      `INSERT INTO public.manager_member_subscriptions (
+        id, library_id, branch_id, member_id, plan_id, shift_id, start_date, end_date,
+        base_amount_minor, discount_minor, total_amount_minor, paid_amount_minor, due_amount_minor, currency, status
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date, $8::date,
+        $9::bigint, 0, $9::bigint, $10::bigint, $11::bigint, $12, 'ACTIVE'::public.manager_member_subscriptions_status_enum)`,
+      [subscriptionId, libraryId, member.branch_id, member.id, member.plan_id, member.shift_id, baseStart, newExpiryDate, planPriceBig.toString(), paidBig.toString(), totalDueBig.toString(), currency],
+    );
+    outboxEvents.push({
+      eventType: MANAGER_RENEWALS_EVENTS.SUBSCRIPTION_RENEWED,
+      aggregateId: subscriptionId,
+      payload: { memberId: member.id, branchId: member.branch_id, planId: member.plan_id, newExpiryDate, source: 'CSV_IMPORT' },
+    });
 
     if (paidBig > 0n) {
       const paymentId = randomUUID();
@@ -87,15 +129,20 @@ export async function importRenewalsCsvTx(
            late_fee_minor, currency, mode, received_by, status, remark
          ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint, 0, $8,
            $9::public.admin_payments_mode_enum, $10, 'PAID'::public.admin_payments_status_enum, $11)`,
-        [paymentId, libraryId, member.branch_id, receiptNumber, member.id, businessDate, paidBig.toString(), member.currency || 'INR', row.paymentMode, actor.actorId?.trim() || 'Manager', row.remark],
+        [paymentId, libraryId, member.branch_id, receiptNumber, member.id, businessDate, paidBig.toString(), currency, row.paymentMode, actor.actorId?.trim() || 'Manager', row.remark],
       );
       const debitAccount = DEBIT_ACCOUNT_BY_MODE[String(row.paymentMode).toUpperCase()] ?? 'CASH_RECEIPTS';
       await manager.query(
         `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
          VALUES ($1::uuid, $2::uuid, $8::uuid, 'RENEWAL', $9::uuid, $10::date, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
                 ($7::uuid, $2::uuid, $8::uuid, 'RENEWAL', $9::uuid, $10::date, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
-        [randomUUID(), libraryId, randomUUID(), debitAccount, paidBig.toString(), member.currency || 'INR', randomUUID(), member.branch_id, paymentId, businessDate],
+        [randomUUID(), libraryId, randomUUID(), debitAccount, paidBig.toString(), currency, randomUUID(), member.branch_id, paymentId, businessDate],
       );
+      outboxEvents.push({
+        eventType: MANAGER_RENEWALS_EVENTS.PAYMENT_CREATED,
+        aggregateId: paymentId,
+        payload: { memberId: member.id, branchId: member.branch_id, receiptNumber, amountMinor: Number(paidBig), mode: row.paymentMode, currency },
+      });
     }
     renewedCount += 1;
   }
@@ -105,7 +152,7 @@ export async function importRenewalsCsvTx(
     operation: 'FINANCE_RENEWAL_BULK_IMPORT',
     detail: `Bulk CSV renewal import: ${renewedCount} renewed, ${errors.length} skipped`,
     oldValue: {}, newValue: { processedCount: rows.length, renewedCount, skippedCount: errors.length },
-    outboxEvents: [],
+    outboxEvents,
   });
 
   return { processedCount: rows.length, renewedCount, skippedCount: errors.length, errors: errors.slice(0, 50) };

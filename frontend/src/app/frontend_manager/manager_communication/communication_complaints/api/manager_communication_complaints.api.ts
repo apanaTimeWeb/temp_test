@@ -96,26 +96,32 @@ function toValidatedCalendarDate(value: string): string {
       'INVALID_DATE',
     );
   }
-  return new Intl.DateTimeFormat('en-CA').format(date);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 }
 
 export async function fetchManagerCommunicationComplaints(
   branchId?: string,
 ): Promise<ManagerCommunicationComplaintsComplaint[]> {
   try {
-    const params = new URLSearchParams({
-      limit: String(MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.LIST_LIMIT_MAX),
-    });
-    if (branchId?.trim()) params.set('branchId', branchId.trim());
-    const response = await apiFetch<unknown>(`${MANAGER_COMMUNICATION_COMPLAINTS_API.LIST}?${params.toString()}`);
-    if (!response.success) {
-      throw new ComplaintsRequestError(
-        response.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR,
-        response.errorCode || 'LOAD_FAILED',
-      );
+    const pageLimit = MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.LIST_LIMIT_MAX;
+    const rawItems: unknown[] = [];
+    for (let page = 1; page <= 20; page += 1) {
+      const params = new URLSearchParams({ limit: String(pageLimit) });
+      if (page > 1) params.set('page', String(page));
+      if (branchId?.trim()) params.set('branchId', branchId.trim());
+      const response = await apiFetch<unknown>(`${MANAGER_COMMUNICATION_COMPLAINTS_API.LIST}?${params.toString()}`);
+      if (!response.success) {
+        throw new ComplaintsRequestError(
+          response.statusCode ?? MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.INTERNAL_SERVER_ERROR,
+          response.errorCode || 'LOAD_FAILED',
+        );
+      }
+      const normalized = normalizeArrayEnvelope(response) as { data: unknown; meta?: { total?: number } };
+      const batch = Array.isArray(normalized.data) ? normalized.data : [];
+      rawItems.push(...batch);
+      const total = normalized.meta?.total ?? rawItems.length;
+      if (batch.length < pageLimit || rawItems.length >= total) break;
     }
-    const normalized = normalizeArrayEnvelope(response) as { data: unknown };
-    const rawItems = Array.isArray(normalized.data) ? normalized.data : [];
     const statusMap: Record<string, 'open' | 'in_progress' | 'resolved'> = {
       OPEN: 'open',
       IN_PROGRESS: 'in_progress',
@@ -156,6 +162,10 @@ export async function fetchManagerCommunicationComplaints(
         phone: item.phone ?? null,
         seatTag: item.seatTag ?? null,
         priority: item.priority ?? 'Normal',
+        ...(item.category !== undefined ? { category: item.category } : {}),
+        ...(item.anonymous !== undefined ? { anonymous: item.anonymous } : {}),
+        ...(item.isEscalatedToHq !== undefined ? { isEscalatedToHq: item.isEscalatedToHq } : {}),
+        ...(item.revision !== undefined ? { revision: item.revision } : {}),
         description: item.description,
         status: item.status === 'open' ? 'Open' : item.status === 'resolved' ? 'Resolved' : 'In-Progress',
         date: toValidatedCalendarDate(item.createdAt),

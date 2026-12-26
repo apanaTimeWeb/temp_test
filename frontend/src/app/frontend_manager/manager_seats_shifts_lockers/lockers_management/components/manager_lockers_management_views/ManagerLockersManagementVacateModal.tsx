@@ -33,7 +33,8 @@ export function ManagerLockersManagementVacateModal({
   onConfirm,
 }: ManagerLockersManagementVacateModalProps) {
   const tManagerUi = useTranslations('manager.manager_lockers.ui');
-  const depositAmount = policy ? policy.securityDepositMinor / 100 : null;
+  const depositAmount =
+    typeof freeTarget.heldDepositMinor === 'number' ? freeTarget.heldDepositMinor / 100 : null;
   const lostKeyFee = policy ? policy.lostKeyFeeMinor / 100 : null;
   const deduction = keyStatus === 'lost' ? (lostKeyFee ?? 0) : 0;
   const netRefund = depositAmount !== null ? Math.max(0, depositAmount - deduction) : null;
@@ -80,7 +81,7 @@ export function ManagerLockersManagementVacateModal({
                   : 'border-border bg-card'
               }`}
             >
-              <input
+              <input id="lockersmanagementvacatemodal_keystatus_1"
                 type="radio"
                 name="keyStatus"
                 value="returned"
@@ -105,7 +106,7 @@ export function ManagerLockersManagementVacateModal({
                   : 'border-border bg-card'
               }`}
             >
-              <input
+              <input id="lockersmanagementvacatemodal_keystatus_2"
                 type="radio"
                 name="keyStatus"
                 value="lost"
@@ -145,8 +146,10 @@ export function ManagerLockersManagementVacateModal({
             <label className="ss-label" htmlFor="clearance-remarks">
               {tManagerUi('clearance_remarks')}
             </label>
-            <input maxLength={250}
+            <input
+              maxLength={250}
               id="clearance-remarks"
+              name="remarks"
               className="ss-input"
               placeholder={tManagerUi('clearance_remarks_placeholder')}
               value={remarks}

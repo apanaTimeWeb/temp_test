@@ -103,15 +103,15 @@ export default function ManagerFinanceSubscriptionsTable({
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${align === 'right' ? 'ml-auto' : ''}`}
+          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${align === 'right' ? 'ml-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowUp size={14} className="text-primary-text font-bold shrink-0" aria-hidden="true" />
             ) : (
-              <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowDown size={14} className="text-primary-text font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown size={14} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
@@ -179,7 +179,7 @@ export default function ManagerFinanceSubscriptionsTable({
                   <div className="flex items-center justify-end gap-1.5">
                     <button
                       type="button"
-                      className="min-h-9 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-success-bg text-success-text hover:opacity-90 border border-success cursor-pointer motion-safe:transition-colors shadow-sm"
+                      className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-success-bg text-success-text hover:opacity-90 border border-success cursor-pointer motion-safe:transition-colors shadow-sm"
                       onClick={() => (onRenewSubscription ? onRenewSubscription(s) : onSelectSubscription(s))}
                       title={`Renew subscription plan for ${s.studentName}`}
                     >
@@ -189,7 +189,7 @@ export default function ManagerFinanceSubscriptionsTable({
                       <button
                         type="button"
                         data-testid={`upgrade-plan-btn-${s.id}`}
-                        className="min-h-9 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary-subtle text-primary-text hover:opacity-90 border border-border cursor-pointer motion-safe:transition-colors shadow-sm"
+                        className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary-subtle text-primary-text hover:opacity-90 border border-border cursor-pointer motion-safe:transition-colors shadow-sm"
                         onClick={() => onUpgradeSubscription(s)}
                         title={`Pro-rata plan upgrade for ${s.studentName}`}
                       >
@@ -198,7 +198,7 @@ export default function ManagerFinanceSubscriptionsTable({
                     )}
                     <button
                       type="button"
-                      className="min-h-9 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-info-bg text-info-text hover:opacity-90 border border-info cursor-pointer motion-safe:transition-colors shadow-sm"
+                      className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-info-bg text-info-text hover:opacity-90 border border-info cursor-pointer motion-safe:transition-colors shadow-sm"
                       onClick={() => onSelectSubscription(s)}
                       title="View Subscription Details"
                     >
@@ -224,6 +224,7 @@ export default function ManagerFinanceSubscriptionsTable({
               </label>
               <select
                 id={rowsPerPageId}
+                name="rowsPerPage"
                 value={pageSize}
                 onChange={(e) => onPageSizeChange(Number(e.target.value))}
                 className="min-h-11 rounded border border-border bg-input px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"

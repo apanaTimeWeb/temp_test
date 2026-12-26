@@ -14,6 +14,7 @@ import {
   ManagerAutoSuspendQueryDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-dto/manager-finance-auto-suspend.dto.js';
 import {
+  ManagerFinanceAutoSuspendConflictException,
   ManagerFinanceAutoSuspendDatabaseUnavailableException,
   ManagerFinanceAutoSuspendForbiddenException,
   ManagerFinanceAutoSuspendNotFoundException,
@@ -114,8 +115,9 @@ describe('ManagerFinanceAutoSuspend unit suite', () => {
       if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
       if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('COUNT(*)::int AS total')) return [{ total: 1 }];
-      if (sql.includes('FROM public.admin_auto_suspend_rules')) return [{ days_before_suspend: 7 }];
-      if (sql.includes('AS currently_suspended')) return [{ currently_suspended: 1, restored_month: 2 }];
+      if (sql.includes('FROM public.admin_auto_suspend_rules')) return [{ days_before_suspend: 7, grace_days: 7 }];
+      if (sql.includes('AS currently_suspended')) return [{ currently_suspended: 1 }];
+      if (sql.includes('AS auto_restored_month')) return [{ auto_restored_month: 3, manual_restores: 1 }];
       if (sql.includes('AS "dueFeeMinorText"')) return [makeMemberRow()];
       return [];
     });
@@ -162,8 +164,11 @@ describe('ManagerFinanceAutoSuspend unit suite', () => {
     const same = makeService(async (sql) => {
       if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('FOR UPDATE')) {
-        return [{ id: MEMBER_ID, branch_id: BRANCH_A, seat_id: SEAT_ID, status: 'ACTIVE', fee_status: 'DUE', due_fee_minor_text: '150000', consecutive_absent_days: 5, revision: 1 }];
+        const isReinstate = same.queries.some((q) => q.sql.includes('INSERT INTO public.audit_logs'));
+        return [{ id: MEMBER_ID, branch_id: BRANCH_A, seat_id: SEAT_ID, phone: '9876543210', status: isReinstate ? 'SUSPENDED' : 'ACTIVE', fee_status: 'DUE', due_fee_minor_text: '150000', consecutive_absent_days: 5, revision: 1 }];
       }
+      if (sql.includes('FROM public.manager_payment_promises')) return [];
+      if (sql.includes('FROM public.admin_blacklist_entries')) return [];
       if (sql.includes('FROM public.admin_auto_suspend_rules')) return [{ release_seat_on_suspend: true }];
       if (sql.includes('AS "dueFeeMinorText"')) return [makeMemberRow({ status: 'SUSPENDED', seatCode: null })];
       return [];
@@ -175,8 +180,27 @@ describe('ManagerFinanceAutoSuspend unit suite', () => {
     const sqls = same.queries.map((x) => x.sql).join('\n');
     assert.equal(sqls.includes("'AVAILABLE'"), false);
     assert.ok(sqls.includes("'FREE'::public.admin_seats_status_enum"));
+    assert.ok(sqls.includes('NOT EXISTS ('));
+    assert.ok(sqls.includes('enabled = true'));
     assert.ok(sqls.includes("'RELEASED'::public.manager_seat_allocation_history_status_enum"));
+    assert.ok(sqls.includes('branch_id = $3::uuid') && sqls.includes("status = 'SUSPENDED'"));
     assert.ok(sqls.includes('revision = revision + 1'));
+
+    // Guard checks: BLOCKED member cannot be reinstated, active payment promise blocks suspend
+    const blocked = makeService(async (sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FOR UPDATE')) return [{ id: MEMBER_ID, branch_id: BRANCH_A, seat_id: SEAT_ID, status: 'BLOCKED', fee_status: 'DUE', due_fee_minor_text: '0', consecutive_absent_days: 0, revision: 1 }];
+      return [];
+    });
+    await assert.rejects(() => blocked.service.reinstateMember(LIB_ID, MEMBER_ID, {}, { actorBranchId: BRANCH_A }), ManagerFinanceAutoSuspendConflictException);
+
+    const promised = makeService(async (sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FOR UPDATE')) return [{ id: MEMBER_ID, branch_id: BRANCH_A, seat_id: SEAT_ID, status: 'ACTIVE', fee_status: 'DUE', due_fee_minor_text: '50000', consecutive_absent_days: 0, revision: 1 }];
+      if (sql.includes('FROM public.manager_payment_promises')) return [{ id: 'ptp-1' }];
+      return [];
+    });
+    await assert.rejects(() => promised.service.suspendMember(LIB_ID, MEMBER_ID, {}, { actorBranchId: BRANCH_A }), ManagerFinanceAutoSuspendConflictException);
 
     const audits = same.queries.filter((x) => x.sql.includes('INSERT INTO public.audit_logs'));
     assert.equal(audits.length, 2);

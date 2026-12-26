@@ -73,7 +73,7 @@ export function ManagerAccountsSeatGapReportRetargetSelectors({
                       {maskSeatGapPhone(lead.phone)} • {tUi('retarget_inquired_date', { date: displayValue(lead.inquiryDate) })}
                     </p>
                     <p className="text-xs text-primary-text">
-                      {tUi('retarget_prefers', { shift: displayValue(lead.preferredShift), budget: displayValue(lead.budget) })}
+                      {tUi('retarget_prefers', { shift: lead.preferredShift?.trim() || tUi('any_shift'), budget: displayValue(lead.budget) })}
                     </p>
                   </div>
                   {isSelected && <CheckCircle2 size={18} strokeWidth={2} className="text-primary-text shrink-0" aria-hidden="true" />}

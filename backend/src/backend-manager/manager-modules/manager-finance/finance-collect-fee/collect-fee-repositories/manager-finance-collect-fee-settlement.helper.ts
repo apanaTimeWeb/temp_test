@@ -1,11 +1,83 @@
-// RESPONSIBILITY: Module-local transactional helpers to settle FIFO open fines and linked payment promises during fee collection.
-// FLOW: ManagerFinanceCollectFeeRepository -> settleOpenFinesFifoTx / fulfillLinkedPromiseAndTrustTx -> PostgreSQL
+// RESPONSIBILITY: Module-local transactional helpers for partial FIFO fine settlement, promise fulfillment, trust score parity, and blacklist checks.
+// FLOW: ManagerFinanceCollectFeeRepository -> settlement.helper.ts -> PostgreSQL
+
+import { computeMemberTrustScore } from '@/core/utils/trust-score.utils.js';
 
 import type { EntityManager } from 'typeorm';
 
-/**
- * Settles open manager_fines FIFO up to lateFeeMinor so collecting late fees closes pending penalties.
- */
+export { computeMemberTrustScore };
+
+/** Checks whether a member's phone is actively blacklisted for the library/branch. */
+export async function isMemberPhoneBlacklistedTx(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+  phone: string | null | undefined,
+): Promise<boolean> {
+  const digits = (phone ?? '').replace(/\D/g, '').slice(-10);
+  if (digits.length < 7) return false;
+  const rows = (await manager.query(
+    `SELECT 1 AS ok FROM public.admin_blacklist_entries
+      WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'BLACKLISTED'
+        AND (ban_valid_until IS NULL OR ban_valid_until >= (NOW() AT TIME ZONE COALESCE(
+          (SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
+          'Asia/Kolkata'))::date)
+        AND (ban_scope::text = 'NETWORK_WIDE' OR branch_id = $2::uuid)
+        AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\\D', '', 'g'), 10) = $3
+      LIMIT 1`,
+    [libraryId, branchId, digits],
+  )) as Array<{ ok: number }>;
+  return rows.length > 0;
+}
+
+/** Posts balanced PAYMENT ledger entries splitting MEMBER_FEE_REVENUE and FINE_REVENUE. */
+export async function postPaymentRevenueJournalTx(
+  manager: EntityManager,
+  input: {
+    readonly libraryId: string;
+    readonly branchId: string;
+    readonly paymentId: string;
+    readonly businessDate: string;
+    readonly mode: string;
+    readonly amountBig: bigint;
+    readonly lateFeeBig: bigint;
+    readonly currency: string;
+  },
+  journalId: string,
+  makeId: () => string,
+): Promise<void> {
+  const total = input.amountBig + input.lateFeeBig;
+  if (total <= 0n) return;
+  const debitAcct =
+    ({ UPI: 'UPI_CLEARING', CARD: 'CARD_SETTLEMENT', BANK: 'BANK_SETTLEMENT', BANK_TRANSFER: 'BANK_SETTLEMENT' } as Record<string, string>)[
+      String(input.mode).toUpperCase()
+    ] ?? 'CASH_RECEIPTS';
+
+  if (input.amountBig > 0n && input.lateFeeBig > 0n) {
+    await manager.query(
+      `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+       VALUES ($1::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+              ($7::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $11::bigint, $6),
+              ($12::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, 'FINE_REVENUE', 'CREDIT', $13::bigint, $6)`,
+      [
+        makeId(), input.libraryId, journalId, debitAcct, total.toString(), input.currency,
+        makeId(), input.branchId, input.paymentId, input.businessDate,
+        input.amountBig.toString(), makeId(), input.lateFeeBig.toString(),
+      ],
+    );
+    return;
+  }
+
+  const creditAcct = input.lateFeeBig > 0n && input.amountBig === 0n ? 'FINE_REVENUE' : 'MEMBER_FEE_REVENUE';
+  await manager.query(
+    `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+     VALUES ($1::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
+            ($7::uuid, $2::uuid, $8::uuid, 'PAYMENT', $9::uuid, $10::date, $3::uuid, $11, 'CREDIT', $5::bigint, $6)`,
+    [makeId(), input.libraryId, journalId, debitAcct, total.toString(), input.currency, makeId(), input.branchId, input.paymentId, input.businessDate, creditAcct],
+  );
+}
+
+/** Settles open manager_fines FIFO supporting partial payments via paid_minor and revision+1. */
 export async function settleOpenFinesFifoTx(
   manager: EntityManager,
   libraryId: string,
@@ -18,38 +90,45 @@ export async function settleOpenFinesFifoTx(
   const openFines = (await manager.query(
     `SELECT id::text AS id,
             COALESCE(amount_minor, 0)::bigint::text AS amount_minor_text,
-            COALESCE(waived_minor, 0)::bigint::text AS waived_minor_text
+            COALESCE(waived_minor, 0)::bigint::text AS waived_minor_text,
+            COALESCE(paid_minor, 0)::bigint::text AS paid_minor_text,
+            currency
        FROM public.manager_fines
       WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
         AND status::text IN ('PENDING', 'PARTIAL', 'OVERDUE') AND deleted_at IS NULL
       ORDER BY due_date ASC, created_at ASC, id ASC
       FOR UPDATE`,
     [libraryId, branchId, memberId],
-  )) as Array<{ id: string; amount_minor_text: string; waived_minor_text: string }>;
+  )) as Array<{ id: string; amount_minor_text: string; waived_minor_text: string; paid_minor_text?: string; currency?: string }>;
 
   let remaining = lateFeeBig;
   for (const fine of openFines) {
     if (remaining <= 0n) break;
-    const netDue = BigInt(fine.amount_minor_text) - BigInt(fine.waived_minor_text);
+    const netDue = BigInt(fine.amount_minor_text) - BigInt(fine.waived_minor_text) - BigInt(fine.paid_minor_text ?? '0');
     if (netDue <= 0n) continue;
-    if (remaining >= netDue) {
-      await manager.query(
-        `UPDATE public.manager_fines
-            SET status = 'PAID'::public.manager_fines_status_enum,
-                payment_id = $3::uuid,
-                paid_at = NOW(),
-                updated_at = NOW()
-          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [libraryId, fine.id, paymentId],
-      );
-      remaining -= netDue;
-    }
+    const applied = remaining >= netDue ? netDue : remaining;
+    const nextStatus = applied >= netDue ? 'PAID' : 'PARTIAL';
+    await manager.query(
+      `INSERT INTO public.manager_fine_payments (id, library_id, branch_id, fine_id, payment_id, amount_minor, currency)
+       VALUES (gen_random_uuid(), $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6)`,
+      [libraryId, branchId, fine.id, paymentId, applied.toString(), fine.currency || 'INR'],
+    );
+    await manager.query(
+      `UPDATE public.manager_fines
+          SET paid_minor = COALESCE(paid_minor, 0) + $4::bigint,
+              status = $5::public.manager_fines_status_enum,
+              payment_id = COALESCE(payment_id, $3::uuid),
+              paid_at = CASE WHEN $5::text = 'PAID' THEN NOW() ELSE paid_at END,
+              revision = revision + 1,
+              updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $6::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, fine.id, paymentId, applied.toString(), nextStatus, branchId],
+    );
+    remaining -= applied;
   }
 }
 
-/**
- * Marks a linked payment promise FULFILLED and recomputes public.manager_member_trust_scores atomically.
- */
+/** Fulfills a linked payment promise only when payment covers promised_amount_minor, updating trust score uniformly. */
 export async function fulfillLinkedPromiseAndTrustTx(
   manager: EntityManager,
   libraryId: string,
@@ -57,33 +136,45 @@ export async function fulfillLinkedPromiseAndTrustTx(
   memberId: string,
   promiseId: string,
   businessDate: string,
+  collectedTotalBig: bigint,
 ): Promise<void> {
-  const updated = (await manager.query(
+  const pRows = (await manager.query(
+    `SELECT id::text AS id, COALESCE(promised_amount_minor, 0)::bigint::text AS promised_minor_text
+       FROM public.manager_payment_promises
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+        AND id = $4::uuid AND status::text <> 'FULFILLED' AND deleted_at IS NULL
+      FOR UPDATE`,
+    [libraryId, branchId, memberId, promiseId],
+  )) as Array<{ id: string; promised_minor_text?: string }>;
+  const promise = pRows[0];
+  if (!promise) return;
+  const promisedMinor = BigInt(promise.promised_minor_text ?? '0');
+  if (promisedMinor > 0n && collectedTotalBig < promisedMinor) return;
+
+  await manager.query(
     `UPDATE public.manager_payment_promises
         SET status = 'FULFILLED'::public.manager_payment_promises_status_enum,
             fulfilled_date = $5::date,
             updated_at = NOW()
       WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
-        AND id = $4::uuid AND status::text <> 'FULFILLED' AND deleted_at IS NULL
-      RETURNING id::text AS id`,
+        AND id = $4::uuid AND status::text <> 'FULFILLED' AND deleted_at IS NULL`,
     [libraryId, branchId, memberId, promiseId, businessDate],
-  )) as Array<{ id: string }>;
-  if (!updated[0]) return;
+  );
 
   const statsRows = (await manager.query(
     `SELECT COUNT(*)::int AS total,
             COALESCE(SUM(times_changed), 0)::int AS changed,
-            COUNT(*) FILTER (WHERE status::text = 'FULFILLED')::int AS fulfilled
+            COUNT(*) FILTER (WHERE status::text = 'FULFILLED')::int AS fulfilled,
+            COUNT(*) FILTER (WHERE status::text = 'BROKEN')::int AS broken
        FROM public.manager_payment_promises
       WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid AND deleted_at IS NULL`,
     [libraryId, branchId, memberId],
-  )) as Array<{ total: number; changed: number; fulfilled: number }>;
+  )) as Array<{ total: number; changed: number; fulfilled: number; broken?: number }>;
   const total = Number(statsRows[0]?.total ?? 0);
   const changed = Number(statsRows[0]?.changed ?? 0);
   const fulfilled = Number(statsRows[0]?.fulfilled ?? 0);
-  const ratio = total > 0 ? fulfilled / total : 1;
-  const score = Math.max(0, Math.min(100, Math.round(ratio * 100 - Math.min(40, changed * 8))));
-  const badge = score >= 75 ? 'RELIABLE' : score >= 45 ? 'MODERATE' : 'LOW';
+  const broken = Number(statsRows[0]?.broken ?? 0);
+  const { score, badge } = computeMemberTrustScore(changed, broken, fulfilled);
 
   await manager.query(
     `INSERT INTO public.manager_member_trust_scores (
@@ -93,6 +184,7 @@ export async function fulfillLinkedPromiseAndTrustTx(
        $8::public.manager_member_trust_scores_badge_enum
      )
      ON CONFLICT (library_id, member_id) DO UPDATE SET
+       branch_id = EXCLUDED.branch_id,
        trust_score = EXCLUDED.trust_score,
        total_promises = EXCLUDED.total_promises,
        times_changed = EXCLUDED.times_changed,

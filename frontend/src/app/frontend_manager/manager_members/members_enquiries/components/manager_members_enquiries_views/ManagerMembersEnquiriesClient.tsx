@@ -10,12 +10,14 @@ import { ManagerMembersEnquiriesKpis } from '@/app/frontend_manager/manager_memb
 import { ManagerMembersEnquiriesTimeHorizonBar } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_widgets/ManagerMembersEnquiriesTimeHorizonBar';
 import { ManagerMembersEnquiriesToolbar } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_widgets/ManagerMembersEnquiriesToolbar';
 import { MANAGER_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
+import { useManagerMembersEnquiriesBranchProfile } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesDetailAndAdd';
 import {
 useManagerMembersEnquiries,
 type ManagerCrmTimeHorizon,
 } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesEnquiries';
 import { formatEnquiriesLocalIsoDate } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { getManagerEnquiriesDemoPassWhatsAppUrl } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
+import { getCurrentUser } from '@/lib/auth';
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -26,6 +28,10 @@ import { toast } from 'sonner';
 export function ManagerMembersEnquiriesClient() {
   const tManagerUi = useTranslations('manager.manager_enquiries.ui');
   const router = useRouter();
+  const tenantScope = useMemo(() => {
+    const user = getCurrentUser('manager');
+    return { tenantId: user?.tenantId ?? null, branchId: user?.branchId ?? null, userId: user?.id ?? null };
+  }, []);
 
   const {
     isError,
@@ -58,7 +64,8 @@ export function ManagerMembersEnquiriesClient() {
     clearSelection,
     deleteSelected,
     markEnquiryAsLost,
-  } = useManagerMembersEnquiries();
+  } = useManagerMembersEnquiries(tenantScope);
+  const branchProfile = useManagerMembersEnquiriesBranchProfile(tenantScope).data ?? null;
 
   const statusLabels = {
     New: tManagerUi('new'),
@@ -137,7 +144,7 @@ export function ManagerMembersEnquiriesClient() {
   const hasActiveFilters = Boolean(search || statusFilter !== 'All' || timeHorizon !== 'all');
 
   return (
-    <div className="crm-page w-full max-w-full min-w-0 space-y-5 overflow-x-hidden">
+    <div className="crm-page w-full max-w-full min-w-0 space-y-5 overflow-x-clip">
       {/* ── Executive Header Banner ── */}
       <ManagerMembersEnquiriesHeaderBanner
         filteredCount={filtered.length}
@@ -243,13 +250,18 @@ export function ManagerMembersEnquiriesClient() {
           onToggleSelectOne={toggleSelectOne}
           onToggleSelectAll={toggleSelectAll}
           onQuickWhatsApp={(enq) => {
-            const url = getManagerEnquiriesDemoPassWhatsAppUrl(enq);
+            const url = getManagerEnquiriesDemoPassWhatsAppUrl(enq, branchProfile);
+            if (!url) {
+              toast.error(`Valid phone number missing for ${enq.name}.`, { id: `enquiry-wa-invalid-${enq.id}` });
+              return;
+            }
             const w = window.open(url, '_blank', 'noopener,noreferrer');
             if (w) w.opener = null;
           }}
           onMarkLost={(id, reason, notes) => {
-            markEnquiryAsLost(id, reason, notes);
-            toast.success('Enquiry marked as Lost', { id: 'enquiry-mark-lost' });
+            void markEnquiryAsLost(id, reason, notes).then((ok) => {
+              if (ok) toast.success('Enquiry marked as Lost', { id: 'enquiry-mark-lost' });
+            });
           }}
         />
       )}
@@ -260,6 +272,7 @@ export function ManagerMembersEnquiriesClient() {
         onClose={() => setBulkWhatsAppModalOpen(false)}
         recipients={selectedEnquiries.length > 0 ? selectedEnquiries : filtered}
         onClearSelection={clearSelection}
+        branchProfile={branchProfile}
       />
     </div>
   );

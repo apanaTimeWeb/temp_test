@@ -63,15 +63,15 @@ export function ManagerMembersGroupAdmissionRecentGroupsTable({
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${align === 'center' ? 'mx-auto' : ''}`}
+          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${align === 'center' ? 'mx-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowUp size={14} className="text-primary-text font-bold shrink-0" aria-hidden="true" />
             ) : (
-              <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowDown size={14} className="text-primary-text font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown size={14} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
@@ -91,6 +91,8 @@ export function ManagerMembersGroupAdmissionRecentGroupsTable({
         <div className="mgr-input-icon-wrap w-full sm:w-72">
           <Search size={15} className="mgr-input-icon text-text-secondary pointer-events-none" />
           <input
+            id="group-admissions-search"
+            name="groupAdmissionsSearch"
             type="search"
             maxLength={80}
             placeholder="Search batch name, ID, or shift..."
@@ -152,11 +154,11 @@ export function ManagerMembersGroupAdmissionRecentGroupsTable({
               <label htmlFor="group-admissions-rows-per-page" className="text-xs text-text-secondary whitespace-nowrap">
                 Rows per page:
               </label>
-              <select
+              <select name="group_admissions_rows_per_page"
                 id="group-admissions-rows-per-page"
                 value={pageSize}
                 onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                className="rounded border border-border bg-input px-2 py-1 text-xs text-primary"
+                className="rounded border border-border bg-input px-2 py-1 text-xs text-primary-text"
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>

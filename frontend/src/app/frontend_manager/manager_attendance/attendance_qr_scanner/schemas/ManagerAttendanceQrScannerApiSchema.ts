@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Zod boundary validation schemas matching backend QR scanner DTOs and domain responses.
+// RESPONSIBILITY: Strict Zod boundary validation schemas matching backend QR scanner DTOs (zero passthrough).
 
 import { MANAGER_ATTENDANCE_QR_SCANNER_LIMITS } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/constants/ManagerAttendanceQrScannerConstants';
 import { z } from 'zod';
@@ -11,26 +11,24 @@ export const ManagerAttendanceQrScanRequestSchema = z.object({
   overrideEarly: z.boolean().optional(),
 });
 
-export const ManagerAttendanceQrScanResponseSchema = z
-  .object({
-    id: z.string().optional(),
-    memberId: z.string().optional(),
-    studentName: z.string().optional(),
-    memberName: z.string().optional(),
-    smartId: z.string().optional(),
-    memberCode: z.string().optional(),
-    seatCode: z.string().optional().nullable(),
-    seat: z.string().optional().nullable(),
-    shiftName: z.string().optional().nullable(),
-    shift: z.string().optional().nullable(),
-    shiftWindow: z.string().optional().nullable(),
-    attendanceDate: z.string().optional(),
-    action: z.enum(['CHECK_IN', 'CHECK_OUT']).optional(),
-    status: z.string().optional(),
-    inTime: z.string().optional().nullable(),
-    outTime: z.string().optional().nullable(),
-    overrideApplied: z.boolean().optional(),
-  })
-  .passthrough();
+export const ManagerAttendanceQrScanResponseSchema = z.object({
+  id: z.string().optional(),
+  memberId: z.string().optional(),
+  studentName: z.string().optional(),
+  memberName: z.string().optional(),
+  smartId: z.string().optional(),
+  memberCode: z.string().optional(),
+  seatCode: z.string().optional().nullable(),
+  seat: z.string().optional().nullable(),
+  shiftName: z.string().optional().nullable(),
+  shift: z.string().optional().nullable(),
+  shiftWindow: z.string().optional().nullable(),
+  attendanceDate: z.string().optional(),
+  action: z.enum(['CHECK_IN', 'CHECK_OUT']).optional(),
+  status: z.string().optional(),
+  inTime: z.string().optional().nullable(),
+  outTime: z.string().optional().nullable(),
+  overrideApplied: z.boolean().optional(),
+});
 
 export const ManagerAttendanceQrRecentScansResponseSchema = z.array(ManagerAttendanceQrScanResponseSchema);

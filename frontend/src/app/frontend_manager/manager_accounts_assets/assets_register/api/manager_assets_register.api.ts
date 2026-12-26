@@ -92,7 +92,10 @@ export async function createManagerAsset(
     category: string;
     locationWithinBranch?: string;
     purchaseDate?: string;
+    warrantyExpiryDate?: string;
     purchaseCostMinor: number;
+    currency?: string;
+    status?: string;
     vendorName?: string;
     serialNumber?: string;
     notes?: string;

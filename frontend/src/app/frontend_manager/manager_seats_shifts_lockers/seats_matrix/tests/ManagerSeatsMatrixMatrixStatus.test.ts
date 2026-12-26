@@ -6,6 +6,8 @@ describe('matrix status normalization', () => {
     expect(normalizeManagerSeatMatrixStatus('occupied')).toBe('occupied');
     expect(normalizeManagerSeatMatrixStatus(undefined, { isActive: true })).toBe('free');
     expect(normalizeManagerSeatMatrixStatus('expiring')).toBe('expiring');
+    expect(normalizeManagerSeatMatrixStatus('reserved')).toBe('reserved');
+    expect(normalizeManagerSeatMatrixStatus('RESERVED', { isActive: true })).toBe('reserved');
     expect(normalizeManagerLockerMatrixStatus('maintenance')).toBe('maintenance');
     expect(normalizeManagerLockerMatrixStatus(undefined, { isOccupied: true })).toBe('occupied');
   });

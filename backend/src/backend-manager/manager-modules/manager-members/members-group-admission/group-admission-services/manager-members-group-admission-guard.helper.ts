@@ -71,8 +71,8 @@ export function addUtcDaysIso(baseDateIso: string, durationDays: number): string
   return dt.toISOString().slice(0, 10);
 }
 
-export function splitAmountMinorBigInt(totalMinor: number, count: number): bigint[] {
-  const total = BigInt(totalMinor);
+export function splitAmountMinorBigInt(totalMinor: number | bigint, count: number): bigint[] {
+  const total = typeof totalMinor === 'bigint' ? totalMinor : BigInt(totalMinor);
   const n = BigInt(count);
   const share = total / n;
   const remainder = total % n;

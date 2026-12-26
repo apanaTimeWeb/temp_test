@@ -19,16 +19,18 @@ import {
   useManagerAccountsDailySettlementFilters,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/useManagerAccountsDailySettlementFilters';
 import { useManagerDailySettlementCurrencyFormatter } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/ManagerAccountsDailySettlementFormattingHook';
+import { toManagerDailySettlementMinorUnits } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementFormatting';
 import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 import type { ManagerAccountsDailySettlementMainProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementMainTypes';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerAccountsDailySettlementPage({ view, id }: ManagerAccountsDailySettlementMainProps) {
   const tUi = useTranslations('manager.manager_daily_settlement.ui');
   const tErrors = useTranslations('manager.manager_daily_settlement.errors');
+  const locale = useLocale();
   const formatCurrency = useManagerDailySettlementCurrencyFormatter();
   const filters = useManagerAccountsDailySettlementFilters();
 
@@ -66,7 +68,11 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
   const settledCount = horizonEntries.filter((e) => e.status === 'settled').length;
   const pendingCount = horizonEntries.filter((e) => e.status === 'pending').length;
   const varianceCount = horizonEntries.filter((e) => e.status === 'variance').length;
-  const isRangeView = filters.timeHorizon === 'this_week' || filters.timeHorizon === 'this_month';
+  // U30-B09: Aggregate displayed entries for multi-day/all horizons so KPIs match the table scope (not just today).
+  const isRangeView =
+    filters.timeHorizon === 'all' ||
+    filters.timeHorizon === 'this_week' ||
+    filters.timeHorizon === 'this_month';
   const totalCash = !isRangeView && data.kpis ? data.kpis.totalCashCollected : horizonEntries.reduce((s, e) => s + e.cashCollected, 0);
   const totalUpi = !isRangeView && data.kpis ? data.kpis.totalUpiCollected : horizonEntries.reduce((s, e) => s + e.upiCollected, 0);
   const totalExp = !isRangeView && data.kpis ? data.kpis.totalExpenses : horizonEntries.reduce((s, e) => s + e.expenses, 0);
@@ -123,7 +129,18 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
         isSyncing={isSyncing} isExporting={data.isExporting}
         onSyncBalances={() => { void handleSyncBalances(); }}
         onExportCsv={() => { void data.exportServerCsv(); }}
-        onOpenDenomination={() => { setActiveDenominationEntry(filteredEntries[0] || horizonEntries[0] || null); setIsDenominationModalOpen(true); }}
+        onOpenDenomination={() => {
+          // U30-B12: Prefer an open pending/variance shift rather than blindly selecting filteredEntries[0] (which may be APPROVED).
+          const openShift =
+            filteredEntries.find((e) => e.status === 'pending') ||
+            filteredEntries.find((e) => e.status === 'variance') ||
+            horizonEntries.find((e) => e.status !== 'settled') ||
+            filteredEntries[0] ||
+            horizonEntries[0] ||
+            null;
+          setActiveDenominationEntry(openShift);
+          setIsDenominationModalOpen(true);
+        }}
       />
 
       <ManagerAccountsDailySettlementTimeHorizonBar
@@ -146,6 +163,7 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
         ) : null}
         <ManagerAccountsDailySettlementKpis
           totalCash={totalCash} totalUpi={totalUpi} totalExp={totalExp} netSurplus={netSurplus}
+          isError={(!isRangeView && data.isKpisError) || (isRangeView && data.isError)}
           dateScopeLabel={dateScopeLabel} formatCurrency={formatCurrency}
           pendingCount={!isRangeView && data.kpis != null ? data.kpis.pendingCount : pendingCount}
           settledCount={!isRangeView && data.kpis != null ? data.kpis.settledCount : settledCount}
@@ -200,11 +218,13 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
       <ManagerAccountsDailySettlementDenominationAndHandoverModal
         isOpen={isDenominationModalOpen} entry={activeDenominationEntry} branchLabel={data.branchLabel} defaultManagerName={data.sessionManagerName}
         formatCurrency={formatCurrency} onClose={() => setIsDenominationModalOpen(false)}
-        onConfirmSettlement={async ({ handoverToOwner, ownerName, managerName, bankReferenceNumber, managerNotes }) => {
+        onConfirmSettlement={async ({ handoverToOwner, retainedFloat, ownerName, managerName, bankReferenceNumber, managerNotes }) => {
           const targetShift = activeDenominationEntry?.shift;
           if (!targetShift) { toast.error(tUi('denom_no_entry_warning'), { id: 'manager-settlement-missing-shift' }); return false; }
+          const cur = activeDenominationEntry?.currency ?? 'INR';
           const settled = await data.confirmSettleShift(targetShift, {
-            actualHandoverCashMinor: Math.max(0, Math.round(handoverToOwner * 100)),
+            actualHandoverCashMinor: Math.max(0, toManagerDailySettlementMinorUnits(handoverToOwner, cur, locale)),
+            retainedFloatMinor: Math.max(0, toManagerDailySettlementMinorUnits(Number.isFinite(retainedFloat) ? retainedFloat : 0, cur, locale)),
             managerName: managerName || ownerName, bankReferenceNumber, managerNotes,
           });
           return Boolean(settled);

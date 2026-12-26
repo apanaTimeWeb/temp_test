@@ -533,7 +533,8 @@
         "kiosk_granted_title": "प्रवेश स्वीकृत - स्वागत है",
         "kiosk_granted_subtitle": "सदस्यता सक्रिय • टर्नस्टाइल खुला",
         "kiosk_flap_opened": "टर्नस्टाइल गेट फ्लैप खुला",
-        "kiosk_close_btn": "स्कैनर बंद करें"
+        "kiosk_close_btn": "स्कैनर बंद करें",
+        "toast_wa_copy_failed": "संदेश क्लिपबोर्ड पर कॉपी नहीं हो सका। कृपया मैन्युअल रूप से कॉपी करें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

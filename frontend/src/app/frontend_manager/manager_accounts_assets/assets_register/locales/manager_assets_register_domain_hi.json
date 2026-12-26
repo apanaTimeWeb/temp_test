@@ -137,7 +137,8 @@
         "validation_date_format": "खरीद तिथि YYYY-MM-DD प्रारूप में होनी चाहिए।",
         "validation_vendor_max": "विक्रेता का नाम 120 अक्षरों से अधिक नहीं हो सकता।",
         "validation_serial_max": "सीरियल नंबर 100 अक्षरों से अधिक नहीं हो सकता।",
-        "validation_notes_max": "टिप्पणियाँ 500 अक्षरों से अधिक नहीं हो सकतीं।"
+        "validation_notes_max": "टिप्पणियाँ 500 अक्षरों से अधिक नहीं हो सकतीं।",
+        "field_warranty_expiry": "वारंटी समाप्ति"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

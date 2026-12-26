@@ -64,7 +64,6 @@
         "category_values_are_sample_data_add_delete_operations_ar_4a5b81": "Category values are sample data. Add/delete operations are disabled until verified backend mutation contracts are supplied.",
         "add_unavailable_verified_backend_mutation_contract_not_s_e46a6e": "Add unavailable: verified backend mutation contract not supplied",
         "add_unavailable": "Add unavailable",
-        "delete_unavailable_verified_backend_mutation_contract_no_e31d2b": "Delete unavailable: verified backend mutation contract not supplied",
         "delete_unavailable": "Delete unavailable",
         "spent": "Spent:",
         "budget": "Budget:",
@@ -333,7 +332,26 @@
         "unsaved_changes_title": "Discard Unsaved Counts?",
         "unsaved_changes_desc": "You have unsaved denomination counts or handover details. Discard changes and close?",
         "discard_and_close": "Discard Changes",
-        "keep_editing": "Keep Editing"
+        "keep_editing": "Keep Editing",
+        "wa_title": "*DAILY CASH HANDOVER & SETTLEMENT RECEIPT*",
+        "wa_default_shift": "Daily Shift",
+        "wa_branch": "Branch: {branch}",
+        "wa_date_shift": "Date: {date} | Shift: {shift}",
+        "wa_denom_heading": "*Denomination Breakdown:*",
+        "wa_denom_line": "- {amount} x {count} = {subtotal}",
+        "wa_coins_line": "- Coins = {amount}",
+        "wa_total_cash": "*Total Cash in Drawer:* {amount}",
+        "wa_expected_cash": "*Expected Cash:* {amount}",
+        "wa_discrepancy": "*Discrepancy:* {text}",
+        "wa_disc_match": "{amount} (Exact Match)",
+        "wa_disc_surplus": "+{amount} (Surplus)",
+        "wa_disc_shortage": "-{amount} (Shortage)",
+        "wa_handover": "*Handed Over to Owner:* {amount}",
+        "wa_retained_float": "*Retained Drawer Float (Tomorrow):* {amount}",
+        "wa_handed_by": "Handed By: {name}",
+        "wa_received_by": "Received By: {name}",
+        "wa_status_verified": "Status: Verified & Balanced",
+        "wa_status_flagged": "Status: Discrepancy Flagged"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -351,7 +369,13 @@
         "UNAUTHORIZED": "Your session has expired. Please sign in again.",
         "FORBIDDEN": "You do not have permission to perform this action.",
         "KPI_SECTION_ERROR": "KPI summary could not be rendered.",
-        "TABLE_SECTION_ERROR": "Settlement table could not be rendered."
+        "TABLE_SECTION_ERROR": "Settlement table could not be rendered.",
+        "ALREADY_APPROVED": "Approved daily settlement cannot be overwritten.",
+        "CONFLICT": "A conflicting settlement request is already saved or in progress. Please refresh and retry.",
+        "NOT_FOUND": "Daily settlement or target branch was not found.",
+        "VALIDATION_FAILED": "Invalid daily settlement request parameters.",
+        "DB_UNAVAILABLE": "Database service is temporarily unavailable. Please retry.",
+        "KPI_LOAD_FAILED": "Unable to load live KPI totals right now."
       }
     },
     "manager_expenses": {
@@ -418,8 +442,7 @@
         "category_values_are_sample_data_add_delete_operations_ar_4a5b81": "Category values are sample data. Add/delete operations are disabled until verified backend mutation contracts are supplied.",
         "add_unavailable_verified_backend_mutation_contract_not_s_e46a6e": "Add unavailable: verified backend mutation contract not supplied",
         "add_unavailable": "Add unavailable",
-        "delete_unavailable_verified_backend_mutation_contract_no_e31d2b": "Delete expense entry",
-        "delete_unavailable": "Delete unavailable",
+        "delete_unavailable": "Only pending approval expenses can be deleted.",
         "spent": "Spent:",
         "budget": "Budget:",
         "used": "% used",
@@ -633,7 +656,8 @@
         "validation_paid_by_required": "Disbursed by name is required.",
         "validation_paid_by_too_long": "Name must be 120 characters or fewer.",
         "validation_voucher_too_long": "Voucher number must be 64 characters or fewer.",
-        "validation_notes_too_long": "Notes must be 500 characters or fewer."
+        "validation_notes_too_long": "Notes must be 500 characters or fewer.",
+        "receipt": "Receipt URL"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -646,7 +670,11 @@
         "TIMEOUT": "The request timed out. Please try again.",
         "NETWORK_ERROR": "Unable to reach the server. Check your connection and try again.",
         "INVALID_RESPONSE": "Received an unexpected response format from the expenses service.",
-        "SECTION_ERROR": "This section could not be displayed. Retry to recover without reloading the page."
+        "SECTION_ERROR": "This section could not be displayed. Retry to recover without reloading the page.",
+        "VALIDATION_FAILED": "Invalid expense request parameters. Please check your entries.",
+        "NOT_FOUND": "Expense record or active branch was not found.",
+        "CONFLICT": "A conflicting expense or duplicate request already exists. Please refresh and retry.",
+        "DB_UNAVAILABLE": "Database service is temporarily unavailable. Please retry."
       }
     },
     "manager_seat_gap_report": {
@@ -713,7 +741,6 @@
         "category_values_are_sample_data_add_delete_operations_ar_4a5b81": "Category values are sample data. Add/delete operations are disabled until verified backend mutation contracts are supplied.",
         "add_unavailable_verified_backend_mutation_contract_not_s_e46a6e": "Add unavailable: verified backend mutation contract not supplied",
         "add_unavailable": "Add unavailable",
-        "delete_unavailable_verified_backend_mutation_contract_no_e31d2b": "Delete unavailable: verified backend mutation contract not supplied",
         "delete_unavailable": "Delete unavailable",
         "spent": "Spent:",
         "budget": "Budget:",
@@ -916,7 +943,14 @@
         "toast_retarget_copied": "Retargeting WhatsApp offer copied.",
         "toast_retarget_missing_phone": "Cannot open WhatsApp: this lead has no valid phone number.",
         "toast_retarget_draft_opened": "WhatsApp offer draft opened for {name}.",
-        "toast_retarget_broadcast_notice": "Offer draft copied for manual sharing with {count} matching leads (automated bulk send unavailable)."
+        "toast_retarget_broadcast_notice": "Offer draft copied for manual sharing with {count} matching leads (automated bulk send unavailable).",
+        "toast_retarget_copy_failed": "Could not copy message to clipboard. Please copy it manually.",
+        "overbooked_badge": "OVERBOOKED (+{count})",
+        "vacant_seats_count": "{count} vacant",
+        "occupancy_ratio_label": "{occupied}/{capacity} ({pct}%)",
+        "any_shift": "Any Shift",
+        "unassigned_seats_notice": "{count} active branch seat(s) are not assigned to any shift and are excluded from shift totals.",
+        "retarget_copy_broadcast_btn": "Copy Draft for All ({count})"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -929,7 +963,12 @@
         "TIMEOUT": "The request timed out. Please try again.",
         "NETWORK_ERROR": "Unable to reach the server. Check your connection and try again.",
         "INVALID_RESPONSE": "Received an unexpected response format from the seat gap report service.",
-        "SECTION_ERROR": "This section could not be displayed. Retry to recover without reloading the page."
+        "SECTION_ERROR": "This section could not be displayed. Retry to recover without reloading the page.",
+        "VALIDATION_FAILED": "Please check your inputs and try again.",
+        "NOT_FOUND": "The requested shift or seat record could not be found.",
+        "SEAT_OCCUPIED": "Occupied or expiring seats cannot be toggled from the seat gap report.",
+        "CONFLICT": "This record was updated elsewhere or conflicts with an active request. Refresh and retry.",
+        "DB_UNAVAILABLE": "The service is temporarily unavailable. Please retry in a moment."
       }
     },
     "manager_asset_maintenance": {
@@ -996,7 +1035,6 @@
         "category_values_are_sample_data_add_delete_operations_ar_4a5b81": "Category values are sample data. Add/delete operations are disabled until verified backend mutation contracts are supplied.",
         "add_unavailable_verified_backend_mutation_contract_not_s_e46a6e": "Add unavailable: verified backend mutation contract not supplied",
         "add_unavailable": "Add unavailable",
-        "delete_unavailable_verified_backend_mutation_contract_no_e31d2b": "Delete unavailable: verified backend mutation contract not supplied",
         "delete_unavailable": "Delete unavailable",
         "spent": "Spent:",
         "budget": "Budget:",
@@ -1189,7 +1227,7 @@
         "mark_completed_action": "Mark Completed",
         "auto_expense_badge": "✓ Auto-Expense",
         "auto_post_expenses_title": "Auto-Post to Operating Expenses",
-        "auto_post_expenses_desc": "Automatically logs a \"Maintenance\" expense voucher into Operating Expenses so repair costs are tracked in the accounts ledger.",
+        "auto_post_expenses_desc": "Posts a \"Maintenance\" expense voucher to Operating Expenses when the ticket is marked COMPLETED.",
         "expense_fund_source": "Expense Fund Source:",
         "petty_cash_float": "Petty Cash Float",
         "bank_owner_direct": "Bank / Owner Direct",
@@ -1237,10 +1275,16 @@
         "toast_filters_reset": "Filters have been reset to default.",
         "toast_csv_exported": "Maintenance register exported to CSV successfully.",
         "toast_server_csv_exported": "Server CSV exported ({count} records).",
-        "toast_created_with_expense": "Maintenance order logged & expense of {amount} recorded ({source}).",
+        "toast_created_with_expense": "Maintenance order logged. Estimated expense of {amount} ({source}) will post when marked completed.",
         "toast_created": "Maintenance request for \"{assetName}\" logged successfully.",
         "toast_status_updated": "Work order for \"{assetName}\" updated to {status}.",
-        "toast_deleted": "Maintenance record for \"{assetName}\" has been removed."
+        "toast_deleted": "Maintenance record for \"{assetName}\" has been removed.",
+        "payment_mode_label": "Expense Payment Mode",
+        "mode_cash": "Cash Drawer",
+        "mode_upi": "UPI",
+        "mode_card": "Card",
+        "mode_bank": "Bank Transfer",
+        "delete_completed_disabled": "Completed tickets cannot be deleted because an expense voucher may be linked."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -1253,7 +1297,13 @@
         "TIMEOUT": "The request timed out. Please try again.",
         "NETWORK_ERROR": "Unable to reach the server. Check your connection and try again.",
         "INVALID_RESPONSE": "Received an unexpected response format from the maintenance service.",
-        "SECTION_ERROR": "This section could not be displayed. Retry to recover without reloading the page."
+        "SECTION_ERROR": "This section could not be displayed. Retry to recover without reloading the page.",
+        "VALIDATION_FAILED": "Please check your inputs and try again.",
+        "NOT_FOUND": "The requested asset or maintenance ticket could not be found.",
+        "ALREADY_COMPLETED": "Completed maintenance tickets cannot be modified.",
+        "ASSET_TERMINAL": "Maintenance cannot be logged for a retired or disposed asset.",
+        "CONFLICT": "This record conflicts with another update or active request. Refresh and retry.",
+        "DB_UNAVAILABLE": "The service is temporarily unavailable. Please retry in a moment."
       }
     },
     "manager_assets": {
@@ -1320,7 +1370,6 @@
         "category_values_are_sample_data_add_delete_operations_ar_4a5b81": "Category values are sample data. Add/delete operations are disabled until verified backend mutation contracts are supplied.",
         "add_unavailable_verified_backend_mutation_contract_not_s_e46a6e": "Add unavailable: verified backend mutation contract not supplied",
         "add_unavailable": "Add unavailable",
-        "delete_unavailable_verified_backend_mutation_contract_no_e31d2b": "Delete unavailable: verified backend mutation contract not supplied",
         "delete_unavailable": "Delete unavailable",
         "spent": "Spent:",
         "budget": "Budget:",
@@ -1827,10 +1876,10 @@
         "stat_recovered_fines": "Overstay Fines",
         "confirm_vacated": "Confirm Vacated & Ready",
         "report_fake_checkout": "Still Occupied (Fake Checkout)",
-        "flag_overstay_fine": "Flag Overstay (+₹50 Fine)",
+        "flag_overstay_fine": "Flag Overstay (Policy Fine)",
         "manual_clear": "Student Vacated (Manual Clear)",
         "vacated_success": "Seat confirmed vacated and marked ready for incoming shift.",
-        "overstay_fined_success": "Overstay recorded (+₹50 fine added to student dues).",
+        "overstay_fined_success": "Overstay recorded (branch policy fine applied if configured).",
         "fake_checkout_flagged": "Desk marked occupied. Student alerted for false checkout.",
         "no_turnover_alerts": "All shift changeovers are clean! Zero pending turnover alerts.",
         "loading_aria": "Loading daily attendance",
@@ -1899,7 +1948,10 @@
         "toast_overstay_evicted": "Overstay cleared for {name} at {time}.",
         "toast_save_empty": "Please mark at least one student before saving.",
         "toast_bulk_limit": "Saving first {max} records per batch (server limit).",
-        "toast_save_success": "Attendance for {date} ({count} students marked) saved successfully."
+        "toast_save_success": "Attendance for {date} ({count} students marked) saved successfully.",
+        "toast_server_csv_truncated": "Server CSV exported first {count} of {total} records (export limit).",
+        "mark_out_btn": "Mark OUT",
+        "update_out_btn": "Update OUT"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -2231,7 +2283,8 @@
         "toast_empty_input": "Please enter a member Smart ID or scan a barcode.",
         "toast_checkin_recorded": "Check-In recorded for {name} ({smartId}).",
         "toast_checkout_recorded": "Check-Out recorded for {name} ({smartId}).",
-        "toast_early_entry_blocked": "Early entry restricted for {name}: {shift} shift ({window})."
+        "toast_early_entry_blocked": "Early entry restricted for {name}: {shift} shift ({window}).",
+        "kiosk_override_requires_pin": "Manager session PIN is required to override early entry in kiosk mode."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -2487,7 +2540,7 @@
         "toast_excel_exported": "Complaints exported to Excel.",
         "toast_no_phone": "No valid phone number is on record for this member.",
         "toast_resolved_wa_dispatched": "Complaint #{id} resolved and WhatsApp opened for {name}.",
-        "toast_resolved_notify_success": "Complaint #{id} resolved. Notification intent recorded for {name}.",
+        "toast_resolved_notify_success": "Complaint #{id} resolved. WhatsApp update queued for {name} (requires active provider keys for live delivery).",
         "toast_resolved_silent_success": "Complaint #{id} marked as resolved.",
         "toast_status_updated": "Complaint #{id} updated to {status}.",
         "toast_summary_copied": "Complaint summary copied.",
@@ -2545,7 +2598,9 @@
         "copy_btn": "Copy",
         "print_slip": "Print Slip",
         "banner_complaint_saved": "Complaint saved successfully to the branch register.",
-        "no_search_matches": "No complaints match your current search or filter criteria."
+        "no_search_matches": "No complaints match your current search or filter criteria.",
+        "toast_copy_failed": "Could not copy summary to clipboard. Please copy manually.",
+        "members_load_error": "Unable to load member options. Retry to link a member."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -2997,7 +3052,7 @@
         "seat_prefix": "Seat",
         "recipient_search_placeholder": "Search member by name or ID, or choose Broadcast...",
         "recipient_search_input_placeholder": "Type member name or ID...",
-        "whatsapp_dispatch_note": "WhatsApp dispatch uses the verified member mobile number on record.",
+        "whatsapp_dispatch_note": "WhatsApp dispatch queues to the member mobile number on record (external provider required).",
         "message_char_count": "{count} / {max} characters",
         "clear_btn": "Clear",
         "print_as_flyer_title": "Convert this draft into a printable A4 noticeboard flyer",
@@ -3076,7 +3131,10 @@
         "flyer_modal_subtitle": "Prepare and print an A4 notice for the branch noticeboard.",
         "flyer_copied_btn": "Copied!",
         "flyer_copy_btn": "Copy Notice Text",
-        "flyer_print_btn": "Print A4 Flyer"
+        "flyer_print_btn": "Print A4 Flyer",
+        "status_queued": "Queued",
+        "status_not_configured": "Not Configured",
+        "in_app_channel": "In-App"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -3303,7 +3361,7 @@
         "next_page": "Next page",
         "all_statuses": "All Statuses",
         "total_messages": "Total Messages",
-        "cost_protection_badge": "Provider Cost Protection Active",
+        "cost_protection_badge": "Dispatch Mode Logging",
         "page_subtitle": "Audit logs distinguishing 1x Server API triggers from Free client-side WhatsApp Web dispatches.",
         "refresh_logs_title": "Refresh Logs Feed",
         "export_csv_btn": "Export CSV",
@@ -3341,7 +3399,13 @@
         "copy_btn": "Copy",
         "copy_title": "Copy message to clipboard",
         "print_message_btn": "Print Message",
-        "print_message_title": "Print message receipt"
+        "print_message_title": "Print message receipt",
+        "status_read": "Read",
+        "unknown_mode": "Unknown",
+        "test_template": "Template Test",
+        "absentee": "Absentee Alert",
+        "ptp": "PTP Reminder",
+        "csv_truncated_notice": "CSV exported (first 1,000 matching rows; apply filters to narrow further)."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -3562,7 +3626,7 @@
         "invalid_resource_description": "This view does not accept a resource ID. Open a supported view without an ID.",
         "previous_page": "Previous page",
         "next_page": "Next page",
-        "cost_protection_badge": "Cost Protection Active",
+        "cost_protection_badge": "Dispatch Mode Rules",
         "header_subtitle": "System API triggers auto-dispatch 1x on critical events. Reminders and follow-ups use WhatsApp Web.",
         "saving_btn": "Saving...",
         "sending_btn": "Sending...",
@@ -3574,7 +3638,7 @@
         "insert_chip_title": "Click to insert {variable} ({label})",
         "toast_template_saved": "Template \"{name}\" saved successfully.",
         "toast_invalid_phone": "Please enter a valid 10-digit mobile number.",
-        "toast_test_sent": "Test WhatsApp message dispatched ({phone}).",
+        "toast_test_sent": "Test WhatsApp message queued for {phone} (provider keys required for live delivery).",
         "toast_aliases_fixed": "Normalized {count} variable alias token(s).",
         "toast_preview_copied": "Live preview message copied to clipboard.",
         "toast_copy_failed": "Unable to copy preview message.",
@@ -3608,11 +3672,12 @@
         "preview_persona_label": "Sample Profile:",
         "preview_custom_persona_btn": "Custom Student Data",
         "preview_avatar_initials": "WA",
-        "preview_business_name": "Branch Official",
+        "preview_business_name": "Template Preview",
         "preview_account_meta": "Sample Preview • {name} ({seat})",
         "preview_stats": "{chars} chars • {words} words",
         "preview_sample_label": "Sample preview",
-        "preview_source_token_title": "Source Variable: {token}"
+        "preview_source_token_title": "Source Variable: {token}",
+        "read_only_branch_manager_notice": "Library-wide templates are read-only for branch managers. Only Admin or Library Owner can edit them; you can still preview and send a test."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -3736,7 +3801,7 @@
         "ops_facility_tickets": "{count} Facility & Noise Tickets",
         "ops_pending_ops": "Pending Ops",
         "ops_facility_desc": "Active maintenance and floor discipline tickets.",
-        "ops_hot_leads": "{count} Hot Enquiry Leads",
+        "ops_hot_leads": "{count} Open Enquiries",
         "ops_follow_up": "Follow Up",
         "ops_hot_leads_desc": "Walk-ins and leads awaiting callback.",
         "ops_unavailable": "Operational alerts unavailable",
@@ -3766,7 +3831,18 @@
         "filter_time_range": "Time range filter",
         "filter_start_date": "Start date",
         "filter_end_date": "End date",
-        "daily_attendance_quick": "Attendance"
+        "daily_attendance_quick": "Daily Attendance",
+        "badge_live": "Live",
+        "cash_drawer_open_settlement": "Open Daily Settlement",
+        "seat_status_maintenance": "Maintenance",
+        "seat_status_broken": "Broken",
+        "kpi_subtitle_total_members": "Active registered profiles",
+        "kpi_subtitle_renewals_due": "Expiring in next 7 days",
+        "kpi_subtitle_attendance_today": "Live biometric & QR scans",
+        "kpi_subtitle_attendance_period": "Cumulative period scans",
+        "kpi_subtitle_enquiries_today": "Walk-ins & digital leads",
+        "kpi_subtitle_enquiries_period": "Leads acquired in period",
+        "kpi_subtitle_occupied_seats": "Current live hall capacity"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -3886,7 +3962,13 @@
         "sort_ascending": "ascending",
         "sort_descending": "descending",
         "sort_unsorted": "unsorted",
-        "sort_by_column": "Sort by {column}, currently {state}"
+        "sort_by_column": "Sort by {column}, currently {state}",
+        "badge_live": "Live",
+        "status_col": "STATUS",
+        "status_pending": "Pending",
+        "status_open": "Open",
+        "status_in_progress": "In Progress",
+        "status_completed": "Completed"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -4437,7 +4519,8 @@
         "kiosk_granted_title": "ACCESS GRANTED - WELCOME",
         "kiosk_granted_subtitle": "Membership Active • Turnstile Unlocked",
         "kiosk_flap_opened": "Turnstile Gate Flap Opened",
-        "kiosk_close_btn": "Close Scanner"
+        "kiosk_close_btn": "Close Scanner",
+        "toast_wa_copy_failed": "Could not copy message to clipboard. Please copy it manually."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -7317,7 +7400,13 @@
         "LOAD_FAILED": "Unable to load payment promises. Please try again.",
         "CREATE_FAILED": "Unable to create payment promise. Please try again.",
         "UPDATE_FAILED": "Unable to update payment promise. Please try again.",
-        "MARK_PAID_FAILED": "Unable to mark payment promise as paid. Please try again."
+        "MARK_PAID_FAILED": "Unable to mark payment promise as paid. Please try again.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to manage payment promises.",
+        "NOT_FOUND": "The requested payment promise or member was not found.",
+        "CONFLICT": "This payment promise is already closed or updated. Please refresh and retry.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "The server encountered an error while processing payment promises."
       }
     },
     "manager_receipt": {
@@ -9179,7 +9268,13 @@
         "RENEW_FAILED": "Unable to renew subscription. Please try again.",
         "REMINDER_FAILED": "Unable to log renewal reminder. Please try again.",
         "RELEASE_SEAT_FAILED": "Unable to release seat. Please try again.",
-        "AUTO_RELEASE_FAILED": "Unable to auto-release expired seats. Please try again."
+        "AUTO_RELEASE_FAILED": "Unable to auto-release expired seats. Please try again.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to manage renewals.",
+        "NOT_FOUND": "The requested member or renewal record was not found.",
+        "CONFLICT": "This renewal status has already changed. Please refresh and retry.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "The server encountered an error while processing renewals."
       }
     },
     "manager_security_deposits": {
@@ -9648,7 +9743,13 @@
         "MODULE_ERROR_TITLE": "Finance module error",
         "LOAD_FAILED": "Unable to load security deposits. Please try again.",
         "REFUND_FAILED": "Unable to refund security deposit. Please try again.",
-        "DEDUCT_FAILED": "Unable to record deposit deduction. Please try again."
+        "DEDUCT_FAILED": "Unable to record deposit deduction. Please try again.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to manage security deposits.",
+        "NOT_FOUND": "The requested security deposit record was not found.",
+        "CONFLICT": "This security deposit is already refunded or forfeited. Please refresh and retry.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "The server encountered an error while processing security deposits."
       }
     },
     "manager_subscriptions": {
@@ -10124,7 +10225,13 @@
         "LOAD_FAILED": "Unable to load subscriptions. Please try again.",
         "RENEW_FAILED": "Unable to renew subscription. Please try again.",
         "UPGRADE_FAILED": "Unable to upgrade subscription. Please try again.",
-        "CANCEL_FAILED": "Unable to cancel subscription. Please try again."
+        "CANCEL_FAILED": "Unable to cancel subscription. Please try again.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to manage subscriptions.",
+        "NOT_FOUND": "The requested subscription record was not found.",
+        "CONFLICT": "This subscription is already cancelled or updated. Please refresh and retry.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "The server encountered an error while processing subscriptions."
       }
     },
     "manager_trust_scores": {
@@ -10608,7 +10715,13 @@
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
         "MODULE_ERROR_TITLE": "Finance module error",
-        "LOAD_FAILED": "Unable to load trust scores from server. Please try again."
+        "LOAD_FAILED": "Unable to load trust scores from server. Please try again.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to view trust scores for this branch.",
+        "NOT_FOUND": "The requested trust score record was not found.",
+        "CONFLICT": "This request conflicts with the latest trust score data. Please refresh.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+        "SERVER_ERROR": "The server encountered an error while loading trust scores. Please try again."
       }
     },
     "manager_alumni": {
@@ -10980,7 +11093,13 @@
         "MODULE_ERROR_TITLE": "Student Module Error",
         "LOAD_FAILED": "Unable to load alumni records. Please try again.",
         "CREATE_FAILED": "Unable to archive alumni record. Please try again.",
-        "DELETE_FAILED": "Unable to remove alumni record. Please try again."
+        "DELETE_FAILED": "Unable to remove alumni record. Please try again.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to manage alumni records for this branch.",
+        "NOT_FOUND": "The requested alumni or member record was not found.",
+        "CONFLICT": "This member is already archived or conflicts with the latest data. Please refresh.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+        "SERVER_ERROR": "The server encountered an error while processing alumni records. Please try again."
       }
     },
     "manager_member_directory": {
@@ -11104,7 +11223,9 @@
         "export_success": "Directory exported successfully.",
         "profile_updated": "Member profile updated successfully.",
         "member_frozen": "Membership paused and status updated.",
-        "member_resumed": "Membership resumed and status set to Active."
+        "member_resumed": "Membership resumed and status set to Active.",
+        "member_status_pending": "Pending",
+        "export_truncated": "Export reached the row limit. Narrow filters to export all records."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -11113,7 +11234,13 @@
         "MODULE_ERROR": "The module encountered an unexpected problem.",
         "LOAD_FAILED": "Unable to load members directory. Please try again.",
         "UPDATE_FAILED": "Unable to update member record. Please try again.",
-        "EXPORT_FAILED": "Unable to export members directory CSV. Please try again."
+        "EXPORT_FAILED": "Unable to export members directory CSV. Please try again.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to access members for this branch.",
+        "NOT_FOUND": "The requested member record was not found.",
+        "CONFLICT": "The target seat is already occupied or conflicts with the latest data. Please refresh.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+        "SERVER_ERROR": "The server encountered an error while processing members directory. Please try again."
       }
     },
     "manager_document_vault": {
@@ -11299,7 +11426,18 @@
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "CRM Module Error"
+        "MODULE_ERROR_TITLE": "CRM Module Error",
+        "LOAD_FAILED": "Unable to load CRM enquiries. Please try again.",
+        "CREATE_FAILED": "Unable to create CRM enquiry. Please try again.",
+        "UPDATE_FAILED": "Unable to update CRM enquiry. Please try again.",
+        "DELETE_FAILED": "Unable to delete selected enquiries. Please try again.",
+        "BRANCH_REQUIRED": "Select an active branch before creating an enquiry.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to manage enquiries for this branch.",
+        "NOT_FOUND": "The requested enquiry record was not found.",
+        "CONFLICT": "This enquiry conflicts with the latest data. Please refresh.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+        "SERVER_ERROR": "The server encountered an error while processing enquiries. Please try again."
       }
     },
     "manager_group_admission": {
@@ -11345,7 +11483,7 @@
         "admission_summary": "Admission Summary",
         "plan_ae2f98": "Plan",
         "seat_b90b32": "Seat",
-        "locker": "L",
+        "locker": "Locker",
         "base_amount": "Base Amount",
         "discount": "Discount",
         "total_payable": "Total Payable",
@@ -11570,7 +11708,8 @@
         "invalid_resource_title": "A record is required",
         "invalid_resource_description": "This link is missing a valid record identifier. Return to the feature list and open the record again.",
         "adjust_search_or_filters": "Try changing your search or filters.",
-        "clear_filters": "Clear filters"
+        "clear_filters": "Clear filters",
+        "retry": "Retry"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -11583,7 +11722,13 @@
         "CREATE_FAILED": "Unable to create group admission batch. Please try again.",
         "QUOTA_LIMIT_EXCEEDED": "Adding this batch exceeds your library plan member limit. Ask your Admin to upgrade the plan.",
         "SUBSCRIPTION_SUSPENDED": "This library subscription is suspended. Please contact support before creating group admissions.",
-        "SUBSCRIPTION_EXPIRED": "This library subscription has expired. Please ask your Admin to renew the plan."
+        "SUBSCRIPTION_EXPIRED": "This library subscription has expired. Please ask your Admin to renew the plan.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to create group admissions for this branch.",
+        "NOT_FOUND": "Selected branch, plan, shift, seat, or locker was not found.",
+        "CONFLICT": "Duplicate seat, locker, phone, or unavailable resource. Please refresh and retry.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+        "SERVER_ERROR": "The server encountered an error while creating the group admission batch."
       }
     },
     "manager_id_card_generator": {
@@ -11861,7 +12006,13 @@
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Student Module Error"
+        "MODULE_ERROR_TITLE": "Student Module Error",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to manage ID cards for this branch.",
+        "NOT_FOUND": "The requested member or ID card record was not found.",
+        "CONFLICT": "This ID card request conflicts with the latest data. Please refresh.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+        "SERVER_ERROR": "The server encountered an error while processing ID cards. Please try again."
       }
     },
     "manager_new_admission": {
@@ -12132,7 +12283,10 @@
         "invalid_resource_title": "A record is required",
         "invalid_resource_description": "This link is missing a valid record identifier. Return to the feature list and open the record again.",
         "adjust_search_or_filters": "Try changing your search or filters.",
-        "clear_filters": "Clear filters"
+        "clear_filters": "Clear filters",
+        "retry": "Retry",
+        "refundable_deposit_held": "Refundable Deposit (Held)",
+        "total_to_collect_today": "Total to Collect (Fee + Deposit)"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -12145,7 +12299,13 @@
         "SUBMIT_FAILED": "Unable to register new admission. Please try again.",
         "QUOTA_LIMIT_EXCEEDED": "Your library plan member limit has been reached. Ask your Admin to upgrade the plan.",
         "SUBSCRIPTION_SUSPENDED": "This library subscription is suspended. Please contact support before admitting new members.",
-        "SUBSCRIPTION_EXPIRED": "This library subscription has expired. Please ask your Admin to renew the plan."
+        "SUBSCRIPTION_EXPIRED": "This library subscription has expired. Please ask your Admin to renew the plan.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to admit members for this branch.",
+        "NOT_FOUND": "Selected branch, plan, shift, seat, locker, coupon, or enquiry was not found.",
+        "CONFLICT": "Selected seat or locker is already occupied or conflicts with existing data.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+        "SERVER_ERROR": "The server encountered an error while submitting the admission."
       }
     },
     "manager_referral_bonus": {
@@ -12426,7 +12586,13 @@
         "LOAD_FAILED": "Unable to load referral bonus records. Please try again.",
         "APPROVE_FAILED": "Unable to approve referral bonus. Please try again.",
         "CREATE_FAILED": "Unable to create referral bonus. Please try again.",
-        "DELETE_FAILED": "Unable to delete referral bonus. Please try again."
+        "DELETE_FAILED": "Unable to delete referral bonus. Please try again.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to perform this action.",
+        "NOT_FOUND": "The requested referral record was not found.",
+        "CONFLICT": "This referral conflicts with an existing or updated record.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "Referral service is temporarily unavailable. Please try again."
       }
     },
     "manager_navigation": {
@@ -12548,7 +12714,16 @@
         "subscription_suspended_title": "Subscription suspended",
         "subscription_suspended_description": "This library subscription is currently suspended. All branch operations are paused until the owner reactivates the plan. All records are safe.",
         "subscription_expired_title": "Subscription expired",
-        "subscription_expired_description": "This library subscription has expired or been cancelled. Please ask the library owner to renew the plan to continue operations."
+        "subscription_expired_description": "This library subscription has expired or been cancelled. Please ask the library owner to renew the plan to continue operations.",
+        "all_branches": "All Branches",
+        "entitlements_loading": "Checking workspace access...",
+        "entitlements_error_title": "Unable to verify module access",
+        "entitlements_error_description": "We could not load your subscription permissions right now. Please retry before opening this module.",
+        "notifications_loading": "Loading notifications...",
+        "notifications_error": "Could not load notifications right now.",
+        "shell_error_title": "Something went wrong in navigation",
+        "shell_error_description": "An unexpected display error occurred. Reload this section to continue.",
+        "shell_error_reload": "Reload view"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -13943,7 +14118,13 @@
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Seats/Shifts Module Error"
+        "MODULE_ERROR_TITLE": "Seats/Shifts Module Error",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to view seat history for this branch.",
+        "NOT_FOUND": "The requested seat history record was not found.",
+        "CONFLICT": "Seat history request conflicted with updated data.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "Seat history service is temporarily unavailable. Please try again."
       }
     },
     "manager_seats": {
@@ -15378,13 +15559,91 @@
         "wifi_qr_code": "Wi-Fi QR Code",
         "print_front_desk_standee": "Print Desk Standee",
         "scan_to_connect": "Scan with Camera to Connect",
-        "wifi_operations_hint": "Eliminates repeated Wi-Fi queries to branch manager"
+        "wifi_operations_hint": "Eliminates repeated Wi-Fi queries to branch manager",
+        "branch_settings_saved": "Branch settings saved successfully.",
+        "wifi_credentials_saved": "Student Wi-Fi credentials saved.",
+        "clipboard_unavailable": "Clipboard access is unavailable in this browser.",
+        "clipboard_failed": "Could not copy to clipboard. Please copy manually.",
+        "copied_label": "{label} copied!",
+        "branch_summary_copied": "Complete branch summary copied!",
+        "wifi_standee_qr": "Wi-Fi Standee QR",
+        "open_wifi_standee_title": "Open Student Wi-Fi Front Desk Standee",
+        "share_profile": "Share Profile",
+        "share_profile_title": "Copy complete branch profile to clipboard",
+        "load_error_banner": "Failed to load live branch settings from server.",
+        "wifi_load_error_banner": "Could not load Wi-Fi credentials from server. Please retry shortly.",
+        "retry": "Retry",
+        "wifi_qr_unavailable": "Add SSID and password (or select open network) to generate QR code.",
+        "wifi_qr_too_long": "Wi-Fi credentials exceed QR version 10 capacity.",
+        "qr_enlarge_title": "Click to view full standee & print",
+        "enlarge": "Enlarge",
+        "copy_ssid": "Copy SSID",
+        "copy_password": "Copy Password",
+        "show_password": "Show password",
+        "hide_password": "Hide password",
+        "standee_preview": "Standee Preview",
+        "standee_preview_title": "Open full standee view & scan instructions",
+        "security_label": "Security",
+        "frequency_label": "Frequency",
+        "wifi_share_copied": "Wi-Fi connection details copied for students!",
+        "preparing_print": "Preparing Desk Standee for printing...",
+        "wifi_qr_downloaded": "Wi-Fi QR Code vector SVG downloaded!",
+        "wifi_qr_download_error": "Could not download QR Code file.",
+        "wifi_ssid_required": "Wi-Fi SSID name cannot be empty.",
+        "wifi_password_required": "Password is required for protected Wi-Fi networks.",
+        "connect_step_1": "Open Camera or QR App",
+        "connect_step_2": "Point at Front Desk QR",
+        "connect_step_3": "Tap 'Join Network'",
+        "wifi_modal_title": "Student Wi-Fi Connect QR Code",
+        "front_desk_standee_badge": "Front Desk Standee",
+        "close_modal": "Close modal",
+        "print_standee": "Print Standee",
+        "download_svg": "Download SVG",
+        "copy_text": "Copy Text",
+        "connect_instructions_title": "Student Connect Instructions",
+        "operations_tip": "Place the printed standee at the reception desk so students can connect without repeatedly asking the manager for credentials.",
+        "iso_protocol_hint": "Standard ISO/IEC 18004 Wi-Fi Connect Protocol",
+        "close": "Close",
+        "active_wifi_credentials": "Active Wi-Fi Credentials",
+        "cancel_edit": "Cancel Edit",
+        "edit_credentials": "Edit Credentials",
+        "wifi_ssid_placeholder": "Enter branch Wi-Fi SSID",
+        "wifi_password_placeholder": "Leave blank for open network",
+        "security_encryption": "Security Encryption",
+        "security_open": "None (Open Network)",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "apply_update_qr": "Apply & Update QR",
+        "standee_preview_heading": "Front Desk Acrylic Standee Preview",
+        "high_speed_wifi_heading": "High-Speed Student Wi-Fi",
+        "wifi_open_network_label": "(No Password / Open)",
+        "wifi_password_missing_label": "(Password Required)",
+        "authorized_facility": "Authorized Library Facility",
+        "manager_prefix": "Manager: {name}",
+        "copy_code": "Click to copy code",
+        "est_prefix": "Est. {date}",
+        "central_master_record": "Central Master Record",
+        "governed_by_superadmin": "Governed by SuperAdmin",
+        "read_only_badge": "Read-Only",
+        "copied": "Copied",
+        "copy": "Copy",
+        "direct_lines": "Direct Lines",
+        "email_action": "Email",
+        "ticket_action": "Ticket",
+        "authorized_badge": "Authorized",
+        "designated_manager": "Designated Branch Facility Manager"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
-        "MODULE_ERROR": "The module encountered an unexpected problem."
+        "MODULE_ERROR": "The module encountered an unexpected problem.",
+        "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to update this branch's settings.",
+        "NOT_FOUND": "Branch settings were not found.",
+        "CONFLICT": "Branch settings were modified by another request. Please reload.",
+        "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
+        "SERVER_ERROR": "Branch settings service is temporarily unavailable. Please try again."
       }
     },
     "manager_help_support": {
@@ -15417,7 +15676,7 @@
         "date": "Date",
         "no_tickets_found": "No tickets found.",
         "raise_a_support_ticket": "Raise a Support Ticket",
-        "draft_the_issue_details_below_submission_is_disabled_unt_ab6ecc": "Draft the issue details below. Submission is disabled until the host support-ticket contract is supplied.",
+        "draft_the_issue_details_below_submission_is_disabled_unt_ab6ecc": "Submit your issue directly to Platform Support. Optional attachments up to 5 MB are supported.",
         "billing_payments": "Billing & Payments",
         "technical_issue": "Technical Issue",
         "feature_request": "Feature Request",
@@ -15476,7 +15735,56 @@
         "close_ticket_details": "Close ticket details",
         "resolution_notes": "Resolution Notes",
         "replies_thread_title": "Support Replies & Updates",
-        "no_replies_yet": "No replies from the support team yet."
+        "no_replies_yet": "No replies from the support team yet.",
+        "create_ticket_live_subtitle": "Submit your issue directly to Platform Support. Optional attachments up to 5 MB are supported.",
+        "load_error_banner": "Unable to load support workspace data. Please retry.",
+        "system_status_error_banner": "Unable to verify live database status right now.",
+        "retry": "Retry",
+        "platform_status_label": "Platform Status",
+        "status_operational": "OPERATIONAL",
+        "status_degraded": "DEGRADED",
+        "tickets_exported_csv": "Support tickets exported to CSV successfully.",
+        "server_batch_info": "Batch {page} of {totalPages} ({total} total tickets)",
+        "previous_batch": "Previous",
+        "next_batch": "Next",
+        "urgent": "Urgent",
+        "ticket_status_in_progress": "In Progress",
+        "ticket_status_resolved": "Resolved",
+        "no_matching_tickets": "No tickets found matching your search query.",
+        "reset_filters": "Reset Filters",
+        "ticket_log_title": "Ticket Log",
+        "export_csv": "Export CSV",
+        "search_tickets_placeholder": "Search ticket ID, subject...",
+        "clear_search": "Clear search",
+        "filter_by_category": "Filter by Category",
+        "filter_by_status": "Filter by Status",
+        "filter_by_priority": "Filter by Priority",
+        "all_categories": "All Categories",
+        "all_status": "All Status",
+        "all_priorities": "All Priorities",
+        "no_announcements": "No active platform announcements at this time.",
+        "announcements_heading": "Platform Announcements",
+        "announcement_default_tag": "Notice",
+        "latest_badge": "Latest",
+        "attachment_hint": "PNG, JPG, WEBP, PDF (max 5 MB)",
+        "submit_ticket": "Submit Ticket",
+        "retry_attachment_upload": "Retry Attachment Upload",
+        "retry_attachment_notice": "Ticket {code} was created, but the attachment upload failed. Retry below to attach your file.",
+        "ticket_saved_attachment_failed": "Ticket \"{subject}\" ({code}) saved, but the attachment could not be uploaded.",
+        "ticket_submitted_with_attachment": "Support ticket \"{subject}\" submitted with attachment. Ticket ID: {code}",
+        "ticket_submitted_success": "Support ticket \"{subject}\" submitted successfully. Ticket ID: {code}",
+        "download_attachment": "Download",
+        "attachment_download_failed": "Could not download attachment.",
+        "add_reply_label": "Reply to Support Team",
+        "reply_placeholder": "Write an update or reply to Platform Support...",
+        "send_reply": "Send Reply",
+        "reply_sent": "Reply sent successfully.",
+        "reply_failed": "Could not send reply. Please try again.",
+        "close_ticket": "Close Ticket",
+        "reopen_ticket": "Reopen Ticket",
+        "ticket_closed_success": "Ticket marked as closed.",
+        "ticket_reopened_success": "Ticket reopened.",
+        "status_update_failed": "Could not update ticket status."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -15589,13 +15897,35 @@
         "col_details": "Details",
         "status_success": "Successful",
         "status_failed": "Blocked / Failed",
-        "no_history_records": "No login records found for the selected filter."
+        "no_history_records": "No login records found for the selected filter.",
+        "badge_2fa_active": "2FA Active",
+        "badge_2fa_off": "2FA Off",
+        "org_mfa_policy_required": "2FA Required by Policy",
+        "hide_password": "Hide password",
+        "show_password": "Show password",
+        "passwords_do_not_match": "Passwords do not match",
+        "clipboard_failed": "Could not copy to clipboard.",
+        "no_active_sessions": "No active signed-in device sessions found.",
+        "remote_session_badge": "Remote Session",
+        "online_now_badge": "Online Now",
+        "confirm_revoke_single_title": "Revoke this device session?",
+        "authorized_login_detail": "Authorized login session",
+        "rows_label": "Rows per page",
+        "server_batch_info": "Batch {page} of {totalPages} ({total} total logins)",
+        "previous_batch": "Previous",
+        "next_batch": "Next"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred while loading manager security settings. Please try again.",
         "RETRY": "Retry",
-        "MODULE_ERROR": "Security module encountered an unexpected problem."
+        "MODULE_ERROR": "Security module encountered an unexpected problem.",
+        "ERR_UNAUTHORIZED": "Your session has expired. Please sign in again.",
+        "ERR_FORBIDDEN": "You do not have permission to perform this security action.",
+        "ERR_NOT_FOUND": "The requested session or branch could not be found.",
+        "ERR_CONFLICT": "A security update conflict occurred. Please refresh and try again.",
+        "ERR_VALIDATION": "Please check your security input and try again.",
+        "ERR_GENERIC": "Unable to complete the security request. Please try again."
       }
     },
     "manager_attendance_monthly_history": {
@@ -15693,7 +16023,9 @@
         "toast_slip_printed": "Monthly attendance slip sent to printer for {name}.",
         "toast_member_csv_exported": "Exported {month} attendance register for {name}.",
         "not_found_title": "Monthly attendance record not found",
-        "not_found_body": "The requested attendance record could not be located."
+        "not_found_body": "The requested attendance record could not be located.",
+        "status_leave": "Approved Leave",
+        "toast_server_csv_truncated": "Server CSV exported first {count} of {total} records (export limit)."
       },
       "errors": {
         "MODULE_ERROR": "Unable to load Monthly Attendance History",
@@ -15834,18 +16166,19 @@
         "invalid_resource_description": "This link is missing a valid record identifier. Return to the asset register and open the record again.",
         "validation_field_invalid": "Please check this field.",
         "validation_name_min": "Asset name must be at least 2 characters.",
-        "validation_name_max": "Asset name cannot exceed 150 characters.",
+        "validation_name_max": "Asset name cannot exceed 120 characters.",
         "validation_category_invalid": "Please select a valid category.",
         "validation_cost_invalid": "Purchase cost must be a valid number.",
         "validation_cost_positive": "Purchase cost must be greater than zero.",
         "validation_cost_max": "Purchase cost exceeds the maximum allowed limit.",
         "validation_location_required": "Installation location is required.",
-        "validation_location_max": "Location cannot exceed 150 characters.",
+        "validation_location_max": "Location cannot exceed 120 characters.",
         "validation_date_required": "Purchase date is required.",
         "validation_date_format": "Purchase date must be in YYYY-MM-DD format.",
         "validation_vendor_max": "Vendor name cannot exceed 120 characters.",
         "validation_serial_max": "Serial number cannot exceed 100 characters.",
-        "validation_notes_max": "Notes cannot exceed 500 characters."
+        "validation_notes_max": "Notes cannot exceed 500 characters.",
+        "field_warranty_expiry": "Warranty Expiry"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -15863,221 +16196,88 @@
         "NETWORK": "Network unavailable. Please check your connection.",
         "SERVER": "Server error occurred while processing assets."
       }
+    },
+    "manager_attendance_staff": {
+      "title": "Staff Attendance",
+      "subtitle": "Punch branch staff in/out, review shifts, and manage leave requests.",
+      "date_label": "Date",
+      "kpis": {
+        "active_staff": "Active Branch Staff",
+        "present_late": "Present / Late",
+        "absent": "Absent",
+        "pending_leaves": "Pending Leaves"
+      },
+      "tabs": {
+        "roster": "Daily Roster",
+        "leaves": "Leaves"
+      },
+      "table": {
+        "staff": "Staff",
+        "role": "Role",
+        "shift": "Shift",
+        "status": "Status",
+        "check_in_out": "Check In / Out",
+        "hours": "Hours",
+        "actions": "Actions"
+      },
+      "actions": {
+        "punch_in": "Punch In",
+        "punch_out": "Punch Out",
+        "mark_absent": "Mark Absent",
+        "retry": "Retry"
+      },
+      "statuses": {
+        "PRESENT": "Present",
+        "LATE": "Late",
+        "ABSENT": "Absent",
+        "ON_LEAVE": "On Leave"
+      },
+      "leave_types": {
+        "CASUAL": "Casual",
+        "SICK": "Sick",
+        "VACATION": "Vacation",
+        "EMERGENCY": "Emergency",
+        "UNPAID": "Unpaid"
+      },
+      "leaves": {
+        "form_title": "Submit Leave Request",
+        "days_preview": "{days} day(s)",
+        "staff_label": "Staff Member",
+        "select_staff": "Select staff",
+        "type_label": "Leave Type",
+        "from_label": "From Date",
+        "to_label": "To Date",
+        "reason_label": "Reason",
+        "reason_placeholder": "Enter reason for leave",
+        "submit": "Submit Leave",
+        "submitting": "Submitting…",
+        "col_staff": "Staff",
+        "col_dates": "Dates",
+        "col_type": "Type",
+        "col_days": "Days",
+        "col_reason": "Reason",
+        "col_status": "Status"
+      },
+      "states": {
+        "loading_roster": "Loading branch staff roster…",
+        "empty_roster": "No active staff members are assigned to your branch yet.",
+        "loading_leaves": "Loading leave requests…",
+        "empty_leaves": "No leave requests submitted for this branch yet.",
+        "not_found_title": "Staff Attendance Page Not Found",
+        "not_found_body": "The requested staff attendance view could not be found."
+      },
+      "errors": {
+        "load_failed": "Unable to load branch staff attendance right now.",
+        "leaves_load_failed": "Unable to load staff leave requests right now.",
+        "boundary_title": "Staff attendance section failed",
+        "boundary_body": "Something went wrong while displaying staff attendance. Try again."
+      },
+      "toasts": {
+        "punch_saved": "Staff attendance updated",
+        "punch_error": "Unable to save attendance",
+        "leave_saved": "Leave request submitted",
+        "leave_error": "Unable to submit leave request"
+      }
     }
-  },
-  "enquiries": [
-    {
-      "id": "enq_001",
-      "name": "Aarav Sharma",
-      "phone": "9876500022",
-      "shift": "Morning",
-      "status": "New",
-      "addedDate": "24 May",
-      "source": "Google Ads",
-      "handledBy": "Sarah Jenkins",
-      "enquiryDate": "May 24, 2025",
-      "preferredBranch": "Downtown Hub",
-      "avatar": "AS",
-      "isOverdue": true,
-      "followUps": [
-        {
-          "id": "fu_001",
-          "date": "Today, 10:45 AM",
-          "time": "10:45 AM",
-          "by": "Sarah Jenkins",
-          "remark": "Called the student to discuss pricing. They are interested in a demo session tomorrow. Very high chance of conversion."
-        },
-        {
-          "id": "fu_002",
-          "date": "Oct 14, 2025",
-          "time": "02:00 PM",
-          "by": "System",
-          "remark": "Automated WhatsApp brochure sent to the registered mobile number."
-        },
-        {
-          "id": "fu_003",
-          "date": "Oct 12, 2025",
-          "time": "09:30 AM",
-          "by": "Sarah Jenkins",
-          "remark": "Initial enquiry captured via Google Ads. Needs morning shift availability check."
-        }
-      ]
-    },
-    {
-      "id": "enq_002",
-      "name": "Ishani Gupta",
-      "phone": "9765444120",
-      "shift": "Night",
-      "status": "New",
-      "addedDate": "25 May",
-      "source": "Instagram",
-      "handledBy": "Mike Ross",
-      "enquiryDate": "May 25, 2025",
-      "preferredBranch": "Uptown Branch",
-      "avatar": "IG",
-      "isToday": true,
-      "followUps": [
-        {
-          "id": "fu_003",
-          "date": "May 25, 2025",
-          "time": "02:30 PM",
-          "by": "Mike Ross",
-          "remark": "Enquiry added. Follow-up scheduled for today evening."
-        }
-      ]
-    },
-    {
-      "id": "enq_003",
-      "name": "Rajiv Verma",
-      "phone": "9123488330",
-      "shift": "Evening",
-      "status": "Visited",
-      "addedDate": "22 May",
-      "source": "Walk-in",
-      "handledBy": "Sarah Jenkins",
-      "enquiryDate": "May 22, 2025",
-      "preferredBranch": "Downtown Hub",
-      "avatar": "RV",
-      "isUpcoming": true,
-      "followUps": [
-        {
-          "id": "fu_004",
-          "date": "May 23, 2025",
-          "time": "11:00 AM",
-          "by": "Sarah Jenkins",
-          "remark": "Student visited the library. Liked the evening shift setup. Will confirm by weekend."
-        },
-        {
-          "id": "fu_005",
-          "date": "May 22, 2025",
-          "time": "05:00 PM",
-          "by": "Admin",
-          "remark": "Walk-in enquiry. Showed interest in evening shift."
-        }
-      ]
-    },
-    {
-      "id": "enq_004",
-      "name": "Sneha Patel",
-      "phone": "9901111000",
-      "shift": "Morning",
-      "status": "Converted",
-      "addedDate": "25 May",
-      "convertedDate": "Today",
-      "source": "Referral",
-      "handledBy": "Mike Ross",
-      "enquiryDate": "May 25, 2025",
-      "preferredBranch": "Downtown Hub",
-      "avatar": "SP",
-      "followUps": [
-        {
-          "id": "fu_006",
-          "date": "May 26, 2025",
-          "time": "12:00 PM",
-          "by": "Mike Ross",
-          "remark": "Admission confirmed. Fee collected. Seat allocated in morning shift."
-        },
-        {
-          "id": "fu_007",
-          "date": "May 25, 2025",
-          "time": "10:00 AM",
-          "by": "Mike Ross",
-          "remark": "Referred by existing student Rohan Mehta. Very keen to join immediately."
-        }
-      ]
-    },
-    {
-      "id": "enq_005",
-      "name": "Vihaan Rao",
-      "phone": "9677887780",
-      "shift": "Evening",
-      "status": "Interested",
-      "addedDate": "26 May",
-      "source": "WhatsApp",
-      "handledBy": "Sarah Jenkins",
-      "enquiryDate": "May 26, 2025",
-      "preferredBranch": "Uptown Branch",
-      "avatar": "VR",
-      "isToday": true,
-      "followUps": [
-        {
-          "id": "fu_008",
-          "date": "May 26, 2025",
-          "time": "08:00 PM",
-          "by": "Sarah Jenkins",
-          "remark": "Student messaged on WhatsApp. Interested in evening shift. Sent fee details and shift schedule."
-        }
-      ]
-    },
-    {
-      "id": "enq_006",
-      "name": "Priya Nair",
-      "phone": "9812345670",
-      "shift": "Full Day",
-      "status": "Lost",
-      "addedDate": "18 May",
-      "source": "Phone Call",
-      "handledBy": "Admin",
-      "enquiryDate": "May 18, 2025",
-      "preferredBranch": "Downtown Hub",
-      "avatar": "PN",
-      "followUps": [
-        {
-          "id": "fu_009",
-          "date": "May 20, 2025",
-          "time": "03:00 PM",
-          "by": "Admin",
-          "remark": "Called three times — no response. Marked as lost after 7-day follow-up window."
-        },
-        {
-          "id": "fu_010",
-          "date": "May 18, 2025",
-          "time": "11:00 AM",
-          "by": "Admin",
-          "remark": "Phone call enquiry. Interested in full-day seat. Couldn't decide on fees."
-        }
-      ]
-    }
-  ],
-  "staff": [
-    {
-      "id": "staff_001",
-      "name": "Library Admin"
-    },
-    {
-      "id": "staff_002",
-      "name": "Sarah Jenkins"
-    },
-    {
-      "id": "staff_003",
-      "name": "Mike Ross"
-    }
-  ],
-  "shifts": [
-    {
-      "id": "shift_001",
-      "name": "Morning",
-      "time": "6 AM – 12 PM"
-    },
-    {
-      "id": "shift_002",
-      "name": "Afternoon",
-      "time": "12 PM – 5 PM"
-    },
-    {
-      "id": "shift_003",
-      "name": "Evening",
-      "time": "5 PM – 10 PM"
-    },
-    {
-      "id": "shift_004",
-      "name": "Night",
-      "time": "10 PM – 6 AM"
-    },
-    {
-      "id": "shift_005",
-      "name": "Full Day",
-      "time": "6 AM – 10 PM"
-    }
-  ]
+  }
 }

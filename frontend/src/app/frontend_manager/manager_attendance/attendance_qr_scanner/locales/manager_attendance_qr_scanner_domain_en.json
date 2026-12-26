@@ -181,7 +181,8 @@
         "toast_empty_input": "Please enter a member Smart ID or scan a barcode.",
         "toast_checkin_recorded": "Check-In recorded for {name} ({smartId}).",
         "toast_checkout_recorded": "Check-Out recorded for {name} ({smartId}).",
-        "toast_early_entry_blocked": "Early entry restricted for {name}: {shift} shift ({window})."
+        "toast_early_entry_blocked": "Early entry restricted for {name}: {shift} shift ({window}).",
+        "kiosk_override_requires_pin": "Manager session PIN is required to override early entry in kiosk mode."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

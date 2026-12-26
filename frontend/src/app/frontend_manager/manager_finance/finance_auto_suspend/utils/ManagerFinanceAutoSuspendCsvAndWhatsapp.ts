@@ -1,16 +1,16 @@
 import type { ManagerFinanceAutoSuspendSuspendedStudent as SuspendedStudent } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
 
-const DEFAULT_COUNTRY_CODE = '91';
 const LOCAL_PHONE_LEN = 10;
 const LEADING_ZERO_LEN = 11;
 
-export function normalizeWhatsAppDigits(rawPhone: string | null | undefined): string | null {
+export function normalizeWhatsAppDigits(rawPhone: string | null | undefined, defaultCountryCode?: string): string | null {
   let clean = (rawPhone || '').replace(/\D/g, '');
   if (clean.length === LEADING_ZERO_LEN && clean.startsWith('0')) {
     clean = clean.slice(1);
   }
   if (clean.length < LOCAL_PHONE_LEN) return null;
-  return clean.length === LOCAL_PHONE_LEN ? `${DEFAULT_COUNTRY_CODE}${clean}` : clean;
+  const cc = (defaultCountryCode ?? '').replace(/\D/g, '');
+  return clean.length === LOCAL_PHONE_LEN && cc ? `${cc}${clean}` : clean;
 }
 
 export function formatAutoSuspendLocalIsoDate(date: Date): string {

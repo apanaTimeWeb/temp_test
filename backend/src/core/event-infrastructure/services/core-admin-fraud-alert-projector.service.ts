@@ -22,6 +22,11 @@ interface FraudAlertRule {
 
 const FRAUD_ALERT_RULES: Readonly<Record<string, FraudAlertRule>> = {
   'FINANCE.PAYMENT.REVERSED': { severity: 'HIGH_RISK', entityType: 'PAYMENT', actionTitle: 'Payment reversed' },
+  'FINANCE.REFUND.CREATED': { severity: 'MEDIUM_RISK', entityType: 'PAYMENT', actionTitle: 'Refund processed' },
+  'FINANCE.AUTO_SUSPEND.EXECUTED': { severity: 'MEDIUM_RISK', entityType: 'SEAT_STATUS', actionTitle: 'Member auto-suspended' },
+  'FINANCE.REFERRAL.VOUCHER_ISSUED': { severity: 'LOW_RISK', entityType: 'FEE_DISCOUNT', actionTitle: 'Referral voucher issued' },
+  'ASSETS.REGISTER.DELETED': { severity: 'MEDIUM_RISK', entityType: 'EXPENSE_OVERRIDE', actionTitle: 'Asset soft-deleted' },
+  'ADMIN.SETTINGS_SECURITY.OTHER_SESSIONS_REVOKED': { severity: 'HIGH_RISK', entityType: 'SEAT_STATUS', actionTitle: 'Other sessions revoked' },
   'ADMIN.MEMBERS_DIRECTORY.WAIVER_GRANTED': { severity: 'MEDIUM_RISK', entityType: 'FEE_DISCOUNT', actionTitle: 'Fee waiver granted' },
   'ADMIN.SEATS_MATRIX.SEAT_VACATED': { severity: 'MEDIUM_RISK', entityType: 'SEAT_STATUS', actionTitle: 'Seat force-vacated' },
   'ADMIN.SEATS_MATRIX.STATUS_UPDATED': { severity: 'LOW_RISK', entityType: 'SEAT_STATUS', actionTitle: 'Seat status overridden' },

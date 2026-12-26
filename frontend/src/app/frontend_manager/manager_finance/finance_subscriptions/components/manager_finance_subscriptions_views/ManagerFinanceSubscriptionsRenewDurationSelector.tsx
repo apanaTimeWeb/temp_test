@@ -20,7 +20,7 @@ export function ManagerFinanceSubscriptionsRenewDurationSelector({
 }: ManagerFinanceSubscriptionsRenewDurationSelectorProps) {
   return (
     <div>
-      <label className="text-xs font-semibold text-primary block mb-1.5">
+      <label className="text-xs font-semibold text-primary-text block mb-1.5">
         Select Renewal Duration <span className="text-danger">*</span>
       </label>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -31,7 +31,7 @@ export function ManagerFinanceSubscriptionsRenewDurationSelector({
               key={dur.months}
               type="button"
               onClick={() => onSelectMonths(dur.months)}
-              className={`p-2.5 rounded-xl border text-center motion-safe:transition-all cursor-pointer relative ${
+              className={`min-h-11 p-2.5 rounded-xl border text-center motion-safe:transition-all cursor-pointer relative ${
                 isSelected
                   ? 'border-success bg-success-bg text-success font-bold ring-1 ring-success'
                   : 'border-border bg-card hover:border-primary text-text-secondary'

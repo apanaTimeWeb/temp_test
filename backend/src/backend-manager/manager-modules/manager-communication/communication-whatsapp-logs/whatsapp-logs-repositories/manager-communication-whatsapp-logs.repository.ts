@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 
 import {
+  ManagerCommunicationWhatsappLogsConflictException,
   ManagerCommunicationWhatsappLogsForbiddenException,
   ManagerCommunicationWhatsappLogsNotFoundException,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-exceptions/manager-communication-whatsapp-logs.exceptions.js';
@@ -17,6 +18,7 @@ import {
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerWhatsappLogDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-domain/manager-communication-whatsapp-logs.domain.js';
+import type { BulkQueueManagerWhatsappDto } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
 import type {
   ManagerWhatsappLogRow,
   ManagerWhatsappLogsActorContext,
@@ -49,6 +51,9 @@ export class ManagerCommunicationWhatsappLogsRepository {
     }
     if (actor.actorBranchId && src.branch_id.toLowerCase() !== actor.actorBranchId.toLowerCase()) {
       throw new ManagerCommunicationWhatsappLogsForbiddenException('Cross-branch WhatsApp log resend denied');
+    }
+    if (String(src.status).toUpperCase() !== 'FAILED') {
+      throw new ManagerCommunicationWhatsappLogsConflictException('Only FAILED WhatsApp messages can be resent');
     }
 
     const newId = randomUUID();
@@ -106,5 +111,51 @@ export class ManagerCommunicationWhatsappLogsRepository {
     });
 
     return ManagerCommunicationWhatsappLogsMapper.toDomain(created);
+  }
+
+  async bulkQueueMessages(
+    manager: EntityManager,
+    libraryId: string,
+    dto: BulkQueueManagerWhatsappDto,
+    actor: ManagerWhatsappLogsActorContext,
+  ): Promise<{ queuedIds: string[]; queuedCount: number; skippedCount: number; providerStatus: 'CONFIGURED' | 'PROVIDER_NOT_CONFIGURED' }> {
+    if (actor.actorBranchId && dto.branchId.toLowerCase() !== actor.actorBranchId.toLowerCase()) {
+      throw new ManagerCommunicationWhatsappLogsForbiddenException('Cross-branch bulk WhatsApp queue denied');
+    }
+    const messageType = (dto.messageType?.trim() || 'bulk_notice').slice(0, 32);
+    const queuedIds: string[] = [];
+    let skippedCount = 0;
+    const providerConfigured = Boolean(process.env.WHATSAPP_API_URL?.trim() && process.env.WHATSAPP_ACCESS_TOKEN?.trim());
+    for (const r of dto.recipients) {
+      const digits = String(r.recipientPhone ?? '').replace(/\D+/g, '').slice(0, 20);
+      const content = (r.messageContent ?? dto.defaultMessageContent ?? '').trim().slice(0, 2000);
+      if (digits.length < 7 || !content) {
+        skippedCount += 1;
+        continue;
+      }
+      const logId = randomUUID();
+      await manager.query(
+        `INSERT INTO public.admin_whatsapp_logs (
+           id, library_id, branch_id, member_id, template_id, recipient_phone,
+           status, message_type, dispatch_mode, message_content, revision
+         ) VALUES (
+           $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6,
+           'QUEUED'::public.admin_whatsapp_logs_status_enum, $7, 'AUTO_API_BULK', $8, 0
+         )`,
+        [logId, libraryId, dto.branchId, r.memberId ?? null, dto.templateId ?? null, digits, messageType, content],
+      );
+      await manager.query(
+        `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
+         VALUES ($1::uuid, $2::uuid, 'COMMUNICATION.WHATSAPP_LOG.DISPATCHED', $3::uuid, $4::jsonb, 1, NOW(), 0, 'PENDING')`,
+        [randomUUID(), randomUUID(), logId, JSON.stringify({ libraryId, branchId: dto.branchId, logId, memberId: r.memberId ?? null, recipientPhone: digits, messageType, dispatchMode: 'AUTO_API_BULK', message: content })],
+      );
+      queuedIds.push(logId);
+    }
+    return {
+      queuedIds,
+      queuedCount: queuedIds.length,
+      skippedCount,
+      providerStatus: providerConfigured ? 'CONFIGURED' : 'PROVIDER_NOT_CONFIGURED',
+    };
   }
 }

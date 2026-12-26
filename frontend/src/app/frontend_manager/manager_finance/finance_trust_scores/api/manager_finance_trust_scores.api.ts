@@ -7,8 +7,7 @@ import {
 } from '@/app/frontend_manager/manager_finance/finance_trust_scores/schemas/ManagerFinanceTrustScoresApiSchema';
 import type { TrustScoreStudentRecord } from '@/app/frontend_manager/manager_finance/finance_trust_scores/types/ManagerFinanceTrustScoresComponentTypes';
 import { apiFetch, type ApiFailure, type ApiResponse } from '@/lib/api';
-
-const HTTP_BAD_GATEWAY = 502;
+import { StatusCodes } from 'http-status-codes';
 
 function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
   const failure: ApiFailure = {
@@ -16,7 +15,7 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
     data: null,
     message: 'Unexpected response format from trust scores service.',
     errorCode: 'INVALID_RESPONSE_SCHEMA',
-    statusCode: HTTP_BAD_GATEWAY,
+    statusCode: StatusCodes.BAD_GATEWAY,
     requestId,
   };
   return failure;
@@ -25,6 +24,8 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
 export interface FetchManagerTrustScoresParams {
   badge?: string;
   search?: string;
+  page?: number;
+  limit?: number;
 }
 
 function buildQueryString(params?: FetchManagerTrustScoresParams): string {
@@ -32,6 +33,8 @@ function buildQueryString(params?: FetchManagerTrustScoresParams): string {
   const query = new URLSearchParams();
   if (params.badge) query.set('badge', params.badge);
   if (params.search?.trim()) query.set('search', params.search.trim());
+  if (params.page !== undefined) query.set('page', String(params.page));
+  if (params.limit !== undefined) query.set('limit', String(params.limit));
   const qs = query.toString();
   return qs ? `?${qs}` : '';
 }

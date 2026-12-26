@@ -5,6 +5,8 @@ import {
   validateManagerNewAdmissionCoupon,
 } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
 import { buildLiveAdmissionDerivedData } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionLiveOptionsBuilder';
+import { buildLiveAdmissionPayload } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPayloadBuilder';
+import { parseAdmissionAmountInput } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionSubmit';
 import {
   MANAGER_MEMBERS_NEW_ADMISSION_BRANCH_SCENARIO,
   MANAGER_MEMBERS_NEW_ADMISSION_CREATED_SCENARIO,
@@ -177,5 +179,41 @@ describe('ManagerMembersNewAdmission API Contract', () => {
     expect(derived.calcResult.monthlySeatSurcharge).toBe(200);
     expect(derived.calcResult.tenureDiscountAmount).toBe(600);
     expect(derived.calcResult.finalPayable).toBe(5400);
+  });
+
+  it('keeps securityDeposit separate from fee finalPayable, uses shiftRatesMinor, and removes [0] seat fallback & ₹1 clamp', () => {
+    const liveOptions = {
+      plans: [{ id: 'p-1', name: 'Monthly', priceMinor: 100000, durationDays: 30, durationLabel: '1 Mo', shiftRatesMinor: { morning: 80000 } }],
+      shifts: [
+        { id: 's-1', name: 'Morning', startTime: '06:00', endTime: '12:00', capacity: 30, monthlyPriceMinor: 80000 },
+        { id: 's-2', name: 'Evening', startTime: '12:00', endTime: '18:00', capacity: 30, monthlyPriceMinor: 60000 },
+      ],
+      availableSeats: [{ id: 'st-1', seatCode: 'A-01', zoneLabel: 'Hall A' }],
+      availableLockers: [],
+      referrers: [],
+      lockerPolicy: { monthlyRentMinor: 0, securityDepositMinor: 0 },
+      pricingRules: { multiShiftDiscountPercent: 10, durationTiers: [{ id: 't-1', name: '1 Mo', months: 1, discountPercent: 10 }], reservedSeatMonthlyFee: 0, defaultRegistrationFee: 0, defaultSecurityDeposit: 0, lockerMonthlyFee: 200 },
+    };
+    const derived = buildLiveAdmissionDerivedData({
+      liveOptions, watchedFloor: '', watchedShift: 'Morning + Evening', selectedShifts: ['Morning', 'Evening'],
+      watchedPlan: 'Monthly', watchedSeat: 'A-01', watchedLocker: '', manualDiscount: 0, registrationFee: 100, securityDeposit: 1000,
+    });
+    // DB shift rate 800 + extra shift 600 + regFee 100 = 1500; deposit 1000 kept separate! No double tenure discount on DB plan.
+    expect(derived.calcResult.tenureDiscountAmount).toBe(0);
+    expect(derived.calcResult.securityDepositAmount).toBe(1000);
+    expect(derived.calcResult.finalPayable).toBe(1500);
+    expect(parseAdmissionAmountInput('0', 1500)).toBe(0);
+
+    const staleSeatPayload = buildLiveAdmissionPayload('branch-1', liveOptions, {
+      fullName: 'Riya', phone: '9876543210', gender: 'Female', shift: 'Morning', seat: 'STALE-99', plan: 'Monthly', amountPaid: '0', paymentMode: 'CASH',
+    }, { selectedShifts: ['Morning'], finalPayable: 0, amountPaidNum: 0, balanceDue: 0, isPartial: false, expectedDueDate: '', secDepositNum: 1000 });
+    expect(staleSeatPayload).toBeNull();
+
+    const zeroCouponPayload = buildLiveAdmissionPayload('branch-1', liveOptions, {
+      fullName: 'Riya', phone: '9876543210', gender: 'Female', shift: 'Morning + Evening', seat: 'A-01', plan: 'Monthly', amountPaid: '0', paymentMode: 'CASH',
+    }, { selectedShifts: ['Morning', 'Evening'], finalPayable: 0, amountPaidNum: 0, balanceDue: 0, isPartial: false, expectedDueDate: '', secDepositNum: 1000 });
+    expect(zeroCouponPayload?.amountPaidMinor).toBe(0);
+    expect(zeroCouponPayload?.securityDepositMinor).toBe(100000);
+    expect(zeroCouponPayload?.additionalShiftIds).toEqual(['s-2']);
   });
 });

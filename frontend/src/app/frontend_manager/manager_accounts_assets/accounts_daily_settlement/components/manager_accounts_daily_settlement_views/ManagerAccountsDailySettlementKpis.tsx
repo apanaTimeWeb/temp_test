@@ -10,6 +10,7 @@ interface ManagerAccountsDailySettlementKpisProps {
   totalUpi: number;
   totalExp: number;
   netSurplus: number;
+  isError?: boolean;
   dateScopeLabel: string;
   formatCurrency: (val: number) => string;
   labels: {
@@ -29,6 +30,7 @@ export function ManagerAccountsDailySettlementKpis({
   totalUpi,
   totalExp,
   netSurplus,
+  isError = false,
   dateScopeLabel,
   formatCurrency,
   labels,
@@ -43,7 +45,7 @@ export function ManagerAccountsDailySettlementKpis({
     {
       key: 'cash',
       label: labels.cashCollected,
-      value: formatCurrency(totalCash),
+      value: isError ? '—' : formatCurrency(totalCash),
       desc: tUi('kpi_cash_desc'),
       bgClass: 'bg-success-bg',
       borderClass: 'border-success',
@@ -56,7 +58,7 @@ export function ManagerAccountsDailySettlementKpis({
     {
       key: 'upi',
       label: labels.upiCollected,
-      value: formatCurrency(totalUpi),
+      value: isError ? '—' : formatCurrency(totalUpi),
       desc: tUi('kpi_upi_desc'),
       bgClass: 'bg-info-bg',
       borderClass: 'border-info',
@@ -69,7 +71,7 @@ export function ManagerAccountsDailySettlementKpis({
     {
       key: 'expenses',
       label: labels.expenses,
-      value: formatCurrency(totalExp),
+      value: isError ? '—' : formatCurrency(totalExp),
       desc: tUi('kpi_expenses_desc'),
       bgClass: 'bg-danger-bg',
       borderClass: 'border-danger',
@@ -82,7 +84,7 @@ export function ManagerAccountsDailySettlementKpis({
     {
       key: 'net',
       label: labels.net,
-      value: formatCurrency(netSurplus),
+      value: isError ? '—' : formatCurrency(netSurplus),
       desc: tUi('kpi_net_desc'),
       bgClass: 'bg-warning-bg',
       borderClass: 'border-warning',

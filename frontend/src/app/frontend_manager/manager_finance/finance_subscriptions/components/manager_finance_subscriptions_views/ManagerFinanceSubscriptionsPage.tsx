@@ -12,10 +12,9 @@ import { useManagerSubscriptionsFormatting } from '@/app/frontend_manager/manage
 import { useManagerFinanceSubscriptionsData } from '@/app/frontend_manager/manager_finance/finance_subscriptions/hooks/useManagerFinanceSubscriptionsData';
 import { useManagerSubscriptionsUrlFilters } from '@/app/frontend_manager/manager_finance/finance_subscriptions/hooks/useManagerFinanceSubscriptionsUrlFilters';
 import type { ManagerFinanceSubscriptionsRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
-import { exportSubscriptionsCsv } from '@/app/frontend_manager/manager_finance/finance_subscriptions/utils/ManagerFinanceSubscriptionsHelpers';
 import { CheckCircle, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 
 const URL_FILTERS = {
   status: { defaultValue: 'all', allowedValues: ['all', 'active', 'expired', 'suspended', 'cancelled'] },
@@ -27,6 +26,10 @@ type SubSortField = 'studentName' | 'smartId' | 'plan' | 'startDate' | 'endDate'
 
 export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFinanceSubscriptionsRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_subscriptions.ui');
+  const searchInputId = useId();
+  const statusSelectId = useId();
+  const planSelectId = useId();
+  const shiftSelectId = useId();
   const displayPlan = (value: string) => ({ 'Basic Plan': tManagerUi('basic_plan'), 'Premium Plan': tManagerUi('premium_plan') } as Record<string, string>)[value] ?? value;
   const { formatCurrency, formatDate } = useManagerSubscriptionsFormatting();
   // Formats Finance-facing dates: formatDate(s.startDate) and formatDate(s.endDate)
@@ -43,6 +46,7 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
     renewSubscription,
     upgradeSubscription,
     cancelSubscription,
+    exportSubscriptionsCsvReport,
     isCancelling,
   } = useManagerFinanceSubscriptionsData();
   const [selectedSub, setSelectedSub] = useState<(typeof rows)[0] | null>(null);
@@ -123,7 +127,15 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
         title={tManagerUi('subscriptions')}
         importLabel={tManagerUi('import')}
         onQuickRenew={() => { const urgent = [...rows].sort((a, b) => a.daysLeft - b.daysLeft)[0] || rows[0]; if (urgent) setRenewingSub(urgent); }}
-        onExportCsv={() => { exportSubscriptionsCsv(rows); setActionFeedback(tManagerUi('exported_csv_notice')); }}
+        onExportCsv={() => {
+          void exportSubscriptionsCsvReport({
+            status: statusFilter !== 'all' ? statusFilter : undefined,
+            search: searchQuery.trim() || undefined,
+          }).then((res) => {
+            if (res.ok) setActionFeedback(tManagerUi('exported_csv_notice'));
+            else if (res.error) setActionFeedback(res.error);
+          });
+        }}
         onPrint={() => { if (typeof window !== 'undefined') window.print(); setActionFeedback(tManagerUi('print_notice')); }}
         onImport={() => { void refetch(); setActionFeedback(tManagerUi('synced_notice', { count: rows.length })); }}
         onWhatsApp={() => {
@@ -151,32 +163,32 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
         </div>
       )}
 
-      <ManagerFinanceSubscriptionsKpiGrid metrics={metrics} formatCurrency={formatCurrency} />
+      <ManagerFinanceSubscriptionsKpiGrid metrics={metrics} formatCurrency={formatCurrency} hasError={isError} />
 
       <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-xl bg-surface border border-border">
         <div className="relative w-full sm:w-64">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={100} type="text" placeholder="Search student, smart ID, plan..." aria-label="Search student, smart ID, or plan" className="mgr-input !pl-10 !pr-11 text-xs w-full" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
+          <input id={searchInputId} name="searchQuery" maxLength={100} type="text" placeholder="Search student, smart ID, plan..." aria-label="Search student, smart ID, or plan" className="mgr-input !pl-10 !pr-11 text-xs w-full" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
           {searchQuery && (
-            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} aria-label="Clear search" className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-primary rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" title="Clear search">
+            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} aria-label="Clear search" className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-primary-text rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" title="Clear search">
               <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>
-        <select className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[120px]" value={statusFilter} onChange={(e) => setUrlFilter('status', e.target.value)} aria-label={tManagerUi('all_status')}>
+        <select id={statusSelectId} name="statusFilter" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[120px]" value={statusFilter} onChange={(e) => setUrlFilter('status', e.target.value)} aria-label={tManagerUi('all_status')}>
           <option value="all">{tManagerUi('all_status')}</option>
           <option value="active">{tManagerUi('active')}</option>
           <option value="expired">{tManagerUi('expired')}</option>
           <option value="suspended">{tManagerUi('suspended')}</option>
           <option value="cancelled">{tManagerUi('cancelled')}</option>
         </select>
-        <select className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[120px]" value={planFilter} onChange={(e) => setUrlFilter('plan', e.target.value)} aria-label={tManagerUi('all_plans')}>
+        <select id={planSelectId} name="planFilter" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[120px]" value={planFilter} onChange={(e) => setUrlFilter('plan', e.target.value)} aria-label={tManagerUi('all_plans')}>
           <option value="all">{tManagerUi('all_plans')}</option>
           {planOptions.map((plan) => (
             <option key={plan} value={plan}>{displayPlan(plan)}</option>
           ))}
         </select>
-        <select className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[120px]" value={shiftFilter} onChange={(e) => setUrlFilter('shift', e.target.value)} aria-label={tManagerUi('all_shifts')}>
+        <select id={shiftSelectId} name="shiftFilter" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[120px]" value={shiftFilter} onChange={(e) => setUrlFilter('shift', e.target.value)} aria-label={tManagerUi('all_shifts')}>
           <option value="all">{tManagerUi('all_shifts')}</option>
           {shiftOptions.map((shift) => (
             <option key={shift} value={shift}>{shift}</option>
@@ -224,11 +236,13 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
       <ManagerFinanceSubscriptionsUpgradeModal
         isOpen={Boolean(upgradingSub)} subscription={upgradingSub} onClose={() => setUpgradingSub(null)}
         onConfirmUpgradeAsync={async (id, newPlanName, newShift, netPayable, paymentMode) => {
+          const [w, f = '00'] = Math.max(0, netPayable).toFixed(2).split('.');
+          const npBig = BigInt(w) * 100n + BigInt(f.padEnd(2, '0'));
           await upgradeSubscription({
             id: String(id),
             newPlanName,
             newShiftName: newShift,
-            netPayableMinor: Math.max(0, Math.round(netPayable * 100)),
+            netPayableMinor: npBig <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(npBig) : 0,
             paymentMode,
           });
           return true;

@@ -6,7 +6,17 @@ import { ManagerAssetsMaintenanceValidationException } from '@/backend-manager/m
 import type { ManagerAssetMaintenanceDomain } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-domain/manager-assets-maintenance.domain.js';
 import type { ManagerAssetMaintenanceRow } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-types/manager-assets-maintenance.types.js';
 
-const CSV_FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]/;
+const CSV_FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]|^[\t\r]/;
+const ZERO_DECIMAL_CURRENCIES = new Set(['BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF']);
+
+/** Formats integer minor-unit amount as exact major-unit decimal string without float drift. */
+export function formatMinorToMajorCsv(minor: number | bigint, currency = 'INR'): string {
+  const bi = typeof minor === 'bigint' ? minor : BigInt(Math.trunc(minor));
+  const neg = bi < 0n;
+  const abs = neg ? -bi : bi;
+  if (ZERO_DECIMAL_CURRENCIES.has(currency.trim().toUpperCase())) return `${neg ? '-' : ''}${abs.toString()}`;
+  return `${neg ? '-' : ''}${(abs / 100n).toString()}.${(abs % 100n).toString().padStart(2, '0')}`;
+}
 
 /**
  * Parses PostgreSQL BIGINT/INTEGER values strictly into safe JS integers without float casting.

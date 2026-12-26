@@ -13,15 +13,15 @@ export interface ManagerSeatsMatrixModalsProps {
   shifts?: SeatMatrixBranchShift[];
   selectedSeat: SeatData | null;
   setSelectedSeat: (seat: SeatData | null) => void;
-  updateSeat: (seatId: string, patch: Partial<SeatData>) => void;
-  addSeat: (seat: SeatData) => void;
+  updateSeat: (seatId: string, patch: Partial<SeatData>) => Promise<boolean> | void;
+  addSeat: (seat: SeatData) => Promise<boolean> | void;
   isAddModalOpen: boolean;
   setIsAddModalOpen: (open: boolean) => void;
   isSwapModalOpen: boolean;
   setIsSwapModalOpen: (open: boolean) => void;
   swapSourceSeat: SeatData | null;
   setSwapSourceSeat: (seat: SeatData | null) => void;
-  onConfirmSwap: (sourceSeatId: string, targetSeatId: string, reason?: string) => void;
+  onConfirmSwap: (sourceSeatId: string, targetSeatId: string, reason?: string) => Promise<boolean> | void;
   profileSeat: SeatData | null;
   setProfileSeat: (seat: SeatData | null) => void;
   onNavigateToDirectory: (url: string) => void;
@@ -56,6 +56,7 @@ export function ManagerSeatsMatrixModals({
       />
 
       <ManagerSeatsMatrixModal
+        key={selectedSeat?.uuid ?? selectedSeat?.id ?? 'none'}
         selectedSeat={selectedSeat}
         candidates={candidates}
         shifts={shifts}

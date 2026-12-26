@@ -7,6 +7,7 @@ import { Logger } from '@nestjs/common';
 
 import type { DataSource } from 'typeorm';
 import type { ClaimedAdminDomainEvent } from '@/core/event-infrastructure/repositories/core-admin-domain-dispatch.repository.js';
+import { mapExtendedAdminDomainEventTemplate } from '@/core/event-infrastructure/services/core-admin-domain-notification-templates.helper.js';
 
 export type AdminNotificationProjectorPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 
@@ -179,7 +180,7 @@ function mapEventTemplate(
       targetRoles: ['ADMIN'],
     };
   }
-  return null;
+  return mapExtendedAdminDomainEventTemplate(eventType, payload, suffix);
 }
 
 /** Projects a claimed Admin domain event into a normalized notification row or null if unmapped/unscoped. */

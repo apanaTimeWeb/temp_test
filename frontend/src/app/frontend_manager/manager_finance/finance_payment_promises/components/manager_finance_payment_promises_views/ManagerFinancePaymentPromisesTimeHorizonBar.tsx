@@ -59,7 +59,7 @@ export default function ManagerFinancePaymentPromisesTimeHorizonBar({
               key={opt.id}
               type="button"
               onClick={() => onChangeTimeHorizon(opt.id)}
-              className={`min-h-8 px-2.5 sm:px-3 py-1 text-xs font-medium rounded-lg motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none ${
+              className={`min-h-11 px-2.5 sm:px-3 py-2 text-xs font-medium rounded-lg motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none ${
                 timeHorizon === opt.id
                   ? 'bg-primary text-on-primary font-semibold shadow-sm'
                   : 'text-text-secondary hover:text-text-primary'
@@ -82,7 +82,7 @@ export default function ManagerFinancePaymentPromisesTimeHorizonBar({
                   type="date"
                   value={customStartDate}
                   onChange={(e) => onCustomStartDateChange(e.target.value)}
-                  className="px-2 py-1 bg-card border border-border rounded text-xs text-text-primary outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  className="min-h-11 px-2 py-1 bg-card border border-border rounded text-xs text-text-primary outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring"
                 />
               </label>
               <label htmlFor={toId} className="flex items-center gap-1 text-text-secondary">
@@ -93,7 +93,7 @@ export default function ManagerFinancePaymentPromisesTimeHorizonBar({
                   type="date"
                   value={customEndDate}
                   onChange={(e) => onCustomEndDateChange(e.target.value)}
-                  className="px-2 py-1 bg-card border border-border rounded text-xs text-text-primary outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  className="min-h-11 px-2 py-1 bg-card border border-border rounded text-xs text-text-primary outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring"
                 />
               </label>
               {(customStartDate || customEndDate) && (
@@ -103,7 +103,7 @@ export default function ManagerFinancePaymentPromisesTimeHorizonBar({
                     onCustomStartDateChange('');
                     onCustomEndDateChange('');
                   }}
-                  className="min-h-8 min-w-8 inline-flex items-center justify-center p-1 text-text-secondary hover:text-danger-text rounded focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer"
+                  className="min-h-11 min-w-11 inline-flex items-center justify-center p-1 text-text-secondary hover:text-danger-text rounded focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer"
                   title="Clear custom dates"
                   aria-label="Clear custom date filter"
                 >

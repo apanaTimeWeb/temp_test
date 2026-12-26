@@ -23,7 +23,7 @@ const INDIGO_THEME: ManagerDashboardKpiTheme = {
   badge: 'bg-primary-subtle text-primary-text border-border',
   valColor: 'text-primary-text',
   titleColor: 'text-primary-text',
-  strokeClass: 'text-primary',
+  strokeClass: 'text-primary-text',
   textMuted: 'text-text-secondary',
   accent: 'text-primary-text',
   progress: 'from-primary to-primary-hover',
@@ -95,6 +95,7 @@ export function getManagerDashboardKpiRoute(title: string): string {
       return MANAGER_DASHBOARD_OVERVIEW_ROUTES.FINANCE_RENEWALS;
     case 'Attendance Today':
     case 'Today Attendance':
+    case 'Period Attendance':
       return MANAGER_DASHBOARD_OVERVIEW_ROUTES.ENGAGEMENT_ATTENDANCE;
     case 'New Enquiries':
     case 'New Inquiries':
@@ -120,6 +121,7 @@ export function getManagerDashboardKpiTheme(title: string): ManagerDashboardKpiT
       return AMBER_THEME;
     case 'Attendance Today':
     case 'Today Attendance':
+    case 'Period Attendance':
       return EMERALD_THEME;
     case 'New Enquiries':
     case 'New Inquiries':
@@ -132,6 +134,35 @@ export function getManagerDashboardKpiTheme(title: string): ManagerDashboardKpiT
   }
 }
 
+export function getManagerDashboardKpiSubtitleKey(
+  kpi: ManagerDashboardOverviewKpiData,
+  timeRange: ManagerDashboardOverviewTimeRange = 'today',
+): string | null {
+  switch (kpi.title) {
+    case 'Total Students':
+    case 'Total Members':
+    case 'Active Students':
+    case 'Active Members':
+      return 'kpi_subtitle_total_members';
+    case 'Expiring Members':
+    case 'Expiring Soon':
+    case 'Renewals Due':
+      return 'kpi_subtitle_renewals_due';
+    case 'Attendance Today':
+    case 'Today Attendance':
+    case 'Period Attendance':
+      return timeRange === 'today' ? 'kpi_subtitle_attendance_today' : 'kpi_subtitle_attendance_period';
+    case 'New Enquiries':
+    case 'New Inquiries':
+      return timeRange === 'today' ? 'kpi_subtitle_enquiries_today' : 'kpi_subtitle_enquiries_period';
+    case 'Occupied Seats':
+    case 'Seats Occupied':
+      return 'kpi_subtitle_occupied_seats';
+    default:
+      return null;
+  }
+}
+
 export function getManagerDashboardKpiSubtitle(
   kpi: ManagerDashboardOverviewKpiData,
   timeRange: ManagerDashboardOverviewTimeRange = 'today',
@@ -141,13 +172,14 @@ export function getManagerDashboardKpiSubtitle(
     case 'Total Members':
     case 'Active Students':
     case 'Active Members':
-      return timeRange === 'today' ? 'Active registered profiles' : 'Period student registry';
+      return 'Active registered profiles';
     case 'Expiring Members':
     case 'Expiring Soon':
     case 'Renewals Due':
       return 'Expiring in next 7 days';
     case 'Attendance Today':
     case 'Today Attendance':
+    case 'Period Attendance':
       return timeRange === 'today' ? 'Live biometric & QR scans' : 'Cumulative period scans';
     case 'New Enquiries':
     case 'New Inquiries':

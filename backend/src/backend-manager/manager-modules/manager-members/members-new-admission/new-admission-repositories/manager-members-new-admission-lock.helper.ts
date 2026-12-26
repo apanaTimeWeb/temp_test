@@ -1,0 +1,151 @@
+// RESPONSIBILITY: Transactional admission lock checks (blacklist, duplicate phone, plan/shift/seat/locker/enquiry) & authoritative bill calculation.
+// FLOW: ManagerMembersNewAdmissionRepository.admitMember -> manager-members-new-admission-lock.helper.ts -> PostgreSQL
+
+import {
+  ManagerNewAdmissionConflictException,
+  ManagerNewAdmissionForbiddenException,
+  ManagerNewAdmissionNotFoundException,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
+import { SQL_CHECK_ENQUIRY, SQL_CHECK_SHIFT, SQL_QUERY_1, SQL_QUERY_2 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-sql.constants.js';
+import { parseRupeeToMinorBigInt } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-money.helper.js';
+
+import type { EntityManager } from 'typeorm';
+import type { CreateManagerNewAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
+import type {
+  LockerLookupRow,
+  PlanLookupRow,
+  SeatLookupRow,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-rows.types.js';
+
+export interface LockedAdmissionContext {
+  readonly plan: PlanLookupRow;
+  readonly seat: SeatLookupRow;
+  readonly shiftName: string | null;
+  readonly primaryShiftMonthlyMinor: bigint;
+  readonly extraShiftMonthlyMinor: bigint;
+  readonly shiftCount: number;
+  readonly extraIds: string[];
+}
+
+export async function lockAndValidateAdmission(
+  manager: EntityManager,
+  libraryId: string,
+  dto: CreateManagerNewAdmissionDto,
+  branchExists: boolean,
+): Promise<LockedAdmissionContext> {
+  if (!branchExists) throw new ManagerNewAdmissionNotFoundException('Branch not found');
+  const phonesToCheck = [String(dto.phone ?? ''), String(dto.parentPhone ?? '')]
+    .map((p) => p.replace(/\D/g, '').slice(-10))
+    .filter((p) => p.length >= 7);
+  if (phonesToCheck.length > 0) {
+    const uniquePhones = Array.from(new Set(phonesToCheck));
+    const banRows = (await manager.query(
+      `SELECT id::text AS id FROM public.admin_blacklist_entries
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'BLACKLISTED'
+          AND (ban_valid_until IS NULL OR ban_valid_until >= (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date)
+          AND (ban_scope::text = 'NETWORK_WIDE' OR branch_id = $2::uuid)
+          AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\\D', '', 'g'), 10) = ANY($3::text[])
+        LIMIT 1`,
+      [libraryId, dto.branchId, uniquePhones],
+    )) as Array<{ id: string }>;
+    if (banRows[0]) throw new ManagerNewAdmissionConflictException('Applicant or guardian phone is currently blacklisted');
+  }
+  const primaryPhoneDigits = String(dto.phone ?? '').replace(/\D/g, '').slice(-10);
+  if (primaryPhoneDigits.length >= 7) {
+    const dupRows = (await manager.query(
+      `SELECT id::text AS id FROM public.admin_members
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE'
+          AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\\D', '', 'g'), 10) = $2
+        LIMIT 1`,
+      [libraryId, primaryPhoneDigits],
+    )) as Array<{ id: string }>;
+    if (dupRows[0]) throw new ManagerNewAdmissionConflictException('An active member with this phone number already exists');
+  }
+  const planRows = (await manager.query(
+    `SELECT id, price_minor::text, duration_days, currency, shift_rates_minor FROM public.admin_membership_plans
+      WHERE library_id = $1::uuid AND id = $2::uuid AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL
+        AND (NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL
+          OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')
+          OR LOWER(BTRIM(branch_applicability)) = LOWER($3::text)
+          OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.id = $3::uuid AND b.library_id = $1::uuid AND b.deleted_at IS NULL LIMIT 1), ''))
+      LIMIT 1 FOR UPDATE`,
+    [libraryId, dto.planId, dto.branchId],
+  )) as PlanLookupRow[];
+  const plan = planRows[0];
+  if (!plan) throw new ManagerNewAdmissionNotFoundException('Active membership plan not found');
+  const shiftRows = (await manager.query(SQL_CHECK_SHIFT, [libraryId, dto.branchId, dto.shiftId])) as Array<{ id: string; name?: string; monthly_price_minor?: string }>;
+  if (!shiftRows[0]) throw new ManagerNewAdmissionNotFoundException('Active shift not found in branch');
+  const extraIds = (dto.additionalShiftIds ?? []).filter((id) => id !== dto.shiftId);
+  let extraShiftMonthlyMinor = 0n;
+  for (const sId of extraIds) {
+    const eRows = (await manager.query(SQL_CHECK_SHIFT, [libraryId, dto.branchId, sId])) as Array<{ id: string; monthly_price_minor?: string }>;
+    if (!eRows[0]) throw new ManagerNewAdmissionNotFoundException('Additional shift not found in branch');
+    extraShiftMonthlyMinor += BigInt(eRows[0].monthly_price_minor ?? '0');
+  }
+  const seatRows = (await manager.query(SQL_QUERY_1, [libraryId, dto.branchId, dto.seatId])) as SeatLookupRow[];
+  const seat = seatRows[0];
+  if (!seat) throw new ManagerNewAdmissionNotFoundException('Seat not found in branch');
+  if (seat.status !== 'FREE') throw new ManagerNewAdmissionConflictException('Selected seat is already occupied or unavailable');
+  if (dto.lockerId) {
+    const lockerRows = (await manager.query(SQL_QUERY_2, [libraryId, dto.branchId, dto.lockerId])) as LockerLookupRow[];
+    if (!lockerRows[0]) throw new ManagerNewAdmissionNotFoundException('Locker not found in branch');
+    if (lockerRows[0].status !== 'FREE') throw new ManagerNewAdmissionConflictException('Selected locker is already allotted or unavailable');
+  }
+  if (dto.enquiryId) {
+    const enqRows = (await manager.query(SQL_CHECK_ENQUIRY, [libraryId, dto.enquiryId])) as Array<{ id: string; branch_id: string; status?: string }>;
+    if (!enqRows[0]) throw new ManagerNewAdmissionNotFoundException('Enquiry not found');
+    if (enqRows[0].branch_id !== dto.branchId) throw new ManagerNewAdmissionForbiddenException('Enquiry belongs to another branch');
+    if (enqRows[0].status === 'CONVERTED') throw new ManagerNewAdmissionConflictException('Enquiry has already been converted to a member');
+  }
+  return {
+    plan, seat, shiftName: shiftRows[0].name ?? null,
+    primaryShiftMonthlyMinor: BigInt(shiftRows[0].monthly_price_minor ?? '0'),
+    extraShiftMonthlyMinor, shiftCount: 1 + extraIds.length, extraIds,
+  };
+}
+
+export async function computeAuthoritativeGrossMinor(
+  manager: EntityManager, libraryId: string, branchId: string, durationDays: number,
+  effectivePlanPriceMinor: string | number | null | undefined,
+  primaryShiftMonthlyMinor: bigint, extraShiftMonthlyMinor: bigint, shiftCount: number,
+  hasLocker: boolean, hasSeat: boolean, registrationFeeMinor: number,
+): Promise<bigint> {
+  const months = BigInt(Math.max(1, Math.round(durationDays / 30)));
+  const ruleRows = (await manager.query(
+    `SELECT config FROM public.admin_library_pricing_rules WHERE library_id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+    [libraryId],
+  )) as Array<{ config: Record<string, unknown> | null }>;
+  const cfg = ruleRows[0]?.config ?? null;
+  const rawPlan = effectivePlanPriceMinor !== null && effectivePlanPriceMinor !== undefined && /^\d+$/.test(String(effectivePlanPriceMinor))
+    ? BigInt(effectivePlanPriceMinor)
+    : 0n;
+  const totalShiftMonthly = primaryShiftMonthlyMinor + extraShiftMonthlyMinor;
+  let baseMinor: bigint;
+  if (rawPlan > 0n) {
+    baseMinor = rawPlan + extraShiftMonthlyMinor * months;
+  } else if (totalShiftMonthly > 0n) {
+    const multiPct = shiftCount >= 2 ? Math.min(100, Math.max(0, Math.round(Number(cfg?.multiShiftDiscountPercent) || 0))) : 0;
+    const effMonthly = totalShiftMonthly - (totalShiftMonthly * BigInt(multiPct) + 50n) / 100n;
+    baseMinor = effMonthly * months;
+    const tiers = Array.isArray(cfg?.durationTiers) ? cfg.durationTiers : [];
+    const tier = tiers.find((t) => Boolean(t && typeof t === 'object' && Math.max(1, Math.round(Number((t as Record<string, unknown>).months) || 1)) === Number(months)));
+    const tierPct = tier ? Math.min(100, Math.max(0, Math.round(Number((tier as Record<string, unknown>).discountPercent) || 0))) : 0;
+    if (tierPct > 0) baseMinor -= (baseMinor * BigInt(tierPct) + 50n) / 100n;
+  } else {
+    baseMinor = 0n;
+  }
+  let lockerMinor = 0n;
+  if (hasLocker) {
+    const polRows = (await manager.query(
+      `SELECT monthly_rent_minor::bigint::text AS rent FROM public.admin_locker_policies
+        WHERE library_id = $1::uuid AND (branch_id = $2::uuid OR branch_id IS NULL) AND deleted_at IS NULL
+        ORDER BY CASE WHEN branch_id = $2::uuid THEN 0 ELSE 1 END ASC, id ASC LIMIT 1`,
+      [libraryId, branchId],
+    )) as Array<{ rent?: string }>;
+    const hasPolicy = polRows[0]?.rent !== undefined && polRows[0]?.rent !== null;
+    const effRent = hasPolicy ? BigInt(polRows[0].rent as string) : parseRupeeToMinorBigInt(cfg?.lockerMonthlyFee);
+    lockerMinor = (effRent >= 0n ? effRent : 0n) * months;
+  }
+  const seatSurchargeMinor = hasSeat ? parseRupeeToMinorBigInt(cfg?.reservedSeatMonthlyFee) * months : 0n;
+  return baseMinor + lockerMinor + seatSurchargeMinor + BigInt(Math.max(0, Math.trunc(registrationFeeMinor)));
+}

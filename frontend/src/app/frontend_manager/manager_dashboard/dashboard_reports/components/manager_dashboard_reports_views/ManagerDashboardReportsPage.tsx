@@ -11,10 +11,11 @@ import { MANAGER_REPORTS_DATE_RANGES } from '@/app/frontend_manager/manager_dash
 import { ManagerDashboardReportsContractBlockedError, useManagerReports } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/hooks/useManagerDashboardReports';
 import type { ManagerDashboardReportsDateRange } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/types/ManagerDashboardReportsTypes';
 import { exportManagerDashboardReportsCsv } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/utils/ManagerDashboardReportsCsvExport';
+import { getCurrentUser } from '@/lib/auth';
 import { Loader2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 function parseDateRange(raw: string | null): ManagerDashboardReportsDateRange {
   if (raw && (MANAGER_REPORTS_DATE_RANGES as readonly string[]).includes(raw)) {
@@ -25,14 +26,46 @@ function parseDateRange(raw: string | null): ManagerDashboardReportsDateRange {
 
 export default function ManagerDashboardReportsPage() {
   const tManagerUi = useTranslations('manager.manager_reports.ui');
+  const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [sessionScope, setSessionScope] = useState<{ tenantId: string; branchId: string | null; userId: string; enabled: boolean }>({
+    tenantId: 'active-tenant',
+    branchId: null,
+    userId: 'active-manager',
+    enabled: false,
+  });
+
+  // Dependency rationale: read manager auth metadata once after client mount so queries never collide on placeholder cache keys.
+  useEffect(() => {
+    try {
+      const parsed = getCurrentUser('manager');
+      if (!parsed) {
+        setSessionScope((prev) => ({ ...prev, enabled: true }));
+        return;
+      }
+      const tenantId = typeof parsed.libraryId === 'string' && parsed.libraryId.trim()
+        ? parsed.libraryId.trim()
+        : typeof parsed.tenantId === 'string' && parsed.tenantId.trim()
+          ? parsed.tenantId.trim()
+          : 'active-tenant';
+      const branchId = typeof parsed.branchId === 'string' && parsed.branchId.trim() ? parsed.branchId.trim() : null;
+      const userId = typeof parsed.id === 'string' && parsed.id.trim()
+        ? parsed.id.trim()
+        : typeof parsed.userId === 'string' && parsed.userId.trim()
+          ? parsed.userId.trim()
+          : 'active-manager';
+      setSessionScope({ tenantId, branchId, userId, enabled: true });
+    } catch {
+      setSessionScope((prev) => ({ ...prev, enabled: true }));
+    }
+  }, []);
 
   const dateRange = parseDateRange(searchParams?.get('range') ?? null);
   const isCustomMode = searchParams?.get('mode') === 'custom';
   const customStartDate = searchParams?.get('startDate') || '';
   const customEndDate = searchParams?.get('endDate') || '';
-  const branchParam = searchParams?.get('branch') || undefined;
+  const branchParam = searchParams?.get('branchId') || searchParams?.get('branch') || undefined;
 
   const updateUrlParams = useCallback(
     (updates: Record<string, string | undefined>) => {
@@ -57,15 +90,22 @@ export default function ManagerDashboardReportsPage() {
     [branchParam, customEndDate, customStartDate, dateRange, isCustomMode],
   );
 
-  const query = useManagerReports(queryParams);
-  const activeDateScope = isCustomMode ? tManagerUi('custom_range') : dateRange;
+  const query = useManagerReports(queryParams, sessionScope);
+  const activeDateScope = isCustomMode
+    ? tManagerUi('custom_range')
+    : dateRange === 'This Week'
+      ? tManagerUi('range_this_week')
+      : dateRange === 'Last 30 Days'
+        ? tManagerUi('range_last_30_days')
+        : tManagerUi('range_this_month');
+  const fileScopeSlug = isCustomMode ? 'custom_range' : dateRange;
 
   const handlePrint = () => {
     if (typeof window !== 'undefined') window.print();
   };
 
   const handleExportCsv = () => {
-    if (query.data) exportManagerDashboardReportsCsv(query.data, activeDateScope);
+    if (query.data) exportManagerDashboardReportsCsv(query.data, activeDateScope, locale, fileScopeSlug);
   };
 
   if (query.isPending) {

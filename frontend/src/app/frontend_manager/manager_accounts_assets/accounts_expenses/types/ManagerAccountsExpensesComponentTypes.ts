@@ -18,6 +18,7 @@ export type ManagerAccountsExpensesExpenseSample = {
   category: string;
   description: string;
   amount: number;
+  currency?: string;
   paidBy: string;
   mode: ManagerAccountsExpensesPaymentMode;
   source?: ManagerAccountsExpensesSource;
@@ -49,6 +50,15 @@ export interface ManagerExpensesListQueryParams {
   limit?: number;
   branchId?: string;
   status?: string;
+  category?: string;
+  search?: string;
+  dateFrom?: string;
+  dateTo?: string;
+}
+
+export interface ManagerExpenseCategoryOption {
+  id: string;
+  name: string;
 }
 
 export type ManagerAccountsExpensesExpenseCategoryFilterProps = {
@@ -67,6 +77,7 @@ export type ManagerAccountsExpensesExpenseCategoryFilterProps = {
 export type ManagerAccountsExpensesExpenseSummaryCardsProps = {
   expenses: readonly ManagerAccountsExpensesExpenseSample[];
   visibleExpenses: readonly ManagerAccountsExpensesExpenseSample[];
+  isError?: boolean;
   formatCurrency: (amount: number) => string;
   labels: {
     totalExpenses: string;
@@ -89,6 +100,7 @@ export type Labels = {
   amount: string;
   mode: string;
   paidBy: string;
+  status?: string;
   actions: string;
   deleteUnavailable: string;
   pettyCashBadge: string;

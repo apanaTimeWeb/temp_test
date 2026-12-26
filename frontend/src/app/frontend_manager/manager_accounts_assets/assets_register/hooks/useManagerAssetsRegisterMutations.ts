@@ -48,13 +48,21 @@ export function useManagerAssetsRegisterMutations(
   const createMutation = useMutation({
     mutationFn: async (asset: ManagerAssetsRegisterAsset) => {
       const branchId = asset.branchId ?? scope.branchId;
+      const statusMap: Record<ManagerAssetsRegisterAsset['status'], string> = {
+        active: 'OPERATIONAL',
+        maintenance: 'UNDER_REPAIR',
+        disposed: 'DISPOSED',
+      };
       const payload = {
         ...(branchId ? { branchId } : {}),
         name: asset.name,
         category: asset.category,
         locationWithinBranch: asset.location || undefined,
         purchaseDate: asset.purchaseDate || undefined,
+        ...(asset.warrantyExpiryDate ? { warrantyExpiryDate: asset.warrantyExpiryDate } : {}),
         purchaseCostMinor: Math.max(0, Math.round(Number(asset.purchaseValue || 0))),
+        ...(asset.currency ? { currency: asset.currency } : {}),
+        status: statusMap[asset.status] ?? 'OPERATIONAL',
         ...(asset.vendorName ? { vendorName: asset.vendorName } : {}),
         ...(asset.serialNumber ? { serialNumber: asset.serialNumber } : {}),
         ...(asset.notes ? { notes: asset.notes } : {}),

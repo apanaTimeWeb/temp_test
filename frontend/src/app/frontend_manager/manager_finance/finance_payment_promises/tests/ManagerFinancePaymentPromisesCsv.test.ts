@@ -1,4 +1,5 @@
 import { sanitizeManagerPaymentPromisesCsvCell } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesCsv';
+import { formatPromiseInr, formatPromiseMinorDecimal, promiseMinorToMajor } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
 import { describe,expect,it } from 'vitest';
 
 describe('ManagerFinancePaymentPromisesCsv', () => {
@@ -11,5 +12,13 @@ describe('ManagerFinancePaymentPromisesCsv', () => {
     expect(sanitizeManagerPaymentPromisesCsvCell('Ada Lovelace')).toBe('"Ada Lovelace"');
     expect(sanitizeManagerPaymentPromisesCsvCell('O"Brien, Jr')).toBe('"O""Brien, Jr"');
     expect(sanitizeManagerPaymentPromisesCsvCell('')).toBe('""');
+  });
+  it('converts minor units accurately below ₹10 without 100x heuristic inflation', () => {
+    expect(promiseMinorToMajor(900)).toBe(9);
+    expect(promiseMinorToMajor(999)).toBe(9.99);
+    expect(formatPromiseMinorDecimal(900)).toBe('9');
+    expect(formatPromiseMinorDecimal(950)).toBe('9.50');
+    expect(formatPromiseInr(promiseMinorToMajor(950))).toContain('9.50');
+    expect(formatPromiseInr(promiseMinorToMajor(120000))).toContain('1,200');
   });
 });

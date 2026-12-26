@@ -51,10 +51,14 @@ export interface ManagerDepositLockedRow {
 export interface ManagerDepositDeductInput {
   readonly deductionAmountMinor: number;
   readonly reason: string;
+  readonly businessDate: string;
 }
 
 export interface ManagerDepositRefundInput {
   readonly mode: ManagerDepositRefundMode;
   readonly reason: string;
   readonly businessDate: string;
+  readonly referenceId?: string;
+  readonly deductionAmountMinor?: number;
+  readonly deductionReason?: string;
 }

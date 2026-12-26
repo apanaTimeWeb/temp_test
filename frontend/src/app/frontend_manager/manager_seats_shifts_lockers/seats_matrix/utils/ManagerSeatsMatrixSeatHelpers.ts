@@ -13,7 +13,7 @@ export function matchesSeatShift(seat: SeatData, shiftTab: string): boolean {
 }
 
 export function mapSeatForShiftTab(seat: SeatData, activeTab: string): SeatData {
-  if (seat.status === 'maintenance' || seat.status === 'unknown') {
+  if (seat.status === 'maintenance' || seat.status === 'broken' || seat.status === 'reserved' || seat.status === 'unknown') {
     return seat;
   }
   const allocKey = Object.keys(seat.shiftAllocations ?? {}).find(

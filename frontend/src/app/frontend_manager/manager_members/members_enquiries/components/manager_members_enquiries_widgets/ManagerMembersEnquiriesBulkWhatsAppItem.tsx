@@ -40,7 +40,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppItem({
             </span>
           </div>
           <p className="text-xs font-mono text-text-secondary flex items-center gap-1.5 mt-0.5">
-            <Phone size={11} className="text-primary" />
+            <Phone size={11} className="text-primary-text" />
             <span>{maskManagerEnquiriesPhone(enq.phone)}</span>
           </p>
         </div>

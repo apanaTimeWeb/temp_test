@@ -35,6 +35,7 @@ export function mapLockerCellStatus(raw: string): ManagerLockerCellStatus {
 export class ManagerLockersManagementMapper {
   static toDomain(row: ManagerLockerSqlRow): ManagerLockerItemDomain {
     const fineBig = parseSafeLockerMinor(row.lost_key_fine_minor_text, 'lostKeyFineMinor');
+    const heldBig = parseSafeLockerMinor(row.held_deposit_minor_text, 'heldDepositMinor');
     return {
       uuid: row.uuid,
       id: row.locker_code,
@@ -47,6 +48,7 @@ export class ManagerLockersManagementMapper {
       ...(row.expiry_date ? { expiryDate: row.expiry_date } : {}),
       lostKeyReported: Boolean(row.lost_key_reported),
       lostKeyFineMinor: lockerMinorToSafeNumber(fineBig, 'lostKeyFineMinor'),
+      heldDepositMinor: lockerMinorToSafeNumber(heldBig, 'heldDepositMinor'),
     };
   }
 }

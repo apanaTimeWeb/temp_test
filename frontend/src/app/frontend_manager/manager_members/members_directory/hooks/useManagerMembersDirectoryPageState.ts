@@ -4,6 +4,7 @@ import { fetchManagerMembersDirectory } from '@/app/frontend_manager/manager_mem
 import { MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.query_keys';
 import { useManagerMembersDirectoryMutations } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryMutations';
 import type {
+  ManagerMembersDirectoryQueryParams,
   ManagerMembersDirectoryTab,
   ManagerMembersDirectoryTenantScope,
 } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
@@ -22,32 +23,42 @@ import { toast } from 'sonner';
 
 const EMPTY_MEMBERS: ReturnType<typeof mapManagerDirectoryRows> = [];
 
-/** DATA FLOW: URL routeIntent + tenant scope -> TanStack Query v5 fetch & mutations -> debounced filters -> page state. */
+/** DATA FLOW: URL routeIntent + server filters + tenant scope -> TanStack Query v5 paginated fetch -> page state. */
 
 export type ManagerMembersDirectoryRouteIntent = {
-  view?: string;
-  id?: string;
-  name?: string;
-  phone?: string;
-  smartId?: string;
-  seat?: string;
-  tenantId?: string | null;
-  branchId?: string | null;
-  userId?: string | null;
+  view?: string; id?: string; name?: string; phone?: string; smartId?: string; seat?: string;
+  tenantId?: string | null; branchId?: string | null; userId?: string | null;
+};
+
+export type ManagerMembersDirectoryServerFilterState = {
+  page?: number; limit?: number; plan?: string; shift?: string; gender?: string; expiringWithinDays?: number;
 };
 
 function resolveProfileQuery(intent: ManagerMembersDirectoryRouteIntent): string {
   return (intent.id ?? intent.smartId ?? intent.name ?? intent.phone ?? '').trim();
 }
 
-/** Manages live backend query state, URL search param sync, and 300ms debounced filtering for the directory. */
-export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDirectoryRouteIntent = {}) {
+function mapTabToBackendStatus(tab: ManagerMembersDirectoryTab): string | undefined {
+  if (tab === 'Active Members') return 'ACTIVE';
+  if (tab === 'Expired Members') return 'EXPIRED';
+  if (tab === 'Suspended Members') return 'SUSPENDED';
+  return undefined;
+}
+
+/** Manages live backend paginated query state, URL search param sync, and 300ms debounced filtering for the directory. */
+export function useManagerMemberDirectoryPageState(
+  routeIntent: ManagerMembersDirectoryRouteIntent = {},
+  serverFilters: ManagerMembersDirectoryServerFilterState = {},
+) {
   const tErrors = useTranslations('manager.manager_member_directory.errors');
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const tenantScope: ManagerMembersDirectoryTenantScope = useMemo(() => ({ tenantId: routeIntent.tenantId ?? null, branchId: routeIntent.branchId ?? null, userId: routeIntent.userId ?? null }), [routeIntent.tenantId, routeIntent.branchId, routeIntent.userId]);
+  const tenantScope: ManagerMembersDirectoryTenantScope = useMemo(
+    () => ({ tenantId: routeIntent.tenantId ?? null, branchId: routeIntent.branchId ?? null, userId: routeIntent.userId ?? null }),
+    [routeIntent.tenantId, routeIntent.branchId, routeIntent.userId],
+  );
   const hasProfileIntent = routeIntent.view === 'profile' || routeIntent.view === 'edit';
   const [activeTab, setActiveTab] = useState<ManagerMembersDirectoryTab>(hasProfileIntent ? 'Member Profile' : 'All Members');
   const [searchQuery, setSearchQueryState] = useState((routeIntent.seat ?? searchParams?.get('q') ?? '').trim());
@@ -60,7 +71,7 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
     if (routeIntent.seat) { setActiveTab('All Members'); setSearchQueryState(routeIntent.seat.trim()); }
     else if (routeIntent.view === 'profile' || routeIntent.view === 'edit') {
       setActiveTab('Member Profile');
-      setProfileSearch((routeIntent.id ?? routeIntent.smartId ?? routeIntent.name ?? routeIntent.phone ?? '').trim());
+      setProfileSearch(resolveProfileQuery(routeIntent));
     }
   }, [routeIntent.view, routeIntent.id, routeIntent.name, routeIntent.phone, routeIntent.smartId, routeIntent.seat]);
   const setSearchQuery = useCallback((val: string) => {
@@ -72,14 +83,27 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }, [pathname, router, searchParams]);
 
+  const listParams: ManagerMembersDirectoryQueryParams = useMemo(() => {
+    const q = (activeTab === 'Member Profile' ? debouncedProfileSearch : debouncedSearchQuery).trim();
+    const status = mapTabToBackendStatus(activeTab);
+    return {
+      page: Math.max(1, serverFilters.page ?? 1),
+      limit: Math.min(100, Math.max(1, serverFilters.limit ?? 10)),
+      ...(q ? { search: q } : {}),
+      ...(status ? { status } : {}),
+      ...(serverFilters.plan && serverFilters.plan !== 'all' ? { plan: serverFilters.plan } : {}),
+      ...(serverFilters.shift && serverFilters.shift !== 'all' ? { shift: serverFilters.shift } : {}),
+      ...(serverFilters.gender && serverFilters.gender !== 'all' ? { gender: serverFilters.gender } : {}),
+      ...(serverFilters.expiringWithinDays !== undefined ? { expiringWithinDays: serverFilters.expiringWithinDays } : {}),
+    };
+  }, [activeTab, debouncedProfileSearch, debouncedSearchQuery, serverFilters.expiringWithinDays, serverFilters.gender, serverFilters.limit, serverFilters.page, serverFilters.plan, serverFilters.shift]);
+
   const directoryQuery = useQuery({
-    queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.list(tenantScope, {}),
+    queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.list(tenantScope, listParams),
     staleTime: 30_000,
     queryFn: async () => {
       let res: Awaited<ReturnType<typeof fetchManagerMembersDirectory>>;
-      try {
-        res = await fetchManagerMembersDirectory();
-      } catch (err) {
+      try { res = await fetchManagerMembersDirectory(listParams); } catch (err) {
         const meta = extractDirectoryErrorMeta(err);
         const safeMsg = tErrors(resolveDirectoryErrorKey(meta.statusCode, meta.errorCode, 'LOAD_FAILED'));
         logger.warn('Members directory query threw an error', { isErrorInstance: err instanceof Error, ...meta });
@@ -92,48 +116,25 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
         toast.error(safeMsg, { id: 'members-directory-load-error' });
         throw new DirectoryRequestError(safeMsg, res.statusCode, res.errorCode);
       }
-      return mapManagerDirectoryRows(res.data);
+      const items = mapManagerDirectoryRows(res.data);
+      const rawTotal = (res.meta as { total?: number } | undefined)?.total;
+      return { items, total: typeof rawTotal === 'number' && Number.isFinite(rawTotal) ? rawTotal : items.length };
     },
   });
 
-  const members = directoryQuery.data ?? EMPTY_MEMBERS;
+  const members = directoryQuery.data?.items ?? EMPTY_MEMBERS;
+  const serverTotal = directoryQuery.data?.total ?? members.length;
   const { updateMember, updateMemberStatus, graduateMember, isMutating } = useManagerMembersDirectoryMutations(tenantScope);
-
-  const filteredMembers = useMemo(() => {
-    let filtered = members;
-    if (activeTab === 'Active Members') filtered = filtered.filter((m) => m.status === 'Active');
-    if (activeTab === 'Expired Members') filtered = filtered.filter((m) => m.status === 'Expired');
-    if (activeTab === 'Suspended Members') filtered = filtered.filter((m) => m.status === 'Suspended');
-    if (debouncedSearchQuery) {
-      const q = debouncedSearchQuery.toLowerCase();
-      filtered = filtered.filter((m) => (
-        m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q) ||
-        Boolean(m.phone?.toLowerCase().includes(q)) || Boolean(m.email?.toLowerCase().includes(q)) ||
-        Boolean(m.smartId?.toLowerCase().includes(q)) || Boolean(m.seat?.toLowerCase().includes(q))
-      ));
-    }
-    return filtered;
-  }, [activeTab, members, debouncedSearchQuery]);
-
   const profileMember = useMemo(() => {
     const q = debouncedProfileSearch.trim().toLowerCase();
     if (!q) return members[0] ?? null;
-    const exactId = members.find((r) => r.id.toLowerCase() === q || r.smartId?.toLowerCase() === q);
-    if (exactId) return exactId;
-    const cleanDigits = q.replace(/\D/g, '');
-    if (cleanDigits.length >= 4) {
-      const exactPhone = members.find((r) => r.phone?.replace(/\D/g, '').includes(cleanDigits));
-      if (exactPhone) return exactPhone;
-    }
-    return members.find((r) => r.id.toLowerCase().startsWith(q))
-      ?? members.find((r) => r.name.toLowerCase().includes(q))
-      ?? members.find((r) => `${r.id} ${r.name}`.toLowerCase().includes(q))
-      ?? null;
+    return members.find((r) => r.id.toLowerCase() === q || r.smartId?.toLowerCase() === q)
+      ?? members.find((r) => r.name.toLowerCase().includes(q)) ?? members[0] ?? null;
   }, [members, debouncedProfileSearch]);
 
   return {
     activeTab, setActiveTab, searchQuery, setSearchQuery, debouncedSearchQuery,
-    profileSearch, setProfileSearch, members, filteredMembers, profileMember,
+    profileSearch, setProfileSearch, members, filteredMembers: members, serverTotal, profileMember, tenantScope,
     updateMember, updateMemberStatus, graduateMember, isLoading: directoryQuery.isPending,
     isError: directoryQuery.isError,
     error: directoryQuery.isError ? (directoryQuery.error instanceof DirectoryRequestError ? directoryQuery.error.message : tErrors('LOAD_FAILED')) : null,

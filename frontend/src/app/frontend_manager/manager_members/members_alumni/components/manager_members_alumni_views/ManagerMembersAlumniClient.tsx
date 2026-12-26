@@ -14,8 +14,9 @@ import {
 import { useManagerMembersAlumniData } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniData';
 import type { MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
 import { sanitizeManagerAlumniCsvCell } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniCsv';
-import { formatAlumniDecimal } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
+import { formatAlumniCurrency, formatAlumniDecimal } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { formatAlumniLocalIsoDate } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
+import { getCurrentUser } from '@/lib/auth';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -23,7 +24,27 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 export function ManagerMembersAlumniClient() {
   const tManagerUi = useTranslations('manager.manager_alumni.ui');
   const tErrors = useTranslations('manager.manager_alumni.errors');
-  const { records, createAlumni, deleteAlumni, isLoading, isError, error, refetch } = useManagerMembersAlumniData();
+  const tenantScope = useMemo(() => {
+    const user = getCurrentUser('manager');
+    return { tenantId: user?.tenantId ?? null, branchId: user?.branchId ?? null, userId: user?.id ?? null };
+  }, []);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [yearFilter, setYearFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [examFilter, setExamFilter] = useState('All');
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const [sortField, setSortField] = useState<AlumniSortField | null>(null);
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedSearch(searchQuery.trim()), 300);
+    return () => window.clearTimeout(t);
+  }, [searchQuery]);
+
+  const { records, meta: alumniMeta, createAlumni, deleteAlumni, isLoading, isError, error, refetch } =
+    useManagerMembersAlumniData(tenantScope, { page: page + 1, limit: pageSize, search: debouncedSearch || undefined });
   const [deleteTarget, setDeleteTarget] = useState<MembersAlumniRow | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -41,15 +62,6 @@ export function ManagerMembersAlumniClient() {
     toastTimerRef.current = window.setTimeout(() => { setToastMsg(null); toastTimerRef.current = null; }, 3500);
   };
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [yearFilter, setYearFilter] = useState('All');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [examFilter, setExamFilter] = useState('All');
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
-  const [sortField, setSortField] = useState<AlumniSortField | null>(null);
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
-
   const toggleSort = (field: AlumniSortField) => {
     if (sortField === field) {
       if (sortDirection === 'asc') setSortDirection('desc');
@@ -66,16 +78,27 @@ export function ManagerMembersAlumniClient() {
       const matchesSearch = q === '' || record.name.toLowerCase().includes(q) || record.exam.toLowerCase().includes(q) || Boolean(record.designation?.toLowerCase().includes(q)) || record.phone.includes(q);
       const matchesYear = yearFilter === 'All' || record.leftDate.startsWith(yearFilter);
       const matchesStatus = statusFilter === 'All' || record.currentStatus === statusFilter;
+      const examLower = (record.exam || '').toLowerCase();
       const matchesExam =
         examFilter === 'All' ||
-        (examFilter === 'UPSC' && record.exam.includes('UPSC')) ||
-        (examFilter === 'Banking' && (record.exam.includes('SBI') || record.exam.includes('RBI'))) ||
-        (examFilter === 'CA' && record.exam.includes('CA')) ||
-        (examFilter === 'PSC' && (record.exam.includes('PSC') || record.exam.includes('SSC'))) ||
-        (examFilter === 'Technical' && (record.exam.includes('GATE') || record.exam.includes('NEET')));
+        (examFilter === 'UPSC' && examLower.includes('upsc')) ||
+        (examFilter === 'Banking' && (examLower.includes('sbi') || examLower.includes('rbi') || examLower.includes('ibps') || examLower.includes('bank'))) ||
+        (examFilter === 'CA' && /\bca\b|chartered/.test(examLower)) ||
+        (examFilter === 'PSC' && (examLower.includes('psc') || examLower.includes('ssc'))) ||
+        (examFilter === 'Technical' && (examLower.includes('gate') || examLower.includes('neet') || examLower.includes('jee')));
       return matchesSearch && matchesYear && matchesStatus && matchesExam;
     });
   }, [records, searchQuery, yearFilter, statusFilter, examFilter]);
+
+  const yearOptions = useMemo(() => {
+    const curYear = new Date().getFullYear();
+    const set = new Set<string>([String(curYear), String(curYear - 1), String(curYear - 2)]);
+    for (const r of records) {
+      const y = /^\d{4}/.exec(r.leftDate ?? '')?.[0];
+      if (y) set.add(y);
+    }
+    return Array.from(set).sort((a, b) => Number(b) - Number(a));
+  }, [records]);
 
   const hasActiveFilters = Boolean(searchQuery.trim() !== '' || yearFilter !== 'All' || statusFilter !== 'All' || examFilter !== 'All');
 
@@ -87,10 +110,13 @@ export function ManagerMembersAlumniClient() {
     });
   }, [filteredAlumni, sortField, sortDirection]);
 
-  const totalRows = sortedAlumni.length;
+  const hasClientOnlyFilters = yearFilter !== 'All' || statusFilter !== 'All' || examFilter !== 'All';
+  const totalRows = hasClientOnlyFilters ? sortedAlumni.length : alumniMeta.total;
   const pageCount = Math.max(1, Math.ceil(totalRows / pageSize));
   const effectivePage = Math.min(page, pageCount - 1);
-  const paginatedAlumni = sortedAlumni.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize);
+  const paginatedAlumni = hasClientOnlyFilters
+    ? sortedAlumni.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize)
+    : sortedAlumni;
   const startItem = totalRows === 0 ? 0 : effectivePage * pageSize + 1;
   const endItem = Math.min((effectivePage + 1) * pageSize, totalRows);
 
@@ -98,7 +124,9 @@ export function ManagerMembersAlumniClient() {
     const headers = ['ID', 'Name', 'Phone', 'Exit Date', 'Duration', 'Target Exam / Achievement', 'Designation', 'Deposit Clearance', 'Current Status', 'Testimonial'].map(sanitizeManagerAlumniCsvCell).join(',');
     const rows = filteredAlumni.map((r) => [
       r.id, r.name, r.phone, r.leftDate, r.duration, r.exam, r.designation ?? '',
-      r.depositSettlementStatus ? `${r.depositSettlementStatus}${r.depositAmount ? ` (INR ${r.depositAmount})` : ''}` : 'Cleared',
+      r.depositSettlementStatus
+        ? `${r.depositSettlementStatus}${r.depositAmount ? ` (${formatAlumniCurrency(r.depositAmount, r.currency || 'INR')})` : ''}`
+        : 'Cleared',
       r.currentStatus, r.testimonial ?? '',
     ].map(sanitizeManagerAlumniCsvCell).join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob([`\uFEFF${headers}\r\n${rows}`], { type: 'text/csv;charset=utf-8' }));
@@ -132,17 +160,18 @@ export function ManagerMembersAlumniClient() {
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     const { id, name } = deleteTarget;
-    setDeleteTarget(null);
     const result = await deleteAlumni(id);
     if (!result.ok) {
       showNotice(result.error || tErrors('DELETE_FAILED'));
       return;
     }
+    setDeleteTarget(null);
     try { window.dispatchEvent(new Event('manager_alumni_created')); } catch { /* noop */ }
     showNotice(tManagerUi('alumni_removed_notice', { name }));
   };
 
   const kpis = useMemo(() => {
+    if (isError) return { successRate: '—', officersPercent: '—', avgTenure: '—' };
     const total = records.length;
     if (total === 0) return { successRate: '0%', officersPercent: '0%', avgTenure: '0 Mos' };
     const cleared = records.filter((r) => r.currentStatus === 'Cleared Exam').length;
@@ -153,7 +182,7 @@ export function ManagerMembersAlumniClient() {
       totalMonths += m && m[1] && m[2] ? (m[2].toLowerCase().startsWith('y') ? parseInt(m[1], 10) * 12 : parseInt(m[1], 10)) : 12;
     });
     return { successRate: `${Math.round((cleared / total) * 100)}%`, officersPercent: `${Math.round((officers / total) * 100)}%`, avgTenure: `${formatAlumniDecimal(totalMonths / total)} Mos` };
-  }, [records]);
+  }, [records, isError]);
 
   if (isLoading && records.length === 0) {
     return <ManagerMembersAlumniLoadingState />;
@@ -199,6 +228,7 @@ export function ManagerMembersAlumniClient() {
         filteredAlumni={filteredAlumni} paginatedAlumni={paginatedAlumni} totalRows={totalRows}
         searchQuery={searchQuery} setSearchQuery={(val) => { setSearchQuery(val); setPage(0); }}
         yearFilter={yearFilter} setYearFilter={(val) => { setYearFilter(val); setPage(0); }}
+        yearOptions={yearOptions}
         examFilter={examFilter} setExamFilter={(val) => { setExamFilter(val); setPage(0); }}
         statusFilter={statusFilter} setStatusFilter={(val) => { setStatusFilter(val); setPage(0); }}
         hasActiveFilters={hasActiveFilters}
@@ -208,7 +238,7 @@ export function ManagerMembersAlumniClient() {
         onPageChange={setPage} onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(0); }} onDeleteAlumni={handleDeleteAlumni}
       />
 
-      <ManagerMembersAlumniAddModal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} onAdd={handleAddAlumni} />
+      <ManagerMembersAlumniAddModal isOpen={isAddModalOpen} tenantScope={tenantScope} onClose={() => setIsAddModalOpen(false)} onAdd={handleAddAlumni} />
       <ManagerMembersAlumniDeleteModal deleteTarget={deleteTarget} onCancel={() => setDeleteTarget(null)} onConfirm={handleConfirmDelete} />
     </div>
   );

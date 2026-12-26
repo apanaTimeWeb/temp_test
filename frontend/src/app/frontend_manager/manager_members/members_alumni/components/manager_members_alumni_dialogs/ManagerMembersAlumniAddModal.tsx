@@ -4,6 +4,7 @@ import { ManagerMembersAlumniAddFormFields } from '@/app/frontend_manager/manage
 import { ManagerMembersAlumniDepositClearanceBox } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_dialogs/ManagerMembersAlumniDepositClearanceBox';
 import { useManagerMembersAlumniActiveMembers } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniActiveMembers';
 import type { AlumniStudentOption, MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
+import type { ManagerMembersAlumniTenantScope } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniTypes';
 import { formatAlumniLocalIsoDate } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { focusFirstInvalidFieldInForm } from '@/lib/formValidationFocus';
@@ -14,11 +15,12 @@ import { toast } from 'sonner';
 
 export interface ManagerMembersAlumniAddModalProps {
   isOpen: boolean;
+  tenantScope?: ManagerMembersAlumniTenantScope;
   onClose: () => void;
   onAdd: (alumni: MembersAlumniRow) => Promise<{ ok: boolean; error?: string }> | void;
 }
 
-export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: ManagerMembersAlumniAddModalProps) {
+export function ManagerMembersAlumniAddModal({ isOpen, tenantScope, onClose, onAdd }: ManagerMembersAlumniAddModalProps) {
   const tManagerUi = useTranslations('manager.manager_alumni.ui');
   const titleId = useId();
   const studentSelectId = useId();
@@ -36,6 +38,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
   const [testimonial, setTestimonial] = useState('');
   const [depositSettlementStatus, setDepositSettlementStatus] = useState<MembersAlumniRow['depositSettlementStatus']>('Refunded');
   const [depositAmount, setDepositAmount] = useState<number>(0);
+  const [depositAmountMinor, setDepositAmountMinor] = useState<number | undefined>(undefined);
   const [hasHeldDeposit, setHasHeldDeposit] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [validationError, setValidationError] = useState<{ field: 'student' | 'name' | 'phone' | 'exam'; message: string } | null>(null);
@@ -43,7 +46,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
   const handleResetForm = () => {
     setSelectedStudentId(''); setName(''); setPhone(''); setExam(''); setDuration('12 Months');
     setLeftDate(formatAlumniLocalIsoDate()); setCurrentStatus('Cleared Exam');
-    setDesignation(''); setTestimonial(''); setHasHeldDeposit(false); setDepositAmount(0); setDepositSettlementStatus('Refunded');
+    setDesignation(''); setTestimonial(''); setHasHeldDeposit(false); setDepositAmount(0); setDepositAmountMinor(undefined); setDepositSettlementStatus('Refunded');
     setValidationError(null);
   };
 
@@ -51,16 +54,26 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
     if (!isOpen) return;
     prevFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { handleResetForm(); onClose(); }
+      if (e.key === 'Escape' && !isSubmitting) { handleResetForm(); onClose(); }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       prevFocusRef.current?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, isSubmitting, onClose]);
 
-  const availableStudents: AlumniStudentOption[] = useManagerMembersAlumniActiveMembers(isOpen);
+  const [memberSearch, setMemberSearch] = useState('');
+  const [debouncedMemberSearch, setDebouncedMemberSearch] = useState('');
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedMemberSearch(memberSearch.trim()), 300);
+    return () => window.clearTimeout(t);
+  }, [memberSearch]);
+  const availableStudents: AlumniStudentOption[] = useManagerMembersAlumniActiveMembers(isOpen, tenantScope, {
+    search: debouncedMemberSearch || undefined,
+    page: 1,
+    limit: 25,
+  });
 
   const studentOptions: ComboboxOption[] = useMemo(
     () => availableStudents.map((s) => ({ value: s.id, label: `${s.name} (${s.id})`, subLabel: `${s.phone} · ${s.department || s.preparationFor || 'Competitive Exams'}`, badge: s.status })),
@@ -76,16 +89,19 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
     const found = availableStudents.find((s) => s.id === studentId);
     if (!found) return;
     setName(found.name);
-    setPhone(found.phone.replace(/\D/g, '').slice(0, 10));
+    setPhone(found.phone.replace(/\D/g, '').slice(0, 15));
     if (found.department || found.preparationFor) setExam(found.department || found.preparationFor || '');
-    const heldAmt = typeof found.securityDeposit === 'number' && found.securityDeposit > 0 ? found.securityDeposit : 0;
+    const heldMinor = typeof found.securityDepositMinor === 'number' && found.securityDepositMinor > 0 ? found.securityDepositMinor : undefined;
+    const heldAmt = heldMinor !== undefined ? heldMinor / 100 : (typeof found.securityDeposit === 'number' && found.securityDeposit > 0 ? found.securityDeposit : 0);
     if (heldAmt > 0) {
       setHasHeldDeposit(true);
       setDepositAmount(heldAmt);
+      setDepositAmountMinor(heldMinor);
       setDepositSettlementStatus('Refunded');
     } else {
       setHasHeldDeposit(false);
       setDepositAmount(0);
+      setDepositAmountMinor(undefined);
       setDepositSettlementStatus('No Deposit');
     }
   };
@@ -114,12 +130,9 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
     if (!trimmedName || trimmedName.length < 2) {
       return failField(formEl, 'name', tManagerUi('val_name_min'), 'alumni-add-bad-name');
     }
-    const cleanPhone = phone.trim().replace(/\D/g, '').slice(0, 10);
-    if (cleanPhone.length !== 10) {
+    const cleanPhone = phone.trim().replace(/\D/g, '');
+    if (cleanPhone.length < 7 || cleanPhone.length > 15) {
       return failField(formEl, 'phone', tManagerUi('val_phone_len'), 'alumni-add-bad-phone-len');
-    }
-    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
-      return failField(formEl, 'phone', tManagerUi('val_phone_start'), 'alumni-add-bad-phone-start');
     }
     const trimmedExam = exam.trim();
     if (!trimmedExam || trimmedExam.length < 2) {
@@ -134,13 +147,13 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
       exam: trimmedExam, designation: designation.trim(), testimonial: testimonial.trim(), currentStatus,
       depositSettlementStatus: hasHeldDeposit ? depositSettlementStatus : 'No Deposit',
       depositAmount: hasHeldDeposit ? depositAmount : undefined,
+      depositAmountMinor: hasHeldDeposit ? depositAmountMinor : undefined,
     };
 
     setIsSubmitting(true);
     try {
       const result = await onAdd(newRecord);
       if (result && !result.ok) return;
-      toast.success(tManagerUi('alumni_created_notice', { name: trimmedName, exam: trimmedExam }), { id: 'alumni-add-success' });
       handleResetForm();
       onClose();
     } finally {
@@ -176,6 +189,8 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
               aria-describedby={validationError?.field === 'student' ? studentErrorId : undefined}
               placeholder={tManagerUi('select_member_placeholder')}
               searchPlaceholder={tManagerUi('search_member_placeholder')}
+              search={memberSearch}
+              onSearchChange={setMemberSearch}
             />
             {validationError?.field === 'student' && (
               <p id={studentErrorId} role="alert" className="text-danger-text text-xs mt-1">
@@ -187,7 +202,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
                 <span className="flex items-center gap-1.5 text-xs truncate">
                   <Check size={14} className="text-success-text shrink-0" aria-hidden="true" />
                   <span>{selectedStudent.name} ({selectedStudent.id})</span>
-                  <span className="text-text-secondary text-[11px] hidden sm:inline">· {selectedStudent.seat || 'General'} · +91 {selectedStudent.phone}</span>
+                  <span className="text-text-secondary text-xs hidden sm:inline">· {selectedStudent.seat || 'General'} · {selectedStudent.phone}</span>
                 </span>
                 <button type="button" onClick={handleClearSelectedStudent} className="min-h-11 px-2 text-xs text-danger-text font-bold hover:underline shrink-0 self-end sm:self-auto cursor-pointer">
                   {tManagerUi('clear_change_label')}
@@ -195,7 +210,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
               </div>
             )}
             {hasHeldDeposit && (
-              <ManagerMembersAlumniDepositClearanceBox name={name} phone={phone} depositAmount={depositAmount} depositSettlementStatus={depositSettlementStatus} onChangeSettlement={setDepositSettlementStatus} />
+              <ManagerMembersAlumniDepositClearanceBox memberId={selectedStudent?.memberUuid} depositAmount={depositAmount} depositSettlementStatus={depositSettlementStatus} onChangeSettlement={setDepositSettlementStatus} />
             )}
           </div>
 

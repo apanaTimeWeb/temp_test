@@ -91,6 +91,20 @@ export class ManagerAttendanceAbsenteeReportService {
     throw new ManagerAttendanceAbsenteeReportTransactionFailedException();
   }
 
+  private buildFilters(query: ManagerAbsenteeReportQueryDto, branchId?: string) {
+    return {
+      branchId,
+      minDays: query.minDays,
+      shift: query.shift,
+      alertStatus: query.alertStatus,
+      leaveStatus: query.leaveStatus,
+      timeHorizon: query.timeHorizon,
+      fromDate: query.fromDate,
+      toDate: query.toDate,
+      search: query.search,
+    };
+  }
+
   /**
    * Lists paginated consecutive absentees scoped to verified JWT libraryId and branch scope.
    */
@@ -99,7 +113,7 @@ export class ManagerAttendanceAbsenteeReportService {
     const validBranchId = this.resolveBranchId(query.branchId, actor);
     const ds = this.assertDb();
     try {
-      const result = await this.readRepository.listAbsentees(ds.manager, validLibraryId, { branchId: validBranchId, minDays: query.minDays, page: query.page, limit: query.limit });
+      const result = await this.readRepository.listAbsentees(ds.manager, validLibraryId, { ...this.buildFilters(query, validBranchId), page: query.page, limit: query.limit });
       return { success: true, message: MANAGER_ABSENTEE_REPORT_MESSAGES.LISTED, data: result.items, meta: buildPaginationMeta(result.total, result.page, result.limit), requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.mapError(err);
@@ -116,8 +130,9 @@ export class ManagerAttendanceAbsenteeReportService {
     try {
       const rows: ManagerAbsenteeReportRowDomain[] = [];
       let page = 1;
+      const baseFilters = this.buildFilters(query, validBranchId);
       while (rows.length < MANAGER_ABSENTEE_REPORT_MAX_EXPORT_ROWS) {
-        const batch = await this.readRepository.listAbsentees(ds.manager, validLibraryId, { branchId: validBranchId, minDays: query.minDays, page, limit: MANAGER_ABSENTEE_REPORT_EXPORT_PAGE_SIZE });
+        const batch = await this.readRepository.listAbsentees(ds.manager, validLibraryId, { ...baseFilters, page, limit: MANAGER_ABSENTEE_REPORT_EXPORT_PAGE_SIZE });
         rows.push(...batch.items);
         if (batch.items.length < MANAGER_ABSENTEE_REPORT_EXPORT_PAGE_SIZE || rows.length >= batch.total) break;
         page += 1;
@@ -145,18 +160,34 @@ export class ManagerAttendanceAbsenteeReportService {
     try {
       const notifiedCount = await ds.transaction(async (em) => {
         const businessDate = await this.readRepository.resolveTenantBusinessDate(em, validLibraryId);
-        const list = await this.readRepository.listAbsentees(em, validLibraryId, { branchId: validBranchId, minDays: query.minDays, page: 1, limit: MANAGER_ABSENTEE_REPORT_MAX_BATCH_ALERTS });
+        const baseFilters = this.buildFilters(query, validBranchId);
         let count = 0;
-        for (const item of list.items) {
-          if (item.parentNotified) continue;
-          const updated = await this.repository.notifyParent(em, validLibraryId, item.memberId, businessDate, item.branchId);
-          await recordAbsenteeAuditAndOutbox(em, {
-            libraryId: validLibraryId, branchId: updated.branchId, actorId: validActorId, actorRole, requestId,
-            operation: 'ABSENTEE_PARENT_ALERT_SENT', eventType: MANAGER_ABSENTEE_REPORT_EVENTS.PARENT_NOTIFIED, memberId: updated.memberId,
-            oldValue: { parentNotified: false }, newValue: { parentNotified: true, daysAbsent: updated.daysAbsent, channel: 'WHATSAPP_META' },
-            detail: `Batch absentee parent alert recorded for ${updated.smartId}`,
-          });
-          count += 1;
+        let page = 1;
+        while (page <= 20) {
+          const list = await this.readRepository.listAbsentees(em, validLibraryId, { ...baseFilters, page, limit: MANAGER_ABSENTEE_REPORT_MAX_BATCH_ALERTS });
+          if (list.items.length === 0) break;
+          for (const item of list.items) {
+            if (item.parentNotified) continue;
+            const updated = await this.repository.notifyParent(em, validLibraryId, item.memberId, businessDate, item.branchId);
+            const message = `Absentee alert: ${updated.smartId} has been absent for ${updated.daysAbsent} consecutive days.`;
+            await recordAbsenteeAuditAndOutbox(em, {
+              libraryId: validLibraryId, branchId: updated.branchId, actorId: validActorId, actorRole, requestId,
+              operation: 'ABSENTEE_PARENT_ALERT_SENT', eventType: MANAGER_ABSENTEE_REPORT_EVENTS.PARENT_NOTIFIED, memberId: updated.memberId,
+              oldValue: { parentNotified: false },
+              newValue: {
+                parentNotified: true,
+                daysAbsent: updated.daysAbsent,
+                channel: 'WHATSAPP',
+                recipientPhone: updated.parentPhone ?? '',
+                message,
+                logId: randomUUID(),
+              },
+              detail: `Batch absentee parent alert recorded for ${updated.smartId}`,
+            });
+            count += 1;
+          }
+          if (list.items.length < MANAGER_ABSENTEE_REPORT_MAX_BATCH_ALERTS || page * MANAGER_ABSENTEE_REPORT_MAX_BATCH_ALERTS >= list.total) break;
+          page += 1;
         }
         return count;
       });
@@ -182,10 +213,20 @@ export class ManagerAttendanceAbsenteeReportService {
       const data = await ds.transaction(async (em) => {
         const businessDate = await this.readRepository.resolveTenantBusinessDate(em, validLibraryId);
         const updated = await this.repository.notifyParent(em, validLibraryId, validMemberId, businessDate, jwtBranchId);
+        const message = note ?? `Absentee alert: ${updated.smartId} has been absent for ${updated.daysAbsent} consecutive days.`;
         await recordAbsenteeAuditAndOutbox(em, {
           libraryId: validLibraryId, branchId: updated.branchId, actorId: validActorId, actorRole, requestId,
           operation: 'ABSENTEE_PARENT_NOTIFIED', eventType: MANAGER_ABSENTEE_REPORT_EVENTS.PARENT_NOTIFIED, memberId: updated.memberId,
-          oldValue: null, newValue: { parentNotified: true, daysAbsent: updated.daysAbsent, hasCustomMessage: Boolean(note) },
+          oldValue: null,
+          newValue: {
+            parentNotified: true,
+            daysAbsent: updated.daysAbsent,
+            hasCustomMessage: Boolean(note),
+            channel: 'WHATSAPP',
+            recipientPhone: updated.parentPhone ?? '',
+            message,
+            logId: requestId,
+          },
           detail: note ? `Parent notification recorded for ${updated.smartId}: ${note}` : `Parent notification recorded for ${updated.smartId}`,
         });
         return updated;

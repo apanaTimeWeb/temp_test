@@ -99,10 +99,11 @@ export class ManagerFinanceSecurityDepositsService {
         page += 1;
       }
       const rows = collected.slice(0, MANAGER_SECURITY_DEPOSITS_LIMITS.EXPORT_MAX_ROWS);
-      const header = ['Smart ID', 'Name', 'Deposit', 'Deduction', 'Refundable', 'Seat', 'Status'].join(',');
+      const toMajor = (minor: number) => (minor / 100).toFixed(2);
+      const header = ['Smart ID', 'Name', 'Deposit (INR)', 'Deduction (INR)', 'Refundable (INR)', 'Seat', 'Status'].join(',');
       const lines = rows.map((r) => [
         escapeDepositsCsvCell(r.smartId), escapeDepositsCsvCell(r.studentName),
-        String(r.depositAmountMinor), String(r.deductionAmountMinor), String(r.refundableMinor),
+        toMajor(r.depositAmountMinor), toMajor(r.deductionAmountMinor), toMajor(r.refundableMinor),
         escapeDepositsCsvCell(r.seatCode ?? ''), escapeDepositsCsvCell(r.status),
       ].join(','));
       return {
@@ -113,7 +114,7 @@ export class ManagerFinanceSecurityDepositsService {
     });
   }
 
-  /** Records a deduction inside a transaction with sanitized reason and audit logging. */
+  /** Records a deduction inside a transaction with sanitized reason, business date, ledger, and audit logging. */
   async deductDeposit(
     libraryId: string | undefined,
     id: string,
@@ -126,14 +127,16 @@ export class ManagerFinanceSecurityDepositsService {
     if (!reason) throw new ManagerFinanceSecurityDepositsValidationException('Valid deduction reason is required');
     const scopedActor: ManagerDepositActorContext = { ...actor, actorBranchId: resolveScopedDepositsBranch(undefined, actor) };
     const ds = assertDepositsDb(this.dataSource);
-    return runDepositsOp(async () => ({
-      success: true, message: MANAGER_SECURITY_DEPOSITS_MESSAGES.DEPOSIT_DEDUCTED,
-      data: await ds.transaction((em) => this.repository.deductDeposit(em, validLibraryId, validId, { deductionAmountMinor: dto.deductionAmountMinor, reason }, scopedActor)),
-      requestId: resolveDepositsRequestId(actor), statusCode: HttpStatus.OK,
-    }));
+    return runDepositsOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.deductDeposit(em, validLibraryId, validId, { deductionAmountMinor: dto.deductionAmountMinor, reason, businessDate }, scopedActor);
+      });
+      return { success: true, message: MANAGER_SECURITY_DEPOSITS_MESSAGES.DEPOSIT_DEDUCTED, data, requestId: resolveDepositsRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 
-  /** Refunds remaining deposit balance inside a transaction using tenant business date. */
+  /** Refunds remaining deposit balance atomically with optional damage deduction and transaction_utr reference. */
   async refundDeposit(
     libraryId: string | undefined,
     id: string,
@@ -144,12 +147,18 @@ export class ManagerFinanceSecurityDepositsService {
     const validId = assertDepositsUuid(id, 'id');
     const mode = normalizeDepositRefundMode(dto.mode);
     const reason = sanitizeDepositsText(dto.reason, MANAGER_SECURITY_DEPOSITS_LIMITS.REASON_MAX) ?? 'Security deposit refund';
+    const referenceId = sanitizeDepositsText(dto.referenceId, 120);
+    const deductionReason = sanitizeDepositsText(dto.deductionReason, MANAGER_SECURITY_DEPOSITS_LIMITS.REASON_MAX);
     const scopedActor: ManagerDepositActorContext = { ...actor, actorBranchId: resolveScopedDepositsBranch(undefined, actor) };
     const ds = assertDepositsDb(this.dataSource);
     return runDepositsOp(async () => {
       const data = await ds.transaction(async (em) => {
         const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
-        return this.repository.refundDeposit(em, validLibraryId, validId, { mode, reason, businessDate }, scopedActor);
+        return this.repository.refundDeposit(em, validLibraryId, validId, {
+          mode, reason, businessDate, referenceId,
+          deductionAmountMinor: dto.deductionAmountMinor,
+          deductionReason,
+        }, scopedActor);
       });
       return { success: true, message: MANAGER_SECURITY_DEPOSITS_MESSAGES.DEPOSIT_REFUNDED, data, requestId: resolveDepositsRequestId(actor), statusCode: HttpStatus.OK };
     });

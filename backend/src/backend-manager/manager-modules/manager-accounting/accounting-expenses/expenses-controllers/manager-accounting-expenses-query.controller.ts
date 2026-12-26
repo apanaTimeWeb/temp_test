@@ -22,6 +22,7 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerTenantContext } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import type { ManagerAccountingExpenseDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-domain/manager-accounting-expenses.domain.js';
 import type {
+  ManagerExpenseCategoryItem,
   ManagerExpensesActorContext,
   ManagerExpensesExportResult,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-types/manager-accounting-expenses.types.js';
@@ -66,6 +67,19 @@ export class ManagerAccountingExpensesQueryController {
     return query.format === 'rag' ? mapManagerAccountingExpensesListToRag(res) : res;
   }
 
+  @Get('categories')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_EXPENSES_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List active expense categories configured by library Admin' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active expense categories list' })
+  async listCategories(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query('format') format?: 'json' | 'rag',
+  ): Promise<ApiSuccess<ManagerExpenseCategoryItem[]> | unknown> {
+    const res = await this.service.listCategories(libraryId);
+    return format === 'rag' ? mapManagerAccountingExpensesListToRag(res) : res;
+  }
+
   @Get('branch-context')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_EXPENSES_RATE_TIERS.READ)
@@ -77,7 +91,7 @@ export class ManagerAccountingExpensesQueryController {
     @Req() req: ManagerQueryRequest,
     @Query() query: ManagerExpensesQueryDto,
   ): Promise<ApiSuccess<{ branchId: string | null }> | unknown> {
-    const res = await this.service.getBranchContext(libraryId, extractActor(req));
+    const res = await this.service.getBranchContext(libraryId, extractActor(req), query.branchId);
     return query.format === 'rag' ? mapManagerAccountingExpensesListToRag(res) : res;
   }
 

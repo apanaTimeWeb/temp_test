@@ -22,6 +22,8 @@ export function ManagerAssetsMaintenanceAutoExpenseCard({
       <div className="flex items-center justify-between gap-2">
         <label className="text-xs font-bold text-success-text flex items-center gap-2 cursor-pointer min-h-11">
           <input
+            id="maintenance-auto-post-expenses"
+            name="autoPostToExpenses"
             type="checkbox"
             checked={autoPostToExpenses}
             onChange={(e) => setAutoPostToExpenses(e.target.checked)}

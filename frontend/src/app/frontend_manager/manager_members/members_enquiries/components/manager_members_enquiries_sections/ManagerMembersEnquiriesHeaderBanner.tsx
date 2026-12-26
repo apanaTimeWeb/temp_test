@@ -42,10 +42,10 @@ export function ManagerMembersEnquiriesHeaderBanner({
           </div>
 
           <div className="flex items-baseline gap-3 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary-text">
               Student Enquiries
             </h1>
-            <span className="text-xs px-2.5 py-1 rounded-lg bg-primary-subtle text-primary border border-primary font-bold">
+            <span className="text-xs px-2.5 py-1 rounded-lg bg-primary-subtle text-primary-text border border-primary font-bold">
               {filteredCount} Enquiries • {horizonLabel}
             </span>
           </div>
@@ -76,7 +76,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
             onClick={onRefresh}
             disabled={isFetching}
             title="Refresh CRM Pipeline"
-            className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-primary bg-primary-subtle text-xs font-semibold text-primary hover:text-on-primary hover:bg-primary hover:border-primary motion-safe:transition-all shadow-sm active:scale-95 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-primary bg-primary-subtle text-xs font-semibold text-primary-text hover:text-on-primary hover:bg-primary hover:border-primary motion-safe:transition-all shadow-sm active:scale-95 disabled:opacity-60 cursor-pointer"
           >
             {isFetching ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <RefreshCw size={14} aria-hidden="true" />}
             <span className="hidden sm:inline">{isFetching ? 'Syncing...' : 'Sync Pipeline'}</span>
@@ -89,7 +89,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
               className={`min-h-9 min-w-9 px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 motion-safe:transition-all cursor-pointer ${
                 view === 'kanban'
                   ? 'bg-primary text-on-primary shadow-sm'
-                  : 'text-text-secondary hover:text-primary'
+                  : 'text-text-secondary hover:text-primary-text'
               }`}
               onClick={() => onViewChange('kanban')}
               title={tManagerUi('kanban_view')}
@@ -104,7 +104,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
               className={`min-h-9 min-w-9 px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 motion-safe:transition-all cursor-pointer ${
                 view === 'table'
                   ? 'bg-primary text-on-primary shadow-sm'
-                  : 'text-text-secondary hover:text-primary'
+                  : 'text-text-secondary hover:text-primary-text'
               }`}
               onClick={() => onViewChange('table')}
               title={tManagerUi('table_view')}

@@ -1,10 +1,20 @@
 // RESPONSIBILITY: Domain contracts for manager help & support tickets, announcements, and system status.
-// FLOW: ManagerSettingsHelpSupportCommandController | ManagerSettingsHelpSupportQueryController | ManagerSettingsHelpSupportRepository | ManagerSettingsHelpSupportService -> manager-settings-help-support.domain.ts
+// FLOW: controllers | repository | service -> manager-settings-help-support.domain.ts
+
+export type ManagerSupportMessageRole =
+  | 'tenant_admin'
+  | 'library_admin'
+  | 'manager'
+  | 'branch_manager'
+  | 'admin'
+  | 'superadmin'
+  | 'support_agent'
+  | 'system';
 
 export interface ManagerSupportTicketMessage {
   id: string;
   sender: string;
-  role: 'tenant_admin' | 'support_agent' | 'system';
+  role: ManagerSupportMessageRole;
   timestamp: string;
   text: string;
 }
@@ -20,6 +30,7 @@ export interface ManagerSupportTicketDomain {
   priority: string;
   status: string;
   createdAt: string;
+  createdByRole?: string | null;
   messages?: ManagerSupportTicketMessage[];
   resolutionNotes?: string | null;
   attachmentName?: string | null;

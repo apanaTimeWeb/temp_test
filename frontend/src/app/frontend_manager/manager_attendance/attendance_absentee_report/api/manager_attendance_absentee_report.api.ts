@@ -27,6 +27,13 @@ function buildQueryString(params?: ManagerAttendanceAbsenteeReportQueryParams): 
     );
     sp.set('minDays', String(clamped));
   }
+  if (params.shift && params.shift !== 'All') sp.set('shift', params.shift.trim());
+  if (params.alertStatus && params.alertStatus !== 'all') sp.set('alertStatus', params.alertStatus);
+  if (params.leaveStatus && params.leaveStatus !== 'all') sp.set('leaveStatus', params.leaveStatus);
+  if (params.timeHorizon && params.timeHorizon !== 'all') sp.set('timeHorizon', params.timeHorizon);
+  if (params.fromDate) sp.set('fromDate', params.fromDate);
+  if (params.toDate) sp.set('toDate', params.toDate);
+  if (params.search?.trim()) sp.set('search', params.search.trim().slice(0, 100));
   if (typeof params.page === 'number' && params.page >= 1) sp.set('page', String(params.page));
   if (typeof params.limit === 'number' && params.limit >= 1) {
     sp.set('limit', String(Math.min(MANAGER_ATTENDANCE_ABSENTEE_LIMITS.PAGE_LIMIT_MAX, params.limit)));
@@ -160,4 +167,29 @@ export async function exportManagerAbsenteeReportCsv(
   } catch (err) {
     return normalizeThrownError<ManagerAttendanceAbsenteeExportCsvResult>(err);
   }
+}
+
+export async function fetchAllAbsenteeReportPages(
+  params?: Omit<ManagerAttendanceAbsenteeReportQueryParams, 'page' | 'limit'>,
+): Promise<{ success: true; data: unknown[] } | ApiFailure> {
+  const combined: unknown[] = [];
+  for (let page = 1; page <= MANAGER_ATTENDANCE_ABSENTEE_LIMITS.MAX_PAGES; page += 1) {
+    const res = await fetchManagerAbsenteeReport({
+      ...params,
+      page,
+      limit: MANAGER_ATTENDANCE_ABSENTEE_LIMITS.PAGE_LIMIT_MAX,
+    });
+    if (!res.success) return res;
+    const batch = Array.isArray(res.data)
+      ? res.data
+      : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+        ? (res.data as { items: unknown[] }).items
+        : [];
+    combined.push(...batch);
+    const meta = (res.meta ?? {}) as { total?: number; totalPages?: number };
+    if (batch.length < MANAGER_ATTENDANCE_ABSENTEE_LIMITS.PAGE_LIMIT_MAX) break;
+    if (typeof meta.total === 'number' && combined.length >= meta.total) break;
+    if (typeof meta.totalPages === 'number' && page >= meta.totalPages) break;
+  }
+  return { success: true, data: combined };
 }

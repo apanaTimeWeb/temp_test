@@ -13,6 +13,9 @@ import {
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
+import { ManagerFinanceRenewalsCsvHashInterceptor } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-controllers/manager-finance-renewals-csv-hash.interceptor.js';
 import {
   MANAGER_RENEWALS_LIMITS,
   MANAGER_RENEWALS_RATE_TIERS,
@@ -50,7 +53,8 @@ function extractVerifiedActor(req: AuthenticatedRequest): ManagerRenewalsActorCo
 
 @ApiTags('Manager Finance - Renewals')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('manager:finance-renewals')
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/finance/renewals')
 export class ManagerFinanceRenewalsCommandController {
@@ -119,7 +123,12 @@ export class ManagerFinanceRenewalsCommandController {
     return this.service.sendReminder(libraryId, id, extractVerifiedActor(req));
   }
 
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MANAGER_RENEWALS_LIMITS.IMPORT_MAX_BYTES } }))
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: MANAGER_RENEWALS_LIMITS.IMPORT_MAX_BYTES } }),
+    ManagerFinanceRenewalsCsvHashInterceptor,
+    IdempotencyInterceptor,
+  )
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique UUIDv4 idempotency key for safe CSV import retries' })
   @ApiConsumes('multipart/form-data')
   @Post('import-csv')
   @HttpCode(HttpStatus.OK)

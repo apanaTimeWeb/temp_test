@@ -61,8 +61,9 @@ export class ManagerCommunicationWhatsappLogsReadRepository {
       where += ` AND w.status = $${params.length}::public.admin_whatsapp_logs_status_enum`;
     }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (LOWER(COALESCE(m.name, '')) LIKE LOWER($${params.length}) OR w.recipient_phone LIKE $${params.length})`;
+      const escaped = filters.search.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');
+      params.push(`%${escaped}%`);
+      where += ` AND (LOWER(COALESCE(m.name, '')) LIKE LOWER($${params.length}) ESCAPE '\\' OR w.recipient_phone LIKE $${params.length} ESCAPE '\\')`;
     }
     return { where, params };
   }

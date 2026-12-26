@@ -15,34 +15,46 @@ import {
   BranchInfoApiError,
   resolveBranchInfoErrorKey,
 } from '@/app/frontend_manager/manager_settings/settings_branch_info/utils/ManagerSettingsBranchInfoFormatting';
+import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
-/** Encapsulates the branch info form, live backend loading, and validation state. */
+/** Encapsulates branch info form state, scoped live queries, and dirty-safe hydration. */
 export function useManagerBranchInfoForm(libraryId?: string) {
   const tErrors = useTranslations('manager.manager_branch_info.errors');
   const [isDraftValidated, setIsDraftValidated] = useState(false);
+  const [scope, setScope] = useState<{ libraryId?: string; branchId: string | null; userId: string }>({
+    libraryId,
+    branchId: null,
+    userId: 'active-manager',
+  });
 
-  const {
-    register,
-    watch,
-    handleSubmit,
-    reset,
-    formState: { errors, isDirty },
-  } = useForm<ManagerSettingsBranchInfoDraft>({
+  useEffect(() => {
+    const user = getCurrentUser('manager');
+    setScope({
+      libraryId: libraryId ?? (typeof user?.libraryId === 'string' && user.libraryId.trim() ? user.libraryId.trim() : undefined),
+      branchId: typeof user?.branchId === 'string' && user.branchId.trim() ? user.branchId.trim() : null,
+      userId: typeof user?.id === 'string' && user.id.trim() ? user.id.trim() : 'active-manager',
+    });
+  }, [libraryId]);
+
+  const { register, watch, handleSubmit, reset, formState: { errors, isDirty } } = useForm<ManagerSettingsBranchInfoDraft>({
     resolver: zodResolver(managerBranchInfoDraftSchema),
     mode: 'onBlur',
     reValidateMode: 'onChange',
     defaultValues: EMPTY_BRANCH_INFO_DRAFT,
   });
 
+  const isDirtyRef = useRef(isDirty);
+  isDirtyRef.current = isDirty;
+
   const query = useQuery({
-    queryKey: MANAGER_SETTINGS_BRANCH_INFO_QUERY_KEYS.detail(libraryId),
+    queryKey: MANAGER_SETTINGS_BRANCH_INFO_QUERY_KEYS.detail(scope.libraryId, scope.branchId, scope.userId),
     queryFn: async () => {
       const res = await fetchManagerBranchInfo();
       if (!res.success) {
@@ -54,7 +66,7 @@ export function useManagerBranchInfoForm(libraryId?: string) {
   });
 
   const wifiQuery = useQuery({
-    queryKey: MANAGER_SETTINGS_BRANCH_INFO_QUERY_KEYS.wifiCredentials(libraryId),
+    queryKey: MANAGER_SETTINGS_BRANCH_INFO_QUERY_KEYS.wifiCredentials(scope.libraryId, scope.branchId, scope.userId),
     enabled: query.isSuccess,
     staleTime: 0,
     gcTime: 0,
@@ -62,14 +74,14 @@ export function useManagerBranchInfoForm(libraryId?: string) {
       const res = await fetchManagerBranchWifiCredentials();
       if (!res.success) {
         logger.warn('Branch Wi-Fi credentials fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        return null;
+        throw new BranchInfoApiError('Failed to load Wi-Fi credentials', res.statusCode, res.errorCode);
       }
       return res.data;
     },
   });
 
   useEffect(() => {
-    if (query.data && typeof query.data === 'object') {
+    if (query.data && typeof query.data === 'object' && !isDirtyRef.current) {
       const wifiPwd = typeof wifiQuery.data?.wifiPassword === 'string' ? wifiQuery.data.wifiPassword : '';
       reset({ ...EMPTY_BRANCH_INFO_DRAFT, ...query.data, ...(wifiPwd ? { wifiPassword: wifiPwd } : {}) });
     }
@@ -81,9 +93,16 @@ export function useManagerBranchInfoForm(libraryId?: string) {
     toast.error(tErrors(resolveBranchInfoErrorKey(e?.statusCode, e?.errorCode)), { id: 'branch-info-fetch-error' });
   }, [query.isError, query.error, tErrors]);
 
-  const loadedBranchId = (query.data as { branchId?: string } | undefined)?.branchId ?? libraryId;
+  useEffect(() => {
+    if (!wifiQuery.isError) return;
+    const e = wifiQuery.error instanceof BranchInfoApiError ? wifiQuery.error : undefined;
+    toast.error(tErrors(resolveBranchInfoErrorKey(e?.statusCode, e?.errorCode)), { id: 'branch-wifi-fetch-error' });
+  }, [wifiQuery.isError, wifiQuery.error, tErrors]);
+
+  // Never fall back to libraryId as branchId (causes guaranteed 404).
+  const loadedBranchId = (query.data as { branchId?: string } | undefined)?.branchId;
   const { updateMutation, wifiMutation } = useManagerBranchInfoMutations(
-    libraryId,
+    scope.libraryId,
     loadedBranchId,
     () => setIsDraftValidated(true),
   );
@@ -98,7 +117,7 @@ export function useManagerBranchInfoForm(libraryId?: string) {
     }
   });
 
-  const saveWifiSettings = async (wifi: { ssid: string; password: string; security: 'WPA' | 'WEP' | 'nopass' }) => {
+  const saveWifiSettings = async (wifi: { ssid: string; password: string; security: 'WPA' | 'WPA2' | 'WPA3' | 'WEP' | 'nopass' }) => {
     if (wifiMutation.isPending) return false;
     try {
       await wifiMutation.mutateAsync(wifi);
@@ -115,6 +134,7 @@ export function useManagerBranchInfoForm(libraryId?: string) {
     isDraftValidated,
     isLoading: query.isPending,
     isError: query.isError,
+    isWifiError: wifiQuery.isError,
     refetch: query.refetch,
     isSaving: updateMutation.isPending || wifiMutation.isPending,
     branchData,

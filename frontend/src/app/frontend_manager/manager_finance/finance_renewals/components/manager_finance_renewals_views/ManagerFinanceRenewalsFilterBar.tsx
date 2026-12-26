@@ -63,6 +63,7 @@ export default function ManagerFinanceRenewalsFilterBar({
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           <input maxLength={100}
             id={searchId}
+            name="searchQuery"
             type="text"
             aria-label="Search student, smart ID, or plan"
             aria-describedby={countId}
@@ -85,6 +86,8 @@ export default function ManagerFinanceRenewalsFilterBar({
         </div>
 
         <select
+          id="renewals-shift-filter"
+          name="shiftFilter"
           aria-label="Filter by Shift"
           value={shiftFilter}
           onChange={(e) => onShiftFilterChange(e.target.value)}
@@ -99,6 +102,8 @@ export default function ManagerFinanceRenewalsFilterBar({
         </select>
 
         <select
+          id="renewals-plan-filter"
+          name="planFilter"
           aria-label="Filter by Plan"
           value={planFilter}
           onChange={(e) => onPlanFilterChange(e.target.value)}
@@ -111,6 +116,8 @@ export default function ManagerFinanceRenewalsFilterBar({
         </select>
 
         <select
+          id="renewals-due-filter"
+          name="dueFilter"
           aria-label="Filter by Balance Due"
           value={dueFilter}
           onChange={(e) => onDueFilterChange(e.target.value)}

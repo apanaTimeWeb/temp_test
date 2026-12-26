@@ -22,6 +22,7 @@ export function ManagerNavigationSidebarLogoutModal({
   const queryClient = useQueryClient();
   const logoutDialogRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // Dependency rationale: mark client mount once so createPortal targets document.body safely after hydration.
   useEffect(() => {
@@ -71,12 +72,22 @@ export function ManagerNavigationSidebarLogoutModal({
 
   if (!isOpen || !mounted) return null;
 
-  const handleConfirmLogout = () => {
-    void revokeSessionBestEffort('manager');
-    queryClient.clear();
-    clearAuthState('manager');
-    removeBrowserStorageItem('manager_session');
-    window.location.href = MANAGER_NAVIGATION_NAVIGATION_ROUTES.LOGIN;
+  const handleConfirmLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await Promise.race([
+        revokeSessionBestEffort('manager'),
+        new Promise<void>((resolve) => {
+          setTimeout(resolve, 2000);
+        }),
+      ]);
+    } finally {
+      queryClient.clear();
+      clearAuthState('manager');
+      removeBrowserStorageItem('manager_session');
+      window.location.href = MANAGER_NAVIGATION_NAVIGATION_ROUTES.LOGIN;
+    }
   };
 
   const modalContent = (
@@ -130,16 +141,19 @@ export function ManagerNavigationSidebarLogoutModal({
           <button
             type="button"
             data-testid="manager-logout-cancel"
+            disabled={isLoggingOut}
             onClick={onClose}
-            className="min-h-11 border border-border rounded-md px-4 py-2 text-body text-text-secondary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 border border-border rounded-md px-4 py-2 text-body text-text-secondary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             {tManagerUi('cancel')}
           </button>
           <button
             type="button"
             data-testid="manager-logout-confirm"
-            onClick={handleConfirmLogout}
-            className="min-h-11 bg-danger text-on-danger rounded-md px-4 py-2 text-body font-semibold hover:opacity-90 motion-safe:transition-colors cursor-pointer flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            disabled={isLoggingOut}
+            aria-busy={isLoggingOut}
+            onClick={() => void handleConfirmLogout()}
+            className="min-h-11 bg-danger text-on-danger rounded-md px-4 py-2 text-body font-semibold hover:opacity-90 motion-safe:transition-colors cursor-pointer disabled:opacity-60 flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <LogOut size={18} strokeWidth={2} aria-hidden="true" />
             <span>{tManagerUi('log_out')}</span>

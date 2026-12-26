@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { ManagerSeatsHistoryAuditModal } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/components/manager_seats_history_dialogs/ManagerSeatsHistoryAuditModal';
 import { ManagerSeatsHistoryEmptyState } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/components/manager_seats_history_empty_states/ManagerSeatsHistoryEmptyState';
+import { ManagerSeatsHistoryErrorBoundary } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/components/manager_seats_history_states/ManagerSeatsHistoryErrorBoundary';
 import { buildManagerSeatsHistoryColumns } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/components/manager_seats_history_table_parts/ManagerSeatsHistoryColumns';
 import type { ManagerSeatsHistoryNativeColumn as ColDef } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/components/manager_seats_history_table_parts/ManagerSeatsHistoryNativeTable';
 import { ManagerSeatsHistoryNativeTable } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/components/manager_seats_history_table_parts/ManagerSeatsHistoryNativeTable';
@@ -44,7 +45,10 @@ export function ManagerSeatsHistoryClient() {
     return () => clearTimeout(timeout);
   }, [search]);
 
-  const historyQuery = useManagerSeatsHistory();
+  const historyQuery = useManagerSeatsHistory(undefined, {
+    dateFrom: dateFrom || undefined,
+    dateTo: dateTo || undefined,
+  });
   const seatHistoryData: ManagerSeatsHistoryRow[] = historyQuery.data ?? EMPTY_HISTORY;
   const seatOptions: string[] = Array.from(
     new Set<string>(seatHistoryData.map((history: ManagerSeatsHistoryRow) => history.seatNo))
@@ -98,7 +102,7 @@ export function ManagerSeatsHistoryClient() {
       }
 
       const todayIso = formatHistoryLocalIsoDate();
-      const effectiveTill = h.occupiedTill === 'Present' ? todayIso : h.occupiedTill;
+      const effectiveTill = !h.occupiedTill || h.occupiedTill === 'Present' ? todayIso : h.occupiedTill;
       const matchHorizon =
         !cutoffDateStr || effectiveTill >= cutoffDateStr || h.occupiedFrom >= cutoffDateStr;
 
@@ -169,6 +173,7 @@ export function ManagerSeatsHistoryClient() {
   };
 
   return (
+    <ManagerSeatsHistoryErrorBoundary>
     <div className="ss-page !p-0 space-y-4 w-full min-w-0">
       <ManagerSeatsHistoryToolbar
         filteredCount={filtered.length}
@@ -217,7 +222,7 @@ export function ManagerSeatsHistoryClient() {
         </div>
       ) : historyQuery.isPending ? (
         <div className="ss-empty-state p-12 rounded-2xl bg-card border border-border flex items-center justify-center" role="status" aria-label={tManagerUi('seat_history')}>
-          <Loader2 size={28} className="text-primary motion-safe:animate-spin" aria-hidden="true" />
+          <Loader2 size={28} className="text-text-primary motion-safe:animate-spin" aria-hidden="true" />
         </div>
       ) : filtered.length === 0 ? (
         <ManagerSeatsHistoryEmptyState className="ss-empty-state p-12 rounded-2xl bg-card border border-border text-center space-y-2">
@@ -257,8 +262,8 @@ export function ManagerSeatsHistoryClient() {
             rows={filtered}
             columns={colDefs}
             label={tManagerUi('seat_history')}
-            getRowKey={(row) =>
-              [row.seatNo, row.smartId, row.occupiedFrom, row.occupiedTill, row.reason, row.duration].join('|')
+            getRowKey={(row, idx) =>
+              row.id || [row.seatNo, row.smartId, row.occupiedFrom, row.occupiedTill, row.reason, idx].join('|')
             }
           />
         </div>
@@ -274,5 +279,6 @@ export function ManagerSeatsHistoryClient() {
         onApplySeatFilter={handleApplyAuditFilter}
       />
     </div>
+    </ManagerSeatsHistoryErrorBoundary>
   );
 }

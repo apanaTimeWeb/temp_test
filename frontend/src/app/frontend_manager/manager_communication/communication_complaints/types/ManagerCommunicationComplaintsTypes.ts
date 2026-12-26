@@ -9,6 +9,10 @@ export type ManagerCommunicationComplaintsComplaint = {
   phone?: string | null;
   seatTag?: string | null;
   priority?: 'Normal' | 'Urgent' | null;
+  category?: string | null;
+  anonymous?: boolean;
+  isEscalatedToHq?: boolean;
+  revision?: number;
   description: string;
   status: ManagerCommunicationComplaintsComplaintStatus;
   date: string;
@@ -44,6 +48,8 @@ export interface ResolveManagerComplaintPayload {
   status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
   resolvedNote?: string;
   escalateToHq?: boolean;
+  expectedRevision?: number;
+  notifyStudent?: boolean;
 }
 
 export interface ComplaintMemberOption {

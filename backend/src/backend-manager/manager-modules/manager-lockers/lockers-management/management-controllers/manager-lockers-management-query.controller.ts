@@ -78,7 +78,7 @@ export class ManagerLockersManagementQueryController {
     @Query() query: ManagerLockersListQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerLockerMemberOption[]>> {
-    return this.service.listMemberOptions(libraryId, query.branchId, extractVerifiedActor(req));
+    return this.service.listMemberOptions(libraryId, query.branchId, extractVerifiedActor(req), query.search);
   }
 
   @Get('policy')

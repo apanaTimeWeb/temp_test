@@ -41,11 +41,11 @@ export function ManagerMembersDirectoryTableRow({
       className="border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface h-12 cursor-pointer motion-safe:transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
     >
       <td className="px-3 py-3 align-middle">
-        <span className="font-mono text-primary font-semibold group-hover:underline" title={member.smartId ? undefined : member.id}>
+        <span className="font-mono text-primary-text font-semibold group-hover:underline" title={member.smartId ? undefined : member.id}>
           {member.smartId?.trim() || (member.id.length > 16 ? `${member.id.slice(0, 8)}…` : member.id)}
         </span>
       </td>
-      <td className="px-3 py-3 align-middle font-bold text-primary group-hover:text-primary-hover">
+      <td className="px-3 py-3 align-middle font-bold text-primary-text group-hover:text-primary-hover">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
@@ -53,8 +53,9 @@ export function ManagerMembersDirectoryTableRow({
               e.stopPropagation();
               onPreviewMember(member);
             }}
-            className="w-8 h-8 rounded-full border border-primary bg-surface-zebra flex items-center justify-center shrink-0 overflow-hidden cursor-pointer hover:ring-2 hover:ring-focus-ring motion-safe:transition-all text-xs font-bold text-primary"
+            className="min-h-11 min-w-11 w-11 h-11 rounded-full border border-primary bg-surface-zebra flex items-center justify-center shrink-0 overflow-hidden cursor-pointer hover:ring-2 hover:ring-focus-ring motion-safe:transition-all text-xs font-bold text-primary-text"
             title={`Preview Photo & KYC of ${member.name}`}
+            aria-label={`Preview photo of ${member.name}`}
           >
             {member.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
           </button>

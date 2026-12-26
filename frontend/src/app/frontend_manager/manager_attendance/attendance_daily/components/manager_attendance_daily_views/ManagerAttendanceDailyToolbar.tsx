@@ -103,6 +103,7 @@ export function ManagerAttendanceDailyToolbar({
           <div className="flex items-center gap-1.5 bg-surface-highlight p-1 rounded-xl border border-border">
             <input
               id="daily-attendance-date-picker"
+              name="attendanceDate"
               type="date"
               className="min-h-11 px-2.5 py-1 bg-card border border-border rounded-lg text-xs font-semibold text-text-primary outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"
               value={date}
@@ -129,6 +130,7 @@ export function ManagerAttendanceDailyToolbar({
               <input
                 maxLength={MANAGER_ATTENDANCE_DAILY_LIMITS.SEARCH_MAX}
                 id="daily-att-search"
+                name="attendanceSearch"
                 type="text"
                 placeholder={tUi('search_placeholder')}
                 aria-label={tUi('search_aria')}
@@ -156,6 +158,7 @@ export function ManagerAttendanceDailyToolbar({
 
             <select
               id="daily-attendance-shift-filter"
+              name="attendanceShift"
               aria-label={tUi('shift_filter_aria')}
               className="min-h-11 py-1.5 px-3 bg-input border border-border rounded-lg text-xs font-medium text-text-primary outline-none focus:ring-2 focus:ring-border-focus cursor-pointer"
               value={shift}

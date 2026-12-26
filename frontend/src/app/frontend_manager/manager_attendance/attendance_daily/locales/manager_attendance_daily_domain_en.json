@@ -130,10 +130,10 @@
         "stat_recovered_fines": "Overstay Fines",
         "confirm_vacated": "Confirm Vacated & Ready",
         "report_fake_checkout": "Still Occupied (Fake Checkout)",
-        "flag_overstay_fine": "Flag Overstay (+₹50 Fine)",
+        "flag_overstay_fine": "Flag Overstay (Policy Fine)",
         "manual_clear": "Student Vacated (Manual Clear)",
         "vacated_success": "Seat confirmed vacated and marked ready for incoming shift.",
-        "overstay_fined_success": "Overstay recorded (+₹50 fine added to student dues).",
+        "overstay_fined_success": "Overstay recorded (branch policy fine applied if configured).",
         "fake_checkout_flagged": "Desk marked occupied. Student alerted for false checkout.",
         "no_turnover_alerts": "All shift changeovers are clean! Zero pending turnover alerts.",
         "loading_aria": "Loading daily attendance",
@@ -202,7 +202,10 @@
         "toast_overstay_evicted": "Overstay cleared for {name} at {time}.",
         "toast_save_empty": "Please mark at least one student before saving.",
         "toast_bulk_limit": "Saving first {max} records per batch (server limit).",
-        "toast_save_success": "Attendance for {date} ({count} students marked) saved successfully."
+        "toast_save_success": "Attendance for {date} ({count} students marked) saved successfully.",
+        "toast_server_csv_truncated": "Server CSV exported first {count} of {total} records (export limit).",
+        "mark_out_btn": "Mark OUT",
+        "update_out_btn": "Update OUT"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

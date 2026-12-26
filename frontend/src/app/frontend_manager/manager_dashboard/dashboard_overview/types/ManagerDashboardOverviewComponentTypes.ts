@@ -2,6 +2,7 @@
 import type {
   ManagerDashboardOverviewActionItem,
   ManagerDashboardOverviewBirthdayStudent,
+  ManagerDashboardOverviewCurrencyDrawerTotal,
   ManagerDashboardOverviewKpiData,
   ManagerDashboardOverviewRecentAdmission,
   ManagerDashboardOverviewRecentEnquiry,
@@ -89,6 +90,7 @@ export interface ManagerDashboardOverviewCashDrawerCardProps {
   digitalCollectionsMinor?: number;
   totalCollectionsMinor?: number;
   currency?: string;
+  currencyTotals?: ManagerDashboardOverviewCurrencyDrawerTotal[];
   settlementStatus?: 'pending' | 'verified';
   timeRangeLabel?: string;
 }

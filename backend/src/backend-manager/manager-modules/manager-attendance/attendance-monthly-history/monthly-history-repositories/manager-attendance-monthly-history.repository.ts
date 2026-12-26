@@ -22,15 +22,26 @@ export class ManagerAttendanceMonthlyHistoryRepository {
   /**
    * Resolves the current YYYY-MM month in the tenant IANA timezone (Rules 71, 124).
    */
-  async resolveTenantBusinessMonth(manager: EntityManager, libraryId: string): Promise<string> {
+  async resolveTenantBusinessClock(manager: EntityManager, libraryId: string): Promise<{ businessDate: string; businessMonth: string }> {
     const rows = (await manager.query(
-      `SELECT TO_CHAR(NOW() AT TIME ZONE COALESCE(
+      `SELECT (NOW() AT TIME ZONE COALESCE(
+         (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
+         $2::text
+       ))::date::text AS "businessDate",
+       TO_CHAR(NOW() AT TIME ZONE COALESCE(
          (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
          $2::text
        ), 'YYYY-MM') AS "businessMonth"`,
       [libraryId, MANAGER_MONTHLY_HISTORY_DEFAULT_TIMEZONE],
-    )) as Array<{ businessMonth?: string }>;
-    return rows[0]?.businessMonth ?? new Date().toISOString().slice(0, 7);
+    )) as Array<{ businessDate?: string; businessMonth?: string }>;
+    const fallbackDate = new Intl.DateTimeFormat('en-CA', { timeZone: MANAGER_MONTHLY_HISTORY_DEFAULT_TIMEZONE }).format(new Date());
+    const businessDate = rows[0]?.businessDate ?? fallbackDate;
+    const businessMonth = rows[0]?.businessMonth ?? businessDate.slice(0, 7);
+    return { businessDate, businessMonth };
+  }
+
+  async resolveTenantBusinessMonth(manager: EntityManager, libraryId: string): Promise<string> {
+    return (await this.resolveTenantBusinessClock(manager, libraryId)).businessMonth;
   }
 
   /**
@@ -49,8 +60,15 @@ export class ManagerAttendanceMonthlyHistoryRepository {
       timeZone: 'UTC',
     });
 
-    const params: unknown[] = [libraryId];
-    let memberWhere = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
+    const monthStart = `${query.month}-01`;
+    const monthEnd = `${query.month}-${String(daysInMonth).padStart(2, '0')}`;
+
+    const params: unknown[] = [libraryId, monthStart, monthEnd];
+    let memberWhere = `m.library_id = $1::uuid AND (m.deleted_at IS NULL OR EXISTS (
+      SELECT 1 FROM public.manager_member_attendances ha
+       WHERE ha.library_id = m.library_id AND ha.branch_id = m.branch_id
+         AND ha.member_id = m.id AND ha.attendance_date BETWEEN $2::date AND $3::date AND ha.deleted_at IS NULL
+    ))`;
     if (query.branchId) {
       params.push(query.branchId);
       memberWhere += ` AND m.branch_id = $${params.length}::uuid`;
@@ -88,8 +106,6 @@ export class ManagerAttendanceMonthlyHistoryRepository {
     if (members.length === 0) return { items: [], total, page, limit };
 
     const memberIds = members.map((m) => m.id);
-    const monthStart = `${query.month}-01`;
-    const monthEnd = `${query.month}-${String(daysInMonth).padStart(2, '0')}`;
 
     const logParams: unknown[] = [libraryId, memberIds, monthStart, monthEnd];
     let logWhere = `library_id = $1::uuid AND member_id = ANY($2::uuid[]) AND attendance_date BETWEEN $3::date AND $4::date AND deleted_at IS NULL`;
@@ -115,7 +131,7 @@ export class ManagerAttendanceMonthlyHistoryRepository {
     }
 
     const items = members.map((member) =>
-      buildMemberMonthlySummary(member, logMap.get(member.id) ?? new Map(), query.month, yearNum, monthNum, daysInMonth, monthLabel),
+      buildMemberMonthlySummary(member, logMap.get(member.id) ?? new Map(), query.month, yearNum, monthNum, daysInMonth, monthLabel, query.businessDate),
     );
     return { items, total, page, limit };
   }

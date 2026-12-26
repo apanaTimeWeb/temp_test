@@ -234,6 +234,7 @@ export default function ManagerAccountsDailySettlementNativeTable<T extends obje
             </label>
             <select
               id="rows-per-page-daily-settlement"
+              name="rowsPerPage"
               value={pageSize}
               onChange={(e) => {
                 setPageSize(Number(e.target.value));

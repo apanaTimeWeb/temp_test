@@ -19,7 +19,7 @@ import { maskNotificationPhone } from '@/app/frontend_manager/manager_communicat
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { scrollAndFocusElement } from '@/lib/formValidationFocus';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2, Layers, MessageSquare, Printer, RotateCcw, Send, Smartphone, User } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Layers, MessageSquare, Printer, RotateCcw, Send, Smartphone, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -34,7 +34,8 @@ const DEFAULT_DRAFT: ManagerCommunicationNotificationCenterNotificationDraft = {
 
 export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
   const tUi = useTranslations('manager.manager_notification_center.ui');
-  const membersSource = useManagerNotificationMemberOptions();
+  const tErrors = useTranslations('manager.manager_notification_center.errors');
+  const { members: membersSource, isError: isMembersError, refetch: refetchMembers } = useManagerNotificationMemberOptions();
   const { templates: rawQuickTemplates, isLoading: isTemplatesLoading } = useManagerNotificationQuickTemplates();
   const sendMutation = useManagerSendNotificationMutation();
   const [draftFeedback, setDraftFeedback] = useState<string | null>(null);
@@ -48,21 +49,13 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
   const quickTemplates = useMemo<NotificationQuickTemplate[]>(
     () =>
       rawQuickTemplates.map((row) => {
-        const lowerCat = (row.category ?? '').toLowerCase();
-        const isDue = lowerCat.includes('due') || lowerCat.includes('fee');
-        const isRenew = lowerCat.includes('renew') || lowerCat.includes('expiry');
-        const type: NotificationQuickTemplate['type'] = isDue
-          ? 'Due reminder'
-          : isRenew
-            ? 'Membership expiry reminder'
-            : 'Manual member notification';
-        const iconKey: NotificationQuickTemplate['iconKey'] = isDue ? 'fee' : isRenew ? 'renewal' : 'announcement';
-        const badgeStyle = isDue
-          ? 'hover:border-warning hover:bg-warning-bg text-warning-text'
-          : isRenew
-            ? 'hover:border-success hover:bg-success-bg text-success-text'
-            : 'hover:border-info hover:bg-info-bg text-info-text';
-        return { id: row.id, name: row.title, iconKey, type, channel: 'WhatsApp', text: row.body, badgeStyle };
+    const lowerCat = (row.category ?? '').toLowerCase();
+    const isDue = lowerCat.includes('due') || lowerCat.includes('fee');
+    const isRenew = lowerCat.includes('renew') || lowerCat.includes('expiry');
+    const type: NotificationQuickTemplate['type'] = isDue ? 'Due reminder' : isRenew ? 'Membership expiry reminder' : 'Manual member notification';
+    const iconKey: NotificationQuickTemplate['iconKey'] = isDue ? 'fee' : isRenew ? 'renewal' : 'announcement';
+    const badgeStyle = isDue ? 'hover:border-warning hover:bg-warning-bg text-warning-text' : isRenew ? 'hover:border-success hover:bg-success-bg text-success-text' : 'hover:border-info hover:bg-info-bg text-info-text';
+    return { id: row.id, name: row.title, iconKey, type, channel: 'WhatsApp', text: row.body, badgeStyle };
       }),
     [rawQuickTemplates],
   );
@@ -166,6 +159,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
             <span className="text-danger-text font-bold" aria-hidden="true">*</span>
           </label>
           <SearchableCombobox
+            id="manager-notification-recipient"
             options={recipientOptions}
             value={recipientOptions.find((o) => o.label === recipientValue || o.value === recipientValue)?.value}
             onChange={(val) => {
@@ -176,6 +170,14 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
             searchPlaceholder={tUi('recipient_search_input_placeholder')}
             aria-label={tUi('recipient_member_id_or_name')}
           />
+          {isMembersError && (
+            <div role="alert" className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs text-danger-text">
+              <span className="flex items-center gap-1.5"><AlertCircle size={13} aria-hidden="true" />{tErrors('MEMBERS_LOAD_FAILED')}</span>
+              <button type="button" onClick={() => void refetchMembers()} className="min-h-11 px-3 rounded border border-border bg-card text-text-primary font-semibold cursor-pointer">
+                {tErrors('RETRY')}
+              </button>
+            </div>
+          )}
           {fieldError('recipient')}
         </div>
 
@@ -199,12 +201,6 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
           selectedChannel={selectedChannel}
           onSelectChannel={(ch) => setValue('channel', ch, { shouldValidate: true, shouldDirty: true })}
         />
-
-        <select id="manager-notification-channel" className="sr-only" tabIndex={-1} aria-hidden="true" {...register('channel')}>
-          <option value="Email">{tUi('email')}</option>
-          <option value="SMS">{tUi('sms')}</option>
-          <option value="WhatsApp">{tUi('whatsapp')}</option>
-        </select>
         {fieldError('channel')}
 
         {selectedChannel === 'WhatsApp' && (

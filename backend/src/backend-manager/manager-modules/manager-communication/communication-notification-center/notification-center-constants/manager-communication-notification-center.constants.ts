@@ -8,6 +8,13 @@ export const MANAGER_NOTIFICATION_CENTER_RATE_TIERS = Object.freeze({
 
 export const MANAGER_NOTIFICATION_CHANNELS = ['SMS', 'Email', 'WhatsApp'] as const;
 export type ManagerNotificationChannel = (typeof MANAGER_NOTIFICATION_CHANNELS)[number];
+export type ManagerNotificationDisplayChannel = ManagerNotificationChannel | 'In-App';
+
+export const MANAGER_NOTIFICATION_TARGET_ROLES = ['STUDENT', 'MEMBER', 'STAFF', 'MANAGER', 'ADMIN'] as const;
+export type ManagerNotificationTargetRole = (typeof MANAGER_NOTIFICATION_TARGET_ROLES)[number];
+
+export const MANAGER_NOTIFICATION_STATUSES = ['Queued', 'Delivered', 'Failed', 'Not Configured'] as const;
+export type ManagerNotificationDeliveryStatus = (typeof MANAGER_NOTIFICATION_STATUSES)[number];
 
 export const MANAGER_NOTIFICATION_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] as const;
 export type ManagerNotificationPriority = (typeof MANAGER_NOTIFICATION_PRIORITIES)[number];
@@ -16,14 +23,17 @@ export const MANAGER_NOTIFICATION_CENTER_LIMITS = Object.freeze({
   RECIPIENT_MAX: 160,
   TYPE_MAX: 64,
   MESSAGE_MAX: 2000,
+  SEARCH_MAX: 100,
   LIST_LIMIT_MAX: 100,
-  MEMBER_OPTIONS_LIMIT: 200,
+  MEMBER_OPTIONS_DEFAULT: 50,
+  MEMBER_OPTIONS_LIMIT: 100,
   QUICK_TEMPLATES_LIMIT: 20,
 });
 
 export const MANAGER_NOTIFICATION_CENTER_EVENTS = Object.freeze({
   CREATED: 'COMMUNICATION.NOTIFICATION.CREATED',
   READ: 'COMMUNICATION.NOTIFICATION.READ',
+  UNREAD: 'COMMUNICATION.NOTIFICATION.UNREAD',
   ALL_READ: 'COMMUNICATION.NOTIFICATION.ALL_READ',
   DISMISSED: 'COMMUNICATION.NOTIFICATION.DISMISSED',
 });
@@ -39,6 +49,11 @@ export const MANAGER_NOTIFICATION_CENTER_MESSAGES = Object.freeze({
 });
 
 export const MANAGER_NOTIFICATION_CENTER_ERRORS = Object.freeze({
+  UNAUTHORIZED: {
+    error: 'UNAUTHORIZED',
+    errorCode: 'MANAGER.NOTIF.UNAUTHORIZED',
+    messageKey: 'MANAGER.NOTIF.UNAUTHORIZED',
+  },
   VALIDATION_FAILED: {
     error: 'BAD_REQUEST',
     errorCode: 'MANAGER.NOTIF.VALIDATION_FAILED',

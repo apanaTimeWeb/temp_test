@@ -6,6 +6,8 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import { ManagerTenantId, type ManagerTenantContext } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 
@@ -16,7 +18,10 @@ import {
   type ManagerStaffLeaveRecord,
   type ManagerStaffRosterItem,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-staff/staff-constants/manager-attendance-staff.constants.js';
-import { ManagerStaffAttendanceQueryDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-staff/staff-dto/manager-attendance-staff.dto.js';
+import {
+  ManagerStaffAttendanceQueryDto,
+  ManagerStaffListQueryDto,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-staff/staff-dto/manager-attendance-staff.dto.js';
 import { ManagerAttendanceStaffService } from '@/backend-manager/manager-modules/manager-attendance/attendance-staff/staff-services/manager-attendance-staff.service.js';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 
@@ -26,16 +31,19 @@ interface ReqWithTenant {
 }
 
 function getActor(req?: ReqWithTenant): ManagerStaffAttendanceActor {
+  const roles = req?.tenantContext?.roles ?? req?.user?.roles ?? (req?.user?.role ? [req.user.role] : undefined);
   return {
     actorId: req?.tenantContext?.actorId ?? req?.user?.actorId ?? req?.user?.sub,
     branchId: req?.tenantContext?.branchId ?? req?.user?.branchId,
-    actorRole: req?.tenantContext?.roles?.[0] ?? req?.user?.role ?? req?.user?.roles?.[0],
+    actorRole: roles?.[0] ?? req?.user?.role,
+    roles,
   };
 }
 
 @ApiTags('Manager Attendance - Staff')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('manager:attendance-staff')
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/attendance/staff')
 export class ManagerAttendanceStaffQueryController {
@@ -49,7 +57,7 @@ export class ManagerAttendanceStaffQueryController {
     @Req() req: ReqWithTenant,
     @Query() query: ManagerStaffAttendanceQueryDto,
   ): Promise<ApiSuccess<ManagerStaffAttendanceRecord[]>> {
-    return this.service.listAttendance(libraryId, query.date, getActor(req));
+    return this.service.listAttendance(libraryId, query, getActor(req));
   }
 
   @Get('roster')
@@ -58,8 +66,9 @@ export class ManagerAttendanceStaffQueryController {
   listRoster(
     @ManagerTenantId() libraryId: string | undefined,
     @Req() req: ReqWithTenant,
+    @Query() query: ManagerStaffListQueryDto,
   ): Promise<ApiSuccess<ManagerStaffRosterItem[]>> {
-    return this.service.listRoster(libraryId, getActor(req));
+    return this.service.listRoster(libraryId, query, getActor(req));
   }
 
   @Get('leaves')
@@ -68,7 +77,8 @@ export class ManagerAttendanceStaffQueryController {
   listLeaves(
     @ManagerTenantId() libraryId: string | undefined,
     @Req() req: ReqWithTenant,
+    @Query() query: ManagerStaffListQueryDto,
   ): Promise<ApiSuccess<ManagerStaffLeaveRecord[]>> {
-    return this.service.listLeaves(libraryId, getActor(req));
+    return this.service.listLeaves(libraryId, query, getActor(req));
   }
 }

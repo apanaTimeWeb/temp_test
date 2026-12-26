@@ -69,6 +69,7 @@
         "member_status_suspended": "Suspended",
         "member_status_blocked": "Blocked",
         "member_status_on_leave": "On Leave",
+        "member_status_pending": "Pending",
         "kpi_total_members": "Total Members",
         "tab_all_members": "All Members",
         "tab_active_members": "Active Members",
@@ -119,6 +120,7 @@
         "keep_editing": "Keep Editing",
         "discard_changes": "Discard",
         "export_success": "Directory exported successfully.",
+        "export_truncated": "Export reached the row limit. Narrow filters to export all records.",
         "profile_updated": "Member profile updated successfully.",
         "member_frozen": "Membership paused and status updated.",
         "member_resumed": "Membership resumed and status set to Active."

@@ -40,20 +40,20 @@ export function ManagerMembersDirectoryDocLightbox({
               {photoUrl ? (
                 <Image src={photoUrl} alt={memberName} fill unoptimized className="object-cover" />
               ) : (
-                <div className="flex flex-col items-center gap-2 text-primary">
+                <div className="flex flex-col items-center gap-2 text-primary-text">
                   <span className="text-5xl font-black tracking-wider">{initials}</span>
                   <span className="text-xs text-text-secondary font-medium">No profile photo uploaded</span>
                 </div>
               )}
             </div>
             <div className="flex justify-between items-center px-2">
-              <span className="font-bold text-sm text-primary">
+              <span className="font-bold text-sm text-primary-text">
                 {memberName} ({memberId})
               </span>
               <button
                 type="button"
                 onClick={() => setIsZoomed(false)}
-                className="text-xs px-2.5 py-1 rounded-lg border border-border text-text-secondary hover:text-primary"
+                className="text-xs px-2.5 py-1 rounded-lg border border-border text-text-secondary hover:text-primary-text"
               >
                 Close
               </button>
@@ -72,18 +72,18 @@ export function ManagerMembersDirectoryDocLightbox({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-border pb-2">
-              <span className="font-bold text-sm text-primary">{selectedDocPreview}</span>
+              <span className="font-bold text-sm text-primary-text">{selectedDocPreview}</span>
               <button
                 type="button"
                 onClick={() => setSelectedDocPreview(null)}
-                className="text-text-secondary hover:text-primary"
+                className="text-text-secondary hover:text-primary-text"
               >
                 <X size={18} />
               </button>
             </div>
             <div className="h-48 rounded-xl bg-surface-zebra border border-dashed border-border flex flex-col items-center justify-center text-center p-4">
-              <FileText size={36} className="text-primary mb-2" />
-              <p className="text-xs font-semibold text-primary">Verified Official Identity Proof Attached</p>
+              <FileText size={36} className="text-primary-text mb-2" />
+              <p className="text-xs font-semibold text-primary-text">Verified Official Identity Proof Attached</p>
               <p className="text-xs text-text-secondary mt-1">Uploaded during admission on {memberJoinDate}</p>
             </div>
             <div className="text-right">

@@ -16,6 +16,8 @@ import {
   ManagerTenantId,
   type ManagerTenantContext,
 } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
@@ -48,7 +50,8 @@ function extractVerifiedActor(req: AuthenticatedRequest): ManagerAdmissionActorC
 
 @ApiTags('Manager Members - New Admission')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('manager:members-new-admission')
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/members/new-admission')
 export class ManagerMembersNewAdmissionCommandController {
@@ -69,7 +72,8 @@ export class ManagerMembersNewAdmissionCommandController {
     return this.service.admitMember(libraryId, dto, extractVerifiedActor(req));
   }
 
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_MEMBER_PHOTO_BYTES } }))
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_MEMBER_PHOTO_BYTES } }), IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique UUIDv4 idempotency key for safe upload retries' })
   @ApiConsumes('multipart/form-data')
   @Post(':memberId/photo')
   @HttpCode(HttpStatus.OK)
@@ -85,7 +89,8 @@ export class ManagerMembersNewAdmissionCommandController {
     return this.service.uploadMemberPhoto(libraryId, memberId, file, extractVerifiedActor(req));
   }
 
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_MEMBER_DOC_BYTES } }))
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_MEMBER_DOC_BYTES } }), IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique UUIDv4 idempotency key for safe upload retries' })
   @ApiConsumes('multipart/form-data')
   @Post(':memberId/documents')
   @HttpCode(HttpStatus.OK)

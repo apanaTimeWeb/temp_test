@@ -62,13 +62,18 @@ export function ManagerCommunicationComplaintsViewModal({
     });
   };
 
-  const handleCopyDetails = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(
-        `${tUi('ticket_number', { id: viewItem.id })}\n${tUi('title')}: ${viewItem.title}\n${tUi('view_seat_location')}: ${locationTag}\n${tUi('student')}: ${studentName}\n${tUi('status')}: ${viewItem.status}\n${tUi('date')}: ${viewItem.date}\n${tUi('description')}: ${viewItem.description}`,
-      );
+  const handleCopyDetails = async () => {
+    const payload = `${tUi('ticket_number', { id: viewItem.id })}\n${tUi('title')}: ${viewItem.title}\n${tUi('view_seat_location')}: ${locationTag}\n${tUi('student')}: ${studentName}\n${tUi('status')}: ${viewItem.status}\n${tUi('date')}: ${viewItem.date}\n${tUi('description')}: ${viewItem.description}`;
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      toast.error(tUi('toast_copy_failed'), { id: 'manager-complaints-view-copy-error' });
+      return;
     }
-    toast.success(tUi('toast_summary_copied'), { id: 'manager-complaints-view-copy-success' });
+    try {
+      await navigator.clipboard.writeText(payload);
+      toast.success(tUi('toast_summary_copied'), { id: 'manager-complaints-view-copy-success' });
+    } catch {
+      toast.error(tUi('toast_copy_failed'), { id: 'manager-complaints-view-copy-error' });
+    }
   };
 
   return (
@@ -170,7 +175,7 @@ export function ManagerCommunicationComplaintsViewModal({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={handleCopyDetails}
+              onClick={() => void handleCopyDetails()}
               className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold px-3 rounded-xl border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary cursor-pointer"
             >
               <Copy size={13} aria-hidden="true" />

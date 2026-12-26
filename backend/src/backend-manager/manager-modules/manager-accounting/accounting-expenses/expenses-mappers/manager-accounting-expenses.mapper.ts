@@ -6,7 +6,7 @@ import { ManagerAccountingExpensesValidationException } from '@/backend-manager/
 import type { ManagerAccountingExpenseDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-domain/manager-accounting-expenses.domain.js';
 import type { ManagerExpenseRow } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-types/manager-accounting-expenses.types.js';
 
-const CSV_FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const CSV_FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]|^[\t\r]/;
 
 /**
  * Parses PostgreSQL BIGINT/INTEGER values strictly into safe JavaScript integers without float casting.
@@ -20,12 +20,20 @@ export function parseSafeMinorInt(value: string | number | null | undefined, fie
   return Number(bi);
 }
 
-/**
- * Escapes a CSV cell per RFC 4180 and neutralizes spreadsheet formula injection (Rule 17/46).
- */
+/** Escapes a CSV cell per RFC 4180 and neutralizes spreadsheet formula injection (Rule 17/46). */
 export function escapeCsvCell(raw: string): string {
   const safe = CSV_FORMULA_PREFIX_RE.test(raw) ? `'${raw}` : raw;
   return `"${safe.replace(/"/g, '""')}"`;
+}
+
+/** Formats integer minor units into decimal major units for human-readable CSV exports (Rule 109). */
+export function formatMinorToMajorCsv(minor: number, currency = 'INR'): string {
+  const digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  const sign = minor < 0 ? '-' : '';
+  const abs = Math.abs(Math.trunc(minor));
+  if (digits === 0) return `${sign}${abs}`;
+  const divisor = 10 ** digits;
+  return `${sign}${Math.floor(abs / divisor)}.${String(abs % divisor).padStart(digits, '0')}`;
 }
 
 /**

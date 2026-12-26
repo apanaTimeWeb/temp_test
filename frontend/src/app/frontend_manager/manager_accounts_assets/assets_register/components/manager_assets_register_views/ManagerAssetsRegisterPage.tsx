@@ -80,7 +80,10 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
   const handleConfirmAddAsset = async () => {
     if (!pendingNewAsset) return;
     const ok = await confirmAddAsset(pendingNewAsset);
-    if (ok) setPendingNewAsset(null);
+    if (ok) {
+      setPendingNewAsset(null);
+      setIsAddModalOpen(false);
+    }
   };
 
   const handleToggleAssetStatus = async (targetAsset: ManagerAssetsRegisterAsset) => {
@@ -199,6 +202,7 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
           totalAssets={assets.length} activeCount={activeCount} maintenanceCount={maintenanceCount}
           totalBookValueFormatted={formatManagerAssetsCurrency(totalBookValue)}
           activePct={activePct} maintenancePct={maintenancePct} disposedPct={disposedPct}
+          isError={isError}
         />
       </ManagerAssetsRegisterSectionErrorBoundary>
 

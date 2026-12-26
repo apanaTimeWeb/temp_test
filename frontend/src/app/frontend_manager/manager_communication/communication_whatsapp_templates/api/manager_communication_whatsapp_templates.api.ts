@@ -65,7 +65,7 @@ export async function fetchManagerWhatsappTemplatePreview(
 
 export async function updateManagerWhatsappTemplate(
   id: string,
-  body: { body: string; title?: string; dispatchMode?: 'AUTO_API_SINGLE' | 'MANUAL_FREE_WEB' },
+  body: { body: string; title?: string; dispatchMode?: 'AUTO_API_SINGLE' | 'MANUAL_FREE_WEB'; expectedRevision: number },
   idempotencyKey: string,
 ): Promise<ApiResponse<Template>> {
   const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API.UPDATE(id), {
@@ -83,7 +83,7 @@ export async function updateManagerWhatsappTemplate(
 
 export async function sendTestManagerWhatsappTemplate(
   id: string,
-  body: { phone: string; renderedMessage?: string; branchId?: string },
+  body: { phone: string; branchId?: string },
   idempotencyKey: string,
 ): Promise<ApiResponse<ManagerWhatsappTemplateTestResult>> {
   const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API.TEST(id), {

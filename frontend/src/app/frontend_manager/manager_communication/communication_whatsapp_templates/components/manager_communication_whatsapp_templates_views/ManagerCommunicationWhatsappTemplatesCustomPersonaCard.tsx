@@ -66,6 +66,8 @@ export function ManagerCommunicationWhatsappTemplatesCustomPersonaCard({
               </label>
               <input
                 id={field.id}
+                name={String(field.key)}
+                data-testid={`manager_whatsapp_templates-persona-${String(field.key)}`}
                 maxLength={MANAGER_WHATSAPP_TEMPLATES_LIMITS.CUSTOM_FIELD_MAX}
                 type="text"
                 value={customProfile[field.key]}

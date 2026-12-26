@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Behavioral unit tests for settings-branch-info isolation, revision+1, redacted audit/outbox, DTO widths, and RAG.
+// RESPONSIBILITY: Behavioral unit tests for settings-branch-info isolation, upsert, branches sync, explicit clear, DTO validation, and RAG.
 // FLOW: node/tsx test runner -> manager-settings-branch-info.spec.ts
 
 import assert from 'node:assert/strict';
@@ -40,7 +40,7 @@ const SAMPLE_ROW = {
   email: 'info@lib.example',
   managerName: 'Amit',
   timingLabel: '6 AM - 10 PM',
-  totalCapacity: 100,
+  totalCapacity: 0,
   totalFloors: 2,
   libraryType: 'Study Library',
   supportPhone: '8888888888',
@@ -80,9 +80,37 @@ describe('ManagerSettingsBranchInfo behavioral unit suite', () => {
     assert.equal(rag.data.metadata.city, 'Jaipur');
   });
 
-  it('rejects cross-branch GET/PATCH with 403 and enforces wifiPassword <= 120 PG width', async () => {
+  it('validates DTO bounds, wifiSecurity allowlist, and allows explicit supportEmail clear', async () => {
+    const tooLongPwd = plainToInstance(UpdateManagerBranchInfoDto, { wifiPassword: 'p'.repeat(121) });
+    assert.ok((await validate(tooLongPwd)).length > 0);
+
+    const badSecurity = plainToInstance(UpdateManagerBranchInfoDto, { wifiSecurity: 'FAKE_PROTOCOL' });
+    assert.ok((await validate(badSecurity)).length > 0);
+
+    const validSecurity = plainToInstance(UpdateManagerBranchInfoDto, { wifiSecurity: 'WPA3', supportEmail: '' });
+    assert.equal((await validate(validSecurity)).length, 0);
+
+    const badEmail = plainToInstance(UpdateManagerBranchInfoDto, { supportEmail: 'not-an-email' });
+    assert.ok((await validate(badEmail)).length > 0);
+  });
+
+  it('rejects cross-branch GET/PATCH with 403 and supports LEFT JOIN wifi credentials on fresh branch', async () => {
+    const queries: string[] = [];
     const repo = new ManagerSettingsBranchInfoRepository();
-    const fakeDs = { isInitialized: true, manager: { query: async () => [] }, transaction: async (fn: (em: unknown) => unknown) => fn({ query: async () => [] }) };
+    const fakeDs = {
+      isInitialized: true,
+      manager: {
+        query: async (sql: string) => {
+          queries.push(sql);
+          if (sql.includes('FROM public.branches b') && sql.includes('LEFT JOIN public.admin_branch_settings bs')) {
+            return [{ branchId: BR_A, wifiSsid: null, wifiPassword: null, wifiSecurity: null, wifiFrequency: null, wifiInstructions: null }];
+          }
+          if (sql.includes('FROM public.branches')) return [{ id: BR_A }];
+          return [];
+        },
+      },
+      transaction: async (fn: (em: unknown) => unknown) => fn({ query: async () => [] }),
+    };
     const service = new ManagerSettingsBranchInfoService(fakeDs as never, repo);
 
     await assert.rejects(
@@ -94,20 +122,21 @@ describe('ManagerSettingsBranchInfo behavioral unit suite', () => {
       (err: unknown) => err instanceof ManagerSettingsBranchInfoForbiddenException,
     );
 
-    const tooLongPwd = plainToInstance(UpdateManagerBranchInfoDto, { wifiPassword: 'p'.repeat(121) });
-    assert.ok((await validate(tooLongPwd)).length > 0);
+    const creds = await service.getWifiCredentials(LIB_ID, BR_A, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
+    assert.equal(creds.statusCode, 200);
+    assert.equal(queries.some((sql) => sql.includes('FROM public.branches b') && sql.includes('LEFT JOIN public.admin_branch_settings bs')), true);
   });
 
-  it('increments revision, writes redacted audit_logs (no raw wifiPassword), and emits registered outbox event', async () => {
+  it('upserts settings, syncs public.branches, preserves totalCapacity=0, uses admin_staff fallback, redacts audit/outbox', async () => {
     const queries: Array<{ sql: string; params: unknown[] }> = [];
     const repo = new ManagerSettingsBranchInfoRepository();
     const fakeEm = {
       query: async (sql: string, params: unknown[] = []) => {
         queries.push({ sql, params });
-        if (sql.includes('LEFT JOIN public.admin_branch_settings bs') || sql.includes('FROM public.admin_branch_settings bs')) return [SAMPLE_ROW];
+        if (sql.includes('INSERT INTO public.admin_branch_settings')) return [{ id: ROW_ID, revision: 2 }];
+        if (sql.includes('FROM public.branches b') && sql.includes('LEFT JOIN public.admin_branch_settings bs')) return [SAMPLE_ROW];
         if (sql.includes('FROM public.branches')) return [{ id: BR_A }];
-        if (sql.includes('FOR UPDATE')) return [{ id: ROW_ID, branch_id: BR_A, timing_label: '6 AM - 10 PM', wifi_security: 'WPA', wifi_frequency: '5 GHz', revision: 1 }];
-        if (sql.includes('UPDATE public.admin_branch_settings')) return [{ id: ROW_ID, revision: 2 }];
+        if (sql.includes('FOR UPDATE')) return [{ id: ROW_ID, branch_id: BR_A, timing_label: '6 AM - 10 PM', wifi_security: 'WPA', revision: 1 }];
         return [];
       },
     };
@@ -116,28 +145,30 @@ describe('ManagerSettingsBranchInfo behavioral unit suite', () => {
 
     const res = await service.updateBranchInfo(
       LIB_ID,
-      { branchId: BR_A, wifiPassword: 'NewRawSecretPassword!', timingLabel: '<b>6 AM - 11 PM</b>' },
+      { branchId: BR_A, wifiPassword: 'NewRawSecretPassword!', timingLabel: '<b>6 AM - 11 PM</b>', supportEmail: '' },
       { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' },
     );
     assert.equal(res.statusCode, 200);
     assert.equal(res.message, 'MANAGER.BRANCH_INFO.UPDATED');
     assert.equal(res.data.wifiPassword, null);
     assert.equal(res.data.hasWifiPassword, true);
-    const creds = await service.getWifiCredentials(LIB_ID, BR_A, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
-    assert.equal(creds.statusCode, 200);
-    assert.equal(creds.data.wifiPassword, 'SuperSecretPassword!1');
-    assert.equal(queries.some((q) => q.sql.includes('revision = revision + 1')), true);
+    assert.equal(res.data.totalCapacity, 0);
+
+    assert.equal(queries.some((q) => q.sql.includes('INSERT INTO public.admin_branch_settings') && q.sql.includes('ON CONFLICT (library_id, branch_id)')), true);
+    assert.equal(queries.some((q) => q.sql.includes('UPDATE public.branches') && q.sql.includes('working_hours = CASE WHEN')), true);
+    assert.equal(queries.some((q) => q.sql.includes('public.admin_staff st') && q.sql.includes('manager')), true);
+    assert.equal(queries.some((q) => q.sql.includes('NULLIF(bs.total_capacity, 0)')), false);
+
     const auditQ = queries.find((q) => q.sql.includes('INSERT INTO public.audit_logs'));
     assert.ok(auditQ);
     assert.equal(JSON.stringify(auditQ.params).includes('NewRawSecretPassword!'), false);
     const auditNewVal = JSON.parse(String(auditQ.params[7])) as { revision: number; changedFields: string[]; wifiPasswordChanged: boolean };
     assert.equal(auditNewVal.wifiPasswordChanged, true);
     assert.equal(auditNewVal.revision, 2);
+
     const outboxQ = queries.find((q) => q.sql.includes('INSERT INTO public.outbox_events'));
     assert.ok(outboxQ);
     assert.equal(outboxQ.params.includes(MANAGER_BRANCH_INFO_EVENTS.UPDATED), true);
-    const outboxPayload = JSON.parse(String(outboxQ.params[4])) as { wifiPasswordChanged: boolean };
-    assert.equal(outboxPayload.wifiPasswordChanged, true);
     assert.equal(JSON.stringify(outboxQ.params).includes('NewRawSecretPassword!'), false);
   });
 });

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: PII-free AI/RAG structured projection mapper for manager-seats-matrix (Rule 117).
 // FLOW: ManagerSeatsMatrixQueryController -> manager-seats-matrix-rag.mapper.ts -> envelope-preserving output
 
+import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface ManagerSeatsMatrixRagDocument {
   readonly id: string;
   readonly source: 'manager-seats-matrix';
@@ -12,6 +14,7 @@ export interface ManagerSeatsMatrixRagDocument {
 const REDACTED_KEYS = new Set([
   'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
   'student', 'studentName', 'student_name', 'smartId', 'smart_id', 'memberCode', 'member_code',
+  'memberId', 'member_id', 'branchId', 'branch_id',
   'libraryId', 'library_id', 'parentPhone', 'parentEmail',
 ]);
 
@@ -19,7 +22,7 @@ export function mapManagerSeatsMatrixToRag(item: unknown, index = 0): ManagerSea
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
-    if (!REDACTED_KEYS.has(k)) metadata[k] = v;
+    if (!REDACTED_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
   }
   const id = typeof rec.uuid === 'string'
     ? rec.uuid

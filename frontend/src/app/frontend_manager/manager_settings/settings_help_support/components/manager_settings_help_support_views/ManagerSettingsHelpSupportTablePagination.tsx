@@ -34,7 +34,7 @@ export function ManagerSettingsHelpSupportTablePagination({
           <label htmlFor="rows-per-page-settings-help-support" className="text-xs text-text-secondary whitespace-nowrap">
             Rows per page:
           </label>
-          <select
+          <select name="rows_per_page_settings_help_support"
             id="rows-per-page-settings-help-support"
             value={pageSize}
             onChange={(e) => {

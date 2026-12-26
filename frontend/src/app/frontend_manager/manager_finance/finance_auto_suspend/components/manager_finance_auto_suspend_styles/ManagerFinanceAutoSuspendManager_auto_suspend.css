@@ -102,7 +102,7 @@
   }
 
   .mgr-btn-sm {
-    min-height: 36px;
+    min-height: 44px;
     padding: 6px 10px;
     font-size: 12px;
   }
@@ -121,9 +121,6 @@
   .fin-autosuspend-kpi-card--sky .fin-autosuspend-kpi-value {
     color: var(--color-info-text);
   }
-  .fin-autosuspend-kpi-card--sky .fin-autosuspend-kpi-spark path {
-    stroke: var(--color-info-text);
-  }
 
   .fin-autosuspend-kpi-card--rose .fin-autosuspend-kpi-icon,
   .fin-autosuspend-kpi-card--rose .fin-autosuspend-kpi-chip {
@@ -133,9 +130,6 @@
   }
   .fin-autosuspend-kpi-card--rose .fin-autosuspend-kpi-value {
     color: var(--color-danger-text);
-  }
-  .fin-autosuspend-kpi-card--rose .fin-autosuspend-kpi-spark path {
-    stroke: var(--color-danger-text);
   }
 
   .fin-autosuspend-kpi-card--emerald .fin-autosuspend-kpi-icon,
@@ -147,9 +141,6 @@
   .fin-autosuspend-kpi-card--emerald .fin-autosuspend-kpi-value {
     color: var(--color-success-text);
   }
-  .fin-autosuspend-kpi-card--emerald .fin-autosuspend-kpi-spark path {
-    stroke: var(--color-success-text);
-  }
 
   .fin-autosuspend-kpi-card--purple .fin-autosuspend-kpi-icon,
   .fin-autosuspend-kpi-card--purple .fin-autosuspend-kpi-chip {
@@ -159,9 +150,6 @@
   }
   .fin-autosuspend-kpi-card--purple .fin-autosuspend-kpi-value {
     color: var(--color-purple-text);
-  }
-  .fin-autosuspend-kpi-card--purple .fin-autosuspend-kpi-spark path {
-    stroke: var(--color-purple-text);
   }
 }
 

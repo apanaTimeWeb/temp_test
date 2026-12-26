@@ -21,8 +21,7 @@ export function parseSafeMinorInt(raw: string | number | null | undefined, field
     throw new ManagerDashboardOverviewValidationException(`Invalid minor-unit integer for ${field}`);
   }
   const big = BigInt(str);
-  if (big < 0n) return 0;
-  if (big > BigInt(Number.MAX_SAFE_INTEGER)) {
+  if (big < BigInt(Number.MIN_SAFE_INTEGER) || big > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new ManagerDashboardOverviewValidationException(`${field} exceeds safe integer precision`);
   }
   return Number(big);
@@ -44,35 +43,51 @@ export function assertValidCalendarDate(dateStr: string, field: string): string 
 export function resolveOverviewDateRange(
   businessDate: string,
   filters?: ManagerDashboardOverviewFilters,
+  clock?: { readonly timezone?: string; readonly timeHHMM?: string },
 ): OverviewDateRange {
   const today = assertValidCalendarDate(businessDate, 'businessDate');
   const range = filters?.timeRange?.trim().toLowerCase() ?? 'today';
+  const extra = {
+    ...(clock?.timezone ? { timezone: clock.timezone } : {}),
+    ...(clock?.timeHHMM ? { currentTimeHHMM: clock.timeHHMM } : {}),
+  };
 
-  if (range === 'custom' && filters?.startDate && filters?.endDate) {
+  if (range === 'custom') {
+    if (!filters?.startDate?.trim() || !filters?.endDate?.trim()) {
+      throw new ManagerDashboardOverviewValidationException(
+        'Both startDate and endDate are required when timeRange is custom',
+      );
+    }
     const startDate = assertValidCalendarDate(filters.startDate, 'startDate');
     const endDate = assertValidCalendarDate(filters.endDate, 'endDate');
     if (startDate > endDate) {
       throw new ManagerDashboardOverviewValidationException('startDate cannot be after endDate');
     }
-    return { startDate, endDate, businessDate: today };
+    if (endDate > today) {
+      throw new ManagerDashboardOverviewValidationException('endDate cannot be in the future');
+    }
+    return { startDate, endDate, businessDate: today, ...extra };
   }
   if (range === 'this_week' || range === 'week') {
     const [y, m, d] = today.split('-').map(Number);
     const dt = new Date(Date.UTC(y, m - 1, d));
     const day = dt.getUTCDay();
     dt.setUTCDate(dt.getUTCDate() - (day === 0 ? 6 : day - 1));
-    return { startDate: dt.toISOString().slice(0, 10), endDate: today, businessDate: today };
+    return { startDate: dt.toISOString().slice(0, 10), endDate: today, businessDate: today, ...extra };
   }
   if (range === 'this_month' || range === 'month') {
-    return { startDate: `${today.slice(0, 7)}-01`, endDate: today, businessDate: today };
+    return { startDate: `${today.slice(0, 7)}-01`, endDate: today, businessDate: today, ...extra };
   }
-  return { startDate: today, endDate: today, businessDate: today };
+  return { startDate: today, endDate: today, businessDate: today, ...extra };
 }
 
 export function mapOverviewSeatStatus(rawStatus: string, isExpiring: boolean): ManagerDashboardOverviewSeatStatus {
-  if (isExpiring) return 'expiring';
   const norm = rawStatus.toUpperCase();
-  if (norm === 'OCCUPIED' || norm === 'EXPIRING') return 'occupied';
+  if (norm === 'MAINTENANCE') return 'maintenance';
+  if (norm === 'BROKEN') return 'broken';
+  if (norm === 'EXPIRING') return 'expiring';
+  if (isExpiring && norm === 'OCCUPIED') return 'expiring';
+  if (norm === 'OCCUPIED') return 'occupied';
   return 'available';
 }
 

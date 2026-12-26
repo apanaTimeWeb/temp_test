@@ -19,12 +19,15 @@ export type ManagerAssetsRegisterStatus = 'active' | 'maintenance' | 'disposed';
 export type ManagerAssetsRegisterAsset = {
   id: number;
   backendId?: string;
+  assetCode?: string;
   branchId?: string;
   name: string;
   category: string;
   purchaseDate: string;
+  warrantyExpiryDate?: string;
   purchaseValue: number;
   currentValue: number;
+  currency?: string;
   location: string;
   status: ManagerAssetsRegisterStatus;
   vendorName?: string;

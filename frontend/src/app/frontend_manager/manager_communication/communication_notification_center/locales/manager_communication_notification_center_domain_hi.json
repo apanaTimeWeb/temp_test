@@ -223,7 +223,7 @@
         "seat_prefix": "सीट",
         "recipient_search_placeholder": "नाम या आईडी से सदस्य खोजें या ब्रॉडकास्ट चुनें...",
         "recipient_search_input_placeholder": "सदस्य का नाम या आईडी लिखें...",
-        "whatsapp_dispatch_note": "WhatsApp प्रेषण रिकॉर्ड में सत्यापित सदस्य मोबाइल नंबर का उपयोग करेगा।",
+        "whatsapp_dispatch_note": "WhatsApp संदेश रिकॉर्ड में दर्ज सदस्य मोबाइल नंबर के लिए कतारबद्ध होता है (बाहरी प्रदाता आवश्यक)।",
         "message_char_count": "{count} / {max} अक्षर",
         "clear_btn": "साफ़ करें",
         "print_as_flyer_title": "इस ड्राफ़्ट को प्रिंट करने योग्य A4 फ़्लायर में बदलें",
@@ -302,7 +302,10 @@
         "flyer_modal_subtitle": "शाखा नोटिसबोर्ड के लिए A4 नोटिस तैयार और प्रिंट करें।",
         "flyer_copied_btn": "कॉपी हो गया!",
         "flyer_copy_btn": "नोटिस टेक्स्ट कॉपी करें",
-        "flyer_print_btn": "A4 फ़्लायर प्रिंट करें"
+        "flyer_print_btn": "A4 फ़्लायर प्रिंट करें",
+        "status_queued": "कतार में",
+        "status_not_configured": "कॉन्फ़िगर नहीं",
+        "in_app_channel": "इन-ऐप"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

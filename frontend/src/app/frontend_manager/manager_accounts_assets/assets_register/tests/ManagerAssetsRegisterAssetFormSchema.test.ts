@@ -1,3 +1,4 @@
+import { MANAGER_ASSETS_REGISTER_LIMITS } from '@/app/frontend_manager/manager_accounts_assets/assets_register/constants/ManagerAssetsRegisterConstants';
 import { managerAssetsRegisterAssetFormSchema } from '@/app/frontend_manager/manager_accounts_assets/assets_register/schemas/ManagerAssetsRegisterAssetFormSchema';
 import { describe, expect, it } from 'vitest';
 
@@ -62,8 +63,17 @@ describe('managerAssetsRegisterAssetFormSchema', () => {
     expect(managerAssetsRegisterAssetFormSchema.safeParse({ ...base, purchaseValue: '0' }).success).toBe(false);
     expect(managerAssetsRegisterAssetFormSchema.safeParse({ ...base, purchaseValue: '-500' }).success).toBe(false);
     expect(
-      managerAssetsRegisterAssetFormSchema.safeParse({ ...base, purchaseValue: '10000001' }).success,
+      managerAssetsRegisterAssetFormSchema.safeParse({
+        ...base,
+        purchaseValue: String(MANAGER_ASSETS_REGISTER_LIMITS.COST_MINOR_MAX / 100 + 1),
+      }).success,
     ).toBe(false);
+    expect(
+      managerAssetsRegisterAssetFormSchema.safeParse({
+        ...base,
+        purchaseValue: '15000000',
+      }).success,
+    ).toBe(true);
   });
 
   it('requires explicit location without fake fallback default', () => {

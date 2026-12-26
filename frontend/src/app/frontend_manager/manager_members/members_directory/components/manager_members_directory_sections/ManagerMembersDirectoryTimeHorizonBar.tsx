@@ -35,7 +35,7 @@ export function ManagerMembersDirectoryTimeHorizonBar({
   return (
     <div className="w-full max-w-full min-w-0 rounded-2xl border border-primary md-surface-panel p-3.5 sm:p-4 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
       <div className="flex items-center gap-2">
-        <Calendar size={16} className="text-primary shrink-0" />
+        <Calendar size={16} className="text-primary-text shrink-0" />
         <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">
           Filter by Join Date:
         </span>
@@ -51,7 +51,7 @@ export function ManagerMembersDirectoryTimeHorizonBar({
               className={`min-h-8 px-3 py-1 text-xs font-semibold rounded-lg motion-safe:transition-all cursor-pointer ${
                 timeHorizon === opt.id
                   ? 'bg-primary text-on-primary shadow-sm'
-                  : 'text-text-secondary hover:text-primary hover:bg-primary-subtle'
+                  : 'text-text-secondary hover:text-primary-text hover:bg-primary-subtle'
               }`}
             >
               {opt.label}
@@ -63,20 +63,20 @@ export function ManagerMembersDirectoryTimeHorizonBar({
           <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight p-1.5 rounded-lg border border-border">
             <label className="flex items-center gap-1 text-text-secondary">
               <span>From:</span>
-              <input maxLength={100}
+              <input id="membersdirectorytimehorizonbar_input_1_1" name="input_1_1" maxLength={100}
                 type="date"
                 value={customStartDate}
                 onChange={(e) => onCustomStartDateChange(e.target.value)}
-                className="px-2 py-1 bg-card border border-border rounded text-xs text-primary outline-none focus:border-primary"
+                className="px-2 py-1 bg-card border border-border rounded text-xs text-primary-text outline-none focus:border-primary"
               />
             </label>
             <label className="flex items-center gap-1 text-text-secondary">
               <span>To:</span>
-              <input maxLength={100}
+              <input id="membersdirectorytimehorizonbar_input_2_2" name="input_2_2" maxLength={100}
                 type="date"
                 value={customEndDate}
                 onChange={(e) => onCustomEndDateChange(e.target.value)}
-                className="px-2 py-1 bg-card border border-border rounded text-xs text-primary outline-none focus:border-primary"
+                className="px-2 py-1 bg-card border border-border rounded text-xs text-primary-text outline-none focus:border-primary"
               />
             </label>
             {(customStartDate || customEndDate) && (

@@ -3,7 +3,7 @@
 
 import { Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 
 interface ManagerNavigationSidebarSearchProps {
   collapsed: boolean;
@@ -23,13 +23,26 @@ export function ManagerNavigationSidebarSearch({
   onToggle,
 }: ManagerNavigationSidebarSearchProps) {
   const tManagerUi = useTranslations('manager.manager_navigation.ui');
+  const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Dependency rationale: clear pending sidebar search focus timer on unmount to prevent state/focus leaks.
+  useEffect(() => {
+    return () => {
+      if (focusTimerRef.current !== null) {
+        clearTimeout(focusTimerRef.current);
+      }
+    };
+  }, []);
 
   if (!collapsed || mobileOpen) {
     return (
       <div className="mgr-sidebar-search">
         <div className="mgr-sidebar-search-wrap">
           <Search size={14} className="mgr-sidebar-search-icon" aria-hidden="true" />
-          <input maxLength={100}
+          <input
+            id="manager-sidebar-search-input"
+            name="sidebarSearch"
+            maxLength={100}
             ref={searchInputRef}
             type="text"
             value={searchQuery}
@@ -70,7 +83,13 @@ export function ManagerNavigationSidebarSearch({
         type="button"
         onClick={() => {
           onToggle();
-          setTimeout(() => searchInputRef.current?.focus(), 150);
+          if (focusTimerRef.current !== null) {
+            clearTimeout(focusTimerRef.current);
+          }
+          focusTimerRef.current = setTimeout(() => {
+            focusTimerRef.current = null;
+            searchInputRef.current?.focus();
+          }, 150);
         }}
         className="mgr-sidebar-search-collapsed-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         title={tManagerUi('search_navigation')}

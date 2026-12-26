@@ -16,7 +16,7 @@ export const DEFAULT_SAMPLE_PROFILES: StudentSampleProfile[] = [
     duedate: '15-Apr-2026',
     planname: 'Monthly Morning Plan',
     libraryname: 'Central Study Hub - Branch 1',
-    phone: '+91 98765 43210',
+    phone: '[Sample Mobile]',
     seat: 'Seat S-03 (Hall A)',
   },
   {
@@ -28,7 +28,7 @@ export const DEFAULT_SAMPLE_PROFILES: StudentSampleProfile[] = [
     duedate: '10-May-2026',
     planname: 'Full Day 24x7 Reserve',
     libraryname: 'Central Study Hub - Branch 2',
-    phone: '+91 98112 34567',
+    phone: '[Sample Mobile]',
     seat: 'Cabin C-09 (Quiet Zone)',
   },
   {
@@ -40,7 +40,7 @@ export const DEFAULT_SAMPLE_PROFILES: StudentSampleProfile[] = [
     duedate: '01-Jun-2026',
     planname: 'Quarterly Premium Plan',
     libraryname: 'Central Study Hub - Branch 1',
-    phone: '+91 97654 32109',
+    phone: '[Sample Mobile]',
     seat: 'Seat D-22 (AC Hall B)',
   },
 ];
@@ -54,7 +54,7 @@ export const createDefaultCustomProfile = (): StudentSampleProfile => ({
   duedate: '25-Apr-2026',
   planname: 'Morning Shift (6 AM - 2 PM)',
   libraryname: 'Central Study Hub - Branch 1',
-  phone: '+91 99887 76655',
+  phone: '[Sample Mobile]',
   seat: 'Seat S-14 (Hall A)',
 });
 

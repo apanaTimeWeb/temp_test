@@ -19,5 +19,6 @@ export interface ManagerCommunicationComplaintDomain {
   resolvedBy: string | null;
   resolvedDate: string | null;
   resolvedNote: string | null;
+  revision?: number;
   createdAt: string;
 }

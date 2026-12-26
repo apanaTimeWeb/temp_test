@@ -204,7 +204,7 @@
         "next_page": "Next page",
         "all_statuses": "All Statuses",
         "total_messages": "Total Messages",
-        "cost_protection_badge": "Provider Cost Protection Active",
+        "cost_protection_badge": "Dispatch Mode Logging",
         "page_subtitle": "Audit logs distinguishing 1x Server API triggers from Free client-side WhatsApp Web dispatches.",
         "refresh_logs_title": "Refresh Logs Feed",
         "export_csv_btn": "Export CSV",
@@ -242,7 +242,13 @@
         "copy_btn": "Copy",
         "copy_title": "Copy message to clipboard",
         "print_message_btn": "Print Message",
-        "print_message_title": "Print message receipt"
+        "print_message_title": "Print message receipt",
+        "status_read": "Read",
+        "unknown_mode": "Unknown",
+        "test_template": "Template Test",
+        "absentee": "Absentee Alert",
+        "ptp": "PTP Reminder",
+        "csv_truncated_notice": "CSV exported (first 1,000 matching rows; apply filters to narrow further)."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

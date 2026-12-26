@@ -90,6 +90,7 @@ export async function markManagerDailyAttendance(
     inTime?: string;
     outTime?: string;
     isOverstay?: boolean;
+    applyOverstayFine?: boolean;
   },
   idempotencyKey: string,
 ): Promise<ApiResponse<unknown>> {
@@ -142,4 +143,39 @@ export async function exportManagerDailyAttendanceCsv(
   } catch (err) {
     return normalizeThrownError<ManagerAttendanceDailyExportCsvResult>(err);
   }
+}
+
+export async function fetchAllManagerDailyAttendancePages(
+  date: string,
+  extra?: Omit<ManagerAttendanceDailyQueryParams, 'date' | 'page' | 'limit'>,
+): Promise<{ success: true; data: unknown[]; businessTime?: string; businessDate?: string } | ApiFailure> {
+  const combined: unknown[] = [];
+  let businessTime: string | undefined;
+  let businessDate: string | undefined;
+  for (let page = 1; page <= MANAGER_ATTENDANCE_DAILY_LIMITS.MAX_ROSTER_PAGES; page += 1) {
+    const res = await fetchManagerDailyAttendance(date, {
+      ...extra,
+      page,
+      limit: MANAGER_ATTENDANCE_DAILY_LIMITS.PAGE_LIMIT_MAX,
+    });
+    if (!res.success) return res;
+    const meta = (res.meta ?? {}) as { total?: number; totalPages?: number; businessTime?: string; businessDate?: string };
+    const batch = Array.isArray(res.data)
+      ? res.data
+      : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+        ? (res.data as { items: unknown[] }).items
+        : [];
+    if (page === 1) {
+      const first = (batch[0] ?? {}) as { businessTime?: unknown; businessDate?: unknown };
+      if (typeof first.businessTime === 'string') businessTime = first.businessTime;
+      if (typeof first.businessDate === 'string') businessDate = first.businessDate;
+      if (!businessTime && typeof meta.businessTime === 'string') businessTime = meta.businessTime;
+      if (!businessDate && typeof meta.businessDate === 'string') businessDate = meta.businessDate;
+    }
+    combined.push(...batch);
+    if (batch.length < MANAGER_ATTENDANCE_DAILY_LIMITS.PAGE_LIMIT_MAX) break;
+    if (typeof meta.total === 'number' && combined.length >= meta.total) break;
+    if (typeof meta.totalPages === 'number' && page >= meta.totalPages) break;
+  }
+  return { success: true, data: combined, businessTime, businessDate };
 }

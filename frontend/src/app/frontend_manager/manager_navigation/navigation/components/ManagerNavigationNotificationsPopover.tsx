@@ -7,23 +7,49 @@ import { displayValue } from '@/lib/display_value';
 import { Bell, ChevronRight, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 
 export function ManagerNavigationNotificationsPopover({
   menuRef,
   isOpen,
   notifications,
   unreadCount,
+  isPending = false,
+  isError = false,
   isMarkingAllRead = false,
   onToggleOpen,
   onClose,
   onMarkAllAsRead,
   onMarkAsRead,
+  onRetry,
 }: ManagerNavigationNotificationsPopoverProps) {
   const tManagerUi = useTranslations('manager.manager_navigation.ui');
+  const tErrors = useTranslations('manager.manager_navigation.errors');
   const bellLabel =
     unreadCount > 0
       ? tManagerUi('notifications_unread_count', { count: unreadCount })
       : tManagerUi('notifications');
+
+  const handleMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const items = Array.from(
+      event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)'),
+    );
+    if (items.length === 0) return;
+    const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      items[(currentIndex + 1) % items.length]?.focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      items[(currentIndex - 1 + items.length) % items.length]?.focus();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      items[0]?.focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      items[items.length - 1]?.focus();
+    }
+  };
 
   return (
     <div ref={menuRef} className="relative">
@@ -32,7 +58,8 @@ export function ManagerNavigationNotificationsPopover({
         className="mgr-bell-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         onClick={onToggleOpen}
         aria-expanded={isOpen}
-        aria-haspopup="true"
+        aria-haspopup="menu"
+        aria-controls={isOpen ? 'manager-notifications-menu' : undefined}
         aria-label={bellLabel}
         title={bellLabel}
         data-testid="manager-bell-btn"
@@ -77,53 +104,90 @@ export function ManagerNavigationNotificationsPopover({
           </div>
 
           <div className="max-h-72 overflow-y-auto divide-y divide-border">
-            {notifications.length === 0 ? (
+            {isPending ? (
+              <div
+                className="flex flex-col items-center justify-center gap-2 p-6 text-center text-caption text-text-secondary"
+                role="status"
+                aria-busy="true"
+                data-testid="manager-notifications-loading"
+              >
+                <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin text-primary-text" aria-hidden="true" />
+                <span>{tManagerUi('notifications_loading')}</span>
+              </div>
+            ) : isError ? (
+              <div
+                className="flex flex-col items-center justify-center gap-3 p-6 text-center"
+                role="alert"
+                data-testid="manager-notifications-error"
+              >
+                <p className="text-caption text-danger-text">{tManagerUi('notifications_error')}</p>
+                {onRetry && (
+                  <button
+                    type="button"
+                    onClick={onRetry}
+                    data-testid="manager-notifications-retry"
+                    className="min-h-11 rounded-md border border-border bg-card px-3 py-1.5 text-caption font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  >
+                    {tErrors('RETRY')}
+                  </button>
+                )}
+              </div>
+            ) : notifications.length === 0 ? (
               <div className="p-6 text-center text-caption text-text-secondary" role="status">
                 {tManagerUi('notifications_empty')}
               </div>
             ) : (
-              notifications.map((item) => {
-                const dotColor = item.read
-                  ? 'bg-text-disabled'
-                  : item.priority === 'high'
-                    ? 'bg-danger shadow-sm'
-                    : 'bg-primary shadow-sm';
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => onMarkAsRead(item.id)}
-                    className={`w-full p-3.5 hover:bg-surface-hover motion-safe:transition-colors cursor-pointer flex gap-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
-                      !item.read ? 'bg-primary-subtle' : ''
-                    }`}
-                  >
-                    <div className="mt-1 shrink-0">
-                      <span className={`inline-block h-2 w-2 rounded-full ${dotColor}`} aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <p className={`text-caption font-semibold truncate ${!item.read ? 'text-text-primary' : 'text-text-secondary'}`}>
-                          {displayValue(item.title)}
+              <div
+                id="manager-notifications-menu"
+                role="menu"
+                aria-label={tManagerUi('notifications_dropdown_label')}
+                onKeyDown={handleMenuKeyDown}
+                className="divide-y divide-border"
+              >
+                {notifications.map((item) => {
+                  const dotColor = item.read
+                    ? 'bg-text-disabled'
+                    : item.priority === 'high'
+                      ? 'bg-danger shadow-sm'
+                      : 'bg-primary shadow-sm';
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => onMarkAsRead(item.id)}
+                      className={`w-full p-3.5 hover:bg-surface-hover motion-safe:transition-colors cursor-pointer flex gap-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                        !item.read ? 'bg-primary-subtle' : ''
+                      }`}
+                    >
+                      <div className="mt-1 shrink-0">
+                        <span className={`inline-block h-2 w-2 rounded-full ${dotColor}`} aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-1 mb-0.5">
+                          <p className={`text-caption font-semibold truncate ${!item.read ? 'text-text-primary' : 'text-text-secondary'}`}>
+                            {displayValue(item.title)}
+                          </p>
+                          <span className="text-badge text-text-secondary shrink-0 font-mono">
+                            {displayValue(item.time)}
+                          </span>
+                        </div>
+                        <p className="text-badge text-text-secondary line-clamp-2 leading-relaxed">
+                          {displayValue(item.description)}
                         </p>
-                        <span className="text-badge text-text-secondary shrink-0 font-mono">
-                          {displayValue(item.time)}
-                        </span>
+                        <div className="mt-1.5 flex items-center gap-2">
+                          <span className="text-badge px-1.5 py-0.5 rounded bg-card text-text-secondary border border-border font-medium">
+                            {displayValue(item.branch)}
+                          </span>
+                          <span className="text-badge text-primary-text font-medium">
+                            {displayValue(item.category)}
+                          </span>
+                        </div>
                       </div>
-                      <p className="text-badge text-text-secondary line-clamp-2 leading-relaxed">
-                        {displayValue(item.description)}
-                      </p>
-                      <div className="mt-1.5 flex items-center gap-2">
-                        <span className="text-badge px-1.5 py-0.5 rounded bg-card text-text-secondary border border-border font-medium">
-                          {displayValue(item.branch)}
-                        </span>
-                        <span className="text-badge text-primary-text font-medium">
-                          {displayValue(item.category)}
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-                );
-              })
+                    </button>
+                  );
+                })}
+              </div>
             )}
           </div>
 

@@ -75,7 +75,7 @@ export function ManagerMembersEnquiriesTable({
   if (filtered.length === 0) {
     return (
       <div className="menq-surface-card rounded-2xl border p-12 text-center shadow-xl">
-        <PhoneCall size={44} className="text-primary mx-auto mb-4 opacity-80" />
+        <PhoneCall size={44} className="text-primary-text mx-auto mb-4 opacity-80" />
         <p className="text-text-primary font-bold text-lg mb-2">{tManagerUi('no_enquiries_found')}</p>
         <p className="text-text-secondary text-sm mb-6">{tManagerUi('try_a_different_search_or_status_filter')}</p>
         <button
@@ -109,9 +109,9 @@ export function ManagerMembersEnquiriesTable({
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowUp size={14} className="text-primary-text font-bold shrink-0" aria-hidden="true" />
             ) : (
-              <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowDown size={14} className="text-primary-text font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown size={14} className="text-text-secondary opacity-50 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
@@ -187,7 +187,7 @@ export function ManagerMembersEnquiriesTable({
       <div className="w-full crm-table-wrap overflow-x-auto">
         <table className="crm-table w-full text-left border-collapse">
           <thead>
-            <tr className="menq-table-head-row border-b text-primary text-xs uppercase font-bold tracking-wider">
+            <tr className="menq-table-head-row border-b text-primary-text text-xs uppercase font-bold tracking-wider">
               <th className="p-3.5 w-14 text-xs font-bold uppercase tracking-wider text-text-secondary whitespace-nowrap">
                 Sr. No.
               </th>

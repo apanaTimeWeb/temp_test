@@ -15,8 +15,10 @@ import {
   ManagerCommunicationNotificationForbiddenException,
   ManagerCommunicationNotificationNotFoundException,
   ManagerCommunicationNotificationTransactionFailedException,
+  ManagerCommunicationNotificationUnauthorizedException,
   ManagerCommunicationNotificationValidationException,
 } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-exceptions/manager-communication-notification-center.exceptions.js';
+import { ManagerCommunicationNotificationCenterMapper } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-mappers/manager-communication-notification-center.mapper.js';
 import { mapManagerCommunicationNotificationCenterListToRag } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-mappers/manager-communication-notification-center-rag.mapper.js';
 import { ManagerCommunicationNotificationCenterReadRepository } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-repositories/manager-communication-notification-center-read.repository.js';
 import { ManagerCommunicationNotificationCenterRepository } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-repositories/manager-communication-notification-center.repository.js';
@@ -165,12 +167,25 @@ describe('ManagerCommunicationNotificationCenter unit suite', () => {
 
     assert.equal(res.success, true);
     assert.equal(res.data.channel, 'Email');
-    assert.equal(res.data.status, 'Delivered');
+    assert.equal(res.data.status, 'Queued');
+    const insertSql = queries.find((q) => q.sql.includes('INSERT INTO public.admin_notifications'));
+    assert.ok(insertSql);
+    assert.ok(insertSql.sql.includes('target_roles'));
+    assert.equal(insertSql.params[8], JSON.stringify(['MEMBER']));
     assert.ok(queries.some((q) => q.sql.includes('::public.admin_notifications_priority_enum')));
     assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.audit_logs') && q.sql.includes('::text')));
     const outbox = queries.find((q) => q.sql.includes('INSERT INTO public.outbox_events'));
     assert.ok(outbox);
     assert.equal(outbox.params[2], MANAGER_NOTIFICATION_CENTER_EVENTS.CREATED);
+    const parsedPayload = JSON.parse(String(outbox.params[4])) as Record<string, unknown>;
+    assert.deepEqual(parsedPayload.channels, ['EMAIL']);
+    assert.equal(parsedPayload.body, 'Your monthly fee is due.');
+    assert.deepEqual(parsedPayload.targetRoles, ['MEMBER']);
+
+    // Unknown emoji icon must NOT be mislabeled as WhatsApp
+    const emojiMapped = ManagerCommunicationNotificationCenterMapper.toDomain(makeNotificationRow({ icon: '📢' }));
+    assert.equal(emojiMapped.channel, 'In-App');
+    assert.equal(emojiMapped.status, 'Queued');
   });
 
   it('enforces FOR UPDATE OF n, cross-branch 403, per-user admin_notification_reads isolation, and mapped markRead/clearAll/dismiss', async () => {
@@ -221,10 +236,14 @@ describe('ManagerCommunicationNotificationCenter unit suite', () => {
     ]);
   });
 
-  it('propagates DB failures and rejects invalid tenant/branch/missing records without fake fallbacks', async () => {
+  it('propagates DB failures and rejects invalid tenant/branch/missing actor UUID without fake fallbacks', async () => {
     const missing = makeService(async () => []);
-    await assert.rejects(() => missing.service.markRead(LIB_ID, NOTIF_ID), ManagerCommunicationNotificationNotFoundException);
+    await assert.rejects(() => missing.service.markRead(LIB_ID, NOTIF_ID, { actorId: ACTOR_ID }), ManagerCommunicationNotificationNotFoundException);
+    await assert.rejects(() => missing.service.markRead(LIB_ID, NOTIF_ID), ManagerCommunicationNotificationUnauthorizedException);
+    await assert.rejects(() => missing.service.dismissNotification(LIB_ID, NOTIF_ID, { actorId: 'not-a-uuid' }), ManagerCommunicationNotificationUnauthorizedException);
+    await assert.rejects(() => missing.service.clearAll(LIB_ID, BRANCH_A, { actorId: 'bad-id' }), ManagerCommunicationNotificationUnauthorizedException);
     await assert.rejects(() => missing.service.listNotifications('not-a-uuid'), ManagerCommunicationNotificationValidationException);
+    await assert.rejects(() => missing.service.sendNotification(LIB_ID, { recipient: 'Aarav', type: 'Due reminder', channel: 'SMS', message: 'Hi' }, { actorId: ACTOR_ID }), ManagerCommunicationNotificationValidationException);
 
     const unavailable = new ManagerCommunicationNotificationCenterService(
       undefined,
@@ -254,15 +273,46 @@ describe('ManagerCommunicationNotificationCenter unit suite', () => {
     assert.deepEqual(branchDismiss.data, { deleted: true, id: NOTIF_ID });
     assert.equal(nullBranch.queries.some((q) => q.sql.includes('UPDATE public.admin_notifications')), false);
 
-    // Without valid UUID actorId, legacy shared-row path still blocks branch manager from modifying library-wide rows
+    // Without valid UUID actorId, mutations fail closed with 401 (never touch shared admin_notifications row)
     await assert.rejects(
       () => nullBranch.service.markRead(LIB_ID, NOTIF_ID, { actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER' }),
-      ManagerCommunicationNotificationForbiddenException,
+      ManagerCommunicationNotificationUnauthorizedException,
     );
     await assert.rejects(
       () => nullBranch.service.dismissNotification(LIB_ID, NOTIF_ID, { actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER' }),
-      ManagerCommunicationNotificationForbiddenException,
+      ManagerCommunicationNotificationUnauthorizedException,
     );
+    // Toggle back to unread (isRead = false) emits UNREAD event and persists per-user state
+    const toggleUnread = makeService(async (sql) => {
+      if (sql.includes('FOR UPDATE OF n')) return [{ id: NOTIF_ID, branchId: BRANCH_A, isRead: true, revision: 2 }];
+      if (sql.includes('INSERT INTO public.admin_notification_reads') && sql.includes('WITH target AS')) {
+        return [makeNotificationRow({ isRead: false, revision: 2 })];
+      }
+      return [];
+    });
+    const unreadRes = await toggleUnread.service.markRead(LIB_ID, NOTIF_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER' }, false);
+    assert.equal(unreadRes.data.isRead, false);
+    assert.equal(toggleUnread.queries.some((q) => q.sql.includes('INSERT INTO public.admin_notification_reads')), true);
+    assert.equal(toggleUnread.queries.find((q) => q.sql.includes('INSERT INTO public.outbox_events'))?.params[2], MANAGER_NOTIFICATION_CENTER_EVENTS.UNREAD);
+
+    // member-options masks phone in SQL and caps limit <= 100
+    const memberSvc = makeService(async (sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.admin_members')) return [];
+      return [];
+    });
+    await memberSvc.service.listMemberOptions(LIB_ID, BRANCH_A, { actorId: ACTOR_ID, actorBranchId: BRANCH_A }, { search: 'Aar_v%', limit: 999 });
+    const memberQuery = memberSvc.queries.find((q) => q.sql.includes('FROM public.admin_members'));
+    assert.ok(memberQuery);
+    assert.ok(memberQuery.sql.includes('REPEAT('));
+    assert.match(memberQuery.sql, /ESCAPE '\\'/);
+    assert.equal(memberQuery.params[memberQuery.params.length - 1], 100);
+
+    // Verify RAG strips branchId
+    const ragItem = mapManagerCommunicationNotificationCenterListToRag([makeNotificationRow({ branchId: BRANCH_A, memberId: ACTOR_ID })]) as Array<{ metadata: Record<string, unknown> }>;
+    assert.equal('branchId' in ragItem[0].metadata, false);
+    assert.equal('memberId' in ragItem[0].metadata, false);
+
     const adminRead = await nullBranch.service.markRead(LIB_ID, NOTIF_ID, { actorId: ACTOR_ID, actorRole: 'ADMIN' });
     assert.equal(adminRead.data.isRead, true);
 

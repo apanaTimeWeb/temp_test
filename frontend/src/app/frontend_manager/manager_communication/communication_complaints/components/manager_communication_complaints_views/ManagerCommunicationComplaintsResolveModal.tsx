@@ -176,6 +176,7 @@ export function ManagerCommunicationComplaintsResolveModal({
           </label>
           <textarea
             id="resolve-note-input"
+            name="resolvedNote"
             ref={noteRef}
             maxLength={MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.RESOLVED_NOTE_MAX}
             rows={2}
@@ -205,6 +206,8 @@ export function ManagerCommunicationComplaintsResolveModal({
             </span>
             <label className="flex items-center gap-1.5 text-xs text-text-secondary cursor-pointer select-none">
               <input
+                id="resolve-notify-student"
+                name="notifyStudent"
                 type="checkbox"
                 checked={notifyStudent}
                 onChange={(e) => setNotifyStudent(e.target.checked)}

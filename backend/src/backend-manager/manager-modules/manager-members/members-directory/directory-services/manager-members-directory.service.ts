@@ -64,6 +64,8 @@ export class ManagerMembersDirectoryService {
       }
       const res = await this.readRepo.listMembers(ds.manager, validLibraryId, {
         branchId: scopedBranchId, status, search: sanitizeDirText(query.search, MANAGER_MEMBERS_DIRECTORY_LIMITS.SEARCH_MAX),
+        plan: sanitizeDirText(query.plan, 120), shift: sanitizeDirText(query.shift, 120),
+        gender: sanitizeDirText(query.gender, 24), expiringWithinDays: query.expiringWithinDays,
         page: query.page, limit: query.limit,
       });
       return {
@@ -78,11 +80,14 @@ export class ManagerMembersDirectoryService {
     libraryId: string | undefined,
     query: ManagerMembersDirectoryListQueryDto,
     actor: ManagerDirectoryActorContext = {},
-  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number; truncated: boolean }>> {
     const validLibraryId = assertDirUuid(libraryId, 'libraryId');
     const scopedBranchId = resolveScopedDirBranch(query.branchId, actor);
     const status = normalizeDirStatus(query.status);
     const search = sanitizeDirText(query.search, MANAGER_MEMBERS_DIRECTORY_LIMITS.SEARCH_MAX);
+    const plan = sanitizeDirText(query.plan, 120);
+    const shift = sanitizeDirText(query.shift, 120);
+    const gender = sanitizeDirText(query.gender, 24);
     const ds = assertDirDb(this.dataSource);
     return runDirOp(async () => {
       if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
@@ -90,16 +95,20 @@ export class ManagerMembersDirectoryService {
       }
       const businessDate = await this.readRepo.resolveTenantBusinessDate(ds.manager, validLibraryId);
       const collected: ManagerMembersDirectoryDomain[] = [];
+      let totalAvailable = 0;
       let page = 1;
       while (collected.length < MANAGER_MEMBERS_DIRECTORY_LIMITS.EXPORT_MAX_ROWS) {
         const chunk = await this.readRepo.listMembers(ds.manager, validLibraryId, {
-          branchId: scopedBranchId, status, search, page, limit: MANAGER_MEMBERS_DIRECTORY_LIMITS.LIST_LIMIT_MAX,
+          branchId: scopedBranchId, status, search, plan, shift, gender,
+          expiringWithinDays: query.expiringWithinDays, page, limit: MANAGER_MEMBERS_DIRECTORY_LIMITS.LIST_LIMIT_MAX,
         });
+        totalAvailable = chunk.total;
         collected.push(...chunk.items);
         if (chunk.items.length < MANAGER_MEMBERS_DIRECTORY_LIMITS.LIST_LIMIT_MAX || collected.length >= chunk.total) break;
         page += 1;
       }
       const rows = collected.slice(0, MANAGER_MEMBERS_DIRECTORY_LIMITS.EXPORT_MAX_ROWS);
+      const truncated = totalAvailable > rows.length;
       const header = ['Smart ID', 'Name', 'Phone', 'Email', 'Status', 'Seat', 'Shift', 'Join Date', 'Expiry Date'].join(',');
       const lines = rows.map((r) => [
         escapeDirCsvCell(r.smartId), escapeDirCsvCell(r.name), escapeDirCsvCell(r.phone), escapeDirCsvCell(r.email),
@@ -108,7 +117,7 @@ export class ManagerMembersDirectoryService {
       ].join(','));
       return {
         success: true, message: MANAGER_MEMBERS_DIRECTORY_MESSAGES.EXPORTED,
-        data: { filename: `manager-members-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: rows.length },
+        data: { filename: `manager-members-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: rows.length, truncated },
         requestId: resolveDirRequestId(actor), statusCode: HttpStatus.OK,
       };
     });

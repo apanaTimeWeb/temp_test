@@ -7,8 +7,24 @@ import { maskManagerWhatsappLogsPhone } from '@/app/frontend_manager/manager_com
 import { displayValue } from '@/lib/display_value';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { AlertCircle, Check, CheckCheck, Clock, Copy, Printer, Smartphone, X } from 'lucide-react';
+import { useLocale } from 'next-intl';
 import { useRef } from 'react';
 import { toast } from 'sonner';
+
+function formatLogTimestamp(raw: string, locale: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '—';
+  const parsed = new Date(trimmed.replace(/^(\d{4}-\d{2}-\d{2})\s+/, '$1T'));
+  if (Number.isNaN(parsed.getTime())) return trimmed;
+  const safeLocale = locale.toLowerCase().startsWith('hi') ? 'hi-IN' : 'en-US';
+  return new Intl.DateTimeFormat(safeLocale, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(parsed);
+}
 
 export function ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialog({
   log,
@@ -20,10 +36,12 @@ export function ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialog({
   labels,
 }: ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const locale = useLocale();
   const open = Boolean(log);
   useModalScrollLock(open);
   useManagerWhatsappLogsDialogFocus(dialogRef, onClose, open);
   if (!log) return null;
+  const formattedTime = formatLogTimestamp(log.dateTime, locale);
 
   const handleCopy = async () => {
     try {
@@ -105,7 +123,7 @@ export function ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialog({
             <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary block">
               {labels.sentAt}
             </span>
-            <p className="text-xs font-medium text-text-secondary mt-0.5">{displayValue(log.dateTime)}</p>
+            <p className="text-xs font-medium text-text-secondary mt-0.5">{formattedTime}</p>
           </div>
         </div>
 
@@ -130,8 +148,8 @@ export function ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialog({
                 {displayValue(log.message)}
               </p>
               <div className="flex items-center justify-end gap-1 text-xs text-text-secondary pt-0.5">
-                <span>{log.dateTime.slice(-8)}</span>
-                {log.status === 'Delivered' ? (
+                <span>{formattedTime}</span>
+                {log.status === 'Read' || log.status === 'Delivered' ? (
                   <CheckCheck size={14} className="text-info-text" aria-hidden="true" />
                 ) : log.status === 'Sent' ? (
                   <Check size={14} className="text-text-secondary" aria-hidden="true" />

@@ -91,6 +91,14 @@ export class SettleManagerShiftDto {
   @Max(MANAGER_DAILY_SETTLEMENT_MAX_SAFE_MINOR)
   actualHandoverCashMinor!: number;
 
+  @ApiPropertyOptional({ minimum: 0, description: 'Retained drawer float kept for the next shift in integer minor units (paise)' })
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(MANAGER_DAILY_SETTLEMENT_MAX_SAFE_MINOR)
+  retainedFloatMinor?: number;
+
   @ApiPropertyOptional({ maxLength: 500, description: 'HTTP(S) URL or relative upload path for bank deposit slip' })
   @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))

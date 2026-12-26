@@ -58,7 +58,7 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
       <div className="md:hidden divide-y divide-border">
         {filtered.length === 0 ? (
           <div className="p-8 text-center text-text-secondary">
-            <p className="text-sm font-semibold text-primary">{tUi('empty_title')}</p>
+            <p className="text-sm font-semibold text-text-primary">{tUi('empty_title')}</p>
             <p className="text-xs mt-1">{tUi('empty_body')}</p>
           </div>
         ) : (
@@ -70,10 +70,10 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
               <article key={item.studentId} className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="font-bold text-sm text-primary truncate">{displayValue(item.studentName)}</p>
+                    <p className="font-bold text-sm text-text-primary truncate">{displayValue(item.studentName)}</p>
                     <p className="font-mono text-xs text-text-secondary">{displayValue(item.smartId)}</p>
                   </div>
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-primary-subtle text-primary border border-border shrink-0">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-primary-subtle text-primary-text border border-border shrink-0">
                     {item.shift ? tUi('shift_badge', { shift: item.shift }) : '—'}
                   </span>
                 </div>
@@ -81,7 +81,7 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
                   <div className="flex items-center justify-between text-xs font-mono">
                     <span className={`font-bold ${classes.text}`}>{item.attendanceRate}%</span>
                     <span className="text-text-secondary">
-                      {tUi('days_ratio', { present: item.presentDays, total: item.totalWorkingDays })}
+                      {tUi('days_ratio', { present: item.presentDays + item.lateDays, total: item.totalWorkingDays })}
                     </span>
                   </div>
                   <div
@@ -110,13 +110,13 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
                   </div>
                   <div>
                     <span className="block text-text-secondary font-sans">{tUi('col_hours_short')}</span>
-                    <span className="text-primary">{item.totalStudyHours}h</span>
+                    <span className="text-primary-text">{item.totalStudyHours}h</span>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => studentObj && onOpenStudentHistory(studentObj)}
-                  className="w-full inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-primary cursor-pointer"
+                  className="w-full inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-primary cursor-pointer"
                 >
                   <Calendar size={14} aria-hidden="true" />
                   <span>{tUi('view_calendar')}</span>
@@ -146,7 +146,7 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
             {filtered.length === 0 ? (
               <tr>
                 <td colSpan={8} className="py-12 text-center text-text-secondary">
-                  <p className="text-sm font-semibold text-primary">{tUi('empty_title')}</p>
+                  <p className="text-sm font-semibold text-text-primary">{tUi('empty_title')}</p>
                   <p className="text-xs mt-1">{tUi('empty_body')}</p>
                 </td>
               </tr>
@@ -163,11 +163,11 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
                   >
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-primary-subtle border border-primary text-primary flex items-center justify-center font-bold text-xs shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-primary-subtle border border-primary text-primary-text flex items-center justify-center font-bold text-xs shrink-0">
                           {item.studentName.slice(0, 2).toUpperCase()}
                         </div>
                         <div>
-                          <span className="font-bold text-primary block leading-tight">
+                          <span className="font-bold text-text-primary block leading-tight">
                             {displayValue(item.studentName)}
                           </span>
                           <span className="font-mono text-xs text-text-secondary mt-0.5 block">
@@ -178,7 +178,7 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
                     </td>
                     <td className="py-3 px-4">
                       <div className="space-y-0.5">
-                        <span className="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-primary-subtle text-primary border border-border">
+                        <span className="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-primary-subtle text-primary-text border border-border">
                           {item.shift ? tUi('shift_badge', { shift: item.shift }) : '—'}
                         </span>
                         <span className="block text-xs text-text-secondary font-mono">
@@ -191,7 +191,7 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
                         <div className="flex items-center justify-between text-xs font-mono">
                           <span className={`font-bold ${classes.text}`}>{item.attendanceRate}%</span>
                           <span className="text-xs text-text-secondary">
-                            {tUi('days_ratio', { present: item.presentDays, total: item.totalWorkingDays })}
+                            {tUi('days_ratio', { present: item.presentDays + item.lateDays, total: item.totalWorkingDays })}
                           </span>
                         </div>
                         <div
@@ -209,7 +209,7 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
                     <td className="py-3 px-4 text-center font-mono font-bold text-success-text">{item.presentDays}</td>
                     <td className="py-3 px-4 text-center font-mono font-bold text-danger-text">{item.absentDays}</td>
                     <td className="py-3 px-4 text-center font-mono font-bold text-warning-text">{item.lateDays}</td>
-                    <td className="py-3 px-4 text-center font-mono text-primary">{item.totalStudyHours}h</td>
+                    <td className="py-3 px-4 text-center font-mono text-text-primary">{item.totalStudyHours}h</td>
                     <td className="py-3 px-4 text-right">
                       <button
                         type="button"
@@ -217,10 +217,10 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
                           e.stopPropagation();
                           if (studentObj) onOpenStudentHistory(studentObj);
                         }}
-                        className="inline-flex min-h-11 items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-secondary hover:text-primary motion-safe:transition-colors shadow-sm cursor-pointer"
+                        className="inline-flex min-h-11 items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-secondary hover:text-text-primary motion-safe:transition-colors shadow-sm cursor-pointer"
                         title={tUi('open_calendar_title', { name: item.studentName })}
                       >
-                        <Calendar size={13} className="text-primary" aria-hidden="true" />
+                        <Calendar size={13} className="text-text-primary" aria-hidden="true" />
                         <span>{tUi('view_calendar')}</span>
                         <ChevronRight size={13} aria-hidden="true" />
                       </button>
@@ -235,7 +235,7 @@ export function ManagerAttendanceMonthlyHistoryRegisterTable({
 
       <div className="p-3 bg-surface-highlight border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-text-secondary">
         <span>{tUi('footer_showing', { count: filtered.length, month: selectedMonthLabel })}</span>
-        <span className="font-semibold text-primary">{tUi('footer_shift_scope', { shift: selectedShift })}</span>
+        <span className="font-semibold text-primary-text">{tUi('footer_shift_scope', { shift: selectedShift })}</span>
       </div>
     </div>
   );

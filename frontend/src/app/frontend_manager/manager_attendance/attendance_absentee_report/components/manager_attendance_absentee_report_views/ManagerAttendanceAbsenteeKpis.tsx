@@ -11,6 +11,7 @@ interface ManagerAttendanceAbsenteeKpisProps {
   moderateCount: number;
   onLeaveCount: number;
   notifiedCount: number;
+  isError?: boolean;
 }
 
 export function ManagerAttendanceAbsenteeKpis({
@@ -20,9 +21,11 @@ export function ManagerAttendanceAbsenteeKpis({
   moderateCount,
   onLeaveCount,
   notifiedCount,
+  isError = false,
 }: ManagerAttendanceAbsenteeKpisProps) {
   const tUi = useTranslations('manager.manager_absentee_report.ui');
   const daysValue = threshold === 'all' ? '0' : threshold;
+  const kpiVal = (v: number) => (isError ? '—' : v);
 
   const cards = [
     {
@@ -32,7 +35,7 @@ export function ManagerAttendanceAbsenteeKpis({
       labelClass: 'text-text-secondary',
       valueClass: 'text-text-primary',
       label: tUi('total_absentees'),
-      value: totalFiltered,
+      value: kpiVal(totalFiltered),
       sub: tUi('kpi_total_sub', { days: daysValue }),
       Icon: Users,
     },
@@ -43,7 +46,7 @@ export function ManagerAttendanceAbsenteeKpis({
       labelClass: 'text-danger-text',
       valueClass: 'text-danger-text',
       label: tUi('kpi_critical'),
-      value: criticalCount,
+      value: kpiVal(criticalCount),
       sub: tUi('kpi_critical_sub'),
       Icon: AlertTriangle,
     },
@@ -54,7 +57,7 @@ export function ManagerAttendanceAbsenteeKpis({
       labelClass: 'text-warning-text',
       valueClass: 'text-warning-text',
       label: tUi('kpi_moderate'),
-      value: moderateCount,
+      value: kpiVal(moderateCount),
       sub: tUi('kpi_moderate_sub'),
       Icon: Clock,
     },
@@ -65,7 +68,7 @@ export function ManagerAttendanceAbsenteeKpis({
       labelClass: 'text-info-text',
       valueClass: 'text-info-text',
       label: tUi('kpi_on_leave'),
-      value: onLeaveCount,
+      value: kpiVal(onLeaveCount),
       sub: tUi('kpi_on_leave_sub'),
       Icon: FileCheck,
     },
@@ -76,8 +79,8 @@ export function ManagerAttendanceAbsenteeKpis({
       labelClass: 'text-success-text',
       valueClass: 'text-success-text',
       label: tUi('parents_notified'),
-      value: notifiedCount,
-      sub: tUi('kpi_notified_sub', { total: totalFiltered }),
+      value: kpiVal(notifiedCount),
+      sub: isError ? '—' : tUi('kpi_notified_sub', { total: totalFiltered }),
       Icon: ShieldCheck,
     },
   ];

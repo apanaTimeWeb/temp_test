@@ -12,36 +12,44 @@ import type {
   ManagerDailySettlementRow,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-types/manager-accounting-daily-settlement.types.js';
 
-const CSV_FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const CSV_FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]|^[\t\r]/;
+const MAX_SAFE_BI = BigInt(Number.MAX_SAFE_INTEGER);
+const MIN_SAFE_BI = BigInt(Number.MIN_SAFE_INTEGER);
 
-/**
- * Parses PostgreSQL BIGINT/INTEGER values strictly into safe JavaScript integers without int32 truncation.
- * @param value - Raw numeric or string value returned by pg driver.
- * @param field - Field name for error context.
- * @returns Safe integer minor-unit amount.
- */
-export function parseSafeMinorInt(value: string | number | null | undefined, field: string): number {
-  if (value === null || value === undefined || value === '') return 0;
-  const bi = typeof value === 'number' ? BigInt(Math.trunc(value)) : BigInt(String(value).trim());
-  if (bi > BigInt(Number.MAX_SAFE_INTEGER) || bi < BigInt(Number.MIN_SAFE_INTEGER)) {
+/** Validates a BigInt minor-unit value fits within JavaScript safe integer bounds. */
+export function bigIntToSafeMinor(bi: bigint, field: string): number {
+  if (bi > MAX_SAFE_BI || bi < MIN_SAFE_BI) {
     throw new ManagerAccountingDailySettlementValidationException(`Amount overflow detected for ${field}`);
   }
   return Number(bi);
 }
 
-/**
- * Escapes a CSV cell per RFC 4180 and neutralizes spreadsheet formula injection (Rule 17/46).
- * @param raw - Raw string value to export.
- * @returns Quoted, formula-safe CSV cell.
- */
+/** Parses PostgreSQL BIGINT/INTEGER values strictly into safe JavaScript integers without int32 truncation. */
+export function parseSafeMinorInt(value: string | number | null | undefined, field: string): number {
+  if (value === null || value === undefined || value === '') return 0;
+  const bi = typeof value === 'number' ? BigInt(Math.trunc(value)) : BigInt(String(value).trim());
+  return bigIntToSafeMinor(bi, field);
+}
+
+/** Formats minor-unit integer amounts into major-unit decimal strings (e.g. 500000 -> "5000.00") for CA-friendly CSV exports. */
+export function formatMinorToMajorCsv(minor: number, currency = 'INR'): string {
+  const digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  const sign = minor < 0 ? '-' : '';
+  const abs = Math.abs(Math.trunc(minor));
+  if (digits === 0) return `${sign}${abs}`;
+  const divisor = 10 ** digits;
+  const whole = Math.floor(abs / divisor);
+  const frac = String(abs % divisor).padStart(digits, '0');
+  return `${sign}${whole}.${frac}`;
+}
+
+/** Escapes a CSV cell per RFC 4180 and neutralizes spreadsheet formula injection (Rule 17/46). */
 export function escapeCsvCell(raw: string): string {
   const safe = CSV_FORMULA_PREFIX_RE.test(raw) ? `'${raw}` : raw;
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-/**
- * Pure mapper converting a DB settlement row into ManagerDailySettlementDomain.
- */
+/** Pure mapper converting a DB settlement row into ManagerDailySettlementDomain. */
 export class ManagerAccountingDailySettlementMapper {
   static toDomain(row: ManagerDailySettlementRow): ManagerDailySettlementDomain {
     return {
@@ -54,9 +62,12 @@ export class ManagerAccountingDailySettlementMapper {
       openingCashMinor: parseSafeMinorInt(row.openingCashMinor, 'openingCashMinor'),
       cashCollectedMinor: parseSafeMinorInt(row.cashCollectedMinor, 'cashCollectedMinor'),
       upiCollectedMinor: parseSafeMinorInt(row.upiCollectedMinor, 'upiCollectedMinor'),
+      cardCollectedMinor: parseSafeMinorInt(row.cardCollectedMinor, 'cardCollectedMinor'),
+      bankCollectedMinor: parseSafeMinorInt(row.bankCollectedMinor, 'bankCollectedMinor'),
       expensesPaidMinor: parseSafeMinorInt(row.expensesPaidMinor, 'expensesPaidMinor'),
       expectedClosingCashMinor: parseSafeMinorInt(row.expectedClosingCashMinor, 'expectedClosingCashMinor'),
       actualHandoverCashMinor: parseSafeMinorInt(row.actualHandoverCashMinor, 'actualHandoverCashMinor'),
+      retainedFloatMinor: parseSafeMinorInt(row.retainedFloatMinor, 'retainedFloatMinor'),
       differenceMinor: parseSafeMinorInt(row.differenceMinor, 'differenceMinor'),
       currency: row.currency,
       bankDepositSlipUrl: row.bankDepositSlipUrl ?? null,
@@ -69,15 +80,23 @@ export class ManagerAccountingDailySettlementMapper {
   static toKpisDomain(row: ManagerDailySettlementKpiRow | undefined): ManagerDailySettlementKpisDomain {
     const totalCashCollectedMinor = parseSafeMinorInt(row?.totalCashCollectedMinor, 'totalCashCollectedMinor');
     const totalUpiCollectedMinor = parseSafeMinorInt(row?.totalUpiCollectedMinor, 'totalUpiCollectedMinor');
+    const totalCardCollectedMinor = parseSafeMinorInt(row?.totalCardCollectedMinor, 'totalCardCollectedMinor');
+    const totalBankCollectedMinor = parseSafeMinorInt(row?.totalBankCollectedMinor, 'totalBankCollectedMinor');
     const totalExpensesMinor = parseSafeMinorInt(row?.totalExpensesMinor, 'totalExpensesMinor');
-    const netExpectedCashMinor = Number(BigInt(totalCashCollectedMinor) - BigInt(totalExpensesMinor));
+    const netExpectedCashMinor = bigIntToSafeMinor(
+      BigInt(totalCashCollectedMinor) - BigInt(totalExpensesMinor),
+      'netExpectedCashMinor',
+    );
     return {
       totalCashCollectedMinor,
       totalUpiCollectedMinor,
+      totalCardCollectedMinor,
+      totalBankCollectedMinor,
       totalExpensesMinor,
       netExpectedCashMinor,
       pendingCount: Number(row?.pendingCount ?? 0),
       settledCount: Number(row?.settledCount ?? 0),
+      ...(row?.currency ? { currency: row.currency } : {}),
     };
   }
 

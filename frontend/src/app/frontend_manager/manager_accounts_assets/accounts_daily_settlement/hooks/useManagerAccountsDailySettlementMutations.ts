@@ -21,6 +21,7 @@ import { toast } from 'sonner';
 
 export interface SettleShiftOptions {
   actualHandoverCashMinor?: number;
+  retainedFloatMinor?: number;
   managerName?: string;
   managerNotes?: string;
   bankReferenceNumber?: string;
@@ -52,8 +53,12 @@ export function useManagerAccountsDailySettlementMutations(
       );
       const payload = {
         branchId,
-        settlementDate: targetEntry?.settlementDate || settlementDate || new Intl.DateTimeFormat('en-CA').format(new Date()),
+        settlementDate:
+          targetEntry?.settlementDate ||
+          settlementDate ||
+          new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()),
         actualHandoverCashMinor: options?.actualHandoverCashMinor ?? expectedCash,
+        retainedFloatMinor: options?.retainedFloatMinor ?? targetEntry?.retainedFloatMinor ?? 0,
         openingCashMinor: targetEntry?.openingBalance,
         managerName: options?.managerName,
         managerNotes: options?.managerNotes,
@@ -96,6 +101,13 @@ export function useManagerAccountsDailySettlementMutations(
     },
     onSuccess: (data) => {
       downloadServerSettlementCsv(data.filename, data.csv);
+      if (data.truncated) {
+        toast.warning(
+          `${tUi('toast_export_success')} (${data.count}/${data.totalMatching ?? data.count})`,
+          { id: 'manager-settlement-export-csv' },
+        );
+        return;
+      }
       toast.success(tUi('toast_export_success'), { id: 'manager-settlement-export-csv' });
     },
     onError: (err) => {

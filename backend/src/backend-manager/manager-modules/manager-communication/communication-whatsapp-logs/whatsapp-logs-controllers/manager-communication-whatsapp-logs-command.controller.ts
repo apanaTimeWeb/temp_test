@@ -2,6 +2,7 @@
 // FLOW: HTTP POST -> ManagerCommunicationWhatsappLogsCommandController -> ManagerCommunicationWhatsappLogsService -> ApiResponse envelope
 
 import {
+  Body,
   Controller,
   HttpCode,
   HttpStatus,
@@ -28,6 +29,7 @@ import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-i
 import { MANAGER_WHATSAPP_LOGS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.js';
 import { ManagerCommunicationWhatsappLogsService } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-services/manager-communication-whatsapp-logs.service.js';
 
+import type { BulkQueueManagerWhatsappDto } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerWhatsappLogDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-domain/manager-communication-whatsapp-logs.domain.js';
 import type { ManagerWhatsappLogsActorContext } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-types/manager-communication-whatsapp-logs.types.js';
@@ -62,7 +64,7 @@ export class ManagerCommunicationWhatsappLogsCommandController {
   @Post(':id/resend')
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_LOGS_RATE_TIERS.WRITE)
-  @ApiOperation({ summary: 'Re-queue a failed or sent WhatsApp message' })
+  @ApiOperation({ summary: 'Re-queue a FAILED WhatsApp message' })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Re-queued WhatsApp log envelope' })
   resendMessage(
@@ -71,5 +73,20 @@ export class ManagerCommunicationWhatsappLogsCommandController {
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerWhatsappLogDomain>> {
     return this.service.resendMessage(libraryId, id, extractVerifiedActor(req));
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe bulk retries' })
+  @Post('bulk-queue')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_LOGS_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Queue bulk WhatsApp messages for provider dispatch (max 100 per call)' })
+  @ApiResponse({ status: HttpStatus.ACCEPTED, description: 'Queued batch summary and honest provider status' })
+  bulkQueueMessages(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Body() dto: BulkQueueManagerWhatsappDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<{ queuedIds: string[]; queuedCount: number; skippedCount: number; providerStatus: 'CONFIGURED' | 'PROVIDER_NOT_CONFIGURED' }>> {
+    return this.service.bulkQueueMessages(libraryId, dto, extractVerifiedActor(req));
   }
 }

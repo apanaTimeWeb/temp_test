@@ -89,7 +89,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-text-secondary hover:text-primary-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             title="Close dialog"
             aria-label="Close"
           >
@@ -101,11 +101,11 @@ export function ManagerMembersEnquiriesLostReasonModal({
         <div className="menq-inset-strip px-6 py-2.5 border-b flex items-center justify-between text-xs">
           <div>
             <span className="text-text-secondary">Candidate: </span>
-            <span className="font-semibold text-primary">{enquiry.name}</span>
+            <span className="font-semibold text-primary-text">{enquiry.name}</span>
             <span className="text-text-secondary font-mono ml-2">({enquiry.phone})</span>
           </div>
           {enquiry.shift && (
-            <span className="text-primary bg-primary-subtle border border-primary px-2 py-0.5 rounded-md text-xs">
+            <span className="text-primary-text bg-primary-subtle border border-primary px-2 py-0.5 rounded-md text-xs">
               Shift: {enquiry.shift}
             </span>
           )}
@@ -129,11 +129,11 @@ export function ManagerMembersEnquiriesLostReasonModal({
                       isOther ? 'sm:col-span-2' : ''
                     } ${
                       isSelected
-                        ? 'bg-danger-bg border-danger text-primary shadow-md'
+                        ? 'bg-danger-bg border-danger text-primary-text shadow-md'
                         : 'menq-reason-idle text-text-secondary'
                     }`}
                   >
-                    <input
+                    <input id="membersenquirieslostreasonmodal_lostreason_1"
                       type="radio"
                       name="lostReason"
                       value={r.label}
@@ -161,13 +161,13 @@ export function ManagerMembersEnquiriesLostReasonModal({
             >
               Manager Remarks / Additional Details (Optional)
             </label>
-            <textarea maxLength={1000}
+            <textarea name="lost_reason_notes" maxLength={1000}
               id="lost-reason-notes"
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Student found library too far from coaching; offered 10% discount but declined."
-              className="menq-dark-input w-full border rounded-xl px-3 py-2 text-xs text-primary placeholder:text-text-secondary outline-none focus:border-danger focus:ring-1 focus:ring-danger motion-safe:transition-all resize-none"
+              className="menq-dark-input w-full border rounded-xl px-3 py-2 text-xs text-primary-text placeholder:text-text-secondary outline-none focus:border-danger focus:ring-1 focus:ring-danger motion-safe:transition-all resize-none"
             />
           </div>
 
@@ -176,7 +176,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-primary-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>

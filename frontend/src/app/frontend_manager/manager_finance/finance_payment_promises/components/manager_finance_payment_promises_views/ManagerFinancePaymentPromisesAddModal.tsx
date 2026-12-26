@@ -4,6 +4,7 @@ import { useManagerPaymentPromisesDialogFocus } from '@/app/frontend_manager/man
 import { managerFinancePaymentPromiseAddSchema } from '@/app/frontend_manager/manager_finance/finance_payment_promises/schemas/ManagerFinancePaymentPromisesSchema';
 import type { ManagerFinancePaymentPromiseCandidate, ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
 import { formatPaymentPromisesLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesFormatting';
+import { parsePromiseMajorToMinor } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { AlertCircle,CheckCircle,IndianRupee,Plus,X } from 'lucide-react';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -104,16 +105,14 @@ export function ManagerFinancePaymentPromisesAddModal({
         if (issue.path[0] === 'amount') errors.amount = issue.message;
         if (issue.path[0] === 'expectedDate') errors.date = issue.message;
       }
-      setFieldErrors(errors);
-      return;
+      setFieldErrors(errors); return;
     }
 
-    const sanitizedRupees = Math.round(Number(amount));
-    if (!Number.isFinite(sanitizedRupees) || sanitizedRupees <= 0) {
+    const sanitizedAmountMinor = parsePromiseMajorToMinor(amount);
+    if (!Number.isFinite(sanitizedAmountMinor) || sanitizedAmountMinor <= 0) {
       toast.error('Please enter a valid promised amount greater than 0.', { id: 'payment-promise-bad-amount' });
       return;
     }
-    const sanitizedAmountMinor = sanitizedRupees * 100;
     const normalizedExpectedDate = expectedDate || formatPaymentPromisesLocalIsoDate();
     const trimmedRemarks = remarks.trim() || undefined;
 
@@ -130,7 +129,7 @@ export function ManagerFinancePaymentPromisesAddModal({
       }
     } else if (onAddPromise) {
       const newPromise: ManagerFinancePaymentPromisesPaymentPromiseSample = {
-        id: Date.now(),
+        id: crypto.randomUUID(),
         studentName: studentName.trim(),
         smartId: smartId || `LIB-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
         promisedAmount: sanitizedAmountMinor,
@@ -216,8 +215,9 @@ export function ManagerFinancePaymentPromisesAddModal({
                   id={amountId}
                   name="promisedAmount"
                   type="number"
+                  step="0.01"
                   required
-                  min="1"
+                  min="0.01"
                   aria-invalid={Boolean(fieldErrors.amount)}
                   aria-describedby={fieldErrors.amount ? amountErrId : undefined}
                   className="mgr-input pl-8 text-xs font-mono font-bold w-full focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -264,7 +264,7 @@ export function ManagerFinancePaymentPromisesAddModal({
             <label htmlFor={remarksId} className="text-xs font-semibold text-text-primary block mb-1">
               Reason / Remarks <span className="font-normal text-xs text-text-secondary">(Optional)</span>
             </label>
-            <textarea maxLength={1000}
+            <textarea maxLength={255}
               id={remarksId}
               name="remarks"
               rows={2}

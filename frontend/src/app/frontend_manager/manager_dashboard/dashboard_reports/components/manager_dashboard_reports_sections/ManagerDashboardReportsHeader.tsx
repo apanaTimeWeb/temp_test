@@ -146,42 +146,27 @@ export function ManagerDashboardReportsHeader({
               <span>{tManagerUi('custom_range')}</span>
             </button>
           </div>
-
-          <select
-            id="manager-reports-date-range"
-            aria-label={tManagerUi('date_range')}
-            className="sr-only"
-            value={dateRange}
-            onChange={(event) =>
-              onUpdateParams({
-                range: event.target.value,
-                mode: undefined,
-                startDate: undefined,
-                endDate: undefined,
-              })
-            }
-          >
-            {MANAGER_REPORTS_DATE_RANGES.map((range) => (
-              <option key={range} value={range}>
-                {range}
-              </option>
-            ))}
-          </select>
         </div>
 
         {isCustomMode ? (
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-card border border-border p-1.5 rounded-md text-caption shadow-card">
-            <span className="text-text-secondary font-medium ps-1">{tManagerUi('date_from')}</span>
+            <label htmlFor="manager-reports-start-date" className="text-text-secondary font-medium ps-1">{tManagerUi('date_from')}</label>
             <input
+              id="manager-reports-start-date"
+              name="startDate"
               type="date"
+              max={customEndDate || undefined}
               aria-label={tManagerUi('date_from')}
               value={customStartDate}
               onChange={(e) => onUpdateParams({ startDate: e.target.value || undefined })}
               className="min-h-11 rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
-            <span className="text-text-secondary font-medium">{tManagerUi('date_to')}</span>
+            <label htmlFor="manager-reports-end-date" className="text-text-secondary font-medium">{tManagerUi('date_to')}</label>
             <input
+              id="manager-reports-end-date"
+              name="endDate"
               type="date"
+              min={customStartDate || undefined}
               aria-label={tManagerUi('date_to')}
               value={customEndDate}
               onChange={(e) => onUpdateParams({ endDate: e.target.value || undefined })}
@@ -191,7 +176,16 @@ export function ManagerDashboardReportsHeader({
         ) : (
           <div className="text-caption text-text-secondary flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-primary" aria-hidden="true" />
-            <span>{tManagerUi('analyzing_scope', { scope: dateRange })}</span>
+            <span>
+              {tManagerUi('analyzing_scope', {
+                scope:
+                  dateRange === 'This Week'
+                    ? tManagerUi('range_this_week')
+                    : dateRange === 'Last 30 Days'
+                      ? tManagerUi('range_last_30_days')
+                      : tManagerUi('range_this_month'),
+              })}
+            </span>
           </div>
         )}
       </div>

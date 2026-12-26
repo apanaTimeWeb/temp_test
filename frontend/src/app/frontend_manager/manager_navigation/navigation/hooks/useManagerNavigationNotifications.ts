@@ -15,6 +15,7 @@ import type {
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
@@ -40,12 +41,12 @@ function mapNotificationRow(row: ManagerNavigationNotificationRawItem): ManagerH
 function getNavErrorKey(status?: number, errorCode?: string) {
   if (typeof navigator !== 'undefined' && !navigator.onLine) return 'network' as const;
   const code = (errorCode ?? '').toUpperCase();
-  if (status === 401 || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED' as const;
-  if (status === 403 || code.includes('FORBIDDEN')) return 'FORBIDDEN' as const;
-  if (status === 404 || code.includes('NOT_FOUND')) return 'NOT_FOUND' as const;
-  if (status === 409 || code.includes('CONFLICT')) return 'CONFLICT' as const;
-  if (status === 429 || code.includes('RATE_LIMIT')) return 'RATE_LIMITED' as const;
-  return status !== undefined && status >= 500 ? ('SERVER_ERROR' as const) : ('unexpected' as const);
+  if (status === StatusCodes.UNAUTHORIZED || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED' as const;
+  if (status === StatusCodes.FORBIDDEN || code.includes('FORBIDDEN')) return 'FORBIDDEN' as const;
+  if (status === StatusCodes.NOT_FOUND || code.includes('NOT_FOUND')) return 'NOT_FOUND' as const;
+  if (status === StatusCodes.CONFLICT || code.includes('CONFLICT')) return 'CONFLICT' as const;
+  if (status === StatusCodes.TOO_MANY_REQUESTS || code.includes('RATE_LIMIT')) return 'RATE_LIMITED' as const;
+  return status !== undefined && status >= StatusCodes.INTERNAL_SERVER_ERROR ? ('SERVER_ERROR' as const) : ('unexpected' as const);
 }
 
 /** Manages live header notifications via TanStack Query v5 with tenant-scoped cache keys and ref-backed idempotency. */
@@ -142,8 +143,7 @@ export function useManagerNavigationNotifications(scope?: Partial<ManagerNavigat
 
   const notifications = notificationsQuery.data ?? EMPTY_NOTIFICATIONS;
   return {
-    notifications, unreadCount: notifications.filter((n) => !n.read).length,
-    isPending: notificationsQuery.isPending, isError: notificationsQuery.isError,
+    notifications, unreadCount: notifications.filter((n) => !n.read).length, isPending: notificationsQuery.isPending, isError: notificationsQuery.isError,
     isMarkingAllRead: markAllMutation.isPending, markAllAsRead, markAsRead, refetch: notificationsQuery.refetch,
   };
 }

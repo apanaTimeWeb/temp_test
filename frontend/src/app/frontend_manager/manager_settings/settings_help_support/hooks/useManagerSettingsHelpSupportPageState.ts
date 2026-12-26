@@ -13,6 +13,7 @@ import {
   HelpSupportApiError,
   resolveHelpSupportErrorKey,
 } from '@/app/frontend_manager/manager_settings/settings_help_support/utils/ManagerSettingsHelpSupportFormatting';
+import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -28,6 +29,22 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
   const [debouncedDocumentationQuery, setDebouncedDocumentationQuery] = useState(documentationQuery);
   const [documentationCategory, setDocumentationCategory] =
     useState<ManagerSettingsHelpSupportDocumentationCategory>('All');
+  const [serverPage, setServerPage] = useState(1);
+  const [serverLimit] = useState(100);
+  const [scope, setScope] = useState<{ libraryId?: string; branchId: string | null; userId: string }>({
+    libraryId,
+    branchId: null,
+    userId: 'active-manager',
+  });
+
+  useEffect(() => {
+    const user = getCurrentUser('manager');
+    setScope({
+      libraryId: libraryId ?? (typeof user?.libraryId === 'string' && user.libraryId.trim() ? user.libraryId.trim() : undefined),
+      branchId: typeof user?.branchId === 'string' && user.branchId.trim() ? user.branchId.trim() : null,
+      userId: typeof user?.id === 'string' && user.id.trim() ? user.id.trim() : 'active-manager',
+    });
+  }, [libraryId]);
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedDocumentationQuery(documentationQuery), 300);
@@ -35,19 +52,19 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
   }, [documentationQuery]);
 
   const ticketsQuery = useQuery({
-    queryKey: MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.tickets(libraryId),
+    queryKey: MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.tickets(scope.libraryId, scope.branchId, scope.userId, serverPage, serverLimit),
     queryFn: async () => {
-      const res = await fetchManagerHelpSupportTickets();
+      const res = await fetchManagerHelpSupportTickets({ page: serverPage, limit: serverLimit });
       if (!res.success) {
         logger.warn('Help support tickets fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
         throw new HelpSupportApiError('Failed to load support tickets', res.statusCode, res.errorCode);
       }
-      return res.data;
+      return { items: res.data, meta: res.meta };
     },
   });
 
   const announcementsQuery = useQuery({
-    queryKey: MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.announcements(libraryId),
+    queryKey: MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.announcements(scope.libraryId, scope.branchId, scope.userId),
     queryFn: async () => {
       const res = await fetchManagerHelpSupportAnnouncements();
       if (!res.success) {
@@ -59,10 +76,14 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
   });
 
   const systemStatusQuery = useQuery({
-    queryKey: MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.systemStatus(libraryId),
+    queryKey: MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.systemStatus(scope.libraryId, scope.branchId, scope.userId),
     queryFn: async () => {
       const res = await fetchManagerHelpSupportSystemStatus();
-      return res.success ? res.data : null;
+      if (!res.success) {
+        logger.warn('Help support system status fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
+        throw new HelpSupportApiError('Failed to load system status', res.statusCode, res.errorCode);
+      }
+      return res.data;
     },
   });
 
@@ -79,25 +100,19 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
   }, [announcementsQuery.isError, announcementsQuery.error, tErrors]);
 
   return {
-    activeTab,
-    setActiveTab,
-    ticketTab,
-    setTicketTab,
-    documentationQuery,
-    setDocumentationQuery,
+    activeTab, setActiveTab,
+    ticketTab, setTicketTab,
+    documentationQuery, setDocumentationQuery,
     debouncedDocumentationQuery,
-    documentationCategory,
-    setDocumentationCategory,
-    myTickets: ticketsQuery.data ?? [],
+    documentationCategory, setDocumentationCategory,
+    myTickets: ticketsQuery.data?.items ?? [],
+    serverMeta: ticketsQuery.data?.meta,
+    serverPage, setServerPage, serverLimit,
     announcements: announcementsQuery.data ?? [],
     systemStatus: systemStatusQuery.data ?? null,
+    isSystemStatusError: systemStatusQuery.isError,
     isLoading: ticketsQuery.isPending || announcementsQuery.isPending,
     isError: ticketsQuery.isError || announcementsQuery.isError,
-    refetch: () =>
-      Promise.all([
-        ticketsQuery.refetch(),
-        announcementsQuery.refetch(),
-        systemStatusQuery.refetch(),
-      ]),
+    refetch: () => Promise.all([ticketsQuery.refetch(), announcementsQuery.refetch(), systemStatusQuery.refetch()]),
   };
 }

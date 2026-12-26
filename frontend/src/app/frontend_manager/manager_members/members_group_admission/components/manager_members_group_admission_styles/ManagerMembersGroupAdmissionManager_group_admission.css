@@ -77,7 +77,7 @@
     flex-shrink: 0;
     position: relative;
     overflow: hidden;
-    box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
+    box-shadow: var(--shadow-card);
   }
   .mgr-students-theme .mgr-idcard-photo-initials {
     font-size: 26px;
@@ -187,7 +187,7 @@
     grid-template-columns: repeat(5, 1fr);
     grid-template-rows: repeat(5, 1fr);
     gap: 1.5px;
-    box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
+    box-shadow: var(--shadow-card);
   }
   .mgr-students-theme .mgr-idcard-qr--unavailable {
     display: flex;
@@ -279,6 +279,7 @@
   .mgr-students-theme .mgr-idcard-empty-card { width: 100%; }
 
   @media print {
+    .mgr-students-theme .mgr-idcard { box-shadow: none !important; background: var(--color-bg-card) !important; color: var(--color-text-primary) !important; }
     .mgr-students-theme .mgr-idcard-stripe { animation: none !important; background-position: 0% 50% !important; }
     .mgr-students-theme .mgr-idcard-body::before {
       content: 'Library OS • VERIFIED • Library OS • VERIFIED';
@@ -359,7 +360,7 @@
     width: 100%;
     justify-content: center;
     transition: opacity var(--animate-duration-fast, 150ms), transform var(--animate-duration-fast, 150ms);
-    box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
+    box-shadow: var(--shadow-card);
   }
   .mgr-students-theme .mgr-btn-whatsapp:hover { opacity: 0.9; transform: translateY(-1px); }
   .mgr-students-theme .mgr-btn-whatsapp:active { transform: translateY(0); }
@@ -446,7 +447,7 @@
     transition: background-color var(--animate-duration-fast, 150ms), color var(--animate-duration-fast, 150ms);
   }
   .mgr-payment-mode-btn:hover { background-color: var(--color-bg-card); color: var(--color-text-primary); }
-  .mgr-payment-mode-btn.active { background-color: var(--color-primary); color: var(--color-text-on-primary); box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05)); }
+  .mgr-payment-mode-btn.active { background-color: var(--color-primary); color: var(--color-text-on-primary); box-shadow: var(--shadow-card); }
   .mgr-success-overlay {
     position: fixed;
     inset: 0;

@@ -2,9 +2,38 @@
 
 import type {
   StudentSampleProfile,
+  TemplateDispatchChannel,
   TemplateMeta,
 } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
 import { Coins, Handshake, Megaphone, Receipt, RotateCcw, UserX } from 'lucide-react';
+
+/** Returns i18n keys for an honest dispatch mode badge strictly from the backend template dispatchChannel field. */
+export function resolveDispatchBadgeKeys(channel: TemplateDispatchChannel | undefined): {
+  tagKey: 'dispatch_api_tag' | 'dispatch_web_tag' | 'dispatch_unconfigured_tag';
+  descKey: 'dispatch_api_desc' | 'dispatch_web_desc' | 'dispatch_unconfigured_desc';
+} {
+  if (channel === 'auto_api_single') {
+    return { tagKey: 'dispatch_api_tag', descKey: 'dispatch_api_desc' };
+  }
+  if (channel === 'manual_free_web') {
+    return { tagKey: 'dispatch_web_tag', descKey: 'dispatch_web_desc' };
+  }
+  return { tagKey: 'dispatch_unconfigured_tag', descKey: 'dispatch_unconfigured_desc' };
+}
+
+/** Returns an honest dispatch mode badge strictly from the backend template dispatchChannel field. */
+export function resolveDispatchBadgeLabel(channel: TemplateDispatchChannel | undefined): {
+  tag: string;
+  desc: string;
+} {
+  if (channel === 'auto_api_single') {
+    return { tag: 'API (Queued)', desc: 'Queued for server API dispatch when provider is configured' };
+  }
+  if (channel === 'manual_free_web') {
+    return { tag: 'Free Web', desc: 'Dispatched manually via WhatsApp Web' };
+  }
+  return { tag: 'Unconfigured', desc: 'Dispatch mode not configured on server' };
+}
 
 export const TOKEN_BADGE_MAP: Record<string, { field: keyof StudentSampleProfile; badgeColor: string }> = {
   '{name}': { field: 'name', badgeColor: 'bg-success-bg text-success-text border-success' },
@@ -32,8 +61,8 @@ export const VARIABLE_CHIP_CONFIGS: Record<
 export const TEMPLATE_CONFIGS: Record<string, TemplateMeta> = {
   welcome: {
     icon: <Megaphone size={16} aria-hidden="true" />,
-    conditionTag: 'Auto-API (1x)',
-    conditionDesc: 'Auto-sent 1x via Server API on member admission',
+    conditionTag: 'API (Queued)',
+    conditionDesc: 'Queued for server API dispatch on admission (provider required)',
     badge: 'bg-success-bg text-success-text border-success',
     iconBox: 'bg-success-bg text-success-text border-success',
     accentBorder: 'border-l-4 border-l-success',
@@ -59,8 +88,8 @@ export const TEMPLATE_CONFIGS: Record<string, TemplateMeta> = {
   },
   receipt: {
     icon: <Receipt size={16} aria-hidden="true" />,
-    conditionTag: 'Auto-API (1x)',
-    conditionDesc: 'Auto-sent 1x via Server API on fee payment',
+    conditionTag: 'API (Queued)',
+    conditionDesc: 'Queued for server API dispatch on fee payment (provider required)',
     badge: 'bg-info-bg text-info-text border-info',
     iconBox: 'bg-info-bg text-info-text border-info',
     accentBorder: 'border-l-4 border-l-info',

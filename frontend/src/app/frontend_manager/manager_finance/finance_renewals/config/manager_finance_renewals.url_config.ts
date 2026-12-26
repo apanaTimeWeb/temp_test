@@ -15,4 +15,6 @@ export const MANAGER_FINANCE_RENEWALS_API = {
   EXPORT_CSV: '/api/v1/manager/finance/renewals/export-csv' as const,
   IMPORT_CSV: '/api/v1/manager/finance/renewals/import-csv' as const,
   BULK_NOTIFY: '/api/v1/manager/finance/renewals/bulk-notify' as const,
+  LINKED_FINE: (fineId: string) => `/api/v1/manager/finance/renewals/linked-fine/${encodeURIComponent(fineId)}` as const,
+  PLANS: '/api/v1/manager/finance/renewals/plans' as const,
 } as const;

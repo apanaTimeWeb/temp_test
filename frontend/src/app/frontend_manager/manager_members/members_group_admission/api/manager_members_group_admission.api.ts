@@ -30,6 +30,7 @@ export interface GroupAdmissionOptionsPayload {
   shifts?: Array<{ id: string; name: string }>;
   availableSeats?: Array<{ id: string; seatCode?: string; seat_code?: string; status?: string }>;
   seats?: Array<{ id: string; seatCode?: string; seat_code?: string; status?: string }>;
+  availableLockers?: Array<{ id: string; lockerCode: string; keyNumber?: string | null; status?: string }>;
 }
 
 export interface CreateManagerGroupAdmissionPayload {
@@ -40,6 +41,7 @@ export interface CreateManagerGroupAdmissionPayload {
   coordinatorPhone: string;
   planId: string;
   discountMinor?: number;
+  dueFeeMinor?: number;
   amountPaidMinor: number;
   paymentMode: string;
   members: Array<{
@@ -48,15 +50,27 @@ export interface CreateManagerGroupAdmissionPayload {
     email?: string;
     shiftId: string;
     seatId: string;
+    lockerId?: string;
+    gender?: string;
+    dob?: string;
+    department?: string;
+    address?: string;
+    parentPhone?: string;
   }>;
 }
 
-export async function fetchManagerGroupAdmissionBatches() {
-  const response = await apiFetch<unknown>(MANAGER_MEMBERS_GROUP_ADMISSION_API.GROUPS);
+export interface GroupBatchPageResult {
+  items: Array<{ batchId: string; batchName: string; date: string; count: number; shift: string; status: 'Active' | 'Processed' }>;
+  meta: { total: number; page: number; limit: number; totalPages: number };
+}
+
+export async function fetchManagerGroupAdmissionBatchesPage(page = 1, limit = 25): Promise<GroupBatchPageResult> {
+  const qs = new URLSearchParams({ page: String(page), limit: String(limit) }).toString();
+  const response = await apiFetch<unknown>(`${MANAGER_MEMBERS_GROUP_ADMISSION_API.GROUPS}?${qs}`);
   const data = unwrapManagerApiResponse(response, 'Unable to load group admission batches.');
   const validated = ManagerMembersGroupBatchListSchema.parse(data);
   const raw = Array.isArray(validated) ? validated : validated.items;
-  return raw.map((r) => {
+  const items = raw.map((r) => {
     const rawStatus = String(r.status ?? 'Active').toLowerCase();
     return {
       batchId: String(r.batchId ?? r.id ?? ''),
@@ -67,6 +81,16 @@ export async function fetchManagerGroupAdmissionBatches() {
       status: rawStatus === 'processed' ? ('Processed' as const) : ('Active' as const),
     };
   });
+  const m = response.success ? (response.meta as Partial<GroupBatchPageResult['meta']> | undefined) : undefined;
+  const total = typeof m?.total === 'number' ? m.total : items.length;
+  const effLimit = typeof m?.limit === 'number' && m.limit > 0 ? m.limit : limit;
+  const effPage = typeof m?.page === 'number' && m.page > 0 ? m.page : page;
+  const totalPages = typeof m?.totalPages === 'number' ? m.totalPages : Math.max(0, Math.ceil(total / effLimit));
+  return { items, meta: { total, page: effPage, limit: effLimit, totalPages } };
+}
+
+export async function fetchManagerGroupAdmissionBatches(page = 1, limit = 25) {
+  return (await fetchManagerGroupAdmissionBatchesPage(page, limit)).items;
 }
 
 export async function fetchManagerGroupAdmissionOptions(): Promise<GroupAdmissionOptionsPayload> {
@@ -79,10 +103,7 @@ export async function fetchManagerGroupAdmissionOptions(): Promise<GroupAdmissio
   const response = await apiFetch<unknown>(optionsUrl);
   const data = unwrapManagerApiResponse(response, 'Unable to load admission options.');
   const parsed = ManagerMembersGroupOptionsSchema.parse(data);
-  return {
-    ...parsed,
-    branchId: parsed.branchId ?? branchId,
-  };
+  return { ...parsed, branchId: parsed.branchId ?? branchId };
 }
 
 export async function createManagerGroupAdmissionBatch(

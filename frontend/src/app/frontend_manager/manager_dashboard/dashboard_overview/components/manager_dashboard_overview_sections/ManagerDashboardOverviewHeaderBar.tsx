@@ -168,14 +168,20 @@ export function ManagerDashboardOverviewHeaderBar({
         {timeRange === 'custom' && (
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-card border border-border p-1.5 rounded-md text-caption shadow-card">
             <input
+              id="manager-dashboard-start-date"
+              name="startDate"
               type="date"
+              max={customEndDate || undefined}
               aria-label={tManagerUi('filter_start_date')}
               value={customStartDate}
               onChange={(e) => onCustomStartDateChange(e.target.value)}
               className="min-h-11 rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             <input
+              id="manager-dashboard-end-date"
+              name="endDate"
               type="date"
+              min={customStartDate || undefined}
               aria-label={tManagerUi('filter_end_date')}
               value={customEndDate}
               onChange={(e) => onCustomEndDateChange(e.target.value)}

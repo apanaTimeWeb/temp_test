@@ -45,6 +45,7 @@ const NAV_ICON_BADGE_CLASS: Record<string, string> = {
   nav_fines_payments: 'mgr-nav-badge--rose',
   nav_auto_suspend: 'mgr-nav-badge--red',
   nav_attendance: 'mgr-nav-badge--green',
+  nav_staff_attendance: 'mgr-nav-badge--teal',
   nav_absentee_report: 'mgr-nav-badge--amber',
   nav_qr_scanner: 'mgr-nav-badge--sky',
   nav_expenses: 'mgr-nav-badge--red',

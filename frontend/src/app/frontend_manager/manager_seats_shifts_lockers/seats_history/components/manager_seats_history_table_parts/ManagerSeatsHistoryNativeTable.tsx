@@ -110,12 +110,13 @@ export function ManagerSeatsHistoryNativeTable<T extends object>({ rows, columns
             </label>
             <select
               id="rows-per-page-seats-history"
+              name="pageSize"
               value={pageSize}
               onChange={(e) => {
                 setPageSize(Number(e.target.value));
                 setPage(0);
               }}
-              className="rounded border border-border bg-surface px-2 py-1 text-xs text-text-primary"
+              className="rounded border border-border bg-surface px-2 min-h-11 text-xs text-text-primary"
             >
               <option value={10}>10</option>
               <option value={25}>25</option>

@@ -54,7 +54,9 @@ export class ManagerSeatsHistoryService {
         throw new ManagerSeatsHistoryNotFoundException('Branch not found');
       }
       const { items, total, page, limit } = await this.repository.listHistory(ds.manager, validLibraryId, {
-        branchId: scopedBranchId, seatId, memberId, status, search, reason, page: query.page, limit: query.limit,
+        branchId: scopedBranchId, seatId, memberId, status, search, reason,
+        dateFrom: query.dateFrom, dateTo: query.dateTo,
+        page: query.page, limit: query.limit,
       });
       return {
         success: true,

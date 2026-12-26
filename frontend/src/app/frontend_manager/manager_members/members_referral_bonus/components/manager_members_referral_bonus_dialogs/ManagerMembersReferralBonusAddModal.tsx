@@ -1,16 +1,21 @@
 'use client';
 
 import { useManagerMembersReferralBonusCandidates } from '@/app/frontend_manager/manager_members/members_referral_bonus/hooks/useManagerMembersReferralBonusCandidates';
-import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
+import type {
+  ManagerMembersReferralBonusTenantScope,
+  ReferralRow,
+} from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
 import { formatReferralLocalIsoDate } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
+import { parseReferralRupeesToMinor } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusMoney';
 import { formatReferralInr } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusRenewalAdjustment';
-import { SearchableCombobox,type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
-import { AlertCircle, CheckCircle2, Gift, IndianRupee, Info } from 'lucide-react';
+import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { AlertCircle, CheckCircle2, Gift, IndianRupee, Info, Loader2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 interface ManagerMembersReferralBonusAddModalProps {
   isOpen: boolean;
+  tenantScope?: ManagerMembersReferralBonusTenantScope;
   onClose: () => void;
   onAddReferral: (newRecord: ReferralRow) => Promise<boolean> | boolean | void;
   nextId: string;
@@ -18,6 +23,7 @@ interface ManagerMembersReferralBonusAddModalProps {
 
 export function ManagerMembersReferralBonusAddModal({
   isOpen,
+  tenantScope,
   onClose,
   onAddReferral,
   nextId,
@@ -25,7 +31,8 @@ export function ManagerMembersReferralBonusAddModal({
   const [referrer, setReferrer] = useState('');
   const [referred, setReferred] = useState('');
   const [bonusAmount, setBonusAmount] = useState('500');
-  const [method, setMethod] = useState('Fee Discount');
+  const [method, setMethod] = useState<'Fee Discount' | 'UPI Cash'>('Fee Discount');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [validationError, setValidationError] = useState<{ field: 'referrer' | 'referred' | 'same'; message: string } | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
 
@@ -33,22 +40,22 @@ export function ManagerMembersReferralBonusAddModal({
     if (!isOpen) return;
     openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !isSubmitting) onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       openerRef.current?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, isSubmitting, onClose]);
 
-  const candidateStudents = useManagerMembersReferralBonusCandidates(isOpen);
+  const candidateStudents = useManagerMembersReferralBonusCandidates(isOpen, tenantScope);
 
   const studentOptions: ComboboxOption[] = useMemo(() => {
     return candidateStudents.map((s) => ({
       value: `${s.name} (${s.id})`,
       label: `${s.name} (${s.id})`,
-      subLabel: `Phone: ${s.phone} · Seat: ${s.seat || 'General'}`,
+      subLabel: `Phone: ${s.phone || '—'} · Seat: ${s.seat || 'General'}`,
       badge: s.status,
     }));
   }, [candidateStudents]);
@@ -57,6 +64,7 @@ export function ManagerMembersReferralBonusAddModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!referrer.trim()) {
       const msg = 'Please select the Referrer Student.';
       setValidationError({ field: 'referrer', message: msg });
@@ -77,29 +85,39 @@ export function ManagerMembersReferralBonusAddModal({
     }
     setValidationError(null);
 
-    const cleanBonus = parseInt(bonusAmount, 10);
-    if (!Number.isFinite(cleanBonus) || cleanBonus <= 0) {
+    const parsedBonus = Number(bonusAmount);
+    if (!Number.isFinite(parsedBonus) || parsedBonus <= 0) {
       toast.error('Please enter a valid bonus amount greater than 0.', { id: 'referral-add-bad-bonus' });
       return;
     }
+    const bonusMinor = parseReferralRupeesToMinor(bonusAmount);
     const matchedReferrer = candidateStudents.find((s) => `${s.name} (${s.id})` === referrer.trim());
+    const matchedReferred = candidateStudents.find((s) => `${s.name} (${s.id})` === referred.trim());
 
     const newRecord: ReferralRow = {
       id: nextId,
       referrerMemberId: matchedReferrer?.memberUuid || matchedReferrer?.id || undefined,
+      referredMemberId: matchedReferred?.memberUuid || undefined,
       referrer: referrer.trim(),
-      referred: referred.trim(),
+      referred: matchedReferred?.name || referred.trim(),
       date: formatReferralLocalIsoDate(),
       status: 'Pending',
-      bonus: formatReferralInr(cleanBonus),
-      bonusMinor: cleanBonus * 100,
+      bonus: formatReferralInr(parsedBonus),
+      bonusMinor,
+      balanceMinor: bonusMinor,
+      redeemedMinor: 0,
       method,
     };
-    const ok = await onAddReferral(newRecord);
-    if (ok === false) return;
-    setReferrer('');
-    setReferred('');
-    onClose();
+    setIsSubmitting(true);
+    try {
+      const ok = await onAddReferral(newRecord);
+      if (ok === false) return;
+      setReferrer('');
+      setReferred('');
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -110,7 +128,6 @@ export function ManagerMembersReferralBonusAddModal({
       aria-labelledby="referral-modal-title"
     >
       <div className="w-full max-w-lg rounded-2xl border border-border bg-overlay p-4 sm:p-6 shadow-dialog space-y-4 max-h-[90vh] flex flex-col">
-        {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-border pb-3 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary-text flex items-center justify-center shrink-0">
@@ -121,26 +138,23 @@ export function ManagerMembersReferralBonusAddModal({
                 Record New Student Referral
               </h3>
               <p className="text-xs text-text-secondary">
-                Assign referral reward credits to an enrolled library member
+                Assign referral reward credits to an active library member
               </p>
             </div>
           </div>
         </div>
 
-        {/* Info Banner */}
         <div className="p-2.5 rounded-xl bg-surface-highlight border border-border text-xs text-text-secondary flex items-start gap-2 shrink-0">
           <Info size={14} className="text-primary-text shrink-0 mt-0.5" aria-hidden="true" />
           <span>
-            {"Referrals are automatically recorded when a new student declares their referrer on the New Admission Form. Use this form only for manual adjustments."}
+            Referrals are automatically recorded on the New Admission Form. Use this form only for manual adjustments.
           </span>
         </div>
 
-        {/* Modal Form */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
-          {/* Referrer Student Picker */}
           <div>
             <label htmlFor="referral-referrer-select" className="font-semibold text-primary-text block mb-1">
-              Referrer Student (Name & Smart ID) *
+              Referrer Student (Name &amp; Smart ID) *
             </label>
             <SearchableCombobox
               id="referral-referrer-select"
@@ -153,7 +167,7 @@ export function ManagerMembersReferralBonusAddModal({
               aria-label="Referrer Student (Name & Smart ID)"
               aria-invalid={validationError?.field === 'referrer'}
               aria-describedby={validationError?.field === 'referrer' ? 'referral-referrer-error' : undefined}
-              placeholder="Search existing referrer student (e.g. Rahul, LIB-001)..."
+              placeholder="Search active referrer student..."
               searchPlaceholder="Type student name or ID..."
             />
             {validationError?.field === 'referrer' && (
@@ -163,7 +177,6 @@ export function ManagerMembersReferralBonusAddModal({
             )}
           </div>
 
-          {/* Referred New Student Picker */}
           <div>
             <label htmlFor="referral-referred-select" className="font-semibold text-primary-text block mb-1">
               Referred New Student (Admitted Member) *
@@ -179,7 +192,7 @@ export function ManagerMembersReferralBonusAddModal({
               aria-label="Referred New Student (Admitted Member)"
               aria-invalid={validationError?.field === 'referred' || validationError?.field === 'same'}
               aria-describedby={validationError?.field === 'referred' ? 'referral-referred-error' : undefined}
-              placeholder="Search newly admitted student (e.g. Priya, LIB-002)..."
+              placeholder="Search newly admitted student..."
               searchPlaceholder="Type admitted student name or ID..."
             />
             {validationError?.field === 'referred' && (
@@ -198,32 +211,38 @@ export function ManagerMembersReferralBonusAddModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div>
-              <label className="font-semibold text-primary-text block mb-1">Bonus Amount (INR)</label>
+              <label htmlFor="referral-bonus-amount" className="font-semibold text-primary-text block mb-1">
+                Bonus Amount (INR)
+              </label>
               <div className="mgr-input-icon-wrap relative">
                 <IndianRupee size={15} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-success-text pointer-events-none" />
-                <input maxLength={100}
+                <input
+                  id="referral-bonus-amount"
+                  name="bonusAmount"
                   type="number"
-                  min="50"
-                  step="50"
-                  className="mgr-input mgr-input-with-icon !pl-10 text-xs w-full h-9 font-mono"
+                  min="1"
+                  step="any"
+                  className="mgr-input mgr-input-with-icon !pl-10 text-xs w-full min-h-11 font-mono"
                   value={bonusAmount}
                   onChange={(e) => setBonusAmount(e.target.value)}
                 />
               </div>
             </div>
             <div>
-              <label className="font-semibold text-primary-text block mb-1">Reward Method</label>
+              <label htmlFor="referral-payout-method" className="font-semibold text-primary-text block mb-1">
+                Planned Payout Method
+              </label>
               <div className="mgr-input-icon-wrap relative">
                 <Gift size={15} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-warning-text pointer-events-none" />
                 <select
-                  className="mgr-select !pl-10 text-xs w-full h-9"
+                  id="referral-payout-method"
+                  name="method"
+                  className="mgr-select !pl-10 text-xs w-full min-h-11"
                   value={method}
-                  onChange={(e) => setMethod(e.target.value)}
+                  onChange={(e) => setMethod(e.target.value as 'Fee Discount' | 'UPI Cash')}
                 >
                   <option value="Fee Discount">Fee Discount</option>
                   <option value="UPI Cash">UPI Cash</option>
-                  <option value="Locker Credit">Locker Credit</option>
-                  <option value="Validity Extension">15-Day Free Extension</option>
                 </select>
               </div>
             </div>
@@ -232,18 +251,19 @@ export function ManagerMembersReferralBonusAddModal({
           <div className="flex flex-col-reverse sm:flex-row justify-end items-center gap-2 sm:gap-3 pt-4 border-t border-border">
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={onClose}
-              className="inline-flex items-center justify-center min-h-11 text-xs px-4 w-full sm:w-auto font-semibold rounded-xl bg-danger-bg text-danger-text border border-border hover:opacity-90 motion-safe:transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center min-h-11 text-xs px-4 w-full sm:w-auto font-semibold rounded-xl bg-danger-bg text-danger-text border border-border hover:opacity-90 motion-safe:transition-colors cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={Boolean(referrer && referred && referrer === referred)}
+              disabled={isSubmitting || Boolean(referrer && referred && referrer === referred)}
               className="mgr-btn-primary inline-flex items-center justify-center gap-2 min-h-11 text-xs px-5 w-full sm:w-auto font-semibold motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <CheckCircle2 size={16} className="text-on-primary shrink-0" />
-              <span>Confirm Referral</span>
+              {isSubmitting ? <Loader2 size={16} className="motion-safe:animate-spin shrink-0" /> : <CheckCircle2 size={16} className="text-on-primary shrink-0" />}
+              <span>{isSubmitting ? 'Saving…' : 'Confirm Referral'}</span>
             </button>
           </div>
         </form>

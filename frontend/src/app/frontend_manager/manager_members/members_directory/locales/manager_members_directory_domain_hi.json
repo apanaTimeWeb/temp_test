@@ -69,6 +69,7 @@
         "member_status_suspended": "निलंबित",
         "member_status_blocked": "अवरोधित",
         "member_status_on_leave": "अवकाश पर",
+        "member_status_pending": "लंबित",
         "kpi_total_members": "कुल सदस्य",
         "tab_all_members": "सभी सदस्य",
         "tab_active_members": "सक्रिय सदस्य",
@@ -119,6 +120,7 @@
         "keep_editing": "संपादन जारी रखें",
         "discard_changes": "हटाएं",
         "export_success": "निर्देशिका सफलतापूर्वक निर्यात की गई।",
+        "export_truncated": "निर्यात अधिकतम पंक्ति सीमा तक पहुँच गया है। सभी रिकॉर्ड निर्यात करने के लिए फ़िल्टर सीमित करें।",
         "profile_updated": "सदस्य प्रोफ़ाइल सफलतापूर्वक अपडेट की गई।",
         "member_frozen": "सदस्यता रोकी गई और स्थिति अपडेट की गई।",
         "member_resumed": "सदस्यता फिर से सक्रिय की गई।"

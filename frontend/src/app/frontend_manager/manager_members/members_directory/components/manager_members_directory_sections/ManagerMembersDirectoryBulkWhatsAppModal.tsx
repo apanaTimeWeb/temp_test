@@ -4,6 +4,7 @@ import { CheckCircle2,MessageSquare,Send,ShieldCheck,X } from 'lucide-react';
 import { useEffect,useState } from 'react';
 import { toast } from 'sonner';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+import { normalizeDirectoryWhatsAppPhone } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMoneyAndPhone';
 
 interface ManagerMembersDirectoryBulkWhatsAppModalProps {
   isOpen: boolean;
@@ -58,11 +59,11 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
   };
 
   const handleSendSingle = (member: ManagerMembersDirectoryRecord) => {
-    let cleanPhone = member.phone.replace(/\D/g, '');
-    if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) {
-      cleanPhone = cleanPhone.slice(1);
+    const targetPhone = normalizeDirectoryWhatsAppPhone(member.phone);
+    if (!targetPhone) {
+      toast.error(`Valid phone number missing for ${member.name}.`, { id: `manager-members-bulk-wa-invalid-${member.id}` });
+      return;
     }
-    const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
     const body = encodeURIComponent(personalize(messageTemplate, member));
 
     const url = `https://wa.me/${targetPhone}?text=${body}`;
@@ -77,7 +78,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
       return next;
     });
 
-    toast.success(`WhatsApp message opened for ${member.name} (+91 ${cleanPhone})`, {
+    toast.success(`WhatsApp message opened for ${member.name} (+${targetPhone})`, {
       id: `manager-members-bulk-wa-single-${member.id}`,
     });
   };
@@ -171,9 +172,9 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
           {/* Template Textarea */}
           <div>
             <label htmlFor="members-msg-template" className="text-xs font-semibold text-text-secondary block mb-1">
-              Message Template (supports <code className="text-primary">{'{name}'}</code>, <code className="text-primary">{'{id}'}</code>, <code className="text-primary">{'{expiry}'}</code>, <code className="text-primary">{'{seat}'}</code>):
+              Message Template (supports <code className="text-primary-text">{'{name}'}</code>, <code className="text-primary-text">{'{id}'}</code>, <code className="text-primary-text">{'{expiry}'}</code>, <code className="text-primary-text">{'{seat}'}</code>):
             </label>
-            <textarea maxLength={1000}
+            <textarea name="members_msg_template" maxLength={1000}
               id="members-msg-template"
               rows={3}
               value={messageTemplate}

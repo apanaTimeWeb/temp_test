@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 export function formatManagerMemberDirectoryCalendarDate(value: string | null | undefined, locale: string): string {
   if (!value) return '—';
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -14,6 +15,22 @@ export function formatDirectoryLocalIsoDate(date: Date = new Date()): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+/** Converts a YYYY-MM-DD ISO string into UTC epoch days without local-time DST skew. */
+export function localIsoToEpochDay(isoDate: string): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec((isoDate || '').trim());
+  if (!m) return null;
+  return Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86_400_000);
+}
+
+/** Checks whether expiryIso is within [0, maxDays] calendar days of local today. */
+export function isExpiryWithinDays(expiryIso: string, maxDays: number): boolean {
+  const todayDay = localIsoToEpochDay(formatDirectoryLocalIsoDate());
+  const expiryDay = localIsoToEpochDay(expiryIso);
+  if (todayDay === null || expiryDay === null) return false;
+  const diffDays = expiryDay - todayDay;
+  return diffDays >= 0 && diffDays <= maxDays;
 }
 
 export type DirectoryErrorKey =
@@ -34,11 +51,11 @@ export function resolveDirectoryErrorKey(
   fallback: 'LOAD_FAILED' | 'UPDATE_FAILED' | 'EXPORT_FAILED',
 ): DirectoryErrorKey {
   const code = (errorCode ?? '').toUpperCase();
-  if (statusCode === 401 || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
-  if (statusCode === 403 || code.includes('FORBIDDEN')) return 'FORBIDDEN';
-  if (statusCode === 404 || code.includes('NOT_FOUND')) return 'NOT_FOUND';
-  if (statusCode === 409 || code.includes('CONFLICT')) return 'CONFLICT';
-  if (statusCode === 429 || code.includes('RATE_LIMIT')) return 'RATE_LIMITED';
+  if (statusCode === StatusCodes.UNAUTHORIZED || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
+  if (statusCode === StatusCodes.FORBIDDEN || code.includes('FORBIDDEN')) return 'FORBIDDEN';
+  if (statusCode === StatusCodes.NOT_FOUND || code.includes('NOT_FOUND')) return 'NOT_FOUND';
+  if (statusCode === StatusCodes.CONFLICT || code.includes('CONFLICT')) return 'CONFLICT';
+  if (statusCode === StatusCodes.TOO_MANY_REQUESTS || code.includes('RATE_LIMIT')) return 'RATE_LIMITED';
   if (code.includes('DATABASE_UNAVAILABLE') || code.includes('TRANSACTION_FAILED') || (statusCode !== undefined && statusCode >= 500)) {
     return 'SERVER_ERROR';
   }

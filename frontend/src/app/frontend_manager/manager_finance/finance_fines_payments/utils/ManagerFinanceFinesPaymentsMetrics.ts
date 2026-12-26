@@ -10,6 +10,16 @@ export interface FinesDashboardAmounts {
   damageCharges: number;
 }
 
+/** Parses YYYY-MM-DD in local calendar noon to avoid UTC/IST 1-day boundary drift. */
+function parseLocalCalendarDate(dateStr: string): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+  if (m) {
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0, 0);
+  }
+  const parsed = Date.parse(dateStr);
+  return Number.isNaN(parsed) ? null : new Date(parsed);
+}
+
 export function isDateInTimeHorizon(
   dateStr: string,
   timeHorizon: ManagerFinanceTimeHorizon,
@@ -17,9 +27,8 @@ export function isDateInTimeHorizon(
   customEndDate: string,
 ): boolean {
   if (timeHorizon === 'all') return true;
-  const parsed = Date.parse(dateStr);
-  if (Number.isNaN(parsed)) return true;
-  const d = new Date(parsed);
+  const d = parseLocalCalendarDate(dateStr);
+  if (!d) return false;
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   if (timeHorizon === 'today') return d.getTime() >= startOfToday && d.getTime() < startOfToday + 86400000;

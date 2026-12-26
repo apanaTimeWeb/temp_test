@@ -1,7 +1,8 @@
-// RESPONSIBILITY: Pure validation, branch-scope, scrypt password, and PG error helpers for settings-security.
+// RESPONSIBILITY: Pure validation, branch-scope, async scrypt password, and PG error helpers for settings-security.
 // FLOW: service | repositories -> manager-settings-security-guard.helper.ts
 
-import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
+import { randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
+import { promisify } from 'node:util';
 
 import { HttpException } from '@nestjs/common';
 import { z } from 'zod';
@@ -18,8 +19,12 @@ import {
 import type { DataSource, EntityManager } from 'typeorm';
 import type { ManagerSecurityActorContext } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-types/manager-settings-security.types.js';
 
+const scryptAsync = promisify(scrypt);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+// Canonical password policy shared 1:1 with DTO & Frontend Zod schema.
+export const MANAGER_PASSWORD_POLICY_RE = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,128}$/;
 
 export const ManagerChangePasswordSchema = z
   .object({
@@ -27,9 +32,11 @@ export const ManagerChangePasswordSchema = z
     newPassword: z
       .string()
       .min(8, 'New password must be at least 8 characters')
-      .max(128)
+      .max(128, 'New password must be at most 128 characters')
       .regex(/[A-Z]/, 'New password must include an uppercase letter')
-      .regex(/[0-9]/, 'New password must include a number'),
+      .regex(/[a-z]/, 'New password must include a lowercase letter')
+      .regex(/[0-9]/, 'New password must include a number')
+      .regex(/[^A-Za-z0-9]/, 'New password must include a special character'),
     confirmPassword: z.string().min(1, 'Confirm password is required').max(128),
   })
   .refine((d) => d.newPassword === d.confirmPassword, { message: 'New password and confirmation do not match', path: ['confirmPassword'] })
@@ -42,17 +49,18 @@ export function generateRandomBase32TotpSecret(): string {
   return output;
 }
 
-export function verifyScryptPassword(raw: string, stored: string): boolean {
+export async function verifyScryptPasswordAsync(raw: string, stored: string): Promise<boolean> {
   const parts = stored.split(':');
   if (parts.length !== 2 || !parts[0] || !parts[1]) return false;
   const expected = Buffer.from(parts[1], 'hex');
-  const actual = scryptSync(raw, parts[0], 64);
-  return expected.length === actual.length && timingSafeEqual(expected, actual);
+  const derived = (await scryptAsync(raw, parts[0], 64)) as Buffer;
+  return expected.length === derived.length && timingSafeEqual(expected, derived);
 }
 
-export function hashScryptPassword(raw: string): string {
+export async function hashScryptPasswordAsync(raw: string): Promise<string> {
   const salt = randomBytes(16).toString('hex');
-  return `${salt}:${scryptSync(raw, salt, 64).toString('hex')}`;
+  const derived = (await scryptAsync(raw, salt, 64)) as Buffer;
+  return `${salt}:${derived.toString('hex')}`;
 }
 
 export function assertSecurityUuid(val: string | undefined, field: string): string {

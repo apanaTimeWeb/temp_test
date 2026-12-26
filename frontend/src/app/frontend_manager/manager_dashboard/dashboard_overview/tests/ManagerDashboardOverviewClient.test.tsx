@@ -121,4 +121,61 @@ describe('ManagerDashboardOverviewClient behavioral integration', () => {
       );
     });
   });
+
+  it('uses ?branchId=, Live badges on snapshots, and correct operational CTA links', async () => {
+    currentSearchParams = new URLSearchParams('timeRange=this_week&branchId=branch-123');
+    const payload = ManagerDashboardOverviewDataSchema.parse({
+      kpiData: [{ title: 'Total Members', value: 50, trend: '50 active', icon: 'Users' }],
+      seatData: [
+        { id: 'M-1', status: 'maintenance' },
+        { id: 'B-1', status: 'broken' },
+      ],
+      actionItems: [{ title: 'Fees due today', count: '2' }],
+      recentAdmissions: [
+        { name: 'Asha', smartId: 'PENDING', shift: 'Morning' },
+        { name: 'Riya', smartId: 'PENDING', shift: 'Evening' },
+      ],
+      recentEnquiries: [],
+      liveShift: {
+        currentShiftName: 'Evening Shift',
+        shiftTiming: '14:00 - 20:00',
+        timeRemaining: 'Ends in 2h',
+        activeOccupancy: 10,
+        totalCapacity: 20,
+        overstayCount: 3,
+      },
+      cashDrawer: {
+        cashInDrawerMinor: 50000,
+        digitalCollectionsMinor: 25000,
+        totalCollectionsMinor: 75000,
+        currency: 'INR',
+        settlementStatus: 'pending',
+      },
+      operationalAlerts: { dropoutRiskCount: 2, facilityTicketsCount: 1, hotLeadsCount: 4 },
+    });
+    vi.spyOn(dashboardApi, 'fetchManagerDashboardData').mockResolvedValue(payload);
+
+    renderDashboard();
+
+    await screen.findByText('Evening Shift');
+    expect(dashboardApi.fetchManagerDashboardData).toHaveBeenCalledWith({
+      timeRange: 'this_week',
+      startDate: undefined,
+      endDate: undefined,
+      branchId: 'branch-123',
+    });
+    expect(screen.getAllByText('Live').length).toBeGreaterThanOrEqual(4);
+    expect(screen.getByText('4 Open Enquiries')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /3 Overstay Alerts/i }).getAttribute('href')).toBe(
+      '/frontend_manager/manager_attendance/attendance_daily',
+    );
+    expect(screen.getByRole('link', { name: /2 Consecutive Absentees/i }).getAttribute('href')).toBe(
+      '/frontend_manager/manager_attendance/attendance_absentee_report',
+    );
+    expect(screen.getByRole('link', { name: /Open Daily Settlement/i }).getAttribute('href')).toBe(
+      '/frontend_manager/manager_accounts_assets/accounts_daily_settlement',
+    );
+    expect(screen.getByLabelText(/seat M-1 \(Maintenance\)/i)).toBeTruthy();
+    expect(screen.getByLabelText(/seat B-1 \(Broken\)/i)).toBeTruthy();
+  });
 });

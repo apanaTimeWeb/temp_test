@@ -14,6 +14,26 @@ export function formatRenewalsLocalIsoDate(date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Triggers download of server-authorized, plan-gated CSV returned by GET /export-csv. */
+export function downloadServerRenewalsCsv(filename: string, csvContent: string): void {
+  const content = csvContent.startsWith('\uFEFF') ? csvContent : `\uFEFF${csvContent}`;
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+  const anchor = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(blob),
+    download: filename || `manager_renewals_${formatRenewalsLocalIsoDate()}.csv`,
+  });
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  URL.revokeObjectURL(anchor.href);
+}
+
+/** Formats minor-unit dues as major INR decimal string before CSV serialization. */
+export function formatRenewalsCsvMajorAmount(minorAmount: number): string {
+  if (!Number.isFinite(minorAmount)) return '0.00';
+  return (minorAmount / 100).toFixed(2);
+}
+
 export function exportManagerRenewalsCsv(
   records: Array<{ studentName: string; smartId: string; shift: string; plan: string; expiryDate: string; daysLeft: number; lastPaymentDate: string; due: number }>,
   filter: string
@@ -27,15 +47,10 @@ export function exportManagerRenewalsCsv(
     sanitizeManagerRenewalsCsvCell(r.expiryDate),
     sanitizeManagerRenewalsCsvCell(r.daysLeft),
     sanitizeManagerRenewalsCsvCell(r.lastPaymentDate),
-    sanitizeManagerRenewalsCsvCell(r.due),
+    sanitizeManagerRenewalsCsvCell(formatRenewalsCsvMajorAmount(r.due)),
   ]);
-  const blob = new Blob([`\uFEFF${[headers.join(','), ...rows.map((row) => row.join(','))].join('\n')}`], { type: 'text/csv;charset=utf-8;' });
-  const anchor = Object.assign(document.createElement('a'), {
-    href: URL.createObjectURL(blob),
-    download: `manager_renewals_${filter}_${formatRenewalsLocalIsoDate()}.csv`,
-  });
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  URL.revokeObjectURL(anchor.href);
+  downloadServerRenewalsCsv(
+    `manager_renewals_${filter}_${formatRenewalsLocalIsoDate()}.csv`,
+    [headers.join(','), ...rows.map((row) => row.join(','))].join('\n'),
+  );
 }

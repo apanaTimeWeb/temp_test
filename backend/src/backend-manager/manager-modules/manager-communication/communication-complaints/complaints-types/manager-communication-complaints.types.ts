@@ -42,4 +42,7 @@ export interface ManagerComplaintResolveOutcome {
   readonly previousResolvedBy?: string | null;
   readonly previousResolvedDate?: string | null;
   readonly previousResolvedNote?: string | null;
+  readonly internalStudentPhone?: string | null;
+  readonly internalStudentName?: string | null;
+  readonly internalMemberId?: string | null;
 }

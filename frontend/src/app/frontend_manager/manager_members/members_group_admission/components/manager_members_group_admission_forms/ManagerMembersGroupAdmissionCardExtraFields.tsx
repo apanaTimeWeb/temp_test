@@ -16,7 +16,7 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
         <label className="text-xs font-medium text-text-secondary block mb-1">Date of Birth (Optional)</label>
         <div className="mgr-input-icon-wrap">
           <Calendar size={15} className="mgr-input-icon text-text-secondary" />
-          <input
+          <input id="membersgroupadmissioncardextrafields_input_1_1" name="input_1_1"
             maxLength={100}
             type="date"
             max={new Intl.DateTimeFormat('en-CA').format(new Date())}
@@ -32,7 +32,7 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
         <label className="text-xs font-medium text-text-secondary block mb-1">Blood Group</label>
         <div className="mgr-input-icon-wrap">
           <Droplet size={15} className="mgr-input-icon text-danger opacity-70" />
-          <select
+          <select id="membersgroupadmissioncardextrafields_select_2_2" name="select_2_2"
             className="mgr-select mgr-input-with-icon text-xs"
             value={row.bloodGroup || ''}
             onChange={(e) => updateStudent(index, 'bloodGroup', e.target.value)}
@@ -49,7 +49,7 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
         <label className="text-xs font-medium text-text-secondary block mb-1">College / Institute (Optional)</label>
         <div className="mgr-input-icon-wrap">
           <Building2 size={15} className="mgr-input-icon text-text-secondary" />
-          <input
+          <input id="membersgroupadmissioncardextrafields_e_g_delhi_university_3" name="e_g_delhi_university_3"
             type="text"
             maxLength={80}
             className="mgr-input mgr-input-with-icon text-xs"
@@ -64,7 +64,7 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
         <label className="text-xs font-medium text-text-secondary block mb-1">Guardian Full Name (Optional)</label>
         <div className="mgr-input-icon-wrap">
           <UserCheck size={15} className="mgr-input-icon text-text-secondary" />
-          <input
+          <input id="membersgroupadmissioncardextrafields_father_mother_name_4" name="father_mother_name_4"
             type="text"
             maxLength={50}
             className="mgr-input mgr-input-with-icon text-xs"
@@ -80,8 +80,8 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
       <div>
         <label className="text-xs font-medium text-text-secondary block mb-1">Guardian Phone *</label>
         <div className="mgr-input-icon-wrap">
-          <ShieldCheck size={15} className="mgr-input-icon text-primary" />
-          <input
+          <ShieldCheck size={15} className="mgr-input-icon text-primary-text" />
+          <input id="membersgroupadmissioncardextrafields_input_5_5" name="input_5_5"
             type="tel"
             inputMode="numeric"
             pattern="[6-9][0-9]{9}"
@@ -114,7 +114,7 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
         <label className="text-xs font-medium text-text-secondary block mb-1">Payment Mode</label>
         <div className="mgr-input-icon-wrap">
           <Wallet size={15} className="mgr-input-icon text-text-secondary" />
-          <select
+          <select id="membersgroupadmissioncardextrafields_select_6_6" name="select_6_6"
             className="mgr-select mgr-input-with-icon text-xs"
             value={row.paymentMode || 'Cash'}
             onChange={(e) => updateStudent(index, 'paymentMode', e.target.value)}
@@ -129,7 +129,7 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
         <label className="text-xs font-medium text-text-secondary block mb-1">Residential Address (Optional)</label>
         <div className="mgr-input-icon-wrap">
           <MapPin size={15} className="mgr-input-icon text-text-secondary" />
-          <input
+          <input id="membersgroupadmissioncardextrafields_flat_room_street_landmark_city_7" name="flat_room_street_landmark_city_7"
             type="text"
             maxLength={150}
             className="mgr-input mgr-input-with-icon text-xs"

@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Transactional SQL writes for member status, profile edit, and graduation archival.
+// RESPONSIBILITY: Transactional SQL writes for member status, profile edit (with seat/locker/history sync), and canonical graduation refunds.
 // FLOW: ManagerMembersDirectoryService -> ManagerMembersDirectoryRepository -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
@@ -14,8 +14,11 @@ import {
   ManagerMembersDirectoryNotFoundException,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions.js';
 import { recordDirectoryAuditAndOutbox } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory-audit.helper.js';
+import { settleHeldDepositsOnGraduation } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory-graduate.helper.js';
 import {
+  assertProfilePhoneAllowed,
   resolveBranchScopedMemberRefs,
+  swapMemberLockers,
   swapMemberSeats,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory-profile.helper.js';
 import { ManagerMembersDirectoryReadRepository } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory-read.repository.js';
@@ -28,22 +31,25 @@ import type {
   ManagerDirectoryGraduateInput,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-types/manager-members-directory.types.js';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 @Injectable()
 export class ManagerMembersDirectoryRepository {
   constructor(private readonly readRepo: ManagerMembersDirectoryReadRepository) {}
 
   async updateMemberStatus(
-    manager: EntityManager,
-    libraryId: string,
-    memberId: string,
+    manager: EntityManager, libraryId: string, memberId: string,
     input: { status: ManagerMemberLiveStatus; expiryDate: string | null; releaseSeat: boolean },
     actor: ManagerDirectoryActorContext,
   ): Promise<ManagerMembersDirectoryDomain> {
     const member = await this.lockMember(manager, libraryId, memberId, actor);
+    const businessDate = await this.readRepo.resolveTenantBusinessDate(manager, libraryId);
     await manager.query(
       `UPDATE public.admin_members
           SET status = $3::public.admin_members_status_enum, expiry_date = COALESCE($4::date, expiry_date),
-              seat_id = CASE WHEN $5::boolean THEN NULL ELSE seat_id END, revision = revision + 1, updated_at = NOW()
+              seat_id = CASE WHEN $5::boolean THEN NULL ELSE seat_id END,
+              locker_id = CASE WHEN $5::boolean THEN NULL ELSE locker_id END,
+              revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $6::uuid AND deleted_at IS NULL`,
       [libraryId, member.branch_id, input.status, input.expiryDate, input.releaseSeat, memberId],
     );
@@ -51,12 +57,10 @@ export class ManagerMembersDirectoryRepository {
       { eventType: MANAGER_MEMBERS_DIRECTORY_EVENTS.MEMBER_UPDATED, aggregateId: memberId, payload: { branchId: member.branch_id, status: input.status } },
     ];
     if (input.releaseSeat && member.seat_id) {
-      await manager.query(
-        `UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = NOW()
-          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`,
-        [libraryId, member.branch_id, member.seat_id],
-      );
-      outboxEvents.push({ eventType: MANAGER_MEMBERS_DIRECTORY_EVENTS.SEAT_STATUS_UPDATED, aggregateId: member.seat_id, payload: { branchId: member.branch_id, status: 'FREE' } });
+      outboxEvents.push(...(await swapMemberSeats(manager, libraryId, member.branch_id, member.seat_id, null, { memberId, shiftId: member.shift_id, lockerId: null, businessDate, clearSeat: true })));
+    }
+    if (input.releaseSeat && member.locker_id) {
+      outboxEvents.push(...(await swapMemberLockers(manager, libraryId, member.branch_id, memberId, member.locker_id, null, true, businessDate, null)));
     }
     await recordDirectoryAuditAndOutbox(manager, {
       actor, libraryId, resourceId: memberId, operation: 'MEMBER_STATUS_UPDATED',
@@ -67,50 +71,64 @@ export class ManagerMembersDirectoryRepository {
   }
 
   async updateMemberProfile(
-    manager: EntityManager,
-    libraryId: string,
-    memberId: string,
-    dto: UpdateManagerMemberProfileDto,
-    actor: ManagerDirectoryActorContext,
+    manager: EntityManager, libraryId: string, memberId: string,
+    dto: UpdateManagerMemberProfileDto, actor: ManagerDirectoryActorContext,
   ): Promise<ManagerMembersDirectoryDomain> {
     const member = await this.lockMember(manager, libraryId, memberId, actor);
-    const refs = await resolveBranchScopedMemberRefs(manager, libraryId, member.branch_id, member.seat_id, dto);
+    if (dto.phone) await assertProfilePhoneAllowed(manager, libraryId, member.branch_id, memberId, dto.phone);
+    const businessDate = await this.readRepo.resolveTenantBusinessDate(manager, libraryId);
+    const refs = await resolveBranchScopedMemberRefs(manager, libraryId, member.branch_id, member.seat_id, member.locker_id, dto);
+    const nextStatus = dto.status ? (dto.status === 'ON_LEAVE' ? 'SUSPENDED' : dto.status) : null;
+    const deptValue = dto.department ?? dto.preparationFor ?? dto.college ?? null;
+    const resolvedParentEmail = dto.parentEmail
+      ?? (dto.guardian && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dto.guardian) ? dto.guardian : null);
+    const resolvedGuardianName = dto.guardian && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dto.guardian) ? dto.guardian.trim().slice(0, 120) : null;
     await manager.query(
       `UPDATE public.admin_members
           SET name = COALESCE($3, name), phone = COALESCE($4, phone), email = COALESCE($5, email),
               address = COALESCE($6, address), department = COALESCE($7, department), dob = COALESCE($8::date, dob),
               gender = COALESCE($9, gender), parent_email = COALESCE($10, parent_email), parent_phone = COALESCE($11, parent_phone),
+              guardian_name = COALESCE($22, guardian_name),
               expiry_date = COALESCE($12::date, expiry_date), category = COALESCE($13, category),
+              status = COALESCE($19::public.admin_members_status_enum, status),
               plan_id = COALESCE($14::uuid, plan_id), shift_id = COALESCE($15::uuid, shift_id),
-              seat_id = COALESCE($16::uuid, seat_id), locker_id = COALESCE($17::uuid, locker_id),
+              seat_id = CASE WHEN $20::boolean THEN NULL ELSE COALESCE($16::uuid, seat_id) END,
+              locker_id = CASE WHEN $21::boolean THEN NULL ELSE COALESCE($17::uuid, locker_id) END,
               revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $18::uuid AND deleted_at IS NULL`,
       [
         libraryId, member.branch_id, dto.name ?? null, dto.phone ?? null, dto.email ?? null, dto.address ?? null,
-        dto.department ?? null, dto.dob?.slice(0, 10) ?? null, dto.gender ?? null, dto.guardian ?? null,
+        deptValue, dto.dob?.slice(0, 10) ?? null, dto.gender ?? null, resolvedParentEmail,
         dto.emergencyContact ?? null, dto.expiryDate?.slice(0, 10) ?? null, dto.type ?? null,
-        refs.planId, refs.shiftId, refs.seatId, refs.lockerId, memberId,
+        refs.planId, refs.shiftId, refs.seatId, refs.lockerId, memberId, nextStatus, refs.clearSeat, refs.clearLocker,
+        resolvedGuardianName,
       ],
     );
-    const seatEvents = await swapMemberSeats(manager, libraryId, member.branch_id, member.seat_id, refs.seatId);
+    const actorUuid = actor.actorId && UUID_RE.test(actor.actorId.trim()) ? actor.actorId.trim().toLowerCase() : null;
+    const seatEvents = await swapMemberSeats(manager, libraryId, member.branch_id, member.seat_id, refs.seatId, {
+      memberId, shiftId: refs.shiftId ?? member.shift_id, lockerId: refs.clearLocker ? null : (refs.lockerId ?? member.locker_id),
+      businessDate, clearSeat: refs.clearSeat,
+    });
+    const lockerEvents = await swapMemberLockers(manager, libraryId, member.branch_id, memberId, member.locker_id, refs.lockerId, refs.clearLocker, businessDate, actorUuid);
     await recordDirectoryAuditAndOutbox(manager, {
       actor, libraryId, resourceId: memberId, operation: 'MEMBER_PROFILE_UPDATED',
-      detail: 'Member profile updated', oldValue: { seatId: member.seat_id },
-      newValue: { planId: refs.planId, shiftId: refs.shiftId, seatId: refs.seatId, lockerId: refs.lockerId },
-      outboxEvents: [{ eventType: MANAGER_MEMBERS_DIRECTORY_EVENTS.MEMBER_UPDATED, aggregateId: memberId, payload: { branchId: member.branch_id } }, ...seatEvents],
+      detail: 'Member profile updated', oldValue: { seatId: member.seat_id, lockerId: member.locker_id },
+      newValue: { planId: refs.planId, shiftId: refs.shiftId, seatId: refs.clearSeat ? null : refs.seatId, lockerId: refs.clearLocker ? null : refs.lockerId, remarks: dto.remarks ?? null },
+      outboxEvents: [{ eventType: MANAGER_MEMBERS_DIRECTORY_EVENTS.MEMBER_UPDATED, aggregateId: memberId, payload: { branchId: member.branch_id } }, ...seatEvents, ...lockerEvents],
     });
     return this.readRepo.getMemberById(manager, libraryId, memberId, actor);
   }
 
   async graduateMember(
-    manager: EntityManager,
-    libraryId: string,
-    memberId: string,
-    input: ManagerDirectoryGraduateInput,
-    actor: ManagerDirectoryActorContext,
+    manager: EntityManager, libraryId: string, memberId: string,
+    input: ManagerDirectoryGraduateInput, actor: ManagerDirectoryActorContext,
   ): Promise<ManagerMembersDirectoryDomain> {
     const member = await this.lockMember(manager, libraryId, memberId, actor);
-    // Live PG manager_alumni_records uses enums and has no revision column (ADR-001).
+    const actorUuid = actor.actorId && UUID_RE.test(actor.actorId.trim()) ? actor.actorId.trim().toLowerCase() : null;
+    const depRes = await settleHeldDepositsOnGraduation(manager, {
+      libraryId, branchId: member.branch_id, memberId: member.id,
+      leftDate: input.leftDate, currency: member.currency || 'INR', actorId: actorUuid, depositStatus: input.depositStatus,
+    });
     await manager.query(
       `INSERT INTO public.manager_alumni_records (
         id, library_id, branch_id, member_id, left_date, duration_label, exam_name,
@@ -118,47 +136,22 @@ export class ManagerMembersDirectoryRepository {
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::date, $6, $7, $8, $9,
         $10::public.manager_alumni_records_current_status_enum,
         $11::public.manager_alumni_records_deposit_settlement_status_enum, $12::bigint, $13)
-      ON CONFLICT (library_id, member_id) DO UPDATE SET
+      ON CONFLICT (library_id, member_id) WHERE deleted_at IS NULL DO UPDATE SET
         left_date = EXCLUDED.left_date, duration_label = EXCLUDED.duration_label, exam_name = EXCLUDED.exam_name,
         designation = EXCLUDED.designation, testimonial = EXCLUDED.testimonial, current_status = EXCLUDED.current_status,
         deposit_settlement_status = EXCLUDED.deposit_settlement_status, deposit_amount_minor = EXCLUDED.deposit_amount_minor,
         deleted_at = NULL, updated_at = NOW()`,
-      [randomUUID(), libraryId, member.branch_id, member.id, input.leftDate, input.duration, input.exam, input.designation, input.testimonial, input.alumniStatus, input.depositStatus, BigInt(input.depositAmountMinor).toString(), member.currency || 'INR'],
+      [randomUUID(), libraryId, member.branch_id, member.id, input.leftDate, input.duration, input.exam, input.designation, input.testimonial, input.alumniStatus, input.depositStatus, depRes.totalDepositMinor.toString(), member.currency || 'INR'],
     );
     const outboxEvents: Array<{ eventType: string; aggregateId: string; payload: Record<string, unknown> }> = [
       { eventType: MANAGER_MEMBERS_DIRECTORY_EVENTS.MEMBER_UPDATED, aggregateId: member.id, payload: { branchId: member.branch_id, status: 'EXPIRED', graduated: true } },
+      ...depRes.outboxEvents,
     ];
-    if (input.depositStatus === 'REFUNDED' || input.depositStatus === 'SETTLED') {
-      const rawDeps: unknown = await manager.query(
-        `UPDATE public.admin_security_deposits SET status = 'REFUNDED'::public.admin_security_deposits_status_enum, refunded_date = $3::date,
-            deduction_reason = COALESCE(deduction_reason, 'Settled upon member graduation'), revision = revision + 1, updated_at = NOW()
-          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $4::uuid
-            AND status = 'HELD'::public.admin_security_deposits_status_enum AND deleted_at IS NULL
-          RETURNING id, COALESCE(deposit_amount_minor, 0)::bigint::text AS dep_text, COALESCE(deduction_amount_minor, 0)::bigint::text AS ded_text, currency`,
-        [libraryId, member.branch_id, input.leftDate, member.id],
-      );
-      const deps = (Array.isArray(rawDeps) && Array.isArray(rawDeps[0]) ? rawDeps[0] : Array.isArray(rawDeps) ? rawDeps : []) as Array<{ id?: string; dep_text?: string; ded_text?: string; currency?: string }>;
-      for (const dep of deps) {
-        if (!dep?.id) continue;
-        const depBig = BigInt(dep.dep_text ?? '0'); const rawDed = BigInt(dep.ded_text ?? '0');
-        const dedBig = rawDed > depBig ? depBig : rawDed > 0n ? rawDed : 0n; const netRef = depBig - dedBig; const cur = dep.currency || member.currency || 'INR';
-        if (depBig > 0n) {
-          const jId = randomUUID();
-          await manager.query(`INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency) VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $4::bigint, $5)`, [randomUUID(), libraryId, jId, depBig.toString(), cur, member.branch_id, dep.id, input.leftDate]);
-          if (netRef > 0n) await manager.query(`INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency) VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'CASH_RECEIPTS', 'CREDIT', $4::bigint, $5)`, [randomUUID(), libraryId, jId, netRef.toString(), cur, member.branch_id, dep.id, input.leftDate]);
-          if (dedBig > 0n) await manager.query(`INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency) VALUES ($1::uuid, $2::uuid, $6::uuid, 'SECURITY_DEPOSIT', $7::uuid, $8::date, $3::uuid, 'DEPOSIT_FORFEIT_INCOME', 'CREDIT', $4::bigint, $5)`, [randomUUID(), libraryId, jId, dedBig.toString(), cur, member.branch_id, dep.id, input.leftDate]);
-        }
-        outboxEvents.push({ eventType: MANAGER_MEMBERS_DIRECTORY_EVENTS.DEPOSIT_SETTLED, aggregateId: dep.id, payload: { memberId: member.id, branchId: member.branch_id, outcome: 'REFUNDED' } });
-      }
-    }
     if (input.releaseSeat && member.seat_id) {
-      await manager.query(`UPDATE public.admin_seats SET status = 'FREE'::public.admin_seats_status_enum, revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`, [libraryId, member.branch_id, member.seat_id]);
-      await manager.query(`UPDATE public.manager_seat_allocation_history SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum, occupied_till = $3::date, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $4::uuid AND status = 'ACTIVE'::public.manager_seat_allocation_history_status_enum AND deleted_at IS NULL`, [libraryId, member.branch_id, input.leftDate, member.id]);
-      outboxEvents.push({ eventType: MANAGER_MEMBERS_DIRECTORY_EVENTS.SEAT_STATUS_UPDATED, aggregateId: member.seat_id, payload: { branchId: member.branch_id, status: 'FREE' } });
+      outboxEvents.push(...(await swapMemberSeats(manager, libraryId, member.branch_id, member.seat_id, null, { memberId: member.id, shiftId: member.shift_id, lockerId: null, businessDate: input.leftDate, clearSeat: true })));
     }
     if (input.releaseSeat && member.locker_id) {
-      await manager.query(`UPDATE public.admin_lockers SET status = 'FREE'::public.admin_lockers_status_enum, allotted_member_id = NULL, allotted_date = NULL, expiry_date = NULL, revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL`, [libraryId, member.branch_id, member.locker_id]);
-      outboxEvents.push({ eventType: MANAGER_MEMBERS_DIRECTORY_EVENTS.LOCKER_UPDATED, aggregateId: member.locker_id, payload: { branchId: member.branch_id, status: 'FREE' } });
+      outboxEvents.push(...(await swapMemberLockers(manager, libraryId, member.branch_id, member.id, member.locker_id, null, true, input.leftDate, actorUuid)));
     }
     await manager.query(
       `UPDATE public.admin_members SET status = 'EXPIRED'::public.admin_members_status_enum, seat_id = CASE WHEN $3::boolean THEN NULL ELSE seat_id END,
@@ -169,17 +162,17 @@ export class ManagerMembersDirectoryRepository {
     await recordDirectoryAuditAndOutbox(manager, {
       actor, libraryId, resourceId: member.id, operation: 'MEMBER_GRADUATED',
       detail: `Member graduated (${input.alumniStatus})`, oldValue: { status: member.status },
-      newValue: { status: 'EXPIRED', leftDate: input.leftDate, depositStatus: input.depositStatus }, outboxEvents,
+      newValue: { status: 'EXPIRED', leftDate: input.leftDate, depositStatus: input.depositStatus, depositAmountMinor: depRes.totalDepositMinor.toString() }, outboxEvents,
     });
     return this.readRepo.getMemberById(manager, libraryId, member.id, actor);
   }
 
   private async lockMember(manager: EntityManager, libraryId: string, memberId: string, actor: ManagerDirectoryActorContext) {
     const rows = (await manager.query(
-      `SELECT id, branch_id, seat_id, locker_id, currency, status::text AS status
+      `SELECT id, branch_id, seat_id, shift_id, locker_id, currency, status::text AS status
          FROM public.admin_members WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
       [libraryId, memberId],
-    )) as Array<{ id: string; branch_id: string; seat_id: string | null; locker_id: string | null; currency: string; status: string }>;
+    )) as Array<{ id: string; branch_id: string; seat_id: string | null; shift_id: string | null; locker_id: string | null; currency: string; status: string }>;
     const member = rows[0];
     if (!member) throw new ManagerMembersDirectoryNotFoundException('Member not found');
     if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) throw new ManagerMembersDirectoryForbiddenException('Cross-branch access denied');

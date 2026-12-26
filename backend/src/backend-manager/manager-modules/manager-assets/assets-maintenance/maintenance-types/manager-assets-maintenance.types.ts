@@ -55,6 +55,8 @@ export interface ManagerAssetMaintenanceExportResult {
   readonly filename: string;
   readonly csv: string;
   readonly count: number;
+  readonly totalMatching?: number;
+  readonly truncated?: boolean;
 }
 
 export interface ManagerAssetMaintenanceDeleteOutcome {

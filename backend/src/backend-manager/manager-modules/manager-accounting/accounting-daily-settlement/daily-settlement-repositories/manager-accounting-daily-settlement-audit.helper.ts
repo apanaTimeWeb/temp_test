@@ -87,6 +87,7 @@ export async function recordSettlementAuditAndOutbox(
         status: settlement.status,
         resolutionAction: null,
         differenceMinor: settlement.differenceMinor,
+        retainedFloatMinor: settlement.retainedFloatMinor ?? 0,
         currency: settlement.currency,
       }),
       MANAGER_DAILY_SETTLEMENT_OUTBOX_SCHEMA_VERSION,

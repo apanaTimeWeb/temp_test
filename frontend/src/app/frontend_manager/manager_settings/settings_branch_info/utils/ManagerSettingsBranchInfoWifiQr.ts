@@ -7,10 +7,12 @@ import {
 
 export { QRErrorCorrectLevel, type QRErrorCorrection };
 
+export type WifiQrSecurity = 'WPA' | 'WPA2' | 'WPA3' | 'WEP' | 'nopass';
+
 export interface WifiQrConfig {
   ssid: string;
   password?: string;
-  security?: 'WPA' | 'WEP' | 'nopass';
+  security?: WifiQrSecurity;
   hidden?: boolean;
 }
 
@@ -20,23 +22,36 @@ export function escapeWifiString(str: string): string {
   return str.replace(/([\\;,:"'])/g, '\\$1');
 }
 
-/** Formats a standard Wi-Fi connection QR payload string. */
-export function formatWifiQrPayload(config: WifiQrConfig): string {
-  const ssid = escapeWifiString(config.ssid.trim());
-  const security = config.security || (config.password ? 'WPA' : 'nopass');
-  const hiddenPart = config.hidden ? ';H:true' : '';
-  if (security === 'nopass' || !config.password) {
-    return `WIFI:S:${ssid};T:nopass${hiddenPart};;`;
-  }
-  return `WIFI:S:${ssid};T:${security};P:${escapeWifiString(config.password)}${hiddenPart};;`;
+/** Returns true only when the SSID is present and protected networks include a password. */
+export function canGenerateWifiQr(config: WifiQrConfig): boolean {
+  if (!config.ssid.trim()) return false;
+  const security = config.security ?? (config.password ? 'WPA' : 'nopass');
+  if (security !== 'nopass' && !config.password?.trim()) return false;
+  return true;
 }
 
-/** Generates a 2D boolean matrix representing the QR code. */
+/** Formats a standard Wi-Fi QR payload; never downgrades a protected network with missing password to nopass. */
+export function formatWifiQrPayload(config: WifiQrConfig): string {
+  const ssid = escapeWifiString(config.ssid.trim());
+  if (!ssid) return '';
+  const security = config.security || (config.password ? 'WPA' : 'nopass');
+  const hiddenPart = config.hidden ? ';H:true' : '';
+  if (security === 'nopass') {
+    return `WIFI:S:${ssid};T:nopass${hiddenPart};;`;
+  }
+  if (!config.password?.trim()) {
+    return '';
+  }
+  const qrType = security === 'WEP' ? 'WEP' : 'WPA';
+  return `WIFI:S:${ssid};T:${qrType};P:${escapeWifiString(config.password)}${hiddenPart};;`;
+}
+
+/** Generates a 2D boolean matrix representing the QR code; throws RangeError if payload exceeds version 10. */
 export function generateQrMatrix(text: string, ecLevel: QRErrorCorrection = 'M'): boolean[][] {
   const payload = !text || text.trim() === '' ? 'WIFI:S:Library;T:nopass;;' : text;
   const ec = QRErrorCorrectLevel[ecLevel];
   const bytesCount = new TextEncoder().encode(payload).length;
-  let typeNumber = 1;
+  let typeNumber: number | null = null;
   for (let t = 1; t <= 10; t++) {
     const cap = getRSBlocks(t, ec).reduce((acc, b) => acc + b.dataCount, 0);
     if (bytesCount + 2 <= cap) {
@@ -44,10 +59,13 @@ export function generateQrMatrix(text: string, ecLevel: QRErrorCorrection = 'M')
       break;
     }
   }
+  if (typeNumber === null) {
+    throw new RangeError('Wi-Fi QR payload exceeds maximum QR version 10 capacity.');
+  }
   const qr = new QRCodeModel(typeNumber, ec);
   qr.make(payload);
   return Array.from({ length: qr.moduleCount }, (_, r) =>
-    Array.from({ length: qr.moduleCount }, (__, c) => qr.isDark(r, c))
+    Array.from({ length: qr.moduleCount }, (__, c) => qr.isDark(r, c)),
   );
 }
 

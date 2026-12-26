@@ -49,6 +49,14 @@ export default function ManagerFinanceSecurityDepositsDeductionModal({
 
   if (!deductionTarget) return null;
 
+  const remainingBalance = Math.max(0, deductionTarget.depositAmount - (deductionTarget.deductionAmount || 0));
+  const parsedAmount = deductionAmount.trim() === '' ? NaN : Number(deductionAmount);
+  const amountError = deductionAmount.trim() !== '' && (!Number.isFinite(parsedAmount) || parsedAmount <= 0 || parsedAmount > remainingBalance)
+    ? (parsedAmount > remainingBalance
+      ? `Deduction cannot exceed remaining balance (${formatDepositInr(remainingBalance)}).`
+      : 'Enter a valid deduction amount greater than 0.')
+    : null;
+
   return (
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div
@@ -77,7 +85,7 @@ export default function ManagerFinanceSecurityDepositsDeductionModal({
             <p className="text-sm font-bold text-text-primary">{deductionTarget.studentName} ({deductionTarget.smartId})</p>
             <p className="text-xs text-text-secondary mt-1">
               Available Deposit:{' '}
-              <strong>{formatDepositInr(deductionTarget.depositAmount - (deductionTarget.deductionAmount || 0))}</strong>
+              <strong>{formatDepositInr(remainingBalance)}</strong>
             </p>
           </div>
 
@@ -85,6 +93,7 @@ export default function ManagerFinanceSecurityDepositsDeductionModal({
             <label htmlFor={reasonId} className="text-xs font-semibold text-text-primary block mb-1">Deduction Reason *</label>
             <select
               id={reasonId}
+              name="deductionReason"
               className="mgr-select text-xs"
               value={deductionReason}
               onChange={(e) => onDeductionReasonChange(e.target.value)}
@@ -103,21 +112,29 @@ export default function ManagerFinanceSecurityDepositsDeductionModal({
               <IndianRupee size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
               <input
                 id={amountId}
+                name="deductionAmount"
                 type="number"
-                min="0"
+                min="0.01"
+                step="0.01"
+                max={remainingBalance > 0 ? remainingBalance : undefined}
                 required
+                aria-invalid={Boolean(amountError)}
                 className="mgr-input pl-8 text-xs font-mono font-bold"
                 value={deductionAmount}
                 onChange={(e) => onDeductionAmountChange(e.target.value)}
               />
             </div>
+            {amountError && (
+              <p role="alert" className="text-xs text-danger-text mt-1">{amountError}</p>
+            )}
           </div>
 
           <div className="flex justify-end gap-2.5 pt-3 border-t border-border">
             <button type="button" onClick={onClose} className="mgr-btn-ghost min-h-11 text-xs">Cancel</button>
             <button
               type="submit"
-              className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-lg bg-danger text-on-danger px-4 py-2 text-xs font-semibold hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              disabled={Boolean(amountError)}
+              className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-lg bg-danger text-on-danger px-4 py-2 text-xs font-semibold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <CheckCircle size={14} aria-hidden="true" /> Apply Deduction
             </button>

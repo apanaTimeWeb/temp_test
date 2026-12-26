@@ -16,6 +16,7 @@ import {
   assertPtpUuid,
   assertValidPtpDate,
   escapePtpCsvCell,
+  normalizePtpPaymentMode,
   normalizePtpStatusFilter,
   resolvePtpRequestId,
   resolveScopedPtpBranch,
@@ -33,6 +34,7 @@ import type {
 import type {
   CreateManagerPaymentPromiseDto,
   ManagerPaymentPromisesQueryDto,
+  MarkPaymentPromisePaidDto,
   UpdateManagerPaymentPromiseDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-dto/manager-finance-payment-promises.dto.js';
 import type { ManagerPtpActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-types/manager-finance-payment-promises.types.js';
@@ -77,13 +79,15 @@ export class ManagerFinancePaymentPromisesService {
   async listMemberCandidates(
     libraryId: string | undefined,
     actor: ManagerPtpActorContext = {},
+    search?: string,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseCandidateDomain[]>> {
     const validLibraryId = assertPtpUuid(libraryId, 'libraryId');
     const scopedBranchId = resolveScopedPtpBranch(undefined, actor);
+    const cleanSearch = sanitizePtpText(search, MANAGER_PAYMENT_PROMISES_LIMITS.SEARCH_MAX);
     const ds = assertPtpDb(this.dataSource);
     return runPtpOp(async () => ({
       success: true, message: MANAGER_PAYMENT_PROMISES_MESSAGES.MEMBERS_LISTED,
-      data: await this.readRepo.listMemberCandidates(ds.manager, validLibraryId, scopedBranchId),
+      data: await this.readRepo.listMemberCandidates(ds.manager, validLibraryId, scopedBranchId, cleanSearch),
       requestId: resolvePtpRequestId(actor), statusCode: HttpStatus.OK,
     }));
   }
@@ -115,10 +119,10 @@ export class ManagerFinancePaymentPromisesService {
         page += 1;
       }
       const rows = collected.slice(0, MANAGER_PAYMENT_PROMISES_LIMITS.EXPORT_MAX_ROWS);
-      const header = ['Smart ID', 'Name', 'Phone', 'Promised Amount', 'Expected Date', 'Times Changed', 'Status'].join(',');
+      const header = ['Smart ID', 'Name', 'Phone', 'Promised Amount (INR)', 'Expected Date', 'Times Changed', 'Status'].join(',');
       const lines = rows.map((r) => [
         escapePtpCsvCell(r.smartId), escapePtpCsvCell(r.studentName), escapePtpCsvCell(r.phone),
-        String(r.promisedAmountMinor), escapePtpCsvCell(r.expectedDate), String(r.timesChanged), escapePtpCsvCell(r.status),
+        (r.promisedAmountMinor / 100).toFixed(2), escapePtpCsvCell(r.expectedDate), String(r.timesChanged), escapePtpCsvCell(r.status),
       ].join(','));
       return {
         success: true, message: MANAGER_PAYMENT_PROMISES_MESSAGES.PROMISES_EXPORTED,
@@ -176,20 +180,23 @@ export class ManagerFinancePaymentPromisesService {
     });
   }
 
-  /** Marks a payment promise fulfilled atomically inside a transaction. */
+  /** Marks a payment promise fulfilled atomically inside a transaction with explicit mode. */
   async markPaid(
     libraryId: string | undefined,
     id: string,
     actor: ManagerPtpActorContext = {},
+    dto: MarkPaymentPromisePaidDto = {},
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain>> {
     const validLibraryId = assertPtpUuid(libraryId, 'libraryId');
     const validId = assertPtpUuid(id, 'id');
+    const mode = normalizePtpPaymentMode(dto.mode);
+    const txnId = sanitizePtpText(dto.txnId, MANAGER_PAYMENT_PROMISES_LIMITS.TXN_ID_MAX);
     const scopedActor: ManagerPtpActorContext = { ...actor, actorBranchId: resolveScopedPtpBranch(undefined, actor) };
     const ds = assertPtpDb(this.dataSource);
     return runPtpOp(async () => {
       const data = await ds.transaction(async (em) => {
         const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
-        return this.repository.markPaid(em, validLibraryId, validId, businessDate, scopedActor);
+        return this.repository.markPaid(em, validLibraryId, validId, businessDate, scopedActor, { mode, txnId });
       });
       return { success: true, message: MANAGER_PAYMENT_PROMISES_MESSAGES.PROMISE_FULFILLED, data, requestId: resolvePtpRequestId(actor), statusCode: HttpStatus.OK };
     });

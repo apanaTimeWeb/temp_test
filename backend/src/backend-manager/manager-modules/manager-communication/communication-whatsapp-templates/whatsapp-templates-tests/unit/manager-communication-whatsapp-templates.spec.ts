@@ -25,6 +25,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.js';
 import {
   extractWhatsappTemplateTokens,
+  findUnknownWhatsappTemplateTokens,
   ManagerCommunicationWhatsappTemplatesMapper,
   normalizeWhatsappTemplateCategory,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-mappers/manager-communication-whatsapp-templates.mapper.js';
@@ -101,7 +102,8 @@ describe('ManagerCommunicationWhatsappTemplates unit suite', () => {
     const cmdSrc = fs.readFileSync(fs.existsSync(compiledPath) ? compiledPath : srcPath, 'utf8');
     assert.equal(cmdSrc.includes('RATE_TIERS.READ'), false);
     assert.match(cmdSrc, /RATE_TIERS\.WRITE/);
-    assert.match(cmdSrc, /@Roles\(ManagerRole\.MANAGER, ManagerRole\.BRANCH_MANAGER, ManagerRole\.ADMIN, ManagerRole\.LIBRARY_OWNER, ManagerRole\.OWNER\)/);
+    assert.match(cmdSrc, /@Roles\(ManagerRole\.ADMIN, ManagerRole\.LIBRARY_OWNER, ManagerRole\.OWNER\)/);
+    assert.equal(cmdSrc.includes('@Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN, ManagerRole.LIBRARY_OWNER, ManagerRole.OWNER)\r\n  @ApiHeader({ name: \'Idempotency-Key\', required: true, description: \'Unique idempotency key for safe retries\' })\r\n  @Patch'), false);
 
     const rag = mapManagerCommunicationWhatsappTemplatesListToRag(
       MANAGERCOMMUNICATIONWHATSAPPTEMPLATES_8_STATES.populated.items,
@@ -143,10 +145,14 @@ describe('ManagerCommunicationWhatsappTemplates unit suite', () => {
       body: '  <b>Hello</b> {{student_name}}\u0007  ',
       title: '  Reminder  ',
       dispatchMode: 'MANUAL_FREE_WEB',
+      expectedRevision: 1,
     });
     assert.deepEqual(await validate(upd), []);
     assert.equal(upd.body, 'Hello {{student_name}}');
     assert.equal(upd.title, 'Reminder');
+
+    const missingRev = plainToInstance(UpdateManagerWhatsappTemplateDto, { body: 'Hello' });
+    assert.ok((await validate(missingRev)).length > 0);
 
     const badPhone = plainToInstance(SendTestManagerWhatsappTemplateDto, { phone: '12345' });
     assert.ok((await validate(badPhone)).length > 0);
@@ -173,7 +179,7 @@ describe('ManagerCommunicationWhatsappTemplates unit suite', () => {
     assert.ok(queries.some((q) => q.sql.includes('revision = $6::int')));
     const audit = queries.find((q) => q.sql.includes('INSERT INTO public.audit_logs'));
     assert.equal(audit?.params[3], MANAGER_WHATSAPP_TEMPLATES_EVENTS.UPDATED);
-    assert.equal(audit?.params[4], 'admin_whatsapp_template');
+    assert.equal(audit?.params[4], 'admin_whatsapp_templates');
     const outbox = queries.find((q) => q.sql.includes('INSERT INTO public.outbox_events'));
     assert.ok(outbox);
     assert.equal(outbox.params[2], MANAGER_WHATSAPP_TEMPLATES_EVENTS.UPDATED);
@@ -184,12 +190,13 @@ describe('ManagerCommunicationWhatsappTemplates unit suite', () => {
       ManagerCommunicationWhatsappTemplatesConflictException,
     );
 
-    const singleBrace = makeService(async (sql) => (sql.includes('FROM public.admin_whatsapp_templates') ? [makeTemplateRow({ body: 'Hi {name}, {planname} due {duedate} at {libraryname} ({amount}).' })] : []));
+    const singleBrace = makeService(async (sql) => (sql.includes('FROM public.admin_whatsapp_templates') ? [makeTemplateRow({ body: 'Hi {name}, {planname} due {duedate} at {libraryname} ({amount}) seat {seat} ph {phone}.' })] : []));
     const previewRes = await singleBrace.service.previewTemplate(LIB_ID, TPL_ID, {
-      studentName: 'Riya', amount: 'INR 500', dueDate: '2026-07-01', planName: 'Gold Monthly', libraryName: 'Central Library',
+      studentName: 'Riya', amount: 'INR 500', dueDate: '2026-07-01', planName: 'Gold Monthly', libraryName: 'Central Library', seat: 'S-12', phone: '98******10',
     });
-    assert.equal(previewRes.data.renderedPreview, 'Hi Riya, Gold Monthly due 2026-07-01 at Central Library (INR 500).');
-    assert.deepEqual(extractWhatsappTemplateTokens('Hi {name}, {planname} due {duedate} at {libraryname}.'), ['name', 'planname', 'duedate', 'libraryname']);
+    assert.equal(previewRes.data.renderedPreview, 'Hi Riya, Gold Monthly due 2026-07-01 at Central Library (INR 500) seat S-12 ph 98******10.');
+    assert.deepEqual(extractWhatsappTemplateTokens('Hi {name}, {planname} due {duedate} at {libraryname} {seat} {phone}.'), ['name', 'planname', 'duedate', 'libraryname', 'seat', 'phone']);
+    assert.deepEqual(findUnknownWhatsappTemplateTokens('Hi {name}, {unknown_xyz}'), ['unknown_xyz']);
     assert.equal(normalizeWhatsappTemplateCategory(null), 'GENERAL');
     assert.equal(normalizeWhatsappTemplateCategory('   '), 'GENERAL');
     assert.equal(ManagerCommunicationWhatsappTemplatesMapper.toDomain(makeTemplateRow({ category: '' })).category, 'GENERAL');
@@ -215,11 +222,14 @@ describe('ManagerCommunicationWhatsappTemplates unit suite', () => {
     const res = await same.service.sendTestMessage(
       LIB_ID,
       TPL_ID,
-      { phone: '9876543210', branchId: BRANCH_A },
+      { phone: '9876543210', branchId: BRANCH_A, renderedMessage: 'PHISHING SPOOF https://evil.test' },
       { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER', requestId: TPL_ID },
     );
 
     assert.equal(res.data.status, 'QUEUED');
+    assert.equal(res.data.phone, '******3210');
+    assert.equal(res.data.message.includes('evil.test'), false);
+    assert.equal(res.data.message.includes('Test Student'), true);
     assert.ok(same.queries.some((q) => q.sql.includes("'QUEUED'::public.admin_whatsapp_logs_status_enum")));
     const audit = same.queries.find((q) => q.sql.includes('INSERT INTO public.audit_logs'));
     assert.ok(audit);

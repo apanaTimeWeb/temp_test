@@ -28,8 +28,8 @@ export function ManagerMembersDirectoryHeader({
           </div>
 
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary flex items-center gap-2.5">
-              <Users className="text-primary" size={26} />
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary-text flex items-center gap-2.5">
+              <Users className="text-primary-text" size={26} />
               {tManagerUi('members_management')}
             </h1>
           </div>
@@ -46,7 +46,7 @@ export function ManagerMembersDirectoryHeader({
               type="button"
               onClick={onExportCsv}
               title="Export filtered directory to CSV"
-              className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-primary bg-primary-subtle text-xs font-semibold text-primary hover:text-on-primary hover:bg-primary hover:border-primary motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-primary bg-primary-subtle text-xs font-semibold text-primary-text hover:text-on-primary hover:bg-primary hover:border-primary motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer"
             >
               <Download size={14} />
               <span>Export CSV</span>

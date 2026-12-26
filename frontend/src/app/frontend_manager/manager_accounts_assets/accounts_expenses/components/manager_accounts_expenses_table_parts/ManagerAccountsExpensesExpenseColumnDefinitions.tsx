@@ -24,6 +24,14 @@ export function createManagerExpensesExpenseColumnDefinitions(
   onViewDetails?: (expense: ManagerAccountsExpensesExpenseSample) => void,
   onRequestDelete?: (expense: ManagerAccountsExpensesExpenseSample) => void,
 ): NativeColumn<ManagerAccountsExpensesExpenseSample>[] {
+  const isPendingApproval = (exp?: ManagerAccountsExpensesExpenseSample | null) =>
+    !exp?.status || exp.status.toUpperCase() === 'PENDING_APPROVAL';
+  const statusBadgeClass = (raw?: string) => {
+    const s = (raw ?? 'PENDING_APPROVAL').toUpperCase();
+    if (s === 'APPROVED' || s === 'PAID' || s === 'SETTLED') return 'bg-success-bg text-success-text border-success';
+    if (s === 'REJECTED') return 'bg-danger-bg text-danger-text border-danger';
+    return 'bg-warning-bg text-warning-text border-warning';
+  };
   return [
     {
       field: 'date',
@@ -93,6 +101,18 @@ export function createManagerExpensesExpenseColumnDefinitions(
       ),
     },
     {
+      field: 'status',
+      headerName: labels.status ?? 'Status',
+      cellRenderer: (params: NativeCellParams<ManagerAccountsExpensesExpenseSample>) => {
+        const s = (params.data?.status ?? 'PENDING_APPROVAL').toUpperCase();
+        return (
+          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap ${statusBadgeClass(s)}`}>
+            {s.replaceAll('_', ' ')}
+          </span>
+        );
+      },
+    },
+    {
       headerName: labels.actions,
       sortable: false,
       align: 'right',
@@ -116,7 +136,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
               </button>
             )}
 
-            {onRequestDelete ? (
+            {onRequestDelete && isPendingApproval(expense) ? (
               <button
                 type="button"
                 onClick={() => onRequestDelete(expense)}

@@ -144,6 +144,7 @@ export default function ManagerAccountsExpensesNativeTable<T extends object>({
             </label>
             <select
               id="rows-per-page-manageraccountsexpensesnativetable"
+              name="rowsPerPage"
               value={pageSize}
               onChange={(e) => {
                 setPageSize(Number(e.target.value));

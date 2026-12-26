@@ -64,8 +64,8 @@
         "no_students_in_this_shift": "इस शिफ्ट में कोई छात्र नहीं है",
         "try_selecting_a_different_shift_or_date": "कोई दूसरी शिफ्ट या तिथि चुनकर देखें।",
         "absent_e3967d": "✕ अनुपस्थित",
-        "in": "में",
-        "out": "अनुपस्थित",
+        "in": "इन",
+        "out": "आउट",
         "days_consecutive": "लगातार दिन",
         "parent_alert_unavailable_verified_messaging_contract_not_500034": "अभिभावक अलर्ट उपलब्ध नहीं है: सत्यापित मैसेजिंग कॉन्ट्रैक्ट उपलब्ध नहीं है।",
         "in_the_local_preview_for": "के स्थानीय पूर्वावलोकन में",
@@ -181,7 +181,8 @@
         "toast_empty_input": "कृपया सदस्य स्मार्ट ID दर्ज करें या बारकोड स्कैन करें।",
         "toast_checkin_recorded": "{name} ({smartId}) का चेक-इन दर्ज हुआ।",
         "toast_checkout_recorded": "{name} ({smartId}) का चेक-आउट दर्ज हुआ।",
-        "toast_early_entry_blocked": "{name} के लिए शीघ्र प्रवेश प्रतिबंधित: {shift} शिफ्ट ({window})।"
+        "toast_early_entry_blocked": "{name} के लिए शीघ्र प्रवेश प्रतिबंधित: {shift} शिफ्ट ({window})।",
+        "kiosk_override_requires_pin": "कियोस्क मोड में शीघ्र प्रवेश ओवरराइड के लिए प्रबंधक सत्र PIN आवश्यक है।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

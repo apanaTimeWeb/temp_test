@@ -23,6 +23,10 @@ import {
   parseSafeMinorBigInt,
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-mappers/manager-finance-collect-fee.mapper.js';
 import { ManagerFinanceCollectFeeReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee-read.repository.js';
+import {
+  fulfillLinkedPromiseAndTrustTx,
+  settleOpenFinesFifoTx,
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee-settlement.helper.js';
 import { ManagerFinanceCollectFeeRepository } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee.repository.js';
 import { normalizeCollectFeeMode } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-services/manager-finance-collect-fee-guard.helper.js';
 import { ManagerFinanceCollectFeeService } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-services/manager-finance-collect-fee.service.js';
@@ -50,6 +54,8 @@ describe('ManagerFinanceCollectFee unit suite', () => {
 
   it('computes BigInt minor-unit coupon math safely and rejects overflow/invalid strings', () => {
     assert.equal(computeCouponDiscountMinor('FLAT', 100, 120000), 10000);
+    assert.equal(computeCouponDiscountMinor('FLAT', 99.5, 120000), 9950);
+    assert.equal(computeCouponDiscountMinor('PERCENT', 12.5, 100000), 12500);
     assert.equal(computeCouponDiscountMinor('PERCENT', 15, 100000), 15000);
     assert.equal(computeCouponCreditMinor('FLAT', 100, 110000), 10000n);
     assert.equal(computeCouponCreditMinor('PERCENT', 20, 80000), 20000n);
@@ -96,6 +102,13 @@ describe('ManagerFinanceCollectFee unit suite', () => {
     assert.equal(calls.some((c) => c.sql.includes('valid_until < $3::date')), true);
 
     await assert.rejects(() => readRepo.validateCoupon(mkEm('SOUTH'), LIB_ID, { code: 'DIS-100', branchId: BRANCH_ID, businessDate: '2026-12-21' }, {}), ManagerFinanceCollectFeeValidationException);
+    const byUuid = await readRepo.validateCoupon(
+      mkEm('RENAMED BRANCH', { branch_applicability: BRANCH_ID }),
+      LIB_ID,
+      { code: 'DIS-100', branchId: BRANCH_ID, amountMinor: 120000, businessDate: '2026-12-21' },
+      { actorBranchId: BRANCH_ID },
+    );
+    assert.equal(byUuid.couponId, COUPON_ID);
     await assert.rejects(() => readRepo.validateCoupon(mkEm('MAIN BRANCH', { is_expired: true }), LIB_ID, { code: 'DIS-100', branchId: BRANCH_ID, businessDate: '2026-12-21' }, {}), ManagerFinanceCollectFeeValidationException);
     await assert.rejects(() => readRepo.validateCoupon(mkEm('MAIN BRANCH', { used_count: 10 }), LIB_ID, { code: 'DIS-100', branchId: BRANCH_ID, businessDate: '2026-12-21' }, {}), ManagerFinanceCollectFeeValidationException);
     await assert.rejects(() => readRepo.validateCoupon(mkEm('MAIN BRANCH'), LIB_ID, { code: 'DIS-100', branchId: BRANCH_ID, businessDate: '2026-12-21' }, { actorBranchId: OTHER_BRANCH_ID }), ManagerFinanceCollectFeeForbiddenException);
@@ -149,7 +162,71 @@ describe('ManagerFinanceCollectFee unit suite', () => {
 
     const memberUpdate = executed.find((e) => e.sql.includes('UPDATE public.admin_members'));
     assert.ok(memberUpdate?.sql.includes('revision = revision + 1'));
+    assert.ok(memberUpdate?.sql.includes('AND branch_id = $6::uuid'));
     assert.ok(memberUpdate?.sql.includes('::public.admin_members_fee_status_enum'));
+
+    // Split MEMBER_FEE_REVENUE & FINE_REVENUE credits (B02) + blacklisted SUSPENDED stays SUSPENDED (B07) + future date rejected (B08)
+    const splitCalls: Array<{ sql: string; params?: unknown[] }> = [];
+    const splitEm = {
+      query: async (sql: string, params?: unknown[]) => {
+        splitCalls.push({ sql, params });
+        if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('FROM public.admin_blacklist_entries')) return [{ ok: 1 }];
+        if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+          return [{ id: MEMBER_ID, branch_id: BRANCH_ID, status: 'SUSPENDED', phone: '9876543210', due_fee_minor_text: '100000', total_paid_minor_text: '0', currency: 'INR', revision: 1 }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const splitDs = { isInitialized: true, manager: splitEm, transaction: async <T>(fn: (tx: EntityManager) => Promise<T>) => fn(splitEm) } as unknown as DataSource;
+    const splitSvc = new ManagerFinanceCollectFeeService(splitDs, readRepo, repo);
+    await splitSvc.collectFee(
+      LIB_ID,
+      { memberId: MEMBER_ID, amountMinor: 100000, lateFeeMinor: 20000, mode: 'UPI', receivedBy: 'Fake Auditor' },
+      { actorBranchId: BRANCH_ID, requestId: REQ_ID },
+    );
+    const splitLedger = splitCalls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.ok(splitLedger?.sql.includes("'MEMBER_FEE_REVENUE'") && splitLedger?.sql.includes("'FINE_REVENUE'"));
+    const splitPay = splitCalls.find((c) => c.sql.includes('INSERT INTO public.admin_payments'));
+    assert.equal(splitPay?.params?.[12], 'SYSTEM');
+    const splitMemberUpd = splitCalls.find((c) => c.sql.includes('UPDATE public.admin_members'));
+    assert.equal(splitMemberUpd?.params?.[6], false);
+
+    await assert.rejects(
+      () => splitSvc.collectFee(LIB_ID, { memberId: MEMBER_ID, amountMinor: 10000, mode: 'CASH', paymentDate: '2099-01-01' }, { actorBranchId: BRANCH_ID }),
+      ManagerFinanceCollectFeeValidationException,
+    );
+
+    // Partial FIFO fine settlement (B05) & promise minimum amount + unified trust score (B06)
+    const fineCalls: Array<{ sql: string; params?: unknown[] }> = [];
+    const fineEm = {
+      query: async (sql: string, params?: unknown[]) => {
+        fineCalls.push({ sql, params });
+        if (sql.includes('FROM public.manager_fines')) return [{ id: COUPON_ID, amount_minor_text: '30000', waived_minor_text: '0', paid_minor_text: '0' }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    await settleOpenFinesFifoTx(fineEm, LIB_ID, BRANCH_ID, MEMBER_ID, REQ_ID, 10000n);
+    const fineUpd = fineCalls.find((c) => c.sql.includes('UPDATE public.manager_fines'));
+    assert.equal(fineUpd?.params?.[3], '10000');
+    assert.equal(fineUpd?.params?.[4], 'PARTIAL');
+    assert.ok(fineUpd?.sql.includes('revision = revision + 1'));
+
+    const pCalls: Array<{ sql: string; params?: unknown[] }> = [];
+    const pEm = {
+      query: async (sql: string, params?: unknown[]) => {
+        pCalls.push({ sql, params });
+        if (sql.includes('FOR UPDATE')) return [{ id: COUPON_ID, promised_minor_text: '200000' }];
+        if (sql.includes('COUNT(*)::int AS total')) return [{ total: 2, changed: 1, fulfilled: 1, broken: 1 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    await fulfillLinkedPromiseAndTrustTx(pEm, LIB_ID, BRANCH_ID, MEMBER_ID, COUPON_ID, '2026-12-21', 100n);
+    assert.equal(pCalls.some((c) => c.sql.includes('UPDATE public.manager_payment_promises')), false);
+    await fulfillLinkedPromiseAndTrustTx(pEm, LIB_ID, BRANCH_ID, MEMBER_ID, COUPON_ID, '2026-12-21', 200000n);
+    const trustIns = pCalls.find((c) => c.sql.includes('INSERT INTO public.manager_member_trust_scores'));
+    // 100 - 1*5 - 1*20 + 1*2 = 77
+    assert.equal(trustIns?.params?.[3], 77);
 
     const subUpdate = executed.find((e) => e.sql.includes('UPDATE public.manager_member_subscriptions'));
     assert.ok(subUpdate?.sql.includes('AND branch_id = $2::uuid'));

@@ -11,6 +11,10 @@ import {
   ENQUIRY_SELECT_SQL,
   FOLLOW_UP_SELECT_SQL,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries-audit.helper.js';
+import {
+  loadEnquiryBranchMeta,
+  type EnquiryBranchContextResult,
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries-checks.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -52,27 +56,24 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
     manager: EntityManager,
     libraryId: string,
     actor: ManagerEnquiryActorContext = {},
-  ): Promise<{ branchId: string | null }> {
+  ): Promise<EnquiryBranchContextResult> {
+    let branchId: string | null = null;
     if (actor.actorBranchId) {
       if (!(await this.branchBelongsToLibrary(manager, libraryId, actor.actorBranchId))) {
         throw new ManagerMembersEnquiriesNotFoundException('Branch not found');
       }
-      return { branchId: actor.actorBranchId };
+      branchId = actor.actorBranchId;
+    } else {
+      const s = (await manager.query(
+        `SELECT branch_id AS "branchId" FROM public.admin_branch_settings WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, branch_id ASC LIMIT 1`,
+        [libraryId],
+      )) as Array<{ branchId: string }>;
+      branchId = s[0]?.branchId ?? ((await manager.query(
+        `SELECT id AS "branchId" FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1`,
+        [libraryId],
+      )) as Array<{ branchId: string }>)[0]?.branchId ?? null;
     }
-    const settingsRows = (await manager.query(
-      `SELECT branch_id AS "branchId" FROM public.admin_branch_settings
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-        ORDER BY created_at ASC, branch_id ASC LIMIT 1`,
-      [libraryId],
-    )) as Array<{ branchId: string }>;
-    if (settingsRows[0]?.branchId) return { branchId: settingsRows[0].branchId };
-    const branchRows = (await manager.query(
-      `SELECT id AS "branchId" FROM public.branches
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-        ORDER BY created_at ASC, id ASC LIMIT 1`,
-      [libraryId],
-    )) as Array<{ branchId: string }>;
-    return { branchId: branchRows[0]?.branchId ?? null };
+    return branchId ? loadEnquiryBranchMeta(manager, libraryId, branchId) : { branchId: null };
   }
 
   async listEnquiries(

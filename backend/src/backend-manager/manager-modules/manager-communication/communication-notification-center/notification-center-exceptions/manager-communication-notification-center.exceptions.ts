@@ -5,6 +5,21 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 
 import { MANAGER_NOTIFICATION_CENTER_ERRORS } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-constants/manager-communication-notification-center.constants.js';
 
+export class ManagerCommunicationNotificationUnauthorizedException extends HttpException {
+  readonly errorCode = MANAGER_NOTIFICATION_CENTER_ERRORS.UNAUTHORIZED.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_NOTIFICATION_CENTER_ERRORS.UNAUTHORIZED.error,
+        errorCode: MANAGER_NOTIFICATION_CENTER_ERRORS.UNAUTHORIZED.errorCode,
+        message: detail ?? MANAGER_NOTIFICATION_CENTER_ERRORS.UNAUTHORIZED.messageKey,
+      },
+      HttpStatus.UNAUTHORIZED,
+    );
+  }
+}
+
 export class ManagerCommunicationNotificationValidationException extends HttpException {
   readonly errorCode = MANAGER_NOTIFICATION_CENTER_ERRORS.VALIDATION_FAILED.errorCode;
 

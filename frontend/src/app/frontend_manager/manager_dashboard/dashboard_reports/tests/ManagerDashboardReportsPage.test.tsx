@@ -112,5 +112,6 @@ describe('ManagerDashboardReportsPage behavioral integration', () => {
         '/frontend_manager/manager_dashboard/dashboard_reports?range=This+Week',
       );
     });
+    expect(document.getElementById('manager-reports-date-range')).toBeNull();
   });
 });

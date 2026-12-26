@@ -144,6 +144,7 @@ export function ManagerAccountsDailySettlementToolbar({
           />
           <input
             id="daily-settlement-search"
+            name="searchQuery"
             maxLength={100}
             type="text"
             value={searchQuery}
@@ -166,6 +167,8 @@ export function ManagerAccountsDailySettlementToolbar({
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
           <select
+            id="daily-settlement-shift-filter"
+            name="shiftFilter"
             aria-label={tUi('filter_by_shift')}
             value={shiftFilter}
             onChange={(e) => setShiftFilter(e.target.value)}

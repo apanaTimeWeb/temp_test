@@ -17,12 +17,18 @@ export const ManagerNavigationNotificationRawItemSchema = z
     branchName: z.string().optional(),
     branch: z.string().optional(),
   })
-  .passthrough();
+  .strip();
 
 /** Runtime Zod schema supporting either array or `{ items: [...] }` envelope data. */
 export const ManagerNavigationNotificationsPayloadSchema = z.union([
   z.array(ManagerNavigationNotificationRawItemSchema),
-  z.object({ items: z.array(ManagerNavigationNotificationRawItemSchema) }).passthrough(),
+  z.object({
+    items: z.array(ManagerNavigationNotificationRawItemSchema),
+    total: z.number().int().min(0).optional(),
+    unreadCount: z.number().int().min(0).optional(),
+    page: z.number().int().min(1).optional(),
+    limit: z.number().int().min(1).optional(),
+  }).strict(),
 ]);
 
 export type ManagerNavigationNotificationRawItem = z.infer<typeof ManagerNavigationNotificationRawItemSchema>;

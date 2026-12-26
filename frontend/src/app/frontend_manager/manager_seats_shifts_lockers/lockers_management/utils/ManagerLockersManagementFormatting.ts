@@ -1,4 +1,5 @@
-/** Local ISO date formatting, localized error mapping, and payload-fingerprinted idempotency keys. */
+/** Local ISO date formatting, business-date expiry comparison, StatusCodes error map & fp idempotency keys. */
+import { StatusCodes } from 'http-status-codes';
 
 /** Formats a Date as local YYYY-MM-DD (avoiding UTC day-shift near midnight). */
 export function formatLockerLocalIsoDate(date: Date = new Date()): string {
@@ -6,6 +7,12 @@ export function formatLockerLocalIsoDate(date: Date = new Date()): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+/** Date-only comparison against today's business date (never premature IST UTC shift). */
+export function isLockerDateExpired(expiryDate?: string | null, todayIso: string = formatLockerLocalIsoDate()): boolean {
+  if (!expiryDate || !/^\d{4}-\d{2}-\d{2}/.test(expiryDate)) return false;
+  return expiryDate.slice(0, 10) < todayIso;
 }
 
 export type LockerErrorKey =
@@ -26,12 +33,16 @@ export function resolveLockerErrorKey(statusCode: number | undefined, errorCode:
   if (code === 'QUOTA.LIMIT.EXCEEDED') return 'QUOTA_EXCEEDED';
   if (code === 'QUOTA.SUBSCRIPTION.SUSPENDED') return 'SUBSCRIPTION_SUSPENDED';
   if (code === 'QUOTA.SUBSCRIPTION.EXPIRED') return 'SUBSCRIPTION_EXPIRED';
-  if (statusCode === 401 || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
-  if (statusCode === 403 || code.includes('FORBIDDEN')) return 'FORBIDDEN';
-  if (statusCode === 404 || code.includes('NOT_FOUND')) return 'NOT_FOUND';
-  if (statusCode === 409 || code.includes('CONFLICT')) return 'CONFLICT';
-  if (statusCode === 429 || code.includes('RATE_LIMIT')) return 'RATE_LIMITED';
-  if (code.includes('DATABASE_UNAVAILABLE') || code.includes('TRANSACTION_FAILED') || (statusCode !== undefined && statusCode >= 500)) {
+  if (statusCode === StatusCodes.UNAUTHORIZED || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
+  if (statusCode === StatusCodes.FORBIDDEN || code.includes('FORBIDDEN')) return 'FORBIDDEN';
+  if (statusCode === StatusCodes.NOT_FOUND || code.includes('NOT_FOUND')) return 'NOT_FOUND';
+  if (statusCode === StatusCodes.CONFLICT || code.includes('CONFLICT')) return 'CONFLICT';
+  if (statusCode === StatusCodes.TOO_MANY_REQUESTS || code.includes('RATE_LIMIT')) return 'RATE_LIMITED';
+  if (
+    code.includes('DATABASE_UNAVAILABLE') ||
+    code.includes('TRANSACTION_FAILED') ||
+    (statusCode !== undefined && statusCode >= StatusCodes.INTERNAL_SERVER_ERROR)
+  ) {
     return 'SERVER_ERROR';
   }
   return 'GENERIC_BODY';

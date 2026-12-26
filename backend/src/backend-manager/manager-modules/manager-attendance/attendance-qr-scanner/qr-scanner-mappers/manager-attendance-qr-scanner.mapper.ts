@@ -34,6 +34,29 @@ export function parseShiftMinutes(timeStr: string | null | undefined): number | 
 }
 
 /**
+ * Computes minutes early before shift start, correctly handling overnight shifts crossing midnight (U26-B06).
+ * Returns `0` when within grace period or currently inside an active daytime/overnight shift.
+ */
+export function computeEarlyShiftMinutes(
+  currentMinutes: number,
+  shiftStartTime: string | null | undefined,
+  shiftEndTime: string | null | undefined,
+  graceMinutes: number,
+): number {
+  const startMin = parseShiftMinutes(shiftStartTime);
+  if (startMin === null) return 0;
+  const endMin = parseShiftMinutes(shiftEndTime);
+  const isOvernight = endMin !== null && endMin <= startMin;
+  if (isOvernight) {
+    // Active overnight window spans [startMin - grace, 1440) U [0, endMin]
+    if (currentMinutes >= startMin - graceMinutes || currentMinutes <= endMin) return 0;
+    return startMin - currentMinutes;
+  }
+  if (currentMinutes >= startMin - graceMinutes) return 0;
+  return startMin - currentMinutes;
+}
+
+/**
  * Pure mapper converting DB scan rows into ManagerQrScanResultDomain with accurate CHECK_IN/CHECK_OUT action derivation.
  */
 export class ManagerAttendanceQrScannerMapper {

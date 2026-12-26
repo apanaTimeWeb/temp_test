@@ -6,20 +6,33 @@ import { useManagerAttendanceAbsenteeDialogA11y } from '@/app/frontend_manager/m
 import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
 import {
   buildSafeWhatsAppUrl,
+  isValidWhatsAppPhone,
   maskAbsenteePhone,
 } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportPhone';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { CheckCircle2, MessageSquare, Send, ShieldCheck, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+
+function progressWidthClass(pct: number): string {
+  if (pct <= 0) return 'w-0';
+  if (pct <= 16) return 'w-1/6';
+  if (pct <= 25) return 'w-1/4';
+  if (pct <= 33) return 'w-1/3';
+  if (pct <= 50) return 'w-1/2';
+  if (pct <= 66) return 'w-2/3';
+  if (pct <= 75) return 'w-3/4';
+  if (pct < 100) return 'w-11/12';
+  return 'w-full';
+}
 
 interface ManagerAttendanceAbsenteeBulkWhatsAppModalProps {
   isOpen: boolean;
   onClose: () => void;
   absentees: ManagerAttendanceAbsenteeReportSampleAbsentee[];
   isSubmitting?: boolean;
-  onComplete: () => void;
+  onComplete: () => Promise<void> | void;
 }
 
 export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
@@ -48,8 +61,13 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
   }, [tUi]);
 
   const [openedKeys, setOpenedKeys] = useState<Set<string>>(new Set());
+  const [skippedKeys, setSkippedKeys] = useState<Set<string>>(new Set());
   const [selectedTemplate, setSelectedTemplate] = useState<string>('');
   const activeTemplate = selectedTemplate || templates[0].text;
+
+  useEffect(() => {
+    if (!isOpen) { setOpenedKeys(new Set()); setSkippedKeys(new Set()); }
+  }, [isOpen]);
 
   useModalScrollLock(isOpen && absentees.length > 0);
   useManagerAttendanceAbsenteeDialogA11y(isOpen && absentees.length > 0, dialogRef, onClose);
@@ -67,6 +85,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
   const handleSendSingle = (item: ManagerAttendanceAbsenteeReportSampleAbsentee) => {
     const url = buildSafeWhatsAppUrl(item.parentPhone, personalize(activeTemplate, item));
     if (!url) {
+      setSkippedKeys((prev) => new Set(prev).add(item.smartId));
       toast.error(tUi('toast_no_phone', { name: item.name }), {
         id: `absentee-whatsapp-nophone-${item.smartId}`,
       });
@@ -75,21 +94,22 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
     const popup = window.open(url, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
 
-    setOpenedKeys((prev) => {
-      const next = new Set(prev);
-      next.add(item.smartId);
-      return next;
-    });
+    setOpenedKeys((prev) => new Set(prev).add(item.smartId));
     toast.success(
       tUi('toast_whatsapp_opened', { name: item.name, phone: maskAbsenteePhone(item.parentPhone) }),
       { id: `absentee-whatsapp-single-${item.smartId}` },
     );
   };
 
-  const openedCount = openedKeys.size;
-  const totalCount = absentees.length;
-  const progressPct = Math.min(100, Math.max(0, Math.round((openedCount / totalCount) * 100)));
-  const isComplete = openedCount === totalCount;
+  const invalidKeys = new Set(
+    absentees.filter((a) => !isValidWhatsAppPhone(a.parentPhone) || skippedKeys.has(a.smartId)).map((a) => a.smartId),
+  );
+  const actionableAbsentees = absentees.filter((a) => !invalidKeys.has(a.smartId));
+  const openedCount = actionableAbsentees.filter((a) => openedKeys.has(a.smartId)).length;
+  const skippedCount = invalidKeys.size;
+  const totalActionable = actionableAbsentees.length;
+  const progressPct = totalActionable === 0 ? 100 : Math.min(100, Math.max(0, Math.round((openedCount / totalActionable) * 100)));
+  const isComplete = openedCount === totalActionable;
 
   return (
     <div
@@ -139,11 +159,12 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
                 {tUi('bulk_progress_label')}
               </span>
               <span className="text-sm font-bold text-text-primary">
-                {tUi('bulk_progress_count', { opened: openedCount, total: totalCount, pct: progressPct })}
+                {tUi('bulk_progress_count', { opened: openedCount, total: totalActionable, pct: progressPct })}
+                {skippedCount > 0 ? ` (${skippedCount} skipped — no valid phone)` : ''}
               </span>
             </div>
-            <div className="w-32 bg-surface-highlight rounded-full h-2.5 overflow-hidden border border-border shrink-0">
-              <div className={`bg-success h-2.5 rounded-full motion-safe:transition-all mgr-dynamic-width-${progressPct}`} />
+            <div className="w-32 bg-surface-highlight rounded-full h-2.5 overflow-hidden border border-border shrink-0" role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100}>
+              <div className={`bg-success h-2.5 rounded-full motion-safe:transition-all ${progressWidthClass(progressPct)}`} />
             </div>
           </div>
 
@@ -176,6 +197,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
             <textarea
               maxLength={MANAGER_ATTENDANCE_ABSENTEE_LIMITS.TEMPLATE_MAX}
               id="absentee-template"
+              name="absenteeTemplate"
               rows={3}
               value={activeTemplate}
               onChange={(e) => setSelectedTemplate(e.target.value)}
@@ -203,7 +225,11 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
                     </p>
                   </div>
 
-                  {isOpened ? (
+                  {invalidKeys.has(item.smartId) ? (
+                    <span className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-warning-bg text-warning-text border border-warning shrink-0">
+                      <span>No Valid Phone — Skipped</span>
+                    </span>
+                  ) : isOpened ? (
                     <span className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success text-on-success shadow-card shrink-0">
                       <CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" />
                       <span>{tUi('alert_notified')}</span>
@@ -242,7 +268,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
               <button
                 type="button"
                 disabled={isSubmitting}
-                onClick={onComplete}
+                onClick={() => void onComplete()}
                 className="min-h-11 px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-card motion-safe:transition-opacity cursor-pointer disabled:opacity-50"
               >
                 {tUi('bulk_complete_btn')}

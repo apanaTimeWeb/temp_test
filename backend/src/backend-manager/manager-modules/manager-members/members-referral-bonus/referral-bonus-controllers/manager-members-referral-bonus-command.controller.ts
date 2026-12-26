@@ -18,6 +18,7 @@ import { MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS } from '@/backend-manager/man
 import {
   ApproveManagerReferralBonusDto,
   CreateManagerReferralBonusDto,
+  ReverseManagerReferralVoucherDto,
 } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-dto/manager-members-referral-bonus.dto.js';
 import { ManagerMembersReferralBonusService } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-services/manager-members-referral-bonus.service.js';
 
@@ -80,6 +81,25 @@ export class ManagerMembersReferralBonusCommandController {
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerReferralBonusDomain>> {
     return this.service.approveReferralBonus(libraryId, id, dto, extractVerifiedActor(req));
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Patch(':id/vouchers/:voucherId/reverse')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Reverse an issued referral payout voucher with balanced reversing journal' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiParam({ name: 'voucherId', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Referral payout voucher reversed envelope' })
+  reverseReferralVoucher(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('voucherId', new ParseUUIDPipe()) voucherId: string,
+    @Body() dto: ReverseManagerReferralVoucherDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerReferralBonusDomain>> {
+    return this.service.reverseReferralVoucher(libraryId, id, voucherId, dto.reason, extractVerifiedActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)

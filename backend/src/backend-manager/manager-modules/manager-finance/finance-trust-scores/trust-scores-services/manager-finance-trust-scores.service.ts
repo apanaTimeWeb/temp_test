@@ -115,7 +115,7 @@ export class ManagerFinanceTrustScoresService {
     });
   }
 
-  /** Fetches a single member trust score by smartId or member UUID within tenant and branch scope. */
+  /** Fetches a single member trust score by validated smartId or member UUID within tenant and branch scope. */
   async getBySmartId(
     libraryId: string | undefined,
     smartId: string,
@@ -123,8 +123,8 @@ export class ManagerFinanceTrustScoresService {
   ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain>> {
     const validLibraryId = assertTrustUuid(libraryId, 'libraryId');
     const cleanSmartId = sanitizeTrustText(smartId, MANAGER_TRUST_SCORES_LIMITS.SMART_ID_MAX);
-    if (!cleanSmartId) {
-      throw new ManagerFinanceTrustScoresValidationException('Valid smartId (1-64 chars) is required');
+    if (!cleanSmartId || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(cleanSmartId)) {
+      throw new ManagerFinanceTrustScoresValidationException('Valid smartId (alphanumeric, -, _, 1-64 chars) is required');
     }
     const scopedActor: ManagerTrustScoreActorContext = { ...actor, actorBranchId: resolveScopedTrustBranch(undefined, actor) };
     const ds = assertTrustDb(this.dataSource);

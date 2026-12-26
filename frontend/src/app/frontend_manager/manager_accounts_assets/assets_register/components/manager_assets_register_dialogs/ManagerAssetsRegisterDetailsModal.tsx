@@ -69,7 +69,7 @@ export function ManagerAssetsRegisterDetailsModal({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-text-secondary">
-                  {tUi('asset_badge_id', { id: asset.id })}
+                  {asset.assetCode ? asset.assetCode : tUi('asset_badge_id', { id: asset.id })}
                 </span>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-surface-highlight border border-border text-text-secondary uppercase font-semibold">
                   {categoryLabel(asset.category)}
@@ -159,6 +159,13 @@ export function ManagerAssetsRegisterDetailsModal({
               <p className="font-semibold text-text-primary font-mono">{asset.serialNumber}</p>
             </div>
           )}
+
+          {asset.warrantyExpiryDate && (
+            <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
+              <span className="text-xs text-text-secondary font-medium">{tUi('field_warranty_expiry')}</span>
+              <p className="font-semibold text-text-primary font-mono">{asset.warrantyExpiryDate}</p>
+            </div>
+          )}
         </div>
 
         {asset.notes && (
@@ -175,7 +182,7 @@ export function ManagerAssetsRegisterDetailsModal({
               {tUi('barcode_tag_title')}
             </span>
             <p className="text-xs font-mono text-text-primary font-bold">
-              LIB-AST-{String(asset.id).padStart(6, '0')}
+              {displayValue(asset.assetCode)}
             </p>
             <p className="text-xs text-text-secondary">{tUi('barcode_tag_hint')}</p>
           </div>
@@ -188,7 +195,7 @@ export function ManagerAssetsRegisterDetailsModal({
           <button
             type="button"
             onClick={() => window.print()}
-            className="mgr-btn-ghost inline-flex min-h-11 items-center justify-center gap-1.5 text-xs font-semibold py-2 px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs font-semibold py-2 px-3 cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <Printer size={16} strokeWidth={2} aria-hidden="true" />
             <span>{tUi('print_asset_tag')}</span>
@@ -198,7 +205,7 @@ export function ManagerAssetsRegisterDetailsModal({
             <button
               type="button"
               onClick={onClose}
-              className="mgr-btn-ghost min-h-11 text-xs px-3.5 py-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs px-3.5 py-2 font-medium cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               {tUi('close')}
             </button>

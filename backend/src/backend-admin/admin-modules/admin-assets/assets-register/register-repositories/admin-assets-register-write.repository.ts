@@ -171,7 +171,7 @@ export async function softDeleteAdminAssetRow(
     `UPDATE public.manager_asset_maintenance_logs
         SET deleted_at = NOW(), updated_at = NOW()
       WHERE library_id = $1::uuid AND asset_id = $2::uuid
-        AND status IN ('PENDING'::public.manager_asset_maintenance_logs_status_enum, 'IN_PROGRESS'::public.manager_asset_maintenance_logs_status_enum)
+        AND status IN ('OPEN'::public.manager_asset_maintenance_logs_status_enum, 'PENDING'::public.manager_asset_maintenance_logs_status_enum, 'IN_PROGRESS'::public.manager_asset_maintenance_logs_status_enum)
         AND deleted_at IS NULL`,
     [libraryId, id],
   );

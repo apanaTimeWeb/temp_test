@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Floor turnover verification & overstay action queue wired to daily mark mutation.
 
 import type { Student } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
+import { isStudentInTurnoverQueue } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyMapping';
 import { displayValue } from '@/lib/display_value';
 import {
   Activity,
@@ -41,7 +42,7 @@ export function ManagerAttendanceDailyFloorTurnoverQueue({
   const tUi = useTranslations('manager.manager_attendance.ui');
 
   const items: FloorTurnoverItem[] = students
-    .filter((s) => Boolean(s.isOverstay) || (s.status === 'present' && Boolean(s.outTime) && s.outTime !== '—'))
+    .filter(isStudentInTurnoverQueue)
     .map((s) => ({
       id: s.id,
       student: s,

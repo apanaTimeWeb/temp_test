@@ -5,7 +5,7 @@ import { Module, type DynamicModule } from '@nestjs/common';
 
 import { ManagerCoreModule } from '@/backend-manager/manager-core/manager-core.module.js';
 import type { ManagerIdempotencyLeasePort } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
-import type { ManagerSystemStatusProbePort } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-services/manager-settings-help-support.service.js';
+import type { ManagerSystemStatusProbePort } from '@/backend-manager/manager-core/manager-ports/manager-system-status-probe.port.js';
 
 import { ManagerAccountingModule } from '@/backend-manager/manager-modules/manager-accounting/manager-accounting.module.js';
 import { ManagerAssetsModule } from '@/backend-manager/manager-modules/manager-assets/manager-assets.module.js';

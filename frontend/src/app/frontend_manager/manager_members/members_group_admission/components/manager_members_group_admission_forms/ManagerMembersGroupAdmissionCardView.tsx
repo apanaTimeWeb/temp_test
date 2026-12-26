@@ -52,10 +52,12 @@ export function ManagerMembersGroupAdmissionCardView({
             <div>
               <label className="text-xs font-medium text-text-secondary block mb-1">Full Name *</label>
               <div className="mgr-input-icon-wrap">
-                <User size={15} className="mgr-input-icon text-primary" />
-                <input
-                  type="text"
-                  maxLength={50}
+                <User size={15} className="mgr-input-icon text-primary-text" />
+            <input
+              id={`grp-card-name-${row.id}`}
+              name={`memberName_${index}`}
+              type="text"
+              maxLength={50}
                   className="mgr-input mgr-input-with-icon text-xs"
                   placeholder="e.g. Ramesh Kumar"
                   value={row.name}
@@ -76,8 +78,10 @@ export function ManagerMembersGroupAdmissionCardView({
             <div>
               <label className="text-xs font-medium text-text-secondary block mb-1">Mobile (WhatsApp) *</label>
               <div className="mgr-input-icon-wrap">
-                <Phone size={15} className="mgr-input-icon text-primary" />
+                <Phone size={15} className="mgr-input-icon text-primary-text" />
                 <input
+                  id={`grp-card-phone-${row.id}`}
+                  name={`memberPhone_${index}`}
                   type="tel"
                   inputMode="numeric"
                   pattern="[6-9][0-9]{9}"
@@ -102,8 +106,10 @@ export function ManagerMembersGroupAdmissionCardView({
 
             <div>
               <label className="text-xs font-medium text-text-secondary block mb-1">Gender</label>
-              <select
-                className="mgr-select text-xs"
+                <select
+                  id={`grp-card-gender-${row.id}`}
+                  name={`memberGender_${index}`}
+                  className="mgr-select text-xs"
                 value={row.gender}
                 onChange={(e) => updateStudent(index, 'gender', e.target.value)}
               >
@@ -117,7 +123,7 @@ export function ManagerMembersGroupAdmissionCardView({
               <label className="text-xs font-medium text-text-secondary block mb-1">Target Exam (Optional)</label>
               <div className="mgr-input-icon-wrap">
                 <GraduationCap size={15} className="mgr-input-icon text-text-secondary" />
-                <input
+                <input id="membersgroupadmissioncardview_e_g_upsc_neet_1" name="e_g_upsc_neet_1"
                   type="text"
                   maxLength={60}
                   className="mgr-input mgr-input-with-icon text-xs"
@@ -133,6 +139,8 @@ export function ManagerMembersGroupAdmissionCardView({
               <div className="mgr-input-icon-wrap">
                 <Clock size={15} className="mgr-input-icon text-text-secondary" />
                 <select
+                  id={`grp-card-shift-${row.id}`}
+                  name={`memberShift_${index}`}
                   className="mgr-select mgr-input-with-icon text-xs font-medium"
                   value={row.shift}
                   onChange={(e) => updateStudent(index, 'shift', e.target.value)}
@@ -151,6 +159,8 @@ export function ManagerMembersGroupAdmissionCardView({
               <div className="mgr-input-icon-wrap">
                 <CreditCard size={15} className="mgr-input-icon text-text-secondary" />
                 <select
+                  id={`grp-card-plan-${row.id}`}
+                  name={`memberPlan_${index}`}
                   className="mgr-select mgr-input-with-icon text-xs"
                   value={row.plan}
                   onChange={(e) => updateStudent(index, 'plan', e.target.value)}

@@ -65,8 +65,9 @@ export class ManagerFinanceCollectFeeReadRepository {
       where += ` AND m.branch_id = $${params.length}::uuid`;
     }
     if (filters.q?.trim()) {
-      params.push(`%${filters.q.trim()}%`);
-      where += ` AND (m.name ILIKE $${params.length} OR m.phone ILIKE $${params.length} OR m.member_code ILIKE $${params.length})`;
+      const escaped = filters.q.trim().replace(/[%_\\]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (m.name ILIKE $${params.length} ESCAPE '\\' OR m.phone ILIKE $${params.length} ESCAPE '\\' OR m.member_code ILIKE $${params.length} ESCAPE '\\')`;
     }
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_COLLECT_FEE_LIMITS.LOOKUP_LIMIT_MAX, Math.max(1, filters.limit ?? 25));
@@ -107,6 +108,12 @@ export class ManagerFinanceCollectFeeReadRepository {
               m.plan_id AS "planId", p.name AS "planName",
               COALESCE(p.price_minor, 0)::bigint::text AS "planPriceMinorText",
               COALESCE(m.due_fee_minor, 0)::bigint::text AS "dueFeeMinorText",
+              COALESCE((
+                SELECT SUM(GREATEST(0, COALESCE(f.amount_minor, 0) - COALESCE(f.waived_minor, 0) - COALESCE(f.paid_minor, 0)))
+                  FROM public.manager_fines f
+                 WHERE f.library_id = m.library_id AND f.branch_id = m.branch_id AND f.member_id = m.id
+                   AND f.status::text IN ('PENDING', 'PARTIAL', 'OVERDUE') AND f.deleted_at IS NULL
+              ), 0)::bigint::text AS "openFineMinorText",
               m.currency, m.expiry_date::text AS "expiryDate"
          FROM public.admin_members m
          LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.library_id = m.library_id AND p.deleted_at IS NULL

@@ -38,12 +38,31 @@ export abstract class ManagerMembersReferralBonusReadRepository {
       : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
   }
 
-  private buildWhere(libraryId: string, branchId?: string): { where: string; params: unknown[] } {
+  private buildWhere(filters: ManagerReferralListFilters, libraryId: string): { where: string; params: unknown[] } {
     const params: unknown[] = [libraryId];
     let where = `r.library_id = $1::uuid AND r.deleted_at IS NULL`;
-    if (branchId) {
-      params.push(branchId);
+    if (filters.branchId) {
+      params.push(filters.branchId);
       where += ` AND r.branch_id = $${params.length}::uuid`;
+    }
+    if (filters.status === 'Pending') {
+      where += ` AND COALESCE(r.redeemed_minor, 0) <= 0`;
+    } else if (filters.status === 'Partial') {
+      where += ` AND COALESCE(r.redeemed_minor, 0) > 0 AND COALESCE(r.balance_minor, 0) > 0`;
+    } else if (filters.status === 'Adjusted in Renewal') {
+      where += ` AND COALESCE(r.redeemed_minor, 0) > 0 AND COALESCE(r.balance_minor, 0) <= 0 AND (SELECT v.mode::text FROM public.admin_referral_payout_vouchers v WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL ORDER BY v.created_at DESC, v.id DESC LIMIT 1) = 'FEE_ADJUSTMENT'`;
+    } else if (filters.status === 'Credited') {
+      where += ` AND COALESCE(r.redeemed_minor, 0) > 0 AND COALESCE(r.balance_minor, 0) <= 0 AND (SELECT v.mode::text FROM public.admin_referral_payout_vouchers v WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL ORDER BY v.created_at DESC, v.id DESC LIMIT 1) = 'CASH_UPI'`;
+    }
+    if (filters.method === 'CASH_UPI' || filters.method === 'FEE_ADJUSTMENT') {
+      params.push(filters.method);
+      where += ` AND (SELECT v.mode::text FROM public.admin_referral_payout_vouchers v WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL ORDER BY v.created_at DESC, v.id DESC LIMIT 1) = $${params.length}`;
+    }
+    if (filters.search?.trim()) {
+      const escaped = filters.search.trim().replace(/[\\%_]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      const p = `$${params.length}`;
+      where += ` AND (m.name ILIKE ${p} ESCAPE '\\' OR r.referred_member_names::text ILIKE ${p} ESCAPE '\\' OR r.id::text ILIKE ${p} ESCAPE '\\')`;
     }
     return { where, params };
   }
@@ -53,7 +72,7 @@ export abstract class ManagerMembersReferralBonusReadRepository {
     libraryId: string,
     filters: ManagerReferralListFilters,
   ): Promise<{ items: ManagerReferralBonusDomain[]; total: number; page: number; limit: number }> {
-    const { where, params } = this.buildWhere(libraryId, filters.branchId);
+    const { where, params } = this.buildWhere(filters, libraryId);
     const page = Math.max(1, Number(filters.page ?? 1));
     const limit = Math.min(MANAGER_REFERRAL_BONUS_LIMITS.LIST_LIMIT_MAX, Math.max(1, Number(filters.limit ?? 25)));
     const offset = (page - 1) * limit;
@@ -77,7 +96,7 @@ export abstract class ManagerMembersReferralBonusReadRepository {
     libraryId: string,
     branchId?: string,
   ): Promise<ManagerReferralBonusDomain[]> {
-    const { where, params } = this.buildWhere(libraryId, branchId);
+    const { where, params } = this.buildWhere({ branchId }, libraryId);
     const rows = (await manager.query(
       `SELECT ${REFERRAL_SELECT_SQL} ${REFERRAL_JOIN_SQL}
         WHERE ${where}
@@ -102,12 +121,19 @@ export abstract class ManagerMembersReferralBonusReadRepository {
     const params: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
     const branchClause = branchId ? ' AND m.branch_id = $2::uuid' : '';
     return (await manager.query(
-      `SELECT m.id, m.member_code AS "memberCode", m.name, m.phone, s.seat_code AS "seatCode", m.status::text AS status
+      `SELECT m.id, m.member_code AS "memberCode", m.name, m.phone, s.seat_code AS "seatCode", m.status::text AS status,
+              COALESCE(NULLIF(sh.monthly_price_minor, 0), pl.price_minor, 0)::bigint::text AS "monthlyFeeMinor",
+              pl.name AS "planName", m.expiry_date::text AS "expiryDate", m.currency AS currency
          FROM public.admin_members m
          LEFT JOIN public.admin_seats s
            ON s.id = m.seat_id AND s.library_id = m.library_id
           AND s.branch_id = m.branch_id AND s.deleted_at IS NULL
-        WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL${branchClause}
+         LEFT JOIN public.admin_membership_plans pl
+           ON pl.id = m.plan_id AND pl.library_id = m.library_id AND pl.deleted_at IS NULL
+         LEFT JOIN public.admin_shifts sh
+           ON sh.id = m.shift_id AND sh.library_id = m.library_id
+          AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
+        WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE'${branchClause}
         ORDER BY m.name ASC, m.id ASC LIMIT ${String(MANAGER_REFERRAL_BONUS_LIMITS.MEMBER_OPTIONS_MAX)}`,
       params,
     )) as ManagerReferralMemberOption[];

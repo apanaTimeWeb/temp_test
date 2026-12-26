@@ -10,6 +10,8 @@ import {
   ManagerTenantId,
   type ManagerTenantContext,
 } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
 import { MANAGER_NEW_ADMISSION_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
@@ -46,7 +48,8 @@ function extractVerifiedActor(req: AuthenticatedRequest): ManagerAdmissionActorC
 
 @ApiTags('Manager Members - New Admission')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('manager:members-new-admission')
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/members/new-admission')
 export class ManagerMembersNewAdmissionQueryController {

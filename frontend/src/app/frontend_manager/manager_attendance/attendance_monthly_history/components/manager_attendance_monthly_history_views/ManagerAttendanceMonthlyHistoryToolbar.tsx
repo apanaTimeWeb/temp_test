@@ -54,7 +54,7 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
     <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-card space-y-4">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-border pb-3">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
-          <Calendar size={16} className="text-primary shrink-0" aria-hidden="true" />
+          <Calendar size={16} className="text-text-primary shrink-0" aria-hidden="true" />
           <span className="text-xs font-bold uppercase tracking-wider text-text-secondary mr-1 shrink-0">
             {tUi('select_month')}
           </span>
@@ -71,7 +71,7 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
                 className={`min-h-11 px-3 py-1.5 text-xs rounded-xl font-semibold motion-safe:transition-colors cursor-pointer whitespace-nowrap ${
                   isSelected
                     ? 'bg-primary text-on-primary shadow-sm'
-                    : 'bg-surface-highlight text-text-secondary hover:text-primary border border-border'
+                    : 'bg-surface-highlight text-text-secondary hover:text-text-primary border border-border'
                 }`}
               >
                 {isCurrent ? tUi('month_current', { label }) : label}
@@ -86,7 +86,7 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
               type="button"
               onClick={onExportServerCsv}
               disabled={isExportingServerCsv}
-              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-primary hover:bg-surface-hover disabled:opacity-60 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer shadow-sm"
+              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-60 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer shadow-sm"
               title={tUi('export_server_csv_title')}
             >
               <CloudDownload size={14} aria-hidden="true" />
@@ -96,7 +96,7 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-sm"
+            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-sm"
             title={tUi('export_csv_title')}
           >
             <Download size={14} aria-hidden="true" />
@@ -105,7 +105,7 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
           <button
             type="button"
             onClick={onPrint}
-            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-sm"
+            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-sm"
             title={tUi('print_register_title')}
           >
             <Printer size={14} aria-hidden="true" />
@@ -121,20 +121,20 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
             className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"
             aria-hidden="true"
           />
-          <input
+          <input id="attendancemonthlyhistorytoolbar_input_1_1" name="input_1_1"
             maxLength={MANAGER_ATTENDANCE_MONTHLY_HISTORY_LIMITS.SEARCH_MAX}
             type="search"
             aria-label={tUi('search_aria')}
             placeholder={tUi('search_placeholder')}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="min-h-11 w-full pl-9 pr-10 py-2 bg-surface-highlight border border-border rounded-xl text-xs text-primary outline-none focus:border-border-focus focus:bg-card motion-safe:transition-colors"
+            className="min-h-11 w-full pl-9 pr-10 py-2 bg-surface-highlight border border-border rounded-xl text-xs text-text-primary outline-none focus:border-border-focus focus:bg-card motion-safe:transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-md text-text-secondary hover:text-primary cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-secondary hover:text-text-primary cursor-pointer"
               aria-label={tUi('clear_search')}
               title={tUi('clear_search')}
             >
@@ -156,7 +156,7 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
                 className={`min-h-11 px-3 py-1 text-xs rounded-lg font-semibold motion-safe:transition-colors cursor-pointer whitespace-nowrap ${
                   isSelected
                     ? 'bg-primary text-on-primary shadow-sm'
-                    : 'bg-card text-text-secondary hover:text-primary border border-border'
+                    : 'bg-card text-text-secondary hover:text-text-primary border border-border'
                 }`}
               >
                 {tUi(SHIFT_LABEL_KEYS[shift] ?? 'shift_all')}

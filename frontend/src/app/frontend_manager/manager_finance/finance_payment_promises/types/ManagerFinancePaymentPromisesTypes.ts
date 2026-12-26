@@ -7,7 +7,7 @@ export type ManagerFinancePaymentPromisesRefundStatus = 'pending' | 'approved' |
 export interface ManagerFinancePaymentPromisesRefund { id: string; studentName: string; smartId: string; exitDate?: string; depositHeld?: number; deductionAmount?: number; netRefund?: number; status: ManagerFinancePaymentPromisesRefundStatus; requestedDate?: string; processedDate?: string; paymentMethod?: string; rejectionReason?: string; currency?: string; }
 
 export type ManagerFinancePaymentPromisesPaymentPromiseSample = {
-  id: number;
+  id: string;
   backendId?: string;
   memberId?: string;
   studentName: string;
@@ -17,7 +17,7 @@ export type ManagerFinancePaymentPromisesPaymentPromiseSample = {
   expectedDate: string;
   daysUntilDue: number;
   timesChanged: number;
-  status: 'pending' | 'fulfilled' | 'overdue';
+  status: 'pending' | 'fulfilled' | 'overdue' | 'broken';
   fulfilledDate?: string;
   remarks?: string;
 };

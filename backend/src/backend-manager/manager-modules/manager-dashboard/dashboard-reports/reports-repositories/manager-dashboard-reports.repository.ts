@@ -1,9 +1,12 @@
-// RESPONSIBILITY: Parameterized SQL repository aggregating manager dashboard analytics reports with BigInt precision.
+// RESPONSIBILITY: Parameterized SQL repository aggregating manager dashboard analytics reports with signed BigInt precision and monetary ratios.
 // FLOW: ManagerDashboardReportsService -> ManagerDashboardReportsRepository -> PostgreSQL
 
 import { Injectable } from '@nestjs/common';
 
-import { minorToMajorRounded } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-mappers/manager-dashboard-reports.mapper.js';
+import {
+  minorToMajorRounded,
+  parseSignedMinorInt,
+} from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-mappers/manager-dashboard-reports.mapper.js';
 import { ManagerDashboardReportsRepositoryBase } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-repositories/manager-dashboard-reports-base.repository.js';
 import {
   buildSqlQuery1,
@@ -32,6 +35,15 @@ import type {
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-repositories/manager-dashboard-reports-rows.types.js';
 import type { ManagerDashboardReportsResolvedBounds } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-types/manager-dashboard-reports.types.js';
 
+function computeMonetaryCollectionPct(collectedRaw: string, students: number, monthlyPriceRaw: string): number {
+  const expected = BigInt(Math.max(0, students)) * BigInt(monthlyPriceRaw || '0');
+  if (expected <= 0n) return 0;
+  const collected = BigInt(collectedRaw || '0');
+  if (collected <= 0n) return 0;
+  const pct = Number((collected * 100n) / expected);
+  return Math.min(100, Math.max(0, pct));
+}
+
 /**
  * [Scope: TENANT_DB] manager-dashboard-reports.repository implementation.
  */
@@ -42,46 +54,36 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
     libraryId: string,
     bounds: ManagerDashboardReportsResolvedBounds,
     branchId?: string,
+    timezone = 'Asia/Kolkata',
   ): Promise<ManagerDashboardReportsDomain> {
-    const baseParams: unknown[] = [libraryId];
     const rangeParams: unknown[] = [libraryId, bounds.startDate, bounds.endDate];
-    let branchFilter = '';
-    let branchFilterAliasM = '';
     let rangedBranchFilter = '';
+    let rangedBranchFilterAliasM = '';
     let rangedBranchFilterAliasSh = '';
     let rangedBranchFilterAliasLog = '';
     if (branchId) {
-      baseParams.push(branchId);
-      const baseIdx = baseParams.length;
-      branchFilter = ` AND branch_id = $${baseIdx}::uuid`;
-      branchFilterAliasM = ` AND m.branch_id = $${baseIdx}::uuid`;
-
       rangeParams.push(branchId);
       const rangeIdx = rangeParams.length;
       rangedBranchFilter = ` AND branch_id = $${rangeIdx}::uuid`;
+      rangedBranchFilterAliasM = ` AND m.branch_id = $${rangeIdx}::uuid`;
       rangedBranchFilterAliasSh = ` AND sh.branch_id = $${rangeIdx}::uuid`;
       rangedBranchFilterAliasLog = ` AND l.branch_id = $${rangeIdx}::uuid`;
     }
+    const tzRangeParams = [...rangeParams, timezone];
+    const tzIdx = tzRangeParams.length;
 
     const [
-      summaryRows,
-      shiftRows,
-      growthRows,
-      attendanceTrendRows,
-      absenteeRows,
-      complaintRows,
-      conversionRows,
-      lockerRows,
-      maintenanceRows,
+      summaryRows, shiftRows, growthRows, attendanceTrendRows,
+      absenteeRows, complaintRows, conversionRows, lockerRows, maintenanceRows,
     ] = await Promise.all([
       manager.query(buildSqlQuery1(rangedBranchFilter), rangeParams) as Promise<SummaryCountsRow[]>,
-      manager.query(buildSqlQuery2(rangedBranchFilterAliasSh), rangeParams) as Promise<ShiftOccupancyRow[]>,
+      manager.query(buildSqlQuery2(rangedBranchFilterAliasSh, tzIdx), tzRangeParams) as Promise<ShiftOccupancyRow[]>,
       manager.query(buildSqlQuery3(rangedBranchFilter), rangeParams) as Promise<GrowthRow[]>,
       manager.query(buildSqlQuery4(rangedBranchFilter), rangeParams) as Promise<AttendanceTrendRow[]>,
-      manager.query(buildSqlQuery5(branchFilterAliasM), baseParams) as Promise<AbsenteeRow[]>,
-      manager.query(buildSqlQuery6(rangedBranchFilter), rangeParams) as Promise<ComplaintCategoryRow[]>,
-      manager.query(buildSqlQuery7(rangedBranchFilter), rangeParams) as Promise<ConversionRow[]>,
-      manager.query(buildSqlQuery8(branchFilter), baseParams) as Promise<LockerSummaryRow[]>,
+      manager.query(buildSqlQuery5(rangedBranchFilterAliasM), rangeParams) as Promise<AbsenteeRow[]>,
+      manager.query(buildSqlQuery6(rangedBranchFilter, tzIdx), tzRangeParams) as Promise<ComplaintCategoryRow[]>,
+      manager.query(buildSqlQuery7(rangedBranchFilter, tzIdx), tzRangeParams) as Promise<ConversionRow[]>,
+      manager.query(buildSqlQuery8(rangedBranchFilter), rangeParams) as Promise<LockerSummaryRow[]>,
       manager.query(buildSqlQuery9(rangedBranchFilterAliasLog), rangeParams) as Promise<MaintenanceRow[]>,
     ]);
 
@@ -102,26 +104,13 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
         const students = Number(row.students_count);
         return { name: row.shift_name, value: cap > 0 ? Math.min(100, Math.round((students / cap) * 100)) : 0 };
       }),
-      growthData: growthRows.slice().reverse().map((row) => ({
-        date: row.period_label,
-        joined: Number(row.joined),
-        exited: Number(row.exited),
-      })),
-      attendanceData: attendanceTrendRows.map((row) => ({
-        day: row.day_label,
-        avg: Math.min(100, Math.max(0, Number(row.avg_pct))),
-      })),
-      absenteesChartData: absenteeRows.slice(0, 6).map((row) => ({
-        name: row.name,
-        absences: Number(row.consecutive_absent_days),
-      })),
+      growthData: growthRows.map((row) => ({ date: row.period_label, joined: Number(row.joined), exited: Number(row.exited) })),
+      attendanceData: attendanceTrendRows.map((row) => ({ day: row.day_label, avg: Math.min(100, Math.max(0, Number(row.avg_pct))) })),
+      absenteesChartData: absenteeRows.slice(0, 6).map((row) => ({ name: row.name, absences: Number(row.consecutive_absent_days) })),
       complaintsData: complaintRows.map((row) => ({ name: row.category, value: Number(row.total) })),
       absenteeRows: absenteeRows.map((row) => ({
-        name: row.name,
-        smartId: row.member_code ?? 'PENDING',
-        shift: row.shift_name ?? 'Unassigned',
-        daysAbsent: Number(row.consecutive_absent_days),
-        lastPresent: row.last_present ?? 'N/A',
+        id: row.id, name: row.name, smartId: row.member_code ?? 'PENDING',
+        shift: row.shift_name ?? 'Unassigned', daysAbsent: Number(row.consecutive_absent_days), lastPresent: row.last_present ?? '',
       })),
       conversionRows: conversionRows.map((row) => {
         const newEnq = Number(row.new_enq);
@@ -137,19 +126,22 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
       }),
       lockerRows: [{ type: 'All Lockers', occupied: lockerOccupied, total: lockerTotal, pct: `${lockerPct}%` }],
       maintenanceRows: maintenanceRows.map((row) => ({
-        item: row.item_name?.trim() || 'Maintenance Order',
-        location: row.location_name ?? 'Main Hall',
-        reported: row.reported_date || bounds.endDate,
-        priority: row.status === 'PENDING' ? 'High' : row.status === 'IN_PROGRESS' ? 'Medium' : 'Low',
+        id: row.id, item: row.item_name?.trim() || 'Maintenance Order',
+        location: row.location_name ?? '', reported: row.reported_date ?? '',
+        status: row.status, priority: null,
       })),
       shiftProfitabilityRows: shiftRows.map((row) => {
         const students = Number(row.students_count);
-        const paid = Number(row.paid_students);
-        const monthlyRate = minorToMajorRounded(row.monthly_price_minor);
-        const grossRevenue = minorToMajorRounded(row.actual_collected_minor ?? '0');
-        const collPct = students > 0 ? Math.min(100, Math.round((paid / students) * 100)) : 0;
+        const priceRaw = row.monthly_price_minor ?? '0';
+        const collectedRaw = row.actual_collected_minor ?? '0';
+        const collPct = computeMonetaryCollectionPct(collectedRaw, students, priceRaw);
         const marginRating = collPct >= 85 ? 'High' : collPct >= 60 ? 'Good' : 'Moderate';
-        return { shift: row.shift_name, timing: `${row.start_time} - ${row.end_time}`, studentsCount: students, monthlyRate, grossRevenue, collectionRate: `${collPct}%`, marginRating };
+        return {
+          shift: row.shift_name, timing: `${row.start_time} - ${row.end_time}`, studentsCount: students,
+          monthlyRate: minorToMajorRounded(priceRaw), monthlyRateMinor: parseSignedMinorInt(priceRaw),
+          grossRevenue: minorToMajorRounded(collectedRaw), grossRevenueMinor: parseSignedMinorInt(collectedRaw),
+          currency: row.currency ?? 'INR', collectionRate: `${collPct}%`, marginRating,
+        };
       }),
     };
   }

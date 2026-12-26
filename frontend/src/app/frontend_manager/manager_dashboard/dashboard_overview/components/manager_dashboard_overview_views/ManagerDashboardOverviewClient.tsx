@@ -45,7 +45,7 @@ export function ManagerDashboardOverviewClient() {
   const searchParams = useSearchParams();
   const sessionProfile = useManagerDashboardOverviewSessionProfile();
 
-  const branchParam = searchParams?.get('branch') || undefined;
+  const branchParam = searchParams?.get('branchId') || searchParams?.get('branch') || undefined;
   const timeRange = parseTimeRange(searchParams?.get('timeRange') ?? null);
   const customStartDate = searchParams?.get('startDate') || '';
   const customEndDate = searchParams?.get('endDate') || '';
@@ -100,7 +100,10 @@ export function ManagerDashboardOverviewClient() {
     tenantId: sessionProfile.tenantId,
     branchId: sessionProfile.branchId,
     userId: sessionProfile.userId,
+    enabled: sessionProfile.isReady,
   });
+
+  const liveBadgeLabel = tManagerUi('badge_live');
 
   const timeRangeLabel = useMemo(() => {
     switch (timeRange) {
@@ -155,7 +158,7 @@ export function ManagerDashboardOverviewClient() {
           totalCapacity={data.liveShift?.totalCapacity}
           overstayCount={data.liveShift?.overstayCount}
           floorBreakdown={data.liveShift?.floorBreakdown}
-          timeRangeLabel={timeRangeLabel}
+          timeRangeLabel={liveBadgeLabel}
         />
       </ManagerDashboardOverviewErrorBoundary>
 
@@ -175,6 +178,7 @@ export function ManagerDashboardOverviewClient() {
               digitalCollectionsMinor={data.cashDrawer?.digitalCollectionsMinor}
               totalCollectionsMinor={data.cashDrawer?.totalCollectionsMinor}
               currency={data.cashDrawer?.currency}
+              currencyTotals={data.cashDrawer?.currencyTotals}
               settlementStatus={data.cashDrawer?.settlementStatus}
               timeRangeLabel={timeRangeLabel}
             />
@@ -186,7 +190,7 @@ export function ManagerDashboardOverviewClient() {
               dropoutRiskCount={data.operationalAlerts?.dropoutRiskCount}
               facilityTicketsCount={data.operationalAlerts?.facilityTicketsCount}
               hotLeadsCount={data.operationalAlerts?.hotLeadsCount}
-              timeRangeLabel={timeRangeLabel}
+              timeRangeLabel={liveBadgeLabel}
             />
           </ManagerDashboardOverviewErrorBoundary>
         </div>
@@ -195,12 +199,12 @@ export function ManagerDashboardOverviewClient() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7">
           <ManagerDashboardOverviewErrorBoundary>
-            <ManagerDashboardOverviewSeatMatrix seatData={data.seatData} timeRangeLabel={timeRangeLabel} />
+            <ManagerDashboardOverviewSeatMatrix seatData={data.seatData} timeRangeLabel={liveBadgeLabel} />
           </ManagerDashboardOverviewErrorBoundary>
         </div>
         <div className="lg:col-span-5">
           <ManagerDashboardOverviewErrorBoundary>
-            <ManagerDashboardOverviewActionItems items={data.actionItems} timeRangeLabel={timeRangeLabel} />
+            <ManagerDashboardOverviewActionItems items={data.actionItems} timeRangeLabel={liveBadgeLabel} />
           </ManagerDashboardOverviewErrorBoundary>
         </div>
       </div>
@@ -215,7 +219,7 @@ export function ManagerDashboardOverviewClient() {
           enquiries={data.recentEnquiries}
           studentsHref={MANAGER_DASHBOARD_OVERVIEW_ROUTES.STUDENTS}
           enquiriesHref={MANAGER_DASHBOARD_OVERVIEW_ROUTES.CRM_ENQUIRIES}
-          timeRangeLabel={timeRangeLabel}
+          timeRangeLabel={liveBadgeLabel}
         />
       </ManagerDashboardOverviewErrorBoundary>
     </div>

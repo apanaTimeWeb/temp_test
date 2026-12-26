@@ -96,16 +96,31 @@ export abstract class ManagerMembersIdCardGeneratorReadRepository {
     manager: EntityManager,
     libraryId: string,
     branchId?: string,
-  ): Promise<ManagerIdCardCandidateDto[]> {
-    const params: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
+    opts?: { page?: number; limit?: number },
+  ): Promise<{ items: ManagerIdCardCandidateDto[]; total: number; page: number; limit: number }> {
+    const baseParams: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
     const branchClause = branchId ? ' AND m.branch_id = $2::uuid' : '';
+    const limit = Math.min(MANAGER_ID_CARD_LIMITS.CANDIDATES_MAX, Math.max(1, Number(opts?.limit ?? MANAGER_ID_CARD_LIMITS.CANDIDATES_MAX)));
+    const page = Math.max(1, Number(opts?.page ?? 1));
+    const offset = (page - 1) * limit;
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_members m
+        WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL${branchClause}`,
+      baseParams,
+    )) as Array<{ total: number | string }>;
+    const rowParams = [...baseParams, limit, offset];
     const rows = (await manager.query(
       `SELECT ${CANDIDATE_SELECT_SQL} ${CANDIDATE_JOINS_SQL}
         WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL${branchClause}
-        ORDER BY m.name ASC, m.id ASC LIMIT ${String(MANAGER_ID_CARD_LIMITS.CANDIDATES_MAX)}`,
-      params,
+        ORDER BY m.name ASC, m.id ASC LIMIT $${rowParams.length - 1}::int OFFSET $${rowParams.length}::int`,
+      rowParams,
     )) as ManagerIdCardCandidateSqlRow[];
-    return rows.map((r) => ManagerMembersIdCardGeneratorMapper.toCandidateDto(r));
+    return {
+      items: rows.map((r) => ManagerMembersIdCardGeneratorMapper.toCandidateDto(r)),
+      total: Number(countRows[0]?.total ?? 0),
+      page,
+      limit,
+    };
   }
 
   async getCandidateById(

@@ -86,8 +86,9 @@ export class ManagerFinanceTrustScoresRepository {
       where += ` AND LOWER(COALESCE(sh.name, 'Full Day')) = LOWER($${params.length})`;
     }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (LOWER(m.name) LIKE LOWER($${params.length}) OR LOWER(m.member_code) LIKE LOWER($${params.length}))`;
+      const escaped = filters.search.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');
+      params.push(`%${escaped}%`);
+      where += ` AND (LOWER(m.name) LIKE LOWER($${params.length}) ESCAPE '\\' OR LOWER(m.member_code) LIKE LOWER($${params.length}) ESCAPE '\\')`;
     }
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_TRUST_SCORES_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 25));
@@ -114,19 +115,25 @@ export class ManagerFinanceTrustScoresRepository {
     };
   }
 
-  /** Fetches a single trust score by smartId or member UUID within tenant and branch scope. */
+  /** Fetches a single trust score by exact smartId or member UUID with SQL branch scoping before LIMIT 1. */
   async getBySmartIdOrMemberId(
     manager: EntityManager,
     libraryId: string,
     smartId: string,
     actor: ManagerTrustScoreActorContext = {},
   ): Promise<ManagerFinanceTrustScoreDomain> {
+    const params: unknown[] = [libraryId, smartId];
+    let branchSql = '';
+    if (actor.actorBranchId) {
+      params.push(actor.actorBranchId);
+      branchSql = ` AND t.branch_id = $${params.length}::uuid`;
+    }
     const rows = (await manager.query(
       `SELECT ${TRUST_SELECT_SQL} ${TRUST_JOINS_SQL}
-        WHERE t.library_id = $1::uuid AND t.deleted_at IS NULL
+        WHERE t.library_id = $1::uuid AND t.deleted_at IS NULL${branchSql}
           AND (LOWER(m.member_code) = LOWER($2) OR LOWER(m.id::text) = LOWER($2))
         LIMIT 1`,
-      [libraryId, smartId],
+      params,
     )) as ManagerTrustScoreSqlRow[];
     const row = rows[0];
     if (!row) throw new ManagerFinanceTrustScoresNotFoundException('Member trust score not found');

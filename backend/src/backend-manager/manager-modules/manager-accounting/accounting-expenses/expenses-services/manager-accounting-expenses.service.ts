@@ -1,14 +1,13 @@
-// RESPONSIBILITY: Service orchestrating manager branch expenses CRUD, pagination, CSV export, audit logs, and outbox events.
+// RESPONSIBILITY: Service orchestrating manager branch expenses CRUD, dynamic categories, filtered CSV export, and audit/outbox.
 // FLOW: ManagerAccountingExpensesControllers -> ManagerAccountingExpensesService -> Read/Write Repositories -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
-
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
-
 import {
+  MANAGER_EXPENSES_DEFAULT_TIMEZONE,
   MANAGER_EXPENSES_EVENTS,
   MANAGER_EXPENSES_EXPORT_PAGE_SIZE,
   MANAGER_EXPENSES_MAX_EXPORT_ROWS,
@@ -22,7 +21,10 @@ import {
   ManagerAccountingExpensesTransactionFailedException,
   ManagerAccountingExpensesValidationException,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-exceptions/manager-accounting-expenses.exceptions.js';
-import { escapeCsvCell } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-mappers/manager-accounting-expenses.mapper.js';
+import {
+  escapeCsvCell,
+  formatMinorToMajorCsv,
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-mappers/manager-accounting-expenses.mapper.js';
 import { recordExpenseAuditAndOutbox } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-repositories/manager-accounting-expenses-audit.helper.js';
 import { ManagerAccountingExpensesReadRepository } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-repositories/manager-accounting-expenses-read.repository.js';
 import { ManagerAccountingExpensesRepository } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-repositories/manager-accounting-expenses.repository.js';
@@ -35,6 +37,7 @@ import type {
   ManagerExpensesQueryDto,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-dto/manager-accounting-expenses.dto.js';
 import type {
+  ManagerExpenseCategoryItem,
   ManagerExpenseDeleteResult,
   ManagerExpensesActorContext,
   ManagerExpensesExportResult,
@@ -51,9 +54,6 @@ function extractPgCode(err: unknown): string | undefined {
   return undefined;
 }
 
-/**
- * Orchestrates tenant/branch-scoped branch expense queries, CSV exports, and atomic create/delete mutations.
- */
 @Injectable()
 export class ManagerAccountingExpensesService {
   constructor(
@@ -64,9 +64,7 @@ export class ManagerAccountingExpensesService {
 
   private assertUuid(val: string | undefined, field: string): string {
     const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerAccountingExpensesValidationException(`Valid ${field} UUID is required`);
-    }
+    if (!trimmed || !UUID_RE.test(trimmed)) throw new ManagerAccountingExpensesValidationException(`Valid ${field} UUID is required`);
     return trimmed;
   }
 
@@ -83,9 +81,7 @@ export class ManagerAccountingExpensesService {
   }
 
   private assertDb(): DataSource {
-    if (!this.dataSource || !this.dataSource.isInitialized) {
-      throw new ManagerAccountingExpensesDatabaseUnavailableException();
-    }
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new ManagerAccountingExpensesDatabaseUnavailableException();
     return this.dataSource;
   }
 
@@ -117,9 +113,6 @@ export class ManagerAccountingExpensesService {
     throw new ManagerAccountingExpensesTransactionFailedException();
   }
 
-  /**
-   * Lists paginated branch expenses strictly scoped to JWT libraryId and branch scope.
-   */
   async listExpenses(
     libraryId: string | undefined,
     query: ManagerExpensesQueryDto,
@@ -127,28 +120,29 @@ export class ManagerAccountingExpensesService {
   ): Promise<ApiSuccess<ManagerAccountingExpenseDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = this.resolveBranchId(query.branchId, actor);
+    const dateFrom = this.assertValidDate(query.dateFrom, 'dateFrom');
+    const dateTo = this.assertValidDate(query.dateTo, 'dateTo');
     const ds = this.assertDb();
     try {
       const result = await this.readRepository.listExpenses(ds.manager, validLibraryId, {
-        ...query,
-        branchId: validBranchId,
+        ...query, branchId: validBranchId, dateFrom, dateTo,
       });
       return {
-        success: true,
-        message: MANAGER_EXPENSES_MESSAGES.LISTED,
-        data: result.items,
-        meta: buildPaginationMeta(result.total, result.page, result.limit),
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_EXPENSES_MESSAGES.LISTED, data: result.items,
+        meta: buildPaginationMeta(result.total, result.page, result.limit), requestId: randomUUID(), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      this.mapError(err);
-    }
+    } catch (err) { this.mapError(err); }
   }
 
-  /**
-   * Exports filtered branch expenses as bounded, formula-safe RFC 4180 CSV.
-   */
+  async listCategories(libraryId: string | undefined): Promise<ApiSuccess<ManagerExpenseCategoryItem[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const ds = this.assertDb();
+    try {
+      const items = await this.readRepository.listActiveCategories(ds.manager, validLibraryId);
+      return { success: true, message: MANAGER_EXPENSES_MESSAGES.LISTED, data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) { this.mapError(err); }
+  }
+
   async exportCsv(
     libraryId: string | undefined,
     query: ManagerExpensesQueryDto,
@@ -156,52 +150,45 @@ export class ManagerAccountingExpensesService {
   ): Promise<ApiSuccess<ManagerExpensesExportResult>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = this.resolveBranchId(query.branchId, actor);
+    const dateFrom = this.assertValidDate(query.dateFrom, 'dateFrom');
+    const dateTo = this.assertValidDate(query.dateTo, 'dateTo');
     const ds = this.assertDb();
     try {
       const rows: ManagerAccountingExpenseDomain[] = [];
+      let totalMatching = 0;
       let page = 1;
       while (rows.length < MANAGER_EXPENSES_MAX_EXPORT_ROWS) {
         const batch = await this.readRepository.listExpenses(ds.manager, validLibraryId, {
-          branchId: validBranchId,
-          status: query.status,
-          page,
-          limit: MANAGER_EXPENSES_EXPORT_PAGE_SIZE,
+          branchId: validBranchId, status: query.status, category: query.category,
+          search: query.search, dateFrom, dateTo, page, limit: MANAGER_EXPENSES_EXPORT_PAGE_SIZE,
         });
+        totalMatching = batch.total;
         rows.push(...batch.items);
         if (batch.items.length < MANAGER_EXPENSES_EXPORT_PAGE_SIZE || rows.length >= batch.total) break;
         page += 1;
       }
       const bounded = rows.slice(0, MANAGER_EXPENSES_MAX_EXPORT_ROWS);
+      const truncated = totalMatching > bounded.length;
       const businessDate =
         (await this.readRepository.resolveTenantBusinessDate(ds.manager, validLibraryId)) ||
-        new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
-      const header = ['Date', 'Category', 'Description', 'Amount (Paise)', 'Mode', 'Vendor', 'Status'].join(',');
-      const lines = bounded.map((r) =>
-        [
-          escapeCsvCell(r.expenseDate),
-          escapeCsvCell(r.categoryName),
-          escapeCsvCell(r.description),
-          String(r.amountMinor),
-          escapeCsvCell(r.mode),
-          escapeCsvCell(r.vendorName ?? ''),
-          escapeCsvCell(r.status),
-        ].join(','),
-      );
+        new Intl.DateTimeFormat('en-CA', { timeZone: MANAGER_EXPENSES_DEFAULT_TIMEZONE }).format(new Date());
+      const header = 'Date,Category,Description,Currency,Amount,Mode,Vendor,Voucher,Status';
+      const lines = bounded.map((r) => {
+        const cur = r.currency || 'INR';
+        return [
+          escapeCsvCell(r.expenseDate), escapeCsvCell(r.categoryName), escapeCsvCell(r.description),
+          escapeCsvCell(cur), escapeCsvCell(formatMinorToMajorCsv(r.amountMinor, cur)),
+          escapeCsvCell(r.mode), escapeCsvCell(r.vendorName ?? ''), escapeCsvCell(r.voucherNo ?? ''), escapeCsvCell(r.status),
+        ].join(',');
+      });
       return {
-        success: true,
-        message: MANAGER_EXPENSES_MESSAGES.EXPORTED,
-        data: { filename: `manager-expenses-${businessDate}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length },
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
+        success: true, message: MANAGER_EXPENSES_MESSAGES.EXPORTED,
+        data: { filename: `manager-expenses-${businessDate}.csv`, csv: `\uFEFF${[header, ...lines].join('\r\n')}`, count: bounded.length, totalMatching, truncated },
+        requestId: randomUUID(), statusCode: HttpStatus.OK,
       };
-    } catch (err) {
-      this.mapError(err);
-    }
+    } catch (err) { this.mapError(err); }
   }
 
-  /**
-   * Atomically creates a PENDING_APPROVAL branch expense with tenant-verified branch/category, audit log, and outbox event.
-   */
   async createExpense(
     libraryId: string | undefined,
     dto: CreateManagerExpenseDto,
@@ -223,13 +210,13 @@ export class ManagerAccountingExpensesService {
         }
         const category = dto.categoryId
           ? await this.readRepository.findActiveCategoryById(em, validLibraryId, dto.categoryId)
-          : null;
-        if (dto.categoryId && !category) {
+          : await this.readRepository.findActiveCategoryByName(em, validLibraryId, dto.categoryName);
+        if (!category) {
           throw new ManagerAccountingExpensesValidationException('Active expense category not found in authenticated library.');
         }
-        const categoryName = category?.name?.trim() || dto.categoryName.trim();
+        const categoryName = category.name.trim();
         const expenseDate = validDate ?? (await this.readRepository.resolveTenantBusinessDate(em, validLibraryId));
-        const created = await this.repository.createExpense(em, validLibraryId, branchId, expenseDate, validActorId, dto, categoryName);
+        const created = await this.repository.createExpense(em, validLibraryId, branchId, expenseDate, validActorId, dto, categoryName, category.id);
         await recordExpenseAuditAndOutbox(em, {
           libraryId: validLibraryId, branchId, actorId: validActorId, actorRole, requestId,
           operation: 'EXPENSE_CREATED', eventType: MANAGER_EXPENSES_EVENTS.CREATED, resourceId: created.id,
@@ -240,14 +227,9 @@ export class ManagerAccountingExpensesService {
         return created;
       });
       return { success: true, message: MANAGER_EXPENSES_MESSAGES.CREATED, data, requestId, statusCode: HttpStatus.CREATED };
-    } catch (err) {
-      this.mapError(err);
-    }
+    } catch (err) { this.mapError(err); }
   }
 
-  /**
-   * Atomically soft-deletes a branch-scoped expense and emits audit log + ACCOUNTING.EXPENSE.DELETED outbox event.
-   */
   async deleteExpense(
     libraryId: string | undefined,
     id: string,
@@ -273,26 +255,23 @@ export class ManagerAccountingExpensesService {
         return { id: deleted.id, deleted: true };
       });
       return { success: true, message: MANAGER_EXPENSES_MESSAGES.DELETED, data: outcome, requestId, statusCode: HttpStatus.OK };
-    } catch (err) {
-      this.mapError(err);
-    }
+    } catch (err) { this.mapError(err); }
   }
 
-  /**
-   * Returns active branch context prioritizing verified JWT branchId.
-   */
   async getBranchContext(
     libraryId: string | undefined,
     actor?: ManagerExpensesActorContext,
+    requestedBranchId?: string,
   ): Promise<ApiSuccess<{ branchId: string | null }>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const jwtBranchId = actor?.branchId?.trim() ? this.assertUuid(actor.branchId, 'branchId') : undefined;
+    const effectiveBranchId = this.resolveBranchId(requestedBranchId, actor);
     const ds = this.assertDb();
     try {
-      const data = await this.readRepository.getBranchContext(ds.manager, validLibraryId, jwtBranchId);
+      if (effectiveBranchId && !actor?.branchId && !(await this.readRepository.branchBelongsToLibrary(ds.manager, validLibraryId, effectiveBranchId))) {
+        throw new ManagerAccountingExpensesNotFoundException('Target branch not found in authenticated library.');
+      }
+      const data = await this.readRepository.getBranchContext(ds.manager, validLibraryId, effectiveBranchId);
       return { success: true, message: MANAGER_EXPENSES_MESSAGES.BRANCH_CONTEXT, data, requestId: randomUUID(), statusCode: HttpStatus.OK };
-    } catch (err) {
-      this.mapError(err);
-    }
+    } catch (err) { this.mapError(err); }
   }
 }

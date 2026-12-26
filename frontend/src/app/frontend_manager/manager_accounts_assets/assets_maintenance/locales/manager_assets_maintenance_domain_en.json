@@ -257,7 +257,7 @@
         "mark_completed_action": "Mark Completed",
         "auto_expense_badge": "✓ Auto-Expense",
         "auto_post_expenses_title": "Auto-Post to Operating Expenses",
-        "auto_post_expenses_desc": "Automatically logs a \"Maintenance\" expense voucher into Operating Expenses so repair costs are tracked in the accounts ledger.",
+        "auto_post_expenses_desc": "Posts a \"Maintenance\" expense voucher to Operating Expenses when the ticket is marked COMPLETED.",
         "expense_fund_source": "Expense Fund Source:",
         "petty_cash_float": "Petty Cash Float",
         "bank_owner_direct": "Bank / Owner Direct",
@@ -305,10 +305,16 @@
         "toast_filters_reset": "Filters have been reset to default.",
         "toast_csv_exported": "Maintenance register exported to CSV successfully.",
         "toast_server_csv_exported": "Server CSV exported ({count} records).",
-        "toast_created_with_expense": "Maintenance order logged & expense of {amount} recorded ({source}).",
+        "toast_created_with_expense": "Maintenance order logged. Estimated expense of {amount} ({source}) will post when marked completed.",
         "toast_created": "Maintenance request for \"{assetName}\" logged successfully.",
         "toast_status_updated": "Work order for \"{assetName}\" updated to {status}.",
-        "toast_deleted": "Maintenance record for \"{assetName}\" has been removed."
+        "toast_deleted": "Maintenance record for \"{assetName}\" has been removed.",
+        "payment_mode_label": "Expense Payment Mode",
+        "mode_cash": "Cash Drawer",
+        "mode_upi": "UPI",
+        "mode_card": "Card",
+        "mode_bank": "Bank Transfer",
+        "delete_completed_disabled": "Completed tickets cannot be deleted because an expense voucher may be linked."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

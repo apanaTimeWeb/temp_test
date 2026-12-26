@@ -2,10 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as apiModule from '@/lib/api';
 import {
   changeManagerPassword,
+  disableManagerMfa,
   fetchManagerSecuritySettings,
   revokeManagerSecuritySession,
   revokeOtherManagerSecuritySessions,
+  setupManagerMfa,
   updateManagerSecuritySettings,
+  verifyManagerMfa,
 } from '../api/manager_settings_security.api';
 import { MANAGER_SETTINGS_SECURITY_API } from '../config/manager_settings_security.url_config';
 import { MANAGER_SETTINGS_SECURITY_SCENARIOS } from '../mocks/scenarios/manager_settings_security.scenarios';
@@ -130,5 +133,16 @@ describe('manager_settings_security.api contract', () => {
       { method: 'POST', idempotencyKey: 'idem-rev-all', body: JSON.stringify({}) },
     );
     expect(bulkRes.success).toBe(true);
+  });
+
+  it('supports self-service MFA setup/verify/disable endpoints', async () => {
+    mockApiFetch
+      .mockResolvedValueOnce({ success: true, requestId: 'r1', statusCode: 200, message: 'ok', data: { secretKey: 'ABC', qrPayload: 'otpauth://totp/x' } })
+      .mockResolvedValueOnce({ success: true, requestId: 'r2', statusCode: 200, message: 'ok', data: { enabled: true } })
+      .mockResolvedValueOnce({ success: true, requestId: 'r3', statusCode: 200, message: 'ok', data: { enabled: false } });
+
+    expect((await setupManagerMfa('k1')).success).toBe(true);
+    expect((await verifyManagerMfa('123456', 'k2')).success).toBe(true);
+    expect((await disableManagerMfa('123456', 'k3')).success).toBe(true);
   });
 });

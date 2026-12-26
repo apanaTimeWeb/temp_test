@@ -74,7 +74,7 @@ export default function ManagerFinanceFinesPaymentsReceiptModal({
             <div><span className="text-text-secondary block">{tManagerUi('txn_id_8a207d')}</span><span className="font-bold text-text-primary">{receipt.txnId}</span></div>
             <div><span className="text-text-secondary block">{tManagerUi('receipt_number_label')}</span><span className="font-bold text-text-primary">{receipt.receiptNumber}</span></div>
             <div><span className="text-text-secondary block">{tManagerUi('member_6853c9')}</span><span className="font-bold text-text-primary">{receipt.member}</span></div>
-            <div><span className="text-text-secondary block">{tManagerUi('contact_phone_label')}</span><span className="text-text-primary">{receipt.phone ? `+91 ${receipt.phone}` : '—'}</span></div>
+            <div><span className="text-text-secondary block">{tManagerUi('contact_phone_label')}</span><span className="text-text-primary">{receipt.phone || '—'}</span></div>
             <div><span className="text-text-secondary block">{tManagerUi('membership_plan_label')}</span><span className="font-semibold text-text-primary">{receipt.plan}</span></div>
             <div><span className="text-text-secondary block">{tManagerUi('mode')}</span><span className="font-semibold text-text-primary uppercase">{receipt.mode}</span></div>
             <div><span className="text-text-secondary block">{tManagerUi('date_time_853aab')}</span><span className="text-text-primary">{formatDateTime(receipt.date)}</span></div>

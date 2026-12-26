@@ -45,10 +45,11 @@ describe('ManagerCommunicationWhatsappTemplatesVariablePreview', () => {
       ]);
     });
 
-    it('identifies unrecognized variables', () => {
-      const result = analyzeVariables('Welcome {name}, coupon {coupon_xyz}.');
+    it('identifies unrecognized variables and flags double-brace syntax drift for canonicalization', () => {
+      const result = analyzeVariables('Welcome {name}, coupon {coupon_xyz}, double {{name}}.');
       expect(result.isAllValid).toBe(false);
       expect(result.unknownTokens).toEqual(['{coupon_xyz}']);
+      expect(result.aliasTokens).toEqual([{ token: '{{name}}', suggested: '{name}' }]);
     });
   });
 

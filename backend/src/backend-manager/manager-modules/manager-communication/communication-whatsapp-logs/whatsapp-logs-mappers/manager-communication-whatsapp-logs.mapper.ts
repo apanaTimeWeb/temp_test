@@ -4,6 +4,14 @@
 import type { ManagerWhatsappLogDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-domain/manager-communication-whatsapp-logs.domain.js';
 import type { ManagerWhatsappLogRow } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-types/manager-communication-whatsapp-logs.types.js';
 
+/** Redacts OTP codes, bearer tokens, and signed query strings from outbound message previews (Rule 43). */
+export function redactSensitiveMessagePreview(raw: string | null | undefined): string {
+  if (!raw) return '';
+  return raw
+    .replaceAll(/\b(otp|code|pin)\s*[:=-]?\s*\d{4,8}\b/gi, '$1: [REDACTED]')
+    .replaceAll(/([?&](?:token|sig|signature|key|secret)=)[^&\s]+/gi, '$1[REDACTED]');
+}
+
 export class ManagerCommunicationWhatsappLogsMapper {
   static toDomain(row: ManagerWhatsappLogRow): ManagerWhatsappLogDomain {
     return {
@@ -15,8 +23,8 @@ export class ManagerCommunicationWhatsappLogsMapper {
       recipientPhone: row.recipientPhone,
       status: row.status,
       messageType: row.messageType ?? 'notice',
-      dispatchMode: row.dispatchMode ?? 'AUTO_API_SINGLE',
-      messageContent: row.messageContent ?? '',
+      dispatchMode: row.dispatchMode ?? 'UNKNOWN',
+      messageContent: redactSensitiveMessagePreview(row.messageContent),
       errorMessage: row.errorMessage ?? null,
       providerMessageId: row.providerMessageId ?? null,
       revision: Number(row.revision ?? 0),

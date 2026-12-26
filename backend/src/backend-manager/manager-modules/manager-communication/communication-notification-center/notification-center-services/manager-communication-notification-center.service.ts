@@ -13,6 +13,7 @@ import { ManagerCommunicationNotificationCenterReadRepository } from '@/backend-
 import { ManagerCommunicationNotificationCenterRepository } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-repositories/manager-communication-notification-center.repository.js';
 import {
   assertNonBlankText,
+  assertNotificationActorUuid,
   assertNotificationDb,
   assertNotificationUuid,
   resolveRequestId,
@@ -54,7 +55,7 @@ export class ManagerCommunicationNotificationCenterService {
   async listNotifications(
     libraryId?: string,
     branchId?: string,
-    pagination?: { page?: number; limit?: number },
+    pagination?: { page?: number; limit?: number; view?: 'inbox' | 'history' },
     actor: ManagerNotificationActorContext = {},
   ): Promise<ApiSuccess<ManagerNotificationDomain[]>> {
     const validLibraryId = assertNotificationUuid(libraryId, 'libraryId');
@@ -68,6 +69,7 @@ export class ManagerCommunicationNotificationCenterService {
         page: pagination?.page,
         limit: pagination?.limit,
         userId: actor.actorId,
+        view: pagination?.view,
       });
       return {
         success: true,
@@ -84,15 +86,17 @@ export class ManagerCommunicationNotificationCenterService {
     libraryId: string | undefined,
     id: string,
     actor: ManagerNotificationActorContext = {},
+    isRead = true,
   ): Promise<ApiSuccess<ManagerNotificationDomain>> {
     const validLibraryId = assertNotificationUuid(libraryId, 'libraryId');
     const validId = assertNotificationUuid(id, 'id');
+    const actorId = assertNotificationActorUuid(actor.actorId);
     const ds = assertNotificationDb(this.dataSource);
 
     return runNotificationOp(async () => ({
       success: true,
       message: MANAGER_NOTIFICATION_CENTER_MESSAGES.MARKED_READ,
-      data: await ds.transaction((em) => this.repository.markRead(em, validLibraryId, validId, actor)),
+      data: await ds.transaction((em) => this.repository.markRead(em, validLibraryId, validId, { ...actor, actorId }, isRead)),
       requestId: resolveRequestId(actor),
       statusCode: HttpStatus.OK,
     }));
@@ -104,6 +108,7 @@ export class ManagerCommunicationNotificationCenterService {
     actor: ManagerNotificationActorContext = {},
   ): Promise<ApiSuccess<ManagerNotificationClearAllResult>> {
     const validLibraryId = assertNotificationUuid(libraryId, 'libraryId');
+    const actorId = assertNotificationActorUuid(actor.actorId);
     const scopedBranchId = resolveScopedNotificationBranch(branchId, actor);
     const ds = assertNotificationDb(this.dataSource);
 
@@ -112,7 +117,7 @@ export class ManagerCommunicationNotificationCenterService {
       return {
         success: true,
         message: MANAGER_NOTIFICATION_CENTER_MESSAGES.CLEARED,
-        data: await ds.transaction((em) => this.repository.clearAll(em, validLibraryId, scopedBranchId, actor)),
+        data: await ds.transaction((em) => this.repository.clearAll(em, validLibraryId, scopedBranchId, { ...actor, actorId })),
         requestId: resolveRequestId(actor),
         statusCode: HttpStatus.OK,
       };
@@ -129,6 +134,7 @@ export class ManagerCommunicationNotificationCenterService {
     const recipient = assertNonBlankText(dto.recipient, 'recipient', MANAGER_NOTIFICATION_CENTER_LIMITS.RECIPIENT_MAX);
     const type = assertNonBlankText(dto.type, 'type', MANAGER_NOTIFICATION_CENTER_LIMITS.TYPE_MAX);
     const message = assertNonBlankText(dto.message, 'message', MANAGER_NOTIFICATION_CENTER_LIMITS.MESSAGE_MAX);
+    const targetRoles = dto.targetRoles?.length ? dto.targetRoles : (['MEMBER'] as const);
     const ds = assertNotificationDb(this.dataSource);
 
     return runNotificationOp(async () => {
@@ -137,7 +143,18 @@ export class ManagerCommunicationNotificationCenterService {
         return this.repository.sendNotification(
           em,
           validLibraryId,
-          { branchId: resolvedBranchId, recipient, type, channel: dto.channel, message, priority: dto.priority ?? 'MEDIUM' },
+          {
+            branchId: resolvedBranchId,
+            recipient,
+            type,
+            channel: dto.channel,
+            message,
+            priority: dto.priority ?? 'MEDIUM',
+            targetRoles,
+            recipientPhone: dto.recipientPhone,
+            recipientEmail: dto.recipientEmail,
+            deviceToken: dto.deviceToken,
+          },
           actor,
         );
       });
@@ -158,12 +175,13 @@ export class ManagerCommunicationNotificationCenterService {
   ): Promise<ApiSuccess<ManagerNotificationDismissResult>> {
     const validLibraryId = assertNotificationUuid(libraryId, 'libraryId');
     const validId = assertNotificationUuid(id, 'id');
+    const actorId = assertNotificationActorUuid(actor.actorId);
     const ds = assertNotificationDb(this.dataSource);
 
     return runNotificationOp(async () => ({
       success: true,
       message: MANAGER_NOTIFICATION_CENTER_MESSAGES.DISMISSED,
-      data: await ds.transaction((em) => this.repository.dismissNotification(em, validLibraryId, validId, actor)),
+      data: await ds.transaction((em) => this.repository.dismissNotification(em, validLibraryId, validId, { ...actor, actorId })),
       requestId: resolveRequestId(actor),
       statusCode: HttpStatus.OK,
     }));
@@ -173,6 +191,7 @@ export class ManagerCommunicationNotificationCenterService {
     libraryId?: string,
     branchId?: string,
     actor: ManagerNotificationActorContext = {},
+    filters: { search?: string; limit?: number } = {},
   ): Promise<ApiSuccess<ManagerNotificationMemberOption[]>> {
     const validLibraryId = assertNotificationUuid(libraryId, 'libraryId');
     const scopedBranchId = resolveScopedNotificationBranch(branchId, actor);
@@ -183,7 +202,11 @@ export class ManagerCommunicationNotificationCenterService {
       return {
         success: true,
         message: MANAGER_NOTIFICATION_CENTER_MESSAGES.MEMBER_OPTIONS_LISTED,
-        data: await this.readRepository.listMemberOptions(ds.manager, validLibraryId, scopedBranchId),
+        data: await this.readRepository.listMemberOptions(ds.manager, validLibraryId, {
+          branchId: scopedBranchId,
+          search: filters.search,
+          limit: filters.limit,
+        }),
         requestId: resolveRequestId(actor),
         statusCode: HttpStatus.OK,
       };

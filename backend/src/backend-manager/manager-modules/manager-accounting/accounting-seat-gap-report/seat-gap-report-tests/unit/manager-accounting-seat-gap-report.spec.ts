@@ -23,6 +23,7 @@ import {
 import {
   ManagerAccountingSeatGapReportMapper,
   escapeCsvCell,
+  formatMinorToMajorCsv,
   parseSafeMinorBigInt,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-mappers/manager-accounting-seat-gap-report.mapper.js';
 import { mapManagerAccountingSeatGapReportListToRag } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-mappers/manager-accounting-seat-gap-report-rag.mapper.js';
@@ -76,20 +77,33 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
     assert.equal(meta.totalPages, 2);
 
     const rag = mapManagerAccountingSeatGapReportListToRag([
-      { id: SEAT_ID, name: 'Lead A', phone: '9999999999', libraryId: LIB_ID },
+      { id: SEAT_ID, name: 'Lead A', phone: '9999999999', libraryId: LIB_ID, branchId: BRANCH_ID },
     ]) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'manager-accounting-seat-gap-report');
     assert.equal('phone' in rag[0].metadata, false);
+    assert.equal('name' in rag[0].metadata, false);
     assert.equal('libraryId' in rag[0].metadata, false);
+    assert.equal('branchId' in rag[0].metadata, false);
   });
 
-  it('computes BigInt revenue gap accurately, detects overflow, and sanitizes CSV formulas', () => {
-    const mapped = ManagerAccountingSeatGapReportMapper.toDomain(makeShiftRow({ total_capacity: 40, occupied_seats: 10, monthly_rate_minor: '100000000' }));
+  it('computes BigInt revenue gap accurately, surfaces overbooking >100%, formats major CSV units, and sanitizes formulas', () => {
+    const mapped = ManagerAccountingSeatGapReportMapper.toDomain(makeShiftRow({ total_capacity: 40, occupied_seats: 10, monthly_rate_minor: '100000000', unassigned_branch_seats: 3 }));
     assert.equal(mapped.vacantSeats, 30);
+    assert.equal(mapped.overbookedCount, 0);
+    assert.equal(mapped.unassignedBranchSeats, 3);
     assert.equal(mapped.occupancyPct, 25);
     assert.equal(mapped.actualRevenueMinor, 1000000000);
     assert.equal(mapped.potentialRevenueMinor, 4000000000);
     assert.equal(mapped.revenueGapMinor, 3000000000);
+
+    const overbooked = ManagerAccountingSeatGapReportMapper.toDomain(makeShiftRow({ total_capacity: 20, occupied_seats: 25, monthly_rate_minor: '100000' }));
+    assert.equal(overbooked.vacantSeats, 0);
+    assert.equal(overbooked.overbookedCount, 5);
+    assert.equal(overbooked.occupancyPct, 125);
+    assert.equal(overbooked.revenueGapMinor, 0);
+
+    assert.equal(formatMinorToMajorCsv(150050, 'INR'), '1500.50');
+    assert.equal(formatMinorToMajorCsv(1500, 'JPY'), '1500');
     assert.throws(() => parseSafeMinorBigInt(BigInt('9999999999999999999'), 'revenueGapMinor'), ManagerAccountingSeatGapValidationException);
     assert.equal(escapeCsvCell('=HYPERLINK("x")'), `"'=HYPERLINK(""x"")"`);
     assert.equal(escapeCsvCell('  =1+1'), `"'  =1+1"`);
@@ -109,6 +123,7 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
     const em = {
       query: async (sql: string) => {
         calls.push({ sql });
+        if (sql.includes('FROM public.libraries')) return [{ tz: 'Asia/Kolkata' }];
         if (sql.includes('COUNT(*)')) return [{ total: 0 }];
         return [];
       },
@@ -117,8 +132,12 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
 
     const res = await svc.getReport(LIB_ID, undefined, { page: 1, limit: 10 }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.equal(res.meta?.totalPages, 0);
-    assert.match(calls[1].sql, /m\.branch_id = sh\.branch_id/);
-    assert.match(calls[1].sql, /ORDER BY sh\.start_time ASC, sh\.id ASC/);
+    const reportSql = calls.find((c) => c.sql.includes('FROM public.admin_shifts sh') && !c.sql.includes('COUNT(*)::int AS total'))?.sql ?? '';
+    assert.match(reportSql, /m\.branch_id = sh\.branch_id/);
+    assert.match(reportSql, /m\.expiry_date >= \$\d+::date/);
+    assert.match(reportSql, /FROM public\.admin_seats/);
+    assert.match(reportSql, /unassigned_branch_seats/);
+    assert.match(reportSql, /ORDER BY sh\.start_time ASC, sh\.id ASC/);
 
     await assert.rejects(
       () => svc.getReport(LIB_ID, OTHER_BRANCH_ID, {}, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
@@ -134,7 +153,7 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
     );
   });
 
-  it('blocks toggling OCCUPIED or EXPIRING seats with 409 CONFLICT and returns 404 when missing', async () => {
+  it('blocks toggling OCCUPIED, EXPIRING, or BROKEN seats and shifts with active members (409 CONFLICT)', async () => {
     const emOcc = {
       query: async (sql: string) => {
         if (sql.includes('FROM public.admin_shifts')) return [];
@@ -151,6 +170,31 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
         err.errorCode === 'ACCOUNTING.SEAT_GAP.SEAT_OCCUPIED',
     );
 
+    const emBroken = {
+      query: async (sql: string) => {
+        if (sql.includes('FROM public.admin_shifts')) return [];
+        if (sql.includes('FROM public.admin_seats')) return [{ id: SEAT_ID, branchId: BRANCH_ID, status: 'BROKEN' }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    await assert.rejects(
+      () => makeService(emBroken).updateStatus(LIB_ID, SEAT_ID, 'vacant', { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      (err: unknown) => err instanceof ManagerAccountingSeatGapConflictException && err.getStatus() === HttpStatus.CONFLICT,
+    );
+
+    const emActiveShift = {
+      query: async (sql: string) => {
+        if (sql.includes('FROM public.libraries')) return [{ tz: 'Asia/Kolkata' }];
+        if (sql.includes('FROM public.admin_shifts')) return [{ id: SHIFT_ID, branchId: BRANCH_ID, active: true }];
+        if (sql.includes('FROM public.admin_members')) return [{ active_count: 4 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    await assert.rejects(
+      () => makeService(emActiveShift).updateStatus(LIB_ID, SHIFT_ID, 'maintenance', { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      (err: unknown) => err instanceof ManagerAccountingSeatGapConflictException && err.getStatus() === HttpStatus.CONFLICT,
+    );
+
     const emMiss = { query: async () => [] } as unknown as EntityManager;
     await assert.rejects(
       () => makeService(emMiss).updateStatus(LIB_ID, SEAT_ID, 'vacant', { actorId: ACTOR_ID, branchId: BRANCH_ID }),
@@ -163,7 +207,9 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
     const emShift = {
       query: async (sql: string, params: unknown[] = []) => {
         shiftCalls.push({ sql, params });
+        if (sql.includes('FROM public.libraries')) return [{ tz: 'Asia/Kolkata' }];
         if (sql.includes('FROM public.admin_shifts')) return [{ id: SHIFT_ID, branchId: BRANCH_ID, active: true }];
+        if (sql.includes('FROM public.admin_members')) return [{ active_count: 0 }];
         return [];
       },
     } as unknown as EntityManager;
@@ -192,34 +238,43 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
     assert.deepEqual(seatRes.data, { id: SEAT_ID, status: 'maintenance' });
     const updSeat = seatCalls.find((c) => c.sql.includes('UPDATE public.admin_seats'));
     assert.match(updSeat?.sql ?? '', /::public\.admin_seats_status_enum/);
+    assert.match(updSeat?.sql ?? '', /NOT IN \('OCCUPIED', 'EXPIRING', 'BROKEN'\)/);
     assert.equal((updSeat?.sql ?? '').includes('CURRENT_DATE'), false);
     assert.match(updSeat?.sql ?? '', /\$5::date/);
     assert.match(String(updSeat?.params[4] ?? ''), /^\d{4}-\d{2}-\d{2}$/);
     assert.equal(seatCalls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'))?.params[2], MANAGER_SEAT_GAP_EVENTS.SEAT_STATUS_UPDATED);
   });
 
-  it('exports multi-page formula-safe CSV and paginates matching leads cleanly', async () => {
+  it('exports multi-page formula-safe major-unit CSV and preserves NULL preferredShift in matching leads', async () => {
+    let leadSql = '';
     const em = {
       query: async (sql: string, params: unknown[] = []) => {
         if (sql.includes('FROM public.libraries')) return [{ tz: 'Asia/Kolkata' }];
-        if (sql.includes('FROM public.admin_shifts') && sql.includes('COUNT(*)')) return [{ total: 101 }];
+        if (sql.includes('FROM public.admin_shifts') && sql.includes('COUNT(*)::int AS total')) return [{ total: 101 }];
         if (sql.includes('FROM public.admin_shifts')) {
           const offset = Number(params[params.length - 1] ?? 0);
           if (offset === 0) return Array.from({ length: 100 }, (_, i) => makeShiftRow({ shift_id: `s-${i}`, shift_name: i === 0 ? '=EVIL()' : `Shift ${i}` }));
-          return [makeShiftRow({ shift_id: 's-100', shift_name: 'Night' })];
+          return [makeShiftRow({ shift_id: 's-100', shift_name: 'Night', total_capacity: 20, occupied_seats: 25 })];
         }
         if (sql.includes('FROM public.admin_enquiries') && sql.includes('COUNT(*)')) return [{ total: 1 }];
-        return [{ id: SEAT_ID, name: 'Lead 1', phone: '9999999999', preferredShift: 'Morning', status: 'NEW', enquiryDate: '2026-12-20', createdAt: '2026-12-20T00:00:00Z' }];
+        leadSql = sql;
+        return [{ id: SEAT_ID, name: 'Lead 1', phone: '9999999999', preferredShift: null, status: 'NEW', enquiryDate: '2026-12-20', createdAt: '2026-12-20T00:00:00Z' }];
       },
     } as unknown as EntityManager;
     const svc = makeService(em);
 
     const csv = await svc.exportCsv(LIB_ID, undefined, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.equal(csv.data.count, 101);
-    assert.equal(csv.data.csv.startsWith('Shift,Timing,Capacity,Occupied,Vacant,Occupancy %,Actual Revenue (Paise),Potential Revenue (Paise),Revenue Gap (Paise)\n'), true);
+    assert.equal(csv.data.totalMatching, 101);
+    assert.equal(csv.data.truncated, false);
+    assert.equal(csv.data.csv.startsWith('\uFEFFShift,Timing,Capacity,Occupied,Vacant,Overbooked,Occupancy %,Currency,Actual Revenue,Potential Revenue,Revenue Gap,Status\r\n'), true);
     assert.equal(csv.data.csv.includes(`"'=EVIL()"`), true);
+    assert.equal(csv.data.csv.includes('45000.00,75000.00,30000.00'), true);
+    assert.equal(csv.data.csv.includes(',5,125%,"INR",'), true);
 
     const leads = await svc.listMatchingLeads(LIB_ID, undefined, { page: 1, limit: 10 }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    assert.equal(leadSql.includes("'Morning'"), false);
+    assert.equal(leads.data[0].preferredShift, null);
     assert.equal(leads.meta?.total, 1);
     assert.equal(leads.meta?.totalPages, 1);
   });

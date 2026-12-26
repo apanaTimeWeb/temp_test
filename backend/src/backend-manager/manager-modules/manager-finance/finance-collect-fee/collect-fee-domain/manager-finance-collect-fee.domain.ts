@@ -26,6 +26,7 @@ export interface ManagerCollectFeeStudentPlanDomain {
   planName: string | null;
   planPriceMinor: number;
   dueFeeMinor: number;
+  openFineMinor: number;
   currency: string;
   expiryDate: string | null;
 }

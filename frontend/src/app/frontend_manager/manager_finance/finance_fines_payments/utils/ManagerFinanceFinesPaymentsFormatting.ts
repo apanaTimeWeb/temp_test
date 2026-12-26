@@ -66,6 +66,8 @@ const FINES_ERROR_CODE_MAP: Readonly<Record<string, FinesErrorMessageKey>> = {
   'MANAGER.FINES.TRANSACTION_FAILED': 'SERVER_ERROR',
 };
 
+import { StatusCodes } from 'http-status-codes';
+
 export function resolveFinesErrorKey(
   statusCode: number | undefined,
   errorCode: string | undefined,
@@ -74,11 +76,11 @@ export function resolveFinesErrorKey(
   if (errorCode && Object.hasOwn(FINES_ERROR_CODE_MAP, errorCode)) {
     return FINES_ERROR_CODE_MAP[errorCode] as FinesErrorMessageKey;
   }
-  if (statusCode === 401) return 'UNAUTHORIZED';
-  if (statusCode === 403) return 'FORBIDDEN';
-  if (statusCode === 404) return 'NOT_FOUND';
-  if (statusCode === 409) return 'CONFLICT';
-  if (statusCode === 429) return 'RATE_LIMITED';
-  if (typeof statusCode === 'number' && statusCode >= 500) return 'SERVER_ERROR';
+  if (statusCode === StatusCodes.UNAUTHORIZED) return 'UNAUTHORIZED';
+  if (statusCode === StatusCodes.FORBIDDEN) return 'FORBIDDEN';
+  if (statusCode === StatusCodes.NOT_FOUND) return 'NOT_FOUND';
+  if (statusCode === StatusCodes.CONFLICT) return 'CONFLICT';
+  if (statusCode === StatusCodes.TOO_MANY_REQUESTS) return 'RATE_LIMITED';
+  if (typeof statusCode === 'number' && statusCode >= StatusCodes.INTERNAL_SERVER_ERROR) return 'SERVER_ERROR';
   return fallback;
 }

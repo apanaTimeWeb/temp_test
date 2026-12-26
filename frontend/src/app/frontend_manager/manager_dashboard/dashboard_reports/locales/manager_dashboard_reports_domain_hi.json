@@ -102,7 +102,13 @@
         "sort_ascending": "आरोही",
         "sort_descending": "अवरोही",
         "sort_unsorted": "अक्रमित",
-        "sort_by_column": "{column} द्वारा क्रमबद्ध करें, वर्तमान में {state}"
+        "sort_by_column": "{column} द्वारा क्रमबद्ध करें, वर्तमान में {state}",
+        "badge_live": "लाइव",
+        "status_col": "स्थिति",
+        "status_pending": "लंबित",
+        "status_open": "खुला",
+        "status_in_progress": "प्रगति में",
+        "status_completed": "पूर्ण"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

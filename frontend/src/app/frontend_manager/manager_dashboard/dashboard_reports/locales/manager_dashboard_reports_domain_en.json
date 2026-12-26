@@ -102,7 +102,13 @@
         "sort_ascending": "ascending",
         "sort_descending": "descending",
         "sort_unsorted": "unsorted",
-        "sort_by_column": "Sort by {column}, currently {state}"
+        "sort_by_column": "Sort by {column}, currently {state}",
+        "badge_live": "Live",
+        "status_col": "STATUS",
+        "status_pending": "Pending",
+        "status_open": "Open",
+        "status_in_progress": "In Progress",
+        "status_completed": "Completed"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

@@ -1,9 +1,11 @@
-// RESPONSIBILITY: Thin query controller for manager security settings with verified actor and RAG (Rule 48).
+// RESPONSIBILITY: Thin query controller for manager security settings with entitlement guard, verified actor, and RAG (Rule 48).
 // FLOW: HTTP GET -> ManagerSettingsSecurityQueryController -> ManagerSettingsSecurityService -> response envelope
 
 import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import {
   ManagerTenantId,
@@ -39,7 +41,8 @@ function extractActor(req: AuthenticatedRequest): ManagerSecurityActorContext {
 
 @ApiTags('Manager Settings - Security')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('manager:settings-security')
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/settings/security')
 export class ManagerSettingsSecurityQueryController {

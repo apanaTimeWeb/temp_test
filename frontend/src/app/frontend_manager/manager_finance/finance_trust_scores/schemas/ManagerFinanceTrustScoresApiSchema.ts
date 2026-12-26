@@ -2,25 +2,27 @@ import type { TrustScoreStudentRecord } from '@/app/frontend_manager/manager_fin
 import { z } from 'zod';
 
 const RawTrustScoreRowSchema = z.object({
+  id: z.string().nullable().optional(),
+  branchId: z.string().nullable().optional(),
+  memberId: z.string().nullable().optional(),
   rank: z.coerce.number().optional(),
   studentName: z.string().nullable().optional(),
   smartId: z.string().nullable().optional(),
+  phone: z.string().nullable().optional(),
   shift: z.string().nullable().optional(),
   trustScore: z.coerce.number().nullable().optional(),
   totalPromises: z.coerce.number().nullable().optional(),
   timesChanged: z.coerce.number().nullable().optional(),
   fulfilledCount: z.coerce.number().nullable().optional(),
   badge: z.string().nullable().optional(),
-}).passthrough();
+}).strict();
 
-function normalizeBadge(rawBadge: string | null | undefined, score: number): string {
+function normalizeBadge(rawBadge: string | null | undefined): string {
   const lowered = (rawBadge ?? '').trim().toLowerCase();
   if (lowered === 'reliable' || lowered === 'moderate' || lowered === 'low') {
     return lowered;
   }
-  if (score >= 70) return 'reliable';
-  if (score >= 40) return 'moderate';
-  return 'low';
+  return 'moderate';
 }
 
 function normalizeRow(row: z.infer<typeof RawTrustScoreRowSchema>, index: number): TrustScoreStudentRecord {
@@ -34,7 +36,7 @@ function normalizeRow(row: z.infer<typeof RawTrustScoreRowSchema>, index: number
     totalPromises: Number(row.totalPromises ?? 0),
     timesChanged: Number(row.timesChanged ?? 0),
     fulfilledCount: Number(row.fulfilledCount ?? 0),
-    badge: normalizeBadge(row.badge, trustScore),
+    badge: normalizeBadge(row.badge),
   };
 }
 
@@ -45,7 +47,7 @@ export const ManagerFinanceTrustScoreItemSchema = RawTrustScoreRowSchema.transfo
 export const ManagerFinanceTrustScoresListSchema = z
   .union([
     z.array(RawTrustScoreRowSchema),
-    z.object({ items: z.array(RawTrustScoreRowSchema) }).passthrough(),
+    z.object({ items: z.array(RawTrustScoreRowSchema) }).strict(),
   ])
   .transform((payload): TrustScoreStudentRecord[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
@@ -56,6 +58,6 @@ export const ManagerFinanceTrustScoresExportCsvSchema = z.object({
   filename: z.string(),
   csv: z.string(),
   count: z.coerce.number(),
-}).passthrough();
+}).strict();
 
 export type ManagerFinanceTrustScoresExportCsvResult = z.infer<typeof ManagerFinanceTrustScoresExportCsvSchema>;

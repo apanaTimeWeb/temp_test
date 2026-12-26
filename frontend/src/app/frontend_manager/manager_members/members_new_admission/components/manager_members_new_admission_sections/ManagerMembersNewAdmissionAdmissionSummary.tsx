@@ -1,9 +1,9 @@
 'use client';
-// RESPONSIBILITY: Render the members new admission admission summary section of the components feature. It does not own backend persistence or cross-feature business logic.
-// RESPONSIBILITY: Render the members new admission admission summary section of the components feature. It does not own backend persistence or cross-feature business logic.
+// RESPONSIBILITY: Render the members new admission summary section (keeps fee payable separate from refundable deposit).
 import { useTranslations } from 'next-intl';
 
 import { useManagerNewAdmissionFormatting } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionFormatting';
+import { parseAdmissionRupeesToMinor } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionMoneyAndPhone';
 
 import { MANAGER_MEMBERS_NEW_ADMISSION_ROUTES } from '@/app/frontend_manager/manager_members/members_new_admission/config/manager_members_new_admission.url_config';
 import type { ManagerMembersNewAdmissionAdmissionSummaryProps } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
@@ -32,6 +32,8 @@ export function ManagerMembersNewAdmissionAdmissionSummary({
   const tManagerUi = useTranslations('manager.manager_new_admission.ui');
   const { formatCurrency } = useManagerNewAdmissionFormatting();
   const balanceMinor = Math.max(0, totalPayableMinor - amountPaidMinor);
+  const depositItem = breakdown?.find((b) => b.label.includes('Refundable Security Deposit'));
+  const depositMinor = depositItem ? parseAdmissionRupeesToMinor(depositItem.amount) : 0;
   return (
     <aside className="mgr-admission-summary">
       <div className="mgr-card mgr-admission-summary-card">
@@ -65,6 +67,18 @@ export function ManagerMembersNewAdmissionAdmissionSummary({
                 </>
               )}
               <div className="mgr-summary-total-row"><span className="mgr-summary-total-label">{tManagerUi('total_payable')}</span><span className="mgr-summary-total-value">{formatCurrency(totalPayableMinor, currency)}</span></div>
+              {depositMinor > 0 && (
+                <>
+                  <div className="mgr-summary-row" data-testid="manager-new-admission-summary-deposit">
+                    <span className="mgr-summary-label">{tManagerUi('refundable_deposit_held')}</span>
+                    <span className="mgr-summary-value">{formatCurrency(depositMinor, currency)}</span>
+                  </div>
+                  <div className="mgr-summary-row" data-testid="manager-new-admission-summary-total-collect">
+                    <span className="mgr-summary-label font-semibold">{tManagerUi('total_to_collect_today')}</span>
+                    <span className="mgr-summary-value font-bold">{formatCurrency(amountPaidMinor + depositMinor, currency)}</span>
+                  </div>
+                </>
+              )}
               <div className="mgr-summary-row"><span className="mgr-summary-label">{tManagerUi('paid_now')}</span><span className="mgr-text-success">{formatCurrency(amountPaidMinor, currency)}</span></div>
               {balanceMinor > 0 && (
                 <div className="mgr-summary-row">

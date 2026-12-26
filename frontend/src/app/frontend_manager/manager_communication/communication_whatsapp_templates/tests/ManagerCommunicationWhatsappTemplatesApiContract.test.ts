@@ -97,7 +97,7 @@ describe('manager_communication_whatsapp_templates.api contracts', () => {
 
     const upd = await updateManagerWhatsappTemplate(
       'tpl-1',
-      { body: 'Updated fee reminder text' },
+      { body: 'Updated fee reminder text', expectedRevision: 1 },
       'idem-tpl-upd-1',
     );
     expect(upd.success).toBe(true);
@@ -107,25 +107,33 @@ describe('manager_communication_whatsapp_templates.api contracts', () => {
     }
     expect(apiModule.apiFetch).toHaveBeenCalledWith(
       MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API.UPDATE('tpl-1'),
-      expect.objectContaining({ method: 'PATCH', idempotencyKey: 'idem-tpl-upd-1' }),
+      expect.objectContaining({
+        method: 'PATCH',
+        idempotencyKey: 'idem-tpl-upd-1',
+        body: JSON.stringify({ body: 'Updated fee reminder text', expectedRevision: 1 }),
+      }),
     );
 
     mockApiFetch.mockResolvedValueOnce({
       success: true,
       message: 'Queued',
       requestId: 'req-4',
-      data: { logId: 'log-1', templateId: 'tpl-1', phone: '9876543210', status: 'QUEUED' },
+      data: { logId: 'log-1', templateId: 'tpl-1', phone: '******3210', status: 'QUEUED' },
     });
 
     const testRes = await sendTestManagerWhatsappTemplate(
       'tpl-1',
-      { phone: '9876543210', renderedMessage: 'Preview body' },
+      { phone: '9876543210' },
       'idem-tpl-test-2',
     );
     expect(testRes.success).toBe(true);
     expect(apiModule.apiFetch).toHaveBeenCalledWith(
       MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API.TEST('tpl-1'),
-      expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-tpl-test-2' }),
+      expect.objectContaining({
+        method: 'POST',
+        idempotencyKey: 'idem-tpl-test-2',
+        body: JSON.stringify({ phone: '9876543210' }),
+      }),
     );
   });
 });

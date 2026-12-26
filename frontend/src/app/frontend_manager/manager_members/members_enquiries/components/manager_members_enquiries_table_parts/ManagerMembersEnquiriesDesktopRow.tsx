@@ -47,7 +47,7 @@ export function ManagerMembersEnquiriesDesktopRow({
       <td className="p-3.5 text-text-secondary font-semibold text-xs">{srNo}</td>
       <td className="p-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-primary-subtle border border-primary flex items-center justify-center text-xs font-bold text-primary shrink-0">
+          <div className="w-8 h-8 rounded-full bg-primary-subtle border border-primary flex items-center justify-center text-xs font-bold text-primary-text shrink-0">
             {enq.avatar}
           </div>
           <span className="font-semibold text-text-primary">{enq.name}</span>
@@ -58,7 +58,7 @@ export function ManagerMembersEnquiriesDesktopRow({
       <td className="p-3.5">{statusBadge}</td>
       <td className="p-3.5 text-text-secondary text-xs">
         <div className="inline-flex items-center gap-1.5">
-          <User size={13} className="text-primary" />
+          <User size={13} className="text-primary-text" />
           <span>{enq.handledBy === 'Unassigned' ? tManagerUi('unassigned') : enq.handledBy}</span>
         </div>
       </td>
@@ -86,7 +86,7 @@ export function ManagerMembersEnquiriesDesktopRow({
           </button>
           <button
             type="button"
-            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-info-bg text-info border border-info-border hover:opacity-90 hover:scale-105 active:scale-95 shadow-sm motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-info-bg text-info border border-info hover:opacity-90 hover:scale-105 active:scale-95 shadow-sm motion-safe:transition-all cursor-pointer"
             aria-label={tManagerUi('view_details')}
             title={tManagerUi('view_details')}
             onClick={(e) => {
@@ -98,7 +98,7 @@ export function ManagerMembersEnquiriesDesktopRow({
           </button>
           <button
             type="button"
-            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-subtle text-primary border border-primary hover:opacity-90 hover:scale-105 active:scale-95 shadow-sm motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-subtle text-primary-text border border-primary hover:opacity-90 hover:scale-105 active:scale-95 shadow-sm motion-safe:transition-all cursor-pointer"
             aria-label={tManagerUi('convert_to_admission')}
             title={tManagerUi('convert_to_admission')}
             onClick={(e) => onQuickConvert(e, enq)}

@@ -126,6 +126,7 @@ export class JwtAuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<{
       headers?: Record<string, string | string[] | undefined>;
+      params?: Record<string, unknown>;
       query?: Record<string, unknown>;
       body?: Record<string, unknown>;
       user?: Record<string, unknown>;
@@ -164,12 +165,21 @@ export class JwtAuthGuard implements CanActivate {
     if (!uuid(actorId)) throw new UnauthorizedException('AUTH.ACTOR_CONTEXT.MISSING');
     if (roles.length === 0) throw new ForbiddenException('AUTH.ROLE.FORBIDDEN');
 
-    const branchId = typeof payload.branchId === 'string' && uuid(payload.branchId) ? payload.branchId : undefined;
+    const rawBranchId = payload.branchId;
+    if (rawBranchId !== undefined && rawBranchId !== null && (typeof rawBranchId !== 'string' || !uuid(rawBranchId))) {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
+    const branchId = typeof rawBranchId === 'string' && uuid(rawBranchId) ? rawBranchId : undefined;
     if (branchId) {
+      const pBranch = typeof request?.params?.branchId === 'string' ? request.params.branchId.trim() : undefined;
       const qBranch = typeof request?.query?.branchId === 'string' ? request.query.branchId.trim() : undefined;
       const bBranch = request?.body && typeof request.body === 'object' && typeof request.body.branchId === 'string'
         ? request.body.branchId.trim() : undefined;
-      if ((qBranch && qBranch.toLowerCase() !== branchId.toLowerCase()) || (bBranch && bBranch.toLowerCase() !== branchId.toLowerCase())) {
+      if (
+        (pBranch && pBranch.toLowerCase() !== branchId.toLowerCase()) ||
+        (qBranch && qBranch.toLowerCase() !== branchId.toLowerCase()) ||
+        (bBranch && bBranch.toLowerCase() !== branchId.toLowerCase())
+      ) {
         throw new ForbiddenException('AUTH.BRANCH_SCOPE.FORBIDDEN');
       }
       if (request?.query && typeof request.query === 'object' && !qBranch) request.query.branchId = branchId;

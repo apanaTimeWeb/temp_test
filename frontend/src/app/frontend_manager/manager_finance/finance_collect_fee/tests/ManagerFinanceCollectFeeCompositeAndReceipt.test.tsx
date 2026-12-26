@@ -66,7 +66,7 @@ describe('Module 13: Collect Fee - Composite Billing & Post-Payment Actions', ()
     expect(printSpy).toHaveBeenCalled();
 
     fireEvent.click(screen.getByTestId('manager-finance-post-payment-whatsapp'));
-    expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('wa.me/919123456789'), '_blank', 'noopener,noreferrer');
+    expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('wa.me/9123456789'), '_blank', 'noopener,noreferrer');
 
     printSpy.mockRestore();
     openSpy.mockRestore();

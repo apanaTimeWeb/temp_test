@@ -9,12 +9,16 @@ const RawWhatsappTemplateSchema = z.object({
   templateKey: z.string().nullable().optional(),
   label: z.string().nullable().optional(),
   title: z.string().nullable().optional(),
+  category: z.string().nullable().optional(),
   icon: z.string().nullable().optional(),
   body: z.string().optional().default(''),
+  triggerEvent: z.string().nullable().optional(),
   dispatchChannel: z.string().nullable().optional(),
   dispatchMode: z.string().nullable().optional(),
+  placeholders: z.array(z.string()).optional(),
   renderedPreview: z.string().nullable().optional(),
-}).passthrough();
+  revision: z.number().int().min(0).optional().default(0),
+}).strict();
 
 function normalizeDispatchChannel(raw: string | null | undefined): TemplateDispatchChannel | undefined {
   if (!raw) return undefined;
@@ -32,6 +36,7 @@ function normalizeTemplate(row: z.infer<typeof RawWhatsappTemplateSchema>): Temp
     icon: row.icon ?? 'message-square',
     body: row.body,
     dispatchChannel: normalizeDispatchChannel(row.dispatchChannel ?? row.dispatchMode),
+    revision: row.revision ?? 0,
   };
 }
 
@@ -40,7 +45,7 @@ export const ManagerWhatsappTemplateItemSchema = RawWhatsappTemplateSchema.trans
 export const ManagerWhatsappTemplatesListSchema = z
   .union([
     z.array(RawWhatsappTemplateSchema),
-    z.object({ items: z.array(RawWhatsappTemplateSchema) }).passthrough(),
+    z.object({ items: z.array(RawWhatsappTemplateSchema) }).strict(),
   ])
   .transform((payload): Template[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
@@ -58,7 +63,7 @@ export const ManagerWhatsappTemplateTestResponseSchema = z.object({
   phone: z.string(),
   message: z.string().optional(),
   status: z.string().optional(),
-}).passthrough();
+}).strict();
 
 export type ManagerWhatsappTemplatePreviewResult = z.infer<typeof ManagerWhatsappTemplatePreviewSchema>;
 export type ManagerWhatsappTemplateTestResult = z.infer<typeof ManagerWhatsappTemplateTestResponseSchema>;

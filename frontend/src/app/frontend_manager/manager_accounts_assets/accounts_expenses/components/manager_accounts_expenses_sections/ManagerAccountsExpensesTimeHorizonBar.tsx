@@ -80,6 +80,8 @@ export function ManagerAccountsExpensesTimeHorizonBar({
               <Calendar size={18} strokeWidth={2} className="text-warning-text shrink-0" aria-hidden="true" />
               <span>{tUi('date_from')}</span>
               <input
+                id="expense-custom-start-date"
+                name="customStartDate"
                 type="date"
                 value={customStartDate}
                 onChange={(e) => setCustomStartDate(e.target.value)}
@@ -89,6 +91,8 @@ export function ManagerAccountsExpensesTimeHorizonBar({
             <label className="flex items-center gap-1.5 text-text-secondary">
               <span>{tUi('date_to')}</span>
               <input
+                id="expense-custom-end-date"
+                name="customEndDate"
                 type="date"
                 value={customEndDate}
                 onChange={(e) => setCustomEndDate(e.target.value)}

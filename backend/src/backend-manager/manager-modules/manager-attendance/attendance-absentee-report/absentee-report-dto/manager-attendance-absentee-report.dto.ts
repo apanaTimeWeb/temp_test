@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -26,6 +26,47 @@ export class ManagerAbsenteeReportQueryDto extends PaginationQueryDto {
   @Min(1)
   @Max(365)
   minDays?: number;
+
+  @ApiPropertyOptional({ maxLength: 64 })
+  @Transform(({ value }) => sanitizeText(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  shift?: string;
+
+  @ApiPropertyOptional({ enum: ['all', 'pending', 'notified'] })
+  @IsOptional()
+  @IsIn(['all', 'pending', 'notified'])
+  alertStatus?: 'all' | 'pending' | 'notified';
+
+  @ApiPropertyOptional({ enum: ['all', 'unexcused_risk', 'on_leave'] })
+  @IsOptional()
+  @IsIn(['all', 'unexcused_risk', 'on_leave'])
+  leaveStatus?: 'all' | 'unexcused_risk' | 'on_leave';
+
+  @ApiPropertyOptional({ enum: ['all', 'today', 'this_week', 'this_month', 'custom'] })
+  @IsOptional()
+  @IsIn(['all', 'today', 'this_week', 'this_month', 'custom'])
+  timeHorizon?: 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
+
+  @ApiPropertyOptional({ description: 'YYYY-MM-DD lower bound for last seen date' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  fromDate?: string;
+
+  @ApiPropertyOptional({ description: 'YYYY-MM-DD upper bound for last seen date' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  toDate?: string;
+
+  @ApiPropertyOptional({ maxLength: 100 })
+  @Transform(({ value }) => sanitizeText(value))
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  search?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()

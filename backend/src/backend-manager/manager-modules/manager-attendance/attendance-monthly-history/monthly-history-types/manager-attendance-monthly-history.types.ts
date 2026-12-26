@@ -32,6 +32,7 @@ export interface ManagerMonthlyHistoryFilters {
   readonly memberId?: string;
   readonly smartId?: string;
   readonly month: string;
+  readonly businessDate?: string;
   readonly page?: number;
   readonly limit?: number;
 }
@@ -47,4 +48,6 @@ export interface ManagerMonthlyHistoryExportResult {
   readonly filename: string;
   readonly csv: string;
   readonly count: number;
+  readonly totalMatching?: number;
+  readonly truncated?: boolean;
 }

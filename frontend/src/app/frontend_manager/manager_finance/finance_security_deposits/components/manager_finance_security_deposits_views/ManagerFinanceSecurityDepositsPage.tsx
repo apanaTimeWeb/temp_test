@@ -19,10 +19,7 @@ import type {
   ManagerFinanceSecurityDepositsSampleDeposit,
 } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
 import { formatDepositsLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsFormatting';
-import {
-  exportSecurityDepositsCsv,
-  formatDepositInr,
-} from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsHelpers';
+import { formatDepositInr } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsHelpers';
 import { ArrowDown, ArrowUp, ArrowUpDown, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -37,7 +34,7 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
   const { formatCurrency } = useManagerSecurityDepositsFormatting();
   const { values: urlFilters, setValue: setUrlFilter } = useManagerSecurityDepositsUrlFilters(URL_FILTERS);
   const statusFilter = urlFilters.status;
-  const { depositsList, refundDeposit, deductDeposit, isLoading, error, refetch } = useManagerFinanceSecurityDepositsData();
+  const { depositsList, refundDeposit, deductDeposit, exportDepositsCsv, isLoading, error, refetch } = useManagerFinanceSecurityDepositsData();
   const [searchQuery, setSearchQuery] = useState('');
   const [timeHorizon, setTimeHorizon] = useState<ManagerDepositsTimeHorizon>('all');
   const [customStartDate, setCustomStartDate] = useState('');
@@ -147,19 +144,21 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
     e.preventDefault();
     if (!refundTarget) return;
     const target = refundTarget;
-    if (damageDeduction && damageDeduction.amountMajor > 0) {
-      const deductRes = await deductDeposit(target, damageDeduction.amountMajor, damageDeduction.reason);
-      if (!deductRes.ok) {
-        showToast(deductRes.error || tManagerUi('deduction_failed_notice'));
-        return;
-      }
+    const remaining = Math.max(0, target.depositAmount - (target.deductionAmount || 0));
+    if (damageDeduction && (damageDeduction.amountMajor <= 0 || damageDeduction.amountMajor > remaining)) {
+      showToast(tManagerUi('deduction_failed_notice'));
+      return;
     }
-    const result = await refundDeposit(target, refundMode.toUpperCase(), refundRef.trim() || undefined);
+    const result = await refundDeposit(target, refundMode.toUpperCase(), {
+      referenceId: refundRef.trim() || undefined,
+      deductionAmountMajor: damageDeduction?.amountMajor,
+      deductionReason: damageDeduction?.reason,
+    });
     if (!result.ok) {
       showToast(result.error || tManagerUi('refund_failed_notice'));
       return;
     }
-    const netRefund = Math.max(0, target.depositAmount - (target.deductionAmount || 0) - (damageDeduction?.amountMajor ?? 0));
+    const netRefund = Math.max(0, remaining - (damageDeduction?.amountMajor ?? 0));
     showToast(`Refund of ${formatDepositInr(netRefund)} processed for ${target.studentName} via ${refundMode.toUpperCase()}!`);
     setRefundRef('');
     setRefundTarget(null);
@@ -169,7 +168,12 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
     e.preventDefault();
     if (!deductionTarget) return;
     const target = deductionTarget;
-    const amt = Number(deductionAmount) || 0;
+    const remaining = Math.max(0, target.depositAmount - (target.deductionAmount || 0));
+    const amt = Number(deductionAmount);
+    if (!Number.isFinite(amt) || amt <= 0 || amt > remaining) {
+      showToast(tManagerUi('enter_valid_deduction_amount'));
+      return;
+    }
     const reasonText = deductionReason.trim() || 'Penalty';
     const result = await deductDeposit(target, amt, reasonText);
     if (!result.ok) {
@@ -201,12 +205,20 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
       <ManagerFinanceSecurityDepositsHeader
         title={tManagerUi('security_deposits')}
         subtitle={tManagerUi('review_student_security_deposit_records')}
-        onExportCsv={() => { exportSecurityDepositsCsv(filtered); showToast(`Exported ${filtered.length} deposit records to CSV.`); }}
+        onExportCsv={() => {
+          void exportDepositsCsv({
+            status: statusFilter !== 'all' ? statusFilter : undefined,
+            search: searchQuery.trim() || undefined,
+          }).then((res) => {
+            if (res.ok) showToast(`Exported ${res.count ?? 0} deposit records to CSV.`);
+            else if (res.error) showToast(res.error);
+          });
+        }}
         onPrint={() => { if (typeof window !== 'undefined') window.print(); showToast('Security deposits summary report sent to printer / PDF.'); }}
       />
 
       <ManagerFinanceSecurityDepositsTimeHorizonBar timeHorizon={timeHorizon} onChangeTimeHorizon={setTimeHorizon} customStartDate={customStartDate} onCustomStartDateChange={setCustomStartDate} customEndDate={customEndDate} onCustomEndDateChange={setCustomEndDate} activeCount={filtered.length} />
-      <ManagerFinanceSecurityDepositsKpis deposits={timeFilteredDeposits} timeHorizonLabel={timeHorizonLabel} />
+      <ManagerFinanceSecurityDepositsKpis deposits={timeFilteredDeposits} timeHorizonLabel={timeHorizonLabel} hasError={Boolean(error)} />
 
       {toastMessage ? (
         <div className="p-3 rounded-xl bg-success-bg border border-border text-success-text text-xs font-semibold flex items-center gap-2" role="status" aria-live="polite">

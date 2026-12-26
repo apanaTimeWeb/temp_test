@@ -21,12 +21,13 @@ export interface ManagerLockersManagementSampleLocker {
   seatNo?: string;
   lostKeyReported?: boolean;
   lostKeyFine?: number;
+  heldDepositMinor?: number;
 }
 
 export interface ManagerLockerPolicy {
   id: string;
   branchId: string | null;
-  source: 'branch' | 'library';
+  source: 'branch' | 'library' | 'pricing_rules';
   monthlyRentMinor: number;
   securityDepositMinor: number;
   lostKeyFeeMinor: number;

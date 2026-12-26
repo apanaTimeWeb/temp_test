@@ -9,33 +9,37 @@ import type { ManagerSeatsHistoryRow } from '@/app/frontend_manager/manager_seat
 import { format, isValid, parseISO } from 'date-fns';
 import { enUS, hi } from 'date-fns/locale';
 
-/** Builds native table column definitions for seat occupancy history. */
+/** Builds native table column definitions preserving distinct statuses, 0 days & deleted/transferred flags. */
 export function buildManagerSeatsHistoryColumns(
   locale: string,
-  tManagerUi: (key: string) => string
+  tManagerUi: (key: string) => string,
 ): ColDef<ManagerSeatsHistoryRow>[] {
-  const formatHistoryDate = (value: string) => {
-    const match = /^(\d{4}-\d{2}-\d{2})/.exec(value);
-    if (!match) return value;
+  const formatHistoryDate = (value: string, status?: string) => {
+    const trimmed = value.trim();
+    if (!trimmed) return status?.toLowerCase() === 'active' ? 'Ongoing' : '—';
+    const match = /^(\d{4}-\d{2}-\d{2})/.exec(trimmed);
+    if (!match) return trimmed;
     const date = parseISO(match[1]);
-    if (!isValid(date)) return value;
+    if (!isValid(date)) return trimmed;
     return format(date, 'dd MMM yyyy', { locale: locale === 'hi' ? hi : enUS });
   };
 
-  const formatShift = (value: string) =>
-    ({
+  const formatShift = (value: string) => {
+    if (!value.trim()) return '—';
+    return ({
       Morning: tManagerUi('morning'),
       Afternoon: tManagerUi('afternoon'),
       Evening: tManagerUi('evening'),
       Night: tManagerUi('night'),
       'Full Day': tManagerUi('full_day'),
     }[value] ?? value);
+  };
 
   const formatReason = (value: string) => {
     if (value === 'Admission') return tManagerUi('history_reason_admission');
     if (value === 'Shift Change') return tManagerUi('history_reason_shift_change');
     if (value === 'Seat Change') return tManagerUi('history_reason_seat_change');
-    return value;
+    return value || '—';
   };
 
   return [
@@ -45,7 +49,7 @@ export function buildManagerSeatsHistoryColumns(
       flex: 0.9,
       cellRenderer: (params: ICellRendererParams<ManagerSeatsHistoryRow>) => (
         <span className="font-mono font-bold text-text-primary bg-primary-subtle px-2 py-0.5 rounded text-xs">
-          {String(params.value ?? '')}
+          {String(params.value || '—')}
         </span>
       ),
     },
@@ -54,7 +58,15 @@ export function buildManagerSeatsHistoryColumns(
       headerName: tManagerUi('student_71ad6e'),
       flex: 1.6,
       cellRenderer: (params: ICellRendererParams<ManagerSeatsHistoryRow>) => (
-        <span className="font-semibold text-text-primary block leading-tight">{String(params.value ?? '')}</span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="font-semibold text-text-primary leading-tight">{String(params.value || '—')}</span>
+          {params.data?.isDeleted && (
+            <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-surface text-text-secondary border border-border">Deleted</span>
+          )}
+          {params.data?.isTransferred && (
+            <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-info-bg text-info border border-info">Transferred</span>
+          )}
+        </div>
       ),
     },
     {
@@ -62,7 +74,7 @@ export function buildManagerSeatsHistoryColumns(
       headerName: tManagerUi('smart_id'),
       flex: 1.1,
       cellRenderer: (params: ICellRendererParams<ManagerSeatsHistoryRow>) => (
-        <span className="font-mono text-xs text-text-secondary">{String(params.value ?? '—')}</span>
+        <span className="font-mono text-xs text-text-secondary">{String(params.value || '—')}</span>
       ),
     },
     {
@@ -75,20 +87,20 @@ export function buildManagerSeatsHistoryColumns(
       field: 'occupiedFrom',
       headerName: tManagerUi('from_8e7f00'),
       flex: 1.3,
-      valueFormatter: (params: { value?: unknown }) => formatHistoryDate(String(params.value ?? '')),
+      valueFormatter: (params: { value?: unknown; data?: ManagerSeatsHistoryRow }) => formatHistoryDate(String(params.value ?? ''), params.data?.status),
     },
     {
       field: 'occupiedTill',
       headerName: tManagerUi('till'),
       flex: 1.3,
-      valueFormatter: (params: { value?: unknown }) => formatHistoryDate(String(params.value ?? '')),
+      valueFormatter: (params: { value?: unknown; data?: ManagerSeatsHistoryRow }) => formatHistoryDate(String(params.value ?? ''), params.data?.status),
     },
     {
       field: 'duration',
       headerName: tManagerUi('duration'),
       flex: 1,
       cellRenderer: (params: ICellRendererParams<ManagerSeatsHistoryRow>) => (
-        <span className="text-text-secondary font-mono text-xs">{String(params.value ?? '—')}</span>
+        <span className="text-text-secondary font-mono text-xs">{String(params.value || '—')}</span>
       ),
     },
     {
@@ -109,19 +121,17 @@ export function buildManagerSeatsHistoryColumns(
       headerName: 'Status',
       flex: 1,
       cellRenderer: (params: ICellRendererParams<ManagerSeatsHistoryRow>) => {
-        const status = String(params.value ?? 'Active');
-        const isActive = status.toLowerCase() === 'active';
-        return (
-          <span
-            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-              isActive
-                ? 'bg-success-bg text-success border border-success'
-                : 'bg-surface text-text-secondary border border-border'
-            }`}
-          >
-            {status}
-          </span>
-        );
+        const status = String(params.value || '—');
+        const lower = status.toLowerCase();
+        const badgeCls =
+          lower === 'active'
+            ? 'bg-success-bg text-success border border-success'
+            : lower === 'completed'
+              ? 'bg-info-bg text-info border border-info'
+              : lower === 'expired' || lower === 'suspended'
+                ? 'bg-danger-bg text-danger border border-danger'
+                : 'bg-surface text-text-secondary border border-border';
+        return <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeCls}`}>{status}</span>;
       },
     },
   ];

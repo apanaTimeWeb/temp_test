@@ -42,6 +42,8 @@ export default function ManagerFinanceFinesPaymentsTableFilterBar({
         <div className="relative w-full sm:w-72">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           <input
+            id="fines-table-search"
+            name="tableSearchQuery"
             maxLength={maxLength}
             type="text"
             placeholder={searchPlaceholder}
@@ -63,10 +65,12 @@ export default function ManagerFinanceFinesPaymentsTableFilterBar({
         </div>
 
         <select
+          id="fines-table-filter-select"
+          name="tableFilterSelect"
           aria-label={selectAriaLabel}
           value={selectValue}
           onChange={(e) => onSelectChange(e.target.value)}
-          className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:border-primary shadow-sm cursor-pointer w-full sm:w-auto min-w-[130px] outline-none"
+          className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:border-primary shadow-sm cursor-pointer w-full sm:w-auto min-w-[130px] outline-none"
         >
           {selectOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>

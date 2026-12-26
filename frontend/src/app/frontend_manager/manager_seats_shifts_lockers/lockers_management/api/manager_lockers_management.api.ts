@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { MANAGER_LOCKERS_MANAGEMENT_API } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/config/manager_lockers_management.url_config';
 import {
   ManagerLockersManagementItemSchema,
@@ -13,27 +14,31 @@ import type { LockerAssignableStudent } from '@/app/frontend_manager/manager_sea
 import { apiFetch } from '@/lib/api';
 import type { ApiResponse } from '@/lib/apiSchema';
 
-const HTTP_BAD_GATEWAY = 502;
-
 function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
   return {
     success: false,
     data: null,
     message: 'Unexpected response format from server.',
     requestId,
-    statusCode: HTTP_BAD_GATEWAY,
+    statusCode: StatusCodes.BAD_GATEWAY,
     errorCode: 'INVALID_RESPONSE_SCHEMA',
   };
 }
 
 export async function fetchManagerLockers(): Promise<ApiResponse<Locker[]>> {
-  const res = await apiFetch<unknown>(MANAGER_LOCKERS_MANAGEMENT_API.LOCKERS, { method: 'GET' });
-  if (!res.success) return res;
-
-  const parsed = ManagerLockersManagementListSchema.safeParse(res.data);
-  if (!parsed.success) return invalidContractResponse<Locker[]>(res.requestId);
-
-  return { ...res, data: parsed.data };
+  const all: Locker[] = [];
+  let lastRes: ApiResponse<unknown> | null = null;
+  for (let page = 1; page <= 10; page += 1) {
+    const res = await apiFetch<unknown>(`${MANAGER_LOCKERS_MANAGEMENT_API.LOCKERS}?page=${page}&limit=100`, { method: 'GET' });
+    if (!res.success) return res;
+    const parsed = ManagerLockersManagementListSchema.safeParse(res.data);
+    if (!parsed.success) return invalidContractResponse<Locker[]>(res.requestId);
+    all.push(...parsed.data);
+    lastRes = res;
+    const hasNext = (res as { meta?: { hasNextPage?: boolean } }).meta?.hasNextPage === true;
+    if (!hasNext || parsed.data.length === 0) break;
+  }
+  return { ...(lastRes as ApiResponse<Locker[]>), success: true, data: all };
 }
 
 export async function fetchManagerLockerMemberOptions(): Promise<ApiResponse<LockerAssignableStudent[]>> {

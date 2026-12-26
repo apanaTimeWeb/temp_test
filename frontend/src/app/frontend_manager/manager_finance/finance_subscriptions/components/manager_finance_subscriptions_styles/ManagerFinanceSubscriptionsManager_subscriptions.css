@@ -26,7 +26,7 @@
   background-color: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg, 0.75rem);
-  box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
+  box-shadow: var(--shadow-card);
 }
 
 .fin-table-header-row th {
@@ -137,71 +137,56 @@
 .fin-sub-kpi-card--indigo {
   border-color: var(--color-primary);
   background-color: var(--color-info-bg);
-  box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
+  box-shadow: var(--shadow-card);
 }
 .fin-sub-kpi-card--indigo .fin-sub-kpi-icon {
   background-color: var(--color-primary-subtle);
   color: var(--color-primary-text);
   border-color: var(--color-primary);
 }
-.fin-sub-kpi-card--indigo .fin-sub-kpi-spark path {
-  stroke: var(--color-primary);
-}
 
 .fin-sub-kpi-card--emerald {
   border-color: var(--color-success);
   background-color: var(--color-success-bg);
-  box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
+  box-shadow: var(--shadow-card);
 }
 .fin-sub-kpi-card--emerald .fin-sub-kpi-icon {
   background-color: var(--color-card);
   color: var(--color-success-text);
   border-color: var(--color-success);
 }
-.fin-sub-kpi-card--emerald .fin-sub-kpi-spark path {
-  stroke: var(--color-success);
-}
 
 .fin-sub-kpi-card--amber {
   border-color: var(--color-warning);
   background-color: var(--color-warning-bg);
-  box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
+  box-shadow: var(--shadow-card);
 }
 .fin-sub-kpi-card--amber .fin-sub-kpi-icon {
   background-color: var(--color-card);
   color: var(--color-warning-text);
   border-color: var(--color-warning);
 }
-.fin-sub-kpi-card--amber .fin-sub-kpi-spark path {
-  stroke: var(--color-warning);
-}
 
 .fin-sub-kpi-card--rose {
   border-color: var(--color-danger);
   background-color: var(--color-danger-bg);
-  box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
+  box-shadow: var(--shadow-card);
 }
 .fin-sub-kpi-card--rose .fin-sub-kpi-icon {
   background-color: var(--color-card);
   color: var(--color-danger-text);
   border-color: var(--color-danger);
 }
-.fin-sub-kpi-card--rose .fin-sub-kpi-spark path {
-  stroke: var(--color-danger);
-}
 
 .fin-sub-kpi-card--purple {
   border-color: var(--color-purple-text);
   background-color: var(--color-purple-bg);
-  box-shadow: var(--shadow-card, 0 1px 2px 0 rgb(0 0 0 / 0.05));
+  box-shadow: var(--shadow-card);
 }
 .fin-sub-kpi-card--purple .fin-sub-kpi-icon {
   background-color: var(--color-card);
   color: var(--color-purple-text);
   border-color: var(--color-purple-text);
-}
-.fin-sub-kpi-card--purple .fin-sub-kpi-spark path {
-  stroke: var(--color-purple-text);
 }
 
 .mgr-input {

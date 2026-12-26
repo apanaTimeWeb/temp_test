@@ -43,9 +43,9 @@ describe('manager_seats_matrix.api contract', () => {
 
     const rows = await fetchManagerSeatsMatrix();
 
-    expect(mockApiFetch).toHaveBeenCalledWith(MANAGER_SEATS_MATRIX_API.SEAT_MATRIX);
+    expect(mockApiFetch).toHaveBeenCalledWith(`${MANAGER_SEATS_MATRIX_API.SEAT_MATRIX}?page=1&limit=200`);
     expect(rows).toHaveLength(1);
-    expect(rows[0].id).toBe('1');
+    expect(rows[0].id).toBe('S-1');
     expect(rows[0].status).toBe('occupied');
   });
 
@@ -125,14 +125,14 @@ describe('manager_seats_matrix.api contract', () => {
 
     const candidates = await fetchManagerSeatMatrixCandidates();
 
-    expect(mockApiFetch).toHaveBeenCalledWith(MANAGER_SEATS_MATRIX_API.CANDIDATES);
+    expect(mockApiFetch).toHaveBeenCalledWith(`${MANAGER_SEATS_MATRIX_API.CANDIDATES}?page=1&limit=200`);
     expect(candidates).toHaveLength(1);
     expect(candidates[0]).toMatchObject({
       id: 'mem-uuid-1',
       name: 'Priya Sharma',
       smartId: 'LIB-102',
       gender: 'Female',
-      preferredShift: 'Evening',
+      preferredShift: 'Evening (04:00 PM - 08:00 PM)',
     });
   });
 

@@ -92,7 +92,7 @@
 
 .fin-renewals-wa-btn {
   background-color: var(--receipt-wa-green);
-  color: var(--color-on-success, #ffffff);
+  color: var(--color-on-success);
   transition: opacity var(--animate-duration-fast) ease;
 }
 

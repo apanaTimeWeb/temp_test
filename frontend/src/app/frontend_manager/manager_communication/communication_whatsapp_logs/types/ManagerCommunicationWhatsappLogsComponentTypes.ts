@@ -8,10 +8,10 @@ export interface WaLog {
   dateTime: string;
   student: string;
   phone: string;
-  type: 'welcome' | 'fee_reminder' | 'receipt' | 'notice' | 'renewal';
+  type: string;
   channelType?: string;
   message: string;
-  status: 'Delivered' | 'Sent' | 'Pending' | 'Failed';
+  status: 'Delivered' | 'Read' | 'Sent' | 'Pending' | 'Failed';
   error?: string;
 }
 

@@ -30,6 +30,8 @@ export interface ManagerSubscriptionSqlRow {
   readonly studentName: string;
   readonly planId: string | null;
   readonly planName: string;
+  readonly planDurationDays?: number | string | null;
+  readonly planPriceMinorText?: string | null;
   readonly shiftName: string;
   readonly startDate: string;
   readonly endDate: string;
@@ -55,6 +57,7 @@ export interface ManagerSubscriptionLockedRow {
 
 export interface ManagerSubscriptionCancelInput {
   readonly reason: string;
+  readonly businessDate: string;
 }
 
 export interface ManagerSubscriptionRenewInput {
@@ -67,6 +70,8 @@ export interface ManagerSubscriptionRenewInput {
 }
 
 export interface ManagerSubscriptionUpgradeInput {
+  readonly targetPlanId?: string;
+  readonly targetShiftId?: string;
   readonly newPlanName: string;
   readonly newShiftName: string;
   readonly netPayableMinor: number;

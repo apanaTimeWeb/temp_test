@@ -68,7 +68,11 @@ describe('manager_finance_security_deposits.api contracts', () => {
       requestId: 'req-2',
       data: { ...MANAGER_FINANCE_SECURITY_DEPOSITS_SCENARIOS.backendDomainRows[0], status: 'REFUNDED' },
     });
-    const refunded = await refundManagerSecurityDeposit('201', 'UPI', 'idem-refund-1', 'UTR-991');
+    const refunded = await refundManagerSecurityDeposit('201', 'UPI', 'idem-refund-1', 'Exit', {
+      referenceId: 'UTR-991',
+      deductionAmountMinor: 15000,
+      deductionReason: 'Desk scratch',
+    });
     expect(refunded.success).toBe(true);
     if (refunded.success) {
       expect(refunded.data.status).toBe('refunded');
@@ -78,7 +82,13 @@ describe('manager_finance_security_deposits.api contracts', () => {
       expect.objectContaining({
         method: 'POST',
         idempotencyKey: 'idem-refund-1',
-        body: JSON.stringify({ mode: 'UPI', reason: 'UTR-991' }),
+        body: JSON.stringify({
+          mode: 'UPI',
+          reason: 'Exit',
+          referenceId: 'UTR-991',
+          deductionAmountMinor: 15000,
+          deductionReason: 'Desk scratch',
+        }),
       }),
     );
 

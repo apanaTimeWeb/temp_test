@@ -21,6 +21,8 @@ export type SubscriptionListRecord = {
   studentName: string;
   smartId: string;
   plan: string;
+  planDurationDays?: number;
+  planPriceMinor?: number;
   shift: string;
   startDate: string;
   endDate: string;

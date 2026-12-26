@@ -28,7 +28,9 @@ describe('ManagerAttendanceAbsenteeReport helpers', () => {
     expect(maskAbsenteePhone('')).toBe('—');
     expect(maskAbsenteePhone('123')).toBe('—');
     expect(buildSafeWhatsAppUrl('123', 'hi')).toBeNull();
-    expect(buildSafeWhatsAppUrl('9876543210', 'Hello')).toBe('https://wa.me/919876543210?text=Hello');
+    expect(buildSafeWhatsAppUrl('9876543210', 'Hello')).toBe('https://wa.me/9876543210?text=Hello');
+    expect(buildSafeWhatsAppUrl('9876543210', 'Hello', '91')).toBe('https://wa.me/919876543210?text=Hello');
+    expect(buildSafeWhatsAppUrl('4155550100', 'Hello', '1')).toBe('https://wa.me/14155550100?text=Hello');
   });
 
   it('maps statuses/errorCodes (including domain & idempotency codes) to safe localized keys', () => {

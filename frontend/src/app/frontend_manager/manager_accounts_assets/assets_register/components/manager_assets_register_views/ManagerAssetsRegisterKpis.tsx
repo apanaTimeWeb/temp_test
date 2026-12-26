@@ -12,6 +12,7 @@ interface ManagerAssetsRegisterKpisProps {
   activePct: number;
   maintenancePct: number;
   disposedPct: number;
+  isError?: boolean;
 }
 
 export function ManagerAssetsRegisterKpis({
@@ -22,6 +23,7 @@ export function ManagerAssetsRegisterKpis({
   activePct,
   maintenancePct,
   disposedPct,
+  isError = false,
 }: ManagerAssetsRegisterKpisProps) {
   const tUi = useTranslations('manager.manager_assets_register.ui');
 
@@ -38,7 +40,7 @@ export function ManagerAssetsRegisterKpis({
               {tUi('kpi_total_assets')}
             </p>
             <p className="text-2xl sm:text-3xl font-extrabold text-text-primary mt-1">
-              {totalAssets}
+              {isError ? '—' : totalAssets}
             </p>
             <span className="text-xs text-text-secondary font-medium">{tUi('kpi_total_sub')}</span>
           </div>
@@ -53,7 +55,7 @@ export function ManagerAssetsRegisterKpis({
               {tUi('kpi_operational')}
             </p>
             <p className="text-2xl sm:text-3xl font-extrabold text-success-text mt-1">
-              {activeCount}
+              {isError ? '—' : activeCount}
             </p>
             <span className="text-xs text-success-text font-medium">
               {tUi('kpi_operational_sub')}
@@ -70,7 +72,7 @@ export function ManagerAssetsRegisterKpis({
               {tUi('kpi_maintenance')}
             </p>
             <p className="text-2xl sm:text-3xl font-extrabold text-warning-text mt-1">
-              {maintenanceCount}
+              {isError ? '—' : maintenanceCount}
             </p>
             <span className="text-xs text-warning-text font-medium">
               {tUi('kpi_maintenance_sub')}
@@ -87,7 +89,7 @@ export function ManagerAssetsRegisterKpis({
               {tUi('kpi_book_value')}
             </p>
             <p className="text-2xl sm:text-3xl font-extrabold text-info-text font-mono mt-1 break-all">
-              {totalBookValueFormatted}
+              {isError ? '—' : totalBookValueFormatted}
             </p>
             <span className="text-xs text-info-text font-medium">{tUi('kpi_book_value_sub')}</span>
           </div>
@@ -106,19 +108,16 @@ export function ManagerAssetsRegisterKpis({
             {tUi('health_total_label', { count: totalAssets })}
           </span>
         </div>
-        <div className="w-full h-2.5 rounded-full overflow-hidden flex bg-surface-highlight">
-          <div
-            className={`bg-success h-full motion-safe:transition-all mgr-dynamic-width-${safeActive}`}
-            title={tUi('health_active_pct', { pct: safeActive })}
-          />
-          <div
-            className={`bg-warning h-full motion-safe:transition-all mgr-dynamic-width-${safeMaint}`}
-            title={tUi('health_maintenance_pct', { pct: safeMaint })}
-          />
-          <div
-            className={`bg-text-secondary h-full motion-safe:transition-all mgr-dynamic-width-${safeDisposed}`}
-            title={tUi('health_disposed_pct', { pct: safeDisposed })}
-          />
+        <div
+          className="w-full h-2.5 rounded-full overflow-hidden bg-surface-highlight"
+          role="img"
+          aria-label={`${tUi('health_active_pct', { pct: safeActive })}, ${tUi('health_maintenance_pct', { pct: safeMaint })}, ${tUi('health_disposed_pct', { pct: safeDisposed })}`}
+        >
+          <svg viewBox="0 0 100 10" preserveAspectRatio="none" className="w-full h-full block" aria-hidden="true">
+            <rect x={0} y={0} width={safeActive} height={10} className="fill-success" />
+            <rect x={safeActive} y={0} width={safeMaint} height={10} className="fill-warning" />
+            <rect x={safeActive + safeMaint} y={0} width={safeDisposed} height={10} className="fill-text-secondary" />
+          </svg>
         </div>
         <div className="flex flex-wrap gap-4 text-xs text-text-secondary pt-1">
           <span className="flex items-center gap-1.5 font-medium">
