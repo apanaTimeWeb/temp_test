@@ -10,7 +10,7 @@ export class ManagerFinancePaymentPromisesActiveMemberUnique1796600000160 implem
     await queryRunner.query(`
       CREATE UNIQUE INDEX IF NOT EXISTS "UQ_mgr_ptp_active_member"
         ON public.manager_payment_promises (library_id, branch_id, member_id)
-       WHERE status::text IN ('PENDING', 'OVERDUE') AND deleted_at IS NULL;
+       WHERE status IN ('PENDING'::public.manager_payment_promises_status_enum, 'OVERDUE'::public.manager_payment_promises_status_enum) AND deleted_at IS NULL;
     `);
   }
 
