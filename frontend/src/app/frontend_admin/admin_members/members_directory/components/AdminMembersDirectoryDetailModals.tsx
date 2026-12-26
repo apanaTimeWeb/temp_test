@@ -78,10 +78,28 @@ export function AdminMembersDirectoryDetailModals({
                 </div>
               </div>
               <div className="flex items-center justify-between text-xs text-text-secondary pt-2">
-                <span>File: {previewDoc.fileName}</span>
-                <button type="button" onClick={() => { toast.info(`No downloadable file is attached for ${previewDoc.fileName} yet.`, { id: 'admin-member-doc-download' }); onCloseDoc(); }} className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary text-on-primary font-semibold hover:bg-primary-hover motion-safe:transition-colors">
-                  <Download size={13} aria-hidden="true" /> Download
-                </button>
+                <span>File: {previewDoc.fileName || '—'}</span>
+                {(() => {
+                  const rawUrl = previewDoc.fileUrl?.trim() ?? '';
+                  const safeUrl = /^(https?:\/\/|\/(?!\/))/i.test(rawUrl) ? rawUrl : '';
+                  return (
+                    <button
+                      type="button"
+                      disabled={!safeUrl}
+                      title={safeUrl ? `Download ${previewDoc.fileName || 'document'}` : 'No downloadable file is attached yet'}
+                      onClick={() => {
+                        if (!safeUrl) return;
+                        const popup = window.open(safeUrl, '_blank', 'noopener,noreferrer');
+                        if (popup) popup.opener = null;
+                        else toast.error('Popup was blocked by the browser. Please allow popups to download.', { id: 'admin-member-doc-download' });
+                        onCloseDoc();
+                      }}
+                      className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary text-on-primary font-semibold hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+                    >
+                      <Download size={13} aria-hidden="true" /> {safeUrl ? 'Download' : 'No file attached'}
+                    </button>
+                  );
+                })()}
               </div>
             </>
           )}

@@ -204,7 +204,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
                 {onPreviewDoc && (
                   <button
                     type="button"
-                    onClick={() => onPreviewDoc({ type: doc.type, number: doc.number ?? '—', fileName: doc.fileName ?? `${doc.type}.pdf`, note: doc.note })}
+                    onClick={() => onPreviewDoc({ type: doc.type, number: doc.number ?? '—', fileName: doc.fileName ?? `${doc.type}.pdf`, fileUrl: doc.fileUrl, note: doc.note })}
                     className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover"
                   >
                     <Eye size={12} aria-hidden="true" /> Preview

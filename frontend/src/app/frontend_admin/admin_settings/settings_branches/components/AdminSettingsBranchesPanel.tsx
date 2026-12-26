@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminSettingsBranchesCreateModal, type AdminBranchCreateFormValues } from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesCreateModal';
 import { AdminSettingsBranchesEditModal, type AdminBranchEditFormValues } from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesEditModal';
 import { AdminSettingsBranchesMobileList } from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesMobileList';
 import { AdminSettingsBranchesTable } from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesTable';
@@ -12,21 +13,33 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { Building2, Search } from 'lucide-react';
+import { Building2, Plus, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
 export default function AdminSettingsBranchesPanel() {
   const t = useTranslations('ADMIN_BRANCHES');
   const tOr = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
-  const { branches, isLoading, isError, errorMessage, refetch, isUpdating, saveBranchEdit, toggleBranchStatus, serverValidationErrors, clearServerValidationErrors } = useAdminSettingsBranchesData();
+  const { branches, quota, isLoading, isError, errorMessage, refetch, isUpdating, isCreating, createBranch, saveBranchEdit, toggleBranchStatus, serverValidationErrors, clearServerValidationErrors } = useAdminSettingsBranchesData();
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const [sortField, setSortField] = useAdminApplicationInfrastructureUrlQueryState<AdminBranchSortField | 'none'>('sort', 'none', { validValues: ['none', 'name', 'manager', 'status'] });
   const [sortDirection, setSortDirection] = useAdminApplicationInfrastructureUrlQueryState<'asc' | 'desc'>('dir', 'asc', { validValues: ['asc', 'desc'] });
   const [page, setPage] = useAdminApplicationInfrastructureUrlQueryState<number>('page', 0);
   const [pageSize, setPageSize] = useAdminApplicationInfrastructureUrlQueryState<number>('pageSize', 10, { validValues: [10, 25, 50] });
+  const [createOpen, setCreateOpen] = useState(false);
   const [editingBranch, setEditingBranch] = useState<AdminSettingsBranchRecord | null>(null);
   const [confirmDeactivateBranch, setConfirmDeactivateBranch] = useState<AdminSettingsBranchRecord | null>(null);
+
+  const isSubscriptionBlocked = Boolean(
+    quota && (quota.subscriptionStatus === 'SUSPENDED' || quota.subscriptionStatus === 'EXPIRED'),
+  );
+  const isQuotaReached = Boolean(quota && !quota.isUnlimited && quota.limit !== null && quota.remaining !== null && quota.remaining <= 0);
+  const isAddBranchBlocked = isSubscriptionBlocked || isQuotaReached;
+  const addBranchBlockedReason = isSubscriptionBlocked
+    ? tOr('SUBSCRIPTION_BLOCKED_HINT', 'Your subscription is inactive or expired. Renew your plan to add more branches.')
+    : isQuotaReached
+      ? tOr('QUOTA_REACHED_HINT', 'Branch limit reached for your current plan. Upgrade your plan to add more branches.')
+      : '';
 
   const activeSortField = sortField === 'none' ? null : sortField;
 
@@ -73,6 +86,9 @@ export default function AdminSettingsBranchesPanel() {
   const handleSaveEdit = (branchId: string, values: AdminBranchEditFormValues) =>
     saveBranchEdit(branchId, values, () => setEditingBranch(null));
 
+  const handleCreateBranch = (values: AdminBranchCreateFormValues) =>
+    createBranch(values, () => setCreateOpen(false));
+
   const handleToggleBranchStatus = (branchId: string) => {
     const target = branches.find((b) => b.id === branchId);
     if (target && target.status === 'Active') {
@@ -98,7 +114,24 @@ export default function AdminSettingsBranchesPanel() {
               <p className="text-xs text-text-secondary">{t('PANEL_SUBTITLE')}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {quota && (
+              <span
+                data-testid="admin-branch-quota-badge"
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                  isAddBranchBlocked
+                    ? 'border-warning bg-warning-bg text-warning-text'
+                    : 'border-border-focus bg-primary-subtle text-primary-text'
+                }`}
+              >
+                {tOr('QUOTA_LABEL', 'Plan Quota')}:{' '}
+                <strong>
+                  {quota.isUnlimited || quota.limit === null
+                    ? `${quota.used} / ${tOr('QUOTA_UNLIMITED', 'Unlimited')}`
+                    : `${quota.used} / ${quota.limit}`}
+                </strong>
+              </span>
+            )}
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-semibold text-text-secondary">
               {t('TOTAL_LABEL')}: <strong className="text-text-primary">{branches.length}</strong>
             </span>
@@ -110,8 +143,32 @@ export default function AdminSettingsBranchesPanel() {
                 {t('INACTIVE_LABEL')}: <strong>{totalInactive}</strong>
               </span>
             )}
+            <button
+              type="button"
+              data-testid="admin-add-branch-button"
+              disabled={isAddBranchBlocked}
+              title={addBranchBlockedReason || tOr('ADD_BRANCH', 'Add Branch')}
+              onClick={() => {
+                clearServerValidationErrors();
+                setCreateOpen(true);
+              }}
+              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Plus size={15} aria-hidden="true" />
+              <span>{tOr('ADD_BRANCH', 'Add Branch')}</span>
+            </button>
           </div>
         </div>
+
+        {isAddBranchBlocked && (
+          <div
+            role="status"
+            data-testid="admin-branch-quota-blocked-banner"
+            className="mx-4 mt-4 rounded-xl border border-warning bg-warning-bg px-4 py-2.5 text-xs font-medium text-warning-text"
+          >
+            {addBranchBlockedReason}
+          </div>
+        )}
 
         <div className="p-4 border-b border-border flex flex-wrap items-center justify-between gap-3 bg-surface-highlight">
           <div className="relative flex-1 min-w-0 w-full sm:min-w-60 max-w-md">
@@ -174,6 +231,15 @@ export default function AdminSettingsBranchesPanel() {
           </>
         )}
       </section>
+
+      <AdminSettingsBranchesCreateModal
+        open={createOpen}
+        isSaving={isCreating}
+        quota={quota}
+        serverValidationErrors={serverValidationErrors}
+        onClose={() => { clearServerValidationErrors(); setCreateOpen(false); }}
+        onCreate={handleCreateBranch}
+      />
 
       <AdminSettingsBranchesEditModal
         branch={editingBranch}

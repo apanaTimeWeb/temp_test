@@ -1,8 +1,11 @@
 // RESPONSIBILITY: Unit specification for admin-settings-branches covering 8 states, RAG PII, enum cast, audit/outbox, and PG error mapping.
 
+import { ForbiddenException } from '@nestjs/common';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+
+import { CoreQuotaPolicyService } from '@/core/feature-governance/core-quota-policy.service.js';
 
 import { ADMINSETTINGSBRANCHES_8_STATES } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-tests/fixtures/admin-settings-branches-8states.fixture.js';
 import { createAdminSettingsBranchesHarness } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-tests/harness/admin-settings-branches.harness.js';
@@ -135,5 +138,102 @@ describe('AdminSettingsBranches unit suite', () => {
 
     const schemaSvc = new AdminSettingsBranchesService(makeDs({ query: async () => { throw { driverError: { code: '42704' } }; } } as unknown as EntityManager), new AdminSettingsBranchesReadRepository(mapper), new AdminSettingsBranchesWriteRepository(mapper), mapper);
     await assert.rejects(() => schemaSvc.listBranches(LIB_ID), AdminSettingsBranchesDatabaseUnavailableException);
+  });
+
+  it('getBranchQuota returns plan usage and createBranch enforces 401/400/403 quota/409 duplicate/201 happy path with audit & outbox', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    let currentBranchCount = 1;
+    let planLimit: number | null = 3;
+    let subStatus = 'TRIAL';
+    const manager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        if (sql.includes('pg_advisory_xact_lock')) return [];
+        if (sql.includes('FROM public.libraries l')) {
+          return [{ library_status: 'active', subscription_status: subStatus, is_expired: false, is_future: false, plan_name: 'Professional Tier', plan_limit: planLimit }];
+        }
+        if (sql.includes('COUNT(*)::int AS total FROM public.branches')) return [{ total: currentBranchCount }];
+        if (sql.startsWith('INSERT INTO public.branches')) return [{ id: BRANCH_ID }];
+        if (sql.startsWith('INSERT INTO public.admin_branch_settings')) {
+          return [{
+            ...sampleDbRow,
+            name: String(params[10] ?? 'South City'),
+            code: String(params[11] ?? 'BR-TEST'),
+            city: String(params[12] ?? 'Varanasi'),
+            active_seat_count: 0,
+          }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+
+    const mapper = new AdminSettingsBranchesMapper();
+    const svc = new AdminSettingsBranchesService(
+      makeDs(manager),
+      new AdminSettingsBranchesReadRepository(mapper),
+      new AdminSettingsBranchesWriteRepository(mapper),
+      mapper,
+      new CoreQuotaPolicyService(),
+    );
+
+    const quotaRes = await svc.getBranchQuota(LIB_ID);
+    assert.deepEqual(quotaRes.data, {
+      used: 1, limit: 3, remaining: 2, isUnlimited: false, isExceeded: false, subscriptionStatus: 'TRIAL', planName: 'Professional Tier',
+    });
+
+    await assert.rejects(() => svc.createBranch(LIB_ID, { name: 'South', city: 'Varanasi' }), AdminSettingsBranchesUnauthorizedException);
+    await assert.rejects(() => svc.createBranch(LIB_ID, { name: 'South', city: 'Varanasi', code: 'bad code!' }, { actorId: ACTOR_ID }), AdminSettingsBranchesValidationException);
+    await assert.rejects(() => svc.createBranch(LIB_ID, { name: 'South', city: 'Varanasi', email: 'oops' }, { actorId: ACTOR_ID }), AdminSettingsBranchesValidationException);
+    await assert.rejects(() => svc.createBranch(LIB_ID, { name: 'South' }, { actorId: ACTOR_ID }), AdminSettingsBranchesValidationException);
+
+    const created = await svc.createBranch(
+      LIB_ID,
+      { name: 'South City', city: 'Varanasi', phone: '+91 9876543210', email: 'South@Lib.IN', totalCapacity: 120 },
+      { actorId: ACTOR_ID, actorRole: 'ADMIN' },
+    );
+    assert.equal(created.statusCode, 201);
+    assert.equal(created.data.name, 'South City');
+    assert.match(created.data.code ?? '', /^BR-[A-Z0-9]{8}$/);
+    assert.equal(queries.some((q) => q.sql.includes('pg_advisory_xact_lock')), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.branches')), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.admin_branch_settings')), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.audit_logs') && q.params[4] === 'ADMIN.SETTINGS_BRANCHES.CREATED'), true);
+    assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO public.outbox_events') && q.params[2] === 'ADMIN.SETTINGS_BRANCHES.CREATED'), true);
+
+    // Block when quota reached (3/3).
+    currentBranchCount = 3;
+    planLimit = 3;
+    await assert.rejects(
+      () => svc.createBranch(LIB_ID, { name: 'Fourth', city: 'Varanasi' }, { actorId: ACTOR_ID }),
+      (err: unknown) => err instanceof ForbiddenException && JSON.stringify(err.getResponse()).includes('QUOTA.LIMIT.EXCEEDED'),
+    );
+
+    // Block when subscription suspended.
+    currentBranchCount = 1;
+    subStatus = 'SUSPENDED';
+    await assert.rejects(
+      () => svc.createBranch(LIB_ID, { name: 'Second', city: 'Varanasi' }, { actorId: ACTOR_ID }),
+      (err: unknown) => err instanceof ForbiddenException && JSON.stringify(err.getResponse()).includes('QUOTA.SUBSCRIPTION.SUSPENDED'),
+    );
+
+    // Duplicate code maps to 409 Conflict with clear message.
+    const dupCodeSvc = new AdminSettingsBranchesService(
+      makeDs({
+        query: async (sql: string) => {
+          if (sql.includes('FROM public.libraries l')) return [{ library_status: 'active', subscription_status: 'ACTIVE', is_expired: false, is_future: false, plan_name: 'Pro', plan_limit: 5 }];
+          if (sql.includes('COUNT(*)::int AS total FROM public.branches')) return [{ total: 1 }];
+          if (sql.startsWith('INSERT INTO public.branches')) throw { driverError: { code: '23505', constraint: 'UQ_branches_code_active' } };
+          return [];
+        },
+      } as unknown as EntityManager),
+      new AdminSettingsBranchesReadRepository(mapper),
+      new AdminSettingsBranchesWriteRepository(mapper),
+      mapper,
+      new CoreQuotaPolicyService(),
+    );
+    await assert.rejects(
+      () => dupCodeSvc.createBranch(LIB_ID, { name: 'Dup', code: 'MAIN-01', city: 'Varanasi' }, { actorId: ACTOR_ID }),
+      (err: unknown) => err instanceof AdminSettingsBranchesConflictException && String(err.message).includes('Branch code already exists'),
+    );
   });
 });

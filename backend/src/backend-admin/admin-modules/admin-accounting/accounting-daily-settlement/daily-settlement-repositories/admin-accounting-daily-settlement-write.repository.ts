@@ -43,6 +43,64 @@ const RETURNING_COLUMNS = `id::text AS id, library_id::text AS library_id, branc
   currency, bank_deposit_slip_url, bank_reference_number, manager_notes, admin_notes,
   status, discrepancy_reason, resolution_action, approved_by, approved_at, created_at`;
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function applySalaryShortageDeduction(
+  manager: EntityManager,
+  settlement: AdminAccountingDailySettlementDomain,
+  shortageMinor: string,
+): Promise<void> {
+  if (!settlement.managerId || !UUID_RE.test(settlement.managerId)) return;
+  const staffRows = (await manager.query(
+    `SELECT id::text AS id, COALESCE(base_salary_minor, 0)::text AS base_salary_minor, currency
+       FROM public.admin_staff
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+        AND (id = $3::uuid OR master_user_id = $3::uuid)
+      LIMIT 1`,
+    [settlement.libraryId, settlement.branchId, settlement.managerId],
+  )) as Array<{ id: string; base_salary_minor: string; currency: string }>;
+  const staff = staffRows[0];
+  if (!staff) return;
+
+  const payrollMonth = settlement.settlementDate.slice(0, 7);
+  if (!/^\d{4}-\d{2}$/.test(payrollMonth)) return;
+
+  const updated = extractReturningRows<{ id: string }>(
+    await manager.query(
+      `UPDATE public.admin_staff_payrolls
+          SET deductions_minor = deductions_minor + $4::bigint,
+              net_amount_minor = GREATEST(0, net_amount_minor - $4::bigint),
+              revision = revision + 1,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid AND staff_id = $2::uuid AND payroll_month = $3
+          AND status::text IN ('PENDING', 'ON_HOLD') AND deleted_at IS NULL
+        RETURNING id::text AS id`,
+      [settlement.libraryId, staff.id, payrollMonth, shortageMinor],
+    ),
+  );
+  if (updated[0]) return;
+
+  const existing = (await manager.query(
+    `SELECT id::text AS id FROM public.admin_staff_payrolls
+      WHERE library_id = $1::uuid AND staff_id = $2::uuid AND payroll_month = $3 AND deleted_at IS NULL LIMIT 1`,
+    [settlement.libraryId, staff.id, payrollMonth],
+  )) as Array<{ id: string }>;
+  if (existing[0]) return; // Skip already-disbursed payrolls; never mutate paid-out records.
+
+  const gross = BigInt(staff.base_salary_minor || '0');
+  const deduct = BigInt(shortageMinor);
+  const net = gross > deduct ? gross - deduct : 0n;
+  await manager.query(
+    `INSERT INTO public.admin_staff_payrolls
+       (id, library_id, branch_id, staff_id, payroll_month, gross_amount_minor, allowances_minor, deductions_minor,
+        advance_salary_deduction_minor, net_amount_minor, currency, status, revision)
+     VALUES
+       ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6::bigint, 0, $7::bigint, 0, $8::bigint, $9, 'PENDING'::public.admin_staff_payrolls_status_enum, 0)
+     ON CONFLICT (library_id, staff_id, payroll_month) WHERE deleted_at IS NULL DO NOTHING`,
+    [randomUUID(), settlement.libraryId, settlement.branchId, staff.id, payrollMonth, gross.toString(), deduct.toString(), net.toString(), staff.currency || settlement.currency],
+  );
+}
+
 @Injectable()
 export class AdminAccountingDailySettlementWriteRepository {
   /**
@@ -143,6 +201,9 @@ export class AdminAccountingDailySettlementWriteRepository {
                   ($7::uuid, $2::uuid, $9::uuid, 'DAILY_SETTLEMENT', $10::uuid, $11::date, $3::uuid, $8, 'CREDIT', $5::bigint, $6)`,
           [randomUUID(), libraryId, randomUUID(), debitAcc, absMinor, rows[0].currency, randomUUID(), creditAcc, mapped.branchId, mapped.id, mapped.settlementDate],
         );
+        if (diff < 0n && mapped.resolutionAction === 'DEDUCT_SALARY') {
+          await applySalaryShortageDeduction(manager, mapped, absMinor);
+        }
       }
     }
     return mapped;

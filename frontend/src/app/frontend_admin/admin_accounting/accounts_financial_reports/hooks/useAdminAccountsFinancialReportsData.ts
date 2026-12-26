@@ -14,6 +14,37 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef } from 'react';
 
+function toIsoDate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function resolveReportDateBounds(
+  period: AdminAccountingFinancialReportPeriod,
+  customStartDate: string,
+  customEndDate: string,
+): { startDate?: string; endDate?: string } {
+  if (period === 'custom') {
+    return {
+      ...(customStartDate ? { startDate: customStartDate } : {}),
+      ...(customEndDate ? { endDate: customEndDate } : {}),
+    };
+  }
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  if (period === 'monthly') {
+    return { startDate: toIsoDate(new Date(y, m, 1)), endDate: toIsoDate(new Date(y, m + 1, 0)) };
+  }
+  if (period === 'quarterly') {
+    const qStartMonth = Math.floor(m / 3) * 3;
+    return { startDate: toIsoDate(new Date(y, qStartMonth, 1)), endDate: toIsoDate(new Date(y, qStartMonth + 3, 0)) };
+  }
+  if (period === 'yearly') {
+    return { startDate: toIsoDate(new Date(y, 0, 1)), endDate: toIsoDate(new Date(y, 11, 31)) };
+  }
+  return {};
+}
+
 export function useAdminAccountsFinancialReportsData(
   period: AdminAccountingFinancialReportPeriod,
   customStartDate: string,
@@ -40,18 +71,14 @@ export function useAdminAccountsFinancialReportsData(
 
   const isCustomIncomplete = period === 'custom' && (!customStartDate || !customEndDate);
 
+  const { startDate, endDate } = useMemo(
+    () => resolveReportDateBounds(period, customStartDate, customEndDate),
+    [period, customStartDate, customEndDate],
+  );
+
   const query = useQuery({
-    queryKey: adminAccountsFinancialReportsQueryKeys.report(scope, {
-      period: period === 'custom' ? 'custom' : 'all',
-      startDate: period === 'custom' ? customStartDate : undefined,
-      endDate: period === 'custom' ? customEndDate : undefined,
-    }),
-    queryFn: () =>
-      fetchAdminFinancialReports({
-        branchId,
-        ...(period === 'custom' && customStartDate ? { startDate: customStartDate } : {}),
-        ...(period === 'custom' && customEndDate ? { endDate: customEndDate } : {}),
-      }),
+    queryKey: adminAccountsFinancialReportsQueryKeys.report(scope, { period, startDate, endDate }),
+    queryFn: () => fetchAdminFinancialReports({ branchId, ...(startDate ? { startDate } : {}), ...(endDate ? { endDate } : {}) }),
     enabled: !isInvalidCustomRange && !isCustomIncomplete,
     placeholderData: (previousData) => (scopeChanged ? undefined : previousData),
   });

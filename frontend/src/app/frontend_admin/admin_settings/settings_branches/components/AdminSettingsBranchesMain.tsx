@@ -30,7 +30,7 @@ export default function AdminSettingsBranchesMain() {
 
         <div role="note" data-testid="admin_branches-superadmin-creation-note" className="flex items-start gap-2.5 rounded-xl border border-info bg-info-bg px-4 py-3 text-xs sm:text-sm text-info-text">
           <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <span>{typeof t.has === 'function' && t.has('SUPERADMIN_BRANCH_CREATION_NOTE') ? t('SUPERADMIN_BRANCH_CREATION_NOTE') : 'New branches are created centrally by SuperAdmin. You can update timings, capacity, contact info, and active status here.'}</span>
+          <span>{typeof t.has === 'function' && t.has('SUPERADMIN_BRANCH_CREATION_NOTE') ? t('SUPERADMIN_BRANCH_CREATION_NOTE') : 'You can add new branches within your active plan quota. Upgrade your plan if you reach the branch limit.'}</span>
         </div>
 
         <AdminSettingsBranchesPanel />

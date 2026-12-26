@@ -6,6 +6,7 @@ export interface PlanLookupRow {
   price_minor: string;
   duration_days: number;
   currency: string;
+  shift_rates_minor?: Record<string, number> | null;
 }
 
 export interface SeatLookupRow {

@@ -8,10 +8,13 @@ export const BRANCH_STATUS_VALUES = ['ACTIVE', 'INACTIVE'] as const;
 export const BRANCH_FORMAT_VALUES = ['json', 'rag'] as const;
 export const BRANCH_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const BRANCH_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const BRANCH_CODE_RE = /^[A-Z0-9][A-Z0-9_-]{1,29}$/;
 
 export const ADMIN_SETTINGS_BRANCHES_MESSAGES = {
   LISTED: 'ADMIN.SETTINGS_BRANCHES_LISTED',
+  CREATED: 'ADMIN.SETTINGS_BRANCHES_CREATED',
   UPDATED: 'ADMIN.SETTINGS_BRANCHES_UPDATED',
+  QUOTA_LOADED: 'ADMIN.SETTINGS_BRANCHES_QUOTA_LOADED',
 } as const;
 
 export const ADMIN_SETTINGS_BRANCHES_ERRORS = {

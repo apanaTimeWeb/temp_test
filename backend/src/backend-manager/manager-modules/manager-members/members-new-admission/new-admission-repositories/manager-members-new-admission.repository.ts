@@ -4,7 +4,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
-import { validateAndNormalizeAdmissionAmounts } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-bill-guard.helper.js';
+import { resolvePlanShiftPriceMinor, validateAndNormalizeAdmissionAmounts } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-bill-guard.helper.js';
 
 import { MANAGER_NEW_ADMISSION_EVENTS } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
 import {
@@ -58,7 +58,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       if (banRows[0]) throw new ManagerNewAdmissionConflictException('Applicant is currently blacklisted and cannot be admitted');
     }
     const planRows = (await manager.query(
-      `SELECT id, price_minor::text, duration_days, currency FROM public.admin_membership_plans
+      `SELECT id, price_minor::text, duration_days, currency, shift_rates_minor FROM public.admin_membership_plans
         WHERE library_id = $1::uuid AND id = $2::uuid AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL
           AND (NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL
             OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')
@@ -69,7 +69,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
     )) as PlanLookupRow[];
     const plan = planRows[0];
     if (!plan) throw new ManagerNewAdmissionNotFoundException('Active membership plan not found');
-    const shiftRows = (await manager.query(SQL_CHECK_SHIFT, [libraryId, dto.branchId, dto.shiftId])) as Array<{ id: string }>;
+    const shiftRows = (await manager.query(SQL_CHECK_SHIFT, [libraryId, dto.branchId, dto.shiftId])) as Array<{ id: string; name?: string }>;
     if (!shiftRows[0]) throw new ManagerNewAdmissionNotFoundException('Active shift not found in branch');
     const seatRows = (await manager.query(SQL_QUERY_1, [libraryId, dto.branchId, dto.seatId])) as SeatLookupRow[];
     const seat = seatRows[0];
@@ -86,7 +86,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       if (enqRows[0].branch_id !== dto.branchId) throw new ManagerNewAdmissionForbiddenException('Enquiry belongs to another branch');
       if (enqRows[0].status === 'CONVERTED') throw new ManagerNewAdmissionConflictException('Enquiry has already been converted to a member');
     }
-    return { plan, seat };
+    return { plan, seat, shiftName: shiftRows[0].name ?? null };
   }
 
   async admitMember(
@@ -101,14 +101,15 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       throw new ManagerNewAdmissionForbiddenException('Cross-branch access denied');
     }
     const paymentMode = normalizeAdmPaymentMode(dto.paymentMode);
-    const { plan, seat } = await this.lockAndValidateAdmission(manager, libraryId, dto);
+    const { plan, seat, shiftName } = await this.lockAndValidateAdmission(manager, libraryId, dto);
     const joinDate = businessDate ?? (await this.resolveTenantBusinessDate(manager, libraryId));
     const durationDays = plan.duration_days || 30;
     const expiryDate = addUtcDaysIso(joinDate, durationDays);
+    const effectivePlanPriceMinor = resolvePlanShiftPriceMinor(plan.price_minor, plan.shift_rates_minor, shiftName);
     const { paidBig, dueBig, discountBig, depositBig, grossBig } = validateAndNormalizeAdmissionAmounts({
       amountPaidMinor: dto.amountPaidMinor, dueFeeMinor: dto.dueFeeMinor,
       discountMinor: dto.discountMinor, securityDepositMinor: dto.securityDepositMinor,
-      planPriceMinor: plan.price_minor, hasCoupon: Boolean(dto.couponId || dto.couponCode?.trim()),
+      planPriceMinor: effectivePlanPriceMinor, hasCoupon: Boolean(dto.couponId || dto.couponCode?.trim()),
     });
     const feeStatus = dueBig > 0n ? 'DUE' : 'PAID';
     const currency = plan.currency || 'INR';

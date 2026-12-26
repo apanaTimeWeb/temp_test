@@ -13,6 +13,7 @@ import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthor
 
 import { ADMIN_SETTINGS_BRANCHES_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-constants/admin-settings-branches.constants.js';
 import {
+  AdminSettingsBranchQuotaResponseDto,
   AdminSettingsBranchesListQueryDto,
   AdminSettingsBranchResponseDto,
 } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-dto/admin-settings-branches.dto.js';
@@ -28,6 +29,18 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 @Controller('api/v1/admin/settings/branches')
 export class AdminSettingsBranchesQueryController {
   constructor(private readonly service: AdminSettingsBranchesService) {}
+
+  @Get('quota')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_BRANCHES_RATE_TIER)
+  @ApiOperation({ summary: 'Get active plan branch quota usage for tenant' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsBranchQuotaResponseDto })
+  getBranchQuota(
+    @AdminTenantId() libraryId?: string,
+  ): Promise<ApiSuccess<AdminSettingsBranchQuotaResponseDto>> {
+    return this.service.getBranchQuota(libraryId);
+  }
 
   @Get()
   @HttpCode(HttpStatus.OK)

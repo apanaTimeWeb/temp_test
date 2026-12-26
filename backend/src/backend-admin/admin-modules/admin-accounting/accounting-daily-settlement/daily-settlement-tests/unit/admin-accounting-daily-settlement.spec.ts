@@ -491,4 +491,38 @@ describe('AdminAccountingDailySettlement unit suite', () => {
     assert.equal(res.data.businessDate, '2026-12-26');
     assert.ok(calls.some((s) => s.includes('LEFT JOIN filtered_s s ON TRUE')));
   });
+
+  it('posts shortage deduction to admin_staff_payrolls when approving a shortage settlement with DEDUCT_SALARY', async () => {
+    const queries: Array<{ sql: string; params?: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params?: unknown[]) => {
+        queries.push({ sql, params });
+        if (sql.includes('UPDATE public.admin_daily_settlements')) {
+          return [[makeRow({ status: 'APPROVED', resolution_action: 'DEDUCT_SALARY', difference_minor: '-5000', approved_by: ACTOR_ID, settlement_date: '2026-12-26', manager_id: MANAGER_ID })], 1];
+        }
+        if (sql.includes('FROM public.admin_staff\n')) {
+          return [{ id: '44444444-4444-4444-8444-444444444444', base_salary_minor: '1500000', currency: 'INR' }];
+        }
+        if (sql.includes('UPDATE public.admin_staff_payrolls')) return [[], 0];
+        if (sql.includes('FROM public.admin_staff_payrolls')) return [];
+        if (sql.includes('FOR UPDATE OF s')) return [makeRow({ status: 'DISCREPANCY_FLAGGED', difference_minor: '-5000', manager_id: MANAGER_ID })];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager, transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(manager) } as unknown as DataSource;
+    const service = new AdminAccountingDailySettlementService(ds, new AdminAccountingDailySettlementRepository());
+    await service.verifySettlement(
+      LIBRARY_ID, SETTLEMENT_ID,
+      { status: 'APPROVED', resolutionAction: 'DEDUCT_SALARY' },
+      BRANCH_ID, ACTOR_ID, 'ADMIN',
+    );
+    assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.ledger_entries')));
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_staff_payrolls') && q.sql.includes("status::text IN ('PENDING', 'ON_HOLD')")));
+    const insPayroll = queries.find((q) => q.sql.includes('INSERT INTO public.admin_staff_payrolls'));
+    assert.ok(insPayroll);
+    assert.equal(insPayroll.params?.[4], '2026-12');
+    assert.equal(insPayroll.params?.[5], '1500000');
+    assert.equal(insPayroll.params?.[6], '5000');
+    assert.equal(insPayroll.params?.[7], '1495000');
+  });
 });

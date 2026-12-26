@@ -11,7 +11,7 @@ export const SQL_QUERY_2 = `SELECT id, status::text AS status
           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
           FOR UPDATE`;
 
-export const SQL_CHECK_SHIFT = `SELECT id FROM public.admin_shifts
+export const SQL_CHECK_SHIFT = `SELECT id, name FROM public.admin_shifts
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid
           AND active = true AND deleted_at IS NULL LIMIT 1`;
 

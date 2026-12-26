@@ -12,6 +12,34 @@ export interface NormalizedAdmissionAmounts {
   readonly netPayableBig: bigint;
 }
 
+/** Resolves optional per-shift rate override from admin_membership_plans.shift_rates_minor, falling back to plan base price. */
+export function resolvePlanShiftPriceMinor(
+  basePriceMinor: string | number | null | undefined,
+  shiftRatesMinor: Record<string, unknown> | null | undefined,
+  shiftName?: string | null,
+): string | number | null | undefined {
+  if (!shiftRatesMinor || typeof shiftRatesMinor !== 'object' || !shiftName?.trim()) return basePriceMinor;
+  const raw = shiftName.trim().toLowerCase();
+  const compact = raw.replace(/[^a-z0-9]/g, '');
+  const candidates = [
+    raw,
+    compact,
+    compact.includes('full') ? 'fullday' : '',
+    compact.includes('morning') ? 'morning' : '',
+    compact.includes('afternoon') ? 'afternoon' : '',
+    compact.includes('evening') ? 'evening' : '',
+    compact.includes('night') ? 'night' : '',
+  ].filter(Boolean);
+  for (const [k, v] of Object.entries(shiftRatesMinor)) {
+    const keyNorm = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (candidates.includes(k.toLowerCase()) || candidates.includes(keyNorm)) {
+      const n = Number(v);
+      if (Number.isSafeInteger(n) && n >= 0) return n;
+    }
+  }
+  return basePriceMinor;
+}
+
 /**
  * Allows combined plan/duration + coupon discounts ("double discount") while guaranteeing:
  * 1) No negative paid/due/discount/deposit amounts.

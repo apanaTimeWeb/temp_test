@@ -18,13 +18,19 @@ export interface AdminMembersDirectoryBulkImportModalProps {
   onClose: () => void;
   onImport: (newMembers: Array<Omit<AdminMembersMember, 'id' | 'status' | 'feeStatus' | 'expiryDate'>>) => void;
   defaultBranch?: string;
+  availablePlans?: readonly string[];
+  availableShifts?: readonly string[];
+  availableSeats?: readonly string[];
 }
 
 export default function AdminMembersDirectoryBulkImportModal({
   isOpen,
   onClose,
   onImport,
-  defaultBranch = 'Main Branch',
+  defaultBranch = '',
+  availablePlans = [],
+  availableShifts = [],
+  availableSeats = [],
 }: AdminMembersDirectoryBulkImportModalProps) {
   const [parsedRows, setParsedRows] = useState<ParsedImportMember[]>([]);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -35,11 +41,7 @@ export default function AdminMembersDirectoryBulkImportModal({
   const downloadSampleTemplate = () => {
     const headers = ['Full Name', 'Mobile Number', 'Email Address', 'Shift', 'Plan Type', 'Seat Number', 'Branch'];
     const sampleRows = [
-      ['Aditya Sharma', '9876543210', 'aditya.sharma@example.com', 'Morning (6 AM - 2 PM)', 'Standard Monthly', 'A-12', defaultBranch],
-      ['Priya Verma', '9123456780', 'priya.verma@example.com', 'Full Day (24x7)', 'Premium Dedicated', 'B-05', defaultBranch],
-      ['Rahul Singh', '9811223344', 'rahul.singh@example.com', 'Evening (2 PM - 10 PM)', 'Standard Monthly', 'C-18', defaultBranch],
-      ['Ananya Patel', '9988776655', 'ananya.patel@example.com', 'Morning (6 AM - 2 PM)', 'Quarterly Pro', 'A-22', defaultBranch],
-      ['Vikram Malhotra', '9712341234', 'vikram.m@example.com', 'Night (10 PM - 6 AM)', 'Night Owl Plan', 'D-04', defaultBranch],
+      ['Sample Student', '9000000000', 'student@example.com', availableShifts[0] ?? '', availablePlans[0] ?? '', availableSeats[0] ?? '', defaultBranch],
     ];
     const csvContent = '\uFEFF' + [headers.join(','), ...sampleRows.map((r) => r.map((c) => `"${c}"`).join(','))].join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
@@ -88,8 +90,8 @@ export default function AdminMembersDirectoryBulkImportModal({
       const name = nameIdx >= 0 && values[nameIdx] ? values[nameIdx] : (values[0] || '');
       const phone = phoneIdx >= 0 && values[phoneIdx] ? values[phoneIdx] : (values[1] || '');
       const email = emailIdx >= 0 && values[emailIdx] ? values[emailIdx] : (values[2] || '');
-      const shift = shiftIdx >= 0 && values[shiftIdx] ? values[shiftIdx] : 'Full Day';
-      const plan = planIdx >= 0 && values[planIdx] ? values[planIdx] : 'Standard Monthly';
+      const shift = shiftIdx >= 0 && values[shiftIdx] ? values[shiftIdx] : (availableShifts[0] ?? '');
+      const plan = planIdx >= 0 && values[planIdx] ? values[planIdx] : (availablePlans[0] ?? '');
       const seat = seatIdx >= 0 && values[seatIdx] ? values[seatIdx] : '';
       const branch = branchIdx >= 0 && values[branchIdx] ? values[branchIdx] : defaultBranch;
       const isValidName = name.length >= 2;

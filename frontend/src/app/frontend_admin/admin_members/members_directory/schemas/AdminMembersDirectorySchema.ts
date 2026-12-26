@@ -39,6 +39,7 @@ export interface AdminMembersDocumentItem {
   type: string;
   number?: string;
   fileName?: string;
+  fileUrl?: string;
   date?: string;
   note?: string;
 }

@@ -3,9 +3,112 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
+export class AdminSettingsBranchCreateRequestDto {
+  @ApiProperty({ example: 'South City Branch', maxLength: 100 })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  declare name: string;
+
+  @ApiPropertyOptional({ example: 'STH-02', maxLength: 30, description: 'Optional unique branch code; auto-generated if omitted' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  declare code?: string;
+
+  @ApiProperty({ example: 'Varanasi', maxLength: 100 })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  declare city: string;
+
+  @ApiPropertyOptional({ example: 'Vikram Singh', maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare managerName?: string;
+
+  @ApiPropertyOptional({ example: '06:00 AM - 11:00 PM', maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare timingLabel?: string;
+
+  @ApiPropertyOptional({ example: '06:00 AM - 11:00 PM', maxLength: 120, description: 'Alias for timingLabel' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare workingHours?: string;
+
+  @ApiPropertyOptional({ default: 60, minimum: 0, maximum: 50000 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(50000)
+  declare totalCapacity?: number;
+
+  @ApiPropertyOptional({ enum: ['ACTIVE', 'INACTIVE'], default: 'ACTIVE' })
+  @IsOptional()
+  @IsIn(['ACTIVE', 'INACTIVE'])
+  declare status?: 'ACTIVE' | 'INACTIVE';
+
+  @ApiPropertyOptional({ example: '+91 9876543210', maxLength: 32 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  declare phone?: string;
+
+  @ApiPropertyOptional({ example: '+91 9876543210', maxLength: 32 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  declare supportPhone?: string;
+
+  @ApiPropertyOptional({ example: 'south@library.org', maxLength: 254 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(254)
+  declare email?: string;
+
+  @ApiPropertyOptional({ example: 'south@library.org', maxLength: 254 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(254)
+  declare supportEmail?: string;
+
+  @ApiPropertyOptional({ maxLength: 1000 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  declare address?: string;
+}
+
+export class AdminSettingsBranchQuotaResponseDto {
+  @ApiProperty({ example: 1 })
+  declare used: number;
+
+  @ApiPropertyOptional({ nullable: true, example: 3 })
+  declare limit: number | null;
+
+  @ApiPropertyOptional({ nullable: true, example: 2 })
+  declare remaining: number | null;
+
+  @ApiProperty({ example: false })
+  declare isUnlimited: boolean;
+
+  @ApiProperty({ example: false })
+  declare isExceeded: boolean;
+
+  @ApiProperty({ example: 'TRIAL' })
+  declare subscriptionStatus: string;
+
+  @ApiPropertyOptional({ nullable: true, example: 'Professional Tier' })
+  declare planName: string | null;
+}
 
 export class AdminSettingsBranchUpsertRequestDto {
   @ApiPropertyOptional({ example: 'Vikram Singh', maxLength: 120 })

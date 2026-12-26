@@ -47,6 +47,21 @@ export async function fetchAdminSettingsBranchesEnvelope(branchId?: string): Pro
   };
 }
 
+export async function fetchAdminSettingsBranchQuotaEnvelope(): Promise<ApiResponse<Record<string, unknown>>> {
+  return apiFetch<ApiResponse<Record<string, unknown>>>(ADMIN_SETTINGS_BRANCHES_API.QUOTA, { method: 'GET' });
+}
+
+export async function createAdminSettingsBranchEnvelope(
+  body: Record<string, unknown>,
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(ADMIN_SETTINGS_BRANCHES_API.LIST, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+}
+
 export async function upsertAdminSettingsBranchEnvelope(
   branchId: string,
   body: Record<string, unknown>,

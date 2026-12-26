@@ -1,9 +1,10 @@
 'use client';
 
-import { fetchAdminSettingsBranchesEnvelope, upsertAdminSettingsBranchEnvelope } from '@/app/frontend_admin/admin_settings/settings_branches/api/admin_settings_branches.api';
+import { createAdminSettingsBranchEnvelope, fetchAdminSettingsBranchesEnvelope, fetchAdminSettingsBranchQuotaEnvelope, upsertAdminSettingsBranchEnvelope } from '@/app/frontend_admin/admin_settings/settings_branches/api/admin_settings_branches.api';
 import { ADMIN_SETTINGS_BRANCHES_QUERY_KEYS, buildSettingsBranchesScopeKey } from '@/app/frontend_admin/admin_settings/settings_branches/api/admin_settings_branches.query_keys';
+import type { AdminBranchCreateFormValues } from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesCreateModal';
 import type { AdminBranchEditFormValues } from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesEditModal';
-import type { AdminSettingsBranchRecord } from '@/app/frontend_admin/admin_settings/settings_branches/types/AdminSettingsBranchesTypes';
+import type { AdminSettingsBranchQuota, AdminSettingsBranchRecord } from '@/app/frontend_admin/admin_settings/settings_branches/types/AdminSettingsBranchesTypes';
 import { resolveAdminSettingsBranchesErrorMessage } from '@/app/frontend_admin/admin_settings/settings_branches/utils/resolveAdminSettingsBranchesErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { createIdempotencyKey } from '@/lib/api';
@@ -48,6 +49,7 @@ function mapBranchRow(r: Record<string, unknown>): AdminSettingsBranchRecord {
 export function useAdminSettingsBranchesData() {
   const t = useTranslations('ADMIN_BRANCHES');
   const queryClient = useQueryClient();
+  const createKeyRef = useRef<FingerprintedKey>(null);
   const saveKeyRef = useRef<FingerprintedKey>(null);
   const toggleKeyRef = useRef<FingerprintedKey>(null);
   const [serverValidationErrors, setServerValidationErrors] = useState<ReadonlyArray<{ field: string; message: string }>>([]);
@@ -73,8 +75,41 @@ export function useAdminSettingsBranchesData() {
     },
   });
 
+  const quotaQuery = useQuery({
+    queryKey: ADMIN_SETTINGS_BRANCHES_QUERY_KEYS.quota(scope),
+    placeholderData: (prev) => (prevScopeRef.current === scopeKey ? prev : undefined),
+    queryFn: async (): Promise<AdminSettingsBranchQuota | null> => {
+      if (typeof fetchAdminSettingsBranchQuotaEnvelope !== 'function') return null;
+      const res = await fetchAdminSettingsBranchQuotaEnvelope();
+      if (!res || !res.success || !res.data || typeof res.data !== 'object') return null;
+      const d = res.data as Record<string, unknown>;
+      return {
+        used: Number(d.used ?? 0),
+        limit: d.limit === null || d.limit === undefined ? null : Number(d.limit),
+        remaining: d.remaining === null || d.remaining === undefined ? null : Number(d.remaining),
+        isUnlimited: Boolean(d.isUnlimited),
+        isExceeded: Boolean(d.isExceeded),
+        subscriptionStatus: String(d.subscriptionStatus ?? 'ACTIVE'),
+        planName: typeof d.planName === 'string' && d.planName.trim() ? d.planName.trim() : null,
+      };
+    },
+  });
+
   const branches = branchesQuery.data ?? [];
-  const invalidateLists = () => queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_BRANCHES_QUERY_KEYS.lists() });
+  const quota = quotaQuery.data ?? null;
+  const invalidateLists = async () => {
+    await queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_BRANCHES_QUERY_KEYS.lists() });
+    await queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_BRANCHES_QUERY_KEYS.quotas() });
+  };
+
+  const createMutation = useMutation({
+    mutationFn: async (vars: { dtoPayload: Record<string, unknown>; idempotencyKey: string }) => {
+      const res = await createAdminSettingsBranchEnvelope(vars.dtoPayload, vars.idempotencyKey);
+      if (!res.success) throw toApiError(res, 'Failed to create branch');
+      return res.data;
+    },
+    onSuccess: async () => { createKeyRef.current = null; await invalidateLists(); await refreshBranches?.(); },
+  });
 
   const saveMutation = useMutation({
     mutationFn: async (vars: { branchId: string; dtoPayload: Record<string, unknown>; idempotencyKey: string }) => {
@@ -94,6 +129,40 @@ export function useAdminSettingsBranchesData() {
   });
 
   const isUpdating = saveMutation.isPending || toggleMutation.isPending;
+  const isCreating = createMutation.isPending;
+
+  const createBranch = async (values: AdminBranchCreateFormValues, onDone: () => void) => {
+    if (isCreating) return;
+    const dtoPayload: Record<string, unknown> = {
+      name: values.name.trim(),
+      city: values.city.trim(),
+      totalCapacity: Math.max(0, Math.round(Number(values.totalCapacity) || 0)),
+      status: values.status === 'Inactive' ? 'INACTIVE' : 'ACTIVE',
+      ...(values.code.trim() ? { code: values.code.trim().toUpperCase() } : {}),
+      ...(values.manager.trim() ? { managerName: values.manager.trim() } : {}),
+      ...(values.timing.trim() ? { timingLabel: values.timing.trim() } : {}),
+      ...(values.phone.trim() ? { phone: values.phone.trim() } : {}),
+      ...(values.email.trim() ? { email: values.email.trim().toLowerCase() } : {}),
+      ...((values.address ?? '').trim() ? { address: (values.address ?? '').trim() } : {}),
+    };
+    const idempotencyKey = resolveIdempotencyKey(createKeyRef, JSON.stringify({ op: 'CREATE', dtoPayload }));
+    try {
+      setServerValidationErrors([]);
+      await createMutation.mutateAsync({ dtoPayload, idempotencyKey });
+      toast.success(
+        typeof t.has === 'function' && t.has('TOAST_BRANCH_CREATED')
+          ? t('TOAST_BRANCH_CREATED', { name: values.name.trim() })
+          : `${values.name.trim()} created successfully.`,
+        { id: 'admin-branch-create-success' },
+      );
+      onDone();
+    } catch (err) {
+      if (err instanceof ApiResponseError && Array.isArray(err.validationErrors)) {
+        setServerValidationErrors(err.validationErrors);
+      }
+      toast.error(fmtErr(err, 'TOAST_CREATE_ERROR'), { id: 'admin-branch-create-error' });
+    }
+  };
 
   const saveBranchEdit = async (branchId: string, values: AdminBranchEditFormValues, onDone: () => void) => {
     if (isUpdating) return;
@@ -138,9 +207,9 @@ export function useAdminSettingsBranchesData() {
   };
 
   return {
-    branches, isLoading: branchesQuery.isLoading, isError: branchesQuery.isError,
+    branches, quota, isQuotaLoading: quotaQuery.isLoading, isLoading: branchesQuery.isLoading, isError: branchesQuery.isError,
     error: branchesQuery.error, errorMessage: branchesQuery.isError ? fmtErr(branchesQuery.error, 'ROUTE_ERROR_TITLE') : '',
-    refetch: branchesQuery.refetch, isUpdating, saveBranchEdit, toggleBranchStatus,
+    refetch: branchesQuery.refetch, isUpdating, isCreating, createBranch, saveBranchEdit, toggleBranchStatus,
     serverValidationErrors, clearServerValidationErrors: () => setServerValidationErrors([]),
   };
 }

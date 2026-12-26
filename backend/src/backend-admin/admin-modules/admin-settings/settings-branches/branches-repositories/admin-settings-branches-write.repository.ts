@@ -19,12 +19,52 @@ import type { AdminSettingsBranchDomain } from '@/backend-admin/admin-modules/ad
 import type {
   BranchSettingAuditLogInput,
   BranchSettingOutboxEventInput,
+  CreateBranchInput,
   UpsertBranchSettingInput,
 } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-types/admin-settings-branches.types.js';
 
 @Injectable()
 export class AdminSettingsBranchesWriteRepository {
   constructor(private readonly mapper: AdminSettingsBranchesMapper) {}
+
+  /** Inserts a new branch into public.branches and initializes admin_branch_settings atomically inside the active transaction. */
+  async createBranch(manager: EntityManager, input: CreateBranchInput): Promise<AdminSettingsBranchDomain> {
+    const dbStatus = input.status === 'INACTIVE' ? 'inactive' : 'active';
+    const branchRows = extractReturningRows(
+      await manager.query(
+        `INSERT INTO public.branches
+           (id, library_id, code, name, city, address, phone, email, working_hours, capacity, status)
+         VALUES
+           ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10::integer, $11)
+         RETURNING id::text AS id`,
+        [
+          input.branchId, input.libraryId, input.code, input.name, input.city,
+          input.address, input.phone, input.email, input.timingLabel, input.totalCapacity, dbStatus,
+        ],
+      ),
+    ) as Array<{ id?: string }>;
+    if (!branchRows[0]?.id) throw new AdminSettingsBranchesTransactionFailedException();
+
+    const rows = extractReturningRows(
+      await manager.query(
+        `INSERT INTO public.admin_branch_settings
+           (id, library_id, branch_id, manager_name, timing_label, total_capacity, status, support_phone, support_email, address_override)
+         VALUES
+           ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6::integer, $7::text::public.admin_branch_settings_status_enum, $8, $9, $10)
+         RETURNING branch_id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
+                   $11::text AS name, $12::text AS code, $13::text AS city,
+                   address_override AS address, support_phone AS phone, support_email AS email,
+                   manager_name, timing_label, total_capacity, status::text AS status, updated_at`,
+        [
+          randomUUID(), input.libraryId, input.branchId, input.managerName, input.timingLabel,
+          input.totalCapacity, input.status, input.phone, input.email, input.address,
+          input.name, input.code, input.city,
+        ],
+      ),
+    ) as AdminSettingsBranchDbRow[];
+    if (!rows[0]) throw new AdminSettingsBranchesTransactionFailedException();
+    return this.mapper.toDomain({ ...rows[0], active_seat_count: 0 });
+  }
 
   /** Upserts branch operational settings preserving live public.branches defaults on first write and allowing explicit null clears. */
   async upsertBranchSetting(manager: EntityManager, input: UpsertBranchSettingInput): Promise<AdminSettingsBranchDomain> {

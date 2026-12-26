@@ -172,6 +172,8 @@ describe('AdminDashboardOverview unit suite', () => {
     assert.doesNotMatch(queries[0]?.sql ?? '', /'INR'/);
     assert.match(queries[0]?.sql ?? '', /bounds\.today/);
     assert.match(queries[0]?.sql ?? '', /status::text = 'APPROVED'/);
+    assert.match(queries[0]?.sql ?? '', /FROM public\.admin_staff_payrolls WHERE library_id = \$1::uuid AND deleted_at IS NULL AND currency = dashboard_currency\.code AND status::text = 'DISBURSED'/);
+    assert.match(queries[0]?.sql ?? '', /SUM\(net_amount_minor\)/);
     assert.match(queries[0]?.sql ?? '', /status::text IN \('PAID', 'COMPLETED'\)/);
     assert.doesNotMatch(queries[0]?.sql ?? '', /'SUCCESS'|'VERIFIED'|'SETTLED'/);
     assert.match(queries[0]?.sql ?? '', /COALESCE\(n\.target_roles, '\["ADMIN","MANAGER"\]'::jsonb\) @> '\["ADMIN"\]'::jsonb/);
@@ -222,6 +224,8 @@ describe('AdminDashboardOverview unit suite', () => {
     assert.equal(summary.data.branchSummary[0]?.renewalRate, 90);
     assert.match(captured[0]?.sql ?? '', /ORDER BY b\.name ASC, b\.id ASC/);
     assert.match(captured[0]?.sql ?? '', /e\.status::text = 'APPROVED'/);
+    assert.match(captured[0]?.sql ?? '', /FROM public\.admin_staff_payrolls sp WHERE sp\.library_id = \$1::uuid AND sp\.branch_id = b\.id AND sp\.deleted_at IS NULL AND sp\.status::text = 'DISBURSED'/);
+    assert.match(captured[0]?.sql ?? '', /SUM\(sp\.net_amount_minor\)/);
     assert.match(captured[0]?.sql ?? '', /p\.status::text IN \('PAID', 'COMPLETED'\)/);
     assert.doesNotMatch(captured[0]?.sql ?? '', /'SUCCESS'|'VERIFIED'|'SETTLED'/);
     assert.doesNotMatch(captured[0]?.sql ?? '', /status::text <> 'REJECTED'/);

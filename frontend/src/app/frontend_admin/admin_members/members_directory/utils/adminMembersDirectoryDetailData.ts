@@ -51,6 +51,7 @@ export interface DocPreview {
   type: string;
   number: string;
   fileName: string;
+  fileUrl?: string;
   note?: string;
 }
 
