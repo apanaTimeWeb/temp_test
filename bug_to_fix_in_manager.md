@@ -2650,4 +2650,97 @@ Updated both trackers:
 ---
 
 ### UI Complexity / Merge Verdict
-- **Keep (`Help & Support`) — Clean up Announcement Source & Dead State:** Support tickets + SaaS health telemetry belong here, while branch `admin_notices` already belong strictly to Screen 32 `Notification Center`. Switch `/announcements` to read `superadmin_communication_notices_records` (matching Admin), add Manager reply + attachment preview/download to match Admin, and strip the leftover dead Documentation/Help Center state.
+- **Keep (`Help & Support`) — Clean up Announcement Source & Dead State:** Support tickets + SaaS health telemetry belong here, while branch `admin_notices` already belong strictly to Screen 32 `Notification Center`. Switch `/announcements` to read `superadmin_communication_notices_records` (matching Admin), add Manager reply + attachment preview/download to match Admin, and strip the leftover dead Documentation/Help Center state.Ran list security settings source files
+Ran inspect security tables and tokens · Exited with code 1
+Ran list backend security files
+Ran inspect security DB and endpoints
+Analyzed manager_settings_security.url_config.ts:L1-17
+Analyzed useManagerSettingsSecurityData.ts:L1-100
+Analyzed ManagerSettingsSecurityMain.tsx:L1-100
+Analyzed manager-settings-security-query.controller.ts:L1-63
+Analyzed manager-settings-security-command.controller.ts:L1-100
+Analyzed manager-settings-security.service.ts:L1-120
+Analyzed manager-settings-security-read.repository.ts:L1-120
+Analyzed manager-settings-security.repository.ts:L1-120
+Analyzed manager_settings_security.api.ts:L1-100
+Analyzed useManagerSettingsSecurityMutations.ts:L1-97
+Analyzed manager-settings-security-read.repository.ts:L121-182
+Analyzed ManagerSettingsSecurityTwoFactorPanel.tsx:L1-100
+Analyzed admin_settings_security.url_config.ts:L1-20
+Analyzed ManagerSettingsSecurityTwoFactorPanel.tsx:L101-265
+Analyzed ManagerSettingsSecurityTwoFactorSetup.tsx:L1-100
+Analyzed ManagerSettingsSecurityActiveSessionsPanel.tsx:L1-100
+Analyzed ManagerSettingsSecurityLoginHistoryPanel.tsx:L1-100
+Analyzed manager-settings-security-mfa.helper.ts:L1-68
+Analyzed ManagerSettingsSecurityPasswordForm.tsx:L1-120
+Analyzed useManagerSettingsSecurityPassword.ts:L1-70
+Analyzed ManagerSettingsSecurityApiSchema.ts:L1-22
+Analyzed ManagerSettingsSecurityHeader.tsx:L1-80
+Analyzed manager-settings-security.repository.ts:L121-172
+Analyzed manager-settings-security.service.ts:L115-142
+Analyzed ManagerSettingsSecuritySchema.ts:L1-32
+Analyzed ManagerSettingsSecurityActiveSessionsPanel.tsx:L101-221
+Analyzed ManagerSettingsSecurityLoginHistoryPanel.tsx:L101-241
+Ran check login attempts and security policy DB
+Analyzed ManagerSettingsSecurityPasswordForm.tsx:L121-220
+Analyzed manager-settings-security-guard.helper.ts:L1-90
+Analyzed useManagerSettingsSecurityData.ts:L90-100
+Edited MANAGER_TESTING_BUGS_TRACKER.md
+Edited MANAGER_TESTING_BUGS_TRACKER.md
+Edited MANAGER_TESTING_BUGS_TRACKER.md
+Edited MANAGER_TESTING_BUGS_TRACKER.md
+
+### Deep Audit — Manager Screen 37: `37 Security Settings`
+
+Updated both trackers:
+- [MANAGER_TESTING_BUGS_TRACKER.md](file:///home/pawan/Desktop/library_software/MANAGER_TESTING_BUGS_TRACKER.md)
+- [Artifact MANAGER_TESTING_BUGS_TRACKER.md](file:///home/pawan/.gemini/antigravity/brain/98250c2d-ab30-4915-b178-63352b55f5d0/MANAGER_TESTING_BUGS_TRACKER.md)
+
+---
+
+### Live VPS & DB Verification (`89.251.29.42` / `library_os_master`)
+- `GET /api/v1/manager/settings/security` → **`200 OK`**:
+  - `policy`: `{ mfaRequired: false, sessionTimeoutMinutes: 60, maxFailedAttempts: 5, ipAllowlist: [] }`, `recentAlerts: []`
+  - `profile`: `{ name: "anand", role: "manager", email: "admin@anand.com", branchName: "lahartara branch", branchCode: "BR-LAH-AA7D", accountCreated: "24 Dec 2026", lastPasswordChanged: "26 Dec 2026" }`
+  - `twoFactor`: `{ enabled: false, secretKey: "", qrPayload: "", backupCodesRemaining: 0 }`
+  - `activeSessions`: **`50`** items (with `ip: "127.0.0.1"`, `device: "web-public-auth"`, `browser: "Web Browser"`, `os: "Web Client"`, `location: "—"`)
+- Separate endpoints `/sessions`, `/login-history`, `/2fa/status` return `404` because all read data comes from `GET /api/v1/manager/settings/security`.
+- **PostgreSQL Cross-Check (`admin@anand.com`):**
+  - `public.user_sessions`: **`52` total (`50` active & unexpired, `2` revoked, `0` expired)**
+  - `public.user_login_attempts`: **`56` rows (`53` `SUCCESS`, `3` `FAILED`)**
+  - `public.user_mfa_enrollments`: **`0` rows**; `public.admin_security_policies`: **`0` rows**
+
+---
+
+### Bugs & Cross-Portal Conflicts Found (6 Bugs: 2 Critical, 2 High, 2 Medium)
+
+1. **[Critical] `MGR-37-01` — Two-Factor Authentication (2FA) completely broken (`403 Forbidden`, empty secret/QR, unverified 6-digit code, & fake backup codes)**
+   - Live `GET /api/v1/manager/settings/security` returns `twoFactor.secretKey = ""` and `qrPayload = ""` (Manager has no `/mfa/setup`, `/mfa/verify`, or `/mfa/disable` routes — unlike Admin's [admin_settings_security.url_config.ts](file:///home/pawan/Desktop/library_software/temp_test/frontend/src/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.url_config.ts#L16-L19)).
+   - [ManagerSettingsSecurityTwoFactorPanel.tsx](file:///home/pawan/Desktop/library_software/temp_test/frontend/src/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityTwoFactorPanel.tsx#L76-L125) accepts any 6 digits with zero server-side TOTP verification, generates client-only `backupCodes` never saved to Postgres, and triggers [useManagerSettingsSecurityMutations.ts](file:///home/pawan/Desktop/library_software/temp_test/frontend/src/app/frontend_manager/manager_settings/settings_security/hooks/useManagerSettingsSecurityMutations.ts#L28-L41) → `PATCH /api/v1/manager/settings/security` (`{ mfaRequired: enabled }`).
+   - [ManagerSettingsSecurityCommandController.updateSecurityPolicy](file:///home/pawan/Desktop/library_software/temp_test/backend/src/backend-manager/manager-modules/manager-settings/settings-security/security-controllers/manager-settings-security-command.controller.ts#L50-L60) enforces **`@Roles(ManagerRole.ADMIN)`**, so Managers receive **`403 FORBIDDEN`** trying to enable or disable 2FA (and Admin calls mutate the library-wide `admin_security_policies.mfa_required` row!).
+
+2. **[Critical] `MGR-37-02` — `changePassword` leaves all 50 active sessions alive + `mfaRequired` shadows library policy**
+   - [ManagerSettingsSecurityService.changePassword](file:///home/pawan/Desktop/library_software/temp_test/backend/src/backend-manager/manager-modules/manager-settings/settings-security/security-services/manager-settings-security.service.ts#L117-L141) updates `public.users.password_hash` and clears auth cache (`invalidateUserAfterCommit`), but **never revokes existing sessions in `public.user_sessions`** (`50` active sessions survive password reset).
+   - [readSecurityOverview](file:///home/pawan/Desktop/library_software/temp_test/backend/src/backend-manager/manager-modules/manager-settings/settings-security/security-repositories/manager-settings-security-read.repository.ts#L176) returns `mfaRequired: twoFactor ? twoFactor.enabled : policy.mfaRequired`, overwriting the Admin library-wide policy flag with the user's personal 2FA status, while the Manager UI ignores `policy` and `recentAlerts`.
+
+3. **[High] `MGR-37-03` — `50 Devices Online` & `Login Activity` truncated at `LIMIT 50` + proxy IP/device metadata lost (`127.0.0.1`)**
+   - [readSecurityOverview](file:///home/pawan/Desktop/library_software/temp_test/backend/src/backend-manager/manager-modules/manager-settings/settings-security/security-repositories/manager-settings-security-read.repository.ts#L130-L165) hardcodes `LIMIT 50` on `user_sessions` (hiding any sessions > 50 and omitting total count) and [fetchManagerSecuritySettings](file:///home/pawan/Desktop/library_software/temp_test/frontend/src/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api.ts#L22-L29) requests `/security` without pagination params, silently truncating live `user_login_attempts` (`56` rows → only `50` returned).
+   - Every session and login entry records `ip: "127.0.0.1"`, `device: "web-public-auth"`, `browser: "Web Browser"`, `os: "Web Client"`, `location: "—"`, and [ManagerSettingsSecurityActiveSessionsPanel.tsx](file:///home/pawan/Desktop/library_software/temp_test/frontend/src/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityActiveSessionsPanel.tsx#L105-L185) renders all 50 session cards with no search, filter, or pagination.
+
+4. **[High] `MGR-37-04` — Inaccurate `"Pass changed"` date (`users.updated_at`) & frontend/backend password policy mismatch**
+   - Because `public.users` has no `password_changed_at` column, [readSecurityOverview](file:///home/pawan/Desktop/library_software/temp_test/backend/src/backend-manager/manager-modules/manager-settings/settings-security/security-repositories/manager-settings-security-read.repository.ts#L67-L86) maps `u.updated_at` as `lastPasswordChanged` (`"Pass changed 26 Dec 2026"`), so any `users` row update shifts `"Pass changed"`.
+   - Frontend [changePasswordSchema](file:///home/pawan/Desktop/library_software/temp_test/frontend/src/app/frontend_manager/manager_settings/settings_security/schemas/ManagerSettingsSecuritySchema.ts#L5-L12) requires lowercase `[a-z]` and special char `[^A-Za-z0-9]`, while backend [ManagerChangePasswordSchema](file:///home/pawan/Desktop/library_software/temp_test/backend/src/backend-manager/manager-modules/manager-settings/settings-security/security-services/manager-settings-security-guard.helper.ts#L22-L33) skips lowercase and special characters (and ignores `superadmin_password_policies`).
+
+5. **[Medium] `MGR-37-05` — Duplicate `<h1>` WCAG heading violation & missing loading/modal-a11y handling**
+   - [ManagerSettingsSecurityMain.tsx](file:///home/pawan/Desktop/library_software/temp_test/frontend/src/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityMain.tsx#L73) renders `<h1>Security & Authentication</h1>` and child [ManagerSettingsSecurityHeader.tsx](file:///home/pawan/Desktop/library_software/temp_test/frontend/src/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityHeader.tsx#L31) renders a second `<h1>`.
+   - Confirmation modals in `TwoFactorPanel` (`showDisableModal`) and `ActiveSessionsPanel` (`showLogoutAllModal`) lack `Escape` key dismissal and scroll locking; `useManagerSettingsSecurityData` also does not expose `query.isPending` (`0 Devices Online` flashes before fetch resolves).
+
+6. **[Medium] `MGR-37-06` — `?forcePasswordReset=1` redirects to `/manager` & client-side pagination over capped login history**
+   - [ManagerSettingsSecurityPasswordForm.tsx](file:///home/pawan/Desktop/library_software/temp_test/frontend/src/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityPasswordForm.tsx#L91) navigates via `router.replace('/manager')` rather than `/frontend_manager/...`, and [ManagerSettingsSecurityLoginHistoryPanel.tsx](file:///home/pawan/Desktop/library_software/temp_test/frontend/src/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityLoginHistoryPanel.tsx#L22-L42) paginates purely on the client over a backend-capped `50`-row snapshot.
+
+---
+
+### UI Complexity / Merge Verdict
+- **Keep (`Security Settings`) — Fix 2FA Endpoints, Session Revocation on Password Change, & Pagination:** Clean 4-tab account security module distinct from Admin's tenant-wide policy & fraud-alert controls (`admin_settings/settings_security`). Add proper per-user `/mfa/*` endpoints matching Admin, revoke other sessions on password change, paginate sessions/history cleanly, and fix the duplicate `<h1>`.
+
+---
