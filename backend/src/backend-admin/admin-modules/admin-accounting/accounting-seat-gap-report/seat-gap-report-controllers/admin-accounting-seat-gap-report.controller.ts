@@ -47,6 +47,8 @@ export class AdminAccountingSeatGapReportQueryController {
   @ApiQuery({ name: 'startDate', required: false, description: 'YYYY-MM-DD' })
   @ApiQuery({ name: 'endDate', required: false, description: 'YYYY-MM-DD' })
   @ApiQuery({ name: 'range', required: false, enum: ['today', 'week', 'month', 'last_30_days'] })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async getSeatGapReport(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
@@ -62,6 +64,8 @@ export class AdminAccountingSeatGapReportQueryController {
       query?.startDate,
       query?.endDate,
       query?.range,
+      query?.page,
+      query?.limit,
     );
     return query?.format === 'rag' ? mapAdminAccountingSeatGapReportListToRag(res) : res;
   }

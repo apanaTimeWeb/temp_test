@@ -48,12 +48,16 @@ describe('AdminAccountsDailySettlement Controls & Discrepancy Resolution', () =>
     vi.restoreAllMocks();
   });
 
-  it('renders CSV, Excel, and Print Summary buttons on settlement page', () => {
+  it('renders CSV, Excel, Print Summary, and Record Settlement buttons on settlement page', () => {
     renderWithProviders(<AdminAccountsDailySettlementPage />);
 
     expect(screen.getByRole('button', { name: /CSV/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Excel/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Print Summary/i })).toBeInTheDocument();
+    const recordBtn = screen.getByTestId('admin_accounts_daily_settlement-record-btn');
+    expect(recordBtn).toBeInTheDocument();
+    fireEvent.click(recordBtn);
+    expect(screen.getByTestId('admin_accounts_daily_settlement-record-modal')).toBeInTheDocument();
   });
 
   it('triggers CSV and Excel downloads on button click', () => {

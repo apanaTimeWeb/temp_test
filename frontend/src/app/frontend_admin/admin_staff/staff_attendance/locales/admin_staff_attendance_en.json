@@ -117,5 +117,13 @@
   "TOAST_EXPORT_CSV": "Exported {count} staff attendance records to CSV",
   "TOAST_EXPORT_EXCEL": "Exported {count} staff attendance records to Excel (.xls)",
   "TOAST_EXPORT_MONTHLY_CSV": "Exported Monthly Attendance Register ({count} rows, {month}) to CSV",
-  "TOAST_EXPORT_MONTHLY_EXCEL": "Exported Monthly Attendance Register ({count} rows, {month}) to Excel (.xls)"
+  "TOAST_EXPORT_MONTHLY_EXCEL": "Exported Monthly Attendance Register ({count} rows, {month}) to Excel (.xls)",
+  "CREATE_NO_SHIFTS_CONFIGURED": "No active shifts configured in Settings.",
+  "CREATE_NO_STAFF_AVAILABLE": "No active staff members found for this branch.",
+  "CREATE_SEARCH_STAFF": "Search staff...",
+  "CREATE_SELECT_STAFF": "Select staff member",
+  "CREATE_SELECT_SHIFT": "Select shift (optional)",
+  "CREATE_SELECT_SHIFT_REQUIRED": "Select shift",
+  "CREATE_LOADING_STAFF": "Loading staff...",
+  "CREATE_LOADING_SHIFTS": "Loading shifts..."
 }

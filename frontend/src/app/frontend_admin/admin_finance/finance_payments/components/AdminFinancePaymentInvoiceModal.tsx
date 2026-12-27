@@ -14,8 +14,11 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Building2, CheckCircle2, Download, FileText, Mail, Printer, Share2, ShieldCheck, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
 import { toast } from '@/lib/toast';
 import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
+
+const GST_RATE_OPTIONS = [0, 5, 12, 18, 28] as const;
 
 interface AdminFinancePaymentInvoiceModalProps {
   payment: AdminFinancePayment | null;
@@ -26,10 +29,14 @@ interface AdminFinancePaymentInvoiceModalProps {
 export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: AdminFinancePaymentInvoiceModalProps) {
   const t = useTranslations('ADMIN_FINANCE_LEDGER_PAGES');
   const tl = (key: string, fallback: string, values?: Record<string, string | number>) => (typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback);
+  const [selectedGstRate, setSelectedGstRate] = useState<number>(payment?.gstRatePercent ?? 18);
+  useEffect(() => {
+    if (isOpen && payment) setSelectedGstRate(payment.gstRatePercent ?? 18);
+  }, [isOpen, payment]);
   if (!isOpen || !payment) return null;
 
   const currencyCode = payment.currencyCode ?? 'INR';
-  const calcs = calculateInvoiceAmounts(payment);
+  const calcs = calculateInvoiceAmounts(payment, selectedGstRate);
   const formattedAmount = formatAdminFinanceApiAmount(payment.amount + (payment.lateFee ?? 0), currencyCode, payment.amountUnit ?? 'major');
   const formatPart = (val: number) =>
     formatAdminFinancePaymentsInr(val, Number.isInteger(val) ? 0 : 2, currencyCode);
@@ -60,7 +67,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
       `Branch: ${payment.branch || '—'}\n` +
       `---------------------------------\n` +
       `Taxable Value: ${formatPart(calcs.taxableAmount)}\n` +
-      `GST (18%): ${formatPart(calcs.gstAmount)}\n` +
+      `GST (${calcs.gstRatePercent}%): ${formatPart(calcs.gstAmount)}\n` +
       `*Grand Total: ${formattedAmount}*\n` +
       `Mode: ${payment.mode.toUpperCase()}\n` +
       (payment.txnId ? `Txn ID: ${payment.txnId}\n` : '') +
@@ -85,7 +92,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
   };
 
   const handleDownloadPdf = () => {
-    downloadPaymentInvoicePdf(payment);
+    downloadPaymentInvoicePdf(payment, selectedGstRate);
     toast.success(tl('INV_PDF_DOWNLOADED', `Downloaded Tax Invoice PDF (${calcs.invoiceNumber})`, { number: calcs.invoiceNumber }), { id: 'admin-finance-invoice-pdf' });
   };
 
@@ -148,6 +155,19 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
               <div className="space-y-1 text-xs">
                 <div className="flex justify-between"><span className="text-text-secondary">{tl('INV_DATE_LABEL', 'Invoice Date')}:</span><span className="font-medium text-text-primary">{formatDate(payment.date)}</span></div>
                 <div className="flex justify-between"><span className="text-text-secondary">{tl('INV_TAX_CATEGORY', 'Tax Category')}:</span><span className="font-mono text-text-primary">SAC 999293 (GST)</span></div>
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="admin-invoice-gst-rate" className="text-text-secondary">{tl('INV_GST_RATE_LABEL', 'GST Rate')}:</label>
+                  <select
+                    id="admin-invoice-gst-rate"
+                    value={selectedGstRate}
+                    onChange={(e) => setSelectedGstRate(Number(e.target.value))}
+                    className="min-h-11 rounded-md border border-border bg-input px-2.5 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  >
+                    {GST_RATE_OPTIONS.map((rate) => (
+                      <option key={rate} value={rate}>{rate}%</option>
+                    ))}
+                  </select>
+                </div>
                 <div className="flex justify-between"><span className="text-text-secondary">{tl('PAY_MODE_LABEL', 'Payment Mode')}:</span><span className="font-bold uppercase text-primary-text">{payment.mode}</span></div>
                 {payment.txnId && (
                   <div className="flex justify-between"><span className="text-text-secondary">{tl('INV_TXN_REF', 'Txn Ref')}:</span><span className="font-mono text-text-primary truncate max-w-36">{payment.txnId}</span></div>
@@ -167,7 +187,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
                   <th className="px-4 py-2.5 text-start">{tl('INV_COL_DESC', 'Description')}</th>
                   <th className="px-3 py-2.5 text-center">{tl('INV_COL_SAC', 'SAC Code')}</th>
                   <th className="px-3 py-2.5 text-end">{tl('INV_COL_TAXABLE', 'Taxable Value')}</th>
-                  <th className="px-3 py-2.5 text-end">GST (18%)</th>
+                  <th className="px-3 py-2.5 text-end">GST ({calcs.gstRatePercent}%)</th>
                   <th className="px-4 py-2.5 text-end">{tl('INV_COL_TOTAL', 'Total')}</th>
                 </tr>
               </thead>
@@ -190,8 +210,8 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
           <div className="flex justify-end">
             <div className="w-full sm:w-64 rounded-xl border border-border bg-card p-3 space-y-2 text-xs">
               <div className="flex justify-between text-text-secondary"><span>{tl('INV_TAXABLE_AMOUNT', 'Taxable Amount')}:</span><span className="tabular-nums">{formatPart(calcs.taxableAmount)}</span></div>
-              <div className="flex justify-between text-text-secondary"><span>CGST (9%):</span><span className="tabular-nums">{formatPart(calcs.cgst)}</span></div>
-              <div className="flex justify-between text-text-secondary"><span>SGST (9%):</span><span className="tabular-nums">{formatPart(calcs.sgst)}</span></div>
+              <div className="flex justify-between text-text-secondary"><span>CGST ({calcs.cgstRatePercent}%):</span><span className="tabular-nums">{formatPart(calcs.cgst)}</span></div>
+              <div className="flex justify-between text-text-secondary"><span>SGST ({calcs.sgstRatePercent}%):</span><span className="tabular-nums">{formatPart(calcs.sgst)}</span></div>
               <div className="flex justify-between font-bold text-sm text-text-primary border-t border-border pt-2">
                 <span>{tl('INV_GRAND_TOTAL', 'Grand Total')}:</span>
                 <span className="text-info-text tabular-nums">{formattedAmount}</span>

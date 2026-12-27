@@ -56,4 +56,24 @@ export class AdminMembersBlacklistQueryController {
     );
     return query.format === 'rag' ? mapAdminMembersBlacklistListToRag(res) : res;
   }
+
+  @Get('seat-options')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_MEMBERS_BLACKLIST_RATE_TIER)
+  @ApiOperation({ summary: 'List tenant/branch seat options for blacklist form' })
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Seat options listed' })
+  async listSeatOptions(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @AdminTenantId() libraryId?: string,
+    @Query('branchId') branchId?: string,
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<Array<{ id: string; seatCode: string; branchId: string; status: string }>>> {
+    const res = await this.service.listSeatOptions(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
+    if (format === 'rag') {
+      return { ...res, data: res.data.map(({ id, seatCode, status }) => ({ id, seatCode, branchId: '', status })) };
+    }
+    return res;
+  }
 }

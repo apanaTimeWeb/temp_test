@@ -71,6 +71,8 @@ export class AdminAccountingSeatGapReportService {
     startDate?: string,
     endDate?: string,
     range?: AdminAccountingSeatGapRangePreset,
+    page?: number,
+    limit?: number,
   ): Promise<ApiSuccess<AdminAccountingSeatGapSummaryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -94,15 +96,31 @@ export class AdminAccountingSeatGapReportService {
       validStatus = normStatus;
     }
 
+    const safeLimit = limit !== undefined ? Math.min(500, Math.max(1, Math.trunc(Number(limit)))) : 500;
+    const safePage = page !== undefined ? Math.max(1, Math.trunc(Number(page))) : 1;
+    if (!Number.isFinite(safeLimit) || !Number.isFinite(safePage)) {
+      throw new AdminAccountingSeatGapValidationException('page and limit must be positive integers');
+    }
+    const offset = (safePage - 1) * safeLimit;
     const ds = this.assertDb();
     try {
       const report = await this.repository.getSeatGapReport(
-        ds.manager, validLibraryId, validBranchId, validShift, validStatus, validSearch, validStartDate, validEndDate, range,
+        ds.manager, validLibraryId, validBranchId, validShift, validStatus, validSearch, validStartDate, validEndDate, range, safeLimit, offset,
       );
+      const total = report.totalMatchingSeats ?? report.totalGapSeats;
+      const totalPages = Math.ceil(total / safeLimit);
       return {
         success: true,
         message: ADMIN_ACCOUNTING_SEAT_GAP_MESSAGES.GENERATED,
         data: report,
+        meta: {
+          total,
+          page: safePage,
+          limit: safeLimit,
+          totalPages,
+          hasNextPage: safePage < totalPages,
+          hasPrevPage: safePage > 1,
+        },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };

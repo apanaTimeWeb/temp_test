@@ -178,6 +178,11 @@
     "emptyDesksTitle": "No desks found matching active filters",
     "emptyDesksHint": "Try adjusting your search query, shift, or branch selector.",
     "seatOutOfOrder": "Out of Order",
-    "seatAllocateAction": "+ Allocate"
+    "seatAllocateAction": "+ Allocate",
+    "shiftIndicatorLabel": "Shift:",
+    "shiftIndicatorValue": "Assigned shift shown per desk",
+    "shiftUnassigned": "Shift unassigned",
+    "seatAvailableLabel": "Available",
+    "tableZoneHeader": "ZONE"
   }
 }

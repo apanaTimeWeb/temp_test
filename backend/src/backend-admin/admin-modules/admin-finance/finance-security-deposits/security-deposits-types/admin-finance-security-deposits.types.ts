@@ -25,7 +25,23 @@ export interface DepositSqlRow {
   readonly refunded_date: Date | string | null;
   readonly seat_code: string | null;
   readonly status: string;
+  readonly lost_key_fee_minor?: string | null;
   readonly created_at: Date | string;
+}
+
+export interface DepositMemberOptionSqlRow {
+  readonly id: string;
+  readonly branch_id: string;
+  readonly name: string;
+  readonly member_code: string | null;
+  readonly status: string;
+}
+
+export interface DepositMemberOptionsFilter {
+  readonly libraryId: string;
+  readonly branchId?: string | undefined;
+  readonly search?: string | undefined;
+  readonly limit: number;
 }
 
 export interface DepositListFilter {
@@ -55,6 +71,8 @@ export interface DepositCreateInput {
 export interface DepositSettleInput {
   readonly status: string;
   readonly deductionAmountMinor: number;
+  readonly deductionDeltaMinor?: number | null;
+  readonly appendDeductionReason?: boolean;
   readonly deductionReason: string | null;
   readonly refundedDate: string | null;
   readonly refundMode?: string | null;

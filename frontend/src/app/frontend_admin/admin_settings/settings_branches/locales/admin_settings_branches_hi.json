@@ -91,6 +91,8 @@
     "VALIDATION_CITY_REQUIRED": "शहर आवश्यक है",
     "VALIDATION_CODE_INVALID": "2–30 अक्षर, अंक, हाइफ़न या अंडरस्कोर का उपयोग करें",
     "TOAST_BRANCH_CREATED": "{name} सफलतापूर्वक बनाई गई।",
-    "TOAST_CREATE_ERROR": "शाखा बनाई नहीं जा सकी। कृपया पुनः प्रयास करें।"
+    "TOAST_CREATE_ERROR": "शाखा बनाई नहीं जा सकी। कृपया पुनः प्रयास करें।",
+    "MANAGER_UNASSIGNED_OPTION": "— असाइन नहीं किया गया —",
+    "MANAGER_CUSTOM_SUFFIX": "वर्तमान / अनलिंक"
   }
 }

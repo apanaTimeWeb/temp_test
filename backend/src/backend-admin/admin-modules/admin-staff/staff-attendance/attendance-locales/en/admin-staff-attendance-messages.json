@@ -6,5 +6,7 @@
   "ADMIN.STAFF_ROSTER_CREATED": "Staff roster slot created successfully.",
   "ADMIN.STAFF_LEAVES_LISTED": "Staff leave requests fetched successfully.",
   "ADMIN.STAFF_LEAVE_CREATED": "Staff leave request submitted successfully.",
-  "ADMIN.STAFF_LEAVE_DECIDED": "Staff leave decision saved successfully."
+  "ADMIN.STAFF_LEAVE_DECIDED": "Staff leave decision saved successfully.",
+  "ADMIN.STAFF_ATTENDANCE_STAFF_OPTIONS_LISTED": "Active staff options fetched successfully.",
+  "ADMIN.STAFF_ATTENDANCE_SHIFT_OPTIONS_LISTED": "Active shift options fetched successfully."
 }

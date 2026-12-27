@@ -138,14 +138,18 @@ export function AdminSeatsMatrixOccupiedPanel({
     );
   }
 
+  const isBroken = selectedSeat.hardwareStatus === 'BROKEN';
+
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-warning bg-warning-bg p-4 space-y-2">
-        <div className="flex items-center gap-2 text-warning-text font-bold text-xs uppercase tracking-wider">
-          <Wrench size={16} aria-hidden="true" /> Desk Under Maintenance
+      <div className={`rounded-xl border p-4 space-y-2 ${isBroken ? 'border-danger bg-danger-bg' : 'border-warning bg-warning-bg'}`}>
+        <div className={`flex items-center gap-2 font-bold text-xs uppercase tracking-wider ${isBroken ? 'text-danger-text' : 'text-warning-text'}`}>
+          <Wrench size={16} aria-hidden="true" /> {isBroken ? 'Desk Marked Broken' : 'Desk Under Maintenance'}
         </div>
         <p className="text-xs text-text-primary leading-relaxed">
-          This desk is marked as broken or undergoing repair. Students cannot book or sit at this desk until maintenance is resolved.
+          {isBroken
+            ? 'This desk is reported broken and requires repair or replacement. Students cannot book or sit at this desk until marked fixed.'
+            : 'This desk is undergoing scheduled maintenance. Students cannot book or sit at this desk until maintenance is resolved.'}
         </p>
       </div>
       <div className="flex justify-end gap-2.5 pt-4 border-t border-border">

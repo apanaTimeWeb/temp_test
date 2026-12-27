@@ -25,15 +25,23 @@ export function escapeSeatExcelCell(value: unknown): string {
 }
 
 export interface SeatSpreadsheetLabels {
-  headers?: readonly [string, string, string, string, string];
+  headers?: readonly string[];
   csvSuccess?: (count: number) => string;
   excelSuccess?: (count: number) => string;
 }
 
-const DEFAULT_HEADERS = ['Seat Number', 'Branch', 'Status', 'Assigned Student', 'Last Maintenance'] as const;
+const DEFAULT_HEADERS = ['Seat Number', 'Branch', 'Zone / Floor', 'Status', 'Assigned Student', 'Last Maintenance', 'Maintenance Note'] as const;
 
 function buildSeatRows(filtered: readonly Seat[]) {
-  return filtered.map((s) => [s.seatNo, s.branch, s.status, s.assignedTo || '—', s.lastMaintenance || '—']);
+  return filtered.map((s) => [
+    s.seatNo,
+    s.branch,
+    s.zoneLabel?.trim() || '—',
+    s.status,
+    s.assignedTo || '—',
+    s.lastMaintenance || '—',
+    s.maintenanceNote?.trim() || '—',
+  ]);
 }
 
 export function exportMasterSeatsCsv(filtered: readonly Seat[], labels?: SeatSpreadsheetLabels) {

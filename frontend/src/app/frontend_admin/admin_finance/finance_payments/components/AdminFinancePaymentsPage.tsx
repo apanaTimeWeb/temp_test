@@ -92,7 +92,8 @@ export function AdminFinancePaymentsPage() {
       })
     : null;
 
-  const visible = useMemo(() => allPayments.filter((payment) => {
+  // Branch + explicit timeRange scope (unfiltered by search, mode, or showDeleted) so KPI cards stay accurate during ledger search.
+  const branchScopedPayments = useMemo(() => allPayments.filter((payment) => {
     let branchMatch = true;
     if (!isAllBranches && selectedBranchId.toUpperCase() !== 'ALL' && selectedBranch) {
       const pBranch = payment.branch?.toLowerCase().trim() ?? '';
@@ -101,35 +102,31 @@ export function AdminFinancePaymentsPage() {
       const sCode = (selectedBranch.code ?? '').toLowerCase().trim();
       branchMatch = Boolean(pBranch) && ((Boolean(sName) && pBranch === sName) || (Boolean(sId) && pBranch === sId) || (Boolean(sCode) && pBranch === sCode));
     }
+    return branchMatch && matchesAdminFinancePaymentDateRange(payment.date, timeRange, customStartDate, customEndDate);
+  }), [allPayments, isAllBranches, selectedBranchId, selectedBranch, timeRange, customStartDate, customEndDate]);
+
+  const visible = useMemo(() => branchScopedPayments.filter((payment) => {
     const q = search.trim().toLowerCase();
     const searchMatch = !q || payment.studentName.toLowerCase().includes(q) || payment.smartId.toLowerCase().includes(q) || payment.receiptNumber.toLowerCase().includes(q) || Boolean(payment.txnId?.toLowerCase().includes(q));
-    return branchMatch && (modeFilter === 'all' || payment.mode === modeFilter) && (showDeleted || !isHiddenNonValidPaymentStatus(payment.status)) && searchMatch && matchesAdminFinancePaymentDateRange(payment.date, timeRange, customStartDate, customEndDate);
-  }), [allPayments, modeFilter, showDeleted, search, isAllBranches, selectedBranchId, selectedBranch, timeRange, customStartDate, customEndDate]);
+    return (modeFilter === 'all' || payment.mode === modeFilter) && (showDeleted || !isHiddenNonValidPaymentStatus(payment.status)) && searchMatch;
+  }), [branchScopedPayments, modeFilter, showDeleted, search]);
 
   const hasActiveFilters = search.trim() !== '' || modeFilter !== 'all' || showDeleted || timeRange !== 'all' || customStartDate !== '' || customEndDate !== '';
   const timeRangeLabel = timeRange === 'all' ? t('RANGE_ALL_TIME') : timeRange === 'today' ? t('RANGE_TODAY') : timeRange === 'this_week' ? t('RANGE_THIS_WEEK') : timeRange === 'this_month' ? t('RANGE_THIS_MONTH') : t('RANGE_CUSTOM');
 
   const kpiStats = useMemo(() => {
-    const validPayments = visible.filter((p) => p.status === 'valid');
+    const validPayments = branchScopedPayments.filter((p) => p.status === 'valid');
     const currency = validPayments[0]?.currencyCode ?? 'INR';
-    const totalCollectedMajor = validPayments.reduce(
-      (acc, p) => acc + resolvePaymentMajorAmount(p.amount, p.currencyCode ?? currency, p.amountUnit ?? 'major') + resolvePaymentMajorAmount(p.lateFee ?? 0, p.currencyCode ?? currency, p.amountUnit ?? 'major'),
-      0,
-    );
-    const digitalMajor = validPayments
-      .filter((p) => p.mode === 'upi' || p.mode === 'card' || p.mode === 'bank')
-      .reduce((acc, p) => acc + resolvePaymentMajorAmount(p.amount, p.currencyCode ?? currency, p.amountUnit ?? 'major') + resolvePaymentMajorAmount(p.lateFee ?? 0, p.currencyCode ?? currency, p.amountUnit ?? 'major'), 0);
-    const totalLateFeeMajor = validPayments.reduce(
-      (acc, p) => acc + resolvePaymentMajorAmount(p.lateFee ?? 0, p.currencyCode ?? currency, p.amountUnit ?? 'major'),
-      0,
-    );
+    const totalCollectedMajor = validPayments.reduce((acc, p) => acc + resolvePaymentMajorAmount(p.amount, p.currencyCode ?? currency, p.amountUnit ?? 'major') + resolvePaymentMajorAmount(p.lateFee ?? 0, p.currencyCode ?? currency, p.amountUnit ?? 'major'), 0);
+    const digitalMajor = validPayments.filter((p) => p.mode === 'upi' || p.mode === 'card' || p.mode === 'bank').reduce((acc, p) => acc + resolvePaymentMajorAmount(p.amount, p.currencyCode ?? currency, p.amountUnit ?? 'major') + resolvePaymentMajorAmount(p.lateFee ?? 0, p.currencyCode ?? currency, p.amountUnit ?? 'major'), 0);
+    const totalLateFeeMajor = validPayments.reduce((acc, p) => acc + resolvePaymentMajorAmount(p.lateFee ?? 0, p.currencyCode ?? currency, p.amountUnit ?? 'major'), 0);
     return {
       totalCollected: formatAdminFinanceApiAmount(totalCollectedMajor, currency, 'major'),
       validCount: validPayments.length,
       digitalShare: totalCollectedMajor > 0 ? Math.round((digitalMajor / totalCollectedMajor) * 100) : 0,
       totalLateFee: formatAdminFinanceApiAmount(totalLateFeeMajor, currency, 'major'),
     };
-  }, [visible]);
+  }, [branchScopedPayments]);
 
   const handleExport = () => {
     const csv = buildAdminFinancePaymentsCsv(visible, { receipt: t('CSV_RECEIPT'), date: t('CSV_DATE'), student: t('CSV_STUDENT'), smartId: t('CSV_SMART_ID'), amount: t('CSV_AMOUNT'), currency: t('CSV_CURRENCY'), amountUnit: t('CSV_AMOUNT_UNIT'), mode: t('CSV_MODE'), lateFee: t('CSV_LATE_FEE'), receivedBy: t('CSV_RECEIVED_BY'), status: t('CSV_STATUS'), remark: 'Remark' });

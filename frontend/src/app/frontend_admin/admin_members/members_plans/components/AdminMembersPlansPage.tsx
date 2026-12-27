@@ -173,7 +173,7 @@ export default function AdminPlansPage() {
         </div>
       </div>
 
-      <AdminMembersPlansKpiGrid plans={visiblePlans} kpis={plansKpisQuery.data ?? null} />
+      <AdminMembersPlansKpiGrid plans={plans} kpis={plansKpisQuery.data ?? null} />
 
       <AdminMembersPlansPricingRuleSettings />
 

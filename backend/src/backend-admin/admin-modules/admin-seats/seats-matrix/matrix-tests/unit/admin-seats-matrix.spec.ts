@@ -186,4 +186,82 @@ describe('AdminSeatsMatrix unit suite', () => {
     const missingSvc = new AdminSeatsMatrixService(makeDs({ query: async () => [] } as unknown as EntityManager), new AdminSeatsMatrixRepository());
     await assert.rejects(() => missingSvc.vacateSeat(LIB_ID, SEAT_ID, BRANCH_ID, { actorId: ACTOR_ID }), AdminSeatsMatrixNotFoundException);
   });
+
+  it('matches branch_applicability by branch UUID or branch name in getOptions', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        if (sql.includes('FROM public.admin_membership_plans')) return [{ id: '77777777-7777-4777-8777-777777777777', name: 'Lahartara Plan', durationDays: 30 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const service = new AdminSeatsMatrixService(makeDs(manager), new AdminSeatsMatrixRepository());
+    const opts = await service.getOptions(LIB_ID, BRANCH_ID);
+    assert.equal(opts.data.plans[0]?.name, 'Lahartara Plan');
+    const planQuery = queries.find((q) => q.sql.includes('FROM public.admin_membership_plans'));
+    assert.ok(planQuery);
+    assert.equal(planQuery.sql.includes("IN ('ALL', 'ALL BRANCHES')"), true);
+    assert.equal(planQuery.sql.includes('FROM public.branches b'), true);
+    assert.equal(planQuery.sql.includes('BTRIM(b.name)'), true);
+    assert.equal(planQuery.sql.includes("branch_applicability ILIKE '%' || $2 || '%'"), true);
+    assert.deepEqual(planQuery.params, [LIB_ID, BRANCH_ID]);
+  });
+
+  it('rejects blacklisted phone or member with 409 and records/closes manager_seat_allocation_history', async () => {
+    const blockedQueries: Array<{ sql: string; params: unknown[] }> = [];
+    const blockedManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        blockedQueries.push({ sql, params });
+        if (sql.includes('FOR UPDATE OF s')) return [{ id: SEAT_ID, branch_id: BRANCH_ID, seat_code: 'S-01', status: 'FREE', shift_id: null }];
+        if (sql.includes('FROM public.admin_blacklist_entries')) return [{ id: '99999999-9999-4999-8999-999999999999' }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const blockedService = new AdminSeatsMatrixService(makeDs(blockedManager), new AdminSeatsMatrixRepository());
+    await assert.rejects(
+      () => blockedService.allocateSeat(LIB_ID, SEAT_ID, { studentName: 'Blocked Student', phone: '9876543210' }, BRANCH_ID, { actorId: ACTOR_ID }),
+      AdminSeatsMatrixConflictException,
+    );
+    const blQuery = blockedQueries.find((q) => q.sql.includes('FROM public.admin_blacklist_entries'));
+    assert.ok(blQuery);
+    assert.equal(blQuery.sql.includes("status::text = 'BLACKLISTED'"), true);
+    assert.equal(blQuery.sql.includes("ban_scope::text = 'NETWORK_WIDE'"), true);
+    assert.equal(blQuery.sql.includes('ban_valid_until IS NULL OR ban_valid_until >='), true);
+    assert.equal(blockedQueries.some((q) => q.sql.startsWith('INSERT INTO public.admin_members')), false);
+
+    const existingMemberId = '88888888-8888-4888-8888-888888888888';
+    const oldSeatId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    const histQueries: Array<{ sql: string; params: unknown[] }> = [];
+    const histManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        histQueries.push({ sql, params });
+        if (sql.includes('FOR UPDATE OF s')) return [{ id: SEAT_ID, branch_id: BRANCH_ID, seat_code: 'S-02', status: 'FREE', shift_id: null }];
+        if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+          return [{ id: existingMemberId, status: 'ACTIVE', phone: '9998887776', seat_id: oldSeatId, shift_id: SHIFT_ID, locker_id: null }];
+        }
+        if (sql.startsWith('UPDATE public.admin_seats')) return [{ id: SEAT_ID, branch_id: BRANCH_ID }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const histService = new AdminSeatsMatrixService(makeDs(histManager), new AdminSeatsMatrixRepository());
+    await histService.allocateSeat(LIB_ID, SEAT_ID, { studentName: 'Riya', smartId: 'MEM-01' }, BRANCH_ID, { actorId: ACTOR_ID });
+    const closeOnMove = histQueries.find((q) => q.sql.includes('UPDATE public.manager_seat_allocation_history') && q.sql.includes('member_id = $3::uuid'));
+    assert.ok(closeOnMove);
+    assert.equal(closeOnMove.sql.includes("status = 'RELEASED'::public.manager_seat_allocation_history_status_enum"), true);
+    assert.equal(closeOnMove.sql.includes('occupied_till = GREATEST(occupied_from,'), true);
+    assert.equal(closeOnMove.sql.includes('duration_days = GREATEST(0,'), true);
+    const insertHist = histQueries.find((q) => q.sql.includes('INSERT INTO public.manager_seat_allocation_history'));
+    assert.ok(insertHist);
+    assert.equal(insertHist.params[4], existingMemberId);
+    assert.equal(insertHist.params[9], 'Seat Swap');
+    assert.equal(histQueries.some((q) => q.sql.includes('INSERT INTO public.admin_payments')), false);
+
+    await histService.vacateSeat(LIB_ID, SEAT_ID, BRANCH_ID, { actorId: ACTOR_ID });
+    const closeOnVacate = histQueries.find((q) => q.sql.includes('UPDATE public.manager_seat_allocation_history') && q.sql.includes('seat_id = $3::uuid'));
+    assert.ok(closeOnVacate);
+    assert.equal(closeOnVacate.sql.includes("status = 'RELEASED'::public.manager_seat_allocation_history_status_enum"), true);
+    assert.equal(closeOnVacate.sql.includes('occupied_till = GREATEST(occupied_from,'), true);
+    assert.equal(closeOnVacate.sql.includes('duration_days = GREATEST(0,'), true);
+  });
 });

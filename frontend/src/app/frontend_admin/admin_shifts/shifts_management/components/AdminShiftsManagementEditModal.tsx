@@ -40,6 +40,7 @@ export function AdminShiftsManagementEditModal({
   const [branchName, setBranchName] = useState('All Branches');
   const [active, setActive] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   useEffect(() => {
     if (isOpen && shift) {
@@ -50,6 +51,7 @@ export function AdminShiftsManagementEditModal({
       setCapacity(shift.capacity || 24);
       setBranchName(shift.branchName || branches[0]?.name || 'All Branches');
       setActive(shift.active);
+      setConfirmDiscard(false);
     }
   }, [isOpen, shift, branches]);
 
@@ -70,6 +72,10 @@ export function AdminShiftsManagementEditModal({
   }, [startTime, endTime]);
 
   if (!isOpen || !shift) return null;
+
+  const isDirty = name !== shift.name || startTime !== (shift.startTime || '06:00') || endTime !== (shift.endTime || '14:00') || Number(monthlyPrice) !== Number(shift.monthlyPrice ?? 0) || Number(capacity) !== Number(shift.capacity || 24) || active !== shift.active;
+  const requestClose = () => { if (!isSaving) { if (isDirty) setConfirmDiscard(true); else onClose(); } };
+  const confirmClose = () => { setConfirmDiscard(false); onClose(); };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,8 +107,19 @@ export function AdminShiftsManagementEditModal({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
+    <Dialog open={isOpen} onOpenChange={(nextOpen) => { if (!nextOpen && !isSaving) { if (confirmDiscard) setConfirmDiscard(false); else requestClose(); } }}>
       <DialogContent className="relative w-full max-w-xl max-h-[92vh] flex flex-col rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden p-0">
+        {confirmDiscard ? (
+          <div className="p-6 space-y-4">
+            <DialogTitle className="text-base font-bold text-text-primary">{getLabel('discardChangesTitle', 'Discard unsaved changes?')}</DialogTitle>
+            <p className="text-xs text-text-secondary">{getLabel('discardChangesDesc', 'You have modified this shift. Closing now will discard your unsaved edits.')}</p>
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+              <button type="button" onClick={() => setConfirmDiscard(false)} className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">{getLabel('keepEditingBtn', 'Keep Editing')}</button>
+              <button type="button" onClick={confirmClose} className="min-h-11 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">{getLabel('discardChangesBtn', 'Discard Changes')}</button>
+            </div>
+          </div>
+        ) : (
+        <>
         <div className="flex items-center justify-between border-b border-border bg-card px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary-text">
@@ -117,7 +134,7 @@ export function AdminShiftsManagementEditModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label={getLabel('closeModalAria', 'Close modal')}
             className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             title={getLabel('closeModalAria', 'Close modal')}
@@ -260,7 +277,7 @@ export function AdminShiftsManagementEditModal({
           <div className="flex items-center justify-end gap-2.5 border-t border-border pt-4">
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
               className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             >
               {t('cancel')}
@@ -275,6 +292,8 @@ export function AdminShiftsManagementEditModal({
             </button>
           </div>
         </form>
+        </>
+        )}
       </DialogContent>
     </Dialog>
   );

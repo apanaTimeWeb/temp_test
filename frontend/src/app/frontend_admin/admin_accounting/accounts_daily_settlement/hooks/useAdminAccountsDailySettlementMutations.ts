@@ -3,11 +3,13 @@
 
 import {
   approveDailySettlement,
+  createDailySettlement,
   flagSettlementDiscrepancy,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/api/admin_accounts_daily_settlement.api';
 import { adminAccountsDailySettlementKeys } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/api/admin_accounts_daily_settlement.query_keys';
 import type {
   ApproveSettlementPayload,
+  CreateDailySettlementPayload,
   FlagDiscrepancyPayload,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
 import { createIdempotencyKey } from '@/lib/api';
@@ -105,8 +107,30 @@ export function useAdminAccountsDailySettlementMutations() {
     [approveMutation.isPending, flagMutation],
   );
 
+  const createMutation = useMutation({
+    mutationFn: (payload: CreateDailySettlementPayload) =>
+      createDailySettlement(payload, getKey('create', payload)),
+    onSuccess: async (_created, payload) => {
+      clearKey('create', payload);
+      await queryClient.invalidateQueries({ queryKey: adminAccountsDailySettlementKeys.all });
+      toast.success(t('MODAL_CREATE.SUCCESS_TOAST'), { id: 'settlement-create-success' });
+    },
+    onError: (err) => {
+      toast.error(
+        resolveAdminAccountsDailySettlementErrorMessage(err, { network: t('ERROR_NETWORK'), timeout: t('ERROR_TIMEOUT'), generic: t('LOAD_ERROR') }),
+        { id: 'settlement-create-err' },
+      );
+    },
+  });
+
+  const handleCreate = useCallback(async (payload: CreateDailySettlementPayload): Promise<boolean> => {
+    if (approveMutation.isPending || flagMutation.isPending || createMutation.isPending) return false;
+    try { await createMutation.mutateAsync(payload); return true; } catch { return false; }
+  }, [approveMutation.isPending, flagMutation.isPending, createMutation]);
+
   return {
-    isSubmitting: approveMutation.isPending || flagMutation.isPending,
+    isSubmitting: approveMutation.isPending || flagMutation.isPending || createMutation.isPending,
+    handleCreate,
     handleApprove,
     handleFlagDiscrepancy,
   };

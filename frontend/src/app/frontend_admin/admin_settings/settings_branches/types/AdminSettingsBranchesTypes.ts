@@ -38,6 +38,14 @@ export interface AdminSettingsBranchQuota {
   planName: string | null;
 }
 
+export interface AdminSettingsBranchManagerOption {
+  id: string;
+  name: string;
+  roleLabel: string | null;
+  branchId: string;
+  status: string;
+}
+
 export interface AdminSettingsBranchesHarnessProps {
   children: ReactNode;
   scenario?: AdminSettingsBranchesScenario;

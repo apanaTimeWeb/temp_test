@@ -74,10 +74,11 @@ export function AdminSeatsMatrixSeatDetailModal({
 
   if (!selectedSeat) return null;
 
+  const isBroken = selectedSeat.hardwareStatus === 'BROKEN';
   const statusPillCls =
     selectedSeat.status === 'free'
       ? 'border-success bg-success-bg text-success-text'
-      : selectedSeat.status === 'occupied'
+      : selectedSeat.status === 'occupied' || isBroken
         ? 'border-danger bg-danger-bg text-danger-text'
         : selectedSeat.status === 'expiring'
           ? 'border-warning bg-warning-bg text-warning-text'
@@ -116,7 +117,7 @@ export function AdminSeatsMatrixSeatDetailModal({
           <div className="flex items-center gap-2">
             <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold uppercase ${statusPillCls}`}>
               <span className="size-1.5 rounded-full bg-current" />
-              {selectedSeat.status}
+              {isBroken ? 'broken' : selectedSeat.status}
             </span>
             <button
               type="button"

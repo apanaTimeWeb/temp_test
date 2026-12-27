@@ -22,6 +22,14 @@ export function mapDepositRow(
   const rawDeductionMinor = r.deductionAmountMinor ?? r.deductedMinor;
   const rawSeat = r.seatCode ?? r.seatNumber ?? r.seat;
   const rawPhone = r.studentPhone ?? r.phone;
+  const rawLostKeyMinor = r.lostKeyFeeMinor ?? r.lostKeyFeeMinorText;
+  const parsedLostKeyMinor =
+    rawLostKeyMinor !== null && rawLostKeyMinor !== undefined && rawLostKeyMinor !== ''
+      ? Number(rawLostKeyMinor)
+      : NaN;
+  const lostKeyFeeMinor = Number.isFinite(parsedLostKeyMinor) && parsedLostKeyMinor >= 0
+    ? parsedLostKeyMinor / 100
+    : null;
   const currency = typeof r.currency === 'string' && /^[A-Z]{3}$/.test(r.currency) ? r.currency : 'INR';
   return {
     id: numericId,
@@ -38,5 +46,6 @@ export function mapDepositRow(
     seat: rawSeat ? String(rawSeat) : undefined,
     phone: rawPhone ? String(rawPhone) : undefined,
     branch: displayValue(typeof rawBranch === 'string' ? rawBranch : null),
+    lostKeyFeeMinor,
   };
 }

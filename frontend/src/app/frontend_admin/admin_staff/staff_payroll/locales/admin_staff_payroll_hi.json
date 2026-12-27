@@ -126,5 +126,21 @@
   "BULK_DISBURSE_CONFIRM_DESC": "क्या आप {count} लंबित वेतन भुगतान जारी करने की पुष्टि करते हैं? इससे अपरिवर्तनीय लेज़र प्रविष्टियाँ दर्ज होंगी।",
   "FIELD_NOTES": "नोट्स (वैकल्पिक)",
   "FIELD_NOTES_PLACEHOLDER": "वैकल्पिक भुगतान या ऑडिट नोट...",
-  "BTN_CREATE_PAYROLL": "पेरोल बनाएँ"
+  "BTN_CREATE_PAYROLL": "पेरोल बनाएँ",
+  "CREATE_SEARCH_STAFF": "कर्मचारी खोजें...",
+  "CREATE_SELECT_STAFF": "कर्मचारी चुनें",
+  "CREATE_LOADING_STAFF": "कर्मचारी लोड हो रहे हैं...",
+  "CREATE_NO_STAFF_AVAILABLE": "इस शाखा के लिए कोई सक्रिय कर्मचारी नहीं मिला।",
+  "ACTION_EDIT": "पेरोल संपादित करें",
+  "ACTION_EDIT_SHORT": "संपादित",
+  "EDIT_MODAL_TITLE": "लंबित पेरोल संपादित करें",
+  "EDIT_ADVANCE_LABEL": "अग्रिम वसूली",
+  "EDIT_NEGATIVE_NET_ERROR": "शुद्ध देय वेतन ऋणात्मक नहीं हो सकता।",
+  "BTN_SAVE_EDIT": "बदलाव सहेजें",
+  "TOAST_EDIT_SUCCESS": "पेरोल रिकॉर्ड अपडेट हुआ।",
+  "TOAST_EDIT_ERROR": "पेरोल रिकॉर्ड अपडेट नहीं हो सका।",
+  "BTN_AUTO_GENERATE": "मासिक ड्राफ़्ट स्वतः बनाएँ",
+  "AUTOGEN_DIALOG_TITLE": "मासिक पेरोल ड्राफ़्ट स्वतः बनाएँ",
+  "BTN_CONFIRM_AUTO_GENERATE": "ड्राफ़्ट बनाएँ",
+  "TOAST_AUTOGEN_ERROR": "मासिक पेरोल ड्राफ़्ट बनाने में विफल।"
 }

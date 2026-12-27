@@ -14,7 +14,7 @@ export const AdminProfileEditSchema = z.object({
   fullName: z.string().trim().min(2, 'Enter at least 2 characters for your name.').max(120, 'Name must be 120 characters or fewer.'),
   phone: z.string().trim().min(1, 'Enter a contact phone number.').max(32, 'Phone number must be 32 characters or fewer.').refine((value) => { const digits = value.replace(/\D/g, ''); return digits.length >= 8 && digits.length <= 15 && /^[+()\d.\s-]+$/.test(value); }, 'Enter a valid phone number.'),
   email: z.string().trim().email('Enter a valid email address.'),
-  bio: z.string().max(500, 'Bio must be 500 characters or fewer.'),
+  bio: z.string().max(1000, 'Bio must be 1000 characters or fewer.'),
 });
 
 export type AdminProfileEditFormValues = z.infer<typeof AdminProfileEditSchema>;

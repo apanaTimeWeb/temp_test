@@ -31,12 +31,18 @@ import {
   AdminFinanceDepositsUnauthorizedException,
   AdminFinanceDepositsValidationException,
 } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-exceptions/admin-finance-security-deposits.exceptions.js';
-import { isValidDepositCalendarDate } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-mappers/admin-finance-security-deposits.mapper.js';
+import {
+  isValidDepositCalendarDate,
+  resolveSettleDeduction,
+} from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-mappers/admin-finance-security-deposits.mapper.js';
 import { AdminFinanceSecurityDepositsRepository } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-repositories/admin-finance-security-deposits.repository.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminFinanceSecurityDepositDomain } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-domain/admin-finance-security-deposits.domain.js';
+import type {
+  AdminFinanceSecurityDepositDomain,
+  AdminFinanceSecurityDepositMemberOptionDomain,
+} from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-domain/admin-finance-security-deposits.domain.js';
 import type { AdminFinanceDepositActorContext } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-types/admin-finance-security-deposits.types.js';
 
 @Injectable()
@@ -182,6 +188,20 @@ export class AdminFinanceSecurityDepositsService {
     }
   }
 
+  /** Lists tenant-scoped member options for the security deposit collection picker. */
+  async listMemberOptions(libraryId?: string, branchId?: string, search?: string, limit = 25): Promise<ApiSuccess<AdminFinanceSecurityDepositMemberOptionDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const safeLimit = Math.min(Math.max(1, Number.isFinite(limit) ? Math.trunc(limit) : 25), 50);
+    const ds = this.assertDb();
+    try {
+      const data = await this.repository.listMemberOptions(ds.manager, { libraryId: validLibraryId, branchId: validBranchId, search: search?.trim() || undefined, limit: safeLimit });
+      return { success: true, message: ADMIN_FINANCE_SECURITY_DEPOSITS_MESSAGES.LISTED, data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      this.mapPgError(err);
+    }
+  }
+
   /**
    * Collects a refundable security deposit; enforces JWT actor and writes ledger, audit, and outbox.
    */
@@ -261,17 +281,15 @@ export class AdminFinanceSecurityDepositsService {
         if ((ADMIN_FINANCE_DEPOSIT_FINAL_STATUSES as readonly string[]).includes(existing.status)) {
           throw new AdminFinanceDepositsConflictException('Security deposit has already been settled');
         }
-        const deductionAmountMinor = requestedDeduction !== undefined ? requestedDeduction : Number(existing.deduction_amount_minor ?? 0);
-        if (BigInt(deductionAmountMinor) > BigInt(existing.deposit_amount_minor)) {
-          throw new AdminFinanceDepositsValidationException('deductionAmountMinor must not exceed depositAmountMinor');
-        }
+        const plan = resolveSettleDeduction(existing.status, existing.deposit_amount_minor, existing.deduction_amount_minor, resolvedStatus, requestedDeduction, dto.deductionDeltaMinor);
+        if (!plan.ok) throw new AdminFinanceDepositsValidationException(plan.error);
         const incomingReason = dto.deductionReason?.trim();
         const deductionReason = incomingReason && incomingReason.length > 0 ? incomingReason : null;
-        const refundMode = resolvedStatus === 'REFUNDED' ? (dto.refundMode ?? 'CASH') : null;
-        const transactionRef = resolvedStatus === 'REFUNDED' ? (dto.transactionRef?.trim() || null) : null;
+        const refundMode = plan.status === 'REFUNDED' ? (dto.refundMode ?? 'CASH') : null;
+        const transactionRef = plan.status === 'REFUNDED' ? (dto.transactionRef?.trim() || null) : null;
         const updated = await this.repository.settleDeposit(
           manager, validLibraryId, validId,
-          { status: resolvedStatus, deductionAmountMinor, deductionReason, refundedDate, refundMode, transactionRef, actorId },
+          { status: plan.status, deductionAmountMinor: plan.deductionAmountMinor, deductionDeltaMinor: plan.deductionDeltaMinor, appendDeductionReason: plan.appendDeductionReason, deductionReason, refundedDate, refundMode, transactionRef, actorId },
           validBranchId,
         );
         if (!updated) throw new AdminFinanceDepositsConflictException('Security deposit could not be settled');

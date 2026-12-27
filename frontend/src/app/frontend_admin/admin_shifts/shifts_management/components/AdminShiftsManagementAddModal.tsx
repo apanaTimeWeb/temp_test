@@ -43,12 +43,14 @@ export function AdminShiftsManagementAddModal({
   const [monthlyPrice, setMonthlyPrice] = useState(700);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       const next = selectedBranch ?? branches[0];
       setTargetBranchId(next?.id ?? '');
       setTargetBranch(selectedBranchName || next?.name || 'All Branches');
+      setConfirmDiscard(false);
     }
   }, [isOpen, selectedBranch, selectedBranchName, branches]);
 
@@ -94,7 +96,28 @@ export function AdminShiftsManagementAddModal({
     setCapacity(preset.capacity);
   };
 
-  const handleClose = () => { onClose(); setFormError(null); };
+  const isDirty =
+    name.trim() !== '' ||
+    startTime !== '06:00' ||
+    endTime !== '12:00' ||
+    Number(capacity) !== 24 ||
+    Number(monthlyPrice) !== 700;
+
+  const resetForm = () => {
+    setName(''); setStartTime('06:00'); setEndTime('12:00'); setCapacity(24); setMonthlyPrice(700);
+    setFormError(null); setConfirmDiscard(false);
+  };
+
+  const handleClose = () => {
+    if (isSubmitting) return;
+    if (isDirty) setConfirmDiscard(true);
+    else { onClose(); setFormError(null); }
+  };
+
+  const handleConfirmDiscard = () => {
+    resetForm();
+    onClose();
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,7 +142,7 @@ export function AdminShiftsManagementAddModal({
       });
       if (ok !== false) {
         onClose();
-        setName(''); setStartTime('06:00'); setEndTime('12:00'); setCapacity(24); setMonthlyPrice(700); setFormError(null);
+        resetForm();
       }
     } finally {
       setIsSubmitting(false);
@@ -127,8 +150,19 @@ export function AdminShiftsManagementAddModal({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(nextOpen) => { if (!nextOpen) handleClose(); }}>
+    <Dialog open={isOpen} onOpenChange={(nextOpen) => { if (!nextOpen && !isSubmitting) { if (confirmDiscard) setConfirmDiscard(false); else handleClose(); } }}>
       <DialogContent className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-border bg-overlay p-6 sm:p-7 text-text-primary shadow-dialog">
+        {confirmDiscard ? (
+          <div className="space-y-4 py-2">
+            <DialogTitle className="text-base font-bold text-text-primary">{getLabel('discardChangesTitle', 'Discard unsaved changes?')}</DialogTitle>
+            <p className="text-xs text-text-secondary">{getLabel('discardAddChangesDesc', 'You have entered new shift details. Closing now will discard them.')}</p>
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+              <button type="button" onClick={() => setConfirmDiscard(false)} className="min-h-11 rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">{getLabel('keepEditingBtn', 'Keep Editing')}</button>
+              <button type="button" onClick={handleConfirmDiscard} className="min-h-11 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">{getLabel('discardChangesBtn', 'Discard Changes')}</button>
+            </div>
+          </div>
+        ) : (
+        <>
         <div className="flex items-center justify-between border-b border-border pb-4">
           <div>
             <div className="flex items-center gap-2">
@@ -238,6 +272,8 @@ export function AdminShiftsManagementAddModal({
             </button>
           </div>
         </form>
+        </>
+        )}
       </DialogContent>
     </Dialog>
   );

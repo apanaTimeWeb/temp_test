@@ -17,6 +17,12 @@ vi.mock('@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.
       return { ...r, month: localMonth };
     }),
   })),
+  fetchAdminStaffPayrollStaffOptions: vi.fn(async () => ({
+    success: true,
+    message: 'OK',
+    requestId: 'req-payroll-opts',
+    data: [],
+  })),
   disburseAdminStaffPayroll: vi.fn(async () => ({
     success: true,
     message: 'OK',
@@ -117,6 +123,7 @@ describe('AdminStaffPayrollRegressionSuite', () => {
         staffId: '33333333-3333-4333-8333-333333333333',
         staffCode: 'STF-MGR-09',
         staffName: 'Suresh Iyer',
+        staffPhone: '+919876543210',
         roleLabel: 'Branch Manager',
         branchId: 'BR-001',
         branchName: 'Downtown Central',
@@ -134,6 +141,7 @@ describe('AdminStaffPayrollRegressionSuite', () => {
 
     expect(normalized[0]).toMatchObject({
       staffId: 'STF-MGR-09',
+      staffPhone: '+919876543210',
       role: 'Branch Manager',
       month: '2026-12',
       baseSalary: 28000,

@@ -13,6 +13,11 @@ import type { AdminShiftsShift } from '@/app/frontend_admin/admin_shifts/shifts_
 import { serializeAdminShiftsCsv } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/AdminShiftsManagementCsvUtils';
 import { resolveAdminShiftsManagementErrorMessage } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/resolveAdminShiftsManagementErrorMessage';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
+import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
+import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
+import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
+import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
+import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { Clock, Download, Plus, Printer, Search, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -65,6 +70,7 @@ export function AdminShiftsManagementPage() {
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [editingShift, setEditingShift] = useState<AdminShiftsShift | null>(null);
   const [deletingShift, setDeletingShift] = useState<AdminShiftsShift | null>(null);
+  const [deactivatingShift, setDeactivatingShift] = useState<AdminShiftsShift | null>(null);
 
   const branchScopedShifts = useMemo(() => shifts.filter((shift) => {
     if (!isAllBranches && selectedBranch) {
@@ -208,7 +214,7 @@ export function AdminShiftsManagementPage() {
             {paginatedShifts.map((shift) => (
               <AdminShiftsManagementCard
                 key={shift.id} shift={shift} onEdit={setEditingShift}
-                onToggleActive={handleToggleShiftActive}
+                onToggleActive={(id) => { if (shift.active) setDeactivatingShift(shift); else void handleToggleShiftActive(id); }}
                 onDelete={(id) => setDeletingShift(shifts.find((s) => s.id === id) ?? shift)}
               />
             ))}
@@ -243,6 +249,18 @@ export function AdminShiftsManagementPage() {
         shift={deletingShift} t={t} onCancel={() => setDeletingShift(null)}
         onConfirm={(shiftId) => { void handleDeleteShift(shiftId); setDeletingShift(null); }}
       />
+      <Dialog open={Boolean(deactivatingShift)} onOpenChange={(open) => { if (!open) setDeactivatingShift(null); }}>
+        <DialogContent className="space-y-4 rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog max-w-md">
+          <DialogTitle className="text-base font-bold text-text-primary">{t('deactivateShiftTitle')}</DialogTitle>
+          <DialogDescription className="text-xs text-text-secondary">
+            {t('deactivateShiftPromptForName', { name: deactivatingShift?.name ?? '' })}
+          </DialogDescription>
+          <DialogFooter className="flex justify-end gap-2 pt-2 border-t border-border">
+            <button type="button" onClick={() => setDeactivatingShift(null)} className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">{t('cancel')}</button>
+            <button type="button" onClick={() => { if (deactivatingShift) { void handleToggleShiftActive(deactivatingShift.id); setDeactivatingShift(null); } }} className="inline-flex min-h-11 items-center rounded-xl bg-warning px-4 py-2 text-xs font-semibold text-on-warning shadow-card hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">{t('deactivateBtn')}</button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

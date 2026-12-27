@@ -3,6 +3,7 @@
     "SETTINGS_BRANCHES_LISTED": "शाखा सेटिंग्स सफलतापूर्वक प्राप्त हुईं।",
     "SETTINGS_BRANCHES_CREATED": "शाखा सफलतापूर्वक बनाई गई।",
     "SETTINGS_BRANCHES_UPDATED": "शाखा सेटिंग्स सफलतापूर्वक अपडेट हुईं।",
-    "SETTINGS_BRANCHES_QUOTA_LOADED": "शाखा प्लान कोटा सफलतापूर्वक प्राप्त हुआ।"
+    "SETTINGS_BRANCHES_QUOTA_LOADED": "शाखा प्लान कोटा सफलतापूर्वक प्राप्त हुआ।",
+    "SETTINGS_BRANCHES_MANAGER_OPTIONS_LOADED": "शाखा प्रबंधक विकल्प सफलतापूर्वक प्राप्त हुए।"
   }
 }

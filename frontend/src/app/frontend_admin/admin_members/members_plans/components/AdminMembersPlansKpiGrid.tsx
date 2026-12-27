@@ -15,7 +15,12 @@ export function AdminMembersPlansKpiGrid({ plans, kpis }: AdminMembersPlansKpiGr
   const t = useTranslations('ADMIN_PLANS');
   const tOr = (key: string, fallback: string, values?: Record<string, string | number>) =>
     typeof t.has === 'function' && t.has(key) ? t(key, values) : fallback;
-  const avgDays = plans.length > 0 ? Math.round(plans.reduce((a, b) => a + (b.durationDays || 30), 0) / plans.length) : 0;
+  const avgDays = typeof kpis?.avgDurationDays === 'number' && Number.isFinite(kpis.avgDurationDays)
+    ? Math.round(kpis.avgDurationDays)
+    : plans.length > 0
+      ? Math.round(plans.reduce((a, b) => a + (b.durationDays || 30), 0) / plans.length)
+      : 0;
+  const hasAvgDuration = (typeof kpis?.avgDurationDays === 'number' && Number.isFinite(kpis.avgDurationDays)) || plans.length > 0;
   const inactiveCount = kpis?.inactivePlans ?? plans.filter((p) => p.status === ADMIN_PLANS_STATUS_VALUES[1]).length;
   const kpisList = [
     {
@@ -42,7 +47,7 @@ export function AdminMembersPlansKpiGrid({ plans, kpis }: AdminMembersPlansKpiGr
     },
     {
       label: tOr('KPI_AVG_DURATION', 'Avg Duration'),
-      value: plans.length > 0 ? tOr('KPI_DAYS_VALUE', `${avgDays} Days`, { days: avgDays }) : '—',
+      value: hasAvgDuration ? tOr('KPI_DAYS_VALUE', `${avgDays} Days`, { days: avgDays }) : '—',
       icon: Clock,
       surfaceCls: 'admin-kpi-surface--warning',
       iconBox: 'bg-warning-bg border-warning text-warning-text',

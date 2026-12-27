@@ -9,6 +9,7 @@ import {
   ADMIN_STAFF_PAYROLL_SKELETON_KPIS,
   ADMIN_STAFF_PAYROLL_SKELETON_ROWS,
 } from '@/app/frontend_admin/admin_staff/staff_payroll/constants/admin_staff_payroll.constants';
+import { CreatePayrollInputSchema } from '@/app/frontend_admin/admin_staff/staff_payroll/schemas/AdminStaffPayrollSchema';
 import {
   escapePayrollCsvCell,
   escapePayrollExcelCell,
@@ -68,5 +69,42 @@ describe('staff_payroll enhancements', () => {
     expect(ADMIN_STAFF_PAYROLL_SKELETON_KPIS.length).toBe(4);
     expect(ADMIN_STAFF_PAYROLL_SKELETON_ROWS.length).toBe(5);
     expect(ADMIN_STAFF_PAYROLL_ROUTES.INDEX).toBe('/admin/admin_staff/staff_payroll');
+  });
+
+  it('validates CreatePayrollInputSchema strictly with UUID, month, currency, and decimal minor rules', () => {
+    const valid = CreatePayrollInputSchema.safeParse({
+      branchId: '22222222-2222-4222-8222-222222222222',
+      staffId: '33333333-3333-4333-8333-333333333333',
+      payrollMonth: '2026-12',
+      baseSalary: '25000.50',
+      allowances: '500',
+      deductions: '0',
+      advance: '',
+      currency: 'inr',
+    });
+    expect(valid.success).toBe(true);
+
+    const invalid = CreatePayrollInputSchema.safeParse({
+      branchId: 'bad',
+      staffId: 'not-a-uuid',
+      payrollMonth: '2026-13',
+      baseSalary: '0',
+      allowances: '-5',
+      deductions: '1.234',
+      advance: 'abc',
+      currency: 'IN',
+    });
+    expect(invalid.success).toBe(false);
+    if (!invalid.success) {
+      const fields = new Set(invalid.error.issues.map((i) => i.path[0]));
+      expect(fields.has('branchId')).toBe(true);
+      expect(fields.has('staffId')).toBe(true);
+      expect(fields.has('payrollMonth')).toBe(true);
+      expect(fields.has('baseSalary')).toBe(true);
+      expect(fields.has('allowances')).toBe(true);
+      expect(fields.has('deductions')).toBe(true);
+      expect(fields.has('advance')).toBe(true);
+      expect(fields.has('currency')).toBe(true);
+    }
   });
 });

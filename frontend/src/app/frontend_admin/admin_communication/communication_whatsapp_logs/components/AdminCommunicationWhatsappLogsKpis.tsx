@@ -4,15 +4,24 @@ import type { AdminCommunicationWhatsappLog } from '@/app/frontend_admin/admin_c
 import { AlertCircle, CheckCheck, Clock, MessageSquare } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-export interface AdminCommunicationWhatsappLogsKpisProps {
-  visibleLogs: readonly AdminCommunicationWhatsappLog[];
+export interface AdminCommunicationWhatsappLogsSummary {
+  total: number;
+  delivered: number;
+  inTransit: number;
+  failed: number;
 }
 
-export function AdminCommunicationWhatsappLogsKpis({ visibleLogs }: AdminCommunicationWhatsappLogsKpisProps) {
+export interface AdminCommunicationWhatsappLogsKpisProps {
+  visibleLogs: readonly AdminCommunicationWhatsappLog[];
+  summary?: AdminCommunicationWhatsappLogsSummary | null;
+}
+
+export function AdminCommunicationWhatsappLogsKpis({ visibleLogs, summary }: AdminCommunicationWhatsappLogsKpisProps) {
   const t = useTranslations('ADMIN_COMMUNICATION');
-  const deliveredCount = visibleLogs.filter((l) => l.status === 'Delivered' || l.status === 'Read').length;
-  const inTransitCount = visibleLogs.filter((l) => l.status === 'Sent' || l.status === 'Pending').length;
-  const failedCount = visibleLogs.filter((l) => l.status === 'Failed').length;
+  const totalCount = summary ? summary.total : visibleLogs.length;
+  const deliveredCount = summary ? summary.delivered : visibleLogs.filter((l) => l.status === 'Delivered' || l.status === 'Read').length;
+  const inTransitCount = summary ? summary.inTransit : visibleLogs.filter((l) => l.status === 'Sent' || l.status === 'Pending').length;
+  const failedCount = summary ? summary.failed : visibleLogs.filter((l) => l.status === 'Failed').length;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-testid="admin_communication-whatsapp-logs-kpis">
@@ -23,7 +32,7 @@ export function AdminCommunicationWhatsappLogsKpis({ visibleLogs }: AdminCommuni
             <MessageSquare size={18} strokeWidth={2.2} aria-hidden="true" />
           </div>
         </div>
-        <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums">{visibleLogs.length}</p>
+        <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums">{totalCount}</p>
         <p className="mt-1 text-xs text-text-secondary">{t('WHATSAPP_KPI_TOTAL_DESC')}</p>
       </div>
 

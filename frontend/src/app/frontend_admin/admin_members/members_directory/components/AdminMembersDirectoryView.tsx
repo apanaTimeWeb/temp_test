@@ -160,6 +160,7 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
   const { activeTab, setActiveTab, viewingMember, dummyMembers, handleAction, openMemberDetails, handleBulkAddMembers } = model;
   const { selectedBranch, isAllBranches } = useAdminBranch();
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
+  const [tableFilteredIds, setTableFilteredIds] = useState<readonly string[] | null>(null);
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
   const [isBulkImportOpen, setIsBulkImportOpen] = useState(false);
   const [memberToDelete, setMemberToDelete] = useState<AdminMembersMember | null>(null);
@@ -182,16 +183,18 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
     blocked: { titleKey: 'NAV_BLOCKED', filterStatus: ADMIN_MEMBERS_STATUS_VALUES[3] },
   }[activeTab as 'all' | 'active' | 'expired' | 'suspended' | 'blocked'];
 
-  const tabFilteredMembers = useMemo(() => {
-    if (!memberListConfig?.filterStatus) return branchFilteredMembers;
-    return branchFilteredMembers.filter((m) => m.status === memberListConfig.filterStatus);
-  }, [branchFilteredMembers, memberListConfig?.filterStatus]);
+  const tabFilteredMembers = useMemo(() => (memberListConfig?.filterStatus ? branchFilteredMembers.filter((m) => m.status === memberListConfig.filterStatus) : branchFilteredMembers), [branchFilteredMembers, memberListConfig?.filterStatus]);
+  const activeFilteredMembers = useMemo(() => (!tableFilteredIds ? tabFilteredMembers : tabFilteredMembers.filter((m) => tableFilteredIds.includes(m.id))), [tabFilteredMembers, tableFilteredIds]);
+  const bulkWhatsAppTargets = useMemo(() => (selectedMemberIds.length === 0 ? activeFilteredMembers : activeFilteredMembers.filter((m) => selectedMemberIds.includes(m.id))), [activeFilteredMembers, selectedMemberIds]);
+  const availablePlans = useMemo(() => Array.from(new Set([...(model.memberOptions?.plans ?? []).map((p) => p.name), ...branchFilteredMembers.map((m) => m.plan)].filter((v): v is string => Boolean(v && v !== '—')))), [model.memberOptions?.plans, branchFilteredMembers]);
+  const availableShifts = useMemo(() => Array.from(new Set([...(model.memberOptions?.shifts ?? []).map((s) => s.name), ...branchFilteredMembers.map((m) => m.shift)].filter((v): v is string => Boolean(v && v !== '—')))), [model.memberOptions?.shifts, branchFilteredMembers]);
+  const availableSeats = useMemo(() => Array.from(new Set((model.memberOptions?.seats ?? []).map((s) => s.seatCode).filter(Boolean))), [model.memberOptions?.seats]);
 
   const toggleSelectOne = (id: string) => {
     setSelectedMemberIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
   const toggleSelectAll = () => {
-    const visibleIds = tabFilteredMembers.map((m) => m.id);
+    const visibleIds = activeFilteredMembers.map((m) => m.id);
     const allSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedMemberIds.includes(id));
     setSelectedMemberIds(allSelected ? [] : visibleIds);
   };
@@ -206,8 +209,8 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
               <button type="button" onClick={() => setIsBulkImportOpen(true)} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-semibold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card" title={t('BULK_IMPORT_CSV_TITLE')}>
                 <Upload size={14} aria-hidden="true" /> {t('BULK_IMPORT_CSV')}
               </button>
-              <button type="button" onClick={() => setIsBulkWhatsAppOpen(true)} disabled={tabFilteredMembers.length === 0} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity disabled:opacity-40 shadow-card">
-                <MessageSquare size={14} aria-hidden="true" /> {t('BULK_WHATSAPP_COUNT', { count: selectedMemberIds.length > 0 ? tabFilteredMembers.filter((m) => selectedMemberIds.includes(m.id)).length : tabFilteredMembers.length })}
+              <button type="button" onClick={() => setIsBulkWhatsAppOpen(true)} disabled={bulkWhatsAppTargets.length === 0} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity disabled:opacity-40 shadow-card">
+                <MessageSquare size={14} aria-hidden="true" /> {t('BULK_WHATSAPP_COUNT', { count: bulkWhatsAppTargets.length })}
               </button>
               <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-warning bg-warning-bg px-3.5 py-2 text-xs font-semibold text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card" onClick={() => setActiveTab('renewal')}>
                 <RotateCcw size={15} aria-hidden="true" /> <span>{t('NAV_RENEWAL')}</span>
@@ -225,22 +228,14 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
             selectedIds={selectedMemberIds}
             onToggleSelectOne={toggleSelectOne}
             onToggleSelectAll={toggleSelectAll}
+            onFilteredIdsChange={setTableFilteredIds}
           />
         </section>
       )}
 
-      <AdminMembersDirectoryBulkImportModal
-        isOpen={isBulkImportOpen}
-        onClose={() => setIsBulkImportOpen(false)}
-        onImport={(newMembers) => handleBulkAddMembers(newMembers)}
-        defaultBranch={selectedBranch?.name || ''}
-      />
+      <AdminMembersDirectoryBulkImportModal isOpen={isBulkImportOpen} onClose={() => setIsBulkImportOpen(false)} onImport={(newMembers) => handleBulkAddMembers(newMembers)} defaultBranch={selectedBranch?.name || ''} availablePlans={availablePlans} availableShifts={availableShifts} availableSeats={availableSeats} />
 
-      <AdminMembersDirectoryBulkWhatsAppModal
-        isOpen={isBulkWhatsAppOpen}
-        onClose={() => setIsBulkWhatsAppOpen(false)}
-        members={selectedMemberIds.length > 0 ? tabFilteredMembers.filter((m) => selectedMemberIds.includes(m.id)) : tabFilteredMembers}
-      />
+      <AdminMembersDirectoryBulkWhatsAppModal isOpen={isBulkWhatsAppOpen} onClose={() => setIsBulkWhatsAppOpen(false)} members={bulkWhatsAppTargets} />
 
       <Dialog open={Boolean(memberToDelete)} onOpenChange={(open) => { if (!open) setMemberToDelete(null); }}>
         <DialogContent className="space-y-4">

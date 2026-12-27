@@ -398,6 +398,11 @@
     "gapNotFoundBackToShiftGap": "Back to Shift Gap Analysis",
     "gapErrorNetwork": "Network error. Please check your connection and try again.",
     "gapErrorTimeout": "Request timed out. Please try again.",
-    "gapErrorGeneric": "Unable to load shift gap analytics. Please try again."
+    "gapErrorGeneric": "Unable to load shift gap analytics. Please try again.",
+    "colCurrency": "Currency",
+    "exportAuditCsv": "Export CSV",
+    "exportAuditCsvSuccess": "Shift gap audit exported to CSV.",
+    "printAudit": "Print",
+    "quickFillCta": "Quick Fill"
   }
 }

@@ -9,6 +9,7 @@ import {
 } from '@/app/frontend_admin/admin_finance/finance_payments/api/admin_finance_payments.query_keys';
 import enMessages from '@/app/frontend_admin/admin_finance/finance_payments/locales/admin_finance_payments_en.json';
 import hiMessages from '@/app/frontend_admin/admin_finance/finance_payments/locales/admin_finance_payments_hi.json';
+import { calculateInvoiceAmounts } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinanceInvoiceCalculations';
 import { escapeFinanceExcelCell } from '@/app/frontend_admin/admin_finance/finance_payments/utils/adminFinancePaymentsSpreadsheetAndReceipt';
 import { resolveAdminFinancePaymentsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_payments/utils/resolveAdminFinancePaymentsErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
@@ -75,12 +76,28 @@ describe('admin_finance_payments audit enhancements', () => {
     );
   });
 
-  it('maintains EN/HI locale parity including new PAYMENT_ERROR keys', () => {
+  it('maintains EN/HI locale parity including new PAYMENT_ERROR and fines export keys', () => {
     const enKeys = Object.keys(enMessages.ADMIN_FINANCE_LEDGER_PAGES).sort();
     const hiKeys = Object.keys(hiMessages.ADMIN_FINANCE_LEDGER_PAGES).sort();
     expect(enKeys).toEqual(hiKeys);
-    for (const required of ['PAYMENT_ERROR_NETWORK', 'PAYMENT_ERROR_TIMEOUT', 'PAYMENT_ERROR_GENERIC']) {
+    for (const required of ['PAYMENT_ERROR_NETWORK', 'PAYMENT_ERROR_TIMEOUT', 'PAYMENT_ERROR_GENERIC', 'FINES_EXPORT_CSV', 'FINES_PRINT']) {
       expect(enKeys).toContain(required);
     }
+  });
+
+  it('supports configurable gstRatePercent (default 18%, custom 12%, tax-exempt 0%)', () => {
+    const base = { id: 'p-1', receiptNumber: 'REC-10', date: '2026-12-01', studentName: 'Asha', smartId: 'S-1', amount: 1180, currencyCode: 'INR', amountUnit: 'major' as const, mode: 'upi' as const, receivedBy: 'Admin', status: 'valid' as const };
+    const dflt = calculateInvoiceAmounts(base);
+    expect(dflt.gstRatePercent).toBe(18);
+    expect(dflt.taxableAmount).toBe(1000);
+    expect(dflt.gstAmount).toBe(180);
+    const custom = calculateInvoiceAmounts({ ...base, amount: 1120 }, 12);
+    expect(custom.gstRatePercent).toBe(12);
+    expect(custom.taxableAmount).toBe(1000);
+    expect(custom.cgstRatePercent).toBe(6);
+    const zero = calculateInvoiceAmounts({ ...base, amount: 1000 }, 0);
+    expect(zero.gstRatePercent).toBe(0);
+    expect(zero.taxableAmount).toBe(1000);
+    expect(zero.gstAmount).toBe(0);
   });
 });

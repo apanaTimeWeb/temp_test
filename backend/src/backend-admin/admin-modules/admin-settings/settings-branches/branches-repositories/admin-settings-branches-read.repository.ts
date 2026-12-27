@@ -72,6 +72,35 @@ export class AdminSettingsBranchesReadRepository {
     return Boolean(rows[0]);
   }
 
+  /** Lists active staff accounts eligible for branch manager assignment (scoped strictly to tenant). */
+  async listManagerOptions(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<Array<{ id: string; name: string; roleLabel: string | null; branchId: string; status: string }>> {
+    const params: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
+    const orderClause = branchId
+      ? 'ORDER BY CASE WHEN branch_id = $2::uuid THEN 0 ELSE 1 END ASC, LOWER(name) ASC, id ASC'
+      : 'ORDER BY LOWER(name) ASC, id ASC';
+    const rows = (await manager.query(
+      `SELECT id::text AS id, name, role_label, branch_id::text AS branch_id, status::text AS status
+         FROM public.admin_staff
+        WHERE library_id = $1::uuid
+          AND deleted_at IS NULL
+          AND UPPER(status::text) = 'ACTIVE'
+        ${orderClause}
+        LIMIT 200`,
+      params,
+    )) as Array<{ id: string; name: string; role_label: string | null; branch_id: string; status: string }>;
+    return rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      roleLabel: r.role_label ?? null,
+      branchId: r.branch_id,
+      status: r.status,
+    }));
+  }
+
   /** Locks existing branch settings row for atomic audit snapshot diff inside a transaction. */
   async findSettingsForUpdate(
     manager: EntityManager,

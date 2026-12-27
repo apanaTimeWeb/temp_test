@@ -6,6 +6,7 @@ import {
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/schemas/AdminAccountsDailySettlementSchemas';
 import type {
   ApproveSettlementPayload,
+  CreateDailySettlementPayload,
   DailySettlementFilterParams,
   DailySettlementKpiFilterParams,
   DailySettlementKpiSummary,
@@ -81,6 +82,21 @@ export async function approveDailySettlement(
     idempotencyKey: resolvedKey,
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': resolvedKey },
     body: JSON.stringify({ verifiedCashAmount: payload.verifiedCashAmount, adminNotes: payload.adminNotes }),
+  });
+  return parseApiResponseData(normalizeSettlementEnvelope(response, false), DailySettlementRecordSchema);
+}
+
+/** Submits a new daily cash settlement record via POST /api/v1/admin/accounts/daily-settlements. */
+export async function createDailySettlement(
+  payload: CreateDailySettlementPayload,
+  idempotencyKey?: string,
+): Promise<DailySettlementRecord> {
+  const resolvedKey = idempotencyKey ?? createIdempotencyKey();
+  const response = await apiFetch<unknown>(ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.list, {
+    method: 'POST',
+    idempotencyKey: resolvedKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': resolvedKey },
+    body: JSON.stringify(payload),
   });
   return parseApiResponseData(normalizeSettlementEnvelope(response, false), DailySettlementRecordSchema);
 }

@@ -3,6 +3,7 @@
     "SETTINGS_BRANCHES_LISTED": "Branch settings retrieved successfully.",
     "SETTINGS_BRANCHES_CREATED": "Branch created successfully.",
     "SETTINGS_BRANCHES_UPDATED": "Branch settings updated successfully.",
-    "SETTINGS_BRANCHES_QUOTA_LOADED": "Branch plan quota retrieved successfully."
+    "SETTINGS_BRANCHES_QUOTA_LOADED": "Branch plan quota retrieved successfully.",
+    "SETTINGS_BRANCHES_MANAGER_OPTIONS_LOADED": "Branch manager options retrieved successfully."
   }
 }

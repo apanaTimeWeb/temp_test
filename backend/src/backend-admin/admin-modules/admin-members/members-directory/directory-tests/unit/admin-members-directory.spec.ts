@@ -354,6 +354,46 @@ describe('AdminMembersDirectory unit suite', () => {
     assert.equal(queries.some((q) => q.includes('admin_lockers_status_enum')), true);
   });
 
+  it('includes currently assigned seat/locker when listOptions receives includeMemberId and preserves seat/locker when omitted on update', async () => {
+    const optQueries: Array<{ sql: string; params: unknown[] }> = [];
+    const optManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        optQueries.push({ sql, params });
+        return [];
+      },
+    } as unknown as EntityManager;
+    const service = new AdminMembersDirectoryService(makeDs(optManager), new AdminMembersDirectoryRepository(), ALLOW_QUOTA);
+    await assert.rejects(() => service.listOptions(LIB_ID, BRANCH_ID, 'not-a-uuid'), AdminMembersDirectoryValidationException);
+    await service.listOptions(LIB_ID, BRANCH_ID, MEMBER_ID);
+    const seatSql = optQueries.find((q) => q.sql.includes('FROM public.admin_seats'));
+    const lockerSql = optQueries.find((q) => q.sql.includes('FROM public.admin_lockers'));
+    assert.ok(seatSql?.sql.includes('SELECT m.seat_id FROM public.admin_members m'));
+    assert.equal(seatSql?.params[2], MEMBER_ID);
+    assert.ok(lockerSql?.sql.includes('SELECT m.locker_id FROM public.admin_members m'));
+    assert.equal(lockerSql?.params[2], MEMBER_ID);
+
+    const updQueries: Array<{ sql: string; params: unknown[] }> = [];
+    const updManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        updQueries.push({ sql, params });
+        if (sql.includes('FOR UPDATE OF m')) return [sampleMemberRow];
+        if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+          return [{ branch_id: BRANCH_ID, seat_id: SEAT_ID, locker_id: LOCKER_ID, shift_id: null, plan_id: null, expiry_date: '2026-12-31' }];
+        }
+        if (sql.startsWith('UPDATE public.admin_members')) return [{ ...sampleMemberRow, seat_id: SEAT_ID, locker_id: LOCKER_ID }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const updService = new AdminMembersDirectoryService(makeDs(updManager), new AdminMembersDirectoryRepository(), ALLOW_QUOTA);
+    await updService.updateMember(LIB_ID, MEMBER_ID, { name: 'Riya Renamed', phone: '9876543211' }, BRANCH_ID, { actorId: ACTOR_ID });
+    const updCall = updQueries.find((q) => q.sql.startsWith('UPDATE public.admin_members'));
+    assert.ok(updCall);
+    assert.equal(updCall.params[14], false);
+    assert.equal(updCall.params[15], false);
+    assert.equal(updQueries.some((q) => q.sql.startsWith('UPDATE public.admin_seats')), false);
+    assert.equal(updQueries.some((q) => q.sql.startsWith('UPDATE public.admin_lockers')), false);
+  });
+
   it('selects and maps nullable historical payment snapshot columns in getMemberLedger', async () => {
     const queries: string[] = [];
     const manager = {

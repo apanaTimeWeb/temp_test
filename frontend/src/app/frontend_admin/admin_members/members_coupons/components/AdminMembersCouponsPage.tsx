@@ -247,6 +247,7 @@ export default function AdminCouponsPage() {
         onCreateDemoCoupon={handleCreateDemoCoupon}
         deleteOpen={couponToDelete !== null}
         couponCode={couponToDelete?.code ?? ''}
+        couponUsedCount={couponToDelete?.usedCount ?? 0}
         onDeleteOpenChange={(open) => { if (!open) setCouponToDelete(null); }}
         onConfirmDelete={confirmDeleteCoupon}
       />

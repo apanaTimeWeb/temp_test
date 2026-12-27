@@ -91,6 +91,8 @@
     "VALIDATION_CITY_REQUIRED": "City is required",
     "VALIDATION_CODE_INVALID": "Use 2–30 letters, numbers, hyphen, or underscore",
     "TOAST_BRANCH_CREATED": "{name} created successfully.",
-    "TOAST_CREATE_ERROR": "Unable to create branch. Please retry."
+    "TOAST_CREATE_ERROR": "Unable to create branch. Please retry.",
+    "MANAGER_UNASSIGNED_OPTION": "— Unassigned —",
+    "MANAGER_CUSTOM_SUFFIX": "Current / Unlinked"
   }
 }

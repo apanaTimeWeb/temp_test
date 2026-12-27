@@ -61,3 +61,21 @@ export interface AdminStaffLeaveRequestDomain {
   readonly createdAt: string;
   readonly updatedAt: string;
 }
+
+export interface AdminStaffAttendanceStaffOptionDomain {
+  readonly id: string;
+  readonly branchId: string;
+  readonly name: string;
+  readonly staffCode: string | null;
+  readonly roleLabel: string | null;
+}
+
+export interface AdminStaffAttendanceShiftOptionDomain {
+  readonly id: string;
+  readonly branchId: string;
+  readonly name: string;
+  readonly startTime: string;
+  readonly endTime: string;
+  readonly timing: string;
+  readonly active: boolean;
+}

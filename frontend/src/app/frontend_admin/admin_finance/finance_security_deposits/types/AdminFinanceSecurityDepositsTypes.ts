@@ -15,6 +15,15 @@ export interface AdminFinanceSecurityDeposit {
   seat?: string;
   phone?: string;
   branch?: string;
+  lostKeyFeeMinor?: number | null;
+}
+
+export interface AdminFinanceSecurityDepositMemberOption {
+  readonly id: string;
+  readonly branchId?: string;
+  readonly name: string;
+  readonly memberCode?: string | null;
+  readonly status?: string;
 }
 
 export type DepositSortField =

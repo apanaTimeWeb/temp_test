@@ -48,6 +48,14 @@ vi.mock('@/app/frontend_admin/admin_settings/settings_branches/api/admin_setting
     data: { ...mockQuota },
     message: 'OK',
   })),
+  fetchAdminSettingsBranchManagerOptionsEnvelope: vi.fn(async () => ({
+    success: true,
+    data: [
+      { id: 'staff-1', name: 'Vikram Singh', roleLabel: 'Manager', branchId: 'BR-001', status: 'ACTIVE' },
+      { id: 'staff-2', name: 'Priya Nair', roleLabel: 'Assistant Manager', branchId: 'BR-002', status: 'ACTIVE' },
+    ],
+    message: 'OK',
+  })),
   createAdminSettingsBranchEnvelope: vi.fn(async (body: Record<string, unknown>) => {
     const created = {
       id: 'BR-NEW-001',
@@ -143,7 +151,7 @@ describe('Admin Settings Branches Controls', () => {
     });
   });
 
-  it('opens Edit Branch modal with prefilled data and saves updates', async () => {
+  it('opens Edit Branch modal with manager selector preserving legacy custom value and saves updates', async () => {
     renderWithQueryClient(<AdminSettingsBranchesPanel />);
 
     const editBtn = await screen.findByTestId('admin-branch-edit-BR-001');
@@ -151,10 +159,16 @@ describe('Admin Settings Branches Controls', () => {
 
     expect(screen.getByText('Edit Branch Details')).toBeDefined();
 
-    const managerInput = screen.getByDisplayValue('Aarav Sharma');
-    expect(managerInput).toBeDefined();
+    const managerSelect = screen.getByLabelText(/Assigned Manager/i) as HTMLSelectElement;
+    expect(managerSelect.tagName).toBe('SELECT');
+    expect(managerSelect.value).toBe('Aarav Sharma');
 
-    fireEvent.change(managerInput, { target: { value: 'Vikram Singh' } });
+    await waitFor(() => {
+      expect(screen.getByRole('option', { name: /Vikram Singh/i })).toBeDefined();
+    });
+    expect(screen.getByRole('option', { name: /Aarav Sharma \(Current \/ Unlinked\)/i })).toBeDefined();
+
+    fireEvent.change(managerSelect, { target: { value: 'Vikram Singh' } });
 
     const saveBtn = screen.getByTestId('admin-save-branch-details-button');
     fireEvent.click(saveBtn);

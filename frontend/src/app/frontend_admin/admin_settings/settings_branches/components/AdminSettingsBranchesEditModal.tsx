@@ -1,5 +1,6 @@
 'use client';
 
+import { useAdminSettingsBranchManagerOptions } from '@/app/frontend_admin/admin_settings/settings_branches/hooks/useAdminSettingsBranchManagerOptions';
 import type { AdminSettingsBranchRecord } from '@/app/frontend_admin/admin_settings/settings_branches/types/AdminSettingsBranchesTypes';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
@@ -146,6 +147,12 @@ export function AdminSettingsBranchesEditModal({
   };
 
   const currentStatus = watch('status');
+  const currentManager = watch('manager');
+  const { options: managerOptions } = useAdminSettingsBranchManagerOptions(branch?.id, open);
+  const hasCurrentManagerInOptions = useMemo(
+    () => !currentManager.trim() || managerOptions.some((opt) => opt.name.toLowerCase() === currentManager.trim().toLowerCase()),
+    [currentManager, managerOptions],
+  );
 
   const submitForm = handleSubmit((values) => {
     if (!branch) return;
@@ -196,7 +203,15 @@ export function AdminSettingsBranchesEditModal({
               <label htmlFor="admin-branch-edit-manager" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 {t('MANAGER_LABEL')}
               </label>
-              <input id="admin-branch-edit-manager" maxLength={120} type="text" {...register('manager')} aria-invalid={Boolean(errors.manager)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" placeholder={tOr('PLACEHOLDER_MANAGER', 'e.g. Branch Manager Name')} />
+              <select id="admin-branch-edit-manager" {...register('manager')} aria-invalid={Boolean(errors.manager)} className="min-h-11 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring">
+                <option value="">{tOr('MANAGER_UNASSIGNED_OPTION', '— Unassigned —')}</option>
+                {!hasCurrentManagerInOptions && (
+                  <option value={currentManager}>{`${currentManager} (${tOr('MANAGER_CUSTOM_SUFFIX', 'Current / Unlinked')})`}</option>
+                )}
+                {managerOptions.map((opt) => (
+                  <option key={opt.id} value={opt.name}>{opt.roleLabel ? `${opt.name} (${opt.roleLabel})` : opt.name}</option>
+                ))}
+              </select>
               {errors.manager && <p role="alert" className="mt-1 text-xs text-danger-text">{errors.manager.message}</p>}
             </div>
 

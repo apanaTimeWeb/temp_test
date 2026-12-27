@@ -14,6 +14,7 @@ import { createAdminStaffPayrollHarness } from '@/backend-admin/admin-modules/ad
 import { mapAdminStaffPayrollListToRag } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-mappers/admin-staff-payroll-rag.mapper.js';
 import { mapAdminPayrollRowToDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-mappers/admin-staff-payroll.mapper.js';
 import { AdminStaffPayrollReadRepository } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-repositories/admin-staff-payroll-read.repository.js';
+import { queryPayrollStaffOptions } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-repositories/admin-staff-payroll-options.repository.js';
 import { AdminStaffPayrollWriteRepository } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-repositories/admin-staff-payroll-write.repository.js';
 import { AdminStaffPayrollService } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-services/admin-staff-payroll.service.js';
 import {
@@ -49,7 +50,7 @@ describe('AdminStaffPayroll unit suite', () => {
       requestId: 'req-1',
       meta: { total: 1, page: 1, limit: 25, totalPages: 1, hasNextPage: false, hasPrevPage: false },
       data: [{
-        id: PAYROLL_ID, staffName: 'Pooja Verma', staffCode: 'STF-02', phone_number: '9999999999', createdBy: ACTOR.actorId,
+        id: PAYROLL_ID, staffName: 'Pooja Verma', staffCode: 'STF-02', staffPhone: '9999999999', phone_number: '9999999999', createdBy: ACTOR.actorId,
         payrollMonth: '2026-12', grossAmountMinor: '2000000', allowancesMinor: '100000',
         advanceSalaryDeductionMinor: '50000', netAmountMinor: '1760000', status: 'DISBURSED', transactionRef: 'NEFT123456',
         bankDetails: { accountNoMasked: 'XXXX8291', ifsc: 'SBIN0004812', bankName: 'SBI' },
@@ -63,6 +64,7 @@ describe('AdminStaffPayroll unit suite', () => {
     assert.equal('bankDetails' in rag.data[0].metadata, false);
     assert.equal('transactionRef' in rag.data[0].metadata, false);
     assert.equal('staffCode' in rag.data[0].metadata, false);
+    assert.equal('staffPhone' in rag.data[0].metadata, false);
     assert.equal('phone_number' in rag.data[0].metadata, false);
     assert.equal('createdBy' in rag.data[0].metadata, false);
     assert.equal('netAmountMinor' in rag.data[0].metadata, false);
@@ -418,5 +420,39 @@ describe('AdminStaffPayroll unit suite', () => {
     assert.ok('ADMIN.STAFF_PAYROLL_STATUS_UPDATED' in enMsg);
     assert.equal(Object.values(hiErr).every((v) => /[\u0900-\u097F]/.test(v)), true);
     assert.equal(Object.values(hiMsg).every((v) => /[\u0900-\u097F]/.test(v)), true);
+  });
+
+  it('selects and maps staffPhone on payroll reads and serves tenant-scoped staff-options with baseSalaryMinor', async () => {
+    const sqls: string[] = [];
+    const manager = {
+      query: async (sql: string) => {
+        sqls.push(sql);
+        if (sql.includes('COUNT(*)')) return [{ total: 0 }];
+        if (sql.includes('s.base_salary_minor')) {
+          return [{ id: STAFF_ID, branch_id: BRANCH_ID, name: 'Pooja Verma', staff_code: 'STF-02', role_label: 'Manager', base_salary_minor: '2500000', currency: 'INR', phone: '9876543210' }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    await new AdminStaffPayrollReadRepository().listPayrolls(manager, LIB_ID, BRANCH_ID);
+    assert.match(sqls[2] ?? '', /s\.phone AS staff_phone/);
+
+    const mapped = mapAdminPayrollRowToDomain({
+      id: PAYROLL_ID, library_id: LIB_ID, branch_id: BRANCH_ID, staff_id: STAFF_ID, staff_phone: '+919876543210',
+      payroll_month: '2026-12', gross_amount_minor: '1000', allowances_minor: '0', deductions_minor: '0',
+      advance_salary_deduction_minor: '0', net_amount_minor: '1000', currency: 'INR', status: 'PENDING',
+      payment_method: null, transaction_ref: null, attendance_stats: null, disbursed_at: null,
+      revision: 0, created_at: '2026-12-01T00:00:00.000Z', updated_at: '2026-12-01T00:00:00.000Z',
+    });
+    assert.equal(mapped.staffPhone, '+919876543210');
+
+    const opts = await queryPayrollStaffOptions(manager, LIB_ID, BRANCH_ID);
+    assert.equal(opts[0]?.baseSalaryMinor, '2500000');
+    assert.equal(opts[0]?.phone, '9876543210');
+    const ds = { isInitialized: true, manager } as unknown as DataSource;
+    const svc = new AdminStaffPayrollService(ds, new AdminStaffPayrollReadRepository(), new AdminStaffPayrollWriteRepository());
+    const res = await svc.listStaffOptions(LIB_ID, BRANCH_ID);
+    assert.equal(res.data[0]?.name, 'Pooja Verma');
+    await assert.rejects(() => svc.listStaffOptions('bad-uuid'), AdminStaffPayrollValidationException);
   });
 });

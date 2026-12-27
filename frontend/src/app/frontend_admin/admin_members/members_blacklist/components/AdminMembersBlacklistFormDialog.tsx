@@ -1,7 +1,10 @@
 'use client';
 // RESPONSIBILITY: AdminBlacklistFormDialog component owned by admin_blacklist.
 
+import { ADMIN_MEMBERS_BLACKLIST_API } from '@/app/frontend_admin/admin_members/members_blacklist/config/admin_members_blacklist.url_config';
 import { ADMIN_BLACKLIST_EMPTY_FORM } from '@/app/frontend_admin/admin_members/members_blacklist/constants/admin_members_blacklist.constants';
+import { apiFetch } from '@/lib/api';
+import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import useAdminMembersBlacklistUnsavedChangesGuard from '@/app/frontend_admin/admin_members/members_blacklist/hooks/useAdminMembersBlacklistUnsavedChangesGuard';
 import {
   createAdminBlacklistFormSchema,
@@ -26,6 +29,8 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: Admin
   const tl = (key: string, fallback: string) => (typeof t.has === 'function' && t.has(key) ? t(key) : fallback);
   const router = useRouter();
   const schema = useMemo(() => createAdminBlacklistFormSchema((key: AdminBlacklistValidationKey) => t(key)), [t]);
+  const { selectedBranchId } = useAdminBranch();
+  const [seatCodes, setSeatCodes] = useState<string[]>([]);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
   const { register, handleSubmit, reset, watch, formState: { errors, isDirty, isSubmitting } } = useForm<AdminBlacklistFormSchemaType>({
@@ -36,8 +41,17 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: Admin
   const selectedBanScope = watch('banScope');
 
   useEffect(() => {
-    if (!open) reset(ADMIN_BLACKLIST_EMPTY_FORM);
-  }, [open, reset]);
+    if (!open) { reset(ADMIN_BLACKLIST_EMPTY_FORM); return; }
+    let active = true;
+    const qs = selectedBranchId && selectedBranchId.toUpperCase() !== 'ALL' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
+    void apiFetch<{ success?: boolean; data?: Array<{ seatCode?: string }> }>(`${ADMIN_MEMBERS_BLACKLIST_API.SEAT_OPTIONS}${qs}`)
+      .then((res) => {
+        if (!active || !res?.success || !Array.isArray(res.data)) return;
+        setSeatCodes(Array.from(new Set(res.data.map((r) => String(r.seatCode ?? '').trim()).filter(Boolean))));
+      })
+      .catch(() => { if (active) setSeatCodes([]); });
+    return () => { active = false; };
+  }, [open, reset, selectedBranchId]);
 
   const handleBlockedNavigation = useCallback((href: string) => {
     setPendingNavigation(href);
@@ -155,7 +169,12 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: Admin
               <label htmlFor="admin-blacklist-seat" className="admin-label">
                 {t('PREVIOUS_SEAT_LABEL')} <span className="text-xs font-normal text-text-secondary">({tl('OPTIONAL', 'Optional')})</span>
               </label>
-              <input maxLength={30} id="admin-blacklist-seat" {...register('previousSeat')} placeholder={tl('SEAT_PLACEHOLDER', 'e.g. A-04 or Desk 12')} className="admin-input" />
+              <input maxLength={30} id="admin-blacklist-seat" list="admin-blacklist-seat-options" {...register('previousSeat')} placeholder={tl('SEAT_PLACEHOLDER', 'e.g. A-04 or Desk 12')} className="admin-input" />
+              <datalist id="admin-blacklist-seat-options">
+                {seatCodes.map((code) => (
+                  <option key={code} value={code} />
+                ))}
+              </datalist>
             </div>
           </div>
 

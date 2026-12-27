@@ -69,13 +69,13 @@ export default function useAdminMembersDirectoryMain() {
 
   const membersQuery = useQuery({
     queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.list(scope),
-    queryFn: () => fetchAdminMembersDirectory(selectedBranchId, { limit: 100 }),
+    queryFn: () => fetchAdminMembersDirectory(selectedBranchId, { limit: 100, maxPages: 50 }),
     placeholderData: (previousData) => (isSameScope ? previousData : undefined),
   });
-
+  const editMemberUuid = editingMember?.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(editingMember.id) ? editingMember.id : undefined;
   const optionsQuery = useQuery({
-    queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.options(scope),
-    queryFn: () => fetchAdminMembersDirectoryOptions(selectedBranchId),
+    queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.options(scope, editMemberUuid),
+    queryFn: () => fetchAdminMembersDirectoryOptions(selectedBranchId, editMemberUuid),
     staleTime: 60_000,
     placeholderData: (previousData) => (isSameScope ? previousData : undefined),
   });

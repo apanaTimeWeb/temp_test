@@ -294,6 +294,13 @@
     "IMPORT_BAD_TYPE": "कृपया एक सुरक्षित .csv या .txt फ़ाइल अपलोड करें।",
     "IMPORT_EMPTY_FILE": "चुनी गई CSV फ़ाइल खाली है (0 बाइट्स)।",
     "IMPORT_FILE_TOO_LARGE": "CSV फ़ाइल 2 MB की सीमा से बड़ी है।",
-    "IMPORT_PREVIEW_CAPPED": "प्रीव्यू में {total} में से पहली {shown} पंक्तियाँ दिखाई जा रही हैं। सभी {valid} मान्य पंक्तियाँ आयात की जाएँगी।"
+    "IMPORT_PREVIEW_CAPPED": "प्रीव्यू में {total} में से पहली {shown} पंक्तियाँ दिखाई जा रही हैं। सभी {valid} मान्य पंक्तियाँ आयात की जाएँगी।",
+    "DETAIL_NOTES": "पूछताछ नोट्स",
+    "DETAIL_LOST_REASON": "खोने का कारण",
+    "DETAIL_CONVERTED_MEMBER": "परिवर्तित सदस्य आईडी",
+    "DETAIL_LOST_REASON_PROMPT": "खोया हुआ चिह्नित करने का कारण",
+    "DETAIL_LOST_REASON_PLACEHOLDER": "संभावित छात्र के खोने का कारण दर्ज करें...",
+    "DETAIL_LOST_REASON_REQUIRED": "इस पूछताछ को खोया हुआ चिह्नित करने से पहले कारण दर्ज करें।",
+    "DETAIL_CONFIRM_LOST": "खोया हुआ पुष्टि करें"
   }
 }

@@ -178,6 +178,11 @@
     "emptyDesksTitle": "सक्रिय फ़िल्टर से कोई डेस्क मेल नहीं खाता",
     "emptyDesksHint": "कृपया खोज, शिफ्ट या शाखा चयन बदलकर देखें।",
     "seatOutOfOrder": "खराब / बंद",
-    "seatAllocateAction": "+ आवंटित करें"
+    "seatAllocateAction": "+ आवंटित करें",
+    "shiftIndicatorLabel": "शिफ्ट:",
+    "shiftIndicatorValue": "प्रत्येक डेस्क पर आवंटित शिफ्ट",
+    "shiftUnassigned": "शिफ्ट अनियुक्त",
+    "seatAvailableLabel": "उपलब्ध",
+    "tableZoneHeader": "ज़ोन"
   }
 }

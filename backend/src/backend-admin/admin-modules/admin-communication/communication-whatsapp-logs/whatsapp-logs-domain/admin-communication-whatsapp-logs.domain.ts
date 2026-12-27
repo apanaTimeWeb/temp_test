@@ -21,3 +21,10 @@ export interface AdminCommunicationWhatsappLogDomain {
   readonly createdAt: string;
   readonly updatedAt: string;
 }
+
+export interface AdminCommunicationWhatsappLogsSummaryDomain {
+  readonly total: number;
+  readonly delivered: number;
+  readonly inTransit: number;
+  readonly failed: number;
+}

@@ -76,11 +76,12 @@ describe('AdminSettingsProfile unit suite', () => {
     assert.equal('contactEmail' in envRes.data.metadata, false);
   });
 
-  it('getProfile validates libraryId and falls back to libraries metadata when row is absent', async () => {
+  it('getProfile validates libraryId, attaches signedInAccount when actor supplied, and falls back to libraries metadata', async () => {
     const mapper = new AdminSettingsProfileMapper();
     const readRepo = {
       findByLibraryId: async () => null,
       findLibraryFallback: async () => ({ id: LIB_ID, name: 'Takshila Central Library', contact_email: 'owner@takshila.org', contact_phone: '+919876543210' }),
+      findSignedInAccount: async () => ({ id: USER_ID, displayName: 'Asha Admin', email: 'asha@takshila.org', username: 'asha', role: 'ADMIN' }),
     } as unknown as AdminSettingsProfileReadRepository;
     const service = new AdminSettingsProfileService(
       { isInitialized: true, manager: {} } as unknown as DataSource,
@@ -88,10 +89,11 @@ describe('AdminSettingsProfile unit suite', () => {
     );
 
     await assert.rejects(() => service.getProfile('invalid'), AdminSettingsProfileValidationException);
-    const res = await service.getProfile(LIB_ID);
+    const res = await service.getProfile(LIB_ID, ACTOR);
     assert.equal(res.success, true);
     assert.equal(res.data.libraryName, 'Takshila Central Library');
     assert.equal(res.data.initials, 'TC');
+    assert.deepEqual(res.data.signedInAccount, { id: USER_ID, displayName: 'Asha Admin', email: 'asha@takshila.org', username: 'asha', role: 'ADMIN' });
   });
 
   it('updateProfile requires actor, locks row, validates logoUrl, writes audit/outbox, and maps PG 23505 to 409', async () => {
@@ -276,7 +278,7 @@ describe('AdminSettingsProfile unit suite', () => {
     await assert.rejects(() => subRepo.findSubscriptionSummary(failingManager, LIB_ID), /DB_BOOM/);
   });
 
-  it('findSubscriptionSummary exposes seat_limit and locker_limit without Math.max masking', async () => {
+  it('findSubscriptionSummary exposes admin/storage/seat/locker quotas honestly and excludes MANUAL_FREE_WEB from messages', async () => {
     const subSqls: string[] = [];
     const manager = {
       query: async (sql: string) => {
@@ -286,12 +288,13 @@ describe('AdminSettingsProfile unit suite', () => {
             status: 'ACTIVE', is_expired: false, billing_cycle: 'MONTHLY', starts_at: new Date().toISOString(),
             expires_at: new Date(Date.now() + 86_400_000 * 10).toISOString(), recurring_amount_minor: '99900',
             currency: 'INR', auto_renewal: true, plan_name: 'Pro', branch_limit: 2, member_limit: 100,
-            staff_limit: 5, seat_limit: 50, locker_limit: 2, sms_credits: 100, whatsapp_credits: 200,
+            admin_limit: 3, staff_limit: 5, seat_limit: 50, locker_limit: 2, storage_limit_bytes: '1073741824',
+            sms_credits: 100, whatsapp_credits: 200,
             support_level: 'PRIORITY', api_access: true, export_access: true, advanced_reports: true, backup_policy: 'DAILY',
           }];
         }
         if (sql.includes('used_lockers')) {
-          return [{ used_branches: 1, used_members: 40, used_seats: 20, used_lockers: 3, used_staff: 2, used_messages: 10 }];
+          return [{ used_branches: 1, used_members: 40, used_admins: 2, used_seats: 20, used_lockers: 3, used_staff: 2, used_messages: 10 }];
         }
         return [];
       },
@@ -300,10 +303,15 @@ describe('AdminSettingsProfile unit suite', () => {
     const subRepo = new AdminSettingsProfileSubscriptionRepository(readRepo);
     const summary = await subRepo.findSubscriptionSummary(manager, LIB_ID);
 
-    assert.ok(subSqls.some((s) => s.includes('p.seat_limit') && s.includes('p.locker_limit')));
+    assert.ok(subSqls.some((s) => s.includes('p.seat_limit') && s.includes('p.locker_limit') && s.includes('p.admin_limit') && s.includes('p.storage_limit_bytes')));
     assert.ok(subSqls.some((s) => s.includes('public.admin_lockers')));
+    assert.ok(subSqls.some((s) => s.includes('public.role_user_assignments') && s.includes("'LIBRARY_OWNER'")));
+    assert.ok(subSqls.some((s) => s.includes("'MANUAL_FREE_WEB'")));
+    assert.equal(summary.provider, 'Managed Subscription');
     assert.deepEqual(summary.quotas.seats, { used: 20, total: 50, limit: 50, isUnlimited: false, isExceeded: false, overBy: 0 });
     assert.deepEqual(summary.quotas.lockers, { used: 3, total: 2, limit: 2, isUnlimited: false, isExceeded: true, overBy: 1 });
+    assert.deepEqual(summary.quotas.admins, { used: 2, total: 3, limit: 3, isUnlimited: false, isExceeded: false, overBy: 0 });
+    assert.deepEqual(summary.quotas.storageBytes, { used: null, total: 1073741824, limit: 1073741824, isUnlimited: false, isExceeded: false, overBy: 0, isTracked: false });
   });
 
   it('enforces split-DB separation between TENANT_DB and MASTER_DB read repositories (AD-U03-B15)', async () => {
@@ -325,6 +333,10 @@ describe('AdminSettingsProfile unit suite', () => {
     );
     await assert.rejects(
       () => masterReadRepo.listUserLoginHistory(activeTxManager, USER_ID),
+      /SPLIT_DB\.CROSS_TRANSACTION_READ_FORBIDDEN/,
+    );
+    await assert.rejects(
+      () => readRepo.findSignedInAccount(activeTxManager, USER_ID, 'ADMIN'),
       /SPLIT_DB\.CROSS_TRANSACTION_READ_FORBIDDEN/,
     );
 

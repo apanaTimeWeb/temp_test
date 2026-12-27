@@ -35,6 +35,7 @@ export function normalizeAttendance(rows: Array<Record<string, unknown>>): Staff
     branchId: String(raw.branchId ?? ''),
     branchName: displayValue(raw.branchName),
     shiftType: (typeof raw.shiftType === 'string' && raw.shiftType.trim() ? raw.shiftType.trim().toUpperCase() : 'UNASSIGNED') as StaffAttendanceRecord['shiftType'],
+    shiftName: typeof raw.shiftName === 'string' && raw.shiftName.trim() ? raw.shiftName.trim() : undefined,
     shiftTiming: String(raw.shiftTiming ?? ''),
     date: String(raw.date ?? raw.attendanceDate ?? '').slice(0, 10),
     clockIn: formatClockDisplay(raw.clockIn ?? raw.checkInAt ?? raw.clockInAt),

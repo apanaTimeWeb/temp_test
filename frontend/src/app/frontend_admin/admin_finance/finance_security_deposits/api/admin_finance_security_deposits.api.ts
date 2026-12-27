@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ADMIN_FINANCE_SECURITY_DEPOSITS_API } from '@/app/frontend_admin/admin_finance/finance_security_deposits/config/admin_finance_security_deposits.url_config';
 import {
   AdminFinanceSecurityDepositApiSchema,
+  AdminFinanceSecurityDepositMemberOptionSchema,
   AdminFinanceSecurityDepositSettleApiSchema,
 } from '@/app/frontend_admin/admin_finance/finance_security_deposits/schemas/admin_finance_security_deposits.schemas';
 import { apiFetch } from '@/lib/api';
@@ -67,7 +68,8 @@ export async function settleAdminSecurityDeposit(
   depositId: string,
   body: {
     status: 'HELD' | 'REFUNDED' | 'FORFEITED';
-    deductionAmountMinor: number;
+    deductionAmountMinor?: number;
+    deductionDeltaMinor?: number;
     deductionReason?: string;
     refundedDate?: string;
     refundMode?: 'CASH' | 'UPI' | 'BANK' | 'BANK_TRANSFER';
@@ -82,6 +84,21 @@ export async function settleAdminSecurityDeposit(
   });
   const data = assertApiSuccess(res, 'Failed to settle security deposit.');
   return AdminFinanceSecurityDepositSettleApiSchema.parse(data);
+}
+
+export async function fetchAdminSecurityDepositMemberOptions(
+  params: { branchId?: string; search?: string; limit?: number },
+  signal?: AbortSignal,
+) {
+  const qs = new URLSearchParams({ limit: String(params.limit ?? 25) });
+  if (params.branchId && params.branchId.toUpperCase() !== 'ALL') qs.set('branchId', params.branchId);
+  if (params.search && params.search.trim()) qs.set('search', params.search.trim());
+  const res = await apiFetch<unknown>(`${ADMIN_FINANCE_SECURITY_DEPOSITS_API.MEMBERS}?${qs.toString()}`, {
+    method: 'GET',
+    ...(signal ? { signal } : {}),
+  });
+  const data = assertApiSuccess(res, 'Failed to load members.');
+  return z.array(AdminFinanceSecurityDepositMemberOptionSchema).parse(Array.isArray(data) ? data : []);
 }
 
 export async function collectAdminSecurityDeposit(

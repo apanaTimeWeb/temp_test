@@ -44,4 +44,6 @@ export const adminCommunicationWhatsappLogsQueryKeys = {
         search: filters?.search ?? '',
       },
     ] as const,
+  summary: (scope: QueryTenantScope) =>
+    [...adminCommunicationWhatsappLogsQueryKeys.all(scope), 'summary'] as const,
 };

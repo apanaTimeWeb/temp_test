@@ -128,6 +128,36 @@ export async function fetchAdminWhatsappLogs(params?: {
   });
 }
 
+export interface AdminCommunicationWhatsappLogsSummary {
+  total: number;
+  delivered: number;
+  inTransit: number;
+  failed: number;
+}
+
+const RawWhatsappLogsSummarySchema = z.object({
+  total: z.coerce.number().int().min(0).default(0),
+  delivered: z.coerce.number().int().min(0).default(0),
+  inTransit: z.coerce.number().int().min(0).default(0),
+  failed: z.coerce.number().int().min(0).default(0),
+});
+
+export async function fetchAdminWhatsappLogsSummary(params?: {
+  branchId?: string;
+}): Promise<AdminCommunicationWhatsappLogsSummary> {
+  const sp = new URLSearchParams();
+  if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') {
+    sp.set('branchId', params.branchId);
+  }
+  const qs = sp.toString();
+  const url = qs ? `${ADMIN_COMMUNICATION_WHATSAPP_LOGS_API.SUMMARY}?${qs}` : ADMIN_COMMUNICATION_WHATSAPP_LOGS_API.SUMMARY;
+  const res = await apiFetch<unknown>(url, { method: 'GET' });
+  if (!res.success) throwWhatsappLogApiError(res, 'Failed to load WhatsApp logs summary');
+  const parsed = RawWhatsappLogsSummarySchema.safeParse(res.data);
+  if (!parsed.success) throw new Error('Invalid WhatsApp logs summary payload returned from server.');
+  return parsed.data;
+}
+
 export async function retryAdminWhatsappLog(_id: string, _idempotencyKey?: string): Promise<never> {
   throw new Error('In-place FAILED -> SENT retry is disabled to preserve audit evidence. Re-dispatch requires a connected WhatsApp provider queue.');
 }

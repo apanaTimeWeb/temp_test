@@ -236,4 +236,31 @@ describe('AdminSettingsBranches unit suite', () => {
       (err: unknown) => err instanceof AdminSettingsBranchesConflictException && String(err.message).includes('Branch code already exists'),
     );
   });
+
+  it('listManagerOptions queries active tenant admin_staff scoped by library_id and deleted_at IS NULL', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        return [{ id: ACTOR_ID, name: 'Vikram Singh', role_label: 'Manager', branch_id: BRANCH_ID, status: 'ACTIVE' }];
+      },
+    } as unknown as EntityManager;
+    const mapper = new AdminSettingsBranchesMapper();
+    const svc = new AdminSettingsBranchesService(
+      makeDs(manager),
+      new AdminSettingsBranchesReadRepository(mapper),
+      new AdminSettingsBranchesWriteRepository(mapper),
+      mapper,
+    );
+
+    await assert.rejects(() => svc.listManagerOptions('invalid'), AdminSettingsBranchesValidationException);
+    const res = await svc.listManagerOptions(LIB_ID, BRANCH_ID);
+    assert.equal(res.success, true);
+    assert.equal(res.data.length, 1);
+    assert.deepEqual(res.data[0], { id: ACTOR_ID, name: 'Vikram Singh', roleLabel: 'Manager', branchId: BRANCH_ID, status: 'ACTIVE' });
+    assert.ok(queries[0].sql.includes('FROM public.admin_staff'));
+    assert.ok(queries[0].sql.includes('library_id = $1::uuid'));
+    assert.ok(queries[0].sql.includes('deleted_at IS NULL'));
+    assert.ok(queries[0].sql.includes("UPPER(status::text) = 'ACTIVE'"));
+  });
 });

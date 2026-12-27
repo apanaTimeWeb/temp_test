@@ -89,7 +89,7 @@
     "ERROR_PHONE_REQUIRED": "संपर्क फ़ोन नंबर दर्ज करें।",
     "ERROR_PHONE_TOO_LONG": "फ़ोन नंबर 32 अक्षरों से अधिक नहीं होना चाहिए।",
     "ERROR_EMAIL_INVALID": "मान्य ईमेल पता दर्ज करें।",
-    "ERROR_BIO_TOO_LONG": "परिचय 500 अक्षरों से अधिक नहीं होना चाहिए।",
+    "ERROR_BIO_TOO_LONG": "परिचय 1000 अक्षरों से अधिक नहीं होना चाहिए।",
     "ERROR_CURRENT_PASSWORD_REQUIRED": "वर्तमान पासवर्ड दर्ज करें।",
     "ERROR_NEW_PASSWORD_REQUIRED": "नया पासवर्ड दर्ज करें।",
     "ERROR_NEW_PASSWORD_TOO_SHORT": "नया पासवर्ड कम-से-कम 8 अक्षरों का होना चाहिए।",
@@ -206,6 +206,23 @@
     "FIELD_LOGO_URL": "लोगो URL",
     "BTN_SAVE_LIBRARY_DETAILS": "लाइब्रेरी विवरण सहेजें",
     "LIBRARY_DETAILS_SAVED": "लाइब्रेरी विवरण सफलतापूर्वक अपडेट हुआ।",
-    "LIBRARY_DETAILS_ERROR": "लाइब्रेरी विवरण सहेजा नहीं जा सका।"
+    "LIBRARY_DETAILS_ERROR": "लाइब्रेरी विवरण सहेजा नहीं जा सका।",
+    "FIELD_LIBRARY_PHONE": "लाइब्रेरी संपर्क फ़ोन",
+    "FIELD_LIBRARY_EMAIL": "लाइब्रेरी संपर्क ईमेल",
+    "PLACEHOLDER_LIBRARY_NAME": "लाइब्रेरी का नाम दर्ज करें",
+    "SIGNED_IN_ACCOUNT_TITLE": "साइन-इन एडमिन खाता",
+    "SIGNED_IN_ACCOUNT_SUBTITLE": "आपकी व्यक्तिगत लॉगिन पहचान (नीचे साझा लाइब्रेरी विवरण से अलग)।",
+    "SIGNED_IN_DISPLAY_NAME": "खाता नाम",
+    "SIGNED_IN_EDIT_NAME_BTN": "नाम बदलें",
+    "SIGNED_IN_SAVE_NAME_BTN": "नाम सहेजें",
+    "SIGNED_IN_NAME_SAVED": "खाता नाम सफलतापूर्वक अपडेट हुआ।",
+    "SIGNED_IN_NAME_ERROR": "खाता नाम अपडेट नहीं हो सका।",
+    "SIGNED_IN_EMAIL": "लॉगिन ईमेल",
+    "SIGNED_IN_USERNAME": "यूज़रनेम",
+    "SUB_QUOTA_ADMINS": "एडमिन खाते",
+    "SUB_QUOTA_STORAGE": "स्टोरेज",
+    "SUB_STORAGE_NOT_TRACKED": "ट्रैक नहीं है",
+    "SUB_STORAGE_NOT_TRACKED_NOTE": "स्टोरेज उपयोग अभी केंद्रीय रूप से ट्रैक नहीं किया जा रहा है।",
+    "SUB_PROVIDER_MANAGED": "प्रबंधित सब्सक्रिप्शन"
   }
 }

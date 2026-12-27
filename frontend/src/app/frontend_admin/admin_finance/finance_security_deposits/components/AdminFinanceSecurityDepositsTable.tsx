@@ -140,7 +140,7 @@ export function AdminFinanceSecurityDepositsTable({
       </div>
 
       <div className="hidden md:block w-full overflow-x-auto rounded-xl border border-border">
-        <table className="w-full min-w-max text-start border-collapse">
+        <table className="w-full text-start border-collapse">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface-highlight">
               {renderSortableHeader('studentName', labels.student, 'left')}
@@ -151,7 +151,7 @@ export function AdminFinanceSecurityDepositsTable({
               {renderSortableHeader('collectedDate', labels.collectedDate, 'left')}
               {renderSortableHeader('deductionAmount', labels.deduction, 'right')}
               {renderSortableHeader('refundedDate', labels.refundedDate, 'left')}
-              <th scope="col" className="text-end py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.actions}</th>
+              <th scope="col" className="sticky end-0 z-10 border-s border-border bg-surface-highlight text-end py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-text-secondary">{labels.actions}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border bg-card text-xs">
@@ -196,7 +196,7 @@ export function AdminFinanceSecurityDepositsTable({
                         <div className="text-text-secondary tabular-nums">{tl('NET_PREFIX', 'Net:')} <strong className="text-text-primary font-bold">{formatAdminFinanceSecurityDepositsCurrency(netRefundable, 0, d.currency ?? 'INR')}</strong></div>
                       ) : <span className="text-text-secondary text-xs">{tl('RETAINED_LABEL', 'Retained')}</span>}
                     </td>
-                    <td className="py-3.5 px-4 text-end"><DepositRowActions deposit={d} onOpenRefund={onOpenRefund} onOpenDeduct={onOpenDeduct} tl={tl} /></td>
+                    <td className="sticky end-0 z-10 border-s border-border bg-card group-even:bg-surface-zebra group-hover:bg-surface-hover py-3.5 px-4 text-end whitespace-nowrap"><DepositRowActions deposit={d} onOpenRefund={onOpenRefund} onOpenDeduct={onOpenDeduct} tl={tl} /></td>
                   </tr>
                 );
               })

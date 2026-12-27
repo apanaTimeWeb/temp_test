@@ -294,6 +294,13 @@
     "IMPORT_BAD_TYPE": "Please upload a safe .csv or .txt file.",
     "IMPORT_EMPTY_FILE": "Selected CSV file is empty (0 bytes).",
     "IMPORT_FILE_TOO_LARGE": "CSV file exceeds the 2 MB limit.",
-    "IMPORT_PREVIEW_CAPPED": "Showing first {shown} of {total} rows in preview. All {valid} valid rows will be imported."
+    "IMPORT_PREVIEW_CAPPED": "Showing first {shown} of {total} rows in preview. All {valid} valid rows will be imported.",
+    "DETAIL_NOTES": "Enquiry Notes",
+    "DETAIL_LOST_REASON": "Lost Reason",
+    "DETAIL_CONVERTED_MEMBER": "Converted Member ID",
+    "DETAIL_LOST_REASON_PROMPT": "Reason for marking as Lost",
+    "DETAIL_LOST_REASON_PLACEHOLDER": "Enter reason why this prospect was lost...",
+    "DETAIL_LOST_REASON_REQUIRED": "Please enter a reason before marking this enquiry as Lost.",
+    "DETAIL_CONFIRM_LOST": "Confirm Lost"
   }
 }

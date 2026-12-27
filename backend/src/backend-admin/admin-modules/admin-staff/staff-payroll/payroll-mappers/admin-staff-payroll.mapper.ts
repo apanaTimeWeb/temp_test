@@ -15,6 +15,7 @@ export interface AdminStaffPayrollSqlRow {
   staff_id: string;
   staff_name?: string | null;
   staff_code?: string | null;
+  staff_phone?: string | null;
   role_label?: string | null;
   bank_details?: { accountNoMasked?: string; ifsc?: string; bankName?: string } | null;
   payroll_month: string;
@@ -50,6 +51,7 @@ export function mapAdminPayrollRowToDomain(row: AdminStaffPayrollSqlRow): AdminS
     staffId: row.staff_id,
     staffName: row.staff_name ?? null,
     staffCode: row.staff_code ?? null,
+    ...(row.staff_phone !== undefined ? { staffPhone: row.staff_phone ?? null } : {}),
     roleLabel: row.role_label ?? null,
     bankDetails: row.bank_details ?? null,
     payrollMonth: row.payroll_month,

@@ -22,7 +22,7 @@ export function escapeLikePattern(raw: string): string {
 
 export class AdminAccountingSeatGapReportMapper {
   /** Maps raw seat-gap SQL rows into BigInt-exact domain summary and row records. */
-  static toDomain(rawRows: readonly SeatGapSqlRow[]): AdminAccountingSeatGapSummaryDomain {
+  static toDomain(rawRows: readonly SeatGapSqlRow[], offset = 0): AdminAccountingSeatGapSummaryDomain {
     let vacantSeats = 0;
     let maintenanceSeats = 0;
     const currency = rawRows[0]?.currency ?? ADMIN_ACCOUNTING_SEAT_GAP_DEFAULT_CURRENCY;
@@ -76,11 +76,11 @@ export class AdminAccountingSeatGapReportMapper {
       }));
     const primaryLoss = currencyBuckets.get(currency.trim().toUpperCase())?.loss ?? 0n;
     const rawTotal = rawRows[0]?.total_count;
-    const totalMatchingSeats = rawTotal !== undefined && rawTotal !== null && Number.isFinite(Number(rawTotal)) ? Math.max(rows.length, Number(rawTotal)) : rows.length;
+    const totalMatchingSeats = rawTotal !== undefined && rawTotal !== null && Number.isFinite(Number(rawTotal)) ? Math.max(offset + rows.length, Number(rawTotal)) : offset + rows.length;
     return {
       totalGapSeats: rows.length,
       totalMatchingSeats,
-      isTruncated: totalMatchingSeats > rows.length,
+      isTruncated: totalMatchingSeats > offset + rows.length,
       vacantSeats,
       maintenanceSeats,
       totalRevenueLossMinor: primaryLoss.toString(),

@@ -118,8 +118,14 @@ export interface AdminDashboardKpiThemeConfig {
   trendColor: string;
 }
 
+export type AdminDashboardPulseCardId =
+  | 'pulse-complaints'
+  | 'pulse-settlement'
+  | 'pulse-renewals'
+  | 'pulse-facility';
+
 export interface AdminDashboardOperationsPulseCard {
-  id: string;
+  id: AdminDashboardPulseCardId;
   categoryKey: string;
   titleKey: string;
   badgeKey: string;

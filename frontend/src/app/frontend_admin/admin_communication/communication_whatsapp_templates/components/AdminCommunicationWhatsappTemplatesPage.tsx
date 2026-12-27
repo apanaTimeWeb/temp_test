@@ -64,7 +64,7 @@ export function AdminCommunicationWhatsappTemplatesPage() {
     if (nextStr !== searchParams.toString()) { lastPushedUrlRef.current = nextStr; router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false }); }
   }, [selectedCategory, dispatchModeFilter, debouncedSearch, page, pathname, router, searchParams]);
 
-  const { templates, isLoading, isError, errorMessage, isSaving, scopeKey, branchId, libraryName, refetch, activeId, setActiveId, showTest, setShowTest, testPhone, setTestPhone, toast, setToast, toastTimeoutRef, saveTemplate, deleteTemplate } = useAdminCommunicationWhatsappTemplateState({ category: selectedCategory, search: debouncedSearch, dispatchMode: dispatchModeFilter });
+  const { templates, allTemplates, isLoading, isError, errorMessage, isSaving, scopeKey, branchId, libraryName, refetch, activeId, setActiveId, showTest, setShowTest, testPhone, setTestPhone, toast, setToast, toastTimeoutRef, saveTemplate, deleteTemplate } = useAdminCommunicationWhatsappTemplateState({ category: selectedCategory, search: debouncedSearch, dispatchMode: dispatchModeFilter });
 
   const prevScopeKeyRef = useRef(scopeKey);
   useEffect(() => {
@@ -170,13 +170,14 @@ export function AdminCommunicationWhatsappTemplatesPage() {
     );
   };
 
+  const summaryTemplates = allTemplates.length > 0 ? allTemplates : templates;
   const categories = useMemo(() => {
     const nextSet = new Set<string>();
-    templates.forEach((tmpl) => {
+    summaryTemplates.forEach((tmpl) => {
       if (tmpl.category) nextSet.add(tmpl.category);
     });
     return Array.from(nextSet);
-  }, [templates]);
+  }, [summaryTemplates]);
 
   const filteredTemplates = useMemo(() => {
     const q = debouncedSearch.trim().toLowerCase();
@@ -259,11 +260,11 @@ export function AdminCommunicationWhatsappTemplatesPage() {
         <span><strong>{t('WHATSAPP_COST_PROTECTION_TITLE')}</strong> {t('WHATSAPP_COST_PROTECTION_TEMPLATE_DESC')}</span>
       </div>
 
-      <AdminCommunicationWhatsappTemplatesKpiGrid templateCount={templates.length} categoryCount={categories.length} variableCount={ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_VARIABLES.length} isFiltered={selectedCategory !== 'ALL' || dispatchModeFilter !== 'ALL' || Boolean(debouncedSearch.trim())} />
+      <AdminCommunicationWhatsappTemplatesKpiGrid templateCount={summaryTemplates.length} categoryCount={categories.length} variableCount={ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_VARIABLES.length} isFiltered={false} />
 
       <AdminCommunicationWhatsappTemplatesFilterBar
         categories={categories}
-        totalCount={templates.length}
+        totalCount={summaryTemplates.length}
         selectedCategory={selectedCategory}
         onSelectCategory={(cat) => { setSelectedCategory(cat); setPage(1); }}
         dispatchMode={dispatchModeFilter}

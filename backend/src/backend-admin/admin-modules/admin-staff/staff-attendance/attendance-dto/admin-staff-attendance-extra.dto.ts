@@ -121,3 +121,10 @@ export class AdminStaffLeavesListQueryDto extends PaginationQueryDto {
   @IsIn(['PENDING', 'APPROVED', 'REJECTED'])
   status?: 'PENDING' | 'APPROVED' | 'REJECTED';
 }
+
+export class AdminStaffAttendanceOptionsQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+}

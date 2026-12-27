@@ -89,7 +89,7 @@
     "ERROR_PHONE_REQUIRED": "Enter a contact phone number.",
     "ERROR_PHONE_TOO_LONG": "Phone number must be 32 characters or fewer.",
     "ERROR_EMAIL_INVALID": "Enter a valid email address.",
-    "ERROR_BIO_TOO_LONG": "Bio must be 500 characters or fewer.",
+    "ERROR_BIO_TOO_LONG": "Bio must be 1000 characters or fewer.",
     "ERROR_CURRENT_PASSWORD_REQUIRED": "Enter your current password.",
     "ERROR_NEW_PASSWORD_REQUIRED": "Enter a new password.",
     "ERROR_NEW_PASSWORD_TOO_SHORT": "New password must be at least 8 characters.",
@@ -206,6 +206,23 @@
     "FIELD_LOGO_URL": "Logo URL",
     "BTN_SAVE_LIBRARY_DETAILS": "Save Library Details",
     "LIBRARY_DETAILS_SAVED": "Library details updated successfully.",
-    "LIBRARY_DETAILS_ERROR": "Failed to save library details."
+    "LIBRARY_DETAILS_ERROR": "Failed to save library details.",
+    "FIELD_LIBRARY_PHONE": "Library Contact Phone",
+    "FIELD_LIBRARY_EMAIL": "Library Contact Email",
+    "PLACEHOLDER_LIBRARY_NAME": "Enter library name",
+    "SIGNED_IN_ACCOUNT_TITLE": "Signed-in Admin Account",
+    "SIGNED_IN_ACCOUNT_SUBTITLE": "Your personal login identity (separate from shared Library Details below).",
+    "SIGNED_IN_DISPLAY_NAME": "Account Name",
+    "SIGNED_IN_EDIT_NAME_BTN": "Edit Name",
+    "SIGNED_IN_SAVE_NAME_BTN": "Save name",
+    "SIGNED_IN_NAME_SAVED": "Account name updated successfully.",
+    "SIGNED_IN_NAME_ERROR": "Failed to update account name.",
+    "SIGNED_IN_EMAIL": "Login Email",
+    "SIGNED_IN_USERNAME": "Username",
+    "SUB_QUOTA_ADMINS": "Admin Accounts",
+    "SUB_QUOTA_STORAGE": "Storage",
+    "SUB_STORAGE_NOT_TRACKED": "Not tracked",
+    "SUB_STORAGE_NOT_TRACKED_NOTE": "Storage usage is not yet tracked centrally.",
+    "SUB_PROVIDER_MANAGED": "Managed Subscription"
   }
 }

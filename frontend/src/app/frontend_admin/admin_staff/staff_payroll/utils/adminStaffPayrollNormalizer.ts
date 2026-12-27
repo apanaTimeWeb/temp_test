@@ -41,6 +41,7 @@ export function normalizePayrollRecords(rows: Array<Record<string, unknown>>): S
       id: String(raw.id ?? ''),
       staffId: resolveDisplayStaffCode(raw.staffCode, raw.staffId),
       staffName: displayValue(raw.staffName, '—'),
+      staffPhone: typeof raw.staffPhone === 'string' && raw.staffPhone.trim() ? raw.staffPhone.trim() : null,
       role: displayValue(raw.role ?? raw.roleLabel, '—'),
       branchId: String(raw.branchId ?? ''),
       branchName: displayValue(raw.branchName ?? raw.branch, '—'),

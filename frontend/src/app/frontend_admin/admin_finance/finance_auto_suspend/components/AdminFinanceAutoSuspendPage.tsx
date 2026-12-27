@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Main container for Admin Finance Auto-Suspend & Defaulters management.
 
 import { ADMIN_FINANCE_AUTO_SUSPEND_ROUTES } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/config/admin_finance_auto_suspend.url_config';
+import { AdminFinanceAutoSuspendConfirmModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendConfirmModal';
 import { AdminFinanceAutoSuspendKioskModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendKioskModal';
 import { AdminFinanceAutoSuspendKpiGrid } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendKpiGrid';
 import { AdminFinanceAutoSuspendTable } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendTable';
@@ -30,8 +31,8 @@ export function AdminFinanceAutoSuspendPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { selectedBranch, selectedBranchId, isAllBranches, branches } = useAdminBranch();
-  const fallbackBranchId = !isAllBranches && branches && branches.length > 0 ? branches[0]?.id : undefined;
+  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
+  const hasExplicitBranch = !isAllBranches && Boolean(selectedBranchId && selectedBranchId.toUpperCase() !== 'ALL');
 
   const {
     config,
@@ -51,9 +52,10 @@ export function AdminFinanceAutoSuspendPage() {
     handleSavePolicyThresholds,
     handleRunAutoSuspend,
     handleWhatsAppSentSuccess,
-  } = useAdminFinanceAutoSuspendData(selectedBranchId, selectedBranch?.name, fallbackBranchId);
+  } = useAdminFinanceAutoSuspendData(selectedBranchId, selectedBranch?.name, undefined);
 
   const [selectedWhatsAppStudent, setSelectedWhatsAppStudent] = useState<AdminFinanceAutoSuspendSuspendedStudent | null>(null);
+  const [confirmState, setConfirmState] = useState<{ type: 'run' } | { type: 'restore'; student: AdminFinanceAutoSuspendSuspendedStudent } | null>(null);
   const [isKioskModalOpen, setIsKioskModalOpen] = useState(false);
   const [kioskInitialStudent, setKioskInitialStudent] = useState<AdminFinanceAutoSuspendSuspendedStudent | null>(null);
 
@@ -170,19 +172,10 @@ export function AdminFinanceAutoSuspendPage() {
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <Link
-              href={ADMIN_FINANCE_AUTO_SUSPEND_ROUTES.SEATS_MATRIX}
-              data-testid="admin-auto-suspend-reallot-cta"
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-info bg-card px-3.5 py-2 text-xs font-bold text-info-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
-            >
+            <Link href={ADMIN_FINANCE_AUTO_SUSPEND_ROUTES.SEATS_MATRIX} data-testid="admin-auto-suspend-reallot-cta" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-info bg-card px-3.5 py-2 text-xs font-bold text-info-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
               <Armchair size={14} aria-hidden="true" /><span>{t('POST_RESTORE_SEAT_CTA')}</span>
             </Link>
-            <button
-              type="button"
-              onClick={dismissLastRestored}
-              aria-label={t('DISMISS_BANNER')}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-card text-info-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-            >
+            <button type="button" onClick={dismissLastRestored} aria-label={t('DISMISS_BANNER')} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-card text-info-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
               <X size={14} aria-hidden="true" />
             </button>
           </div>
@@ -232,7 +225,10 @@ export function AdminFinanceAutoSuspendPage() {
         onToggleEnabled={handleToggleEnabled}
         onToggleReleaseSeat={handleToggleReleaseSeat}
         onSavePolicyThresholds={handleSavePolicyThresholds}
-        onRunAutoSuspend={handleRunAutoSuspend}
+        onRunAutoSuspend={() => {
+          if (!hasExplicitBranch) { toast.error(t('SELECT_BRANCH_TO_RUN'), { id: 'admin-auto-suspend-run-error' }); return; }
+          setConfirmState({ type: 'run' });
+        }}
         onSearchChange={(nextQ) => {
           setSearchQuery(nextQ);
           setPage(0);
@@ -260,7 +256,7 @@ export function AdminFinanceAutoSuspendPage() {
           onPrevPage={() => { const nextPage = Math.max(0, effectivePage - 1); setPage(nextPage); syncUrlParams({ page: nextPage }); }}
           onNextPage={() => { const nextPage = Math.min(pageCount - 1, effectivePage + 1); setPage(nextPage); syncUrlParams({ page: nextPage }); }}
           onSendReminder={setSelectedWhatsAppStudent}
-          onRestoreStudent={handleRestoreStudent}
+          onRestoreStudent={(student) => setConfirmState({ type: 'restore', student })}
           onTestKioskScan={(student) => { setKioskInitialStudent(student); setIsKioskModalOpen(true); }}
           isMutating={isMutating}
           remindedStudents={remindedStudents}
@@ -289,6 +285,7 @@ export function AdminFinanceAutoSuspendPage() {
 
       <AdminFinanceAutoSuspendWhatsAppModal isOpen={Boolean(selectedWhatsAppStudent)} student={selectedWhatsAppStudent} onClose={() => setSelectedWhatsAppStudent(null)} onSentSuccess={handleWhatsAppSentSuccess} />
       <AdminFinanceAutoSuspendKioskModal isOpen={isKioskModalOpen} onClose={() => setIsKioskModalOpen(false)} suspendedStudents={suspended} initialStudent={kioskInitialStudent} />
+      <AdminFinanceAutoSuspendConfirmModal isOpen={Boolean(confirmState)} variant={confirmState?.type === 'run' ? 'run' : 'restore'} title={confirmState?.type === 'run' ? t('CONFIRM_RUN_TITLE') : t('CONFIRM_RESTORE_TITLE')} description={confirmState?.type === 'run' ? t('CONFIRM_RUN_DESC', { branch: selectedBranch?.name ?? selectedBranchId ?? '' }) : t('CONFIRM_RESTORE_DESC', { name: confirmState?.student.studentName ?? '', smartId: confirmState?.student.smartId ?? '' })} confirmLabel={confirmState?.type === 'run' ? t('CONFIRM_RUN_BTN') : t('CONFIRM_RESTORE_BTN')} cancelLabel={t('CANCEL')} isBusy={isMutating} onCancel={() => setConfirmState(null)} onConfirm={() => { const p = confirmState; setConfirmState(null); if (!p) return; if (p.type === 'run') handleRunAutoSuspend(); else handleRestoreStudent(p.student); }} />
     </div>
   );
 }

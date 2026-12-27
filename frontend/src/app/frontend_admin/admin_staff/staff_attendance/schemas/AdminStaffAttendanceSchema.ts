@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const AttendanceStatusSchema = z.enum(['PRESENT', 'LATE', 'ABSENT', 'ON_LEAVE']);
 export type AttendanceStatus = z.infer<typeof AttendanceStatusSchema>;
 
-export const StaffShiftTypeSchema = z.enum(['MORNING', 'EVENING', 'NIGHT']);
+export const StaffShiftTypeSchema = z.string().min(1);
 export type StaffShiftType = z.infer<typeof StaffShiftTypeSchema>;
 
 export const StaffAttendanceRecordSchema = z.object({
@@ -15,6 +15,7 @@ export const StaffAttendanceRecordSchema = z.object({
   branchId: z.string(),
   branchName: z.string(),
   shiftType: StaffShiftTypeSchema,
+  shiftName: z.string().optional(),
   shiftTiming: z.string(),
   date: z.string(),
   clockIn: z.string().nullable(),

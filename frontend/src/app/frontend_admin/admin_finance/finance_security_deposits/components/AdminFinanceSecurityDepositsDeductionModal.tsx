@@ -33,6 +33,10 @@ export function AdminFinanceSecurityDepositsDeductionModal({
 
   const currency = deductionTarget.currency ?? 'INR';
   const currentAvailable = deductionTarget.depositAmount - (deductionTarget.deductionAmount || 0);
+  const configuredLostKeyFee =
+    deductionTarget.lostKeyFeeMinor != null && deductionTarget.lostKeyFeeMinor > 0
+      ? deductionTarget.lostKeyFeeMinor
+      : null;
   const appliedFormatted = formatAdminFinanceSecurityDepositsCurrency(Number(deductionAmount) || 0, 0, currency);
 
   return (
@@ -84,18 +88,29 @@ export function AdminFinanceSecurityDepositsDeductionModal({
               onChange={(e) => {
                 const r = e.target.value;
                 onDeductionReasonChange(r);
-                if (r === 'Locker Key Lost') onDeductionAmountChange('150');
-                if (r === 'Desk or Chair Damage') onDeductionAmountChange('300');
-                if (r === 'Lost Library RFID Smart ID') onDeductionAmountChange('100');
+                if (r === 'Locker Key Lost') {
+                  onDeductionAmountChange(configuredLostKeyFee != null ? String(configuredLostKeyFee) : '');
+                } else if (configuredLostKeyFee != null && deductionAmount === String(configuredLostKeyFee)) {
+                  onDeductionAmountChange('');
+                }
               }}
               className="min-h-11 w-full p-2.5 rounded-xl border border-border bg-input text-text-primary text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
-              <option value="Locker Key Lost">{tl('REASON_LOCKER_KEY', 'Locker Key Lost')} ({formatAdminFinanceSecurityDepositsCurrency(150, 0, currency)})</option>
-              <option value="Desk or Chair Damage">{tl('REASON_DESK_DAMAGE', 'Desk or Chair Damage')} ({formatAdminFinanceSecurityDepositsCurrency(300, 0, currency)})</option>
-              <option value="Lost Library RFID Smart ID">{tl('REASON_LOST_ID', 'Lost Library RFID Smart ID')} ({formatAdminFinanceSecurityDepositsCurrency(100, 0, currency)})</option>
+              <option value="Locker Key Lost">
+                {configuredLostKeyFee != null
+                  ? `${tl('REASON_LOCKER_KEY', 'Locker Key Lost')} (${formatAdminFinanceSecurityDepositsCurrency(configuredLostKeyFee, 0, currency)})`
+                  : tl('REASON_LOCKER_KEY', 'Locker Key Lost')}
+              </option>
+              <option value="Desk or Chair Damage">{tl('REASON_DESK_DAMAGE', 'Desk or Chair Damage')}</option>
+              <option value="Lost Library RFID Smart ID">{tl('REASON_LOST_ID', 'Lost Library RFID Smart ID')}</option>
               <option value="Unpaid Late Overstay Fee">{tl('REASON_OVERSTAY', 'Unpaid Late Overstay Fee')}</option>
               <option value="Other">{tl('REASON_OTHER', 'Other Specific Deduction')}</option>
             </select>
+            {deductionReason === 'Locker Key Lost' && configuredLostKeyFee == null ? (
+              <p className="text-xs text-text-secondary">
+                {tl('NO_POLICY_FEE_HINT', 'No branch locker policy fee configured; enter deduction amount manually.')}
+              </p>
+            ) : null}
           </div>
 
           <div className="space-y-1.5">
@@ -115,6 +130,7 @@ export function AdminFinanceSecurityDepositsDeductionModal({
                 step="0.01"
                 max={currentAvailable}
                 required
+                placeholder={tl('DEDUCTION_AMOUNT_PLACEHOLDER', 'Enter amount')}
                 value={deductionAmount}
                 onChange={(e) => onDeductionAmountChange(e.target.value)}
                 className="min-h-11 w-full ps-9 pe-4 py-2.5 text-xs font-bold rounded-xl border border-border bg-input text-text-primary tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"

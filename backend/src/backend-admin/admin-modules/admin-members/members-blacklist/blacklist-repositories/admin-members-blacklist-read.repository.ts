@@ -13,13 +13,17 @@ import type {
   BlacklistSqlRow,
 } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-types/admin-members-blacklist.types.js';
 
+const TENANT_TODAY_READ_SQL = `COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), 'UTC'))::date FROM public.libraries l WHERE l.id = bl.library_id AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE)`;
+
+const EFFECTIVE_BLACKLIST_STATUS_SQL = `CASE WHEN bl.status = 'BLACKLISTED'::public.admin_blacklist_entries_status_enum AND bl.ban_valid_until IS NOT NULL AND bl.ban_valid_until < ${TENANT_TODAY_READ_SQL} THEN 'EXPIRED' ELSE bl.status::text END`;
+
 const BLACKLIST_SELECT_COLS = `
   bl.id::text AS id, bl.library_id::text AS library_id, bl.member_id::text AS member_id,
   bl.branch_id::text AS branch_id, b.name AS branch_name,
   bl.student_name, bl.phone, bl.reason,
   bl.category::text AS category, bl.ban_scope::text AS ban_scope,
   bl.ban_duration::text AS ban_duration, bl.blacklisted_by,
-  bl.blacklisted_on::text AS blacklisted_on, bl.previous_seat, bl.status::text AS status,
+  bl.blacklisted_on::text AS blacklisted_on, bl.previous_seat, ${EFFECTIVE_BLACKLIST_STATUS_SQL} AS status,
   bl.ban_valid_until::text AS ban_valid_until, bl.incident_date::text AS incident_date, bl.incident_location, bl.fir_ref_no,
   bl.revoked_seat, bl.revoked_locker, bl.blocked_biometric, bl.confiscated_deposit,
   bl.incident_notes, bl.pardon_reason, bl.pardon_date::text AS pardon_date, bl.pardoned_by, bl.created_at`;
@@ -40,8 +44,15 @@ export async function queryBlacklistEntries(
     whereSql += ` AND (bl.branch_id = $${params.length}::uuid OR bl.ban_scope::text = 'NETWORK_WIDE')`;
   }
   if (filter.status) {
-    params.push(filter.status);
-    whereSql += ` AND bl.status = $${params.length}::public.admin_blacklist_entries_status_enum`;
+    const normalizedStatus = filter.status.trim().toUpperCase();
+    if (normalizedStatus === 'EXPIRED') {
+      whereSql += ` AND (${EFFECTIVE_BLACKLIST_STATUS_SQL}) = 'EXPIRED'`;
+    } else if (normalizedStatus === 'BLACKLISTED') {
+      whereSql += ` AND (${EFFECTIVE_BLACKLIST_STATUS_SQL}) = 'BLACKLISTED'`;
+    } else {
+      params.push(filter.status);
+      whereSql += ` AND bl.status = $${params.length}::public.admin_blacklist_entries_status_enum`;
+    }
   }
   if (filter.search) {
     params.push(`%${escapeBlacklistLikePattern(filter.search)}%`);
@@ -156,4 +167,26 @@ export async function findMemberAuditSnapshotById(
     seatId: rows[0].seat_id ?? null,
     lockerId: rows[0].locker_id ?? null,
   };
+}
+
+export async function queryBlacklistSeatOptions(
+  manager: EntityManager,
+  libraryId: string,
+  branchId?: string,
+): Promise<Array<{ id: string; seatCode: string; branchId: string; status: string }>> {
+  const params: unknown[] = [libraryId];
+  let branchSql = '';
+  if (branchId) {
+    params.push(branchId);
+    branchSql = ` AND s.branch_id = $2::uuid`;
+  }
+  const rows = (await manager.query(
+    `SELECT s.id::text AS id, s.seat_code AS "seatCode", s.branch_id::text AS "branchId", s.status::text AS status
+       FROM public.admin_seats s
+      WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL${branchSql}
+      ORDER BY s.seat_code ASC, s.id ASC
+      LIMIT 500`,
+    params,
+  )) as Array<{ id: string; seatCode: string; branchId: string; status: string }>;
+  return rows;
 }

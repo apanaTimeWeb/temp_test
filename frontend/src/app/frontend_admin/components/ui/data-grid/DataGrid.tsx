@@ -162,12 +162,12 @@ export function DataGrid<TRow extends object>({
                   aria-sort={column.field && sortField === column.field ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}
                   data-column-width={column.width ? `${column.width}px` : undefined}
                   data-column-min-width={column.minWidth ? `${column.minWidth}px` : undefined}
-                  className={`h-12 whitespace-nowrap px-4 text-left text-table-header font-semibold uppercase tracking-wide text-text-secondary ${columnIndex === 0 ? 'sticky left-0 z-20 bg-surface-highlight' : ''} ${getFlexWidthClass(column)}`}
+                  className={`h-12 whitespace-nowrap px-4 text-start text-table-header font-semibold uppercase tracking-wide text-text-secondary ${column.pinned === 'right' ? 'sticky end-0 z-20 border-s border-border bg-surface-highlight' : (column.pinned === 'left' || (!column.pinned && columnIndex === 0)) ? 'sticky start-0 z-20 bg-surface-highlight' : ''} ${getFlexWidthClass(column)}`}
                 >
                   {column.field && column.sortable ? (
                     <button
                       type="button"
-                      className="group inline-flex items-center gap-1.5 min-h-11 text-left text-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="group inline-flex items-center gap-1.5 min-h-11 text-start text-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       onClick={() => handleHeaderSort(column.field!)}
                       aria-label={`${effectivePaginationLabels.sortBy} ${column.headerName ?? column.field}${sortField === column.field ? `, ${effectivePaginationLabels.currently} ${sortDirection === 'asc' ? effectivePaginationLabels.ascending : effectivePaginationLabels.descending}` : ''}`}
                     >
@@ -214,7 +214,7 @@ export function DataGrid<TRow extends object>({
                         key={column.field ?? column.headerName}
                         data-column-width={column.width ? `${column.width}px` : undefined}
                         data-column-min-width={column.minWidth ? `${column.minWidth}px` : undefined}
-                        className={`px-4 text-body text-text-primary ${columnIndex === 0 ? 'sticky left-0 z-10 bg-card' : ''} ${getFlexWidthClass(column)}`}
+                        className={`px-4 text-body text-text-primary ${column.pinned === 'right' ? 'sticky end-0 z-10 border-s border-border bg-card' : (column.pinned === 'left' || (!column.pinned && columnIndex === 0)) ? 'sticky start-0 z-10 bg-card' : ''} ${getFlexWidthClass(column)}`}
                       >
                         {content}
                       </td>

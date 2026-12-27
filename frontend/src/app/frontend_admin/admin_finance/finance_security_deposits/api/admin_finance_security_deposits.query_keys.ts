@@ -29,4 +29,6 @@ export const ADMIN_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS = {
     scope?: AdminFinanceSecurityDepositsQueryScope,
     filters?: Readonly<Record<string, string | number | boolean | undefined>>,
   ) => [...ADMIN_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS.lists(scope), filters ?? {}] as const,
+  memberOptions: (branchId?: string, search?: string) =>
+    [...ADMIN_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS.all, 'member-options', branchId ?? 'all', search ?? ''] as const,
 } as const;

@@ -20,5 +20,14 @@ export interface AdminFinanceSecurityDepositDomain {
   readonly refundedDate: string | null;
   readonly seatCode: string | null;
   readonly status: string;
+  readonly lostKeyFeeMinor?: string | null;
   readonly createdAt: string;
+}
+
+export interface AdminFinanceSecurityDepositMemberOptionDomain {
+  readonly id: string;
+  readonly branchId: string;
+  readonly name: string;
+  readonly memberCode: string | null;
+  readonly status: string;
 }

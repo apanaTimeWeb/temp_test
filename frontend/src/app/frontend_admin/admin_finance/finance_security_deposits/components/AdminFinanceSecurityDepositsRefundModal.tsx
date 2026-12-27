@@ -38,9 +38,6 @@ export function AdminFinanceSecurityDepositsRefundModal({
     duesCleared: false,
   });
 
-  const [hasDamageDeduction] = useState(false);
-  const [damageAmount] = useState(150);
-
   if (!refundTarget) return null;
 
   const currency = refundTarget.currency ?? 'INR';
@@ -60,9 +57,7 @@ export function AdminFinanceSecurityDepositsRefundModal({
     });
   };
 
-  const totalDeductions =
-    (refundTarget.deductionAmount || 0) + (hasDamageDeduction ? damageAmount : 0);
-  const netRefundAmount = Math.max(0, refundTarget.depositAmount - totalDeductions);
+  const netRefundAmount = Math.max(0, refundTarget.depositAmount - (refundTarget.deductionAmount || 0));
   const netFormatted = formatAdminFinanceSecurityDepositsCurrency(netRefundAmount, 0, currency);
 
   return (
@@ -119,13 +114,6 @@ export function AdminFinanceSecurityDepositsRefundModal({
               <div className="flex justify-between text-danger-text">
                 <span>{tl('PREVIOUS_DEDUCTIONS', `Previous Deductions (${refundTarget.deductionReason}):`, { reason: refundTarget.deductionReason || '' })}</span>
                 <span className="tabular-nums">- {formatAdminFinanceSecurityDepositsCurrency(refundTarget.deductionAmount, 0, currency)}</span>
-              </div>
-            )}
-
-            {hasDamageDeduction && (
-              <div className="flex justify-between text-danger-text">
-                <span>{tl('INSPECTION_DAMAGE', 'Inspection Damage Deduction:')}</span>
-                <span className="tabular-nums">- {formatAdminFinanceSecurityDepositsCurrency(damageAmount, 0, currency)}</span>
               </div>
             )}
 

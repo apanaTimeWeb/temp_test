@@ -330,8 +330,8 @@
     "kpiConfiguredShifts": "Configured shifts",
     "kpiActiveShifts": "Active Shifts",
     "kpiAcceptingBookings": "Currently accepting bookings",
-    "kpiTotalCapacity": "Total Capacity",
-    "kpiMaxConcurrentSlots": "Max concurrent desk slots",
+    "kpiTotalCapacity": "Combined Shift Slots",
+    "kpiMaxConcurrentSlots": "Sum across shifts (not unique physical desks)",
     "kpiEnrolledSeats": "Enrolled Seats",
     "kpiNetworkUtilization": "{pct}% network utilization",
     "overnightBadge": "Overnight",
@@ -412,6 +412,11 @@
     "importDropTitle": "Click or drag & drop Shift CSV file here",
     "importDropSubtitle": "Accepts UTF-8 comma separated (.csv) shift schedules",
     "importSubmitCount": "Import {count} Shifts",
-    "importSubmitEmpty": "Import Shifts"
+    "importSubmitEmpty": "Import Shifts",
+    "discardChangesTitle": "Discard unsaved changes?",
+    "discardChangesDesc": "You have modified this shift. Closing now will discard your unsaved edits.",
+    "discardAddChangesDesc": "You have entered new shift details. Closing now will discard them.",
+    "keepEditingBtn": "Keep Editing",
+    "discardChangesBtn": "Discard Changes"
   }
 }

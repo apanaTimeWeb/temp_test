@@ -156,7 +156,7 @@ export function AdminStaffPayrollSalarySlipModal({ record: initialRecord, isOpen
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => sharePayrollSlipWhatsApp(record)}
+              onClick={() => sharePayrollSlipWhatsApp(record, record.staffPhone ?? undefined)}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-success bg-success-bg px-4 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-colors cursor-pointer"
             >
               <MessageSquare size={14} />

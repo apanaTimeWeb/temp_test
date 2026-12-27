@@ -2,6 +2,8 @@
 // RESPONSIBILITY: Accessible modal to collect a new security deposit (POST /api/v1/admin/finance/security-deposits).
 
 import { collectAdminSecurityDeposit } from '@/app/frontend_admin/admin_finance/finance_security_deposits/api/admin_finance_security_deposits.api';
+import { AdminFinanceSecurityDepositsMemberCombobox } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsMemberCombobox';
+import type { AdminFinanceSecurityDepositMemberOption } from '@/app/frontend_admin/admin_finance/finance_security_deposits/types/AdminFinanceSecurityDepositsTypes';
 import { resolveAdminFinanceSecurityDepositsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/resolveAdminFinanceSecurityDepositsErrorMessage';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
@@ -34,6 +36,7 @@ export function AdminFinanceSecurityDepositsCollectModal({ isOpen, defaultBranch
   const tl = (k: string, f: string) => (typeof t.has === 'function' && t.has(k) ? t(k) : f);
   const [branchId, setBranchId] = useState(defaultBranchId ?? branches[0]?.id ?? '');
   const [memberId, setMemberId] = useState('');
+  const [selectedMemberLabel, setSelectedMemberLabel] = useState('');
   const [amount, setAmount] = useState('');
   const [currency, setCurrency] = useState('INR');
   const [collectedDate, setCollectedDate] = useState(toToday);
@@ -45,14 +48,20 @@ export function AdminFinanceSecurityDepositsCollectModal({ isOpen, defaultBranch
   useEffect(() => {
     if (isOpen) {
       setBranchId(defaultBranchId && defaultBranchId.toUpperCase() !== 'ALL' ? defaultBranchId : (branches[0]?.id ?? ''));
-      setMemberId(''); setAmount(''); setCurrency('INR'); setCollectedDate(toToday()); setSeatCode(''); setError(null); intentKeyRef.current = null;
+      setMemberId(''); setSelectedMemberLabel(''); setAmount(''); setCurrency('INR'); setCollectedDate(toToday()); setSeatCode(''); setError(null); intentKeyRef.current = null;
     }
   }, [isOpen, defaultBranchId, branches]);
+
+  const handleMemberSelect = (opt: AdminFinanceSecurityDepositMemberOption | null) => {
+    setMemberId(opt?.id ?? '');
+    setSelectedMemberLabel(opt ? (opt.memberCode ? `${opt.name} (${opt.memberCode})` : opt.name) : '');
+    setError(null);
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!UUID_RE.test(branchId.trim())) { setError(tl('COLLECT_ERR_BRANCH', 'Please select a valid branch.')); return; }
-    if (!UUID_RE.test(memberId.trim())) { setError(tl('COLLECT_ERR_MEMBER', 'Enter a valid Member UUID.')); return; }
+    if (!UUID_RE.test(memberId.trim())) { setError(tl('COLLECT_ERR_MEMBER', 'Please select a member.')); return; }
     const depositAmountMinor = toMinor(amount, currency);
     if (!Number.isSafeInteger(depositAmountMinor) || depositAmountMinor <= 0) { setError(tl('COLLECT_ERR_AMOUNT', 'Deposit amount must be greater than zero.')); return; }
     setError(null);
@@ -83,8 +92,26 @@ export function AdminFinanceSecurityDepositsCollectModal({ isOpen, defaultBranch
         <form onSubmit={(e) => void handleSubmit(e)} noValidate className="mt-4 space-y-3 text-xs">
           {error && <p role="alert" className="rounded-lg border border-danger bg-danger-bg p-2.5 text-danger-text font-semibold">{error}</p>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label htmlFor="dep-branch" className="admin-label">{tl('BRANCH_LABEL', 'Branch')} *</label><select id="dep-branch" value={branchId} onChange={(e) => setBranchId(e.target.value)} className="admin-input min-h-11" required>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
-            <div><label htmlFor="dep-member" className="admin-label">{tl('MEMBER_UUID_LABEL', 'Member UUID')} *</label><input id="dep-member" value={memberId} onChange={(e) => setMemberId(e.target.value)} maxLength={36} placeholder="xxxxxxxx-xxxx-..." className="admin-input font-mono min-h-11" required /></div>
+            <div><label htmlFor="dep-branch" className="admin-label">{tl('BRANCH_LABEL', 'Branch')} *</label><select id="dep-branch" value={branchId} onChange={(e) => { setBranchId(e.target.value); setMemberId(''); setSelectedMemberLabel(''); }} className="admin-input min-h-11" required>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
+            <div>
+              <label htmlFor="dep-member" className="admin-label">{tl('MEMBER_LABEL', 'Member')} *</label>
+              <AdminFinanceSecurityDepositsMemberCombobox
+                id="dep-member"
+                branchId={branchId}
+                value={memberId}
+                selectedLabel={selectedMemberLabel}
+                disabled={isSaving || !branchId}
+                onSelect={handleMemberSelect}
+                labels={{
+                  placeholder: tl('MEMBER_SELECT_PLACEHOLDER', 'Select a member...'),
+                  searchPlaceholder: tl('MEMBER_SEARCH_PLACEHOLDER', 'Search by name, ID, or phone...'),
+                  loading: tl('MEMBER_LOADING', 'Loading members...'),
+                  noMatch: tl('MEMBER_NO_MATCH', 'No matching members found.'),
+                  loadError: tl('MEMBER_LOAD_ERROR', 'Unable to load members.'),
+                  clear: tl('MEMBER_CLEAR_ARIA', 'Clear selected member'),
+                }}
+              />
+            </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div><label htmlFor="dep-amount" className="admin-label">{tl('AMOUNT_LABEL', 'Amount')} ({currency}) *</label><input id="dep-amount" type="number" step="0.01" min="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className="admin-input font-mono min-h-11 tabular-nums" required /></div>

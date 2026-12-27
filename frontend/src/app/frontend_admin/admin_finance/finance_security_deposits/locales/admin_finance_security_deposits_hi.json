@@ -133,6 +133,15 @@
     "REASON_OVERSTAY": "अवैतनिक विलंब ओवरस्टे शुल्क",
     "REASON_OTHER": "अन्य विशिष्ट कटौती",
     "DEDUCTION_AMOUNT_LABEL": "कटौती राशि",
+    "DEDUCTION_AMOUNT_PLACEHOLDER": "राशि दर्ज करें",
+    "NO_POLICY_FEE_HINT": "शाखा के लिए लॉकर नीति शुल्क सेट नहीं है; कटौती राशि मैन्युअल रूप से दर्ज करें।",
+    "MEMBER_LABEL": "सदस्य",
+    "MEMBER_SELECT_PLACEHOLDER": "सदस्य चुनें...",
+    "MEMBER_SEARCH_PLACEHOLDER": "नाम, आईडी या फोन से खोजें...",
+    "MEMBER_LOADING": "सदस्य लोड हो रहे हैं...",
+    "MEMBER_NO_MATCH": "कोई मेल खाने वाला सदस्य नहीं मिला।",
+    "MEMBER_LOAD_ERROR": "सदस्य लोड करने में असमर्थ।",
+    "MEMBER_CLEAR_ARIA": "चयनित सदस्य हटाएँ",
     "APPLY_DEDUCTION_BTN": "{amount} की कटौती लागू करें"
   }
 }

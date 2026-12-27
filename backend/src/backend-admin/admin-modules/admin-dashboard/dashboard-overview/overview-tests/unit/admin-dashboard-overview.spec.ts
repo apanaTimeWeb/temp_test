@@ -162,7 +162,12 @@ describe('AdminDashboardOverview unit suite', () => {
     assert.equal(res.data.operatingBranches, 1);
     assert.equal(res.data.monthlyRevenueMinor, '150000');
     assert.equal(res.data.pendingDuesMinor, '5000');
-    assert.match(queries[0]?.sql ?? '', /SUM\(due_fee_minor\).*FROM public\.admin_members WHERE library_id = \$1::uuid AND deleted_at IS NULL AND due_fee_minor > 0.*branch_id = \$4::uuid\) AS pending_dues_minor/);
+    assert.match(queries[0]?.sql ?? '', /SUM\(m\.due_fee_minor\) FROM public\.admin_members m WHERE m\.library_id = \$1::uuid AND m\.deleted_at IS NULL AND m\.due_fee_minor > 0 AND m\.currency = dashboard_currency\.code AND m\.branch_id = \$4::uuid/);
+    assert.match(queries[0]?.sql ?? '', /FROM public\.manager_payment_promises p/);
+    assert.match(queries[0]?.sql ?? '', /p\.status::text IN \('PENDING', 'OVERDUE'\)/);
+    assert.match(queries[0]?.sql ?? '', /p\.currency = dashboard_currency\.code AND p\.branch_id = \$4::uuid/);
+    assert.match(queries[0]?.sql ?? '', /GREATEST\(0, p_open\.promised_total - CASE WHEN m\.currency = dashboard_currency\.code THEN COALESCE\(m\.due_fee_minor, 0\) ELSE 0 END\)/);
+    assert.match(queries[0]?.sql ?? '', /AS pending_dues_minor/);
     assert.equal(res.data.currency, 'INR');
     assert.deepEqual(queries[0]?.params, [LIB_ID, 'Asia/Kolkata', 'INR', BRANCH_ID, '2026-06-01', '2026-06-30']);
     assert.match(queries[0]?.sql ?? '', /WITH tenant_tz AS/);

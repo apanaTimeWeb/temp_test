@@ -124,6 +124,12 @@
     "POST_RESTORE_SEAT_CTA": "Open Seats Matrix",
     "DISMISS_BANNER": "Dismiss notification",
     "CANCEL": "Cancel",
-    "QUEUE_HEADING": "Suspended & At-Risk Queue"
+    "QUEUE_HEADING": "Suspended & At-Risk Queue",
+    "CONFIRM_RUN_TITLE": "Run Auto-Suspend Check?",
+    "CONFIRM_RUN_DESC": "This will scan overdue and absentee members in {branch} and immediately suspend accounts that breach the active policy thresholds.",
+    "CONFIRM_RUN_BTN": "Confirm & Run",
+    "CONFIRM_RESTORE_TITLE": "Restore Member Access?",
+    "CONFIRM_RESTORE_DESC": "Restore active status and gate access for {name} ({smartId})? Make sure dues or overrides have been verified.",
+    "CONFIRM_RESTORE_BTN": "Confirm Restore"
   }
 }

@@ -26,6 +26,7 @@ import {
 import { resolveAdminSeatsManagementErrorMessage } from '@/app/frontend_admin/admin_seats/seats_management/utils/resolveAdminSeatsManagementErrorMessage';
 import { DataGrid, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
+import { displayValue } from '@/lib/display_value';
 import { AlertOctagon, Armchair, ChevronDown, Download, FileSpreadsheet, Pencil, Plus, Printer, Search, Trash2, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -113,7 +114,7 @@ export function AdminSeatsManagementPage() {
   }, [branchScopedSeats, search, statusFilter]);
 
   const exportLabels = useMemo(() => ({
-    headers: [t('seatNumber'), t('branch'), t('status'), t('assignedTo'), t('lastMaintenance')] as const,
+    headers: [t('seatNumber'), t('branch'), t('zoneFloorLabel'), t('status'), t('assignedTo'), t('lastMaintenance'), t('maintenanceNoteLabel')] as const,
     csvSuccess: (count: number) => tOr('exportCsvSuccess', `Exported ${count} seats to CSV`, { count }),
     excelSuccess: (count: number) => tOr('exportExcelSuccess', `Exported ${count} seats to Excel (.xls)`, { count }),
   }), [t, tOr]);
@@ -121,8 +122,9 @@ export function AdminSeatsManagementPage() {
   const handleEdit = (seat: Seat) => { setEditingSeat(seat); setFormOpen(true); };
   const statusOptions = ADMIN_SEATS_MANAGEMENT_FILTER_OPTIONS;
   const colDefs = useMemo<readonly DataGridColumn<Seat>[]>(() => [
-    { field: 'seatNo', headerName: t('seatNumber'), flex: 1, sortable: true, cellRenderer: renderSeatNoCell },
-    { field: 'branch', headerName: t('branch'), flex: 2, sortable: true, cellRenderer: renderBranchCell },
+    { field: 'seatNo', headerName: t('seatNumber'), flex: 1, minWidth: 96, sortable: true, cellRenderer: renderSeatNoCell },
+    { field: 'branch', headerName: t('branch'), flex: 1.5, minWidth: 130, sortable: true, cellRenderer: renderBranchCell },
+    { field: 'zoneLabel', headerName: t('zoneFloorLabel'), flex: 1.2, minWidth: 110, sortable: true, cellRenderer: ({ data }) => <span className="block max-w-[10rem] truncate text-sm text-text-secondary" title={displayValue(data.zoneLabel)}>{displayValue(data.zoneLabel)}</span> },
     {
       field: 'status', headerName: t('status'), flex: 1.2, sortable: true,
       cellRenderer: ({ data }) => {
@@ -135,16 +137,17 @@ export function AdminSeatsManagementPage() {
         );
       },
     },
-    { field: 'assignedTo', headerName: t('assignedTo'), flex: 2, sortable: true, cellClass: 'text-sm text-text-secondary' },
-    { field: 'lastMaintenance', headerName: t('lastMaintenance'), flex: 1.5, sortable: true, cellClass: 'text-sm text-text-secondary' },
+    { field: 'assignedTo', headerName: t('assignedTo'), flex: 1.6, minWidth: 130, sortable: true, cellClass: 'text-sm text-text-secondary' },
+    { field: 'lastMaintenance', headerName: t('lastMaintenance'), flex: 1.3, minWidth: 120, sortable: true, cellClass: 'text-sm text-text-secondary' },
+    { field: 'maintenanceNote', headerName: t('maintenanceNoteLabel'), flex: 1.4, minWidth: 130, sortable: false, cellRenderer: ({ data }) => <span className="block max-w-[12rem] truncate text-sm text-text-secondary" title={displayValue(data.maintenanceNote)}>{displayValue(data.maintenanceNote)}</span> },
     {
-      headerName: t('actions'), flex: 1.8, sortable: false,
+      headerName: t('actions'), width: 232, minWidth: 232, pinned: 'right', sortable: false,
       cellRenderer: ({ data }) => {
         const isAssigned = data.status === 'Occupied' || Boolean(data.assignedTo && data.assignedTo !== '—' && data.assignedTo !== '-');
         const maintLbl = data.status === 'Working' ? t('markMaintenance') : t('markWorking');
         const brokenLbl = data.status === 'Broken' ? t('markWorking') : t('markBroken');
         return (
-          <div className="flex flex-wrap items-center justify-end gap-1.5">
+          <div className="flex flex-nowrap items-center justify-end gap-1.5">
             <button type="button" disabled={isUpdating || isAssigned} data-testid={`admin_seats-page-maint-${data.id}`} className={`${ACTION_BTN_CLS} hover:text-primary-text disabled:opacity-40`} title={maintLbl} aria-label={maintLbl} onClick={() => handleToggleMaintenance(data)}><Wrench size={18} strokeWidth={2} aria-hidden="true" /></button>
             <button type="button" disabled={isUpdating || isAssigned} data-testid={`admin_seats-page-broken-${data.id}`} className={`${ACTION_BTN_CLS} hover:text-danger-text disabled:opacity-40`} title={brokenLbl} aria-label={brokenLbl} onClick={() => handleToggleBroken(data)}><AlertOctagon size={18} strokeWidth={2} aria-hidden="true" /></button>
             <button type="button" disabled={isUpdating} data-testid={`admin_seats-page-edit-${data.id}`} className={`${ACTION_BTN_CLS} hover:text-primary-text disabled:opacity-50`} title={t('editSeat')} aria-label={t('editSeat')} onClick={() => handleEdit(data)}><Pencil size={18} strokeWidth={2} aria-hidden="true" /></button>

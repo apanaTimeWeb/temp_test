@@ -52,6 +52,31 @@ describe('Admin Shifts Management Modals', () => {
     expect(onSaveShift.mock.calls[0][0].name).toBe('Early Morning Special');
   });
 
+  it('guards unsaved changes when closing dirty EditModal', () => {
+    const onClose = vi.fn();
+    render(
+      <AdminShiftsManagementEditModal
+        isOpen={true}
+        onClose={onClose}
+        shift={mockShift}
+        onSaveShift={vi.fn()}
+      />,
+    );
+
+    fireEvent.change(screen.getByDisplayValue('Morning Shift'), { target: { value: 'Modified Shift' } });
+    fireEvent.click(screen.getByTitle('Close modal'));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByText('Discard unsaved changes?')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Keep Editing/i }));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByDisplayValue('Modified Shift')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Cancel/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Discard Changes/i }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('renders import modal and offers sample template download', () => {
     const onImportShifts = vi.fn();
     const onClose = vi.fn();

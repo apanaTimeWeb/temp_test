@@ -121,9 +121,21 @@ export async function queryMemberFormOptions(
   manager: EntityManager,
   libraryId: string,
   branchId?: string,
+  includeMemberId?: string,
 ): Promise<MemberOptionsResult> {
   const branchParams = branchId ? [libraryId, branchId] : [libraryId];
   const branchClause = branchId ? ' AND branch_id = $2::uuid' : '';
+  const memberBranchClause = branchId ? ' AND m.branch_id = $2::uuid' : '';
+  const resourceParams = includeMemberId ? [...branchParams, includeMemberId] : branchParams;
+  const memberParamIdx = includeMemberId ? resourceParams.length : 0;
+  const seatStatusClause = includeMemberId
+    ? ` AND (status = 'FREE'::public.admin_seats_status_enum OR id = (SELECT m.seat_id FROM public.admin_members m WHERE m.library_id = $1::uuid${memberBranchClause} AND m.id = $${memberParamIdx}::uuid AND m.deleted_at IS NULL))`
+    : ` AND status = 'FREE'::public.admin_seats_status_enum`;
+  const lockerStatusClause = includeMemberId
+    ? ` AND (status = 'FREE'::public.admin_lockers_status_enum OR id = (SELECT m.locker_id FROM public.admin_members m WHERE m.library_id = $1::uuid${memberBranchClause} AND m.id = $${memberParamIdx}::uuid AND m.deleted_at IS NULL))`
+    : ` AND status = 'FREE'::public.admin_lockers_status_enum`;
+  const seatOrder = includeMemberId ? `(status <> 'FREE'::public.admin_seats_status_enum) DESC, seat_code ASC, id ASC` : `seat_code ASC, id ASC`;
+  const lockerOrder = includeMemberId ? `(status <> 'FREE'::public.admin_lockers_status_enum) DESC, locker_code ASC, id ASC` : `locker_code ASC, id ASC`;
   const planBranchClause = branchId
     ? ` AND (branch_applicability IS NULL OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches') OR LOWER(BTRIM(branch_applicability)) = LOWER(BTRIM($2)) OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.library_id = $1::uuid AND b.id = $2::uuid AND b.deleted_at IS NULL LIMIT 1), ''))`
     : '';
@@ -145,16 +157,16 @@ export async function queryMemberFormOptions(
     manager.query(
       `SELECT id::text AS id, seat_code AS "seatCode"
          FROM public.admin_seats
-        WHERE library_id = $1::uuid${branchClause} AND status = 'FREE'::public.admin_seats_status_enum AND deleted_at IS NULL
-        ORDER BY seat_code ASC, id ASC LIMIT 500`,
-      branchParams,
+        WHERE library_id = $1::uuid${branchClause}${seatStatusClause} AND deleted_at IS NULL
+        ORDER BY ${seatOrder} LIMIT 500`,
+      resourceParams,
     ) as Promise<MemberOptionsResult['seats']>,
     manager.query(
       `SELECT id::text AS id, locker_code AS "lockerCode"
          FROM public.admin_lockers
-        WHERE library_id = $1::uuid${branchClause} AND status = 'FREE'::public.admin_lockers_status_enum AND deleted_at IS NULL
-        ORDER BY locker_code ASC, id ASC LIMIT 500`,
-      branchParams,
+        WHERE library_id = $1::uuid${branchClause}${lockerStatusClause} AND deleted_at IS NULL
+        ORDER BY ${lockerOrder} LIMIT 500`,
+      resourceParams,
     ) as Promise<MemberOptionsResult['lockers']>,
   ]);
   return { plans, shifts, seats, lockers };

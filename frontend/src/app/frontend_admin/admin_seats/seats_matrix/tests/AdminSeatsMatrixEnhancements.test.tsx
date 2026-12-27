@@ -9,10 +9,32 @@ import {
 } from '@/app/frontend_admin/admin_seats/seats_matrix/api/admin_seats_matrix.query_keys';
 import enMessages from '@/app/frontend_admin/admin_seats/seats_matrix/locales/admin_seats_matrix_en.json';
 import hiMessages from '@/app/frontend_admin/admin_seats/seats_matrix/locales/admin_seats_matrix_hi.json';
-import { escapeSeatMatrixExcelCell } from '@/app/frontend_admin/admin_seats/seats_matrix/utils/adminSeatsMatrixSpreadsheet';
+import {
+  AdminSeatsMatrixFloorPlanView,
+  computeSeatShiftOccupancy,
+} from '@/app/frontend_admin/admin_seats/seats_matrix/components/AdminSeatsMatrixFloorPlanView';
+import {
+  escapeSeatMatrixExcelCell,
+  exportSeatMatrixCsvFile,
+  exportSeatMatrixExcelFile,
+} from '@/app/frontend_admin/admin_seats/seats_matrix/utils/adminSeatsMatrixSpreadsheet';
+import * as ExportUtils from '@/app/frontend_admin/admin_seats/seats_matrix/utils/AdminSeatsMatrixExportUtils';
 import { resolveAdminSeatsMatrixErrorMessage } from '@/app/frontend_admin/admin_seats/seats_matrix/utils/resolveAdminSeatsMatrixErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('next-intl', () => ({
+  useTranslations: () => {
+    const fn = (key: string) => key;
+    fn.has = () => false;
+    return fn;
+  },
+}));
+
+vi.mock('@/lib/toast', () => ({
+  toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
+}));
 
 describe('admin_seats_matrix audit enhancements', () => {
   it('enforces strict Rule 11 url_config exports (only _ROUTES and _API)', () => {
@@ -143,6 +165,78 @@ describe('admin_seats_matrix audit enhancements', () => {
       'errorGeneric',
     ]) {
       expect(enKeys).toContain(required);
+    }
+  });
+
+  it('renders real shift badge without fake M/A/E/N LEDs, shows Zone column, and supports row click', () => {
+    expect(
+      computeSeatShiftOccupancy({ id: '01', status: 'occupied', student: 'Riya' }),
+    ).toEqual({ morning: false, afternoon: false, evening: false, night: false });
+    expect(
+      computeSeatShiftOccupancy({ id: '02', status: 'occupied', student: 'Riya', shift: 'Evening' }),
+    ).toEqual({ morning: false, afternoon: false, evening: true, night: false });
+    expect(
+      computeSeatShiftOccupancy({ id: '03', status: 'occupied', student: 'Riya', shift: 'Custom Flex' }),
+    ).toEqual({ morning: false, afternoon: false, evening: false, night: false });
+
+    const onSelectSeat = vi.fn();
+    const seats = [
+      { id: '01', uuid: 'u-1', status: 'occupied' as const, zoneLabel: 'Quiet Zone A', student: 'Riya', shift: 'Evening', branchName: 'Lahartara Branch' },
+    ];
+    const { rerender } = render(
+      <AdminSeatsMatrixFloorPlanView
+        viewMode="grid"
+        isPending={false}
+        visible={seats}
+        activeBranchFilter="All Branches"
+        onSelectSeat={onSelectSeat}
+      />,
+    );
+    expect(screen.getByText('Evening')).toBeTruthy();
+    expect(screen.queryByText(/4 Shift LEDs/i)).toBeNull();
+    expect(screen.queryByText(/M\/A\/E\/N/i)).toBeNull();
+
+    rerender(
+      <AdminSeatsMatrixFloorPlanView
+        viewMode="table"
+        isPending={false}
+        visible={seats}
+        activeBranchFilter="All Branches"
+        onSelectSeat={onSelectSeat}
+      />,
+    );
+    expect(screen.getAllByText('ZONE').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Quiet Zone A').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getAllByText('Quiet Zone A')[0]);
+    expect(onSelectSeat).toHaveBeenCalledWith(seats[0]);
+  });
+
+  it('uses neutral seat-matrix- filenames without Smart Library branding', () => {
+    const csvSpy = vi.spyOn(ExportUtils, 'downloadAdminSeatMatrixCsv').mockImplementation(() => undefined);
+    const sample = [{ id: '01', status: 'free' as const, branchName: 'Main' }];
+    exportSeatMatrixCsvFile(sample, 'Lahartara Branch', '2026-12-27');
+    expect(csvSpy).toHaveBeenCalledWith(
+      'seat-matrix-Lahartara_Branch-2026-12-27.csv',
+      expect.any(String),
+    );
+    csvSpy.mockRestore();
+
+    const origCreateObjectURL = URL.createObjectURL;
+    const origRevokeObjectURL = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn(() => 'blob:test');
+    URL.revokeObjectURL = vi.fn();
+    let capturedDownload = '';
+    const origClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function clickMock(this: HTMLAnchorElement) {
+      capturedDownload = this.download;
+    };
+    try {
+      exportSeatMatrixExcelFile(sample, 'Lahartara Branch', '2026-12-27');
+      expect(capturedDownload).toBe('seat-matrix-Lahartara_Branch-2026-12-27.xls');
+    } finally {
+      HTMLAnchorElement.prototype.click = origClick;
+      URL.createObjectURL = origCreateObjectURL;
+      URL.revokeObjectURL = origRevokeObjectURL;
     }
   });
 });

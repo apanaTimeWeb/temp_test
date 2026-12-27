@@ -11,6 +11,7 @@ import {
   formatAdminSubscriptionQuotaCsvValue,
   formatAdminSubscriptionQuotaDisplay,
   formatAdminSubscriptionQuotaNote,
+  formatStorageQuotaDisplay,
   resolveQuotaLimit,
   resolveQuotaOverBy,
 } from '@/app/frontend_admin/admin_settings/settings_profile/utils/formatAdminSubscriptionQuota';
@@ -18,7 +19,7 @@ import { escapeAdminProfileCsvCell } from '@/app/frontend_admin/admin_settings/s
 import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { displayValue } from '@/lib/display_value';
 import { format } from 'date-fns';
-import { Armchair, Building2, CheckCircle2, Clock, Crown, FileText, Layers, Lock, MessageSquare, ShieldCheck, Users, Zap } from 'lucide-react';
+import { Armchair, Building2, CheckCircle2, Clock, Crown, FileText, HardDrive, Layers, Lock, MessageSquare, ShieldCheck, UserCheck, Users, Zap } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { toast } from '@/lib/toast';
@@ -68,7 +69,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
   const planName =
     subscription?.planName ??
     (profile?.saasPlanId ? `Plan (${String(profile.saasPlanId).slice(0, 8)})` : 'Library Subscription');
-  const provider = subscription?.provider ?? 'Smart Library Cloud Platform';
+  const provider = subscription?.provider ?? tOr('SUB_PROVIDER_MANAGED', 'Managed Subscription');
   const licenseKey = displayValue(subscription?.licenseKey ?? profile?.licenseKey);
   const status = displayValue(subscription?.status ?? profile?.saasSubscriptionStatus ?? '—');
   const statusStyles = getStatusBadgeClasses(status, subscription?.subscriptionExpired);
@@ -218,6 +219,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
               { label: tOr('SUB_QUOTA_LOCKERS', 'Physical Lockers'), Icon: Lock, q: lockersQuota, noun: 'lockers', accent: 'text-warning-text' },
               { label: tOr('SUB_QUOTA_MESSAGES', 'WhatsApp / SMS API'), Icon: MessageSquare, q: quotas.messages, noun: 'messages', accent: 'text-success-text' },
               { label: tOr('SUB_QUOTA_STAFF', 'Staff & Managers'), Icon: Users, q: quotas.staff, noun: 'account slots', accent: 'text-purple-text' },
+              ...(quotas.admins ? [{ label: tOr('SUB_QUOTA_ADMINS', 'Admin Accounts'), Icon: UserCheck, q: quotas.admins, noun: 'admin slots', accent: 'text-primary-text' }] : []),
             ].map(({ label, Icon, q, noun, accent }) => {
               const limitVal = resolveQuotaLimit(q);
               const overBy = resolveQuotaOverBy(q);
@@ -243,6 +245,15 @@ export function AdminSettingsProfileSubscriptionPanel() {
                 </div>
               );
             })}
+            {quotas.storageBytes && (
+              <div className="rounded-xl border border-border bg-surface-highlight p-4 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-2 text-xs mb-2">
+                  <span className="text-text-secondary font-medium flex items-center gap-1.5 min-w-0 truncate"><HardDrive size={13} className="text-info-text" aria-hidden="true" /> {tOr('SUB_QUOTA_STORAGE', 'Storage')}</span>
+                  <span className="font-bold font-mono shrink-0 text-text-primary">{formatStorageQuotaDisplay(quotas.storageBytes, tOr('SUB_STORAGE_NOT_TRACKED', 'Not tracked'))}</span>
+                </div>
+                <p className="text-xs text-text-secondary">{quotas.storageBytes.isTracked ? `${formatStorageQuotaDisplay(quotas.storageBytes)}` : tOr('SUB_STORAGE_NOT_TRACKED_NOTE', 'Storage usage is not yet tracked centrally.')}</p>
+              </div>
+            )}
           </div>
         </div>
 

@@ -1,7 +1,15 @@
 'use client';
 // DATA FLOW: staff_attendance hook -> this data hook -> staff_attendance.api -> backend; normalizes live records and surfaces safe errors.
 
-import { decideAdminStaffLeave, fetchAdminStaffAttendance, fetchAdminStaffLeaves, fetchAdminStaffRoster, regularizeAdminStaffAttendance } from '@/app/frontend_admin/admin_staff/staff_attendance/api/admin_staff_attendance.api';
+import {
+  decideAdminStaffLeave,
+  fetchAdminStaffAttendance,
+  fetchAdminStaffAttendanceShiftOptions,
+  fetchAdminStaffLeaves,
+  fetchAdminStaffRoster,
+  regularizeAdminStaffAttendance,
+  type AdminStaffAttendanceShiftOption,
+} from '@/app/frontend_admin/admin_staff/staff_attendance/api/admin_staff_attendance.api';
 import { ADMIN_STAFF_ATTENDANCE_QUERY_KEYS, buildStaffAttendanceScopeKey } from '@/app/frontend_admin/admin_staff/staff_attendance/api/admin_staff_attendance.query_keys';
 import type { RegularizeAttendanceInput, StaffAttendanceRecord, StaffLeaveRequest, StaffRosterSlot } from '@/app/frontend_admin/admin_staff/staff_attendance/schemas/AdminStaffAttendanceSchema';
 import { normalizeAttendance, normalizeLeaves, normalizeRoster } from '@/app/frontend_admin/admin_staff/staff_attendance/utils/adminStaffAttendanceNormalizers';
@@ -66,11 +74,22 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
       return normalizeLeaves(res.data);
     },
   });
+  const shiftOptionsQuery = useQuery({
+    queryKey: ADMIN_STAFF_ATTENDANCE_QUERY_KEYS.shiftOptions(scope),
+    placeholderData: keepIfSameScope,
+    queryFn: async (): Promise<AdminStaffAttendanceShiftOption[]> => {
+      if (typeof fetchAdminStaffAttendanceShiftOptions !== 'function') return [];
+      const res = await fetchAdminStaffAttendanceShiftOptions(effectiveBranchId);
+      if (!res.success || !Array.isArray(res.data)) return [];
+      return res.data;
+    },
+  });
 
   const records = useMemo(() => logsQuery.data?.records ?? [], [logsQuery.data]);
   const activeStaffCount = logsQuery.data?.activeStaffCount ?? null;
   const rosterSlots = useMemo(() => rosterQuery.data ?? [], [rosterQuery.data]);
   const leaveRequests = useMemo(() => leavesQuery.data ?? [], [leavesQuery.data]);
+  const shiftOptions = useMemo(() => shiftOptionsQuery.data ?? [], [shiftOptionsQuery.data]);
   const invalidateAll = () => queryClient.invalidateQueries({ queryKey: ADMIN_STAFF_ATTENDANCE_QUERY_KEYS.all });
 
   const regularizeMutation = useMutation({
@@ -139,8 +158,8 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
     }
   }, [fmtErr, leaveDecisionMutation, leaveRequests, t]);
 
-  const reload = useCallback(() => { void logsQuery.refetch(); void rosterQuery.refetch(); void leavesQuery.refetch(); }, [logsQuery, rosterQuery, leavesQuery]);
+  const reload = useCallback(() => { void logsQuery.refetch(); void rosterQuery.refetch(); void leavesQuery.refetch(); void shiftOptionsQuery.refetch(); }, [logsQuery, rosterQuery, leavesQuery, shiftOptionsQuery]);
   const rawError = logsQuery.error ?? rosterQuery.error ?? leavesQuery.error;
   const isError = logsQuery.isError || rosterQuery.isError || leavesQuery.isError;
-  return { records, activeStaffCount, rosterSlots, leaveRequests, regularizeRecord, decideLeave, isRegularizing: regularizeMutation.isPending, isDecidingLeave: leaveDecisionMutation.isPending, pendingLeaveId: leaveDecisionMutation.isPending ? (leaveDecisionMutation.variables?.leaveId ?? null) : null, isLoading: logsQuery.isLoading || rosterQuery.isLoading || leavesQuery.isLoading, isError, error: rawError, errorMessage: isError ? fmtErr(rawError, 'ERR_DESC') : '', reload };
+  return { records, activeStaffCount, rosterSlots, leaveRequests, shiftOptions, isLoadingShiftOptions: shiftOptionsQuery.isLoading, regularizeRecord, decideLeave, isRegularizing: regularizeMutation.isPending, isDecidingLeave: leaveDecisionMutation.isPending, pendingLeaveId: leaveDecisionMutation.isPending ? (leaveDecisionMutation.variables?.leaveId ?? null) : null, isLoading: logsQuery.isLoading || rosterQuery.isLoading || leavesQuery.isLoading, isError, error: rawError, errorMessage: isError ? fmtErr(rawError, 'ERR_DESC') : '', reload };
 }

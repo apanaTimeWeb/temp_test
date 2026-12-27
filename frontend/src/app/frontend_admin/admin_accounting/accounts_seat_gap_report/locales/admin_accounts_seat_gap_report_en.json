@@ -303,6 +303,7 @@
       "PAGINATION_NEXT": "Next",
       "PAGINATION_PAGE_OF": "Page {page} of {total}",
       "SEARCH_LABEL": "Search",
+      "PRINT_REPORT": "Print",
       "SEARCH_PLACEHOLDER": "Search seat no, floor, shift...",
       "PERIOD_LABEL": "Period:",
       "RANGE_ALL_TIME": "All Time",

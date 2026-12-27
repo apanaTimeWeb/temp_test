@@ -7,6 +7,11 @@ import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/nor
 
 import { ADMIN_SEATS_MATRIX_DEFAULT_TIMEZONE } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
 import { AdminSeatsMatrixConflictException, AdminSeatsMatrixValidationException } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-exceptions/admin-seats-matrix.exceptions.js';
+import {
+  assertMatrixMemberNotBlacklisted,
+  closeActiveMatrixHistoryByMemberTx,
+  insertActiveMatrixHistoryTx,
+} from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix-history.helper.js';
 import { checkMatrixSeatActiveMember } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
@@ -70,18 +75,20 @@ export async function allocateMatrixSeatRecord(
   const tenantTodayExpr = `COALESCE((SELECT (NOW() AT TIME ZONE COALESCE(NULLIF(TRIM(l.timezone), ''), $13::text))::date FROM public.libraries l WHERE l.id = $2::uuid AND l.deleted_at IS NULL LIMIT 1), CURRENT_DATE)`;
   const expiryExpr = `COALESCE($10::date, (${tenantTodayExpr} + 30))`;
 
-  let existingMember: { id: string; status: string; seat_id: string | null; locker_id: string | null } | null = null;
+  let existingMember: { id: string; status: string; phone: string | null; seat_id: string | null; shift_id: string | null; locker_id: string | null } | null = null;
   if (cleanCode) {
     const memRows = (await manager.query(
-      `SELECT id::text AS id, status::text AS status, seat_id::text AS seat_id, locker_id::text AS locker_id
+      `SELECT id::text AS id, status::text AS status, phone, seat_id::text AS seat_id, shift_id::text AS shift_id, locker_id::text AS locker_id
          FROM public.admin_members
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
           AND UPPER(member_code) = UPPER($3)
         ORDER BY created_at DESC, id DESC LIMIT 1 FOR UPDATE`,
       [libraryId, seat.branch_id, cleanCode],
-    )) as Array<{ id: string; status: string; seat_id: string | null; locker_id: string | null }>;
+    )) as Array<{ id: string; status: string; phone: string | null; seat_id: string | null; shift_id: string | null; locker_id: string | null }>;
     existingMember = memRows[0] ?? null;
   }
+
+  await assertMatrixMemberNotBlacklisted(manager, libraryId, seat.branch_id, existingMember?.id ?? null, [cleanPhone, existingMember?.phone ?? null]);
 
   let memberId = existingMember?.id ?? null;
   if (existingMember && memberId) {
@@ -89,6 +96,7 @@ export async function allocateMatrixSeatRecord(
     if (upperStatus === 'BLOCKED' || upperStatus === 'SUSPENDED' || upperStatus === 'BANNED') {
       throw new AdminSeatsMatrixConflictException(`Member account is ${upperStatus} and cannot be allocated a seat`);
     }
+    await closeActiveMatrixHistoryByMemberTx(manager, libraryId, seat.branch_id, memberId);
     if (existingMember.seat_id && existingMember.seat_id !== seat.id) {
       await manager.query(
         `UPDATE public.admin_seats
@@ -165,6 +173,20 @@ export async function allocateMatrixSeatRecord(
       WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
     [libraryId, seat.id, resolvedShiftId],
   );
+
+  // NOTE: admin_payments / manager_member_subscriptions are intentionally omitted here because
+  // AdminSeatsMatrixAllocateSeatDto carries no payment/billing contract fields (CONTRACT_MISSING).
+  await insertActiveMatrixHistoryTx(manager, {
+    libraryId,
+    branchId: seat.branch_id,
+    seatId: seat.id,
+    memberId,
+    shiftId: resolvedShiftId ?? existingMember?.shift_id ?? null,
+    lockerId: resolvedLockerId ?? existingMember?.locker_id ?? null,
+    planId: resolvedPlanId,
+    expiryDate: input.expiryDate?.trim() || null,
+    reason: existingMember?.seat_id && existingMember.seat_id !== seat.id ? 'Seat Swap' : 'Seat Matrix Allocation',
+  });
 
   return { id: seat.id, status: 'OCCUPIED', memberId };
 }

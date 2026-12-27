@@ -88,12 +88,26 @@ export async function settleDepositAndLedger(
   branchId?: string,
 ): Promise<AdminFinanceSecurityDepositDomain | null> {
   const isFinal = input.status === 'REFUNDED' || input.status === 'FORFEITED';
+  const deltaParam = input.deductionDeltaMinor !== undefined && input.deductionDeltaMinor !== null
+    ? String(input.deductionDeltaMinor)
+    : null;
   const rows = extractReturningRows(
     await manager.query(
       `UPDATE public.admin_security_deposits
           SET status = $3::public.admin_security_deposits_status_enum,
-              deduction_amount_minor = $4::bigint,
-              deduction_reason = COALESCE($5, deduction_reason),
+              deduction_amount_minor = CASE
+                WHEN $8::bigint IS NOT NULL THEN COALESCE(deduction_amount_minor, 0) + $8::bigint
+                ELSE $4::bigint
+              END,
+              deduction_reason = CASE
+                WHEN $5::text IS NULL OR BTRIM($5::text) = '' THEN deduction_reason
+                WHEN deduction_reason IS NULL OR BTRIM(deduction_reason) = '' THEN LEFT(BTRIM($5::text), 255)
+                WHEN LOWER(BTRIM(deduction_reason)) = LOWER(BTRIM($5::text)) THEN deduction_reason
+                WHEN $9::boolean = true AND POSITION(LOWER(BTRIM($5::text)) IN LOWER(deduction_reason)) = 0
+                  THEN LEFT(BTRIM(deduction_reason) || '; ' || BTRIM($5::text), 255)
+                WHEN $9::boolean = true THEN deduction_reason
+                ELSE LEFT(BTRIM($5::text), 255)
+              END,
               refunded_date = CASE
                 WHEN $3::text = 'REFUNDED' THEN COALESCE(
                   $6::date,
@@ -110,9 +124,24 @@ export async function settleDepositAndLedger(
         WHERE library_id = $1::uuid AND id = $2::uuid
           AND ($7::uuid IS NULL OR branch_id = $7::uuid)
           AND status::text = 'HELD' AND deleted_at IS NULL
-          AND $4::bigint <= deposit_amount_minor
+          AND (
+            CASE
+              WHEN $8::bigint IS NOT NULL THEN COALESCE(deduction_amount_minor, 0) + $8::bigint
+              ELSE $4::bigint
+            END
+          ) <= deposit_amount_minor
         RETURNING ${RETURNING_DEPOSIT_COLS}`,
-      [libraryId, depositId, input.status, String(input.deductionAmountMinor), input.deductionReason, input.refundedDate, branchId ?? null],
+      [
+        libraryId,
+        depositId,
+        input.status,
+        String(input.deductionAmountMinor),
+        input.deductionReason,
+        input.refundedDate,
+        branchId ?? null,
+        deltaParam,
+        Boolean(input.appendDeductionReason),
+      ],
     ),
   ) as DepositSqlRow[];
   if (!rows[0]) return null;
@@ -153,7 +182,7 @@ export async function settleDepositAndLedger(
              id, library_id, branch_id, member_id, security_deposit_id, deposit_held_minor, deduction_amount_minor,
              refund_amount_minor, currency, payment_method, transaction_utr, processed_date, reason, processed_by, status
            ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::bigint, $7::bigint, $8::bigint, $9, $10, $11, $12::date, $13, $14, 'PROCESSED'::public.admin_refunds_status_enum)`,
-          [randomUUID(), libraryId, settled.branch_id, settled.member_id, settled.id, totalMinor.toString(), deductionMinor.toString(), netRefund.toString(), settled.currency, (input.refundMode ?? 'CASH').trim().toUpperCase(), input.transactionRef ?? null, entryDate, input.deductionReason ?? 'Security deposit refund', processedByName],
+          [randomUUID(), libraryId, settled.branch_id, settled.member_id, settled.id, totalMinor.toString(), deductionMinor.toString(), netRefund.toString(), settled.currency, (input.refundMode ?? 'CASH').trim().toUpperCase(), input.transactionRef ?? null, entryDate, settled.deduction_reason ?? input.deductionReason ?? 'Security deposit refund', processedByName],
         );
       }
       if (deductionMinor > 0n) {

@@ -58,12 +58,14 @@ export class AdminMembersDirectoryQueryController {
   @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Options listed' })
   @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'includeMemberId', required: false, format: 'uuid' })
   getOptions(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
     @Query('branchId') branchId?: string,
+    @Query('includeMemberId') includeMemberId?: string,
   ): Promise<ApiSuccess<MemberOptionsResult>> {
-    return this.service.listOptions(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
+    return this.service.listOptions(libraryId, resolveAuthorizedBranchId(tenantContext, branchId), includeMemberId);
   }
 
   @Get(':id/ledger')

@@ -58,8 +58,35 @@ export function mapDepositRow(row: DepositSqlRow): AdminFinanceSecurityDepositDo
     refundedDate: formatDepositDateOnly(row.refunded_date),
     seatCode: row.seat_code,
     status: row.status,
+    ...(row.lost_key_fee_minor !== undefined ? { lostKeyFeeMinor: row.lost_key_fee_minor !== null ? String(row.lost_key_fee_minor) : null } : {}),
     createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
   };
+}
+
+export function resolveSettleDeduction(
+  existingStatus: string,
+  depositAmountMinor: string,
+  existingDeductionMinor: string,
+  requestedStatus: string,
+  absoluteMinor: number | undefined,
+  deltaMinor: number | undefined,
+): { ok: true; status: string; deductionAmountMinor: number; deductionDeltaMinor: number | null; appendDeductionReason: boolean } | { ok: false; error: string } {
+  if (absoluteMinor !== undefined && deltaMinor !== undefined) {
+    return { ok: false, error: 'Provide either deductionDeltaMinor or deductionAmountMinor, not both' };
+  }
+  const depositBig = BigInt(depositAmountMinor);
+  const existingBig = BigInt(existingDeductionMinor ?? 0);
+  if (deltaMinor !== undefined) {
+    const deltaBig = BigInt(deltaMinor);
+    const nextBig = existingBig + deltaBig;
+    if (nextBig > depositBig) return { ok: false, error: 'deductionDeltaMinor exceeds remaining deposit balance' };
+    const status = requestedStatus === 'HELD' && nextBig >= depositBig ? 'FORFEITED' : requestedStatus;
+    return { ok: true, status, deductionAmountMinor: Number(nextBig), deductionDeltaMinor: Number(deltaBig), appendDeductionReason: true };
+  }
+  const nextMinor = absoluteMinor !== undefined ? absoluteMinor : Number(existingBig);
+  if (BigInt(nextMinor) > depositBig) return { ok: false, error: 'deductionAmountMinor must not exceed depositAmountMinor' };
+  const appendReason = existingStatus === 'HELD' && requestedStatus === 'HELD' && BigInt(nextMinor) > existingBig;
+  return { ok: true, status: requestedStatus, deductionAmountMinor: nextMinor, deductionDeltaMinor: null, appendDeductionReason: appendReason };
 }
 
 @Injectable()

@@ -92,6 +92,10 @@ export class AdminFinanceSecurityDepositSettleDto {
   @Max(Number.MAX_SAFE_INTEGER)
   declare deductedAmountMinor?: number;
 
+  @ApiPropertyOptional({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER, description: 'Atomic incremental deduction delta added inside row lock.' })
+  @IsOptional() @IsInt() @Min(1) @Max(Number.MAX_SAFE_INTEGER)
+  declare deductionDeltaMinor?: number;
+
   @ApiPropertyOptional({ maxLength: 255 })
   @IsOptional()
   @IsString()
@@ -149,4 +153,19 @@ export class AdminFinanceSecurityDepositsListQueryDto extends PaginationQueryDto
   @IsOptional()
   @Transform(trimStr) @IsString() @Matches(DEPOSIT_ISO_DATE_RE) @Validate(IsDepositCalendarDateConstraint)
   declare dateTo?: string;
+}
+
+export class AdminFinanceSecurityDepositsMembersQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional() @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ maxLength: 100 })
+  @IsOptional() @Transform(trimStr) @IsString() @MaxLength(100)
+  declare search?: string;
+
+  @ApiPropertyOptional({ default: 25, minimum: 1, maximum: 50 })
+  @IsOptional() @Transform(({ value }: { value: unknown }) => (value === undefined || value === '' ? undefined : Number(value)))
+  @IsInt() @Min(1) @Max(50)
+  declare limit?: number;
 }

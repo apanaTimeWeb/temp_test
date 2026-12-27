@@ -15,6 +15,7 @@ import { mapAdminStaffAttendanceListToRag } from '@/backend-admin/admin-modules/
 import { ADMIN_STAFF_ATTENDANCE_RATE_TIER } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-constants/admin-staff-attendance.constants.js';
 import {
   AdminStaffAttendanceListQueryDto,
+  AdminStaffAttendanceOptionsQueryDto,
   AdminStaffLeavesListQueryDto,
   AdminStaffRosterListQueryDto,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-dto/admin-staff-attendance-extra.dto.js';
@@ -23,6 +24,8 @@ import { AdminStaffAttendanceService } from '@/backend-admin/admin-modules/admin
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminStaffAttendanceRecordDomain,
+  AdminStaffAttendanceShiftOptionDomain,
+  AdminStaffAttendanceStaffOptionDomain,
   AdminStaffLeaveRequestDomain,
   AdminStaffRosterSlotDomain,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
@@ -100,5 +103,35 @@ export class AdminStaffAttendanceQueryController {
   ): Promise<ApiSuccess<AdminStaffLeaveRequestDomain[]>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query?.branchId);
     return this.service.listLeaves(libraryId, authorizedBranchId, query?.status, query);
+  }
+
+  @Get('staff-options')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_STAFF_ATTENDANCE_RATE_TIER)
+  @ApiOperation({ summary: 'List active staff options for attendance/roster/leave forms' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active staff options listed successfully' })
+  listStaffOptions(
+    @AdminTenantId() libraryId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @Query() query?: AdminStaffAttendanceOptionsQueryDto,
+  ): Promise<ApiSuccess<AdminStaffAttendanceStaffOptionDomain[]>> {
+    return this.service.listStaffOptions(libraryId, resolveAuthorizedBranchId(tenantContext, query?.branchId));
+  }
+
+  @Get('shift-options')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_STAFF_ATTENDANCE_RATE_TIER)
+  @ApiOperation({ summary: 'List active shift options from admin_shifts for attendance filters and roster forms' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active shift options listed successfully' })
+  listShiftOptions(
+    @AdminTenantId() libraryId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @Query() query?: AdminStaffAttendanceOptionsQueryDto,
+  ): Promise<ApiSuccess<AdminStaffAttendanceShiftOptionDomain[]>> {
+    return this.service.listShiftOptions(libraryId, resolveAuthorizedBranchId(tenantContext, query?.branchId));
   }
 }

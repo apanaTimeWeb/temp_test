@@ -21,6 +21,20 @@ vi.mock('@/app/frontend_admin/admin_staff/staff_attendance/api/admin_staff_atten
   fetchAdminStaffAttendance: vi.fn(async () => ({ success: true, data: ADMIN_STAFF_ATTENDANCE_FIXTURES, message: 'OK' })),
   fetchAdminStaffRoster: vi.fn(async () => ({ success: true, data: ADMIN_STAFF_ROSTER_FIXTURES, message: 'OK' })),
   fetchAdminStaffLeaves: vi.fn(async () => ({ success: true, data: ADMIN_STAFF_LEAVE_REQUEST_FIXTURES, message: 'OK' })),
+  fetchAdminStaffAttendanceStaffOptions: vi.fn(async () => ({
+    success: true,
+    data: [{ id: '33333333-3333-4333-8333-333333333333', branchId: '22222222-2222-4222-8222-222222222222', name: 'Vikramaditya Sharma', staffCode: 'STF-MGR-01', roleLabel: 'Branch Manager' }],
+    message: 'OK',
+  })),
+  fetchAdminStaffAttendanceShiftOptions: vi.fn(async () => ({
+    success: true,
+    data: [
+      { id: 'sh-1', branchId: 'BR-001', name: 'Morning Shift', startTime: '07:00 AM', endTime: '03:00 PM', timing: '07:00 AM - 03:00 PM', active: true },
+      { id: 'sh-2', branchId: 'BR-001', name: 'Evening Shift', startTime: '03:00 PM', endTime: '11:00 PM', timing: '03:00 PM - 11:00 PM', active: true },
+      { id: 'sh-3', branchId: 'BR-001', name: 'Night Shift', startTime: '11:00 PM', endTime: '07:00 AM', timing: '11:00 PM - 07:00 AM', active: true },
+    ],
+    message: 'OK',
+  })),
   regularizeAdminStaffAttendance: vi.fn(async () => ({ success: true, data: {}, message: 'OK' })),
   decideAdminStaffLeave: vi.fn(async () => ({ success: true, data: {}, message: 'OK' })),
 }));
@@ -109,5 +123,16 @@ describe('AdminStaffAttendanceRegressionSuite', () => {
     expect(await screen.findByText("Attending sister's wedding in Jaipur.")).toBeDefined();
     const approveButtons = screen.getAllByRole('button', { name: 'Approve' });
     expect(approveButtons.length).toBeGreaterThan(0);
+  });
+
+  it('renders live shift options from API instead of hardcoded shift values in the filter', async () => {
+    renderWithQueryClient(
+      <AdminStaffAttendanceHarness>
+        <AdminStaffAttendancePage />
+      </AdminStaffAttendanceHarness>
+    );
+    expect(await screen.findByRole('option', { name: 'Morning Shift (07:00 AM - 03:00 PM)' })).toBeDefined();
+    expect(screen.getByRole('option', { name: 'Evening Shift (03:00 PM - 11:00 PM)' })).toBeDefined();
+    expect(screen.getByRole('option', { name: 'Night Shift (11:00 PM - 07:00 AM)' })).toBeDefined();
   });
 });

@@ -117,4 +117,30 @@ describe('communication_whatsapp_logs enhancements', () => {
     expect(within(modal).getAllByText('पठित').length).toBeGreaterThanOrEqual(2);
     expect(within(modal).queryByText(/Queued|कतारबद्ध/)).toBeNull();
   });
+
+  it('uses unfiltered summary counts for KPIs when provided even if visibleLogs is filtered', () => {
+    const failedOnly = [{
+      id: 'fail-1',
+      student: 'Amit',
+      phone: '+919876543210',
+      message: 'Failed msg',
+      type: 'fee_reminder' as const,
+      status: 'Failed' as const,
+      dateTime: '2026-12-26 10:00',
+      error: 'Timeout',
+      dispatchMode: 'auto_api_single' as const,
+    }];
+    render(
+      <NextIntlClientProvider locale="hi" messages={waHi}>
+        <AdminCommunicationWhatsappLogsKpis
+          visibleLogs={failedOnly}
+          summary={{ total: 20, delivered: 12, inTransit: 5, failed: 3 }}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByTestId('admin_communication-whatsapp-logs-kpi-total')).toHaveTextContent('20');
+    expect(screen.getByTestId('admin_communication-whatsapp-logs-kpi-delivered')).toHaveTextContent('12');
+    expect(screen.getByTestId('admin_communication-whatsapp-logs-kpi-transit')).toHaveTextContent('5');
+    expect(screen.getByTestId('admin_communication-whatsapp-logs-kpi-failed')).toHaveTextContent('3');
+  });
 });

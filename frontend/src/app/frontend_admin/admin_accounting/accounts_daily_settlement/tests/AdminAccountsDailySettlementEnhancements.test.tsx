@@ -18,6 +18,7 @@ import {
 import { render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { AdminAccountsDailySettlementMobileCard } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementMobileCard';
+import { MANAGER_ACCOUNTING_EXPENSE_CATEGORIES } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/constants/ManagerAccountsDailySettlementConstants';
 import { ApiResponseError } from '@/lib/apiSchema';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -342,5 +343,11 @@ describe('accounts_daily_settlement enhancements & security regressions', () => 
       </NextIntlClientProvider>,
     );
     expect(screen.getByText('Across all recorded shifts')).toBeInTheDocument();
+    expect(en.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.RECORD_BTN).toBeTruthy();
+    expect(hi.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.RECORD_BTN).toBeTruthy();
+    expect(Object.keys(en.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_CREATE).sort()).toEqual(
+      Object.keys(hi.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_CREATE).sort(),
+    );
+    expect(MANAGER_ACCOUNTING_EXPENSE_CATEGORIES).toContain('Utilities');
   });
 });

@@ -5,6 +5,23 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
+export class AdminSettingsProfileSignedInAccountDto {
+  @ApiProperty({ format: 'uuid' })
+  declare id: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  declare displayName: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  declare email: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  declare username: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  declare role: string | null;
+}
+
 export class AdminSettingsProfileResponseDto {
   @ApiProperty({ format: 'uuid' })
   declare id: string;
@@ -53,6 +70,9 @@ export class AdminSettingsProfileResponseDto {
 
   @ApiProperty({ format: 'date-time' })
   declare updatedAt: string;
+
+  @ApiPropertyOptional({ type: () => AdminSettingsProfileSignedInAccountDto, nullable: true })
+  declare signedInAccount?: AdminSettingsProfileSignedInAccountDto | null;
 }
 
 export class AdminSettingsProfileResponseListQueryDto extends PaginationQueryDto {}

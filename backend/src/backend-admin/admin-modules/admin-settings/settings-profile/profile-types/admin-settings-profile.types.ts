@@ -49,3 +49,10 @@ export interface AdminSettingsProfileUserCredentialRow {
   readonly email: string;
   readonly password_hash: string | null;
 }
+
+export interface AdminSettingsProfileSignedInAccountRow {
+  readonly id: string;
+  readonly display_name: string | null;
+  readonly email: string | null;
+  readonly username: string | null;
+}

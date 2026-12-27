@@ -15,6 +15,7 @@ const PII_KEYS_LOWER = new Set([
   'mobile', 'ipaddress', 'ip_address',
   'licensekey', 'license_key',
   'libraryid', 'library_id', 'tenantid', 'tenant_id', 'userid', 'user_id',
+  'signedinaccount', 'signed_in_account', 'username', 'displayname', 'display_name',
   'address', 'dob', 'documents',
   'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);

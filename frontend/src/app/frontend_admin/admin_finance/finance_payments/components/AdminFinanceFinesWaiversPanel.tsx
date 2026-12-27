@@ -3,11 +3,13 @@
 
 import { ADMIN_FINANCE_PAYMENTS_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_payments/api/admin_finance_payments.query_keys';
 import { fetchAdminFinesAndWaivers, type AdminFineWaiverItem } from '@/app/frontend_admin/admin_finance/finance_payments/api/admin_finance_payments_api';
+import { escapeAdminFinanceCsvCell } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsCsvUtils';
 import { resolveAdminFinancePaymentsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_payments/utils/resolveAdminFinancePaymentsErrorMessage';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { getCurrentUser } from '@/lib/auth';
+import { toast } from '@/lib/toast';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, Download, Printer, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
@@ -57,6 +59,47 @@ export function AdminFinanceFinesWaiversPanel({ branchId }: { branchId?: string 
   const totalWaivedMinor = rows.reduce((sum, r) => sum + Number(r.waivedMinor || '0'), 0);
   const openCount = rows.filter((r) => ['PENDING', 'PARTIAL', 'OVERDUE'].includes(r.status.toUpperCase())).length;
 
+  const handleExportCsv = () => {
+    if (rows.length === 0) return;
+    const header = [
+      tl('FINES_COL_MEMBER', 'Member'),
+      t('SMART_ID'),
+      t('COL_BRANCH'),
+      tl('FINES_COL_TYPE', 'Type'),
+      tl('FINES_COL_FINE', 'Fine'),
+      tl('FINES_COL_WAIVED', 'Waived'),
+      tl('FINES_COL_WAIVE_REASON', 'Waive Reason'),
+      t('STATUS'),
+      tl('FINES_COL_DUE_DATE', 'Due Date'),
+    ];
+    const csvRows = [
+      header,
+      ...rows.map((r) => [
+        r.memberName,
+        r.smartId ?? '',
+        r.branchName ?? '',
+        r.fineType,
+        (Number(r.amountMinor || '0') / 100).toFixed(2),
+        (Number(r.waivedMinor || '0') / 100).toFixed(2),
+        r.waiveReason ?? '',
+        r.status,
+        r.dueDate,
+      ]),
+    ];
+    const csv = `\uFEFF${csvRows.map((row) => row.map(escapeAdminFinanceCsvCell).join(',')).join('\r\n')}`;
+    const href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const link = Object.assign(document.createElement('a'), { href, download: 'admin-finance-fines-waivers.csv', hidden: true });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+    toast.success(tl('FINES_CSV_DOWNLOADED', 'Fines & waivers CSV downloaded.'), { id: 'admin-finance-fines-csv' });
+  };
+
+  const handlePrint = () => {
+    if (typeof window !== 'undefined') window.print();
+  };
+
   if (query.isPending) {
     return (
       <div className="rounded-xl border border-border bg-card p-6" role="status">
@@ -91,6 +134,31 @@ export function AdminFinanceFinesWaiversPanel({ branchId }: { branchId?: string 
           <p className="text-xs font-semibold text-text-secondary uppercase">{tl('FINES_KPI_WAIVED', 'Total Waived by Managers')}</p>
           <p className="text-2xl font-bold text-purple-text mt-1 tabular-nums">{formatMinorInr(String(totalWaivedMinor))}</p>
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <button
+          type="button"
+          data-testid="admin_finance_payments-fines-export-csv"
+          onClick={handleExportCsv}
+          disabled={rows.length === 0}
+          aria-label={tl('FINES_EXPORT_CSV_ARIA', 'Export fines and waivers to CSV')}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+        >
+          <Download size={14} strokeWidth={2} className="text-info-text" aria-hidden="true" />
+          <span>{tl('FINES_EXPORT_CSV', 'Export CSV')}</span>
+        </button>
+        <button
+          type="button"
+          data-testid="admin_finance_payments-fines-print"
+          onClick={handlePrint}
+          disabled={rows.length === 0}
+          title={tl('FINES_PRINT_TITLE', 'Print Fines & Waivers Audit')}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+        >
+          <Printer size={14} strokeWidth={2} className="text-info-text" aria-hidden="true" />
+          <span>{tl('FINES_PRINT', 'Print')}</span>
+        </button>
       </div>
 
       {rows.length === 0 ? (

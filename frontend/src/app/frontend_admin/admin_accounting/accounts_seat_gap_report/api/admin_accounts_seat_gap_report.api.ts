@@ -57,29 +57,52 @@ export async function fetchAdminSeatGapReportWithMeta(params?: {
   if (params?.endDate) {
     qs.set('endDate', params.endDate);
   }
-  const url = qs.toString()
-    ? `${ADMIN_ACCOUNTS_SEAT_GAP_REPORT_API.SEAT_GAP}?${qs.toString()}`
-    : ADMIN_ACCOUNTS_SEAT_GAP_REPORT_API.SEAT_GAP;
+  const buildUrl = (page: number) => {
+    const pageQs = new URLSearchParams(qs);
+    pageQs.set('page', String(page));
+    pageQs.set('limit', '500');
+    return `${ADMIN_ACCOUNTS_SEAT_GAP_REPORT_API.SEAT_GAP}?${pageQs.toString()}`;
+  };
 
-  const res = await apiFetch<unknown>(url, { method: 'GET' });
-  if (!res.success) {
-    throw new ApiResponseError(res.message || 'Failed to load seat gap report', {
-      errorCode: res.errorCode,
-      statusCode: res.statusCode,
-      requestId: res.requestId,
-      validationErrors: res.validationErrors,
-    });
-  }
+  const fetchPage = async (page: number) => {
+    const res = await apiFetch<unknown>(buildUrl(page), { method: 'GET' });
+    if (!res.success) {
+      throw new ApiResponseError(res.message || 'Failed to load seat gap report', {
+        errorCode: res.errorCode,
+        statusCode: res.statusCode,
+        requestId: res.requestId,
+        validationErrors: res.validationErrors,
+      });
+    }
+    const parsed = RawSeatGapPayloadSchema.safeParse(res.data);
+    if (!parsed.success) {
+      throw new Error('Invalid seat gap report payload returned from server.');
+    }
+    return { res, data: parsed.data };
+  };
 
-  const parsed = RawSeatGapPayloadSchema.safeParse(res.data);
-  if (!parsed.success) {
-    throw new Error('Invalid seat gap report payload returned from server.');
-  }
-
-  const rawPayloadCurrency = parsed.data.currency?.trim().toUpperCase();
+  const first = await fetchPage(1);
+  const rawPayloadCurrency = first.data.currency?.trim().toUpperCase();
   const reportCurrency = rawPayloadCurrency && /^[A-Z]{3}$/.test(rawPayloadCurrency) ? rawPayloadCurrency : 'INR';
+  const rawRows: Array<z.output<typeof RawSeatGapRowSchema>> = [...(first.data.rows ?? [])];
+  const reportedTotal = first.data.totalMatchingSeats !== undefined
+    ? Math.max(rawRows.length, Math.trunc(first.data.totalMatchingSeats))
+    : Number(first.res.meta?.total ?? rawRows.length);
+  const metaTotalPages = Number(first.res.meta?.totalPages ?? Math.ceil(reportedTotal / 500)) || 1;
+  const maxPages = Math.min(20, Math.max(1, metaTotalPages));
 
-  const rows: AdminAccountingSeatGapRow[] = (parsed.data.rows ?? []).map((r) => {
+  for (let page = 2; page <= maxPages; page += 1) {
+    const next = await fetchPage(page);
+    const nextRows = next.data.rows ?? [];
+    if (nextRows.length === 0) break;
+    rawRows.push(...nextRows);
+  }
+
+  const deduped = new Map<string, z.output<typeof RawSeatGapRowSchema>>();
+  rawRows.forEach((r, idx) => deduped.set(String(r.seatId ?? `${r.seatCode ?? 'row'}-${idx}`), r));
+  const uniqueRows = Array.from(deduped.values());
+
+  const rows: AdminAccountingSeatGapRow[] = uniqueRows.map((r) => {
     const lastOcc = String(r.lastOccupiedDate ?? '').slice(0, 10) || '—';
     const revLossMinor = typeof r.revenueLossMinor === 'number' && Number.isFinite(r.revenueLossMinor) ? r.revenueLossMinor : 0;
     const dailyMinor = typeof r.estimatedDailyRateMinor === 'number' && Number.isFinite(r.estimatedDailyRateMinor) ? Math.round(r.estimatedDailyRateMinor) : undefined;
@@ -101,13 +124,11 @@ export async function fetchAdminSeatGapReportWithMeta(params?: {
       branch: r.branchName ? String(r.branchName) : undefined,
     };
   });
-  const totalMatchingSeats = parsed.data.totalMatchingSeats !== undefined
-    ? Math.max(rows.length, Math.trunc(parsed.data.totalMatchingSeats))
-    : rows.length;
+  const totalMatchingSeats = Math.max(rows.length, reportedTotal);
   return {
     rows,
     totalMatchingSeats,
-    isTruncated: Boolean(parsed.data.isTruncated || totalMatchingSeats > rows.length),
+    isTruncated: totalMatchingSeats > rows.length,
     currency: reportCurrency,
   };
 }

@@ -61,6 +61,7 @@ export const SETTLEMENT_ERROR_CODES = {
 /** Preserved module-local option constants (non-API UI compatibility). */
 export const MANAGER_ACCOUNTING_EXPENSE_CATEGORIES = [
   'Electricity',
+  'Utilities',
   'Maintenance',
   'Stationery',
   'Internet',

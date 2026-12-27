@@ -2,7 +2,7 @@
 
 import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/admin_seats/seats_matrix/types/AdminSeatsMatrixTypes';
 import { DataGrid, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
-import { Armchair, Building2, User, Wrench } from 'lucide-react';
+import { Armchair, Building2, Clock, User, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
@@ -15,18 +15,19 @@ const LEGEND_ITEMS = [
 ] as const;
 
 export function computeSeatShiftOccupancy(seat: AdminSeatMatrixSeatMatrixViewModel) {
-  if (seat.status === 'free' || seat.status === 'maintenance' || !seat.student) {
+  if (seat.status === 'free' || seat.status === 'maintenance' || !seat.student || !seat.shift) {
     return { morning: false, afternoon: false, evening: false, night: false };
   }
-  const shiftStr = (seat.shift || '').toLowerCase();
-  if (shiftStr.includes('full') || (seat.status === 'occupied' && !seat.shift)) {
+  const shiftStr = seat.shift.trim().toLowerCase();
+  if (shiftStr.includes('full')) {
     return { morning: true, afternoon: true, evening: true, night: true };
   }
-  const m = shiftStr.includes('morning');
-  const a = shiftStr.includes('afternoon');
-  const e = shiftStr.includes('evening');
-  const n = shiftStr.includes('night');
-  return { morning: m || (!a && !e && !n), afternoon: a, evening: e, night: n };
+  return {
+    morning: shiftStr.includes('morning'),
+    afternoon: shiftStr.includes('afternoon'),
+    evening: shiftStr.includes('evening'),
+    night: shiftStr.includes('night'),
+  };
 }
 
 interface AdminSeatsMatrixFloorPlanViewProps {
@@ -51,27 +52,18 @@ export function AdminSeatsMatrixFloorPlanView({
       : fallback;
 
   const tableColumns = useMemo<readonly DataGridColumn<AdminSeatMatrixSeatMatrixViewModel>[]>(() => [
-    {
-      field: 'id',
-      headerName: 'SEAT',
-      minWidth: 100,
-      sortable: true,
-      cellRenderer: ({ data }) => <span className="font-mono font-bold text-primary-text">S-{data.id}</span>,
-    },
+    { field: 'id', headerName: 'SEAT', minWidth: 100, sortable: true, cellRenderer: ({ data }) => <span className="font-mono font-bold text-primary-text">S-{data.id}</span> },
+    { field: 'zoneLabel', headerName: 'ZONE', minWidth: 110, sortable: true, cellRenderer: ({ data }) => <span className="text-xs font-medium text-text-secondary truncate">{data.zoneLabel || '—'}</span> },
     {
       field: 'branchName',
       headerName: 'BRANCH',
       minWidth: 160,
       sortable: true,
-      cellRenderer: ({ data }) => {
-        const b = data.branchName || '—';
-        const cls = 'border-border-focus bg-primary-subtle text-primary-text';
-        return (
-          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cls}`}>
-            <Building2 size={11} aria-hidden="true" /> {b}
-          </span>
-        );
-      },
+      cellRenderer: ({ data }) => (
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary-text">
+          <Building2 size={11} aria-hidden="true" /> {data.branchName || '—'}
+        </span>
+      ),
     },
     {
       field: 'status',
@@ -80,9 +72,10 @@ export function AdminSeatsMatrixFloorPlanView({
       sortable: true,
       cellRenderer: ({ data }) => {
         const s = data.status;
+        const isBroken = data.hardwareStatus === 'BROKEN';
         const cls = s === 'free'
           ? 'border-success bg-success-bg text-success-text'
-          : s === 'occupied' || s === 'expired'
+          : s === 'occupied' || s === 'expired' || isBroken
             ? 'border-danger bg-danger-bg text-danger-text'
             : s === 'expiring'
               ? 'border-warning bg-warning-bg text-warning-text'
@@ -90,7 +83,7 @@ export function AdminSeatsMatrixFloorPlanView({
         return (
           <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase ${cls}`}>
             <span className="size-1.5 rounded-full bg-current" />
-            {s}
+            {isBroken ? 'broken' : s}
           </span>
         );
       },
@@ -162,9 +155,9 @@ export function AdminSeatsMatrixFloorPlanView({
         </div>
 
         <div className="flex items-center gap-2 px-3 py-1 rounded-xl bg-surface-highlight border border-border text-xs">
-          <span className="font-semibold text-text-secondary">{tOr('shiftLedsLabel', '4 Shift LEDs:')}</span>
-          <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-success-bg text-success-text border border-success">{tOr('shiftLedFree', 'M/A/E/N = Free')}</span>
-          <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-danger-bg text-danger-text border border-danger">{tOr('shiftLedBooked', 'M/A/E/N = Booked')}</span>
+          <Clock size={12} className="text-primary-text shrink-0" aria-hidden="true" />
+          <span className="font-semibold text-text-secondary">{tOr('shiftIndicatorLabel', 'Shift:')}</span>
+          <span className="text-text-primary">{tOr('shiftIndicatorValue', 'Assigned shift shown per desk')}</span>
         </div>
       </div>
 
@@ -195,16 +188,16 @@ export function AdminSeatsMatrixFloorPlanView({
           ) : (
             <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3">
               {visible.map((seat) => {
-                const dots = computeSeatShiftOccupancy(seat);
                 const isFree = seat.status === 'free';
                 const isOccupied = seat.status === 'occupied';
                 const isExpired = seat.status === 'expired';
                 const isExpiring = seat.status === 'expiring';
                 const isMaint = seat.status === 'maintenance';
+                const isBroken = seat.hardwareStatus === 'BROKEN';
 
                 const cardBorderBg = isFree
                   ? 'border-success bg-success-bg text-success-text hover:border-border-focus motion-safe:hover:scale-[1.03]'
-                  : isOccupied || isExpired
+                  : isOccupied || isExpired || isBroken
                     ? 'border-danger bg-danger-bg text-danger-text hover:border-border-focus motion-safe:hover:scale-[1.03]'
                     : isExpiring
                       ? 'border-warning bg-warning-bg text-warning-text hover:border-border-focus motion-safe:hover:scale-[1.03]'
@@ -212,7 +205,7 @@ export function AdminSeatsMatrixFloorPlanView({
 
                 const statusBadge = isFree
                   ? 'border-success bg-card text-success-text'
-                  : isOccupied || isExpired
+                  : isOccupied || isExpired || isBroken
                     ? 'border-danger bg-card text-danger-text'
                     : isExpiring
                       ? 'border-warning bg-card text-warning-text'
@@ -225,13 +218,13 @@ export function AdminSeatsMatrixFloorPlanView({
                     data-testid={`admin_seat_matrix-seat-${seat.id}`}
                     onClick={() => onSelectSeat(seat)}
                     className={`group relative flex min-w-0 flex-col justify-between rounded-xl border p-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-transform motion-safe:duration-200 cursor-pointer shadow-card min-h-28 text-start ${cardBorderBg}`}
-                    title={seat.student ? `${seat.student}${seat.smartId ? ` (${seat.smartId})` : ''} · ${seat.shift || '—'} · Expires: ${seat.expiry || '—'}` : isMaint ? 'Under Maintenance' : `Seat S-${seat.id} Available for Allocation`}
+                    title={seat.student ? `${seat.student}${seat.smartId ? ` (${seat.smartId})` : ''} · ${seat.shift || '—'} · Expires: ${seat.expiry || '—'}` : isBroken ? 'Broken' : isMaint ? 'Under Maintenance' : `Seat S-${seat.id} Available for Allocation`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1 w-full min-w-0">
                       <span className="font-mono text-xs font-bold tracking-wider text-text-primary truncate">S-{seat.id}</span>
                       <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs font-bold uppercase ${statusBadge}`}>
                         <span className="size-1 rounded-full bg-current" aria-hidden="true" />
-                        {seat.status === 'maintenance' ? 'Maint' : seat.status}
+                        {isBroken ? 'Broken' : seat.status === 'maintenance' ? 'Maint' : seat.status}
                       </span>
                     </div>
 
@@ -243,8 +236,8 @@ export function AdminSeatsMatrixFloorPlanView({
                         </div>
                       ) : isMaint ? (
                         <div className="flex items-center gap-1 text-xs text-text-secondary font-normal">
-                          <Wrench size={10} className="text-warning-text" aria-hidden="true" />
-                          <span>{tOr('seatOutOfOrder', 'Out of Order')}</span>
+                          <Wrench size={10} className={isBroken ? 'text-danger-text' : 'text-warning-text'} aria-hidden="true" />
+                          <span>{isBroken ? tOr('seatBrokenLabel', 'Broken') : tOr('seatOutOfOrder', 'Out of Order')}</span>
                         </div>
                       ) : (
                         <div className="text-xs text-success-text font-bold flex items-center gap-1">
@@ -254,21 +247,28 @@ export function AdminSeatsMatrixFloorPlanView({
                       <div className="text-xs text-text-secondary truncate mt-0.5">{seat.branchName || '—'}</div>
                     </div>
 
-                    <div className="flex items-center justify-between w-full pt-1.5 border-t border-border text-xs font-mono font-bold">
-                      {([
-                        ['M', 'Morning', dots.morning],
-                        ['A', 'Afternoon', dots.afternoon],
-                        ['E', 'Evening', dots.evening],
-                        ['N', 'Night', dots.night],
-                      ] as const).map(([short, label, active]) => (
+                    <div className="flex items-center w-full pt-1.5 border-t border-border text-xs">
+                      {seat.shift && !isFree && !isMaint ? (
                         <span
-                          key={short}
-                          title={`${label}: ${active ? 'Booked' : 'Free'}`}
-                          className={`px-1 rounded border ${active ? 'bg-danger-bg text-danger-text border-danger' : 'bg-success-bg text-success-text border-success'}`}
+                          title={`Assigned shift: ${seat.shift}`}
+                          className="inline-flex w-full items-center gap-1 rounded border border-border-focus bg-primary-subtle px-1.5 py-0.5 font-semibold text-primary-text truncate"
                         >
-                          {short}
+                          <Clock size={10} className="shrink-0" aria-hidden="true" />
+                          <span className="truncate">{seat.shift}</span>
                         </span>
-                      ))}
+                      ) : isFree ? (
+                        <span className="inline-flex w-full items-center justify-center rounded border border-success bg-card px-1.5 py-0.5 font-medium text-success-text truncate">
+                          {tOr('seatAvailableLabel', 'Available')}
+                        </span>
+                      ) : isMaint ? (
+                        <span className={`inline-flex w-full items-center justify-center rounded border bg-card px-1.5 py-0.5 font-medium truncate ${isBroken ? 'border-danger text-danger-text' : 'border-border text-text-secondary'}`}>
+                          {isBroken ? tOr('seatBrokenLabel', 'Broken') : tOr('seatOutOfOrder', 'Out of Order')}
+                        </span>
+                      ) : (
+                        <span className="inline-flex w-full items-center justify-center rounded border border-border bg-card px-1.5 py-0.5 font-medium text-text-secondary truncate">
+                          {tOr('shiftUnassigned', 'Shift unassigned')}
+                        </span>
+                      )}
                     </div>
                   </button>
                 );
@@ -279,7 +279,7 @@ export function AdminSeatsMatrixFloorPlanView({
       ) : (
         <div className="rounded-2xl border border-border bg-card p-5 shadow-card space-y-4">
           <div className="overflow-hidden rounded-xl border border-border bg-surface-highlight">
-            <DataGrid rowData={visible} columnDefs={tableColumns} pagination pageSize={25} emptyMessage="No desks found matching active criteria" />
+            <DataGrid rowData={visible} columnDefs={tableColumns} pagination pageSize={25} onRowClicked={onSelectSeat} emptyMessage="No desks found matching active criteria" />
           </div>
         </div>
       )}

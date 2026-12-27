@@ -127,3 +127,10 @@ export class AdminCommunicationWhatsappLogsListQueryDto extends PaginationQueryD
   @MaxLength(120)
   search?: string;
 }
+
+export class AdminCommunicationWhatsappLogsSummaryQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+}

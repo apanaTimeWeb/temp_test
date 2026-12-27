@@ -163,22 +163,49 @@ export async function deleteAdminStaffMember(id: string, idempotencyKey: string)
   assertStaffDirectorySuccess(rawPayload, 'Failed to remove staff member');
 }
 
-function buildAuditQueryString(branchId?: string, staffId?: string): string {
-  const qs = new URLSearchParams({ page: '1', limit: '100' });
+const STAFF_AUDIT_PAGE_LIMIT = 100;
+const STAFF_AUDIT_MAX_PAGES = 50;
+
+interface AuditPaginationMeta {
+  total?: number;
+  totalPages?: number;
+  hasNextPage?: boolean;
+}
+
+function buildAuditQueryString(page: number, branchId?: string, staffId?: string): string {
+  const qs = new URLSearchParams({ page: String(page), limit: String(STAFF_AUDIT_PAGE_LIMIT) });
   if (branchId && branchId !== 'all' && branchId !== 'ALL') qs.set('branchId', branchId);
   if (staffId) qs.set('staffId', staffId);
   return `?${qs.toString()}`;
 }
 
-function unwrapAuditArray<T>(rawPayload: unknown, fallbackError: string): T[] {
-  if (!rawPayload || typeof rawPayload !== 'object') return [];
-  const env = assertStaffDirectorySuccess(rawPayload, fallbackError) as StaffDirectoryEnvelope;
-  return Array.isArray(env.data) ? (env.data as T[]) : [];
+function unwrapAuditPage<T>(rawPayload: unknown, fallbackError: string): { items: T[]; meta?: AuditPaginationMeta } {
+  if (!rawPayload || typeof rawPayload !== 'object') return { items: [] };
+  const env = assertStaffDirectorySuccess(rawPayload, fallbackError) as StaffDirectoryEnvelope & { meta?: AuditPaginationMeta };
+  return { items: Array.isArray(env.data) ? (env.data as T[]) : [], meta: env.meta };
+}
+
+async function fetchAllAuditPages<T>(endpoint: string, fallbackError: string, branchId?: string, staffId?: string): Promise<T[]> {
+  const seen = new Map<string, T>();
+  let fallbackIdx = 0;
+  for (let page = 1; page <= STAFF_AUDIT_MAX_PAGES; page += 1) {
+    const raw = await apiFetch<unknown>(`${endpoint}${buildAuditQueryString(page, branchId, staffId)}`);
+    const { items, meta } = unwrapAuditPage<T>(raw, fallbackError);
+    if (items.length === 0) break;
+    for (const item of items) {
+      const id = item && typeof item === 'object' && 'id' in item ? String((item as { id?: unknown }).id ?? '') : '';
+      seen.set(id || `idx-${fallbackIdx++}`, item);
+    }
+    if (meta?.hasNextPage === false) break;
+    if (typeof meta?.totalPages === 'number' && Number.isFinite(meta.totalPages) && meta.totalPages > 0 && page >= meta.totalPages) break;
+    if (items.length < STAFF_AUDIT_PAGE_LIMIT) break;
+    if (meta?.hasNextPage !== true && typeof meta?.total === 'number' && Number.isFinite(meta.total) && seen.size >= meta.total) break;
+  }
+  return Array.from(seen.values());
 }
 
 export async function fetchAdminStaffSessions(branchId?: string, staffId?: string): Promise<AdminStaffSessionRecord[]> {
-  const raw = await apiFetch<unknown>(`${ADMIN_STAFF_DIRECTORY_API.SESSIONS}${buildAuditQueryString(branchId, staffId)}`);
-  return unwrapAuditArray<AdminStaffSessionRecord>(raw, 'Failed to load active staff sessions');
+  return fetchAllAuditPages<AdminStaffSessionRecord>(ADMIN_STAFF_DIRECTORY_API.SESSIONS, 'Failed to load active staff sessions', branchId, staffId);
 }
 
 export async function revokeAdminStaffSession(sessionId: string, idempotencyKey: string): Promise<void> {
@@ -187,12 +214,10 @@ export async function revokeAdminStaffSession(sessionId: string, idempotencyKey:
 }
 
 export async function fetchAdminStaffLoginHistory(branchId?: string, staffId?: string): Promise<AdminStaffLoginHistoryRecord[]> {
-  const raw = await apiFetch<unknown>(`${ADMIN_STAFF_DIRECTORY_API.HISTORY}${buildAuditQueryString(branchId, staffId)}`);
-  return unwrapAuditArray<AdminStaffLoginHistoryRecord>(raw, 'Failed to load login history');
+  return fetchAllAuditPages<AdminStaffLoginHistoryRecord>(ADMIN_STAFF_DIRECTORY_API.HISTORY, 'Failed to load login history', branchId, staffId);
 }
 
 export async function fetchAdminStaffActivity(branchId?: string, staffId?: string): Promise<AdminStaffActivityRecord[]> {
-  const raw = await apiFetch<unknown>(`${ADMIN_STAFF_DIRECTORY_API.ACTIVITY}${buildAuditQueryString(branchId, staffId)}`);
-  return unwrapAuditArray<AdminStaffActivityRecord>(raw, 'Failed to load staff activity');
+  return fetchAllAuditPages<AdminStaffActivityRecord>(ADMIN_STAFF_DIRECTORY_API.ACTIVITY, 'Failed to load staff activity', branchId, staffId);
 }
 

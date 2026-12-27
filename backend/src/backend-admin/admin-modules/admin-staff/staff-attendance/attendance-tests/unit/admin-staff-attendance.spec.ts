@@ -22,6 +22,10 @@ import {
   isValidAttendanceCalendarDate,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-mappers/admin-staff-attendance.mapper.js';
 import { AdminStaffAttendanceReadRepository } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-repositories/admin-staff-attendance-read.repository.js';
+import {
+  queryAttendanceShiftOptions,
+  queryAttendanceStaffOptions,
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-repositories/admin-staff-attendance-options.repository.js';
 import { AdminStaffAttendanceWriteRepository } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-repositories/admin-staff-attendance-write.repository.js';
 import { AdminStaffAttendanceService } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-services/admin-staff-attendance.service.js';
 import {
@@ -242,5 +246,35 @@ describe('AdminStaffAttendance unit suite', () => {
       assert.deepEqual(Object.keys(en).sort(), Object.keys(hi).sort());
       assert.match(JSON.stringify(hi), /[\u0900-\u097F]/);
     }
+  });
+
+  it('queries tenant/branch-scoped active staff-options and shift-options cleanly', async () => {
+    const sqls: string[] = [];
+    const manager = {
+      query: async (sql: string) => {
+        sqls.push(sql);
+        if (sql.includes('FROM public.admin_staff s')) {
+          return [{ id: STAFF_ID, branch_id: BRANCH_ID, name: 'Asha Rao', staff_code: 'STF-1', role_label: 'Manager' }];
+        }
+        return [{ id: LEAVE_ID, branch_id: BRANCH_ID, name: 'Morning Shift', start_time: '07:00', end_time: '15:00', active: true }];
+      },
+    } as unknown as EntityManager;
+    const staff = await queryAttendanceStaffOptions(manager, LIB_ID, BRANCH_ID);
+    const shifts = await queryAttendanceShiftOptions(manager, LIB_ID, BRANCH_ID);
+    assert.equal(staff[0]?.name, 'Asha Rao');
+    assert.equal(shifts[0]?.timing, '07:00 - 15:00');
+    assert.match(sqls[0] ?? '', /deleted_at IS NULL/);
+    assert.match(sqls[0] ?? '', /status::text = 'ACTIVE'/);
+    assert.match(sqls[1] ?? '', /FROM public\.admin_shifts/);
+    assert.match(sqls[1] ?? '', /active = true/);
+
+    const ds = { isInitialized: true, manager } as unknown as DataSource;
+    const service = new AdminStaffAttendanceService(ds, {} as AdminStaffAttendanceReadRepository, {} as AdminStaffAttendanceWriteRepository);
+    const staffRes = await service.listStaffOptions(LIB_ID, BRANCH_ID);
+    const shiftRes = await service.listShiftOptions(LIB_ID, BRANCH_ID);
+    assert.equal(staffRes.data.length, 1);
+    assert.equal(shiftRes.data.length, 1);
+    await assert.rejects(() => service.listStaffOptions('bad-uuid'), AdminStaffAttendanceValidationException);
+    await assert.rejects(() => service.listShiftOptions(LIB_ID, 'bad-branch'), AdminStaffAttendanceValidationException);
   });
 });

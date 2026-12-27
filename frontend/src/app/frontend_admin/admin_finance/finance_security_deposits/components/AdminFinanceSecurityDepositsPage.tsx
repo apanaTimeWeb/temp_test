@@ -62,7 +62,7 @@ export function AdminFinanceSecurityDepositsPage() {
   const [refundMode, setRefundMode] = useState<'cash' | 'upi' | 'bank'>('upi');
   const [refundRef, setRefundRef] = useState('');
   const [deductionTarget, setDeductionTarget] = useState<AdminFinanceSecurityDeposit | null>(null);
-  const [deductionAmount, setDeductionAmount] = useState('150');
+  const [deductionAmount, setDeductionAmount] = useState('');
   const [deductionReason, setDeductionReason] = useState('Locker Key Lost');
 
   const syncUrlParams = useCallback(
@@ -169,7 +169,11 @@ export function AdminFinanceSecurityDepositsPage() {
           sortDirection={sortDirection}
           onToggleSort={toggleSort}
           onOpenRefund={(d) => { setRefundTarget(d); setRefundRef(''); }}
-          onOpenDeduct={(d) => { setDeductionTarget(d); setDeductionAmount('150'); setDeductionReason('Locker Key Lost'); }}
+          onOpenDeduct={(d) => {
+            setDeductionTarget(d);
+            setDeductionAmount(d.lostKeyFeeMinor != null && d.lostKeyFeeMinor > 0 ? String(d.lostKeyFeeMinor) : '');
+            setDeductionReason('Locker Key Lost');
+          }}
           startItem={totalRows === 0 ? 0 : effectivePage * pageSize + 1}
           endItem={Math.min((effectivePage + 1) * pageSize, totalRows)}
           totalRows={totalRows}

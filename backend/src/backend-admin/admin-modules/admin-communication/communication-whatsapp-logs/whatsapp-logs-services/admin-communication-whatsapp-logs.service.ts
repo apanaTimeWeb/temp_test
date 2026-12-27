@@ -40,6 +40,7 @@ import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminCommunicationWhatsappLogDomain,
+  AdminCommunicationWhatsappLogsSummaryDomain,
   AdminWhatsappDeliveryStatusType,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
 
@@ -141,6 +142,19 @@ export class AdminCommunicationWhatsappLogsService {
         dispatchMode: dispatchMode?.trim() || undefined, dateFrom, dateTo, page: safePage, limit: safeLimit, search: search?.trim() || undefined,
       });
       return { success: true, message: ADMIN_WA_LOGS_MESSAGES.LISTED, data: items, meta: buildPaginationMeta(total, safePage, safeLimit), requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) { this.handleDbError(err); }
+  }
+
+  async getSummary(
+    libraryId?: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<AdminCommunicationWhatsappLogsSummaryDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const summary = await this.repository.getSummary(ds.manager, validLibraryId, validBranchId);
+      return { success: true, message: ADMIN_WA_LOGS_MESSAGES.LISTED, data: summary, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) { this.handleDbError(err); }
   }
 

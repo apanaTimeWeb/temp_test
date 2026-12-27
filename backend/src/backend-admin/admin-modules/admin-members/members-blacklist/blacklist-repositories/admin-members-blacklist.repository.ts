@@ -11,6 +11,7 @@ import {
   findMemberByPhoneDigits,
   lockBlacklistEntryForUpdate,
   queryBlacklistEntries,
+  queryBlacklistSeatOptions,
 } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-repositories/admin-members-blacklist-read.repository.js';
 import {
   insertBlacklistAndBlockMember,
@@ -35,6 +36,10 @@ export class AdminMembersBlacklistRepository {
   /** Lists tenant-scoped blacklist entries with escaped LIKE search and deterministic sort. */
   listByLibraryId(manager: EntityManager, filter: BlacklistListFilter): Promise<{ items: AdminMembersBlacklistDomain[]; total: number }> {
     return queryBlacklistEntries(manager, filter);
+  }
+  /** Lists tenant/branch-scoped seat codes from public.admin_seats for previous-seat selection. */
+  listSeatOptions(manager: EntityManager, libraryId: string, branchId?: string): Promise<Array<{ id: string; seatCode: string; branchId: string; status: string }>> {
+    return queryBlacklistSeatOptions(manager, libraryId, branchId);
   }
   /** Checks whether branch belongs to tenant library. */
   branchExists(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {

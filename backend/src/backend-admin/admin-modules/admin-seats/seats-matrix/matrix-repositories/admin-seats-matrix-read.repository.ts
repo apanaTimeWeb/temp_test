@@ -65,7 +65,19 @@ export async function queryMatrixOptions(
   const branchParams = branchId ? [libraryId, branchId] : [libraryId];
   const branchClause = branchId ? ' AND branch_id = $2::uuid' : '';
   const planBranchFilter = branchId
-    ? ` AND (branch_applicability IS NULL OR UPPER(TRIM(branch_applicability)) IN ('ALL', 'ALL BRANCHES') OR branch_applicability ILIKE '%' || $2 || '%' ESCAPE '\\')`
+    ? ` AND (
+          mp.branch_applicability IS NULL
+          OR UPPER(TRIM(mp.branch_applicability)) IN ('ALL', 'ALL BRANCHES')
+          OR mp.branch_applicability ILIKE '%' || $2 || '%' ESCAPE '\\'
+          OR EXISTS (
+            SELECT 1 FROM public.branches b
+             WHERE b.id = $2::uuid
+               AND b.library_id = $1::uuid
+               AND b.deleted_at IS NULL
+               AND NULLIF(BTRIM(b.name), '') IS NOT NULL
+               AND mp.branch_applicability ILIKE '%' || REPLACE(REPLACE(REPLACE(BTRIM(b.name), '\\', '\\\\'), '%', '\\%'), '_', '\\_') || '%' ESCAPE '\\'
+          )
+        )`
     : '';
   const [shifts, plans, lockers] = await Promise.all([
     manager.query(
@@ -76,10 +88,10 @@ export async function queryMatrixOptions(
       branchParams,
     ) as Promise<AdminSeatsMatrixOptionsDomain['shifts']>,
     manager.query(
-      `SELECT id::text AS id, name, duration_days AS "durationDays"
-         FROM public.admin_membership_plans
-        WHERE library_id = $1::uuid AND status = 'ACTIVE'::public.admin_membership_plans_status_enum AND deleted_at IS NULL${planBranchFilter}
-        ORDER BY duration_days ASC, name ASC, id ASC LIMIT 100`,
+      `SELECT mp.id::text AS id, mp.name, mp.duration_days AS "durationDays"
+         FROM public.admin_membership_plans mp
+        WHERE mp.library_id = $1::uuid AND mp.status = 'ACTIVE'::public.admin_membership_plans_status_enum AND mp.deleted_at IS NULL${planBranchFilter}
+        ORDER BY mp.duration_days ASC, mp.name ASC, mp.id ASC LIMIT 100`,
       branchParams,
     ) as Promise<AdminSeatsMatrixOptionsDomain['plans']>,
     manager.query(

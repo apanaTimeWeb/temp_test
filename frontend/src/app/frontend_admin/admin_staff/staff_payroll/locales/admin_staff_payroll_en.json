@@ -126,5 +126,21 @@
   "BULK_DISBURSE_CONFIRM_DESC": "Confirm disbursing {count} pending salary payout(s)? This posts immutable ledger entries.",
   "FIELD_NOTES": "Notes (Optional)",
   "FIELD_NOTES_PLACEHOLDER": "Optional payment or audit note...",
-  "BTN_CREATE_PAYROLL": "Create Payroll"
+  "BTN_CREATE_PAYROLL": "Create Payroll",
+  "CREATE_SEARCH_STAFF": "Search staff...",
+  "CREATE_SELECT_STAFF": "Select staff member",
+  "CREATE_LOADING_STAFF": "Loading staff...",
+  "CREATE_NO_STAFF_AVAILABLE": "No active staff members found for this branch.",
+  "ACTION_EDIT": "Edit Payroll",
+  "ACTION_EDIT_SHORT": "Edit",
+  "EDIT_MODAL_TITLE": "Edit Pending Payroll",
+  "EDIT_ADVANCE_LABEL": "Advance Recovery",
+  "EDIT_NEGATIVE_NET_ERROR": "Net payable salary cannot be negative.",
+  "BTN_SAVE_EDIT": "Save Changes",
+  "TOAST_EDIT_SUCCESS": "Payroll entry updated.",
+  "TOAST_EDIT_ERROR": "Failed to update payroll entry.",
+  "BTN_AUTO_GENERATE": "Auto-Generate Month",
+  "AUTOGEN_DIALOG_TITLE": "Auto-Generate Monthly Payroll Drafts",
+  "BTN_CONFIRM_AUTO_GENERATE": "Generate Drafts",
+  "TOAST_AUTOGEN_ERROR": "Failed to auto-generate payroll drafts."
 }

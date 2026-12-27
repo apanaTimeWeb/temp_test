@@ -1,10 +1,11 @@
 'use client';
 // RESPONSIBILITY: AdminProfileEditForm component owned by admin_profile; responsibility folder: admin_profile_forms.
 
+import { AdminSettingsProfileSignedInCard } from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileSignedInCard';
 import { useAdminSettingsProfileRecord } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
 import { useAdminSettingsProfileMutations } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileMutations';
 import { AdminProfileEditSchema,getAdminProfileValidationMessageKey,type AdminProfileEditFormValues } from '@/app/frontend_admin/admin_settings/settings_profile/schemas/AdminSettingsProfileSchema';
-import type { AdminSettingsProfileFormProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
+import { extractSignedInAccount, type AdminSettingsProfileFormProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
 import { resolveAdminSettingsProfileErrorMessage } from '@/app/frontend_admin/admin_settings/settings_profile/utils/resolveAdminSettingsProfileErrorMessage';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2,FileText,Mail,Phone,User,UserCog } from 'lucide-react';
@@ -115,14 +116,15 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
       </div>
 
       <form onSubmit={handleValidateDraft} noValidate className="mt-6 space-y-6">
-        {/* ROW 1: Full Name & Phone Number */}
+        <AdminSettingsProfileSignedInCard account={extractSignedInAccount(profile)} />
+        {/* ROW 1: Library Name & Library Contact Phone */}
         <div className="grid gap-5 sm:grid-cols-2">
-          {/* Full Name Field */}
+          {/* Library Name Field */}
           <div className="space-y-1.5">
             <div className="flex items-center gap-1.5">
               <User size={14} className="text-primary-text" aria-hidden="true" />
               <label htmlFor="admin-profile-edit-name" className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                {t('FIELD_FULL_NAME')}
+                {tOr('FIELD_LIBRARY_NAME', 'Library Name')}
               </label>
               <span className="text-danger-text" aria-hidden="true">*</span>
             </div>
@@ -130,13 +132,13 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
               <input maxLength={120}
                 id="admin-profile-edit-name"
                 type="text"
-                autoComplete="name"
+                autoComplete="organization"
                 className={`w-full rounded-xl border bg-input px-4 py-2.5 text-sm font-medium text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-focus-ring ${
                   errors.fullName
                     ? 'border-danger ring-1 ring-danger'
                     : 'border-border hover:border-border-focus focus:border-primary'
                 }`}
-                placeholder={tOr('PLACEHOLDER_FULL_NAME', 'Enter full name')}
+                placeholder={tOr('PLACEHOLDER_LIBRARY_NAME', 'Enter library name')}
                 {...register('fullName')}
                 aria-invalid={Boolean(errors.fullName)}
                 aria-describedby={errors.fullName ? 'admin-profile-edit-name-error' : undefined}
@@ -154,12 +156,12 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
             <div className="flex items-center gap-1.5">
               <Phone size={14} className="text-primary-text" aria-hidden="true" />
               <label htmlFor="admin-profile-edit-phone" className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                {t('FIELD_PHONE')}
+                {tOr('FIELD_LIBRARY_PHONE', 'Library Contact Phone')}
               </label>
               <span className="text-danger-text" aria-hidden="true">*</span>
             </div>
             <div className="relative">
-              <input maxLength={25}
+              <input maxLength={32}
                 id="admin-profile-edit-phone"
                 type="tel"
                 autoComplete="tel"
@@ -188,7 +190,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
             <div className="flex items-center gap-1.5">
               <Mail size={14} className="text-primary-text" aria-hidden="true" />
               <label htmlFor="admin-profile-edit-email" className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                {t('FIELD_EMAIL')}
+                {tOr('FIELD_LIBRARY_EMAIL', 'Library Contact Email')}
               </label>
               <span className="text-danger-text" aria-hidden="true">*</span>
             </div>
@@ -230,7 +232,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
             </div>
             <span className="text-xs text-text-secondary">{tOr('FIELD_OPTIONAL', 'Optional')}</span>
           </div>
-          <textarea maxLength={500}
+          <textarea maxLength={1000}
             id="admin-profile-edit-bio"
             rows={4}
             className={`w-full rounded-xl border bg-input p-4 text-sm font-medium text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-focus-ring ${

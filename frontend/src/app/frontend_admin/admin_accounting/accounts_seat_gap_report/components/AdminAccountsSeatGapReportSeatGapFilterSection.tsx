@@ -3,7 +3,7 @@
 import {
   ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS,
 } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/constants/admin_accounts_seat_gap_report.constants';
-import { Download, Search } from 'lucide-react';
+import { Download, Printer, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export default function AdminAccountingSeatGapFilterSection({
@@ -90,17 +90,28 @@ export default function AdminAccountingSeatGapFilterSection({
           <option value="maintenance">{labels.maintenance}</option>
         </select>
       </div>
-      <button
-        type="button"
-        data-testid="admin_accounting-seat-gap-export"
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border-focus bg-primary-subtle px-4 py-2 text-xs font-bold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-opacity cursor-pointer ms-auto"
-        disabled={!canExport}
-        title={!canExport ? exportBlockedLabel : undefined}
-        onClick={onExport}
-      >
-        <Download size={14} className="text-primary-text" aria-hidden="true" />
-        <span>{labels.export}</span>
-      </button>
+      <div className="flex flex-wrap items-center gap-2 ms-auto">
+        <button
+          type="button"
+          data-testid="admin_accounting-seat-gap-export"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border-focus bg-primary-subtle px-4 py-2 text-xs font-bold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-opacity cursor-pointer"
+          disabled={!canExport}
+          title={!canExport ? exportBlockedLabel : undefined}
+          onClick={onExport}
+        >
+          <Download size={14} className="text-primary-text" aria-hidden="true" />
+          <span>{labels.export}</span>
+        </button>
+        <button
+          type="button"
+          data-testid="admin_accounting-seat-gap-print"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          onClick={() => { if (typeof window !== 'undefined') window.print(); }}
+        >
+          <Printer size={14} aria-hidden="true" />
+          <span>{typeof t.has === 'function' && t.has('PRINT_REPORT') ? t('PRINT_REPORT') : 'Print'}</span>
+        </button>
+      </div>
     </section>
   );
 }

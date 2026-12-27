@@ -58,7 +58,9 @@ export function mapDirectoryDomainToMember(row: Record<string, unknown>): AdminM
     branch: typeof row.branchName === 'string' && row.branchName.trim() ? row.branchName.trim() : undefined,
     shift: typeof row.shiftName === 'string' && row.shiftName.trim() ? row.shiftName.trim() : undefined,
     seat: typeof row.seatNumber === 'string' && row.seatNumber.trim() ? row.seatNumber.trim() : undefined,
+    ...(typeof row.seatId === 'string' && row.seatId.trim() ? { seatId: row.seatId.trim() } : {}),
     locker: typeof row.lockerNumber === 'string' && row.lockerNumber.trim() ? row.lockerNumber.trim() : undefined,
+    ...(typeof row.lockerId === 'string' && row.lockerId.trim() ? { lockerId: row.lockerId.trim() } : {}),
     feeStatus: normalizeFeeStatus(row.feeStatus),
     totalPaidMinor: row.totalPaidMinor !== undefined ? Number(row.totalPaidMinor) : undefined,
     dueFeeMinor: row.dueFeeMinor !== undefined ? Number(row.dueFeeMinor) : undefined,
@@ -70,7 +72,7 @@ export function mapDirectoryDomainToMember(row: Record<string, unknown>): AdminM
 
 export async function fetchAdminMembersDirectory(
   branchId?: string,
-  options?: { page?: number; limit?: number },
+  options?: { page?: number; limit?: number; maxPages?: number },
 ): Promise<AdminMembersMember[]> {
   const fetchOne = async (page?: number) => {
     const params = new URLSearchParams();
@@ -83,13 +85,20 @@ export async function fetchAdminMembersDirectory(
     return { items: extractArray(res.data).map(mapDirectoryDomainToMember), meta: res.meta };
   };
   if (options?.page && options.page > 0) return (await fetchOne(options.page)).items;
+  const limit = options?.limit && options.limit > 0 ? Math.min(options.limit, 100) : 100;
+  const maxPages = options?.maxPages && options.maxPages > 0 ? Math.min(Math.trunc(options.maxPages), 50) : 50;
   const first = await fetchOne(1);
   const byId = new Map<string, AdminMembersMember>();
   for (const m of first.items) byId.set(m.id, m);
-  const limit = options?.limit && options.limit > 0 ? options.limit : 100;
-  const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / limit)) || 1));
-  for (let p = 2; p <= totalPages; p++) {
-    for (const m of (await fetchOne(p)).items) byId.set(m.id, m);
+  const reportedPages = Number(first.meta?.totalPages ?? (first.meta?.total !== undefined ? Math.ceil(first.meta.total / limit) : 0));
+  const hasExplicitPageCount = Number.isFinite(reportedPages) && reportedPages > 0;
+  const targetPages = hasExplicitPageCount ? Math.min(maxPages, Math.max(1, reportedPages)) : first.items.length >= limit ? maxPages : 1;
+  if (first.meta?.hasNextPage === false) return Array.from(byId.values());
+  for (let p = 2; p <= targetPages; p++) {
+    const next = await fetchOne(p);
+    if (next.items.length === 0) break;
+    for (const m of next.items) byId.set(m.id, m);
+    if (next.meta?.hasNextPage === false || (!hasExplicitPageCount && next.items.length < limit)) break;
   }
   return Array.from(byId.values());
 }

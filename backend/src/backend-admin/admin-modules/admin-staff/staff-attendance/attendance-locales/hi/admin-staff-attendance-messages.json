@@ -6,5 +6,7 @@
   "ADMIN.STAFF_ROSTER_CREATED": "कर्मचारी रोस्टर स्लॉट सफलतापूर्वक बनाया गया।",
   "ADMIN.STAFF_LEAVES_LISTED": "कर्मचारी अवकाश अनुरोध सफलतापूर्वक प्राप्त हुए।",
   "ADMIN.STAFF_LEAVE_CREATED": "कर्मचारी अवकाश अनुरोध सफलतापूर्वक जमा हुआ।",
-  "ADMIN.STAFF_LEAVE_DECIDED": "कर्मचारी अवकाश निर्णय सफलतापूर्वक सहेजा गया।"
+  "ADMIN.STAFF_LEAVE_DECIDED": "कर्मचारी अवकाश निर्णय सफलतापूर्वक सहेजा गया।",
+  "ADMIN.STAFF_ATTENDANCE_STAFF_OPTIONS_LISTED": "सक्रिय कर्मचारी विकल्प सफलतापूर्वक प्राप्त हुए।",
+  "ADMIN.STAFF_ATTENDANCE_SHIFT_OPTIONS_LISTED": "सक्रिय शिफ्ट विकल्प सफलतापूर्वक प्राप्त हुए।"
 }
