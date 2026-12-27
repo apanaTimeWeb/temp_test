@@ -91,12 +91,29 @@ export async function queryAdminDashboardReports(
   )) as AdminDashboardTotalsSqlRow[];
   const shiftRows = (await manager.query(
     `SELECT ${shiftNameExpr} AS shift_name,
-            COALESCE(sh.capacity, 0)::int AS capacity,
+            CASE
+              WHEN COALESCE(seat_cap.cnt, 0) > 0 THEN seat_cap.cnt
+              WHEN COALESCE(sh.capacity, 0) > 0 THEN
+                CASE
+                  WHEN COALESCE(seat_cap.physical_cnt, 0) > 0 THEN LEAST(sh.capacity, seat_cap.physical_cnt)
+                  ELSE sh.capacity
+                END
+              ELSE COALESCE(seat_cap.physical_cnt, 0)
+            END AS capacity,
             (SELECT COUNT(*)::int FROM public.admin_members m
               WHERE m.library_id = $1::uuid AND m.branch_id = sh.branch_id AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE'
                 AND m.shift_id = sh.id${branchFilterShift}) AS active_members
        FROM public.admin_shifts sh
        LEFT JOIN public.branches b ON b.id = sh.branch_id AND b.library_id = sh.library_id AND b.deleted_at IS NULL
+       LEFT JOIN LATERAL (
+         SELECT COUNT(*) FILTER (WHERE st.shift_id = sh.id)::int AS cnt,
+                COUNT(*)::int AS physical_cnt
+         FROM public.admin_seats st
+         WHERE st.library_id = sh.library_id AND st.branch_id = sh.branch_id
+           AND (st.shift_id IS NULL OR st.shift_id = sh.id)
+           AND st.deleted_at IS NULL
+           AND st.status NOT IN ('MAINTENANCE'::public.admin_seats_status_enum, 'BROKEN'::public.admin_seats_status_enum)
+       ) seat_cap ON true
       WHERE sh.library_id = $1::uuid AND sh.deleted_at IS NULL AND sh.active = true${branchId ? ` AND sh.branch_id = $2::uuid` : ''}
       ORDER BY sh.name ASC, sh.id ASC
       LIMIT 500`,

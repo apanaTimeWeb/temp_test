@@ -20,12 +20,23 @@ interface AdminStaffDirectoryAuditSessionsViewProps {
   readonly staffId?: string;
 }
 
+function toLocalIsoDate(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const dt = new Date(trimmed);
+  if (Number.isNaN(dt.getTime())) return null;
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
 export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDirectoryAuditSessionsViewProps = {}) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
   const { sessions, isLoading, isError, refetch, revokeSession, isRevoking } = useAdminStaffSessions(staffId);
   const [sessionSortField, setSessionSortField] = useState<SessionSortField | null>(null);
   const [sessionSortDirection, setSessionSortDirection] = useState<'asc' | 'desc'>('asc');
   const [sessionSearchQuery, setSessionSearchQuery] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [sessionsPage, setSessionsPage] = useState(0);
   const [sessionsPageSize, setSessionsPageSize] = useState(10);
   const [pendingRevoke, setPendingRevoke] = useState<AdminStaffSessionRecord | null>(null);
@@ -42,14 +53,17 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
 
   const filteredSessions = useMemo(() => {
     const q = sessionSearchQuery.toLowerCase().trim();
-    if (!q) return sessions;
-    return sessions.filter(
-      (s) =>
-        s.managerName.toLowerCase().includes(q) ||
-        s.operatingSystem.toLowerCase().includes(q) ||
-        s.ipAddress.toLowerCase().includes(q),
-    );
-  }, [sessions, sessionSearchQuery]);
+    return sessions.filter((s) => {
+      if (q && !(s.managerName.toLowerCase().includes(q) || s.operatingSystem.toLowerCase().includes(q) || s.ipAddress.toLowerCase().includes(q))) return false;
+      if (dateFrom || dateTo) {
+        const d = toLocalIsoDate(s.lastSeenAt);
+        if (!d) return false;
+        if (dateFrom && d < dateFrom) return false;
+        if (dateTo && d > dateTo) return false;
+      }
+      return true;
+    });
+  }, [sessions, sessionSearchQuery, dateFrom, dateTo]);
 
   const sortedSessions = useMemo(() => {
     if (!sessionSortField) return filteredSessions;
@@ -88,22 +102,37 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
 
   return (
     <section className="admin-card">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 border-b border-border">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 p-4 border-b border-border">
         <h2 className="text-lg font-semibold text-text-primary">{t('SESSION_TITLE')}</h2>
-        <div className="relative min-w-56 max-w-sm">
-          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
-          <input
-            maxLength={100}
-            type="text"
-            value={sessionSearchQuery}
-            onChange={(e) => {
-              setSessionSearchQuery(e.target.value);
-              setSessionsPage(0);
-            }}
-            placeholder={t('SEARCH_SESSIONS_PLACEHOLDER')}
-            aria-label={t('SEARCH_SESSIONS_PLACEHOLDER')}
-            className="min-h-11 w-full rounded-lg border border-border bg-card py-2 ps-9 pe-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-focus-ring"
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-56 flex-1 sm:flex-initial max-w-sm">
+            <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+            <input
+              maxLength={100}
+              type="text"
+              value={sessionSearchQuery}
+              onChange={(e) => {
+                setSessionSearchQuery(e.target.value);
+                setSessionsPage(0);
+              }}
+              placeholder={t('SEARCH_SESSIONS_PLACEHOLDER')}
+              aria-label={t('SEARCH_SESSIONS_PLACEHOLDER')}
+              className="min-h-11 w-full rounded-lg border border-border bg-card py-2 ps-9 pe-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-focus-ring"
+            />
+          </div>
+          <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+            <span>From</span>
+            <input type="date" data-testid="admin_staff_directory-sessions-date-from" aria-label="Filter session date from" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setSessionsPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+          </label>
+          <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+            <span>To</span>
+            <input type="date" data-testid="admin_staff_directory-sessions-date-to" aria-label="Filter session date to" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setSessionsPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+          </label>
+          {(dateFrom || dateTo) && (
+            <button type="button" data-testid="admin_staff_directory-sessions-clear-dates" onClick={() => { setDateFrom(''); setDateTo(''); setSessionsPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">
+              Clear Dates
+            </button>
+          )}
         </div>
       </div>
 

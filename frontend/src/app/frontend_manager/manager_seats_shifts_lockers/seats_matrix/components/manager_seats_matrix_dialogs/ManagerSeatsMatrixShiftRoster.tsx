@@ -5,6 +5,7 @@ import type {
   SeatData,
   SeatMatrixBranchShift,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import { formatTime12h } from '@/lib/format_time_12h';
 import { Layers } from 'lucide-react';
 
 interface ManagerSeatsMatrixShiftRosterProps {
@@ -87,7 +88,7 @@ export function ManagerSeatsMatrixShiftRoster({
         <div className="space-y-1.5 text-xs">
           {shiftItems.map((sh) => {
             const slot = getShiftStatus(sh.name);
-            const timeRange = sh.startTime && sh.endTime ? ` (${sh.startTime} – ${sh.endTime})` : '';
+            const timeRange = sh.startTime && sh.endTime ? ` (${formatTime12h(sh.startTime)} – ${formatTime12h(sh.endTime)})` : '';
             const badgeClass =
               slot.tone === 'booked'
                 ? 'bg-danger-bg text-danger-text border border-danger'

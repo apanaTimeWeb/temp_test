@@ -17,6 +17,7 @@ export enum AdminBranchOperationalStatus {
 @Unique('UQ_adm_br_set_gym_branch', ['libraryId', 'branchId'])
 @Index('IDX_adm_br_set_gym_status', ['libraryId', 'status'])
 @Check('CHK_adm_br_set_cap', 'total_capacity >= 0')
+@Check('CHK_adm_br_set_locker_cap', 'locker_capacity >= 0')
 export class AdminSettingsBranchesBranchSettingEntity extends BaseBranchScopedEntity {
   @Column({ name: 'manager_name', type: 'varchar', length: 120, nullable: true, comment: 'Assigned branch manager display name.' })
   declare managerName: string | null;
@@ -26,6 +27,9 @@ export class AdminSettingsBranchesBranchSettingEntity extends BaseBranchScopedEn
 
   @Column({ name: 'total_capacity', type: 'integer', default: 0, comment: 'Configured total seating capacity.' })
   declare totalCapacity: number;
+
+  @Column({ name: 'locker_capacity', type: 'integer', default: 0, comment: 'Optional branch locker capacity limit (0 = no hard cap).' })
+  declare lockerCapacity: number;
 
   @Column({ name: 'total_floors', type: 'integer', default: 1, comment: 'Total number of study floors in the branch.' })
   declare totalFloors: number;

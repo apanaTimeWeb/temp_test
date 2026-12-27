@@ -68,6 +68,7 @@ export class AdminStaffDirectoryWriteRepository {
     if (patch.roleLabel !== undefined) { params.push(patch.roleLabel); sets.push(`role_label = $${params.length}`); }
     if (patch.status !== undefined) { params.push(patch.status); sets.push(`status = $${params.length}::public.admin_staff_status_enum`); }
     if (patch.baseSalaryMinor !== undefined) { params.push(patch.baseSalaryMinor); sets.push(`base_salary_minor = $${params.length}::bigint`); }
+    if (patch.currency !== undefined) { params.push(patch.currency); sets.push(`currency = $${params.length}`); }
     if (patch.bankDetails !== undefined) { params.push(JSON.stringify(patch.bankDetails)); sets.push(`bank_details = $${params.length}::jsonb`); }
     params.push(authorizedBranchId ?? null);
     const branchPred = `$${params.length}::uuid`;
@@ -77,7 +78,7 @@ export class AdminStaffDirectoryWriteRepository {
           WHERE library_id = $1::uuid AND id = $2::uuid AND (${branchPred} IS NULL OR branch_id = ${branchPred}) AND deleted_at IS NULL
           RETURNING id, library_id, branch_id, master_user_id, branch_manager_assignment_id,
                     staff_code, name, username, email, phone, role_label, status::text AS status,
-                    base_salary_minor, currency, last_active_at, bank_details, revision, created_at, updated_at
+                    base_salary_minor, currency, last_active_at, bank_details, photo_storage_key, revision, created_at, updated_at
        )
        SELECT u.*, b.name AS branch_name
          FROM updated u

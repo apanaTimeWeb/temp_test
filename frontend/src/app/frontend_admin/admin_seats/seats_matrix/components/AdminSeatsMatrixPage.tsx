@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminSeatMatrixSeatMatrixPage component owned by admin_seat_matrix; responsibility folder: admin_seat_matrix_components_views.
 
+import { AdminSeatsMatrixBulkDeleteModal } from '@/app/frontend_admin/admin_seats/seats_matrix/components/AdminSeatsMatrixBulkDeleteModal';
 import AdminSeatsMatrixBulkGenerateModal from '@/app/frontend_admin/admin_seats/seats_matrix/components/AdminSeatsMatrixBulkGenerateModal';
 import {
   AdminSeatsMatrixFloorPlanView,
@@ -27,6 +28,7 @@ import {
 import { resolveAdminSeatsMatrixErrorMessage } from '@/app/frontend_admin/admin_seats/seats_matrix/utils/resolveAdminSeatsMatrixErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
+import { formatTime12h } from '@/lib/format_time_12h';
 import { format } from 'date-fns';
 import { Clock, Filter, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -44,7 +46,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
     typeof t.has === 'function' && t.has(key as Parameters<typeof t.has>[0])
       ? t(key as Parameters<typeof t>[0], values)
       : fallback;
-  const { allocateSeat, vacateSeat, toggleMaintenance, quickShiftChange, bulkGenerateSeats, isMutating } = useAdminSeatsMatrixMutations();
+  const { allocateSeat, vacateSeat, toggleMaintenance, quickShiftChange, bulkGenerateSeats, bulkDeleteSeats, isMutating, isBulkGenerating, isBulkDeleting, bulkProgress } = useAdminSeatsMatrixMutations();
 
   const { selectedBranch, selectedBranchId, isAllBranches, branches } = useAdminBranch();
   const activeBranchFilter = !isAllBranches && selectedBranch ? selectedBranch.name : 'All Branches';
@@ -55,6 +57,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
   const [selectedSeat, setSelectedSeat] = useState<AdminSeatMatrixSeatMatrixViewModel | null>(null);
   const [date] = useState(() => format(new Date(), 'yyyy-MM-dd'));
   const [isBulkGenerateOpen, setIsBulkGenerateOpen] = useState(false);
+  const [isBulkDeleteOpen, setIsBulkDeleteOpen] = useState(false);
 
   const seatMatrixQuery = useAdminSeatMatrixSeatMatrix();
   const optionsQuery = useAdminSeatMatrixOptions(selectedBranchId, true);
@@ -78,7 +81,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
     if (list.length === 0) {
       return hasKey('shiftTimingsLiveHint') ? t('shiftTimingsLiveHint' as Parameters<typeof t>[0]) : 'Shift Timings: Live DB shifts';
     }
-    const formatted = list.slice(0, 4).map((sh) => `${sh.name} (${sh.startTime}–${sh.endTime})`).join(' • ');
+    const formatted = list.slice(0, 4).map((sh) => `${sh.name} (${formatTime12h(sh.startTime)}–${formatTime12h(sh.endTime)})`).join(' • ');
     return hasKey('shiftTimingsHint') ? t('shiftTimingsHint' as Parameters<typeof t>[0], { list: formatted }) : `Shift Timings: ${formatted}`;
   }, [optionsQuery.data?.shifts, t]);
 
@@ -165,6 +168,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
         viewMode={viewMode}
         onSetViewMode={setViewMode}
         onOpenBulkGenerate={() => setIsBulkGenerateOpen(true)}
+        onOpenBulkDelete={() => setIsBulkDeleteOpen(true)}
         onExportCsv={() => exportSeatMatrixCsvFile(visible, activeBranchFilter, date)}
         onExportExcel={() => exportSeatMatrixExcelFile(visible, activeBranchFilter, date)}
         onPrintRoster={() => printSeatMatrixRosterHtml(visible, activeBranchFilter, stats)}
@@ -251,6 +255,13 @@ export function AdminSeatMatrixSeatMatrixPage() {
         </div>
       </div>
 
+      {isBulkGenerating && bulkProgress && (
+        <div role="status" aria-live="polite" data-testid="admin_seat_matrix-bulk-progress" className="rounded-2xl border border-border-focus bg-primary-subtle px-4 py-3 text-xs sm:text-sm font-semibold text-primary-text flex items-center justify-between gap-3">
+          <span>Adding seats to floor plan… ({bulkProgress.done} / {bulkProgress.total})</span>
+          <span className="font-mono tabular-nums">{Math.round((bulkProgress.done / Math.max(1, bulkProgress.total)) * 100)}%</span>
+        </div>
+      )}
+
       {seatMatrixQuery.isError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
           <span>
@@ -283,6 +294,18 @@ export function AdminSeatMatrixSeatMatrixPage() {
         defaultBranchName={selectedBranch?.name || (activeBranchFilter !== 'All Branches' ? activeBranchFilter : (branches[0]?.name ?? ''))}
         availableBranches={branches}
         existingSeatIds={rawSeats.map((s) => s.id)}
+      />
+
+      <AdminSeatsMatrixBulkDeleteModal
+        isOpen={isBulkDeleteOpen}
+        onClose={() => setIsBulkDeleteOpen(false)}
+        branches={branches}
+        defaultBranchId={selectedBranchId}
+        seats={rawSeats}
+        isSubmitting={isBulkDeleting}
+        onDeleteRange={(payload) => {
+          bulkDeleteSeats(payload, () => setIsBulkDeleteOpen(false));
+        }}
       />
     </div>
   );

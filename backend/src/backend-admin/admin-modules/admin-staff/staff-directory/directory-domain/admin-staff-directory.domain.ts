@@ -27,6 +27,7 @@ export interface AdminStaffDirectoryDomain {
   readonly currency: string;
   readonly lastActiveAt: string | null;
   readonly bankDetails: AdminStaffBankDetailsDomain | null;
+  readonly photoUrl?: string | null;
   readonly revision: number;
   readonly createdAt: string;
   readonly updatedAt: string;

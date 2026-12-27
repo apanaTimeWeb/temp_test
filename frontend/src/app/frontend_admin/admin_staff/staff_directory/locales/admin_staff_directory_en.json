@@ -265,6 +265,10 @@
     "VALIDATION_SALARY_MINOR": "Enter digits only (up to 18 digits).",
     "VALIDATION_CURRENCY": "Use a 3-letter uppercase ISO-4217 currency code.",
     "VALIDATION_ACCOUNT_MASKED": "Enter a masked account number (e.g. XXXX1234).",
-    "VALIDATION_IFSC": "Enter a valid 11-character IFSC code (e.g. HDFC0001234)."
+    "VALIDATION_IFSC": "Enter a valid 11-character IFSC code (e.g. HDFC0001234).",
+    "PHOTO_UPLOAD_SUCCESS": "Profile photo uploaded.",
+    "PHOTO_ERR_TYPE": "Please choose a PNG, JPG, or WEBP image.",
+    "PHOTO_ERR_SIZE": "Image must be 2 MB or smaller.",
+    "PHOTO_UPLOAD_AFTER_CREATE_FAILED": "Manager created, but profile photo upload failed. You can upload it from Edit Profile."
   }
 }

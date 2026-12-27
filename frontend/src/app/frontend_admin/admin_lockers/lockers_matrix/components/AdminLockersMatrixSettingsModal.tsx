@@ -29,6 +29,20 @@ export interface AdminLockersMatrixSettingsModalProps {
   onSavePolicy: (policy: LockerPricingPolicy) => void | boolean | Promise<void | boolean>;
 }
 
+function sanitizeDecimalInput(raw: string): string {
+  const cleaned = raw.replace(/[^0-9.]/g, '');
+  const dotIndex = cleaned.indexOf('.');
+  if (dotIndex === -1) return cleaned;
+  return cleaned.slice(0, dotIndex + 1) + cleaned.slice(dotIndex + 1).replace(/\./g, '');
+}
+
+function parseFeeValue(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (trimmed === '' || trimmed === '.') return null;
+  const num = Number(trimmed);
+  return Number.isFinite(num) ? num : null;
+}
+
 export function AdminLockersMatrixSettingsModal({
   isOpen,
   onClose,
@@ -38,46 +52,59 @@ export function AdminLockersMatrixSettingsModal({
   const t = useTranslations('ADMIN_LOCKERS');
   const locale = useLocale();
   const currencySymbol = getAdminLockersMatrixCurrencySymbol(locale);
-  const [monthlyRent, setMonthlyRent] = useState(currentPolicy.monthlyRent);
-  const [securityDeposit, setSecurityDeposit] = useState(currentPolicy.securityDeposit);
-  const [lostKeyFee, setLostKeyFee] = useState(currentPolicy.lostKeyFee);
-  const [lateFeePerDay, setLateFeePerDay] = useState(currentPolicy.lateFeePerDay);
+  const [monthlyRent, setMonthlyRent] = useState(String(currentPolicy.monthlyRent));
+  const [securityDeposit, setSecurityDeposit] = useState(String(currentPolicy.securityDeposit));
+  const [lostKeyFee, setLostKeyFee] = useState(String(currentPolicy.lostKeyFee));
+  const [lateFeePerDay, setLateFeePerDay] = useState(String(currentPolicy.lateFeePerDay));
   const [branchName, setBranchName] = useState(currentPolicy.branchName);
   const [isSaving, setIsSaving] = useState(false);
   const wasOpenRef = useRef(false);
 
   useEffect(() => {
     if (isOpen && !wasOpenRef.current) {
-      setMonthlyRent(currentPolicy.monthlyRent);
-      setSecurityDeposit(currentPolicy.securityDeposit);
-      setLostKeyFee(currentPolicy.lostKeyFee);
-      setLateFeePerDay(currentPolicy.lateFeePerDay);
+      setMonthlyRent(String(currentPolicy.monthlyRent));
+      setSecurityDeposit(String(currentPolicy.securityDeposit));
+      setLostKeyFee(String(currentPolicy.lostKeyFee));
+      setLateFeePerDay(String(currentPolicy.lateFeePerDay));
       setBranchName(currentPolicy.branchName);
     }
     wasOpenRef.current = isOpen;
   }, [isOpen, currentPolicy]);
 
   const applyPreset = (rent: number, deposit: number, lostKey: number, late: number) => {
-    setMonthlyRent(rent);
-    setSecurityDeposit(deposit);
-    setLostKeyFee(lostKey);
-    setLateFeePerDay(late);
+    setMonthlyRent(String(rent));
+    setSecurityDeposit(String(deposit));
+    setLostKeyFee(String(lostKey));
+    setLateFeePerDay(String(late));
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (monthlyRent < 0 || securityDeposit < 0 || lostKeyFee < 0 || lateFeePerDay < 0) {
+    const parsedRent = parseFeeValue(monthlyRent);
+    const parsedDeposit = parseFeeValue(securityDeposit);
+    const parsedLostKey = parseFeeValue(lostKeyFee);
+    const parsedLateFee = parseFeeValue(lateFeePerDay);
+
+    if (parsedRent === null || parsedDeposit === null || parsedLostKey === null || parsedLateFee === null) {
+      toast.error('Please enter valid numeric values for all fee fields.', { id: 'admin-lockers-settings-invalid' });
+      return;
+    }
+    if (parsedRent < 0 || parsedDeposit < 0 || parsedLostKey < 0 || parsedLateFee < 0) {
       toast.error('Fees cannot be negative.', { id: 'admin-lockers-settings-invalid' });
+      return;
+    }
+    if (parsedRent > 10000 || parsedDeposit > 10000 || parsedLostKey > 5000 || parsedLateFee > 1000) {
+      toast.error('One or more fee values exceed the maximum allowed limit.', { id: 'admin-lockers-settings-invalid' });
       return;
     }
 
     setIsSaving(true);
     try {
       const ok = await onSavePolicy({
-        monthlyRent: Number(monthlyRent),
-        securityDeposit: Number(securityDeposit),
-        lostKeyFee: Number(lostKeyFee),
-        lateFeePerDay: Number(lateFeePerDay),
+        monthlyRent: parsedRent,
+        securityDeposit: parsedDeposit,
+        lostKeyFee: parsedLostKey,
+        lateFeePerDay: parsedLateFee,
         branchName,
         currency: currentPolicy.currency,
       });
@@ -86,6 +113,9 @@ export function AdminLockersMatrixSettingsModal({
       setIsSaving(false);
     }
   };
+
+  const rentPreview = parseFeeValue(monthlyRent) ?? 0;
+  const depositPreview = parseFeeValue(securityDeposit) ?? 0;
 
   return (
     <Dialog open={isOpen} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
@@ -150,11 +180,10 @@ export function AdminLockersMatrixSettingsModal({
               </label>
               <input
                 id="locker-monthly-rent"
-                type="number"
-                min={0}
-                max={10000}
+                type="text"
+                inputMode="decimal"
                 value={monthlyRent}
-                onChange={(e) => setMonthlyRent(Number(e.target.value))}
+                onChange={(e) => setMonthlyRent(sanitizeDecimalInput(e.target.value))}
                 className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono"
                 required
               />
@@ -168,11 +197,10 @@ export function AdminLockersMatrixSettingsModal({
               </label>
               <input
                 id="locker-security-deposit"
-                type="number"
-                min={0}
-                max={10000}
+                type="text"
+                inputMode="decimal"
                 value={securityDeposit}
-                onChange={(e) => setSecurityDeposit(Number(e.target.value))}
+                onChange={(e) => setSecurityDeposit(sanitizeDecimalInput(e.target.value))}
                 className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono"
                 required
               />
@@ -186,11 +214,10 @@ export function AdminLockersMatrixSettingsModal({
               </label>
               <input
                 id="locker-lost-key-fee"
-                type="number"
-                min={0}
-                max={5000}
+                type="text"
+                inputMode="decimal"
                 value={lostKeyFee}
-                onChange={(e) => setLostKeyFee(Number(e.target.value))}
+                onChange={(e) => setLostKeyFee(sanitizeDecimalInput(e.target.value))}
                 className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono"
                 required
               />
@@ -204,11 +231,10 @@ export function AdminLockersMatrixSettingsModal({
               </label>
               <input
                 id="locker-late-fee"
-                type="number"
-                min={0}
-                max={1000}
+                type="text"
+                inputMode="decimal"
                 value={lateFeePerDay}
-                onChange={(e) => setLateFeePerDay(Number(e.target.value))}
+                onChange={(e) => setLateFeePerDay(sanitizeDecimalInput(e.target.value))}
                 className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring font-mono"
                 required
               />
@@ -222,10 +248,10 @@ export function AdminLockersMatrixSettingsModal({
             </span>
             <div className="text-xs text-text-primary flex items-center justify-between border-t border-border pt-2">
               <span>{t('firstAllotmentDueLabel')}</span>
-              <strong className="text-success-text font-mono text-sm">{formatAdminLockersMatrixCurrency(monthlyRent + securityDeposit, locale)}</strong>
+              <strong className="text-success-text font-mono text-sm">{formatAdminLockersMatrixCurrency(rentPreview + depositPreview, locale)}</strong>
             </div>
             <div className="text-xs text-text-secondary">
-              {t('cautionMoneyTrackedNote', { amount: formatAdminLockersMatrixCurrency(securityDeposit, locale) })}
+              {t('cautionMoneyTrackedNote', { amount: formatAdminLockersMatrixCurrency(depositPreview, locale) })}
             </div>
           </div>
 

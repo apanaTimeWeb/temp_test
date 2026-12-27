@@ -93,6 +93,9 @@
     "TOAST_BRANCH_CREATED": "{name} सफलतापूर्वक बनाई गई।",
     "TOAST_CREATE_ERROR": "शाखा बनाई नहीं जा सकी। कृपया पुनः प्रयास करें।",
     "MANAGER_UNASSIGNED_OPTION": "— असाइन नहीं किया गया —",
-    "MANAGER_CUSTOM_SUFFIX": "वर्तमान / अनलिंक"
+    "MANAGER_CUSTOM_SUFFIX": "वर्तमान / अनलिंक",
+    "LOCKER_CAPACITY_LABEL": "लॉकर क्षमता",
+    "LOCKER_CAPACITY_HINT": "(0 = कोई सीमा नहीं)",
+    "PLACEHOLDER_LOCKER_CAPACITY": "जैसे 40 (0 = असीमित)"
   }
 }

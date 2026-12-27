@@ -184,3 +184,29 @@ export async function createAdminMatrixSeat(
   );
   return assertSuccess(res, 'Failed to create seat');
 }
+
+export async function bulkDeleteAdminMatrixSeats(
+  payload: {
+    branchId: string;
+    prefix?: string;
+    startNumber: number;
+    endNumber: number;
+    padWidth?: number;
+  },
+  idempotencyKey: string,
+): Promise<{ totalDeleted: number; deletedCodes: string[]; skippedCodes: string[] }> {
+  const res = await apiFetch<
+    { data?: { totalDeleted?: number; deletedCodes?: string[]; skippedCodes?: string[] } } & ApiEnvelopeMeta
+  >(ADMIN_SEATS_MATRIX_API.BULK_DELETE, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(payload),
+  });
+  assertSuccess(res, 'Failed to bulk delete seats');
+  const data = (res?.data ?? {}) as { totalDeleted?: number; deletedCodes?: string[]; skippedCodes?: string[] };
+  return {
+    totalDeleted: Number(data.totalDeleted ?? 0),
+    deletedCodes: Array.isArray(data.deletedCodes) ? data.deletedCodes : [],
+    skippedCodes: Array.isArray(data.skippedCodes) ? data.skippedCodes : [],
+  };
+}

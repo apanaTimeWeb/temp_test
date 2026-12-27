@@ -37,6 +37,7 @@ function createBranchCreateSchema(msgs: {
     address: z.string().trim().max(1000).optional().default(''),
     timing: z.string().trim().max(120),
     totalCapacity: z.coerce.number().int().min(0).max(50000),
+    lockerCapacity: z.coerce.number().int().min(0).max(10000).optional().default(0),
     status: z.enum(['Active', 'Inactive']),
   });
 }
@@ -62,6 +63,7 @@ const DEFAULT_VALUES: AdminBranchCreateFormValues = {
   address: '',
   timing: '06:00 AM - 11:00 PM',
   totalCapacity: 60,
+  lockerCapacity: 0,
   status: 'Active',
 };
 
@@ -75,6 +77,7 @@ export function AdminSettingsBranchesCreateModal({
 }: AdminSettingsBranchesCreateModalProps) {
   const t = useTranslations('ADMIN_BRANCHES');
   const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
+  const [lockerCapacityStr, setLockerCapacityStr] = useState('0');
   const stayEditingBtnRef = useRef<HTMLButtonElement>(null);
   const tOr = useCallback(
     (key: string, fallback: string) =>
@@ -111,6 +114,7 @@ export function AdminSettingsBranchesCreateModal({
   useEffect(() => {
     if (open) {
       reset(DEFAULT_VALUES);
+      setLockerCapacityStr(String(DEFAULT_VALUES.lockerCapacity));
       setConfirmDiscardOpen(false);
     }
   }, [open, reset]);
@@ -264,6 +268,29 @@ export function AdminSettingsBranchesCreateModal({
               </label>
               <input id="admin-branch-create-capacity" type="number" min="0" max="50000" step="1" {...register('totalCapacity')} aria-invalid={Boolean(errors.totalCapacity)} className="min-h-11 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" placeholder={tOr('PLACEHOLDER_CAPACITY', 'e.g. 150')} />
               {errors.totalCapacity && <p role="alert" className="mt-1 text-xs text-danger-text">{errors.totalCapacity.message}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="admin-branch-create-locker-capacity" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                {tOr('LOCKER_CAPACITY_LABEL', 'Locker Capacity')} <span className="font-normal normal-case text-text-secondary">{tOr('LOCKER_CAPACITY_HINT', '(0 = No Limit)')}</span>
+              </label>
+              <input
+                id="admin-branch-create-locker-capacity"
+                data-testid="admin-branch-create-locker-capacity"
+                type="text"
+                inputMode="numeric"
+                maxLength={5}
+                value={lockerCapacityStr}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, '').slice(0, 5);
+                  setLockerCapacityStr(digits);
+                  setValue('lockerCapacity', digits === '' ? 0 : Math.min(10000, Number(digits)), { shouldDirty: true, shouldValidate: true });
+                }}
+                aria-invalid={Boolean(errors.lockerCapacity)}
+                className="min-h-11 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm font-mono text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                placeholder={tOr('PLACEHOLDER_LOCKER_CAPACITY', 'e.g. 40 (0 = unlimited)')}
+              />
+              {errors.lockerCapacity && <p role="alert" className="mt-1 text-xs text-danger-text">{errors.lockerCapacity.message}</p>}
             </div>
 
             <div className="sm:col-span-2">

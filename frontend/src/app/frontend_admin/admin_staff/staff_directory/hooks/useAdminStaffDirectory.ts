@@ -38,6 +38,16 @@ export default function useAdminStaffDirectory() {
 
   const [viewingManager, setViewingManager] = useState<AdminStaffDirectoryManager | null>(null);
   const [managerDetailTab, setManagerDetailTab] = useState<AdminStaffDirectoryManagerDetailTab>('overview');
+  const [dateFrom, setDateFromState] = useState(() => searchParams.get('dateFrom') ?? '');
+  const [dateTo, setDateToState] = useState(() => searchParams.get('dateTo') ?? '');
+  const setDateFilter = useCallback((key: 'dateFrom' | 'dateTo', val: string) => {
+    if (key === 'dateFrom') setDateFromState(val);
+    else setDateToState(val);
+    const next = new URLSearchParams(searchParams.toString());
+    if (val) next.set(key, val);
+    else next.delete(key);
+    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+  }, [pathname, router, searchParams]);
   const { selectedBranch, selectedBranchId, isAllBranches, branches } = useAdminBranch();
   const currentUser = getCurrentUser('admin');
   const currentUserTenantId = typeof currentUser?.tenantId === 'string' ? currentUser.tenantId : null;
@@ -60,8 +70,8 @@ export default function useAdminStaffDirectory() {
   }), [t]);
 
   const managersQuery = useQuery({
-    queryKey: ADMIN_STAFF_DIRECTORY_QUERY_KEYS.list(scope),
-    queryFn: () => fetchAdminStaffDirectory(selectedBranchId),
+    queryKey: [...ADMIN_STAFF_DIRECTORY_QUERY_KEYS.list(scope), { dateFrom: dateFrom || null, dateTo: dateTo || null }],
+    queryFn: () => fetchAdminStaffDirectory(selectedBranchId, dateFrom || undefined, dateTo || undefined),
     placeholderData: (prev) => (prevScopeRef.current === scopeKey ? prev : undefined),
   });
   useEffect(() => { prevScopeRef.current = scopeKey; }, [scopeKey]);
@@ -109,6 +119,10 @@ export default function useAdminStaffDirectory() {
     hasLoadError: managersQuery.isError,
     loadErrorMessage,
     retryLoadManagers: managersQuery.refetch,
+    dateFrom,
+    dateTo,
+    setDateFrom: (val: string) => setDateFilter('dateFrom', val),
+    setDateTo: (val: string) => setDateFilter('dateTo', val),
     ...mutations,
     openManagerDetails,
   } as const;

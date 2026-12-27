@@ -193,17 +193,19 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
                       }
                     }
                   }}
-                    className={`flex items-start justify-between gap-3 rounded-xl border p-3 text-start motion-safe:transition-colors ${isSelected ? 'border-border-focus bg-primary-subtle shadow-card' : 'border-border bg-card hover:bg-surface-hover'}`}>
-                    <div className="flex items-start gap-2.5 min-w-0">
-                      <div className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${isSelected ? 'border-primary bg-primary text-on-primary' : 'border-border'}`}>
-                        {isSelected && <div className="h-1.5 w-1.5 rounded-full bg-on-primary" />}
+                    className={`flex flex-col gap-2 rounded-xl border p-3 text-start min-w-0 motion-safe:transition-colors ${isSelected ? 'border-border-focus bg-primary-subtle shadow-card' : 'border-border bg-card hover:bg-surface-hover'}`}>
+                    <div className="flex flex-wrap items-start justify-between gap-2 min-w-0">
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <div className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${isSelected ? 'border-primary bg-primary text-on-primary' : 'border-border'}`}>
+                          {isSelected && <div className="h-1.5 w-1.5 rounded-full bg-on-primary" />}
+                        </div>
+                        <div className="min-w-0">
+                          <p className={`text-xs font-bold leading-snug break-words ${isSelected ? 'text-primary-text' : 'text-text-primary'}`}>{branchOpt.title}</p>
+                          <p className="text-xs text-text-secondary mt-0.5 break-words">{branchOpt.subtitle}</p>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <p className={`text-xs font-bold leading-tight truncate ${isSelected ? 'text-primary-text' : 'text-text-primary'}`}>{branchOpt.title}</p>
-                        <p className="text-xs text-text-secondary mt-0.5">{branchOpt.subtitle}</p>
-                      </div>
+                      <span className={`shrink-0 self-start text-[11px] font-semibold px-2 py-0.5 rounded-full border ${branchOpt.tagColor}`}>{branchOpt.tag}</span>
                     </div>
-                    <span className={`shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full border ${branchOpt.tagColor}`}>{branchOpt.tag}</span>
                   </button>
                 );
               })}

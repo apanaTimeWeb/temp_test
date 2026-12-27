@@ -59,13 +59,14 @@ export function useManagerMemberDirectoryPageState(
   const [debouncedProfileSearch, setDebouncedProfileSearch] = useState(profileSearch);
   useEffect(() => { const timeout = window.setTimeout(() => setDebouncedSearchQuery(searchQuery), 300); return () => window.clearTimeout(timeout); }, [searchQuery]);
   useEffect(() => { const timeout = window.setTimeout(() => setDebouncedProfileSearch(profileSearch), 300); return () => window.clearTimeout(timeout); }, [profileSearch]);
+  const { view: routeView, id: routeId, name: routeName, phone: routePhone, smartId: routeSmartId, seat: routeSeat } = routeIntent;
   useEffect(() => {
-    if (routeIntent.seat) { setActiveTab('All Members'); setSearchQueryState(routeIntent.seat.trim()); }
-    else if (routeIntent.view === 'profile' || routeIntent.view === 'edit') {
+    if (routeSeat) { setActiveTab('All Members'); setSearchQueryState(routeSeat.trim()); }
+    else if (routeView === 'profile' || routeView === 'edit') {
       setActiveTab('Member Profile');
-      setProfileSearch(resolveDirectoryProfileQuery(routeIntent));
+      setProfileSearch(resolveDirectoryProfileQuery({ id: routeId, name: routeName, phone: routePhone, smartId: routeSmartId }));
     }
-  }, [routeIntent.view, routeIntent.id, routeIntent.name, routeIntent.phone, routeIntent.smartId, routeIntent.seat]);
+  }, [routeView, routeId, routeName, routePhone, routeSmartId, routeSeat]);
   const setSearchQuery = useCallback((val: string) => {
     setSearchQueryState(val);
     if (!pathname) return;

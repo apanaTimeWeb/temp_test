@@ -38,6 +38,13 @@ function getCurrencyMinorDivisor(currencyCode: string): number {
   }
 }
 
+function sanitizeDecimalInput(raw: string): string {
+  const cleaned = raw.replace(/[^0-9.]/g, '');
+  const dotIndex = cleaned.indexOf('.');
+  if (dotIndex === -1) return cleaned;
+  return cleaned.slice(0, dotIndex + 1) + cleaned.slice(dotIndex + 1).replace(/\./g, '');
+}
+
 export function AdminFinanceReferralsRedeemModal({
   referrer,
   isOpen,
@@ -48,7 +55,7 @@ export function AdminFinanceReferralsRedeemModal({
   const tl = (k: string, f: string, v?: Record<string, string | number>) => (typeof t.has === 'function' && t.has(k) ? t(k, v) : f);
   const [mode, setMode] = useState<'fee_adjustment' | 'cash_upi'>('fee_adjustment');
   const [subChannel, setSubChannel] = useState<'UPI' | 'CASH'>('UPI');
-  const [amountRupees, setAmountRupees] = useState<number>(0);
+  const [amountRupees, setAmountRupees] = useState<string>('');
   const [utrNumber, setUtrNumber] = useState<string>('');
   const [creditNoteNo, setCreditNoteNo] = useState<string>('');
   const [studentUpi, setStudentUpi] = useState<string>('');
@@ -58,7 +65,7 @@ export function AdminFinanceReferralsRedeemModal({
   useEffect(() => {
     if (referrer) {
       const divisor = getCurrencyMinorDivisor(referrer.currency ?? 'INR');
-      setAmountRupees(referrer.balance / divisor);
+      setAmountRupees(String(referrer.balance / divisor));
       setCreditNoteNo(`CR-REF-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`);
       setUtrNumber('');
       setStudentUpi('');
@@ -72,17 +79,18 @@ export function AdminFinanceReferralsRedeemModal({
   const ccy = referrer.currency ?? 'INR';
   const divisor = getCurrencyMinorDivisor(ccy);
   const maxBalanceRupees = referrer.balance / divisor;
+  const parsedAmountRupees = amountRupees === '' || amountRupees === '.' ? NaN : Number(amountRupees);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!Number.isFinite(amountRupees) || amountRupees <= 0) {
+    if (!Number.isFinite(parsedAmountRupees) || parsedAmountRupees <= 0) {
       const zeroFmt = formatAdminFinanceReferralsInr(0, 0, ccy);
       setError(tl('REDEEM_ERR_INVALID', `Please enter a valid redemption amount greater than ${zeroFmt}.`, { min: zeroFmt }));
       const el = document.getElementById('redeem-amount');
       if (el) { el.setAttribute('aria-invalid', 'true'); el.scrollIntoView?.({ behavior: 'smooth', block: 'center', inline: 'nearest' }); el.focus({ preventScroll: true }); }
       return;
     }
-    const amountMinor = Math.round(amountRupees * divisor);
+    const amountMinor = Math.round(parsedAmountRupees * divisor);
     if (amountMinor > referrer.balance) {
       const maxFmt = formatAdminFinanceReferralsInr(maxBalanceRupees, divisor === 1 ? 0 : 2, ccy);
       setError(tl('REDEEM_ERR_MAX', `Amount cannot exceed the available balance of ${maxFmt}.`, { max: maxFmt }));
@@ -209,7 +217,7 @@ export function AdminFinanceReferralsRedeemModal({
                 <span className="font-mono text-xs font-bold text-success-text">{creditNoteNo}</span>
               </div>
               <p className="text-xs text-text-secondary">
-                {tl('REDEEM_CREDIT_NOTE_DESC', `This ${formatAdminFinanceReferralsInr(amountRupees, 0, ccy)} voucher is recorded in the Referral Ledger. Apply credit note ${creditNoteNo} manually when recording ${referrer.name}'s next monthly fee receipt.`, { amount: formatAdminFinanceReferralsInr(amountRupees, 0, ccy), note: creditNoteNo, name: referrer.name })}
+                {tl('REDEEM_CREDIT_NOTE_DESC', `This ${formatAdminFinanceReferralsInr(Number.isFinite(parsedAmountRupees) ? parsedAmountRupees : 0, 0, ccy)} voucher is recorded in the Referral Ledger. Apply credit note ${creditNoteNo} manually when recording ${referrer.name}'s next monthly fee receipt.`, { amount: formatAdminFinanceReferralsInr(Number.isFinite(parsedAmountRupees) ? parsedAmountRupees : 0, 0, ccy), note: creditNoteNo, name: referrer.name })}
               </p>
             </div>
           ) : (
@@ -242,13 +250,13 @@ export function AdminFinanceReferralsRedeemModal({
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
               <label htmlFor="redeem-amount" className="text-xs font-bold uppercase tracking-wider text-text-secondary">{tl('REDEEM_AMOUNT_LABEL', 'Redemption Amount')} ({getAdminFinanceReferralsCurrencySymbol(ccy)} {ccy})</label>
-              <button type="button" onClick={() => setAmountRupees(maxBalanceRupees)} className="inline-flex min-h-11 items-center text-xs text-primary-text hover:underline font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1">
+              <button type="button" onClick={() => { setAmountRupees(String(maxBalanceRupees)); setError(null); }} className="inline-flex min-h-11 items-center text-xs text-primary-text hover:underline font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1">
                 {tl('REDEEM_MAX_BTN', `Max Available (${formatAdminFinanceReferralsInr(maxBalanceRupees, 0, ccy)})`, { amount: formatAdminFinanceReferralsInr(maxBalanceRupees, 0, ccy) })}
               </button>
             </div>
             <div className="relative">
               <span className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary font-bold text-sm">{getAdminFinanceReferralsCurrencySymbol(ccy)}</span>
-              <input id="redeem-amount" type="number" min="1" max={maxBalanceRupees} aria-describedby={error ? 'redeem-form-error' : undefined} value={amountRupees || ''} onChange={(e) => { setAmountRupees(Number(e.target.value)); setError(null); e.currentTarget.removeAttribute('aria-invalid'); }} className="min-h-11 w-full ps-8 pe-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono font-semibold tabular-nums" placeholder={tl('REDEEM_AMOUNT_PH', 'Enter amount...')} required />
+              <input id="redeem-amount" type="text" inputMode="decimal" aria-describedby={error ? 'redeem-form-error' : undefined} value={amountRupees} onChange={(e) => { setAmountRupees(sanitizeDecimalInput(e.target.value)); setError(null); e.currentTarget.removeAttribute('aria-invalid'); }} className="min-h-11 w-full ps-8 pe-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono font-semibold tabular-nums" placeholder={tl('REDEEM_AMOUNT_PH', 'Enter amount...')} required />
             </div>
           </div>
 

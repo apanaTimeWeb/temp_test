@@ -19,6 +19,7 @@ import {
   ADMIN_SEATS_MATRIX_MESSAGES,
   SEAT_MATRIX_UUID_RE,
 } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
+import { AdminSeatsMatrixBulkDeleteDto } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-dto/admin-seats-matrix-bulk.dto.js';
 import {
   AdminSeatsMatrixAllocateSeatDto,
   AdminSeatsMatrixCreateSeatDto,
@@ -36,13 +37,12 @@ import {
 } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-exceptions/admin-seats-matrix.exceptions.js';
 import { isValidMatrixCalendarDate } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-mappers/admin-seats-matrix.mapper.js';
 import { AdminSeatsMatrixRepository } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix.repository.js';
+import { AdminSeatsMatrixBulkWriteRepository } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix-bulk-write.repository.js';
+import { executeBulkDeleteSeats } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-services/admin-seats-matrix-bulk.helper.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type {
-  AdminSeatsMatrixCellDomain,
-  AdminSeatsMatrixOptionsDomain,
-} from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-domain/admin-seats-matrix.domain.js';
+import type { AdminSeatsMatrixBulkDeleteResultDomain, AdminSeatsMatrixCellDomain, AdminSeatsMatrixOptionsDomain } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-domain/admin-seats-matrix.domain.js';
 import type { MatrixActorContext } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-types/admin-seats-matrix.types.js';
 
 @Injectable()
@@ -53,6 +53,7 @@ export class AdminSeatsMatrixService {
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: AdminSeatsMatrixRepository,
     @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
+    @Optional() private readonly bulkWriteRepository?: AdminSeatsMatrixBulkWriteRepository,
   ) {}
 
   private assertUuid(val: string | undefined, field: string): string {
@@ -96,9 +97,9 @@ export class AdminSeatsMatrixService {
 
   private async emitAuditAndOutbox(
     manager: EntityManager,
-    p: { libraryId: string; actorId: string; actorRole: string | null; eventType: string; resourceId: string; requestId: string; oldValue: Record<string, unknown> | null; newValue: Record<string, unknown>; payload: Record<string, unknown> },
+    p: { libraryId: string; actorId: string; actorRole: string | null; eventType: string; resourceType?: string; resourceId: string; requestId: string; oldValue: Record<string, unknown> | null; newValue: Record<string, unknown>; payload: Record<string, unknown> },
   ): Promise<void> {
-    await this.repository.writeAuditLog(manager, { libraryId: p.libraryId, actorId: p.actorId, actorRole: p.actorRole, operation: p.eventType, resourceType: 'admin_seat', resourceId: p.resourceId, requestId: p.requestId, oldValue: p.oldValue, newValue: p.newValue });
+    await this.repository.writeAuditLog(manager, { libraryId: p.libraryId, actorId: p.actorId, actorRole: p.actorRole, operation: p.eventType, resourceType: p.resourceType ?? 'admin_seat', resourceId: p.resourceId, requestId: p.requestId, oldValue: p.oldValue, newValue: p.newValue });
     await this.repository.writeOutboxEvent(manager, { eventType: p.eventType, aggregateId: p.resourceId, payload: p.payload });
   }
 
@@ -283,8 +284,16 @@ export class AdminSeatsMatrixService {
         });
         return { success: true, message: ADMIN_SEATS_MATRIX_MESSAGES.SEAT_CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
       });
-    } catch (err) {
-      this.mapPgError(err);
-    }
+    } catch (err) { this.mapPgError(err); }
+  }
+
+  /** Bulk soft-deletes unoccupied FREE seats in a branch range (max 200 per batch); skips occupied/maintenance seats. */
+  async bulkDeleteSeats(libraryId: string | undefined, rawInput: unknown, actor?: MatrixActorContext): Promise<ApiSuccess<AdminSeatsMatrixBulkDeleteResultDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const { actorId, actorRole } = this.assertActor(actor);
+    const dto = this.validateDto(AdminSeatsMatrixBulkDeleteDto, rawInput);
+    try {
+      return await executeBulkDeleteSeats({ ds: this.assertDb(), repository: this.repository, bulkWriteRepository: this.bulkWriteRepository, libraryId: validLibraryId, actorId, actorRole, dto });
+    } catch (err) { this.mapPgError(err); }
   }
 }

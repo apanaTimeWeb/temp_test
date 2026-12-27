@@ -42,6 +42,7 @@ export interface UpdateStaffPatchInput {
   readonly roleLabel?: string;
   readonly status?: AdminStaffAccountStatus;
   readonly baseSalaryMinor?: string;
+  readonly currency?: string;
   readonly bankDetails?: AdminStaffBankDetailsDomain;
 }
 

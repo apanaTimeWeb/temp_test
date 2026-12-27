@@ -3,6 +3,7 @@
 import { ManagerSeatsMatrixGridLegend } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_views/ManagerSeatsMatrixGridLegend';
 import type { SeatData, SeatMatrixBranchShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { matchesSeatShift } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixSeatHelpers';
+import { formatTime12h } from '@/lib/format_time_12h';
 import { Armchair, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -191,7 +192,7 @@ export function ManagerSeatsMatrixGridView({
                         const isExclusiveBlocked = isOccupiedSeat && !isBooked;
                         const titleTime =
                           branchShift.startTime && branchShift.endTime
-                            ? `${branchShift.name} (${branchShift.startTime}–${branchShift.endTime})`
+                            ? `${branchShift.name} (${formatTime12h(branchShift.startTime)}–${formatTime12h(branchShift.endTime)})`
                             : branchShift.name;
 
                         return (

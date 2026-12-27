@@ -4,6 +4,7 @@
     "SEAT_MATRIX_OPTIONS_RETRIEVED": "Seat matrix options retrieved successfully.",
     "SEAT_MATRIX_STATUS_UPDATED": "Seat status updated successfully.",
     "SEAT_CREATED": "Seat created successfully.",
+    "SEATS_BULK_DELETED": "Unoccupied seats bulk deleted successfully.",
     "SEAT_ALLOCATED": "Seat allocated successfully.",
     "SEAT_VACATED": "Seat vacated successfully.",
     "SEAT_SHIFT_UPDATED": "Seat shift updated successfully."

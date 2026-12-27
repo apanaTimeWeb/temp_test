@@ -17,6 +17,15 @@ interface ManagerSettingsSecurityActiveSessionsPanelProps {
   onLogoutAllOtherSessions: () => Promise<boolean> | void;
 }
 
+function toLocalIsoDate(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const dt = new Date(trimmed);
+  if (Number.isNaN(dt.getTime())) return null;
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
 export function ManagerSettingsSecurityActiveSessionsPanel({
   sessions,
   totalCount,
@@ -32,6 +41,8 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [isRevokingAll, setIsRevokingAll] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   useModalScrollLock(showLogoutAllModal || Boolean(confirmRevokeTarget));
@@ -80,15 +91,23 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
 
   const filteredSessions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return sessions;
-    return sessions.filter((s) =>
-      (s.device ?? '').toLowerCase().includes(q) ||
-      (s.browser ?? '').toLowerCase().includes(q) ||
-      (s.os ?? '').toLowerCase().includes(q) ||
-      (s.ip ?? '').toLowerCase().includes(q) ||
-      (s.location ?? '').toLowerCase().includes(q),
-    );
-  }, [sessions, searchQuery]);
+    return sessions.filter((s) => {
+      if (q && !(
+        (s.device ?? '').toLowerCase().includes(q) ||
+        (s.browser ?? '').toLowerCase().includes(q) ||
+        (s.os ?? '').toLowerCase().includes(q) ||
+        (s.ip ?? '').toLowerCase().includes(q) ||
+        (s.location ?? '').toLowerCase().includes(q)
+      )) return false;
+      if (dateFrom || dateTo) {
+        const d = toLocalIsoDate(s.lastActive);
+        if (!d) return false;
+        if (dateFrom && d < dateFrom) return false;
+        if (dateTo && d > dateTo) return false;
+      }
+      return true;
+    });
+  }, [sessions, searchQuery, dateFrom, dateTo]);
 
   const totalPages = Math.max(1, Math.ceil(filteredSessions.length / pageSize));
   const effectivePage = Math.min(Math.max(0, page), totalPages - 1);
@@ -123,24 +142,39 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
       </div>
 
       {sessions.length > 0 && (
-        <div className="relative max-w-sm">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }}
-            placeholder={tUi('col_device_browser')}
-            aria-label={tUi('col_device_browser')}
-            className="min-h-11 w-full rounded-lg border border-border bg-surface pl-9 pr-9 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => { setSearchQuery(''); setPage(0); }}
-              aria-label={tUi('btn_cancel')}
-              className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary cursor-pointer"
-            >
-              <X size={13} />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative flex-1 min-w-52 max-w-sm">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }}
+              placeholder={tUi('col_device_browser')}
+              aria-label={tUi('col_device_browser')}
+              className="min-h-11 w-full rounded-lg border border-border bg-surface pl-9 pr-9 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => { setSearchQuery(''); setPage(0); }}
+                aria-label={tUi('btn_cancel')}
+                className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary cursor-pointer"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+          <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+            <span>From</span>
+            <input type="date" data-testid="manager_settings_security-sessions-date-from" aria-label="Filter sessions date from" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-mono text-text-primary focus:border-primary focus:outline-none" />
+          </label>
+          <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+            <span>To</span>
+            <input type="date" data-testid="manager_settings_security-sessions-date-to" aria-label="Filter sessions date to" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-mono text-text-primary focus:border-primary focus:outline-none" />
+          </label>
+          {(dateFrom || dateTo) && (
+            <button type="button" data-testid="manager_settings_security-sessions-clear-dates" onClick={() => { setDateFrom(''); setDateTo(''); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">
+              Clear Dates
             </button>
           )}
         </div>

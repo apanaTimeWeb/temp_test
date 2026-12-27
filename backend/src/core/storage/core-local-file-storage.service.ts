@@ -10,7 +10,7 @@ const IMAGE_KEY_REGEX = /^[0-9a-f-]{36}\.(png|jpg|webp)$/i;
 const DOC_KEY_REGEX = /^[0-9a-f-]{36}\.(png|jpg|webp|pdf)$/i;
 
 export type PlatformStorageCategory = 'avatars' | 'branding';
-export type LibraryStorageCategory = 'branding' | 'members/photos' | 'members/kyc' | 'support' | 'exports';
+export type LibraryStorageCategory = 'branding' | 'members/photos' | 'members/kyc' | 'staff/photos' | 'support' | 'exports';
 
 export interface DetectedUploadType {
   readonly mime: string;

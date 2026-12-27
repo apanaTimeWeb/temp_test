@@ -6,6 +6,7 @@
 import { useAdminPlanShiftOptions } from '@/app/frontend_admin/admin_members/members_plans/hooks/useAdminMembersPlansMain';
 import type { AdminPlanShiftSelectionMode } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import { formatAdminMembersPlansInr } from '@/app/frontend_admin/admin_members/members_plans/utils/formatAdminMembersPlansInr';
+import { formatTime12h } from '@/lib/format_time_12h';
 import { Clock, Layers, Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -128,7 +129,7 @@ export function AdminMembersPlansShiftBindingSection({
           {shifts.map((shift) => {
             const checked = selectedShiftIds.includes(shift.id);
             const monthlyMajor = Number(shift.monthlyPriceMinor || 0) / 100;
-            const hours = shift.startTime && shift.endTime ? `${shift.startTime} – ${shift.endTime}` : '';
+            const hours = shift.startTime && shift.endTime ? `${formatTime12h(shift.startTime)} – ${formatTime12h(shift.endTime)}` : '';
             return (
               <label
                 key={shift.id}

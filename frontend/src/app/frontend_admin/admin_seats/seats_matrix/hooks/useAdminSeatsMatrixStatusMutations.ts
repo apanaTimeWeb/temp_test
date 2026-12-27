@@ -34,6 +34,7 @@ export function useAdminSeatsMatrixStatusMutations() {
   const statusKeyRef = useRef<FingerprintedKey>(null);
   const shiftKeyRef = useRef<FingerprintedKey>(null);
   const [isBulkGenerating, setIsBulkGenerating] = useState(false);
+  const [bulkProgress, setBulkProgress] = useState<{ done: number; total: number } | null>(null);
 
   const invalidateSeatPeers = () => {
     void queryClient.invalidateQueries({ queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.all });
@@ -103,6 +104,7 @@ export function useAdminSeatsMatrixStatusMutations() {
     }
     if (isBulkGenerating) return { okCount: 0, failedCount: 0 };
     setIsBulkGenerating(true);
+    setBulkProgress({ done: 0, total: newSeats.length });
     let okCount = 0;
     let failedCount = 0;
     let firstError: unknown = null;
@@ -116,16 +118,20 @@ export function useAdminSeatsMatrixStatusMutations() {
             ),
           ),
         );
+        let chunkOk = 0;
         for (const r of results) {
-          if (r.status === 'fulfilled') okCount += 1;
+          if (r.status === 'fulfilled') { okCount += 1; chunkOk += 1; }
           else { failedCount += 1; if (!firstError) firstError = r.reason; }
         }
+        setBulkProgress({ done: Math.min(newSeats.length, i + 5), total: newSeats.length });
+        if (chunkOk > 0) invalidateSeatPeers();
       }
       if (okCount > 0) { invalidateSeatPeers(); toast.success(t('toastBulkCreated', { count: okCount }), { id: 'admin-seat-matrix-bulk-success' }); }
       if (failedCount > 0) toast.error(t('toastBulkFailed', { count: failedCount, error: resolveAdminSeatsMatrixErrorMessage(firstError, errorMessages) }), { id: 'admin-seat-matrix-bulk-error' });
       return { okCount, failedCount };
     } finally {
       setIsBulkGenerating(false);
+      setBulkProgress(null);
     }
   };
 
@@ -134,6 +140,7 @@ export function useAdminSeatsMatrixStatusMutations() {
     quickShiftChange,
     bulkGenerateSeats,
     isBulkGenerating,
+    bulkProgress,
     isStatusMutating: statusMutation.isPending || shiftMutation.isPending || isBulkGenerating,
   };
 }

@@ -10,6 +10,7 @@ export const ADMIN_SEATS_MATRIX_API = {
   LIST: SEAT_MATRIX_API_BASE,
   OPTIONS: `${SEAT_MATRIX_API_BASE}/options`,
   SEATS: `${SEAT_MATRIX_API_BASE}/seats`,
+  BULK_DELETE: `${SEAT_MATRIX_API_BASE}/seats/bulk-delete`,
   SEAT_STATUS: (seatId: string) =>
     `${SEAT_MATRIX_API_BASE}/${encodeURIComponent(seatId)}/status`,
   SEAT_ALLOCATE: (seatId: string) =>

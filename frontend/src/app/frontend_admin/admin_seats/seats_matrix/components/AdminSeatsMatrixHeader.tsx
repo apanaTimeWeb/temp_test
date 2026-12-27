@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, FileSpreadsheet, Layers, LayoutGrid, List, Printer, Armchair } from 'lucide-react';
+import { Download, FileSpreadsheet, Layers, LayoutGrid, List, Printer, Armchair, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface AdminSeatsMatrixHeaderProps {
@@ -8,6 +8,7 @@ interface AdminSeatsMatrixHeaderProps {
   viewMode: 'grid' | 'table';
   onSetViewMode: (mode: 'grid' | 'table') => void;
   onOpenBulkGenerate: () => void;
+  onOpenBulkDelete: () => void;
   onExportCsv: () => void;
   onExportExcel: () => void;
   onPrintRoster: () => void;
@@ -18,6 +19,7 @@ export function AdminSeatsMatrixHeader({
   viewMode,
   onSetViewMode,
   onOpenBulkGenerate,
+  onOpenBulkDelete,
   onExportCsv,
   onExportExcel,
   onPrintRoster,
@@ -80,6 +82,17 @@ export function AdminSeatsMatrixHeader({
           >
             <Layers size={14} aria-hidden="true" />
             <span>{tOr('bulkGenerateBtn', 'Bulk Generate Seats')}</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="admin_seat_matrix-bulk-delete-btn"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-3.5 py-2 text-xs font-semibold text-danger-text shadow-card hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity cursor-pointer"
+            onClick={onOpenBulkDelete}
+            title={tOr('bulkDeleteTitle', 'Bulk remove unoccupied FREE seats by range')}
+          >
+            <Trash2 size={14} aria-hidden="true" />
+            <span>{tOr('bulkDeleteBtn', 'Bulk Delete')}</span>
           </button>
 
           <button

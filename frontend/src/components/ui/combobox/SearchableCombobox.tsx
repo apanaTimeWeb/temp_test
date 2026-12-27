@@ -198,7 +198,8 @@ export function SearchableCombobox({
 
   return (
     <div ref={containerRef} className={`relative w-full ${className}`} onKeyDown={handleKeyDown}>
-      {/* Trigger Button */}
+      {/* Trigger Button (keeps button role for consumer test compatibility; aria-invalid supports FormInvalidFocusObserver) */}
+      {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
       <button
         type="button"
         id={comboboxId}

@@ -23,6 +23,10 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
     setSessionScope,
     searchQuery,
     setSearchQuery,
+    dateFrom,
+    setDateFrom,
+    dateTo,
+    setDateTo,
     page,
     setPage,
     meta,
@@ -187,8 +191,8 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-            <div className="relative flex-1 sm:w-64">
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+            <div className="relative flex-1 sm:w-56">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
               <input
                 id="security-active-sessions-search"
@@ -201,6 +205,37 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
                 className="w-full min-h-11 rounded-xl border border-border bg-card pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-focus-ring"
               />
             </div>
+            <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+              <span>From</span>
+              <input
+                type="date"
+                data-testid="superadmin-security-active-sessions-date-from"
+                value={dateFrom}
+                onChange={(e) => setDateFrom(e.target.value)}
+                aria-label="Filter sessions from date"
+                className="min-h-11 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring"
+              />
+            </label>
+            <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+              <span>To</span>
+              <input
+                type="date"
+                data-testid="superadmin-security-active-sessions-date-to"
+                value={dateTo}
+                onChange={(e) => setDateTo(e.target.value)}
+                aria-label="Filter sessions to date"
+                className="min-h-11 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring"
+              />
+            </label>
+            {(dateFrom || dateTo) && (
+              <button
+                type="button"
+                onClick={() => { setDateFrom(''); setDateTo(''); }}
+                className="min-h-11 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer"
+              >
+                Clear Dates
+              </button>
+            )}
             <span className="text-xs font-mono text-primary-text bg-primary-subtle px-3 py-1 rounded-lg border border-border">
               Showing {sessions.length} of {meta.total} sessions
             </span>

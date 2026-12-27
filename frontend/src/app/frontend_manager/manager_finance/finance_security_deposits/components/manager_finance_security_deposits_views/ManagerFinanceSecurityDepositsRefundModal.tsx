@@ -20,6 +20,13 @@ export interface ManagerFinanceSecurityDepositsRefundModalProps {
   onConfirmRefund: (e: React.FormEvent, damageDeduction?: RefundDamageDeductionPayload) => void;
 }
 
+function sanitizeDecimalInput(raw: string): string {
+  const cleaned = raw.replace(/[^0-9.]/g, '');
+  const dotIndex = cleaned.indexOf('.');
+  if (dotIndex === -1) return cleaned;
+  return cleaned.slice(0, dotIndex + 1) + cleaned.slice(dotIndex + 1).replace(/\./g, '');
+}
+
 /** Accessible exit-clearance and deposit refund dialog with optional damage deduction payload. */
 export default function ManagerFinanceSecurityDepositsRefundModal({
   refundTarget,
@@ -43,7 +50,7 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
     duesCleared: false,
   });
   const [hasDamageDeduction, setHasDamageDeduction] = useState(false);
-  const [damageAmount, setDamageAmount] = useState(0);
+  const [damageAmount, setDamageAmount] = useState('0');
   const [damageReason, setDamageReason] = useState('Property/Key damage inspection deduction');
 
   useEffect(() => {
@@ -58,8 +65,8 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
     setHasDamageDeduction(false);
     setDamageAmount(
       typeof refundTarget.lostKeyFeeMajor === 'number' && refundTarget.lostKeyFeeMajor > 0
-        ? refundTarget.lostKeyFeeMajor
-        : 0,
+        ? String(refundTarget.lostKeyFeeMajor)
+        : '0',
     );
     setDamageReason('Property/Key damage inspection deduction');
     const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -83,9 +90,10 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
   const toggleCheck = (key: keyof typeof checklist) => setChecklist((prev) => ({ ...prev, [key]: !prev[key] }));
   const handleVerifyAll = () => setChecklist({ lockerKeyReturned: true, idCardReturned: true, assetsReturned: true, deskInspected: true, duesCleared: true });
 
+  const parsedDamageAmount = damageAmount === '' || damageAmount === '.' ? NaN : Number(damageAmount);
   const remainingBalance = Math.max(0, refundTarget.depositAmount - (refundTarget.deductionAmount || 0));
-  const damageInvalid = hasDamageDeduction && (!Number.isFinite(damageAmount) || damageAmount <= 0 || damageAmount > remainingBalance);
-  const appliedDamage = hasDamageDeduction ? Math.max(0, Math.min(remainingBalance, Number.isFinite(damageAmount) ? damageAmount : 0)) : 0;
+  const damageInvalid = hasDamageDeduction && (!Number.isFinite(parsedDamageAmount) || parsedDamageAmount <= 0 || parsedDamageAmount > remainingBalance);
+  const appliedDamage = hasDamageDeduction ? Math.max(0, Math.min(remainingBalance, Number.isFinite(parsedDamageAmount) ? parsedDamageAmount : 0)) : 0;
   const netRefundAmount = Math.max(0, remainingBalance - appliedDamage);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -196,7 +204,7 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
               <div className="space-y-2 pt-2 border-t border-border text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <label htmlFor={damageAmountId} className="text-text-secondary">{`Deduction Amount (${getDepositCurrencySymbol()}):`}</label>
-                  <input id={damageAmountId} name="damageAmount" type="number" min="0.01" step="0.01" max={remainingBalance > 0 ? remainingBalance : undefined} value={damageAmount} onChange={(e) => setDamageAmount(Number(e.target.value))} aria-invalid={damageInvalid} className="w-28 min-h-11 text-xs font-bold rounded border border-border bg-input px-2 py-1 text-right text-text-primary" />
+                  <input id={damageAmountId} name="damageAmount" type="text" inputMode="decimal" max={remainingBalance > 0 ? remainingBalance : undefined} value={damageAmount} onChange={(e) => setDamageAmount(sanitizeDecimalInput(e.target.value))} aria-invalid={damageInvalid} className="w-28 min-h-11 text-xs font-bold rounded border border-border bg-input px-2 py-1 text-right text-text-primary" />
                 </div>
                 {damageInvalid && (
                   <p role="alert" className="text-xs text-danger-text">{`Enter an amount between 0.01 and ${formatDepositInr(remainingBalance)}.`}</p>

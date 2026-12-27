@@ -3,7 +3,7 @@
 
 import type { LockerPricingPolicy } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixSettingsModal';
 import { formatAdminLockersMatrixCurrency } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/formatAdminLockersMatrixCurrency';
-import { Download, FileSpreadsheet, KeyRound, Layers, LayoutGrid, List, Plus, Printer, Settings } from 'lucide-react';
+import { Download, FileSpreadsheet, KeyRound, Layers, LayoutGrid, List, Plus, Printer, Settings, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 interface AdminLockersMatrixHeaderProps {
@@ -17,6 +17,7 @@ interface AdminLockersMatrixHeaderProps {
   isCreatingLocker: boolean;
   onCreateLockerSubmit: () => void;
   onOpenBulk: () => void;
+  onOpenBulkDelete: () => void;
   onOpenSettings: () => void;
   pricingPolicy: LockerPricingPolicy;
   hasVisibleLockers: boolean;
@@ -36,6 +37,7 @@ export function AdminLockersMatrixHeader({
   isCreatingLocker,
   onCreateLockerSubmit,
   onOpenBulk,
+  onOpenBulkDelete,
   onOpenSettings,
   pricingPolicy,
   hasVisibleLockers,
@@ -106,6 +108,16 @@ export function AdminLockersMatrixHeader({
           >
             <Layers size={14} aria-hidden="true" />
             <span>{tOr('lockerBulkGenerateBtn', 'Bulk Generate Lockers')}</span>
+          </button>
+          <button
+            type="button"
+            data-testid="admin_lockers_matrix-bulk-delete-btn"
+            onClick={onOpenBulkDelete}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-3.5 py-1.5 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card cursor-pointer"
+            title={tOr('lockerBulkDeleteTitle', 'Bulk remove unoccupied FREE lockers by range')}
+          >
+            <Trash2 size={14} aria-hidden="true" />
+            <span>{tOr('lockerBulkDeleteBtn', 'Bulk Delete')}</span>
           </button>
           <button
             type="button"

@@ -11,6 +11,7 @@ import { AdminShiftsManagementKpiGrid } from '@/app/frontend_admin/admin_shifts/
 import { useAdminShiftsManagementData } from '@/app/frontend_admin/admin_shifts/shifts_management/hooks/useAdminShiftsManagementData';
 import type { AdminShiftsShift } from '@/app/frontend_admin/admin_shifts/shifts_management/types/AdminShiftsManagementTypes';
 import { serializeAdminShiftsCsv } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/AdminShiftsManagementCsvUtils';
+import { formatShiftTime12h } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/formatAdminShiftsManagementTime';
 import { resolveAdminShiftsManagementErrorMessage } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/resolveAdminShiftsManagementErrorMessage';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
@@ -85,7 +86,7 @@ export function AdminShiftsManagementPage() {
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
       const matchesName = shift.name.toLowerCase().includes(q);
-      const matchesTimes = `${shift.startTime} ${shift.endTime}`.toLowerCase().includes(q);
+      const matchesTimes = `${shift.startTime} ${shift.endTime} ${formatShiftTime12h(shift.startTime)} ${formatShiftTime12h(shift.endTime)}`.toLowerCase().includes(q);
       const matchesBranch = shift.branchName?.toLowerCase().includes(q) ?? false;
       if (!matchesName && !matchesTimes && !matchesBranch) return false;
     }

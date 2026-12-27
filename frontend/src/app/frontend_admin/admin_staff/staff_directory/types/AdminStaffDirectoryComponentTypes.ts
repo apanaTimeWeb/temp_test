@@ -52,6 +52,7 @@ export interface AdminStaffActivityRecord {
 export interface AdminStaffDirectoryCreatedCredentials {
   temporaryPassword: string;
   mustChangePassword: boolean;
+  createdStaffId?: string;
 }
 
 export type AdminStaffDirectoryCreateManagerOutcome =
@@ -62,6 +63,7 @@ export interface AdminStaffDirectoryCreateManagerFormProps {
   onCreate: (
     values: AdminStaffDirectoryCreateManagerFormValues,
   ) => AdminStaffDirectoryCreateManagerOutcome | Promise<AdminStaffDirectoryCreateManagerOutcome>;
+  onUploadPhoto?: (staffId: string, file: File) => Promise<boolean>;
   canCreate: boolean;
   onDirtyChange?: (isDirty: boolean) => void;
   onCreatedFlowComplete?: () => void;
@@ -75,7 +77,12 @@ export interface AdminStaffDirectoryManagerTableProps {
   tab?: Extract<AdminStaffDirectoryTab, AdminStaffDirectoryManagerTableTabSubset>;
   onSelectManager: (manager: AdminStaffDirectoryManager) => void;
   onUpdateStatus?: (managerId: string, status: AdminStaffDirectoryManager['status']) => void;
-  onEditProfile?: (managerId: string, payload: { name: string; phone: string; roleLabel?: string; baseSalaryMinor?: string; bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string } }) => Promise<boolean>;
+  onEditProfile?: (managerId: string, payload: { name: string; phone: string; roleLabel?: string; baseSalaryMinor?: string; currency?: string; bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string } }) => Promise<boolean>;
+  onUploadPhoto?: (staffId: string, file: File) => Promise<boolean>;
+  dateFrom?: string;
+  dateTo?: string;
+  onDateFromChange?: (val: string) => void;
+  onDateToChange?: (val: string) => void;
   isSavingProfile?: boolean;
   onResetPassword?: (managerId: string, payload: AdminStaffResetPasswordPayload) => Promise<AdminStaffResetPasswordResult>;
   isResettingPassword?: boolean;

@@ -42,10 +42,21 @@ const STATUS_CONFIG: Record<'DISBURSED' | 'PENDING' | 'ON_HOLD', { bg: string; t
   ON_HOLD: { bg: 'bg-info-bg', text: 'text-info-text', border: 'border-info', dot: 'bg-info' },
 };
 
+function toLocalIsoDate(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const dt = new Date(trimmed);
+  if (Number.isNaN(dt.getTime())) return null;
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
 export function AdminStaffPayrollTable({ records, isUpdatingStatus = false, onOpenSlip, onOpenDisburse, onOpenEdit, onToggleHoldStatus }: Props) {
   const t = useTranslations('ADMIN_STAFF_PAYROLL');
   const [sortField, setSortField] = useState<PayrollSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
@@ -55,9 +66,20 @@ export function AdminStaffPayrollTable({ records, isUpdatingStatus = false, onOp
     else { setSortField(field); setSortDirection('asc'); }
   };
 
+  const dateFilteredRecords = useMemo(() => {
+    if (!dateFrom && !dateTo) return records;
+    return records.filter((r) => {
+      const d = toLocalIsoDate(r.disbursedAt);
+      if (!d) return false;
+      if (dateFrom && d < dateFrom) return false;
+      if (dateTo && d > dateTo) return false;
+      return true;
+    });
+  }, [records, dateFrom, dateTo]);
+
   const sortedRecords = useMemo(() => {
-    if (!sortField) return records;
-    return [...records].sort((a, b) => {
+    if (!sortField) return dateFilteredRecords;
+    return [...dateFilteredRecords].sort((a, b) => {
       const aVal = a[sortField];
       const bVal = b[sortField];
       if (typeof aVal === 'string' && typeof bVal === 'string') {
@@ -69,7 +91,7 @@ export function AdminStaffPayrollTable({ records, isUpdatingStatus = false, onOp
       }
       return 0;
     });
-  }, [records, sortField, sortDirection]);
+  }, [dateFilteredRecords, sortField, sortDirection]);
 
   const effectivePageCount = Math.max(1, Math.ceil(sortedRecords.length / pageSize));
   const currentPage = Math.min(page, effectivePageCount - 1);
@@ -112,6 +134,34 @@ export function AdminStaffPayrollTable({ records, isUpdatingStatus = false, onOp
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-text-secondary">Disbursed Date:</span>
+          <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+            <span>From</span>
+            <input type="date" data-testid="admin_staff_payroll-date-from" aria-label="Filter disbursed date from" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+          </label>
+          <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+            <span>To</span>
+            <input type="date" data-testid="admin_staff_payroll-date-to" aria-label="Filter disbursed date to" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+          </label>
+          {(dateFrom || dateTo) && (
+            <button type="button" data-testid="admin_staff_payroll-clear-dates" onClick={() => { setDateFrom(''); setDateTo(''); setPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">
+              Clear Dates
+            </button>
+          )}
+        </div>
+        {(dateFrom || dateTo) && (
+          <span className="text-xs font-semibold text-text-secondary">{sortedRecords.length} / {records.length}</span>
+        )}
+      </div>
+      {sortedRecords.length === 0 ? (
+        <div className="flex flex-col items-center justify-center p-10 text-center">
+          <CreditCard className="h-8 w-8 text-text-secondary" />
+          <p className="mt-2 text-sm font-semibold text-text-primary">{t('TABLE_EMPTY_TITLE')}</p>
+        </div>
+      ) : (
+      <>
       <div className="space-y-3 p-3 md:hidden" aria-label={t('COL_STAFF')}>
         {paginatedRecords.map((r) => {
           const isDisbursed = r.status === 'DISBURSED';
@@ -277,6 +327,8 @@ export function AdminStaffPayrollTable({ records, isUpdatingStatus = false, onOp
           page: t('PAGINATION_PAGE'),
         }}
       />
+      </>
+      )}
     </div>
   );
 }

@@ -22,8 +22,8 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
   const confirm = useSuperadminBillingInvoicesConfirm();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const [mounted, setMounted] = useState(false);
-  const [graceDays, setGraceDays] = useState(7);
-  const [maxRetries, setMaxRetries] = useState(3);
+  const [graceDaysInput, setGraceDaysInput] = useState('7');
+  const [maxRetriesInput, setMaxRetriesInput] = useState('3');
   const [initialPolicy, setInitialPolicy] = useState({ graceDays: 7, maxRetries: 3 });
 
   const { policy, refetchPolicy, isFetchingPolicy, savePolicy, resetSaveIntent, isSavingPolicy } =
@@ -33,12 +33,16 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
   useEffect(() => { if (isOpen) resetSaveIntent(); }, [isOpen, resetSaveIntent]);
   useEffect(() => {
     if (!policy) return;
-    setGraceDays(policy.graceDays);
-    setMaxRetries(policy.maxRetries);
+    setGraceDaysInput(String(policy.graceDays));
+    setMaxRetriesInput(String(policy.maxRetries));
     setInitialPolicy({ graceDays: policy.graceDays, maxRetries: policy.maxRetries });
   }, [policy]);
 
-  const isDirty = graceDays !== initialPolicy.graceDays || maxRetries !== initialPolicy.maxRetries;
+  const graceDays = graceDaysInput === '' ? NaN : Number(graceDaysInput);
+  const maxRetries = maxRetriesInput === '' ? NaN : Number(maxRetriesInput);
+  const displayGraceDays = Number.isFinite(graceDays) ? graceDays : initialPolicy.graceDays;
+  const displayMaxRetries = Number.isFinite(maxRetries) ? maxRetries : initialPolicy.maxRetries;
+  const isDirty = graceDaysInput !== String(initialPolicy.graceDays) || maxRetriesInput !== String(initialPolicy.maxRetries);
 
   const requestClose = useCallback(async () => {
     if (isDirty) {
@@ -85,8 +89,8 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
   const conditions = [
     { key: 'offline', condition: tCopy('INVOICES.POLICY_COND_1_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_1_DESC'), status: tCopy('INVOICES.POLICY_BADGE_MANUAL'), badge: 'bg-success-bg text-success-text border-border' },
     { key: 'pending', condition: tCopy('INVOICES.POLICY_COND_2_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_2_DESC'), status: tCopy('INVOICES.STATUS_PENDING'), badge: 'bg-warning-bg text-warning-text border-border' },
-    { key: 'grace', condition: tCopy('INVOICES.POLICY_COND_3_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_3_DESC', { graceDays }), status: tCopy('INVOICES.POLICY_BADGE_ACTIVE_RULE'), badge: 'bg-info-bg text-info-text border-border' },
-    { key: 'retry', condition: tCopy('INVOICES.POLICY_COND_4_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_4_DESC', { maxRetries }), status: tCopy('INVOICES.POLICY_BADGE_POLICY_ONLY'), badge: 'bg-warning-bg text-warning-text border-border' },
+    { key: 'grace', condition: tCopy('INVOICES.POLICY_COND_3_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_3_DESC', { graceDays: displayGraceDays }), status: tCopy('INVOICES.POLICY_BADGE_ACTIVE_RULE'), badge: 'bg-info-bg text-info-text border-border' },
+    { key: 'retry', condition: tCopy('INVOICES.POLICY_COND_4_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_4_DESC', { maxRetries: displayMaxRetries }), status: tCopy('INVOICES.POLICY_BADGE_POLICY_ONLY'), badge: 'bg-warning-bg text-warning-text border-border' },
     { key: 'dedupe', condition: tCopy('INVOICES.POLICY_COND_5_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_5_DESC'), status: tCopy('INVOICES.POLICY_BADGE_PROTECTED'), badge: 'bg-primary-subtle text-primary-text border-border' },
     { key: 'suspend', condition: tCopy('INVOICES.POLICY_COND_6_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_6_DESC'), status: tCopy('INVOICES.POLICY_BADGE_MANUAL'), badge: 'bg-danger-bg text-danger-text border-border' },
     { key: 'credit', condition: tCopy('INVOICES.POLICY_COND_7_TITLE'), behavior: tCopy('INVOICES.POLICY_COND_7_DESC'), status: tCopy('INVOICES.POLICY_BADGE_ACTIVE_RULE'), badge: 'bg-purple-bg text-purple-text border-border' },
@@ -121,7 +125,7 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
             <span>{tCopy('INVOICES.POLICY_SAFETY_TITLE')}</span>
           </div>
           <p className="text-xs text-text-primary leading-relaxed">
-            {tCopy('INVOICES.POLICY_SAFETY_BODY', { graceDays })}
+            {tCopy('INVOICES.POLICY_SAFETY_BODY', { graceDays: displayGraceDays })}
           </p>
           <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-success-text font-medium">
             <span className="inline-flex items-center gap-1 bg-card px-2 py-0.5 rounded border border-border"><Database size={11} aria-hidden="true" /> {tCopy('INVOICES.POLICY_BADGE_RECORDS')}</span>
@@ -151,12 +155,12 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
           <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
             <div className="flex items-center gap-1.5">
               <label htmlFor="failure-policy-grace-days" className="text-text-secondary font-medium">{tCopy('INVOICES.POLICY_GRACE_LABEL')}</label>
-              <input id="failure-policy-grace-days" type="number" min={3} max={30} value={graceDays} onChange={(e) => setGraceDays(Number(e.target.value))} className="w-16 rounded-lg border border-border bg-input px-2 py-1 text-text-primary font-bold text-center focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+              <input id="failure-policy-grace-days" type="text" inputMode="numeric" value={graceDaysInput} onChange={(e) => setGraceDaysInput(e.target.value.replace(/[^0-9]/g, ''))} className="w-16 min-h-11 rounded-lg border border-border bg-input px-2 py-1 text-text-primary font-bold text-center focus:outline-none focus:ring-2 focus:ring-focus-ring" />
               <span className="text-text-secondary">{tCopy('INVOICES.POLICY_DAYS')}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <label htmlFor="failure-policy-max-retries" className="text-text-secondary font-medium">{tCopy('INVOICES.POLICY_RETRIES_LABEL')}</label>
-              <input id="failure-policy-max-retries" type="number" min={1} max={5} value={maxRetries} onChange={(e) => setMaxRetries(Number(e.target.value))} className="w-14 rounded-lg border border-border bg-input px-2 py-1 text-text-primary font-bold text-center focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+              <input id="failure-policy-max-retries" type="text" inputMode="numeric" value={maxRetriesInput} onChange={(e) => setMaxRetriesInput(e.target.value.replace(/[^0-9]/g, ''))} className="w-14 min-h-11 rounded-lg border border-border bg-input px-2 py-1 text-text-primary font-bold text-center focus:outline-none focus:ring-2 focus:ring-focus-ring" />
             </div>
           </div>
 
@@ -182,6 +186,8 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
                 }
                 try {
                   await savePolicy(parsed.data);
+                  setGraceDaysInput(String(parsed.data.graceDays));
+                  setMaxRetriesInput(String(parsed.data.maxRetries));
                   setInitialPolicy(parsed.data);
                   onClose();
                 } catch {

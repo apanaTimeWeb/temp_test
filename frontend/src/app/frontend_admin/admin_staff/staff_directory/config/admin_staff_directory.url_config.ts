@@ -7,6 +7,7 @@ export const ADMIN_STAFF_DIRECTORY_ROUTES = {
 export const ADMIN_STAFF_DIRECTORY_API = {
   LIST: '/api/v1/admin/staff_users',
   DETAIL: (id: string) => `/api/v1/admin/staff_users/${encodeURIComponent(id)}`,
+  PHOTO: (id: string) => `/api/v1/admin/staff_users/${encodeURIComponent(id)}/photo`,
   RESET_PASSWORD: (id: string) => `/api/v1/admin/staff_users/${encodeURIComponent(id)}/reset-password`,
   SESSIONS: '/api/v1/admin/staff_users/sessions',
   REVOKE_SESSION: (sessionId: string) => `/api/v1/admin/staff_users/sessions/${encodeURIComponent(sessionId)}`,

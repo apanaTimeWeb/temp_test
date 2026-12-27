@@ -41,10 +41,16 @@ function normalizeStaffDirectoryEnvelope(rawPayload: unknown): unknown {
 }
 
 /** Typed feature-owned transport boundary. Exact backend fields are constrained by the current supplied frontend scope. */
-export async function fetchAdminStaffDirectory(branchId?: string): Promise<AdminStaffDirectoryManager[]> {
+export async function fetchAdminStaffDirectory(
+  branchId?: string,
+  dateFrom?: string,
+  dateTo?: string,
+): Promise<AdminStaffDirectoryManager[]> {
   const fetchOne = async (page: number) => {
     const qs = new URLSearchParams({ page: String(page), limit: '100' });
     if (branchId && branchId !== 'all' && branchId !== 'ALL') qs.set('branchId', branchId);
+    if (dateFrom?.trim()) qs.set('dateFrom', dateFrom.trim());
+    if (dateTo?.trim()) qs.set('dateTo', dateTo.trim());
     const raw = await apiFetch<unknown>(`${ADMIN_STAFF_DIRECTORY_API.LIST}?${qs.toString()}`);
     const meta = raw && typeof raw === 'object' && 'meta' in raw ? (raw as { meta?: { total?: number; totalPages?: number } }).meta : undefined;
     return { items: parseApiResponseData(normalizeStaffDirectoryEnvelope(raw), AdminStaffDirectoryApiResponseSchema).map((m) => ({ ...m, id: String(m.id) })), meta };
@@ -126,6 +132,7 @@ export async function updateAdminStaffMember(
     phone?: string;
     roleLabel?: string;
     baseSalaryMinor?: string;
+    currency?: string;
     bankDetails?: { bankName?: string; accountNoMasked?: string; ifsc?: string };
   },
   idempotencyKey: string,
@@ -156,6 +163,26 @@ export async function resetAdminStaffPassword(
     temporaryPassword: String(r.temporaryPassword ?? ''),
     mustChangePassword: Boolean(r.mustChangePassword ?? payload.requirePasswordChange),
   };
+}
+
+export async function uploadAdminStaffPhoto(
+  id: string,
+  file: File,
+  idempotencyKey: string,
+): Promise<{ photoUrl: string }> {
+  const form = new FormData();
+  form.append('file', file);
+  const raw = assertStaffDirectorySuccess(
+    await apiFetch<StaffDirectoryEnvelope>(ADMIN_STAFF_DIRECTORY_API.PHOTO(id), {
+      method: 'POST',
+      body: form,
+      idempotencyKey,
+    }),
+    'Failed to upload profile photo',
+  );
+  const data = raw && typeof raw === 'object' && 'data' in raw ? (raw as StaffDirectoryEnvelope).data : raw;
+  const r = (data ?? {}) as { photoUrl?: string };
+  return { photoUrl: typeof r.photoUrl === 'string' ? r.photoUrl : ADMIN_STAFF_DIRECTORY_API.PHOTO(id) };
 }
 
 export async function deleteAdminStaffMember(id: string, idempotencyKey: string): Promise<void> {

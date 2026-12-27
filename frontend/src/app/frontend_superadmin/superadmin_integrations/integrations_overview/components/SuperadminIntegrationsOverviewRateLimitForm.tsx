@@ -17,9 +17,9 @@ interface SuperadminIntegrationsOverviewRateLimitFormProps {
 export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
   SuperadminIntegrationsOverviewRateLimitFormProps
 > = ({ rateLimits, onSaveRateLimits, isSavingLimits = false }) => {
-  const [rpm, setRpm] = useState(rateLimits?.requestsPerMinute ?? 0);
-  const [dailyQuota, setDailyQuota] = useState(rateLimits?.dailyQuota ?? 0);
-  const [burstLimit, setBurstLimit] = useState(rateLimits?.burstLimit ?? 0);
+  const [rpm, setRpm] = useState(String(rateLimits?.requestsPerMinute ?? 0));
+  const [dailyQuota, setDailyQuota] = useState(String(rateLimits?.dailyQuota ?? 0));
+  const [burstLimit, setBurstLimit] = useState(String(rateLimits?.burstLimit ?? 0));
   const [enforceIp, setEnforceIp] = useState(rateLimits?.enforceIpAllowlist ?? false);
   const [globalIps, setGlobalIps] = useState<string[]>(rateLimits?.globalIpAllowlist ?? []);
   const [newGlobalIp, setNewGlobalIp] = useState('');
@@ -27,9 +27,9 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
 
   useEffect(() => {
     if (rateLimits) {
-      setRpm(rateLimits.requestsPerMinute ?? 0);
-      setDailyQuota(rateLimits.dailyQuota ?? 0);
-      setBurstLimit(rateLimits.burstLimit ?? 0);
+      setRpm(String(rateLimits.requestsPerMinute ?? 0));
+      setDailyQuota(String(rateLimits.dailyQuota ?? 0));
+      setBurstLimit(String(rateLimits.burstLimit ?? 0));
       setEnforceIp(Boolean(rateLimits.enforceIpAllowlist));
       setGlobalIps(Array.isArray(rateLimits.globalIpAllowlist) ? rateLimits.globalIpAllowlist : []);
     }
@@ -49,6 +49,10 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
   const handleSaveLimitsSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    if (rpm === '' || dailyQuota === '' || burstLimit === '') {
+      setFormError('Please enter valid numeric values for RPM, Daily Quota, and Burst Capacity.');
+      return;
+    }
     const parsed = RateLimitPolicyFormSchema.safeParse({
       requestsPerMinute: Number(rpm),
       dailyQuota: Number(dailyQuota),
@@ -90,11 +94,11 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
           <div className="rounded-xl border border-border bg-surface p-3.5 space-y-1.5">
             <label className="block font-semibold text-text-primary">Requests Per Minute (RPM)</label>
             <input
-              type="number"
-              min={10}
-              max={100000}
+              type="text"
+              inputMode="numeric"
+              required
               value={rpm}
-              onChange={(e) => setRpm(Number(e.target.value))}
+              onChange={(e) => setRpm(e.target.value.replace(/[^0-9]/g, ''))}
               className="w-full font-mono rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             <span className="text-xs text-text-secondary block">
@@ -105,11 +109,11 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
           <div className="rounded-xl border border-border bg-surface p-3.5 space-y-1.5">
             <label className="block font-semibold text-text-primary">Daily Request Quota</label>
             <input
-              type="number"
-              min={0}
-              max={100000000}
+              type="text"
+              inputMode="numeric"
+              required
               value={dailyQuota}
-              onChange={(e) => setDailyQuota(Number(e.target.value))}
+              onChange={(e) => setDailyQuota(e.target.value.replace(/[^0-9]/g, ''))}
               className="w-full font-mono rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             <span className="text-xs text-text-secondary block">
@@ -120,11 +124,11 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
           <div className="rounded-xl border border-border bg-surface p-3.5 space-y-1.5">
             <label className="block font-semibold text-text-primary">Burst Capacity</label>
             <input
-              type="number"
-              min={10}
-              max={200000}
+              type="text"
+              inputMode="numeric"
+              required
               value={burstLimit}
-              onChange={(e) => setBurstLimit(Number(e.target.value))}
+              onChange={(e) => setBurstLimit(e.target.value.replace(/[^0-9]/g, ''))}
               className="w-full font-mono rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             <span className="text-xs text-text-secondary block">

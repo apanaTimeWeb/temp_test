@@ -138,12 +138,12 @@ export function AdminCommunicationComplaintDetailModal({
                 <p className="text-xs font-bold text-text-primary truncate">{viewItem.student}</p>
                 <p className="text-xs text-text-secondary font-mono">{viewItem.seatNumber ? t('COMPLAINT_SEAT_PREFIX', { seat: viewItem.seatNumber }) : t('COMPLAINT_ACTIVE_MEMBER')}</p>
               </div>
-              <div className="rounded-xl border border-border bg-card p-3 space-y-1">
+              <div className="min-w-0 rounded-xl border border-border bg-card p-3 space-y-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1">
                   <Building2 size={12} className="text-success-text" aria-hidden="true" />
                   {t('COMPLAINT_DETAIL_BRANCH')}
                 </span>
-                <p className="text-xs font-bold text-text-primary truncate">{displayValue(viewItem.branchName)}</p>
+                <p className="min-w-0 break-words text-xs font-bold text-text-primary">{displayValue(viewItem.branchName)}</p>
                 <p className="text-xs text-text-secondary flex items-center gap-0.5"><MapPin size={10} aria-hidden="true" /> {t('COMPLAINT_PHYSICAL_FACILITY')}</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-3 space-y-1">

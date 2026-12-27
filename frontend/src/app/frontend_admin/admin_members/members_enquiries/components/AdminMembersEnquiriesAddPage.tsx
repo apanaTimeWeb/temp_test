@@ -20,6 +20,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { formatTime12h } from '@/lib/format_time_12h';
 import { toast, Toaster } from '@/lib/toast';
 
 export function AdminEnquiriesAddPage() {
@@ -37,7 +38,7 @@ export function AdminEnquiriesAddPage() {
     () =>
       shiftList.map((s) => ({
         value: s.name,
-        label: s.startTime && s.endTime ? `${s.name} (${s.startTime} - ${s.endTime})` : s.name,
+        label: s.startTime && s.endTime ? `${s.name} (${formatTime12h(s.startTime)} - ${formatTime12h(s.endTime)})` : s.name,
       })),
     [shiftList],
   );

@@ -42,6 +42,8 @@ export class SuperadminSecurityActiveSessionsQueryController {
   @ApiQuery({ name: 'limit', required: false, description: 'Items per page (max 100).' })
   @ApiQuery({ name: 'scope', required: false, enum: ['all', 'superadmin', 'library_admin'] })
   @ApiQuery({ name: 'search', required: false, description: 'Optional filter text (max 128 chars).' })
+  @ApiQuery({ name: 'dateFrom', required: false, description: 'Optional start date YYYY-MM-DD (inclusive).' })
+  @ApiQuery({ name: 'dateTo', required: false, description: 'Optional end date YYYY-MM-DD (inclusive).' })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiResponse({ status: HttpStatus.OK, description: 'Active sessions listed.' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid query parameters or format.' })

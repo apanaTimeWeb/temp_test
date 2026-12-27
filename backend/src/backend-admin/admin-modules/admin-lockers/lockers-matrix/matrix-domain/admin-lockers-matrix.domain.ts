@@ -28,6 +28,13 @@ export interface AdminLockersBulkResultDomain {
   readonly totalCreated: number;
 }
 
+export interface AdminLockersBulkDeleteResultDomain {
+  readonly deletedIds: string[];
+  readonly deletedCodes: string[];
+  readonly skippedCodes: string[];
+  readonly totalDeleted: number;
+}
+
 export interface AdminLockerPolicyDomain {
   readonly id: string;
   readonly libraryId: string;

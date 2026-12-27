@@ -14,12 +14,23 @@ interface AdminStaffDirectoryAuditHistoryViewProps {
   readonly staffId?: string;
 }
 
+function toLocalIsoDate(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const dt = new Date(trimmed);
+  if (Number.isNaN(dt.getTime())) return null;
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
 export function AdminStaffDirectoryAuditHistoryView({ staffId }: AdminStaffDirectoryAuditHistoryViewProps = {}) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
   const { history, isLoading, isError, refetch } = useAdminStaffLoginHistory(staffId);
   const [historySortField, setHistorySortField] = useState<HistorySortField | null>(null);
   const [historySortDirection, setHistorySortDirection] = useState<'asc' | 'desc'>('asc');
   const [historySearchQuery, setHistorySearchQuery] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [historyPage, setHistoryPage] = useState(0);
   const [historyPageSize, setHistoryPageSize] = useState(10);
 
@@ -34,15 +45,17 @@ export function AdminStaffDirectoryAuditHistoryView({ staffId }: AdminStaffDirec
 
   const filteredHistory = useMemo(() => {
     const q = historySearchQuery.toLowerCase().trim();
-    if (!q) return history;
-    return history.filter(
-      (h) =>
-        h.managerName.toLowerCase().includes(q) ||
-        h.device.toLowerCase().includes(q) ||
-        h.ipAddress.toLowerCase().includes(q) ||
-        h.status.toLowerCase().includes(q),
-    );
-  }, [history, historySearchQuery]);
+    return history.filter((h) => {
+      if (q && !(h.managerName.toLowerCase().includes(q) || h.device.toLowerCase().includes(q) || h.ipAddress.toLowerCase().includes(q) || h.status.toLowerCase().includes(q))) return false;
+      if (dateFrom || dateTo) {
+        const d = toLocalIsoDate(h.occurredAt);
+        if (!d) return false;
+        if (dateFrom && d < dateFrom) return false;
+        if (dateTo && d > dateTo) return false;
+      }
+      return true;
+    });
+  }, [history, historySearchQuery, dateFrom, dateTo]);
 
   const sortedHistory = useMemo(() => {
     if (!historySortField) return filteredHistory;
@@ -81,22 +94,37 @@ export function AdminStaffDirectoryAuditHistoryView({ staffId }: AdminStaffDirec
 
   return (
     <section className="admin-card">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 border-b border-border">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 p-4 border-b border-border">
         <h2 className="text-lg font-semibold text-text-primary">{t('HISTORY_TITLE')}</h2>
-        <div className="relative min-w-56 max-w-sm">
-          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
-          <input
-            maxLength={100}
-            type="text"
-            value={historySearchQuery}
-            onChange={(e) => {
-              setHistorySearchQuery(e.target.value);
-              setHistoryPage(0);
-            }}
-            placeholder={t('SEARCH_HISTORY_PLACEHOLDER')}
-            aria-label={t('SEARCH_HISTORY_PLACEHOLDER')}
-            className="min-h-11 w-full rounded-lg border border-border bg-card py-2 ps-9 pe-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-focus-ring"
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-56 flex-1 sm:flex-initial max-w-sm">
+            <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+            <input
+              maxLength={100}
+              type="text"
+              value={historySearchQuery}
+              onChange={(e) => {
+                setHistorySearchQuery(e.target.value);
+                setHistoryPage(0);
+              }}
+              placeholder={t('SEARCH_HISTORY_PLACEHOLDER')}
+              aria-label={t('SEARCH_HISTORY_PLACEHOLDER')}
+              className="min-h-11 w-full rounded-lg border border-border bg-card py-2 ps-9 pe-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-focus-ring"
+            />
+          </div>
+          <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+            <span>From</span>
+            <input type="date" data-testid="admin_staff_directory-history-date-from" aria-label="Filter login history date from" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setHistoryPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+          </label>
+          <label className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+            <span>To</span>
+            <input type="date" data-testid="admin_staff_directory-history-date-to" aria-label="Filter login history date to" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setHistoryPage(0); }} className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+          </label>
+          {(dateFrom || dateTo) && (
+            <button type="button" data-testid="admin_staff_directory-history-clear-dates" onClick={() => { setDateFrom(''); setDateTo(''); setHistoryPage(0); }} className="min-h-11 rounded-lg border border-border bg-surface-highlight px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer">
+              Clear Dates
+            </button>
+          )}
         </div>
       </div>
 

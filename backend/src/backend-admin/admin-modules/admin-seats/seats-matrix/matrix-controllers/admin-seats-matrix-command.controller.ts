@@ -13,6 +13,7 @@ import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/ad
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
 import { ADMIN_SEATS_MATRIX_RATE_TIER } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
+import { AdminSeatsMatrixBulkDeleteDto } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-dto/admin-seats-matrix-bulk.dto.js';
 import {
   AdminSeatsMatrixAllocateSeatDto,
   AdminSeatsMatrixCreateSeatDto,
@@ -22,6 +23,7 @@ import {
 import { AdminSeatsMatrixService } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-services/admin-seats-matrix.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminSeatsMatrixBulkDeleteResultDomain } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-domain/admin-seats-matrix.domain.js';
 
 @ApiTags('Admin Seats - Matrix')
 @UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
@@ -49,6 +51,27 @@ export class AdminSeatsMatrixCommandController {
     @Body() body: AdminSeatsMatrixCreateSeatDto,
   ): Promise<ApiSuccess<unknown>> {
     return this.service.createSeat(libraryId, body, resolveAuthorizedBranchId(tenantContext, body?.branchId), { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Unoccupied FREE seats bulk soft-deleted' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid range or payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Branch not found' })
+  @Post('seats/bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SEATS_MATRIX_RATE_TIER)
+  @ApiOperation({ summary: 'Bulk soft-delete unoccupied FREE seats (From X to Y) in a branch' })
+  bulkDeleteSeats(
+    @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @Body() body: AdminSeatsMatrixBulkDeleteDto,
+  ): Promise<ApiSuccess<AdminSeatsMatrixBulkDeleteResultDomain>> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.bulkDeleteSeats(libraryId, scopedBody, { actorId: tenantContext?.actorId, actorRole: tenantContext?.roles?.[0] });
   }
 
   @UseInterceptors(IdempotencyInterceptor)

@@ -8,6 +8,7 @@ import { formatAdminShiftsGapCurrency } from '@/app/frontend_admin/admin_shifts/
 import { resolveAdminShiftsGapErrorMessage } from '@/app/frontend_admin/admin_shifts/shifts_gap/utils/resolveAdminShiftsGapErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
+import { formatTime12h } from '@/lib/format_time_12h';
 import { AlertCircle, CheckCircle2, Clock, Filter, TrendingUp } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -155,7 +156,7 @@ export function AdminShiftsShiftGapPage() {
           const lastBooked = shift.booked[shift.booked.length - 1];
           const timeRangeLabel =
             shift.startTime && shift.endTime
-              ? `${shift.startTime} – ${shift.endTime}`
+              ? `${formatTime12h(shift.startTime)} – ${formatTime12h(shift.endTime)}`
               : firstBooked && lastBooked
                 ? `${fmtH(firstBooked.startH)} – ${fmtH(lastBooked.endH)}`
                 : t('standardHours');
@@ -242,7 +243,7 @@ export function AdminShiftsShiftGapPage() {
                         >
                           <span className="font-semibold text-text-primary">{t('occupiedBatchCount', { count: Number(b.label) || shift.occupied })}</span>
                           <span className="font-mono text-xs text-primary-text">
-                            {shift.startTime && shift.endTime ? `${shift.startTime} – ${shift.endTime}` : `${fmtH(b.startH)} – ${fmtH(b.endH)}`}
+                            {shift.startTime && shift.endTime ? `${formatTime12h(shift.startTime)} – ${formatTime12h(shift.endTime)}` : `${fmtH(b.startH)} – ${fmtH(b.endH)}`}
                           </span>
                         </div>
                       ))
@@ -272,7 +273,7 @@ export function AdminShiftsShiftGapPage() {
                               {t('gapWindowBadge')}
                             </span>
                             <span className="font-semibold text-text-primary">
-                              {shift.startTime && shift.endTime ? `${shift.startTime} – ${shift.endTime}` : `${fmtH(g.startH)} – ${fmtH(g.endH)}`} ({t('seatsEmptyLabel', { count: g.seats })})
+                              {shift.startTime && shift.endTime ? `${formatTime12h(shift.startTime)} – ${formatTime12h(shift.endTime)}` : `${fmtH(g.startH)} – ${fmtH(g.endH)}`} ({t('seatsEmptyLabel', { count: g.seats })})
                             </span>
                           </div>
                           <span className="font-mono font-bold text-danger-text">

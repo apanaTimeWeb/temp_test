@@ -4,6 +4,7 @@ import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { AdminShiftsManagementAddPreview, SHIFT_ADD_PRESETS } from '@/app/frontend_admin/admin_shifts/shifts_management/components/AdminShiftsManagementAddPreview';
 import type { AdminShiftsShift } from '@/app/frontend_admin/admin_shifts/shifts_management/types/AdminShiftsManagementTypes';
 import { getAdminShiftsManagementCurrencySymbol } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/formatAdminShiftsManagementCurrency';
+import { formatShiftTime12h } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/formatAdminShiftsManagementTime';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
@@ -25,6 +26,20 @@ function parseMinutes(hhmm: string): number {
   return h * 60 + m;
 }
 
+function sanitizeDecimalInput(raw: string): string {
+  const cleaned = raw.replace(/[^0-9.]/g, '');
+  const dotIndex = cleaned.indexOf('.');
+  if (dotIndex === -1) return cleaned;
+  return cleaned.slice(0, dotIndex + 1) + cleaned.slice(dotIndex + 1).replace(/\./g, '');
+}
+
+function parseDecimalInput(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (trimmed === '' || trimmed === '.') return null;
+  const num = Number(trimmed);
+  return Number.isFinite(num) ? num : null;
+}
+
 export function AdminShiftsManagementAddModal({
   isOpen, onClose, onAddShift, selectedBranchName,
 }: AdminShiftsManagementAddModalProps) {
@@ -39,8 +54,9 @@ export function AdminShiftsManagementAddModal({
   const [name, setName] = useState('');
   const [startTime, setStartTime] = useState('06:00');
   const [endTime, setEndTime] = useState('12:00');
-  const [capacity, setCapacity] = useState(24);
-  const [monthlyPrice, setMonthlyPrice] = useState(700);
+  const [hasCustomCapacity, setHasCustomCapacity] = useState(false);
+  const [capacity, setCapacity] = useState('');
+  const [monthlyPrice, setMonthlyPrice] = useState('700');
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -81,7 +97,7 @@ export function AdminShiftsManagementAddModal({
     branches.length > 0
       ? branches.map((b) => ({
           id: b.id, value: b.name, title: b.name,
-          subtitle: `${b.code}`,
+          subtitle: `${b.code}${b.city ? ` · ${b.city}` : ''}`,
         }))
       : [{ id: '', value: 'All Branches', title: 'All Branches', subtitle: 'Universal Shift Template' }]
   ), [branches]);
@@ -92,19 +108,21 @@ export function AdminShiftsManagementAddModal({
   };
 
   const handleApplyPreset = (preset: (typeof SHIFT_ADD_PRESETS)[number]) => {
-    setName(preset.name); setStartTime(preset.start); setEndTime(preset.end); setMonthlyPrice(preset.price);
-    setCapacity(preset.capacity);
+    setName(preset.name); setStartTime(preset.start); setEndTime(preset.end); setMonthlyPrice(String(preset.price));
   };
+
+  const parsedMonthlyPrice = parseDecimalInput(monthlyPrice);
+  const parsedCapacity = capacity === '' ? null : Number(capacity);
 
   const isDirty =
     name.trim() !== '' ||
     startTime !== '06:00' ||
     endTime !== '12:00' ||
-    Number(capacity) !== 24 ||
-    Number(monthlyPrice) !== 700;
+    hasCustomCapacity ||
+    monthlyPrice !== '700';
 
   const resetForm = () => {
-    setName(''); setStartTime('06:00'); setEndTime('12:00'); setCapacity(24); setMonthlyPrice(700);
+    setName(''); setStartTime('06:00'); setEndTime('12:00'); setHasCustomCapacity(false); setCapacity(''); setMonthlyPrice('700');
     setFormError(null); setConfirmDiscard(false);
   };
 
@@ -132,13 +150,33 @@ export function AdminShiftsManagementAddModal({
       }
       return;
     }
+    if (parsedMonthlyPrice === null || parsedMonthlyPrice < 0 || parsedMonthlyPrice > 1000000) {
+      setFormError('Please enter a valid monthly fee between 0 and 1,000,000.');
+      const priceInput = document.getElementById('shift-monthly-price');
+      if (priceInput) {
+        priceInput.setAttribute('aria-invalid', 'true');
+        priceInput.scrollIntoView?.({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        priceInput.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (hasCustomCapacity && (parsedCapacity === null || !Number.isInteger(parsedCapacity) || parsedCapacity < 1 || parsedCapacity > 5000)) {
+      setFormError('Please enter a custom slot limit between 1 and 5,000.');
+      const capInput = document.getElementById('shift-capacity');
+      if (capInput) {
+        capInput.setAttribute('aria-invalid', 'true');
+        capInput.scrollIntoView?.({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        capInput.focus({ preventScroll: true });
+      }
+      return;
+    }
     setIsSubmitting(true);
     try {
       const ok = await onAddShift({
         id: String(Date.now()), name: name.trim(), startTime, endTime, occupancy: 0,
-        capacity: Math.min(5000, Math.max(1, Number(capacity) || 24)), active: true, branchName: targetBranch,
+        capacity: hasCustomCapacity && parsedCapacity !== null ? parsedCapacity : 0, active: true, branchName: targetBranch,
         ...(targetBranchId ? { branchId: targetBranchId } : {}),
-        monthlyPrice: Math.max(0, Number(monthlyPrice) || 0),
+        monthlyPrice: parsedMonthlyPrice,
       });
       if (ok !== false) {
         onClose();
@@ -172,7 +210,7 @@ export function AdminShiftsManagementAddModal({
               <span className="text-xs text-text-secondary">{getLabel('addModalArchBadge', 'Multi-Branch Architecture')}</span>
             </div>
             <DialogTitle className="text-xl font-bold tracking-tight text-text-primary mt-1">{getLabel('addModalTitle', 'Create Library Shift')}</DialogTitle>
-            <p className="text-xs text-text-secondary mt-0.5">{getLabel('addModalSubtitle', 'Configure operating hours, physical desk capacity, and pricing for your branches')}</p>
+            <p className="text-xs text-text-secondary mt-0.5">{getLabel('addModalSubtitleOptionalCap', 'Configure operating hours and monthly fee for your branches')}</p>
           </div>
           <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors" onClick={handleClose} aria-label={getLabel('close', 'Close')}>
             <X size={18} aria-hidden="true" />
@@ -189,11 +227,11 @@ export function AdminShiftsManagementAddModal({
               </span>
               <span className="text-xs text-primary-text font-mono">1–5000 Desks</span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {branchOptionsList.map((branchOpt) => (
-                <button key={branchOpt.id || branchOpt.value} type="button" onClick={() => handleBranchSelect(branchOpt.value, branchOpt.id)} className={`flex flex-col text-start rounded-lg border p-2.5 motion-safe:transition-colors ${targetBranch === branchOpt.value ? 'border-border-focus bg-primary-subtle text-primary-text shadow-card' : 'border-border bg-card text-text-primary hover:bg-surface-hover'}`}>
-                  <span className="text-xs font-bold leading-tight">{branchOpt.title}</span>
-                  <span className="text-xs text-text-secondary mt-0.5">{branchOpt.subtitle}</span>
+                <button key={branchOpt.id || branchOpt.value} type="button" onClick={() => handleBranchSelect(branchOpt.value, branchOpt.id)} className={`flex flex-col text-start rounded-lg border p-3 min-w-0 motion-safe:transition-colors ${targetBranch === branchOpt.value ? 'border-border-focus bg-primary-subtle text-primary-text shadow-card' : 'border-border bg-card text-text-primary hover:bg-surface-hover'}`}>
+                  <span className="text-xs font-bold leading-snug break-words">{branchOpt.title}</span>
+                  <span className="text-xs text-text-secondary mt-0.5 break-words">{branchOpt.subtitle}</span>
                 </button>
               ))}
             </div>
@@ -212,7 +250,7 @@ export function AdminShiftsManagementAddModal({
               {SHIFT_ADD_PRESETS.map((p) => (
                 <button key={p.name} type="button" onClick={() => handleApplyPreset(p)} className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-text-secondary hover:border-border-focus hover:text-text-primary motion-safe:transition-colors inline-flex items-center gap-1.5">
                   <span>{p.icon}</span><span>{p.name.split(' ')[0]}</span>
-                  <span className="text-xs font-mono text-text-secondary">({p.start}–{p.end})</span>
+                  <span className="text-xs font-mono text-text-secondary">({formatShiftTime12h(p.start)}–{formatShiftTime12h(p.end)})</span>
                 </button>
               ))}
             </div>
@@ -240,28 +278,50 @@ export function AdminShiftsManagementAddModal({
           {isOvernight && (
             <div className="flex items-center gap-2 rounded-lg border border-purple-text bg-purple-bg px-3 py-1.5 text-xs text-purple-text">
               <Moon size={14} className="shrink-0" aria-hidden="true" />
-              <span>{getLabel('addModalOvernightDetected', 'Overnight Shift Detected:')} ({startTime} → {endTime})</span>
+              <span>{getLabel('addModalOvernightDetected', 'Overnight Shift Detected:')} ({formatShiftTime12h(startTime)} → {formatShiftTime12h(endTime)})</span>
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="shift-capacity" className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1 flex items-center justify-between">
-                <span>{getLabel('addModalCapacity', 'Desk Capacity')}</span><span className="text-xs font-mono">{getLabel('addModalCapacityMax', 'Max: 5000')}</span>
-              </label>
-              <input id="shift-capacity" type="number" min="1" max="5000" required value={capacity} onChange={(e) => setCapacity(Number(e.target.value))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono" />
-            </div>
+          <div className="space-y-3">
             <div>
               <label htmlFor="shift-monthly-price" className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1 flex items-center gap-1">
                 <Banknote size={12} className="text-success-text" aria-hidden="true" /> {t('baseMonthlyFeeLabel', { currency: currencySymbol })}
               </label>
-              <input id="shift-monthly-price" type="number" min="0" max="1000000" step="0.01" required value={monthlyPrice} onChange={(e) => setMonthlyPrice(Number(e.target.value))} placeholder="700" className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono" />
+              <input id="shift-monthly-price" type="text" inputMode="decimal" required value={monthlyPrice} onChange={(e) => { setMonthlyPrice(sanitizeDecimalInput(e.target.value)); setFormError(null); e.currentTarget.removeAttribute('aria-invalid'); }} placeholder="700" className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono" />
+            </div>
+            <div className="rounded-xl border border-border bg-surface-highlight p-3 space-y-2.5">
+              <label className="flex min-h-11 cursor-pointer items-start gap-2.5">
+                <input
+                  id="shift-custom-capacity-toggle"
+                  data-testid="admin_shifts_management-add-custom-capacity-toggle"
+                  type="checkbox"
+                  checked={hasCustomCapacity}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setHasCustomCapacity(checked);
+                    if (checked && (parsedCapacity === null || parsedCapacity <= 0)) setCapacity('30');
+                  }}
+                  className="mt-1 h-4 w-4 accent-primary"
+                />
+                <span className="min-w-0">
+                  <span className="block text-xs font-semibold text-text-primary">{getLabel('customCapacityToggle', 'Set custom slot limit (optional)')}</span>
+                  <span className="block text-xs text-text-secondary">{getLabel('customCapacityHint', 'Unchecked = auto (uses this branch\'s physical seats)')}</span>
+                </span>
+              </label>
+              {hasCustomCapacity && (
+                <div>
+                  <label htmlFor="shift-capacity" className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1 flex items-center justify-between">
+                    <span>{getLabel('customCapacityInputLabel', 'Custom Slot Limit')}</span><span className="text-xs font-mono">{getLabel('addModalCapacityMax', 'Max: 5000')}</span>
+                  </label>
+                  <input id="shift-capacity" data-testid="admin_shifts_management-add-capacity-input" type="text" inputMode="numeric" required value={capacity} onChange={(e) => { setCapacity(e.target.value.replace(/[^0-9]/g, '')); setFormError(null); e.currentTarget.removeAttribute('aria-invalid'); }} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono" />
+                </div>
+              )}
             </div>
           </div>
 
           <AdminShiftsManagementAddPreview
             name={name} startTime={startTime} endTime={endTime} durationHours={durationHours}
-            monthlyPrice={monthlyPrice} capacity={capacity} targetBranch={targetBranch}
+            monthlyPrice={parsedMonthlyPrice ?? 0} capacity={hasCustomCapacity && parsedCapacity !== null && Number.isFinite(parsedCapacity) ? parsedCapacity : 0} targetBranch={targetBranch}
             branchBadgeColor="border-info bg-info-bg text-info-text" timelineSegments={timelineSegments}
           />
 

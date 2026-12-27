@@ -1,6 +1,7 @@
 'use client';
 
 import { formatAdminShiftsManagementCurrency } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/formatAdminShiftsManagementCurrency';
+import { formatShiftTime12h } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/formatAdminShiftsManagementTime';
 import { AlertTriangle, Check, CheckCircle2, FileText } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -82,7 +83,7 @@ export function AdminShiftsManagementImportPreview({
                   )}
                 </td>
                 <td className="px-3.5 py-2 font-medium text-text-primary">{r.name}</td>
-                <td className="px-3.5 py-2 font-mono text-text-secondary">{r.startTime} → {r.endTime}</td>
+                <td className="px-3.5 py-2 font-mono text-text-secondary">{formatShiftTime12h(r.startTime)} → {formatShiftTime12h(r.endTime)}</td>
                 <td className="px-3.5 py-2 text-success-text">{t('monthlyRatePerMo', { amount: formatAdminShiftsManagementCurrency(r.monthlyPrice, locale, r.currency ?? 'INR') })}</td>
                 <td className="px-3.5 py-2 text-text-secondary">{r.capacity} seats</td>
                 <td className="px-3.5 py-2 text-primary-text">{r.branchName}</td>

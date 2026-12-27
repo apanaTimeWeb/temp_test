@@ -26,6 +26,8 @@ export interface AdminSettingsBranchRecord {
   timing?: string;
   totalCapacity?: number;
   activeSeatCount?: number;
+  lockerCapacity?: number;
+  activeLockerCount?: number;
 }
 
 export interface AdminSettingsBranchQuota {

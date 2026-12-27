@@ -60,4 +60,10 @@ export class AdminStaffDirectoryStaffEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'bank_details', type: 'jsonb', nullable: true, comment: 'Masked payout bank details { accountNoMasked, ifsc, bankName }.' })
   declare bankDetails: Record<string, string> | null;
+
+  @Column({ name: 'photo_storage_key', type: 'varchar', length: 64, nullable: true, comment: 'Private local storage key for staff profile photo.' })
+  declare photoStorageKey: string | null;
+
+  @Column({ name: 'photo_mime', type: 'varchar', length: 32, nullable: true, comment: 'Verified MIME type for staff profile photo.' })
+  declare photoMime: string | null;
 }

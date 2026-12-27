@@ -27,6 +27,8 @@ export interface FetchActiveSessionsQuery {
   limit?: number;
   scope?: 'all' | 'superadmin' | 'library_admin';
   search?: string;
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 function assertApiOk(res: unknown, fallbackMessage: string): void {
@@ -43,6 +45,8 @@ export async function fetchActiveSessions(
   if (query.limit !== undefined) params.set('limit', String(query.limit));
   if (query.scope) params.set('scope', query.scope);
   if (query.search && query.search.trim().length > 0) params.set('search', query.search.trim());
+  if (query.dateFrom && query.dateFrom.trim().length > 0) params.set('dateFrom', query.dateFrom.trim());
+  if (query.dateTo && query.dateTo.trim().length > 0) params.set('dateTo', query.dateTo.trim());
   const qs = params.toString();
   const url = qs
     ? `${SUPERADMIN_SECURITY_ACTIVE_SESSIONS_API.LIST}?${qs}`

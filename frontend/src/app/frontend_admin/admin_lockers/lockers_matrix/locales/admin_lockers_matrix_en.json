@@ -371,6 +371,26 @@
     "lockerFilterAll": "All Lockers",
     "lockerLegendLabel": "Legend:",
     "lockerGovernanceTitle": "HQ Asset Governance & Desk Operations Boundary",
-    "lockerGovernanceDesc": "Lockers are physical branch assets governed by branch-level custody. Physical key handovers, locker allotment at admission, and key deposits are managed on-site by Branch Managers. Central Admin oversees network-wide inventory, branch utilization ratios, and scheduled maintenance audits."
+    "lockerGovernanceDesc": "Lockers are physical branch assets governed by branch-level custody. Physical key handovers, locker allotment at admission, and key deposits are managed on-site by Branch Managers. Central Admin oversees network-wide inventory, branch utilization ratios, and scheduled maintenance audits.",
+    "lockerBulkDeleteBtn": "Bulk Delete",
+    "lockerBulkDeleteTitle": "Bulk remove unoccupied FREE lockers by range",
+    "lockerBulkDeleteModalTitle": "Bulk Delete Lockers (From X to Y)",
+    "lockerBulkDeleteModalSubtitle": "Safely removes only FREE unoccupied lockers; occupied lockers are skipped.",
+    "lockerBulkDeleteBranch": "Target Branch *",
+    "lockerBulkDeleteBranchPh": "Select branch...",
+    "lockerBulkDeleteBranchSearch": "Search branch...",
+    "lockerBulkDeletePrefix": "Prefix",
+    "lockerBulkDeleteFrom": "From Number *",
+    "lockerBulkDeleteTo": "To Number *",
+    "lockerBulkDeletePreview": "Preview: {count} FREE locker(s) visible in loaded list",
+    "lockerBulkDeleteSkipped": "{count} occupied/maintenance locker(s) will be safely skipped.",
+    "lockerBulkDeleteServerCheckNote": "No matching FREE lockers in the currently loaded view; server will still verify the full branch range safely.",
+    "lockerBulkDeleteConfirmLabel": "Type DELETE to confirm *",
+    "lockerBulkDeleting": "Deleting…",
+    "lockerBulkDeleteSubmit": "Delete {count} Free Lockers",
+    "lockerBulkDeleteErrBranch": "Please select a target branch.",
+    "lockerBulkDeleteErrRange": "End number must be greater than or equal to start number (minimum 1).",
+    "lockerBulkDeleteErrMax": "Maximum 200 lockers can be removed in a single batch.",
+    "lockerBulkDeleteErrConfirm": "Type DELETE to confirm bulk removal."
   }
 }

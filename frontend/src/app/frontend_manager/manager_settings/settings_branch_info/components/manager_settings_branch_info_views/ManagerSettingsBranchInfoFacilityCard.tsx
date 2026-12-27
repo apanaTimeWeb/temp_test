@@ -1,6 +1,7 @@
 'use client';
 
 import type { ManagerSettingsBranchInfoDraft } from '@/app/frontend_manager/manager_settings/settings_branch_info/schemas/ManagerSettingsBranchInfoSchema';
+import { formatTime12h } from '@/lib/format_time_12h';
 import { Check, Clock, Compass, Copy, MapPin } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -84,7 +85,7 @@ export function ManagerSettingsBranchInfoFacilityCard({
               {branchData.liveShifts.map((shift) => (
                 <div key={shift.id} className="p-2.5 rounded-lg bg-card border border-border flex items-center justify-between gap-2 text-xs">
                   <span className="font-semibold text-text-primary truncate">{shift.name}</span>
-                  <span className="font-mono text-text-secondary shrink-0">{shift.startTime}–{shift.endTime}</span>
+                  <span className="font-mono text-text-secondary shrink-0">{formatTime12h(shift.startTime)}–{formatTime12h(shift.endTime)}</span>
                 </div>
               ))}
             </div>

@@ -6,6 +6,7 @@ import { useRef } from 'react';
 import { toast } from '@/lib/toast';
 import { ADMIN_LOCKERS_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_lockers/lockers_matrix/api/admin_lockers_matrix.query_keys';
 import {
+  bulkDeleteAdminLockersMatrix,
   bulkGenerateAdminLockersMatrix,
   createAdminLockerMatrix,
   saveAdminLockerPolicy,
@@ -34,6 +35,10 @@ export function useAdminLockersMatrixInventoryMutations() {
   });
   const bulkLockerMutation = useMutation({
     mutationFn: (v: { payload: BulkPayload; idempotencyKey: string }) => bulkGenerateAdminLockersMatrix(v.payload, v.idempotencyKey),
+    onSuccess: invalidate,
+  });
+  const bulkDeleteLockerMutation = useMutation({
+    mutationFn: (v: { payload: BulkPayload; idempotencyKey: string }) => bulkDeleteAdminLockersMatrix(v.payload, v.idempotencyKey),
     onSuccess: invalidate,
   });
   const policyMutation = useMutation({
@@ -71,6 +76,23 @@ export function useAdminLockersMatrixInventoryMutations() {
     );
   };
 
+  const bulkDeleteLockers = (payload: BulkPayload, onDone: () => void) => {
+    if (!payload.branchId || payload.branchId.toUpperCase() === 'ALL') { toast.error('Select a specific branch before deleting lockers.', { id: 'admin-lockers-bulk-delete-error' }); return; }
+    const prefixClean = (payload.prefix ?? 'L-').trim().toUpperCase();
+    const idempotencyKey = getIntentKey(JSON.stringify({ op: 'BULK_DELETE', branchId: payload.branchId, prefixClean, startNumber: payload.startNumber, endNumber: payload.endNumber, padWidth: payload.padWidth ?? null }));
+    bulkDeleteLockerMutation.mutate(
+      { payload: { ...payload, prefix: prefixClean }, idempotencyKey },
+      {
+        onSuccess: (res) => {
+          const skipNote = res.skippedCodes.length > 0 ? ` (${res.skippedCodes.length} occupied/maintenance skipped)` : '';
+          toast.success(`Deleted ${res.totalDeleted} unoccupied locker(s)${skipNote}.`, { id: 'admin-lockers-bulk-delete-success' });
+          onDone();
+        },
+        onError: (err) => toast.error(resolveAdminLockersMatrixErrorMessage(err), { id: 'admin-lockers-bulk-delete-error' }),
+      },
+    );
+  };
+
   const savePolicy = async (payload: PolicyPayload, onDone?: () => void): Promise<boolean> => {
     try {
       await policyMutation.mutateAsync({ payload, idempotencyKey: getIntentKey(JSON.stringify({ op: 'POLICY', payload })) });
@@ -84,9 +106,10 @@ export function useAdminLockersMatrixInventoryMutations() {
   };
 
   return {
-    createLocker, bulkCreateLockers, savePolicy,
+    createLocker, bulkCreateLockers, bulkDeleteLockers, savePolicy,
     isCreatingLocker: createLockerMutation.isPending,
     isBulkGeneratingLockers: bulkLockerMutation.isPending,
+    isBulkDeletingLockers: bulkDeleteLockerMutation.isPending,
     isSavingPolicy: policyMutation.isPending,
   };
 }

@@ -43,6 +43,11 @@ import {
   revokeStaffSessionInDb,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-audit-queries.repository.js';
 import { AdminStaffDirectoryIdentityRepository } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-identity.repository.js';
+import {
+  readAdminStaffPhoto,
+  saveAdminStaffPhoto,
+  type UploadedStaffPhotoLike,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-photo.helper.js';
 import { AdminStaffDirectoryReadRepository } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-read.repository.js';
 import { AdminStaffDirectoryWriteRepository } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-write.repository.js';
 import {
@@ -119,13 +124,63 @@ export class AdminStaffDirectoryService {
     await this.writeRepository.writeOutboxEvent(manager, { eventType: p.eventType, aggregateId: p.resourceId, payload: p.payload });
   }
 
+  private isValidCalendarDate(raw: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return false;
+    const parsed = new Date(`${raw}T00:00:00Z`);
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === raw;
+  }
+
   /** Lists paginated staff and managers for a library and optional branch. */
   async listStaff(libraryId?: string, branchId?: string, status?: string, roleLabel?: string, query?: AdminStaffDirectoryListQueryDto): Promise<ApiSuccess<AdminStaffDirectoryDomain[]>> {
     const [validLibraryId, validBranchId] = [this.assertUuid(libraryId, 'libraryId'), branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined];
     const { page, limit, offset } = this.parsePage(query);
+    const dateFrom = query?.dateFrom?.trim() || undefined;
+    const dateTo = query?.dateTo?.trim() || undefined;
+    if (dateFrom && !this.isValidCalendarDate(dateFrom)) {
+      throw new AdminStaffDirectoryValidationException('Invalid dateFrom; expected valid YYYY-MM-DD calendar date');
+    }
+    if (dateTo && !this.isValidCalendarDate(dateTo)) {
+      throw new AdminStaffDirectoryValidationException('Invalid dateTo; expected valid YYYY-MM-DD calendar date');
+    }
+    if (dateFrom && dateTo && dateFrom > dateTo) {
+      throw new AdminStaffDirectoryValidationException('dateFrom must be on or before dateTo');
+    }
     try {
-      const { items, total } = await this.readRepository.listStaff(this.assertDb().manager, validLibraryId, validBranchId, status?.trim() || undefined, roleLabel?.trim() || undefined, limit, offset);
+      const { items, total } = await this.readRepository.listStaff(this.assertDb().manager, validLibraryId, validBranchId, status?.trim() || undefined, roleLabel?.trim() || undefined, limit, offset, dateFrom, dateTo);
       return { success: true, message: ADMIN_STAFF_DIRECTORY_MESSAGES.LISTED, data: items, meta: buildPaginationMeta(total, page, limit), requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) { this.mapPgError(err); }
+  }
+
+  /** Uploads and persists a private PNG/JPG/WEBP profile photo for a staff member with atomic audit and outbox. */
+  async uploadStaffPhoto(
+    libraryId: string | undefined,
+    id: string,
+    file: UploadedStaffPhotoLike | undefined,
+    branchId?: string,
+    actor?: AdminStaffDirectoryActor,
+  ): Promise<ApiSuccess<{ hasPhoto: boolean; photoUrl: string; mimeType: string; sizeBytes: number }>> {
+    const verifiedActor = this.assertActor(actor);
+    const [validLibraryId, validId] = [this.assertUuid(libraryId, 'libraryId'), this.assertUuid(id, 'id')];
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const requestId = randomUUID();
+    return this.runTx(async (manager) => {
+      const result = await saveAdminStaffPhoto(manager, validLibraryId, validId, file, validBranchId);
+      await this.recordMutation(manager, {
+        libraryId: validLibraryId, actor: verifiedActor, eventType: ADMIN_STAFF_DIRECTORY_EVENTS.PHOTO_UPLOADED, resourceType: 'STAFF',
+        resourceId: validId, requestId, reason: `Uploaded profile photo for staff ${validId}`,
+        newValue: { hasPhoto: result.hasPhoto, mimeType: result.mimeType, sizeBytes: result.sizeBytes, ...(validBranchId ? { branchId: validBranchId } : {}) },
+        payload: { libraryId: validLibraryId, staffId: validId, mimeType: result.mimeType, sizeBytes: result.sizeBytes, actorId: verifiedActor.actorId, requestId },
+      });
+      return { success: true, message: ADMIN_STAFF_DIRECTORY_MESSAGES.PHOTO_UPLOADED, data: result, requestId, statusCode: HttpStatus.OK };
+    });
+  }
+
+  /** Streams a private staff profile photo scoped to library and optional branch. */
+  async getStaffPhoto(libraryId: string | undefined, id: string, branchId?: string): Promise<{ buffer: Buffer; mimeType: string }> {
+    const [validLibraryId, validId] = [this.assertUuid(libraryId, 'libraryId'), this.assertUuid(id, 'id')];
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    try {
+      return await readAdminStaffPhoto(this.assertDb().manager, validLibraryId, validId, validBranchId);
     } catch (err) { this.mapPgError(err); }
   }
 
@@ -192,7 +247,7 @@ export class AdminStaffDirectoryService {
       }
       const targetBranchId = dto.branchId?.toLowerCase();
       if (targetBranchId && (await this.readRepository.findBranchName(manager, validLibraryId, targetBranchId)) === undefined) throw new AdminStaffDirectoryValidationException('Referenced branchId does not exist for this library');
-      const updated = await this.writeRepository.updateStaff(manager, validLibraryId, validId, { branchId: targetBranchId, name: dto.name?.trim(), phone: dto.phone?.trim(), roleLabel: safeRoleLabel, status: dto.status, baseSalaryMinor: dto.baseSalaryMinor, bankDetails: dto.bankDetails }, validBranchId);
+      const updated = await this.writeRepository.updateStaff(manager, validLibraryId, validId, { branchId: targetBranchId, name: dto.name?.trim(), phone: dto.phone?.trim(), roleLabel: safeRoleLabel, status: dto.status, baseSalaryMinor: dto.baseSalaryMinor, currency: dto.currency, bankDetails: dto.bankDetails }, validBranchId);
       const eventType = dto.status && dto.status !== existing.status ? ADMIN_STAFF_DIRECTORY_EVENTS.STATUS_CHANGED : ADMIN_STAFF_DIRECTORY_EVENTS.UPDATED;
       const oldSnapshot = buildStaffAuditSnapshot({ branchId: existing.branch_id, name: existing.name, phone: existing.phone, roleLabel: existing.role_label, status: existing.status, baseSalaryMinor: existing.base_salary_minor, currency: existing.currency, bankDetails: existing.bank_details });
       await this.recordMutation(manager, {

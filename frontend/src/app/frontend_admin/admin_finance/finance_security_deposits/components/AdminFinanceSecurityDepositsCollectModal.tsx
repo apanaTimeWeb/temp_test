@@ -9,6 +9,7 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { createIdempotencyKey } from '@/lib/api';
+import { CORE_CURRENCY_OPTIONS, hasCoreCurrencyOption } from '@/lib/currency_options';
 import { toast } from '@/lib/toast';
 import { ShieldCheck, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -115,7 +116,7 @@ export function AdminFinanceSecurityDepositsCollectModal({ isOpen, defaultBranch
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div><label htmlFor="dep-amount" className="admin-label">{tl('AMOUNT_LABEL', 'Amount')} ({currency}) *</label><input id="dep-amount" type="number" step="0.01" min="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className="admin-input font-mono min-h-11 tabular-nums" required /></div>
-            <div><label htmlFor="dep-currency" className="admin-label">{tl('CURRENCY_LABEL', 'Currency')}</label><input id="dep-currency" value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase().slice(0, 3))} maxLength={3} className="admin-input font-mono min-h-11" /></div>
+            <div><label htmlFor="dep-currency" className="admin-label">{tl('CURRENCY_LABEL', 'Currency')}</label><select id="dep-currency" value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} className="admin-input font-mono min-h-11 cursor-pointer">{CORE_CURRENCY_OPTIONS.map((opt) => (<option key={opt.code} value={opt.code}>{opt.label}</option>))}{currency && !hasCoreCurrencyOption(currency) && (<option value={currency}>{currency}</option>)}</select></div>
             <div><label htmlFor="dep-date" className="admin-label">{tl('DATE_LABEL', 'Date')} *</label><input id="dep-date" type="date" value={collectedDate} onChange={(e) => setCollectedDate(e.target.value)} className="admin-input min-h-11" required /></div>
           </div>
           <div><label htmlFor="dep-seat" className="admin-label">{tl('SEAT_CODE_LABEL', 'Seat Code (Optional)')}</label><input id="dep-seat" value={seatCode} onChange={(e) => setSeatCode(e.target.value)} maxLength={32} placeholder="e.g. A-12" className="admin-input min-h-11" /></div>

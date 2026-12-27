@@ -1,6 +1,7 @@
 'use client';
 
 import { formatAdminShiftsManagementCurrency } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/formatAdminShiftsManagementCurrency';
+import { formatShiftTime12h } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/formatAdminShiftsManagementTime';
 import { Banknote, Building2, Clock, Sun } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -14,11 +15,11 @@ export const SHIFT_BRANCH_METADATA: Record<string, { deskCount: number; maxDesks
 };
 
 export const SHIFT_ADD_PRESETS = [
-  { name: 'Morning Shift', start: '06:00', end: '12:00', price: 800, capacity: 24, icon: '🌅' },
-  { name: 'Afternoon Shift', start: '12:00', end: '17:00', price: 700, capacity: 24, icon: '☀️' },
-  { name: 'Evening Shift', start: '17:00', end: '22:00', price: 900, capacity: 24, icon: '🌆' },
-  { name: 'Night Owl Slot', start: '22:00', end: '06:00', price: 1000, capacity: 24, icon: '🌙' },
-  { name: 'Full Day Dedicated 24/7', start: '00:00', end: '23:59', price: 2000, capacity: 24, icon: '⭐' },
+  { name: 'Morning Shift', start: '06:00', end: '12:00', price: 800, capacity: 0, icon: '🌅' },
+  { name: 'Afternoon Shift', start: '12:00', end: '17:00', price: 700, capacity: 0, icon: '☀️' },
+  { name: 'Evening Shift', start: '17:00', end: '22:00', price: 900, capacity: 0, icon: '🌆' },
+  { name: 'Night Owl Slot', start: '22:00', end: '06:00', price: 1000, capacity: 0, icon: '🌙' },
+  { name: 'Full Day Dedicated 24/7', start: '00:00', end: '23:59', price: 2000, capacity: 0, icon: '⭐' },
 ];
 
 interface AdminShiftsManagementAddPreviewProps {
@@ -57,7 +58,7 @@ export function AdminShiftsManagementAddPreview({
           <span className="font-semibold uppercase tracking-wider flex items-center gap-1">
             <Sun size={11} className="text-warning-text" aria-hidden="true" /> {getLabel('previewScheduleTitle', '24-Hour Day Schedule Placement')}
           </span>
-          <span className="font-mono text-primary-text">{startTime} → {endTime} ({durationHours} Hours)</span>
+          <span className="font-mono text-primary-text">{formatShiftTime12h(startTime)} → {formatShiftTime12h(endTime)} ({durationHours} Hours)</span>
         </div>
         <div className="relative h-6 w-full rounded-lg bg-card border border-border overflow-hidden">
           <div className="absolute inset-0 flex justify-between px-1 pointer-events-none opacity-40 text-xs text-text-secondary">
@@ -108,7 +109,7 @@ export function AdminShiftsManagementAddPreview({
               <h4 className="text-sm font-bold text-text-primary">{name || 'Shift Title Preview'}</h4>
               <p className="text-xs text-text-secondary flex items-center gap-1.5 mt-0.5">
                 <Clock size={11} className="text-info-text" aria-hidden="true" />
-                <span>{startTime} → {endTime}</span>
+                <span>{formatShiftTime12h(startTime)} → {formatShiftTime12h(endTime)}</span>
                 <span className="text-primary-text font-mono">({durationHours} hrs)</span>
               </p>
             </div>
@@ -125,7 +126,7 @@ export function AdminShiftsManagementAddPreview({
               <span>{targetBranch}</span>
             </span>
             <span className="text-text-secondary font-mono">
-              {getLabel('previewCapacityLabel', 'Capacity:')} <strong className="text-text-primary">{capacity}</strong>
+              {getLabel('previewCapacityLabel', 'Capacity:')} <strong className="text-text-primary">{capacity > 0 ? capacity : getLabel('customCapacityAutoBadge', 'Auto (Branch Desks)')}</strong>
             </span>
           </div>
         </div>

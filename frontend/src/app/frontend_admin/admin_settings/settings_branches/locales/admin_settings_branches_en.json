@@ -93,6 +93,9 @@
     "TOAST_BRANCH_CREATED": "{name} created successfully.",
     "TOAST_CREATE_ERROR": "Unable to create branch. Please retry.",
     "MANAGER_UNASSIGNED_OPTION": "— Unassigned —",
-    "MANAGER_CUSTOM_SUFFIX": "Current / Unlinked"
+    "MANAGER_CUSTOM_SUFFIX": "Current / Unlinked",
+    "LOCKER_CAPACITY_LABEL": "Locker Capacity",
+    "LOCKER_CAPACITY_HINT": "(0 = No Limit)",
+    "PLACEHOLDER_LOCKER_CAPACITY": "e.g. 40 (0 = unlimited)"
   }
 }

@@ -93,6 +93,32 @@ export class SuperadminSystemAuditLogsStoreRepository implements SystemAuditLogs
       );
     }
 
+    const isoDateRe = /^\d{4}-\d{2}-\d{2}$/;
+    const isValidCalendarDate = (value: string): boolean => {
+      if (!isoDateRe.test(value)) return false;
+      const parsed = new Date(`${value}T00:00:00Z`);
+      return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+    };
+    const dateFrom = filter.dateFrom?.trim();
+    const dateTo = filter.dateTo?.trim();
+    if (dateFrom && !isValidCalendarDate(dateFrom)) {
+      throw new SystemAuditLogsBadRequestException('Invalid dateFrom filter; expected YYYY-MM-DD.');
+    }
+    if (dateTo && !isValidCalendarDate(dateTo)) {
+      throw new SystemAuditLogsBadRequestException('Invalid dateTo filter; expected YYYY-MM-DD.');
+    }
+    if (dateFrom && dateTo && dateFrom > dateTo) {
+      throw new SystemAuditLogsBadRequestException('dateFrom must not be after dateTo.');
+    }
+    if (dateFrom) {
+      params.push(dateFrom);
+      conditions.push(`occurred_at >= $${params.length}::date`);
+    }
+    if (dateTo) {
+      params.push(dateTo);
+      conditions.push(`occurred_at < ($${params.length}::date + INTERVAL '1 day')`);
+    }
+
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
     const offset = (page - 1) * limit;
     const dataParams = [...params, limit, offset];

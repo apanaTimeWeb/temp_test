@@ -51,6 +51,13 @@ export class AdminSettingsBranchCreateRequestDto {
   @Max(50000)
   declare totalCapacity?: number;
 
+  @ApiPropertyOptional({ default: 0, minimum: 0, maximum: 10000, description: 'Optional max lockers for branch (0 = no hard cap)' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(10000)
+  declare lockerCapacity?: number;
+
   @ApiPropertyOptional({ enum: ['ACTIVE', 'INACTIVE'], default: 'ACTIVE' })
   @IsOptional()
   @IsIn(['ACTIVE', 'INACTIVE'])
@@ -136,6 +143,13 @@ export class AdminSettingsBranchUpsertRequestDto {
   @Max(50000)
   declare totalCapacity?: number;
 
+  @ApiPropertyOptional({ default: 0, minimum: 0, maximum: 10000, description: 'Optional max lockers for branch (0 = no hard cap)' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(10000)
+  declare lockerCapacity?: number;
+
   @ApiPropertyOptional({ enum: ['ACTIVE', 'INACTIVE'], default: 'ACTIVE' })
   @IsOptional()
   @IsIn(['ACTIVE', 'INACTIVE'])
@@ -217,6 +231,12 @@ export class AdminSettingsBranchResponseDto {
 
   @ApiPropertyOptional()
   declare activeSeatCount?: number;
+
+  @ApiPropertyOptional()
+  declare lockerCapacity?: number;
+
+  @ApiPropertyOptional()
+  declare activeLockerCount?: number;
 
   @ApiProperty({ enum: ['ACTIVE', 'INACTIVE'] })
   declare status: 'ACTIVE' | 'INACTIVE';

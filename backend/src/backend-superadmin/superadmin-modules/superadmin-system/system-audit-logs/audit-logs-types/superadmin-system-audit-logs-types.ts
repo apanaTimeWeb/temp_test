@@ -22,6 +22,8 @@ export interface SystemAuditLogQueryFilter {
   readonly actorId?: string;
   readonly libraryId?: string;
   readonly search?: string;
+  readonly dateFrom?: string;
+  readonly dateTo?: string;
   readonly page?: number;
   readonly limit?: number;
 }

@@ -62,7 +62,7 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
       active = false;
       window.removeEventListener('keydown', onKey);
     };
-  }, [isOpen, isSubmitting, onClose]);
+  }, [isOpen, isSubmitting, onClose, t]);
 
   if (!isOpen) return null;
 
