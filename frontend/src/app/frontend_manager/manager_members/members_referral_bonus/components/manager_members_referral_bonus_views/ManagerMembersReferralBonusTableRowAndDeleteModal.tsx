@@ -2,6 +2,7 @@
 
 import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
 import { Calendar, CheckCircle2, Clock, Gift, Loader2, Receipt, RotateCcw, Trash2, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 export function ManagerMembersReferralBonusTableRow({
@@ -17,6 +18,7 @@ export function ManagerMembersReferralBonusTableRow({
   onReverseVoucher?: (referral: ReferralRow) => void;
   onDeleteReferral?: (id: string) => void;
 }) {
+  const t = useTranslations('manager.manager_referral_bonus.ui');
   const statusBadgeClass =
     row.status === 'Adjusted in Renewal'
       ? 'bg-primary-subtle text-primary-text border border-primary'
@@ -61,7 +63,7 @@ export function ManagerMembersReferralBonusTableRow({
           {row.status === 'Adjusted in Renewal' ? (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary-subtle text-primary-text border border-primary">
               <CheckCircle2 size={12} className="shrink-0" />
-              <span>Adjusted (-{row.bonus})</span>
+              <span>{t('row_adjusted_badge', { bonus: row.bonus })}</span>
             </span>
           ) : (
             <>
@@ -71,20 +73,20 @@ export function ManagerMembersReferralBonusTableRow({
                     type="button"
                     onClick={() => onApprove(row.id)}
                     className="mgr-btn-primary text-xs min-h-11 px-3 inline-flex items-center gap-1.5 rounded-lg font-semibold motion-safe:transition-colors"
-                    title="Approve referral"
+                    title={t('row_approve_title')}
                   >
                     <CheckCircle2 size={13} className="shrink-0 text-on-primary" />
-                    <span>Approve</span>
+                    <span>{t('row_approve_btn')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onApplyToRenewal(row)}
                     className="inline-flex items-center gap-1.5 text-xs min-h-11 px-3 rounded-lg font-semibold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer"
-                    title={`Apply ${row.bonus} referral discount to ${row.referrer}'s next monthly fee renewal`}
+                    title={t('row_apply_renewal_title', { bonus: row.bonus, referrer: row.referrer })}
                     data-testid={`apply-renewal-btn-${row.id}`}
                   >
                     <Receipt size={13} className="shrink-0 text-on-success" />
-                    <span>Apply to Renewal</span>
+                    <span>{t('row_apply_renewal_btn')}</span>
                   </button>
                 </>
               )}
@@ -96,8 +98,8 @@ export function ManagerMembersReferralBonusTableRow({
               onClick={() => onReverseVoucher(row)}
               data-testid={`reverse-voucher-btn-${row.id}`}
               className="inline-flex items-center justify-center p-1.5 min-h-11 min-w-11 rounded-lg border border-border text-warning-text hover:bg-warning-bg motion-safe:transition-colors cursor-pointer"
-              title="Reverse latest payout voucher"
-              aria-label={`Reverse latest payout voucher for ${row.id}`}
+              title={t('row_reverse_voucher_title')}
+              aria-label={t('row_reverse_voucher_aria', { id: row.id })}
             >
               <RotateCcw size={14} className="shrink-0" />
             </button>
@@ -107,8 +109,8 @@ export function ManagerMembersReferralBonusTableRow({
               type="button"
               onClick={() => onDeleteReferral(row.id)}
               className="inline-flex items-center justify-center p-1.5 min-h-11 min-w-11 rounded-lg border border-border text-danger-text hover:border-danger hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
-              title={`Remove referral ${row.id}`}
-              aria-label={`Remove referral ${row.id}`}
+              title={t('row_delete_title', { id: row.id })}
+              aria-label={t('row_delete_aria', { id: row.id })}
             >
               <Trash2 size={14} className="shrink-0" />
             </button>
@@ -130,6 +132,7 @@ export function ManagerMembersReferralBonusDeleteModal({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const t = useTranslations('manager.manager_referral_bonus.ui');
   const openerRef = useRef<HTMLElement | null>(null);
   const isOpen = Boolean(deleteTarget);
 
@@ -159,11 +162,10 @@ export function ManagerMembersReferralBonusDeleteModal({
           <Trash2 size={22} className="text-danger-text shrink-0" />
         </div>
         <h3 id="delete-referral-dialog-title" className="text-base font-bold text-primary-text">
-          Remove Referral Record?
+          {t('delete_modal_title')}
         </h3>
         <p className="text-xs text-text-secondary mt-1.5 leading-relaxed">
-          Are you sure you want to remove referral <strong className="text-primary-text font-semibold">{deleteTarget.id}</strong> for{' '}
-          <strong className="text-primary-text font-semibold">{deleteTarget.referred}</strong>? This action cannot be undone.
+          {t('delete_modal_body', { id: deleteTarget.id, referred: deleteTarget.referred })}
         </p>
         <div className="grid grid-cols-2 gap-2.5 w-full mt-5">
           <button
@@ -173,7 +175,7 @@ export function ManagerMembersReferralBonusDeleteModal({
             className="mgr-btn mgr-btn-secondary min-h-11 text-xs px-3 rounded-lg font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <X size={14} className="text-text-secondary shrink-0" />
-            <span>Cancel</span>
+            <span>{t('delete_modal_cancel')}</span>
           </button>
           <button
             type="button"
@@ -182,7 +184,7 @@ export function ManagerMembersReferralBonusDeleteModal({
             className="min-h-11 inline-flex items-center justify-center gap-1.5 text-xs px-3 rounded-lg font-semibold bg-danger text-on-danger hover:opacity-90 motion-safe:transition-colors shadow-card cursor-pointer disabled:opacity-50"
           >
             {isDeleting ? <Loader2 size={14} className="motion-safe:animate-spin shrink-0" /> : <Trash2 size={14} className="text-on-danger shrink-0" />}
-            <span>{isDeleting ? 'Deleting…' : 'Delete'}</span>
+            <span>{isDeleting ? t('delete_modal_deleting') : t('delete_modal_confirm')}</span>
           </button>
         </div>
       </div>

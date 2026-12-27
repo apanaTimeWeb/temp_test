@@ -33,11 +33,11 @@ export function ManagerSeatsMatrixGridView({
   );
   const gridHeading =
     zoneFilter !== 'all' && zoneFilter.trim()
-      ? `${zoneFilter} Floor Plan`
+      ? tManagerUi('grid_heading_zone', { zone: zoneFilter })
       : distinctZones.length === 1
-        ? `${distinctZones[0]} Floor Plan`
+        ? tManagerUi('grid_heading_zone', { zone: distinctZones[0] })
         : distinctZones.length > 1
-          ? `All Zones Floor Plan (${distinctZones.length} Zones)`
+          ? tManagerUi('grid_heading_all_zones', { count: distinctZones.length })
           : tManagerUi('a_wing_floor_plan');
 
   const matchingSeats = query
@@ -56,11 +56,11 @@ export function ManagerSeatsMatrixGridView({
       {query && (
         <div className="my-3 p-3 rounded-xl bg-primary-subtle border border-primary text-xs text-text-primary flex items-center justify-between">
           <span className="font-medium">
-            Search active: Matched <strong className="font-bold">{matchingSeats.length}</strong> seat(s) for &quot;{searchQuery}&quot;
+            {tManagerUi('grid_search_matched', { count: matchingSeats.length, query: searchQuery })}
           </span>
           {matchingSeats.length > 0 && (
             <span className="text-xs text-text-secondary">
-              Highlighting: {matchingSeats.map((s) => s.id).join(', ')}
+              {tManagerUi('grid_search_highlighting', { seats: matchingSeats.map((s) => s.id).join(', ') })}
             </span>
           )}
         </div>
@@ -72,26 +72,26 @@ export function ManagerSeatsMatrixGridView({
             <h2 className="text-lg sm:text-xl font-bold text-text-primary flex items-center gap-2">
               <Armchair size={22} className="text-text-primary shrink-0" /> {gridHeading}
             </h2>
-            <p className="text-xs text-text-secondary mt-0.5">Interactive Seat Allocation Grid</p>
+            <p className="text-xs text-text-secondary mt-0.5">{tManagerUi('grid_subtitle')}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold px-3 py-1 rounded-full bg-surface text-text-primary border border-border">
-              {visibleGridSeats.length} {visibleGridSeats.length === 1 ? 'seat' : 'seats'}
+              {visibleGridSeats.length === 1 ? tManagerUi('grid_seat_one', { count: visibleGridSeats.length }) : tManagerUi('grid_seat_many', { count: visibleGridSeats.length })}
             </span>
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-success-bg text-success border border-success">
-              {visibleGridSeats.filter((s) => s.status === 'free').length} Free
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-success-bg text-success-text border border-success">
+              {tManagerUi('grid_count_free', { count: visibleGridSeats.filter((s) => s.status === 'free').length })}
             </span>
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-danger-bg text-danger border border-danger">
-              {visibleGridSeats.filter((s) => s.status === 'occupied' || s.status === 'expiring').length} Booked
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-danger-bg text-danger-text border border-danger">
+              {tManagerUi('grid_count_booked', { count: visibleGridSeats.filter((s) => s.status === 'occupied' || s.status === 'expiring').length })}
             </span>
             <span className="text-xs font-semibold px-3 py-1 rounded-full bg-female-bg text-female-text border border-female-border">
-              {visibleGridSeats.filter((s) => s.status === 'occupied' && s.studentGender === 'Female').length} Female
+              {tManagerUi('grid_count_female', { count: visibleGridSeats.filter((s) => s.status === 'occupied' && s.studentGender === 'Female').length })}
             </span>
             <span className="text-xs font-semibold px-3 py-1 rounded-full bg-info-bg text-info-text border border-info">
-              {visibleGridSeats.filter((s) => s.status === 'reserved').length} Reserved
+              {tManagerUi('grid_count_reserved', { count: visibleGridSeats.filter((s) => s.status === 'reserved').length })}
             </span>
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-danger-bg text-danger border border-danger">
-              {visibleGridSeats.filter((s) => s.status === 'broken').length} Broken
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-danger-bg text-danger-text border border-danger">
+              {tManagerUi('grid_count_broken', { count: visibleGridSeats.filter((s) => s.status === 'broken').length })}
             </span>
           </div>
         </div>
@@ -103,8 +103,8 @@ export function ManagerSeatsMatrixGridView({
         ) : visibleGridSeats.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center space-y-2">
             <Armchair size={36} className="text-text-secondary opacity-40" />
-            <p className="text-sm font-semibold text-text-primary">No seats found matching active filters</p>
-            <p className="text-xs text-text-secondary">Try adjusting your search query, shift, status, or gender filters.</p>
+            <p className="text-sm font-semibold text-text-primary">{tManagerUi('grid_empty_title')}</p>
+            <p className="text-xs text-text-secondary">{tManagerUi('grid_empty_subtitle')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 min-[420px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2.5 sm:gap-3">
@@ -139,19 +139,19 @@ export function ManagerSeatsMatrixGridView({
                             : seat.status === 'reserved'
                               ? 'bg-info-bg border border-info text-info-text hover:opacity-90'
                               : seat.status === 'broken'
-                                ? 'bg-danger-bg border border-dashed border-danger text-danger hover:opacity-90'
+                                ? 'bg-danger-bg border border-dashed border-danger text-danger-text hover:opacity-90'
                                 : 'bg-floating border border-dashed border-border text-text-secondary opacity-60 hover:opacity-90'
                   }`}
                   title={
                     seat.student
                       ? `${seat.student} (${seat.smartId || '—'}) · ${shiftLabel(seat.shift)} · Expires: ${seat.expiry || '—'}`
                       : seat.status === 'reserved'
-                        ? 'Reserved — Unavailable for Booking'
+                        ? tManagerUi('grid_title_reserved')
                         : seat.status === 'broken'
-                          ? 'Broken / Needs Repair'
+                          ? tManagerUi('grid_title_broken')
                           : seat.status === 'maintenance'
-                            ? 'Under Maintenance'
-                            : 'Seat Available for Booking'
+                            ? tManagerUi('grid_title_maintenance')
+                            : tManagerUi('grid_title_available')
                   }
                 >
                   <span className="font-mono text-xs font-bold tracking-wider text-text-primary">{seat.id}</span>
@@ -160,7 +160,7 @@ export function ManagerSeatsMatrixGridView({
                     <span
                       className={`text-xs truncate max-w-full leading-none px-1 ${
                         seat.status === 'expiring'
-                          ? 'text-warning font-bold'
+                          ? 'text-warning-text font-bold'
                           : seat.status === 'occupied' && seat.studentGender === 'Female'
                             ? 'text-female-text font-semibold'
                             : 'text-text-secondary font-medium'
@@ -169,15 +169,15 @@ export function ManagerSeatsMatrixGridView({
                       {seat.student.split(' ')[0]}
                     </span>
                   ) : seat.status === 'reserved' ? (
-                    <span className="text-xs text-info-text font-semibold">Reserved</span>
+                    <span className="text-xs text-info-text font-semibold">{tManagerUi('grid_badge_reserved')}</span>
                   ) : seat.status === 'broken' ? (
-                    <span className="text-xs text-danger font-semibold">Broken</span>
+                    <span className="text-xs text-danger-text font-semibold">{tManagerUi('grid_badge_broken')}</span>
                   ) : seat.status === 'maintenance' ? (
-                    <span className="text-xs text-text-secondary italic">Maint.</span>
+                    <span className="text-xs text-text-secondary italic">{tManagerUi('grid_badge_maint')}</span>
                   ) : seat.status === 'unknown' ? (
-                    <span className="text-xs text-text-secondary italic">Unknown</span>
+                    <span className="text-xs text-text-secondary italic">{tManagerUi('grid_badge_unknown')}</span>
                   ) : (
-                    <span className="text-xs text-success font-bold">Free</span>
+                    <span className="text-xs text-success-text font-bold">{tManagerUi('grid_badge_free')}</span>
                   )}
 
                   <div className="flex flex-wrap items-center justify-center gap-1 w-full pt-1 border-t border-border">
@@ -199,14 +199,14 @@ export function ManagerSeatsMatrixGridView({
                             key={branchShift.id}
                             title={
                               isMaint
-                                ? `${titleTime}: Seat Unavailable`
+                                ? tManagerUi('grid_shift_unavailable', { time: titleTime })
                                 : isReserved
-                                  ? `${titleTime}: Reserved`
+                                  ? tManagerUi('grid_shift_reserved', { time: titleTime })
                                   : isBooked
-                                    ? `${titleTime}: Booked (Occupied)`
+                                    ? tManagerUi('grid_shift_booked', { time: titleTime })
                                     : isExclusiveBlocked
-                                      ? `${titleTime}: Seat Occupied (Release first to reassign)`
-                                      : `${titleTime}: Vacant (Available to book)`
+                                      ? tManagerUi('grid_shift_exclusive', { time: titleTime })
+                                      : tManagerUi('grid_shift_vacant', { time: titleTime })
                             }
                             className={`text-xs font-mono font-bold w-4 h-4 rounded flex items-center justify-center motion-safe:transition-all ${
                               isMaint

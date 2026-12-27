@@ -1,6 +1,8 @@
 import '@testing-library/jest-dom/vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
+import subscriptionMessages from '@/app/frontend_manager/manager_finance/finance_subscriptions/locales/manager_finance_subscriptions_domain_en.json';
 import ManagerFinanceSubscriptionsUpgradeModal from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsUpgradeModal';
 
 vi.mock('@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api', () => ({
@@ -36,12 +38,14 @@ describe('Module 14: Subscriptions - Pro-Rata Plan Upgrade Calculator', () => {
     const handleClose = vi.fn();
 
     render(
-      <ManagerFinanceSubscriptionsUpgradeModal
-        isOpen={true}
-        onClose={handleClose}
-        subscription={sampleSub}
-        onConfirmUpgrade={handleConfirm}
-      />
+      <NextIntlClientProvider locale="en" messages={subscriptionMessages}>
+        <ManagerFinanceSubscriptionsUpgradeModal
+          isOpen={true}
+          onClose={handleClose}
+          subscription={sampleSub}
+          onConfirmUpgrade={handleConfirm}
+        />
+      </NextIntlClientProvider>
     );
 
     // Verify modal title and student info
@@ -73,12 +77,14 @@ describe('Module 14: Subscriptions - Pro-Rata Plan Upgrade Calculator', () => {
     const handleConfirm = vi.fn();
 
     render(
-      <ManagerFinanceSubscriptionsUpgradeModal
-        isOpen={true}
-        onClose={vi.fn()}
-        subscription={multiMonthSub}
-        onConfirmUpgrade={handleConfirm}
-      />
+      <NextIntlClientProvider locale="en" messages={subscriptionMessages}>
+        <ManagerFinanceSubscriptionsUpgradeModal
+          isOpen={true}
+          onClose={vi.fn()}
+          subscription={multiMonthSub}
+          onConfirmUpgrade={handleConfirm}
+        />
+      </NextIntlClientProvider>
     );
 
     fireEvent.change(screen.getByLabelText(/Target Plan/i), { target: { value: 'Premium Monthly' } });

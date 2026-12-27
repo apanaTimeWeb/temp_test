@@ -267,7 +267,21 @@
         "invalid_resource_title": "A record is required",
         "invalid_resource_description": "This link is missing a valid record identifier. Return to the feature list and open the record again.",
         "adjust_search_or_filters": "Try changing your search or filters.",
-        "clear_filters": "Clear filters"
+        "clear_filters": "Clear filters",
+        "row_adjusted_badge": "Adjusted (-{bonus})",
+        "row_approve_btn": "Approve",
+        "row_approve_title": "Approve referral",
+        "row_apply_renewal_btn": "Apply to Renewal",
+        "row_apply_renewal_title": "Apply {bonus} referral discount to {referrer}'s next monthly fee renewal",
+        "row_reverse_voucher_title": "Reverse latest payout voucher",
+        "row_reverse_voucher_aria": "Reverse latest payout voucher for {id}",
+        "row_delete_title": "Remove referral {id}",
+        "row_delete_aria": "Remove referral {id}",
+        "delete_modal_title": "Remove Referral Record?",
+        "delete_modal_body": "Are you sure you want to remove referral {id} for {referred}? This action cannot be undone.",
+        "delete_modal_cancel": "Cancel",
+        "delete_modal_deleting": "Deleting…",
+        "delete_modal_confirm": "Delete"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

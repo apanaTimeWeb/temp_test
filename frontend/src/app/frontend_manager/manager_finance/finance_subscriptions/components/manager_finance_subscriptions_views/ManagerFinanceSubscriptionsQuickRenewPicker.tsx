@@ -4,6 +4,7 @@
 
 import type { SubscriptionListRecord } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
 import { RefreshCw, Search, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 interface ManagerFinanceSubscriptionsQuickRenewPickerProps {
@@ -19,6 +20,7 @@ export default function ManagerFinanceSubscriptionsQuickRenewPicker({
   onClose,
   onSelect,
 }: ManagerFinanceSubscriptionsQuickRenewPickerProps) {
+  const t = useTranslations('manager.manager_subscriptions.ui');
   const titleId = useId();
   const searchId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -56,9 +58,9 @@ export default function ManagerFinanceSubscriptionsQuickRenewPicker({
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <RefreshCw size={16} className="text-success-text" aria-hidden="true" />
-            <h2 id={titleId} className="text-base font-bold text-text-primary">Select Student to Renew</h2>
+            <h2 id={titleId} className="text-base font-bold text-text-primary">{t('renew_picker_title')}</h2>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover cursor-pointer">
+          <button type="button" onClick={onClose} aria-label={t('renew_picker_close_aria')} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover cursor-pointer">
             <X size={18} aria-hidden="true" />
           </button>
         </div>
@@ -70,15 +72,15 @@ export default function ManagerFinanceSubscriptionsQuickRenewPicker({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search student name, smart ID, or plan..."
-            aria-label="Search student to renew"
+            placeholder={t('renew_picker_search_placeholder')}
+            aria-label={t('renew_picker_search_aria')}
             className="mgr-input !pl-9 text-xs w-full"
           />
         </div>
 
         <div className="max-h-72 overflow-y-auto divide-y divide-border rounded-xl border border-border bg-card">
           {candidates.length === 0 ? (
-            <p className="p-4 text-center text-xs text-text-secondary">No eligible subscriptions found.</p>
+            <p className="p-4 text-center text-xs text-text-secondary">{t('renew_picker_empty')}</p>
           ) : (
             candidates.map((s) => (
               <button
@@ -92,7 +94,7 @@ export default function ManagerFinanceSubscriptionsQuickRenewPicker({
                   <div className="text-xs text-text-secondary truncate">{s.smartId} · {s.plan} · {s.shift}</div>
                 </div>
                 <span className={`shrink-0 fin-badge ${s.daysLeft <= 7 ? 'fin-badge--danger' : s.daysLeft <= 15 ? 'fin-badge--warning' : 'fin-badge--success'}`}>
-                  {s.daysLeft < 0 ? `${Math.abs(s.daysLeft)}d ago` : `${s.daysLeft}d left`}
+                  {s.daysLeft < 0 ? t('renew_picker_days_ago', { days: Math.abs(s.daysLeft) }) : t('renew_picker_days_left', { days: s.daysLeft })}
                 </span>
               </button>
             ))

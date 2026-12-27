@@ -8,6 +8,7 @@ import {
 import { createIdempotencyKey } from '@/lib/api';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Loader2, Plus, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -25,6 +26,7 @@ interface Props {
 }
 
 export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreated }: Props) {
+  const t = useTranslations('manager.manager_fines_payments.ui');
   const [members, setMembers] = useState<MemberOption[]>([]);
   const [memberId, setMemberId] = useState('');
   const [fineType, setFineType] = useState<'LATE_FEE' | 'LOST_KEY' | 'DISCIPLINE' | 'DAMAGE'>('LATE_FEE');
@@ -47,7 +49,7 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
         if (res.success && Array.isArray(res.data)) setMembers(res.data);
       })
       .catch(() => {
-        if (active) toast.error('Unable to load members list.', { id: 'fines-issue-members-err' });
+        if (active) toast.error(t('issue_modal_toast_members_error'), { id: 'fines-issue-members-err' });
       })
       .finally(() => {
         if (active) setIsLoadingMembers(false);
@@ -68,11 +70,11 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
     e.preventDefault();
     const amt = Number.parseFloat(amountRupees);
     if (!memberId) {
-      toast.error('Please select a member.', { id: 'fines-issue-member-req' });
+      toast.error(t('issue_modal_toast_member_required'), { id: 'fines-issue-member-req' });
       return;
     }
     if (!Number.isFinite(amt) || amt <= 0) {
-      toast.error('Enter a valid fine amount greater than 0.', { id: 'fines-issue-amt-req' });
+      toast.error(t('issue_modal_toast_amount_required'), { id: 'fines-issue-amt-req' });
       return;
     }
     const payload = {
@@ -90,11 +92,11 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
     try {
       const res = await createManagerFine(payload, idempotencyRef.current.key);
       if (!res.success) {
-        toast.error(res.message || 'Failed to issue fine.', { id: 'fines-issue-err' });
+        toast.error(res.message || t('issue_modal_toast_failed'), { id: 'fines-issue-err' });
         return;
       }
       idempotencyRef.current = null;
-      toast.success('Fine issued successfully.', { id: 'fines-issue-ok' });
+      toast.success(t('issue_modal_toast_success'), { id: 'fines-issue-ok' });
       setMemberId('');
       setAmountRupees('');
       setDueDate('');
@@ -102,7 +104,7 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
       await onCreated();
       onClose();
     } catch {
-      toast.error('Unable to issue fine right now.', { id: 'fines-issue-err' });
+      toast.error(t('issue_modal_toast_unable'), { id: 'fines-issue-err' });
     } finally {
       setIsSubmitting(false);
     }
@@ -123,13 +125,13 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
         <div className="flex items-center justify-between border-b border-border pb-3">
           <h2 id="issue-fine-modal-title" className="text-base font-bold text-text-primary flex items-center gap-2">
             <Plus size={18} strokeWidth={2} aria-hidden="true" />
-            <span>Issue New Fine</span>
+            <span>{t('issue_modal_title')}</span>
           </h2>
           <button
             type="button"
             disabled={isSubmitting}
             onClick={onClose}
-            aria-label="Close issue fine dialog"
+            aria-label={t('issue_modal_close_aria')}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover cursor-pointer"
           >
             <X size={18} aria-hidden="true" />
@@ -138,7 +140,7 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
 
         <div className="space-y-3">
           <div>
-            <label htmlFor="issue-fine-member" className="block text-xs font-semibold text-text-secondary mb-1">Member</label>
+            <label htmlFor="issue-fine-member" className="block text-xs font-semibold text-text-secondary mb-1">{t('issue_modal_member_label')}</label>
             <select
               id="issue-fine-member"
               value={memberId}
@@ -147,7 +149,7 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
               className="w-full min-h-11 rounded-xl border border-border bg-input px-3 text-xs text-text-primary"
               required
             >
-              <option value="">{isLoadingMembers ? 'Loading members...' : 'Select member'}</option>
+              <option value="">{isLoadingMembers ? t('issue_modal_loading_members') : t('issue_modal_select_member')}</option>
               {members.map((m) => (
                 <option key={m.id} value={m.id}>{m.name}{m.smartId ? ` (${m.smartId})` : ''}</option>
               ))}
@@ -156,7 +158,7 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="issue-fine-type" className="block text-xs font-semibold text-text-secondary mb-1">Fine Type</label>
+              <label htmlFor="issue-fine-type" className="block text-xs font-semibold text-text-secondary mb-1">{t('issue_modal_fine_type_label')}</label>
               <select
                 id="issue-fine-type"
                 value={fineType}
@@ -164,15 +166,15 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
                 onChange={(e) => setFineType(e.target.value as 'LATE_FEE' | 'LOST_KEY' | 'DISCIPLINE' | 'DAMAGE')}
                 className="w-full min-h-11 rounded-xl border border-border bg-input px-3 text-xs text-text-primary"
               >
-                <option value="LATE_FEE">Late Fee</option>
-                <option value="LOST_KEY">Lost Key Charge</option>
-                <option value="DISCIPLINE">Discipline Penalty</option>
-                <option value="DAMAGE">Property Damage</option>
+                <option value="LATE_FEE">{t('issue_modal_type_late_fee')}</option>
+                <option value="LOST_KEY">{t('issue_modal_type_lost_key')}</option>
+                <option value="DISCIPLINE">{t('issue_modal_type_discipline')}</option>
+                <option value="DAMAGE">{t('issue_modal_type_damage')}</option>
               </select>
             </div>
 
             <div>
-              <label htmlFor="issue-fine-amount" className="block text-xs font-semibold text-text-secondary mb-1">Amount (INR)</label>
+              <label htmlFor="issue-fine-amount" className="block text-xs font-semibold text-text-secondary mb-1">{t('issue_modal_amount_label')}</label>
               <input
                 id="issue-fine-amount"
                 type="number"
@@ -188,7 +190,7 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
           </div>
 
           <div>
-            <label htmlFor="issue-fine-due-date" className="block text-xs font-semibold text-text-secondary mb-1">Due Date (Optional)</label>
+            <label htmlFor="issue-fine-due-date" className="block text-xs font-semibold text-text-secondary mb-1">{t('issue_modal_due_date_label')}</label>
             <input
               id="issue-fine-due-date"
               type="date"
@@ -200,7 +202,7 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
           </div>
 
           <div>
-            <label htmlFor="issue-fine-reason" className="block text-xs font-semibold text-text-secondary mb-1">Reason / Note (Optional)</label>
+            <label htmlFor="issue-fine-reason" className="block text-xs font-semibold text-text-secondary mb-1">{t('issue_modal_reason_label')}</label>
             <input
               id="issue-fine-reason"
               type="text"
@@ -208,7 +210,7 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
               disabled={isSubmitting}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="e.g. Lost locker key replacement"
+              placeholder={t('issue_modal_reason_placeholder')}
               className="w-full min-h-11 rounded-xl border border-border bg-input px-3 text-xs text-text-primary"
             />
           </div>
@@ -221,7 +223,7 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
             onClick={onClose}
             className="min-h-11 px-4 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:bg-surface-hover cursor-pointer"
           >
-            Cancel
+            {t('issue_modal_cancel')}
           </button>
           <button
             type="submit"
@@ -229,7 +231,7 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
             className="inline-flex min-h-11 items-center gap-1.5 px-4 rounded-xl bg-primary border border-primary text-xs font-semibold text-on-primary cursor-pointer disabled:opacity-60"
           >
             {isSubmitting ? <Loader2 size={16} className="motion-safe:animate-spin" aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
-            <span>Issue Fine</span>
+            <span>{t('issue_modal_submit')}</span>
           </button>
         </div>
       </form>
