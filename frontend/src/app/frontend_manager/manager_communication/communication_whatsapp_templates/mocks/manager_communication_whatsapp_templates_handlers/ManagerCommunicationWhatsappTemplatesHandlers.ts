@@ -54,12 +54,20 @@ export const managerWhatsappTemplatesHandlers = [
       requestId: TEST_REQUEST_ID,
     }),
   ),
+  http.post(`*${MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API.LIST}/:id/reset-default`, () =>
+    HttpResponse.json({
+      success: true,
+      message: 'Template reset to default.',
+      data: MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_SCENARIOS.backendRows[0],
+      requestId: TEST_REQUEST_ID,
+    }),
+  ),
   http.post(`*${MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API.LIST}/:id/test`, () =>
     HttpResponse.json(
       {
         success: true,
         message: 'Test queued.',
-        data: { logId: 'log-1', templateId: 'tpl-1', phone: '9000000001', status: 'PENDING' },
+        data: { logId: 'log-1', templateId: 'tpl-1', phone: '9000000001', status: 'QUEUED', providerStatus: 'NOT_CONFIGURED' },
         requestId: TEST_REQUEST_ID,
       },
       { status: 201 },

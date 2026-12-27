@@ -108,9 +108,23 @@ export async function fulfillPaymentPromiseTx(
     [libraryId, promise.branch_id, amountBig.toString(), promise.member_id],
   );
   await manager.query(
-    `UPDATE public.manager_member_subscriptions SET paid_amount_minor = paid_amount_minor + $4::bigint, due_amount_minor = GREATEST(0, due_amount_minor - $4::bigint), updated_at = NOW()
+    `UPDATE public.manager_member_subscriptions
+        SET paid_amount_minor = paid_amount_minor + $4::bigint,
+            due_amount_minor = GREATEST(0, due_amount_minor - $4::bigint),
+            updated_at = NOW()
       WHERE library_id = $1::uuid AND branch_id = $2::uuid
-        AND id = (SELECT id FROM public.manager_member_subscriptions WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid AND status = 'ACTIVE'::public.manager_member_subscriptions_status_enum AND deleted_at IS NULL ORDER BY created_at DESC, id DESC LIMIT 1)`,
+        AND id = (
+          SELECT id FROM public.manager_member_subscriptions
+           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+             AND status IN (
+               'ACTIVE'::public.manager_member_subscriptions_status_enum,
+               'EXPIRED'::public.manager_member_subscriptions_status_enum
+             )
+             AND deleted_at IS NULL
+           ORDER BY CASE WHEN status = 'ACTIVE'::public.manager_member_subscriptions_status_enum THEN 0 ELSE 1 END,
+                    created_at DESC, id DESC
+           LIMIT 1
+        )`,
     [libraryId, promise.branch_id, promise.member_id, amountBig.toString()],
   );
   await manager.query(

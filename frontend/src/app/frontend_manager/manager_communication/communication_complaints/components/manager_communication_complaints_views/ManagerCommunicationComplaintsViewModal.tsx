@@ -12,7 +12,7 @@ import {
 } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsHelpers';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
-import { Armchair, Calendar, CheckCircle2, Copy, MessageSquare, Printer, User, X } from 'lucide-react';
+import { Armchair, ArrowUpRight, Calendar, CheckCircle2, Copy, MessageSquare, Printer, RotateCcw, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type React from 'react';
 import { toast } from 'sonner';
@@ -25,6 +25,8 @@ interface ManagerCommunicationComplaintsViewModalProps {
   formatKnownIsoCalendarDate: (value: string, locale: string) => string;
   statusBadge: (status: ManagerCommunicationComplaintsComplaintStatus) => React.ReactNode;
   onResolveClick?: (complaint: ManagerCommunicationComplaintsComplaint) => void;
+  onStatusChange?: (id: string, newStatus: ManagerCommunicationComplaintsComplaintStatus) => void;
+  onEscalateHq?: (complaint: ManagerCommunicationComplaintsComplaint) => void;
 }
 
 export function ManagerCommunicationComplaintsViewModal({
@@ -35,6 +37,8 @@ export function ManagerCommunicationComplaintsViewModal({
   formatKnownIsoCalendarDate,
   statusBadge,
   onResolveClick,
+  onStatusChange,
+  onEscalateHq,
 }: ManagerCommunicationComplaintsViewModalProps) {
   const tUi = useTranslations('manager.manager_complaints.ui');
   useModalScrollLock(true);
@@ -219,6 +223,34 @@ export function ManagerCommunicationComplaintsViewModal({
               >
                 <CheckCircle2 size={13} aria-hidden="true" />
                 <span>{tUi('resolve_ticket')}</span>
+              </button>
+            )}
+            {viewItem.status !== 'Resolved' && !viewItem.isEscalatedToHq && onEscalateHq && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onEscalateHq(viewItem);
+                }}
+                className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-xl text-xs font-bold bg-info-bg text-info-text border border-info cursor-pointer"
+                aria-label={tUi('aria_escalate_hq', { id: viewItem.id })}
+              >
+                <ArrowUpRight size={13} aria-hidden="true" />
+                <span>{tUi('action_escalate_hq')}</span>
+              </button>
+            )}
+            {viewItem.status === 'Resolved' && !viewItem.isEscalatedToHq && onStatusChange && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onStatusChange(viewItem.id, 'Open');
+                }}
+                className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-xl text-xs font-bold bg-warning-bg text-warning-text border border-warning cursor-pointer"
+                aria-label={tUi('aria_reopen', { id: viewItem.id })}
+              >
+                <RotateCcw size={13} aria-hidden="true" />
+                <span>{tUi('action_reopen')}</span>
               </button>
             )}
             <button

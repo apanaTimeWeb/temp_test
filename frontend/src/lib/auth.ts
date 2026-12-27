@@ -26,6 +26,7 @@ export interface AuthSessionPayload {
   branchId?: string | null;
   branchName?: string;
   libraryName?: string;
+  timezone?: string;
 }
 
 const ROLE_STORAGE_KEYS: Record<
@@ -235,7 +236,24 @@ export function persistAuthSession(sessionData: AuthSessionPayload): void {
       if (typeof sessionData.refreshToken === 'string' && sessionData.refreshToken.length > 0) {
         writeBrowserStorageItem(keys.refreshToken, sessionData.refreshToken);
       }
-      writeBrowserStorageItem(keys.user, JSON.stringify({ ...sessionData, role }));
+      let resolvedTimezone = typeof sessionData.timezone === 'string' && sessionData.timezone.trim() ? sessionData.timezone.trim() : undefined;
+      if (!resolvedTimezone) {
+        const existingRaw = safeReadStorage(keys.user);
+        if (existingRaw) {
+          try {
+            const existingParsed = JSON.parse(existingRaw) as { timezone?: unknown };
+            if (typeof existingParsed?.timezone === 'string' && existingParsed.timezone.trim()) {
+              resolvedTimezone = existingParsed.timezone.trim();
+            }
+          } catch {
+            // Ignore parse error
+          }
+        }
+      }
+      writeBrowserStorageItem(
+        keys.user,
+        JSON.stringify({ ...sessionData, role, ...(resolvedTimezone ? { timezone: resolvedTimezone } : {}) }),
+      );
       if (sessionData.mustChangePassword) {
         writeBrowserStorageItem(keys.mustChangePassword, 'true');
       } else {

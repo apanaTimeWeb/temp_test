@@ -72,7 +72,7 @@ export class ManagerMembersAlumniService {
       });
       return {
         success: true, message: MANAGER_MEMBERS_ALUMNI_MESSAGES.ALUMNI_LISTED, data: res.items,
-        meta: buildPaginationMeta(res.total, res.page, res.limit),
+        meta: { ...buildPaginationMeta(res.total, res.page, res.limit), ...(res.summary ? { summary: res.summary } : {}) },
         requestId: resolveAlumniRequestId(actor), statusCode: HttpStatus.OK,
       };
     });

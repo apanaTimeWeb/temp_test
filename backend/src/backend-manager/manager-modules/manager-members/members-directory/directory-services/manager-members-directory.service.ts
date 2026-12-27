@@ -57,6 +57,11 @@ export class ManagerMembersDirectoryService {
     const validLibraryId = assertDirUuid(libraryId, 'libraryId');
     const scopedBranchId = resolveScopedDirBranch(query.branchId, actor);
     const status = normalizeDirStatus(query.status);
+    const joinDateFrom = assertValidDirDate(query.joinDateFrom, 'joinDateFrom') ?? undefined;
+    const joinDateTo = assertValidDirDate(query.joinDateTo, 'joinDateTo') ?? undefined;
+    if (joinDateFrom && joinDateTo && joinDateFrom > joinDateTo) {
+      throw new ManagerMembersDirectoryValidationException('joinDateFrom must not be after joinDateTo');
+    }
     const ds = assertDirDb(this.dataSource);
     return runDirOp(async () => {
       if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
@@ -66,11 +71,11 @@ export class ManagerMembersDirectoryService {
         branchId: scopedBranchId, status, search: sanitizeDirText(query.search, MANAGER_MEMBERS_DIRECTORY_LIMITS.SEARCH_MAX),
         plan: sanitizeDirText(query.plan, 120), shift: sanitizeDirText(query.shift, 120),
         gender: sanitizeDirText(query.gender, 24), expiringWithinDays: query.expiringWithinDays,
-        page: query.page, limit: query.limit,
+        joinDateFrom, joinDateTo, page: query.page, limit: query.limit,
       });
       return {
         success: true, message: MANAGER_MEMBERS_DIRECTORY_MESSAGES.LISTED, data: res.items,
-        meta: buildPaginationMeta(res.total, res.page, res.limit),
+        meta: { ...buildPaginationMeta(res.total, res.page, res.limit), ...(res.summary ? { summary: res.summary } : {}) },
         requestId: resolveDirRequestId(actor), statusCode: HttpStatus.OK,
       };
     });
@@ -88,6 +93,11 @@ export class ManagerMembersDirectoryService {
     const plan = sanitizeDirText(query.plan, 120);
     const shift = sanitizeDirText(query.shift, 120);
     const gender = sanitizeDirText(query.gender, 24);
+    const joinDateFrom = assertValidDirDate(query.joinDateFrom, 'joinDateFrom') ?? undefined;
+    const joinDateTo = assertValidDirDate(query.joinDateTo, 'joinDateTo') ?? undefined;
+    if (joinDateFrom && joinDateTo && joinDateFrom > joinDateTo) {
+      throw new ManagerMembersDirectoryValidationException('joinDateFrom must not be after joinDateTo');
+    }
     const ds = assertDirDb(this.dataSource);
     return runDirOp(async () => {
       if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
@@ -100,8 +110,8 @@ export class ManagerMembersDirectoryService {
       while (collected.length < MANAGER_MEMBERS_DIRECTORY_LIMITS.EXPORT_MAX_ROWS) {
         const chunk = await this.readRepo.listMembers(ds.manager, validLibraryId, {
           branchId: scopedBranchId, status, search, plan, shift, gender,
-          expiringWithinDays: query.expiringWithinDays, page, limit: MANAGER_MEMBERS_DIRECTORY_LIMITS.LIST_LIMIT_MAX,
-        });
+          expiringWithinDays: query.expiringWithinDays, joinDateFrom, joinDateTo, page, limit: MANAGER_MEMBERS_DIRECTORY_LIMITS.LIST_LIMIT_MAX,
+        }, false);
         totalAvailable = chunk.total;
         collected.push(...chunk.items);
         if (chunk.items.length < MANAGER_MEMBERS_DIRECTORY_LIMITS.LIST_LIMIT_MAX || collected.length >= chunk.total) break;

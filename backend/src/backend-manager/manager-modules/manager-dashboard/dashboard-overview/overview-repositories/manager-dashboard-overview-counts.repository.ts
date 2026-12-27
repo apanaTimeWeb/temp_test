@@ -125,6 +125,7 @@ export class ManagerDashboardOverviewCountsRepository {
           (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS all_members_count,
           (SELECT COUNT(*)::int FROM public.manager_member_attendances WHERE library_id = $1::uuid AND deleted_at IS NULL AND attendance_date BETWEEN $${startIdx}::date AND $${endIdx}::date AND status::text IN ('PRESENT', 'LATE')${branchFilter}) AS today_attendance,
           (SELECT COUNT(*)::int FROM public.admin_enquiries WHERE library_id = $1::uuid AND deleted_at IS NULL AND COALESCE(enquiry_date, (created_at AT TIME ZONE $${tzIdx}::text)::date) BETWEEN $${startIdx}::date AND $${endIdx}::date${branchFilter}) AS new_enquiries_today,
+          (SELECT COUNT(*)::int FROM public.admin_enquiries WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'NEW'${branchFilter}) AS new_enquiries_unactioned_count,
           (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text NOT IN ('MAINTENANCE', 'BROKEN')${branchFilter}) AS total_seats,
           (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('OCCUPIED', 'EXPIRING')${branchFilter}) AS occupied_seats,
           (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE' AND (fee_status::text = 'DUE' OR COALESCE(due_fee_minor, 0) > 0)${branchFilter}) AS fees_due_count,
@@ -142,7 +143,7 @@ export class ManagerDashboardOverviewCountsRepository {
     ]);
 
     const base = rows[0] ?? {
-      total_members: 0, today_attendance: 0, new_enquiries_today: 0, total_seats: 0,
+      total_members: 0, today_attendance: 0, new_enquiries_today: 0, new_enquiries_unactioned_count: 0, total_seats: 0,
       occupied_seats: 0, fees_due_count: 0, renewals_due_count: 0, open_enquiries_count: 0,
       dropout_risk_count: 0, facility_tickets_count: 0, overstay_count: 0,
       cash_minor_text: '0', digital_minor_text: '0', settlement_verified: false,

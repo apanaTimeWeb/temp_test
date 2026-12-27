@@ -117,5 +117,11 @@ describe('ManagerFinanceTrustScores behavioral suite', () => {
     await assert.rejects(() => svcOk.getBySmartId(LIB_ID, '   '), ManagerFinanceTrustScoresValidationException);
     await assert.rejects(() => svcOk.getBySmartId(LIB_ID, '%'), ManagerFinanceTrustScoresValidationException);
     await assert.rejects(() => svcOk.getBySmartId(LIB_ID, '../admin'), ManagerFinanceTrustScoresValidationException);
+
+    // S17-B1: CTE derives 50 / MODERATE when fulfilled_count=0, changed_count=0, broken_count=0 even if legacy t row holds 100/RELIABLE.
+    queries.length = 0;
+    await new ManagerFinanceTrustScoresService(dsSearch, repo).listTrustScores(LIB_ID, {});
+    assert.ok(queries[0].sql.includes('COALESCE(dp.times_changed, t.times_changed, 0) + COALESCE(dp.broken_count, 0) + COALESCE(dp.fulfilled_count, t.fulfilled_count, 0)) = 0'));
+    assert.ok(queries[0].sql.includes('THEN 50'));
   });
 });

@@ -164,6 +164,14 @@ export const ManagerFinanceFinesExportCsvSchema = z.object({
   count: z.coerce.number(),
 }).strict();
 
+export const ManagerFinanceFinesPaymentModeTotalsSchema = z.object({
+  upiMinor: z.coerce.number(),
+  cashMinor: z.coerce.number(),
+  cardBankMinor: z.coerce.number(),
+  totalMinor: z.coerce.number(),
+  receiptCount: z.coerce.number(),
+}).strict();
+
 export const ManagerFinanceFinesKpisSchema = z.object({
   todaysCollectionMinor: z.coerce.number(),
   totalPendingFinesMinor: z.coerce.number(),
@@ -174,8 +182,10 @@ export const ManagerFinanceFinesKpisSchema = z.object({
   partiallyPaidCount: z.coerce.number(),
   paidCount: z.coerce.number(),
   receiptsCount: z.coerce.number(),
+  paymentModeTotals: ManagerFinanceFinesPaymentModeTotalsSchema.optional(),
 }).strict();
 
 export type ManagerFinanceFineDomainRecord = z.infer<typeof ManagerFinanceFineDomainSchema>;
 export type ManagerFinanceFinesExportCsvResult = z.infer<typeof ManagerFinanceFinesExportCsvSchema>;
+export type ManagerFinanceFinesPaymentModeTotals = z.infer<typeof ManagerFinanceFinesPaymentModeTotalsSchema>;
 export type ManagerFinanceFinesKpisResult = z.infer<typeof ManagerFinanceFinesKpisSchema>;

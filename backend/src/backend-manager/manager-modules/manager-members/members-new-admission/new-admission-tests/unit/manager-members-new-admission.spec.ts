@@ -241,4 +241,32 @@ describe('ManagerMembersNewAdmission unit suite', () => {
     assert.equal(resolvePlanShiftPriceMinor('100000', { morning: 80000 }, 'Morning Shift'), 80000);
     assert.throws(() => validateAndNormalizeAdmissionAmounts({ amountPaidMinor: 0, dueFeeMinor: 0, discountMinor: 90000, planPriceMinor: 80000, hasCoupon: false }));
   });
+
+  it('admits shift-derived plan (price_minor=0) with duration tier discount without double-subtraction (S5-B1)', async () => {
+    const repo = new ManagerMembersNewAdmissionRepository();
+    const { ds } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.admin_blacklist_entries')) return [];
+      if (sql.includes('FROM public.admin_members') && sql.includes('phone')) return [];
+      if (sql.includes('FROM public.admin_membership_plans')) return [{ id: PLAN_ID, price_minor: '0', duration_days: 90, currency: 'INR' }];
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.admin_shifts')) return [{ id: SHIFT_ID, name: 'Morning', monthly_price_minor: '75000' }];
+      if (sql.includes('FROM public.admin_seats')) return [{ id: SEAT_ID, status: 'FREE', seat_code: 'A1' }];
+      if (sql.includes('FROM public.admin_library_pricing_rules')) {
+        return [{ config: { durationTiers: [{ months: 3, discountPercent: 15 }] } }];
+      }
+      if (sql.includes('FROM public.admin_locker_policies')) return [{ rent: '20000' }];
+      if (sql.includes('FROM public.admin_lockers')) return [{ id: LOCKER_ID, status: 'FREE' }];
+      if (sql.includes('INSERT INTO public.admin_members')) return makeInsertedMemberRow({ total_paid_minor: '242200', due_fee_minor: '0' });
+      return [];
+    });
+    // Shift 750/mo * 3 = 2250 + 600 locker = 2850 -> 15% tier discount = 428 -> 2422 (242200 minor).
+    const service = new ManagerMembersNewAdmissionService(ds, repo, ALLOW_QUOTA);
+    const res = await service.admitMember(LIB_ID, {
+      branchId: BRANCH_A, fullName: 'Kavya', phone: '9876543215',
+      shiftId: SHIFT_ID, seatId: SEAT_ID, lockerId: LOCKER_ID, planId: PLAN_ID,
+      amountPaidMinor: 242200, dueFeeMinor: 0, discountMinor: 0, paymentMode: 'upi',
+    }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER', requestId: ACTOR_ID });
+    assert.equal(res.statusCode, 201);
+  });
 });

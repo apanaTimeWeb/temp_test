@@ -112,7 +112,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
     if (generatedMessage && typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       try {
         await navigator.clipboard.writeText(generatedMessage);
-        toast.info(tUi('toast_retarget_broadcast_notice', { count: matchingLeads.length }), { id: 'manager-seat-gap-broadcast' });
+        toast.info(tUi('toast_retarget_broadcast_notice', { name: activeLead?.name || tUi('student_fallback') }), { id: 'manager-seat-gap-broadcast' });
       } catch {
         toast.error(tUi('toast_retarget_copy_failed'), { id: 'manager-seat-gap-copy-wa-error' });
         return;
@@ -212,7 +212,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <button type="button" disabled={matchingLeads.length === 0} onClick={() => void handleCopyDraftForAll()} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text text-xs font-semibold cursor-pointer disabled:opacity-50">
               <Megaphone size={18} strokeWidth={2} aria-hidden="true" />
-              <span>{tUi('retarget_copy_broadcast_btn', { count: matchingLeads.length })}</span>
+              <span>{tUi('retarget_copy_broadcast_btn')}</span>
             </button>
             <button type="button" disabled={!activeLead} onClick={handleSendWhatsApp} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-success text-on-success text-xs font-bold shadow-card cursor-pointer disabled:opacity-50">
               <Send size={18} strokeWidth={2} aria-hidden="true" />

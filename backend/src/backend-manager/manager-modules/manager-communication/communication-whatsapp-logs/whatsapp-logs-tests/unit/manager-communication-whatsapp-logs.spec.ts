@@ -145,6 +145,21 @@ describe('ManagerCommunicationWhatsappLogs unit suite', () => {
 
     const bad = plainToInstance(ManagerWhatsappLogsQueryDto, { status: 'GHOST_STATUS' });
     assert.ok((await validate(bad)).length > 0);
+
+    const unknownModeDto = plainToInstance(ManagerWhatsappLogsQueryDto, { dispatchMode: 'unknown' });
+    assert.deepEqual(await validate(unknownModeDto), []);
+    assert.equal(unknownModeDto.dispatchMode, 'UNKNOWN');
+
+    const badModeDto = plainToInstance(ManagerWhatsappLogsQueryDto, { dispatchMode: 'INVALID_MODE' });
+    assert.ok((await validate(badModeDto)).length > 0);
+
+    const { service, queries } = makeService(async (sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('COUNT(*)::int AS total')) return [{ total: 0 }];
+      return [];
+    });
+    await service.listLogs(LIB_ID, { branchId: BRANCH_A, dispatchMode: 'UNKNOWN', page: 1, limit: 25 }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A });
+    assert.ok(queries.some((q) => q.sql.includes("NOT LIKE '%API%'") && q.sql.includes("NOT LIKE '%WEB%'") && q.sql.includes("NOT LIKE '%MANUAL%'")));
   });
 
   it('exports formula-safe bounded multi-page CSV using tenant business date', async () => {

@@ -14,7 +14,7 @@ import {
   maskComplaintPhone,
 } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsHelpers';
 import { displayValue } from '@/lib/display_value';
-import { ArrowDown, ArrowUp, ArrowUpDown, CheckCircle, Eye, MessageSquare, RefreshCw } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, CheckCircle, Eye, MessageSquare, RefreshCw, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type React from 'react';
 import { toast } from 'sonner';
@@ -117,6 +117,26 @@ export function ManagerCommunicationComplaintsTable({
                     className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-lg border border-success bg-success-bg text-xs font-semibold text-success-text cursor-pointer"
                   >
                     <CheckCircle size={14} aria-hidden="true" /> {tUi('resolve_ticket')}
+                  </button>
+                )}
+                {complaint.status !== 'Resolved' && !complaint.isEscalatedToHq && onEscalateHq && (
+                  <button
+                    type="button"
+                    onClick={() => onEscalateHq(complaint)}
+                    className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-lg border border-info bg-info-bg text-xs font-semibold text-info-text cursor-pointer"
+                    aria-label={tUi('aria_escalate_hq', { id: complaint.id })}
+                  >
+                    <ArrowUpRight size={14} aria-hidden="true" /> {tUi('action_escalate_hq')}
+                  </button>
+                )}
+                {complaint.status === 'Resolved' && !complaint.isEscalatedToHq && onStatusChange && (
+                  <button
+                    type="button"
+                    onClick={() => onStatusChange(complaint.id, 'Open')}
+                    className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-lg border border-warning bg-warning-bg text-xs font-semibold text-warning-text cursor-pointer"
+                    aria-label={tUi('aria_reopen', { id: complaint.id })}
+                  >
+                    <RotateCcw size={14} aria-hidden="true" /> {tUi('action_reopen')}
                   </button>
                 )}
                 <button

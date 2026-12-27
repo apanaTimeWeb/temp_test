@@ -9,6 +9,7 @@ import { ManagerCommunicationComplaintsMapper } from '@/backend-manager/manager-
 import type { EntityManager } from 'typeorm';
 import type { ManagerCommunicationComplaintDomain } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-domain/manager-communication-complaints.domain.js';
 import type {
+  ManagerComplaintKpisResult,
   ManagerComplaintListFilters,
   ManagerComplaintListResult,
   ManagerComplaintMemberOption,
@@ -90,17 +91,30 @@ export class ManagerCommunicationComplaintsReadRepository {
         where += ` AND c.status::text = $${params.length}::text`;
       }
     }
+    const category = query.category?.trim();
+    if (category) {
+      params.push(category);
+      where += ` AND LOWER(COALESCE(c.category, '')) = LOWER($${params.length}::text)`;
+    }
+    const search = query.search?.trim();
+    if (search) {
+      params.push(`%${search.replace(/[%_\\]/g, '\\$&')}%`);
+      const idx = params.length;
+      // Preserve anonymous privacy: never match student_name or linked member name when anonymous = true.
+      where += ` AND (c.subject ILIKE $${idx} ESCAPE '\\' OR c.description ILIKE $${idx} ESCAPE '\\' OR (c.anonymous = false AND (COALESCE(m.name, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(c.student_name, '') ILIKE $${idx} ESCAPE '\\')))`;
+    }
     const page = Math.max(1, Number(query.page ?? 1));
     const limit = Math.min(100, Math.max(1, Number(query.limit ?? 100)));
     const offset = (page - 1) * limit;
 
+    const fromJoin = `FROM public.admin_complaints c
+           LEFT JOIN public.admin_members m
+             ON m.id = c.member_id AND m.library_id = c.library_id AND m.branch_id = c.branch_id AND m.deleted_at IS NULL`;
     const [countRows, rows] = await Promise.all([
-      manager.query(`SELECT COUNT(*)::int AS total FROM public.admin_complaints c WHERE ${where}`, params) as Promise<Array<{ total: number }>>,
+      manager.query(`SELECT COUNT(*)::int AS total ${fromJoin} WHERE ${where}`, params) as Promise<Array<{ total: number }>>,
       manager.query(
         `SELECT ${COMPLAINT_SELECT_COLS}
-           FROM public.admin_complaints c
-           LEFT JOIN public.admin_members m
-             ON m.id = c.member_id AND m.library_id = c.library_id AND m.branch_id = c.branch_id AND m.deleted_at IS NULL
+           ${fromJoin}
           WHERE ${where}
           ORDER BY c.created_at DESC, c.id DESC
           LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`,
@@ -113,6 +127,43 @@ export class ManagerCommunicationComplaintsReadRepository {
       total: Number(countRows[0]?.total ?? 0),
       page,
       limit,
+    };
+  }
+
+  /**
+   * Computes tenant/branch-scoped SQL KPI counts for manager complaints.
+   */
+  async getKpis(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<ManagerComplaintKpisResult> {
+    const params: unknown[] = [libraryId];
+    let where = `library_id = $1::uuid AND deleted_at IS NULL`;
+    if (branchId) {
+      params.push(branchId);
+      where += ` AND branch_id = $${params.length}::uuid`;
+    }
+    const rows = (await manager.query(
+      `SELECT
+         COUNT(*)::int AS "totalCount",
+         COUNT(*) FILTER (WHERE status::text = 'OPEN')::int AS "openCount",
+         COUNT(*) FILTER (WHERE status::text = 'IN_PROGRESS')::int AS "inProgressCount",
+         COUNT(*) FILTER (WHERE status::text = 'RESOLVED')::int AS "resolvedCount",
+         COUNT(*) FILTER (WHERE is_escalated_to_hq = true)::int AS "escalatedCount",
+         COUNT(*) FILTER (WHERE status::text IN ('OPEN', 'IN_PROGRESS') AND priority::text IN ('HIGH', 'URGENT'))::int AS "urgentOpenCount"
+       FROM public.admin_complaints
+       WHERE ${where}`,
+      params,
+    )) as Array<Record<string, unknown>>;
+    const row = rows[0] ?? {};
+    return {
+      totalCount: Number(row.totalCount ?? 0),
+      openCount: Number(row.openCount ?? 0),
+      inProgressCount: Number(row.inProgressCount ?? 0),
+      resolvedCount: Number(row.resolvedCount ?? 0),
+      escalatedCount: Number(row.escalatedCount ?? 0),
+      urgentOpenCount: Number(row.urgentOpenCount ?? 0),
     };
   }
 

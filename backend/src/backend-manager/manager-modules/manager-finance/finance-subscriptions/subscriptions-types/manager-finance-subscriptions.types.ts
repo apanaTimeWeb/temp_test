@@ -48,8 +48,16 @@ export interface ManagerSubscriptionSqlRow {
 }
 
 export interface ManagerSubscriptionOptionsDomain {
-  readonly plans: ReadonlyArray<{ id: string; name: string; durationDays: number; priceMinor: number; currency: string; branchApplicability: string | null }>;
-  readonly shifts: ReadonlyArray<{ id: string; name: string }>;
+  readonly plans: ReadonlyArray<{
+    id: string;
+    name: string;
+    durationDays: number;
+    priceMinor: number;
+    currency: string;
+    branchApplicability: string | null;
+    shiftRatesMinor?: Record<string, number> | null;
+  }>;
+  readonly shifts: ReadonlyArray<{ id: string; name: string; monthlyPriceMinor?: number }>;
 }
 
 export interface ManagerSubscriptionLockedRow {
@@ -74,6 +82,7 @@ export interface ManagerSubscriptionRenewInput {
   readonly discountMinor: number;
   readonly paymentMode: ManagerSubscriptionPaymentMode;
   readonly referenceNo: string | null;
+  readonly couponCode?: string | null;
   readonly businessDate: string;
 }
 

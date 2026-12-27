@@ -131,7 +131,7 @@
         "action_priority_urgent": "Urgent",
         "action_desc_renewals": "Plans ending in 7 days",
         "action_priority_expiring": "Expiring",
-        "action_desc_enquiries": "Walk-ins & online leads",
+        "action_desc_enquiries": "Uncontacted new enquiries awaiting first call",
         "action_desc_payment_promises": "Pending or overdue fee commitments",
         "action_priority_follow_up": "Follow Up",
         "action_desc_default": "Manager daily task",

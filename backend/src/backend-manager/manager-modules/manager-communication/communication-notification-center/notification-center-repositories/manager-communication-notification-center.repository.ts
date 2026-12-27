@@ -79,7 +79,23 @@ export class ManagerCommunicationNotificationCenterRepository {
     const domain = ManagerCommunicationNotificationCenterMapper.toDomain(insertedRow, input.channel);
     const channelUpper = input.channel.toUpperCase();
     const recipientVal = input.recipient.trim();
+    const memberUuid = recipientVal.toUpperCase() === 'ALL_STUDENTS' ? null : toUuidOrNull(recipientVal);
+    let resolvedPhone = input.recipientPhone?.trim() || undefined;
+    let resolvedEmail = input.recipientEmail?.trim() || undefined;
+    if (memberUuid && (!resolvedPhone || !resolvedEmail)) {
+      const contactRows = (await manager.query(
+        `SELECT NULLIF(BTRIM(phone), '') AS phone, NULLIF(BTRIM(email), '') AS email
+           FROM public.admin_members
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+          LIMIT 1`,
+        [libraryId, memberUuid],
+      )) as Array<{ phone?: string | null; email?: string | null }>;
+      const contact = contactRows[0];
+      if (!resolvedPhone && contact?.phone) resolvedPhone = contact.phone;
+      if (!resolvedEmail && contact?.email) resolvedEmail = contact.email;
+    }
     if (channelUpper === 'WHATSAPP') {
+      // MANUAL_FREE_WEB rows are queued for local/web dispatch only; never emit WHATSAPP_LOG.DISPATCHED (AUTO_API_* only).
       if (recipientVal.toUpperCase() === 'ALL_STUDENTS') {
         await manager.query(
           `INSERT INTO public.admin_whatsapp_logs (
@@ -95,46 +111,60 @@ export class ManagerCommunicationNotificationCenterRepository {
             LIMIT 500`,
           [libraryId, input.branchId, input.message.slice(0, 2000)],
         );
-      } else {
-        const memberUuid = toUuidOrNull(recipientVal);
-        if (memberUuid || input.recipientPhone?.trim()) {
-          if (memberUuid) {
-            await manager.query(
-              `INSERT INTO public.admin_whatsapp_logs (
-                 id, library_id, branch_id, member_id, recipient_phone,
-                 status, message_type, dispatch_mode, message_content, revision
-               )
-               SELECT $1::uuid, m.library_id, m.branch_id, m.id, COALESCE(NULLIF(BTRIM($4), ''), m.phone),
-                      'QUEUED'::public.admin_whatsapp_logs_status_enum, 'notice', 'MANUAL_FREE_WEB', $5, 0
-                 FROM public.admin_members m
-                WHERE m.library_id = $2::uuid AND m.id = $3::uuid AND m.deleted_at IS NULL
-                  AND NULLIF(BTRIM(COALESCE($4, m.phone, '')), '') IS NOT NULL
-                LIMIT 1`,
-              [randomUUID(), libraryId, memberUuid, input.recipientPhone?.trim() ?? null, input.message.slice(0, 2000)],
-            );
-          } else if (input.recipientPhone?.trim()) {
-            await manager.query(
-              `INSERT INTO public.admin_whatsapp_logs (
-                 id, library_id, branch_id, recipient_phone,
-                 status, message_type, dispatch_mode, message_content, revision
-               ) VALUES (
-                 $1::uuid, $2::uuid, $3::uuid, $4,
-                 'QUEUED'::public.admin_whatsapp_logs_status_enum, 'notice', 'MANUAL_FREE_WEB', $5, 0
-               )`,
-              [randomUUID(), libraryId, input.branchId, input.recipientPhone.trim().slice(0, 32), input.message.slice(0, 2000)],
-            );
-          }
+      } else if (memberUuid || resolvedPhone) {
+        if (memberUuid) {
+          await manager.query(
+            `INSERT INTO public.admin_whatsapp_logs (
+               id, library_id, branch_id, member_id, recipient_phone,
+               status, message_type, dispatch_mode, message_content, revision
+             )
+             SELECT $1::uuid, m.library_id, m.branch_id, m.id, COALESCE(NULLIF(BTRIM($4), ''), m.phone),
+                    'QUEUED'::public.admin_whatsapp_logs_status_enum, 'notice', 'MANUAL_FREE_WEB', $5, 0
+               FROM public.admin_members m
+              WHERE m.library_id = $2::uuid AND m.id = $3::uuid AND m.deleted_at IS NULL
+                AND NULLIF(BTRIM(COALESCE($4, m.phone, '')), '') IS NOT NULL
+              LIMIT 1`,
+            [randomUUID(), libraryId, memberUuid, resolvedPhone ?? null, input.message.slice(0, 2000)],
+          );
+        } else if (resolvedPhone) {
+          await manager.query(
+            `INSERT INTO public.admin_whatsapp_logs (
+               id, library_id, branch_id, recipient_phone,
+               status, message_type, dispatch_mode, message_content, revision
+             ) VALUES (
+               $1::uuid, $2::uuid, $3::uuid, $4,
+               'QUEUED'::public.admin_whatsapp_logs_status_enum, 'notice', 'MANUAL_FREE_WEB', $5, 0
+             )`,
+            [randomUUID(), libraryId, input.branchId, resolvedPhone.slice(0, 32), input.message.slice(0, 2000)],
+          );
         }
       }
     }
+
+    let recipientCount: number | undefined;
+    if (recipientVal.toUpperCase() === 'ALL_STUDENTS' && (channelUpper === 'EMAIL' || channelUpper === 'SMS')) {
+      const contactColumn = channelUpper === 'EMAIL' ? 'm.email' : 'm.phone';
+      const countRows = (await manager.query(
+        `SELECT COUNT(*)::int AS "recipientCount"
+           FROM public.admin_members m
+          WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid
+            AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE'
+            AND NULLIF(BTRIM(COALESCE(${contactColumn}, '')), '') IS NOT NULL`,
+        [libraryId, input.branchId],
+      )) as Array<{ recipientCount?: number | string }>;
+      const parsedCount = Number(countRows[0]?.recipientCount ?? 0);
+      recipientCount = Number.isFinite(parsedCount) ? parsedCount : 0;
+    }
+
     const meta = {
       notificationId: domain.id, branchId: domain.branchId, category: domain.category,
       priority: domain.priority, channel: domain.channel, channels: [channelUpper], targetRoles,
+      ...(typeof recipientCount === 'number' ? { recipientCount } : {}),
     };
     const outboxPayload = {
       ...meta, title: domain.title, body: domain.message, message: domain.message,
-      ...(input.recipientPhone ? { recipientPhone: input.recipientPhone } : {}),
-      ...(input.recipientEmail ? { recipientEmail: input.recipientEmail } : {}),
+      ...(resolvedPhone ? { recipientPhone: resolvedPhone } : {}),
+      ...(resolvedEmail ? { recipientEmail: resolvedEmail } : {}),
       ...(input.deviceToken ? { deviceToken: input.deviceToken } : {}),
     };
 
@@ -149,7 +179,7 @@ export class ManagerCommunicationNotificationCenterRepository {
       newValue: { ...meta, isRead: domain.isRead, revision: domain.revision },
       payload: outboxPayload,
     });
-    return domain;
+    return typeof recipientCount === 'number' ? { ...domain, recipientCount } : domain;
   }
 
   async markRead(

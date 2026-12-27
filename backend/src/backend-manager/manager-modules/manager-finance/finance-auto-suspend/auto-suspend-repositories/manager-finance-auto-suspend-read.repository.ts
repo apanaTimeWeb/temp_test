@@ -162,7 +162,7 @@ export class ManagerFinanceAutoSuspendReadRepository {
       manager.query(
         `SELECT
           COUNT(*) FILTER (WHERE a.operation IN ('AUTO_REINSTATED', 'MEMBER_AUTO_REINSTATED'))::int AS auto_restored_month,
-          COUNT(*) FILTER (WHERE a.operation = 'MEMBER_REINSTATED')::int AS manual_restores
+          COUNT(*) FILTER (WHERE a.operation IN ('MEMBER_REINSTATED', 'FINANCE.AUTO_SUSPEND.MEMBER_RESTORED'))::int AS manual_restores
          FROM public.audit_logs a
         WHERE a.library_id = $1::uuid AND a.outcome = 'SUCCESS'
           AND a.occurred_at >= date_trunc('month', $2::date)${branchId ? ` AND EXISTS (SELECT 1 FROM public.admin_members m WHERE m.id::text = a.resource_id AND m.library_id = a.library_id AND m.branch_id = $3::uuid AND m.deleted_at IS NULL)` : ''}`,

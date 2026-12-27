@@ -138,16 +138,20 @@ export class ManagerCommunicationWhatsappTemplatesService {
   async resetTemplateToDefault(
     libraryId: string | undefined,
     id: string,
+    expectedRevision: number,
     actor: ManagerWhatsappTemplatesActorContext = {},
   ): Promise<ApiSuccess<ManagerWhatsappTemplateDomain>> {
     const validLibraryId = assertTplUuid(libraryId, 'libraryId');
     const validId = assertTplUuid(id, 'id');
+    if (!Number.isInteger(expectedRevision) || expectedRevision < 0) {
+      throw new ManagerCommunicationWhatsappTemplatesValidationException('expectedRevision non-negative integer is required');
+    }
     const ds = assertTplDb(this.dataSource);
 
     return runTplOp(async () => ({
       success: true,
       message: MANAGER_WHATSAPP_TEMPLATES_MESSAGES.RESET,
-      data: await ds.transaction((em) => this.repository.resetTemplateToDefault(em, validLibraryId, validId, actor)),
+      data: await ds.transaction((em) => this.repository.resetTemplateToDefault(em, validLibraryId, validId, expectedRevision, actor)),
       requestId: resolveTplRequestId(actor),
       statusCode: HttpStatus.OK,
     }));

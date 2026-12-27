@@ -1,5 +1,15 @@
 import type { ManagerDashboardReportsData } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/types/ManagerDashboardReportsTypes';
 
+const ZERO_DECIMAL_CURRENCIES = new Set(['JPY', 'KRW', 'VND', 'CLP']);
+const THREE_DECIMAL_CURRENCIES = new Set(['KWD', 'BHD', 'OMR', 'JOD', 'TND', 'IQD', 'LYD']);
+
+function minorToMajorValue(minor: number, currencyCode: string): number {
+  const code = currencyCode.trim().toUpperCase() || 'INR';
+  const divisor = ZERO_DECIMAL_CURRENCIES.has(code) ? 1 : THREE_DECIMAL_CURRENCIES.has(code) ? 1000 : 100;
+  const decimals = divisor === 1000 ? 3 : divisor === 1 ? 0 : 2;
+  return Number((minor / divisor).toFixed(decimals));
+}
+
 function escapeReportCsvCell(value: unknown): string {
   const text = String(value ?? '');
   const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
@@ -51,16 +61,77 @@ export function exportManagerDashboardReportsCsv(
 
   if (data.shiftProfitabilityRows && data.shiftProfitabilityRows.length > 0) {
     sections.push(`"--- 2. SHIFT-WISE REVENUE & PROFITABILITY BREAKDOWN ---"`);
-    sections.push(`"Shift Name","Hours","Enrolled Students","Currency","Monthly Fee Rate","Gross Revenue","Collection Rate","Profitability Margin"`);
+    sections.push(
+      `"Shift Name","Hours","Enrolled Students","Total Members","Currency","Monthly Fee Rate","Gross Revenue","Active Collected","Inactive Collected","Collection Rate","Profitability Margin"`,
+    );
     let totalRev = 0;
     let totalStudents = 0;
+    let totalMembers = 0;
+    let hasTotalMembers = false;
+    let totalActiveMinor = 0;
+    let hasActiveMinor = false;
+    let totalInactiveMinor = 0;
+    let hasInactiveMinor = false;
     const sameCurrency = data.shiftProfitabilityRows.every((r) => (r.currency ?? currency) === currency);
     data.shiftProfitabilityRows.forEach((r) => {
+      const rowCurr = r.currency ?? currency;
       totalRev += r.grossRevenue;
       totalStudents += r.studentsCount;
-      sections.push([r.shift, r.timing, r.studentsCount, r.currency ?? currency, r.monthlyRate, r.grossRevenue, r.collectionRate ?? '—', r.marginRating ?? '—'].map(escapeReportCsvCell).join(','));
+      if (typeof r.totalMembersCount === 'number' && Number.isFinite(r.totalMembersCount)) {
+        totalMembers += r.totalMembersCount;
+        hasTotalMembers = true;
+      }
+      if (typeof r.activeCollectedMinor === 'number' && Number.isFinite(r.activeCollectedMinor)) {
+        totalActiveMinor += r.activeCollectedMinor;
+        hasActiveMinor = true;
+      }
+      if (typeof r.inactiveCollectedMinor === 'number' && Number.isFinite(r.inactiveCollectedMinor)) {
+        totalInactiveMinor += r.inactiveCollectedMinor;
+        hasInactiveMinor = true;
+      }
+      const activeMajor =
+        typeof r.activeCollectedMinor === 'number' && Number.isFinite(r.activeCollectedMinor)
+          ? minorToMajorValue(r.activeCollectedMinor, rowCurr)
+          : '—';
+      const inactiveMajor =
+        typeof r.inactiveCollectedMinor === 'number' && Number.isFinite(r.inactiveCollectedMinor)
+          ? minorToMajorValue(r.inactiveCollectedMinor, rowCurr)
+          : '—';
+      sections.push(
+        [
+          r.shift,
+          r.timing,
+          r.studentsCount,
+          r.totalMembersCount ?? r.studentsCount,
+          rowCurr,
+          r.monthlyRate,
+          r.grossRevenue,
+          activeMajor,
+          inactiveMajor,
+          r.collectionRate ?? '—',
+          r.marginRating ?? '—',
+        ]
+          .map(escapeReportCsvCell)
+          .join(','),
+      );
     });
-    sections.push(['TOTAL SUMMARY', 'All Shifts', totalStudents, sameCurrency ? currency : 'MIXED', '—', sameCurrency ? totalRev : '—', '—', '—'].map(escapeReportCsvCell).join(','));
+    sections.push(
+      [
+        'TOTAL SUMMARY',
+        'All Shifts',
+        totalStudents,
+        hasTotalMembers ? totalMembers : totalStudents,
+        sameCurrency ? currency : 'MIXED',
+        '—',
+        sameCurrency ? totalRev : '—',
+        sameCurrency && hasActiveMinor ? minorToMajorValue(totalActiveMinor, currency) : '—',
+        sameCurrency && hasInactiveMinor ? minorToMajorValue(totalInactiveMinor, currency) : '—',
+        '—',
+        '—',
+      ]
+        .map(escapeReportCsvCell)
+        .join(','),
+    );
     sections.push(``);
   }
 

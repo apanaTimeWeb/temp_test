@@ -21,16 +21,31 @@ import { useManagerAssetsRegisterFilters } from '@/app/frontend_manager/manager_
 import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import type { ManagerAssetsRegisterMainProps } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterMainTypes';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsRegisterMainProps) {
   const tUi = useTranslations('manager.manager_assets_register.ui');
   const tErrors = useTranslations('manager.manager_assets_register.errors');
   const formatManagerAssetsCurrency = useManagerAssetsCurrencyFormatter();
+  const filters = useManagerAssetsRegisterFilters();
+  const debouncedSearch = useManagerAssetsRegisterDebounce(
+    filters.searchQuery,
+    MANAGER_ASSETS_REGISTER_LIMITS.DEBOUNCE_MS,
+  );
+  const serverFilters = useMemo(
+    () => ({
+      ...(filters.statusFilter !== 'all' ? { status: filters.statusFilter } : {}),
+      ...(filters.catFilter !== 'all' ? { category: filters.catFilter } : {}),
+      ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
+    }),
+    [filters.statusFilter, filters.catFilter, debouncedSearch],
+  );
   const {
     assets,
     kpis,
+    isListTruncated,
+    totalServerCount,
     isLoading,
     isError,
     error,
@@ -45,21 +60,23 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
     isEditing,
     isDeleting,
     isExportingCsv,
-  } = useManagerAssetsRegisterData();
-
-  const filters = useManagerAssetsRegisterFilters();
-  const debouncedSearch = useManagerAssetsRegisterDebounce(
-    filters.searchQuery,
-    MANAGER_ASSETS_REGISTER_LIMITS.DEBOUNCE_MS,
-  );
+  } = useManagerAssetsRegisterData(undefined, serverFilters);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [pendingNewAsset, setPendingNewAsset] = useState<ManagerAssetsRegisterAsset | null>(null);
   const [selectedDetailsAsset, setSelectedDetailsAsset] = useState<ManagerAssetsRegisterAsset | null>(null);
   const [editingAsset, setEditingAsset] = useState<ManagerAssetsRegisterAsset | null>(null);
   const [pendingDeleteAsset, setPendingDeleteAsset] = useState<ManagerAssetsRegisterAsset | null>(null);
+  const [knownCategories, setKnownCategories] = useState<string[]>([]);
 
-  const categories = useMemo(() => [...new Set(assets.map((a) => a.category))], [assets]);
+  useEffect(() => {
+    setKnownCategories((prev) => {
+      const next = Array.from(new Set([...prev, ...assets.map((a) => a.category).filter(Boolean)]));
+      return next.length === prev.length && next.every((v, i) => v === prev[i]) ? prev : next;
+    });
+  }, [assets]);
+
+  const categories = knownCategories;
 
   const categoryLabel = (category: string) => {
     const map: Record<string, string> = {
@@ -165,6 +182,7 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
   const kpiTotalAssets = kpis ? kpis.totalAssets : assets.length;
   const kpiActiveCount = kpis ? kpis.operationalCount : activeCount;
   const kpiMaintenanceCount = kpis ? kpis.maintenanceRequiredCount + kpis.underRepairCount : maintenanceCount;
+  const kpiDisposedCount = kpis ? kpis.disposedCount : disposedCount;
   const parsedKpiBookValue = kpis ? Number(kpis.totalBookValueMinor) : Number.NaN;
   const kpiBookValue = Number.isFinite(parsedKpiBookValue) ? parsedKpiBookValue : totalBookValue;
   const totalCount = kpiTotalAssets || 1;
@@ -219,13 +237,20 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
         />
       </ManagerAssetsRegisterSectionErrorBoundary>
 
+      {isListTruncated && (
+        <div role="status" className="rounded-xl border border-warning bg-warning-bg px-4 py-2.5 text-xs font-semibold text-warning-text">
+          {tUi('truncated_list_notice', { shown: assets.length, total: totalServerCount })}
+        </div>
+      )}
+
       <ManagerAssetsRegisterSectionErrorBoundary sectionName="toolbar" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>
         <ManagerAssetsRegisterToolbar
           statusFilter={filters.statusFilter} onStatusChange={filters.setStatusFilter}
           categoryFilter={filters.catFilter} onCategoryChange={filters.setCatFilter}
           searchQuery={filters.searchQuery} onSearchChange={filters.setSearchQuery}
           categories={categories} categoryLabel={categoryLabel}
-          counts={{ all: assets.length, active: activeCount, maintenance: maintenanceCount, disposed: disposedCount }}
+          counts={{ all: kpiTotalAssets, active: kpiActiveCount, maintenance: kpiMaintenanceCount, disposed: kpiDisposedCount }}
+          isCapped={isListTruncated && !kpis}
           onResetFilters={handleResetFilters}
         />
       </ManagerAssetsRegisterSectionErrorBoundary>

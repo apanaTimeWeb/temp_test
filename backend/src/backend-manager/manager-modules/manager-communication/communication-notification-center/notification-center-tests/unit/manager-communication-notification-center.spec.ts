@@ -338,12 +338,13 @@ describe('ManagerCommunicationNotificationCenter unit suite', () => {
     assert.equal(noop.queries.some((q) => q.sql.includes('INSERT INTO public.audit_logs')), false);
   });
 
-  it('fans out ALL_STUDENTS WHATSAPP notifications into QUEUED MANUAL_FREE_WEB admin_whatsapp_logs rows', async () => {
+  it('fans out ALL_STUDENTS WHATSAPP notifications into QUEUED MANUAL_FREE_WEB admin_whatsapp_logs rows without emitting WHATSAPP_LOG.DISPATCHED, and emits honest recipientCount for ALL_STUDENTS Email/SMS', async () => {
     const { service, queries } = makeService(async (sql) => {
       if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
       if (sql.includes('INSERT INTO public.admin_notifications')) {
         return [makeNotificationRow({ branchId: BRANCH_A, channel: 'WhatsApp', title: 'ALL_STUDENTS' })];
       }
+      if (sql.includes('AS "recipientCount"')) return [{ recipientCount: 12 }];
       return [];
     });
     const res = await service.sendNotification(
@@ -358,5 +359,34 @@ describe('ManagerCommunicationNotificationCenter unit suite', () => {
     assert.ok(waInserts[0].sql.includes("'QUEUED'::public.admin_whatsapp_logs_status_enum"));
     assert.ok(waInserts[0].sql.includes("'MANUAL_FREE_WEB'"));
     assert.equal(waInserts[0].sql.includes('admin_whatsapp_logs_dispatch_mode_enum'), false);
+    const waOutbox = queries.filter(
+      (q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params[2] === MANAGER_NOTIFICATION_CENTER_EVENTS.WHATSAPP_LOG_DISPATCHED,
+    );
+    assert.equal(waOutbox.length, 0);
+
+    const emailBroadcast = await service.sendNotification(
+      LIB_ID,
+      { branchId: BRANCH_A, recipient: 'ALL_STUDENTS', type: 'General Notice', channel: 'Email', message: 'Holiday notice.' },
+      { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER' },
+    );
+    assert.equal(emailBroadcast.data.recipientCount, 12);
+    const emailOutbox = queries.filter(
+      (q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params[2] === MANAGER_NOTIFICATION_CENTER_EVENTS.CREATED,
+    );
+    const lastEmailPayload = JSON.parse(String(emailOutbox[emailOutbox.length - 1]?.params[4] ?? '{}')) as Record<string, unknown>;
+    assert.equal(lastEmailPayload.recipientCount, 12);
+
+    // member-options selects email, hasPhone, and hasEmail while keeping phone masked
+    const memberSvc = makeService(async (sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.admin_members')) {
+        return [{ id: NOTIF_ID, memberCode: 'M-101', name: 'Priya', phone: '••••••3210', email: 'priya@example.com', hasPhone: true, hasEmail: true, seatCode: 'S-1', status: 'ACTIVE' }];
+      }
+      return [];
+    });
+    const memberOpts = await memberSvc.service.listMemberOptions(LIB_ID, BRANCH_A, { actorId: ACTOR_ID, actorBranchId: BRANCH_A });
+    assert.equal(memberOpts.data[0]?.email, 'priya@example.com');
+    assert.equal(memberOpts.data[0]?.hasPhone, true);
+    assert.equal(memberOpts.data[0]?.hasEmail, true);
   });
 });

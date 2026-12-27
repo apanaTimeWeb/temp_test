@@ -60,7 +60,9 @@ export async function runExpiredSeatAutoReleaseSweep(
       await manager.query(
         `UPDATE public.manager_seat_allocation_history
             SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum,
-                occupied_till = $4::date, updated_at = CURRENT_TIMESTAMP
+                occupied_till = CASE WHEN $4::date >= occupied_from THEN $4::date ELSE NULL END,
+                duration_days = CASE WHEN $4::date >= occupied_from THEN GREATEST(0, ($4::date - occupied_from)) ELSE 0 END,
+                updated_at = CURRENT_TIMESTAMP
           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
             AND status::text = 'ACTIVE' AND deleted_at IS NULL`,
         [row.library_id, row.branch_id, row.id, row.business_date],

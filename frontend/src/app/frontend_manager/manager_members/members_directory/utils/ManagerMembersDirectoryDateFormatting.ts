@@ -86,6 +86,30 @@ export class DirectoryRequestError extends Error {
   }
 }
 
+/** Resolves ISO joinDateFrom/joinDateTo bounds from the directory time-horizon selector. */
+export function resolveDirectoryJoinDateBounds(
+  timeHorizon: 'all' | 'today' | 'this_week' | 'this_month' | 'custom',
+  customStartDate: string,
+  customEndDate: string,
+  now: Date = new Date(),
+): { joinDateFrom?: string; joinDateTo?: string } {
+  const todayIso = formatDirectoryLocalIsoDate(now);
+  if (timeHorizon === 'today') return { joinDateFrom: todayIso, joinDateTo: todayIso };
+  if (timeHorizon === 'this_week') {
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+    return { joinDateFrom: formatDirectoryLocalIsoDate(start), joinDateTo: todayIso };
+  }
+  if (timeHorizon === 'this_month') {
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    return { joinDateFrom: formatDirectoryLocalIsoDate(start), joinDateTo: todayIso };
+  }
+  if (timeHorizon === 'custom') {
+    if (customStartDate && customEndDate && customStartDate > customEndDate) return {};
+    return { ...(customStartDate ? { joinDateFrom: customStartDate } : {}), ...(customEndDate ? { joinDateTo: customEndDate } : {}) };
+  }
+  return {};
+}
+
 /** Reuses an idempotency key for identical fingerprints and mints a fresh one on change. */
 export function nextDirectoryIdempotencyKey(
   ref: { current: { fp: string; key: string } | null },

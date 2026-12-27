@@ -202,7 +202,13 @@ export class ManagerFinanceCollectFeeService {
             periodEnd: dto.periodEnd,
             targetAmountMinor: dto.targetAmountMinor,
             promisedDate: dto.promisedDate,
-            compositeItems: dto.compositeItems?.map((i) => ({ id: i.id, label: sanitizeCollectFeeText(i.label, 120) ?? i.id, amountMinor: i.amountMinor })),
+            compositeItems: dto.compositeItems?.map((i) => ({
+              id: i.id,
+              label: sanitizeCollectFeeText(i.label, 120) ?? i.id,
+              amountMinor: i.amountMinor,
+              ...(i.type ? { type: sanitizeCollectFeeText(i.type, 40) } : {}),
+              ...(i.category ? { category: sanitizeCollectFeeText(i.category, 40) } : {}),
+            })),
           },
           scopedActor,
         );

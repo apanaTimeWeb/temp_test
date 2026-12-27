@@ -180,4 +180,25 @@ describe('manager_communication_notification_center.api contracts', () => {
       { method: 'GET' },
     );
   });
+
+  it('sets isTruncated and totalCount when meta.total exceeds collected rows past 20x100 cap', async () => {
+    mockApiFetch.mockResolvedValue({
+      success: true,
+      message: 'OK',
+      requestId: 'req-cap',
+      data: Array.from({ length: 100 }, (_, i) => ({
+        ...MANAGER_COMMUNICATION_NOTIFICATION_CENTER_SCENARIOS.notifications[0],
+        id: `notif-${i}`,
+      })),
+      meta: { total: 2500, page: 1, limit: 100, totalPages: 25, hasNextPage: true },
+    });
+
+    const res = await fetchManagerNotifications(undefined, 'history');
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data).toHaveLength(2000);
+      expect(res.isTruncated).toBe(true);
+      expect(res.totalCount).toBe(2500);
+    }
+  });
 });

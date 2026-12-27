@@ -13,6 +13,7 @@ import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorato
 
 import { MANAGER_COMPLAINTS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-constants/manager-communication-complaints.constants.js';
 import {
+  ManagerComplaintKpisQueryDto,
   ManagerComplaintMemberOptionsQueryDto,
   ManagerComplaintsQueryDto,
 } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-dto/manager-communication-complaints.dto.js';
@@ -24,6 +25,7 @@ import type { ManagerTenantContext } from '@/backend-manager/manager-core/manage
 import type { ManagerCommunicationComplaintDomain } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-domain/manager-communication-complaints.domain.js';
 import type {
   ManagerComplaintActorContext,
+  ManagerComplaintKpisResult,
   ManagerComplaintMemberOption,
 } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-types/manager-communication-complaints.types.js';
 
@@ -64,6 +66,21 @@ export class ManagerCommunicationComplaintsQueryController {
   ): Promise<ApiSuccess<ManagerCommunicationComplaintDomain[]> | unknown> {
     const res = await this.service.listComplaints(libraryId, query, extractActor(req));
     return query.format === 'rag' ? mapManagerCommunicationComplaintsListToRag(res) : res;
+  }
+
+  @Get('kpis')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_COMPLAINTS_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Get aggregated complaint KPI counts for branch' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Aggregated complaint KPI summary' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid JWT' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or branch scope violation' })
+  getKpis(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: ManagerQueryRequest,
+    @Query() query: ManagerComplaintKpisQueryDto,
+  ): Promise<ApiSuccess<ManagerComplaintKpisResult>> {
+    return this.service.getKpis(libraryId, query.branchId, extractActor(req));
   }
 
   @Get('member-options')

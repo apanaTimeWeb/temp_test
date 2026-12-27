@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import ManagerFinanceSecurityDepositsRefundModal from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsRefundModal';
+import ManagerFinanceSecurityDepositsTimeHorizonBar from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsTimeHorizonBar';
 
 describe('Module 17: Security Deposits - Exit Clearance Checklist', () => {
   const sampleDeposit = {
@@ -93,5 +94,25 @@ describe('Module 17: Security Deposits - Exit Clearance Checklist', () => {
     fireEvent.change(dmgInput, { target: { value: '250' } });
     expect(screen.getByTestId('net-refund-payable-amount')).toHaveTextContent(/150/);
     expect(screen.getByTestId('confirm-deposit-refund-btn')).not.toBeDisabled();
+  });
+
+  it('shows accessible alert when customStartDate exceeds customEndDate (S18-B5)', () => {
+    render(
+      <ManagerFinanceSecurityDepositsTimeHorizonBar
+        timeHorizon="custom"
+        onChangeTimeHorizon={vi.fn()}
+        customStartDate="2026-05-20"
+        onCustomStartDateChange={vi.fn()}
+        customEndDate="2026-05-10"
+        onCustomEndDateChange={vi.fn()}
+        activeCount={4}
+        invalidRangeMessage="From date cannot be after To date."
+      />,
+    );
+
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('From date cannot be after To date.');
+    expect(screen.getByLabelText(/From:/i)).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText(/To:/i)).toHaveAttribute('aria-invalid', 'true');
   });
 });

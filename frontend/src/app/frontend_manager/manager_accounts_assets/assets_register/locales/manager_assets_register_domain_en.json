@@ -160,7 +160,8 @@
         "validation_vendor_max": "Vendor name cannot exceed 120 characters.",
         "validation_serial_max": "Serial number cannot exceed 100 characters.",
         "validation_notes_max": "Notes cannot exceed 500 characters.",
-        "field_warranty_expiry": "Warranty Expiry"
+        "field_warranty_expiry": "Warranty Expiry",
+        "truncated_list_notice": "Showing the latest {shown} of {total} assets in table filters (2,000+ cap). KPI and tab badges reflect server totals; export Server CSV for full results."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

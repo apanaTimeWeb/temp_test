@@ -184,5 +184,26 @@ describe('ManagerFinancePaymentPromises unit suite', () => {
     await assert.rejects(() => new ManagerFinancePaymentPromisesService(undefined, readRepo, repo).listPromises(LIB_ID, { page: 1, limit: 25 }), ManagerFinancePaymentPromisesDatabaseUnavailableException);
     const errDs = { isInitialized: true, manager: { query: async () => { throw new Error('pg down'); } } } as unknown as DataSource;
     await assert.rejects(() => new ManagerFinancePaymentPromisesService(errDs, readRepo, repo).listPromises(LIB_ID, { page: 1, limit: 25 }), ManagerFinancePaymentPromisesTransactionFailedException);
+
+    // Partial settlement updates EXPIRED subscription due_amount_minor too (S16-B1)
+    const partialCalls: Array<{ sql: string; params?: unknown[] }> = [];
+    const partialEm = {
+      query: async (sql: string, params?: unknown[]) => {
+        partialCalls.push({ sql, params });
+        if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('FROM public.manager_payment_promises') && sql.includes('FOR UPDATE')) {
+          return [{ id: PTP_ID, branch_id: BRANCH_ID, member_id: MEMBER_ID, promised_amount_minor_text: '40000', expected_date: '2026-12-30', times_changed: 0, currency: 'INR', status: 'PENDING' }];
+        }
+        if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+          return [{ id: MEMBER_ID, status: 'EXPIRED', phone: '9876543210', due_fee_minor_text: '100000' }];
+        }
+        if (sql.includes('WHERE p.library_id = $1::uuid AND p.id = $2::uuid')) return [ptpRow('FULFILLED', '40000')];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const partialDs = { isInitialized: true, manager: partialEm, transaction: async <T>(fn: (tx: EntityManager) => Promise<T>) => fn(partialEm) } as unknown as DataSource;
+    await new ManagerFinancePaymentPromisesService(partialDs, readRepo, repo).markPaid(LIB_ID, PTP_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_ID }, { mode: 'CASH' });
+    const subUpd = partialCalls.find((c) => c.sql.includes('UPDATE public.manager_member_subscriptions'));
+    assert.ok(subUpd && subUpd.sql.includes("'EXPIRED'::public.manager_member_subscriptions_status_enum") && subUpd.params?.length === 4);
   });
 });

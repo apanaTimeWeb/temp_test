@@ -3,7 +3,7 @@
 
 import { ArrowLeft, LifeBuoy, Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { ManagerSettingsHelpSupportLoadingState } from '@/app/frontend_manager/manager_settings/settings_help_support/components/ManagerSettingsHelpSupportLoadingState';
@@ -29,10 +29,17 @@ export default function ManagerSettingsHelpSupportPage() {
     activeTab, setActiveTab,
     ticketTab, setTicketTab,
     myTickets, serverMeta, serverPage, setServerPage,
-    announcements, systemStatus, isSystemStatusError,
+    announcements, announcementsMeta, announcementsPage, setAnnouncementsPage,
+    systemStatus, isSystemStatusError,
     isLoading, isError, refetch,
   } = useManagerHelpSupportPageState();
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
+
+  useEffect(() => {
+    const timeout = setTimeout(() => setDebouncedSearchQuery(searchQuery), 300);
+    return () => clearTimeout(timeout);
+  }, [searchQuery]);
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
@@ -52,7 +59,7 @@ export default function ManagerSettingsHelpSupportPage() {
   };
 
   const filteredTickets = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = debouncedSearchQuery.trim().toLowerCase();
     const normalizedFilter = categoryFilter === 'all' ? 'all' : normalizeHelpSupportCategoryKey(categoryFilter);
     return myTickets.filter((t) => {
       const matchCat = normalizedFilter === 'all' || normalizeHelpSupportCategoryKey(t.category) === normalizedFilter;
@@ -66,7 +73,7 @@ export default function ManagerSettingsHelpSupportPage() {
         t.status.toLowerCase().includes(q);
       return matchCat && matchStatus && matchPriority && matchQ;
     });
-  }, [myTickets, searchQuery, categoryFilter, statusFilter, priorityFilter]);
+  }, [myTickets, debouncedSearchQuery, categoryFilter, statusFilter, priorityFilter]);
 
   const hasActiveFilters = Boolean(
     searchQuery.trim() !== '' || categoryFilter !== 'all' || statusFilter !== 'all' || priorityFilter !== 'all',
@@ -262,7 +269,14 @@ export default function ManagerSettingsHelpSupportPage() {
       )}
 
       {activeTab === 'Announcements' && (
-        <ManagerSettingsHelpSupportAnnouncements announcements={announcements} locale={locale} />
+        <ManagerSettingsHelpSupportAnnouncements
+          announcements={announcements}
+          locale={locale}
+          page={announcementsPage}
+          totalPages={announcementsMeta?.totalPages ?? 1}
+          totalCount={announcementsMeta?.total ?? announcements.length}
+          onPageChange={setAnnouncementsPage}
+        />
       )}
     </div>
   );

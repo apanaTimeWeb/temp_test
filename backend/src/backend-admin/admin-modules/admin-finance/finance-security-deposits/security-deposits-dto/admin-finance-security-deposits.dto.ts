@@ -10,7 +10,7 @@ import {
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import {
-  ADMIN_FINANCE_DEPOSIT_FORMATS, ADMIN_FINANCE_DEPOSIT_REFUND_MODES, ADMIN_FINANCE_DEPOSIT_STATUSES,
+  ADMIN_FINANCE_DEPOSIT_COLLECT_MODES, ADMIN_FINANCE_DEPOSIT_FORMATS, ADMIN_FINANCE_DEPOSIT_REFUND_MODES, ADMIN_FINANCE_DEPOSIT_STATUSES,
   ADMIN_FINANCE_SECURITY_DEPOSITS_DEFAULT_CURRENCY, DEPOSIT_ISO_CURRENCY_RE, DEPOSIT_ISO_DATE_RE,
 } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-constants/admin-finance-security-deposits.constants.js';
 import { isValidDepositCalendarDate } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-mappers/admin-finance-security-deposits.mapper.js';
@@ -59,6 +59,12 @@ export class AdminFinanceSecurityDepositCreateDto {
   @ApiPropertyOptional({ maxLength: 255, description: 'Required to collect an additional active deposit when one is already HELD.' })
   @IsOptional() @IsString() @MaxLength(255)
   declare overrideReason?: string;
+
+  @ApiPropertyOptional({ enum: ADMIN_FINANCE_DEPOSIT_COLLECT_MODES, default: 'CASH', description: 'Payment collection mode persisted for cashbook/ledger parity.' })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toUpperCase().replace(/-/g, '_') : value))
+  @IsIn(ADMIN_FINANCE_DEPOSIT_COLLECT_MODES)
+  declare mode?: (typeof ADMIN_FINANCE_DEPOSIT_COLLECT_MODES)[number];
 }
 
 export class AdminFinanceSecurityDepositSettleDto {

@@ -2,12 +2,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as apiModule from '@/lib/api';
 import {
   createManagerHelpSupportTicket,
+  downloadManagerHelpSupportAttachment,
   fetchManagerHelpSupportAnnouncements,
   fetchManagerHelpSupportSystemStatus,
   fetchManagerHelpSupportTickets,
   replyManagerHelpSupportTicket,
   updateManagerHelpSupportTicketStatus,
 } from '../api/manager_settings_help_support.api';
+import * as authModule from '@/lib/auth';
+import * as envModule from '@/lib/env';
 import { MANAGER_SETTINGS_HELP_SUPPORT_API } from '../config/manager_settings_help_support.url_config';
 import { MANAGER_SETTINGS_HELP_SUPPORT_SCENARIOS } from '../mocks/scenarios/manager_settings_help_support.scenarios';
 
@@ -194,5 +197,32 @@ describe('manager_settings_help_support.api contract', () => {
     const closed = await updateManagerHelpSupportTicketStatus('550e8400-e29b-41d4-a716-446655440011', 'CLOSED', 'idem-close-1');
     expect(closed.success).toBe(true);
     if (closed.success) expect(closed.data.status).toBe('Closed');
+  });
+
+  it('downloadManagerHelpSupportAttachment uses NEXT_PUBLIC_API_BASE_URL, attaches Bearer token, and includes credentials', async () => {
+    const originalBase = envModule.frontendRuntimeConfig.NEXT_PUBLIC_API_BASE_URL;
+    (envModule.frontendRuntimeConfig as { NEXT_PUBLIC_API_BASE_URL?: string }).NEXT_PUBLIC_API_BASE_URL = 'https://api.example.test';
+    const tokenSpy = vi.spyOn(authModule, 'getAuthToken').mockReturnValue('mgr-jwt-token');
+    const refreshSpy = vi.spyOn(authModule, 'getRefreshToken').mockReturnValue(null);
+    const fetchMock = vi.fn().mockResolvedValue(new Response('pdf-bytes', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    try {
+      const res = await downloadManagerHelpSupportAttachment('550e8400-e29b-41d4-a716-446655440011');
+      expect(res.status).toBe(200);
+      expect(tokenSpy).toHaveBeenCalledWith('manager');
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [calledUrl, calledInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+      expect(calledUrl).toBe(
+        `https://api.example.test${MANAGER_SETTINGS_HELP_SUPPORT_API.DOWNLOAD_ATTACHMENT('550e8400-e29b-41d4-a716-446655440011')}`,
+      );
+      expect(calledInit.credentials).toBe('include');
+      expect(new Headers(calledInit.headers).get('Authorization')).toBe('Bearer mgr-jwt-token');
+    } finally {
+      (envModule.frontendRuntimeConfig as { NEXT_PUBLIC_API_BASE_URL?: string }).NEXT_PUBLIC_API_BASE_URL = originalBase;
+      tokenSpy.mockRestore();
+      refreshSpy.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 });

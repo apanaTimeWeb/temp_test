@@ -36,7 +36,7 @@ export function useManagerCommunicationWhatsappTemplatesData(
   const queryClient = useQueryClient();
   const tErrors = useTranslations('manager.manager_whatsapp_templates.errors');
   const saveKeyRef = useRef<{ signature: string; key: string } | null>(null);
-  const resetKeyRef = useRef<{ id: string; key: string } | null>(null);
+  const resetKeyRef = useRef<{ signature: string; key: string } | null>(null);
   const testKeyRef = useRef<{ signature: string; key: string } | null>(null);
   const user = getCurrentUser('manager');
 
@@ -112,11 +112,12 @@ export function useManagerCommunicationWhatsappTemplatesData(
   });
 
   const resetDefaultMutation = useMutation({
-    mutationFn: async (id: string) => {
-      if (!resetKeyRef.current || resetKeyRef.current.id !== id) {
-        resetKeyRef.current = { id, key: createIdempotencyKey() };
+    mutationFn: async (input: { id: string; expectedRevision: number }) => {
+      const signature = `${input.id}|${input.expectedRevision}`;
+      if (!resetKeyRef.current || resetKeyRef.current.signature !== signature) {
+        resetKeyRef.current = { signature, key: createIdempotencyKey() };
       }
-      const res = await resetManagerWhatsappTemplateDefault(id, resetKeyRef.current.key);
+      const res = await resetManagerWhatsappTemplateDefault(input.id, input.expectedRevision, resetKeyRef.current.key);
       if (!res.success) {
         throw new WhatsappTemplatesRequestError(res.statusCode, res.errorCode || 'SAVE_FAILED');
       }

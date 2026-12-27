@@ -2,6 +2,7 @@
   "messages": {
     "manager_communication_complaints": {
       "listed": "Complaints loaded successfully.",
+      "kpisRetrieved": "Complaint KPIs loaded successfully.",
       "memberOptionsListed": "Member options loaded successfully.",
       "created": "Complaint submitted successfully.",
       "updated": "Complaint status updated successfully."

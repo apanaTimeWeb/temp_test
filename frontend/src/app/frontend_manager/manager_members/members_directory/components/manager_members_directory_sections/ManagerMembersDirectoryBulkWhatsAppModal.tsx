@@ -12,6 +12,8 @@ interface ManagerMembersDirectoryBulkWhatsAppModalProps {
   isOpen: boolean;
   onClose: () => void;
   members: ManagerMembersDirectoryRecord[];
+  totalMatchingCount?: number;
+  isPageScoped?: boolean;
   onComplete: () => void;
 }
 
@@ -34,6 +36,8 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
   isOpen,
   onClose,
   members,
+  totalMatchingCount,
+  isPageScoped = false,
   onComplete,
 }: ManagerMembersDirectoryBulkWhatsAppModalProps) {
   const [openedKeys, setOpenedKeys] = useState<Set<string>>(new Set());
@@ -117,13 +121,19 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
               <MessageSquare size={20} aria-hidden="true" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h2 id="bulk-members-whatsapp-title" className="text-base font-bold text-text-primary">Bulk WhatsApp Dispatch Queue</h2>
                 <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success text-on-success">
-                  {members.length} Members in Queue
+                  {isPageScoped && totalMatchingCount && totalMatchingCount > members.length
+                    ? `${members.length} Loaded of ${totalMatchingCount} Matching`
+                    : `${members.length} Members in Queue`}
                 </span>
               </div>
-              <p className="text-xs text-text-secondary mt-0.5">Safe semi-automated click-to-chat queue (avoids popup blockers &amp; spam flags)</p>
+              <p className="text-xs text-text-secondary mt-0.5">
+                {isPageScoped && totalMatchingCount && totalMatchingCount > members.length
+                  ? 'Scoped to loaded page rows. Increase Rows per page (up to 100) or select specific rows to expand queue.'
+                  : 'Safe semi-automated click-to-chat queue (avoids popup blockers & spam flags)'}
+              </p>
             </div>
           </div>
           <button

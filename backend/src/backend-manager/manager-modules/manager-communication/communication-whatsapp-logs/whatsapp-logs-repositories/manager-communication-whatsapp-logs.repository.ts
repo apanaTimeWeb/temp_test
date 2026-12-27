@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
+import { MANAGER_WHATSAPP_LOGS_ERRORS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.js';
 import {
   ManagerCommunicationWhatsappLogsConflictException,
   ManagerCommunicationWhatsappLogsForbiddenException,
@@ -58,11 +59,20 @@ export class ManagerCommunicationWhatsappLogsRepository {
     if (String(src.status).toUpperCase() !== 'FAILED') {
       throw new ManagerCommunicationWhatsappLogsConflictException('Only FAILED WhatsApp messages can be resent');
     }
+    const dispatchModeRaw = (src.dispatch_mode ?? 'AUTO_API_SINGLE').trim().toUpperCase();
+    if (dispatchModeRaw === 'MANUAL_FREE_WEB') {
+      throw new ManagerCommunicationWhatsappLogsConflictException(
+        'Manual WhatsApp Web dispatches cannot be resent from the server',
+        MANAGER_WHATSAPP_LOGS_ERRORS.MANUAL_WEB_RESEND_BLOCKED.errorCode,
+      );
+    }
 
     const newId = randomUUID();
     const recipientPhone = src.recipient_phone.slice(0, 32);
     const messageType = (src.message_type ?? 'notice').slice(0, 32);
-    const dispatchMode = (src.dispatch_mode ?? 'AUTO_API_SINGLE').slice(0, 32);
+    const dispatchMode = dispatchModeRaw.slice(0, 32);
+    const providerConfigured = Boolean(process.env.WHATSAPP_API_URL?.trim() && process.env.WHATSAPP_ACCESS_TOKEN?.trim());
+    const providerStatus: 'NOT_CONFIGURED' | 'QUEUED' = providerConfigured ? 'QUEUED' : 'NOT_CONFIGURED';
 
     await manager.query(
       `INSERT INTO public.admin_whatsapp_logs (
@@ -111,9 +121,10 @@ export class ManagerCommunicationWhatsappLogsRepository {
       recipientPhone,
       messageType,
       dispatchMode,
+      providerStatus,
     });
 
-    return ManagerCommunicationWhatsappLogsMapper.toDomain(created);
+    return { ...ManagerCommunicationWhatsappLogsMapper.toDomain(created), providerStatus };
   }
 
   async bulkQueueMessages(

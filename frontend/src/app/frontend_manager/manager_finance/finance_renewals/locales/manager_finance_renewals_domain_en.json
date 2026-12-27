@@ -462,7 +462,8 @@
         "use_whatsapp_instead": "Use WhatsApp Instead",
         "bulk_sms_unavailable_notice": "Bulk SMS dispatch is unavailable until a verified backend endpoint is configured.",
         "dismiss_label": "Dismiss",
-        "retry_label": "Retry"
+        "retry_label": "Retry",
+        "invalid_custom_date_range": "Start date must be on or before end date. Adjust the custom date range to view renewals."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

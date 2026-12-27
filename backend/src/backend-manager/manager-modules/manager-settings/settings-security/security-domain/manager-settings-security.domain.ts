@@ -63,8 +63,18 @@ export interface ManagerSecurityLoginHistoryDomain {
   failureReason?: string;
 }
 
+export interface ManagerPasswordPolicyRuleDomain {
+  minLength: number;
+  requireUpper: boolean;
+  requireLower: boolean;
+  requireNumbers: boolean;
+  requireSymbol: boolean;
+  expiryDays: number;
+}
+
 export interface ManagerSettingsSecurityOverviewDomain {
   policy: ManagerSecurityPolicyDomain;
+  passwordPolicy?: ManagerPasswordPolicyRuleDomain;
   recentAlerts: ManagerSecurityAlertDomain[];
   profile?: ManagerSecurityProfileDomain;
   mfaRequired?: boolean;

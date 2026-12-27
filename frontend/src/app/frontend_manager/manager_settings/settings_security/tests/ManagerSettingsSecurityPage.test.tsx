@@ -2,6 +2,7 @@
 import '@testing-library/jest-dom/vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as securityApi from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api';
 import { ManagerSettingsSecurityMain } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityMain';
 import { ManagerSettingsSecurityHarness } from '@/app/frontend_manager/manager_settings/settings_security/tests/harness/ManagerSettingsSecurityHarness';
 import messagesHi from '@/app/frontend_manager/manager_settings/settings_security/locales/manager_settings_security_domain_hi.json';
@@ -150,5 +151,81 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
       </ManagerSettingsSecurityHarness>,
     );
     expect(await screen.findByText('सुरक्षा एवं प्रमाणीकरण')).toBeInTheDocument();
+  });
+
+  it('renders organization security policy & recent alerts card and enforces live passwordPolicy dynamically', async () => {
+    vi.mocked(securityApi.fetchManagerSecuritySettings).mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-sec-policy',
+      data: {
+        profile: TEST_PROFILE,
+        mfaRequired: true,
+        policy: {
+          mfaRequired: true,
+          sessionTimeoutMinutes: 45,
+          maxFailedAttempts: 4,
+          ipAllowlist: ['203.0.113.0/24'],
+        },
+        passwordPolicy: {
+          minLength: 10,
+          requireUpper: true,
+          requireLower: true,
+          requireNumbers: false,
+          requireSymbol: false,
+          expiryDays: 60,
+        },
+        recentAlerts: [
+          {
+            id: 'alert-1',
+            branchId: 'br-1',
+            severity: 'HIGH',
+            entityType: 'user_login_attempts',
+            actionTitle: 'Repeated Failed Logins',
+            targetEntity: 'manager@smartlibrary.in',
+            managerName: 'Rajesh Kumar',
+            ipAddress: '198.51.100.4',
+            createdAt: '2026-12-20 10:15:00',
+          },
+        ],
+        twoFactor: { enabled: false, secretKey: '', qrPayload: '', backupCodesRemaining: 0 },
+        activeSessions: TEST_ACTIVE_SESSIONS,
+        loginHistory: TEST_LOGIN_HISTORY,
+        loginHistoryTotal: 3,
+      },
+    });
+
+    render(
+      <ManagerSettingsSecurityHarness>
+        <ManagerSettingsSecurityMain />
+      </ManagerSettingsSecurityHarness>,
+    );
+
+    expect(await screen.findByTestId('manager_settings_security-policy-alerts-card')).toBeInTheDocument();
+    expect(screen.getByTestId('manager_settings_security-policy-timeout')).toHaveTextContent('45 minutes');
+    expect(screen.getByTestId('manager_settings_security-policy-max-failed')).toHaveTextContent('4 attempts');
+    expect(screen.getByTestId('manager_settings_security-policy-allowlist')).toHaveTextContent('203.0.113.0/24');
+    expect(screen.getByText('Repeated Failed Logins')).toBeInTheDocument();
+
+    const rulesBox = screen.getByTestId('manager_settings_security-password-rules');
+    expect(rulesBox).toHaveTextContent('At least 10 characters');
+    expect(rulesBox).not.toHaveTextContent('At least one number');
+    expect(rulesBox).not.toHaveTextContent('At least one special character');
+
+    // 9-char password fails dynamic minLength=10
+    fireEvent.change(screen.getByTestId('manager_settings_security-input-current-password'), { target: { value: 'OldPass1!' } });
+    fireEvent.change(screen.getByTestId('manager_settings_security-input-new-password'), { target: { value: 'Abcdefghi' } });
+    fireEvent.change(screen.getByTestId('manager_settings_security-input-confirm-password'), { target: { value: 'Abcdefghi' } });
+    fireEvent.click(screen.getByTestId('manager_settings_security-btn-update-password'));
+    expect(await screen.findByText('Password must be at least 10 characters long')).toBeInTheDocument();
+    expect(securityApi.changeManagerPassword).not.toHaveBeenCalled();
+
+    // 10-char letters-only password passes when requireNumbers=false & requireSymbol=false
+    fireEvent.change(screen.getByTestId('manager_settings_security-input-new-password'), { target: { value: 'Abcdefghij' } });
+    fireEvent.change(screen.getByTestId('manager_settings_security-input-confirm-password'), { target: { value: 'Abcdefghij' } });
+    fireEvent.click(screen.getByTestId('manager_settings_security-btn-update-password'));
+    await waitFor(() => {
+      expect(securityApi.changeManagerPassword).toHaveBeenCalledTimes(1);
+    });
   });
 });

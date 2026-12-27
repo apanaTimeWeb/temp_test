@@ -27,6 +27,10 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
 
 export interface FetchManagerFinesPaymentsParams {
   status?: string;
+  fineType?: string;
+  timeHorizon?: 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
+  fromDate?: string;
+  toDate?: string;
   search?: string;
   page?: number;
   limit?: number;
@@ -37,6 +41,10 @@ function buildQueryString(params?: FetchManagerFinesPaymentsParams): string {
   if (!params) return '';
   const query = new URLSearchParams();
   if (params.status) query.set('status', params.status);
+  if (params.fineType && params.fineType !== 'all') query.set('fineType', params.fineType);
+  if (params.timeHorizon) query.set('timeHorizon', params.timeHorizon);
+  if (params.fromDate) query.set('fromDate', params.fromDate);
+  if (params.toDate) query.set('toDate', params.toDate);
   if (params.search?.trim()) query.set('search', params.search.trim());
   if (params.page !== undefined) query.set('page', String(params.page));
   if (params.limit !== undefined) query.set('limit', String(params.limit));

@@ -200,6 +200,7 @@
         "toast_form_cleared": "Form cleared.",
         "toast_notification_sent": "Notification saved and queued for {recipient} via {channel}.",
         "toast_notification_resent": "Notification resent to {recipient} via {channel}.",
+        "toast_inapp_resend_blocked": "In-App notices cannot be re-dispatched as WhatsApp. Use the composer to choose an external channel.",
         "toast_filters_reset": "Filters reset to default.",
         "toast_history_exported": "Notification history exported to CSV.",
         "toast_summary_copied": "Notification summary copied.",
@@ -309,7 +310,14 @@
         "messaging_hub_nav_label": "Messaging Hub Navigation",
         "hub_tab_inbox_notices": "Inbox & Notices",
         "hub_tab_whatsapp_logs": "WhatsApp Logs",
-        "hub_tab_templates": "Templates"
+        "hub_tab_templates": "Templates",
+        "manual_phone_label": "Manual / Override Phone (optional)",
+        "manual_phone_placeholder": "Enter 10-digit mobile number if overriding or missing...",
+        "manual_email_label": "Manual / Override Email (optional)",
+        "manual_email_placeholder": "Enter email address if overriding or missing...",
+        "member_missing_phone_hint": "This member does not have a mobile number on record. Enter a manual phone above to deliver via this channel.",
+        "member_missing_email_hint": "This member does not have an email address on record. Enter a manual email above to deliver via Email.",
+        "truncated_history_banner": "Showing the latest {loaded} of {total} total records (fetch limit reached). Older entries are not shown in this view."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

@@ -64,8 +64,8 @@ export class PublicAuthSignInWriteRepository {
         input.userId,
         input.libraryId ?? null,
         input.attemptedEmailMasked ?? null,
-        'web-public-auth',
-        'http-api',
+        input.device?.trim() || 'Web Client',
+        input.browser?.trim() || 'Web Client',
         input.status,
         input.failureReason,
         normalizeSafeIp(input.ipAddress),
@@ -77,9 +77,18 @@ export class PublicAuthSignInWriteRepository {
   async createSession(manager: EntityManager, input: CreateSignInSessionInput): Promise<void> {
     await manager.query(
       `INSERT INTO public.user_sessions
-        (id, user_id, device, last_seen_at, status, started_at, expires_at, session_token_hash, ip_address, revision)
-       VALUES ($1::uuid, $2::uuid, $3, clock_timestamp(), $4, clock_timestamp(), $5::timestamptz, $6, $7::varchar(64), 0)`,
-      [input.sessionId, input.userId, 'web-public-auth', 'ACTIVE', input.expiresAtIso, input.sessionTokenHash, normalizeSafeIp(input.ipAddress)],
+        (id, user_id, device, browser, last_seen_at, status, started_at, expires_at, session_token_hash, ip_address, revision)
+       VALUES ($1::uuid, $2::uuid, $3, $4, clock_timestamp(), $5, clock_timestamp(), $6::timestamptz, $7, $8::varchar(64), 0)`,
+      [
+        input.sessionId,
+        input.userId,
+        input.device?.trim() || 'Web Client',
+        input.browser?.trim() || 'Web Client',
+        'ACTIVE',
+        input.expiresAtIso,
+        input.sessionTokenHash,
+        normalizeSafeIp(input.ipAddress),
+      ],
     );
   }
 

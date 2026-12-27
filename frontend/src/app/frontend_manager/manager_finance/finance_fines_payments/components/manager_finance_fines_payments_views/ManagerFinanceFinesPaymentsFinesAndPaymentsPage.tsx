@@ -64,7 +64,7 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
 
   const {
     timeHorizon, setTimeHorizon, customStartDate, setCustomStartDate, customEndDate, setCustomEndDate,
-    page, setPage, pageSize, setPageSize, finesTotal, ledgerTotal, kpisCounts,
+    page, setPage, pageSize, setPageSize, finesTotal, ledgerTotal, kpisCounts, paymentModeTotals,
     timeHorizonLabel, livePendingFines, liveHistoryRows, receiptRows, horizonPending, horizonHistory, horizonReceipts, filteredPendingFines, filteredHistoryRows, filteredReceiptRows,
     dashboardKpis, isLoading, isFetching, error, refetch, waiveFine, collectFine, isWaiving, isCollecting,
     handleExportReceiptsCsv, handleExportPendingFinesCsv, handleExportHistoryCsv,
@@ -184,6 +184,21 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
     [kpisCounts, horizonPending, horizonHistory.length, horizonReceipts.length]
   );
 
+  const headerExportCsv =
+    activeTab === 'pending' || activeTab === 'partiallyPaid'
+      ? handleExportPendingFinesCsv
+      : activeTab === 'paid'
+        ? handleExportHistoryCsv
+        : handleExportReceiptsCsv;
+  const headerExportTitle =
+    activeTab === 'pending'
+      ? 'Export Pending Fines CSV'
+      : activeTab === 'partiallyPaid'
+        ? 'Export Partially Paid Fines CSV'
+        : activeTab === 'paid'
+          ? 'Export Paid Fines CSV'
+          : 'Export Receipts CSV';
+
   if (isLoading && livePendingFines.length === 0 && liveHistoryRows.length === 0 && receiptRows.length === 0) {
     return <ManagerFinanceFinesPaymentsLoadingState />;
   }
@@ -201,7 +216,7 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
         financeLabel={tManagerUi('finance')} finesPaymentsTitle={tManagerUi('fines_payments')}
         scopeDescription={tManagerUi('manage_fine_collections_view_pending_dues_and_request_re_7b6cc6')}
         warningNotice={tManagerUi('this_page_displays_sample_financial_records_for_layout_r_04f8ef')}
-        onExportCsv={handleExportReceiptsCsv} onPrint={() => window.print()}
+        onExportCsv={headerExportCsv} exportCsvTitle={headerExportTitle} onPrint={() => window.print()}
       />
 
       {error && (
@@ -230,9 +245,11 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
             kpis={dashboardKpis}
             getKpiLabel={(k) => tManagerUi(k)}
             receipts={horizonReceipts}
+            paymentModeTotals={paymentModeTotals}
             onSelectKpi={(targetTab, filterType) => {
               setActiveTab(targetTab);
               setFineTypeFilter(filterType);
+              setPage(1);
             }}
           />
         )}
@@ -254,7 +271,7 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
             filteredPendingFines={filteredPendingFines}
             filteredHistoryRows={filteredHistoryRows}
             filteredReceiptRows={filteredReceiptRows}
-            totalReceiptsCount={receiptRows.length}
+            totalReceiptsCount={ledgerTotal}
             pendingCols={pendingCols}
             historyCols={historyCols}
             receiptsCols={receiptsCols}

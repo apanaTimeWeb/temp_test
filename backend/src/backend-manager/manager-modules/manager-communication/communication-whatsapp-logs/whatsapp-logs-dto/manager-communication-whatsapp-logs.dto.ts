@@ -39,6 +39,17 @@ function normalizeStatusInput(value: unknown): unknown {
   return MANAGER_WHATSAPP_LOG_STATUS_ALIASES[trimmed] ?? trimmed;
 }
 
+function normalizeDispatchModeInput(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const cleaned = value
+    .replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .split(',')
+    .map((part) => part.trim().toUpperCase())
+    .filter(Boolean)
+    .join(',');
+  return cleaned.length > 0 && cleaned !== 'ALL' ? cleaned : undefined;
+}
+
 export class ManagerWhatsappLogsQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
@@ -60,11 +71,14 @@ export class ManagerWhatsappLogsQueryDto extends PaginationQueryDto {
   @MaxLength(32)
   messageType?: string;
 
-  @ApiPropertyOptional({ maxLength: 32, description: 'Optional dispatchMode filter (e.g. AUTO_API_SINGLE, MANUAL_FREE_WEB)' })
-  @Transform(({ value }) => sanitizeSearch(value))
+  @ApiPropertyOptional({ maxLength: 64, description: 'Allowlisted dispatchMode filter (AUTO_API, AUTO_API_SINGLE, AUTO_API_BULK, MANUAL_FREE_WEB, UNKNOWN, or comma-separated)' })
+  @Transform(({ value }) => normalizeDispatchModeInput(value))
   @IsOptional()
   @IsString()
-  @MaxLength(32)
+  @MaxLength(MANAGER_WHATSAPP_LOGS_LIMITS.DISPATCH_MODE_MAX)
+  @Matches(/^(?:AUTO_API|AUTO_API_SINGLE|AUTO_API_BULK|MANUAL_FREE_WEB|UNKNOWN)(?:,(?:AUTO_API|AUTO_API_SINGLE|AUTO_API_BULK|MANUAL_FREE_WEB|UNKNOWN))*$/, {
+    message: 'dispatchMode must be an allowlisted mode or comma-separated list',
+  })
   dispatchMode?: string;
 
   @ApiPropertyOptional({ example: '2026-12-01', description: 'Inclusive start calendar date YYYY-MM-DD in tenant timezone' })

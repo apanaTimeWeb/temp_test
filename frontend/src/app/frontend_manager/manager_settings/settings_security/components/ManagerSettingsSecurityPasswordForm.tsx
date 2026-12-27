@@ -2,7 +2,11 @@
 
 import { ManagerSettingsSecurityPasswordRules } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityPasswordRules';
 import { useManagerSettingsSecurityPassword } from '@/app/frontend_manager/manager_settings/settings_security/hooks/useManagerSettingsSecurityPassword';
-import { changePasswordSchema } from '@/app/frontend_manager/manager_settings/settings_security/schemas/ManagerSettingsSecuritySchema';
+import {
+  buildChangePasswordSchema,
+  DEFAULT_MANAGER_PASSWORD_POLICY,
+} from '@/app/frontend_manager/manager_settings/settings_security/schemas/ManagerSettingsSecuritySchema';
+import type { ManagerPasswordPolicyRule } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
 import { scrollAndFocusElement } from '@/lib/formValidationFocus';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, KeyRound, Loader2, ShieldCheck, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -10,7 +14,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-export function ManagerSettingsSecurityPasswordForm() {
+interface ManagerSettingsSecurityPasswordFormProps {
+  passwordPolicy?: ManagerPasswordPolicyRule | null;
+}
+
+export function ManagerSettingsSecurityPasswordForm({ passwordPolicy }: ManagerSettingsSecurityPasswordFormProps = {}) {
   const tUi = useTranslations('manager.manager_settings_security.ui');
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -26,31 +34,54 @@ export function ManagerSettingsSecurityPasswordForm() {
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [invalidField, setInvalidField] = useState<'currentPassword' | 'newPassword' | 'confirmPassword' | null>(null);
 
+  const activePolicy = useMemo<ManagerPasswordPolicyRule>(
+    () => ({
+      minLength: Math.min(128, Math.max(8, passwordPolicy?.minLength ?? DEFAULT_MANAGER_PASSWORD_POLICY.minLength)),
+      requireUpper: passwordPolicy?.requireUpper ?? DEFAULT_MANAGER_PASSWORD_POLICY.requireUpper,
+      requireLower: passwordPolicy?.requireLower ?? DEFAULT_MANAGER_PASSWORD_POLICY.requireLower,
+      requireNumbers: passwordPolicy?.requireNumbers ?? DEFAULT_MANAGER_PASSWORD_POLICY.requireNumbers,
+      requireSymbol: passwordPolicy?.requireSymbol ?? DEFAULT_MANAGER_PASSWORD_POLICY.requireSymbol,
+      expiryDays: passwordPolicy?.expiryDays ?? DEFAULT_MANAGER_PASSWORD_POLICY.expiryDays,
+    }),
+    [passwordPolicy],
+  );
+
+  const dynamicSchema = useMemo(() => buildChangePasswordSchema(activePolicy), [activePolicy]);
+
   const checks = useMemo(() => ({
-    length: newPassword.length >= 8 && newPassword.length <= 128,
-    upper: /[A-Z]/.test(newPassword),
-    lower: /[a-z]/.test(newPassword),
-    number: /[0-9]/.test(newPassword),
-    symbol: /[^A-Za-z0-9]/.test(newPassword),
+    length: newPassword.length >= activePolicy.minLength && newPassword.length <= 128,
+    upper: !activePolicy.requireUpper || /[A-Z]/.test(newPassword),
+    lower: !activePolicy.requireLower || /[a-z]/.test(newPassword),
+    number: !activePolicy.requireNumbers || /[0-9]/.test(newPassword),
+    symbol: !activePolicy.requireSymbol || /[^A-Za-z0-9]/.test(newPassword),
     matches: Boolean(newPassword && newPassword === confirmPassword),
-  }), [newPassword, confirmPassword]);
+  }), [newPassword, confirmPassword, activePolicy]);
 
   const strengthScore = useMemo(() => {
     if (!newPassword) return 0;
-    return Math.min(100, (checks.length ? 25 : 0) + (checks.upper ? 20 : 0) + (checks.lower ? 15 : 0) + (checks.number ? 20 : 0) + (checks.symbol ? 20 : 0));
-  }, [newPassword, checks]);
+    const weights: Array<{ ok: boolean; weight: number }> = [
+      { ok: checks.length, weight: 25 },
+      ...(activePolicy.requireUpper ? [{ ok: checks.upper, weight: 20 }] : []),
+      ...(activePolicy.requireLower ? [{ ok: checks.lower, weight: 15 }] : []),
+      ...(activePolicy.requireNumbers ? [{ ok: checks.number, weight: 20 }] : []),
+      ...(activePolicy.requireSymbol ? [{ ok: checks.symbol, weight: 20 }] : []),
+    ];
+    const totalPossible = weights.reduce((acc, item) => acc + item.weight, 0) || 100;
+    const earned = weights.reduce((acc, item) => acc + (item.ok ? item.weight : 0), 0);
+    return Math.min(100, Math.round((earned / totalPossible) * 100));
+  }, [newPassword, checks, activePolicy]);
 
   const strengthInfo = strengthScore < 40
-    ? { label: tUi('strength_weak'), color: 'text-danger' }
+    ? { label: tUi('strength_weak'), color: 'text-danger-text' }
     : strengthScore < 75
-      ? { label: tUi('strength_fair'), color: 'text-warning' }
-      : { label: tUi('strength_strong'), color: 'text-success' };
+      ? { label: tUi('strength_fair'), color: 'text-warning-text' }
+      : { label: tUi('strength_strong'), color: 'text-success-text' };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMessage(null);
     setInvalidField(null);
-    const result = changePasswordSchema.safeParse({ currentPassword, newPassword, confirmPassword });
+    const result = dynamicSchema.safeParse({ currentPassword, newPassword, confirmPassword });
     if (!result.success) {
       const firstIssue = result.error.errors[0];
       const fieldKey = String(firstIssue?.path?.[0] ?? 'newPassword');
@@ -87,8 +118,8 @@ export function ManagerSettingsSecurityPasswordForm() {
       </div>
 
       {statusMessage && (
-        <div id="password-form-status" className={`flex items-center gap-2.5 rounded-lg border p-3 text-xs font-medium ${statusMessage.type === 'success' ? 'border-success bg-success-bg text-success' : 'border-danger bg-danger-bg text-danger'}`} role="alert">
-          {statusMessage.type === 'success' ? <ShieldCheck className="h-4 w-4 shrink-0 text-success" /> : <AlertCircle className="h-4 w-4 shrink-0 text-danger" />}
+        <div id="password-form-status" className={`flex items-center gap-2.5 rounded-lg border p-3 text-xs font-medium ${statusMessage.type === 'success' ? 'border-success bg-success-bg text-success-text' : 'border-danger bg-danger-bg text-danger-text'}`} role="alert">
+          {statusMessage.type === 'success' ? <ShieldCheck className="h-4 w-4 shrink-0 text-success-text" /> : <AlertCircle className="h-4 w-4 shrink-0 text-danger-text" />}
           <span>{statusMessage.text}</span>
         </div>
       )}
@@ -128,7 +159,7 @@ export function ManagerSettingsSecurityPasswordForm() {
               {showNew ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
-          <ManagerSettingsSecurityPasswordRules checks={checks} />
+          <ManagerSettingsSecurityPasswordRules checks={checks} passwordPolicy={activePolicy} />
         </div>
 
         <div>
@@ -149,7 +180,7 @@ export function ManagerSettingsSecurityPasswordForm() {
           </div>
           {confirmPassword && (
             <div className="mt-1">
-              <span className={`text-xs font-medium inline-flex items-center gap-1 ${checks.matches ? 'text-success' : 'text-danger'}`}>
+              <span className={`text-xs font-medium inline-flex items-center gap-1 ${checks.matches ? 'text-success-text' : 'text-danger-text'}`}>
                 {checks.matches ? <><CheckCircle2 size={11} /> {tUi('rule_match')}</> : <><XCircle size={11} /> {tUi('passwords_do_not_match')}</>}
               </span>
             </div>

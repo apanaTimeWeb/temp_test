@@ -5,6 +5,7 @@
       "FORBIDDEN": "Cross-branch or unauthorized WhatsApp log access denied.",
       "NOT_FOUND": "WhatsApp log entry was not found.",
       "CONFLICT": "WhatsApp log state conflict detected. Please retry.",
+      "MANUAL_WEB_RESEND_BLOCKED": "Manual WhatsApp Web dispatches cannot be resent from the server.",
       "DATABASE_UNAVAILABLE": "Database connection is currently unavailable.",
       "TRANSACTION_FAILED": "Unable to complete WhatsApp log operation."
     }

@@ -116,7 +116,20 @@
         "rows_label": "प्रति पृष्ठ पंक्तियाँ",
         "server_batch_info": "बैच {page} / {totalPages} (कुल {total} लॉगिन)",
         "previous_batch": "पिछला",
-        "next_batch": "अगला"
+        "next_batch": "अगला",
+        "rule_length_dynamic": "कम से कम {count} अक्षर",
+        "org_policy_alerts_heading": "संगठन सुरक्षा नीति व हालिया अलर्ट",
+        "org_policy_readonly_badge": "केवल पठनीय",
+        "policy_session_timeout_label": "सत्र समय-सीमा",
+        "policy_minutes_value": "{minutes} मिनट",
+        "policy_max_failed_label": "अधिकतम विफल लॉगिन प्रयास",
+        "policy_attempts_value": "{count} प्रयास",
+        "policy_ip_allowlist_label": "IP अनुमत सूची (Allowlist)",
+        "policy_ip_allowlist_any": "सभी IP अनुमत हैं (कोई प्रतिबंध नहीं)",
+        "recent_alerts_heading": "हालिया सुरक्षा अलर्ट",
+        "recent_alerts_count": "{count} अलर्ट",
+        "recent_alerts_empty": "इस शाखा के लिए कोई हालिया सुरक्षा अलर्ट दर्ज नहीं है।",
+        "recent_alert_meta": "लक्ष्य: {target} · कर्ता: {actor} · IP: {ip}"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हो गया",

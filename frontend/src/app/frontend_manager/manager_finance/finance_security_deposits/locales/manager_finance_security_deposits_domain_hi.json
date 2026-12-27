@@ -476,7 +476,8 @@
         "collect_modal_submit": "डिपॉजिट एकत्र करें",
         "collect_modal_err_select_student": "कृपया सूची से एक छात्र चुनें।",
         "collect_modal_err_amount": "0 से अधिक मान्य डिपॉजिट राशि दर्ज करें।",
-        "collect_modal_err_future_date": "संग्रह तिथि भविष्य की नहीं हो सकती।"
+        "collect_modal_err_future_date": "संग्रह तिथि भविष्य की नहीं हो सकती।",
+        "invalid_custom_date_range": "प्रारंभ तिथि अंतिम तिथि से बाद की नहीं हो सकती। जमा फ़िल्टर करने के लिए तिथि सीमा सुधारें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

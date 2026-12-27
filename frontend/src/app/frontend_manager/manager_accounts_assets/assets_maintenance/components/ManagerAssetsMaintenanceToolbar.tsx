@@ -14,12 +14,13 @@ interface Props {
   typeFilter: string;
   onTypeChange: (type: string) => void;
   counts: { all: number; pending: number; inProgress: number; completed: number };
+  isCapped?: boolean;
   onResetFilters: () => void;
 }
 
 export function ManagerAssetsMaintenanceToolbar({
   statusFilter, onStatusChange, searchQuery, onSearchChange, priorityFilter, onPriorityChange,
-  typeFilter, onTypeChange, counts, onResetFilters,
+  typeFilter, onTypeChange, counts, isCapped = false, onResetFilters,
 }: Props) {
   const tUi = useTranslations('manager.manager_assets_maintenance.ui');
   const isFiltered = statusFilter !== 'all' || searchQuery.trim() !== '' || priorityFilter !== 'all' || typeFilter !== 'all';
@@ -50,7 +51,9 @@ export function ManagerAssetsMaintenanceToolbar({
               >
                 <Icon size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
                 <span>{tab.label}</span>
-                <span className="text-xs px-1.5 py-0.5 rounded-full font-bold bg-card text-text-primary border border-border">{tab.count}</span>
+                <span className="text-xs px-1.5 py-0.5 rounded-full font-bold bg-card text-text-primary border border-border">
+                  {isCapped && tab.id === 'all' ? `${tab.count.toLocaleString('en-IN')}+` : tab.count}
+                </span>
               </button>
             );
           })}

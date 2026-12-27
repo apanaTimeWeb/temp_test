@@ -284,4 +284,39 @@ describe('ManagerCommunicationComplaints behavioral unit suite', () => {
     assert.match(reopenUpd, /WHEN \$9::text = 'RESOLVED' THEN NULL/);
     assert.match(reopenUpd, /resolved_by = CASE WHEN \$3::text = 'RESOLVED' THEN \$7 ELSE NULL END/);
   });
+
+  it('supports additive search (privacy-safe for anonymous), category filter, and GET /kpis', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const em = {
+      query: async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        if (sql.includes('urgentOpenCount')) {
+          return [{ totalCount: 5, openCount: 2, inProgressCount: 1, resolvedCount: 2, escalatedCount: 1, urgentOpenCount: 1 }];
+        }
+        if (sql.includes('COUNT(*)')) return [{ total: 1 }];
+        return [mockComplaintRow({ category: 'HVAC' })];
+      },
+    } as unknown as EntityManager;
+    const qCtrl = new ManagerCommunicationComplaintsQueryController(makeService(em));
+
+    const kpis = await qCtrl.getKpis(
+      LIB_ID,
+      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
+      {},
+    );
+    assert.equal(kpis.data.totalCount, 5);
+    assert.equal(kpis.data.openCount, 2);
+    assert.equal(kpis.data.urgentOpenCount, 1);
+
+    await qCtrl.listComplaints(
+      LIB_ID,
+      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
+      { category: 'HVAC', search: '50%_ac', page: 1, limit: 20 },
+    );
+    const listCall = calls.find((c) => c.sql.includes('ORDER BY c.created_at DESC'));
+    assert.match(listCall?.sql ?? '', /LOWER\(COALESCE\(c\.category, ''\)\) = LOWER\(/);
+    assert.match(listCall?.sql ?? '', /c\.anonymous = false AND \(/);
+    assert.equal(listCall?.params.includes('HVAC'), true);
+    assert.equal(listCall?.params.includes('%50\\%\\_ac%'), true);
+  });
 });

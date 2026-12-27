@@ -100,6 +100,16 @@ describe('ManagerMembersDirectory behavioral suite', () => {
     assert.equal(csv.data.filename, 'manager-members-2026-12-21.csv');
     assert.match(csv.data.csv, /"'=SUM\(1\)"/);
 
+    const svcSummary = new ManagerMembersDirectoryService(makeDs((sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('all_count')) return [{ all_count: 42, active_count: 30, expired_count: 8, suspended_count: 4 }];
+      if (sql.includes('COUNT(*)')) return [{ total: 30 }];
+      return [sampleRow()];
+    }), readRepo, repo);
+    const sumMeta = (await svcSummary.listMembers(LIB_ID, { status: 'ACTIVE', page: 1, limit: 10, branchId: BR_A }, { actorBranchId: BR_A })).meta as { total?: number; summary?: { totalCount: number; activeCount: number; expiredCount: number; suspendedCount: number } };
+    assert.equal(sumMeta.total, 30);
+    assert.deepEqual(sumMeta.summary, { totalCount: 42, activeCount: 30, expiredCount: 8, suspendedCount: 4 });
+
     await assert.rejects(() => new ManagerMembersDirectoryService(undefined, readRepo, repo).listMembers(LIB_ID, {}), ManagerMembersDirectoryDatabaseUnavailableException);
     await assert.rejects(() => new ManagerMembersDirectoryService(makeDs(() => { throw new Error('pg'); }), readRepo, repo).listMembers(LIB_ID, {}), ManagerMembersDirectoryTransactionFailedException);
   });
@@ -164,6 +174,8 @@ describe('ManagerMembersDirectory behavioral suite', () => {
     assert.equal(alumniIns?.params?.[11], '50000');
     const depOutbox = gradQueries.find((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params?.[2] === MANAGER_MEMBERS_DIRECTORY_EVENTS.DEPOSIT_SETTLED);
     assert.equal(depOutbox?.params?.[3], depId);
+    assert.ok(gradQueries.some((q) => q.sql.includes('UPDATE public.manager_payment_promises') && q.sql.includes("'BROKEN'::public.manager_payment_promises_status_enum")));
+    assert.ok(gradQueries.some((q) => q.sql.includes('INSERT INTO public.manager_member_trust_scores')));
   });
 
   it('maps PENDING/deposit fields, blocks phone blacklist & non-FREE seats, syncs history/lockers, and flags truncated CSV', async () => {
@@ -205,5 +217,14 @@ describe('ManagerMembersDirectory behavioral suite', () => {
     const dsCsv = makeDs((sql) => (sql.includes('FROM public.libraries') ? [{ businessDate: '2026-12-21' }] : sql.includes('COUNT(*)') ? [{ total: 6000 }] : [sampleRow()]));
     const csv = await new ManagerMembersDirectoryService(dsCsv, readRepo, repo).exportCsv(LIB_ID, { plan: 'Gold', shift: 'Morning', gender: 'Female', expiringWithinDays: 7 }, {});
     assert.equal(csv.data.truncated, true);
+
+    const joinCalls: Array<{ sql: string; params?: unknown[] }> = [];
+    const dsJoin = makeDs((sql, params) => {
+      joinCalls.push({ sql, params });
+      return sql.includes('COUNT(*)') ? [{ total: 0 }] : [];
+    });
+    await new ManagerMembersDirectoryService(dsJoin, readRepo, repo).listMembers(LIB_ID, { joinDateFrom: '2026-01-01', joinDateTo: '2026-12-31' }, {});
+    assert.ok(joinCalls.some((q) => q.sql.includes('m.join_date >=') && q.sql.includes('m.join_date <=') && q.params?.includes('2026-01-01') && q.params?.includes('2026-12-31')));
+    await assert.rejects(() => new ManagerMembersDirectoryService(dsJoin, readRepo, repo).listMembers(LIB_ID, { joinDateFrom: '2026-12-31', joinDateTo: '2026-01-01' }, {}), ManagerMembersDirectoryValidationException);
   });
 });

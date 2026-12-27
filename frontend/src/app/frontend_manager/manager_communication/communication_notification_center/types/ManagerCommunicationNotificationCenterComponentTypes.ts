@@ -64,6 +64,9 @@ export interface ManagerCommunicationNotificationCenterMemberOption {
   memberCode?: string;
   name: string;
   phone: string;
+  email?: string;
+  hasPhone?: boolean;
+  hasEmail?: boolean;
   seat?: string;
   status: string;
 }

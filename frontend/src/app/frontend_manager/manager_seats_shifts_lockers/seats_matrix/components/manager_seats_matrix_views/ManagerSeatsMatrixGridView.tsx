@@ -38,7 +38,7 @@ export function ManagerSeatsMatrixGridView({
         ? tManagerUi('grid_heading_zone', { zone: distinctZones[0] })
         : distinctZones.length > 1
           ? tManagerUi('grid_heading_all_zones', { count: distinctZones.length })
-          : tManagerUi('a_wing_floor_plan');
+          : tManagerUi('grid_heading_default');
 
   const matchingSeats = query
     ? visibleGridSeats.filter(

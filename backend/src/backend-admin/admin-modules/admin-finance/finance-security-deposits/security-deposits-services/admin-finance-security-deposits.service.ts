@@ -12,6 +12,7 @@ import { validateSync } from 'class-validator';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import {
+  ADMIN_FINANCE_DEPOSIT_COLLECT_MODE_ALIASES,
   ADMIN_FINANCE_DEPOSIT_FINAL_STATUSES,
   ADMIN_FINANCE_SECURITY_DEPOSITS_DEFAULT_CURRENCY,
   ADMIN_FINANCE_SECURITY_DEPOSITS_EVENTS,
@@ -207,12 +208,14 @@ export class AdminFinanceSecurityDepositsService {
           throw new AdminFinanceDepositsConflictException('An active held security deposit already exists for this member in this branch');
         }
         const collectedByName = await this.repository.findActorDisplayName(manager, actorId);
+        const normalizedMode = ADMIN_FINANCE_DEPOSIT_COLLECT_MODE_ALIASES[(dto.mode ?? 'CASH').trim().toUpperCase()] ?? 'CASH';
         const created = await this.repository.createDeposit(manager, {
           libraryId: validLibraryId,
           branchId,
           memberId,
           depositAmountMinor: dto.depositAmountMinor,
           currency: dto.currency ?? ADMIN_FINANCE_SECURITY_DEPOSITS_DEFAULT_CURRENCY,
+          mode: normalizedMode,
           collectedBy: collectedByName,
           collectedDate,
           seatCode: dto.seatCode?.trim() ?? null,
@@ -220,8 +223,8 @@ export class AdminFinanceSecurityDepositsService {
         });
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_FINANCE_SECURITY_DEPOSITS_EVENTS.CREATED, resourceId: created.id, requestId, oldValue: null,
-          newValue: { status: created.status, depositAmountMinor: created.depositAmountMinor, currency: created.currency, ...(overrideReason ? { overrideReason } : {}) },
-          payload: { libraryId: validLibraryId, branchId: created.branchId, memberId: created.memberId, status: created.status, depositAmountMinor: created.depositAmountMinor, currency: created.currency },
+          newValue: { status: created.status, depositAmountMinor: created.depositAmountMinor, currency: created.currency, mode: normalizedMode, ...(overrideReason ? { overrideReason } : {}) },
+          payload: { libraryId: validLibraryId, branchId: created.branchId, memberId: created.memberId, status: created.status, depositAmountMinor: created.depositAmountMinor, currency: created.currency, mode: normalizedMode },
         });
         return { success: true, message: ADMIN_FINANCE_SECURITY_DEPOSITS_MESSAGES.CREATED, data: created, requestId, statusCode: HttpStatus.CREATED };
       });

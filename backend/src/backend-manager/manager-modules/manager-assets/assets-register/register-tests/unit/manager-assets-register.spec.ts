@@ -120,14 +120,18 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
 
     const u = plainToInstance(UpdateManagerAssetDto, {
       status: 'maintenance',
-      category: 'Electronics',
+      category: 'electronics',
       vendorName: 'Dell India',
       serialNumber: 'DL-123',
       purchaseCostMinor: 6000000,
       currentBookValueMinor: 5000000,
     });
     assert.equal(u.status, 'MAINTENANCE');
+    assert.equal(u.category, 'ELECTRONICS');
     assert.equal((await validate(u)).length, 0);
+
+    const uBadCat = plainToInstance(UpdateManagerAssetDto, { category: 'BOGUS_CATEGORY' });
+    assert.equal((await validate(uBadCat)).some((e) => e.property === 'category'), true);
   });
 
   it('maps legacy maintenance alias, returns totalPages=0 when empty, rejects branch spoof, and fails closed', async () => {
@@ -184,6 +188,9 @@ describe('ManagerAssetsRegister behavioral unit suite', () => {
     assert.equal(ins?.params[10], '');
     assert.equal(ins?.params[11], '2027-12-21');
     assert.equal(ins?.params[12], ManagerAssetRegisterStatus.UNDER_REPAIR);
+    const createMaintIns = calls.find((c) => c.sql.includes('INSERT INTO public.manager_asset_maintenance_logs'));
+    assert.ok(createMaintIns, 'creating an asset as UNDER_REPAIR must insert an initial OPEN maintenance ticket (MGR-29.3)');
+    assert.match(createMaintIns.sql, /'OPEN'::public\.manager_asset_maintenance_logs_status_enum/);
     assert.equal(calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'))?.params[2], MANAGER_ASSETS_REGISTER_EVENTS.CREATED);
 
     const emDup = {

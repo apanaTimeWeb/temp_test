@@ -2,7 +2,7 @@
 
 import { fetchManagerSubscriptionOptions } from '@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api';
 import type { ManagerFinanceSubscriptionOptions } from '@/app/frontend_manager/manager_finance/finance_subscriptions/schemas/ManagerFinanceSubscriptionsApiSchema';
-import { formatSubscriptionInr } from '@/app/frontend_manager/manager_finance/finance_subscriptions/utils/ManagerFinanceSubscriptionsHelpers';
+import { computeUpgradeProRataSummary, formatSubscriptionInr, lookupPlanShiftRateMinor } from '@/app/frontend_manager/manager_finance/finance_subscriptions/utils/ManagerFinanceSubscriptionsHelpers';
 import { Calculator, CheckCircle2, Loader2, TrendingUp, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useId, useRef, useState } from 'react';
@@ -80,13 +80,15 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
       if (res.success && res.data) {
         setOptions(res.data);
         const matchPlan = res.data.plans.find((p) => p.name.toLowerCase() === (subscription.plan || '').toLowerCase());
+        const matchShift = res.data.shifts.find((s) => s.name.toLowerCase() === (subscription.shift || '').toLowerCase());
         if (matchPlan) {
           setTargetPlanId(matchPlan.id);
           setTargetPlanName(matchPlan.name);
-          const pMonths = Math.max(1, Math.round(matchPlan.durationDays / 30));
-          setTargetMonthlyRateInput((matchPlan.priceMinor / pMonths / 100).toFixed(2));
+          const shiftOverride = matchShift ? lookupPlanShiftRateMinor(matchPlan.shiftRatesMinor, matchShift.name) : null;
+          const rateMinor = shiftOverride ?? (matchPlan.priceMinor > 0 ? matchPlan.priceMinor : (matchShift?.monthlyPriceMinor ?? 0));
+          const denomDays = shiftOverride !== null || matchPlan.priceMinor > 0 ? Math.max(1, matchPlan.durationDays) : 30;
+          setTargetMonthlyRateInput(((rateMinor * 30) / denomDays / 100).toFixed(2));
         }
-        const matchShift = res.data.shifts.find((s) => s.name.toLowerCase() === (subscription.shift || '').toLowerCase());
         if (matchShift) {
           setTargetShiftId(matchShift.id);
           setTargetShiftName(matchShift.name);
@@ -112,25 +114,17 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
 
   if (!isOpen || !subscription) return null;
 
-  // Match BE computeServerUpgradePayableBig exactly: (priceMinor * remainingDays) / durationDays (BigInt floor, no 30-day rounding).
-  const curDurDays = BigInt(Math.max(1, Number(subscription.planDurationDays) || 30));
   const selectedTargetPlan = targetPlanId ? options?.plans.find((p) => p.id === targetPlanId) : undefined;
-  const tgtDurDays = BigInt(Math.max(1, Number(selectedTargetPlan?.durationDays) || 30));
-  const cycleTotalMinor = subscription.planPriceMinor && subscription.planPriceMinor > 0 ? subscription.planPriceMinor : subscription.total;
-  const currentDailyRate = Number(curDurDays) > 0 ? cycleTotalMinor / 100 / Number(curDurDays) : 0;
-  const currentMonthlyRate = currentDailyRate * 30;
-  const [tw, tf = '00'] = Math.max(0, Number(targetMonthlyRateInput) || 0).toFixed(2).split('.');
-  const targetMonthlyMinorBig = BigInt(tw) * 100n + BigInt(tf.padEnd(2, '0'));
-  const targetCycleMinorBig = selectedTargetPlan ? BigInt(Math.max(0, Math.round(selectedTargetPlan.priceMinor))) : targetMonthlyMinorBig;
-  const targetEffectiveDurDays = selectedTargetPlan ? tgtDurDays : 30n;
-  const targetDailyRate = Number(targetCycleMinorBig) / 100 / Number(targetEffectiveDurDays);
-  const remainingDays = Math.max(0, subscription.daysLeft);
-  const remDaysBig = BigInt(remainingDays);
-  const unusedCreditMinor = remDaysBig === 0n ? 0 : Number((BigInt(Math.max(0, Math.round(cycleTotalMinor))) * remDaysBig) / curDurDays);
-  const targetCostMinor = remDaysBig === 0n ? 0 : Number((targetCycleMinorBig * remDaysBig) / targetEffectiveDurDays);
-  const unusedCredit = unusedCreditMinor / 100;
-  const targetCostForRemainingDays = targetCostMinor / 100;
-  const netProRataPayable = Math.max(0, targetCostMinor - unusedCreditMinor) / 100;
+  const selectedTargetShift = targetShiftId ? options?.shifts.find((s) => s.id === targetShiftId) : undefined;
+  const currentShiftOpt = options?.shifts.find((s) => s.name.toLowerCase() === (subscription.shift || '').trim().toLowerCase());
+  const {
+    isSamePlanShiftUpgrade, remainingDays, currentDailyRate, currentMonthlyRate,
+    targetDailyRate, unusedCredit, targetCostForRemainingDays, netProRataPayable,
+  } = computeUpgradeProRataSummary({
+    planDurationDays: subscription.planDurationDays, planPriceMinor: subscription.planPriceMinor, total: subscription.total,
+    daysLeft: subscription.daysLeft, planName: subscription.plan || '', shiftName: subscription.shift || '',
+    targetMonthlyRateInput, selectedTargetPlan, selectedTargetShift, currentShiftOpt,
+  });
 
   const handleUpgrade = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,7 +132,7 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
     const cleanShift = targetShiftName.trim();
     if (!cleanPlan || !cleanShift) { toast.error(t('upgrade_modal_toast_missing'), { id: 'subscriptions-upgrade-missing' }); return; }
     if (cleanShift.toLowerCase() === subscription.shift.trim().toLowerCase() && cleanPlan.toLowerCase() === subscription.plan.trim().toLowerCase()) { toast.error(t('upgrade_modal_toast_same'), { id: 'subscriptions-upgrade-same' }); return; }
-    if (!Number.isFinite(Number(targetMonthlyRateInput)) || Number(targetMonthlyRateInput) <= 0) { toast.error(t('upgrade_modal_toast_rate'), { id: 'subscriptions-upgrade-rate' }); return; }
+    if (!Number.isFinite(Number(targetMonthlyRateInput)) || (!isSamePlanShiftUpgrade && Number(targetMonthlyRateInput) <= 0)) { toast.error(t('upgrade_modal_toast_rate'), { id: 'subscriptions-upgrade-rate' }); return; }
     setIsSubmitting(true);
     try {
       if (onConfirmUpgradeAsync && !(await onConfirmUpgradeAsync(subscription.id, cleanPlan, cleanShift, netProRataPayable, paymentMode.toUpperCase(), targetPlanId, targetShiftId))) return;
@@ -193,10 +187,15 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
                   const selected = options.plans.find((p) => p.id === e.target.value);
                   setTargetPlanId(selected?.id);
                   setTargetPlanName(selected?.name ?? '');
-                  setTargetMonthlyRateInput(selected ? (selected.priceMinor / Math.max(1, Math.round(selected.durationDays / 30)) / 100).toFixed(2) : '');
+                  if (!selected) { setTargetMonthlyRateInput(''); return; }
+                  const isSame = selected.name.trim().toLowerCase() === (subscription.plan || '').trim().toLowerCase();
+                  const shiftOverride = isSame && selectedTargetShift ? lookupPlanShiftRateMinor(selected.shiftRatesMinor, selectedTargetShift.name) : null;
+                  const rateMinor = shiftOverride ?? (isSame && selectedTargetShift?.monthlyPriceMinor ? selectedTargetShift.monthlyPriceMinor : selected.priceMinor);
+                  const denomDays = shiftOverride !== null || !(isSame && selectedTargetShift?.monthlyPriceMinor) ? Math.max(1, selected.durationDays) : 30;
+                  setTargetMonthlyRateInput(((rateMinor * 30) / denomDays / 100).toFixed(2));
                 }}>
                   <option value="">{t('upgrade_modal_select_plan')}</option>
-                  {options.plans.map((p) => <option key={p.id} value={p.id}>{p.name} — {formatSubscriptionInr(p.priceMinor / 100)} ({Math.max(1, Math.round(p.durationDays / 30))}m)</option>)}
+                  {options.plans.map((p) => <option key={p.id} value={p.id}>{p.name} — {formatSubscriptionInr(p.priceMinor / 100)} ({Math.max(1, p.durationDays)}d)</option>)}
                 </select>
               ) : (
                 <input id={planInputId} name="targetPlanName" type="text" maxLength={120} value={targetPlanName} onChange={(e) => { setTargetPlanId(undefined); setTargetPlanName(e.target.value); }} placeholder={t('upgrade_modal_plan_placeholder')} className="mgr-input w-full text-xs" />
@@ -209,6 +208,12 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
                   const selected = options.shifts.find((s) => s.id === e.target.value);
                   setTargetShiftId(selected?.id);
                   setTargetShiftName(selected?.name ?? '');
+                  if (selected && selectedTargetPlan && selectedTargetPlan.name.trim().toLowerCase() === (subscription.plan || '').trim().toLowerCase()) {
+                    const shiftOverride = lookupPlanShiftRateMinor(selectedTargetPlan.shiftRatesMinor, selected.name);
+                    const rateMinor = shiftOverride ?? (selected.monthlyPriceMinor ?? 0);
+                    const denomDays = shiftOverride !== null ? Math.max(1, selectedTargetPlan.durationDays) : 30;
+                    setTargetMonthlyRateInput(((rateMinor * 30) / denomDays / 100).toFixed(2));
+                  }
                 }}>
                   <option value="">{t('upgrade_modal_select_shift')}</option>
                   {options.shifts.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}

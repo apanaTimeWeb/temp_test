@@ -51,6 +51,7 @@ export function mapDepositRow(row: DepositSqlRow): AdminFinanceSecurityDepositDo
     depositAmountMinor: String(row.deposit_amount_minor),
     deductionAmountMinor: String(row.deduction_amount_minor),
     currency: row.currency,
+    ...(row.mode ? { mode: row.mode } : {}),
     deductionReason: row.deduction_reason,
     collectedBy: row.collected_by,
     collectedDate: formatDepositDateOnly(row.collected_date) ?? '',

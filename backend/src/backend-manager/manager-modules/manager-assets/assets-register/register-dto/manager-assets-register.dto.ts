@@ -91,8 +91,8 @@ export class UpdateManagerAssetDto {
   @Transform(({ value }) => sanitizeText(value)) @IsOptional() @IsString() @IsNotEmpty() @MaxLength(MANAGER_ASSETS_REGISTER_LIMITS.NAME_MAX)
   name?: string;
 
-  @ApiPropertyOptional({ maxLength: MANAGER_ASSETS_REGISTER_LIMITS.CATEGORY_MAX })
-  @Transform(({ value }) => sanitizeText(value)) @IsOptional() @IsString() @IsNotEmpty() @MaxLength(MANAGER_ASSETS_REGISTER_LIMITS.CATEGORY_MAX)
+  @ApiPropertyOptional({ enum: MANAGER_ASSET_CATEGORY_VALUES, maxLength: MANAGER_ASSETS_REGISTER_LIMITS.CATEGORY_MAX })
+  @Transform(({ value }) => normalizeUpper(value)) @IsOptional() @IsString() @IsNotEmpty() @MaxLength(MANAGER_ASSETS_REGISTER_LIMITS.CATEGORY_MAX) @IsIn(MANAGER_ASSET_CATEGORY_VALUES)
   category?: string;
 
   @ApiPropertyOptional({ maxLength: MANAGER_ASSETS_REGISTER_LIMITS.LOCATION_MAX })

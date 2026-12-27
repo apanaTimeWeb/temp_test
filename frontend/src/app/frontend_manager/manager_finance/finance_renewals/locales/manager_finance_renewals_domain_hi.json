@@ -462,7 +462,8 @@
         "use_whatsapp_instead": "WhatsApp उपयोग करें",
         "bulk_sms_unavailable_notice": "सत्यापित बैकएंड एंडपॉइंट कॉन्फ़िगर होने तक बल्क SMS उपलब्ध नहीं है।",
         "dismiss_label": "बंद करें",
-        "retry_label": "पुनः प्रयास करें"
+        "retry_label": "पुनः प्रयास करें",
+        "invalid_custom_date_range": "प्रारंभ तिथि अंतिम तिथि से पहले या उसके बराबर होनी चाहिए। नवीनीकरण देखने के लिए कस्टम तिथि सीमा सही करें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

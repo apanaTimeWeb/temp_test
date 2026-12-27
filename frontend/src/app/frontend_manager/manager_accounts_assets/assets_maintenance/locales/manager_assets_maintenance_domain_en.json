@@ -319,7 +319,8 @@
         "mode_upi": "UPI",
         "mode_card": "Card",
         "mode_bank": "Bank Transfer",
-        "delete_completed_disabled": "Completed tickets cannot be deleted because an expense voucher may be linked."
+        "delete_completed_disabled": "Completed tickets cannot be deleted because an expense voucher may be linked.",
+        "truncated_list_notice": "Showing the latest {shown} of {total} maintenance tickets in table filters (2,000+ cap). KPI and tab badges reflect server totals; export Server CSV for full results."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

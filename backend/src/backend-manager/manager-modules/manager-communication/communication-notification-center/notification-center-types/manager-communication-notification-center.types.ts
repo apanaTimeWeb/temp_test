@@ -48,6 +48,9 @@ export interface ManagerNotificationMemberOption {
   readonly memberCode: string | null;
   readonly name: string;
   readonly phone: string;
+  readonly email: string | null;
+  readonly hasPhone: boolean;
+  readonly hasEmail: boolean;
   readonly seatCode: string | null;
   readonly status: string;
 }

@@ -13,6 +13,7 @@ export interface AdminFinanceSecurityDepositDomain {
   readonly depositAmountMinor: string;
   readonly deductionAmountMinor: string;
   readonly currency: string;
+  readonly mode?: string | null;
   readonly deductionReason: string | null;
   readonly collectedBy: string;
   readonly collectedDate: string;

@@ -60,6 +60,7 @@ export async function recordWhatsappResendAuditAndOutbox(
     readonly operation?: string;
     readonly detail?: string;
     readonly status?: string;
+    readonly providerStatus?: 'NOT_CONFIGURED' | 'QUEUED';
   },
 ): Promise<void> {
   const actorId = toUuidOrNull(input.actor.actorId);
@@ -118,6 +119,7 @@ export async function recordWhatsappResendAuditAndOutbox(
         messageType: input.messageType,
         dispatchMode: input.dispatchMode,
         status,
+        ...(input.providerStatus ? { providerStatus: input.providerStatus } : {}),
       }),
     ],
   );

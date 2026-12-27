@@ -89,6 +89,7 @@
         "total_members_inline": "{total} total",
         "col_monthly_fee": "Monthly Fee",
         "col_gross_monthly_revenue": "Net Revenue (After Refunds)",
+        "revenue_split_active_inactive": "Active: {active} · Inactive: {inactive}",
         "col_collection_rate": "Collection Rate",
         "period_monthly": "Monthly",
         "period_weekly": "Weekly",

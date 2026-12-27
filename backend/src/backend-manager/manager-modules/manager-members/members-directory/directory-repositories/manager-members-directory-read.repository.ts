@@ -52,38 +52,55 @@ export class ManagerMembersDirectoryReadRepository {
     manager: EntityManager,
     libraryId: string,
     filters: ManagerDirectoryListFilters,
-  ): Promise<{ items: ManagerMembersDirectoryDomain[]; total: number; page: number; limit: number }> {
-    const params: unknown[] = [libraryId];
-    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
+    includeSummary = true,
+  ): Promise<{
+    items: ManagerMembersDirectoryDomain[];
+    total: number;
+    page: number;
+    limit: number;
+    summary?: { totalCount: number; activeCount: number; expiredCount: number; suspendedCount: number };
+  }> {
+    const baseParams: unknown[] = [libraryId];
+    let baseWhere = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
     if (filters.branchId) {
-      params.push(filters.branchId);
-      where += ` AND m.branch_id = $${params.length}::uuid`;
-    }
-    if (filters.status) {
-      params.push(filters.status);
-      where += ` AND m.status = $${params.length}::public.admin_members_status_enum`;
+      baseParams.push(filters.branchId);
+      baseWhere += ` AND m.branch_id = $${baseParams.length}::uuid`;
     }
     if (filters.search) {
       const escaped = filters.search.replace(/[%_\\]/g, '\\$&');
-      params.push(`%${escaped}%`);
-      where += ` AND (m.name ILIKE $${params.length} ESCAPE '\\' OR m.phone ILIKE $${params.length} ESCAPE '\\' OR m.member_code ILIKE $${params.length} ESCAPE '\\')`;
+      baseParams.push(`%${escaped}%`);
+      baseWhere += ` AND (m.name ILIKE $${baseParams.length} ESCAPE '\\' OR m.phone ILIKE $${baseParams.length} ESCAPE '\\' OR m.member_code ILIKE $${baseParams.length} ESCAPE '\\')`;
     }
     if (filters.plan) {
-      params.push(filters.plan);
-      where += ` AND LOWER(COALESCE(pl.name, m.category, '')) = LOWER($${params.length})`;
+      baseParams.push(filters.plan);
+      baseWhere += ` AND LOWER(COALESCE(pl.name, m.category, '')) = LOWER($${baseParams.length})`;
     }
     if (filters.shift) {
-      params.push(filters.shift);
-      where += ` AND LOWER(COALESCE(sh.name, '')) = LOWER($${params.length})`;
+      baseParams.push(filters.shift);
+      baseWhere += ` AND LOWER(COALESCE(sh.name, '')) = LOWER($${baseParams.length})`;
     }
     if (filters.gender) {
-      params.push(filters.gender);
-      where += ` AND LOWER(COALESCE(m.gender, '')) = LOWER($${params.length})`;
+      baseParams.push(filters.gender);
+      baseWhere += ` AND LOWER(COALESCE(m.gender, '')) = LOWER($${baseParams.length})`;
     }
     if (filters.expiringWithinDays !== undefined && filters.expiringWithinDays >= 0) {
       const businessDate = await this.resolveTenantBusinessDate(manager, libraryId);
-      params.push(businessDate, filters.expiringWithinDays);
-      where += ` AND m.expiry_date >= $${params.length - 1}::date AND m.expiry_date <= $${params.length - 1}::date + ($${params.length}::int * INTERVAL '1 day')`;
+      baseParams.push(businessDate, filters.expiringWithinDays);
+      baseWhere += ` AND m.expiry_date >= $${baseParams.length - 1}::date AND m.expiry_date <= $${baseParams.length - 1}::date + ($${baseParams.length}::int * INTERVAL '1 day')`;
+    }
+    if (filters.joinDateFrom) {
+      baseParams.push(filters.joinDateFrom);
+      baseWhere += ` AND m.join_date >= $${baseParams.length}::date`;
+    }
+    if (filters.joinDateTo) {
+      baseParams.push(filters.joinDateTo);
+      baseWhere += ` AND m.join_date <= $${baseParams.length}::date`;
+    }
+    const params: unknown[] = [...baseParams];
+    let where = baseWhere;
+    if (filters.status) {
+      params.push(filters.status);
+      where += ` AND m.status = $${params.length}::public.admin_members_status_enum`;
     }
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_MEMBERS_DIRECTORY_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 25));
@@ -92,6 +109,21 @@ export class ManagerMembersDirectoryReadRepository {
       `SELECT COUNT(*)::int AS total ${DIR_JOINS_SQL} WHERE ${where}`,
       params,
     )) as Array<{ total: number | string }>;
+    let summary: { totalCount: number; activeCount: number; expiredCount: number; suspendedCount: number } | undefined;
+    if (includeSummary) {
+      const sRows = (await manager.query(
+        `SELECT COUNT(*)::int AS all_count,
+                COUNT(*) FILTER (WHERE m.status::text = 'ACTIVE')::int AS active_count,
+                COUNT(*) FILTER (WHERE m.status::text = 'EXPIRED')::int AS expired_count,
+                COUNT(*) FILTER (WHERE m.status::text = 'SUSPENDED')::int AS suspended_count
+           ${DIR_JOINS_SQL} WHERE ${baseWhere}`,
+        baseParams,
+      )) as Array<{ all_count?: number | string; active_count?: number | string; expired_count?: number | string; suspended_count?: number | string }>;
+      const s = sRows[0];
+      if (s && ('active_count' in s || 'all_count' in s)) {
+        summary = { totalCount: Number(s.all_count ?? 0), activeCount: Number(s.active_count ?? 0), expiredCount: Number(s.expired_count ?? 0), suspendedCount: Number(s.suspended_count ?? 0) };
+      }
+    }
 
     const rowParams = [...params, limit, (page - 1) * limit];
     const rows = (await manager.query(
@@ -102,7 +134,7 @@ export class ManagerMembersDirectoryReadRepository {
       rowParams,
     )) as ManagerDirectorySqlRow[];
 
-    return { items: rows.map((r) => ManagerMembersDirectoryMapper.toDomain(r)), total: Number(countRows[0]?.total ?? 0), page, limit };
+    return { items: rows.map((r) => ManagerMembersDirectoryMapper.toDomain(r)), total: Number(countRows[0]?.total ?? 0), page, limit, ...(summary ? { summary } : {}) };
   }
 
   async getMemberById(

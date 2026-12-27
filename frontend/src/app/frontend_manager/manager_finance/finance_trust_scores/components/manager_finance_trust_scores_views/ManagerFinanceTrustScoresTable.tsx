@@ -1,7 +1,7 @@
 'use client';
 
 import { ManagerFinanceTrustScoresEmptyState } from '@/app/frontend_manager/manager_finance/finance_trust_scores/components/manager_finance_trust_scores_empty_states/ManagerFinanceTrustScoresEmptyState';
-import { ArrowDown, ArrowUp, ArrowUpDown, ShieldAlert, ShieldCheck, ShieldX } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Clock, ShieldAlert, ShieldCheck, ShieldX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 
@@ -17,21 +17,40 @@ export interface ManagerTrustScoreStudent {
   badge: string;
 }
 
+export function isUnratedTrustScoreStudent(s: Pick<ManagerTrustScoreStudent, 'totalPromises' | 'fulfilledCount' | 'timesChanged' | 'trustScore'>): boolean {
+  return s.totalPromises === 0 || (s.fulfilledCount === 0 && s.timesChanged === 0 && s.trustScore === 50);
+}
+
 export type TrustSortField = 'rank' | 'studentName' | 'shift' | 'trustScore' | 'totalPromises' | 'timesChanged' | 'fulfilledCount' | 'badge';
 
 const BADGE_CLASS: Record<string, string> = {
   reliable: 'fin-badge fin-badge--success',
   moderate: 'fin-badge fin-badge--warning',
   low: 'fin-badge fin-badge--danger',
+  unrated: 'fin-badge fin-badge--neutral',
 };
 
 const BADGE_ICON: Record<string, typeof ShieldCheck> = {
   reliable: ShieldCheck,
   moderate: ShieldAlert,
   low: ShieldX,
+  unrated: Clock,
 };
 
-function TrustGauge({ score, badge, label }: { score: number; badge: string; label: string }) {
+function TrustGauge({ score, badge, label, unrated }: { score: number; badge: string; label: string; unrated?: boolean }) {
+  if (unrated) {
+    return (
+      <div className="flex items-center gap-2.5 min-w-[110px]" title={label}>
+        <progress
+          value={0}
+          max={100}
+          aria-label={label}
+          className="fin-trust-progress flex-1"
+        />
+        <span className="text-xs font-bold text-text-secondary shrink-0 w-7 text-right">—</span>
+      </div>
+    );
+  }
   const clampedScore = Math.min(100, Math.max(0, score));
   const tier = badge.trim().toLowerCase();
   // Drive gauge color from authoritative BE badge enum (zero hardcoded 70/40 mismatch, MG-P4-U21-B02).
@@ -119,7 +138,8 @@ export function ManagerFinanceTrustScoresTable({
     );
   };
 
-  const badgeText = (badge: string) => {
+  const badgeText = (badge: string, unrated = false) => {
+    if (unrated) return tManagerUi('unrated_badge');
     const tier = badge.trim().toLowerCase();
     return tier === 'reliable' ? tManagerUi('reliable_9ad75f') : tier === 'moderate' ? tManagerUi('moderate') : tManagerUi('low_trust');
   };
@@ -155,7 +175,10 @@ export function ManagerFinanceTrustScoresTable({
             </tr>
           ) : (
             paginated.map((s) => {
-              const Icon = BADGE_ICON[s.badge] || ShieldCheck;
+              const unrated = isUnratedTrustScoreStudent(s);
+              const badgeKey = unrated ? 'unrated' : s.badge;
+              const Icon = BADGE_ICON[badgeKey] || ShieldCheck;
+              const gaugeLabel = unrated ? tManagerUi('unrated_history_label') : badgeText(s.badge);
               return (
                 <tr key={s.smartId || `${s.rank}-${s.studentName}`} className="fin-table-hover-row fin-table-row border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra h-12">
                   <td className="py-3 px-4 fin-mono">#{s.rank}</td>
@@ -167,7 +190,7 @@ export function ManagerFinanceTrustScoresTable({
                     <span className="fin-badge fin-badge--neutral">{shiftLabels[s.shift] ?? s.shift}</span>
                   </td>
                   <td className="py-3 px-4">
-                    <TrustGauge score={s.trustScore} badge={s.badge} label={badgeText(s.badge)} />
+                    <TrustGauge score={s.trustScore} badge={s.badge} label={gaugeLabel} unrated={unrated} />
                   </td>
                   <td className="py-3 px-4 text-center fin-text-body">{s.totalPromises}</td>
                   <td className="py-3 px-4 text-center">
@@ -179,9 +202,9 @@ export function ManagerFinanceTrustScoresTable({
                   </td>
                   <td className="py-3 px-4 text-center fin-text-body">{s.fulfilledCount}</td>
                   <td className="py-3 px-4">
-                    <span className={`${BADGE_CLASS[s.badge] || 'fin-badge'} flex items-center gap-1 w-fit`}>
+                    <span className={`${BADGE_CLASS[badgeKey] || 'fin-badge'} flex items-center gap-1 w-fit`} title={unrated ? tManagerUi('unrated_history_label') : undefined}>
                       <Icon size={11} aria-hidden="true" />
-                      {badgeText(s.badge)}
+                      {badgeText(s.badge, unrated)}
                     </span>
                   </td>
                 </tr>

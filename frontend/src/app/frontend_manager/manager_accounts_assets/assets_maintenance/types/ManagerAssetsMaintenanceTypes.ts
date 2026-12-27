@@ -60,6 +60,7 @@ export interface MaintenanceQueryParams {
   status?: string;
   priority?: string;
   maintenanceType?: string;
+  search?: string;
 }
 
 export interface ManagerAssetsMaintenanceLog {

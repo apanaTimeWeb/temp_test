@@ -38,6 +38,15 @@ export function useManagerAssetsRegisterMutations(
   const tErrors = useTranslations('manager.manager_assets_register.errors');
   const queryClient = useQueryClient();
   const scopedRoot = MANAGER_ASSETS_REGISTER_QUERY_KEYS.scopedAll(scope);
+  // Matches assets_maintenance query-key prefix without cross-submodule import (Rule 63).
+  const maintenanceScopedRoot = [
+    'manager',
+    'accounts_assets',
+    'assets_maintenance',
+    'scope',
+    scope.tenantId ?? 'unknown-tenant',
+    scope.branchId ?? 'active',
+  ] as const;
   const { exportServerCsv, isExportingCsv } = useManagerAssetsRegisterExport(scope);
 
   const createKeyRef = useRef<CreateTargetKey | null>(null);
@@ -83,6 +92,9 @@ export function useManagerAssetsRegisterMutations(
     onSuccess: (created) => {
       createKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: scopedRoot });
+      if (created.status === 'maintenance') {
+        void queryClient.invalidateQueries({ queryKey: maintenanceScopedRoot });
+      }
       toast.success(tUi('toast_asset_added', { name: created.name }), { id: `manager-assets-add-${created.id}` });
     },
     onError: (err) => toast.error(errMsg(err), { id: 'manager-assets-create-error' }),
@@ -106,6 +118,9 @@ export function useManagerAssetsRegisterMutations(
     onSuccess: ({ target, nextStatus }) => {
       statusKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: scopedRoot });
+      if (nextStatus === 'maintenance' || target.status === 'maintenance') {
+        void queryClient.invalidateQueries({ queryKey: maintenanceScopedRoot });
+      }
       const msgKey =
         nextStatus === 'disposed'
           ? 'toast_asset_disposed'
@@ -126,11 +141,14 @@ export function useManagerAssetsRegisterMutations(
       }
       const res = await updateManagerAsset(targetId, vars.patch, editKeyRef.current.key);
       if (!res.success) throw res;
-      return res.data;
+      return { target: vars.target, updated: res.data };
     },
-    onSuccess: (updated) => {
+    onSuccess: ({ target, updated }) => {
       editKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: scopedRoot });
+      if (updated.status === 'maintenance' || target.status === 'maintenance') {
+        void queryClient.invalidateQueries({ queryKey: maintenanceScopedRoot });
+      }
       toast.success(tUi('toast_asset_updated', { name: updated.name }), { id: `manager-assets-edit-${updated.id}` });
     },
     onError: (err) => toast.error(errMsg(err), { id: 'manager-assets-edit-error' }),
@@ -163,7 +181,7 @@ export function useManagerAssetsRegisterMutations(
   }, [statusMutation]);
 
   const updateAssetDetails = useCallback(async (asset: ManagerAssetsRegisterAsset, patch: ManagerAssetsRegisterUpdatePayload) => {
-    try { return await editMutation.mutateAsync({ target: asset, patch }); } catch { return null; }
+    try { return (await editMutation.mutateAsync({ target: asset, patch })).updated; } catch { return null; }
   }, [editMutation]);
 
   const removeAsset = useCallback(async (assetId: number) => {

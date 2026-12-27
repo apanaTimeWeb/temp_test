@@ -22,8 +22,17 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
   const tUi = useTranslations('manager.manager_assets_maintenance.ui');
   const tErrors = useTranslations('manager.manager_assets_maintenance.errors');
   const formatCurrency = useManagerAssetsMaintenanceCurrencyFormatter();
-  const data = useManagerAssetsMaintenanceData();
   const filters = useManagerAssetsMaintenanceFilters();
+  const serverFilters = useMemo(
+    () => ({
+      ...(filters.statusFilter !== 'all' ? { status: filters.statusFilter } : {}),
+      ...(filters.priorityFilter !== 'all' ? { priority: filters.priorityFilter } : {}),
+      ...(filters.typeFilter !== 'all' ? { maintenanceType: filters.typeFilter } : {}),
+      ...(filters.debouncedSearchQuery.trim() ? { search: filters.debouncedSearchQuery.trim() } : {}),
+    }),
+    [filters.statusFilter, filters.priorityFilter, filters.typeFilter, filters.debouncedSearchQuery],
+  );
+  const data = useManagerAssetsMaintenanceData(undefined, serverFilters);
 
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -136,6 +145,12 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
         />
       </ManagerAssetsMaintenanceSectionErrorBoundary>
 
+      {data.isListTruncated && (
+        <div role="status" className="rounded-xl border border-warning bg-warning-bg px-4 py-2.5 text-xs font-semibold text-warning-text">
+          {tUi('truncated_list_notice', { shown: data.logsList.length, total: data.totalServerCount })}
+        </div>
+      )}
+
       <ManagerAssetsMaintenanceSectionErrorBoundary sectionName="toolbar" title={tErrors('SECTION_ERROR')} retryLabel={tErrors('RETRY')}>
         <ManagerAssetsMaintenanceToolbar
           statusFilter={filters.statusFilter}
@@ -146,7 +161,8 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
           onPriorityChange={(p) => { filters.setPriorityFilter(p); setPage(0); }}
           typeFilter={filters.typeFilter}
           onTypeChange={(t) => { filters.setTypeFilter(t); setPage(0); }}
-          counts={{ all: data.logsList.length, pending: pendingCount, inProgress: inProgressCount, completed: completedCount }}
+          counts={{ all: totalOrdersCount, pending: pendingCount, inProgress: inProgressCount, completed: completedCount }}
+          isCapped={data.isListTruncated && !data.kpis}
           onResetFilters={handleResetFilters}
         />
       </ManagerAssetsMaintenanceSectionErrorBoundary>

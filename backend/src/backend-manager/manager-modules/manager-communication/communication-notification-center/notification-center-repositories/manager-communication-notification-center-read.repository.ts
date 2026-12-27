@@ -172,6 +172,9 @@ export class ManagerCommunicationNotificationCenterReadRepository {
          m.member_code AS "memberCode",
          m.name,
          ${MASKED_PHONE_SQL} AS phone,
+         NULLIF(BTRIM(m.email), '') AS email,
+         (NULLIF(BTRIM(COALESCE(m.phone, '')), '') IS NOT NULL) AS "hasPhone",
+         (NULLIF(BTRIM(COALESCE(m.email, '')), '') IS NOT NULL) AS "hasEmail",
          s.seat_code AS "seatCode",
          m.status
        FROM public.admin_members m

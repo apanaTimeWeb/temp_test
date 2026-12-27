@@ -29,6 +29,10 @@ export class FinesPaymentsRequestError extends Error {
 interface UseFinesMutationsParams {
   activeTab: string;
   tableSearchQuery: string;
+  timeHorizon: 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
+  customStartDate: string;
+  customEndDate: string;
+  fineTypeFilter: string;
   timeHorizonLabel: string;
   formatCurrency: (n: number) => string;
   resolveError: (err: unknown, fallback: 'LOAD_FAILED' | 'WAIVE_FAILED' | 'COLLECT_FAILED') => string;
@@ -37,6 +41,10 @@ interface UseFinesMutationsParams {
 export function useManagerFinanceFinesPaymentsMutations({
   activeTab,
   tableSearchQuery,
+  timeHorizon,
+  customStartDate,
+  customEndDate,
+  fineTypeFilter,
   formatCurrency,
   resolveError,
 }: UseFinesMutationsParams) {
@@ -80,34 +88,56 @@ export function useManagerFinanceFinesPaymentsMutations({
 
   const handleExportPendingFinesCsv = useCallback(async () => {
     const statusParam = activeTab === 'partiallyPaid' ? 'PARTIAL' : activeTab === 'pending' ? 'PENDING' : undefined;
-    const res = await exportManagerFinesReport({ kind: 'fines', status: statusParam, search: tableSearchQuery.trim() || undefined });
+    const res = await exportManagerFinesReport({
+      kind: 'fines',
+      status: statusParam,
+      fineType: fineTypeFilter !== 'all' ? fineTypeFilter : undefined,
+      timeHorizon,
+      fromDate: timeHorizon === 'custom' ? customStartDate || undefined : undefined,
+      toDate: timeHorizon === 'custom' ? customEndDate || undefined : undefined,
+      search: tableSearchQuery.trim() || undefined,
+    });
     if (!res.success) {
       toast.error(res.message || resolveError(new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED'), { id: 'fines-export-error' });
       return;
     }
     triggerFinesCsvDownload(res.data.filename, res.data.csv);
     toast.success(`Exported ${res.data.count} fines via server export.`, { id: 'fines-export-pending' });
-  }, [activeTab, tableSearchQuery, resolveError]);
+  }, [activeTab, fineTypeFilter, timeHorizon, customStartDate, customEndDate, tableSearchQuery, resolveError]);
 
   const handleExportPaymentsCsv = useCallback(async (toastId: string, label: string) => {
-    const res = await exportManagerFinesReport({ kind: 'payments', search: tableSearchQuery.trim() || undefined });
+    const res = await exportManagerFinesReport({
+      kind: 'payments',
+      timeHorizon,
+      fromDate: timeHorizon === 'custom' ? customStartDate || undefined : undefined,
+      toDate: timeHorizon === 'custom' ? customEndDate || undefined : undefined,
+      search: tableSearchQuery.trim() || undefined,
+    });
     if (!res.success) {
       toast.error(res.message || resolveError(new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED'), { id: `${toastId}-error` });
       return;
     }
     triggerFinesCsvDownload(res.data.filename, res.data.csv);
     toast.success(`Exported ${res.data.count} ${label} via server export.`, { id: toastId });
-  }, [tableSearchQuery, resolveError]);
+  }, [timeHorizon, customStartDate, customEndDate, tableSearchQuery, resolveError]);
 
   const handleExportHistoryCsv = useCallback(async () => {
-    const res = await exportManagerFinesReport({ kind: 'fines', status: 'PAID', search: tableSearchQuery.trim() || undefined });
+    const res = await exportManagerFinesReport({
+      kind: 'fines',
+      status: 'PAID',
+      fineType: fineTypeFilter !== 'all' ? fineTypeFilter : undefined,
+      timeHorizon,
+      fromDate: timeHorizon === 'custom' ? customStartDate || undefined : undefined,
+      toDate: timeHorizon === 'custom' ? customEndDate || undefined : undefined,
+      search: tableSearchQuery.trim() || undefined,
+    });
     if (!res.success) {
       toast.error(res.message || resolveError(new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED'), { id: 'fines-export-history-error' });
       return;
     }
     triggerFinesCsvDownload(res.data.filename, res.data.csv);
     toast.success(`Exported ${res.data.count} paid fines via server export.`, { id: 'fines-export-history' });
-  }, [tableSearchQuery, resolveError]);
+  }, [fineTypeFilter, timeHorizon, customStartDate, customEndDate, tableSearchQuery, resolveError]);
 
   return {
     waiveFine: waiveMutation.mutateAsync,

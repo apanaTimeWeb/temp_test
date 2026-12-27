@@ -8,8 +8,10 @@ import { HttpException } from '@nestjs/common';
 import {
   MANAGER_FINES_MODE_ALIASES,
   MANAGER_FINES_STATUSES,
+  MANAGER_FINES_TYPES,
   type ManagerFineLiveStatus,
   type ManagerFinePaymentMode,
+  type ManagerFineType,
 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-constants/manager-finance-fines-payments.constants.js';
 import {
   ManagerFinanceFinesPaymentsDatabaseUnavailableException,
@@ -24,6 +26,7 @@ import type { ManagerFinesActorContext } from '@/backend-manager/manager-modules
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@\t\r]/;
 const STATUS_SET = new Set<string>(MANAGER_FINES_STATUSES);
+const FINE_TYPE_SET = new Set<string>(MANAGER_FINES_TYPES);
 
 export function assertFinesUuid(val: string | undefined, field: string): string {
   const trimmed = val?.trim().toLowerCase();
@@ -61,6 +64,15 @@ export function normalizeFineStatusFilter(raw: string | undefined): ManagerFineL
     throw new ManagerFinanceFinesPaymentsValidationException(`Invalid fine status: ${clean}`);
   }
   return clean as ManagerFineLiveStatus;
+}
+
+export function normalizeFineTypeFilter(raw: string | undefined): ManagerFineType | undefined {
+  const clean = raw?.trim().toUpperCase();
+  if (!clean || clean === 'ALL') return undefined;
+  if (!FINE_TYPE_SET.has(clean)) {
+    throw new ManagerFinanceFinesPaymentsValidationException(`Invalid fine type: ${clean}`);
+  }
+  return clean as ManagerFineType;
 }
 
 export function normalizeFinePaymentMode(raw: string | undefined): ManagerFinePaymentMode {

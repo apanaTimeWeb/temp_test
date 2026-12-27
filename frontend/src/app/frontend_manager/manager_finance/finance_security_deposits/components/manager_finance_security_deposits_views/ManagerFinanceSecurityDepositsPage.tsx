@@ -76,8 +76,11 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
     }
   };
 
+  const isInvalidCustomRange =
+    timeHorizon === 'custom' && Boolean(customStartDate && customEndDate && customStartDate > customEndDate);
+
   const timeFilteredDeposits = useMemo(() => {
-    if (timeHorizon === 'all') return depositsList;
+    if (timeHorizon === 'all' || isInvalidCustomRange) return depositsList;
     const now = new Date();
     return depositsList.filter((d) => {
       const recDate = new Date(d.collectedDate);
@@ -221,7 +224,7 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
         onPrint={() => { if (typeof window !== 'undefined') window.print(); showToast('Security deposits summary report sent to printer / PDF.'); }}
       />
 
-      <ManagerFinanceSecurityDepositsTimeHorizonBar timeHorizon={timeHorizon} onChangeTimeHorizon={setTimeHorizon} customStartDate={customStartDate} onCustomStartDateChange={setCustomStartDate} customEndDate={customEndDate} onCustomEndDateChange={setCustomEndDate} activeCount={filtered.length} />
+      <ManagerFinanceSecurityDepositsTimeHorizonBar timeHorizon={timeHorizon} onChangeTimeHorizon={setTimeHorizon} customStartDate={customStartDate} onCustomStartDateChange={setCustomStartDate} customEndDate={customEndDate} onCustomEndDateChange={setCustomEndDate} activeCount={filtered.length} invalidRangeMessage={isInvalidCustomRange ? tManagerUi('invalid_custom_date_range') : undefined} />
       <ManagerFinanceSecurityDepositsKpis deposits={timeFilteredDeposits} timeHorizonLabel={timeHorizonLabel} hasError={Boolean(error)} />
 
       {toastMessage ? (

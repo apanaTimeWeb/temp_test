@@ -3,7 +3,10 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { MANAGER_WHATSAPP_LOGS_LIMITS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.js';
+import {
+  MANAGER_WHATSAPP_LOG_DISPATCH_MODE_ALIASES,
+  MANAGER_WHATSAPP_LOGS_LIMITS,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.js';
 import { ManagerCommunicationWhatsappLogsMapper } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-mappers/manager-communication-whatsapp-logs.mapper.js';
 import { WHATSAPP_LOG_SELECT_COLUMNS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-repositories/manager-communication-whatsapp-logs-audit.helper.js';
 
@@ -65,8 +68,34 @@ export class ManagerCommunicationWhatsappLogsReadRepository {
       where += ` AND LOWER(COALESCE(w.message_type, '')) = $${params.length}`;
     }
     if (filters.dispatchMode) {
-      params.push(filters.dispatchMode.trim().toUpperCase());
-      where += ` AND UPPER(COALESCE(w.dispatch_mode, '')) = $${params.length}`;
+      const tokens = filters.dispatchMode
+        .split(',')
+        .map((token) => token.trim().toUpperCase())
+        .filter(Boolean);
+      const includeUnknown = tokens.includes('UNKNOWN');
+      const expanded = Array.from(
+        new Set(tokens.flatMap((token) => MANAGER_WHATSAPP_LOG_DISPATCH_MODE_ALIASES[token] ?? [])),
+      );
+      const clauses: string[] = [];
+      if (expanded.length === 1) {
+        params.push(expanded[0]);
+        clauses.push(`UPPER(COALESCE(w.dispatch_mode, '')) = $${params.length}`);
+      } else if (expanded.length > 1) {
+        params.push(expanded);
+        clauses.push(`UPPER(COALESCE(w.dispatch_mode, '')) = ANY($${params.length}::text[])`);
+      }
+      if (includeUnknown) {
+        clauses.push(
+          `(w.dispatch_mode IS NULL OR BTRIM(w.dispatch_mode) = '' OR (UPPER(w.dispatch_mode) NOT LIKE '%API%' AND UPPER(w.dispatch_mode) NOT LIKE '%WEB%' AND UPPER(w.dispatch_mode) NOT LIKE '%MANUAL%'))`,
+        );
+      }
+      if (clauses.length === 1) {
+        where += ` AND ${clauses[0]}`;
+      } else if (clauses.length > 1) {
+        where += ` AND (${clauses.join(' OR ')})`;
+      } else {
+        where += ` AND FALSE`;
+      }
     }
     if (filters.dateFrom) {
       params.push(filters.dateFrom);

@@ -39,6 +39,7 @@ export interface OverviewCountsRow {
   readonly all_members_count?: number | string;
   readonly today_attendance: number | string;
   readonly new_enquiries_today: number | string;
+  readonly new_enquiries_unactioned_count?: number | string;
   readonly total_seats: number | string;
   readonly occupied_seats: number | string;
   readonly fees_due_count: number | string;

@@ -66,6 +66,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
   const [draftBodies, setDraftBodies] = useState<Record<string, string>>({});
   const [showTest, setShowTest] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [resetTarget, setResetTarget] = useState<{ id: string; expectedRevision: number } | null>(null);
   const [testPhone, setTestPhone] = useState('');
   const [toastFeedback, setToastFeedback] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -152,17 +153,20 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
 
   const handleResetDefaultConfirm = async () => {
     if (!canEdit || !active || isResettingDefault) return;
+    const targetId = resetTarget?.id ?? active.id;
+    const expectedRevision = resetTarget?.expectedRevision ?? active.revision ?? 0;
     try {
-      await resetTemplateDefault(active.id);
+      await resetTemplateDefault({ id: targetId, expectedRevision });
     } catch {
       return;
     }
     setDraftBodies((prev) => {
       const next = { ...prev };
-      delete next[active.id];
+      delete next[targetId];
       return next;
     });
     setShowResetConfirm(false);
+    setResetTarget(null);
     const msg = tUi('toast_template_reset_default', { name: templateLabel(active) });
     toast.success(msg, { id: 'manager-wa-tpl-reset-default' });
     setToastFeedback(msg);
@@ -175,12 +179,17 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
       toast.error(tUi('toast_invalid_phone'), { id: 'manager-wa-tpl-test-err' });
       return;
     }
+    let result: { providerStatus?: 'NOT_CONFIGURED' | 'QUEUED' };
     try {
-      await sendTest({ id: active.id, phone: clean });
+      result = await sendTest({ id: active.id, phone: clean });
     } catch {
       return;
     }
-    toast.success(tUi('toast_test_sent', { phone: maskTemplatePhone(clean) }), { id: 'manager-wa-tpl-test-ok' });
+    const toastMsg =
+      result.providerStatus === 'NOT_CONFIGURED'
+        ? tUi('toast_test_not_configured', { phone: maskTemplatePhone(clean) })
+        : tUi('toast_test_sent', { phone: maskTemplatePhone(clean) });
+    toast.success(toastMsg, { id: 'manager-wa-tpl-test-ok' });
     setShowTest(false);
     setTestPhone('');
   };
@@ -250,7 +259,10 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
                   return next;
                 });
               }}
-              onResetDefault={() => setShowResetConfirm(true)}
+              onResetDefault={() => {
+                setResetTarget({ id: active.id, expectedRevision: active.revision ?? 0 });
+                setShowResetConfirm(true);
+              }}
               onOpenTest={() => setShowTest(true)}
               onSave={() => void handleSave()}
             />
@@ -263,7 +275,10 @@ export default function ManagerCommunicationWhatsappTemplatesPage(
         isOpen={showResetConfirm}
         templateLabel={templateLabel(active)}
         isResetting={isResettingDefault}
-        onCancel={() => setShowResetConfirm(false)}
+        onCancel={() => {
+          setShowResetConfirm(false);
+          setResetTarget(null);
+        }}
         onConfirm={() => void handleResetDefaultConfirm()}
       />
 

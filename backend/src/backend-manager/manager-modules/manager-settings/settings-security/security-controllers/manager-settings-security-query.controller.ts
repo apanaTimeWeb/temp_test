@@ -60,7 +60,17 @@ export class ManagerSettingsSecurityQueryController {
   ): Promise<ApiSuccess<ManagerSettingsSecurityOverviewDomain> | unknown> {
     const limit = Math.min(100, Math.max(1, Number(query.limit ?? 50)));
     const page = Math.max(1, Number(query.page ?? 1));
-    const result = await this.service.getSecurityOverview(libraryId, query.branchId, extractActor(req), limit, (page - 1) * limit);
+    const sessionLimit = Math.min(100, Math.max(1, Number(query.sessionLimit ?? 50)));
+    const sessionPage = Math.max(1, Number(query.sessionPage ?? 1));
+    const result = await this.service.getSecurityOverview(
+      libraryId,
+      query.branchId,
+      extractActor(req),
+      limit,
+      (page - 1) * limit,
+      sessionLimit,
+      (sessionPage - 1) * sessionLimit,
+    );
     return query.format === 'rag' ? mapManagerSettingsSecurityListToRag(result) : result;
   }
 }

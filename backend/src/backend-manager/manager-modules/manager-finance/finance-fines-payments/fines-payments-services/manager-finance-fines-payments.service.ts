@@ -27,6 +27,7 @@ import {
   escapeFinesCsvCell,
   normalizeFinePaymentMode,
   normalizeFineStatusFilter,
+  normalizeFineTypeFilter,
   resolveFinesRequestId,
   resolveScopedFinesBranch,
   runFinesOp,
@@ -63,15 +64,24 @@ export class ManagerFinanceFinesPaymentsService {
     const validLibraryId = assertFinesUuid(libraryId, 'libraryId');
     const scopedBranchId = resolveScopedFinesBranch(query.branchId, actor);
     const status = normalizeFineStatusFilter(query.status);
+    const fineType = normalizeFineTypeFilter(query.fineType);
     const ds = assertFinesDb(this.dataSource);
 
     return runFinesOp(async () => {
       if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
         throw new ManagerFinanceFinesPaymentsNotFoundException('Branch not found');
       }
+      const businessDate = query.timeHorizon && query.timeHorizon !== 'all'
+        ? await this.readRepo.resolveTenantBusinessDate(ds.manager, validLibraryId)
+        : undefined;
       const res = await this.readRepo.listFines(ds.manager, validLibraryId, {
         branchId: scopedBranchId,
         status,
+        fineType,
+        timeHorizon: query.timeHorizon,
+        fromDate: query.fromDate,
+        toDate: query.toDate,
+        businessDate,
         search: sanitizeFinesText(query.search, MANAGER_FINES_PAYMENTS_LIMITS.SEARCH_MAX),
         page: query.page,
         limit: query.limit,
@@ -130,8 +140,15 @@ export class ManagerFinanceFinesPaymentsService {
     const scopedBranchId = resolveScopedFinesBranch(query.branchId, actor);
     const ds = assertFinesDb(this.dataSource);
     return runFinesOp(async () => {
+      const businessDate = query.timeHorizon && query.timeHorizon !== 'all'
+        ? await this.readRepo.resolveTenantBusinessDate(ds.manager, validLibraryId)
+        : undefined;
       const res = await this.readRepo.listPaymentsLedger(ds.manager, validLibraryId, {
         branchId: scopedBranchId,
+        timeHorizon: query.timeHorizon,
+        fromDate: query.fromDate,
+        toDate: query.toDate,
+        businessDate,
         search: sanitizeFinesText(query.search, MANAGER_FINES_PAYMENTS_LIMITS.SEARCH_MAX),
         page: query.page,
         limit: query.limit,
@@ -156,6 +173,7 @@ export class ManagerFinanceFinesPaymentsService {
     const validLibraryId = assertFinesUuid(libraryId, 'libraryId');
     const scopedBranchId = resolveScopedFinesBranch(query.branchId, actor);
     const status = normalizeFineStatusFilter(query.status);
+    const fineType = normalizeFineTypeFilter(query.fineType);
     const search = sanitizeFinesText(query.search, MANAGER_FINES_PAYMENTS_LIMITS.SEARCH_MAX);
     const ds = assertFinesDb(this.dataSource);
 
@@ -174,7 +192,14 @@ export class ManagerFinanceFinesPaymentsService {
         let page = 1;
         while (collected.length < MANAGER_FINES_PAYMENTS_LIMITS.EXPORT_MAX_ROWS) {
           const chunk = await this.readRepo.listPaymentsLedger(ds.manager, validLibraryId, {
-            branchId: scopedBranchId, search, page, limit: MANAGER_FINES_PAYMENTS_LIMITS.LIST_LIMIT_MAX,
+            branchId: scopedBranchId,
+            search,
+            timeHorizon: query.timeHorizon,
+            fromDate: query.fromDate,
+            toDate: query.toDate,
+            businessDate,
+            page,
+            limit: MANAGER_FINES_PAYMENTS_LIMITS.LIST_LIMIT_MAX,
           });
           collected.push(...chunk.items);
           if (chunk.items.length < MANAGER_FINES_PAYMENTS_LIMITS.LIST_LIMIT_MAX || collected.length >= chunk.total) break;
@@ -200,7 +225,16 @@ export class ManagerFinanceFinesPaymentsService {
       let page = 1;
       while (collected.length < MANAGER_FINES_PAYMENTS_LIMITS.EXPORT_MAX_ROWS) {
         const chunk = await this.readRepo.listFines(ds.manager, validLibraryId, {
-          branchId: scopedBranchId, status, search, page, limit: MANAGER_FINES_PAYMENTS_LIMITS.LIST_LIMIT_MAX,
+          branchId: scopedBranchId,
+          status,
+          fineType,
+          timeHorizon: query.timeHorizon,
+          fromDate: query.fromDate,
+          toDate: query.toDate,
+          businessDate,
+          search,
+          page,
+          limit: MANAGER_FINES_PAYMENTS_LIMITS.LIST_LIMIT_MAX,
         });
         collected.push(...chunk.items);
         if (chunk.items.length < MANAGER_FINES_PAYMENTS_LIMITS.LIST_LIMIT_MAX || collected.length >= chunk.total) break;

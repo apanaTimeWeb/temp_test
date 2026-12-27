@@ -50,6 +50,21 @@ const populated = managerComplaintsComplaintResponseListSchema.parse(MANAGER_COM
 const empty = managerComplaintsComplaintResponseListSchema.parse(MANAGER_COMPLAINTS_EMPTY_FIXTURE);
 
 export const managerComplaintsHandlers = [
+  http.get(`*${MANAGER_COMMUNICATION_COMPLAINTS_API.KPIS}`, () =>
+    HttpResponse.json({
+      success: true,
+      message: 'Complaint KPIs loaded.',
+      data: {
+        totalCount: populated.length,
+        openCount: populated.filter((c) => c.status === 'open').length,
+        inProgressCount: populated.filter((c) => c.status === 'in_progress').length,
+        resolvedCount: populated.filter((c) => c.status === 'resolved').length,
+        escalatedCount: 0,
+        urgentOpenCount: populated.filter((c) => c.status !== 'resolved' && c.priority === 'Urgent').length,
+      },
+      requestId: TEST_REQUEST_ID,
+    }),
+  ),
   http.get(`*${MANAGER_COMMUNICATION_COMPLAINTS_API.LIST}`, ({ request }) =>
     managerComplaintsTestResponse(request, populated, empty),
   ),

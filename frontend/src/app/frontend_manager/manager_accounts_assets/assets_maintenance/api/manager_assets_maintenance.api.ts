@@ -47,6 +47,7 @@ function buildQuery(params?: MaintenanceQueryParams): string {
   if (params?.status) search.set('status', params.status);
   if (params?.priority) search.set('priority', params.priority);
   if (params?.maintenanceType) search.set('maintenanceType', params.maintenanceType);
+  if (params?.search?.trim()) search.set('search', params.search.trim());
   const qs = search.toString();
   return qs ? `?${qs}` : '';
 }

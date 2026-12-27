@@ -77,3 +77,50 @@ export async function recordPaymentAuditAndOutbox(
     ],
   );
 }
+
+/**
+ * Records a dedicated audit_logs entry when fee collection auto-reinstates a SUSPENDED member
+ * so Auto-Suspend's monthly auto-restored counter counts real member restorations accurately.
+ */
+export async function recordMemberAutoReinstatedAudit(
+  manager: EntityManager,
+  input: {
+    readonly actor: ManagerCollectFeeActorContext;
+    readonly libraryId: string;
+    readonly branchId: string;
+    readonly memberId: string;
+    readonly paymentId: string;
+    readonly receiptNumber: string;
+    readonly previousStatus: string;
+  },
+): Promise<void> {
+  const actorId = toUuidOrNull(input.actor.actorId);
+  const requestId = toUuidOrNull(input.actor.requestId);
+
+  await manager.query(
+    `INSERT INTO public.audit_logs (
+       id, actor_id, actor_role, operation, occurred_at, outcome,
+       resource_type, resource_id, request_id, library_id, old_value, new_value, detail
+     ) VALUES (
+       $1::uuid, $2::uuid, $3, $4, NOW(), 'SUCCESS',
+       'admin_members', $5::text, $6::uuid, $7::uuid, $8::jsonb, $9::jsonb, $10
+     )`,
+    [
+      randomUUID(),
+      actorId,
+      input.actor.actorRole ?? null,
+      'MEMBER_AUTO_REINSTATED',
+      input.memberId,
+      requestId,
+      input.libraryId,
+      JSON.stringify({ status: input.previousStatus, branchId: input.branchId }),
+      JSON.stringify({
+        status: 'ACTIVE',
+        branchId: input.branchId,
+        paymentId: input.paymentId,
+        receiptNumber: input.receiptNumber,
+      }),
+      `Auto-reinstated suspended member on fee collection receipt ${input.receiptNumber}`,
+    ],
+  );
+}

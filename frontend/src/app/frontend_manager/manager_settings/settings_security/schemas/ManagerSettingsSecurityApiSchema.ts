@@ -62,8 +62,18 @@ export const ManagerSecurityAlertApiSchema = z.object({
   createdAt: z.string().optional(),
 }).strict();
 
+export const ManagerPasswordPolicyRuleApiSchema = z.object({
+  minLength: z.number().int().min(8).max(128),
+  requireUpper: z.boolean(),
+  requireLower: z.boolean(),
+  requireNumbers: z.boolean(),
+  requireSymbol: z.boolean(),
+  expiryDays: z.number().int().min(0),
+});
+
 export const ManagerSettingsSecuritySettingsSchema = z.object({
   policy: ManagerSecurityPolicyApiSchema.optional(),
+  passwordPolicy: ManagerPasswordPolicyRuleApiSchema.optional(),
   recentAlerts: z.array(ManagerSecurityAlertApiSchema).optional(),
   profile: ManagerSecurityProfileApiSchema.optional(),
   mfaRequired: z.boolean().optional(),

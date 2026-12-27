@@ -131,6 +131,25 @@ export class PublicAuthSignInReadRepository {
     return rows.length > 0;
   }
 
+  /** Safely resolves the library's configured IANA timezone (`public.libraries.timezone`), falling back to `'Asia/Kolkata'`. */
+  async findLibraryTimezone(manager: EntityManager, libraryId?: string): Promise<string> {
+    if (!libraryId) return 'Asia/Kolkata';
+    try {
+      const rows = (await manager.query(
+        `SELECT NULLIF(BTRIM(timezone), '') AS timezone
+         FROM public.libraries
+         WHERE id = $1::uuid
+           AND deleted_at IS NULL
+         LIMIT 1`,
+        [libraryId],
+      )) as Array<{ timezone?: string | null }>;
+      const tz = rows[0]?.timezone?.trim();
+      return tz && tz.length > 0 ? tz : 'Asia/Kolkata';
+    } catch {
+      return 'Asia/Kolkata';
+    }
+  }
+
   /** Reads active tenant security policy (`admin_security_policies`) if present; returns null on PG 42P01. */
   async findSecurityPolicy(
     manager: EntityManager,

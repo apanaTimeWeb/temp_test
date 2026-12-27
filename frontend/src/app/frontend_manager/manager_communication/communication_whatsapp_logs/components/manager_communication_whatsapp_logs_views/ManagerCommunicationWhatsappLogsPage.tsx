@@ -20,7 +20,7 @@ import type {
   ManagerCommunicationWhatsappLogsRouteQueryProps,
   WaLog,
 } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/types/ManagerCommunicationWhatsappLogsComponentTypes';
-import { AlertCircle, Download, Printer, RotateCw, ShieldCheck } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Download, Printer, RotateCw, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -56,10 +56,12 @@ export default function ManagerCommunicationWhatsappLogsPage(
 
   const dispatchModeParam =
     channelFilter === 'Server API (1x Auto)'
-      ? 'AUTO_API_SINGLE'
+      ? 'AUTO_API_SINGLE,AUTO_API_BULK'
       : channelFilter === 'WhatsApp Web (Free)'
         ? 'MANUAL_FREE_WEB'
-        : undefined;
+        : channelFilter === 'Unknown'
+          ? 'UNKNOWN'
+          : undefined;
   const statusParam =
     statusFilter === 'All'
       ? undefined
@@ -67,7 +69,7 @@ export default function ManagerCommunicationWhatsappLogsPage(
         ? 'QUEUED'
         : statusFilter.toUpperCase();
 
-  const { logs: sourceLogs, refreshLogs, resendLog, isLoading, isResending, errorKey } =
+  const { logs: sourceLogs, isTruncated, totalCount: serverTotalCount, refreshLogs, resendLog, isLoading, isResending, errorKey } =
     useManagerCommunicationWhatsappLogsData({
       ...(statusParam ? { status: statusParam } : {}),
       ...(typeFilter !== 'All' ? { messageType: typeFilter } : {}),
@@ -146,7 +148,7 @@ export default function ManagerCommunicationWhatsappLogsPage(
 
   const handleResendLog = useCallback(
     (log: WaLog) => {
-      if (log.status !== 'Failed') return;
+      if (log.status !== 'Failed' || resolveWaLogChannelKind(log.channelType) === 'web') return;
       setActionErrorKey(null);
       void (async () => {
         try {
@@ -200,6 +202,18 @@ export default function ManagerCommunicationWhatsappLogsPage(
       <ManagerCommunicationWhatsappLogsKpis totalCount={totalCount} deliveredCount={deliveredCount} sentCount={sentCount} pendingCount={pendingCount} failedCount={failedCount} isError={Boolean(errorKey)} isLoading={isLoading} tManagerUi={tManagerUi} />
 
       <ManagerCommunicationWhatsappLogsFilterBar search={search} setSearch={setSearch} typeFilter={typeFilter} setTypeFilter={setTypeFilter} channelFilter={channelFilter} setChannelFilter={setChannelFilter} statusFilter={statusFilter} setStatusFilter={setStatusFilter} dateFrom={dateFrom} setDateFrom={setDateFrom} dateTo={dateTo} setDateTo={setDateTo} hasActiveFilters={hasActiveFilters} onResetFilters={handleResetFilters} tManagerUi={tManagerUi} />
+
+      {isTruncated && (
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="manager_whatsapp_logs-truncated-banner"
+          className="p-3 rounded-xl border border-warning bg-warning-bg flex items-center gap-2 text-xs text-warning-text font-medium"
+        >
+          <AlertTriangle size={15} className="shrink-0" aria-hidden="true" />
+          <span>{tManagerUi('truncated_logs_banner', { loaded: sourceLogs.length, total: serverTotalCount })}</span>
+        </div>
+      )}
 
       {(errorKey || actionErrorKey) && (
         <div role="alert" data-testid="manager_whatsapp_logs-error-banner" className="p-4 rounded-xl border border-danger bg-danger-bg flex flex-wrap items-center justify-between gap-3">

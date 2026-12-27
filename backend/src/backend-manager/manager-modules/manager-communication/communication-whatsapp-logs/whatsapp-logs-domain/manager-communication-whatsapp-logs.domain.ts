@@ -16,6 +16,7 @@ export interface ManagerWhatsappLogDomain {
   readonly messageContent: string;
   readonly errorMessage: string | null;
   readonly providerMessageId: string | null;
+  readonly providerStatus?: 'NOT_CONFIGURED' | 'QUEUED';
   readonly revision: number;
   readonly createdAt: string;
 }

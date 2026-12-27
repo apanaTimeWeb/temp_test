@@ -14,11 +14,17 @@ import {
   disableActorMfa,
   verifyAndEnableActorMfa,
 } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-repositories/manager-settings-security-mfa.helper.js';
-import { readSecurityOverview } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-repositories/manager-settings-security-read.repository.js';
+import {
+  readPlatformPasswordPolicy,
+  readSecurityOverview,
+} from '@/backend-manager/manager-modules/manager-settings/settings-security/security-repositories/manager-settings-security-read.repository.js';
 import { assertSecurityBranchBelongsToLibrary } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-services/manager-settings-security-guard.helper.js';
 
 import type { EntityManager } from 'typeorm';
-import type { ManagerSettingsSecurityOverviewDomain } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-domain/manager-settings-security.domain.js';
+import type {
+  ManagerPasswordPolicyRuleDomain,
+  ManagerSettingsSecurityOverviewDomain,
+} from '@/backend-manager/manager-modules/manager-settings/settings-security/security-domain/manager-settings-security.domain.js';
 import type { UpdateManagerSecurityPolicyDto } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-dto/manager-settings-security.dto.js';
 import type { ManagerSecurityActorContext } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-types/manager-settings-security.types.js';
 
@@ -29,8 +35,21 @@ export class ManagerSettingsSecurityRepository {
     @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
   ) {}
 
-  getSecurityOverview(manager: EntityManager, libraryId: string, branchId?: string, actorUserId?: string, currentSessionId?: string, limit = 50, offset = 0): Promise<ManagerSettingsSecurityOverviewDomain> {
-    return readSecurityOverview(manager, libraryId, branchId, actorUserId, currentSessionId, limit, offset);
+  getSecurityOverview(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+    actorUserId?: string,
+    currentSessionId?: string,
+    limit = 50,
+    offset = 0,
+    sessionLimit = 50,
+    sessionOffset = 0,
+  ): Promise<ManagerSettingsSecurityOverviewDomain> {
+    return readSecurityOverview(manager, libraryId, branchId, actorUserId, currentSessionId, limit, offset, sessionLimit, sessionOffset);
+  }
+  getPlatformPasswordPolicy(manager: EntityManager): Promise<ManagerPasswordPolicyRuleDomain> {
+    return readPlatformPasswordPolicy(manager);
   }
   async invalidateSessionAfterCommit(actorUserId: string, sessionId: string): Promise<void> { await this.authContext?.invalidateSession(actorUserId, sessionId); }
   async invalidateUserAfterCommit(actorUserId: string): Promise<void> { await this.authContext?.invalidateUser(actorUserId); }

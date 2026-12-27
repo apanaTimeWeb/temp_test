@@ -74,6 +74,8 @@ export interface ManagerCollectFeeLockedMemberRow {
   readonly locker_id?: string | null;
   readonly expiry_date?: string | null;
   readonly plan_name?: string | null;
+  readonly plan_price_minor_text?: string | null;
+  readonly plan_duration_days?: number | null;
   readonly shift_name?: string | null;
   readonly due_fee_minor_text: string;
   readonly total_paid_minor_text: string;
@@ -100,5 +102,5 @@ export interface ManagerCollectFeeWriteInput {
   readonly periodEnd?: string;
   readonly targetAmountMinor?: number;
   readonly promisedDate?: string;
-  readonly compositeItems?: ReadonlyArray<{ id: string; label: string; amountMinor: number }>;
+  readonly compositeItems?: ReadonlyArray<{ id: string; label: string; amountMinor: number; type?: string; category?: string }>;
 }

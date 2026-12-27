@@ -211,6 +211,7 @@
         "print_audit_title": "डिलीवरी ऑडिट प्रिंट करें",
         "print_btn": "प्रिंट",
         "toast_resend_success": "WhatsApp संदेश पुनः डिलीवरी कतार में जोड़ा गया।",
+        "toast_resend_not_configured": "संदेश स्थानीय कतार में जोड़ा गया। लाइव WhatsApp प्रदाता कुंजी अभी कॉन्फ़िगर नहीं है।",
         "toast_refresh_success": "WhatsApp डिलीवरी लॉग्स रीफ़्रेश हो गए।",
         "toast_export_csv_success": "WhatsApp डिलीवरी लॉग्स CSV में एक्सपोर्ट हुए।",
         "toast_copy_success": "संदेश सामग्री क्लिपबोर्ड में कॉपी की गई।",
@@ -227,6 +228,7 @@
         "clear_filters_btn": "साफ़ करें",
         "view_details_title": "डिलीवरी विवरण देखें",
         "resend_title": "WhatsApp संदेश फिर कतार में डालें",
+        "resend_manual_web_blocked_tooltip": "मैन्युअल WhatsApp Web संदेश सर्वर से दोबारा नहीं भेजे जा सकते।",
         "resend_btn": "फिर भेजें",
         "rows_per_page": "पंक्तियाँ:",
         "pagination_page_of": "पृष्ठ {page} / {total}",
@@ -253,7 +255,8 @@
         "messaging_hub_nav_label": "मैसेजिंग हब नेविगेशन",
         "hub_tab_inbox_notices": "इनबॉक्स व सूचनाएँ",
         "hub_tab_whatsapp_logs": "WhatsApp लॉग्स",
-        "hub_tab_templates": "टेम्पलेट्स"
+        "hub_tab_templates": "टेम्पलेट्स",
+        "truncated_logs_banner": "कुल {total} मेल खाते लॉग में से नवीनतम {loaded} दिखाए जा रहे हैं (अधिकतम सीमा पूरी)। कृपया दिनांक या फ़िल्टर संकीर्ण करें या CSV एक्सपोर्ट करें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -264,6 +267,7 @@
         "FORBIDDEN": "आपको WhatsApp लॉग्स देखने की अनुमति नहीं है।",
         "NOT_FOUND": "अनुरोधित WhatsApp लॉग रिकॉर्ड नहीं मिला।",
         "CONFLICT": "यह संदेश कार्रवाई किसी मौजूदा अपडेट से टकरा गई। कृपया रीफ़्रेश करें।",
+        "MANUAL_WEB_RESEND_BLOCKED": "मैन्युअल WhatsApp Web संदेश सर्वर से दोबारा नहीं भेजे जा सकते।",
         "RATE_LIMITED": "बहुत अधिक अनुरोध भेजे गए। कृपया थोड़ी देर बाद प्रयास करें।",
         "SERVER_ERROR": "WhatsApp लॉग्स लोड करते समय सर्वर में त्रुटि आई।",
         "LOAD_FAILED": "अभी WhatsApp लॉग्स लोड नहीं हो सके। कृपया पुनः प्रयास करें।",

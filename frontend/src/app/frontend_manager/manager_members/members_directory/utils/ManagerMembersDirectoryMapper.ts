@@ -1,4 +1,56 @@
-import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+import type {
+  ManagerMembersDirectoryQueryParams,
+  ManagerMembersDirectoryRecord,
+  ManagerMembersDirectoryTab,
+} from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+
+export type ManagerDirectoryFilterInput = {
+  page?: number; limit?: number; plan?: string; shift?: string; gender?: string;
+  expiringWithinDays?: number; joinDateFrom?: string; joinDateTo?: string;
+};
+
+export type ManagerDirectoryMetaSummary = { totalCount: number; activeCount: number; expiredCount: number; suspendedCount: number };
+
+export function resolveDirectoryProfileQuery(intent: { id?: string; smartId?: string; name?: string; phone?: string }): string {
+  return (intent.id ?? intent.smartId ?? intent.name ?? intent.phone ?? '').trim();
+}
+
+export function mapDirectoryTabToBackendStatus(tab: ManagerMembersDirectoryTab): string | undefined {
+  if (tab === 'Active Members') return 'ACTIVE';
+  if (tab === 'Expired Members') return 'EXPIRED';
+  if (tab === 'Suspended Members') return 'SUSPENDED';
+  return undefined;
+}
+
+export function buildDirectoryListParams(tab: ManagerMembersDirectoryTab, search: string, f: ManagerDirectoryFilterInput): ManagerMembersDirectoryQueryParams {
+  const q = search.trim();
+  const status = mapDirectoryTabToBackendStatus(tab);
+  return {
+    page: Math.max(1, f.page ?? 1),
+    limit: Math.min(100, Math.max(1, f.limit ?? 10)),
+    ...(q ? { search: q } : {}),
+    ...(status ? { status } : {}),
+    ...(f.plan && f.plan !== 'all' ? { plan: f.plan } : {}),
+    ...(f.shift && f.shift !== 'all' ? { shift: f.shift } : {}),
+    ...(f.gender && f.gender !== 'all' ? { gender: f.gender } : {}),
+    ...(f.expiringWithinDays !== undefined ? { expiringWithinDays: f.expiringWithinDays } : {}),
+    ...(f.joinDateFrom ? { joinDateFrom: f.joinDateFrom } : {}),
+    ...(f.joinDateTo ? { joinDateTo: f.joinDateTo } : {}),
+  };
+}
+
+export function parseDirectoryMetaSummary(meta: unknown, fallbackCount: number): { total: number; summary: ManagerDirectoryMetaSummary | null } {
+  const rawMeta = meta as { total?: number; summary?: Partial<ManagerDirectoryMetaSummary> } | undefined;
+  const rs = rawMeta?.summary;
+  const valid = rs && ['totalCount', 'activeCount', 'expiredCount', 'suspendedCount'].every((k) => {
+    const v = rs[k as keyof ManagerDirectoryMetaSummary];
+    return typeof v === 'number' && Number.isFinite(v);
+  });
+  return {
+    total: typeof rawMeta?.total === 'number' && Number.isFinite(rawMeta.total) ? rawMeta.total : fallbackCount,
+    summary: valid ? (rs as ManagerDirectoryMetaSummary) : null,
+  };
+}
 
 function normalizeMemberStatus(rawStatus: unknown): ManagerMembersDirectoryRecord['status'] {
   const st = String(rawStatus ?? 'ACTIVE').trim().toUpperCase();

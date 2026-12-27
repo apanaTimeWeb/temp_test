@@ -3,7 +3,12 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { ADMIN_FINANCE_DEPOSIT_REFUND_LEDGER_ACCOUNT, ADMIN_FINANCE_SECURITY_DEPOSITS_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-constants/admin-finance-security-deposits.constants.js';
+import {
+  ADMIN_FINANCE_DEPOSIT_COLLECT_LEDGER_ACCOUNT,
+  ADMIN_FINANCE_DEPOSIT_COLLECT_MODE_ALIASES,
+  ADMIN_FINANCE_DEPOSIT_REFUND_LEDGER_ACCOUNT,
+  ADMIN_FINANCE_SECURITY_DEPOSITS_EVENT_SCHEMA_VERSION,
+} from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-constants/admin-finance-security-deposits.constants.js';
 import { AdminFinanceDepositsTransactionFailedException } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-exceptions/admin-finance-security-deposits.exceptions.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
@@ -28,17 +33,19 @@ const RETURNING_DEPOSIT_COLS = `
   (SELECT m.member_code FROM public.admin_members m WHERE m.id = public.admin_security_deposits.member_id AND m.library_id = public.admin_security_deposits.library_id AND m.deleted_at IS NULL LIMIT 1) AS smart_id,
   (SELECT m.phone FROM public.admin_members m WHERE m.id = public.admin_security_deposits.member_id AND m.library_id = public.admin_security_deposits.library_id AND m.deleted_at IS NULL LIMIT 1) AS student_phone,
   deposit_amount_minor::text AS deposit_amount_minor, deduction_amount_minor::text AS deduction_amount_minor,
-  currency, deduction_reason, collected_by, collected_date::text AS collected_date, refunded_date::text AS refunded_date, seat_code,
+  currency, mode, deduction_reason, collected_by, collected_date::text AS collected_date, refunded_date::text AS refunded_date, seat_code,
   status::text AS status, created_at`;
 
 export async function insertDepositAndLedger(
   manager: EntityManager,
   input: DepositCreateInput,
 ): Promise<AdminFinanceSecurityDepositDomain> {
+  const normalizedMode = ADMIN_FINANCE_DEPOSIT_COLLECT_MODE_ALIASES[(input.mode ?? 'CASH').trim().toUpperCase()] ?? 'CASH';
+  const debitAccount = ADMIN_FINANCE_DEPOSIT_COLLECT_LEDGER_ACCOUNT[normalizedMode] ?? 'CASH_RECEIPTS';
   const rows = extractReturningRows(await manager.query(
-    `INSERT INTO public.admin_security_deposits (id, library_id, branch_id, member_id, deposit_amount_minor, deduction_amount_minor, currency, collected_by, collected_date, seat_code, status, revision)
-     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, 0, $6, $7, $8::date, $9, 'HELD'::public.admin_security_deposits_status_enum, 0) RETURNING ${RETURNING_DEPOSIT_COLS}`,
-    [randomUUID(), input.libraryId, input.branchId, input.memberId, String(input.depositAmountMinor), input.currency, input.collectedBy, input.collectedDate, input.seatCode],
+    `INSERT INTO public.admin_security_deposits (id, library_id, branch_id, member_id, deposit_amount_minor, deduction_amount_minor, currency, collected_by, collected_date, seat_code, status, revision, mode)
+     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, 0, $6, $7, $8::date, $9, 'HELD'::public.admin_security_deposits_status_enum, 0, $10) RETURNING ${RETURNING_DEPOSIT_COLS}`,
+    [randomUUID(), input.libraryId, input.branchId, input.memberId, String(input.depositAmountMinor), input.currency, input.collectedBy, input.collectedDate, input.seatCode, normalizedMode],
   )) as DepositSqlRow[];
   if (!rows[0]) throw new AdminFinanceDepositsTransactionFailedException();
   if (BigInt(input.depositAmountMinor) > 0n) {
@@ -47,9 +54,9 @@ export async function insertDepositAndLedger(
       `INSERT INTO public.ledger_entries
          (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
        VALUES
-         ($1::uuid, $2::uuid, $7::uuid, 'SECURITY_DEPOSIT', $8::uuid, $9::date, $3::uuid, 'CASH_RECEIPTS', 'DEBIT', $4::bigint, $5),
+         ($1::uuid, $2::uuid, $7::uuid, 'SECURITY_DEPOSIT', $8::uuid, $9::date, $3::uuid, $10, 'DEBIT', $4::bigint, $5),
          ($6::uuid, $2::uuid, $7::uuid, 'SECURITY_DEPOSIT', $8::uuid, $9::date, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'CREDIT', $4::bigint, $5)`,
-      [randomUUID(), input.libraryId, journalId, String(input.depositAmountMinor), input.currency, randomUUID(), input.branchId, rows[0].id, input.collectedDate],
+      [randomUUID(), input.libraryId, journalId, String(input.depositAmountMinor), input.currency, randomUUID(), input.branchId, rows[0].id, input.collectedDate, debitAccount],
     );
   }
   return mapDepositRow(rows[0]);

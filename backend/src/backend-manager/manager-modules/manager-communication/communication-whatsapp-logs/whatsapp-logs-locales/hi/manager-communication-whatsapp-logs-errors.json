@@ -5,6 +5,7 @@
       "FORBIDDEN": "Doosri branch ya bina ijazat WhatsApp log access mana hai.",
       "NOT_FOUND": "WhatsApp log entry nahi mili.",
       "CONFLICT": "WhatsApp log ki state badal chuki hai. Kripya dobara koshish karein.",
+      "MANUAL_WEB_RESEND_BLOCKED": "Manual WhatsApp Web sandesh server se dobara nahi bheje ja sakte.",
       "DATABASE_UNAVAILABLE": "Database abhi uplabdh nahi hai.",
       "TRANSACTION_FAILED": "WhatsApp log ka kaam poora nahi ho saka."
     }

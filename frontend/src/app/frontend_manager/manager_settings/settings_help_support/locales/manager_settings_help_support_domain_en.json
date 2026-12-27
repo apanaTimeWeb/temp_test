@@ -80,6 +80,7 @@
         "status_degraded": "DEGRADED",
         "tickets_exported_csv": "Support tickets exported to CSV successfully.",
         "server_batch_info": "Batch {page} of {totalPages} ({total} total tickets)",
+        "announcements_page_info": "Page {page} of {totalPages} ({total} total announcements)",
         "previous_batch": "Previous",
         "next_batch": "Next",
         "urgent": "Urgent",

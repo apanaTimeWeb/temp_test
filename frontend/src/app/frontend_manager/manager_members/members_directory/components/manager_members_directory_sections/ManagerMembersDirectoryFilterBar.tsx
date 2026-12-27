@@ -23,6 +23,7 @@ export interface ManagerMembersDirectoryFilterBarProps {
   onExportCsv?: () => void;
   filteredCount?: number;
   onOpenBulkWhatsApp?: () => void;
+  bulkWhatsAppLoadedCount?: number;
   planOptions?: string[];
   shiftOptions?: string[];
 }
@@ -43,6 +44,7 @@ export function ManagerMembersDirectoryFilterBar({
   onExportCsv,
   filteredCount,
   onOpenBulkWhatsApp,
+  bulkWhatsAppLoadedCount,
   planOptions,
   shiftOptions,
 }: ManagerMembersDirectoryFilterBarProps) {
@@ -168,12 +170,20 @@ export function ManagerMembersDirectoryFilterBar({
           <button
             type="button"
             onClick={onOpenBulkWhatsApp}
-            disabled={(filteredCount ?? 0) === 0}
+            disabled={(bulkWhatsAppLoadedCount ?? filteredCount ?? 0) === 0}
             className="inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3.5 rounded-xl border border-success bg-success-bg text-success hover:text-on-primary hover:bg-success hover:border-success motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-            title="Send Bulk WhatsApp to Filtered Members"
+            title={
+              bulkWhatsAppLoadedCount !== undefined && filteredCount !== undefined && filteredCount > bulkWhatsAppLoadedCount
+                ? `Send Bulk WhatsApp (${bulkWhatsAppLoadedCount} loaded of ${filteredCount} matching)`
+                : 'Send Bulk WhatsApp to Filtered Members'
+            }
           >
             <MessageSquare size={14} />
-            <span>Bulk WhatsApp ({filteredCount ?? 0})</span>
+            <span>
+              {bulkWhatsAppLoadedCount !== undefined && filteredCount !== undefined && filteredCount > bulkWhatsAppLoadedCount
+                ? `Bulk WhatsApp (${bulkWhatsAppLoadedCount}/${filteredCount})`
+                : `Bulk WhatsApp (${bulkWhatsAppLoadedCount ?? filteredCount ?? 0})`}
+            </span>
           </button>
         )}
 

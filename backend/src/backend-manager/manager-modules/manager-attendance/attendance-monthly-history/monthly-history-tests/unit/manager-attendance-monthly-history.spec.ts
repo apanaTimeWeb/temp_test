@@ -164,4 +164,37 @@ describe('ManagerAttendanceMonthlyHistory behavioral unit suite', () => {
     assert.equal(summary.totalWorkingDays, 2);
     assert.equal(summary.attendanceRate, 50);
   });
+
+  it('queries public.admin_holidays and excludes declared branch/library holidays from working-days penalty (23.1)', async () => {
+    const em = {
+      query: async (sql: string) => {
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-03', businessMonth: '2026-12' }];
+        if (sql.includes('COUNT(*)')) return [{ total: 1 }];
+        if (sql.includes('FROM public.admin_members m')) {
+          return [{ id: MEMBER_ID, name: 'Aarav', member_code: 'LIB-101', shift_name: 'Morning', seat_code: 'A-1' }];
+        }
+        if (sql.includes('FROM public.manager_member_attendances')) {
+          return [
+            { member_id: MEMBER_ID, attendance_date: '2026-12-01', status: 'PRESENT', in_time: '08:00', out_time: '12:00', check_in_method: 'QR_SCANNER' },
+            { member_id: MEMBER_ID, attendance_date: '2026-12-03', status: 'PRESENT', in_time: '08:00', out_time: '12:00', check_in_method: 'QR_SCANNER' },
+          ];
+        }
+        if (sql.includes('FROM public.admin_holidays')) {
+          return [{ holidayDate: '2026-12-02' }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ctrl = new ManagerAttendanceMonthlyHistoryQueryController(makeService(em));
+    const res = (await ctrl.getMonthlySummaries(
+      LIB_ID,
+      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
+      { month: '2026-12' },
+    )) as { data: Array<{ presentDays: number; holidayDays: number; totalWorkingDays: number; attendanceRate: number }> };
+    assert.equal(res.data[0].presentDays, 2);
+    // 4 Sundays + Dec 2 holiday = 5 holidayDays; Dec 1..3 minus Dec 2 holiday = 2 working days -> 2/2 = 100%
+    assert.equal(res.data[0].holidayDays, 5);
+    assert.equal(res.data[0].totalWorkingDays, 2);
+    assert.equal(res.data[0].attendanceRate, 100);
+  });
 });

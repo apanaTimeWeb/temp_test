@@ -473,7 +473,9 @@
         "kpi_high_risk_badge": "उच्च जोखिम",
         "kpi_high_risk_caption": "अग्रिम जमा की आवश्यकता वाले कम विश्वसनीय प्रोफ़ाइल",
         "kpi_campus_standing_badge": "परिसर स्तर",
-        "kpi_campus_standing_caption": "परिसर-व्यापी विश्वसनीयता मानक"
+        "kpi_campus_standing_caption": "परिसर-व्यापी विश्वसनीयता मानक",
+        "unrated_badge": "अमूल्यांकित",
+        "unrated_history_label": "अमूल्यांकित (0 इतिहास)"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

@@ -123,7 +123,7 @@ describe('ManagerDashboardOverview unit suite', () => {
       }
       if (sql.includes('AS total_members')) {
         return [{
-          total_members: 10, all_members_count: 11, today_attendance: 6, new_enquiries_today: 2, total_seats: 20,
+          total_members: 10, all_members_count: 11, today_attendance: 6, new_enquiries_today: 2, new_enquiries_unactioned_count: 1, total_seats: 20,
           occupied_seats: 12, fees_due_count: 3, payment_promises_count: 2, renewals_due_count: 1, open_enquiries_count: 4,
           dropout_risk_count: 1, facility_tickets_count: 2, overstay_count: 0,
           cash_minor_text: '0', digital_minor_text: '0', settlement_verified: true,
@@ -142,9 +142,20 @@ describe('ManagerDashboardOverview unit suite', () => {
 
     const jsonRes = (await ctrl.getOverview(LIB_ID, { branchId: BRANCH_A }, req)) as {
       success: boolean;
-      data: { cashDrawer: { totalCollectionsMinor: number; currency: string; settlementStatus: string }; recentAdmissions: Array<{ smartId: string }>; liveShift?: { currentShiftName: string; timeRemaining: string } };
+      data: {
+        kpiData: Array<{ title: string; value: number | string; trend: string }>;
+        actionItems: Array<{ title: string; count: string }>;
+        operationalAlerts?: { hotLeadsCount: number };
+        cashDrawer: { totalCollectionsMinor: number; currency: string; settlementStatus: string };
+        recentAdmissions: Array<{ smartId: string }>;
+        liveShift?: { currentShiftName: string; timeRemaining: string };
+      };
     };
     assert.equal(jsonRes.success, true);
+    assert.equal(jsonRes.data.kpiData.find((k) => k.title === 'New Inquiries')?.value, 2);
+    assert.equal(jsonRes.data.kpiData.find((k) => k.title === 'New Inquiries')?.trend, '4 open');
+    assert.equal(jsonRes.data.actionItems.find((a) => a.title === 'New enquiries')?.count, '1');
+    assert.equal(jsonRes.data.operationalAlerts?.hotLeadsCount, 4);
     assert.equal(jsonRes.data.cashDrawer.totalCollectionsMinor, 105000);
     assert.equal(jsonRes.data.cashDrawer.currency, 'USD');
     assert.equal(jsonRes.data.cashDrawer.settlementStatus, 'verified');
@@ -201,6 +212,7 @@ describe('ManagerDashboardOverview unit suite', () => {
     assert.ok(countsSql.includes('AT TIME ZONE'));
     assert.ok(countsSql.includes('::bigint::text'));
     assert.ok(countsSql.includes('all_members_count'));
+    assert.ok(countsSql.includes('new_enquiries_unactioned_count'));
     assert.ok(countsSql.includes('public.manager_payment_promises'));
     const drawerSql = queries.find((q) => q.sql.includes('FULL OUTER JOIN ref'))!.sql;
     assert.ok(drawerSql.includes('public.admin_refunds'));

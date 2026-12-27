@@ -165,7 +165,7 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
           totalCash={totalCash} totalUpi={totalUpi} totalExp={totalExp} netSurplus={netSurplus}
           isError={(!isRangeView && data.isKpisError) || (isRangeView && data.isError)}
           dateScopeLabel={dateScopeLabel} formatCurrency={formatCurrency}
-          pendingCount={!isRangeView && data.kpis != null ? data.kpis.pendingCount : pendingCount}
+          pendingCount={!isRangeView && data.kpis != null ? (data.kpis.pendingApprovalCount ?? data.kpis.pendingCount) : pendingCount}
           settledCount={!isRangeView && data.kpis != null ? data.kpis.settledCount : settledCount}
           activeStatusFilter={filters.statusFilter} onSelectStatusFilter={filters.setStatusFilter}
           labels={{ cashCollected: tUi('cash_collected'), upiCollected: tUi('upi_collected'), expenses: tUi('expenses'), net: tUi('net') }}

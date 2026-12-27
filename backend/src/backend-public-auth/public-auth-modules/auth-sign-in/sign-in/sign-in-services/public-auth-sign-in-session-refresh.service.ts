@@ -166,11 +166,17 @@ export class PublicAuthSignInSessionRefreshService {
           throw new PublicAuthSignInRefreshTokenExpiredException();
         }
 
+        const timezone =
+          authClaims.libraryId && typeof this.readRepository.findLibraryTimezone === 'function'
+            ? await this.readRepository.findLibraryTimezone(manager, authClaims.libraryId)
+            : 'Asia/Kolkata';
+
         const issued = issueSessionTokenPair(
           {
             userId: session.userId, sessionId: session.sessionId, email: session.email, displayName: session.displayName, role,
             libraryId: authClaims.libraryId, branchId: authClaims.branchId, idempotencyKey: trimmedKey,
             mustChangePassword: session.isTemporaryPassword,
+            timezone,
           },
           runtimeConfig,
         );

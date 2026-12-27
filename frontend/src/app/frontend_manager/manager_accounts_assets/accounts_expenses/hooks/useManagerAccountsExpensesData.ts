@@ -10,7 +10,6 @@ import {
   MANAGER_ACCOUNTS_EXPENSES_QUERY_KEYS,
   type ManagerAccountsExpensesQueryTenantScope,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/api/manager_accounts_expenses.query_keys';
-import { MANAGER_ACCOUNTING_EXPENSE_CATEGORIES } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
 import { useManagerAccountsExpensesMutations } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/useManagerAccountsExpensesMutations';
 import type { Expense } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
 import {
@@ -90,11 +89,16 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
   const isListTruncated = listQuery.data?.isTruncated ?? false;
   const totalServerCount = listQuery.data?.totalCount ?? expenses.length;
   const categories = useMemo<string[]>(() => {
-    const dbNames = (categoriesQuery.data ?? []).map((c) => c.name.trim()).filter(Boolean);
-    if (dbNames.length === 0) return [...MANAGER_ACCOUNTING_EXPENSE_CATEGORIES];
-    const seen = new Set(dbNames.map((n) => n.toLowerCase()));
-    const extras = MANAGER_ACCOUNTING_EXPENSE_CATEGORIES.filter((c) => !seen.has(c.toLowerCase()));
-    return [...dbNames, ...extras];
+    const seen = new Set<string>();
+    const result: string[] = [];
+    for (const c of categoriesQuery.data ?? []) {
+      const name = c.name.trim();
+      const key = name.toLowerCase();
+      if (!name || seen.has(key)) continue;
+      seen.add(key);
+      result.push(name);
+    }
+    return result;
   }, [categoriesQuery.data]);
 
   const categoryBudgets = useMemo<Record<string, { budgetMinor: number; currency: string }>>(() => {
@@ -138,6 +142,8 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
     syncExpenses,
     isPending: listQuery.isPending,
     isLoading: listQuery.isPending,
+    isCategoriesPending: categoriesQuery.isPending,
+    isCategoriesError: categoriesQuery.isError,
     isFetching: listQuery.isFetching,
     isError: listQuery.isError,
     isCreating: mutations.isCreating,

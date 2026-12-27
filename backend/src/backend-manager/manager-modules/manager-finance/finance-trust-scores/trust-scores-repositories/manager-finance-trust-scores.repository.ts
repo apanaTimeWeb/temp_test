@@ -21,6 +21,7 @@ import type {
 import {
   TRUST_SCORE_MODERATE_MIN,
   TRUST_SCORE_RELIABLE_MIN,
+  TRUST_SCORE_UNRATED_BASELINE,
 } from '@/core/utils/trust-score.utils.js';
 
 const DERIVED_TRUST_CTE = `
@@ -43,18 +44,29 @@ const DERIVED_TRUST_CTE = `
       COALESCE(t.library_id, dp.library_id) AS library_id,
       COALESCE(t.branch_id, dp.branch_id) AS branch_id,
       COALESCE(t.member_id, dp.member_id) AS member_id,
-      COALESCE(t.trust_score, LEAST(100, GREATEST(0, 100 - dp.times_changed * 5 - dp.broken_count * 20 + dp.fulfilled_count * 2)))::int AS trust_score,
-      COALESCE(t.total_promises, dp.total_promises)::int AS total_promises,
-      COALESCE(t.times_changed, dp.times_changed)::int AS times_changed,
-      COALESCE(t.fulfilled_count, dp.fulfilled_count)::int AS fulfilled_count,
-      COALESCE(
-        t.badge::text,
-        CASE
-          WHEN LEAST(100, GREATEST(0, 100 - dp.times_changed * 5 - dp.broken_count * 20 + dp.fulfilled_count * 2)) >= ${TRUST_SCORE_RELIABLE_MIN} THEN 'RELIABLE'
-          WHEN LEAST(100, GREATEST(0, 100 - dp.times_changed * 5 - dp.broken_count * 20 + dp.fulfilled_count * 2)) >= ${TRUST_SCORE_MODERATE_MIN} THEN 'MODERATE'
-          ELSE 'LOW'
-        END
-      ) AS badge
+      CASE
+        WHEN (COALESCE(dp.times_changed, t.times_changed, 0) + COALESCE(dp.broken_count, 0) + COALESCE(dp.fulfilled_count, t.fulfilled_count, 0)) = 0
+          THEN ${TRUST_SCORE_UNRATED_BASELINE}
+        ELSE COALESCE(
+          t.trust_score,
+          LEAST(100, GREATEST(0, 100 - COALESCE(dp.times_changed, 0) * 5 - COALESCE(dp.broken_count, 0) * 20 + COALESCE(dp.fulfilled_count, 0) * 2))
+        )
+      END::int AS trust_score,
+      COALESCE(dp.total_promises, t.total_promises, 0)::int AS total_promises,
+      COALESCE(dp.times_changed, t.times_changed, 0)::int AS times_changed,
+      COALESCE(dp.fulfilled_count, t.fulfilled_count, 0)::int AS fulfilled_count,
+      CASE
+        WHEN (COALESCE(dp.times_changed, t.times_changed, 0) + COALESCE(dp.broken_count, 0) + COALESCE(dp.fulfilled_count, t.fulfilled_count, 0)) = 0
+          THEN 'MODERATE'
+        ELSE COALESCE(
+          t.badge::text,
+          CASE
+            WHEN LEAST(100, GREATEST(0, 100 - COALESCE(dp.times_changed, 0) * 5 - COALESCE(dp.broken_count, 0) * 20 + COALESCE(dp.fulfilled_count, 0) * 2)) >= ${TRUST_SCORE_RELIABLE_MIN} THEN 'RELIABLE'
+            WHEN LEAST(100, GREATEST(0, 100 - COALESCE(dp.times_changed, 0) * 5 - COALESCE(dp.broken_count, 0) * 20 + COALESCE(dp.fulfilled_count, 0) * 2)) >= ${TRUST_SCORE_MODERATE_MIN} THEN 'MODERATE'
+            ELSE 'LOW'
+          END
+        )
+      END AS badge
     FROM public.manager_member_trust_scores t
     FULL OUTER JOIN derived_promises dp
       ON dp.library_id = t.library_id

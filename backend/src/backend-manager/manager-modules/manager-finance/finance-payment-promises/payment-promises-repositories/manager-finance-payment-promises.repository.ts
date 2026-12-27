@@ -98,6 +98,14 @@ export class ManagerFinancePaymentPromisesRepository {
     if (existing.status === 'FULFILLED' || existing.status === 'BROKEN') {
       throw new ManagerFinancePaymentPromisesConflictException(`Payment promise is already ${existing.status}`);
     }
+    const isComputedOverdue =
+      existing.status === 'OVERDUE'
+      || (existing.status === 'PENDING' && existing.expected_date < input.businessDate);
+    if (isComputedOverdue) {
+      throw new ManagerFinancePaymentPromisesConflictException(
+        'Cannot update or reschedule an OVERDUE payment promise; settle it or mark it broken',
+      );
+    }
     const dateChanged = Boolean(input.expectedDate && input.expectedDate !== existing.expected_date);
     if (dateChanged && input.expectedDate) {
       assertPtpHorizon(input.expectedDate, input.businessDate);

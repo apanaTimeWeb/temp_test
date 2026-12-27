@@ -41,4 +41,7 @@ export class PublicAuthSignInResponseDto {
 
   @ApiPropertyOptional({ description: 'True when user signed in with a Superadmin-issued temporary password and must reset it.' })
   mustChangePassword?: boolean;
+
+  @ApiPropertyOptional({ example: 'Asia/Kolkata', description: 'Tenant IANA timezone from public.libraries.timezone (fallback Asia/Kolkata).' })
+  timezone?: string;
 }

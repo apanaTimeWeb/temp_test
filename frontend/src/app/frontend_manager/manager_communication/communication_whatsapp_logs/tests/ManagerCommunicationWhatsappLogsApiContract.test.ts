@@ -121,4 +121,35 @@ describe('manager_communication_whatsapp_logs.api contracts', () => {
       expect(res.data[0].type).toBe('test_template');
     }
   });
+
+  it('forwards UNKNOWN dispatchMode filter and reports isTruncated past 20x100 cap', async () => {
+    mockApiFetch.mockResolvedValue({
+      success: true,
+      message: 'OK',
+      requestId: 'req-unk',
+      data: Array.from({ length: 100 }, (_, i) => ({
+        id: `wa-u-${i}`,
+        createdAt: '2026-12-20T10:00:00Z',
+        studentName: 'Meera',
+        recipientPhone: '••••••1234',
+        messageType: 'notice',
+        dispatchMode: 'LEGACY_GATEWAY',
+        messageContent: 'Hello',
+        status: 'SENT',
+      })),
+      meta: { total: 2250, page: 1, limit: 100, totalPages: 23, hasNextPage: true },
+    });
+
+    const res = await fetchManagerWhatsappLogs({ dispatchMode: 'UNKNOWN' });
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      `${MANAGER_COMMUNICATION_WHATSAPP_LOGS_API.LIST}?limit=100&dispatchMode=UNKNOWN`,
+      { method: 'GET' },
+    );
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data).toHaveLength(2000);
+      expect(res.isTruncated).toBe(true);
+      expect(res.totalCount).toBe(2250);
+    }
+  });
 });

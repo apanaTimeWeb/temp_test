@@ -87,6 +87,8 @@ export interface ManagerMembersDirectoryQueryParams {
   shift?: string;
   gender?: string;
   expiringWithinDays?: number;
+  joinDateFrom?: string;
+  joinDateTo?: string;
   page?: number;
   limit?: number;
 }

@@ -14,6 +14,21 @@ export class ManagerSettingsSecurityQueryDto extends PaginationQueryDto {
   @IsUUID()
   branchId?: string;
 
+  @ApiPropertyOptional({ minimum: 1 })
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  sessionPage?: number;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: 100 })
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  sessionLimit?: number;
+
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
   @IsIn(['json', 'rag'])

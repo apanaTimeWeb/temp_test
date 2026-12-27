@@ -286,6 +286,7 @@ describe('AdminAccountingDailySettlement unit suite', () => {
     assert.equal(updateCall?.params?.[8], 52000);
     assert.equal(updateCall?.params?.[9], 'DISCREPANCY_FLAGGED');
     assert.match(updateCall?.sql ?? '', /\$10::text = 'APPROVED'/);
+    assert.match(updateCall?.sql ?? '', /\(\$9::bigint \+ COALESCE\(retained_float_minor, 0\)\) - expected_closing_cash_minor/);
     assert.ok(calls.some((c) => c.sql.includes('FROM public.users')));
     const auditCall = calls.find((c) => c.sql.includes('INSERT INTO public.audit_logs'));
     assert.ok(auditCall);

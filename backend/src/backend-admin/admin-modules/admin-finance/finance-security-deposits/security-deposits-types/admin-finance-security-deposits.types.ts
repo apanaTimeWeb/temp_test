@@ -18,6 +18,7 @@ export interface DepositSqlRow {
   readonly deposit_amount_minor: string;
   readonly deduction_amount_minor: string;
   readonly currency: string;
+  readonly mode?: string | null;
   readonly deduction_reason: string | null;
   readonly collected_by: string;
   readonly collected_date: Date | string;
@@ -44,6 +45,7 @@ export interface DepositCreateInput {
   readonly memberId: string;
   readonly depositAmountMinor: number;
   readonly currency: string;
+  readonly mode?: string;
   readonly collectedBy: string;
   readonly collectedDate: string;
   readonly seatCode: string | null;

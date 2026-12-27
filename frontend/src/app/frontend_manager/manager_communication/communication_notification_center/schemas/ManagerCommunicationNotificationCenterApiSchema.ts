@@ -19,6 +19,7 @@ const RawNotificationSchema = z.object({
   status: z.string().optional().nullable().default('Queued'),
   revision: z.number().int().min(0).optional(),
   targetRoles: z.array(z.string()).nullable().optional(),
+  recipientCount: z.number().int().min(0).optional(),
 }).strict();
 
 const RawMemberOptionSchema = z.object({
@@ -26,6 +27,9 @@ const RawMemberOptionSchema = z.object({
   memberCode: z.union([z.string(), z.number()]).optional().nullable(),
   name: z.string().optional().default('Member'),
   phone: z.string().optional().nullable().default(''),
+  email: z.string().optional().nullable(),
+  hasPhone: z.boolean().optional(),
+  hasEmail: z.boolean().optional(),
   seatCode: z.string().optional().nullable(),
   seat: z.string().optional().nullable(),
   status: z.string().optional().default('Active'),
@@ -62,6 +66,9 @@ export const ManagerNotificationMembersListSchema = z
       ...(row.memberCode ? { memberCode: String(row.memberCode) } : {}),
       name: row.name,
       phone: row.phone ?? '',
+      ...(row.email ? { email: row.email } : {}),
+      ...(typeof row.hasPhone === 'boolean' ? { hasPhone: row.hasPhone } : {}),
+      ...(typeof row.hasEmail === 'boolean' ? { hasEmail: row.hasEmail } : {}),
       seat: row.seatCode ?? row.seat ?? undefined,
       status: row.status,
     }));

@@ -117,8 +117,11 @@ describe('ManagerMembersAlumni behavioral suite', () => {
     }, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
     assert.equal(out.currentStatus, 'CLEARED_EXAM');
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_seats') && q.sql.includes('revision = revision + 1')));
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.manager_seat_allocation_history') && q.sql.includes('>= occupied_from') && q.sql.includes('duration_days = CASE')));
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_lockers') && q.sql.includes('allotted_member_id = $4::uuid')));
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.manager_member_subscriptions') && q.sql.includes("status = 'EXPIRED'")));
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.manager_payment_promises') && q.sql.includes("'BROKEN'::public.manager_payment_promises_status_enum") && !q.sql.includes('CANCELLED')));
+    assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.manager_member_trust_scores')));
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_members') && q.sql.includes('revision = revision + 1')));
     const refundIns = queries.find((q) => q.sql.includes('INSERT INTO public.admin_refunds'));
     assert.ok(refundIns, 'Expected canonical admin_refunds row');
@@ -142,6 +145,17 @@ describe('ManagerMembersAlumni behavioral suite', () => {
       [MANAGER_MEMBERS_ALUMNI_EVENTS.MEMBER_UPDATED, MANAGER_MEMBERS_ALUMNI_EVENTS.DEPOSIT_SETTLED, MANAGER_MEMBERS_ALUMNI_EVENTS.LOCKER_UPDATED],
     );
     assert.equal(outboxRows[1]?.params?.[3], DEP_ID);
+
+    const svcSum = new ManagerMembersAlumniService(makeDs((sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('exam_total_count')) return [{ total: 20, exam_total_count: 16, cleared_count: 12, officers_count: 10, total_tenure_months: '300' }];
+      return [sampleRow()];
+    }), readRepo, repo);
+    const sumMeta = (await svcSum.listAlumni(LIB_ID, { page: 1, limit: 10, branchId: BR_A }, { actorBranchId: BR_A })).meta as { total?: number; summary?: { totalCount: number; successRatePct: number | null; officersPct: number; avgTenureMonths: number } };
+    assert.equal(sumMeta.total, 20);
+    assert.equal(sumMeta.summary?.successRatePct, 75);
+    assert.equal(sumMeta.summary?.officersPct, 50);
+    assert.equal(sumMeta.summary?.avgTenureMonths, 15);
 
     const dsBlocked = makeDs(() => [{ id: MEM_ID, branch_id: BR_A, seat_id: null, locker_id: null, currency: 'INR', status: 'BLOCKED' }]);
     await assert.rejects(() => repo.archiveMemberAsAlumni(dsBlocked.manager, LIB_ID, {

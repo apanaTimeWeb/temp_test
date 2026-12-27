@@ -211,6 +211,7 @@
         "print_audit_title": "Print Delivery Audit",
         "print_btn": "Print",
         "toast_resend_success": "WhatsApp message re-queued for delivery.",
+        "toast_resend_not_configured": "Message re-queued locally. Live WhatsApp provider keys are not configured yet.",
         "toast_refresh_success": "WhatsApp delivery logs refreshed.",
         "toast_export_csv_success": "WhatsApp delivery logs exported to CSV.",
         "toast_copy_success": "Message content copied to clipboard.",
@@ -227,6 +228,7 @@
         "clear_filters_btn": "Clear",
         "view_details_title": "View Delivery Details",
         "resend_title": "Re-queue WhatsApp Message",
+        "resend_manual_web_blocked_tooltip": "Manual WhatsApp Web dispatches cannot be resent from the server.",
         "resend_btn": "Resend",
         "rows_per_page": "Rows:",
         "pagination_page_of": "Page {page} of {total}",
@@ -253,7 +255,8 @@
         "messaging_hub_nav_label": "Messaging Hub Navigation",
         "hub_tab_inbox_notices": "Inbox & Notices",
         "hub_tab_whatsapp_logs": "WhatsApp Logs",
-        "hub_tab_templates": "Templates"
+        "hub_tab_templates": "Templates",
+        "truncated_logs_banner": "Showing the latest {loaded} of {total} matching logs (fetch limit reached). Narrow your date or filter criteria, or export CSV."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -264,6 +267,7 @@
         "FORBIDDEN": "You do not have permission to view WhatsApp logs.",
         "NOT_FOUND": "The requested WhatsApp log record was not found.",
         "CONFLICT": "This message action conflicted with an existing update. Please refresh.",
+        "MANUAL_WEB_RESEND_BLOCKED": "Manual WhatsApp Web dispatches cannot be resent from the server.",
         "RATE_LIMITED": "Too many requests. Please wait a moment and retry.",
         "SERVER_ERROR": "The server encountered an error while loading WhatsApp logs.",
         "LOAD_FAILED": "Unable to load WhatsApp logs right now. Please retry.",

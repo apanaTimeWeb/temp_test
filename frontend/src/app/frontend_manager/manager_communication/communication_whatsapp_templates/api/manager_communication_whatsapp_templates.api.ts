@@ -83,11 +83,13 @@ export async function updateManagerWhatsappTemplate(
 
 export async function resetManagerWhatsappTemplateDefault(
   id: string,
+  expectedRevision: number,
   idempotencyKey: string,
 ): Promise<ApiResponse<Template>> {
   const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API.RESET_DEFAULT(id), {
     method: 'POST',
     idempotencyKey,
+    body: JSON.stringify({ expectedRevision }),
   });
   if (!res.success) return res;
   const parsed = ManagerWhatsappTemplateItemSchema.safeParse(res.data);

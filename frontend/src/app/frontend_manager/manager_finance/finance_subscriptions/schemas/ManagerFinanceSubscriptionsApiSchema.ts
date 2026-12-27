@@ -44,10 +44,12 @@ export const ManagerFinanceSubscriptionOptionsSchema = z.object({
     priceMinor: z.coerce.number(),
     currency: z.string(),
     branchApplicability: z.string().nullable().optional(),
+    shiftRatesMinor: z.record(z.string(), z.coerce.number()).nullable().optional(),
   }).strict()),
   shifts: z.array(z.object({
     id: z.string(),
     name: z.string(),
+    monthlyPriceMinor: z.coerce.number().optional(),
   }).strict()),
 }).strict();
 

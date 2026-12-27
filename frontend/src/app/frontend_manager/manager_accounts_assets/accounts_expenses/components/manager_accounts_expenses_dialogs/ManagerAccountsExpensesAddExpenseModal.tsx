@@ -31,9 +31,9 @@ function getTodayIstDate(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 }
 
-const buildDefaultValues = (): ManagerAccountsExpensesAddExpenseModalFormData => ({
+const buildDefaultValues = (defaultCategory = ''): ManagerAccountsExpensesAddExpenseModalFormData => ({
   expenseDate: getTodayIstDate(),
-  category: CATEGORIES[0], description: '', amount: '', mode: 'cash', source: 'petty_cash',
+  category: defaultCategory, description: '', amount: '', mode: 'cash', source: 'petty_cash',
   paidBy: '', voucherNo: '', vendorName: '', receiptUrl: '', notes: '',
 });
 
@@ -51,7 +51,8 @@ const INPUT_CLASS =
 
 export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = false, categories, onClose, onAddExpense }: Props) {
   const tUi = useTranslations('manager.manager_expenses.ui');
-  const categoryOptions = categories && categories.length > 0 ? categories : CATEGORIES;
+  const categoryOptions = categories ?? [];
+  const defaultCategory = categoryOptions[0] ?? '';
   const formatCategoryLabel = (c: string) => {
     const known = (CATEGORIES as readonly string[]).includes(c);
     return known ? tUi(`category_${c.toLowerCase()}`) : c;
@@ -61,33 +62,40 @@ export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = fa
   const { register, handleSubmit, reset, control, setValue, formState: { errors, isSubmitting, isDirty } } =
     useForm<ManagerAccountsExpensesAddExpenseModalFormData>({
       resolver: zodResolver(managerAccountsExpensesAddExpenseModalSchema),
-      defaultValues: buildDefaultValues(),
+      defaultValues: buildDefaultValues(defaultCategory),
     });
 
   const busy = isSubmitting || isCreating;
   const selectedMode = useWatch({ control, name: 'mode' });
+  const selectedCategory = useWatch({ control, name: 'category' });
   const selectedSource = useWatch({ control, name: 'source' }) || (selectedMode === 'cash' ? 'petty_cash' : 'bank_direct');
 
   const requestClose = useCallback(() => {
     if (busy) return;
     if (isDirty) { setShowDiscardConfirm(true); return; }
     setShowDiscardConfirm(false);
-    reset(buildDefaultValues());
+    reset(buildDefaultValues(defaultCategory));
     onClose();
-  }, [busy, isDirty, reset, onClose]);
+  }, [busy, isDirty, reset, onClose, defaultCategory]);
 
   const confirmDiscard = useCallback(() => {
     setShowDiscardConfirm(false);
-    reset(buildDefaultValues());
+    reset(buildDefaultValues(defaultCategory));
     onClose();
-  }, [reset, onClose]);
+  }, [reset, onClose, defaultCategory]);
 
   useModalScrollLock(isOpen);
   const dialogRef = useManagerAccountsExpensesDialogA11y(isOpen, requestClose, busy);
 
   useEffect(() => {
-    if (!isOpen) { setShowDiscardConfirm(false); reset(buildDefaultValues()); }
-  }, [isOpen, reset]);
+    if (!isOpen) { setShowDiscardConfirm(false); reset(buildDefaultValues(defaultCategory)); }
+  }, [isOpen, reset, defaultCategory]);
+
+  useEffect(() => {
+    if (isOpen && !selectedCategory && defaultCategory) {
+      setValue('category', defaultCategory, { shouldDirty: false });
+    }
+  }, [isOpen, selectedCategory, defaultCategory, setValue]);
 
   useEffect(() => {
     if (!isOpen || !isDirty) return undefined;
@@ -126,7 +134,7 @@ export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = fa
       ...(data.notes?.trim() ? { notes: data.notes.trim() } : {}),
     };
     const ok = await onAddExpense(newExpense, amt);
-    if (ok !== false) { setShowDiscardConfirm(false); reset(buildDefaultValues()); onClose(); }
+    if (ok !== false) { setShowDiscardConfirm(false); reset(buildDefaultValues(defaultCategory)); onClose(); }
   };
 
   return (
@@ -194,9 +202,14 @@ export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = fa
               <label htmlFor="expense-category-select" className="text-xs font-semibold text-text-secondary block mb-1">
                 {tUi('expense_category')} <span className="text-danger-text">*</span>
               </label>
-              <select id="expense-category-select" {...register('category')} className={`${INPUT_CLASS} cursor-pointer`}>
-                {categoryOptions.map((c) => <option key={c} value={c}>{formatCategoryLabel(c)}</option>)}
+              <select id="expense-category-select" {...register('category')} disabled={categoryOptions.length === 0} aria-invalid={Boolean(errors.category)} className={`${INPUT_CLASS} cursor-pointer disabled:opacity-60`}>
+                {categoryOptions.length === 0 ? (
+                  <option value="">{tUi('select_category_empty')}</option>
+                ) : (
+                  categoryOptions.map((c) => <option key={c} value={c}>{formatCategoryLabel(c)}</option>)
+                )}
               </select>
+              {categoryOptions.length === 0 && <p className="text-xs text-warning-text mt-1" role="status">{tUi('no_expense_categories_configured')}</p>}
               {errors.category && <p className="text-xs text-danger-text mt-1" role="alert">{translateErr(errors.category.message)}</p>}
             </div>
           </div>

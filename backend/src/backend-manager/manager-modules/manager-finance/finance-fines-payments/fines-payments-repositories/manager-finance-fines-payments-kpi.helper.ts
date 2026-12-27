@@ -8,6 +8,14 @@ import {
 
 import type { EntityManager } from 'typeorm';
 
+export interface ManagerFinesPaymentModeTotals {
+  upiMinor: number;
+  cashMinor: number;
+  cardBankMinor: number;
+  totalMinor: number;
+  receiptCount: number;
+}
+
 export interface ManagerFinesKpisResult {
   todaysCollectionMinor: number;
   totalPendingFinesMinor: number;
@@ -18,6 +26,7 @@ export interface ManagerFinesKpisResult {
   partiallyPaidCount: number;
   paidCount: number;
   receiptsCount: number;
+  paymentModeTotals: ManagerFinesPaymentModeTotals;
 }
 
 export interface ManagerFinesKpisFilters {
@@ -29,10 +38,10 @@ export interface ManagerFinesKpisFilters {
   readonly businessDate: string;
 }
 
-function appendHorizonSql(
+export function appendFineHorizonSql(
   dateExpr: string,
   params: unknown[],
-  filters: ManagerFinesKpisFilters,
+  filters: Pick<ManagerFinesKpisFilters, 'timeHorizon' | 'fromDate' | 'toDate' | 'businessDate'>,
 ): string {
   const horizon = filters.timeHorizon ?? 'all';
   if (horizon === 'today') {
@@ -50,6 +59,9 @@ function appendHorizonSql(
     return ` AND (${dateExpr})::date >= date_trunc('month', ${ref})::date AND (${dateExpr})::date < (date_trunc('month', ${ref})::date + INTERVAL '1 month')::date`;
   }
   if (horizon === 'custom') {
+    if (filters.fromDate && filters.toDate && filters.fromDate > filters.toDate) {
+      return ' AND FALSE';
+    }
     let sql = '';
     if (filters.fromDate) {
       params.push(filters.fromDate);
@@ -87,10 +99,10 @@ export async function queryManagerFinesKpis(
   filters: ManagerFinesKpisFilters,
 ): Promise<ManagerFinesKpisResult> {
   const openParams: unknown[] = [libraryId];
-  const openWhere = buildFineBaseWhere(openParams, filters) + appendHorizonSql('f.due_date', openParams, filters);
+  const openWhere = buildFineBaseWhere(openParams, filters) + appendFineHorizonSql('f.due_date', openParams, filters);
 
   const paidParams: unknown[] = [libraryId];
-  const paidWhere = buildFineBaseWhere(paidParams, filters) + appendHorizonSql('COALESCE(f.paid_at::date, f.due_date)', paidParams, filters);
+  const paidWhere = buildFineBaseWhere(paidParams, filters) + appendFineHorizonSql('COALESCE(f.paid_at::date, f.due_date)', paidParams, filters);
 
   const payParams: unknown[] = [libraryId];
   let payWhere = `p.library_id = $1::uuid AND p.deleted_at IS NULL`;
@@ -103,7 +115,7 @@ export async function queryManagerFinesKpis(
     payParams.push(`%${escaped}%`);
     payWhere += ` AND (COALESCE(p.receipt_number, '') ILIKE $${payParams.length} ESCAPE '\\' OR COALESCE(m.name, '') ILIKE $${payParams.length} ESCAPE '\\' OR COALESCE(m.member_code, '') ILIKE $${payParams.length} ESCAPE '\\')`;
   }
-  payWhere += appendHorizonSql('p.payment_date', payParams, filters);
+  payWhere += appendFineHorizonSql('p.payment_date', payParams, filters);
 
   const fineJoins = `
     FROM public.manager_fines f
@@ -111,6 +123,8 @@ export async function queryManagerFinesKpis(
     LEFT JOIN public.admin_payments p ON p.id = f.payment_id AND p.library_id = f.library_id AND p.branch_id = f.branch_id AND p.deleted_at IS NULL`;
   const remExpr = `GREATEST(0, f.amount_minor - f.waived_minor - COALESCE(f.paid_minor, 0))`;
   const openCond = `f.status::text IN ('PENDING', 'PARTIAL', 'OVERDUE')`;
+  const payAmtExpr = `GREATEST(0, COALESCE(p.amount_minor, 0) + COALESCE(p.late_fee_minor, 0))`;
+  const paidPayCond = `p.status::text IN ('PAID', 'COMPLETED')`;
 
   const [openRows, paidRows, payRows] = await Promise.all([
     manager.query(
@@ -129,19 +143,27 @@ export async function queryManagerFinesKpis(
       paidParams,
     ) as Promise<Array<{ paidCount: number }>>,
     manager.query(
-      `SELECT COALESCE(SUM(GREATEST(0, COALESCE(p.amount_minor, 0) + COALESCE(p.late_fee_minor, 0))) FILTER (WHERE p.status::text IN ('PAID', 'COMPLETED')), 0)::bigint::text AS "collected",
+      `SELECT COALESCE(SUM(${payAmtExpr}) FILTER (WHERE ${paidPayCond}), 0)::bigint::text AS "collected",
+              COALESCE(SUM(${payAmtExpr}) FILTER (WHERE ${paidPayCond} AND UPPER(COALESCE(p.mode::text, '')) = 'UPI'), 0)::bigint::text AS "upiCollected",
+              COALESCE(SUM(${payAmtExpr}) FILTER (WHERE ${paidPayCond} AND UPPER(COALESCE(p.mode::text, '')) = 'CASH'), 0)::bigint::text AS "cashCollected",
+              COALESCE(SUM(${payAmtExpr}) FILTER (WHERE ${paidPayCond} AND UPPER(COALESCE(p.mode::text, '')) IN ('CARD', 'BANK', 'BANK_TRANSFER')), 0)::bigint::text AS "cardBankCollected",
+              COUNT(*) FILTER (WHERE ${paidPayCond})::int AS "paidReceiptsCount",
               COUNT(*)::int AS "receiptsCount"
          FROM public.admin_payments p
          LEFT JOIN public.admin_members m ON m.id = p.member_id AND m.library_id = p.library_id AND m.branch_id = p.branch_id AND m.deleted_at IS NULL
         WHERE ${payWhere}`,
       payParams,
-    ) as Promise<Array<{ collected: string; receiptsCount: number }>>,
+    ) as Promise<Array<{ collected: string; upiCollected?: string; cashCollected?: string; cardBankCollected?: string; paidReceiptsCount?: number; receiptsCount: number }>>,
   ]);
 
   const o = openRows[0];
   const pr = payRows[0];
+  const totalCollectedMinor = fineMinorToSafeNumber(parseSafeFineMinor(pr?.collected ?? '0', 'todaysCollectionMinor'), 'todaysCollectionMinor');
+  const upiMinor = fineMinorToSafeNumber(parseSafeFineMinor(pr?.upiCollected ?? '0', 'upiMinor'), 'upiMinor');
+  const cashMinor = fineMinorToSafeNumber(parseSafeFineMinor(pr?.cashCollected ?? '0', 'cashMinor'), 'cashMinor');
+  const cardBankMinor = fineMinorToSafeNumber(parseSafeFineMinor(pr?.cardBankCollected ?? '0', 'cardBankMinor'), 'cardBankMinor');
   return {
-    todaysCollectionMinor: fineMinorToSafeNumber(parseSafeFineMinor(pr?.collected ?? '0', 'todaysCollectionMinor'), 'todaysCollectionMinor'),
+    todaysCollectionMinor: totalCollectedMinor,
     totalPendingFinesMinor: fineMinorToSafeNumber(parseSafeFineMinor(o?.totalPending ?? '0', 'totalPendingFinesMinor'), 'totalPendingFinesMinor'),
     overdueFinesMinor: fineMinorToSafeNumber(parseSafeFineMinor(o?.overdue ?? '0', 'overdueFinesMinor'), 'overdueFinesMinor'),
     lostKeyChargesMinor: fineMinorToSafeNumber(parseSafeFineMinor(o?.lostKey ?? '0', 'lostKeyChargesMinor'), 'lostKeyChargesMinor'),
@@ -150,5 +172,12 @@ export async function queryManagerFinesKpis(
     partiallyPaidCount: Number(o?.partiallyPaidCount ?? 0),
     paidCount: Number(paidRows[0]?.paidCount ?? 0),
     receiptsCount: Number(pr?.receiptsCount ?? 0),
+    paymentModeTotals: {
+      upiMinor,
+      cashMinor,
+      cardBankMinor,
+      totalMinor: totalCollectedMinor,
+      receiptCount: Number(pr?.paidReceiptsCount ?? pr?.receiptsCount ?? 0),
+    },
   };
 }

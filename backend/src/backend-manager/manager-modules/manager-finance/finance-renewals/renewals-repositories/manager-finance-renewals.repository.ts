@@ -16,6 +16,7 @@ import {
   renewalMinorToSafeNumber,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-mappers/manager-finance-renewals.mapper.js';
 import { recordRenewalAuditAndOutbox } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-audit.helper.js';
+import { syncRenewalPromisesAndTrustTx } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-promise-sync.helper.js';
 import { autoReleaseSeatsTx, releaseSingleSeatTx, resolveRenewalActorDisplayName } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-seat.helper.js';
 import {
   assertCurrencyAndDiscount,
@@ -84,6 +85,16 @@ export class ManagerFinanceRenewalsRepository {
               revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $7::uuid AND deleted_at IS NULL`,
       [libraryId, member.branch_id, plan.id, newExpiryDate, paidBig.toString(), newTotalDueBig.toString(), memberId],
+    );
+    const priorDueReductionBig = priorDueBig > newTotalDueBig ? priorDueBig - newTotalDueBig : 0n;
+    await syncRenewalPromisesAndTrustTx(
+      manager,
+      libraryId,
+      member.branch_id,
+      memberId,
+      input.businessDate,
+      priorDueReductionBig,
+      newTotalDueBig,
     );
     await manager.query(
       `UPDATE public.manager_member_subscriptions

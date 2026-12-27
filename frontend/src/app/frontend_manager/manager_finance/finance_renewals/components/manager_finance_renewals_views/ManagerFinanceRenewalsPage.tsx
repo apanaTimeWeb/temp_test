@@ -45,12 +45,13 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
   const [customEndDate, setCustomEndDate] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const isInvalidCustomDateRange = timeHorizon === 'custom' && Boolean(customStartDate && customEndDate && customStartDate > customEndDate);
   const horizonFiltered = useMemo(() => renewalsList.filter((r) => {
     if (timeHorizon === 'today') return r.daysLeft <= 0;
     if (timeHorizon === 'this_week') return r.daysLeft <= 7;
     if (timeHorizon === 'this_month') return r.daysLeft <= 30;
     if (timeHorizon === 'custom') {
-      if (customStartDate && customEndDate && customStartDate > customEndDate) return true;
+      if (isInvalidCustomDateRange) return false;
       const exp = (r.expiryDate ?? '').slice(0, 10);
       if (!exp) return false;
       if (customStartDate && exp < customStartDate) return false;
@@ -58,7 +59,7 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
       return true;
     }
     return true;
-  }), [renewalsList, timeHorizon, customStartDate, customEndDate]);
+  }), [renewalsList, timeHorizon, customStartDate, customEndDate, isInvalidCustomDateRange]);
 
   const expiringCritical = useMemo(() => horizonFiltered.filter((r) => r.daysLeft <= 3 && r.daysLeft >= 0), [horizonFiltered]);
   const expiredCount = useMemo(() => horizonFiltered.filter((r) => r.daysLeft < 0 || String(r.status).toLowerCase() === 'expired').length, [horizonFiltered]);
@@ -154,6 +155,12 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
           timeHorizon={timeHorizon} onChangeTimeHorizon={setTimeHorizon} customStartDate={customStartDate}
           onCustomStartDateChange={setCustomStartDate} customEndDate={customEndDate} onCustomEndDateChange={setCustomEndDate} activeCount={visible.length}
         />
+
+        {isInvalidCustomDateRange && (
+          <div role="alert" className="rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm font-medium text-danger-text">
+            {tManagerUi('invalid_custom_date_range')}
+          </div>
+        )}
 
         <ManagerFinanceRenewalsAlertBanner
           expiringCount={expiringCritical.length} expiredCount={expiredCount} pastGraceCount={pastGraceList.length}

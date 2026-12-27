@@ -3,6 +3,8 @@
 
 import { randomUUID } from 'node:crypto';
 
+import { computeMemberTrustScore } from '@/core/utils/trust-score.utils.js';
+
 import type { EntityManager } from 'typeorm';
 import type { ManagerDirectoryActorContext } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-types/manager-members-directory.types.js';
 
@@ -89,4 +91,47 @@ export async function recordDirectoryAuditAndOutbox(
       ],
     );
   }
+}
+
+/** Recomputes and upserts member payment reliability score in public.manager_member_trust_scores. */
+export async function upsertMemberTrustScoreTx(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+  memberId: string,
+): Promise<void> {
+  const aggRows = (await manager.query(
+    `SELECT COUNT(*)::int AS total_promises,
+            COALESCE(SUM(times_changed), 0)::int AS times_changed,
+            COUNT(*) FILTER (WHERE status::text = 'FULFILLED')::int AS fulfilled_count,
+            COUNT(*) FILTER (WHERE status::text = 'BROKEN')::int AS broken_count
+       FROM public.manager_payment_promises
+      WHERE library_id = $1::uuid AND branch_id = $3::uuid AND member_id = $2::uuid AND deleted_at IS NULL`,
+    [libraryId, memberId, branchId],
+  )) as Array<{ total_promises: number; times_changed: number; fulfilled_count: number; broken_count: number }>;
+  const agg = aggRows[0] ?? { total_promises: 0, times_changed: 0, fulfilled_count: 0, broken_count: 0 };
+  const total = Number(agg.total_promises ?? 0);
+  const changed = Number(agg.times_changed ?? 0);
+  const fulfilled = Number(agg.fulfilled_count ?? 0);
+  const broken = Number(agg.broken_count ?? 0);
+  const { score, badge } = computeMemberTrustScore(changed, broken, fulfilled);
+
+  await manager.query(
+    `INSERT INTO public.manager_member_trust_scores (
+       id, library_id, branch_id, member_id, trust_score, total_promises,
+       times_changed, fulfilled_count, badge
+     ) VALUES (
+       $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::int, $6::int,
+       $7::int, $8::int, $9::public.manager_member_trust_scores_badge_enum
+     )
+     ON CONFLICT (library_id, member_id) DO UPDATE SET
+       branch_id = EXCLUDED.branch_id,
+       trust_score = EXCLUDED.trust_score,
+       total_promises = EXCLUDED.total_promises,
+       times_changed = EXCLUDED.times_changed,
+       fulfilled_count = EXCLUDED.fulfilled_count,
+       badge = EXCLUDED.badge,
+       updated_at = NOW()`,
+    [randomUUID(), libraryId, branchId, memberId, score, total, changed, fulfilled, badge],
+  );
 }

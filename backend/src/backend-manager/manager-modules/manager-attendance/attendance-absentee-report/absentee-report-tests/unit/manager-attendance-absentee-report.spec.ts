@@ -261,4 +261,22 @@ describe('ManagerAttendanceAbsenteeReport behavioral unit suite', () => {
     assert.equal(joined.includes('consecutive_absent_days, 0) >= $2::int'), false);
     assert.match(joined, /q\.last_seen IS NOT NULL AND/);
   });
+
+  it('includes latest EXCUSED rows even with 0 days when leaveStatus is omitted/all so ON LEAVE KPI stays accurate (24.2)', async () => {
+    const sqls: string[] = [];
+    const em = {
+      query: async (sql: string) => {
+        sqls.push(sql);
+        if (sql.includes('COUNT(*)')) return [{ total: 0 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const svc = makeService(em);
+    await svc.listAbsentees(LIB_ID, { minDays: 3 }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    assert.match(sqls[0], /latest_att\.excused = true/);
+
+    sqls.length = 0;
+    await svc.listAbsentees(LIB_ID, { leaveStatus: 'unexcused_risk', minDays: 3 }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    assert.equal(sqls[0].includes('latest_att.excused = true'), false);
+  });
 });

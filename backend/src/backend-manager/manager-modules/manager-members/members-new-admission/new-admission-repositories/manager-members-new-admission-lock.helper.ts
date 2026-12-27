@@ -129,17 +129,17 @@ export async function computeAuthoritativeGrossMinor(
   const totalShiftMonthly = primaryShiftMonthlyMinor + extraShiftMonthlyMinor;
   const multiPct = shiftCount >= 2 ? Math.min(100, Math.max(0, Math.round(Number(cfg?.multiShiftDiscountPercent) || 0))) : 0;
   let baseMinor: bigint;
+  let tierPct = 0;
   if (rawPlan > 0n) {
     const extraTotal = extraShiftMonthlyMinor * months;
     const extraComboDisc = multiPct > 0 ? (extraTotal * BigInt(multiPct) + 50n) / 100n : 0n;
     baseMinor = rawPlan + extraTotal - extraComboDisc;
   } else if (totalShiftMonthly > 0n) {
-    const effMonthly = totalShiftMonthly - (totalShiftMonthly * BigInt(multiPct) + 50n) / 100n;
-    baseMinor = effMonthly * months;
+    const shiftTotal = totalShiftMonthly * months;
+    baseMinor = shiftTotal - (multiPct > 0 ? (shiftTotal * BigInt(multiPct) + 50n) / 100n : 0n);
     const tiers = Array.isArray(cfg?.durationTiers) ? cfg.durationTiers : [];
     const tier = tiers.find((t) => Boolean(t && typeof t === 'object' && Math.max(1, Math.round(Number((t as Record<string, unknown>).months) || 1)) === Number(months)));
-    const tierPct = tier ? Math.min(100, Math.max(0, Math.round(Number((tier as Record<string, unknown>).discountPercent) || 0))) : 0;
-    if (tierPct > 0) baseMinor -= (baseMinor * BigInt(tierPct) + 50n) / 100n;
+    tierPct = tier ? Math.min(100, Math.max(0, Math.round(Number((tier as Record<string, unknown>).discountPercent) || 0))) : 0;
   } else {
     baseMinor = 0n;
   }
@@ -156,6 +156,8 @@ export async function computeAuthoritativeGrossMinor(
     lockerMinor = (effRent >= 0n ? effRent : 0n) * months;
   }
   const seatSurchargeMinor = hasReservedCabinSeat ? parseRupeeToMinorBigInt(cfg?.reservedSeatMonthlyFee) * months : 0n;
+  const netBeforeTenureMinor = baseMinor + lockerMinor + seatSurchargeMinor;
+  const tenureDiscountMinor = tierPct > 0 ? ((netBeforeTenureMinor * BigInt(tierPct) + 5000n) / 10000n) * 100n : 0n;
   const submittedRegMinor = BigInt(Math.max(0, Math.trunc(registrationFeeMinor)));
   const defaultRegMinor = parseRupeeToMinorBigInt(cfg?.defaultRegistrationFee);
   if (defaultRegMinor > 0n && submittedRegMinor < defaultRegMinor && !waiveRegistrationFee) {
@@ -163,5 +165,5 @@ export async function computeAuthoritativeGrossMinor(
       'Registration fee cannot be lower than the configured library default without an explicit waiver.',
     );
   }
-  return baseMinor + lockerMinor + seatSurchargeMinor + submittedRegMinor;
+  return netBeforeTenureMinor - tenureDiscountMinor + submittedRegMinor;
 }

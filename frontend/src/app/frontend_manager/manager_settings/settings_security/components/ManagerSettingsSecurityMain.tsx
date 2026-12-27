@@ -6,6 +6,7 @@ import { ManagerSettingsSecurityHeader } from '@/app/frontend_manager/manager_se
 import { ManagerSettingsSecurityLoadingState } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityLoadingState';
 import { ManagerSettingsSecurityLoginHistoryPanel } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityLoginHistoryPanel';
 import { ManagerSettingsSecurityPasswordForm } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityPasswordForm';
+import { ManagerSettingsSecurityPolicyAlertsCard } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityPolicyAlertsCard';
 import '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityStyles.css';
 import { ManagerSettingsSecurityTabs } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityTabs';
 import { ManagerSettingsSecurityTwoFactorPanel } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityTwoFactorPanel';
@@ -37,8 +38,8 @@ function ManagerSettingsSecurityContent({ initialTab }: ManagerSettingsSecurityM
 
   const [activeTab, setActiveTab] = useState<ManagerSecurityTab>(initialResolvedTab);
   const {
-    profile, twoFactor, backupCodes, clearBackupCodes, orgMfaRequired, activeSessions, activeSessionsTotal, loginHistory, loginHistoryTotal,
-    historyPage, setHistoryPage, historyLimit,
+    profile, twoFactor, backupCodes, clearBackupCodes, orgMfaRequired, policy, passwordPolicy, recentAlerts, activeSessions, activeSessionsTotal, loginHistory, loginHistoryTotal,
+    historyPage, setHistoryPage, historyLimit, sessionPage, setSessionPage, sessionLimit,
     isLoading, isError, refetch,
     isSettingUpMfa, isVerifyingMfa, isDisablingMfa,
     startMfaSetup, verifyAndEnableMfa, disableMfa,
@@ -88,19 +89,21 @@ function ManagerSettingsSecurityContent({ initialTab }: ManagerSettingsSecurityM
         <div
           role="alert"
           data-testid="manager_settings_security-error-banner"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text"
         >
           <span>{tErr('GENERIC_BODY')}</span>
           <button
             type="button"
             data-testid="manager_settings_security-btn-retry"
             onClick={() => void refetch()}
-            className="min-h-11 rounded-lg border border-danger bg-card px-3 py-1 font-semibold text-danger hover:opacity-90 cursor-pointer"
+            className="min-h-11 rounded-lg border border-danger bg-card px-3 py-1 font-semibold text-danger-text hover:opacity-90 cursor-pointer"
           >
             {tErr('RETRY')}
           </button>
         </div>
       )}
+
+      <ManagerSettingsSecurityPolicyAlertsCard policy={policy} recentAlerts={recentAlerts} />
 
       <div className="rounded-2xl border border-primary bg-card shadow-card overflow-hidden">
         <ManagerSettingsSecurityTabs
@@ -111,7 +114,7 @@ function ManagerSettingsSecurityContent({ initialTab }: ManagerSettingsSecurityM
         />
 
         <div className="p-4 sm:p-6">
-          {activeTab === 'password' && <ManagerSettingsSecurityPasswordForm />}
+          {activeTab === 'password' && <ManagerSettingsSecurityPasswordForm passwordPolicy={passwordPolicy} />}
 
           {activeTab === '2fa' && (
             <ManagerSettingsSecurityTwoFactorPanel
@@ -131,6 +134,9 @@ function ManagerSettingsSecurityContent({ initialTab }: ManagerSettingsSecurityM
             <ManagerSettingsSecurityActiveSessionsPanel
               sessions={activeSessions}
               totalCount={totalSessionsDisplay}
+              serverPage={sessionPage}
+              serverLimit={sessionLimit}
+              onServerPageChange={setSessionPage}
               onRevokeSession={revokeSession}
               onLogoutAllOtherSessions={logoutAllOtherSessions}
             />

@@ -6,7 +6,15 @@ import { EMPTY_MANAGER_PROFILE, EMPTY_TWO_FACTOR_CONFIG } from '@/app/frontend_m
 import { useManagerSettingsSecurityMutations } from '@/app/frontend_manager/manager_settings/settings_security/hooks/useManagerSettingsSecurityMutations';
 import type { ManagerSettingsSecurityPayload } from '@/app/frontend_manager/manager_settings/settings_security/schemas/ManagerSettingsSecurityApiSchema';
 import { SecurityApiError, resolveSecurityErrorKey } from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityFormatting';
-import type { ManagerActiveSession, ManagerLoginHistoryEntry, ManagerProfileInfo, ManagerTwoFactorConfig } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
+import type {
+  ManagerActiveSession,
+  ManagerLoginHistoryEntry,
+  ManagerPasswordPolicyRule,
+  ManagerProfileInfo,
+  ManagerSecurityAlertItem,
+  ManagerSecurityPolicyInfo,
+  ManagerTwoFactorConfig,
+} from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
 import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { useQuery } from '@tanstack/react-query';
@@ -20,13 +28,18 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
   const [profile, setProfile] = useState<ManagerProfileInfo>(EMPTY_MANAGER_PROFILE);
   const [twoFactor, setTwoFactor] = useState<ManagerTwoFactorConfig>(EMPTY_TWO_FACTOR_CONFIG);
   const [orgMfaRequired, setOrgMfaRequired] = useState(false);
+  const [policy, setPolicy] = useState<ManagerSecurityPolicyInfo | null>(null);
+  const [passwordPolicy, setPasswordPolicy] = useState<ManagerPasswordPolicyRule | null>(null);
+  const [recentAlerts, setRecentAlerts] = useState<ManagerSecurityAlertItem[]>([]);
   const [activeSessions, setActiveSessions] = useState<ManagerActiveSession[]>([]);
   const [activeSessionsTotal, setActiveSessionsTotal] = useState(0);
   const [loginHistory, setLoginHistory] = useState<ManagerLoginHistoryEntry[]>([]);
   const [loginHistoryTotal, setLoginHistoryTotal] = useState(0);
   const [historyPage, setHistoryPage] = useState(1);
+  const [sessionPage, setSessionPage] = useState(1);
   const [backupCodes, setBackupCodes] = useState<string[]>([]);
   const historyLimit = 50;
+  const sessionLimit = 50;
   const [scope, setScope] = useState<{ libraryId?: string; branchId: string | null; userId: string; role: string }>({
     libraryId, branchId: null, userId: 'active-manager', role: 'manager',
   });
@@ -53,6 +66,9 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
     if (d.profile) setProfile((prev) => ({ ...prev, ...d.profile }));
     if (typeof d.mfaRequired === 'boolean') setOrgMfaRequired(d.mfaRequired);
     else if (d.policy) setOrgMfaRequired(d.policy.mfaRequired);
+    if (d.policy) setPolicy(d.policy);
+    if (d.passwordPolicy) setPasswordPolicy(d.passwordPolicy);
+    if (Array.isArray(d.recentAlerts)) setRecentAlerts(d.recentAlerts);
     // Keep personal 2FA status strictly separate from org mfaRequired policy flag, and preserve active setup secret until verified/disabled.
     if (d.twoFactor) {
       const next = d.twoFactor;
@@ -74,9 +90,9 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
   }, []);
 
   const query = useQuery({
-    queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.detail(scope.libraryId, scope.branchId, scope.userId, scope.role, historyPage, historyLimit),
+    queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.detail(scope.libraryId, scope.branchId, scope.userId, scope.role, historyPage, historyLimit, sessionPage, sessionLimit),
     queryFn: async () => {
-      const res = await fetchManagerSecuritySettings({ page: historyPage, limit: historyLimit });
+      const res = await fetchManagerSecuritySettings({ page: historyPage, limit: historyLimit, sessionPage, sessionLimit });
       if (!res.success) {
         logger.warn('Security settings fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
         throw new SecurityApiError('Failed to load security settings', res.statusCode, res.errorCode);
@@ -136,8 +152,8 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
   }, [logoutAllMutation]);
 
   return {
-    profile, twoFactor, backupCodes, clearBackupCodes, orgMfaRequired, activeSessions, activeSessionsTotal, loginHistory, loginHistoryTotal,
-    historyPage, setHistoryPage, historyLimit,
+    profile, twoFactor, backupCodes, clearBackupCodes, orgMfaRequired, policy, passwordPolicy, recentAlerts, activeSessions, activeSessionsTotal, loginHistory, loginHistoryTotal,
+    historyPage, setHistoryPage, historyLimit, sessionPage, setSessionPage, sessionLimit,
     isLoading: query.isPending, isError: query.isError, refetch: query.refetch,
     isSettingUpMfa: setupMfaMutation.isPending,
     isVerifyingMfa: verifyMfaMutation.isPending,

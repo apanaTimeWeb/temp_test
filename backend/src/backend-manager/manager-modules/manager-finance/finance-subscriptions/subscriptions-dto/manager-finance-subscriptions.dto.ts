@@ -56,6 +56,8 @@ export class RenewManagerSubscriptionDto {
   @Transform(({ value }) => normalizeMode(value)) @IsString() @IsIn(MANAGER_SUBSCRIPTION_PAYMENT_MODES) paymentMode!: ManagerSubscriptionPaymentMode;
   @ApiPropertyOptional({ maxLength: MANAGER_SUBSCRIPTIONS_LIMITS.TXN_REF_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_SUBSCRIPTIONS_LIMITS.TXN_REF_MAX) referenceNo?: string;
+  @ApiPropertyOptional({ maxLength: 40 })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(40) couponCode?: string;
 }
 
 export class UpgradeManagerSubscriptionDto {

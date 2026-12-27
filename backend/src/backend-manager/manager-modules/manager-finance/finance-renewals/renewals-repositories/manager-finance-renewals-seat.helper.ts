@@ -62,10 +62,12 @@ async function releaseMemberSeatAndExpireSubTx(
           )`,
       [libraryId, member.branch_id, member.seat_id, member.id],
     );
+    const effectiveTillSql = `COALESCE($4::date, (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date)`;
     await manager.query(
       `UPDATE public.manager_seat_allocation_history
           SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum,
-              occupied_till = COALESCE($4::date, (NOW() AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date),
+              occupied_till = CASE WHEN (${effectiveTillSql}) >= occupied_from THEN (${effectiveTillSql}) ELSE NULL END,
+              duration_days = CASE WHEN (${effectiveTillSql}) >= occupied_from THEN GREATEST(0, ((${effectiveTillSql}) - occupied_from)) ELSE 0 END,
               updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
           AND status = 'ACTIVE'::public.manager_seat_allocation_history_status_enum AND deleted_at IS NULL`,

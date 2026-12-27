@@ -51,17 +51,19 @@ export class ManagerCommunicationWhatsappLogsNotFoundException extends HttpExcep
 }
 
 export class ManagerCommunicationWhatsappLogsConflictException extends HttpException {
-  readonly errorCode = MANAGER_WHATSAPP_LOGS_ERRORS.CONFLICT.errorCode;
+  readonly errorCode: string;
 
-  constructor(detail?: string) {
+  constructor(detail?: string, errorCode?: string) {
+    const resolvedCode = errorCode ?? MANAGER_WHATSAPP_LOGS_ERRORS.CONFLICT.errorCode;
     super(
       {
         error: MANAGER_WHATSAPP_LOGS_ERRORS.CONFLICT.error,
-        errorCode: MANAGER_WHATSAPP_LOGS_ERRORS.CONFLICT.errorCode,
-        message: detail ?? MANAGER_WHATSAPP_LOGS_ERRORS.CONFLICT.messageKey,
+        errorCode: resolvedCode,
+        message: detail ?? resolvedCode,
       },
       HttpStatus.CONFLICT,
     );
+    this.errorCode = resolvedCode;
   }
 }
 

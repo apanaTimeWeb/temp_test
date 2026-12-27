@@ -15,6 +15,8 @@ import {
   ManagerCommunicationWhatsappTemplatesValidationException,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.js';
 import {
+  extractWhatsappTemplateTokens,
+  findUnknownWhatsappTemplateTokens,
   ManagerCommunicationWhatsappTemplatesMapper,
   renderWhatsappTemplatePreview,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-mappers/manager-communication-whatsapp-templates.mapper.js';
@@ -66,6 +68,13 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
     const strippedPairs = nextBody.replaceAll(/\{\{[a-zA-Z0-9_.]+\}\}/g, '').replaceAll(/\{[a-zA-Z0-9_.]+\}/g, '');
     if (strippedPairs.includes('{') || strippedPairs.includes('}')) {
       throw new ManagerCommunicationWhatsappTemplatesValidationException('Template contains malformed or unclosed placeholder braces');
+    }
+    const existingAllowedTokens = new Set(current.body ? extractWhatsappTemplateTokens(current.body) : []);
+    const unknownTokens = findUnknownWhatsappTemplateTokens(nextBody).filter((tok) => !existingAllowedTokens.has(tok));
+    if (unknownTokens.length > 0) {
+      throw new ManagerCommunicationWhatsappTemplatesValidationException(
+        `Template contains unsupported placeholder token(s): ${unknownTokens.map((tok) => `{${tok}}`).join(', ')}`,
+      );
     }
     if (current.body) {
       const extractTokens = (text: string): Set<string> => {
@@ -125,6 +134,7 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
     manager: EntityManager,
     libraryId: string,
     id: string,
+    expectedRevision: number,
     actor: ManagerWhatsappTemplatesActorContext,
   ): Promise<ManagerWhatsappTemplateDomain> {
     const locked = (await manager.query(
@@ -137,6 +147,9 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
 
     const current = locked[0];
     if (!current) throw new ManagerCommunicationWhatsappTemplatesNotFoundException('WhatsApp template not found');
+    if (Number(current.revision) !== expectedRevision) {
+      throw new ManagerCommunicationWhatsappTemplatesConflictException('Template was modified by another user; refresh and try again');
+    }
     const defaultBody = MANAGER_WHATSAPP_TEMPLATE_DEFAULTS[current.templateKey];
     if (!defaultBody) {
       throw new ManagerCommunicationWhatsappTemplatesValidationException(`No canonical default body exists for template key: ${current.templateKey}`);
@@ -145,9 +158,9 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
     const updatedRaw = await manager.query(
       `UPDATE public.admin_whatsapp_templates
           SET body = $3, revision = revision + 1, updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND revision = $4::int AND deleted_at IS NULL
         RETURNING ${WHATSAPP_TEMPLATE_SELECT_COLUMNS}`,
-      [libraryId, id, defaultBody],
+      [libraryId, id, defaultBody, expectedRevision],
     );
     const row = unwrapReturningRows<ManagerWhatsappTemplateRow>(updatedRaw)[0];
     if (!row) throw new ManagerCommunicationWhatsappTemplatesConflictException('Template revision conflict; refresh and try again');
@@ -204,6 +217,8 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
     });
     const logId = randomUUID();
     const dispatchMode = (tpl.dispatchMode || 'MANUAL_FREE_WEB').slice(0, 32);
+    const providerConfigured = Boolean(process.env.WHATSAPP_API_URL?.trim() && process.env.WHATSAPP_ACCESS_TOKEN?.trim());
+    const providerStatus: 'NOT_CONFIGURED' | 'QUEUED' = providerConfigured ? 'QUEUED' : 'NOT_CONFIGURED';
 
     await manager.query(
       `INSERT INTO public.admin_whatsapp_logs (
@@ -239,9 +254,10 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
         messageType: 'TEST_TEMPLATE',
         dispatchMode,
         status: 'QUEUED',
+        providerStatus,
       },
     });
 
-    return { logId, templateId: tpl.id, phone: maskPhoneForAudit(input.phone), message: rendered, status: 'QUEUED' };
+    return { logId, templateId: tpl.id, phone: maskPhoneForAudit(input.phone), message: rendered, status: 'QUEUED', providerStatus };
   }
 }

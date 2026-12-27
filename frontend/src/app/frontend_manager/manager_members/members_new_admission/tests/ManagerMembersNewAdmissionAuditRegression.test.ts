@@ -1,3 +1,4 @@
+import { computeLiveAdmissionPricing } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionLivePricing';
 import { calculateAdmissionFee } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingEngine';
 import { getLibraryPricingConfig } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingStorage';
 import { readFileSync } from 'node:fs';
@@ -145,5 +146,39 @@ describe('Manager Members New Admission Audit Regression Tests', () => {
     const content = readFileSync(confirmHookPath, 'utf8');
     expect(content).toContain('previousFocusRef');
     expect(content).toContain('previousFocusRef.current.focus()');
+  });
+
+  it('S5-B1: matches BE computeAuthoritativeGrossMinor for shift-derived plans with duration tier discount & locker', () => {
+    const { calcResult } = computeLiveAdmissionPricing({
+      liveOptions: {
+        plans: [{ id: 'p-1', name: 'Quarterly', durationDays: 90, priceMinor: 0, durationLabel: '3 Months' }],
+        shifts: [{ id: 's-1', name: 'Morning', startTime: '06:00', endTime: '12:00', capacity: 20, monthlyPriceMinor: 75000 }],
+        availableSeats: [{ id: 'seat-1', seatCode: 'A1', zoneLabel: 'Hall A' }],
+        availableLockers: [{ id: 'lock-1', lockerCode: 'L1' }],
+        referrers: [],
+        lockerPolicy: { monthlyRentMinor: 20000, securityDepositMinor: 50000 },
+        pricingRules: {
+          multiShiftDiscountPercent: 0,
+          reservedSeatMonthlyFee: 0,
+          lockerMonthlyFee: 200,
+          defaultRegistrationFee: 0,
+          defaultSecurityDeposit: 500,
+          durationTiers: [{ id: 't-3', name: 'Quarterly', months: 3, discountPercent: 15 }],
+        },
+      },
+      liveShifts: [{ id: 'Morning', name: 'Morning', startTime: '06:00', endTime: '12:00', hours: '06:00 - 12:00', monthlyPrice: 750, badge: '20 seats' }],
+      selectedShifts: ['Morning'],
+      watchedPlan: 'Quarterly',
+      watchedSeat: 'A1',
+      watchedLocker: 'L1',
+      lockerMonthlyFee: 200,
+      manualDiscount: 0,
+      registrationFee: 0,
+      securityDeposit: 500,
+    });
+    // Shift 750*3 = 2250 + 600 locker = 2850 -> 15% tier = 428 -> 2422; manualDiscountAmount = 0 (no double discount).
+    expect(calcResult.tenureDiscountAmount).toBe(428);
+    expect(calcResult.manualDiscountAmount).toBe(0);
+    expect(calcResult.finalPayable).toBe(2422);
   });
 });

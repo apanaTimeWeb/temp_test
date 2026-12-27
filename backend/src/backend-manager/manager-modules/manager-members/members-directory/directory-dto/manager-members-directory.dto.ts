@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsDateString, IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsDateString, IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 
 import {
   MANAGER_MEMBERS_DIRECTORY_LIMITS,
@@ -33,6 +33,8 @@ export class ManagerMembersDirectoryListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ maxLength: 120 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(120) shift?: string;
   @ApiPropertyOptional({ maxLength: 24 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(24) gender?: string;
   @ApiPropertyOptional({ minimum: 0, maximum: 365 }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(365) expiringWithinDays?: number;
+  @ApiPropertyOptional({ example: '2026-01-01' }) @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) joinDateFrom?: string;
+  @ApiPropertyOptional({ example: '2026-12-31' }) @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) joinDateTo?: string;
   @ApiPropertyOptional({ enum: ['json', 'rag'] }) @IsOptional() @IsIn(['json', 'rag']) format?: 'json' | 'rag';
 }
 

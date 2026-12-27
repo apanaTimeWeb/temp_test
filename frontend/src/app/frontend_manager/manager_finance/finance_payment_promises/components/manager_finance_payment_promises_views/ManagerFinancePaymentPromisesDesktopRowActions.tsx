@@ -45,14 +45,16 @@ export function ManagerFinancePaymentPromisesDesktopRowActions({
         >
           <CheckCircle size={11} /> Mark Paid
         </button>
-        <button
-          type="button"
-          onClick={() => onOpenEdit(p)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
-          title="Edit promise amount or expected date"
-        >
-          <Edit3 size={11} /> Edit
-        </button>
+        {p.status !== 'overdue' && p.status !== 'broken' && (
+          <button
+            type="button"
+            onClick={() => onOpenEdit(p)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
+            title="Edit promise amount or expected date"
+          >
+            <Edit3 size={11} /> Edit
+          </button>
+        )}
         <button
           type="button"
           onClick={() => onOpenView(p)}

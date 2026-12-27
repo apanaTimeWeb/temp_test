@@ -338,6 +338,7 @@
         "active_status": "Active status",
         "grid_heading_zone": "{zone} Floor Plan",
         "grid_heading_all_zones": "All Zones Floor Plan ({count} Zones)",
+        "grid_heading_default": "Floor Plan",
         "grid_subtitle": "Interactive Seat Allocation Grid",
         "grid_search_matched": "Search active: Matched {count} seat(s) for \"{query}\"",
         "grid_search_highlighting": "Highlighting: {seats}",

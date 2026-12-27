@@ -270,14 +270,14 @@
         "toast_retarget_copied": "Retargeting WhatsApp offer copied.",
         "toast_retarget_missing_phone": "Cannot open WhatsApp: this lead has no valid phone number.",
         "toast_retarget_draft_opened": "WhatsApp offer draft opened for {name}.",
-        "toast_retarget_broadcast_notice": "Draft copied for {count} matching leads — not logged as sent. Open WhatsApp to send & log.",
+        "toast_retarget_broadcast_notice": "Copied 1 sample draft ({name}) to clipboard only — NOT saved to DB or message logs. Open WhatsApp to send manually.",
         "toast_retarget_copy_failed": "Could not copy message to clipboard. Please copy it manually.",
         "overbooked_badge": "OVERBOOKED (+{count})",
         "vacant_seats_count": "{count} vacant",
         "occupancy_ratio_label": "{occupied}/{capacity} ({pct}%)",
         "any_shift": "Any Shift",
         "unassigned_seats_notice": "{count} active branch seat(s) are not assigned to any shift and are excluded from shift totals.",
-        "retarget_copy_broadcast_btn": "Copy Draft (Not Logged) ({count})"
+        "retarget_copy_broadcast_btn": "Copy Sample Draft (Not Logged)"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

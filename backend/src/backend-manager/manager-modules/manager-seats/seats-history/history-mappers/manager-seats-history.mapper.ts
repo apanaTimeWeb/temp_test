@@ -9,12 +9,21 @@ export class ManagerSeatsHistoryMapper {
     const fromIso = /^\d{4}-\d{2}-\d{2}/.test(row.occupied_from ?? '') ? row.occupied_from.slice(0, 10) : '';
     const tillIso = /^\d{4}-\d{2}-\d{2}/.test(row.occupied_till ?? '') ? (row.occupied_till ?? '').slice(0, 10) : '';
     const isInverted = Boolean(fromIso && tillIso && tillIso < fromIso);
-    const hasDuration =
+    let durationDays: number | null = null;
+    if (!isInverted && fromIso && tillIso) {
+      const fromMs = Date.parse(`${fromIso}T00:00:00Z`);
+      const tillMs = Date.parse(`${tillIso}T00:00:00Z`);
+      if (Number.isFinite(fromMs) && Number.isFinite(tillMs) && tillMs >= fromMs) {
+        durationDays = Math.max(0, Math.round((tillMs - fromMs) / 86_400_000));
+      }
+    } else if (
       !isInverted &&
       row.duration_days !== null &&
       row.duration_days !== undefined &&
-      Number.isFinite(Number(row.duration_days));
-    const durationDays = hasDuration ? Math.max(0, Math.trunc(Number(row.duration_days))) : null;
+      Number.isFinite(Number(row.duration_days))
+    ) {
+      durationDays = Math.max(0, Math.trunc(Number(row.duration_days)));
+    }
     return {
       id: row.id,
       seatNo: row.seat_code?.trim() ?? '',

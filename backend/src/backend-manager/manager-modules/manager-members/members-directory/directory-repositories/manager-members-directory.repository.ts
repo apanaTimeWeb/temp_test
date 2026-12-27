@@ -13,7 +13,10 @@ import {
   ManagerMembersDirectoryForbiddenException,
   ManagerMembersDirectoryNotFoundException,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions.js';
-import { recordDirectoryAuditAndOutbox } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory-audit.helper.js';
+import {
+  recordDirectoryAuditAndOutbox,
+  upsertMemberTrustScoreTx,
+} from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory-audit.helper.js';
 import { settleHeldDepositsOnGraduation } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory-graduate.helper.js';
 import {
   assertProfilePhoneAllowed,
@@ -157,8 +160,20 @@ export class ManagerMembersDirectoryRepository {
       outboxEvents.push(...(await swapMemberLockers(manager, libraryId, member.branch_id, member.id, member.locker_id, null, true, input.leftDate, actorUuid)));
     }
     await manager.query(
-      `UPDATE public.admin_members SET status = 'EXPIRED'::public.admin_members_status_enum, seat_id = CASE WHEN $3::boolean THEN NULL ELSE seat_id END,
-          locker_id = CASE WHEN $3::boolean THEN NULL ELSE locker_id END, revision = revision + 1, updated_at = NOW()
+      `UPDATE public.manager_payment_promises
+          SET status = 'BROKEN'::public.manager_payment_promises_status_enum,
+              notes = CASE WHEN notes IS NULL OR BTRIM(notes) = '' THEN 'Closed automatically on member graduation'
+                WHEN POSITION('graduation' IN LOWER(notes)) > 0 THEN notes ELSE LEFT(notes || ' | Closed on member graduation', 255) END,
+              revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid AND deleted_at IS NULL
+          AND status IN ('PENDING'::public.manager_payment_promises_status_enum, 'OVERDUE'::public.manager_payment_promises_status_enum)`,
+      [libraryId, member.branch_id, member.id],
+    );
+    await upsertMemberTrustScoreTx(manager, libraryId, member.branch_id, member.id);
+    await manager.query(
+      `UPDATE public.admin_members SET status = 'EXPIRED'::public.admin_members_status_enum,
+          seat_id = CASE WHEN $3::boolean THEN NULL ELSE seat_id END, locker_id = CASE WHEN $3::boolean THEN NULL ELSE locker_id END,
+          revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $4::uuid AND deleted_at IS NULL`,
       [libraryId, member.branch_id, input.releaseSeat, member.id],
     );

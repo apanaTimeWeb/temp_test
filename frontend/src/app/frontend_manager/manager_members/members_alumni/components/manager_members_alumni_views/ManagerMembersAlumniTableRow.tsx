@@ -1,6 +1,7 @@
 'use client';
 
 import type { MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
+import { maskAlumniPhoneForDisplay } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniCsv';
 import { formatAlumniCurrency, getDepositSettlementFinanceUrl } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { AlertTriangle, Award, Briefcase, Calendar, CheckCircle2, Clock, ExternalLink, GraduationCap, Phone, Quote, ShieldCheck, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -13,8 +14,7 @@ export function ManagerMembersAlumniTableRow({
   onDeleteAlumni?: (id: string) => void;
 }) {
   const tManagerUi = useTranslations('manager.manager_alumni.ui');
-  const cleanPhone = alumnus.phone.replace(/\D/g, '');
-  const maskedPhone = cleanPhone.length >= 6 ? `${cleanPhone.slice(0, 2)}****${cleanPhone.slice(-4)}` : cleanPhone ? '••••' : '—';
+  const maskedPhone = maskAlumniPhoneForDisplay(alumnus.phone);
   const displayAlumniId = alumnus.smartId?.trim() || (alumnus.id.length > 16 ? `${alumnus.id.slice(0, 8)}…` : alumnus.id);
 
   return (

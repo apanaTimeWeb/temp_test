@@ -343,4 +343,106 @@ describe('ManagerFinanceCollectFee unit suite', () => {
     assert.ok(executed.some((e) => e.sql.includes('UPDATE public.manager_payment_promises') && e.params?.[3] === PTP_1));
     assert.ok(executed.some((e) => e.sql.includes('INSERT INTO public.manager_member_trust_scores')));
   });
+
+  it('writes MEMBER_AUTO_REINSTATED audit_logs entry scoped to admin_members when auto-reactivating a SUSPENDED member (20.1)', async () => {
+    const readRepo = new ManagerFinanceCollectFeeReadRepository();
+    const repo = new ManagerFinanceCollectFeeRepository(readRepo);
+    const executed: Array<{ sql: string; params?: unknown[] }> = [];
+    const em = {
+      query: async (sql: string, params?: unknown[]) => {
+        executed.push({ sql, params });
+        if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+          return [{
+            id: MEMBER_ID,
+            branch_id: BRANCH_ID,
+            plan_id: null,
+            shift_id: null,
+            locker_id: null,
+            expiry_date: '2026-12-31',
+            status: 'SUSPENDED',
+            phone: '9876543210',
+            due_fee_minor_text: '100000',
+            total_paid_minor_text: '0',
+            currency: 'INR',
+            revision: 1,
+          }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+
+    await repo.collectFee(
+      em,
+      LIB_ID,
+      { memberId: MEMBER_ID, amountMinor: 100000, lateFeeMinor: 0, mode: 'CASH', receivedBy: 'Priya Manager', remark: 'Clear dues', businessDate: '2026-12-21' },
+      { actorId: ACTOR_ID, actorBranchId: BRANCH_ID, actorRole: 'MANAGER', requestId: REQ_ID },
+    );
+
+    const reinstateAudit = executed.find(
+      (e) => e.sql.includes('INSERT INTO public.audit_logs') && e.params?.[3] === 'MEMBER_AUTO_REINSTATED',
+    );
+    assert.ok(reinstateAudit, 'Expected MEMBER_AUTO_REINSTATED audit_logs entry');
+    assert.match(reinstateAudit.sql, /'admin_members'/);
+    assert.equal(reinstateAudit.params?.[4], MEMBER_ID);
+    assert.equal(reinstateAudit.params?.[6], LIB_ID);
+    assert.match(String(reinstateAudit.params?.[8]), new RegExp(BRANCH_ID));
+  });
+
+  it('S13-B2: extends active member expiry past future expiry_date, excludes non-tuition composite items from monthly coverage, and extends locker despite unrelated due', async () => {
+    const readRepo = new ManagerFinanceCollectFeeReadRepository();
+    const repo = new ManagerFinanceCollectFeeRepository(readRepo);
+    const LOCKER_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    const executed: Array<{ sql: string; params?: unknown[] }> = [];
+    const em = {
+      query: async (sql: string, params?: unknown[]) => {
+        executed.push({ sql, params });
+        if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+          return [{
+            id: MEMBER_ID, branch_id: BRANCH_ID, plan_id: COUPON_ID, shift_id: null, locker_id: LOCKER_ID,
+            expiry_date: '2027-01-15', status: 'ACTIVE', phone: '9876543210',
+            due_fee_minor_text: '50000', total_paid_minor_text: '100000', currency: 'INR', revision: 1,
+          }];
+        }
+        if (sql.includes('FROM public.admin_membership_plans')) {
+          return [{ name: 'Monthly', price_minor_text: '100000', duration_days: 30 }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+
+    await assert.rejects(
+      () => repo.collectFee(
+        em,
+        LIB_ID,
+        {
+          memberId: MEMBER_ID, amountMinor: 70000, lateFeeMinor: 0, mode: 'CASH',
+          collectionType: 'monthly', billingMonth: '2026-12', monthsToRenew: 1,
+          compositeItems: [{ id: 'seat_fee', label: 'Seat', amountMinor: 50000 }, { id: 'locker_fee', label: 'Locker', amountMinor: 20000 }],
+          receivedBy: 'Manager', remark: 'Underpaid composite', businessDate: '2026-12-27',
+        },
+        { actorId: ACTOR_ID, actorBranchId: BRANCH_ID, actorRole: 'MANAGER', requestId: REQ_ID },
+      ),
+      ManagerFinanceCollectFeeValidationException,
+    );
+
+    executed.length = 0;
+    await repo.collectFee(
+      em,
+      LIB_ID,
+      {
+        memberId: MEMBER_ID, amountMinor: 120000, lateFeeMinor: 20000, mode: 'UPI',
+        collectionType: 'monthly', billingMonth: '2026-12', monthsToRenew: 1,
+        compositeItems: [
+          { id: 'seat_fee', label: 'Seat', amountMinor: 100000 },
+          { id: 'locker_fee', label: 'Locker', amountMinor: 20000 },
+          { id: 'late_fine', label: 'Late Fine', amountMinor: 20000 },
+        ],
+        receivedBy: 'Manager', remark: 'Composite renewal', businessDate: '2026-12-27',
+      },
+      { actorId: ACTOR_ID, actorBranchId: BRANCH_ID, actorRole: 'MANAGER', requestId: REQ_ID },
+    );
+    const memUpd = executed.find((e) => e.sql.includes('UPDATE public.admin_members'));
+    assert.equal(memUpd?.params?.[7], '2027-02-15');
+    assert.ok(executed.some((e) => e.sql.includes('UPDATE public.admin_lockers')));
+  });
 });

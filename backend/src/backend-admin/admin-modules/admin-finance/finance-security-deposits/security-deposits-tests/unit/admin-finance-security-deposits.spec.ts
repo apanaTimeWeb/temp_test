@@ -155,6 +155,7 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
     assert.equal(created.statusCode, 201);
     const insertCall = calls.find((c) => c.sql.includes('INSERT INTO public.admin_security_deposits'));
     assert.equal(insertCall?.params[6], 'Priya Admin');
+    assert.equal(insertCall?.params[9], 'CASH');
     assert.equal(insertCall?.sql.includes('public.admin_security_deposits.library_id'), true);
     const createLedgerCall = calls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
     assert.equal(createLedgerCall?.sql.includes("'SECURITY_DEPOSIT'"), true);
@@ -163,9 +164,28 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
     assert.equal(createLedgerCall?.params[6], BRANCH_ID);
     assert.equal(createLedgerCall?.params[7], DEPOSIT_ID);
     assert.equal(createLedgerCall?.params[8], '2026-04-01');
+    assert.equal(createLedgerCall?.params[9], 'CASH_RECEIPTS');
     assert.equal(calls.some((c) => c.sql.includes('SECURITY_DEPOSIT_LIABILITY')), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.SECURITY_DEPOSIT.CREATED') && c.params[5] === 1), true);
+
+    // MGR-27.1: Verify non-cash modes persist normalized mode and canonical clearing accounts
+    for (const [inputMode, expectedMode, expectedAcct] of [
+      ['UPI', 'UPI', 'UPI_CLEARING'],
+      ['CARD', 'CARD', 'CARD_SETTLEMENT'],
+      ['BANK_TRANSFER', 'BANK', 'BANK_SETTLEMENT'],
+    ] as const) {
+      calls.length = 0;
+      await service.createDeposit(
+        LIB_ID,
+        { branchId: BRANCH_ID, memberId: MEMBER_ID, depositAmountMinor: 100000, mode: inputMode, collectedDate: '2026-04-02' },
+        { actorId: ACTOR_ID, actorRole: 'ADMIN' },
+      );
+      const ins = calls.find((c) => c.sql.includes('INSERT INTO public.admin_security_deposits'));
+      const ldg = calls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
+      assert.equal(ins?.params[9], expectedMode);
+      assert.equal(ldg?.params[9], expectedAcct);
+    }
   });
 
   it('rejects duplicate active HELD deposit with 409 unless overrideReason is provided', async () => {

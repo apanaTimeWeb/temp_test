@@ -17,6 +17,32 @@ export const buildSqlQuery1 = (branchFilter: string): string => `SELECT
         (SELECT COUNT(*)::int FROM public.admin_enquiries
           WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('NEW', 'FOLLOW_UP', 'VISITED')${branchFilter}) AS open_enquiries`;
 
+function buildShiftNetCollectedSql(tzParamIdx: number, activeOnly: boolean): string {
+  const pmActive = activeOnly ? ` AND pm.deleted_at IS NULL AND pm.status::text = 'ACTIVE'` : '';
+  const rmActive = activeOnly ? ` AND rm.deleted_at IS NULL AND rm.status::text = 'ACTIVE'` : '';
+  return `(
+          COALESCE((
+            SELECT SUM(p.amount_minor + COALESCE(p.late_fee_minor, 0))
+              FROM public.admin_payments p
+              JOIN public.admin_members pm
+                ON pm.id = p.member_id AND pm.library_id = p.library_id AND pm.branch_id = p.branch_id
+             WHERE p.library_id = sh.library_id AND p.branch_id = sh.branch_id AND pm.shift_id = sh.id${pmActive}
+               AND UPPER(COALESCE(NULLIF(BTRIM(p.currency), ''), 'INR')) = UPPER(COALESCE(NULLIF(BTRIM(sh.currency), ''), 'INR'))
+               AND p.payment_date BETWEEN $2::date AND $3::date
+               AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED')
+          ), 0) - COALESCE((
+            SELECT SUM(r.refund_amount_minor)
+              FROM public.admin_refunds r
+              JOIN public.admin_members rm
+                ON rm.id = r.member_id AND rm.library_id = r.library_id AND rm.branch_id = r.branch_id
+             WHERE r.library_id = sh.library_id AND r.branch_id = sh.branch_id AND rm.shift_id = sh.id${rmActive}
+               AND UPPER(COALESCE(NULLIF(BTRIM(r.currency), ''), 'INR')) = UPPER(COALESCE(NULLIF(BTRIM(sh.currency), ''), 'INR'))
+               AND COALESCE(r.processed_date, (r.updated_at AT TIME ZONE $${tzParamIdx}::text)::date) BETWEEN $2::date AND $3::date
+               AND r.deleted_at IS NULL AND r.status::text IN ('PROCESSED', 'DISBURSED')
+          ), 0)
+        )::bigint::text`;
+}
+
 export const buildSqlQuery2 = (branchFilterAliasSh: string, tzParamIdx: number): string => `SELECT
         sh.id::text AS shift_id,
         sh.name AS shift_name,
@@ -36,27 +62,8 @@ export const buildSqlQuery2 = (branchFilterAliasSh: string, tzParamIdx: number):
         COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status::text = 'ACTIVE')::int AS students_count,
         COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL)::int AS total_members_count,
         COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status::text = 'ACTIVE' AND m.fee_status::text = 'PAID')::int AS paid_students,
-        (
-          COALESCE((
-            SELECT SUM(p.amount_minor + COALESCE(p.late_fee_minor, 0))
-              FROM public.admin_payments p
-              JOIN public.admin_members pm
-                ON pm.id = p.member_id AND pm.library_id = p.library_id AND pm.branch_id = p.branch_id
-             WHERE p.library_id = sh.library_id AND p.branch_id = sh.branch_id AND pm.shift_id = sh.id
-               AND UPPER(COALESCE(NULLIF(BTRIM(p.currency), ''), 'INR')) = UPPER(COALESCE(NULLIF(BTRIM(sh.currency), ''), 'INR'))
-               AND p.payment_date BETWEEN $2::date AND $3::date
-               AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED')
-          ), 0) - COALESCE((
-            SELECT SUM(r.refund_amount_minor)
-              FROM public.admin_refunds r
-              JOIN public.admin_members rm
-                ON rm.id = r.member_id AND rm.library_id = r.library_id AND rm.branch_id = r.branch_id
-             WHERE r.library_id = sh.library_id AND r.branch_id = sh.branch_id AND rm.shift_id = sh.id
-               AND UPPER(COALESCE(NULLIF(BTRIM(r.currency), ''), 'INR')) = UPPER(COALESCE(NULLIF(BTRIM(sh.currency), ''), 'INR'))
-               AND COALESCE(r.processed_date, (r.updated_at AT TIME ZONE $${tzParamIdx}::text)::date) BETWEEN $2::date AND $3::date
-               AND r.deleted_at IS NULL AND r.status::text IN ('PROCESSED', 'DISBURSED')
-          ), 0)
-        )::bigint::text AS actual_collected_minor
+        ${buildShiftNetCollectedSql(tzParamIdx, false)} AS actual_collected_minor,
+        ${buildShiftNetCollectedSql(tzParamIdx, true)} AS active_collected_minor
        FROM public.admin_shifts sh
        LEFT JOIN public.admin_members m
          ON m.shift_id = sh.id AND m.library_id = sh.library_id AND m.branch_id = sh.branch_id

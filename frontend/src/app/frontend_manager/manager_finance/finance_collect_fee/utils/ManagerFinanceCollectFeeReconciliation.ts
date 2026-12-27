@@ -19,12 +19,14 @@ export function computeCollectionReconciliation({
   couponDiscount,
   studentDuePaise,
   cycleAmount,
+  collectionType,
 }: {
   amount: string;
   lateFee: string;
   couponDiscount: number;
   studentDuePaise: number;
   cycleAmount: number;
+  collectionType?: string;
 }) {
   const baseAmount = Number.isFinite(Number(amount)) && amount.trim() !== '' ? Math.max(0, Number(amount)) : 0;
   const lateFeeAmt = Number.isFinite(Number(lateFee)) && lateFee.trim() !== '' ? Math.max(0, Number(lateFee)) : 0;
@@ -37,12 +39,15 @@ export function computeCollectionReconciliation({
   const isAmountInvalid = totalPaise <= 0;
   const studentDueMajor = studentDuePaise / 100;
   const targetReconciliationAmount = studentDueMajor > 0 ? studentDueMajor : cycleAmount;
-  const isPartialPayment = studentDuePaise > 0 && baseAfterDiscountPaise > 0 && baseAfterDiscountPaise < studentDuePaise;
+  const targetPaise = studentDuePaise > 0
+    ? studentDuePaise
+    : (collectionType === 'partial' ? majorToMinorInt(cycleAmount) : 0);
+  const appliedFeeCreditPaise = targetPaise > 0 ? baseAfterDiscountPaise + majorToMinorInt(couponDiscount) : 0;
+  const isPartialPayment = targetPaise > 0 && baseAfterDiscountPaise > 0 && appliedFeeCreditPaise < targetPaise;
   const isFullPayment = studentDuePaise > 0 && baseAfterDiscountPaise === studentDuePaise;
   const isAdvancePayment = studentDuePaise > 0 && baseAfterDiscountPaise > studentDuePaise;
   // Match BE: remainingDue reduces only by base fee + coupon discount (never lateFeeAmt).
-  const appliedFeeCreditPaise = studentDuePaise > 0 ? baseAfterDiscountPaise + majorToMinorInt(couponDiscount) : 0;
-  const remainingDuePaise = studentDuePaise > 0 ? Math.max(0, studentDuePaise - appliedFeeCreditPaise) : 0;
+  const remainingDuePaise = targetPaise > 0 ? Math.max(0, targetPaise - appliedFeeCreditPaise) : 0;
   return {
     total,
     isAmountInvalid,

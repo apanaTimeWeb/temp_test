@@ -12,18 +12,23 @@ export function useManagerMembersDirectoryBulkWhatsApp(
   filteredMembers: ManagerMembersDirectoryRecord[]
 ) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selectedCache, setSelectedCache] = useState<Record<string, ManagerMembersDirectoryRecord>>({});
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const selectedMembers = useMemo(
-    () => allMembers.filter((m) => selectedIds.includes(m.id)),
-    [allMembers, selectedIds]
+    () => selectedIds.map((id) => allMembers.find((m) => m.id === id) ?? selectedCache[id]).filter((m): m is ManagerMembersDirectoryRecord => Boolean(m)),
+    [allMembers, selectedIds, selectedCache],
   );
 
   const toggleSelectOne = useCallback((id: string) => {
+    const rec = allMembers.find((m) => m.id === id);
+    if (rec) {
+      setSelectedCache((prev) => ({ ...prev, [id]: rec }));
+    }
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
-  }, []);
+  }, [allMembers]);
 
   const toggleSelectAll = useCallback(() => {
     const pageIds = paginatedMembers.map((m) => m.id);
@@ -31,16 +36,27 @@ export function useManagerMembersDirectoryBulkWhatsApp(
     if (allSelected) {
       setSelectedIds((prev) => prev.filter((id) => !pageIds.includes(id)));
     } else {
+      setSelectedCache((prev) => {
+        const next = { ...prev };
+        for (const m of paginatedMembers) next[m.id] = m;
+        return next;
+      });
       setSelectedIds((prev) => Array.from(new Set([...prev, ...pageIds])));
     }
   }, [paginatedMembers, selectedIds]);
 
   const selectAllFiltered = useCallback(() => {
+    setSelectedCache((prev) => {
+      const next = { ...prev };
+      for (const m of filteredMembers) next[m.id] = m;
+      return next;
+    });
     setSelectedIds(filteredMembers.map((m) => m.id));
   }, [filteredMembers]);
 
   const clearSelection = useCallback(() => {
     setSelectedIds([]);
+    setSelectedCache({});
   }, []);
 
   const quickWhatsApp = useCallback((member: ManagerMembersDirectoryRecord) => {

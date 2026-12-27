@@ -116,7 +116,20 @@
         "rows_label": "Rows per page",
         "server_batch_info": "Batch {page} of {totalPages} ({total} total logins)",
         "previous_batch": "Previous",
-        "next_batch": "Next"
+        "next_batch": "Next",
+        "rule_length_dynamic": "At least {count} characters",
+        "org_policy_alerts_heading": "Organization Security Policy & Recent Alerts",
+        "org_policy_readonly_badge": "Read-only",
+        "policy_session_timeout_label": "Session Timeout",
+        "policy_minutes_value": "{minutes} minutes",
+        "policy_max_failed_label": "Max Failed Login Attempts",
+        "policy_attempts_value": "{count} attempts",
+        "policy_ip_allowlist_label": "IP Allowlist",
+        "policy_ip_allowlist_any": "All IPs allowed (no restriction)",
+        "recent_alerts_heading": "Recent Security Alerts",
+        "recent_alerts_count": "{count} alerts",
+        "recent_alerts_empty": "No recent security alerts recorded for this branch.",
+        "recent_alert_meta": "Target: {target} · Actor: {actor} · IP: {ip}"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

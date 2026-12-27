@@ -133,6 +133,31 @@ export function mapExtendedAdminDomainEventTemplate(
       targetRoles: ['ADMIN', 'MANAGER'],
     };
   }
+  if (eventType === 'FINANCE.PAYMENT.CREATED') {
+    return {
+      title: 'Fee Payment Recorded',
+      message: `A member fee payment was recorded${suffix}.`,
+      category: 'FINANCE',
+      priority: 'LOW',
+      icon: '💳',
+      actionLink: '/admin/admin_finance/finance_payments',
+      targetRoles: ['ADMIN', 'MANAGER'],
+    };
+  }
+  if (eventType.startsWith('MEMBER.ID_CARD.')) {
+    const printed = eventType.endsWith('.PRINTED');
+    return {
+      title: printed ? 'Member ID Card Printed' : 'Member ID Card Generated',
+      message: printed
+        ? `A member ID card was printed${suffix}.`
+        : `A member ID card was generated${suffix}.`,
+      category: 'MEMBERS',
+      priority: 'LOW',
+      icon: '🪪',
+      actionLink: '/admin/admin_members/members_directory',
+      targetRoles: ['ADMIN', 'MANAGER'],
+    };
+  }
   if (eventType === 'MEMBER.PHOTO.UPLOADED' || eventType === 'MEMBER.DOCUMENT.UPLOADED') {
     const isPhoto = eventType === 'MEMBER.PHOTO.UPLOADED';
     return {

@@ -70,6 +70,14 @@ export class CollectFeeCompositeItemDto {
   @ApiProperty({ minimum: 0, maximum: MANAGER_COLLECT_FEE_LIMITS.MAX_AMOUNT_MINOR })
   @Type(() => Number) @IsInt() @Min(0) @Max(MANAGER_COLLECT_FEE_LIMITS.MAX_AMOUNT_MINOR)
   amountMinor!: number;
+
+  @ApiPropertyOptional({ maxLength: 40 })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(40)
+  type?: string;
+
+  @ApiPropertyOptional({ maxLength: 40 })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(40)
+  category?: string;
 }
 
 export class CreateManagerCollectFeeDto {

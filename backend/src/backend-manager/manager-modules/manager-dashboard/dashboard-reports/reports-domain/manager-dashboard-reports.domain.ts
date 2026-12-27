@@ -86,6 +86,8 @@ export interface ManagerDashboardReportsShiftProfitabilityRow {
   monthlyRateMinor?: number;
   grossRevenue: number;
   grossRevenueMinor?: number;
+  activeCollectedMinor?: number;
+  inactiveCollectedMinor?: number;
   currency?: string;
   collectionRate: string | null;
   marginRating: 'High' | 'Good' | 'Moderate' | null;

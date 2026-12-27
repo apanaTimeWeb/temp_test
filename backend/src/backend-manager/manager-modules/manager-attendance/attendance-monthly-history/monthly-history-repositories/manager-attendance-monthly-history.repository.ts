@@ -115,15 +115,27 @@ export class ManagerAttendanceMonthlyHistoryRepository {
       logWhere += ` AND branch_id = $${logParams.length}::uuid`;
     }
 
-    const logs = (await manager.query(
-      `SELECT member_id::text AS member_id, attendance_date::text AS attendance_date,
-              status::text AS status, in_time, out_time, check_in_method::text AS check_in_method
-         FROM public.manager_member_attendances
-        WHERE ${logWhere}
-        ORDER BY attendance_date ASC, id ASC`,
-      logParams,
-    )) as ManagerMonthlyHistoryLogRow[];
+    const [logs, holidayRows] = await Promise.all([
+      manager.query(
+        `SELECT member_id::text AS member_id, attendance_date::text AS attendance_date,
+                status::text AS status, in_time, out_time, check_in_method::text AS check_in_method
+           FROM public.manager_member_attendances
+          WHERE ${logWhere}
+          ORDER BY attendance_date ASC, id ASC`,
+        logParams,
+      ) as Promise<ManagerMonthlyHistoryLogRow[]>,
+      manager.query(
+        `SELECT holiday_date::text AS "holidayDate"
+           FROM public.admin_holidays
+          WHERE library_id = $1::uuid
+            AND ($2::uuid IS NULL OR branch_id = $2::uuid OR branch_id IS NULL)
+            AND holiday_date >= $3::date AND holiday_date <= $4::date
+            AND is_active = true AND deleted_at IS NULL`,
+        [libraryId, query.branchId ?? null, monthStart, monthEnd],
+      ) as Promise<Array<{ holidayDate: string }>>,
+    ]);
 
+    const holidayDates = new Set(holidayRows.map((h) => h.holidayDate.slice(0, 10)));
     const logMap = new Map<string, Map<string, ManagerMonthlyHistoryLogRow>>();
     for (const log of logs) {
       const mMap = logMap.get(log.member_id) ?? new Map<string, ManagerMonthlyHistoryLogRow>();
@@ -132,7 +144,7 @@ export class ManagerAttendanceMonthlyHistoryRepository {
     }
 
     const items = members.map((member) =>
-      buildMemberMonthlySummary(member, logMap.get(member.id) ?? new Map(), query.month, yearNum, monthNum, daysInMonth, monthLabel, query.businessDate),
+      buildMemberMonthlySummary(member, logMap.get(member.id) ?? new Map(), query.month, yearNum, monthNum, daysInMonth, monthLabel, query.businessDate, holidayDates),
     );
     return { items, total, page, limit };
   }

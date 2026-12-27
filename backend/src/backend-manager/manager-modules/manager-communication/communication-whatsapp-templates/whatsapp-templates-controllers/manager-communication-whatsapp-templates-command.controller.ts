@@ -29,6 +29,7 @@ import { RequireFeature } from '@/core/feature-governance/core-require-feature.d
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
 import { MANAGER_WHATSAPP_TEMPLATES_RATE_TIERS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-constants/manager-communication-whatsapp-templates.constants.js';
 import {
+  ResetManagerWhatsappTemplateDto,
   SendTestManagerWhatsappTemplateDto,
   UpdateManagerWhatsappTemplateDto,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-dto/manager-communication-whatsapp-templates.dto.js';
@@ -96,9 +97,10 @@ export class ManagerCommunicationWhatsappTemplatesCommandController {
   resetTemplateToDefault(
     @ManagerTenantId() libraryId: string | undefined,
     @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: ResetManagerWhatsappTemplateDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerWhatsappTemplateDomain>> {
-    return this.service.resetTemplateToDefault(libraryId, id, extractVerifiedActor(req));
+    return this.service.resetTemplateToDefault(libraryId, id, dto.expectedRevision, extractVerifiedActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)

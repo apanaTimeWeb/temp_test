@@ -32,6 +32,7 @@ interface ManagerMembersDirectoryTableProps {
   onResetFilters: () => void;
   onExportCsv?: () => void;
   onOpenBulkWhatsApp?: () => void;
+  bulkWhatsAppLoadedCount?: number;
   sortField: MemberSortField | null;
   sortDirection: 'asc' | 'desc';
   onToggleSort: (field: MemberSortField) => void;
@@ -69,6 +70,7 @@ export function ManagerMembersDirectoryTable({
   onResetFilters,
   onExportCsv,
   onOpenBulkWhatsApp,
+  bulkWhatsAppLoadedCount,
   sortField,
   sortDirection,
   onToggleSort,
@@ -146,6 +148,7 @@ export function ManagerMembersDirectoryTable({
         onExportCsv={onExportCsv}
         filteredCount={totalRows}
         onOpenBulkWhatsApp={onOpenBulkWhatsApp}
+        bulkWhatsAppLoadedCount={bulkWhatsAppLoadedCount}
         planOptions={planOptions}
         shiftOptions={shiftOptions}
       />

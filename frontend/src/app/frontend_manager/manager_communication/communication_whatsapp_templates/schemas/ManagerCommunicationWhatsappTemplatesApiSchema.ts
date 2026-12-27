@@ -63,6 +63,7 @@ export const ManagerWhatsappTemplateTestResponseSchema = z.object({
   phone: z.string(),
   message: z.string().optional(),
   status: z.string().optional(),
+  providerStatus: z.enum(['NOT_CONFIGURED', 'QUEUED']).optional(),
 }).strict();
 
 export type ManagerWhatsappTemplatePreviewResult = z.infer<typeof ManagerWhatsappTemplatePreviewSchema>;

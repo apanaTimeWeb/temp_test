@@ -62,25 +62,34 @@ export function ManagerAccountsExpensesCategoryReview({
       <p className="mt-2 text-xs text-text-secondary">
         {tUi('review_sample_budget_allocation_per_expense_category')}
       </p>
-      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-        {categories.map((category) => {
-          const budgetLabel = formatCategoryBudget(categoryBudgets?.[category.trim().toLowerCase()]);
-          return (
-            <div
-              key={category}
-              className="px-3 py-2.5 rounded-xl border border-border bg-surface-highlight text-xs font-semibold text-text-primary flex items-center justify-between gap-2"
-            >
-              <span className="flex items-center gap-2 min-w-0">
-                <span className="w-2 h-2 rounded-full bg-primary shrink-0" aria-hidden="true" />
-                <span className="truncate">{formatCategory(category)}</span>
-              </span>
-              {budgetLabel && (
-                <span className="text-caption font-mono text-text-secondary shrink-0">{budgetLabel}</span>
-              )}
-            </div>
-          );
-        })}
-      </div>
+      {categories.length === 0 ? (
+        <div
+          role="status"
+          className="mt-4 rounded-xl border border-dashed border-border bg-surface-highlight px-4 py-6 text-center text-xs text-text-secondary"
+        >
+          {tUi('no_expense_categories_configured')}
+        </div>
+      ) : (
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          {categories.map((category) => {
+            const budgetLabel = formatCategoryBudget(categoryBudgets?.[category.trim().toLowerCase()]);
+            return (
+              <div
+                key={category}
+                className="px-3 py-2.5 rounded-xl border border-border bg-surface-highlight text-xs font-semibold text-text-primary flex items-center justify-between gap-2"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-primary shrink-0" aria-hidden="true" />
+                  <span className="truncate">{formatCategory(category)}</span>
+                </span>
+                {budgetLabel && (
+                  <span className="text-caption font-mono text-text-secondary shrink-0">{budgetLabel}</span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
       <div className="mt-5 flex justify-end">
         <button
           className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"

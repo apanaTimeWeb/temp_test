@@ -439,7 +439,7 @@
         "net": "Net",
         "no_settlement_entries_for_this_date": "No settlement entries for this date.",
         "expense_categories": "Expense Categories",
-        "review_sample_budget_allocation_per_expense_category": "Review budget allocation per expense category.",
+        "review_sample_budget_allocation_per_expense_category": "Review active budget allocation per expense category configured by Admin.",
         "category_values_are_sample_data_add_delete_operations_ar_4a5b81": "Category values are sample data. Add/delete operations are disabled until verified backend mutation contracts are supplied.",
         "add_unavailable_verified_backend_mutation_contract_not_s_e46a6e": "Add unavailable: verified backend mutation contract not supplied",
         "add_unavailable": "Add unavailable",
@@ -660,7 +660,9 @@
         "validation_notes_too_long": "Notes must be 500 characters or fewer.",
         "receipt": "Receipt URL",
         "pending_approval_summary": "Realized only • Pending approval: {amount} ({count})",
-        "truncated_ledger_notice": "Showing the latest {shown} of {total} expenses. Narrow filters or export Server CSV for all rows."
+        "truncated_ledger_notice": "Showing the latest {shown} of {total} expenses. Narrow filters or export Server CSV for all rows.",
+        "no_expense_categories_configured": "No active expense categories are configured yet. Ask an Admin to add categories in Finance Settings.",
+        "select_category_empty": "No active categories available"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -946,14 +948,14 @@
         "toast_retarget_copied": "Retargeting WhatsApp offer copied.",
         "toast_retarget_missing_phone": "Cannot open WhatsApp: this lead has no valid phone number.",
         "toast_retarget_draft_opened": "WhatsApp offer draft opened for {name}.",
-        "toast_retarget_broadcast_notice": "Draft copied for {count} matching leads — not logged as sent. Open WhatsApp to send & log.",
+        "toast_retarget_broadcast_notice": "Copied 1 sample draft ({name}) to clipboard only — NOT saved to DB or message logs. Open WhatsApp to send manually.",
         "toast_retarget_copy_failed": "Could not copy message to clipboard. Please copy it manually.",
         "overbooked_badge": "OVERBOOKED (+{count})",
         "vacant_seats_count": "{count} vacant",
         "occupancy_ratio_label": "{occupied}/{capacity} ({pct}%)",
         "any_shift": "Any Shift",
         "unassigned_seats_notice": "{count} active branch seat(s) are not assigned to any shift and are excluded from shift totals.",
-        "retarget_copy_broadcast_btn": "Copy Draft (Not Logged) ({count})",
+        "retarget_copy_broadcast_btn": "Copy Sample Draft (Not Logged)",
         "delete_unavailable_verified_backend_mutation_contract_no_e31d2b": "Delete unavailable: verified backend mutation contract not supplied",
         "evening": "Evening",
         "full_day": "Full Day",
@@ -1297,7 +1299,8 @@
         "toast_created_pending_expense": "Ticket logged for \"{assetName}\". Expense will post upon completion.",
         "final_repair_cost_label": "Final Repair Cost (INR)",
         "auto_post_on_complete_label": "Auto-post expense voucher on completion",
-        "mark_petty_cash_request_label": "Mark as Petty Cash Request"
+        "mark_petty_cash_request_label": "Mark as Petty Cash Request",
+        "truncated_list_notice": "Showing the latest {shown} of {total} maintenance tickets in table filters (2,000+ cap). KPI and tab badges reflect server totals; export Server CSV for full results."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -2650,7 +2653,8 @@
         "aria_escalate_hq": "Escalate complaint #{id} to HQ",
         "aria_reopen": "Reopen complaint #{id}",
         "toast_escalated_hq": "Complaint #{id} escalated to HQ.",
-        "toast_reopened": "Complaint #{id} reopened."
+        "toast_reopened": "Complaint #{id} reopened.",
+        "truncated_list_notice": "Showing the latest {shown} of {total} complaints in table filters (2,000+ cap). KPI and tab badges reflect server totals; refine search or filters to narrow results."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -3188,7 +3192,15 @@
         "messaging_hub_nav_label": "Messaging Hub Navigation",
         "hub_tab_inbox_notices": "Inbox & Notices",
         "hub_tab_whatsapp_logs": "WhatsApp Logs",
-        "hub_tab_templates": "Templates"
+        "hub_tab_templates": "Templates",
+        "toast_inapp_resend_blocked": "In-App notices cannot be re-dispatched as WhatsApp. Use the composer to choose an external channel.",
+        "manual_phone_label": "Manual / Override Phone (optional)",
+        "manual_phone_placeholder": "Enter 10-digit mobile number if overriding or missing...",
+        "manual_email_label": "Manual / Override Email (optional)",
+        "manual_email_placeholder": "Enter email address if overriding or missing...",
+        "member_missing_phone_hint": "This member does not have a mobile number on record. Enter a manual phone above to deliver via this channel.",
+        "member_missing_email_hint": "This member does not have an email address on record. Enter a manual email above to deliver via Email.",
+        "truncated_history_banner": "Showing the latest {loaded} of {total} total records (fetch limit reached). Older entries are not shown in this view."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -3464,7 +3476,10 @@
         "messaging_hub_nav_label": "Messaging Hub Navigation",
         "hub_tab_inbox_notices": "Inbox & Notices",
         "hub_tab_whatsapp_logs": "WhatsApp Logs",
-        "hub_tab_templates": "Templates"
+        "hub_tab_templates": "Templates",
+        "toast_resend_not_configured": "Message re-queued locally. Live WhatsApp provider keys are not configured yet.",
+        "resend_manual_web_blocked_tooltip": "Manual WhatsApp Web dispatches cannot be resent from the server.",
+        "truncated_logs_banner": "Showing the latest {loaded} of {total} matching logs (fetch limit reached). Narrow your date or filter criteria, or export CSV."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -3480,7 +3495,8 @@
         "LOAD_FAILED": "Unable to load WhatsApp logs right now. Please retry.",
         "RESEND_FAILED": "Unable to re-queue this WhatsApp message right now.",
         "REFRESH_FAILED": "Unable to refresh WhatsApp delivery logs right now.",
-        "INVALID_RESPONSE_SCHEMA": "Received unexpected response format from WhatsApp logs service."
+        "INVALID_RESPONSE_SCHEMA": "Received unexpected response format from WhatsApp logs service.",
+        "MANUAL_WEB_RESEND_BLOCKED": "Manual WhatsApp Web dispatches cannot be resent from the server."
       }
     },
     "manager_whatsapp_templates": {
@@ -3697,7 +3713,7 @@
         "insert_chip_title": "Click to insert {variable} ({label})",
         "toast_template_saved": "Template \"{name}\" saved successfully.",
         "toast_invalid_phone": "Please enter a valid 10-digit mobile number.",
-        "toast_test_sent": "Test WhatsApp message queued for {phone} (provider keys required for live delivery).",
+        "toast_test_sent": "Test WhatsApp message queued for {phone}.",
         "toast_aliases_fixed": "Normalized {count} variable alias token(s).",
         "toast_preview_copied": "Live preview message copied to clipboard.",
         "toast_copy_failed": "Unable to copy preview message.",
@@ -3758,7 +3774,8 @@
         "messaging_hub_nav_label": "Messaging Hub Navigation",
         "hub_tab_inbox_notices": "Inbox & Notices",
         "hub_tab_whatsapp_logs": "WhatsApp Logs",
-        "hub_tab_templates": "Templates"
+        "hub_tab_templates": "Templates",
+        "toast_test_not_configured": "Test message saved locally for {phone}. Live WhatsApp provider keys are not configured yet."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -3900,7 +3917,7 @@
         "action_priority_urgent": "Urgent",
         "action_desc_renewals": "Plans ending in 7 days",
         "action_priority_expiring": "Expiring",
-        "action_desc_enquiries": "Walk-ins & online leads",
+        "action_desc_enquiries": "Uncontacted new enquiries awaiting first call",
         "action_priority_follow_up": "Follow Up",
         "action_desc_default": "Manager daily task",
         "action_priority_pending": "Pending",
@@ -4067,7 +4084,8 @@
         "status_broken": "Broken",
         "date_error_incomplete": "Select both start and end dates for a custom range.",
         "date_error_inverted": "Start date cannot be after end date.",
-        "date_error_future": "End date cannot be in the future."
+        "date_error_future": "End date cannot be in the future.",
+        "revenue_split_active_inactive": "Active: {active} · Inactive: {inactive}"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -9389,7 +9407,8 @@
         "use_whatsapp_instead": "Use WhatsApp Instead",
         "bulk_sms_unavailable_notice": "Bulk SMS dispatch is unavailable until a verified backend endpoint is configured.",
         "dismiss_label": "Dismiss",
-        "retry_label": "Retry"
+        "retry_label": "Retry",
+        "invalid_custom_date_range": "Start date must be on or before end date. Adjust the custom date range to view renewals."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -9888,7 +9907,8 @@
         "collect_modal_submit": "Collect Deposit",
         "collect_modal_err_select_student": "Please select a student from the list.",
         "collect_modal_err_amount": "Enter a valid deposit amount greater than 0.",
-        "collect_modal_err_future_date": "Collection date cannot be in the future."
+        "collect_modal_err_future_date": "Collection date cannot be in the future.",
+        "invalid_custom_date_range": "From date cannot be after To date. Adjust the range to filter deposits."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -10902,7 +10922,9 @@
         "kpi_high_risk_badge": "High Risk",
         "kpi_high_risk_caption": "Low reliability profiles requiring advance deposit",
         "kpi_campus_standing_badge": "Campus Standing",
-        "kpi_campus_standing_caption": "Campus-wide reliability benchmark"
+        "kpi_campus_standing_caption": "Campus-wide reliability benchmark",
+        "unrated_badge": "Unrated",
+        "unrated_history_label": "Unrated (0 history)"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -11278,7 +11300,8 @@
         "open_security_deposits_title": "Open Finance Security Deposits desk in new tab",
         "settle_deposit_label": "Settle Deposit",
         "refund_deposit_now_label": "Refund Deposit Now ({amount})",
-        "keep_held_label": "Keep as Held (Pending Settlement)"
+        "keep_held_label": "Keep as Held (Pending Settlement)",
+        "exported_csv_truncated_notice": "Alumni CSV exported (first 1,000 matching rows)."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -12813,7 +12836,6 @@
         "open_menu": "Open menu",
         "library_os": "Library OS",
         "current_branch": "Current Branch",
-        "central_library": "Central Library",
         "help_and_support": "Help and support",
         "notifications": "Notifications",
         "manager": "Manager",
@@ -15082,7 +15104,8 @@
         "grid_shift_reserved": "{time}: Reserved",
         "grid_shift_booked": "{time}: Booked (Occupied)",
         "grid_shift_exclusive": "{time}: Seat Occupied (Release first to reassign)",
-        "grid_shift_vacant": "{time}: Vacant (Available to book)"
+        "grid_shift_vacant": "{time}: Vacant (Available to book)",
+        "grid_heading_default": "Floor Plan"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -16071,7 +16094,8 @@
         "reopen_ticket": "Reopen Ticket",
         "ticket_closed_success": "Ticket marked as closed.",
         "ticket_reopened_success": "Ticket reopened.",
-        "status_update_failed": "Could not update ticket status."
+        "status_update_failed": "Could not update ticket status.",
+        "announcements_page_info": "Page {page} of {totalPages} ({total} total announcements)"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -16202,7 +16226,20 @@
         "previous_batch": "Previous",
         "next_batch": "Next",
         "btn_codes_saved_done": "I Have Saved Them",
-        "backup_codes_once_warning": "Shown once only — copy or store them now before closing this screen."
+        "backup_codes_once_warning": "Shown once only — copy or store them now before closing this screen.",
+        "rule_length_dynamic": "At least {count} characters",
+        "org_policy_alerts_heading": "Organization Security Policy & Recent Alerts",
+        "org_policy_readonly_badge": "Read-only",
+        "policy_session_timeout_label": "Session Timeout",
+        "policy_minutes_value": "{minutes} minutes",
+        "policy_max_failed_label": "Max Failed Login Attempts",
+        "policy_attempts_value": "{count} attempts",
+        "policy_ip_allowlist_label": "IP Allowlist",
+        "policy_ip_allowlist_any": "All IPs allowed (no restriction)",
+        "recent_alerts_heading": "Recent Security Alerts",
+        "recent_alerts_count": "{count} alerts",
+        "recent_alerts_empty": "No recent security alerts recorded for this branch.",
+        "recent_alert_meta": "Target: {target} · Actor: {actor} · IP: {ip}"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
@@ -16490,7 +16527,8 @@
         "retire_warning_note": "Marking this asset Disposed retires it from active inventory book value. Open maintenance logs must be closed first.",
         "validation_book_exceeds_cost": "Current book value cannot exceed purchase cost.",
         "toast_asset_updated": "Asset \"{name}\" updated successfully.",
-        "toast_asset_disposed": "Asset \"{name}\" marked Disposed."
+        "toast_asset_disposed": "Asset \"{name}\" marked Disposed.",
+        "truncated_list_notice": "Showing the latest {shown} of {total} assets in table filters (2,000+ cap). KPI and tab badges reflect server totals; export Server CSV for full results."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

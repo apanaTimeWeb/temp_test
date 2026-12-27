@@ -100,7 +100,7 @@ export function ManagerLockersManagementAssignModal({
             <span className="text-xs text-text-secondary uppercase font-semibold">Key Tag</span>
             <div className="font-mono font-bold text-text-primary flex items-center gap-1">
               <Key size={13} className="text-text-primary" />
-              <span>KEY-{locker.lockerId}</span>
+              <span>{keyNumber || locker.keyNumber || '—'}</span>
             </div>
           </div>
           <div className="space-y-0.5">

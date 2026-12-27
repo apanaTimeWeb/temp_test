@@ -14,6 +14,7 @@ export interface ManagerFinanceFinesPaymentsHeaderBannerProps {
   scopeDescription: string;
   warningNotice: string;
   onExportCsv?: () => void;
+  exportCsvTitle?: string;
   onPrint?: () => void;
 }
 
@@ -26,6 +27,7 @@ export default function ManagerFinanceFinesPaymentsHeaderBanner({
   scopeDescription,
   warningNotice,
   onExportCsv,
+  exportCsvTitle,
   onPrint,
 }: ManagerFinanceFinesPaymentsHeaderBannerProps) {
   return (
@@ -54,7 +56,7 @@ export default function ManagerFinanceFinesPaymentsHeaderBanner({
               type="button"
               onClick={onExportCsv}
               className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:border-border-strong hover:bg-surface-hover motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer"
-              title="Export Receipts CSV"
+              title={exportCsvTitle ?? 'Export Receipts CSV'}
             >
               <Download size={14} className="text-text-secondary" />
               <span>Export CSV</span>

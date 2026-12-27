@@ -165,7 +165,9 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   }, [calcResult.finalPayable, liveBranchId, watchedPaymentType, setValue]);
 
   const baseAmountMinor = parseAdmissionRupeesToMinor(calcResult.grossTenureFee);
-  const discountMinor = parseAdmissionRupeesToMinor(calcResult.tenureDiscountAmount) + parseAdmissionRupeesToMinor(calcResult.manualDiscountAmount);
+  // Tenure discount is already deducted inside BE computeAuthoritativeGrossMinor for shift-derived plans; submit only manual/coupon discountMinor.
+  const discountMinor = parseAdmissionRupeesToMinor(calcResult.manualDiscountAmount);
+  const summaryDiscountMinor = parseAdmissionRupeesToMinor(calcResult.tenureDiscountAmount) + discountMinor;
   const totalPayableMinor = parseAdmissionRupeesToMinor(calcResult.finalPayable);
   const amountPaidMinor = parseAdmissionRupeesToMinor(parseAdmissionAmountInput(watchedAmountPaid, calcResult.finalPayable));
 
@@ -248,7 +250,7 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
               <ManagerMembersNewAdmissionAdmissionDocumentSection setValue={setValue} watch={watch} onDocumentFileChange={setKycDocFile} />
               <ManagerMembersNewAdmissionAdmissionPaymentSection register={register} errors={errors} setValue={setValue} watch={watch} planOptions={planOptions} effectiveMonthlyRate={calcResult.effectiveMonthlyShiftFee} finalPayable={calcResult.finalPayable} watchedLocker={watchedLocker} couponStatus={couponStatus} couponMessage={couponMessage} appliedCouponCode={appliedCoupon?.code ?? null} onApplyCoupon={() => void handleApplyCoupon()} onClearCoupon={handleClearCoupon} defaultRegistrationFee={liveOptions.pricingRules?.defaultRegistrationFee} defaultSecurityDeposit={liveOptions.pricingRules?.defaultSecurityDeposit} />
             </div>
-            <ManagerMembersNewAdmissionAdmissionSummary smartIdPreview="SM-AUTO" plan={watchedPlan} shift={watchedShift} seat={watchedSeat || ''} locker={watchedLocker || ''} baseAmountMinor={baseAmountMinor} discountMinor={discountMinor} totalPayableMinor={totalPayableMinor} amountPaidMinor={amountPaidMinor} currency="INR" pricingAvailable={Boolean(calcResult.finalPayable !== undefined && calcResult.grossTenureFee >= 0)} isSubmitting={isSubmitting} canSubmit={!isSubmitting} hasUnsavedChanges={isDirty} breakdown={calcResult.breakdown} />
+            <ManagerMembersNewAdmissionAdmissionSummary smartIdPreview="SM-AUTO" plan={watchedPlan} shift={watchedShift} seat={watchedSeat || ''} locker={watchedLocker || ''} baseAmountMinor={baseAmountMinor} discountMinor={summaryDiscountMinor} totalPayableMinor={totalPayableMinor} amountPaidMinor={amountPaidMinor} currency="INR" pricingAvailable={Boolean(calcResult.finalPayable !== undefined && calcResult.grossTenureFee >= 0)} isSubmitting={isSubmitting} canSubmit={!isSubmitting} hasUnsavedChanges={isDirty} breakdown={calcResult.breakdown} />
           </div>
         </form>
       </div>

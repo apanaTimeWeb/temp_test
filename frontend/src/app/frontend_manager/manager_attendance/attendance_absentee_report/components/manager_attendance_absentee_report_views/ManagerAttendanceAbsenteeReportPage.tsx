@@ -99,7 +99,7 @@ export default function ManagerAttendanceAbsenteeReportPage({ view, id }: Manage
     const q = debouncedSearch.trim().toLowerCase();
     const thr = filters.threshold === 'all' ? 0 : Number.parseInt(filters.threshold, 10);
     return timeFilteredRows.filter((r) => {
-      if (r.daysAbsent < thr) return false;
+      if (filters.leaveStatusFilter !== 'on_leave' && !r.excused && r.daysAbsent < thr) return false;
       if (filters.shift !== 'All' && !r.shift.toLowerCase().includes(filters.shift.toLowerCase())) return false;
       if (filters.alertStatusFilter === 'notified' && !r.notified) return false;
       if (filters.alertStatusFilter === 'pending' && r.notified) return false;

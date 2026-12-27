@@ -19,7 +19,7 @@ const DEPOSIT_SELECT_COLS = `
   m.name AS student_name, m.member_code AS smart_id, m.phone AS student_phone,
   sd.deposit_amount_minor::text AS deposit_amount_minor,
   sd.deduction_amount_minor::text AS deduction_amount_minor,
-  sd.currency, sd.deduction_reason,
+  sd.currency, sd.mode, sd.deduction_reason,
   COALESCE(NULLIF(BTRIM(collector_u.display_name), ''), NULLIF(BTRIM(collector_u.email), ''), NULLIF(BTRIM(sd.collected_by), ''), 'Administrator') AS collected_by,
   sd.collected_date::text AS collected_date,
   sd.refunded_date::text AS refunded_date, sd.seat_code, sd.status::text AS status, sd.created_at`;
@@ -127,7 +127,7 @@ export async function lockDepositForUpdate(
     `SELECT sd.id::text AS id, sd.library_id::text AS library_id, sd.branch_id::text AS branch_id,
             sd.member_id::text AS member_id, sd.deposit_amount_minor::text AS deposit_amount_minor,
             sd.deduction_amount_minor::text AS deduction_amount_minor, sd.currency,
-            sd.deduction_reason, sd.collected_by, sd.collected_date::text AS collected_date, sd.refunded_date::text AS refunded_date,
+            sd.mode, sd.deduction_reason, sd.collected_by, sd.collected_date::text AS collected_date, sd.refunded_date::text AS refunded_date,
             sd.seat_code, sd.status::text AS status, sd.created_at
        FROM public.admin_security_deposits sd
       WHERE sd.library_id = $1::uuid

@@ -69,12 +69,14 @@ export function useManagerCommunicationWhatsappLogsData(
       queryParams.dateTo ?? '',
     ],
     staleTime: 30_000,
-    queryFn: async (): Promise<WaLog[]> => {
+    queryFn: async () => {
       const res = await fetchManagerWhatsappLogs(queryParams);
       if (!res.success) {
         throw new WhatsappLogsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
       }
-      return res.data;
+      const totalFromMeta = typeof res.totalCount === 'number' ? res.totalCount : res.data.length;
+      const isTruncated = Boolean(res.isTruncated || totalFromMeta > res.data.length);
+      return { rows: res.data, isTruncated, totalCount: totalFromMeta };
     },
   });
 
@@ -94,9 +96,12 @@ export function useManagerCommunicationWhatsappLogsData(
       }
       return res.data;
     },
-    onSuccess: async () => {
+    onSuccess: async (data) => {
       resendKeyRef.current = null;
-      toast.success(tUi('toast_resend_success'), { id: 'manager-wa-logs-resend' });
+      toast.success(
+        data.providerStatus === 'NOT_CONFIGURED' ? tUi('toast_resend_not_configured') : tUi('toast_resend_success'),
+        { id: 'manager-wa-logs-resend' },
+      );
       await invalidateAll();
     },
     onError: (err) => {
@@ -121,8 +126,11 @@ export function useManagerCommunicationWhatsappLogsData(
     }
   }, [query, tErrors, tUi]);
 
+  const rows = query.data?.rows ?? [];
   return {
-    logs: query.data ?? [],
+    logs: rows,
+    isTruncated: Boolean(query.data?.isTruncated),
+    totalCount: query.data?.totalCount ?? rows.length,
     refreshLogs,
     resendLog: resendMutation.mutateAsync,
     isLoading: query.isLoading,

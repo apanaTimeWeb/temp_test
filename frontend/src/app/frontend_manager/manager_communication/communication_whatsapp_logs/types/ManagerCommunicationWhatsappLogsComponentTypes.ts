@@ -13,6 +13,7 @@ export interface WaLog {
   message: string;
   status: 'Delivered' | 'Read' | 'Sent' | 'Pending' | 'Failed';
   error?: string;
+  providerStatus?: 'NOT_CONFIGURED' | 'QUEUED';
 }
 
 export interface ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialogProps {
@@ -104,6 +105,7 @@ export type ManagerWhatsappLogsErrorKey =
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'CONFLICT'
+  | 'MANUAL_WEB_RESEND_BLOCKED'
   | 'RATE_LIMITED'
   | 'SERVER_ERROR'
   | 'LOAD_FAILED'

@@ -221,4 +221,25 @@ describe('ManagerFinanceSubscriptions behavioral suite', () => {
     assert.equal(res.skippedCount, 1);
     assert.equal(res.skipped[0]?.subscriptionId, missingId);
   });
+
+  it('includes shiftRatesMinor on plans and monthlyPriceMinor on shifts in listOptions (S14-B2)', async () => {
+    const readRepo = new ManagerFinanceSubscriptionsReadRepository();
+    const em = {
+      query: async (sql: string) => {
+        if (sql.includes('FROM public.admin_membership_plans')) {
+          return [{
+            id: PLAN_ID, name: 'Monthly', durationDays: 30, priceMinorText: '0',
+            currency: 'INR', branchApplicability: 'ALL', shiftRatesMinor: { morning: 60000, fullday: 120000 },
+          }];
+        }
+        if (sql.includes('FROM public.admin_shifts')) {
+          return [{ id: SHIFT_ID, name: 'Morning', monthlyPriceMinorText: '60000' }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const opts = await readRepo.listOptions(em, LIB_ID, BR_A);
+    assert.deepEqual(opts.plans[0]?.shiftRatesMinor, { morning: 60000, fullday: 120000 });
+    assert.equal(opts.shifts[0]?.monthlyPriceMinor, 60000);
+  });
 });

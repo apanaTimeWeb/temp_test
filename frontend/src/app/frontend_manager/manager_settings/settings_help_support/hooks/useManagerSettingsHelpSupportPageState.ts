@@ -24,10 +24,10 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
   const tErrors = useTranslations('manager.manager_help_support.errors');
   const [activeTab, setActiveTab] = useState<ManagerSettingsHelpSupportTabName>('Support Tickets');
   const [ticketTab, setTicketTab] = useState<ManagerSettingsHelpSupportTicketTab>('My Tickets');
-  const [documentationQuery, setDocumentationQuery] = useState('');
-  const [debouncedDocumentationQuery, setDebouncedDocumentationQuery] = useState(documentationQuery);
   const [serverPage, setServerPage] = useState(1);
   const [serverLimit] = useState(100);
+  const [announcementsPage, setAnnouncementsPage] = useState(1);
+  const [announcementsLimit] = useState(20);
   const [scope, setScope] = useState<{ libraryId?: string; branchId: string | null; userId: string }>({
     libraryId,
     branchId: null,
@@ -43,11 +43,6 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
     });
   }, [libraryId]);
 
-  useEffect(() => {
-    const timeout = setTimeout(() => setDebouncedDocumentationQuery(documentationQuery), 300);
-    return () => clearTimeout(timeout);
-  }, [documentationQuery]);
-
   const ticketsQuery = useQuery({
     queryKey: MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.tickets(scope.libraryId, scope.branchId, scope.userId, serverPage, serverLimit),
     queryFn: async () => {
@@ -61,14 +56,14 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
   });
 
   const announcementsQuery = useQuery({
-    queryKey: MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.announcements(scope.libraryId, scope.branchId, scope.userId),
+    queryKey: MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.announcements(scope.libraryId, scope.branchId, scope.userId, announcementsPage, announcementsLimit),
     queryFn: async () => {
-      const res = await fetchManagerHelpSupportAnnouncements({ page: 1, limit: 100 });
+      const res = await fetchManagerHelpSupportAnnouncements({ page: announcementsPage, limit: announcementsLimit });
       if (!res.success) {
         logger.warn('Help support announcements fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
         throw new HelpSupportApiError('Failed to load announcements', res.statusCode, res.errorCode);
       }
-      return res.data;
+      return { items: res.data, meta: res.meta };
     },
   });
 
@@ -99,12 +94,12 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
   return {
     activeTab, setActiveTab,
     ticketTab, setTicketTab,
-    documentationQuery, setDocumentationQuery,
-    debouncedDocumentationQuery,
     myTickets: ticketsQuery.data?.items ?? [],
     serverMeta: ticketsQuery.data?.meta,
     serverPage, setServerPage, serverLimit,
-    announcements: announcementsQuery.data ?? [],
+    announcements: announcementsQuery.data?.items ?? [],
+    announcementsMeta: announcementsQuery.data?.meta,
+    announcementsPage, setAnnouncementsPage, announcementsLimit,
     systemStatus: systemStatusQuery.data ?? null,
     isSystemStatusError: systemStatusQuery.isError,
     isLoading: ticketsQuery.isPending || announcementsQuery.isPending,

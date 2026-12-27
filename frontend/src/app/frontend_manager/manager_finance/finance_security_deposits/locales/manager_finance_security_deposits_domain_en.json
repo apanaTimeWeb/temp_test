@@ -476,7 +476,8 @@
         "collect_modal_submit": "Collect Deposit",
         "collect_modal_err_select_student": "Please select a student from the list.",
         "collect_modal_err_amount": "Enter a valid deposit amount greater than 0.",
-        "collect_modal_err_future_date": "Collection date cannot be in the future."
+        "collect_modal_err_future_date": "Collection date cannot be in the future.",
+        "invalid_custom_date_range": "From date cannot be after To date. Adjust the range to filter deposits."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

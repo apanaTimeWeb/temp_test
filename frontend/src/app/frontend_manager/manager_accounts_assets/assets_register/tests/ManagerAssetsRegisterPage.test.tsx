@@ -68,7 +68,7 @@ describe('ManagerAssetsRegisterPage', () => {
     expect(screen.getByText('Export CSV')).toBeDefined();
     expect(screen.queryByText('Server CSV')).toBeNull();
     expect(mockApiFetch.mock.calls.some((c) => String(c[0]).includes('/kpis'))).toBe(true);
-    expect(screen.getByText('12')).toBeDefined();
+    expect(screen.getAllByText('12').length).toBeGreaterThanOrEqual(2);
     unmount();
 
     render(

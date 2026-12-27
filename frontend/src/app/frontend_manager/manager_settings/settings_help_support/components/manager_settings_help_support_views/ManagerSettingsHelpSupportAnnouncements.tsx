@@ -16,12 +16,20 @@ interface AnnouncementItem {
 interface ManagerSettingsHelpSupportAnnouncementsProps {
   announcements: AnnouncementItem[];
   locale: string;
+  page?: number;
+  totalPages?: number;
+  totalCount?: number;
+  onPageChange?: (nextPage: number) => void;
 }
 
 /** Displays live platform announcements without fragile translation-key guessing or mock ID checks. */
 export function ManagerSettingsHelpSupportAnnouncements({
   announcements,
   locale,
+  page = 1,
+  totalPages = 1,
+  totalCount,
+  onPageChange,
 }: ManagerSettingsHelpSupportAnnouncementsProps) {
   const tManagerUi = useTranslations('manager.manager_help_support.ui');
 
@@ -71,7 +79,7 @@ export function ManagerSettingsHelpSupportAnnouncements({
           </div>
         </div>
         <span className="mgr-badge mgr-badge--info text-xs font-mono self-start sm:self-auto">
-          {announcements.length}
+          {totalCount ?? announcements.length}
         </span>
       </div>
 
@@ -89,7 +97,7 @@ export function ManagerSettingsHelpSupportAnnouncements({
                     {styleInfo.icon}
                     <span>{ann.tagKey || tManagerUi('announcement_default_tag')}</span>
                   </span>
-                  {idx === 0 && (
+                  {page === 1 && idx === 0 && (
                     <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-subtle text-text-primary border border-border">
                       {tManagerUi('latest_badge')}
                     </span>
@@ -106,6 +114,35 @@ export function ManagerSettingsHelpSupportAnnouncements({
           );
         })}
       </div>
+
+      {onPageChange && totalPages > 1 && (
+        <div
+          data-testid="manager_settings_help_support-announcements-pagination"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs text-text-secondary"
+        >
+          <span>{tManagerUi('announcements_page_info', { page, totalPages, total: totalCount ?? announcements.length })}</span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              data-testid="manager_settings_help_support-announcements-prev"
+              disabled={page <= 1}
+              onClick={() => onPageChange(Math.max(1, page - 1))}
+              className="min-h-11 rounded-lg border border-border bg-surface px-3 font-semibold text-text-primary disabled:opacity-50 cursor-pointer"
+            >
+              {tManagerUi('previous_batch')}
+            </button>
+            <button
+              type="button"
+              data-testid="manager_settings_help_support-announcements-next"
+              disabled={page >= totalPages}
+              onClick={() => onPageChange(Math.min(totalPages, page + 1))}
+              className="min-h-11 rounded-lg border border-border bg-surface px-3 font-semibold text-text-primary disabled:opacity-50 cursor-pointer"
+            >
+              {tManagerUi('next_batch')}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

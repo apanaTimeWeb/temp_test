@@ -308,7 +308,8 @@
         "aria_escalate_hq": "Escalate complaint #{id} to HQ",
         "aria_reopen": "Reopen complaint #{id}",
         "toast_escalated_hq": "Complaint #{id} escalated to HQ.",
-        "toast_reopened": "Complaint #{id} reopened."
+        "toast_reopened": "Complaint #{id} reopened.",
+        "truncated_list_notice": "Showing the latest {shown} of {total} complaints in table filters (2,000+ cap). KPI and tab badges reflect server totals; refine search or filters to narrow results."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

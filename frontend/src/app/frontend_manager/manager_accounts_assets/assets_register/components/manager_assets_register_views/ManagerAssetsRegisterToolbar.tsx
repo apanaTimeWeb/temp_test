@@ -20,6 +20,7 @@ interface ManagerAssetsRegisterToolbarProps {
     maintenance: number;
     disposed: number;
   };
+  isCapped?: boolean;
   onResetFilters: () => void;
 }
 
@@ -33,6 +34,7 @@ export function ManagerAssetsRegisterToolbar({
   categories,
   categoryLabel,
   counts,
+  isCapped = false,
   onResetFilters,
 }: ManagerAssetsRegisterToolbarProps) {
   const tUi = useTranslations('manager.manager_assets_register.ui');
@@ -101,7 +103,7 @@ export function ManagerAssetsRegisterToolbar({
                     isActive ? 'bg-card text-text-primary' : 'bg-surface text-text-secondary'
                   }`}
                 >
-                  {tab.count}
+                  {isCapped && tab.id === 'all' ? `${tab.count.toLocaleString('en-IN')}+` : tab.count}
                 </span>
               </button>
             );

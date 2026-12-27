@@ -17,6 +17,7 @@ interface ManagerCommunicationComplaintsToolbarProps {
   tab: ManagerCommunicationComplaintsComplaintStatus | 'All';
   setTab: (tab: ManagerCommunicationComplaintsComplaintStatus | 'All') => void;
   allComplaints: ManagerCommunicationComplaintsComplaint[];
+  kpisCounts?: { total: number; openCount: number; inProgressCount: number; resolvedCount: number } | null;
   searchQuery: string;
   setSearchQuery: (val: string) => void;
   categoryFilter: string;
@@ -50,6 +51,7 @@ export function ManagerCommunicationComplaintsToolbar({
   tab,
   setTab,
   allComplaints,
+  kpisCounts,
   searchQuery,
   setSearchQuery,
   categoryFilter,
@@ -68,8 +70,9 @@ export function ManagerCommunicationComplaintsToolbar({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
           {MANAGER_COMMUNICATION_COMPLAINT_TABS.map((item) => {
-            const count =
-              item === 'All' ? allComplaints.length : allComplaints.filter((c) => c.status === item).length;
+            const count = kpisCounts
+              ? (item === 'All' ? kpisCounts.total : item === 'Open' ? kpisCounts.openCount : item === 'In-Progress' ? kpisCounts.inProgressCount : kpisCounts.resolvedCount)
+              : (item === 'All' ? allComplaints.length : allComplaints.filter((c) => c.status === item).length);
             const isActive = tab === item;
             const config = TAB_CONFIG[item] ?? TAB_CONFIG.All;
             const TabIcon = config.icon;

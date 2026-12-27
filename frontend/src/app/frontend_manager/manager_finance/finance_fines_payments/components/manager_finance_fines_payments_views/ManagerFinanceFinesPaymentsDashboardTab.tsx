@@ -1,5 +1,6 @@
 'use client';
 
+import type { ManagerFinanceFinesPaymentModeTotals } from '@/app/frontend_manager/manager_finance/finance_fines_payments/schemas/ManagerFinanceFinesPaymentsApiSchema';
 import { ArrowRight, CreditCard, LucideIcon, TrendingUp } from 'lucide-react';
 
 export interface DashboardKpiItem {
@@ -22,6 +23,7 @@ export interface ManagerFinanceFinesPaymentsDashboardTabProps {
   getKpiLabel: (key: string) => string;
   onSelectKpi: (targetTab: string, filterType: string) => void;
   receipts?: Array<{ mode: string; amount: number }>;
+  paymentModeTotals?: ManagerFinanceFinesPaymentModeTotals | null;
 }
 
 export default function ManagerFinanceFinesPaymentsDashboardTab({
@@ -32,15 +34,25 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
   getKpiLabel,
   onSelectKpi,
   receipts = [],
+  paymentModeTotals = null,
 }: ManagerFinanceFinesPaymentsDashboardTabProps) {
-  const totalAmount = receipts.reduce((sum, r) => sum + Math.max(0, Number(r.amount) || 0), 0);
-  const upiAmount = receipts
-    .filter((r) => /upi|qr/i.test(String(r.mode ?? '')))
-    .reduce((sum, r) => sum + Math.max(0, Number(r.amount) || 0), 0);
-  const cashAmount = receipts
-    .filter((r) => /cash/i.test(String(r.mode ?? '')))
-    .reduce((sum, r) => sum + Math.max(0, Number(r.amount) || 0), 0);
-  const otherAmount = Math.max(0, totalAmount - upiAmount - cashAmount);
+  const totalAmount = paymentModeTotals
+    ? Math.max(0, Number(paymentModeTotals.totalMinor) || 0)
+    : receipts.reduce((sum, r) => sum + Math.max(0, Number(r.amount) || 0), 0);
+  const upiAmount = paymentModeTotals
+    ? Math.max(0, Number(paymentModeTotals.upiMinor) || 0)
+    : receipts
+        .filter((r) => /upi|qr/i.test(String(r.mode ?? '')))
+        .reduce((sum, r) => sum + Math.max(0, Number(r.amount) || 0), 0);
+  const cashAmount = paymentModeTotals
+    ? Math.max(0, Number(paymentModeTotals.cashMinor) || 0)
+    : receipts
+        .filter((r) => /cash/i.test(String(r.mode ?? '')))
+        .reduce((sum, r) => sum + Math.max(0, Number(r.amount) || 0), 0);
+  const otherAmount = paymentModeTotals
+    ? Math.max(0, Number(paymentModeTotals.cardBankMinor) || 0)
+    : Math.max(0, totalAmount - upiAmount - cashAmount);
+  const liveReceiptCount = paymentModeTotals ? Math.max(0, Number(paymentModeTotals.receiptCount) || 0) : receipts.length;
   const toPct = (part: number) => (totalAmount > 0 ? Math.round((part / totalAmount) * 100) : 0);
   const upiPct = toPct(upiAmount);
   const cashPct = toPct(cashAmount);
@@ -180,8 +192,8 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
           </div>
           <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs">
             <span className="text-text-secondary font-medium">Payment Mix Coverage:</span>
-            <span className={`px-2.5 py-1 rounded-full font-bold border border-border ${totalAmount > 0 ? 'bg-success-bg text-success' : 'bg-surface-highlight text-text-secondary'}`}>
-              {totalAmount > 0 ? `${receipts.length} Live Receipts` : 'No Receipts Yet'}
+            <span className={`px-2.5 py-1 rounded-full font-bold border border-border ${totalAmount > 0 ? 'bg-success-bg text-success-text' : 'bg-surface-highlight text-text-secondary'}`}>
+              {totalAmount > 0 ? `${liveReceiptCount} Live Receipts` : 'No Receipts Yet'}
             </span>
           </div>
         </div>

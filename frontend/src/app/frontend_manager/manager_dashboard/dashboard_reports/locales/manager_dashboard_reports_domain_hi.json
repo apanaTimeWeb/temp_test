@@ -89,6 +89,7 @@
         "total_members_inline": "कुल {total}",
         "col_monthly_fee": "मासिक शुल्क",
         "col_gross_monthly_revenue": "शुद्ध राजस्व (रिफंड के बाद)",
+        "revenue_split_active_inactive": "सक्रिय: {active} · निष्क्रिय: {inactive}",
         "col_collection_rate": "संग्रह दर",
         "period_monthly": "मासिक",
         "period_weekly": "साप्ताहिक",

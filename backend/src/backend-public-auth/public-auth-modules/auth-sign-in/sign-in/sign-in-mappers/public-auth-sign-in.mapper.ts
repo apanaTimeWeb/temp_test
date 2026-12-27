@@ -50,6 +50,7 @@ export class PublicAuthSignInMapper {
       refreshExpiresAt: domain.refreshExpiresAt,
       idempotencyKey: domain.idempotencyKey,
       mustChangePassword: Boolean(domain.mustChangePassword),
+      ...(domain.timezone ? { timezone: domain.timezone } : {}),
     };
   }
 }

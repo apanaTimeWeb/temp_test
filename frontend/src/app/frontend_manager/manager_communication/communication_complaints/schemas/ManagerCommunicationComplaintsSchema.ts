@@ -41,3 +41,12 @@ export const managerComplaintsComplaintResponseSchema = z.object({
 export const managerComplaintsComplaintResponseListSchema = z.array(
   managerComplaintsComplaintResponseSchema,
 );
+
+export const managerComplaintsKpisResponseSchema = z.object({
+  totalCount: z.coerce.number().int().min(0),
+  openCount: z.coerce.number().int().min(0),
+  inProgressCount: z.coerce.number().int().min(0),
+  resolvedCount: z.coerce.number().int().min(0),
+  escalatedCount: z.coerce.number().int().min(0).optional().default(0),
+  urgentOpenCount: z.coerce.number().int().min(0).optional().default(0),
+});

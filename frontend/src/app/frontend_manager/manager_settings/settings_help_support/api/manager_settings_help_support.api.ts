@@ -12,6 +12,8 @@ import type {
 } from '@/app/frontend_manager/manager_settings/settings_help_support/types/ManagerSettingsHelpSupportTypes';
 import { apiFetch } from '@/lib/api';
 import type { ApiResponse } from '@/lib/apiSchema';
+import { getAuthToken, getRefreshToken, isJwtExpiringSoon, refreshAuthSession } from '@/lib/auth';
+import { frontendRuntimeConfig } from '@/lib/env';
 import { StatusCodes } from 'http-status-codes';
 
 function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
@@ -129,9 +131,38 @@ export async function uploadManagerHelpSupportAttachment(
 }
 
 export async function downloadManagerHelpSupportAttachment(ticketId: string): Promise<Response> {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
-  return fetch(`${baseUrl}${MANAGER_SETTINGS_HELP_SUPPORT_API.DOWNLOAD_ATTACHMENT(ticketId)}`, {
+  const path = MANAGER_SETTINGS_HELP_SUPPORT_API.DOWNLOAD_ATTACHMENT(ticketId);
+  const baseUrl = frontendRuntimeConfig?.NEXT_PUBLIC_API_BASE_URL
+    ? frontendRuntimeConfig.NEXT_PUBLIC_API_BASE_URL.replace(/\/$/, '')
+    : '';
+  const finalUrl = path.startsWith('http') || !baseUrl ? path : `${baseUrl}${path}`;
+  const headers = new Headers();
+  if (typeof window !== 'undefined') {
+    let token = getAuthToken('manager');
+    const hasRefresh = Boolean(getRefreshToken('manager'));
+    if (hasRefresh && (!token || isJwtExpiringSoon(token, 60))) {
+      const refreshed = await refreshAuthSession('manager', false);
+      if (refreshed) token = refreshed;
+    }
+    if (token && token.trim().length > 0) {
+      headers.set('Authorization', `Bearer ${token.trim()}`);
+    }
+  }
+  let response = await fetch(finalUrl, {
     method: 'GET',
     credentials: 'include',
+    headers,
   });
+  if (response.status === StatusCodes.UNAUTHORIZED && typeof window !== 'undefined' && getRefreshToken('manager')) {
+    const nextToken = await refreshAuthSession('manager', true);
+    if (nextToken) {
+      headers.set('Authorization', `Bearer ${nextToken.trim()}`);
+      response = await fetch(finalUrl, {
+        method: 'GET',
+        credentials: 'include',
+        headers,
+      });
+    }
+  }
+  return response;
 }

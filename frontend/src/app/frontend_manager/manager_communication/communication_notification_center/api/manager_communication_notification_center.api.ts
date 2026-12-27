@@ -30,6 +30,8 @@ export interface SendManagerNotificationPayload {
   channel: NotificationCenterChannel;
   message: string;
   priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+  recipientPhone?: string;
+  recipientEmail?: string;
 }
 
 function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
@@ -53,16 +55,23 @@ function withBranchQuery(base: string, params: Record<string, string | undefined
   return encoded ? `${base}?${encoded}` : base;
 }
 
+export type FetchManagerNotificationsResult = ApiResponse<ManagerNotificationRawRecord[]> & {
+  isTruncated?: boolean;
+  totalCount?: number;
+};
+
 export async function fetchManagerNotifications(
   branchId?: string,
   view?: 'inbox' | 'history',
-): Promise<ApiResponse<ManagerNotificationRawRecord[]>> {
+): Promise<FetchManagerNotificationsResult> {
   const MAX_PAGES = 20;
   const pageSize = MANAGER_NOTIFICATION_CENTER_LIMITS.LIST_LIMIT_MAX;
   const collected: ManagerNotificationRawRecord[] = [];
   let firstRequestId = '';
   let firstMessage = 'OK';
   let lastMeta: Record<string, unknown> | undefined;
+  let lastHasMore = false;
+  let pagesFetched = 0;
 
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const url = withBranchQuery(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.LIST, {
@@ -82,19 +91,28 @@ export async function fetchManagerNotifications(
       firstMessage = res.message;
     }
     collected.push(...parsed.data);
-    const meta = (res as { meta?: { hasNextPage?: boolean; totalPages?: number } }).meta;
+    pagesFetched = page;
+    const meta = (res as { meta?: { total?: number; hasNextPage?: boolean; totalPages?: number } }).meta;
     lastMeta = meta as Record<string, unknown> | undefined;
     const hasMore = meta?.hasNextPage === true || (typeof meta?.totalPages === 'number' && page < meta.totalPages);
+    lastHasMore = hasMore;
     if (!hasMore) break;
   }
+
+  const totalFromMeta = typeof lastMeta?.total === 'number' ? lastMeta.total : undefined;
+  const isTruncated =
+    (typeof totalFromMeta === 'number' && totalFromMeta > collected.length) ||
+    (pagesFetched >= MAX_PAGES && lastHasMore);
 
   return {
     success: true,
     message: firstMessage,
     data: collected,
     requestId: firstRequestId,
+    isTruncated,
+    ...(typeof totalFromMeta === 'number' ? { totalCount: totalFromMeta } : {}),
     ...(lastMeta ? { meta: lastMeta } : {}),
-  } as ApiResponse<ManagerNotificationRawRecord[]>;
+  } as FetchManagerNotificationsResult;
 }
 
 export async function sendManagerNotification(

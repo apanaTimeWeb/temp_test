@@ -53,10 +53,6 @@ export default function ManagerCommunicationComplaintsPage({
   const tErrors = useTranslations('manager.manager_complaints.errors');
   const locale = useLocale();
 
-  const { complaints, isPending, isError, errorKey, refetch } = useManagerCommunicationComplaints();
-  const statusMutation = useManagerComplaintStatusMutation();
-  const createMutation = useManagerCreateComplaintMutation();
-
   const [tab, setTab] = useState<ManagerCommunicationComplaintsComplaintStatus | 'All'>('All');
   const [viewItem, setViewItem] = useState<ManagerCommunicationComplaintsComplaint | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -70,6 +66,18 @@ export default function ManagerCommunicationComplaintsPage({
     MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.DEBOUNCE_MS,
   );
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const serverFilters = useMemo(
+    () => ({
+      ...(tab !== 'All' ? { status: MANAGER_COMPLAINT_STATUS_TO_BACKEND[tab] } : {}),
+      ...(categoryFilter !== 'all' ? { category: categoryFilter } : {}),
+      ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
+    }),
+    [tab, categoryFilter, debouncedSearch],
+  );
+  const { complaints, kpis, isTruncated, totalServerCount, isPending, isError, errorKey, refetch } =
+    useManagerCommunicationComplaints(undefined, serverFilters);
+  const statusMutation = useManagerComplaintStatusMutation();
+  const createMutation = useManagerCreateComplaintMutation();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [expandedDesc, setExpandedDesc] = useState<string[]>([]);
@@ -159,7 +167,18 @@ export default function ManagerCommunicationComplaintsPage({
     [createMutation, tUi],
   );
 
-  const stats = useMemo(() => computeComplaintStats(complaints), [complaints]);
+  const stats = useMemo(() => {
+    if (!kpis) return computeComplaintStats(complaints);
+    const total = kpis.totalCount;
+    const resolutionRate = total > 0 ? Math.round((kpis.resolvedCount / total) * 100) : 0;
+    return {
+      total,
+      openCount: kpis.openCount,
+      inProgressCount: kpis.inProgressCount,
+      resolvedCount: kpis.resolvedCount,
+      resolutionRate,
+    };
+  }, [kpis, complaints]);
   const filtered = useMemo(
     () => filterComplaintsList(complaints, tab, categoryFilter, debouncedSearch),
     [complaints, tab, debouncedSearch, categoryFilter],
@@ -211,10 +230,17 @@ export default function ManagerCommunicationComplaintsPage({
       >
         <ManagerCommunicationComplaintsKpis stats={stats} isPending={isPending} isError={isError} />
 
+        {isTruncated && (
+          <div role="status" className="rounded-xl border border-warning bg-warning-bg px-4 py-2.5 text-xs font-semibold text-warning-text">
+            {tUi('truncated_list_notice', { shown: complaints.length, total: totalServerCount })}
+          </div>
+        )}
+
         <ManagerCommunicationComplaintsToolbar
           tab={tab}
           setTab={setTab}
           allComplaints={complaints}
+          kpisCounts={kpis ? stats : null}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           categoryFilter={categoryFilter}
@@ -291,6 +317,8 @@ export default function ManagerCommunicationComplaintsPage({
           formatKnownIsoCalendarDate={formatComplaintCalendarDate}
           statusBadge={renderStatusBadge}
           onResolveClick={setResolveModalComplaint}
+          onStatusChange={handleStatusChange}
+          onEscalateHq={handleEscalateHq}
         />
       )}
 

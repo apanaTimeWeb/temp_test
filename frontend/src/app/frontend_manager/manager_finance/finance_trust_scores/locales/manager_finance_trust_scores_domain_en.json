@@ -473,7 +473,9 @@
         "kpi_high_risk_badge": "High Risk",
         "kpi_high_risk_caption": "Low reliability profiles requiring advance deposit",
         "kpi_campus_standing_badge": "Campus Standing",
-        "kpi_campus_standing_caption": "Campus-wide reliability benchmark"
+        "kpi_campus_standing_caption": "Campus-wide reliability benchmark",
+        "unrated_badge": "Unrated",
+        "unrated_history_label": "Unrated (0 history)"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

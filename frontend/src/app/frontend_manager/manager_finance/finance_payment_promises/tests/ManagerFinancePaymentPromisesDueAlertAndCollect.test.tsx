@@ -75,5 +75,39 @@ describe('Module 16: Payment Promises - Due Date Alert & Direct Collect Link', (
 
     fireEvent.click(collectBtn);
     expect(handleCollect).toHaveBeenCalledWith(samplePromise);
+    expect(screen.getByRole('button', { name: /Edit/i })).toBeInTheDocument();
+  });
+
+  it('hides Edit button on overdue and broken promises to prevent guaranteed 409 (S16-B4)', () => {
+    const overduePromise = { ...samplePromise, id: '102', status: 'overdue' as const };
+    const brokenPromise = { ...samplePromise, id: '103', status: 'broken' as const };
+    render(
+      <ManagerFinancePaymentPromisesTable
+        filtered={[overduePromise, brokenPromise]}
+        paginated={[overduePromise, brokenPromise]}
+        formatCurrency={(amount) => `₹${amount / 100}`}
+        formatDate={(d) => d}
+        sortField={null}
+        sortDirection="asc"
+        onToggleSort={vi.fn()}
+        onMarkPaid={vi.fn()}
+        onOpenEdit={vi.fn()}
+        onOpenView={vi.fn()}
+        startItem={1}
+        endItem={2}
+        totalRows={2}
+        effectivePage={0}
+        pageCount={1}
+        onPrevPage={vi.fn()}
+        onNextPage={vi.fn()}
+        labels={{
+          student: 'Student', promisedInr: 'Promised (₹)', expectedDate: 'Expected Date',
+          daysUntilSinceDue: 'Due Status', timesChanged: 'Changes', status: 'Status',
+          actions: 'Actions', noPromises: 'No promises', paidOn: 'Paid on',
+          daysOverdueCount: (c) => `${c}d overdue`, daysCount: (c) => `${c}d left`, translateStatus: (s) => s,
+        }}
+      />
+    );
+    expect(screen.queryByRole('button', { name: /Edit/i })).not.toBeInTheDocument();
   });
 });

@@ -23,4 +23,5 @@ export interface ManagerNotificationDomain {
   readonly recipient: string;
   readonly channel: ManagerNotificationDisplayChannel;
   readonly status: ManagerNotificationDeliveryStatus;
+  readonly recipientCount?: number;
 }

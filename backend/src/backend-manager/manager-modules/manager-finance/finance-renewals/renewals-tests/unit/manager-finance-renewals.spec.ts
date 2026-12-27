@@ -246,5 +246,14 @@ describe('ManagerFinanceRenewals unit suite', () => {
     await assert.rejects(() => new ManagerFinanceRenewalsService(undefined, readRepo, repo).listRenewals(LIB_ID, { page: 1, limit: 25 }), ManagerFinanceRenewalsDatabaseUnavailableException);
     const errDs = { isInitialized: true, manager: { query: async () => { throw new Error('pg down'); } } } as unknown as DataSource;
     await assert.rejects(() => new ManagerFinanceRenewalsService(errDs, readRepo, repo).listRenewals(LIB_ID, { page: 1, limit: 25 }), ManagerFinanceRenewalsTransactionFailedException);
+
+    await assert.rejects(
+      () => service.listRenewals(LIB_ID, { dateFrom: '2026-12-31', dateTo: '2026-12-01' }, { actorBranchId: BRANCH_ID }),
+      ManagerFinanceRenewalsValidationException,
+    );
+    await assert.rejects(
+      () => service.exportCsv(LIB_ID, { dateFrom: '2026-12-31', dateTo: '2026-12-01' }, { actorBranchId: BRANCH_ID }),
+      ManagerFinanceRenewalsValidationException,
+    );
   });
 });

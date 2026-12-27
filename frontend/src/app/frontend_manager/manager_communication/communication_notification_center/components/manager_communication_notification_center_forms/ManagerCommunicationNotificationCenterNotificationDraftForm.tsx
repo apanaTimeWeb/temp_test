@@ -2,6 +2,7 @@
 // RESPONSIBILITY: RHF + Zod notification composer with masked recipient phones, focus-on-error, and DTO limits.
 
 import { ManagerCommunicationNotificationCenterChannelPicker } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_forms/ManagerCommunicationNotificationCenterChannelPicker';
+import { ManagerCommunicationNotificationCenterManualContactFields } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_forms/ManagerCommunicationNotificationCenterManualContactFields';
 import { ManagerCommunicationNotificationCenterQuickTemplates } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_forms/ManagerCommunicationNotificationCenterQuickTemplates';
 import { ManagerCommunicationNotificationCenterFlyerModal } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_modals/ManagerCommunicationNotificationCenterFlyerModal';
 import { MANAGER_NOTIFICATION_CENTER_LIMITS } from '@/app/frontend_manager/manager_communication/communication_notification_center/constants/ManagerCommunicationNotificationCenterConstants';
@@ -30,6 +31,8 @@ const DEFAULT_DRAFT: ManagerCommunicationNotificationCenterNotificationDraft = {
   type: 'Manual member notification',
   channel: 'Email',
   message: '',
+  recipientPhone: '',
+  recipientEmail: '',
 };
 
 export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
@@ -77,6 +80,10 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
   const selectedChannel = useWatch({ control, name: 'channel' });
   const recipientValue = useWatch({ control, name: 'recipient' });
   const messageValue = useWatch({ control, name: 'message' }) ?? '';
+  const selectedMember = useMemo(
+    () => (recipientValue === 'ALL_STUDENTS' ? undefined : membersSource.find((m) => m.id === recipientValue)),
+    [membersSource, recipientValue],
+  );
 
   const recipientOptions: ComboboxOption[] = useMemo(
     () => [
@@ -107,20 +114,22 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
   };
 
   const onSubmit = handleSubmit(async (data) => {
+    const manualPhone = data.recipientPhone?.trim() ?? '';
+    const manualEmail = data.recipientEmail?.trim() ?? '';
+    const rawPhone = manualPhone || (selectedMember?.phone?.trim() ?? '');
+    const rawEmail = manualEmail || (selectedMember?.email?.trim() ?? '');
+    const recipientPhone = rawPhone && !/[•*]/.test(rawPhone) && rawPhone.length <= 32 ? rawPhone : undefined;
+    const recipientEmail = rawEmail && !/[•*]/.test(rawEmail) && rawEmail.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail) ? rawEmail : undefined;
+    const { recipientPhone: _omitPhone, recipientEmail: _omitEmail, ...baseDraft } = data;
     try {
-      await sendMutation.mutateAsync(data);
-    } catch {
-      return;
-    }
+      await sendMutation.mutateAsync({ ...baseDraft, ...(recipientPhone ? { recipientPhone } : {}), ...(recipientEmail ? { recipientEmail } : {}) });
+    } catch { return; }
     const msg = tUi('toast_notification_sent', { recipient: data.recipient, channel: data.channel });
     toast.success(msg, { id: 'manager-notif-draft-submit' });
     setDraftFeedback(msg);
     reset(DEFAULT_DRAFT);
     if (draftTimerRef.current !== null) window.clearTimeout(draftTimerRef.current);
-    draftTimerRef.current = window.setTimeout(() => {
-      setDraftFeedback(null);
-      draftTimerRef.current = null;
-    }, 5000);
+    draftTimerRef.current = window.setTimeout(() => { setDraftFeedback(null); draftTimerRef.current = null; }, 5000);
   }, onInvalid);
 
   const fieldError = (field: keyof ManagerCommunicationNotificationCenterNotificationDraft) =>
@@ -201,6 +210,14 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
           onSelectChannel={(ch) => setValue('channel', ch, { shouldValidate: true, shouldDirty: true })}
         />
         {fieldError('channel')}
+
+        <ManagerCommunicationNotificationCenterManualContactFields
+          selectedChannel={selectedChannel}
+          recipientValue={recipientValue}
+          selectedMember={selectedMember}
+          register={register}
+          errors={errors}
+        />
 
         {selectedChannel === 'WhatsApp' && (
           <div className="p-3.5 bg-success-bg border border-success rounded-xl flex gap-3 text-success-text text-xs sm:text-sm">

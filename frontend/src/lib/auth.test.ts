@@ -36,7 +36,7 @@ describe('Role-scoped auth storage & single-flight refresh', () => {
 
     persistAuthSession({ accessToken: saJwt, refreshToken: 'sa-ref', role: 'superadmin', email: 'sa@lib.org', mustChangePassword: false });
     persistAuthSession({ accessToken: admJwt, refreshToken: 'adm-ref', role: 'admin', email: 'adm@lib.org', mustChangePassword: true });
-    persistAuthSession({ accessToken: mgrJwt, refreshToken: 'mgr-ref', role: 'manager', email: 'mgr@lib.org', mustChangePassword: false });
+    persistAuthSession({ accessToken: mgrJwt, refreshToken: 'mgr-ref', role: 'manager', email: 'mgr@lib.org', mustChangePassword: false, timezone: 'Asia/Kolkata' });
 
     expect(getAuthToken('superadmin')).toBe(saJwt);
     expect(getRefreshToken('superadmin')).toBe('sa-ref');
@@ -49,6 +49,7 @@ describe('Role-scoped auth storage & single-flight refresh', () => {
     expect(getAuthToken('manager')).toBe(mgrJwt);
     expect(getRefreshToken('manager')).toBe('mgr-ref');
     expect(getCurrentUser('manager')?.email).toBe('mgr@lib.org');
+    expect(getCurrentUser('manager')?.timezone).toBe('Asia/Kolkata');
 
     // Logging out manager leaves superadmin and admin completely intact
     clearAuthState('manager');

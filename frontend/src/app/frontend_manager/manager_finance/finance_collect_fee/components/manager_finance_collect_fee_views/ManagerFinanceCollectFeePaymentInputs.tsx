@@ -155,7 +155,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
               Amount Paying: <span className="font-semibold text-text-primary">{formatCollectFeeInr(total)}</span>
             </span>
           </div>
-          {isPartialPayment && (
+          {(isPartialPayment || (collectionType === 'partial' && remainingDuePaise > 0)) && (
             <div className="space-y-2">
               <div className="text-warning font-medium flex items-center gap-1.5">
                 <AlertTriangle size={13} className="shrink-0" />

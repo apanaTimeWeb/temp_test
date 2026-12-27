@@ -35,9 +35,26 @@ import type {
 } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-repositories/manager-dashboard-reports-rows.types.js';
 import type { ManagerDashboardReportsResolvedBounds } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-types/manager-dashboard-reports.types.js';
 
-function computeMonetaryCollectionPct(collectedRaw: string, students: number, monthlyPriceRaw: string): number | null {
+function computeInclusiveDays(startDate: string, endDate: string): number {
+  const [sy, sm, sd] = startDate.split('-').map(Number);
+  const [ey, em, ed] = endDate.split('-').map(Number);
+  const startMs = Date.UTC(sy, sm - 1, sd);
+  const endMs = Date.UTC(ey, em - 1, ed);
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs) return 30;
+  return Math.max(1, Math.floor((endMs - startMs) / 86_400_000) + 1);
+}
+
+function computeMonetaryCollectionPct(
+  collectedRaw: string,
+  students: number,
+  monthlyPriceRaw: string,
+  inclusiveDays = 30,
+): number | null {
+  if (students <= 0) return null;
   const collected = BigInt(collectedRaw || '0');
-  const expected = BigInt(Math.max(0, students)) * BigInt(monthlyPriceRaw || '0');
+  const days = BigInt(Math.max(1, inclusiveDays));
+  const expectedNum = BigInt(students) * BigInt(monthlyPriceRaw || '0') * days;
+  const expected = expectedNum > 0n ? (expectedNum + 15n) / 30n : 0n;
   if (expected <= 0n) return collected > 0n ? null : 0;
   if (collected <= 0n) return 0;
   const pct = Number((collected * 100n) / expected);
@@ -101,6 +118,7 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
       manager.query(buildSqlQuery9(rangedBranchFilterAliasLog, rangedBranchFilterAliasSeat, tzIdx), tzRangeParams) as Promise<MaintenanceRow[]>,
     ]);
 
+    const rangeDays = computeInclusiveDays(bounds.startDate, bounds.endDate);
     const summary = summaryRows[0] ?? { total_students: 0, avg_attendance_pct: 0, new_admissions: 0, open_enquiries: 0 };
     const lockerTotal = Number(lockerRows[0]?.total ?? 0);
     const lockerOccupied = Math.min(lockerTotal, Number(lockerRows[0]?.occupied ?? 0));
@@ -148,13 +166,23 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
         const students = Number(row.students_count);
         const priceRaw = row.monthly_price_minor ?? '0';
         const collectedRaw = row.actual_collected_minor ?? '0';
-        const collPct = computeMonetaryCollectionPct(collectedRaw, students, priceRaw);
+        const activeCollectedRaw = row.active_collected_minor ?? collectedRaw;
+        const totalMinorBig = BigInt(collectedRaw || '0');
+        const activeMinorBig = BigInt(activeCollectedRaw || '0');
+        const inactiveMinorBig = totalMinorBig - activeMinorBig;
+        const collPct = computeMonetaryCollectionPct(activeCollectedRaw, students, priceRaw, rangeDays);
         const marginRating = collPct === null ? null : collPct >= 85 ? 'High' : collPct >= 60 ? 'Good' : 'Moderate';
         return {
           shift: row.shift_name, timing: `${row.start_time} - ${row.end_time}`, studentsCount: students,
           ...(row.total_members_count !== undefined ? { totalMembersCount: Number(row.total_members_count) } : {}),
           monthlyRate: minorToMajorRounded(priceRaw), monthlyRateMinor: parseSignedMinorInt(priceRaw),
           grossRevenue: minorToMajorRounded(collectedRaw), grossRevenueMinor: parseSignedMinorInt(collectedRaw),
+          ...(row.active_collected_minor !== undefined
+            ? {
+                activeCollectedMinor: parseSignedMinorInt(activeCollectedRaw),
+                inactiveCollectedMinor: parseSignedMinorInt(inactiveMinorBig.toString()),
+              }
+            : {}),
           currency: row.currency ?? 'INR', collectionRate: collPct === null ? null : `${collPct}%`, marginRating,
         };
       }),

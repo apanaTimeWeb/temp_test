@@ -39,6 +39,8 @@ export const managerReportsSchema = z.object({
       monthlyRateMinor: nonNegativeNumber.int().optional(),
       grossRevenue: finiteNumber,
       grossRevenueMinor: finiteNumber.int().optional(),
+      activeCollectedMinor: finiteNumber.int().optional(),
+      inactiveCollectedMinor: finiteNumber.int().optional(),
       currency: z.string().trim().length(3).optional(),
       collectionRate: percentageDisplay.nullable(),
       marginRating: z.enum(['High', 'Good', 'Moderate']).nullable(),

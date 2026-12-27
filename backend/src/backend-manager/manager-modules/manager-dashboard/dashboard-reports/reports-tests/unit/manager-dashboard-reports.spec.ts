@@ -174,7 +174,33 @@ describe('ManagerDashboardReports unit suite', () => {
     assert.ok(allSql.includes('AT TIME ZONE'));
     assert.ok(allSql.includes('a.branch_id = l.branch_id'));
     assert.ok(allSql.includes('p.payment_date BETWEEN $2::date AND $3::date'));
+    assert.ok(allSql.includes('active_collected_minor'));
     assert.ok(allSql.includes("status::text = 'OCCUPIED'"));
+  });
+
+  it('prorates expected revenue by selected range days and separates active vs inactive collections', async () => {
+    const { service } = makeService(async (sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-20' }];
+      if (sql.includes('AS total_students')) return [{ total_students: 10, avg_attendance_pct: 80, new_admissions: 1, open_enquiries: 2 }];
+      if (sql.includes('AS monthly_price_minor')) {
+        return [{
+          shift_name: 'Evening', start_time: '16:00', end_time: '21:00', capacity: 20,
+          monthly_price_minor: '300000', students_count: 10, total_members_count: 12, paid_students: 5,
+          actual_collected_minor: '1050000', active_collected_minor: '350000',
+        }];
+      }
+      return [];
+    });
+    // This Week for 2026-12-20 (Sunday) = Mon Dec 14..Sun Dec 20 (7 inclusive days).
+    // Expected = 10 * 300000 * 7 / 30 = 700000. Active collected = 350000 => 50% (Moderate), total revenue still 1050000.
+    const res = await service.getReports(LIB_ID, BRANCH_A, 'This Week', undefined, { actorBranchId: BRANCH_A });
+    const row = res.data.shiftProfitabilityRows[0];
+    assert.equal(row.grossRevenueMinor, 1050000);
+    assert.equal(row.activeCollectedMinor, 350000);
+    assert.equal(row.inactiveCollectedMinor, 700000);
+    assert.equal(row.collectionRate, '50%');
+    assert.equal(row.marginRating, 'Moderate');
   });
 
   it('returns null collectionRate and marginRating when students_count is 0 and collected > 0', async () => {
@@ -188,6 +214,29 @@ describe('ManagerDashboardReports unit suite', () => {
     const res = await service.getReports(LIB_ID, BRANCH_A, 'This Month', undefined, { actorBranchId: BRANCH_A });
     assert.equal(res.data.shiftProfitabilityRows[0].collectionRate, null);
     assert.equal(res.data.shiftProfitabilityRows[0].marginRating, null);
+  });
+
+  it('returns null collectionRate and marginRating when students_count is 0 and active_collected_minor is 0 even with inactive revenue (S2-B1)', async () => {
+    const { service } = makeService(async (sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('AS total_students')) return [{ total_students: 0, avg_attendance_pct: 0, new_admissions: 0, open_enquiries: 0 }];
+      if (sql.includes('AS monthly_price_minor')) {
+        return [{
+          shift_name: 'Night', start_time: '22:00', end_time: '06:00', capacity: 20,
+          monthly_price_minor: '120000', students_count: 0, total_members_count: 2,
+          paid_students: 0, actual_collected_minor: '50000', active_collected_minor: '0',
+        }];
+      }
+      return [];
+    });
+    const res = await service.getReports(LIB_ID, BRANCH_A, 'This Month', undefined, { actorBranchId: BRANCH_A });
+    const row = res.data.shiftProfitabilityRows[0];
+    assert.equal(row.collectionRate, null);
+    assert.equal(row.marginRating, null);
+    assert.equal(row.totalMembersCount, 2);
+    assert.equal(row.activeCollectedMinor, 0);
+    assert.equal(row.inactiveCollectedMinor, 50000);
   });
 
   it('enforces cross-branch 403 and propagates DB errors without fake fallbacks', async () => {

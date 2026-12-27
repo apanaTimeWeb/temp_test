@@ -19,6 +19,8 @@ export interface ManagerDirectoryListFilters {
   readonly shift?: string;
   readonly gender?: string;
   readonly expiringWithinDays?: number;
+  readonly joinDateFrom?: string;
+  readonly joinDateTo?: string;
   readonly page?: number;
   readonly limit?: number;
 }

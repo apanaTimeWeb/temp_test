@@ -15,7 +15,18 @@ import {
   computeCouponCreditMinor,
   parseSafeMinorBigInt,
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-mappers/manager-finance-collect-fee.mapper.js';
-import { recordPaymentAuditAndOutbox } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee-audit.helper.js';
+import {
+  recordMemberAutoReinstatedAudit,
+  recordPaymentAuditAndOutbox,
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee-audit.helper.js';
+import {
+  assertMonthlyCycleCoverage,
+  computeExpectedCycleGrossMinor,
+  computeNonFineNonTuitionCompositeMinor,
+  extendMemberLockerExpiryTx,
+  getPaidLockerCompositeAmountMinor,
+  resolveCycleBounds,
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee-cycle.helper.js';
 import { ManagerFinanceCollectFeeReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee-read.repository.js';
 import {
   fulfillLinkedPromiseAndTrustTx,
@@ -35,16 +46,6 @@ import type {
   ManagerCollectFeeLockedMemberRow,
   ManagerCollectFeeWriteInput,
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-types/manager-finance-collect-fee.types.js';
-
-function addUtcCalendarMonths(dateIso: string, months: number): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateIso);
-  if (!m) return dateIso;
-  const total = Number(m[1]) * 12 + (Number(m[2]) - 1) + months;
-  const year = Math.floor(total / 12);
-  const monthIdx = ((total % 12) + 12) % 12;
-  const maxDay = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate();
-  return new Date(Date.UTC(year, monthIdx, Math.min(Number(m[3]), maxDay))).toISOString().slice(0, 10);
-}
 
 @Injectable()
 export class ManagerFinanceCollectFeeRepository {
@@ -74,21 +75,39 @@ export class ManagerFinanceCollectFeeRepository {
     const rawCouponCreditBig = !isFineOnly && coupon ? computeCouponCreditMinor(coupon.discountType, coupon.discountValue, input.amountMinor, currency) : 0n;
     // Cap coupon credit against existing due_fee_minor so zero-due payments never debit bogus expense/AR entries.
     const couponCreditBig = rawCouponCreditBig > prevDueBig ? prevDueBig : rawCouponCreditBig;
-    const targetBig = input.collectionType === 'partial' && prevDueBig === 0n && input.targetAmountMinor && input.targetAmountMinor > 0
-      ? BigInt(input.targetAmountMinor)
+    const monthsCount = Math.max(1, Math.min(36, input.monthsToRenew ?? 1));
+    const expectedCycleGrossBig = computeExpectedCycleGrossMinor(
+      member.plan_price_minor_text,
+      member.plan_duration_days,
+      monthsCount,
+    );
+    const nonTuitionCompositeBig = computeNonFineNonTuitionCompositeMinor(input.compositeItems);
+    const tuitionPaidBig = amountBig > nonTuitionCompositeBig ? amountBig - nonTuitionCompositeBig : 0n;
+    const coveredCycleBig = tuitionPaidBig + rawCouponCreditBig;
+    // Reject tampered/underpaid monthly payments so a Rs 1 payment can never extend expiry_date by a full cycle.
+    assertMonthlyCycleCoverage({
+      collectionType: input.collectionType,
+      coveredCycleBig,
+      expectedCycleGrossBig,
+      monthsCount,
+    });
+
+    const isPartialCollection = input.collectionType === 'partial';
+    const partialFallbackTarget =
+      input.targetAmountMinor && input.targetAmountMinor > 0
+        ? BigInt(input.targetAmountMinor)
+        : expectedCycleGrossBig;
+    const targetBig = isPartialCollection && prevDueBig === 0n && partialFallbackTarget > 0n
+      ? partialFallbackTarget
       : prevDueBig;
-    const nextDueBig = targetBig > amountBig + couponCreditBig ? targetBig - (amountBig + couponCreditBig) : 0n;
+    const effectiveDueCreditBig = isPartialCollection && prevDueBig === 0n ? rawCouponCreditBig : couponCreditBig;
+    // Note: promisedDate is optional on partial payments; due_fee_minor remains accurate and expiry_date is never extended.
+    const nextDueBig = targetBig > amountBig + effectiveDueCreditBig ? targetBig - (amountBig + effectiveDueCreditBig) : 0n;
     const nextFeeStatus = nextDueBig === 0n ? 'PAID' : 'DUE';
 
-    const monthsCount = Math.max(1, Math.min(36, input.monthsToRenew ?? 1));
     const isRenewalCycle = input.collectionType === 'monthly' && input.amountMinor > 0;
     const isLockerCycle = input.collectionType === 'locker' && input.amountMinor > 0;
-    const baseCycleStart = input.periodStart
-      ?? (member.expiry_date && member.expiry_date > input.businessDate ? member.expiry_date : input.businessDate);
-    const computedPeriodStart = isRenewalCycle || isLockerCycle || input.periodStart ? baseCycleStart : null;
-    const computedPeriodEnd = isRenewalCycle || isLockerCycle
-      ? (input.periodEnd ?? addUtcCalendarMonths(baseCycleStart, monthsCount))
-      : (input.periodEnd ?? null);
+    const { billingMonthStart, computedPeriodStart, computedPeriodEnd } = resolveCycleBounds(input, member.expiry_date, monthsCount);
 
     const cycleTags = [
       input.collectionType ? `Type:${input.collectionType}` : null,
@@ -138,22 +157,44 @@ export class ManagerFinanceCollectFeeRepository {
       `UPDATE public.admin_members
           SET total_paid_minor = COALESCE(total_paid_minor, 0) + $3::bigint,
               due_fee_minor = $4::bigint, fee_status = $5::public.admin_members_fee_status_enum,
-              expiry_date = COALESCE($8::date, expiry_date),
+              expiry_date = CASE WHEN $8::date IS NOT NULL AND (expiry_date IS NULL OR $8::date > expiry_date) THEN $8::date ELSE expiry_date END,
               status = (CASE WHEN $7::boolean AND status::text IN ('SUSPENDED', 'EXPIRED') THEN 'ACTIVE' ELSE status::text END)::public.admin_members_status_enum,
               consecutive_absent_days = CASE WHEN $7::boolean AND status::text = 'SUSPENDED' THEN 0 ELSE consecutive_absent_days END,
               revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $6::uuid AND id = $2::uuid AND deleted_at IS NULL`,
       [libraryId, member.id, collectedTotalBig.toString(), nextDueBig.toString(), nextFeeStatus, member.branch_id, allowAutoReactivate, extendedExpiry],
     );
-    if (isLockerCycle && member.locker_id && computedPeriodEnd) {
-      await manager.query(
-        `UPDATE public.admin_lockers
-            SET expiry_date = CASE WHEN expiry_date IS NOT NULL AND expiry_date > $4::date THEN ($5::date) ELSE $5::date END,
-                revision = revision + 1, updated_at = NOW()
-          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid
-            AND allotted_member_id = $6::uuid AND deleted_at IS NULL`,
-        [libraryId, member.branch_id, member.locker_id, input.businessDate, computedPeriodEnd, member.id],
+    if (allowAutoReactivate && memberStatusUpper === 'SUSPENDED') {
+      await recordMemberAutoReinstatedAudit(manager, {
+        actor,
+        libraryId,
+        branchId: member.branch_id,
+        memberId: member.id,
+        paymentId,
+        receiptNumber,
+        previousStatus: memberStatusUpper,
+      });
+    }
+    const lockerCompositeMinorBig = getPaidLockerCompositeAmountMinor(input.compositeItems);
+    const paidCompositeLocker = lockerCompositeMinorBig > 0n && amountBig >= lockerCompositeMinorBig;
+    const shouldExtendLocker =
+      Boolean(member.locker_id)
+      && amountBig > 0n
+      && (isLockerCycle || paidCompositeLocker);
+    if (shouldExtendLocker && member.locker_id) {
+      const lockerFallbackEnd = computedPeriodEnd ?? (
+        input.periodEnd ?? resolveCycleBounds({ ...input, collectionType: 'locker' }, member.expiry_date, monthsCount).computedPeriodEnd ?? input.businessDate
       );
+      await extendMemberLockerExpiryTx(manager, {
+        libraryId,
+        branchId: member.branch_id,
+        lockerId: member.locker_id,
+        memberId: member.id,
+        businessDate: input.businessDate,
+        fallbackPeriodEnd: billingMonthStart ? lockerFallbackEnd : lockerFallbackEnd,
+        monthsCount,
+        addMonthsIfActive: !isLockerCycle && !input.periodEnd && paidCompositeLocker,
+      });
     }
     await settleOpenFinesFifoTx(manager, libraryId, member.branch_id, member.id, paymentId, lateFeeBig);
     if (input.promiseId) {
@@ -189,7 +230,7 @@ export class ManagerFinanceCollectFeeRepository {
           SET paid_amount_minor = paid_amount_minor + $4::bigint,
               discount_minor = discount_minor + $5::bigint,
               due_amount_minor = GREATEST(0, due_amount_minor - ($4::bigint + $5::bigint)),
-              end_date = COALESCE($6::date, end_date),
+              end_date = CASE WHEN $6::date IS NOT NULL AND (end_date IS NULL OR $6::date > end_date) THEN $6::date ELSE end_date END,
               status = CASE WHEN $7::boolean AND status::text = 'EXPIRED' THEN 'ACTIVE'::public.manager_member_subscriptions_status_enum ELSE status END,
               updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid
@@ -243,13 +284,18 @@ export class ManagerFinanceCollectFeeRepository {
     if (!member) throw new ManagerFinanceCollectFeeNotFoundException('Member not found');
     if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) throw new ManagerFinanceCollectFeeForbiddenException('Cross-branch access denied');
     let planName: string | null = null;
+    let planPriceMinorText: string | null = null;
+    let planDurationDays: number | null = null;
     let shiftName: string | null = null;
     if (member.plan_id) {
       const pRows = (await manager.query(
-        `SELECT name FROM public.admin_membership_plans WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+        `SELECT name, COALESCE(price_minor, 0)::bigint::text AS price_minor_text, COALESCE(duration_days, 30)::int AS duration_days
+           FROM public.admin_membership_plans WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
         [libraryId, member.plan_id],
-      )) as Array<{ name: string }>;
+      )) as Array<{ name: string; price_minor_text?: string | null; duration_days?: number | null }>;
       planName = pRows[0]?.name ?? null;
+      planPriceMinorText = pRows[0]?.price_minor_text ?? null;
+      planDurationDays = pRows[0]?.duration_days ?? null;
     }
     if (member.shift_id) {
       const sRows = (await manager.query(
@@ -258,7 +304,7 @@ export class ManagerFinanceCollectFeeRepository {
       )) as Array<{ name: string }>;
       shiftName = sRows[0]?.name ?? null;
     }
-    return { ...member, plan_name: planName, shift_name: shiftName };
+    return { ...member, plan_name: planName, plan_price_minor_text: planPriceMinorText, plan_duration_days: planDurationDays, shift_name: shiftName };
   }
 
   private async applyCouponIfPresent(

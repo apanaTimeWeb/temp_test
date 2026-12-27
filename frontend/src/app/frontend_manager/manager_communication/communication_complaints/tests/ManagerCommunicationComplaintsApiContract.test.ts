@@ -1,6 +1,8 @@
 import {
   createManagerComplaint,
   fetchManagerCommunicationComplaints,
+  fetchManagerCommunicationComplaintsKpis,
+  fetchManagerCommunicationComplaintsWithMeta,
   updateManagerComplaintStatus,
 } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.api';
 import { MANAGER_COMMUNICATION_COMPLAINTS_API } from '@/app/frontend_manager/manager_communication/communication_complaints/config/manager_communication_complaints.url_config';
@@ -42,6 +44,23 @@ describe('manager_communication_complaints.api contracts', () => {
     expect(list[0].resolvedBy).toBeNull();
     expect(list[1].status).toBe('Resolved');
     expect(list[1].resolvedBy).toBe('Branch Manager');
+  });
+
+  it('formats complaint dates using the supplied tenant timezone instead of hardcoded IST', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-tz',
+      data: [{
+        id: 'cmp-tz-1',
+        subject: 'Late noise',
+        description: 'Quiet hours',
+        status: 'OPEN',
+        createdAt: '2026-12-27T01:30:00.000Z',
+      }],
+    });
+    const listNy = await fetchManagerCommunicationComplaints('branch-42', 'America/New_York');
+    expect(listNy[0].date).toBe('2026-12-26');
   });
 
   it('throws safe ComplaintsRequestError without leaking raw backend message', async () => {
@@ -103,6 +122,48 @@ describe('manager_communication_complaints.api contracts', () => {
     expect(apiModule.apiFetch).toHaveBeenCalledWith(
       MANAGER_COMMUNICATION_COMPLAINTS_API.UPDATE_STATUS('cmp-1'),
       expect.objectContaining({ method: 'PATCH', idempotencyKey: 'idem-cmp-upd-2' }),
+    );
+  });
+
+  it('calls BE /kpis endpoint and forwards status/category/search filters with truncation detection (MGR-31.4)', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-kpis',
+      data: { totalCount: 25, openCount: 10, inProgressCount: 5, resolvedCount: 10, escalatedCount: 2, urgentOpenCount: 3 },
+    });
+    const kpis = await fetchManagerCommunicationComplaintsKpis('branch-42');
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      `${MANAGER_COMMUNICATION_COMPLAINTS_API.KPIS}?branchId=branch-42`,
+      { method: 'GET' },
+    );
+    expect(kpis.totalCount).toBe(25);
+
+    const hundredRows = Array.from({ length: 100 }, (_, i) => ({
+      id: `cmp-${i}`,
+      subject: `Issue ${i}`,
+      description: 'Desc',
+      status: 'OPEN',
+      createdAt: '2026-12-27T01:30:00.000Z',
+    }));
+    mockApiFetch.mockResolvedValue({
+      success: true,
+      message: 'OK',
+      requestId: 'req-page',
+      data: hundredRows,
+      meta: { total: 2050, page: 1, limit: 100, totalPages: 21 },
+    });
+    const paged = await fetchManagerCommunicationComplaintsWithMeta({
+      branchId: 'branch-42',
+      status: 'OPEN',
+      category: 'ac',
+      search: 'cool',
+    });
+    expect(paged.items).toHaveLength(2000);
+    expect(paged.isTruncated).toBe(true);
+    expect(paged.total).toBe(2050);
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      `${MANAGER_COMMUNICATION_COMPLAINTS_API.LIST}?limit=100&branchId=branch-42&status=OPEN&category=ac&search=cool`,
     );
   });
 });

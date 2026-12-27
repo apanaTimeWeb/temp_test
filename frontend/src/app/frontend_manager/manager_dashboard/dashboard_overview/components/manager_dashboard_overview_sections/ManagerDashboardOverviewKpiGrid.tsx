@@ -93,8 +93,6 @@ export function ManagerDashboardOverviewKpiGrid({
         const isLiveSnapshotKpi =
           kpi.title === 'Total Students' ||
           kpi.title === 'Total Members' ||
-          kpi.title === 'New Enquiries' ||
-          kpi.title === 'New Inquiries' ||
           kpi.title === 'Occupied Seats' ||
           kpi.title === 'Seats Occupied';
         const cardBadgeLabel = isLiveSnapshotKpi ? tManagerUi('badge_live') : periodBadgeLabel;

@@ -125,7 +125,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
 
   const studentDuePaise = hydratedSelectedStudent?.dueAmount ?? 0;
   const { total, isAmountInvalid, studentDueMajor, targetReconciliationAmount, isPartialPayment, isFullPayment, isAdvancePayment, remainingDuePaise } = computeCollectionReconciliation({
-    amount, lateFee, couponDiscount: coupon.couponDiscount, studentDuePaise, cycleAmount: resolveCycleRate(monthsToRenew),
+    amount, lateFee, couponDiscount: coupon.couponDiscount, studentDuePaise, cycleAmount: resolveCycleRate(monthsToRenew), collectionType,
   });
   const isTxnIdMissing = mode !== 'cash' && !txnId.trim();
   const customMonthsError = isCustomDuration && (isNaN(Number(monthsToRenew)) || Number(monthsToRenew) < 1 || Number(monthsToRenew) > 36) ? tManagerUi('err_duration_range') : undefined;
@@ -144,9 +144,11 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
     if (!confirmed) return;
     const baseAfterDiscount = Math.max(0, (Number(amount) || 0) - coupon.couponDiscount); const lateFeeNumeric = Math.max(0, lateFee ? Number(lateFee) : 0);
     const activeCollectionType = (collectionType || 'monthly') as ManagerFinanceCollectionType; const isFineOnly = activeCollectionType === 'fine';
-    const effectiveAmountMinor = isFineOnly ? 0 : toMinorUnits(baseAfterDiscount);
-    const effectiveLateFeeMinor = isFineOnly ? toMinorUnits(lateFeeNumeric + (Number(amount) || 0)) : lateFeeNumeric > 0 ? toMinorUnits(lateFeeNumeric) : undefined;
     const activeComposite = compositeEnabled ? compositeItems.filter((i) => i.enabled && i.amount > 0) : [];
+    const compositeFineMinor = !isFineOnly ? toMinorUnits(activeComposite.filter((i) => i.id === 'late_fine').reduce((s, i) => s + i.amount, 0)) : 0;
+    const effectiveAmountMinor = isFineOnly ? 0 : Math.max(0, toMinorUnits(baseAfterDiscount) - compositeFineMinor);
+    const combinedLateFeeMinor = (lateFeeNumeric > 0 ? toMinorUnits(lateFeeNumeric) : 0) + compositeFineMinor;
+    const effectiveLateFeeMinor = isFineOnly ? toMinorUnits(lateFeeNumeric + (Number(amount) || 0)) : combinedLateFeeMinor > 0 ? combinedLateFeeMinor : undefined;
     const result = await submitCollection({
       memberId: String(selectedStudent.id), amountMinor: effectiveAmountMinor, lateFeeMinor: effectiveLateFeeMinor,
       paymentDate: paymentDate || undefined, billingMonth: billingMonth || undefined, monthsToRenew: Number(monthsToRenew) || 1, collectionType: activeCollectionType,

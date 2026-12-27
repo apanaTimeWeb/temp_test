@@ -14,12 +14,15 @@ import {
   insertSubscriptionPayment,
   recordSubscriptionAuditAndOutbox,
 } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-audit.helper.js';
+import { resolveAuthorizedRenewalDiscountBig } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-discount.helper.js';
+import { syncSubscriptionPromisesAndTrustTx } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-promise-sync.helper.js';
 import { ManagerFinanceSubscriptionsReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions-read.repository.js';
 import {
-  assertDiscountBound,
   assertSubscriptionCurrencyMatch,
   computeExpectedRenewalGrossBig,
+  computeServerShiftUpgradePayableBig,
   computeServerUpgradePayableBig,
+  fetchCurrentShiftTx,
   lockMemberForSubscriptionTx,
   releaseMemberResourcesOnCancelTx,
   resolvePlanForSubscriptionTx,
@@ -83,13 +86,21 @@ export class ManagerFinanceSubscriptionsRepository {
     const plan = await resolvePlanForSubscriptionTx(manager, libraryId, sub.branch_id, sub.plan_id);
     const currency = assertSubscriptionCurrencyMatch(member.currency, plan.currency);
     const grossBig = computeExpectedRenewalGrossBig(plan, input.months);
-    const discountBig = BigInt(input.discountMinor);
-    assertDiscountBound(grossBig, discountBig);
+    const { discountBig, couponCode: appliedCouponCode } = await resolveAuthorizedRenewalDiscountBig(manager, {
+      libraryId,
+      branchId: sub.branch_id,
+      businessDate: input.businessDate,
+      currency,
+      grossBig,
+      requestedDiscountBig: BigInt(input.discountMinor),
+      couponCode: input.couponCode,
+    });
     const expectedNetBig = grossBig - discountBig;
     const paidBig = BigInt(input.amountPaidMinor);
     const priorMemberDueBig = parseSafeSubMinor(member.due_fee_minor_text, 'due_fee_minor');
     const cycleDueBig = expectedNetBig > paidBig ? expectedNetBig - paidBig : 0n;
     const nextMemberDueBig = priorMemberDueBig + expectedNetBig > paidBig ? priorMemberDueBig + expectedNetBig - paidBig : 0n;
+    const priorDueReductionBig = priorMemberDueBig > nextMemberDueBig ? priorMemberDueBig - nextMemberDueBig : 0n;
     const newStart = sub.end_date > input.businessDate ? sub.end_date : input.businessDate;
     const newEnd = addCalendarMonthsUtc(newStart, input.months);
 
@@ -112,12 +123,23 @@ export class ManagerFinanceSubscriptionsRepository {
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $6::uuid AND deleted_at IS NULL`,
       [libraryId, sub.branch_id, newEnd, paidBig.toString(), nextMemberDueBig.toString(), sub.member_id],
     );
+    await syncSubscriptionPromisesAndTrustTx(
+      manager,
+      libraryId,
+      sub.branch_id,
+      sub.member_id,
+      input.businessDate,
+      priorDueReductionBig,
+      nextMemberDueBig,
+    );
     const receivedBy = await resolveSubscriptionActorDisplayName(manager, libraryId, actor.actorId);
     const { paymentId, receiptNumber } = await insertSubscriptionPayment(manager, {
       libraryId, branchId: sub.branch_id, memberId: sub.member_id, prefix: 'RCP-SUB',
       businessDate: input.businessDate, amountMinorText: paidBig.toString(), currency,
       mode: input.paymentMode, referenceNo: input.referenceNo, receivedBy,
-      remark: `Subscription renewed (${input.months} month(s))`,
+      remark: appliedCouponCode
+        ? `Subscription renewed (${input.months} month(s)) | Coupon:${appliedCouponCode}`
+        : `Subscription renewed (${input.months} month(s))`,
       planName: plan.name, periodStart: newStart, periodEnd: newEnd,
     });
     await recordSubscriptionAuditAndOutbox(manager, {
@@ -147,7 +169,25 @@ export class ManagerFinanceSubscriptionsRepository {
     const shift = await resolveTargetShiftTx(manager, libraryId, sub.branch_id, input.targetShiftId, input.newShiftName);
     const plan = await resolvePlanForSubscriptionTx(manager, libraryId, sub.branch_id, input.targetPlanId ?? null, input.newPlanName);
     const currency = assertSubscriptionCurrencyMatch(member.currency, plan.currency);
-    const payableBig = sub.plan_id && sub.plan_id !== plan.id ? computeServerUpgradePayableBig(await resolvePlanForSubscriptionTx(manager, libraryId, sub.branch_id, sub.plan_id), plan, input.businessDate, sub.end_date) : BigInt(input.netPayableMinor);
+    let payableBig: bigint;
+    if (sub.plan_id && sub.plan_id !== plan.id) {
+      payableBig = computeServerUpgradePayableBig(
+        await resolvePlanForSubscriptionTx(manager, libraryId, sub.branch_id, sub.plan_id),
+        plan,
+        input.businessDate,
+        sub.end_date,
+      );
+    } else if (sub.plan_id === plan.id) {
+      const currentShift = await fetchCurrentShiftTx(manager, libraryId, sub.branch_id, sub.shift_id);
+      payableBig = computeServerShiftUpgradePayableBig(currentShift, shift, plan, input.businessDate, sub.end_date);
+    } else {
+      payableBig = computeServerUpgradePayableBig(
+        { ...plan, price_minor_text: '0' },
+        plan,
+        input.businessDate,
+        sub.end_date,
+      );
+    }
 
     await manager.query(
       `UPDATE public.manager_member_subscriptions

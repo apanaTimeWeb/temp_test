@@ -20,7 +20,19 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
-export function useManagerAssetsRegisterData(libraryId?: string) {
+export interface UseManagerAssetsRegisterFilters {
+  search?: string;
+  category?: string;
+  status?: string;
+}
+
+const ASSET_STATUS_TO_BE: Record<string, string> = {
+  active: 'OPERATIONAL',
+  maintenance: 'UNDER_REPAIR',
+  disposed: 'DISPOSED',
+};
+
+export function useManagerAssetsRegisterData(libraryId?: string, filters?: UseManagerAssetsRegisterFilters) {
   const tErrors = useTranslations('manager.manager_assets_register.errors');
   const sessionUser = getCurrentUser('manager');
 
@@ -33,27 +45,53 @@ export function useManagerAssetsRegisterData(libraryId?: string) {
     [libraryId, sessionUser?.tenantId, sessionUser?.libraryId, sessionUser?.branchId, sessionUser?.id],
   );
 
+  const normalizedFilters = useMemo(() => {
+    const rawStatus = filters?.status?.trim();
+    const mappedStatus =
+      rawStatus && rawStatus !== 'all'
+        ? ASSET_STATUS_TO_BE[rawStatus.toLowerCase()] ?? rawStatus.toUpperCase()
+        : undefined;
+    const category = filters?.category?.trim();
+    const search = filters?.search?.trim();
+    return {
+      ...(mappedStatus ? { status: mappedStatus } : {}),
+      ...(category && category !== 'all' ? { category } : {}),
+      ...(search ? { search } : {}),
+    };
+  }, [filters?.status, filters?.category, filters?.search]);
+
+  const hasFilters = Boolean(normalizedFilters.status || normalizedFilters.category || normalizedFilters.search);
+
   const query = useQuery({
-    queryKey: MANAGER_ASSETS_REGISTER_QUERY_KEYS.scopedList(scope),
+    queryKey: hasFilters
+      ? ([...MANAGER_ASSETS_REGISTER_QUERY_KEYS.scopedList(scope), normalizedFilters] as const)
+      : MANAGER_ASSETS_REGISTER_QUERY_KEYS.scopedList(scope),
     queryFn: async () => {
       const pageSize = 100;
+      const maxPages = 20;
       const all = [];
-      for (let page = 1; page <= 20; page += 1) {
+      let totalCount = 0;
+      let isTruncated = false;
+      for (let page = 1; page <= maxPages; page += 1) {
         const res = await fetchManagerAssetsRegister({
           ...(scope.branchId ? { branchId: scope.branchId } : {}),
+          ...normalizedFilters,
           page,
           limit: pageSize,
         });
         if (!res.success) throw res;
         all.push(...res.data);
-        const total = res.meta?.total ?? all.length;
-        if (res.data.length < pageSize || all.length >= total) break;
+        totalCount = Math.max(totalCount, res.meta?.total ?? all.length);
+        if (res.data.length < pageSize || all.length >= totalCount) break;
+        if (page === maxPages && all.length < totalCount) isTruncated = true;
       }
-      return all;
+      return { items: all, isTruncated, totalCount };
     },
   });
 
-  const assets = query.data ?? [];
+  const assets = query.data?.items ?? [];
+  const isListTruncated = query.data?.isTruncated ?? false;
+  const totalServerCount = query.data?.totalCount ?? assets.length;
 
   const kpisQuery = useQuery({
     queryKey: MANAGER_ASSETS_REGISTER_QUERY_KEYS.scopedKpis(scope),
@@ -73,6 +111,9 @@ export function useManagerAssetsRegisterData(libraryId?: string) {
   return {
     assets,
     kpis: kpisQuery.data ?? null,
+    isTruncated: isListTruncated,
+    isListTruncated,
+    totalServerCount,
     isLoading: query.isPending,
     isError: query.isError,
     error: safeError,

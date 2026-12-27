@@ -2,7 +2,7 @@
 
 import { ManagerFinanceTrustScoresLoadingState } from '@/app/frontend_manager/manager_finance/finance_trust_scores/components/ManagerFinanceTrustScoresLoadingState';
 import ManagerFinanceTrustScoresKpiGrid from '@/app/frontend_manager/manager_finance/finance_trust_scores/components/manager_finance_trust_scores_views/ManagerFinanceTrustScoresKpiGrid';
-import { ManagerFinanceTrustScoresTable, type TrustSortField } from '@/app/frontend_manager/manager_finance/finance_trust_scores/components/manager_finance_trust_scores_views/ManagerFinanceTrustScoresTable';
+import { isUnratedTrustScoreStudent, ManagerFinanceTrustScoresTable, type TrustSortField } from '@/app/frontend_manager/manager_finance/finance_trust_scores/components/manager_finance_trust_scores_views/ManagerFinanceTrustScoresTable';
 import { useManagerFinanceTrustScoresData } from '@/app/frontend_manager/manager_finance/finance_trust_scores/hooks/useManagerFinanceTrustScoresData';
 import { useManagerTrustScoresUrlFilters } from '@/app/frontend_manager/manager_finance/finance_trust_scores/hooks/useManagerFinanceTrustScoresUrlFilters';
 import type { ManagerFinanceTrustScoresRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_trust_scores/types/ManagerFinanceTrustScoresComponentTypes';
@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 // DATA FLOW: Next.js Router -> Page -> Components
 
 const URL_FILTERS = {
-  level: { defaultValue: 'all', allowedValues: ['all', 'reliable', 'moderate', 'low'] },
+  level: { defaultValue: 'all', allowedValues: ['all', 'reliable', 'moderate', 'low', 'unrated'] },
   shift: { defaultValue: 'all' },
 } as const;
 
@@ -64,7 +64,10 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return students.filter((s) => {
-      const lm = levelFilter === 'all' || s.badge.toLowerCase() === levelFilter;
+      const unrated = isUnratedTrustScoreStudent(s);
+      const lm =
+        levelFilter === 'all' ||
+        (levelFilter === 'unrated' ? unrated : !unrated && s.badge.toLowerCase() === levelFilter);
       const sm = shiftFilter === 'all' || s.shift === shiftFilter;
       const qm = !q || s.studentName.toLowerCase().includes(q) || s.smartId.toLowerCase().includes(q);
       return lm && sm && qm;
@@ -88,10 +91,11 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
   const effectivePage = Math.min(page, pageCount - 1);
   const paginated = sortedRows.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize);
 
-  // Align KPI low-trust count with authoritative BE badge enum (zero hardcoded <40 drift, MG-P4-U21-B02).
-  const lowTrust = students.filter((s) => s.badge.trim().toLowerCase() === 'low').length;
-  const avg = students.length > 0
-    ? Math.round(students.reduce((a, s) => a + s.trustScore, 0) / students.length)
+  // Align KPI low-trust count with authoritative BE badge enum & exclude unrated zero-history members from average.
+  const ratedStudents = students.filter((s) => !isUnratedTrustScoreStudent(s));
+  const lowTrust = ratedStudents.filter((s) => s.badge.trim().toLowerCase() === 'low').length;
+  const avg = ratedStudents.length > 0
+    ? Math.round(ratedStudents.reduce((a, s) => a + s.trustScore, 0) / ratedStudents.length)
     : 0;
 
   const handlePrint = () => {
@@ -100,7 +104,7 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
 
   const handleExportCsv = () => {
     void exportTrustScoresCsvReport({
-      badge: levelFilter !== 'all' ? levelFilter.toUpperCase() : undefined,
+      badge: levelFilter !== 'all' && levelFilter !== 'unrated' ? levelFilter.toUpperCase() : undefined,
       search: searchQuery.trim() || undefined,
     }).then((ok) => {
       if (ok) toast.success(tManagerUi('exported_csv_notice'));
@@ -160,7 +164,7 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
       </div>
 
       <ManagerFinanceTrustScoresKpiGrid
-        scoredCount={students.length}
+        scoredCount={ratedStudents.length}
         lowTrustCount={lowTrust}
         avgTrustScore={avg}
         hasError={isError}
@@ -216,6 +220,7 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
           <option value="reliable">{tManagerUi('reliable')}</option>
           <option value="moderate">{tManagerUi('moderate_ea8b09')}</option>
           <option value="low">{tManagerUi('low_trust_056d0a')}</option>
+          <option value="unrated">{tManagerUi('unrated_badge')}</option>
         </select>
         <select
           id={shiftFilterId}

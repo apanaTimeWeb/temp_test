@@ -54,6 +54,14 @@ describe('ManagerSeatsHistory unit suite', () => {
     assert.equal(mapped.isDeleted, true);
     assert.equal(mapped.isTransferred, true);
 
+    const derived = ManagerSeatsHistoryMapper.toDomain({
+      id: ROW_ID, seat_code: 'A1', member_id: MEM_ID, member_name: 'Riya', member_code: 'SM-1',
+      shift_name: 'Morning', occupied_from: '2026-12-01', occupied_till: '2026-12-11', duration_days: 99,
+      reason: 'Release', status: 'RELEASED',
+    });
+    assert.equal(derived.durationDays, 10);
+    assert.equal(derived.duration, '10 days');
+
     assert.equal(new ManagerSeatsHistoryValidationException().errorCode, MANAGER_SEATS_HISTORY_ERRORS.VALIDATION_FAILED.errorCode);
     assert.equal(new ManagerSeatsHistoryForbiddenException().getStatus(), 403);
     assert.equal(new ManagerSeatsHistoryNotFoundException().getStatus(), 404);

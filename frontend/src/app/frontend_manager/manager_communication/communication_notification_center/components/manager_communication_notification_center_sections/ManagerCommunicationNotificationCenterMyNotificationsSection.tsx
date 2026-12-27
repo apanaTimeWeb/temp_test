@@ -4,7 +4,7 @@
 import { ManagerCommunicationNotificationCenterLoadingState } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/ManagerCommunicationNotificationCenterLoadingState';
 import { ManagerCommunicationNotificationCenterAlertCard } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterAlertCard';
 import { useManagerMyNotificationsData } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterData';
-import { AlertCircle, CheckCheck, CheckCircle2, Filter } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCheck, CheckCircle2, Filter } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type React from 'react';
 import { useState } from 'react';
@@ -17,6 +17,8 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
   const [actionErrorKey, setActionErrorKey] = useState<string | null>(null);
   const {
     notificationList,
+    isTruncated,
+    totalCount,
     toggleRead,
     markAllRead,
     dismissNotification,
@@ -149,6 +151,17 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
       </div>
 
       <div className="space-y-3">
+        {isTruncated && (
+          <div
+            role="status"
+            aria-live="polite"
+            data-testid="manager-notifications-truncated-banner"
+            className="p-3 rounded-xl border border-warning bg-warning-bg flex items-center gap-2 text-xs text-warning-text font-medium"
+          >
+            <AlertTriangle size={15} className="shrink-0" aria-hidden="true" />
+            <span>{tUi('truncated_history_banner', { loaded: notificationList.length, total: totalCount })}</span>
+          </div>
+        )}
         {actionErrorKey && (
           <div
             role="alert"

@@ -258,12 +258,16 @@ describe('ManagerCommunicationWhatsappTemplates unit suite', () => {
     await assert.rejects(() => failing.service.listTemplates(LIB_ID, {}), ManagerCommunicationWhatsappTemplatesTransactionFailedException);
   });
 
-  it('rejects malformed/unclosed braces and removing existing template placeholders on update', async () => {
-    const db = makeService(async (sql) =>
-      sql.includes('FOR UPDATE')
-        ? [{ id: TPL_ID, title: 'Fee Due', body: 'Hi {{student_name}}, due {{amount}}.', dispatchMode: 'AUTO_API_SINGLE', revision: 1 }]
-        : [],
-    );
+  it('rejects malformed/unclosed braces, unknown tokens like {foobar}, and removing existing template placeholders on update while allowing all canonical tokens', async () => {
+    const db = makeService(async (sql) => {
+      if (sql.includes('FOR UPDATE')) {
+        return [{ id: TPL_ID, title: 'Fee Due', body: 'Hi {{student_name}}, due {{amount}}.', dispatchMode: 'AUTO_API_SINGLE', revision: 1 }];
+      }
+      if (sql.includes('UPDATE public.admin_whatsapp_templates')) {
+        return [makeTemplateRow({ body: 'Hi {{student_name}}, due {{amount}} on {duedate} {shift} {seat} {plan} {branch} {date} {expiry} {phone} {smartid} {receipt} {url} {link} {days} {time} {libraryname} {name}.', revision: 2 })];
+      }
+      return [];
+    });
     await assert.rejects(
       () => db.service.updateTemplate(LIB_ID, TPL_ID, { body: 'Hi {{student_name}, broken brace', expectedRevision: 1 }, { actorId: ACTOR_ID, actorRole: 'ADMIN' }),
       ManagerCommunicationWhatsappTemplatesValidationException,
@@ -272,6 +276,20 @@ describe('ManagerCommunicationWhatsappTemplates unit suite', () => {
       () => db.service.updateTemplate(LIB_ID, TPL_ID, { body: 'Hi {{student_name}}, payment reminder.', expectedRevision: 1 }, { actorId: ACTOR_ID, actorRole: 'ADMIN' }),
       ManagerCommunicationWhatsappTemplatesValidationException,
     );
+    await assert.rejects(
+      () => db.service.updateTemplate(LIB_ID, TPL_ID, { body: 'Hi {{student_name}}, due {{amount}} {foobar}.', expectedRevision: 1 }, { actorId: ACTOR_ID, actorRole: 'ADMIN' }),
+      (err: unknown) => err instanceof ManagerCommunicationWhatsappTemplatesValidationException && err.getStatus() === 400,
+    );
+    const validUpdate = await db.service.updateTemplate(
+      LIB_ID,
+      TPL_ID,
+      {
+        body: 'Hi {{student_name}}, due {{amount}} on {duedate} {shift} {seat} {plan} {branch} {date} {expiry} {phone} {smartid} {receipt} {url} {link} {days} {time} {libraryname} {name}.',
+        expectedRevision: 1,
+      },
+      { actorId: ACTOR_ID, actorRole: 'ADMIN' },
+    );
+    assert.equal(validUpdate.data.revision, 2);
   });
 
   it('resets a template to canonical default body with revision bump, audit_logs, and outbox event', async () => {
@@ -280,7 +298,7 @@ describe('ManagerCommunicationWhatsappTemplates unit suite', () => {
       if (sql.includes('UPDATE public.admin_whatsapp_templates')) return [makeTemplateRow({ templateKey: 'fee_reminder', body: 'Hi {name}, your pending fee of {amount} at {libraryname} is due on {duedate}. Please clear it to keep your seat active.', revision: 4 })];
       return [];
     });
-    const res = await service.resetTemplateToDefault(LIB_ID, TPL_ID, { actorId: ACTOR_ID, actorRole: 'ADMIN', requestId: TPL_ID });
+    const res = await service.resetTemplateToDefault(LIB_ID, TPL_ID, 3, { actorId: ACTOR_ID, actorRole: 'ADMIN', requestId: TPL_ID });
     assert.equal(res.data.revision, 4);
     assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.audit_logs') && q.params[3] === 'WHATSAPP_TEMPLATE_RESET_DEFAULT'));
     assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params[2] === MANAGER_WHATSAPP_TEMPLATES_EVENTS.UPDATED));

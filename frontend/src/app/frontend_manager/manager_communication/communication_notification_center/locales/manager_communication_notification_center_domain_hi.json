@@ -200,6 +200,7 @@
         "toast_form_cleared": "फ़ॉर्म साफ़ किया गया।",
         "toast_notification_sent": "{recipient} के लिए {channel} द्वारा सूचना सहेजी गई।",
         "toast_notification_resent": "{recipient} को {channel} द्वारा सूचना फिर भेजी गई।",
+        "toast_inapp_resend_blocked": "इन-ऐप सूचनाएं WhatsApp पर दोबारा नहीं भेजी जा सकतीं। बाहरी माध्यम चुनने के लिए कंपोज़र का उपयोग करें।",
         "toast_filters_reset": "फ़िल्टर डिफ़ॉल्ट पर रीसेट किए गए।",
         "toast_history_exported": "सूचना इतिहास CSV में एक्सपोर्ट किया गया।",
         "toast_summary_copied": "सूचना सारांश कॉपी किया गया।",
@@ -309,7 +310,14 @@
         "messaging_hub_nav_label": "मैसेजिंग हब नेविगेशन",
         "hub_tab_inbox_notices": "इनबॉक्स व सूचनाएँ",
         "hub_tab_whatsapp_logs": "WhatsApp लॉग्स",
-        "hub_tab_templates": "टेम्पलेट्स"
+        "hub_tab_templates": "टेम्पलेट्स",
+        "manual_phone_label": "मैन्युअल / ओवरराइड फ़ोन (वैकल्पिक)",
+        "manual_phone_placeholder": "यदि बदलना हो या फ़ोन दर्ज न हो तो मोबाइल नंबर लिखें...",
+        "manual_email_label": "मैन्युअल / ओवरराइड ईमेल (वैकल्पिक)",
+        "manual_email_placeholder": "यदि बदलना हो या ईमेल दर्ज न हो तो ईमेल पता लिखें...",
+        "member_missing_phone_hint": "इस सदस्य के रिकॉर्ड में मोबाइल नंबर दर्ज नहीं है। इस माध्यम से भेजने के लिए ऊपर मैन्युअल फ़ोन दर्ज करें।",
+        "member_missing_email_hint": "इस सदस्य के रिकॉर्ड में ईमेल पता दर्ज नहीं है। ईमेल से भेजने के लिए ऊपर मैन्युअल ईमेल दर्ज करें।",
+        "truncated_history_banner": "कुल {total} रिकॉर्ड में से नवीनतम {loaded} दिखाए जा रहे हैं (अधिकतम सीमा पूरी)। पुराने रिकॉर्ड इस दृश्य में नहीं दिख रहे हैं।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

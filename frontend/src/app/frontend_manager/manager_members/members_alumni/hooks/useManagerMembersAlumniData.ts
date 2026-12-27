@@ -27,14 +27,26 @@ export { useManagerMembersAlumniActiveMembers } from '@/app/frontend_manager/man
 
 const EMPTY_RECORDS: MembersAlumniRow[] = [];
 const DEFAULT_ALUMNI_LIMIT = 25;
-interface AlumniPageMeta { total: number; page: number; limit: number; totalPages: number }
+interface AlumniSummary { totalCount: number; examTotalCount: number; clearedCount: number; officersCount: number; totalTenureMonths: number; successRatePct: number | null; officersPct: number; avgTenureMonths: number }
+interface AlumniPageMeta { total: number; page: number; limit: number; totalPages: number; summary?: AlumniSummary }
 interface AlumniPageResult { items: MembersAlumniRow[]; meta: AlumniPageMeta }
+const parseSummary = (raw: unknown): AlumniSummary | undefined => {
+  const s = (raw as { summary?: Partial<AlumniSummary> } | undefined)?.summary;
+  if (!s || typeof s.totalCount !== 'number' || typeof s.officersPct !== 'number' || typeof s.avgTenureMonths !== 'number') return undefined;
+  return {
+    totalCount: s.totalCount, examTotalCount: Number(s.examTotalCount ?? 0), clearedCount: Number(s.clearedCount ?? 0),
+    officersCount: Number(s.officersCount ?? 0), totalTenureMonths: Number(s.totalTenureMonths ?? 0),
+    successRatePct: typeof s.successRatePct === 'number' ? s.successRatePct : null,
+    officersPct: s.officersPct, avgTenureMonths: s.avgTenureMonths,
+  };
+};
 const buildMeta = (raw: unknown, count: number, page: number, limit: number): AlumniPageMeta => {
   const m = raw as Partial<AlumniPageMeta> | undefined;
   const total = typeof m?.total === 'number' ? m.total : count;
   const effLimit = typeof m?.limit === 'number' && m.limit > 0 ? m.limit : limit;
   const effPage = typeof m?.page === 'number' && m.page > 0 ? m.page : page;
-  return { total, page: effPage, limit: effLimit, totalPages: typeof m?.totalPages === 'number' ? m.totalPages : Math.max(0, Math.ceil(total / effLimit)) };
+  const summary = parseSummary(raw);
+  return { total, page: effPage, limit: effLimit, totalPages: typeof m?.totalPages === 'number' ? m.totalPages : Math.max(0, Math.ceil(total / effLimit)), ...(summary ? { summary } : {}) };
 };
 /** DATA FLOW: Tenant scope -> TanStack Query v5 paginated alumni query -> idempotent POST/DELETE mutations -> cache reconciliation. */
 export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantScope = {}, options?: { page?: number; limit?: number; search?: string; year?: string; status?: string; examStatus?: string }) {
@@ -139,7 +151,7 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
   const items = recordsQuery.data?.items ?? EMPTY_RECORDS;
   const meta = recordsQuery.data?.meta ?? buildMeta(undefined, items.length, page, limit);
   return {
-    records: items, meta, setRecords, createAlumni, deleteAlumni,
+    records: items, meta, summary: meta.summary ?? null, setRecords, createAlumni, deleteAlumni,
     isLoading: recordsQuery.isPending, isError: recordsQuery.isError,
     error: errorMessage, refetch: recordsQuery.refetch,
     isMutating: createMutation.isPending || deleteMutation.isPending,

@@ -35,6 +35,7 @@ import type {
 } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-dto/manager-communication-complaints.dto.js';
 import type {
   ManagerComplaintActorContext,
+  ManagerComplaintKpisResult,
   ManagerComplaintMemberOption,
 } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-types/manager-communication-complaints.types.js';
 
@@ -97,8 +98,34 @@ export class ManagerCommunicationComplaintsService {
     const validBranchId = this.resolveBranchId(query.branchId, actor);
     const ds = this.assertDb();
     try {
-      const result = await this.readRepository.listComplaints(ds.manager, validLibraryId, { branchId: validBranchId, status: query.status, page: query.page, limit: query.limit });
+      const result = await this.readRepository.listComplaints(ds.manager, validLibraryId, {
+        branchId: validBranchId,
+        status: query.status,
+        category: query.category?.trim() || undefined,
+        search: query.search?.trim() || undefined,
+        page: query.page,
+        limit: query.limit,
+      });
       return { success: true, message: MANAGER_COMPLAINTS_MESSAGES.LISTED, data: result.items, meta: buildPaginationMeta(result.total, result.page, result.limit), requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      this.mapError(err);
+    }
+  }
+
+  /**
+   * Returns SQL-aggregated complaint KPI counts scoped strictly to verified JWT libraryId and branch scope.
+   */
+  async getKpis(
+    libraryId: string | undefined,
+    branchId?: string,
+    actor?: ManagerComplaintActorContext,
+  ): Promise<ApiSuccess<ManagerComplaintKpisResult>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = this.resolveBranchId(branchId, actor);
+    const ds = this.assertDb();
+    try {
+      const data = await this.readRepository.getKpis(ds.manager, validLibraryId, validBranchId);
+      return { success: true, message: MANAGER_COMPLAINTS_MESSAGES.KPIS_RETRIEVED, data, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.mapError(err);
     }

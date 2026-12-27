@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
 import subscriptionMessages from '@/app/frontend_manager/manager_finance/finance_subscriptions/locales/manager_finance_subscriptions_domain_en.json';
+import { fetchManagerSubscriptionOptions } from '@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api';
 import ManagerFinanceSubscriptionsUpgradeModal from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsUpgradeModal';
 
 vi.mock('@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api', () => ({
@@ -99,6 +100,57 @@ describe('Module 14: Subscriptions - Pro-Rata Plan Upgrade Calculator', () => {
 
     await vi.waitFor(() => {
       expect(handleConfirm).toHaveBeenCalledWith(1, 'Premium Monthly', 'Full Day', 500);
+    });
+  });
+
+  it('recomputes target monthly rate and pro-rata payable from shift rates on same-plan shift change (S14-B2)', async () => {
+    vi.mocked(fetchManagerSubscriptionOptions).mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-opts',
+      data: {
+        plans: [
+          {
+            id: 'plan-1',
+            name: 'Basic Plan',
+            durationDays: 30,
+            priceMinor: 0,
+            currency: 'INR',
+            shiftRatesMinor: { Morning: 80000, 'Full Day': 180000 },
+          },
+        ],
+        shifts: [
+          { id: 'shift-1', name: 'Morning', monthlyPriceMinor: 80000 },
+          { id: 'shift-2', name: 'Full Day', monthlyPriceMinor: 180000 },
+        ],
+      },
+    });
+    const handleConfirm = vi.fn();
+
+    render(
+      <NextIntlClientProvider locale="en" messages={subscriptionMessages}>
+        <ManagerFinanceSubscriptionsUpgradeModal
+          isOpen={true}
+          onClose={vi.fn()}
+          subscription={sampleSub}
+          onConfirmUpgrade={handleConfirm}
+        />
+      </NextIntlClientProvider>,
+    );
+
+    await screen.findByRole('option', { name: 'Full Day' });
+    const shiftSelect = screen.getByLabelText(/Target Shift/i) as HTMLSelectElement;
+
+    fireEvent.change(shiftSelect, { target: { value: 'shift-2' } });
+    expect((screen.getByLabelText(/Target Monthly Rate/i) as HTMLInputElement).value).toBe('1800.00');
+    expect(screen.getByTestId('pro-rata-calculator-breakdown')).toHaveTextContent(/500/);
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('confirm-pro-rata-upgrade-btn'));
+    });
+
+    await vi.waitFor(() => {
+      expect(handleConfirm).toHaveBeenCalledWith(1, 'Basic Plan', 'Full Day', 500);
     });
   });
 });

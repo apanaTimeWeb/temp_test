@@ -91,6 +91,12 @@ export function resolveRenewalsRequestId(actor: ManagerRenewalsActorContext): st
   return actor.requestId?.trim() || randomUUID();
 }
 
+export function assertValidRenewalDateRange(dateFrom?: string, dateTo?: string): void {
+  if (dateFrom && dateTo && dateFrom > dateTo) {
+    throw new ManagerFinanceRenewalsValidationException('dateFrom must not be after dateTo');
+  }
+}
+
 export async function runRenewalsOp<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();

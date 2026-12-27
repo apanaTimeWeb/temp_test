@@ -439,7 +439,7 @@
         "net": "शुद्ध राशि",
         "no_settlement_entries_for_this_date": "इस तिथि के लिए निपटान प्रविष्टियाँ नहीं हैं।",
         "expense_categories": "खर्च श्रेणियाँ",
-        "review_sample_budget_allocation_per_expense_category": "खर्च की प्रत्येक श्रेणी के लिए बजट आवंटन देखें।",
+        "review_sample_budget_allocation_per_expense_category": "एडमिन द्वारा कॉन्फ़िगर की गई प्रत्येक खर्च श्रेणी के लिए सक्रिय बजट आवंटन देखें।",
         "category_values_are_sample_data_add_delete_operations_ar_4a5b81": "श्रेणी के मान नमूना डेटा हैं। सत्यापित बैकएंड बदलाव कॉन्ट्रैक्ट मिलने तक जोड़ने और हटाने की कार्रवाइयाँ बंद हैं।",
         "add_unavailable_verified_backend_mutation_contract_not_s_e46a6e": "जोड़ना उपलब्ध नहीं: सत्यापित बैकएंड बदलाव कॉन्ट्रैक्ट नहीं दिया गया है।",
         "add_unavailable": "जोड़ना उपलब्ध नहीं है",
@@ -660,7 +660,9 @@
         "validation_notes_too_long": "टिप्पणियाँ 500 अक्षरों से अधिक नहीं हो सकतीं।",
         "receipt": "रसीद URL",
         "pending_approval_summary": "केवल स्वीकृत खर्च • लंबित स्वीकृति: {amount} ({count})",
-        "truncated_ledger_notice": "{total} में से नवीनतम {shown} खर्च दिखाए जा रहे हैं। सभी के लिए फ़िल्टर सीमित करें या सर्वर CSV निर्यात करें।"
+        "truncated_ledger_notice": "{total} में से नवीनतम {shown} खर्च दिखाए जा रहे हैं। सभी के लिए फ़िल्टर सीमित करें या सर्वर CSV निर्यात करें।",
+        "no_expense_categories_configured": "अभी कोई सक्रिय खर्च श्रेणी कॉन्फ़िगर नहीं की गई है। कृपया एडमिन से वित्त सेटिंग्स में श्रेणियाँ जोड़ने के लिए कहें।",
+        "select_category_empty": "कोई सक्रिय श्रेणी उपलब्ध नहीं"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -946,14 +948,14 @@
         "toast_retarget_copied": "रीटारगेटिंग WhatsApp ऑफ़र कॉपी किया गया।",
         "toast_retarget_missing_phone": "WhatsApp नहीं खुल सकता: इस लीड का मान्य फ़ोन नंबर नहीं है।",
         "toast_retarget_draft_opened": "{name} के लिए WhatsApp ऑफ़र ड्राफ़्ट खोला गया।",
-        "toast_retarget_broadcast_notice": "{count} मेल खाने वाली लीड्स के लिए ड्राफ़्ट कॉपी हुआ — भेजा गया के रूप में लॉग नहीं हुआ। भेजने व लॉग करने के लिए WhatsApp खोलें।",
+        "toast_retarget_broadcast_notice": "केवल 1 सैंपल ड्राफ़्ट ({name}) क्लिपबोर्ड पर कॉपी हुआ — DB या संदेश लॉग में सहेजा नहीं गया। भेजने के लिए WhatsApp मैन्युअल रूप से खोलें।",
         "toast_retarget_copy_failed": "संदेश क्लिपबोर्ड पर कॉपी नहीं हो सका। कृपया मैन्युअल रूप से कॉपी करें।",
         "overbooked_badge": "ओवरबुक (+{count})",
         "vacant_seats_count": "{count} खाली",
         "occupancy_ratio_label": "{occupied}/{capacity} ({pct}%)",
         "any_shift": "कोई भी शिफ्ट",
         "unassigned_seats_notice": "शाखा की {count} सक्रिय सीट(ें) किसी शिफ्ट को आवंटित नहीं हैं और शिफ्ट कुल से अलग हैं।",
-        "retarget_copy_broadcast_btn": "ड्राफ़्ट कॉपी (लॉग नहीं) ({count})",
+        "retarget_copy_broadcast_btn": "सैंपल ड्राफ़्ट कॉपी (लॉग नहीं)",
         "delete_unavailable_verified_backend_mutation_contract_no_e31d2b": "हटाना उपलब्ध नहीं: सत्यापित बैकएंड बदलाव कॉन्ट्रैक्ट नहीं दिया गया है।",
         "evening": "शाम",
         "full_day": "पूरा दिन",
@@ -1297,7 +1299,8 @@
         "toast_created_pending_expense": "\"{assetName}\" का टिकट दर्ज हो गया। खर्च पूर्ण होने पर दर्ज होगा।",
         "final_repair_cost_label": "अंतिम मरम्मत लागत (INR)",
         "auto_post_on_complete_label": "पूर्ण होने पर खर्च वाउचर स्वतः दर्ज करें",
-        "mark_petty_cash_request_label": "खुदरा नकद अनुरोध के रूप में चिह्नित करें"
+        "mark_petty_cash_request_label": "खुदरा नकद अनुरोध के रूप में चिह्नित करें",
+        "truncated_list_notice": "तालिका फ़िल्टर में {total} में से नवीनतम {shown} रखरखाव टिकट दिख रहे हैं (2,000+ सीमा)। KPI और टैब बैज सर्वर कुल दिखाते हैं; पूर्ण डेटा के लिए सर्वर CSV निर्यात करें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -2650,7 +2653,8 @@
         "aria_escalate_hq": "शिकायत #{id} HQ को भेजें",
         "aria_reopen": "शिकायत #{id} फिर से खोलें",
         "toast_escalated_hq": "शिकायत #{id} HQ को भेजी गई।",
-        "toast_reopened": "शिकायत #{id} फिर से खोली गई।"
+        "toast_reopened": "शिकायत #{id} फिर से खोली गई।",
+        "truncated_list_notice": "तालिका फ़िल्टर में {total} में से नवीनतम {shown} शिकायतें दिख रही हैं (2,000+ सीमा)। KPI और टैब बैज सर्वर कुल दिखाते हैं; सटीक परिणाम के लिए खोज या फ़िल्टर सीमित करें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -3188,7 +3192,15 @@
         "messaging_hub_nav_label": "मैसेजिंग हब नेविगेशन",
         "hub_tab_inbox_notices": "इनबॉक्स व सूचनाएँ",
         "hub_tab_whatsapp_logs": "WhatsApp लॉग्स",
-        "hub_tab_templates": "टेम्पलेट्स"
+        "hub_tab_templates": "टेम्पलेट्स",
+        "toast_inapp_resend_blocked": "इन-ऐप सूचनाएं WhatsApp पर दोबारा नहीं भेजी जा सकतीं। बाहरी माध्यम चुनने के लिए कंपोज़र का उपयोग करें।",
+        "manual_phone_label": "मैन्युअल / ओवरराइड फ़ोन (वैकल्पिक)",
+        "manual_phone_placeholder": "यदि बदलना हो या फ़ोन दर्ज न हो तो मोबाइल नंबर लिखें...",
+        "manual_email_label": "मैन्युअल / ओवरराइड ईमेल (वैकल्पिक)",
+        "manual_email_placeholder": "यदि बदलना हो या ईमेल दर्ज न हो तो ईमेल पता लिखें...",
+        "member_missing_phone_hint": "इस सदस्य के रिकॉर्ड में मोबाइल नंबर दर्ज नहीं है। इस माध्यम से भेजने के लिए ऊपर मैन्युअल फ़ोन दर्ज करें।",
+        "member_missing_email_hint": "इस सदस्य के रिकॉर्ड में ईमेल पता दर्ज नहीं है। ईमेल से भेजने के लिए ऊपर मैन्युअल ईमेल दर्ज करें।",
+        "truncated_history_banner": "कुल {total} रिकॉर्ड में से नवीनतम {loaded} दिखाए जा रहे हैं (अधिकतम सीमा पूरी)। पुराने रिकॉर्ड इस दृश्य में नहीं दिख रहे हैं।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -3464,7 +3476,10 @@
         "messaging_hub_nav_label": "मैसेजिंग हब नेविगेशन",
         "hub_tab_inbox_notices": "इनबॉक्स व सूचनाएँ",
         "hub_tab_whatsapp_logs": "WhatsApp लॉग्स",
-        "hub_tab_templates": "टेम्पलेट्स"
+        "hub_tab_templates": "टेम्पलेट्स",
+        "toast_resend_not_configured": "संदेश स्थानीय कतार में जोड़ा गया। लाइव WhatsApp प्रदाता कुंजी अभी कॉन्फ़िगर नहीं है।",
+        "resend_manual_web_blocked_tooltip": "मैन्युअल WhatsApp Web संदेश सर्वर से दोबारा नहीं भेजे जा सकते।",
+        "truncated_logs_banner": "कुल {total} मेल खाते लॉग में से नवीनतम {loaded} दिखाए जा रहे हैं (अधिकतम सीमा पूरी)। कृपया दिनांक या फ़िल्टर संकीर्ण करें या CSV एक्सपोर्ट करें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -3480,7 +3495,8 @@
         "LOAD_FAILED": "अभी WhatsApp लॉग्स लोड नहीं हो सके। कृपया पुनः प्रयास करें।",
         "RESEND_FAILED": "अभी यह WhatsApp संदेश पुनः कतार में नहीं जोड़ा जा सका।",
         "REFRESH_FAILED": "अभी WhatsApp डिलीवरी लॉग्स रीफ़्रेश नहीं हो सके।",
-        "INVALID_RESPONSE_SCHEMA": "WhatsApp लॉग्स सेवा से अप्रत्याशित डेटा प्रारूप मिला।"
+        "INVALID_RESPONSE_SCHEMA": "WhatsApp लॉग्स सेवा से अप्रत्याशित डेटा प्रारूप मिला।",
+        "MANUAL_WEB_RESEND_BLOCKED": "मैन्युअल WhatsApp Web संदेश सर्वर से दोबारा नहीं भेजे जा सकते।"
       }
     },
     "manager_whatsapp_templates": {
@@ -3697,7 +3713,7 @@
         "insert_chip_title": "{variable} ({label}) जोड़ने के लिए क्लिक करें",
         "toast_template_saved": "टेम्पलेट \"{name}\" सफलतापूर्वक सहेजा गया।",
         "toast_invalid_phone": "कृपया 10 अंकों का मान्य मोबाइल नंबर दर्ज करें।",
-        "toast_test_sent": "टेस्ट WhatsApp संदेश {phone} के लिए कतारबद्ध हुआ (लाइव डिलीवरी के लिए प्रदाता कुंजी आवश्यक)।",
+        "toast_test_sent": "टेस्ट WhatsApp संदेश {phone} के लिए कतारबद्ध हुआ।",
         "toast_aliases_fixed": "{count} गैर-मानक वेरिएबल टोकन सही किए गए।",
         "toast_preview_copied": "लाइव पूर्वावलोकन संदेश कॉपी किया गया।",
         "toast_copy_failed": "पूर्वावलोकन संदेश कॉपी नहीं हो सका।",
@@ -3758,7 +3774,8 @@
         "messaging_hub_nav_label": "मैसेजिंग हब नेविगेशन",
         "hub_tab_inbox_notices": "इनबॉक्स व सूचनाएँ",
         "hub_tab_whatsapp_logs": "WhatsApp लॉग्स",
-        "hub_tab_templates": "टेम्पलेट्स"
+        "hub_tab_templates": "टेम्पलेट्स",
+        "toast_test_not_configured": "{phone} के लिए टेस्ट संदेश स्थानीय कतार में सहेजा गया। लाइव WhatsApp प्रदाता कुंजी अभी कॉन्फ़िगर नहीं है।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -3900,7 +3917,7 @@
         "action_priority_urgent": "अत्यावश्यक",
         "action_desc_renewals": "7 दिनों में समाप्त होने वाली योजनाएँ",
         "action_priority_expiring": "समाप्त होने वाली",
-        "action_desc_enquiries": "वॉक-इन और ऑनलाइन लीड्स",
+        "action_desc_enquiries": "प्रथम कॉल की प्रतीक्षा में नई पूछताछ",
         "action_priority_follow_up": "फॉलो अप",
         "action_desc_default": "प्रबंधक दैनिक कार्य",
         "action_priority_pending": "लंबित",
@@ -4067,7 +4084,8 @@
         "status_broken": "खराब",
         "date_error_incomplete": "कस्टम अवधि के लिए प्रारंभ और समाप्ति दोनों तिथियाँ चुनें।",
         "date_error_inverted": "प्रारंभ तिथि समाप्ति तिथि के बाद नहीं हो सकती।",
-        "date_error_future": "समाप्ति तिथि भविष्य में नहीं हो सकती।"
+        "date_error_future": "समाप्ति तिथि भविष्य में नहीं हो सकती।",
+        "revenue_split_active_inactive": "सक्रिय: {active} · निष्क्रिय: {inactive}"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -9389,7 +9407,8 @@
         "use_whatsapp_instead": "WhatsApp उपयोग करें",
         "bulk_sms_unavailable_notice": "सत्यापित बैकएंड एंडपॉइंट कॉन्फ़िगर होने तक बल्क SMS उपलब्ध नहीं है।",
         "dismiss_label": "बंद करें",
-        "retry_label": "पुनः प्रयास करें"
+        "retry_label": "पुनः प्रयास करें",
+        "invalid_custom_date_range": "प्रारंभ तिथि अंतिम तिथि से पहले या उसके बराबर होनी चाहिए। नवीनीकरण देखने के लिए कस्टम तिथि सीमा सही करें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -9888,7 +9907,8 @@
         "collect_modal_submit": "डिपॉजिट एकत्र करें",
         "collect_modal_err_select_student": "कृपया सूची से एक छात्र चुनें।",
         "collect_modal_err_amount": "0 से अधिक मान्य डिपॉजिट राशि दर्ज करें।",
-        "collect_modal_err_future_date": "संग्रह तिथि भविष्य की नहीं हो सकती।"
+        "collect_modal_err_future_date": "संग्रह तिथि भविष्य की नहीं हो सकती।",
+        "invalid_custom_date_range": "प्रारंभ तिथि अंतिम तिथि से बाद की नहीं हो सकती। जमा फ़िल्टर करने के लिए तिथि सीमा सुधारें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -10902,7 +10922,9 @@
         "kpi_high_risk_badge": "उच्च जोखिम",
         "kpi_high_risk_caption": "अग्रिम जमा की आवश्यकता वाले कम विश्वसनीय प्रोफ़ाइल",
         "kpi_campus_standing_badge": "परिसर स्तर",
-        "kpi_campus_standing_caption": "परिसर-व्यापी विश्वसनीयता मानक"
+        "kpi_campus_standing_caption": "परिसर-व्यापी विश्वसनीयता मानक",
+        "unrated_badge": "अमूल्यांकित",
+        "unrated_history_label": "अमूल्यांकित (0 इतिहास)"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -11278,7 +11300,8 @@
         "open_security_deposits_title": "नए टैब में वित्त सुरक्षा जमा डेस्क खोलें",
         "settle_deposit_label": "जमा निपटाएँ",
         "refund_deposit_now_label": "जमा अभी वापस करें ({amount})",
-        "keep_held_label": "रोकी गई स्थिति में रखें (निपटान लंबित)"
+        "keep_held_label": "रोकी गई स्थिति में रखें (निपटान लंबित)",
+        "exported_csv_truncated_notice": "पूर्व छात्र CSV निर्यात की गई (प्रथम 1,000 मिलान रिकॉर्ड)।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -12810,7 +12833,6 @@
         "open_menu": "मेनू खोलें",
         "library_os": "Library OS",
         "current_branch": "वर्तमान शाखा",
-        "central_library": "केंद्रीय पुस्तकालय",
         "help_and_support": "मदद और सहायता",
         "notifications": "सूचनाएँ",
         "manager": "प्रबंधक",
@@ -15082,7 +15104,8 @@
         "grid_shift_reserved": "{time}: आरक्षित",
         "grid_shift_booked": "{time}: बुक (उपयोग में)",
         "grid_shift_exclusive": "{time}: सीट भरी है (पुनः आवंटित करने से पहले मुक्त करें)",
-        "grid_shift_vacant": "{time}: खाली (बुकिंग हेतु उपलब्ध)"
+        "grid_shift_vacant": "{time}: खाली (बुकिंग हेतु उपलब्ध)",
+        "grid_heading_default": "फ़्लोर प्लान"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -16071,7 +16094,8 @@
         "reopen_ticket": "टिकट फिर खोलें",
         "ticket_closed_success": "टिकट बंद कर दिया गया।",
         "ticket_reopened_success": "टिकट फिर से खोला गया।",
-        "status_update_failed": "टिकट की स्थिति अपडेट नहीं हो सकी।"
+        "status_update_failed": "टिकट की स्थिति अपडेट नहीं हो सकी।",
+        "announcements_page_info": "पृष्ठ {page} / {totalPages} (कुल {total} घोषणाएँ)"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -16202,7 +16226,20 @@
         "previous_batch": "पिछला",
         "next_batch": "अगला",
         "btn_codes_saved_done": "मैंने सुरक्षित कर लिए",
-        "backup_codes_once_warning": "ये केवल एक बार दिखाए जा रहे हैं — इस स्क्रीन को बंद करने से पहले कॉपी या सहेज लें।"
+        "backup_codes_once_warning": "ये केवल एक बार दिखाए जा रहे हैं — इस स्क्रीन को बंद करने से पहले कॉपी या सहेज लें।",
+        "rule_length_dynamic": "कम से कम {count} अक्षर",
+        "org_policy_alerts_heading": "संगठन सुरक्षा नीति व हालिया अलर्ट",
+        "org_policy_readonly_badge": "केवल पठनीय",
+        "policy_session_timeout_label": "सत्र समय-सीमा",
+        "policy_minutes_value": "{minutes} मिनट",
+        "policy_max_failed_label": "अधिकतम विफल लॉगिन प्रयास",
+        "policy_attempts_value": "{count} प्रयास",
+        "policy_ip_allowlist_label": "IP अनुमत सूची (Allowlist)",
+        "policy_ip_allowlist_any": "सभी IP अनुमत हैं (कोई प्रतिबंध नहीं)",
+        "recent_alerts_heading": "हालिया सुरक्षा अलर्ट",
+        "recent_alerts_count": "{count} अलर्ट",
+        "recent_alerts_empty": "इस शाखा के लिए कोई हालिया सुरक्षा अलर्ट दर्ज नहीं है।",
+        "recent_alert_meta": "लक्ष्य: {target} · कर्ता: {actor} · IP: {ip}"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हो गया",
@@ -16490,7 +16527,8 @@
         "retire_warning_note": "इस संपत्ति को निस्तारित चिह्नित करने से यह सक्रिय बुक वैल्यू से हट जाएगी। खुले रखरखाव लॉग पहले बंद होने चाहिए।",
         "validation_book_exceeds_cost": "वर्तमान बुक वैल्यू खरीद लागत से अधिक नहीं हो सकती।",
         "toast_asset_updated": "संपत्ति \"{name}\" सफलतापूर्वक अपडेट हुई।",
-        "toast_asset_disposed": "संपत्ति \"{name}\" निस्तारित चिह्नित हुई।"
+        "toast_asset_disposed": "संपत्ति \"{name}\" निस्तारित चिह्नित हुई।",
+        "truncated_list_notice": "तालिका फ़िल्टर में {total} में से नवीनतम {shown} संपत्तियाँ दिख रही हैं (2,000+ सीमा)। KPI और टैब बैज सर्वर कुल दिखाते हैं; पूर्ण डेटा के लिए सर्वर CSV निर्यात करें।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

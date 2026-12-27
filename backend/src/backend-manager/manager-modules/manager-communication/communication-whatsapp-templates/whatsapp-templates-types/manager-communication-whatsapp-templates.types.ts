@@ -42,4 +42,5 @@ export interface ManagerWhatsappTemplateTestResult {
   readonly phone: string;
   readonly message: string;
   readonly status: 'QUEUED';
+  readonly providerStatus: 'NOT_CONFIGURED' | 'QUEUED';
 }

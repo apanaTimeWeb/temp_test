@@ -338,6 +338,7 @@
         "active_status": "सक्रिय स्थिति",
         "grid_heading_zone": "{zone} फ़्लोर प्लान",
         "grid_heading_all_zones": "सभी ज़ोन फ़्लोर प्लान ({count} ज़ोन)",
+        "grid_heading_default": "फ़्लोर प्लान",
         "grid_subtitle": "इंटरएक्टिव सीट आवंटन ग्रिड",
         "grid_search_matched": "खोज सक्रिय: \"{query}\" के लिए {count} सीट(ें) मिलीं",
         "grid_search_highlighting": "हाइलाइट की गई: {seats}",

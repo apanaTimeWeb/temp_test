@@ -79,7 +79,20 @@ export class ManagerAttendanceAbsenteeReportReadRepository {
     let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE'`;
     if (query.leaveStatus !== 'on_leave') {
       params.push(minDays);
-      where += ` AND COALESCE(m.consecutive_absent_days, 0) >= $${params.length}::int`;
+      if (query.leaveStatus === 'unexcused_risk') {
+        where += ` AND COALESCE(m.consecutive_absent_days, 0) >= $${params.length}::int`;
+      } else {
+        where += ` AND (COALESCE(m.consecutive_absent_days, 0) >= $${params.length}::int OR EXISTS (
+          SELECT 1 FROM (
+            SELECT a.excused
+              FROM public.manager_member_attendances a
+             WHERE a.library_id = m.library_id AND a.branch_id = m.branch_id AND a.member_id = m.id
+               AND a.deleted_at IS NULL AND a.status::text IN ('ABSENT', 'EXCUSED')
+             ORDER BY a.attendance_date DESC, a.id DESC
+             LIMIT 1
+          ) latest_att WHERE latest_att.excused = true
+        ))`;
+      }
     }
     if (query.branchId) {
       params.push(query.branchId);

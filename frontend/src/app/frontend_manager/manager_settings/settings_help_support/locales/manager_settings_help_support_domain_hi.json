@@ -80,6 +80,7 @@
         "status_degraded": "प्रभावित",
         "tickets_exported_csv": "सपोर्ट टिकट CSV में सफलतापूर्वक निर्यात हो गए।",
         "server_batch_info": "बैच {page} / {totalPages} (कुल {total} टिकट)",
+        "announcements_page_info": "पृष्ठ {page} / {totalPages} (कुल {total} घोषणाएँ)",
         "previous_batch": "पिछला",
         "next_batch": "अगला",
         "urgent": "अत्यावश्यक",

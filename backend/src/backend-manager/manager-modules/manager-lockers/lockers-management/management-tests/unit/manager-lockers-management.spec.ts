@@ -158,5 +158,16 @@ describe('ManagerLockersManagement behavioral suite', () => {
     });
     await repo.reportLostKey(dsForfeit.manager, LIB_ID, LOCKER_ID, { fineMinor: 20000, deductFromDeposit: true, vacateNow: true, businessDate: '2026-12-26' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
     assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params?.[2] === MANAGER_LOCKERS_EVENTS.DEPOSIT_SETTLED));
+
+    // Duplicate active key_number in branch blocked with 409 on createLocker & allotLocker (S12-B5)
+    const dsDupKeyCreate = makeDs((sql) => (sql.includes('UPPER(locker_code)') ? [] : sql.includes('COALESCE(key_number') ? [{ id: 'other-locker' }] : []));
+    await assert.rejects(() => repo.createLocker(dsDupKeyCreate.manager, LIB_ID, { branchId: BR_A, lockerCode: 'L-02', status: 'FREE', keyNumber: 'KEY-L-01' }, { actorBranchId: BR_A }), ManagerLockersManagementConflictException);
+    const dsDupKeyAllot = makeDs((sql) => {
+      if (sql.includes('FROM public.admin_lockers') && sql.includes('FOR UPDATE')) return [{ id: LOCKER_ID, branch_id: BR_A, status: 'FREE', allotted_member_id: null }];
+      if (sql.includes('FROM public.admin_members')) return [{ id: MEM_ID, locker_id: null, status: 'ACTIVE' }];
+      if (sql.includes('COALESCE(key_number')) return [{ id: 'other-locker' }];
+      return [];
+    });
+    await assert.rejects(() => repo.allotLocker(dsDupKeyAllot.manager, LIB_ID, LOCKER_ID, { memberId: MEM_ID, businessDate: '2026-12-26', expiryDate: '2027-01-26', keyNumber: 'KEY-L-01' }, { actorBranchId: BR_A }), ManagerLockersManagementConflictException);
   });
 });

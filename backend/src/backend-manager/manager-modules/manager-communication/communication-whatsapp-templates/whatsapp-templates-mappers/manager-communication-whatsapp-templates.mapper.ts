@@ -4,16 +4,18 @@
 import type { ManagerWhatsappTemplateDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-domain/manager-communication-whatsapp-templates.domain.js';
 import type { ManagerWhatsappTemplateRow } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-types/manager-communication-whatsapp-templates.types.js';
 
-const TEMPLATE_TOKEN_RE = /\{\{\s*([a-zA-Z0-9_]+)\s*\}\}|\{\s*([a-zA-Z0-9_]+)\s*\}/g;
+const TEMPLATE_TOKEN_RE = /\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}|\{\s*([a-zA-Z0-9_.]+)\s*\}/g;
 
 const CANONICAL_TOKEN_SET = new Set([
   'name', 'student_name', 'studentname', 'student', 'name_of_student',
   'amount', 'fee', 'fee_amount', 'fees',
-  'duedate', 'due_date', 'date', 'expiry_date', 'valid_till',
+  'duedate', 'due_date', 'date', 'expiry', 'expiry_date', 'valid_till',
   'planname', 'plan_name', 'plan', 'membership_plan',
   'libraryname', 'library_name', 'branch', 'branch_name', 'library',
   'phone', 'mobile', 'contact', 'phone_number',
   'seat', 'seat_no', 'seat_number', 'cabin',
+  'shift', 'smartid', 'smart_id', 'receipt', 'receipt_no', 'receipt_number',
+  'url', 'link', 'days', 'time',
 ]);
 
 export interface WhatsappPreviewVars {

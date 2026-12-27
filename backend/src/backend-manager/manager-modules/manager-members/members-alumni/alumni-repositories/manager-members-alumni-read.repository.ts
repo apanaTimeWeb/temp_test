@@ -42,7 +42,16 @@ export class ManagerMembersAlumniReadRepository {
     manager: EntityManager,
     libraryId: string,
     filters: ManagerAlumniListFilters,
-  ): Promise<{ items: ManagerMembersAlumniDomain[]; total: number; page: number; limit: number }> {
+  ): Promise<{
+    items: ManagerMembersAlumniDomain[];
+    total: number;
+    page: number;
+    limit: number;
+    summary?: {
+      totalCount: number; examTotalCount: number; clearedCount: number; officersCount: number;
+      totalTenureMonths: number; successRatePct: number | null; officersPct: number; avgTenureMonths: number;
+    };
+  }> {
     const params: unknown[] = [libraryId];
     let where = `a.library_id = $1::uuid AND a.deleted_at IS NULL`;
     if (filters.branchId) {
@@ -70,10 +79,33 @@ export class ManagerMembersAlumniReadRepository {
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_MEMBERS_ALUMNI_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 25));
 
-    const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total ${ALUMNI_JOINS_SQL} WHERE ${where}`,
+    const summaryRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total,
+              COUNT(*) FILTER (WHERE a.current_status::text <> 'OTHER' AND LOWER(BTRIM(COALESCE(a.exam_name, ''))) <> 'other')::int AS exam_total_count,
+              COUNT(*) FILTER (WHERE a.current_status::text = 'CLEARED_EXAM' AND LOWER(BTRIM(COALESCE(a.exam_name, ''))) <> 'other')::int AS cleared_count,
+              COUNT(*) FILTER (WHERE LOWER(COALESCE(a.designation, '')) ~ '(ias|ips|irs|ssc|bank|officer|rbi|inspector|govt|psu)' OR LOWER(COALESCE(a.exam_name, '')) ~ '(upsc|ssc|banking|state psc)')::int AS officers_count,
+              COALESCE(SUM(CASE
+                WHEN LOWER(COALESCE(a.duration_label, '')) ~ '([0-9]{1,4})\\s*(yr|year)' THEN (substring(LOWER(a.duration_label) FROM '([0-9]{1,4})\\s*(?:yr|year)'))::int * 12
+                WHEN LOWER(COALESCE(a.duration_label, '')) ~ '([0-9]{1,4})\\s*month' THEN (substring(LOWER(a.duration_label) FROM '([0-9]{1,4})\\s*month'))::int
+                ELSE 12
+              END), 0)::bigint::text AS total_tenure_months
+         ${ALUMNI_JOINS_SQL} WHERE ${where}`,
       params,
-    )) as Array<{ total: number | string }>;
+    )) as Array<{ total?: number | string; exam_total_count?: number | string; cleared_count?: number | string; officers_count?: number | string; total_tenure_months?: string }>;
+    const sr = summaryRows[0];
+    const totalCount = Number(sr?.total ?? 0);
+    const summary = sr && 'exam_total_count' in sr ? (() => {
+      const examTotalCount = Number(sr.exam_total_count ?? 0);
+      const clearedCount = Number(sr.cleared_count ?? 0);
+      const officersCount = Number(sr.officers_count ?? 0);
+      const totalTenureMonths = Number(sr.total_tenure_months ?? 0);
+      return {
+        totalCount, examTotalCount, clearedCount, officersCount, totalTenureMonths,
+        successRatePct: examTotalCount === 0 ? null : Math.round((clearedCount / examTotalCount) * 100),
+        officersPct: totalCount === 0 ? 0 : Math.round((officersCount / totalCount) * 100),
+        avgTenureMonths: totalCount === 0 ? 0 : Number((totalTenureMonths / totalCount).toFixed(1)),
+      };
+    })() : undefined;
 
     const rowParams = [...params, limit, (page - 1) * limit];
     const rows = (await manager.query(
@@ -84,12 +116,7 @@ export class ManagerMembersAlumniReadRepository {
       rowParams,
     )) as ManagerAlumniSqlRow[];
 
-    return {
-      items: rows.map((row) => ManagerMembersAlumniMapper.toDomain(row)),
-      total: Number(countRows[0]?.total ?? 0),
-      page,
-      limit,
-    };
+    return { items: rows.map((row) => ManagerMembersAlumniMapper.toDomain(row)), total: totalCount, page, limit, ...(summary ? { summary } : {}) };
   }
 
   async getById(

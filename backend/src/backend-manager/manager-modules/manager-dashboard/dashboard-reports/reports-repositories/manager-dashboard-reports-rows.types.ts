@@ -20,6 +20,7 @@ export interface ShiftOccupancyRow {
   total_members_count?: number | string;
   paid_students: number | string;
   actual_collected_minor?: string;
+  active_collected_minor?: string;
 }
 
 export interface GrowthRow {

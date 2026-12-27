@@ -10,6 +10,9 @@ import { toast } from 'sonner';
 interface ManagerSettingsSecurityActiveSessionsPanelProps {
   sessions: ManagerActiveSession[];
   totalCount?: number;
+  serverPage?: number;
+  serverLimit?: number;
+  onServerPageChange?: (page: number) => void;
   onRevokeSession: (sessionId: string) => Promise<boolean> | void;
   onLogoutAllOtherSessions: () => Promise<boolean> | void;
 }
@@ -17,6 +20,9 @@ interface ManagerSettingsSecurityActiveSessionsPanelProps {
 export function ManagerSettingsSecurityActiveSessionsPanel({
   sessions,
   totalCount,
+  serverPage = 1,
+  serverLimit = 50,
+  onServerPageChange,
   onRevokeSession,
   onLogoutAllOtherSessions,
 }: ManagerSettingsSecurityActiveSessionsPanelProps) {
@@ -223,6 +229,35 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
               aria-label={tUi('next_batch')}
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl border border-warning bg-warning-bg text-warning-text disabled:opacity-30 text-xs font-semibold cursor-pointer"
+            >
+              <ChevronRight size={14} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {totalSessions > serverLimit && onServerPageChange && (
+        <div className="mgr-sec-panel-surface flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border text-xs text-text-secondary" data-testid="manager_settings_security-sessions-server-pagination">
+          <span>
+            {(serverPage - 1) * serverLimit + 1}–{Math.min(serverPage * serverLimit, totalSessions)} / {totalSessions}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={serverPage <= 1}
+              aria-label={tUi('previous_batch')}
+              onClick={() => { onServerPageChange(Math.max(1, serverPage - 1)); setPage(0); }}
+              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-border bg-surface text-text-primary disabled:opacity-30 cursor-pointer"
+            >
+              <ChevronLeft size={14} aria-hidden="true" />
+            </button>
+            <span className="font-mono text-xs">{serverPage} / {Math.max(1, Math.ceil(totalSessions / serverLimit))}</span>
+            <button
+              type="button"
+              disabled={serverPage >= Math.max(1, Math.ceil(totalSessions / serverLimit))}
+              aria-label={tUi('next_batch')}
+              onClick={() => { onServerPageChange(serverPage + 1); setPage(0); }}
+              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-border bg-surface text-text-primary disabled:opacity-30 cursor-pointer"
             >
               <ChevronRight size={14} aria-hidden="true" />
             </button>

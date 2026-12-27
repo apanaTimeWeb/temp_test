@@ -49,14 +49,21 @@ function buildQueryString(params?: FetchManagerWhatsappLogsParams, page = 1): st
   return `?${query.toString()}`;
 }
 
+export type FetchManagerWhatsappLogsResult = ApiResponse<WaLog[]> & {
+  isTruncated?: boolean;
+  totalCount?: number;
+};
+
 export async function fetchManagerWhatsappLogs(
   params?: FetchManagerWhatsappLogsParams,
-): Promise<ApiResponse<WaLog[]>> {
+): Promise<FetchManagerWhatsappLogsResult> {
   const MAX_PAGES = 20;
   const collected: WaLog[] = [];
   let firstRequestId = '';
   let firstMessage = 'OK';
   let lastMeta: Record<string, unknown> | undefined;
+  let lastHasMore = false;
+  let pagesFetched = 0;
 
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const res = await apiFetch<unknown>(`${MANAGER_COMMUNICATION_WHATSAPP_LOGS_API.LIST}${buildQueryString(params, page)}`, {
@@ -72,19 +79,28 @@ export async function fetchManagerWhatsappLogs(
       firstMessage = res.message;
     }
     collected.push(...parsed.data);
-    const meta = (res as { meta?: { hasNextPage?: boolean; totalPages?: number } }).meta;
+    pagesFetched = page;
+    const meta = (res as { meta?: { total?: number; hasNextPage?: boolean; totalPages?: number } }).meta;
     lastMeta = meta as Record<string, unknown> | undefined;
     const hasMore = meta?.hasNextPage === true || (typeof meta?.totalPages === 'number' && page < meta.totalPages);
+    lastHasMore = hasMore;
     if (!hasMore) break;
   }
+
+  const totalFromMeta = typeof lastMeta?.total === 'number' ? lastMeta.total : undefined;
+  const isTruncated =
+    (typeof totalFromMeta === 'number' && totalFromMeta > collected.length) ||
+    (pagesFetched >= MAX_PAGES && lastHasMore);
 
   return {
     success: true,
     message: firstMessage,
     data: collected,
     requestId: firstRequestId,
+    isTruncated,
+    ...(typeof totalFromMeta === 'number' ? { totalCount: totalFromMeta } : {}),
     ...(lastMeta ? { meta: lastMeta } : {}),
-  } as ApiResponse<WaLog[]>;
+  } as FetchManagerWhatsappLogsResult;
 }
 
 export async function resendManagerWhatsappLog(

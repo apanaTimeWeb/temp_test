@@ -18,7 +18,7 @@ import { useManagerMemberDirectoryPageState } from '@/app/frontend_manager/manag
 import { useManagerMembersDirectoryTimeFilter } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryTimeFilter';
 import type { ManagerMembersDirectoryRouteQueryProps } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryComponentTypes';
 import { triggerDirectoryCsvDownload } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryCsvExport';
-import { isExpiryWithinDays } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
+import { isExpiryWithinDays, resolveDirectoryJoinDateBounds } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -34,7 +34,14 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
   const [expiryFilter, setExpiryFilter] = useState('all');
   const [sortField, setSortField] = useState<MemberSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  const [timeHorizon, setTimeHorizon] = useState<'all' | 'today' | 'this_week' | 'this_month' | 'custom'>('all');
+  const [customStartDate, setCustomStartDate] = useState('');
+  const [customEndDate, setCustomEndDate] = useState('');
 
+  const joinDateBounds = useMemo(
+    () => resolveDirectoryJoinDateBounds(timeHorizon, customStartDate, customEndDate),
+    [timeHorizon, customStartDate, customEndDate],
+  );
   const serverExpiringWithinDays = expiryFilter === '7days' ? 7 : expiryFilter === '30days' ? 30 : undefined;
   const serverFilters = useMemo(() => ({
     page: page + 1,
@@ -43,27 +50,29 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
     shift: shiftFilter,
     gender: genderFilter,
     expiringWithinDays: serverExpiringWithinDays,
-  }), [page, pageSize, planFilter, shiftFilter, genderFilter, serverExpiringWithinDays]);
+    ...joinDateBounds,
+  }), [page, pageSize, planFilter, shiftFilter, genderFilter, serverExpiringWithinDays, joinDateBounds]);
 
   const {
     activeTab, setActiveTab, searchQuery, setSearchQuery, debouncedSearchQuery,
-    profileSearch, setProfileSearch, members, serverTotal, profileMember, tenantScope,
+    profileSearch, setProfileSearch, members, serverTotal, serverSummary, catalogPlanNames, catalogShiftNames, profileMember, tenantScope,
     updateMember, updateMemberStatus, graduateMember, isLoading, isError, refetch,
   } = useManagerMemberDirectoryPageState(_routeQuery, serverFilters);
   const editIntent = _routeQuery.view === 'edit';
   const livePlanFilterOptions = useMemo(
-    () => Array.from(new Set(members.map((m) => m.type).filter((v): v is string => Boolean(v && v.trim())))),
-    [members],
+    () => Array.from(new Set([...catalogPlanNames, ...members.map((m) => m.type).filter((v): v is string => Boolean(v && v.trim()))])),
+    [catalogPlanNames, members],
   );
   const liveShiftFilterOptions = useMemo(
-    () => Array.from(new Set(members.map((m) => m.shift).filter((v): v is string => Boolean(v && v.trim())))),
-    [members],
+    () => Array.from(new Set([...catalogShiftNames, ...members.map((m) => m.shift).filter((v): v is string => Boolean(v && v.trim()))])),
+    [catalogShiftNames, members],
   );
 
-  const {
-    timeHorizon, setTimeHorizon, customStartDate, setCustomStartDate,
-    customEndDate, setCustomEndDate, timeFilteredMembers, timeHorizonLabel,
-  } = useManagerMembersDirectoryTimeFilter(members);
+  const { timeFilteredMembers, timeHorizonLabel } = useManagerMembersDirectoryTimeFilter(members, undefined, {
+    timeHorizon,
+    customStartDate,
+    customEndDate,
+  });
 
   const toggleSort = (field: MemberSortField) => {
     setPage(0);
@@ -139,7 +148,8 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
     });
   }, [multiFilteredMembers, sortField, sortDirection]);
 
-  const hasClientTimeFilter = timeHorizon !== 'all' || Boolean(customStartDate) || Boolean(customEndDate);
+  const hasServerJoinFilter = Boolean(joinDateBounds.joinDateFrom || joinDateBounds.joinDateTo);
+  const hasClientTimeFilter = !hasServerJoinFilter && (timeHorizon !== 'all' || Boolean(customStartDate) || Boolean(customEndDate));
   const totalRows = hasClientTimeFilter ? sortedMembers.length : Math.max(serverTotal, sortedMembers.length);
   const pageCount = Math.max(1, Math.ceil(totalRows / pageSize));
   const effectivePage = Math.min(page, pageCount - 1);
@@ -162,6 +172,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
         shift: shiftFilter !== 'all' ? shiftFilter : undefined,
         gender: genderFilter !== 'all' ? genderFilter : undefined,
         expiringWithinDays,
+        ...joinDateBounds,
       });
       if (!res.success) {
         toast.error(tErrors('EXPORT_FAILED'), { id: 'members-directory-export-error' });
@@ -207,22 +218,22 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
 
       <ManagerMembersDirectoryTimeHorizonBar
         timeHorizon={timeHorizon}
-        onChangeTimeHorizon={setTimeHorizon}
+        onChangeTimeHorizon={(h) => { setTimeHorizon(h); setPage(0); }}
         customStartDate={customStartDate}
-        onCustomStartDateChange={setCustomStartDate}
+        onCustomStartDateChange={(d) => { setCustomStartDate(d); setPage(0); }}
         customEndDate={customEndDate}
-        onCustomEndDateChange={setCustomEndDate}
-        activeCount={multiFilteredMembers.length}
+        onCustomEndDateChange={(d) => { setCustomEndDate(d); setPage(0); }}
+        activeCount={totalRows}
       />
 
       <ManagerMembersDirectoryKpiSection
-        totalMembers={totalRows}
-        activeMembers={timeFilteredMembers.filter((m) => m.status === 'Active').length}
-        expiredMembers={timeFilteredMembers.filter((m) => m.status === 'Expired').length}
-        suspendedMembers={timeFilteredMembers.filter((m) => m.status === 'Suspended').length}
+        totalMembers={!hasClientTimeFilter && serverSummary ? serverSummary.totalCount : totalRows}
+        activeMembers={!hasClientTimeFilter && serverSummary ? serverSummary.activeCount : timeFilteredMembers.filter((m) => m.status === 'Active').length}
+        expiredMembers={!hasClientTimeFilter && serverSummary ? serverSummary.expiredCount : timeFilteredMembers.filter((m) => m.status === 'Expired').length}
+        suspendedMembers={!hasClientTimeFilter && serverSummary ? serverSummary.suspendedCount : timeFilteredMembers.filter((m) => m.status === 'Suspended').length}
         activeTab={activeTab}
         timeHorizonLabel={timeHorizonLabel}
-        subKpisLoadedPageOnly={totalRows > timeFilteredMembers.length}
+        subKpisLoadedPageOnly={!(!hasClientTimeFilter && serverSummary) && totalRows > timeFilteredMembers.length}
         onSelectTab={(tab) => { setActiveTab(tab); setPage(0); }}
       />
 
@@ -243,7 +254,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
               sortField={sortField} sortDirection={sortDirection} onToggleSort={toggleSort}
               onSelectMemberProfile={(memberId) => { setProfileSearch(memberId); setActiveTab('Member Profile'); }}
               selectedIds={selectedIds} onToggleSelectOne={toggleSelectOne} onToggleSelectAll={toggleSelectAll}
-              onOpenBulkWhatsApp={() => setIsModalOpen(true)} onQuickWhatsApp={quickWhatsApp}
+              onOpenBulkWhatsApp={() => setIsModalOpen(true)} bulkWhatsAppLoadedCount={selectedMembers.length > 0 ? selectedMembers.length : sortedMembers.length} onQuickWhatsApp={quickWhatsApp}
               page={page} pageSize={pageSize} pageCount={pageCount} startItem={startItem} endItem={endItem}
               onPageChange={setPage} onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(0); }}
               planOptions={livePlanFilterOptions} shiftOptions={liveShiftFilterOptions}
@@ -281,6 +292,8 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         members={selectedMembers.length > 0 ? selectedMembers : sortedMembers}
+        totalMatchingCount={totalRows}
+        isPageScoped={selectedMembers.length === 0 && totalRows > sortedMembers.length}
         onComplete={() => {
           setIsModalOpen(false);
           clearSelection();

@@ -188,6 +188,7 @@ export class ManagerFinanceSubscriptionsService {
     const validId = assertSubUuid(id, 'id');
     const paymentMode = normalizeSubPaymentMode(dto.paymentMode);
     const referenceNo = sanitizeSubText(dto.referenceNo, MANAGER_SUBSCRIPTIONS_LIMITS.TXN_REF_MAX) ?? null;
+    const couponCode = sanitizeSubText(dto.couponCode, 40) ?? null;
     const scopedActor: ManagerSubscriptionActorContext = { ...actor, actorBranchId: resolveScopedSubBranch(undefined, actor) };
     const ds = assertSubDb(this.dataSource);
     return runSubOp(async () => {
@@ -195,7 +196,7 @@ export class ManagerFinanceSubscriptionsService {
         const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
         return this.repository.renewSubscription(em, validLibraryId, validId, {
           months: dto.months, amountPaidMinor: dto.amountPaidMinor, discountMinor: dto.discountMinor ?? 0,
-          paymentMode, referenceNo, businessDate,
+          paymentMode, referenceNo, couponCode, businessDate,
         }, scopedActor);
       });
       return { success: true, message: MANAGER_SUBSCRIPTIONS_MESSAGES.SUBSCRIPTION_RENEWED, data, requestId: resolveSubRequestId(actor), statusCode: HttpStatus.OK };

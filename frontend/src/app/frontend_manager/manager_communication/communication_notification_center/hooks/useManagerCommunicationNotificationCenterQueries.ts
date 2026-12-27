@@ -81,11 +81,20 @@ export function useManagerNotificationHistoryData() {
       if (!res.success) {
         throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
       }
-      return res.data.map(mapRawToHistoryRow);
+      const totalFromMeta = typeof res.totalCount === 'number' ? res.totalCount : res.data.length;
+      const isTruncated = Boolean(res.isTruncated || totalFromMeta > res.data.length);
+      return {
+        rows: res.data.map(mapRawToHistoryRow),
+        isTruncated,
+        totalCount: totalFromMeta,
+      };
     },
   });
+  const rows = query.data?.rows ?? [];
   return {
-    historyRows: query.data ?? [],
+    historyRows: rows,
+    isTruncated: Boolean(query.data?.isTruncated),
+    totalCount: query.data?.totalCount ?? rows.length,
     isLoading: query.isLoading,
     isError: query.isError,
     errorKey: query.isError ? resolveNotificationCenterErrorKey(query.error, 'LOAD_FAILED') : null,

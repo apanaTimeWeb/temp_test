@@ -173,9 +173,6 @@ export function ManagerLockersManagementGridView({
                       <CheckCircle2 size={12} className="shrink-0" />
                       <span>Available</span>
                     </div>
-                    <div className="text-xs text-text-secondary font-mono">
-                      {locker.keyNumber?.trim() ? `Key: ${locker.keyNumber.trim()}` : 'No key tag'}
-                    </div>
                     <div className="pt-1.5 text-xs font-medium text-success group-hover:underline flex items-center gap-1">
                       <span>Allot Locker</span>
                       <span aria-hidden="true">+</span>

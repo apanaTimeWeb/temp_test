@@ -41,11 +41,32 @@ export class ManagerComplaintsQueryDto extends PaginationQueryDto {
   @IsIn(MANAGER_COMPLAINT_STATUSES)
   status?: ManagerComplaintStatusInput;
 
+  @ApiPropertyOptional({ maxLength: 64 })
+  @IsOptional()
+  @Transform(({ value }) => sanitizeText(value))
+  @IsString()
+  @MaxLength(64)
+  category?: string;
+
+  @ApiPropertyOptional({ maxLength: 100 })
+  @IsOptional()
+  @Transform(({ value }) => sanitizeText(value))
+  @IsString()
+  @MaxLength(100)
+  search?: string;
+
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
   @IsString()
   @IsIn(['json', 'rag'])
   format?: 'json' | 'rag';
+}
+
+export class ManagerComplaintKpisQueryDto {
+  @ApiPropertyOptional({ description: 'Optional branch UUID (403 if outside JWT branch scope)' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
 }
 
 export class ManagerComplaintMemberOptionsQueryDto {

@@ -68,7 +68,12 @@ export class ManagerSeatsMatrixRepository extends ManagerSeatsMatrixRepositoryBa
     );
     const freedMembers = (Array.isArray(rawFreed) && Array.isArray(rawFreed[0]) ? rawFreed[0] : Array.isArray(rawFreed) ? rawFreed : []) as Array<{ id: string }>;
     await manager.query(
-      `UPDATE public.manager_seat_allocation_history SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum, occupied_till = $4::date, updated_at = NOW() WHERE library_id = $1::uuid AND branch_id = $2::uuid AND seat_id = $3::uuid AND status = 'ACTIVE'::public.manager_seat_allocation_history_status_enum AND deleted_at IS NULL`,
+      `UPDATE public.manager_seat_allocation_history
+          SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum,
+              occupied_till = CASE WHEN $4::date >= occupied_from THEN $4::date ELSE NULL END,
+              duration_days = CASE WHEN $4::date >= occupied_from THEN GREATEST(0, ($4::date - occupied_from)) ELSE 0 END,
+              updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND seat_id = $3::uuid AND status = 'ACTIVE'::public.manager_seat_allocation_history_status_enum AND deleted_at IS NULL`,
       [libraryId, seat.branch_id, seatId, businessDate],
     );
     const outboxEvents: ManagerSeatsMatrixOutboxEventItem[] = [

@@ -44,11 +44,24 @@ export class ManagerLockersManagementRepository extends ManagerLockersManagement
     )) as Array<{ id: string }>;
     if (existing[0]) throw new ManagerLockersManagementConflictException(`Locker ${input.lockerCode} already exists`);
 
+    const resolvedKeyNumber = input.keyNumber?.trim() || `KEY-${input.lockerCode}`;
+    const dupKey = (await manager.query(
+      `SELECT id FROM public.admin_lockers
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid
+          AND UPPER(BTRIM(COALESCE(key_number, ''))) = UPPER($3)
+          AND deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId, branchId, resolvedKeyNumber],
+    )) as Array<{ id: string }>;
+    if (dupKey[0]) {
+      throw new ManagerLockersManagementConflictException(`Key number ${resolvedKeyNumber} is already assigned to another locker in this branch`);
+    }
+
     const lockerId = randomUUID();
     await manager.query(
       `INSERT INTO public.admin_lockers (id, library_id, branch_id, locker_code, status, key_number)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::public.admin_lockers_status_enum, $6)`,
-      [lockerId, libraryId, branchId, input.lockerCode, input.status, input.keyNumber ?? `KEY-${input.lockerCode}`],
+      [lockerId, libraryId, branchId, input.lockerCode, input.status, resolvedKeyNumber],
     );
     await recordLockerAuditAndOutbox(manager, {
       actor, libraryId, resourceId: lockerId, operation: 'LOCKER_CREATED',
@@ -82,6 +95,21 @@ export class ManagerLockersManagementRepository extends ManagerLockersManagement
       actorDisplayName = String(userRows[0]?.display_name ?? '').trim() || 'Manager';
     }
 
+    const nextKeyNumber = input.keyNumber?.trim() || null;
+    if (nextKeyNumber) {
+      const dupKey = (await manager.query(
+        `SELECT id FROM public.admin_lockers
+          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id <> $3::uuid
+            AND UPPER(BTRIM(COALESCE(key_number, ''))) = UPPER($4)
+            AND deleted_at IS NULL
+          LIMIT 1`,
+        [libraryId, locker.branch_id, lockerId, nextKeyNumber],
+      )) as Array<{ id: string }>;
+      if (dupKey[0]) {
+        throw new ManagerLockersManagementConflictException(`Key number ${nextKeyNumber} is already assigned to another locker in this branch`);
+      }
+    }
+
     await manager.query(
       `UPDATE public.admin_lockers
           SET status = 'OCCUPIED'::public.admin_lockers_status_enum, allotted_member_id = $3::uuid,
@@ -89,7 +117,7 @@ export class ManagerLockersManagementRepository extends ManagerLockersManagement
               key_number = COALESCE($8, key_number), lost_key_reported = false, lost_key_fine_minor = 0,
               revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $9::uuid AND deleted_at IS NULL`,
-      [libraryId, locker.branch_id, input.memberId, actorUuid, actorDisplayName, input.businessDate, input.expiryDate, input.keyNumber ?? null, lockerId],
+      [libraryId, locker.branch_id, input.memberId, actorUuid, actorDisplayName, input.businessDate, input.expiryDate, nextKeyNumber, lockerId],
     );
     await manager.query(
       `UPDATE public.admin_members SET locker_id = $3::uuid, revision = revision + 1, updated_at = NOW()

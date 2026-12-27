@@ -121,6 +121,13 @@ export class UpdateManagerWhatsappTemplateDto {
   expectedRevision!: number;
 }
 
+export class ResetManagerWhatsappTemplateDto {
+  @ApiProperty({ minimum: 0, description: 'Required expected row revision for optimistic locking' })
+  @IsInt()
+  @Min(0)
+  expectedRevision!: number;
+}
+
 export class SendTestManagerWhatsappTemplateDto {
   @ApiProperty({ example: '9876543210' })
   @Transform(({ value }) => sanitizeText(value))

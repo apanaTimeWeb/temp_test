@@ -11,7 +11,10 @@ import {
   ManagerMembersAlumniForbiddenException,
   ManagerMembersAlumniNotFoundException,
 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-exceptions/manager-members-alumni.exceptions.js';
-import { recordAlumniAuditAndOutbox } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-repositories/manager-members-alumni-audit.helper.js';
+import {
+  recordAlumniAuditAndOutbox,
+  upsertMemberTrustScoreTx,
+} from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-repositories/manager-members-alumni-audit.helper.js';
 import { ManagerMembersAlumniReadRepository } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-repositories/manager-members-alumni-read.repository.js';
 import { settleDepositsOnAlumniArchival } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-repositories/manager-members-alumni-settle.helper.js';
 
@@ -94,7 +97,10 @@ export class ManagerMembersAlumniRepository {
       );
       await manager.query(
         `UPDATE public.manager_seat_allocation_history
-            SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum, occupied_till = $3::date, updated_at = NOW()
+            SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum,
+                occupied_till = CASE WHEN $3::date >= occupied_from THEN $3::date ELSE NULL END,
+                duration_days = CASE WHEN $3::date >= occupied_from THEN GREATEST(0, ($3::date - occupied_from)) ELSE 0 END,
+                updated_at = NOW()
           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $4::uuid
             AND status = 'ACTIVE'::public.manager_seat_allocation_history_status_enum AND deleted_at IS NULL`,
         [libraryId, member.branch_id, input.leftDate, member.id],
@@ -120,6 +126,24 @@ export class ManagerMembersAlumniRepository {
           AND status = 'ACTIVE' AND deleted_at IS NULL`,
       [libraryId, member.branch_id, member.id],
     );
+
+    // manager_payment_promises_status_enum permits PENDING | OVERDUE | FULFILLED | BROKEN (no CANCELLED state).
+    await manager.query(
+      `UPDATE public.manager_payment_promises
+          SET status = 'BROKEN'::public.manager_payment_promises_status_enum,
+              notes = CASE
+                WHEN notes IS NULL OR BTRIM(notes) = '' THEN 'Closed automatically on alumni archival'
+                WHEN POSITION('alumni archival' IN LOWER(notes)) > 0 THEN notes
+                ELSE LEFT(notes || ' | Closed on alumni archival', 255)
+              END,
+              revision = revision + 1,
+              updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+          AND status IN ('PENDING'::public.manager_payment_promises_status_enum, 'OVERDUE'::public.manager_payment_promises_status_enum)
+          AND deleted_at IS NULL`,
+      [libraryId, member.branch_id, member.id],
+    );
+    await upsertMemberTrustScoreTx(manager, libraryId, member.branch_id, member.id);
 
     await manager.query(
       `UPDATE public.admin_members

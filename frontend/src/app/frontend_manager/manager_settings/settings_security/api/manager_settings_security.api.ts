@@ -24,11 +24,13 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
 }
 
 export async function fetchManagerSecuritySettings(
-  params?: { page?: number; limit?: number },
+  params?: { page?: number; limit?: number; sessionPage?: number; sessionLimit?: number },
 ): Promise<ApiResponse<ManagerSettingsSecurityPayload>> {
   const qs = new URLSearchParams();
   if (params?.page) qs.set('page', String(params.page));
   if (params?.limit) qs.set('limit', String(params.limit));
+  if (params?.sessionPage) qs.set('sessionPage', String(params.sessionPage));
+  if (params?.sessionLimit) qs.set('sessionLimit', String(params.sessionLimit));
   const suffix = qs.toString() ? `?${qs.toString()}` : '';
   const res = await apiFetch<unknown>(`${MANAGER_SETTINGS_SECURITY_API.SECURITY}${suffix}`, { method: 'GET' });
   if (!res.success) return res;

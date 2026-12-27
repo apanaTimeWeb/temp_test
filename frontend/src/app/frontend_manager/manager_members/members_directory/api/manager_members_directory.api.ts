@@ -25,6 +25,8 @@ function buildDirectoryQueryString(params?: ManagerMembersDirectoryQueryParams):
   if (params.shift) search.set('shift', params.shift);
   if (params.gender) search.set('gender', params.gender);
   if (params.expiringWithinDays !== undefined) search.set('expiringWithinDays', String(params.expiringWithinDays));
+  if (params.joinDateFrom) search.set('joinDateFrom', params.joinDateFrom);
+  if (params.joinDateTo) search.set('joinDateTo', params.joinDateTo);
   if (params.page !== undefined) search.set('page', String(params.page));
   if (params.limit !== undefined) search.set('limit', String(params.limit));
   const qs = search.toString();

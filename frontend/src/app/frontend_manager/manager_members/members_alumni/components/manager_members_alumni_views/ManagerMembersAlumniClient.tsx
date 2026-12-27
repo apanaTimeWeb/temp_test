@@ -13,7 +13,12 @@ import {
 } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_views/ManagerMembersAlumniTable';
 import { useManagerMembersAlumniData } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniData';
 import type { MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
-import { sanitizeManagerAlumniCsvCell } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniCsv';
+import {
+  fetchAllFilteredAlumniForCsv,
+  formatAlumniExportId,
+  maskAlumniPhoneForDisplay,
+  sanitizeManagerAlumniCsvCell,
+} from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniCsv';
 import { formatAlumniCurrency, formatAlumniDecimal } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { formatAlumniLocalIsoDate } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniFormatting';
 import { getCurrentUser } from '@/lib/auth';
@@ -43,7 +48,7 @@ export function ManagerMembersAlumniClient() {
     return () => window.clearTimeout(t);
   }, [searchQuery]);
 
-  const { records, meta: alumniMeta, createAlumni, deleteAlumni, isLoading, isError, error, refetch } =
+  const { records, meta: alumniMeta, summary: alumniSummary, createAlumni, deleteAlumni, isLoading, isError, error, refetch } =
     useManagerMembersAlumniData(tenantScope, {
       page: page + 1,
       limit: pageSize,
@@ -54,6 +59,7 @@ export function ManagerMembersAlumniClient() {
     });
   const [deleteTarget, setDeleteTarget] = useState<MembersAlumniRow | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -124,25 +130,43 @@ export function ManagerMembersAlumniClient() {
   const startItem = totalRows === 0 ? 0 : effectivePage * pageSize + 1;
   const endItem = Math.min((effectivePage + 1) * pageSize, totalRows);
 
-  const handleExportCsv = () => {
-    const headers = ['ID', 'Name', 'Phone', 'Exit Date', 'Duration', 'Target Exam / Achievement', 'Designation', 'Deposit Clearance', 'Current Status', 'Testimonial'].map(sanitizeManagerAlumniCsvCell).join(',');
-    const rows = filteredAlumni.map((r) => [
-      r.id, r.name, r.phone, r.leftDate, r.duration, r.exam, r.designation ?? '',
-      r.depositSettlementStatus
-        ? `${r.depositSettlementStatus}${r.depositAmount ? ` (${formatAlumniCurrency(r.depositAmount, r.currency || 'INR')})` : ''}`
-        : 'Cleared',
-      r.currentStatus, r.testimonial ?? '',
-    ].map(sanitizeManagerAlumniCsvCell).join(',')).join('\r\n');
-    const url = URL.createObjectURL(new Blob([`\uFEFF${headers}\r\n${rows}`], { type: 'text/csv;charset=utf-8' }));
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `manager_alumni_directory_${formatAlumniLocalIsoDate()}.csv`;
-    anchor.hidden = true;
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showNotice(tManagerUi('exported_csv_notice'));
+  const handleExportCsv = async () => {
+    if (isExporting) return;
+    setIsExporting(true);
+    try {
+      const result = await fetchAllFilteredAlumniForCsv({
+        search: debouncedSearch || undefined,
+        year: yearFilter !== 'All' ? yearFilter : undefined,
+        status: statusFilter !== 'All' ? statusFilter : undefined,
+        examStatus: examFilter !== 'All' ? examFilter : undefined,
+      });
+      if (!result.ok) {
+        showNotice(tErrors('LOAD_FAILED'));
+        return;
+      }
+      const headers = ['ID', 'Name', 'Phone', 'Exit Date', 'Duration', 'Target Exam / Achievement', 'Designation', 'Deposit Clearance', 'Current Status', 'Testimonial'].map(sanitizeManagerAlumniCsvCell).join(',');
+      const rows = result.rows.map((r) => [
+        formatAlumniExportId(r), r.name, maskAlumniPhoneForDisplay(r.phone), r.leftDate, r.duration, r.exam, r.designation ?? '',
+        r.depositSettlementStatus
+          ? `${r.depositSettlementStatus}${r.depositAmount ? ` (${formatAlumniCurrency(r.depositAmount, r.currency || 'INR')})` : ''}`
+          : 'Cleared',
+        r.currentStatus, r.testimonial ?? '',
+      ].map(sanitizeManagerAlumniCsvCell).join(',')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([`\uFEFF${headers}\r\n${rows}`], { type: 'text/csv;charset=utf-8' }));
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `manager_alumni_directory_${formatAlumniLocalIsoDate()}.csv`;
+      anchor.hidden = true;
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showNotice(tManagerUi(result.truncated ? 'exported_csv_truncated_notice' : 'exported_csv_notice'));
+    } catch {
+      showNotice(tErrors('LOAD_FAILED'));
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const handleAddAlumni = async (newRecord: MembersAlumniRow): Promise<{ ok: boolean; error?: string }> => {
@@ -176,6 +200,14 @@ export function ManagerMembersAlumniClient() {
 
   const kpis = useMemo(() => {
     if (isError) return { successRate: '—', officersPercent: '—', avgTenure: '—' };
+    if (alumniSummary) {
+      if (alumniSummary.totalCount === 0) return { successRate: '0%', officersPercent: '0%', avgTenure: '0 Mos' };
+      return {
+        successRate: alumniSummary.successRatePct === null ? '—' : `${alumniSummary.successRatePct}%`,
+        officersPercent: `${alumniSummary.officersPct}%`,
+        avgTenure: `${formatAlumniDecimal(alumniSummary.avgTenureMonths)} Mos`,
+      };
+    }
     const total = records.length;
     if (total === 0) return { successRate: '0%', officersPercent: '0%', avgTenure: '0 Mos' };
     const examRecords = records.filter(
@@ -190,7 +222,7 @@ export function ManagerMembersAlumniClient() {
       totalMonths += m && m[1] && m[2] ? (m[2].toLowerCase().startsWith('y') ? parseInt(m[1], 10) * 12 : parseInt(m[1], 10)) : 12;
     });
     return { successRate, officersPercent: `${Math.round((officers / total) * 100)}%`, avgTenure: `${formatAlumniDecimal(totalMonths / total)} Mos` };
-  }, [records, isError]);
+  }, [alumniSummary, records, isError]);
 
   if (isLoading && records.length === 0) {
     return <ManagerMembersAlumniLoadingState />;
@@ -215,7 +247,7 @@ export function ManagerMembersAlumniClient() {
           <button type="button" onClick={() => setIsAddModalOpen(true)} className="mgr-btn-primary inline-flex min-h-11 items-center justify-center gap-2 text-xs px-4 rounded-lg font-semibold w-full sm:w-auto motion-safe:transition-colors">
             <Plus size={16} className="shrink-0 text-on-primary" aria-hidden="true" /><span>{tManagerUi('add_alumni_label')}</span>
           </button>
-          <button type="button" onClick={handleExportCsv} className="mgr-btn mgr-btn-secondary inline-flex min-h-11 items-center justify-center gap-2 text-xs px-4 rounded-lg font-semibold w-full sm:w-auto motion-safe:transition-colors">
+          <button type="button" onClick={() => void handleExportCsv()} disabled={isExporting} className="mgr-btn mgr-btn-secondary inline-flex min-h-11 items-center justify-center gap-2 text-xs px-4 rounded-lg font-semibold w-full sm:w-auto motion-safe:transition-colors disabled:opacity-60">
             <Download size={16} className="shrink-0 text-primary-text" aria-hidden="true" /><span>{tManagerUi('export_csv_label')}</span>
           </button>
         </div>

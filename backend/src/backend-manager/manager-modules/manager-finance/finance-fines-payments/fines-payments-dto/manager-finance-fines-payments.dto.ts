@@ -50,6 +50,13 @@ export class ManagerFinesPaymentsQueryDto extends PaginationQueryDto {
   @IsIn([...MANAGER_FINES_STATUSES, 'ALL'])
   status?: string;
 
+  @ApiPropertyOptional({ enum: [...MANAGER_FINES_TYPES, 'ALL'] })
+  @Transform(({ value }) => normalizeUpper(value))
+  @IsOptional()
+  @IsString()
+  @IsIn([...MANAGER_FINES_TYPES, 'ALL'])
+  fineType?: string;
+
   @ApiPropertyOptional({ maxLength: MANAGER_FINES_PAYMENTS_LIMITS.SEARCH_MAX })
   @Transform(({ value }) => sanitizeOptional(value))
   @IsOptional()

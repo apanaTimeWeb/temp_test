@@ -88,6 +88,23 @@ export class ManagerAssetsRegisterRepository {
       ],
     );
 
+    if (resolvedStatus === ManagerAssetRegisterStatus.UNDER_REPAIR) {
+      const today = await this.readRepository.resolveTenantBusinessDate(manager, libraryId);
+      await ensureInitialMaintenanceTicketOnRepair(
+        manager,
+        libraryId,
+        branchId,
+        {
+          id,
+          assetCode,
+          name: dto.name.trim(),
+          currency: resolvedCurrency,
+          vendorName: dto.vendorName?.trim() || null,
+        },
+        today,
+      );
+    }
+
     const saved = await this.readRepository.findById(manager, libraryId, id, branchId);
     if (!saved) throw new ManagerAssetsRegisterNotFoundException('Created asset could not be reloaded.');
     return saved;

@@ -137,10 +137,28 @@ export function ManagerDashboardReportsTablesGrid({
         field: 'grossRevenue',
         headerName: tManagerUi('col_gross_monthly_revenue'),
         cellClass: (p) => (Number(p.value) < 0 ? 'mgr-cell-danger font-extrabold' : 'mgr-cell-success font-extrabold'),
-        cellRenderer: (p) =>
-          p.data?.grossRevenueMinor !== undefined
-            ? formatManagerDashboardReportsCurrency(p.data.grossRevenueMinor, p.data.currency ?? 'INR', locale, true)
-            : formatManagerDashboardReportsCurrency(Number(p.value), p.data?.currency ?? 'INR', locale, false),
+        cellRenderer: (p) => {
+          const currency = p.data?.currency ?? 'INR';
+          const totalText = p.data?.grossRevenueMinor !== undefined
+            ? formatManagerDashboardReportsCurrency(p.data.grossRevenueMinor, currency, locale, true)
+            : formatManagerDashboardReportsCurrency(Number(p.value), currency, locale, false);
+          const inactiveMinor = p.data?.inactiveCollectedMinor;
+          const activeMinor = p.data?.activeCollectedMinor;
+          if (typeof inactiveMinor === 'number' && inactiveMinor !== 0 && typeof activeMinor === 'number') {
+            return (
+              <div className="flex flex-col leading-tight">
+                <span>{totalText}</span>
+                <span className="text-xs font-normal text-text-secondary">
+                  {tManagerUi('revenue_split_active_inactive', {
+                    active: formatManagerDashboardReportsCurrency(activeMinor, currency, locale, true),
+                    inactive: formatManagerDashboardReportsCurrency(inactiveMinor, currency, locale, true),
+                  })}
+                </span>
+              </div>
+            );
+          }
+          return totalText;
+        },
       },
       {
         field: 'collectionRate',

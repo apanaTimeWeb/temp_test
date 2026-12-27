@@ -97,7 +97,10 @@ export async function executeSeatSwapTx(
   const sourceDays = computeRemainingPlanDays(sourceMember.expiry_date, businessDate);
   await manager.query(
     `UPDATE public.manager_seat_allocation_history
-        SET status = 'COMPLETED'::public.manager_seat_allocation_history_status_enum, occupied_till = $5::date, updated_at = NOW()
+        SET status = 'COMPLETED'::public.manager_seat_allocation_history_status_enum,
+            occupied_till = CASE WHEN $5::date >= occupied_from THEN $5::date ELSE NULL END,
+            duration_days = CASE WHEN $5::date >= occupied_from THEN GREATEST(0, ($5::date - occupied_from)) ELSE 0 END,
+            updated_at = NOW()
       WHERE library_id = $1::uuid AND branch_id = $2::uuid AND seat_id IN ($3::uuid, $4::uuid)
         AND status = 'ACTIVE'::public.manager_seat_allocation_history_status_enum AND deleted_at IS NULL`,
     [libraryId, branchId, dto.sourceSeatId, dto.targetSeatId, businessDate],

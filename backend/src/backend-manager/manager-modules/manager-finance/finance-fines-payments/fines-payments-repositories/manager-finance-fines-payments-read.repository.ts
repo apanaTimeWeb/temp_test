@@ -17,6 +17,7 @@ import {
   FINE_JOINS_SQL,
   FINE_SELECT_SQL,
 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-repositories/manager-finance-fines-payments-audit.helper.js';
+import { appendFineHorizonSql } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-repositories/manager-finance-fines-payments-kpi.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerFinanceFineDomain } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-domain/manager-finance-fines-payments.domain.js';
@@ -113,6 +114,21 @@ export class ManagerFinanceFinesPaymentsReadRepository {
       params.push(filters.status);
       where += ` AND f.status::text = $${params.length}::text`;
     }
+    if (filters.fineType) {
+      params.push(filters.fineType);
+      where += ` AND f.fine_type::text = $${params.length}::text`;
+    }
+    if (filters.timeHorizon && filters.timeHorizon !== 'all' && filters.businessDate) {
+      const dateExpr = filters.status === 'PAID'
+        ? 'COALESCE(f.paid_at::date, f.due_date)'
+        : "CASE WHEN f.status::text = 'PAID' THEN COALESCE(f.paid_at::date, f.due_date) ELSE f.due_date END";
+      where += appendFineHorizonSql(dateExpr, params, {
+        timeHorizon: filters.timeHorizon,
+        fromDate: filters.fromDate,
+        toDate: filters.toDate,
+        businessDate: filters.businessDate,
+      });
+    }
     if (filters.search) {
       const escaped = filters.search.replace(/[%_\\]/g, '\\$&');
       params.push(`%${escaped}%`);
@@ -167,13 +183,30 @@ export class ManagerFinanceFinesPaymentsReadRepository {
   async listPaymentsLedger(
     manager: EntityManager,
     libraryId: string,
-    filters: { readonly branchId?: string; readonly search?: string; readonly page?: number; readonly limit?: number },
+    filters: {
+      readonly branchId?: string;
+      readonly search?: string;
+      readonly timeHorizon?: 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
+      readonly fromDate?: string;
+      readonly toDate?: string;
+      readonly businessDate?: string;
+      readonly page?: number;
+      readonly limit?: number;
+    },
   ): Promise<{ items: ManagerPaymentLedgerRow[]; total: number; page: number; limit: number }> {
     const params: unknown[] = [libraryId];
     let where = `p.library_id = $1::uuid AND p.deleted_at IS NULL`;
     if (filters.branchId) {
       params.push(filters.branchId);
       where += ` AND p.branch_id = $${params.length}::uuid`;
+    }
+    if (filters.timeHorizon && filters.timeHorizon !== 'all' && filters.businessDate) {
+      where += appendFineHorizonSql('p.payment_date', params, {
+        timeHorizon: filters.timeHorizon,
+        fromDate: filters.fromDate,
+        toDate: filters.toDate,
+        businessDate: filters.businessDate,
+      });
     }
     if (filters.search) {
       const escaped = filters.search.replace(/[%_\\]/g, '\\$&');

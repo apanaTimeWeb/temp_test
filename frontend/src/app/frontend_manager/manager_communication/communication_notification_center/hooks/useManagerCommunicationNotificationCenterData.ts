@@ -45,13 +45,15 @@ export function useManagerMyNotificationsData() {
     queryFn: async () => {
       const res = await fetchManagerNotifications(scope.branchId, 'inbox');
       if (!res.success) throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
-      return res.data;
+      const totalFromMeta = typeof res.totalCount === 'number' ? res.totalCount : res.data.length;
+      const isTruncated = Boolean(res.isTruncated || totalFromMeta > res.data.length);
+      return { items: res.data, isTruncated, totalCount: totalFromMeta };
     },
   });
 
   const notificationList = useMemo<SystemNotificationItem[]>(() => {
     const fmt = new Intl.DateTimeFormat(safeLocale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    return (query.data ?? []).map((row) => {
+    return (query.data?.items ?? []).map((row) => {
       const style = resolveCategoryStyle((row.category ?? 'General').toLowerCase());
       const rawTime = String(row.createdAt ?? row.time ?? '').trim();
       const parsedTime = rawTime ? new Date(rawTime.replace(/^(\d{4}-\d{2}-\d{2})\s+/, '$1T')) : null;
@@ -72,7 +74,7 @@ export function useManagerMyNotificationsData() {
         isRead: row.isRead,
       };
     });
-  }, [query.data, safeLocale, tUi]);
+  }, [query.data?.items, safeLocale, tUi]);
 
   const invalidateAll = useCallback(
     () => queryClient.invalidateQueries({ queryKey: MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.all(scope) }),
@@ -135,6 +137,8 @@ export function useManagerMyNotificationsData() {
   return {
     notificationList,
     unreadCount: notificationList.filter((n) => !n.isRead).length,
+    isTruncated: Boolean(query.data?.isTruncated),
+    totalCount: query.data?.totalCount ?? notificationList.length,
     toggleRead: useCallback((id: string, isRead: boolean) => markReadMutation.mutateAsync({ id, isRead }), [markReadMutation]),
     markAllRead: useCallback(() => clearAllMutation.mutateAsync(), [clearAllMutation]),
     dismissNotification: useCallback((id: string) => dismissMutation.mutateAsync(id), [dismissMutation]),

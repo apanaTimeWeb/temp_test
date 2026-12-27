@@ -47,3 +47,31 @@ export interface ChangePasswordFormValues {
   newPassword: string;
   confirmPassword: string;
 }
+
+export interface ManagerSecurityPolicyInfo {
+  mfaRequired: boolean;
+  sessionTimeoutMinutes: number;
+  maxFailedAttempts: number;
+  ipAllowlist: string[];
+}
+
+export interface ManagerPasswordPolicyRule {
+  minLength: number;
+  requireUpper: boolean;
+  requireLower: boolean;
+  requireNumbers: boolean;
+  requireSymbol: boolean;
+  expiryDays: number;
+}
+
+export interface ManagerSecurityAlertItem {
+  id: string;
+  branchId?: string;
+  severity?: string;
+  entityType?: string;
+  actionTitle?: string;
+  targetEntity?: string | null;
+  managerName?: string | null;
+  ipAddress?: string | null;
+  createdAt?: string;
+}

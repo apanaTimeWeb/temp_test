@@ -1,10 +1,9 @@
 'use client';
 
-import { fetchManagerMembersDirectory } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api';
+import { fetchManagerMembersDirectory, fetchManagerMembersDirectoryEditOptions } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api';
 import { MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.query_keys';
 import { useManagerMembersDirectoryMutations } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryMutations';
 import type {
-  ManagerMembersDirectoryQueryParams,
   ManagerMembersDirectoryTab,
   ManagerMembersDirectoryTenantScope,
 } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
@@ -13,7 +12,13 @@ import {
   extractDirectoryErrorMeta,
   resolveDirectoryErrorKey,
 } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
-import { mapManagerDirectoryRows } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMapper';
+import {
+  buildDirectoryListParams,
+  mapManagerDirectoryRows,
+  parseDirectoryMetaSummary,
+  resolveDirectoryProfileQuery,
+  type ManagerDirectoryFilterInput,
+} from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMapper';
 import { logger } from '@/lib/logger';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -30,20 +35,7 @@ export type ManagerMembersDirectoryRouteIntent = {
   tenantId?: string | null; branchId?: string | null; userId?: string | null;
 };
 
-export type ManagerMembersDirectoryServerFilterState = {
-  page?: number; limit?: number; plan?: string; shift?: string; gender?: string; expiringWithinDays?: number;
-};
-
-function resolveProfileQuery(intent: ManagerMembersDirectoryRouteIntent): string {
-  return (intent.id ?? intent.smartId ?? intent.name ?? intent.phone ?? '').trim();
-}
-
-function mapTabToBackendStatus(tab: ManagerMembersDirectoryTab): string | undefined {
-  if (tab === 'Active Members') return 'ACTIVE';
-  if (tab === 'Expired Members') return 'EXPIRED';
-  if (tab === 'Suspended Members') return 'SUSPENDED';
-  return undefined;
-}
+export type ManagerMembersDirectoryServerFilterState = ManagerDirectoryFilterInput;
 
 /** Manages live backend paginated query state, URL search param sync, and 300ms debounced filtering for the directory. */
 export function useManagerMemberDirectoryPageState(
@@ -62,7 +54,7 @@ export function useManagerMemberDirectoryPageState(
   const hasProfileIntent = routeIntent.view === 'profile' || routeIntent.view === 'edit';
   const [activeTab, setActiveTab] = useState<ManagerMembersDirectoryTab>(hasProfileIntent ? 'Member Profile' : 'All Members');
   const [searchQuery, setSearchQueryState] = useState((routeIntent.seat ?? searchParams?.get('q') ?? '').trim());
-  const [profileSearch, setProfileSearch] = useState(hasProfileIntent ? resolveProfileQuery(routeIntent) : '');
+  const [profileSearch, setProfileSearch] = useState(hasProfileIntent ? resolveDirectoryProfileQuery(routeIntent) : '');
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchQuery);
   const [debouncedProfileSearch, setDebouncedProfileSearch] = useState(profileSearch);
   useEffect(() => { const timeout = window.setTimeout(() => setDebouncedSearchQuery(searchQuery), 300); return () => window.clearTimeout(timeout); }, [searchQuery]);
@@ -71,7 +63,7 @@ export function useManagerMemberDirectoryPageState(
     if (routeIntent.seat) { setActiveTab('All Members'); setSearchQueryState(routeIntent.seat.trim()); }
     else if (routeIntent.view === 'profile' || routeIntent.view === 'edit') {
       setActiveTab('Member Profile');
-      setProfileSearch(resolveProfileQuery(routeIntent));
+      setProfileSearch(resolveDirectoryProfileQuery(routeIntent));
     }
   }, [routeIntent.view, routeIntent.id, routeIntent.name, routeIntent.phone, routeIntent.smartId, routeIntent.seat]);
   const setSearchQuery = useCallback((val: string) => {
@@ -83,20 +75,19 @@ export function useManagerMemberDirectoryPageState(
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }, [pathname, router, searchParams]);
 
-  const listParams: ManagerMembersDirectoryQueryParams = useMemo(() => {
-    const q = (activeTab === 'Member Profile' ? debouncedProfileSearch : debouncedSearchQuery).trim();
-    const status = mapTabToBackendStatus(activeTab);
-    return {
-      page: Math.max(1, serverFilters.page ?? 1),
-      limit: Math.min(100, Math.max(1, serverFilters.limit ?? 10)),
-      ...(q ? { search: q } : {}),
-      ...(status ? { status } : {}),
-      ...(serverFilters.plan && serverFilters.plan !== 'all' ? { plan: serverFilters.plan } : {}),
-      ...(serverFilters.shift && serverFilters.shift !== 'all' ? { shift: serverFilters.shift } : {}),
-      ...(serverFilters.gender && serverFilters.gender !== 'all' ? { gender: serverFilters.gender } : {}),
-      ...(serverFilters.expiringWithinDays !== undefined ? { expiringWithinDays: serverFilters.expiringWithinDays } : {}),
-    };
-  }, [activeTab, debouncedProfileSearch, debouncedSearchQuery, serverFilters.expiringWithinDays, serverFilters.gender, serverFilters.limit, serverFilters.page, serverFilters.plan, serverFilters.shift]);
+  const listParams = useMemo(
+    () => buildDirectoryListParams(activeTab, activeTab === 'Member Profile' ? debouncedProfileSearch : debouncedSearchQuery, serverFilters),
+    [activeTab, debouncedProfileSearch, debouncedSearchQuery, serverFilters],
+  );
+
+  const optionsQuery = useQuery({
+    queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.editOptions(tenantScope),
+    staleTime: 60_000,
+    queryFn: async () => {
+      const res = await fetchManagerMembersDirectoryEditOptions();
+      return res.success ? res.data : { plans: [], shifts: [] };
+    },
+  });
 
   const directoryQuery = useQuery({
     queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.list(tenantScope, listParams),
@@ -117,13 +108,16 @@ export function useManagerMemberDirectoryPageState(
         throw new DirectoryRequestError(safeMsg, res.statusCode, res.errorCode);
       }
       const items = mapManagerDirectoryRows(res.data);
-      const rawTotal = (res.meta as { total?: number } | undefined)?.total;
-      return { items, total: typeof rawTotal === 'number' && Number.isFinite(rawTotal) ? rawTotal : items.length };
+      const { total, summary } = parseDirectoryMetaSummary(res.meta, items.length);
+      return { items, total, summary };
     },
   });
 
   const members = directoryQuery.data?.items ?? EMPTY_MEMBERS;
   const serverTotal = directoryQuery.data?.total ?? members.length;
+  const serverSummary = directoryQuery.data?.summary ?? null;
+  const catalogPlanNames = useMemo(() => (optionsQuery.data?.plans ?? []).map((p) => p.name).filter(Boolean), [optionsQuery.data?.plans]);
+  const catalogShiftNames = useMemo(() => (optionsQuery.data?.shifts ?? []).map((s) => s.name).filter(Boolean), [optionsQuery.data?.shifts]);
   const { updateMember, updateMemberStatus, graduateMember, isMutating } = useManagerMembersDirectoryMutations(tenantScope);
   const profileMember = useMemo(() => {
     const q = debouncedProfileSearch.trim().toLowerCase();
@@ -134,7 +128,7 @@ export function useManagerMemberDirectoryPageState(
 
   return {
     activeTab, setActiveTab, searchQuery, setSearchQuery, debouncedSearchQuery,
-    profileSearch, setProfileSearch, members, filteredMembers: members, serverTotal, profileMember, tenantScope,
+    profileSearch, setProfileSearch, members, filteredMembers: members, serverTotal, serverSummary, catalogPlanNames, catalogShiftNames, profileMember, tenantScope,
     updateMember, updateMemberStatus, graduateMember, isLoading: directoryQuery.isPending,
     isError: directoryQuery.isError,
     error: directoryQuery.isError ? (directoryQuery.error instanceof DirectoryRequestError ? directoryQuery.error.message : tErrors('LOAD_FAILED')) : null,

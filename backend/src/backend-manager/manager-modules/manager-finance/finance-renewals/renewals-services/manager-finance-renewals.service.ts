@@ -23,6 +23,7 @@ import { ManagerFinanceRenewalsRepository } from '@/backend-manager/manager-modu
 import {
   assertRenewalsDb,
   assertRenewalsUuid,
+  assertValidRenewalDateRange,
   escapeRenewalsCsvCell,
   normalizeRenewalFilter,
   normalizeRenewalPaymentMode,
@@ -64,6 +65,7 @@ export class ManagerFinanceRenewalsService {
     const validLibraryId = assertRenewalsUuid(libraryId, 'libraryId');
     const scopedBranchId = resolveScopedRenewalsBranch(query.branchId, actor);
     const filter = normalizeRenewalFilter(query.filter);
+    assertValidRenewalDateRange(query.dateFrom, query.dateTo);
     const ds = assertRenewalsDb(this.dataSource);
     return runRenewalsOp(async () => {
       if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
@@ -103,6 +105,7 @@ export class ManagerFinanceRenewalsService {
     const due = query.due;
     const dateFrom = query.dateFrom;
     const dateTo = query.dateTo;
+    assertValidRenewalDateRange(dateFrom, dateTo);
     const daysAhead = query.daysAhead ?? MANAGER_RENEWALS_LIMITS.DAYS_AHEAD_DEFAULT;
     const ds = assertRenewalsDb(this.dataSource);
     return runRenewalsOp(async () => {

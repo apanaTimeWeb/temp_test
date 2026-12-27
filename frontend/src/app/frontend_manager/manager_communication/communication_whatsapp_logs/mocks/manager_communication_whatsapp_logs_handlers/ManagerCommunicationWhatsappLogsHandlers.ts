@@ -48,7 +48,7 @@ export const managerWhatsappLogsHandlers = [
       {
         success: true,
         message: 'Queued.',
-        data: { ...MANAGER_COMMUNICATION_WHATSAPP_LOGS_SCENARIOS.backendRows[1], status: 'PENDING' },
+        data: { ...MANAGER_COMMUNICATION_WHATSAPP_LOGS_SCENARIOS.backendRows[1], status: 'PENDING', providerStatus: 'NOT_CONFIGURED' },
         requestId: TEST_REQUEST_ID,
       },
       { status: 201 },

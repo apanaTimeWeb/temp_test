@@ -25,11 +25,22 @@ export interface ManagerCommunicationComplaintsTenantScope {
   tenantId?: string | null;
   branchId?: string | null;
   userId?: string | null;
+  timezone?: string | null;
 }
 
 export interface ManagerCommunicationComplaintsKeyFilters {
   status?: string;
+  category?: string;
   search?: string;
+}
+
+export interface ManagerCommunicationComplaintsKpis {
+  totalCount: number;
+  openCount: number;
+  inProgressCount: number;
+  resolvedCount: number;
+  escalatedCount: number;
+  urgentOpenCount: number;
 }
 
 export interface CreateManagerComplaintPayload {

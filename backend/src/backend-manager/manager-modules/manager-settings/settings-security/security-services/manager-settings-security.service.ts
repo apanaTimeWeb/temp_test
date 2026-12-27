@@ -41,7 +41,7 @@ export class ManagerSettingsSecurityService {
   ) {}
 
   async getSecurityOverview(
-    libraryId?: string, branchId?: string, actor: ManagerSecurityActorContext = {}, limit?: number, offset?: number,
+    libraryId?: string, branchId?: string, actor: ManagerSecurityActorContext = {}, limit?: number, offset?: number, sessionLimit?: number, sessionOffset?: number,
   ): Promise<ApiSuccess<ManagerSettingsSecurityOverviewDomain>> {
     const validLibraryId = assertSecurityUuid(libraryId, 'libraryId');
     const scopedBranchId = resolveScopedSecurityBranch(branchId, actor);
@@ -50,7 +50,7 @@ export class ManagerSettingsSecurityService {
     const ds = assertSecurityDb(this.dataSource);
     return runSecurityOp(async () => ({
       success: true, message: 'MANAGER.SECURITY.OVERVIEW_LOADED',
-      data: await this.repository.getSecurityOverview(ds.manager, validLibraryId, scopedBranchId, validActorId, validSessionId, limit, offset),
+      data: await this.repository.getSecurityOverview(ds.manager, validLibraryId, scopedBranchId, validActorId, validSessionId, limit, offset, sessionLimit, sessionOffset),
       requestId: resolveSecurityRequestId(actor), statusCode: HttpStatus.OK,
     }));
   }
@@ -166,6 +166,22 @@ export class ManagerSettingsSecurityService {
     return runSecurityOp(async () => {
       let revokedSessionsCount = 0;
       await ds.transaction(async (manager) => {
+        const policy = await this.repository.getPlatformPasswordPolicy(manager);
+        if (parsed.data.newPassword.length < policy.minLength) {
+          throw new ManagerSettingsSecurityValidationException(`New password must be at least ${policy.minLength} characters per platform security policy`);
+        }
+        if (policy.requireUpper && !/[A-Z]/.test(parsed.data.newPassword)) {
+          throw new ManagerSettingsSecurityValidationException('New password must include an uppercase letter');
+        }
+        if (policy.requireLower && !/[a-z]/.test(parsed.data.newPassword)) {
+          throw new ManagerSettingsSecurityValidationException('New password must include a lowercase letter');
+        }
+        if (policy.requireNumbers && !/[0-9]/.test(parsed.data.newPassword)) {
+          throw new ManagerSettingsSecurityValidationException('New password must include a number');
+        }
+        if (policy.requireSymbol && !/[^A-Za-z0-9]/.test(parsed.data.newPassword)) {
+          throw new ManagerSettingsSecurityValidationException('New password must include a special character');
+        }
         const user = await this.repository.lockUserForPasswordUpdate(manager, validUserId);
         if (!user || !user.password_hash || !(await verifyScryptPasswordAsync(parsed.data.currentPassword, user.password_hash))) {
           throw new ManagerSettingsSecurityValidationException('Current password is incorrect');

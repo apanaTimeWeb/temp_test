@@ -155,7 +155,8 @@ export function buildLogColumns({
       sortable: false,
       cellRenderer: (p: NativeCellParams) => {
         const log = p.data as WaLog;
-        const canResend = log.status === 'Failed';
+        const isManualWeb = resolveWaLogChannelKind(log.channelType) === 'web';
+        const canResend = log.status === 'Failed' && !isManualWeb;
         return (
           <div className="flex items-center gap-1.5">
             <button
@@ -175,7 +176,7 @@ export function buildLogColumns({
                 disabled={isResending || !canResend}
                 onClick={() => onResendLog(log)}
                 className="inline-flex min-h-11 items-center gap-1.5 px-3 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                title={tManagerUi('resend_title')}
+                title={isManualWeb ? tManagerUi('resend_manual_web_blocked_tooltip') : tManagerUi('resend_title')}
               >
                 <RotateCcw size={12} aria-hidden="true" />
                 <span>{tManagerUi('resend_btn')}</span>

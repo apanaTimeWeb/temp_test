@@ -58,6 +58,14 @@ export interface SubscriptionPlanRow {
   readonly currency: string;
   readonly status: string;
   readonly branch_applicability: string | null;
+  readonly shift_rates_minor?: Record<string, number | string> | null;
+}
+
+export interface SubscriptionShiftRow {
+  readonly id: string;
+  readonly name: string;
+  readonly monthly_price_minor_text?: string | null;
+  readonly currency?: string | null;
 }
 
 export function isPlanApplicableToBranch(branchApplicability: string | null | undefined, branchId: string): boolean {
@@ -143,7 +151,10 @@ export async function releaseMemberResourcesOnCancelTx(
     );
     await manager.query(
       `UPDATE public.manager_seat_allocation_history
-          SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum, occupied_till = $4::date, updated_at = NOW()
+          SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum,
+              occupied_till = CASE WHEN $4::date >= occupied_from THEN $4::date ELSE NULL END,
+              duration_days = CASE WHEN $4::date >= occupied_from THEN GREATEST(0, ($4::date - occupied_from)) ELSE 0 END,
+              updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
           AND status = 'ACTIVE'::public.manager_seat_allocation_history_status_enum AND deleted_at IS NULL`,
       [libraryId, branchId, memberId, businessDate],
@@ -180,14 +191,14 @@ export async function resolvePlanForSubscriptionTx(
   const rows = (planId
     ? await manager.query(
         `SELECT id, name, COALESCE(price_minor, 0)::bigint::text AS price_minor_text,
-                COALESCE(duration_days, 30) AS duration_days, currency, status::text AS status, branch_applicability
+                COALESCE(duration_days, 30) AS duration_days, currency, status::text AS status, branch_applicability, shift_rates_minor
            FROM public.admin_membership_plans
           WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
         [libraryId, planId],
       )
     : await manager.query(
         `SELECT id, name, COALESCE(price_minor, 0)::bigint::text AS price_minor_text,
-                COALESCE(duration_days, 30) AS duration_days, currency, status::text AS status, branch_applicability
+                COALESCE(duration_days, 30) AS duration_days, currency, status::text AS status, branch_applicability, shift_rates_minor
            FROM public.admin_membership_plans
           WHERE library_id = $1::uuid AND LOWER(name) = LOWER($2) AND deleted_at IS NULL LIMIT 1`,
         [libraryId, (planName ?? '').trim()],
@@ -210,28 +221,47 @@ export async function resolveTargetShiftTx(
   branchId: string,
   shiftId: string | undefined,
   shiftName: string,
-): Promise<{ id: string; name: string }> {
+): Promise<SubscriptionShiftRow> {
   const rows = (shiftId
     ? await manager.query(
-        `SELECT id, name FROM public.admin_shifts
+        `SELECT id, name, COALESCE(monthly_price_minor, 0)::bigint::text AS monthly_price_minor_text, currency
+           FROM public.admin_shifts
           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND active = true AND deleted_at IS NULL LIMIT 1`,
         [libraryId, branchId, shiftId],
       )
     : await manager.query(
-        `SELECT id, name FROM public.admin_shifts
+        `SELECT id, name, COALESCE(monthly_price_minor, 0)::bigint::text AS monthly_price_minor_text, currency
+           FROM public.admin_shifts
           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND LOWER(name) = LOWER($3) AND active = true AND deleted_at IS NULL LIMIT 1`,
         [libraryId, branchId, shiftName.trim()],
       )
-  ) as Array<{ id: string; name: string }>;
+  ) as SubscriptionShiftRow[];
   if (!rows[0]) throw new ManagerFinanceSubscriptionsNotFoundException('Active target shift not found in this branch');
   return rows[0];
 }
 
+export async function fetchCurrentShiftTx(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+  shiftId: string | null,
+): Promise<SubscriptionShiftRow | null> {
+  if (!shiftId) return null;
+  const rows = (await manager.query(
+    `SELECT id, name, COALESCE(monthly_price_minor, 0)::bigint::text AS monthly_price_minor_text, currency
+       FROM public.admin_shifts
+      WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+    [libraryId, branchId, shiftId],
+  )) as SubscriptionShiftRow[];
+  return rows[0] ?? null;
+}
+
 export function computeExpectedRenewalGrossBig(plan: SubscriptionPlanRow, months: number): bigint {
   const priceBig = parseSafeSubMinor(plan.price_minor_text, 'price_minor');
-  const durationDays = BigInt(Math.max(1, Number(plan.duration_days) || 30));
-  const requestedDays = BigInt(months) * 30n;
-  return (priceBig * requestedDays + durationDays / 2n) / durationDays;
+  const durationDays = Math.max(1, Number(plan.duration_days) || 30);
+  // Align 365-day annual plans with FE cycleMonths = max(1, round(durationDays / 30)) so 12m matches exact plan price.
+  const cycleMonths = BigInt(Math.max(1, Math.round(durationDays / 30)));
+  return (priceBig * BigInt(months) + cycleMonths / 2n) / cycleMonths;
 }
 
 export function assertSubscriptionCurrencyMatch(memberCurrency: string | null | undefined, planCurrency: string | null | undefined): string {
@@ -270,5 +300,52 @@ export function computeServerUpgradePayableBig(
   const tgtPrice = parseSafeSubMinor(targetPlan.price_minor_text, 'price_minor');
   const unusedCredit = (curPrice * remainingDays) / curDur;
   const targetCost = (tgtPrice * remainingDays) / tgtDur;
+  return targetCost > unusedCredit ? targetCost - unusedCredit : 0n;
+}
+
+function lookupPlanShiftRateBig(plan: SubscriptionPlanRow, shiftName: string): bigint | null {
+  const map = plan.shift_rates_minor;
+  if (!map || typeof map !== 'object') return null;
+  const normalized = shiftName.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+  for (const [k, v] of Object.entries(map)) {
+    if (k.trim().toLowerCase().replace(/[^a-z0-9]/g, '') !== normalized) continue;
+    const raw = String(v ?? '').trim();
+    if (/^\d+$/.test(raw)) return BigInt(raw);
+  }
+  return null;
+}
+
+/**
+ * Recomputes authoritative server-side proration difference for shift-only upgrades
+ * using admin_membership_plans.shift_rates_minor first, then admin_shifts.monthly_price_minor.
+ */
+export function computeServerShiftUpgradePayableBig(
+  currentShift: SubscriptionShiftRow | null,
+  targetShift: SubscriptionShiftRow,
+  plan: SubscriptionPlanRow,
+  businessDate: string,
+  endDate: string,
+): bigint {
+  if (currentShift && currentShift.id === targetShift.id) return 0n;
+  const startMs = Date.parse(`${businessDate.slice(0, 10)}T00:00:00Z`);
+  const endMs = Date.parse(`${endDate.slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) return 0n;
+  const remainingDays = BigInt(Math.max(0, Math.round((endMs - startMs) / 86_400_000)));
+  if (remainingDays === 0n) return 0n;
+  const planDur = BigInt(Math.max(1, Number(plan.duration_days) || 30));
+
+  const curFromPlan = currentShift ? lookupPlanShiftRateBig(plan, currentShift.name) : null;
+  const tgtFromPlan = lookupPlanShiftRateBig(plan, targetShift.name);
+  const curMonthly = currentShift?.monthly_price_minor_text ? parseSafeSubMinor(currentShift.monthly_price_minor_text, 'monthly_price_minor') : 0n;
+  const tgtMonthly = targetShift.monthly_price_minor_text ? parseSafeSubMinor(targetShift.monthly_price_minor_text, 'monthly_price_minor') : 0n;
+
+  const curRate = curFromPlan ?? curMonthly;
+  const curDenom = curFromPlan !== null ? planDur : 30n;
+  const tgtRate = tgtFromPlan ?? tgtMonthly;
+  const tgtDenom = tgtFromPlan !== null ? planDur : 30n;
+
+  if (tgtRate <= 0n && curRate <= 0n) return 0n;
+  const unusedCredit = (curRate * remainingDays) / curDenom;
+  const targetCost = (tgtRate * remainingDays) / tgtDenom;
   return targetCost > unusedCredit ? targetCost - unusedCredit : 0n;
 }

@@ -22,6 +22,7 @@ const RawWhatsappLogSchema = z.object({
   error: z.string().nullable().optional(),
   errorMessage: z.string().nullable().optional(),
   providerMessageId: z.string().nullable().optional(),
+  providerStatus: z.enum(['NOT_CONFIGURED', 'QUEUED']).optional(),
   revision: z.number().int().min(0).optional(),
 }).strict();
 
@@ -50,6 +51,7 @@ function normalizeRow(row: z.infer<typeof RawWhatsappLogSchema>): WaLog {
     message: row.message ?? row.messageContent ?? '',
     status: normalizeStatus(row.status),
     error: row.error ?? row.errorMessage ?? undefined,
+    ...(row.providerStatus ? { providerStatus: row.providerStatus } : {}),
   };
 }
 

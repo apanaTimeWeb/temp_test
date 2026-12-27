@@ -11,6 +11,7 @@ import { assertSecurityBranchBelongsToLibrary } from '@/backend-manager/manager-
 
 import type { EntityManager } from 'typeorm';
 import type {
+  ManagerPasswordPolicyRuleDomain,
   ManagerSecurityActiveSessionDomain,
   ManagerSecurityAlertDomain,
   ManagerSecurityLoginHistoryDomain,
@@ -20,6 +21,45 @@ import type {
   ManagerSettingsSecurityOverviewDomain,
 } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-domain/manager-settings-security.domain.js';
 
+const DEFAULT_PLATFORM_PASSWORD_POLICY: ManagerPasswordPolicyRuleDomain = {
+  minLength: 8,
+  requireUpper: true,
+  requireLower: true,
+  requireNumbers: true,
+  requireSymbol: true,
+  expiryDays: 90,
+};
+
+export async function readPlatformPasswordPolicy(manager: EntityManager): Promise<ManagerPasswordPolicyRuleDomain> {
+  try {
+    const rows = (await manager.query(
+      `SELECT length, upper, require_lowercase, require_numbers, symbol, expiry
+         FROM public.superadmin_security_password_policy_records
+        WHERE deleted_at IS NULL
+        ORDER BY updated_at DESC NULLS LAST LIMIT 1`,
+    )) as Array<{
+      length?: number | null;
+      upper?: boolean | null;
+      require_lowercase?: boolean | null;
+      require_numbers?: boolean | null;
+      symbol?: boolean | null;
+      expiry?: number | null;
+    }>;
+    const row = rows[0];
+    if (!row) return DEFAULT_PLATFORM_PASSWORD_POLICY;
+    return {
+      minLength: Math.min(128, Math.max(8, Number(row.length ?? 8))),
+      requireUpper: row.upper !== false,
+      requireLower: row.require_lowercase !== false,
+      requireNumbers: row.require_numbers !== false,
+      requireSymbol: row.symbol !== false,
+      expiryDays: Math.max(0, Number(row.expiry ?? 90)),
+    };
+  } catch {
+    return DEFAULT_PLATFORM_PASSWORD_POLICY;
+  }
+}
+
 export async function readSecurityOverview(
   manager: EntityManager,
   libraryId: string,
@@ -28,10 +68,15 @@ export async function readSecurityOverview(
   currentSessionId?: string,
   limit = 50,
   offset = 0,
+  sessionLimit = 50,
+  sessionOffset = 0,
 ): Promise<ManagerSettingsSecurityOverviewDomain> {
   if (branchId) await assertSecurityBranchBelongsToLibrary(manager, libraryId, branchId);
   const safeLimit = Math.min(100, Math.max(1, Math.trunc(limit)));
   const safeOffset = Math.max(0, Math.trunc(offset));
+  const safeSessionLimit = Math.min(100, Math.max(1, Math.trunc(sessionLimit)));
+  const safeSessionOffset = Math.max(0, Math.trunc(sessionOffset));
+  const passwordPolicy = await readPlatformPasswordPolicy(manager);
 
   const policyRows = (await manager.query(
     `SELECT mfa_required AS "mfaRequired", session_timeout_minutes AS "sessionTimeoutMinutes",
@@ -146,8 +191,8 @@ export async function readSecurityOverview(
          FROM public.user_sessions
         WHERE user_id = $1::uuid AND deleted_at IS NULL AND revoked_at IS NULL AND LOWER(status) = 'active'
           AND (expires_at IS NULL OR expires_at > NOW())
-        ORDER BY last_seen_at DESC, id DESC LIMIT 100`,
-      [actorUserId],
+        ORDER BY last_seen_at DESC, id DESC LIMIT $2 OFFSET $3`,
+      [actorUserId, safeSessionLimit, safeSessionOffset],
     )) as Array<{ id: string; device: string | null; browser: string | null; location: string | null; ip_address: string | null; last_seen_at: string | null }>;
 
     activeSessions = sessionRows.map((s) => ({
@@ -195,6 +240,7 @@ export async function readSecurityOverview(
 
   return {
     policy,
+    passwordPolicy,
     recentAlerts,
     ...(profile ? { profile } : {}),
     // Org policy flag kept strictly separate from personal twoFactor.enabled.
