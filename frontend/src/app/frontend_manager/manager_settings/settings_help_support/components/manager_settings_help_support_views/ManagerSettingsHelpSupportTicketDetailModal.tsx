@@ -121,12 +121,11 @@ export function ManagerSettingsHelpSupportTicketDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div
         role="dialog" aria-modal="true" aria-labelledby="mgr-support-ticket-detail-title"
         data-testid="manager_settings_help_support-detail-modal"
         className="w-full max-w-lg max-h-[85vh] flex flex-col rounded-2xl border border-border bg-overlay text-text-primary shadow-dialog overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 border-b border-border bg-surface p-4">
           <div className="min-w-0">

@@ -22,7 +22,7 @@ export function useManagerAccountsDailySettlementDialogA11y(
     const previousFocus = document.activeElement as HTMLElement | null;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isBusy) {
+      if (e.key === 'Escape' && !e.defaultPrevented && !isBusy) {
         e.preventDefault();
         onClose();
         return;

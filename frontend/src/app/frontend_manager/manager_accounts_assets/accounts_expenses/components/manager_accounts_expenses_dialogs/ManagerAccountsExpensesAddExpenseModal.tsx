@@ -143,7 +143,7 @@ export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = fa
       aria-modal="true"
       aria-labelledby="modal-add-expense-title"
       className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4"
-      onClick={(e) => { if (e.target === e.currentTarget) requestClose(); }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget) requestClose(); }}
     >
       <div ref={dialogRef} tabIndex={-1} className="bg-overlay border border-border rounded-2xl shadow-dialog max-w-lg w-full max-h-[90vh] overflow-y-auto focus:outline-none">
         <div className="flex items-center justify-between p-5 border-b border-border bg-surface-highlight">

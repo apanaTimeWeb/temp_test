@@ -48,7 +48,7 @@ export function SuperadminDataBackupOperationsMain() {
   } = useSuperadminDataBackupOperations();
   const [scheduleToDelete, setScheduleToDelete] = useState<SuperadminBackupSchedule | null>(null);
 
-  if (isLoading) {
+  if (isLoading && !isCreateScheduleModalOpen && !isFullBackupModalOpen && !scheduleToDelete) {
     return <SuperadminDataBackupOperationsSkeleton />;
   }
 

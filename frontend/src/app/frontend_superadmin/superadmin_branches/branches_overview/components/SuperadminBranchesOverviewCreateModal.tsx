@@ -37,7 +37,8 @@ export default function SuperadminBranchesOverviewCreateModal({
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      onClose();
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
@@ -57,7 +58,8 @@ export default function SuperadminBranchesOverviewCreateModal({
     <div
       className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 md:p-6 overflow-hidden motion-safe:animate-in fade-in motion-safe:duration-200"
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        const hasDraft = Boolean(name.trim() || city.trim() || address.trim() || phone.trim() || email.trim());
+        if (e.target === e.currentTarget && !hasDraft) onClose();
       }}
     >
       <div

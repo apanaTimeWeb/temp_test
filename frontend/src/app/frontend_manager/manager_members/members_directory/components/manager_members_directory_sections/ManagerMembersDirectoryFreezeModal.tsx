@@ -47,7 +47,7 @@ export function ManagerMembersDirectoryFreezeModal({
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !e.defaultPrevented) onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -79,7 +79,7 @@ export function ManagerMembersDirectoryFreezeModal({
       aria-labelledby="freeze-modal-title"
       className="fixed inset-0 md-modal-shell flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
     >
-      <div className="fixed inset-0 bg-page/80 backdrop-blur-sm motion-safe:transition-opacity" onClick={onClose} aria-hidden="true" />
+      <div className="fixed inset-0 bg-page/80 backdrop-blur-sm motion-safe:transition-opacity" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} aria-hidden="true" />
       <div className="relative z-10 w-full max-w-2xl md-modal-card border border-warning rounded-2xl shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-base my-auto text-primary-text">
         <div className="px-6 py-4 md-freeze-header border-b border-warning flex items-center justify-between">
           <div className="flex items-center gap-3">

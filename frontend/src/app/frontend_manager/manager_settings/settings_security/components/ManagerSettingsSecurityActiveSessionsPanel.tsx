@@ -39,7 +39,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
   useEffect(() => {
     if (!showLogoutAllModal && !confirmRevokeTarget) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { setShowLogoutAllModal(false); setConfirmRevokeTarget(null); }
+      if (e.key === 'Escape' && !e.defaultPrevented) { setShowLogoutAllModal(false); setConfirmRevokeTarget(null); }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);

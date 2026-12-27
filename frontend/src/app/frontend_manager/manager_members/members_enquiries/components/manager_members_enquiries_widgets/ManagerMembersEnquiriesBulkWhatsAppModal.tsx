@@ -97,7 +97,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
       aria-labelledby="bulk-whatsapp-modal-title"
       className="fixed inset-0 z-30 flex items-center justify-center p-4 overflow-y-auto"
     >
-      <div className="fixed inset-0 bg-page/80 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      <div className="fixed inset-0 bg-page/80 backdrop-blur-sm" onMouseDown={(e) => { if (e.target === e.currentTarget && template === MANAGER_CRM_DEFAULT_WHATSAPP_TEMPLATES[0].text && openedKeys.size === 0) onClose(); }} aria-hidden="true" />
       <div ref={dialogRef} tabIndex={-1} className="relative z-10 bg-overlay border border-border rounded-2xl w-full max-w-2xl flex flex-col max-h-[90vh] shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-base">
         {/* Header */}
         <div className="px-6 py-4 bg-success text-on-success flex items-center justify-between">

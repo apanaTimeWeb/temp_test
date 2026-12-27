@@ -128,7 +128,7 @@ export default function SuperadminPlansPricingCatalogPageClient() {
     [confirm, refetchPlans, savePlan, showToast, t],
   );
 
-  if (isLoading) {
+  if (isLoading && !showModal) {
     return <SuperadminPlansPricingCatalogListSkeleton />;
   }
 

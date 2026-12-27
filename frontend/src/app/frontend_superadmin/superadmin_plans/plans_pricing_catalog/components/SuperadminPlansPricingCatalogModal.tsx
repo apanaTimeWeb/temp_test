@@ -86,7 +86,7 @@ export default function SuperadminPlansPricingCatalogModal({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') void requestClose();
+      if (event.key === 'Escape' && !event.defaultPrevented) void requestClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => {

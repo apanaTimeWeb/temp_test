@@ -242,7 +242,7 @@ export default function SuperadminLibrariesOverviewPageClient() {
     [handleDeleteLibrary, handleDuplicateLibrary, handleSuspend, locale, showToast, t],
   );
 
-  if (loading) return <SuperadminLibrariesOverviewListSkeleton />;
+  if (loading && !isCreateModalOpen) return <SuperadminLibrariesOverviewListSkeleton />;
 
   return (
     <div className="w-full max-w-full min-w-0 pb-10">

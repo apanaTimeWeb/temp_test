@@ -116,7 +116,7 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
       aria-modal="true"
       aria-labelledby="issue-fine-modal-title"
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-page/80"
-      onClick={(e) => { if (e.target === e.currentTarget && !isSubmitting) onClose(); }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !isSubmitting) onClose(); }}
     >
       <form
         onSubmit={(e) => void handleSubmit(e)}

@@ -82,6 +82,7 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
     });
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        if (event.defaultPrevented) return;
         event.preventDefault();
         void requestClose();
         return;

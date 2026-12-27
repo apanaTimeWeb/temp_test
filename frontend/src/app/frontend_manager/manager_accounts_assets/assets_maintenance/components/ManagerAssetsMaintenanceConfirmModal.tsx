@@ -57,7 +57,7 @@ export function ManagerAssetsMaintenanceConfirmModal({
       aria-labelledby="maintenance-confirm-title"
       aria-describedby="maintenance-confirm-desc"
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-page/80"
-      onClick={(e) => { if (e.target === e.currentTarget && !isSubmitting) onCancel(); }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !isSubmitting) onCancel(); }}
     >
       <div ref={dialogRef} tabIndex={-1} className="relative w-full max-w-md rounded-2xl border border-border bg-overlay p-6 shadow-dialog space-y-4 focus:outline-none">
         <button

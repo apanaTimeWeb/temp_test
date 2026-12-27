@@ -48,7 +48,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
 
   useEffect(() => {
     if (!isTemplateModalOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsTemplateModalOpen(false); };
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) setIsTemplateModalOpen(false); };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isTemplateModalOpen, setIsTemplateModalOpen]);

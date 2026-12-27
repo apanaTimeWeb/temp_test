@@ -53,8 +53,8 @@ export default function ManagerFinanceSubscriptionsQuickRenewPicker({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={onClose}>
-      <div ref={dialogRef} tabIndex={-1} onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl border border-border bg-overlay p-5 shadow-dialog space-y-4">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" role="dialog" aria-modal="true" aria-labelledby={titleId} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={dialogRef} tabIndex={-1} className="w-full max-w-md rounded-2xl border border-border bg-overlay p-5 shadow-dialog space-y-4">
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <RefreshCw size={16} className="text-success-text" aria-hidden="true" />

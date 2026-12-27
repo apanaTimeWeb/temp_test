@@ -48,7 +48,7 @@ export function SuperadminDataArchiveRetentionConfirmModal({ state, isBusy, onCl
       aria-modal="true"
       aria-labelledby="archive-confirm-title"
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs"
-      onClick={(e) => { if (e.target === e.currentTarget && !isBusy) onClose(); }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !isBusy) onClose(); }}
     >
       <div className="w-full max-w-md rounded-2xl bg-overlay border border-border shadow-dialog p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">

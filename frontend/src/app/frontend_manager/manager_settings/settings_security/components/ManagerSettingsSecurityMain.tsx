@@ -59,7 +59,7 @@ function ManagerSettingsSecurityContent({ initialTab }: ManagerSettingsSecurityM
     } catch { /* SSR or test runner */ }
   };
 
-  if (isLoading) {
+  if (isLoading && !policy && activeSessions.length === 0 && loginHistory.length === 0) {
     return <ManagerSettingsSecurityLoadingState />;
   }
 

@@ -179,6 +179,8 @@ export function SearchableCombobox({
 
     if (e.key === 'Escape') {
       e.preventDefault();
+      e.stopPropagation();
+      e.nativeEvent.stopImmediatePropagation();
       setIsOpen(false);
       setSearch('');
     } else if (e.key === 'ArrowDown') {

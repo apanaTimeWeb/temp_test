@@ -81,7 +81,7 @@ export function AdminSeatFormModal({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSubmitting) onClose();
+      if (e.key === 'Escape' && !e.defaultPrevented && !isSubmitting) onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
@@ -128,7 +128,7 @@ export function AdminSeatFormModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-seat-form-title"
-      onClick={(e) => { if (e.target === e.currentTarget && !isSubmitting) onClose(); }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !isSubmitting) onClose(); }}
       className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop p-4 backdrop-blur-sm"
       data-testid="admin-seat-form-modal"
     >

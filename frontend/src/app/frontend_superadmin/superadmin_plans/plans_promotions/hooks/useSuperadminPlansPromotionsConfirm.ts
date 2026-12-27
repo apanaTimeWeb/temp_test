@@ -84,7 +84,7 @@ export function useSuperadminPlansPromotionsConfirm() {
         'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
       )).filter((element) => !element.hasAttribute('hidden') && element.getAttribute('aria-hidden') !== 'true');
       const handleFallbackKeyDown = (event: KeyboardEvent) => {
-        if (event.key === 'Escape') { event.preventDefault(); finish(false); return; }
+        if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); finish(false); return; }
         if (event.key !== 'Tab') return;
         const focusable = getFallbackFocusableElements();
         if (focusable.length === 0) { event.preventDefault(); dialog.focus(); return; }

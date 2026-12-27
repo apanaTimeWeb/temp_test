@@ -29,7 +29,7 @@ export function useManagerAttendanceMonthlyHistoryDialogA11y(
     initial?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
         event.preventDefault();
         onClose();
         return;

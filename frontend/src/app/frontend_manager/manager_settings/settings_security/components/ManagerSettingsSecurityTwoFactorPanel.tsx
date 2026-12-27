@@ -51,7 +51,7 @@ export function ManagerSettingsSecurityTwoFactorPanel({
   }, []);
   useEffect(() => {
     if (!showDisableModal) return;
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowDisableModal(false); };
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) setShowDisableModal(false); };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [showDisableModal]);
