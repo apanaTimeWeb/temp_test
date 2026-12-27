@@ -20,6 +20,7 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   const profileMenuRef = useRef<HTMLDivElement>(null);
+  const profileTriggerRef = useRef<HTMLButtonElement>(null);
   const notificationsMenuRef = useRef<HTMLDivElement>(null);
 
   const sessionProfile = useManagerNavigationSessionProfile();
@@ -32,11 +33,14 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
     markAllAsRead: handleMarkAllAsRead,
     markAsRead: handleMarkAsRead,
     refetch: refetchNotifications,
-  } = useManagerNavigationNotifications({
-    tenantId: sessionProfile.tenantId,
-    branchId: sessionProfile.branchId,
-    userId: sessionProfile.userId,
-  });
+  } = useManagerNavigationNotifications(
+    {
+      tenantId: sessionProfile.tenantId,
+      branchId: sessionProfile.branchId,
+      userId: sessionProfile.userId,
+    },
+    { enabled: sessionProfile.isReady },
+  );
 
   const displayName = sessionProfile.userName || tManagerUi('manager');
   const primaryWorkspaceName =
@@ -68,12 +72,15 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Dependency rationale: register Escape key handler once to close open header menus and logout modal.
+  // Dependency rationale: register Escape key handler once to close open header menus and restore trigger focus.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setShowLogoutModal(false);
-        setIsProfileOpen(false);
+        setIsProfileOpen((wasOpen) => {
+          if (wasOpen) profileTriggerRef.current?.focus();
+          return false;
+        });
         setIsNotificationsOpen(false);
       }
     };
@@ -137,6 +144,7 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
             className="mgr-avatar-container"
           >
             <button
+              ref={profileTriggerRef}
               type="button"
               className="mgr-avatar-wrapper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               onClick={() => {
@@ -144,7 +152,7 @@ export default function ManagerNavigationHeader({ collapsed, onMobileOpen }: Man
                 setIsNotificationsOpen(false);
               }}
               aria-expanded={isProfileOpen}
-              aria-haspopup="true"
+              aria-haspopup="menu"
               aria-label={tManagerUi('manager_account_menu')}
               data-testid="manager-account-menu-trigger"
             >

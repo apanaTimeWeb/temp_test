@@ -10,8 +10,14 @@
     "@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js",
     "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js",
     "@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js",
+    "@/core/feature-governance/core-feature-entitlement.guard.js",
+    "@/core/feature-governance/core-plan-capability.guard.js"
+  ],
+  "utilityImports": [
     "@/core/dto/pagination-query.dto.js",
-    "@/core/utils/pagination.utils.js"
+    "@/core/utils/pagination.utils.js",
+    "@/core/feature-governance/core-require-feature.decorator.js",
+    "@/core/feature-governance/core-require-plan-capability.decorator.js"
   ],
   "contracts": [
     { "id": "JwtAuthGuard", "path": "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js" },
@@ -19,8 +25,8 @@
     { "id": "Roles", "path": "@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js" },
     { "id": "ManagerTenantId", "path": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js" },
     { "id": "IdempotencyInterceptor", "path": "@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js" },
-    { "id": "PaginationQueryDto", "path": "@/core/dto/pagination-query.dto.js" },
-    { "id": "buildPaginationMeta", "path": "@/core/utils/pagination.utils.js" }
+    { "id": "CoreFeatureEntitlementGuard", "path": "@/core/feature-governance/core-feature-entitlement.guard.js" },
+    { "id": "CorePlanCapabilityGuard", "path": "@/core/feature-governance/core-plan-capability.guard.js" }
   ],
   "emittedEvents": [
     "FINANCE.AUTO_SUSPEND.EXECUTED",
@@ -31,6 +37,8 @@
     "public.branches",
     "public.libraries",
     "public.admin_auto_suspend_rules",
+    "public.admin_blacklist_entries",
+    "public.manager_payment_promises",
     "public.admin_payments",
     "public.admin_shifts"
   ],

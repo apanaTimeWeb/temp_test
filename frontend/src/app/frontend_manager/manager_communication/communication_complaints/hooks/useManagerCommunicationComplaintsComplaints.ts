@@ -12,7 +12,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export type { ComplaintMemberOption };
 
@@ -36,50 +36,24 @@ export function useManagerCommunicationComplaints(
 ) {
   const normalized: ManagerCommunicationComplaintsTenantScope = typeof scopeOrLibraryId === 'string' ? { tenantId: scopeOrLibraryId } : scopeOrLibraryId ?? {};
   const tenantScope = useResolvedComplaintsScope(normalized);
-  const cleanFilters = useMemo<ManagerCommunicationComplaintsKeyFilters>(
-    () => ({
-      ...(filters?.status && filters.status !== 'All' ? { status: filters.status } : {}),
-      ...(filters?.category && filters.category !== 'all' ? { category: filters.category } : {}),
-      ...(filters?.search?.trim() ? { search: filters.search.trim() } : {}),
-    }),
-    [filters?.status, filters?.category, filters?.search],
-  );
-
+  const cleanFilters = useMemo<ManagerCommunicationComplaintsKeyFilters>(() => ({
+    ...(filters?.status && filters.status !== 'All' ? { status: filters.status } : {}),
+    ...(filters?.category && filters.category !== 'all' ? { category: filters.category } : {}),
+    ...(filters?.search?.trim() ? { search: filters.search.trim() } : {}),
+  }), [filters?.status, filters?.category, filters?.search]);
   const query = useQuery({
-    queryKey: MANAGER_COMMUNICATION_QUERY_KEYS.list(tenantScope, cleanFilters),
-    staleTime: 30_000,
+    queryKey: MANAGER_COMMUNICATION_QUERY_KEYS.list(tenantScope, cleanFilters), staleTime: 30_000,
     queryFn: () => fetchManagerCommunicationComplaintsWithMeta({ branchId: tenantScope.branchId ?? undefined, timezone: tenantScope.timezone ?? undefined, ...cleanFilters }),
   });
-
   const kpisQuery = useQuery({
-    queryKey: [...MANAGER_COMMUNICATION_QUERY_KEYS.all(tenantScope), 'kpis'] as const,
-    staleTime: 30_000,
+    queryKey: [...MANAGER_COMMUNICATION_QUERY_KEYS.all(tenantScope), 'kpis'] as const, staleTime: 30_000,
     queryFn: () => fetchManagerCommunicationComplaintsKpis(tenantScope.branchId ?? undefined),
   });
-
   const errorKey: ManagerCommunicationComplaintsErrorKey | null = query.isError
-    ? resolveComplaintsErrorKey(
-        query.error instanceof ComplaintsRequestError ? query.error.statusCode : undefined,
-        'LOAD_FAILED',
-        query.error instanceof ComplaintsRequestError ? query.error.errorCode : undefined,
-      )
+    ? resolveComplaintsErrorKey(query.error instanceof ComplaintsRequestError ? query.error.statusCode : undefined, 'LOAD_FAILED', query.error instanceof ComplaintsRequestError ? query.error.errorCode : undefined)
     : null;
-
-  const refetchAll = async () => {
-    const [res] = await Promise.all([query.refetch(), kpisQuery.refetch()]);
-    return res;
-  };
-
-  return {
-    ...query,
-    tenantScope,
-    errorKey,
-    complaints: query.data?.items ?? [],
-    isTruncated: query.data?.isTruncated ?? false,
-    totalServerCount: query.data?.total ?? 0,
-    kpis: kpisQuery.data ?? null,
-    refetch: refetchAll,
-  };
+  const refetchAll = async () => (await Promise.all([query.refetch(), kpisQuery.refetch()]))[0];
+  return { ...query, tenantScope, errorKey, complaints: query.data?.items ?? [], isTruncated: query.data?.isTruncated ?? false, totalServerCount: query.data?.total ?? 0, kpis: kpisQuery.data ?? null, refetch: refetchAll };
 }
 
 export function useManagerComplaintStatusMutation(scope: ManagerCommunicationComplaintsTenantScope = {}) {

@@ -15,7 +15,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Download, Paperclip, RotateCcw, Send, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface ManagerSettingsHelpSupportTicketDetailModalProps {
   ticket: ManagerSettingsHelpSupportTicket | null;

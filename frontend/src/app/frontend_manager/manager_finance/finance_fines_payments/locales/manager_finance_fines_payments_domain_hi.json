@@ -492,7 +492,8 @@
         "issue_modal_toast_amount_required": "0 से अधिक मान्य जुर्माना राशि दर्ज करें।",
         "issue_modal_toast_failed": "जुर्माना जारी करने में विफल।",
         "issue_modal_toast_success": "जुर्माना सफलतापूर्वक जारी किया गया।",
-        "issue_modal_toast_unable": "अभी जुर्माना जारी नहीं किया जा सका।"
+        "issue_modal_toast_unable": "अभी जुर्माना जारी नहीं किया जा सका।",
+        "toast_opening_renewals": "जुर्माना {id} ({amount}) के लिए नवीनीकरण खोल रहे हैं।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

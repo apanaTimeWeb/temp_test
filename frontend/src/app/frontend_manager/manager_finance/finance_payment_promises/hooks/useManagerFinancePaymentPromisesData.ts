@@ -12,12 +12,11 @@ import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, type SetStateAction } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const EMPTY_PROMISES: ManagerFinancePaymentPromisesPaymentPromiseSample[] = [];
 const EMPTY_CANDIDATES: ManagerFinancePaymentPromiseCandidate[] = [];
-const LIST_PAGE_LIMIT = 100;
-const LIST_MAX_PAGES = 10;
+const LIST_PAGE_LIMIT = 100; const LIST_MAX_PAGES = 10;
 
 class RequestError extends Error {
   constructor(public readonly code: PromiseErrorMessageKey) { super(code); this.name = 'RequestError'; }
@@ -133,21 +132,19 @@ export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libr
   const exportPromisesCsv = useCallback(async (params?: { status?: string; search?: string }): Promise<{ ok: boolean; count?: number; error?: string }> => {
     const res = await exportManagerPaymentPromisesReport(params);
     if (!res.success) {
-      const message = res.message || errorText(resolvePaymentPromisesErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));
+      const message = errorText(resolvePaymentPromisesErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));
       toast.error(message, { id: 'payment-promises-export-error' });
       return { ok: false, error: message };
     }
     downloadServerPromisesCsv(res.data.filename, res.data.csv);
     return { ok: true, count: res.data.count };
   }, [errorText]);
-
   return {
     promisesList: query.data ?? EMPTY_PROMISES, memberCandidates: membersQuery.data ?? EMPTY_CANDIDATES,
     setPromisesList, markPromisePaid, exportPromisesCsv,
     createPromise: createMutation.mutateAsync, updatePromise: updateMutation.mutateAsync,
-    isLoading: query.isPending, isFetching: query.isFetching,
-    isCreating: createMutation.isPending, isUpdating: updateMutation.isPending, isMarkingPaid: markPaidMutation.isPending,
-    error: query.error ? errorText(query.error instanceof RequestError ? query.error.code : 'LOAD_FAILED') : null,
-    refetch: query.refetch,
+    isLoading: query.isPending, isFetching: query.isFetching, isCreating: createMutation.isPending,
+    isUpdating: updateMutation.isPending, isMarkingPaid: markPaidMutation.isPending,
+    error: query.error ? errorText(query.error instanceof RequestError ? query.error.code : 'LOAD_FAILED') : null, refetch: query.refetch,
   };
 }

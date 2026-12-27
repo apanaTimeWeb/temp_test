@@ -52,7 +52,7 @@ export class UpdateManagerMemberProfileDto {
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.PHONE_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.PHONE_MAX) phone?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.EMAIL_MAX })
-  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.EMAIL_MAX) email?: string;
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsEmail() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.EMAIL_MAX) email?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.ADDRESS_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.ADDRESS_MAX) address?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.DEPARTMENT_MAX })

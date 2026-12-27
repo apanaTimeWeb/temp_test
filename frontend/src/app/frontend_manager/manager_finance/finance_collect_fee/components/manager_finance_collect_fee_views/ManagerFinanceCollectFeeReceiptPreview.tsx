@@ -10,7 +10,7 @@ import { formatCollectFeeInr, maskManagerCollectFeePhone } from '@/app/frontend_
 import { getCurrentUser } from '@/lib/auth';
 import { AlertCircle, BookOpen, CheckCircle, Loader2, MessageSquare, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function ManagerFinanceCollectFeeReceiptPreview({
   selectedStudent,

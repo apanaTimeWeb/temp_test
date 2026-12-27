@@ -7,7 +7,7 @@ import { logger } from '@/lib/logger';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** DATA FLOW: Tenant scope + modal open state -> TanStack Query v5 member candidates -> Add Referral modal. */
 

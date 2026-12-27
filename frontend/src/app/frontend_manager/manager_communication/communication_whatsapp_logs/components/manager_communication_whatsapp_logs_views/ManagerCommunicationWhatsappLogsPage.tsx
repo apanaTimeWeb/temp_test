@@ -23,7 +23,7 @@ import type {
 import { AlertCircle, AlertTriangle, Download, Printer, RotateCw, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 function getStatusBadgeClass(status?: WaLog['status']): string {
   if (status === 'Read') return 'bg-info-bg text-info-text border-info';

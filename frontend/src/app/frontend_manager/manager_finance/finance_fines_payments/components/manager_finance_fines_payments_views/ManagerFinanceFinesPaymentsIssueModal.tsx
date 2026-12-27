@@ -10,7 +10,7 @@ import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Loader2, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface MemberOption {
   id: string;
@@ -92,7 +92,7 @@ export function ManagerFinanceFinesPaymentsIssueModal({ isOpen, onClose, onCreat
     try {
       const res = await createManagerFine(payload, idempotencyRef.current.key);
       if (!res.success) {
-        toast.error(res.message || t('issue_modal_toast_failed'), { id: 'fines-issue-err' });
+        toast.error(t('issue_modal_toast_failed'), { id: 'fines-issue-err' });
         return;
       }
       idempotencyRef.current = null;

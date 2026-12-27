@@ -9,7 +9,7 @@ import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { AlertCircle, Check, CheckCheck, Clock, Copy, Printer, Smartphone, X } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 function formatLogTimestamp(raw: string, locale: string): string {
   const trimmed = raw.trim();

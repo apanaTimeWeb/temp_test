@@ -22,7 +22,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** Encapsulates branch info form state, scoped live queries, and dirty-safe hydration. */
 export function useManagerBranchInfoForm(libraryId?: string) {

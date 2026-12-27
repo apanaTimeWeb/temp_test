@@ -30,6 +30,7 @@ import {
   escapeDepositsCsvCell,
   normalizeDepositRefundMode,
   normalizeDepositStatusFilter,
+  runDepositsOp,
   sanitizeDepositsText,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-services/manager-finance-security-deposits-guard.helper.js';
 import { ManagerFinanceSecurityDepositsService } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-services/manager-finance-security-deposits.service.js';
@@ -272,5 +273,15 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
     assert.equal(queries.some((q) => q.sql.includes('INSERT INTO public.admin_refunds')), false);
     assert.equal(queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).length, 1);
     assert.equal(queries.some((q) => q.sql.includes('INSERT INTO public.ledger_entries')), false);
+
+    // runDepositsOp maps PG 23505 -> 409 Conflict and 22P02 -> 400 Validation
+    await assert.rejects(
+      () => runDepositsOp(async () => { throw Object.assign(new Error('dup'), { code: '23505' }); }),
+      ManagerFinanceSecurityDepositsConflictException,
+    );
+    await assert.rejects(
+      () => runDepositsOp(async () => { throw Object.assign(new Error('bad uuid'), { driverError: { code: '22P02' } }); }),
+      ManagerFinanceSecurityDepositsValidationException,
+    );
   });
 });

@@ -21,7 +21,7 @@ import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface Params {
   sessionScope: ManagerAccountsExpensesQueryTenantScope;

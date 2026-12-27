@@ -86,6 +86,11 @@ export async function runTrustOp<T>(fn: () => Promise<T>): Promise<T> {
     return await fn();
   } catch (err) {
     if (err instanceof HttpException) throw err;
+    const pgCode = (err as { code?: unknown; driverError?: { code?: unknown } } | null)?.code
+      ?? (err as { driverError?: { code?: unknown } } | null)?.driverError?.code;
+    if (pgCode === '22P02') {
+      throw new ManagerFinanceTrustScoresValidationException('Invalid input format');
+    }
     throw new ManagerFinanceTrustScoresTransactionFailedException();
   }
 }

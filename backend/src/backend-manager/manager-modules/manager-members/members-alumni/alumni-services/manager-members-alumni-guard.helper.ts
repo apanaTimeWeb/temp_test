@@ -10,6 +10,7 @@ import type {
   ManagerAlumniStatusValue,
 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-constants/manager-members-alumni.constants.js';
 import {
+  ManagerMembersAlumniConflictException,
   ManagerMembersAlumniDatabaseUnavailableException,
   ManagerMembersAlumniForbiddenException,
   ManagerMembersAlumniTransactionFailedException,
@@ -94,11 +95,26 @@ export function resolveAlumniRequestId(actor: ManagerAlumniActorContext): string
   return actor.requestId?.trim() || randomUUID();
 }
 
+function extractPgErrorCode(err: unknown): string | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const rec = err as { code?: unknown; driverError?: { code?: unknown } };
+  if (typeof rec.code === 'string') return rec.code;
+  if (rec.driverError && typeof rec.driverError.code === 'string') return rec.driverError.code;
+  return undefined;
+}
+
 export async function runAlumniOp<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (err) {
     if (err instanceof HttpException) throw err;
+    const pgCode = extractPgErrorCode(err);
+    if (pgCode === '23505') {
+      throw new ManagerMembersAlumniConflictException('Duplicate alumni record');
+    }
+    if (pgCode === '22P02') {
+      throw new ManagerMembersAlumniValidationException('Invalid identifier or value');
+    }
     throw new ManagerMembersAlumniTransactionFailedException();
   }
 }

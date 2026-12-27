@@ -177,5 +177,9 @@ export async function disableActorMfa(
       WHERE user_id = $1::uuid AND method = 'TOTP' AND deleted_at IS NULL`,
     [actorUserId],
   );
+  await manager.query(
+    `DELETE FROM public.user_mfa_backup_codes WHERE user_id = $1::uuid AND used_at IS NULL`,
+    [actorUserId],
+  );
   return true;
 }

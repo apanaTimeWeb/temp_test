@@ -10,6 +10,7 @@ import {
   type ManagerCollectFeePaymentMode,
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-constants/manager-finance-collect-fee.constants.js';
 import {
+  ManagerFinanceCollectFeeConflictException,
   ManagerFinanceCollectFeeDatabaseUnavailableException,
   ManagerFinanceCollectFeeForbiddenException,
   ManagerFinanceCollectFeeTransactionFailedException,
@@ -73,11 +74,26 @@ export function resolveCollectFeeRequestId(actor: ManagerCollectFeeActorContext)
   return actor.requestId?.trim() || randomUUID();
 }
 
+function extractPgErrorCode(err: unknown): string | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const rec = err as { code?: unknown; driverError?: { code?: unknown } };
+  if (typeof rec.code === 'string') return rec.code;
+  if (rec.driverError && typeof rec.driverError.code === 'string') return rec.driverError.code;
+  return undefined;
+}
+
 export async function runCollectFeeOp<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (err) {
     if (err instanceof HttpException) throw err;
+    const pgCode = extractPgErrorCode(err);
+    if (pgCode === '23505') {
+      throw new ManagerFinanceCollectFeeConflictException('Duplicate payment or receipt record');
+    }
+    if (pgCode === '22P02') {
+      throw new ManagerFinanceCollectFeeValidationException('Invalid identifier or value');
+    }
     throw new ManagerFinanceCollectFeeTransactionFailedException();
   }
 }

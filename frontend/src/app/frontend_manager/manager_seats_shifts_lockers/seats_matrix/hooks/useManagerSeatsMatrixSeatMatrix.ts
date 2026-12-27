@@ -17,7 +17,7 @@ import {
 import { getCurrentUser } from '@/lib/auth';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** DATA FLOW: seats_matrix page -> this hook (TanStack Query v5) -> seats_matrix.api -> backend (<= 150L). */
 

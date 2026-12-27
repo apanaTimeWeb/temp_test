@@ -6,7 +6,6 @@ import { Injectable } from '@nestjs/common';
 
 import { MANAGER_SECURITY_DEPOSITS_EVENTS } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-constants/manager-finance-security-deposits.constants.js';
 import {
-  ManagerFinanceSecurityDepositsConflictException,
   ManagerFinanceSecurityDepositsForbiddenException,
   ManagerFinanceSecurityDepositsNotFoundException,
   ManagerFinanceSecurityDepositsValidationException,
@@ -31,7 +30,6 @@ import type {
   ManagerDepositActorContext,
   ManagerDepositCreateInput,
   ManagerDepositDeductInput,
-  ManagerDepositLockedRow,
   ManagerDepositRefundInput,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-types/manager-finance-security-deposits.types.js';
 
@@ -74,7 +72,7 @@ export class ManagerFinanceSecurityDepositsRepository {
     input: ManagerDepositDeductInput,
     actor: ManagerDepositActorContext,
   ): Promise<ManagerFinanceSecurityDepositDomain> {
-    const dep = await this.lockOpenDeposit(manager, libraryId, id, actor);
+    const dep = await this.readRepo.lockOpenDeposit(manager, libraryId, id, actor);
     await assertNoActiveAdminRefund(manager, libraryId, id);
     const depositBig = parseSafeDepositMinor(dep.deposit_amount_minor_text, 'deposit_amount_minor');
     const prevDeductBig = parseSafeDepositMinor(dep.deduction_amount_minor_text, 'deduction_amount_minor');
@@ -128,7 +126,7 @@ export class ManagerFinanceSecurityDepositsRepository {
     input: ManagerDepositRefundInput,
     actor: ManagerDepositActorContext,
   ): Promise<ManagerFinanceSecurityDepositDomain> {
-    const dep = await this.lockOpenDeposit(manager, libraryId, id, actor);
+    const dep = await this.readRepo.lockOpenDeposit(manager, libraryId, id, actor);
     await assertNoActiveAdminRefund(manager, libraryId, id);
     const depositBig = parseSafeDepositMinor(dep.deposit_amount_minor_text, 'deposit_amount_minor');
     const prevDeductBig = parseSafeDepositMinor(dep.deduction_amount_minor_text, 'deduction_amount_minor');
@@ -188,23 +186,5 @@ export class ManagerFinanceSecurityDepositsRepository {
       outboxEvents,
     });
     return this.readRepo.getById(manager, libraryId, id, actor);
-  }
-
-  private async lockOpenDeposit(manager: EntityManager, libraryId: string, id: string, actor: ManagerDepositActorContext): Promise<ManagerDepositLockedRow> {
-    const rows = (await manager.query(
-      `SELECT id, branch_id, member_id,
-              COALESCE(deposit_amount_minor, 0)::bigint::text AS deposit_amount_minor_text,
-              COALESCE(deduction_amount_minor, 0)::bigint::text AS deduction_amount_minor_text,
-              currency, status::text AS status
-         FROM public.admin_security_deposits
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        FOR UPDATE`,
-      [libraryId, id],
-    )) as ManagerDepositLockedRow[];
-    const dep = rows[0];
-    if (!dep) throw new ManagerFinanceSecurityDepositsNotFoundException('Security deposit record not found');
-    if (actor.actorBranchId && dep.branch_id !== actor.actorBranchId) throw new ManagerFinanceSecurityDepositsForbiddenException('Cross-branch access denied');
-    if (dep.status === 'REFUNDED' || dep.status === 'FORFEITED') throw new ManagerFinanceSecurityDepositsConflictException(`Deposit is already ${dep.status}`);
-    return dep;
   }
 }

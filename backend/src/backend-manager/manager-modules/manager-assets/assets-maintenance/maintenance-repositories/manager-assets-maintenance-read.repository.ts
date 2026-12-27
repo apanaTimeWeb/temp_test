@@ -3,11 +3,12 @@
 
 import { Injectable } from '@nestjs/common';
 
-import {
-  MANAGER_ASSETS_MAINTENANCE_DEFAULT_CURRENCY,
-  MANAGER_ASSETS_MAINTENANCE_DEFAULT_TIMEZONE,
-} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-constants/manager-assets-maintenance.constants.js';
+import { MANAGER_ASSETS_MAINTENANCE_DEFAULT_CURRENCY } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-constants/manager-assets-maintenance.constants.js';
 import { ManagerAssetsMaintenanceMapper } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-mappers/manager-assets-maintenance.mapper.js';
+import {
+  listMaintenanceAssetOptions,
+  resolveMaintenanceTenantBusinessDate,
+} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-repositories/manager-assets-maintenance-lookup.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerAssetMaintenanceDomain } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-domain/manager-assets-maintenance.domain.js';
@@ -40,18 +41,8 @@ export const MAINTENANCE_SELECT_COLS = `
  */
 @Injectable()
 export class ManagerAssetsMaintenanceReadRepository {
-  /**
-   * Resolves the current YYYY-MM-DD business date in the tenant IANA timezone (Rules 71, 124).
-   */
-  async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
-    const rows = (await manager.query(
-      `SELECT (NOW() AT TIME ZONE COALESCE(
-         (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
-         $2::text
-       ))::date::text AS "businessDate"`,
-      [libraryId, MANAGER_ASSETS_MAINTENANCE_DEFAULT_TIMEZONE],
-    )) as Array<{ businessDate?: string }>;
-    return rows[0]?.businessDate ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
+    return resolveMaintenanceTenantBusinessDate(manager, libraryId);
   }
 
   /**
@@ -141,28 +132,8 @@ export class ManagerAssetsMaintenanceReadRepository {
     return rows[0] ? ManagerAssetsMaintenanceMapper.toDomain(rows[0]) : undefined;
   }
 
-  /**
-   * Lists non-deleted assets scoped by libraryId and optional/forced branchId for ticket creation dropdowns.
-   */
-  async listAssetOptions(
-    manager: EntityManager,
-    libraryId: string,
-    branchId?: string,
-  ): Promise<ManagerAssetOptionItem[]> {
-    const params: unknown[] = [libraryId];
-    let where = `library_id = $1::uuid AND deleted_at IS NULL AND status::text NOT IN ('RETIRED', 'DISPOSED')`;
-    if (branchId) {
-      params.push(branchId);
-      where += ` AND branch_id = $${params.length}::uuid`;
-    }
-    return (await manager.query(
-      `SELECT id::text AS id, name, category, location_within_branch AS "locationWithinBranch", status::text AS status
-         FROM public.admin_assets
-        WHERE ${where}
-        ORDER BY name ASC, id ASC
-        LIMIT 200`,
-      params,
-    )) as ManagerAssetOptionItem[];
+  listAssetOptions(manager: EntityManager, libraryId: string, branchId?: string): Promise<ManagerAssetOptionItem[]> {
+    return listMaintenanceAssetOptions(manager, libraryId, branchId);
   }
 
   /** Counts remaining open maintenance tickets (OPEN/PENDING/IN_PROGRESS) for an asset. */

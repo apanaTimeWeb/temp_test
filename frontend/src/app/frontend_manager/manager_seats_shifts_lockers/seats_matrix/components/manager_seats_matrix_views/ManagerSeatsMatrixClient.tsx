@@ -12,7 +12,7 @@ import { formatMatrixLocalIsoDate } from '@/app/frontend_manager/manager_seats_s
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 // RESPONSIBILITY: Main Client view for Seat Matrix (Unified interactive map & tabular manager). Glues data hook to UI. It does not own backend persistence or cross-feature business logic.
 
@@ -118,9 +118,8 @@ export function ManagerSeatsMatrixClient() {
         { id: 'manager-seat-matrix-swap-success' },
       );
       return true;
-    } catch (err) {
-      const msg = err instanceof Error && err.message ? err.message : 'Unable to swap seats. Please check allocations and try again.';
-      toast.error(msg, { id: 'manager-seat-matrix-swap-error' });
+    } catch {
+      // Localized error toast is handled by swapMutation.onError.
       return false;
     }
   };

@@ -22,12 +22,14 @@ export function ManagerDashboardOverviewHeaderBar({
   customEndDate,
   onCustomEndDateChange,
   dateValidationError,
+  todayIso,
+  managerName: managerNameProp,
   liveHeadcount,
   totalCapacity,
 }: ManagerDashboardOverviewHeaderBarProps) {
   const tManagerUi = useTranslations('manager.manager_dashboard.ui');
   const sessionProfile = useManagerDashboardOverviewSessionProfile();
-  const managerName = sessionProfile.managerName || tManagerUi('manager_dashboard');
+  const managerName = managerNameProp || sessionProfile.managerName || tManagerUi('manager_dashboard');
 
   const hasCapacity = typeof liveHeadcount === 'number' && typeof totalCapacity === 'number' && totalCapacity > 0;
   const occupancyPct = hasCapacity ? Math.round((liveHeadcount / totalCapacity) * PERCENT_SCALE) : 0;
@@ -173,7 +175,7 @@ export function ManagerDashboardOverviewHeaderBar({
                 id="manager-dashboard-start-date"
                 name="startDate"
                 type="date"
-                max={customEndDate || undefined}
+                max={customEndDate && (!todayIso || customEndDate < todayIso) ? customEndDate : todayIso}
                 aria-label={tManagerUi('filter_start_date')}
                 aria-invalid={Boolean(dateValidationError)}
                 aria-describedby={dateValidationError ? 'manager-dashboard-date-error' : undefined}
@@ -186,6 +188,7 @@ export function ManagerDashboardOverviewHeaderBar({
                 name="endDate"
                 type="date"
                 min={customStartDate || undefined}
+                max={todayIso}
                 aria-label={tManagerUi('filter_end_date')}
                 aria-invalid={Boolean(dateValidationError)}
                 aria-describedby={dateValidationError ? 'manager-dashboard-date-error' : undefined}

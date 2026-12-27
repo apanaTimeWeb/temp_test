@@ -25,6 +25,8 @@ portability_score: "NOT_CERTIFIED (host runtime & CI scanners outside unit scope
 | `overview-dto/manager-dashboard-overview.dto.ts` | dto | Validated `ManagerDashboardOverviewQueryDto` |
 | `overview-exceptions/manager-dashboard-overview.exceptions.ts` | exception | Typed 400/403/500/503 exceptions |
 | `overview-mappers/manager-dashboard-overview.mapper.ts` | mapper | `parseSafeMinorInt`, `assertValidCalendarDate`, UTC-safe `resolveOverviewDateRange`, status mappers |
+| `overview-mappers/manager-dashboard-overview-metrics.helper.ts` | mapper | KPI, action-item, alert, and multi-currency drawer builders (split from `shift.helper.ts` for Rule 75 `≤120L`) |
+| `overview-mappers/manager-dashboard-overview-shift.helper.ts` | mapper | Pure tenant-TZ shift-time matching and `liveShift` builder |
 | `overview-mappers/manager-dashboard-overview-rag.mapper.ts` | mapper | Envelope-preserving `?format=rag` with recursive PII scrubbing |
 | `overview-repositories/manager-dashboard-overview-counts.repository.ts` | repository | Branch check, tenant business date, aggregate counts with live PG enums & `::bigint::text` |
 | `overview-repositories/manager-dashboard-overview.repository.ts` | repository | Widget queries (seats, admissions, enquiries, shift, birthdays) & domain assembly |
@@ -57,8 +59,9 @@ See `dashboard-overview-backend-contract.md`.
 - Birthday joins enforce `s.branch_id = m.branch_id` and `sh.branch_id = m.branch_id`.
 
 ## 8. Data and State Architecture
-- Pure read-only across `public.{branches,libraries,admin_members,manager_member_attendances,admin_enquiries,admin_seats,admin_shifts,admin_complaints,admin_payments,admin_daily_settlements}` with `deleted_at IS NULL`.
+- Pure read-only across 13 tables: `public.{branches,libraries,admin_members,manager_member_attendances,admin_enquiries,admin_seats,admin_shifts,admin_complaints,admin_payments,admin_refunds,admin_expenses,manager_payment_promises,admin_daily_settlements}` with `deleted_at IS NULL`.
 - Live PG enum fixes: attendance `('PRESENT', 'LATE')`, seats `('OCCUPIED', 'EXPIRING')`, complaints `(status::text IN ('OPEN', 'IN_PROGRESS') OR is_escalated_to_hq = true) AND status::text <> 'RESOLVED'`, explicit casts for `admin_payments_mode_enum` and `admin_daily_settlements_status_enum`.
+- `settlement_verified` (U02 fresh audit fix): requires every active branch × day in range to have an `APPROVED` settlement (org-wide) or branch × day (branch-scoped), `active_branches > 0`, and `NOT EXISTS` any non-approved (`PENDING_APPROVAL`/`DISCREPANCY_FLAGGED`) settlement in range.
 
 ## 9. Repository Layer & Query Methods
 - `CountsRepository`: `branchBelongsToLibrary`, `resolveTenantBusinessDate`, `fetchCounts`.
@@ -87,7 +90,7 @@ See `dashboard-overview-backend-contract.md`.
 - Zero write mutations; read-only tenant/branch isolation enforced.
 
 ## 16. Approved External & Infrastructure Dependencies
-- 5 / 7 host contracts declared in `contracts/required-core-contracts.json`.
+- 6 / 7 host contracts declared in `contracts/required-core-contracts.json` (incl. `CoreFeatureEntitlementGuard`).
 - Zero sibling sub-module imports.
 
 ## 17. File Responsibility Map & Architecture Exceptions
@@ -97,7 +100,7 @@ See `dashboard-overview-backend-contract.md`.
 ## 18. ADR & Known Contract Gaps
 - **ADR-001**: Split monolithic 262L repository into `counts.repository.ts` and `repository.ts` (`over200=[]`).
 - **ADR-002**: `library_os_master` uses enum columns on `admin_payments.mode` & `admin_daily_settlements.status` (plus `admin_members`, `admin_seats`, `admin_complaints`), whereas `library_os_test` drifts to `text`. Read repository keeps explicit enum casts to match `master`; live read-only verification runs against seeded `library_os_master` rows inside `BEGIN READ ONLY ... ROLLBACK`.
-- **Known Gaps (`⚠️`)**: `manager_member_attendances` absent from host `data-architecture-registry.json` (previously noted in Unit 07); `manager-core` `JwtAuthGuard` lacks `alg`/`iss`/`aud`; host global exception filter E2E not run here; CI scanners not installed.
+- **Known Gaps (`⚠️`)**: `SOURCE_CONFLICT` logged — migration `1796600000155` restored PG enum labels `CHECKED_IN`/`CHECKED_OUT`/`OVERSTAY`, while `dashboard-overview-backend-forbidden.md:7` forbids querying them and `manager-attendance-daily.constants.ts:55-57` normalizes them to `PRESENT`; kept `('PRESENT', 'LATE')` unchanged. `manager_member_attendances` absent from host `data-architecture-registry.json`; `manager-core` `JwtAuthGuard` lacks `alg`/`iss`/`aud`; host global exception filter E2E not run here; CI scanners not installed.
 
 ## 19. Rule Compliance Checklist
 | Rule | Check | Status |

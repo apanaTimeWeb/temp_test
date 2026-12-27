@@ -11,7 +11,7 @@ import { formatReferralInr } from '@/app/frontend_manager/manager_members/member
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { AlertCircle, CheckCircle2, Gift, IndianRupee, Info, Loader2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface ManagerMembersReferralBonusAddModalProps {
   isOpen: boolean;

@@ -1,15 +1,22 @@
-// RESPONSIBILITY: Behavioral unit tests for manager-navigation/navigation-shell.
+// RESPONSIBILITY: Behavioral unit tests for manager-navigation/navigation-shell (services, repos, RAG redaction, CQRS split, 8-state catalog).
 // FLOW: tsx --test -> manager-navigation-shell.spec.ts
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { NotFoundException, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
+import { HttpStatus, NotFoundException, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 
 import { InMemoryAuthCacheAdapter } from '@/core/authorization/services/core-auth-cache.port.js';
 import { CoreFeatureEntitlementService } from '@/core/feature-governance/core-feature-entitlement.service.js';
 
+import { MANAGER_NAVIGATION_ACTIVE_USER_STATUS } from '@/backend-manager/manager-modules/manager-navigation/navigation-shell/navigation-shell-constants/manager-navigation-shell.constants.js';
+import {
+  mapManagerNavigationEntitlementsToRag,
+  mapManagerNavigationNotificationsToRag,
+  mapManagerNavigationProfileToRag,
+} from '@/backend-manager/manager-modules/manager-navigation/navigation-shell/navigation-shell-mappers/manager-navigation-shell-rag.mapper.js';
 import { ManagerNavigationShellService } from '@/backend-manager/manager-modules/manager-navigation/navigation-shell/navigation-shell-services/manager-navigation-shell.service.js';
+import { MANAGER_NAVIGATION_SHELL_MOCK_SCENARIOS } from '@/backend-manager/manager-modules/manager-navigation/navigation-shell/navigation-shell-tests/fixtures/manager-navigation-shell-mock-scenarios.js';
 
 const LIB_A = '11111111-1111-4111-8111-111111111111';
 const BR_A = '33333333-3333-4333-8333-333333333333';
@@ -53,10 +60,11 @@ describe('ManagerNavigationShellService unit suite', () => {
     const svc = new ManagerNavigationShellService(fakeDs as never);
     const listRes = await svc.listNotifications(LIB_A, BR_A, 'req-1', USER_A);
     assert.equal(listRes.data[0]?.isRead, false);
+    assert.equal(listRes.data[0]?.createdAt, '2026-01-01T00:00:00.000Z');
     assert.match(queries[0]?.sql ?? '', /LEFT JOIN public\.admin_notification_reads nr/);
     assert.match(queries[0]?.sql ?? '', /COALESCE\(nr\.is_read, false\) AS is_read/);
     assert.match(queries[0]?.sql ?? '', /nr\.dismissed_at IS NULL/);
-    assert.deepEqual(queries[0]?.params, [LIB_A, BR_A, USER_A]);
+    assert.deepEqual(queries[0]?.params, [LIB_A, BR_A, USER_A, 20]);
 
     const readRes = await svc.markNotificationRead(LIB_A, NOTIF, BR_A, 'req-2', USER_A);
     assert.equal(readRes.data.id, NOTIF);
@@ -75,7 +83,7 @@ describe('ManagerNavigationShellService unit suite', () => {
     assert.deepEqual(queries[2]?.params, [LIB_A, BR_A, USER_A]);
   });
 
-  it('unwraps TypeORM [rows, count] tuples for read/clear-all and returns verified tenant-scoped header profile', async () => {
+  it('enforces ACTIVE user status and branch_ref_id assignment scope on header profile SQL', async () => {
     const queries: Array<{ sql: string; params: unknown[] }> = [];
     const fakeDs = {
       isInitialized: true,
@@ -88,7 +96,7 @@ describe('ManagerNavigationShellService unit suite', () => {
           return [[{ id: String(params[1]) }], 1];
         }
         if (sql.includes('FROM public.users')) {
-          return [{ display_name: 'Asha Manager', email: 'asha@example.com', branch_label: params[2] ? 'Main Branch' : 'All Branches' }];
+          return [{ display_name: 'Asha Manager', email: 'asha@example.com', library_name: 'Central Library', branch_label: params[2] ? 'Main Branch' : 'All Branches' }];
         }
         return [];
       },
@@ -100,14 +108,19 @@ describe('ManagerNavigationShellService unit suite', () => {
     assert.equal(clearRes.data.updatedCount, 2);
     const profileRes = await svc.getHeaderProfile(LIB_A, USER_A, BR_A);
     assert.equal(profileRes.data.userName, 'Asha Manager');
+    assert.equal(profileRes.data.libraryName, 'Central Library');
     assert.equal(profileRes.data.branchLabel, 'Main Branch');
     assert.equal(profileRes.data.tenantId, LIB_A);
     assert.equal(profileRes.data.branchId, BR_A);
+
+    const profileCall = queries.find((q) => q.sql.includes('FROM public.users'));
+    assert.ok(profileCall);
+    assert.match(profileCall.sql, /UPPER\(u\.status\) = \$4/);
+    assert.match(profileCall.sql, /rua\.branch_ref_id IS NULL OR rua\.branch_ref_id = \$3::uuid/);
+    assert.equal(profileCall.params[3], MANAGER_NAVIGATION_ACTIVE_USER_STATUS);
+
     const profileAllRes = await svc.getHeaderProfile(LIB_A, USER_A, undefined);
     assert.equal(profileAllRes.data.branchLabel, 'All Branches');
-    const profileSql = queries.find((q) => q.sql.includes('FROM public.users'))?.sql ?? '';
-    assert.match(profileSql, /role_user_assignments/);
-    assert.match(profileSql, /THEN 'All Branches'/);
   });
 
   it('returns branch-scoped MANAGER entitlements without leaking libraryId/branchId and fails closed', async () => {
@@ -154,5 +167,61 @@ describe('ManagerNavigationShellService unit suite', () => {
     assert.ok(res.data.hiddenKeys.includes('manager:accounting-expenses'));
     assert.ok(res.data.lockedKeys.includes('manager:lockers-management'));
     assert.ok(res.data.enabledKeys.includes('manager:dashboard-overview'));
+
+    const entRag = mapManagerNavigationEntitlementsToRag(res.data);
+    assert.match(entRag, /Plan Tier: Starter/);
+    assert.equal(entRag.includes(LIB_A), false);
+    assert.equal(entRag.includes(BR_A), false);
+  });
+
+  it('scrubs PII/UUIDs from RAG projections and provides complete 8-state mock catalog', () => {
+    const notifRag = mapManagerNavigationNotificationsToRag([
+      {
+        id: NOTIF,
+        title: 'Shift Alert',
+        message: 'Morning shift opened',
+        description: 'Morning shift opened',
+        createdAt: '2026-12-27T08:00:00.000Z',
+        category: 'Attendance',
+        priority: 'high',
+        isRead: false,
+        read: false,
+        branchName: 'Branch A1',
+        branch: 'Branch A1',
+      },
+    ]);
+    assert.match(notifRag, /\[UNREAD\]/);
+    assert.equal(notifRag.includes(NOTIF), false);
+
+    const profileRag = mapManagerNavigationProfileToRag({
+      userName: 'Secret User',
+      userEmail: 'private@example.com',
+      libraryName: 'Central Library',
+      branchLabel: 'Main Branch',
+      tenantId: LIB_A,
+      branchId: BR_A,
+      userId: USER_A,
+    });
+    assert.match(profileRag, /Library: Central Library/);
+    assert.equal(profileRag.includes('private@example.com'), false);
+    assert.equal(profileRag.includes(USER_A), false);
+    assert.equal(profileRag.includes(LIB_A), false);
+    assert.equal(profileRag.includes(BR_A), false);
+
+    const requiredKeys = [
+      'ACTIVE',
+      'EMPTY',
+      'UNAUTHORIZED',
+      'FORBIDDEN',
+      'NOT_FOUND',
+      'VALIDATION_ERROR',
+      'SERVER_500',
+      'TIMEOUT',
+    ] as const;
+    for (const key of requiredKeys) {
+      assert.ok(MANAGER_NAVIGATION_SHELL_MOCK_SCENARIOS[key], `Missing scenario ${key}`);
+      assert.ok(MANAGER_NAVIGATION_SHELL_MOCK_SCENARIOS[key].envelope.requestId);
+    }
+    assert.equal(MANAGER_NAVIGATION_SHELL_MOCK_SCENARIOS.ACTIVE.statusCode, HttpStatus.OK);
   });
 });

@@ -133,6 +133,8 @@ export async function saveMemberDocumentTx(
     throw new ManagerNewAdmissionValidationException('Invalid document identifier format');
   }
   const existing = Array.isArray(member.documents) ? member.documents : [];
+  const replaced = existing.find((d) => String((d as Record<string, unknown>)?.id ?? '') === docId) as Record<string, unknown> | undefined;
+  const oldStorageKey = typeof replaced?.storageKey === 'string' ? replaced.storageKey : null;
   const filtered = existing.filter((d) => String((d as Record<string, unknown>)?.id ?? '') !== docId);
   if (filtered.length >= 20) {
     throw new ManagerNewAdmissionValidationException('Maximum 20 KYC documents allowed per member.');
@@ -167,6 +169,9 @@ export async function saveMemberDocumentTx(
   } catch (err) {
     await deleteScopedFileQuietly(docDir, stored.storageKey, { allowPdf: true });
     throw err;
+  }
+  if (oldStorageKey && oldStorageKey !== stored.storageKey) {
+    await deleteScopedFileQuietly(docDir, oldStorageKey, { allowPdf: true, legacyFallbackDir: LEGACY_DOC_ROOT });
   }
   return { memberId, document: entry };
 }

@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { MANAGER_SEATS_HISTORY_API } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/config/manager_seats_history.url_config';
 import {
   MANAGER_SEATS_SHIFTS_LOCKERS_EMPTY_FIXTURE,
@@ -18,9 +19,9 @@ export function managerSeatsShiftsLockersTestResponse(request: Request, populate
       data: null,
       error: 'Synthetic test API error',
       errorCode: 'SYNTHETIC_TEST_ERROR',
-      statusCode: 503,
+      statusCode: StatusCodes.SERVICE_UNAVAILABLE,
       requestId: TEST_REQUEST_ID,
-    }, { status: 503 });
+    }, { status: StatusCodes.SERVICE_UNAVAILABLE });
   }
   return HttpResponse.json(mode === 'empty' ? MANAGER_SEATS_SHIFTS_LOCKERS_EMPTY_FIXTURE : populated);
 }
@@ -38,20 +39,22 @@ export function createManagerSeatsHistoryHandlers(scenario: ManagerSeatsHistoryM
           success: false,
           message: 'Unauthorized',
           data: null,
+          error: 'UNAUTHORIZED',
           errorCode: 'UNAUTHORIZED',
-          statusCode: 401,
+          statusCode: StatusCodes.UNAUTHORIZED,
           requestId: TEST_REQUEST_ID,
-        }, { status: 401 });
+        }, { status: StatusCodes.UNAUTHORIZED });
       }
       if (scenario === 'serverError') {
         return HttpResponse.json({
           success: false,
           message: 'Synthetic server error',
           data: null,
+          error: 'INTERNAL_SERVER_ERROR',
           errorCode: 'INTERNAL_SERVER_ERROR',
-          statusCode: 500,
+          statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
           requestId: TEST_REQUEST_ID,
-        }, { status: 500 });
+        }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
       }
       const data = scenario === 'empty'
         ? MANAGER_SEATS_SHIFTS_LOCKERS_EMPTY_FIXTURE

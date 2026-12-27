@@ -258,5 +258,21 @@ describe('ManagerDashboardReports unit suite', () => {
       throw new Error('pg error');
     });
     await assert.rejects(() => failing.service.getReports(LIB_ID), ManagerDashboardReportsTransactionFailedException);
+
+    let capturedActorId: string | undefined;
+    const ctrl = new ManagerDashboardReportsQueryController({
+      getReports: async (
+        _lib?: string,
+        _br?: string,
+        _range?: string,
+        _win?: unknown,
+        actor?: { actorId?: string },
+      ) => {
+        capturedActorId = actor?.actorId;
+        return { success: true, message: 'ok', data: {}, requestId: ACTOR_ID, statusCode: 200 };
+      },
+    } as unknown as ManagerDashboardReportsService);
+    await ctrl.getReports(LIB_ID, {}, { user: { sub: ACTOR_ID, roles: ['ADMIN'] }, requestId: ACTOR_ID });
+    assert.equal(capturedActorId, ACTOR_ID);
   });
 });

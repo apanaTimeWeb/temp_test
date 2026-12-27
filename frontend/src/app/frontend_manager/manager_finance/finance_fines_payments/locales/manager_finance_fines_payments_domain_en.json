@@ -492,7 +492,8 @@
         "issue_modal_toast_amount_required": "Enter a valid fine amount greater than 0.",
         "issue_modal_toast_failed": "Failed to issue fine.",
         "issue_modal_toast_success": "Fine issued successfully.",
-        "issue_modal_toast_unable": "Unable to issue fine right now."
+        "issue_modal_toast_unable": "Unable to issue fine right now.",
+        "toast_opening_renewals": "Opening Renewals for fine {id} ({amount})."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

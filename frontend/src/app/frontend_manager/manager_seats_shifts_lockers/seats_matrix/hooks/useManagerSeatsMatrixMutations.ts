@@ -18,7 +18,7 @@ import { logger } from '@/lib/logger';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** DATA FLOW: useManagerSeatsMatrix -> retry-safe fp Idempotency-Key mutations -> seats_matrix.api -> backend. */
 export function useManagerSeatsMatrixMutations(
@@ -49,7 +49,7 @@ export function useManagerSeatsMatrixMutations(
       const res = await createManagerMatrixSeat(body, nextMatrixIdempotencyKey(createKeyRef, JSON.stringify(body), createIdempotencyKey));
       if (!res.success) {
         logger.warn('Seat create failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new SeatsMatrixApiError(res.message || 'Seat create failed', res.statusCode, res.errorCode);
+        throw new SeatsMatrixApiError('Seat create failed', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -62,7 +62,7 @@ export function useManagerSeatsMatrixMutations(
       const res = await releaseManagerMatrixSeat(resolveSeatUuid(seatIdOrCode), nextMatrixIdempotencyKey(releaseKeyRef, seatIdOrCode, createIdempotencyKey));
       if (!res.success) {
         logger.warn('Seat release failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new SeatsMatrixApiError(res.message || 'Seat release failed', res.statusCode, res.errorCode);
+        throw new SeatsMatrixApiError('Seat release failed', res.statusCode, res.errorCode);
       }
       return seatIdOrCode;
     },
@@ -80,7 +80,7 @@ export function useManagerSeatsMatrixMutations(
       const res = await allocateManagerMatrixSeat(body, nextMatrixIdempotencyKey(allocateKeyRef, JSON.stringify(body), createIdempotencyKey));
       if (!res.success) {
         logger.warn('Seat allocate failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new SeatsMatrixApiError(res.message || 'Seat allocate failed', res.statusCode, res.errorCode);
+        throw new SeatsMatrixApiError('Seat allocate failed', res.statusCode, res.errorCode);
       }
       return vars.seatId;
     },
@@ -104,7 +104,7 @@ export function useManagerSeatsMatrixMutations(
       );
       if (!res.success) {
         logger.warn('Seat update failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new SeatsMatrixApiError(res.message || 'Seat update failed', res.statusCode, res.errorCode);
+        throw new SeatsMatrixApiError('Seat update failed', res.statusCode, res.errorCode);
       }
       return res.data;
     },
@@ -118,7 +118,7 @@ export function useManagerSeatsMatrixMutations(
       const res = await swapManagerMatrixSeats(body, nextMatrixIdempotencyKey(swapKeyRef, JSON.stringify(body), createIdempotencyKey));
       if (!res.success) {
         logger.warn('Seat swap failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
-        throw new SeatsMatrixApiError(res.message || 'Seat swap failed', res.statusCode, res.errorCode);
+        throw new SeatsMatrixApiError('Seat swap failed', res.statusCode, res.errorCode);
       }
       return res.data;
     },

@@ -1,5 +1,6 @@
 'use client';
 
+import { MANAGER_MEMBERS_DIRECTORY_ROUTES } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 import { Armchair,CalendarCheck,Clock,ExternalLink,GraduationCap,Layers,Lock,Pencil,User } from 'lucide-react';
 import Link from 'next/link';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
@@ -69,7 +70,7 @@ export function ManagerMembersDirectoryExtendedCards({
         </div>
         <div className="pt-2 border-t border-border">
           <Link
-            href="/frontend_manager/manager_attendance/attendance_daily"
+            href={MANAGER_MEMBERS_DIRECTORY_ROUTES.attendanceDaily}
             className="min-h-11 text-xs text-primary-text hover:opacity-80 font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:underline"
             title="Open Full Attendance Roll Register"
           >

@@ -134,6 +134,8 @@ export default function ManagerDashboardReportsPage() {
       customStartDate={customStartDate}
       customEndDate={customEndDate}
       dateValidationError={customDateError}
+      todayIso={todayIso}
+      canExport={Boolean(query.data) && !query.isError && !customDateError}
       isFetching={query.isFetching}
       onRefresh={() => void query.refetch()}
       onExportCsv={handleExportCsv}

@@ -17,7 +17,7 @@ import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Loader2, MessageSquarePlus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface ManagerCommunicationComplaintsAddModalProps {
   isOpen: boolean;

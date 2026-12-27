@@ -3,10 +3,15 @@
 
 import {
   MANAGER_DAILY_SETTLEMENT_DEFAULT_CURRENCY,
-  MANAGER_DAILY_SETTLEMENT_DEFAULT_TIMEZONE,
   MANAGER_DAILY_SETTLEMENT_STATUS_ALIAS_MAP,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-constants/manager-accounting-daily-settlement.constants.js';
 import { ManagerAccountingDailySettlementMapper } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-mappers/manager-accounting-daily-settlement.mapper.js';
+import {
+  resolveSettlementActorDisplayName,
+  resolveSettlementDefaultBranchId,
+  resolveSettlementTenantBusinessDate,
+  settlementBranchBelongsToLibrary,
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-repositories/manager-accounting-daily-settlement-lookup.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -39,31 +44,16 @@ const SETTLEMENT_SELECT_COLS = `
  * [Scope: TENANT_DB] Read queries for admin_daily_settlements, admin_payments, admin_expenses, branches, and tenant timezone.
  */
 export abstract class ManagerAccountingDailySettlementRepositoryBase {
-  async branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
-    const rows = (await manager.query(
-      `SELECT 1 AS ok FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
-      [branchId, libraryId],
-    )) as Array<{ ok?: number }>;
-    return rows.length > 0;
+  branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
+    return settlementBranchBelongsToLibrary(manager, libraryId, branchId);
   }
 
-  async resolveDefaultBranchId(manager: EntityManager, libraryId: string): Promise<string | undefined> {
-    const rows = (await manager.query(
-      `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1`,
-      [libraryId],
-    )) as Array<{ id: string }>;
-    return rows[0]?.id;
+  resolveDefaultBranchId(manager: EntityManager, libraryId: string): Promise<string | undefined> {
+    return resolveSettlementDefaultBranchId(manager, libraryId);
   }
 
-  async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
-    const rows = (await manager.query(
-      `SELECT (NOW() AT TIME ZONE COALESCE(
-         (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
-         $2::text
-       ))::date::text AS "businessDate"`,
-      [libraryId, MANAGER_DAILY_SETTLEMENT_DEFAULT_TIMEZONE],
-    )) as Array<{ businessDate?: string }>;
-    return rows[0]?.businessDate ?? new Intl.DateTimeFormat('en-CA', { timeZone: MANAGER_DAILY_SETTLEMENT_DEFAULT_TIMEZONE }).format(new Date());
+  resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
+    return resolveSettlementTenantBusinessDate(manager, libraryId);
   }
 
   async listSettlements(
@@ -137,22 +127,8 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
     return rows.map((r) => ({ id: r.id, name: r.name, startTime: r.startTime, endTime: r.endTime }));
   }
 
-  async resolveActorDisplayName(
-    manager: EntityManager,
-    actorId: string,
-  ): Promise<string | null> {
-    const trimmed = actorId?.trim() ?? '';
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmed)) {
-      return trimmed || null;
-    }
-    const rows = (await manager.query(
-      `SELECT COALESCE(NULLIF(BTRIM(display_name), ''), NULLIF(BTRIM(username), ''), NULLIF(BTRIM(email), '')) AS "displayName"
-         FROM public.users
-        WHERE id = $1::uuid AND deleted_at IS NULL
-        LIMIT 1`,
-      [trimmed],
-    )) as Array<{ displayName?: string | null }>;
-    return rows[0]?.displayName?.trim() || null;
+  resolveActorDisplayName(manager: EntityManager, actorId: string): Promise<string | null> {
+    return resolveSettlementActorDisplayName(manager, actorId);
   }
 
   /**

@@ -12,12 +12,15 @@ import type {
   ManagerDailySettlementQueryScope,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 import { downloadServerSettlementCsv } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementExport';
-import { resolveSettlementErrorMessage } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementHelpers';
+import {
+  buildSettleShiftPayload,
+  resolveSettlementErrorMessage,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementHelpers';
 import { createIdempotencyKey } from '@/lib/api';
+import { toast } from '@/lib/toast';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
-import { toast } from 'sonner';
 
 import type { ManagerDailySettlementKpis } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/schemas/ManagerAccountsDailySettlementApiSchema';
 
@@ -49,35 +52,14 @@ export function useManagerAccountsDailySettlementMutations(
   const settleMutation = useMutation({
     mutationFn: async (input: { shiftToSettle: string; options?: SettleShiftOptions }) => {
       const { shiftToSettle, options } = input;
-      const targetEntry = entries.find((e) => e.shift === shiftToSettle);
-      const branchId = targetEntry?.branchId ?? scope.branchId ?? undefined;
-      const targetDate =
-        options?.settlementDate ||
-        targetEntry?.settlementDate ||
-        settlementDate ||
-        new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
-      const sameDateSiblings = entries.filter(
-        (e) => e.settlementDate === targetDate && e.shift.toLowerCase() !== shiftToSettle.toLowerCase(),
-      );
-      const siblingCash = sameDateSiblings.reduce((s, e) => s + e.cashCollected, 0);
-      const siblingExp = sameDateSiblings.reduce((s, e) => s + e.expenses, 0);
-      const useLiveNet = Boolean(liveKpis) && Boolean(settlementDate) && settlementDate === targetDate;
-      const retainedFloatMinor = options?.retainedFloatMinor ?? targetEntry?.retainedFloatMinor ?? 0;
-      const openingBalance = targetEntry?.openingBalance ?? 0;
-      // MGR-27.5: Avoid stale row closingBalance on direct row settle when live KPIs exist for the exact settlement date.
-      const computedExpectedCash = useLiveNet && liveKpis
-        ? Math.max(0, openingBalance + Math.max(0, liveKpis.totalCashCollected - siblingCash) - Math.max(0, liveKpis.totalExpenses - siblingExp) - retainedFloatMinor)
-        : Math.max(0, Math.round(Number(targetEntry?.closingBalance ?? targetEntry?.cashCollected ?? 0)) - retainedFloatMinor);
-      const payload = {
-        branchId,
-        settlementDate: targetDate,
-        actualHandoverCashMinor: options?.actualHandoverCashMinor ?? computedExpectedCash,
-        retainedFloatMinor,
-        openingCashMinor: targetEntry?.openingBalance,
-        managerName: options?.managerName,
-        managerNotes: options?.managerNotes,
-        bankReferenceNumber: options?.bankReferenceNumber,
-      };
+      const payload = buildSettleShiftPayload({
+        shiftToSettle,
+        entries,
+        settlementDate,
+        scopeBranchId: scope.branchId ?? null,
+        liveKpis,
+        options,
+      });
       const fingerprint = JSON.stringify(payload);
       if (
         !settleKeyRef.current ||

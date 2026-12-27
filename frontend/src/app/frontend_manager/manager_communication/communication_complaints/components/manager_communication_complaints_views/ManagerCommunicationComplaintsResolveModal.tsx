@@ -14,7 +14,7 @@ import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Armchair, CheckCircle2, FileCheck, Loader2, MessageSquare, Phone, Send, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface ManagerCommunicationComplaintsResolveModalProps {
   complaint: ManagerCommunicationComplaintsComplaint | null;

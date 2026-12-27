@@ -12,7 +12,7 @@ import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, type SetStateAction } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** DATA FLOW: Tenant scope -> TanStack Query v5 paginated referrals list -> retry-safe approve/reverse/create/delete mutations. */
 const EMPTY_REFERRALS: ReferralRow[] = [];

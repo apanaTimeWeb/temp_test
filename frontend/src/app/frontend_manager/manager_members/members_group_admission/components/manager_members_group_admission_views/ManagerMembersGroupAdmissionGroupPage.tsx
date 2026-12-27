@@ -18,7 +18,7 @@ import { Download, FileSpreadsheet, Plus, Upload, Users2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: ManagerMembersGroupAdmissionGroupPageRouteProps) {
   const tManagerUi = useTranslations('manager.manager_group_admission.ui');

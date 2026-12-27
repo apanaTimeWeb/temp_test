@@ -2,6 +2,8 @@ import {
   fetchManagerNewAdmissionBranchInfo,
   fetchManagerNewAdmissionOptions,
   submitManagerNewAdmission,
+  uploadManagerNewAdmissionDocument,
+  uploadManagerNewAdmissionPhoto,
   validateManagerNewAdmissionCoupon,
 } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
 import { buildLiveAdmissionDerivedData } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionLiveOptionsBuilder';
@@ -251,5 +253,27 @@ describe('ManagerMembersNewAdmission API Contract', () => {
     expect(zeroCouponPayload?.amountPaidMinor).toBe(0);
     expect(zeroCouponPayload?.securityDepositMinor).toBe(100000);
     expect(zeroCouponPayload?.additionalShiftIds).toEqual(['s-2']);
+  });
+
+  it('forwards Idempotency-Key on photo and document uploads (matches BE IdempotencyInterceptor)', async () => {
+    mockedApiFetch
+      .mockResolvedValueOnce({ success: true, data: { memberId: 'm1', storageKey: 'p.png', mimeType: 'image/png', sizeBytes: 10 }, message: 'OK', requestId: 'r-p' })
+      .mockResolvedValueOnce({ success: true, data: { memberId: 'm1', document: { id: 'd1' } }, message: 'OK', requestId: 'r-d' });
+
+    const photo = new File([new Uint8Array([1, 2, 3])], 'a.png', { type: 'image/png' });
+    const doc = new File([new Uint8Array([1, 2, 3])], 'a.pdf', { type: 'application/pdf' });
+    await uploadManagerNewAdmissionPhoto('m1', photo, '11111111-1111-4111-8111-111111111111');
+    await uploadManagerNewAdmissionDocument('m1', doc, { id: 'd1', type: 'Aadhaar Card' }, '22222222-2222-4222-8222-222222222222');
+
+    expect(mockedApiFetch).toHaveBeenNthCalledWith(
+      1,
+      '/api/v1/manager/members/new-admission/m1/photo',
+      expect.objectContaining({ method: 'POST', idempotencyKey: '11111111-1111-4111-8111-111111111111' }),
+    );
+    expect(mockedApiFetch).toHaveBeenNthCalledWith(
+      2,
+      '/api/v1/manager/members/new-admission/m1/documents',
+      expect.objectContaining({ method: 'POST', idempotencyKey: '22222222-2222-4222-8222-222222222222' }),
+    );
   });
 });

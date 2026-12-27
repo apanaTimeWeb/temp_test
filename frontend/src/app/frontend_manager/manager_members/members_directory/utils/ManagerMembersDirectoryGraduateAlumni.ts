@@ -3,7 +3,7 @@ import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manag
 import {
   formatDirectoryInrRupees,
 } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDepositSettlement';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function graduateMemberToAlumni(
   targetMember: ManagerMembersDirectoryRecord,

@@ -21,7 +21,8 @@ import {
 import { useManagerDashboardOverviewSessionProfile } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/hooks/useManagerDashboardOverviewSessionProfile';
 import type { ManagerDashboardOverviewTimeRange } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewTypes';
 import { format } from 'date-fns';
-import { useTranslations } from 'next-intl';
+import { enUS, hi } from 'date-fns/locale';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -41,6 +42,7 @@ function parseTimeRange(raw: string | null): ManagerDashboardOverviewTimeRange {
 
 export function ManagerDashboardOverviewClient() {
   const tManagerUi = useTranslations('manager.manager_dashboard.ui');
+  const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const sessionProfile = useManagerDashboardOverviewSessionProfile();
@@ -52,10 +54,10 @@ export function ManagerDashboardOverviewClient() {
 
   const [currentDateStr, setCurrentDateStr] = useState<string>('');
 
-  // Dependency rationale: format client display date once after mount using date-fns to avoid SSR hydration mismatch.
+  // Dependency rationale: format client display date after mount with active locale to avoid SSR hydration mismatch.
   useEffect(() => {
-    setCurrentDateStr(format(new Date(), 'EEE, d MMM yyyy'));
-  }, []);
+    setCurrentDateStr(format(new Date(), 'EEE, d MMM yyyy', { locale: locale === 'hi' ? hi : enUS }));
+  }, [locale]);
 
   const updateUrlParams = useCallback(
     (updates: Record<string, string | undefined>) => {
@@ -140,6 +142,8 @@ export function ManagerDashboardOverviewClient() {
       customEndDate={customEndDate}
       onCustomEndDateChange={(val) => updateUrlParams({ endDate: val || undefined })}
       dateValidationError={customDateError}
+      todayIso={todayIso}
+      managerName={sessionProfile.managerName}
       branchName={branchParam}
       liveHeadcount={data?.liveShift?.activeOccupancy}
       totalCapacity={data?.liveShift?.totalCapacity}

@@ -3,11 +3,13 @@
 
 import { Injectable } from '@nestjs/common';
 
-import {
-  MANAGER_ASSETS_REGISTER_DEFAULT_CURRENCY,
-  MANAGER_ASSETS_REGISTER_DEFAULT_TIMEZONE,
-} from '@/backend-manager/manager-modules/manager-assets/assets-register/register-constants/manager-assets-register.constants.js';
+import { MANAGER_ASSETS_REGISTER_DEFAULT_CURRENCY } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-constants/manager-assets-register.constants.js';
 import { ManagerAssetsRegisterMapper } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-mappers/manager-assets-register.mapper.js';
+import {
+  assetRegisterBranchBelongsToLibrary,
+  resolveAssetRegisterDefaultBranchId,
+  resolveAssetRegisterTenantBusinessDate,
+} from '@/backend-manager/manager-modules/manager-assets/assets-register/register-repositories/manager-assets-register-lookup.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerAssetRegisterDomain } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-domain/manager-assets-register.domain.js';
@@ -34,51 +36,16 @@ export const ASSET_REGISTER_SELECT_COLS = `
  */
 @Injectable()
 export class ManagerAssetsRegisterReadRepository {
-  /**
-   * Resolves the current YYYY-MM-DD business date in the tenant IANA timezone (Rules 71, 124).
-   */
-  async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
-    const rows = (await manager.query(
-      `SELECT (NOW() AT TIME ZONE COALESCE(
-         (SELECT NULLIF(TRIM(l.timezone), '') FROM public.libraries l WHERE l.id = $1::uuid AND l.deleted_at IS NULL LIMIT 1),
-         $2::text
-       ))::date::text AS "businessDate"`,
-      [libraryId, MANAGER_ASSETS_REGISTER_DEFAULT_TIMEZONE],
-    )) as Array<{ businessDate?: string }>;
-    return rows[0]?.businessDate ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
+    return resolveAssetRegisterTenantBusinessDate(manager, libraryId);
   }
 
-  /**
-   * Checks whether a branch UUID belongs to the authenticated library tenant.
-   */
-  async branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
-    const rows = (await manager.query(
-      `SELECT 1 AS found FROM public.branches
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
-      [libraryId, branchId],
-    )) as Array<{ found: number }>;
-    return rows.length > 0;
+  branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
+    return assetRegisterBranchBelongsToLibrary(manager, libraryId, branchId);
   }
 
-  /**
-   * Resolves the tenant's default branch ID when a library-scoped admin omits branchId on create.
-   */
-  async resolveDefaultBranchId(manager: EntityManager, libraryId: string): Promise<string | null> {
-    const settingsRows = (await manager.query(
-      `SELECT branch_id::text AS "branchId" FROM public.admin_branch_settings
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-        ORDER BY created_at ASC, id ASC LIMIT 1`,
-      [libraryId],
-    )) as Array<{ branchId: string }>;
-    if (settingsRows[0]?.branchId) return settingsRows[0].branchId;
-
-    const branchRows = (await manager.query(
-      `SELECT id::text AS "branchId" FROM public.branches
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-        ORDER BY created_at ASC, id ASC LIMIT 1`,
-      [libraryId],
-    )) as Array<{ branchId: string }>;
-    return branchRows[0]?.branchId ?? null;
+  resolveDefaultBranchId(manager: EntityManager, libraryId: string): Promise<string | null> {
+    return resolveAssetRegisterDefaultBranchId(manager, libraryId);
   }
 
   /**

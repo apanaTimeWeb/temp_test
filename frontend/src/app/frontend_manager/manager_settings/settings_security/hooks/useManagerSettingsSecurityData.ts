@@ -7,20 +7,17 @@ import { useManagerSettingsSecurityMutations } from '@/app/frontend_manager/mana
 import type { ManagerSettingsSecurityPayload } from '@/app/frontend_manager/manager_settings/settings_security/schemas/ManagerSettingsSecurityApiSchema';
 import { SecurityApiError, resolveSecurityErrorKey } from '@/app/frontend_manager/manager_settings/settings_security/utils/ManagerSettingsSecurityFormatting';
 import type {
-  ManagerActiveSession,
-  ManagerLoginHistoryEntry,
-  ManagerPasswordPolicyRule,
-  ManagerProfileInfo,
-  ManagerSecurityAlertItem,
-  ManagerSecurityPolicyInfo,
-  ManagerTwoFactorConfig,
+  ManagerActiveSession, ManagerLoginHistoryEntry, ManagerPasswordPolicyRule,
+  ManagerProfileInfo, ManagerSecurityAlertItem, ManagerSecurityPolicyInfo, ManagerTwoFactorConfig,
 } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
 import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
+import { toast } from '@/lib/toast';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
-import { toast } from 'sonner';
+
+const PAGE_LIMIT = 50;
 
 /** DATA FLOW: ManagerSettingsSecurityMain -> useManagerSettingsSecurityData (TanStack Query v5) -> settings_security API. */
 export function useManagerSettingsSecurityData(libraryId?: string) {
@@ -38,8 +35,6 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
   const [historyPage, setHistoryPage] = useState(1);
   const [sessionPage, setSessionPage] = useState(1);
   const [backupCodes, setBackupCodes] = useState<string[]>([]);
-  const historyLimit = 50;
-  const sessionLimit = 50;
   const [scope, setScope] = useState<{ libraryId?: string; branchId: string | null; userId: string; role: string }>({
     libraryId, branchId: null, userId: 'active-manager', role: 'manager',
   });
@@ -47,18 +42,18 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
   useEffect(() => {
     try {
       const parsed = getCurrentUser('manager');
-      if (parsed) {
-        const name = typeof parsed.displayName === 'string' && parsed.displayName.trim() ? parsed.displayName.trim() : typeof parsed.name === 'string' && parsed.name.trim() ? parsed.name.trim() : '';
-        const email = typeof parsed.email === 'string' && parsed.email.trim() ? parsed.email.trim() : '';
-        const branchName = typeof parsed.branchName === 'string' && parsed.branchName.trim() ? parsed.branchName.trim() : typeof parsed.libraryName === 'string' && parsed.libraryName.trim() ? parsed.libraryName.trim() : '';
-        setProfile((prev) => ({ ...prev, ...(name ? { name } : {}), ...(email ? { email } : {}), ...(branchName ? { branchName } : {}) }));
-        setScope({
-          libraryId: libraryId ?? (typeof parsed.libraryId === 'string' && parsed.libraryId.trim() ? parsed.libraryId.trim() : undefined),
-          branchId: typeof parsed.branchId === 'string' && parsed.branchId.trim() ? parsed.branchId.trim() : null,
-          userId: typeof parsed.id === 'string' && parsed.id.trim() ? parsed.id.trim() : 'active-manager',
-          role: typeof parsed.role === 'string' && parsed.role.trim() ? parsed.role.trim() : 'manager',
-        });
-      }
+      if (!parsed) return;
+      const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : '');
+      const name = str(parsed.displayName) || str(parsed.name);
+      const email = str(parsed.email);
+      const branchName = str(parsed.branchName) || str(parsed.libraryName);
+      setProfile((prev) => ({ ...prev, ...(name ? { name } : {}), ...(email ? { email } : {}), ...(branchName ? { branchName } : {}) }));
+      setScope({
+        libraryId: libraryId ?? (str(parsed.libraryId) || undefined),
+        branchId: str(parsed.branchId) || null,
+        userId: str(parsed.id) || 'active-manager',
+        role: str(parsed.role) || 'manager',
+      });
     } catch { /* safe fallback */ }
   }, [libraryId]);
 
@@ -69,12 +64,10 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
     if (d.policy) setPolicy(d.policy);
     if (d.passwordPolicy) setPasswordPolicy(d.passwordPolicy);
     if (Array.isArray(d.recentAlerts)) setRecentAlerts(d.recentAlerts);
-    // Keep personal 2FA status strictly separate from org mfaRequired policy flag, and preserve active setup secret until verified/disabled.
     if (d.twoFactor) {
       const next = d.twoFactor;
       setTwoFactor((prev) => ({
-        ...prev,
-        ...next,
+        ...prev, ...next,
         secretKey: !next.enabled && prev.secretKey ? prev.secretKey : next.secretKey,
         qrPayload: !next.enabled && prev.qrPayload ? prev.qrPayload : next.qrPayload,
       }));
@@ -90,9 +83,9 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
   }, []);
 
   const query = useQuery({
-    queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.detail(scope.libraryId, scope.branchId, scope.userId, scope.role, historyPage, historyLimit, sessionPage, sessionLimit),
+    queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.detail(scope.libraryId, scope.branchId, scope.userId, scope.role, historyPage, PAGE_LIMIT, sessionPage, PAGE_LIMIT),
     queryFn: async () => {
-      const res = await fetchManagerSecuritySettings({ page: historyPage, limit: historyLimit, sessionPage, sessionLimit });
+      const res = await fetchManagerSecuritySettings({ page: historyPage, limit: PAGE_LIMIT, sessionPage, sessionLimit: PAGE_LIMIT });
       if (!res.success) {
         logger.warn('Security settings fetch failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
         throw new SecurityApiError('Failed to load security settings', res.statusCode, res.errorCode);
@@ -112,54 +105,39 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
 
   const startMfaSetup = useCallback(async () => {
     if (setupMfaMutation.isPending) return null;
-    try {
-      const data = await setupMfaMutation.mutateAsync();
-      setTwoFactor((prev) => ({ ...prev, secretKey: data.secretKey, qrPayload: data.qrPayload }));
-      return data;
-    } catch { return null; }
+    try { const d = await setupMfaMutation.mutateAsync(); setTwoFactor((p) => ({ ...p, secretKey: d.secretKey, qrPayload: d.qrPayload })); return d; } catch { return null; }
   }, [setupMfaMutation]);
-
   const verifyAndEnableMfa = useCallback(async (totpCode: string) => {
     if (verifyMfaMutation.isPending) return false;
     try {
-      const data = await verifyMfaMutation.mutateAsync(totpCode);
-      setBackupCodes(Array.isArray(data.backupCodes) ? data.backupCodes : []);
-      setTwoFactor((prev) => ({ ...prev, enabled: true, secretKey: '', qrPayload: '', backupCodesRemaining: data.backupCodes?.length ?? prev.backupCodesRemaining }));
+      const d = await verifyMfaMutation.mutateAsync(totpCode);
+      setBackupCodes(Array.isArray(d.backupCodes) ? d.backupCodes : []);
+      setTwoFactor((p) => ({ ...p, enabled: true, secretKey: '', qrPayload: '', backupCodesRemaining: d.backupCodes?.length ?? p.backupCodesRemaining }));
       return true;
     } catch { return false; }
   }, [verifyMfaMutation]);
-
   const disableMfa = useCallback(async (totpCode?: string) => {
     if (disableMfaMutation.isPending) return false;
-    try {
-      await disableMfaMutation.mutateAsync(totpCode);
-      setBackupCodes([]);
-      setTwoFactor((prev) => ({ ...prev, enabled: false, secretKey: '', qrPayload: '', backupCodesRemaining: 0, lastVerified: undefined }));
-      return true;
-    } catch { return false; }
+    try { await disableMfaMutation.mutateAsync(totpCode); setBackupCodes([]); setTwoFactor((p) => ({ ...p, enabled: false, secretKey: '', qrPayload: '', backupCodesRemaining: 0, lastVerified: undefined })); return true; } catch { return false; }
   }, [disableMfaMutation]);
 
   const clearBackupCodes = useCallback(() => setBackupCodes([]), []);
-
   const revokeSession = useCallback(async (sessionId: string) => {
     if (revokeSessionMutation.isPending) return false;
     try { await revokeSessionMutation.mutateAsync(sessionId); return true; } catch { return false; }
   }, [revokeSessionMutation]);
-
   const logoutAllOtherSessions = useCallback(async () => {
     if (logoutAllMutation.isPending) return false;
     try { await logoutAllMutation.mutateAsync(); return true; } catch { return false; }
   }, [logoutAllMutation]);
 
   return {
-    profile, twoFactor, backupCodes, clearBackupCodes, orgMfaRequired, policy, passwordPolicy, recentAlerts, activeSessions, activeSessionsTotal, loginHistory, loginHistoryTotal,
-    historyPage, setHistoryPage, historyLimit, sessionPage, setSessionPage, sessionLimit,
+    profile, twoFactor, backupCodes, clearBackupCodes, orgMfaRequired, policy, passwordPolicy, recentAlerts,
+    activeSessions, activeSessionsTotal, loginHistory, loginHistoryTotal, historyPage, setHistoryPage,
+    historyLimit: PAGE_LIMIT, sessionPage, setSessionPage, sessionLimit: PAGE_LIMIT,
     isLoading: query.isPending, isError: query.isError, refetch: query.refetch,
-    isSettingUpMfa: setupMfaMutation.isPending,
-    isVerifyingMfa: verifyMfaMutation.isPending,
-    isDisablingMfa: disableMfaMutation.isPending,
-    isRevokingSession: revokeSessionMutation.isPending,
-    isLoggingOutOthers: logoutAllMutation.isPending,
-    startMfaSetup, verifyAndEnableMfa, disableMfa, revokeSession, logoutAllOtherSessions,
+    isSettingUpMfa: setupMfaMutation.isPending, isVerifyingMfa: verifyMfaMutation.isPending,
+    isDisablingMfa: disableMfaMutation.isPending, isRevokingSession: revokeSessionMutation.isPending,
+    isLoggingOutOthers: logoutAllMutation.isPending, startMfaSetup, verifyAndEnableMfa, disableMfa, revokeSession, logoutAllOtherSessions,
   };
 }

@@ -17,7 +17,7 @@ import '@/app/frontend_manager/manager_members/members_directory/components/mana
 import { MANAGER_MEMBERS_DIRECTORY_ROUTES } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 import type { ManagerMembersDirectoryProfileSectionProps } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryComponentTypes';
 import type { ManagerMembersDirectoryLeaveDetails, ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
-import { formatDirectoryLocalIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
+import { formatDirectoryLocalIsoDate, DirectoryRequestError } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import { normalizeDirectoryWhatsAppPhone, parseDirectoryRupeesToMinor } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMoneyAndPhone';
 import { graduateMemberToAlumni } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryGraduateAlumni';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
@@ -25,7 +25,7 @@ import { AlertTriangle, ArrowLeft, CheckCircle, Clock, GraduationCap, IndianRupe
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function ManagerMembersDirectoryProfileSection({
   searchValue,
@@ -39,6 +39,7 @@ export function ManagerMembersDirectoryProfileSection({
   onBack,
 }: ManagerMembersDirectoryProfileSectionProps) {
   const tManagerUi = useTranslations('manager.manager_member_directory.ui');
+  const tErrors = useTranslations('manager.manager_member_directory.errors');
   const locale = useLocale();
   const router = useRouter();
   const [isEditModalOpen, setIsEditModalOpen] = useState(Boolean(initialEdit));
@@ -94,7 +95,7 @@ export function ManagerMembersDirectoryProfileSection({
       setIsEditModalOpen(false);
       toast.success(tManagerUi('profile_updated'), { id: `manager-members-save-${updated.id}` });
     } catch (err) {
-      const msg = err instanceof Error && err.message ? err.message : 'Unable to save member profile. Please try again.';
+      const msg = err instanceof DirectoryRequestError && err.message ? err.message : tErrors('UPDATE_FAILED');
       toast.error(msg, { id: `manager-members-save-error-${updated.id}` });
     }
   };

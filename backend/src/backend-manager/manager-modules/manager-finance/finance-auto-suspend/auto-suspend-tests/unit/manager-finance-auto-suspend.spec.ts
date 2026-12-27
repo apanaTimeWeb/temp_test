@@ -25,6 +25,7 @@ import { parseSafeDueMinor } from '@/backend-manager/manager-modules/manager-fin
 import { mapManagerFinanceAutoSuspendListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-mappers/manager-finance-auto-suspend-rag.mapper.js';
 import { ManagerFinanceAutoSuspendReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-repositories/manager-finance-auto-suspend-read.repository.js';
 import { ManagerFinanceAutoSuspendRepository } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-repositories/manager-finance-auto-suspend.repository.js';
+import { runAutoSuspendOp } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-services/manager-finance-auto-suspend-guard.helper.js';
 import { ManagerFinanceAutoSuspendService } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-services/manager-finance-auto-suspend.service.js';
 import { MANAGERFINANCEAUTOSUSPEND_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-tests/fixtures/manager-finance-auto-suspend-8states.fixture.js';
 import { createManagerFinanceAutoSuspendHarness } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-tests/harness/manager-finance-auto-suspend.harness.js';
@@ -272,6 +273,16 @@ describe('ManagerFinanceAutoSuspend unit suite', () => {
     await assert.rejects(
       () => makeKiosk({ id: MEMBER_ID, branch_id: BRANCH_B, phone: '9876543210', status: 'ACTIVE', expiry_date: '2027-01-31', suspended_since: null, consecutive_absent_days: 0 }).service.checkKioskAccess(LIB_ID, { memberId: MEMBER_ID }, { actorBranchId: BRANCH_A }),
       ManagerFinanceAutoSuspendForbiddenException,
+    );
+
+    // runAutoSuspendOp maps PG 23505 -> 409 Conflict and 22P02 -> 400 Validation
+    await assert.rejects(
+      () => runAutoSuspendOp(async () => { throw Object.assign(new Error('dup'), { code: '23505' }); }),
+      ManagerFinanceAutoSuspendConflictException,
+    );
+    await assert.rejects(
+      () => runAutoSuspendOp(async () => { throw Object.assign(new Error('bad uuid'), { driverError: { code: '22P02' } }); }),
+      ManagerFinanceAutoSuspendValidationException,
     );
   });
 });

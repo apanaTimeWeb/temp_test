@@ -40,19 +40,12 @@ export class ManagerFinanceAutoSuspendReadRepository {
   async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
     const rows = (await manager.query(
       `SELECT to_char(NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(timezone), ''), 'Asia/Kolkata'), 'YYYY-MM-DD') AS "businessDate"
-         FROM public.libraries
-        WHERE id = $1::uuid AND deleted_at IS NULL
-        LIMIT 1`,
+         FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
       [libraryId],
     )) as Array<{ businessDate?: string }>;
     const raw = rows[0]?.businessDate;
     if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
-    return new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Kolkata',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date());
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   }
 
   async listQueue(
@@ -117,12 +110,7 @@ export class ManagerFinanceAutoSuspendReadRepository {
       rowParams,
     )) as ManagerAutoSuspendRow[];
 
-    return {
-      items: rows.map((row) => ManagerFinanceAutoSuspendMapper.toDomain(row)),
-      total,
-      page,
-      limit,
-    };
+    return { items: rows.map((row) => ManagerFinanceAutoSuspendMapper.toDomain(row)), total, page, limit };
   }
 
   async getSummaryConfig(
@@ -201,9 +189,7 @@ export class ManagerFinanceAutoSuspendReadRepository {
       [libraryId, id, businessDate],
     )) as ManagerAutoSuspendRow[];
 
-    if (!rows[0]) {
-      throw new ManagerFinanceAutoSuspendNotFoundException('Member not found');
-    }
+    if (!rows[0]) throw new ManagerFinanceAutoSuspendNotFoundException('Member not found');
     return ManagerFinanceAutoSuspendMapper.toDomain(rows[0]);
   }
 }

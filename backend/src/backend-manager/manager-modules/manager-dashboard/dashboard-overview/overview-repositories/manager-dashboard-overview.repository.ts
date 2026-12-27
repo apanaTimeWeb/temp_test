@@ -4,10 +4,8 @@
 import { Injectable } from '@nestjs/common';
 
 import { MANAGER_DASHBOARD_OVERVIEW_LIMITS } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-constants/manager-dashboard-overview.constants.js';
-import {
-  buildOverviewLiveShift,
-  buildOverviewMetricsSlice,
-} from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview-shift.helper.js';
+import { buildOverviewMetricsSlice } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview-metrics.helper.js';
+import { buildOverviewLiveShift } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview-shift.helper.js';
 import {
   mapOverviewEnquiryStatus,
   mapOverviewSeatStatus,

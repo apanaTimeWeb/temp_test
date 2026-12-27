@@ -21,6 +21,7 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
     success: false,
     data: null,
     message: 'INVALID_RESPONSE_SCHEMA',
+    error: 'INVALID_RESPONSE_SCHEMA',
     errorCode: 'INVALID_RESPONSE_SCHEMA',
     statusCode: MANAGER_WHATSAPP_TEMPLATES_HTTP_STATUS.BAD_GATEWAY,
     requestId,

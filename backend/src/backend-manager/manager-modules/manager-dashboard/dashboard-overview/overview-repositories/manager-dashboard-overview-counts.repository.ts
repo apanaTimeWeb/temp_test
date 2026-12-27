@@ -118,6 +118,9 @@ export class ManagerDashboardOverviewCountsRepository {
     const branchFilter = branchId ? (params.push(branchId), ` AND branch_id = $${params.length}::uuid`) : '';
     const [startIdx, endIdx, todayIdx, renewalDaysIdx, dropoutDaysIdx, tzIdx] = [1, 2, 3, 4, 5, 6].map((n) => params.length + n);
     params.push(range.startDate, range.endDate, range.businessDate, MANAGER_DASHBOARD_OVERVIEW_LIMITS.RENEWAL_WINDOW_DAYS, MANAGER_DASHBOARD_OVERVIEW_LIMITS.DROPOUT_ABSENT_DAYS_THRESHOLD, range.timezone ?? DEFAULT_TIMEZONE);
+    const settlementVerifiedExpr = branchId
+      ? `((SELECT COUNT(DISTINCT ds.settlement_date)::int FROM public.admin_daily_settlements ds WHERE ds.library_id = $1::uuid AND ds.branch_id = $2::uuid AND ds.deleted_at IS NULL AND ds.status = 'APPROVED'::public.admin_daily_settlements_status_enum AND ds.settlement_date BETWEEN $${startIdx}::date AND $${endIdx}::date) >= (($${endIdx}::date - $${startIdx}::date) + 1) AND NOT EXISTS (SELECT 1 FROM public.admin_daily_settlements ds2 WHERE ds2.library_id = $1::uuid AND ds2.branch_id = $2::uuid AND ds2.deleted_at IS NULL AND ds2.status <> 'APPROVED'::public.admin_daily_settlements_status_enum AND ds2.settlement_date BETWEEN $${startIdx}::date AND $${endIdx}::date))`
+      : `((SELECT COUNT(*)::int FROM public.branches b WHERE b.library_id = $1::uuid AND b.deleted_at IS NULL AND LOWER(b.status) = 'active') > 0 AND (SELECT COUNT(DISTINCT (ds.branch_id, ds.settlement_date))::int FROM public.admin_daily_settlements ds INNER JOIN public.branches br ON br.id = ds.branch_id AND br.library_id = ds.library_id AND br.deleted_at IS NULL AND LOWER(br.status) = 'active' WHERE ds.library_id = $1::uuid AND ds.deleted_at IS NULL AND ds.status = 'APPROVED'::public.admin_daily_settlements_status_enum AND ds.settlement_date BETWEEN $${startIdx}::date AND $${endIdx}::date) >= ((SELECT COUNT(*)::int FROM public.branches b WHERE b.library_id = $1::uuid AND b.deleted_at IS NULL AND LOWER(b.status) = 'active') * (($${endIdx}::date - $${startIdx}::date) + 1)) AND NOT EXISTS (SELECT 1 FROM public.admin_daily_settlements ds2 WHERE ds2.library_id = $1::uuid AND ds2.deleted_at IS NULL AND ds2.status <> 'APPROVED'::public.admin_daily_settlements_status_enum AND ds2.settlement_date BETWEEN $${startIdx}::date AND $${endIdx}::date))`;
     const [rows, currencyRows] = await Promise.all([
       manager.query(
         `SELECT
@@ -136,7 +139,7 @@ export class ManagerDashboardOverviewCountsRepository {
           (SELECT COUNT(*)::int FROM public.admin_complaints WHERE library_id = $1::uuid AND deleted_at IS NULL AND (status::text IN ('OPEN', 'IN_PROGRESS') OR is_escalated_to_hq = true) AND status::text <> 'RESOLVED'${branchFilter}) AS facility_tickets_count,
           (SELECT COUNT(*)::int FROM public.manager_member_attendances WHERE library_id = $1::uuid AND deleted_at IS NULL AND attendance_date = $${todayIdx}::date AND is_overstay = true AND out_time IS NULL${branchFilter}) AS overstay_count,
           '0'::bigint::text AS cash_minor_text, '0'::bigint::text AS digital_minor_text,
-          ((SELECT COUNT(DISTINCT settlement_date)::int FROM public.admin_daily_settlements WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'APPROVED'::public.admin_daily_settlements_status_enum AND settlement_date BETWEEN $${startIdx}::date AND $${endIdx}::date${branchFilter}) >= (($${endIdx}::date - $${startIdx}::date) + 1)) AS settlement_verified`,
+          ${settlementVerifiedExpr} AS settlement_verified`,
         params,
       ) as Promise<OverviewCountsRow[]>,
       this.fetchCurrencyDrawerBreakdown(manager, libraryId, branchId, range),

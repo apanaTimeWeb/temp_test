@@ -1,5 +1,6 @@
 'use client';
 
+import { MANAGER_FINANCE_SUBSCRIPTIONS_ROUTES } from '@/app/frontend_manager/manager_finance/finance_subscriptions/config/manager_finance_subscriptions.url_config';
 import type { SubscriptionListRecord } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
 import { AlertCircle, ArrowUpRight, Clock, RefreshCw, X } from 'lucide-react';
 import Link from 'next/link';
@@ -80,7 +81,7 @@ export default function ManagerFinanceSubscriptionsDetailModal({
               <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
               <span><strong>Outstanding Due:</strong> {formatCurrency(subscription.due)} is unpaid for this plan.</span>
             </div>
-            <Link href="/frontend_manager/manager_finance/finance_collect_fee" className="inline-flex items-center gap-1 font-semibold text-danger-text underline hover:no-underline shrink-0">
+            <Link href={MANAGER_FINANCE_SUBSCRIPTIONS_ROUTES.COLLECT_FEE} className="inline-flex items-center gap-1 font-semibold text-danger-text underline hover:no-underline shrink-0">
               Collect Fee <ArrowUpRight size={13} aria-hidden="true" />
             </Link>
           </div>

@@ -8,7 +8,7 @@ import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Copy, Mail, MessageSquare, Printer, Send, Smartphone, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface ManagerCommunicationNotificationCenterHistoryInspectModalProps {
   row: ManagerCommunicationNotificationCenterNotificationHistoryRow;

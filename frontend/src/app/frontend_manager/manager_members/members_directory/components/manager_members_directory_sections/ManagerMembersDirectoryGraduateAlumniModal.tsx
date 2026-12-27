@@ -9,7 +9,7 @@ import {
 } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDepositSettlement';
 import { Armchair, Award, Calendar, Check, Clock, GraduationCap, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface ManagerGraduateAlumniDetails {
   exam: string;

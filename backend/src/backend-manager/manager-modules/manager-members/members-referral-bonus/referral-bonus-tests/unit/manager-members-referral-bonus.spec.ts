@@ -223,7 +223,7 @@ describe('ManagerMembersReferralBonus unit suite', () => {
     // Voucher reversal posts reversing journal (B03)
     const revDb = makeMockDb((sql) => {
       if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-22' }];
-      if (sql.includes('FROM public.admin_referrals') && sql.includes('FOR UPDATE')) return [{ id: REF_ID, branch_id: BRANCH_A, currency: 'INR' }];
+      if (sql.includes('FROM public.admin_referrals') && sql.includes('FOR UPDATE')) return [{ id: REF_ID, branch_id: BRANCH_A, referrer_member_id: MEMBER_ID, currency: 'INR' }];
       if (sql.includes('FROM public.admin_referral_payout_vouchers') && sql.includes('FOR UPDATE')) return [{ id: ACTOR_ID, amount_minor: '20000', currency: 'INR' }];
       if (sql.includes('FROM public.admin_referrals r') && sql.includes('LIMIT 1') && !sql.includes('latest_voucher_id')) {
         return [];
@@ -245,6 +245,9 @@ describe('ManagerMembersReferralBonus unit suite', () => {
     assert.equal(revLedger.params[9], 'REFERRAL_PAYOUT_REVERSAL');
     assert.equal(revLedger.params[10], 'REFERRAL_VOUCHER_PAYOUT');
     assert.equal(revLedger.params[11], 'MEMBER_REFERRAL_LIABILITY');
+    const restoredPts = revDb.calls.find((c) => c.sql.includes('UPDATE public.admin_members') && c.sql.includes('COALESCE(referral_points, 0) +'));
+    assert.ok(restoredPts, 'Expected referral_points restoration on voucher reversal');
+    assert.equal(restoredPts.params[2], '200');
   });
 
   it('emits registered FINANCE.REFERRAL.DELETED outbox event on deleteReferralBonus', async () => {

@@ -2,7 +2,7 @@
 
 import type { ManagerReceiptRecord } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsFinesAndPaymentsPage';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const LOCAL_PHONE_LEN = 10;
 const LEADING_ZERO_LEN = 11;

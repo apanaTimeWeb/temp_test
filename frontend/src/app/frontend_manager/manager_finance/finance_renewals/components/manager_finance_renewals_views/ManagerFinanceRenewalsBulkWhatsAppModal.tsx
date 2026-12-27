@@ -10,7 +10,7 @@ import {
 } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsActionHelpers';
 import { CheckCircle2, MessageSquare, Send, ShieldCheck, X } from 'lucide-react';
 import { useId, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export type RenewalRecord = RenewalMessageItem;
 

@@ -32,6 +32,8 @@ export interface ManagerDashboardOverviewHeaderBarProps {
   customEndDate: string;
   onCustomEndDateChange: (val: string) => void;
   dateValidationError?: string | null;
+  todayIso?: string;
+  managerName?: string;
   branchName?: string;
   liveHeadcount?: number;
   totalCapacity?: number;

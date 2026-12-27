@@ -31,6 +31,7 @@ import {
   escapeSubCsvCell,
   normalizeSubPaymentMode,
   normalizeSubStatusFilter,
+  runSubOp,
   sanitizeSubText,
 } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-services/manager-finance-subscriptions-guard.helper.js';
 import { ManagerFinanceSubscriptionsService } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-services/manager-finance-subscriptions.service.js';
@@ -241,5 +242,15 @@ describe('ManagerFinanceSubscriptions behavioral suite', () => {
     const opts = await readRepo.listOptions(em, LIB_ID, BR_A);
     assert.deepEqual(opts.plans[0]?.shiftRatesMinor, { morning: 60000, fullday: 120000 });
     assert.equal(opts.shifts[0]?.monthlyPriceMinor, 60000);
+
+    // runSubOp maps PG 23505 -> 409 Conflict and 22P02 -> 400 Validation
+    await assert.rejects(
+      () => runSubOp(async () => { throw Object.assign(new Error('dup'), { code: '23505' }); }),
+      ManagerFinanceSubscriptionsConflictException,
+    );
+    await assert.rejects(
+      () => runSubOp(async () => { throw Object.assign(new Error('bad uuid'), { driverError: { code: '22P02' } }); }),
+      ManagerFinanceSubscriptionsValidationException,
+    );
   });
 });

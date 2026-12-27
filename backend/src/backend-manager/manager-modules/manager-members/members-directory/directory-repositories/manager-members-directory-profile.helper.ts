@@ -50,8 +50,14 @@ export async function resolveBranchScopedMemberRefs(
   let planId: string | null = null;
   if (dto.type?.trim()) {
     const rows = (await manager.query(
-      `SELECT id FROM public.admin_membership_plans WHERE library_id = $1::uuid AND deleted_at IS NULL AND LOWER(name) = LOWER($2) LIMIT 1`,
-      [libraryId, dto.type.trim()],
+      `SELECT id FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND LOWER(name) = LOWER($2)
+          AND (NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL
+            OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')
+            OR LOWER(BTRIM(branch_applicability)) = LOWER($3::text)
+            OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.id = $3::uuid AND b.library_id = $1::uuid AND b.deleted_at IS NULL LIMIT 1), ''))
+        LIMIT 1`,
+      [libraryId, dto.type.trim(), branchId],
     )) as Array<{ id: string }>;
     planId = rows[0]?.id ?? null;
   }

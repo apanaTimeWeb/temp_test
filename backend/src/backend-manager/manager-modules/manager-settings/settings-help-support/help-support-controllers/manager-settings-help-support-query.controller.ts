@@ -30,14 +30,14 @@ import type { ManagerHelpSupportActorContext } from '@/backend-manager/manager-m
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
-  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; roles?: string[] };
   readonly requestId?: string;
 }
 
 function extractActor(req: AuthenticatedRequest): ManagerHelpSupportActorContext {
   const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
   return {
-    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
     actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
     actorRole: roles[0],
     requestId: req.requestId,
@@ -95,7 +95,8 @@ export class ManagerSettingsHelpSupportQueryController {
     res.setHeader('Content-Type', file.mimeType);
     res.setHeader('Content-Length', String(file.buffer.length));
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Content-Disposition', `attachment; filename="${file.displayName.replaceAll('"', '')}"`);
+    const safeName = file.displayName.replaceAll(/["\r\n]/g, '');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName || 'attachment'}"`);
     res.end(file.buffer);
   }
 

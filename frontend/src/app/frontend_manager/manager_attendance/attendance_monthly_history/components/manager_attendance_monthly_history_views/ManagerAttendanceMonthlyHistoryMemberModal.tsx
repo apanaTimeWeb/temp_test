@@ -20,7 +20,7 @@ import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Calendar, Table2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface ManagerAttendanceMonthlyHistoryMemberModalProps {
   isOpen: boolean;

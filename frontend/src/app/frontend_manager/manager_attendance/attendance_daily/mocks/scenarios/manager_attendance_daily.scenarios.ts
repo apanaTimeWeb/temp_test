@@ -1,4 +1,5 @@
 // Canonical 5 MSW/test scenarios for manager attendance_daily (tests & isolated dev only).
+import { StatusCodes } from 'http-status-codes';
 
 export const MANAGER_ATTENDANCE_DAILY_SCENARIO_ROSTER = [
   {
@@ -36,21 +37,22 @@ export const MANAGER_ATTENDANCE_DAILY_SCENARIO_ROSTER = [
 export const MANAGER_ATTENDANCE_DAILY_SCENARIOS = {
   ACTIVE_RECORDS: {
     success: true as const,
-    statusCode: 200,
+    statusCode: StatusCodes.OK,
     requestId: 'req_u7_active',
     message: 'ok',
     data: MANAGER_ATTENDANCE_DAILY_SCENARIO_ROSTER,
   },
   EMPTY_DATA: {
     success: true as const,
-    statusCode: 200,
+    statusCode: StatusCodes.OK,
     requestId: 'req_u7_empty',
     message: 'ok',
     data: [],
   },
   SERVER_500_ERROR: {
     success: false as const,
-    statusCode: 500,
+    statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
+    error: 'INTERNAL_SERVER_ERROR',
     errorCode: 'INTERNAL_SERVER_ERROR',
     requestId: 'req_u7_500',
     message: 'Internal server error',
@@ -58,7 +60,8 @@ export const MANAGER_ATTENDANCE_DAILY_SCENARIOS = {
   },
   NETWORK_TIMEOUT: {
     success: false as const,
-    statusCode: 504,
+    statusCode: StatusCodes.GATEWAY_TIMEOUT,
+    error: 'TIMEOUT',
     errorCode: 'TIMEOUT',
     requestId: 'req_u7_timeout',
     message: 'Request timed out',
@@ -66,7 +69,8 @@ export const MANAGER_ATTENDANCE_DAILY_SCENARIOS = {
   },
   UNAUTHORIZED_401: {
     success: false as const,
-    statusCode: 401,
+    statusCode: StatusCodes.UNAUTHORIZED,
+    error: 'UNAUTHORIZED',
     errorCode: 'UNAUTHORIZED',
     requestId: 'req_u7_401',
     message: 'Unauthorized',

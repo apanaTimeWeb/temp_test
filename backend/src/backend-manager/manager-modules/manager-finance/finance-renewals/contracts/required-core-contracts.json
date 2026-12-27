@@ -7,20 +7,26 @@
   "consumedHostContracts": [
     "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js",
     "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js",
-    "@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js",
     "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js",
     "@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js",
-    "@/core/dto/pagination-query.dto.js",
-    "@/core/utils/pagination.utils.js"
+    "@/core/feature-governance/core-feature-entitlement.guard.js",
+    "@/core/feature-governance/core-plan-capability.guard.js",
+    "typeorm"
   ],
   "contracts": [
     { "id": "JwtAuthGuard", "path": "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js" },
     { "id": "RolesGuard", "path": "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js" },
-    { "id": "Roles", "path": "@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js" },
     { "id": "ManagerTenantId", "path": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js" },
     { "id": "IdempotencyInterceptor", "path": "@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js" },
-    { "id": "PaginationQueryDto", "path": "@/core/dto/pagination-query.dto.js" },
-    { "id": "buildPaginationMeta", "path": "@/core/utils/pagination.utils.js" }
+    { "id": "CoreFeatureEntitlementGuard", "path": "@/core/feature-governance/core-feature-entitlement.guard.js" },
+    { "id": "CorePlanCapabilityGuard", "path": "@/core/feature-governance/core-plan-capability.guard.js" },
+    { "id": "TypeORM DataSource", "path": "typeorm" }
+  ],
+  "utilityImports": [
+    "@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js",
+    "@/core/dto/pagination-query.dto.js",
+    "@/core/utils/pagination.utils.js",
+    "@/core/utils/trust-score.utils.js"
   ],
   "emittedEvents": [
     "SUBSCRIPTIONS.SUBSCRIPTION.RENEWED",
@@ -32,14 +38,20 @@
     "public.branches",
     "public.libraries",
     "public.admin_membership_plans",
-    "public.admin_shifts"
+    "public.admin_shifts",
+    "public.manager_fines",
+    "public.manager_payment_promises"
   ],
   "crossRoleWriteTables": [
     "public.admin_members",
     "public.admin_seats",
     "public.admin_payments",
     "public.admin_notifications",
-    "public.manager_member_subscriptions"
+    "public.manager_member_subscriptions",
+    "public.manager_seat_allocation_history",
+    "public.manager_fine_payments",
+    "public.manager_member_trust_scores",
+    "public.ledger_entries"
   ],
   "ownedWriteTables": [
     "public.audit_logs",

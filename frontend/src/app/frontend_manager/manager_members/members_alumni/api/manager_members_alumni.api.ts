@@ -8,8 +8,7 @@ import { ManagerMembersAlumniListResponseSchema } from '@/app/frontend_manager/m
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniTypes';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { normalizeArrayEnvelope } from '@/lib/apiSchema';
-
-const HTTP_BAD_GATEWAY = 502;
+import { StatusCodes } from 'http-status-codes';
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
   if (!response.success) {
@@ -28,7 +27,7 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
     data: null,
     message: 'Unexpected response format from alumni service.',
     errorCode: 'INVALID_RESPONSE_SCHEMA',
-    statusCode: HTTP_BAD_GATEWAY,
+    statusCode: StatusCodes.BAD_GATEWAY,
     requestId,
   };
 }

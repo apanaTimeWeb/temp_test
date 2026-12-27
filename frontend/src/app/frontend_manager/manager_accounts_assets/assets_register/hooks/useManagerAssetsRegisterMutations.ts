@@ -20,11 +20,15 @@ import {
   resolveAssetRegisterErrorMessage,
   type AssetRegisterErrorKey,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterErrorHelpers';
+import {
+  ASSET_STATUS_TO_BACKEND,
+  buildCreateAssetPayload,
+} from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterViewHelpers';
 import { createIdempotencyKey } from '@/lib/api';
+import { toast } from '@/lib/toast';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
-import { toast } from 'sonner';
 
 type TargetKey = { id: string; key: string };
 type StatusTargetKey = { id: string; status: string; key: string };
@@ -39,52 +43,19 @@ export function useManagerAssetsRegisterMutations(
   const queryClient = useQueryClient();
   const scopedRoot = MANAGER_ASSETS_REGISTER_QUERY_KEYS.scopedAll(scope);
   // Matches assets_maintenance query-key prefix without cross-submodule import (Rule 63).
-  const maintenanceScopedRoot = [
-    'manager',
-    'accounts_assets',
-    'assets_maintenance',
-    'scope',
-    scope.tenantId ?? 'unknown-tenant',
-    scope.branchId ?? 'active',
-  ] as const;
+  const maintenanceScopedRoot = ['manager', 'accounts_assets', 'assets_maintenance', 'scope', scope.tenantId ?? 'unknown-tenant', scope.branchId ?? 'active'] as const;
   const { exportServerCsv, isExportingCsv } = useManagerAssetsRegisterExport(scope);
-
   const createKeyRef = useRef<CreateTargetKey | null>(null);
   const statusKeyRef = useRef<StatusTargetKey | null>(null);
   const editKeyRef = useRef<CreateTargetKey | null>(null);
   const deleteKeyRef = useRef<TargetKey | null>(null);
-
-  const errMsg = useCallback(
-    (err: unknown) => resolveAssetRegisterErrorMessage(err, (k: AssetRegisterErrorKey) => tErrors(k)),
-    [tErrors],
-  );
+  const errMsg = useCallback((err: unknown) => resolveAssetRegisterErrorMessage(err, (k: AssetRegisterErrorKey) => tErrors(k)), [tErrors]);
 
   const createMutation = useMutation({
     mutationFn: async (asset: ManagerAssetsRegisterAsset) => {
-      const branchId = asset.branchId ?? scope.branchId;
-      const statusMap: Record<ManagerAssetsRegisterAsset['status'], string> = {
-        active: 'OPERATIONAL',
-        maintenance: 'UNDER_REPAIR',
-        disposed: 'DISPOSED',
-      };
-      const payload = {
-        ...(branchId ? { branchId } : {}),
-        name: asset.name,
-        category: asset.category,
-        locationWithinBranch: asset.location || undefined,
-        purchaseDate: asset.purchaseDate || undefined,
-        ...(asset.warrantyExpiryDate ? { warrantyExpiryDate: asset.warrantyExpiryDate } : {}),
-        purchaseCostMinor: Math.max(0, Math.round(Number(asset.purchaseValue || 0))),
-        ...(asset.currency ? { currency: asset.currency } : {}),
-        status: statusMap[asset.status] ?? 'OPERATIONAL',
-        ...(asset.vendorName ? { vendorName: asset.vendorName } : {}),
-        ...(asset.serialNumber ? { serialNumber: asset.serialNumber } : {}),
-        ...(asset.notes ? { notes: asset.notes } : {}),
-      };
+      const payload = buildCreateAssetPayload(asset, scope.branchId);
       const fingerprint = JSON.stringify(payload);
-      if (!createKeyRef.current || createKeyRef.current.fingerprint !== fingerprint) {
-        createKeyRef.current = { fingerprint, key: createIdempotencyKey() };
-      }
+      if (!createKeyRef.current || createKeyRef.current.fingerprint !== fingerprint) createKeyRef.current = { fingerprint, key: createIdempotencyKey() };
       const res = await createManagerAsset(payload, createKeyRef.current.key);
       if (!res.success) throw res;
       return res.data;
@@ -92,9 +63,7 @@ export function useManagerAssetsRegisterMutations(
     onSuccess: (created) => {
       createKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: scopedRoot });
-      if (created.status === 'maintenance') {
-        void queryClient.invalidateQueries({ queryKey: maintenanceScopedRoot });
-      }
+      if (created.status === 'maintenance') void queryClient.invalidateQueries({ queryKey: maintenanceScopedRoot });
       toast.success(tUi('toast_asset_added', { name: created.name }), { id: `manager-assets-add-${created.id}` });
     },
     onError: (err) => toast.error(errMsg(err), { id: 'manager-assets-create-error' }),
@@ -104,10 +73,8 @@ export function useManagerAssetsRegisterMutations(
     mutationFn: async (vars: { target: ManagerAssetsRegisterAsset; desiredStatus?: ManagerAssetsRegisterAsset['status'] }) => {
       const { target, desiredStatus } = vars;
       const targetId = target.backendId ?? String(target.id);
-      const nextStatus: ManagerAssetsRegisterAsset['status'] =
-        desiredStatus ?? (target.status === 'active' ? 'maintenance' : 'active');
-      const backendStatus =
-        nextStatus === 'disposed' ? 'DISPOSED' : nextStatus === 'active' ? 'OPERATIONAL' : 'UNDER_REPAIR';
+      const nextStatus: ManagerAssetsRegisterAsset['status'] = desiredStatus ?? (target.status === 'active' ? 'maintenance' : 'active');
+      const backendStatus = ASSET_STATUS_TO_BACKEND[nextStatus];
       if (!statusKeyRef.current || statusKeyRef.current.id !== targetId || statusKeyRef.current.status !== backendStatus) {
         statusKeyRef.current = { id: targetId, status: backendStatus, key: createIdempotencyKey() };
       }
@@ -118,15 +85,8 @@ export function useManagerAssetsRegisterMutations(
     onSuccess: ({ target, nextStatus }) => {
       statusKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: scopedRoot });
-      if (nextStatus === 'maintenance' || target.status === 'maintenance') {
-        void queryClient.invalidateQueries({ queryKey: maintenanceScopedRoot });
-      }
-      const msgKey =
-        nextStatus === 'disposed'
-          ? 'toast_asset_disposed'
-          : nextStatus === 'active'
-            ? 'toast_asset_restored'
-            : 'toast_asset_maintenance';
+      if (nextStatus === 'maintenance' || target.status === 'maintenance') void queryClient.invalidateQueries({ queryKey: maintenanceScopedRoot });
+      const msgKey = nextStatus === 'disposed' ? 'toast_asset_disposed' : nextStatus === 'active' ? 'toast_asset_restored' : 'toast_asset_maintenance';
       toast.success(tUi(msgKey, { name: target.name }), { id: `manager-assets-status-${target.id}` });
     },
     onError: (err) => toast.error(errMsg(err), { id: 'manager-assets-status-error' }),

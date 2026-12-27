@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import { MANAGER_SECURITY_DEPOSITS_LIMITS } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-constants/manager-finance-security-deposits.constants.js';
 import {
+  ManagerFinanceSecurityDepositsConflictException,
   ManagerFinanceSecurityDepositsForbiddenException,
   ManagerFinanceSecurityDepositsNotFoundException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-exceptions/manager-finance-security-deposits.exceptions.js';
@@ -19,6 +20,7 @@ import type { ManagerFinanceSecurityDepositDomain } from '@/backend-manager/mana
 import type {
   ManagerDepositActorContext,
   ManagerDepositListFilters,
+  ManagerDepositLockedRow,
   ManagerDepositMemberOption,
   ManagerDepositSqlRow,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-types/manager-finance-security-deposits.types.js';
@@ -144,5 +146,20 @@ export class ManagerFinanceSecurityDepositsReadRepository {
       throw new ManagerFinanceSecurityDepositsForbiddenException('Cross-branch access denied');
     }
     return ManagerFinanceSecurityDepositsMapper.toDomain(row);
+  }
+
+  /** Locks an open HELD deposit for atomic write updates within tenant/branch scope. */
+  async lockOpenDeposit(manager: EntityManager, libraryId: string, id: string, actor: ManagerDepositActorContext): Promise<ManagerDepositLockedRow> {
+    const rows = (await manager.query(
+      `SELECT id, branch_id, member_id, COALESCE(deposit_amount_minor, 0)::bigint::text AS deposit_amount_minor_text,
+              COALESCE(deduction_amount_minor, 0)::bigint::text AS deduction_amount_minor_text, currency, status::text AS status
+         FROM public.admin_security_deposits WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
+      [libraryId, id],
+    )) as ManagerDepositLockedRow[];
+    const dep = rows[0];
+    if (!dep) throw new ManagerFinanceSecurityDepositsNotFoundException('Security deposit record not found');
+    if (actor.actorBranchId && dep.branch_id !== actor.actorBranchId) throw new ManagerFinanceSecurityDepositsForbiddenException('Cross-branch access denied');
+    if (dep.status === 'REFUNDED' || dep.status === 'FORFEITED') throw new ManagerFinanceSecurityDepositsConflictException(`Deposit is already ${dep.status}`);
+    return dep;
   }
 }

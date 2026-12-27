@@ -8,7 +8,7 @@ import { parsePromiseMajorToMinor } from '@/app/frontend_manager/manager_finance
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { AlertCircle,CheckCircle,IndianRupee,Plus,X } from 'lucide-react';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface ManagerFinancePaymentPromisesAddModalProps {
   isOpen: boolean;

@@ -19,7 +19,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 function resolveCategoryStyle(catLower: string): { category: SystemNotificationItem['category']; tone: string; border: string } {
   if (catLower.includes('maint')) return { category: 'maintenance', tone: 'bg-warning-bg text-warning-text border-warning', border: 'border-l-4 border-l-warning' };
@@ -90,14 +90,8 @@ export function useManagerMyNotificationsData() {
       if (!res.success) throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'UPDATE_FAILED');
       return res.data;
     },
-    onSuccess: async (_data, vars) => {
-      readKeyRef.current = null;
-      toast.info(tUi('toast_status_updated'), { id: `manager-notif-read-${vars.id}` });
-      await invalidateAll();
-    },
-    onError: (err) => {
-      toast.error(tErrors(resolveNotificationCenterErrorKey(err, 'UPDATE_FAILED')), { id: 'manager-notif-read-error' });
-    },
+    onSuccess: async (_data, vars) => { readKeyRef.current = null; toast.info(tUi('toast_status_updated'), { id: `manager-notif-read-${vars.id}` }); await invalidateAll(); },
+    onError: (err) => { toast.error(tErrors(resolveNotificationCenterErrorKey(err, 'UPDATE_FAILED')), { id: 'manager-notif-read-error' }); },
   });
 
   const clearAllMutation = useMutation({
@@ -107,14 +101,8 @@ export function useManagerMyNotificationsData() {
       if (!res.success) throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'CLEAR_FAILED');
       return res.data;
     },
-    onSuccess: async () => {
-      clearAllKeyRef.current = null;
-      toast.success(tUi('toast_all_marked_read'), { id: 'manager-notif-mark-all-read' });
-      await invalidateAll();
-    },
-    onError: (err) => {
-      toast.error(tErrors(resolveNotificationCenterErrorKey(err, 'CLEAR_FAILED')), { id: 'manager-notif-clear-error' });
-    },
+    onSuccess: async () => { clearAllKeyRef.current = null; toast.success(tUi('toast_all_marked_read'), { id: 'manager-notif-mark-all-read' }); await invalidateAll(); },
+    onError: (err) => { toast.error(tErrors(resolveNotificationCenterErrorKey(err, 'CLEAR_FAILED')), { id: 'manager-notif-clear-error' }); },
   });
 
   const dismissMutation = useMutation({
@@ -124,14 +112,8 @@ export function useManagerMyNotificationsData() {
       if (!res.success) throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'DISMISS_FAILED');
       return res.data;
     },
-    onSuccess: async (_data, id) => {
-      dismissKeyRef.current = null;
-      toast.success(tUi('toast_dismissed'), { id: `manager-notif-dismiss-${id}` });
-      await invalidateAll();
-    },
-    onError: (err) => {
-      toast.error(tErrors(resolveNotificationCenterErrorKey(err, 'DISMISS_FAILED')), { id: 'manager-notif-dismiss-error' });
-    },
+    onSuccess: async (_data, id) => { dismissKeyRef.current = null; toast.success(tUi('toast_dismissed'), { id: `manager-notif-dismiss-${id}` }); await invalidateAll(); },
+    onError: (err) => { toast.error(tErrors(resolveNotificationCenterErrorKey(err, 'DISMISS_FAILED')), { id: 'manager-notif-dismiss-error' }); },
   });
 
   return {

@@ -9,9 +9,10 @@ import type { AdmittedStudentInfo } from '@/app/frontend_manager/manager_members
 import type { AppliedAdmissionCoupon } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionCoupon';
 import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
 import type { LiveAdmissionSubmitParams } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPayloadBuilder';
-import { formatAdmissionInr, formatAdmissionLocalIsoDate } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
-import { useCallback, useState } from 'react';
-import { toast } from 'sonner';
+import { formatAdmissionInr, formatAdmissionLocalIsoDate, nextAdmissionIdempotencyKey } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
+import { createIdempotencyKey } from '@/lib/api';
+import { toast } from '@/lib/toast';
+import { useCallback, useRef, useState } from 'react';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -33,6 +34,8 @@ export function useManagerMembersNewAdmissionSubmit(params: {
   onSuccess: (student: AdmittedStudentInfo, feedback: string) => void;
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const photoKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const docKeyRef = useRef<{ fp: string; key: string } | null>(null);
 
   const runSubmit = useCallback(
     async (values: ManagerMembersNewAdmissionAdmissionFormValues) => {
@@ -69,17 +72,23 @@ export function useManagerMembersNewAdmissionSubmit(params: {
         const uploadWarnings: string[] = [];
         if (studentData.memberId && UUID_REGEX.test(studentData.memberId)) {
           if (params.photoFile) {
-            const photoRes = await uploadManagerNewAdmissionPhoto(studentData.memberId, params.photoFile);
+            const photoFp = `${studentData.memberId}:${params.photoFile.name}:${params.photoFile.size}:${params.photoFile.lastModified}`;
+            const photoKey = nextAdmissionIdempotencyKey(photoKeyRef, photoFp, createIdempotencyKey);
+            const photoRes = await uploadManagerNewAdmissionPhoto(studentData.memberId, params.photoFile, photoKey);
             if (!photoRes.success) uploadWarnings.push('member photo');
+            else photoKeyRef.current = null;
           }
           if (params.kycDocFile) {
             const primaryDoc = values.documents?.[0];
+            const docFp = `${studentData.memberId}:${params.kycDocFile.name}:${params.kycDocFile.size}:${params.kycDocFile.lastModified}:${primaryDoc?.id ?? ''}:${primaryDoc?.type ?? ''}:${primaryDoc?.number ?? ''}`;
+            const docKey = nextAdmissionIdempotencyKey(docKeyRef, docFp, createIdempotencyKey);
             const docRes = await uploadManagerNewAdmissionDocument(studentData.memberId, params.kycDocFile, {
               id: primaryDoc?.id,
               type: primaryDoc?.type,
               number: primaryDoc?.number,
-            });
+            }, docKey);
             if (!docRes.success) uploadWarnings.push('KYC document');
+            else docKeyRef.current = null;
           }
         }
         const baseMsg = isPartial

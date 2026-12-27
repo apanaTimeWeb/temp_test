@@ -1,9 +1,10 @@
 import type { ManagerDashboardReportsScenarioId } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/types/ManagerDashboardReportsTypes';
+import { StatusCodes } from 'http-status-codes';
 
-const HTTP_OK = 200;
-const HTTP_UNAUTHORIZED = 401;
-const HTTP_INTERNAL_SERVER_ERROR = 500;
-const HTTP_GATEWAY_TIMEOUT = 504;
+const HTTP_OK = StatusCodes.OK;
+const HTTP_UNAUTHORIZED = StatusCodes.UNAUTHORIZED;
+const HTTP_INTERNAL_SERVER_ERROR = StatusCodes.INTERNAL_SERVER_ERROR;
+const HTTP_GATEWAY_TIMEOUT = StatusCodes.GATEWAY_TIMEOUT;
 const TIMEOUT_DELAY_MS = 15_000;
 
 export const MANAGER_DASHBOARD_REPORTS_SCENARIOS: Record<

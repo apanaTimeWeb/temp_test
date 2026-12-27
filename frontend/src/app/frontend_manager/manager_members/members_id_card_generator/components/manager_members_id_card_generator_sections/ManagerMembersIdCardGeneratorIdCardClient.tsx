@@ -21,7 +21,7 @@ import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export type { IdCardPlanTheme };
 

@@ -24,7 +24,7 @@ import { logger } from '@/lib/logger';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 function toBackendStatus(status?: ManagerMembersDirectoryRecord['status']): ManagerMembersDirectoryBackendStatus | undefined {
   if (!status) return undefined;

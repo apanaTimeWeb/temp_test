@@ -9,18 +9,33 @@
     "RolesGuard",
     "ManagerTenantId",
     "IdempotencyInterceptor",
-    "PaginationQueryDto",
-    "buildPaginationMeta",
+    "CoreFeatureEntitlementGuard",
+    "CoreQuotaPolicyService",
     "TypeORM DataSource"
+  ],
+  "utilityImports": [
+    "PaginationQueryDto",
+    "buildPaginationMeta"
   ],
   "contracts": [
     { "name": "JwtAuthGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js", "required": true },
     { "name": "RolesGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js", "required": true },
     { "name": "ManagerTenantId", "source": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js", "required": true },
     { "name": "IdempotencyInterceptor", "source": "@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js", "required": true },
-    { "name": "PaginationQueryDto", "source": "@/core/dto/pagination-query.dto.js", "required": true },
-    { "name": "buildPaginationMeta", "source": "@/core/utils/pagination.utils.js", "required": true },
+    { "name": "CoreFeatureEntitlementGuard", "source": "@/core/feature-governance/core-feature-entitlement.guard.js", "required": true },
+    { "name": "CoreQuotaPolicyService", "source": "@/core/feature-governance/core-quota-policy.service.js", "required": true },
     { "name": "TypeORM DataSource", "source": "typeorm", "required": true }
+  ],
+  "sameDbReadTables": [
+    "libraries",
+    "branches",
+    "admin_branch_settings",
+    "admin_membership_plans",
+    "admin_shifts",
+    "admin_seats",
+    "admin_lockers",
+    "admin_blacklist_entries",
+    "admin_members"
   ],
   "emittedEvents": [
     "ADMIN.MEMBERS_DIRECTORY.CREATED",

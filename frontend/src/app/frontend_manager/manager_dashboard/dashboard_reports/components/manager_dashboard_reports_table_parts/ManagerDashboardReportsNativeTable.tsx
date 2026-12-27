@@ -50,7 +50,7 @@ export default function ManagerDashboardReportsNativeTable<T extends object>({
   return (
     <div className="w-full min-w-0">
       <div className="w-full overflow-x-auto">
-        <table className="w-full border-collapse text-left" aria-label={label} aria-rowcount={rows.length + 1}>
+        <table className="w-full border-collapse text-start" aria-label={label} aria-rowcount={rows.length + 1}>
           <thead>
             <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
               {columns.map((column) => {
@@ -71,7 +71,7 @@ export default function ManagerDashboardReportsNativeTable<T extends object>({
                     {column.field && column.sortable !== false ? (
                       <button
                         type="button"
-                        className="group inline-flex items-center gap-1.5 min-h-11 text-left rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        className="group inline-flex items-center gap-1.5 min-h-11 text-start rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                         onClick={() => changeSort(String(column.field))}
                         aria-label={tManagerUi('sort_by_column', { column: colLabel, state: sortState })}
                       >
@@ -140,14 +140,14 @@ export default function ManagerDashboardReportsNativeTable<T extends object>({
             <label htmlFor={pageSizeSelectId} className="text-xs text-text-secondary whitespace-nowrap">
               {tManagerUi('rows_per_page')}
             </label>
-            <select name="select_1_1"
+            <select name="rowsPerPage"
               id={pageSizeSelectId}
               value={pageSize}
               onChange={(e) => {
                 setPageSize(Number(e.target.value));
                 setPage(0);
               }}
-              className="min-h-11 rounded border border-border bg-input px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 rounded border border-border-input bg-input px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <option value={10}>10</option>
               <option value={25}>25</option>
@@ -158,8 +158,8 @@ export default function ManagerDashboardReportsNativeTable<T extends object>({
             <button
               type="button"
               className="mgr-btn-ghost mgr-btn-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-              disabled={page <= 0}
-              onClick={() => setPage((current) => Math.max(0, current - 1))}
+              disabled={effectivePage <= 0}
+              onClick={() => setPage((current) => Math.max(0, Math.min(current, pageCount - 1) - 1))}
             >
               {labels?.previous ?? tManagerUi('previous_page')}
             </button>
@@ -169,7 +169,7 @@ export default function ManagerDashboardReportsNativeTable<T extends object>({
             <button
               type="button"
               className="mgr-btn-ghost mgr-btn-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-              disabled={page >= pageCount - 1}
+              disabled={effectivePage >= pageCount - 1}
               onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
             >
               {labels?.next ?? tManagerUi('next_page')}

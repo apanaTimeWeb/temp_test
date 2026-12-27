@@ -12,7 +12,7 @@ import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Check, Copy, FileText, Printer, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface ManagerCommunicationNotificationCenterFlyerModalProps {
   isOpen: boolean;

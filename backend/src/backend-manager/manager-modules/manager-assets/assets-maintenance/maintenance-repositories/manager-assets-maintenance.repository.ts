@@ -77,12 +77,7 @@ export class ManagerAssetsMaintenanceRepository {
       [id, libraryId, asset.branch_id, asset.id, dto.issue.trim(), reportedDate, scheduledDate, dto.vendorName?.trim() || null, String(dto.costMinor ?? 0), asset.currency || MANAGER_ASSETS_MAINTENANCE_DEFAULT_CURRENCY, ManagerAssetMaintenanceStatus.PENDING, priority, maintenanceType, autoPostToExpenses, expensePaymentSource],
     );
 
-    await manager.query(
-      `UPDATE public.admin_assets
-          SET status = $3::public.admin_assets_status_enum, revision = revision + 1, updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $4::uuid AND deleted_at IS NULL`,
-      [libraryId, asset.id, MANAGER_ASSET_STATUS_UNDER_REPAIR, asset.branch_id],
-    );
+      await manager.query(`UPDATE public.admin_assets SET status = $3::public.admin_assets_status_enum, revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $4::uuid AND deleted_at IS NULL`, [libraryId, asset.id, MANAGER_ASSET_STATUS_UNDER_REPAIR, asset.branch_id]);
 
     const saved = await this.readRepository.findById(manager, libraryId, id, asset.branch_id);
     if (!saved) throw new ManagerAssetsMaintenanceNotFoundException('Created maintenance log could not be reloaded.');
@@ -138,26 +133,11 @@ export class ManagerAssetsMaintenanceRepository {
         );
       }
       if ((await this.readRepository.countOpenTicketsForAsset(manager, libraryId, log.asset_id, id)) === 0) {
-        await manager.query(
-          `UPDATE public.admin_assets
-              SET status = $3::public.admin_assets_status_enum, last_service_date = $4::date, revision = revision + 1, updated_at = NOW()
-            WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $5::uuid
-              AND status::text NOT IN ('DISPOSED', 'RETIRED') AND deleted_at IS NULL`,
-          [libraryId, log.asset_id, MANAGER_ASSET_STATUS_OPERATIONAL, today, log.branch_id],
-        );
+        await manager.query(`UPDATE public.admin_assets SET status = $3::public.admin_assets_status_enum, last_service_date = $4::date, revision = revision + 1, updated_at = NOW() WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $5::uuid AND status::text NOT IN ('DISPOSED', 'RETIRED') AND deleted_at IS NULL`, [libraryId, log.asset_id, MANAGER_ASSET_STATUS_OPERATIONAL, today, log.branch_id]);
       }
     }
 
-    await manager.query(
-      `UPDATE public.manager_asset_maintenance_logs
-          SET status = $3::public.manager_asset_maintenance_logs_status_enum,
-              cost_minor = $4::bigint,
-              expense_id = $5::uuid,
-              completed_date = CASE WHEN $3::text = 'COMPLETED' THEN $6::date ELSE completed_date END,
-              updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $7::uuid AND deleted_at IS NULL`,
-      [libraryId, id, nextStatus, finalCostBi.toString(), expenseId, today, log.branch_id],
-    );
+    await manager.query(`UPDATE public.manager_asset_maintenance_logs SET status = $3::public.manager_asset_maintenance_logs_status_enum, cost_minor = $4::bigint, expense_id = $5::uuid, completed_date = CASE WHEN $3::text = 'COMPLETED' THEN $6::date ELSE completed_date END, updated_at = NOW() WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $7::uuid AND deleted_at IS NULL`, [libraryId, id, nextStatus, finalCostBi.toString(), expenseId, today, log.branch_id]);
 
     const updated = await this.readRepository.findById(manager, libraryId, id, log.branch_id);
     if (!updated) throw new ManagerAssetsMaintenanceNotFoundException('Updated maintenance log could not be reloaded.');

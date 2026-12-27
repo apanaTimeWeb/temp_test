@@ -6,7 +6,7 @@ import { computeUpgradeProRataSummary, formatSubscriptionInr, lookupPlanShiftRat
 import { Calculator, CheckCircle2, Loader2, TrendingUp, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface SubscriptionRecord {
   id: number | string;

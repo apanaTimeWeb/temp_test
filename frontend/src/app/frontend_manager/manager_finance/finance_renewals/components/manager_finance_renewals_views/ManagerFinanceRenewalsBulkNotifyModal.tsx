@@ -9,7 +9,7 @@ import { useManagerRenewalsDialogFocus } from '@/app/frontend_manager/manager_fi
 import { createIdempotencyKey } from '@/lib/api';
 import { Mail, Send, Smartphone, X } from 'lucide-react';
 import { useId, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

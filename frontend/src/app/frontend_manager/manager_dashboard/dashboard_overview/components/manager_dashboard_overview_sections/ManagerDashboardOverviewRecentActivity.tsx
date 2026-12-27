@@ -4,6 +4,7 @@ import { ManagerDashboardOverviewEmptyState } from '@/app/frontend_manager/manag
 import type { ManagerDashboardOverviewRecentActivityProps } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewComponentTypes';
 import { createManagerDashboardRecentEnquiryKeys } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/utils/ManagerDashboardOverviewRecentEnquiryKeys';
 import { maskManagerDashboardPhone } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/utils/ManagerDashboardOverviewUtilities';
+import { displayValue } from '@/lib/display_value';
 import { ArrowUpRight, Phone, PhoneCall, UserCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -110,7 +111,7 @@ export function ManagerDashboardOverviewRecentActivity({
           <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-border">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-warning-bg border border-border text-warning-text flex items-center justify-center font-bold">
-                <UserCheck size={20} />
+                <UserCheck size={18} strokeWidth={2} aria-hidden="true" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -130,7 +131,7 @@ export function ManagerDashboardOverviewRecentActivity({
               className="inline-flex items-center gap-1 min-h-11 px-2 text-xs font-semibold text-primary-text hover:underline group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <span>{tManagerUi('view_all')}</span>
-              <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-safe:transition-transform" />
+              <ArrowUpRight size={14} strokeWidth={2} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-safe:transition-transform" aria-hidden="true" />
             </Link>
           </div>
 
@@ -143,12 +144,12 @@ export function ManagerDashboardOverviewRecentActivity({
             </ManagerDashboardOverviewEmptyState>
           ) : (
             <div className="w-full mgr-table-wrapper overflow-x-auto">
-              <table className="mgr-activity-table mgr-table w-full min-w-[420px] table-fixed text-left text-xs">
+              <table className="mgr-activity-table mgr-table w-full min-w-80 table-fixed text-start text-xs">
                 <thead className="whitespace-nowrap">
                   <tr className="border-b border-border text-text-secondary uppercase text-xs font-semibold tracking-wider">
                     <th scope="col" className="w-5/12 pb-2.5">{tManagerUi('name')}</th>
                     <th scope="col" className="w-4/12 pb-2.5">{tManagerUi('smart_id')}</th>
-                    <th scope="col" className="w-3/12 pb-2.5 text-right">{tManagerUi('shift')}</th>
+                    <th scope="col" className="w-3/12 pb-2.5 text-end">{tManagerUi('shift')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -172,10 +173,10 @@ export function ManagerDashboardOverviewRecentActivity({
                       </td>
                       <td className="w-4/12 py-3">
                         <span className="mgr-table-id font-mono text-xs font-semibold px-2 py-0.5 rounded bg-surface-highlight text-text-primary">
-                          {row.smartId || '—'}
+                          {displayValue(row.smartId)}
                         </span>
                       </td>
-                      <td className="w-3/12 py-3 text-right">
+                      <td className="w-3/12 py-3 text-end">
                         <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold border ${getShiftBadge(row.shift)}`}>
                           {localizeShift(row.shift)}
                         </span>
@@ -195,7 +196,7 @@ export function ManagerDashboardOverviewRecentActivity({
           <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-border">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-info-bg border border-border text-info-text flex items-center justify-center font-bold">
-                <PhoneCall size={20} />
+                <PhoneCall size={18} strokeWidth={2} aria-hidden="true" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -215,7 +216,7 @@ export function ManagerDashboardOverviewRecentActivity({
               className="inline-flex items-center gap-1 min-h-11 px-2 text-xs font-semibold text-primary-text hover:underline group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <span>{tManagerUi('view_all')}</span>
-              <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-safe:transition-transform" />
+              <ArrowUpRight size={14} strokeWidth={2} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-safe:transition-transform" aria-hidden="true" />
             </Link>
           </div>
 
@@ -228,12 +229,12 @@ export function ManagerDashboardOverviewRecentActivity({
             </ManagerDashboardOverviewEmptyState>
           ) : (
             <div className="w-full mgr-table-wrapper overflow-x-auto">
-              <table className="mgr-activity-table mgr-table w-full min-w-[420px] table-fixed text-left text-xs">
+              <table className="mgr-activity-table mgr-table w-full min-w-80 table-fixed text-start text-xs">
                 <thead className="whitespace-nowrap">
                   <tr className="border-b border-border text-text-secondary uppercase text-xs font-semibold tracking-wider">
                     <th scope="col" className="w-5/12 pb-2.5">{tManagerUi('name')}</th>
                     <th scope="col" className="w-4/12 pb-2.5">{tManagerUi('phone')}</th>
-                    <th scope="col" className="w-3/12 pb-2.5 text-right">{tManagerUi('status')}</th>
+                    <th scope="col" className="w-3/12 pb-2.5 text-end">{tManagerUi('status')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -249,11 +250,11 @@ export function ManagerDashboardOverviewRecentActivity({
                       </td>
                       <td className="w-4/12 py-3 font-mono text-xs text-text-secondary">
                         <span className="inline-flex items-center gap-1">
-                          <Phone size={10} className="text-primary-text" />
+                          <Phone size={14} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
                           {maskManagerDashboardPhone(row.phone)}
                         </span>
                       </td>
-                      <td className="w-3/12 py-3 text-right">
+                      <td className="w-3/12 py-3 text-end">
                         <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold border ${getStatusBadge(row.status)}`}>
                           {localizeStatus(row.status)}
                         </span>

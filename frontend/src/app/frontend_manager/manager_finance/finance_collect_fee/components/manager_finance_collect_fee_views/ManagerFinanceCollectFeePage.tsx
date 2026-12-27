@@ -28,7 +28,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface PaidReceiptState { receiptNumber: string; studentName: string; smartId: string; phone: string; totalAmount: number; paymentMode: string; txnId?: string; billingPeriod?: string; lineItems: { id: string; label: string; amount: number }[]; }
 

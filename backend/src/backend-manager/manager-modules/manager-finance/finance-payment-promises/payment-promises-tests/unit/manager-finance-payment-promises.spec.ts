@@ -28,6 +28,7 @@ import {
   escapePtpCsvCell,
   normalizePtpPaymentMode,
   normalizePtpStatusFilter,
+  runPtpOp,
 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-services/manager-finance-payment-promises-guard.helper.js';
 import { ManagerFinancePaymentPromisesService } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-services/manager-finance-payment-promises.service.js';
 import { MANAGERFINANCEPAYMENTPROMISES_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-tests/fixtures/manager-finance-payment-promises-8states.fixture.js';
@@ -205,5 +206,15 @@ describe('ManagerFinancePaymentPromises unit suite', () => {
     await new ManagerFinancePaymentPromisesService(partialDs, readRepo, repo).markPaid(LIB_ID, PTP_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_ID }, { mode: 'CASH' });
     const subUpd = partialCalls.find((c) => c.sql.includes('UPDATE public.manager_member_subscriptions'));
     assert.ok(subUpd && subUpd.sql.includes("'EXPIRED'::public.manager_member_subscriptions_status_enum") && subUpd.params?.length === 4);
+
+    // runPtpOp maps PG 23505 -> 409 Conflict and 22P02 -> 400 Validation
+    await assert.rejects(
+      () => runPtpOp(async () => { throw Object.assign(new Error('dup'), { code: '23505' }); }),
+      ManagerFinancePaymentPromisesConflictException,
+    );
+    await assert.rejects(
+      () => runPtpOp(async () => { throw Object.assign(new Error('bad uuid'), { driverError: { code: '22P02' } }); }),
+      ManagerFinancePaymentPromisesValidationException,
+    );
   });
 });

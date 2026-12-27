@@ -1,5 +1,6 @@
 import { MANAGER_FINANCE_PAYMENT_PROMISES_API } from '@/app/frontend_manager/manager_finance/finance_payment_promises/config/manager_finance_payment_promises.url_config';
 import { MANAGER_FINANCE_PAYMENT_PROMISES_SCENARIOS } from '@/app/frontend_manager/manager_finance/finance_payment_promises/mocks/scenarios/manager_finance_payment_promises.scenarios';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
 export type PaymentPromisesMockScenario =
@@ -36,6 +37,7 @@ function buildErrorEnvelope(status: number, errorCode: string, message: string) 
       success: false,
       message,
       data: null,
+      error: errorCode,
       errorCode,
       statusCode: status,
       requestId: 'msw-payment-promises-err',
@@ -58,13 +60,13 @@ export function createManagerFinancePaymentPromisesHandlers(
   return [
     http.get(apiUrl(MANAGER_FINANCE_PAYMENT_PROMISES_API.LIST), () => {
       if (scenario === 'serverError') {
-        return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+        return buildErrorEnvelope(StatusCodes.INTERNAL_SERVER_ERROR, 'INTERNAL_ERROR', 'Internal server error');
       }
       if (scenario === 'unauthorized') {
-        return buildErrorEnvelope(401, 'UNAUTHORIZED', 'Unauthorized');
+        return buildErrorEnvelope(StatusCodes.UNAUTHORIZED, 'UNAUTHORIZED', 'Unauthorized');
       }
       if (scenario === 'timeout') {
-        return buildErrorEnvelope(504, 'GATEWAY_TIMEOUT', 'Gateway timeout');
+        return buildErrorEnvelope(StatusCodes.GATEWAY_TIMEOUT, 'GATEWAY_TIMEOUT', 'Gateway timeout');
       }
       const rows = scenario === 'empty' ? [] : MANAGER_FINANCE_PAYMENT_PROMISES_SCENARIOS.backendDomainRows;
       return HttpResponse.json(buildEnvelope(rows));
@@ -72,10 +74,10 @@ export function createManagerFinancePaymentPromisesHandlers(
 
     http.get(apiUrl(MANAGER_FINANCE_PAYMENT_PROMISES_API.MEMBERS), () => {
       if (scenario === 'serverError') {
-        return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+        return buildErrorEnvelope(StatusCodes.INTERNAL_SERVER_ERROR, 'INTERNAL_ERROR', 'Internal server error');
       }
       if (scenario === 'unauthorized') {
-        return buildErrorEnvelope(401, 'UNAUTHORIZED', 'Unauthorized');
+        return buildErrorEnvelope(StatusCodes.UNAUTHORIZED, 'UNAUTHORIZED', 'Unauthorized');
       }
       const rows = scenario === 'empty' ? [] : MEMBER_CANDIDATE_FIXTURES;
       return HttpResponse.json(buildEnvelope(rows));
@@ -83,7 +85,7 @@ export function createManagerFinancePaymentPromisesHandlers(
 
     http.get(apiUrl(MANAGER_FINANCE_PAYMENT_PROMISES_API.EXPORT_CSV), () => {
       if (scenario === 'serverError') {
-        return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+        return buildErrorEnvelope(StatusCodes.INTERNAL_SERVER_ERROR, 'INTERNAL_ERROR', 'Internal server error');
       }
       return HttpResponse.json(
         buildEnvelope({
@@ -96,10 +98,10 @@ export function createManagerFinancePaymentPromisesHandlers(
 
     http.post(apiUrl(MANAGER_FINANCE_PAYMENT_PROMISES_API.CREATE), async ({ request }) => {
       if (!request.headers.get('Idempotency-Key')) {
-        return buildErrorEnvelope(400, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
+        return buildErrorEnvelope(StatusCodes.BAD_REQUEST, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
       }
       if (scenario === 'serverError') {
-        return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+        return buildErrorEnvelope(StatusCodes.INTERNAL_SERVER_ERROR, 'INTERNAL_ERROR', 'Internal server error');
       }
       const body = (await request.clone().json()) as {
         memberId: string;
@@ -115,16 +117,16 @@ export function createManagerFinancePaymentPromisesHandlers(
           expectedDate: body.expectedDate,
           notes: body.notes ?? null,
         }),
-        { status: 201 },
+        { status: StatusCodes.CREATED },
       );
     }),
 
     http.patch(updatePath, async ({ params, request }) => {
       if (!request.headers.get('Idempotency-Key')) {
-        return buildErrorEnvelope(400, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
+        return buildErrorEnvelope(StatusCodes.BAD_REQUEST, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
       }
       if (scenario === 'serverError') {
-        return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+        return buildErrorEnvelope(StatusCodes.INTERNAL_SERVER_ERROR, 'INTERNAL_ERROR', 'Internal server error');
       }
       const body = (await request.clone().json()) as {
         promisedAmountMinor?: number;
@@ -144,10 +146,10 @@ export function createManagerFinancePaymentPromisesHandlers(
 
     http.post(markPaidPath, ({ params, request }) => {
       if (!request.headers.get('Idempotency-Key')) {
-        return buildErrorEnvelope(400, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
+        return buildErrorEnvelope(StatusCodes.BAD_REQUEST, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
       }
       if (scenario === 'serverError') {
-        return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+        return buildErrorEnvelope(StatusCodes.INTERNAL_SERVER_ERROR, 'INTERNAL_ERROR', 'Internal server error');
       }
       return HttpResponse.json(
         buildEnvelope({

@@ -500,7 +500,9 @@
         "upgrade_modal_toast_same": "Target plan and shift must differ from the current subscription.",
         "upgrade_modal_toast_rate": "Please enter a valid target monthly rate greater than 0.",
         "upgrade_modal_toast_success": "Plan upgraded for {student}: {shift} ({plan}) activated! Pro-rata collected: {amount}",
-        "upgrade_modal_toast_error": "Unable to upgrade subscription. Please verify target plan/shift and retry."
+        "upgrade_modal_toast_error": "Unable to upgrade subscription. Please verify target plan/shift and retry.",
+        "bulk_notify_toast_empty": "No synced subscriptions selected for dispatch.",
+        "bulk_notify_toast_error": "Failed to queue {channel} notices."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

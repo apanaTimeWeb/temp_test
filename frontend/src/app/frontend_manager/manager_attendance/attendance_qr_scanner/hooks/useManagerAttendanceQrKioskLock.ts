@@ -8,7 +8,7 @@ import {
   saveKioskLockState,
 } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrKioskLockHelpers';
 import { useCallback, useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const KIOSK_PIN_DIGITS_RE = /^\d{4,6}$/;
 

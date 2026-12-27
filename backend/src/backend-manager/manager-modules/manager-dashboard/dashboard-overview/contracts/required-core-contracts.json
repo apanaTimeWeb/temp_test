@@ -9,14 +9,16 @@
     "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js",
     "@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js",
     "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js",
-    "@/core/dto/pagination-query.dto.js"
+    "@/core/dto/pagination-query.dto.js",
+    "@/core/feature-governance/core-feature-entitlement.guard.js"
   ],
   "contracts": [
     { "id": "JwtAuthGuard", "path": "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js" },
     { "id": "RolesGuard", "path": "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js" },
     { "id": "Roles", "path": "@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js" },
     { "id": "ManagerTenantId", "path": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js" },
-    { "id": "PaginationQueryDto", "path": "@/core/dto/pagination-query.dto.js" }
+    { "id": "PaginationQueryDto", "path": "@/core/dto/pagination-query.dto.js" },
+    { "id": "CoreFeatureEntitlementGuard", "path": "@/core/feature-governance/core-feature-entitlement.guard.js" }
   ],
   "emittedEvents": [],
   "consumedEvents": [],
@@ -30,6 +32,9 @@
     "public.admin_shifts",
     "public.admin_complaints",
     "public.admin_payments",
+    "public.admin_refunds",
+    "public.admin_expenses",
+    "public.manager_payment_promises",
     "public.admin_daily_settlements"
   ],
   "ownedWriteTables": [],

@@ -7,7 +7,7 @@ import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { AlertTriangle, Check, Copy, KeyRound, Loader2, ShieldAlert, ShieldCheck, Smartphone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface ManagerSettingsSecurityTwoFactorPanelProps {
   twoFactor: ManagerTwoFactorConfig;

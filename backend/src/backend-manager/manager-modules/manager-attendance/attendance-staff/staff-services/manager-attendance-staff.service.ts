@@ -4,9 +4,12 @@
 import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
+  HttpException,
   HttpStatus,
   Injectable,
+  InternalServerErrorException,
   NotFoundException,
   Optional,
   ServiceUnavailableException,
@@ -115,23 +118,40 @@ export class ManagerAttendanceStaffService {
     return this.dataSource;
   }
 
+  private async runStaffOp<T>(fn: () => Promise<T>): Promise<T> {
+    try {
+      return await fn();
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      const rec = err as { code?: string; driverError?: { code?: string } } | null;
+      const code = rec?.driverError?.code ?? rec?.code;
+      if (code === '23505') throw new ConflictException('Duplicate staff attendance or leave conflict');
+      if (code === '22P02' || code === '22001' || code === '23503') {
+        throw new BadRequestException('Invalid staff attendance input or reference');
+      }
+      throw new InternalServerErrorException('Staff attendance operation failed');
+    }
+  }
+
   async listRoster(
     libraryId?: string,
     query?: ManagerStaffListQueryDto,
     actor?: ManagerStaffAttendanceActor,
   ): Promise<ApiSuccess<ManagerStaffRosterItem[]>> {
-    const mgr = this.assertDb().manager;
-    const scope = await this.resolveScope(mgr, libraryId, actor, query?.branchId);
-    const { page, limit } = normalizePageLimit(query);
-    const result = await this.repository.listActiveRoster(mgr, scope.libraryId, scope.branchId, page, limit);
-    return {
-      success: true,
-      message: 'Staff roster retrieved',
-      data: result.items,
-      meta: buildPaginationMeta(result.total, result.page, result.limit),
-      requestId: randomUUID(),
-      statusCode: HttpStatus.OK,
-    };
+    return this.runStaffOp(async () => {
+      const mgr = this.assertDb().manager;
+      const scope = await this.resolveScope(mgr, libraryId, actor, query?.branchId);
+      const { page, limit } = normalizePageLimit(query);
+      const result = await this.repository.listActiveRoster(mgr, scope.libraryId, scope.branchId, page, limit);
+      return {
+        success: true,
+        message: 'Staff roster retrieved',
+        data: result.items,
+        meta: buildPaginationMeta(result.total, result.page, result.limit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    });
   }
 
   async listAttendance(
@@ -139,19 +159,21 @@ export class ManagerAttendanceStaffService {
     query?: ManagerStaffAttendanceQueryDto,
     actor?: ManagerStaffAttendanceActor,
   ): Promise<ApiSuccess<ManagerStaffAttendanceRecord[]>> {
-    const mgr = this.assertDb().manager;
-    const scope = await this.resolveScope(mgr, libraryId, actor, query?.branchId);
-    const { page, limit } = normalizePageLimit(query);
-    const targetDate = query?.date?.trim() || (await resolveTenantBusinessDate(mgr, scope.libraryId));
-    const result = await this.repository.listAttendanceByDate(mgr, scope.libraryId, scope.branchId, targetDate, page, limit);
-    return {
-      success: true,
-      message: 'Staff attendance retrieved',
-      data: result.items,
-      meta: buildPaginationMeta(result.total, result.page, result.limit),
-      requestId: randomUUID(),
-      statusCode: HttpStatus.OK,
-    };
+    return this.runStaffOp(async () => {
+      const mgr = this.assertDb().manager;
+      const scope = await this.resolveScope(mgr, libraryId, actor, query?.branchId);
+      const { page, limit } = normalizePageLimit(query);
+      const targetDate = query?.date?.trim() || (await resolveTenantBusinessDate(mgr, scope.libraryId));
+      const result = await this.repository.listAttendanceByDate(mgr, scope.libraryId, scope.branchId, targetDate, page, limit);
+      return {
+        success: true,
+        message: 'Staff attendance retrieved',
+        data: result.items,
+        meta: buildPaginationMeta(result.total, result.page, result.limit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    });
   }
 
   async listLeaves(
@@ -159,18 +181,20 @@ export class ManagerAttendanceStaffService {
     query?: ManagerStaffListQueryDto,
     actor?: ManagerStaffAttendanceActor,
   ): Promise<ApiSuccess<ManagerStaffLeaveRecord[]>> {
-    const mgr = this.assertDb().manager;
-    const scope = await this.resolveScope(mgr, libraryId, actor, query?.branchId);
-    const { page, limit } = normalizePageLimit(query);
-    const result = await this.repository.listLeaves(mgr, scope.libraryId, scope.branchId, page, limit);
-    return {
-      success: true,
-      message: 'Staff leave requests retrieved',
-      data: result.items,
-      meta: buildPaginationMeta(result.total, result.page, result.limit),
-      requestId: randomUUID(),
-      statusCode: HttpStatus.OK,
-    };
+    return this.runStaffOp(async () => {
+      const mgr = this.assertDb().manager;
+      const scope = await this.resolveScope(mgr, libraryId, actor, query?.branchId);
+      const { page, limit } = normalizePageLimit(query);
+      const result = await this.repository.listLeaves(mgr, scope.libraryId, scope.branchId, page, limit);
+      return {
+        success: true,
+        message: 'Staff leave requests retrieved',
+        data: result.items,
+        meta: buildPaginationMeta(result.total, result.page, result.limit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    });
   }
 
   async punchOrMark(
@@ -178,29 +202,31 @@ export class ManagerAttendanceStaffService {
     dto: ManagerStaffPunchDto,
     actor?: ManagerStaffAttendanceActor,
   ): Promise<ApiSuccess<ManagerStaffAttendanceRecord>> {
-    const ds = this.assertDb();
-    const scope = await this.resolveScope(ds.manager, libraryId, actor, dto.branchId);
-    const requestId = randomUUID();
-    const run = async (manager: EntityManager): Promise<ManagerStaffAttendanceRecord> => {
-      const staff = await this.repository.getActiveBranchStaff(manager, scope.libraryId, scope.branchId, dto.staffId.toLowerCase());
-      if (!staff) throw new NotFoundException('Active staff member not found in your branch');
-      return this.repository.upsertPunch(manager, {
-        libraryId: scope.libraryId,
-        branchId: scope.branchId,
-        staffId: staff.id,
-        staffName: staff.name,
-        attendanceDate: dto.attendanceDate,
-        action: dto.action,
-        status: dto.status ?? 'PRESENT',
-        shiftName: dto.shiftName?.trim() || null,
-        note: dto.note?.trim() || null,
-        actorId: scope.actorId,
-        actorRole: scope.actorRole,
-        requestId,
-      });
-    };
-    const record = typeof ds.transaction === 'function' ? await ds.transaction(run) : await run(ds.manager);
-    return { success: true, message: 'Staff attendance updated', data: record, requestId, statusCode: HttpStatus.OK };
+    return this.runStaffOp(async () => {
+      const ds = this.assertDb();
+      const scope = await this.resolveScope(ds.manager, libraryId, actor, dto.branchId);
+      const requestId = randomUUID();
+      const run = async (manager: EntityManager): Promise<ManagerStaffAttendanceRecord> => {
+        const staff = await this.repository.getActiveBranchStaff(manager, scope.libraryId, scope.branchId, dto.staffId.toLowerCase());
+        if (!staff) throw new NotFoundException('Active staff member not found in your branch');
+        return this.repository.upsertPunch(manager, {
+          libraryId: scope.libraryId,
+          branchId: scope.branchId,
+          staffId: staff.id,
+          staffName: staff.name,
+          attendanceDate: dto.attendanceDate,
+          action: dto.action,
+          status: dto.status ?? 'PRESENT',
+          shiftName: dto.shiftName?.trim() || null,
+          note: dto.note?.trim() || null,
+          actorId: scope.actorId,
+          actorRole: scope.actorRole,
+          requestId,
+        });
+      };
+      const record = typeof ds.transaction === 'function' ? await ds.transaction(run) : await run(ds.manager);
+      return { success: true, message: 'Staff attendance updated', data: record, requestId, statusCode: HttpStatus.OK };
+    });
   }
 
   async createLeaveRequest(
@@ -208,30 +234,32 @@ export class ManagerAttendanceStaffService {
     dto: ManagerStaffLeaveCreateDto,
     actor?: ManagerStaffAttendanceActor,
   ): Promise<ApiSuccess<ManagerStaffLeaveRecord>> {
-    const ds = this.assertDb();
-    const scope = await this.resolveScope(ds.manager, libraryId, actor, dto.branchId);
-    const computedDays = computeInclusiveLeaveDays(dto.fromDate, dto.toDate);
-    const requestId = randomUUID();
-    const run = async (manager: EntityManager): Promise<ManagerStaffLeaveRecord> => {
-      const staff = await this.repository.getActiveBranchStaff(manager, scope.libraryId, scope.branchId, dto.staffId.toLowerCase());
-      if (!staff) throw new NotFoundException('Active staff member not found in your branch');
-      await assertNoOverlappingLeaveTx(manager, scope.libraryId, scope.branchId, staff.id, dto.fromDate, dto.toDate);
-      return this.repository.createLeaveRequest(manager, {
-        libraryId: scope.libraryId,
-        branchId: scope.branchId,
-        staffId: staff.id,
-        staffName: staff.name,
-        fromDate: dto.fromDate,
-        toDate: dto.toDate,
-        leaveType: dto.leaveType,
-        daysCount: computedDays,
-        reason: dto.reason.trim(),
-        actorId: scope.actorId,
-        actorRole: scope.actorRole,
-        requestId,
-      });
-    };
-    const record = typeof ds.transaction === 'function' ? await ds.transaction(run) : await run(ds.manager);
-    return { success: true, message: 'Leave request submitted', data: record, requestId, statusCode: HttpStatus.CREATED };
+    return this.runStaffOp(async () => {
+      const ds = this.assertDb();
+      const scope = await this.resolveScope(ds.manager, libraryId, actor, dto.branchId);
+      const computedDays = computeInclusiveLeaveDays(dto.fromDate, dto.toDate);
+      const requestId = randomUUID();
+      const run = async (manager: EntityManager): Promise<ManagerStaffLeaveRecord> => {
+        const staff = await this.repository.getActiveBranchStaff(manager, scope.libraryId, scope.branchId, dto.staffId.toLowerCase());
+        if (!staff) throw new NotFoundException('Active staff member not found in your branch');
+        await assertNoOverlappingLeaveTx(manager, scope.libraryId, scope.branchId, staff.id, dto.fromDate, dto.toDate);
+        return this.repository.createLeaveRequest(manager, {
+          libraryId: scope.libraryId,
+          branchId: scope.branchId,
+          staffId: staff.id,
+          staffName: staff.name,
+          fromDate: dto.fromDate,
+          toDate: dto.toDate,
+          leaveType: dto.leaveType,
+          daysCount: computedDays,
+          reason: dto.reason.trim(),
+          actorId: scope.actorId,
+          actorRole: scope.actorRole,
+          requestId,
+        });
+      };
+      const record = typeof ds.transaction === 'function' ? await ds.transaction(run) : await run(ds.manager);
+      return { success: true, message: 'Leave request submitted', data: record, requestId, statusCode: HttpStatus.CREATED };
+    });
   }
 }

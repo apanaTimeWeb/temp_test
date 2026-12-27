@@ -17,7 +17,7 @@ import {
 import { Copy, Download, Info, Printer, ShieldCheck, Smartphone, Wifi, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface ManagerSettingsBranchInfoWifiModalProps {
   isOpen: boolean;

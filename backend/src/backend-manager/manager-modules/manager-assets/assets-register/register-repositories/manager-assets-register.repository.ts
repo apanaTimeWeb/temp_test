@@ -70,39 +70,15 @@ export class ManagerAssetsRegisterRepository {
         $11, $12::date, 'NOT_APPLICABLE'::public.admin_assets_amc_status_enum, $13::public.admin_assets_status_enum, $14, $15, 0
       )`,
       [
-        id,
-        libraryId,
-        branchId,
-        assetCode,
-        dto.name.trim(),
-        dto.category.trim(),
-        dto.locationWithinBranch?.trim() ?? '',
-        purchaseDate,
-        costStr,
-        resolvedCurrency,
-        dto.vendorName?.trim() ?? '',
-        warrantyExpiryDate,
-        resolvedStatus,
-        dto.serialNumber?.trim() || null,
-        dto.notes?.trim() || null,
+        id, libraryId, branchId, assetCode, dto.name.trim(), dto.category.trim(), dto.locationWithinBranch?.trim() ?? '',
+        purchaseDate, costStr, resolvedCurrency, dto.vendorName?.trim() ?? '', warrantyExpiryDate,
+        resolvedStatus, dto.serialNumber?.trim() || null, dto.notes?.trim() || null,
       ],
     );
 
     if (resolvedStatus === ManagerAssetRegisterStatus.UNDER_REPAIR) {
       const today = await this.readRepository.resolveTenantBusinessDate(manager, libraryId);
-      await ensureInitialMaintenanceTicketOnRepair(
-        manager,
-        libraryId,
-        branchId,
-        {
-          id,
-          assetCode,
-          name: dto.name.trim(),
-          currency: resolvedCurrency,
-          vendorName: dto.vendorName?.trim() || null,
-        },
-        today,
-      );
+      await ensureInitialMaintenanceTicketOnRepair(manager, libraryId, branchId, { id, assetCode, name: dto.name.trim(), currency: resolvedCurrency, vendorName: dto.vendorName?.trim() || null }, today);
     }
 
     const saved = await this.readRepository.findById(manager, libraryId, id, branchId);

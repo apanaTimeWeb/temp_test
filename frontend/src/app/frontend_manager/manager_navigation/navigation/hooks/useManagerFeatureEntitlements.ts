@@ -1,4 +1,5 @@
 // RESPONSIBILITY: TanStack Query v5 hook fetching Manager portal feature entitlements scoped to verified tenant/branch/user with fail-closed defaults.
+// DATA FLOW: API (manager_navigation_navigation.api) -> TanStack Query v5 -> useManagerFeatureEntitlements -> ManagerNavigationRoute
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
@@ -33,6 +34,12 @@ export interface ManagerFeatureEntitlementState {
   readonly refetch: () => Promise<unknown>;
 }
 
+const DEFAULT_SCOPE: ManagerNavigationTenantScope = {
+  tenantId: 'active-tenant',
+  branchId: null,
+  userId: 'active-manager',
+};
+
 function readLocalManagerScope(): ManagerNavigationTenantScope {
   const user = getCurrentUser('manager');
   const tenantId =
@@ -40,7 +47,7 @@ function readLocalManagerScope(): ManagerNavigationTenantScope {
       ? user.libraryId.trim()
       : typeof user?.tenantId === 'string' && user.tenantId.trim()
         ? user.tenantId.trim()
-        : 'active-tenant';
+        : DEFAULT_SCOPE.tenantId;
   const branchId =
     typeof user?.branchId === 'string' && user.branchId.trim() ? user.branchId.trim() : null;
   const userId =
@@ -48,22 +55,24 @@ function readLocalManagerScope(): ManagerNavigationTenantScope {
       ? user.id.trim()
       : typeof user?.userId === 'string' && user.userId.trim()
         ? user.userId.trim()
-        : 'active-manager';
+        : DEFAULT_SCOPE.userId;
   return { tenantId, branchId, userId };
 }
 
+/**
+ * Fetches branch-scoped Manager feature entitlements once client scope is hydrated,
+ * preventing duplicate fetches under the pre-mount placeholder key.
+ */
 export function useManagerFeatureEntitlements(
   scope?: Partial<ManagerNavigationTenantScope>,
 ): ManagerFeatureEntitlementState {
-  const [localScope, setLocalScope] = useState<ManagerNavigationTenantScope>({
-    tenantId: 'active-tenant',
-    branchId: null,
-    userId: 'active-manager',
-  });
+  const [localScope, setLocalScope] = useState<ManagerNavigationTenantScope>(DEFAULT_SCOPE);
+  const [isScopeReady, setIsScopeReady] = useState<boolean>(Boolean(scope?.tenantId));
 
-  // Dependency rationale: read manager auth metadata once after client mount to avoid SSR hydration drift.
+  // Dependency rationale: read manager auth metadata once after client mount to avoid SSR drift and duplicate pre-mount queries.
   useEffect(() => {
     setLocalScope(readLocalManagerScope());
+    setIsScopeReady(true);
   }, []);
 
   const tenantScope = useMemo<ManagerNavigationTenantScope>(
@@ -77,10 +86,11 @@ export function useManagerFeatureEntitlements(
 
   const query = useQuery({
     queryKey: MANAGER_NAVIGATION_NAVIGATION_QUERY_KEYS.entitlements(tenantScope),
+    enabled: isScopeReady,
     queryFn: async () => {
       const res = await fetchManagerFeatureEntitlements();
       if (!res.success || !res.data) {
-        throw new Error(res.message || 'Failed to load entitlements');
+        throw new Error(res.errorCode ?? 'MANAGER_NAVIGATION.ENTITLEMENTS.LOAD_FAILED');
       }
       return res.data;
     },
@@ -95,7 +105,7 @@ export function useManagerFeatureEntitlements(
     const lockedKeys = data?.lockedKeys ?? [];
     const hiddenKeys = data?.hiddenKeys ?? [];
     return {
-      isPending: query.isPending,
+      isPending: !isScopeReady || query.isPending,
       isError: query.isError,
       planTier: data?.planTier ?? null,
       subscriptionStatus: data?.subscriptionStatus ?? null,
@@ -111,5 +121,5 @@ export function useManagerFeatureEntitlements(
       getVisibility: (moduleId: string) => data?.decisions[moduleId]?.visibility ?? 'HIDDEN',
       refetch: query.refetch,
     };
-  }, [query.data, query.isError, query.isPending, query.refetch]);
+  }, [isScopeReady, query.data, query.isError, query.isPending, query.refetch]);
 }

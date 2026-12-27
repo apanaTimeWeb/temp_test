@@ -4,6 +4,7 @@ export const MANAGER_SETTINGS_SECURITY_ROUTES = {
   twoFactor: '/frontend_manager/manager_settings/settings_security?tab=2fa',
   sessions: '/frontend_manager/manager_settings/settings_security?tab=sessions',
   history: '/frontend_manager/manager_settings/settings_security?tab=history',
+  DASHBOARD: '/frontend_manager/manager_dashboard/dashboard_overview',
 } as const;
 
 export const MANAGER_SETTINGS_SECURITY_API = {

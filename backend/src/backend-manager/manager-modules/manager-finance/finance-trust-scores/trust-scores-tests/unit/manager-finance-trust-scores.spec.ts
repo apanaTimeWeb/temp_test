@@ -20,6 +20,7 @@ import { ManagerFinanceTrustScoresRepository } from '@/backend-manager/manager-m
 import {
   escapeTrustCsvCell,
   normalizeTrustBadgeFilter,
+  runTrustOp,
   sanitizeTrustText,
 } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-services/manager-finance-trust-scores-guard.helper.js';
 import { ManagerFinanceTrustScoresService } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-services/manager-finance-trust-scores.service.js';
@@ -123,5 +124,11 @@ describe('ManagerFinanceTrustScores behavioral suite', () => {
     await new ManagerFinanceTrustScoresService(dsSearch, repo).listTrustScores(LIB_ID, {});
     assert.ok(queries[0].sql.includes('COALESCE(dp.times_changed, t.times_changed, 0) + COALESCE(dp.broken_count, 0) + COALESCE(dp.fulfilled_count, t.fulfilled_count, 0)) = 0'));
     assert.ok(queries[0].sql.includes('THEN 50'));
+
+    // runTrustOp maps PG 22P02 -> 400 Validation
+    await assert.rejects(
+      () => runTrustOp(async () => { throw Object.assign(new Error('bad uuid'), { driverError: { code: '22P02' } }); }),
+      ManagerFinanceTrustScoresValidationException,
+    );
   });
 });

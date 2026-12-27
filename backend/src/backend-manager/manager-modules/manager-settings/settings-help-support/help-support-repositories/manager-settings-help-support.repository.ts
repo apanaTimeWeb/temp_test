@@ -10,12 +10,12 @@ import {
   ManagerSettingsHelpSupportValidationException,
 } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-exceptions/manager-settings-help-support.exceptions.js';
 import { recordSupportTicketCreatedAuditAndOutbox } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-repositories/manager-settings-help-support-audit.helper.js';
+import { listManagerAnnouncementsHelper } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-repositories/manager-settings-help-support-announcements.helper.js';
 import {
   addManagerTicketReplyHelper,
   assertTicketWritableHelper,
   attachManagerTicketFileHelper,
   getManagerTicketAttachmentMetaHelper,
-  listManagerAnnouncementsHelper,
   updateManagerTicketStatusHelper,
 } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-repositories/manager-settings-help-support-queries.helper.js';
 import {

@@ -1,5 +1,6 @@
 import { MANAGER_MEMBERS_ID_CARD_GENERATOR_API } from '@/app/frontend_manager/manager_members/members_id_card_generator/config/manager_members_id_card_generator.url_config';
 import { MANAGER_MEMBERS_ID_CARD_GENERATOR_SCENARIO_LIST } from '@/app/frontend_manager/manager_members/members_id_card_generator/mocks/scenarios/manager_members_id_card_generator.scenarios';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
 export type IdCardGeneratorMockScenario = 'populated' | 'empty' | 'serverError' | 'unauthorized' | 'timeout';
@@ -10,9 +11,16 @@ function buildEnvelope<T>(data: T, message = 'OK') {
 
 function buildErrorEnvelope(status: number, errorCode: string, message: string) {
   return HttpResponse.json(
-    { success: false, message, data: null, errorCode, statusCode: status, requestId: 'msw-id-card-err' },
+    { success: false, message, data: null, error: errorCode, errorCode, statusCode: status, requestId: 'msw-id-card-err' },
     { status },
   );
+}
+
+function scenarioError(scenario: IdCardGeneratorMockScenario) {
+  if (scenario === 'serverError') return buildErrorEnvelope(StatusCodes.INTERNAL_SERVER_ERROR, 'INTERNAL_ERROR', 'Internal server error');
+  if (scenario === 'unauthorized') return buildErrorEnvelope(StatusCodes.UNAUTHORIZED, 'UNAUTHORIZED', 'Unauthorized');
+  if (scenario === 'timeout') return buildErrorEnvelope(StatusCodes.GATEWAY_TIMEOUT, 'GATEWAY_TIMEOUT', 'Gateway timeout');
+  return null;
 }
 
 /**
@@ -33,47 +41,42 @@ export function createManagerMembersIdCardGeneratorHandlers(scenario: IdCardGene
 
   return [
     http.get(`*${MANAGER_MEMBERS_ID_CARD_GENERATOR_API.LIST}`, () => {
-      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
-      if (scenario === 'unauthorized') return buildErrorEnvelope(401, 'UNAUTHORIZED', 'Unauthorized');
-      if (scenario === 'timeout') return buildErrorEnvelope(504, 'GATEWAY_TIMEOUT', 'Gateway timeout');
+      const err = scenarioError(scenario);
+      if (err) return err;
       return HttpResponse.json(buildEnvelope(scenario === 'empty' ? [] : MANAGER_MEMBERS_ID_CARD_GENERATOR_SCENARIO_LIST));
     }),
 
     http.get(`${base}/:id`, ({ params }) => {
-      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
-      if (scenario === 'unauthorized') return buildErrorEnvelope(401, 'UNAUTHORIZED', 'Unauthorized');
-      if (scenario === 'timeout') return buildErrorEnvelope(504, 'GATEWAY_TIMEOUT', 'Gateway timeout');
+      const err = scenarioError(scenario);
+      if (err) return err;
       return HttpResponse.json(buildEnvelope({ ...sampleStudent, id: String(params.id) }));
     }),
 
     http.get(base, () => {
-      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
-      if (scenario === 'unauthorized') return buildErrorEnvelope(401, 'UNAUTHORIZED', 'Unauthorized');
-      if (scenario === 'timeout') return buildErrorEnvelope(504, 'GATEWAY_TIMEOUT', 'Gateway timeout');
+      const err = scenarioError(scenario);
+      if (err) return err;
       return HttpResponse.json(buildEnvelope(scenario === 'empty' ? [] : [sampleCard]));
     }),
 
     http.post(base, async ({ request }) => {
       if (!request.headers.get('Idempotency-Key')) {
-        return buildErrorEnvelope(400, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
+        return buildErrorEnvelope(StatusCodes.BAD_REQUEST, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
       }
-      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
-      if (scenario === 'unauthorized') return buildErrorEnvelope(401, 'UNAUTHORIZED', 'Unauthorized');
-      if (scenario === 'timeout') return buildErrorEnvelope(504, 'GATEWAY_TIMEOUT', 'Gateway timeout');
+      const err = scenarioError(scenario);
+      if (err) return err;
       const body = (await request.clone().json()) as { memberId: string; templateCode?: string };
       return HttpResponse.json(
         buildEnvelope({ ...sampleCard, id: 'card-created-1', memberId: body.memberId, templateCode: body.templateCode ?? 'STANDARD_QR' }, 'Created'),
-        { status: 201 },
+        { status: StatusCodes.CREATED },
       );
     }),
 
     http.patch(`${base}/:id/print`, ({ params, request }) => {
       if (!request.headers.get('Idempotency-Key')) {
-        return buildErrorEnvelope(400, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
+        return buildErrorEnvelope(StatusCodes.BAD_REQUEST, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
       }
-      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
-      if (scenario === 'unauthorized') return buildErrorEnvelope(401, 'UNAUTHORIZED', 'Unauthorized');
-      if (scenario === 'timeout') return buildErrorEnvelope(504, 'GATEWAY_TIMEOUT', 'Gateway timeout');
+      const err = scenarioError(scenario);
+      if (err) return err;
       return HttpResponse.json(buildEnvelope({ ...sampleCard, id: String(params.id), printCount: 2 }));
     }),
   ];

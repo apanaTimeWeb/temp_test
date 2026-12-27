@@ -1,4 +1,5 @@
 import { MANAGER_COMMUNICATION_COMPLAINTS_API } from '@/app/frontend_manager/manager_communication/communication_complaints/config/manager_communication_complaints.url_config';
+import { MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS } from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
 import {
   MANAGER_COMPLAINTS_API_FIXTURES,
   MANAGER_COMPLAINTS_EMPTY_FIXTURE,
@@ -16,12 +17,12 @@ export function managerComplaintsTestResponse<T>(request: Request, populated: T,
         success: false,
         message: 'Synthetic test API error',
         data: null,
-        error: 'Synthetic test API error',
+        error: 'SYNTHETIC_TEST_ERROR',
         errorCode: 'SYNTHETIC_TEST_ERROR',
-        statusCode: 503,
+        statusCode: MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.SERVICE_UNAVAILABLE,
         requestId: TEST_REQUEST_ID,
       },
-      { status: 503 },
+      { status: MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.SERVICE_UNAVAILABLE },
     );
   }
   if (mode === 'unauthorized') {
@@ -30,11 +31,12 @@ export function managerComplaintsTestResponse<T>(request: Request, populated: T,
         success: false,
         message: 'Unauthorized',
         data: null,
+        error: 'UNAUTHORIZED',
         errorCode: 'UNAUTHORIZED',
-        statusCode: 401,
+        statusCode: MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.UNAUTHORIZED,
         requestId: TEST_REQUEST_ID,
       },
-      { status: 401 },
+      { status: MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.UNAUTHORIZED },
     );
   }
 
@@ -86,8 +88,16 @@ export const managerComplaintsHandlers = [
         data: populated[0],
         requestId: TEST_REQUEST_ID,
       },
-      { status: 201 },
+      { status: MANAGER_COMMUNICATION_COMPLAINTS_HTTP_STATUS.CREATED },
     ),
+  ),
+  http.get(`*${MANAGER_COMMUNICATION_COMPLAINTS_API.LIST}/:id/contact`, ({ params }) =>
+    HttpResponse.json({
+      success: true,
+      message: 'Contact loaded.',
+      data: { id: String(params.id), studentPhone: '9876500001' },
+      requestId: TEST_REQUEST_ID,
+    }),
   ),
   http.patch(`*${MANAGER_COMMUNICATION_COMPLAINTS_API.LIST}/:id/status`, () =>
     HttpResponse.json({

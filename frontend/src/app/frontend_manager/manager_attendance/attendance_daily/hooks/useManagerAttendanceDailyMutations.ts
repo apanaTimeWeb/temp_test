@@ -12,7 +12,7 @@ import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const VALID_STATUS_SET = new Set<string>(DAILY_VALID_BACKEND_STATUSES);
 

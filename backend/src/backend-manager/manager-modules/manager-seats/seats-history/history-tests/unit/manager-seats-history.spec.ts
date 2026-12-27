@@ -117,5 +117,14 @@ describe('ManagerSeatsHistory unit suite', () => {
       () => service.listHistory(LIB_ID, { branchId: BRANCH_B }, { actorBranchId: BRANCH_A }),
       ManagerSeatsHistoryForbiddenException,
     );
+
+    await assert.rejects(
+      () => service.listHistory(LIB_ID, { dateFrom: '2026-02-31' }, { actorBranchId: BRANCH_A }),
+      ManagerSeatsHistoryValidationException,
+    );
+    await assert.rejects(
+      () => service.listHistory(LIB_ID, { dateFrom: '2026-12-31', dateTo: '2026-01-01' }, { actorBranchId: BRANCH_A }),
+      ManagerSeatsHistoryValidationException,
+    );
   });
 });

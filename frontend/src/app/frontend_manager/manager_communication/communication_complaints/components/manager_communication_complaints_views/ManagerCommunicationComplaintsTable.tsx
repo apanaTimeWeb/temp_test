@@ -17,7 +17,7 @@ import { displayValue } from '@/lib/display_value';
 import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, CheckCircle, Eye, MessageSquare, RefreshCw, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type React from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export type ComplaintSortField = 'title' | 'student' | 'description' | 'status' | 'date' | 'resolvedBy';
 

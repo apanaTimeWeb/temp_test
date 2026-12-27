@@ -13,6 +13,8 @@ interface ManagerDashboardReportsHeaderProps {
   customStartDate: string;
   customEndDate: string;
   dateValidationError?: string | null;
+  todayIso?: string;
+  canExport?: boolean;
   isFetching: boolean;
   onRefresh: () => void;
   onExportCsv: () => void;
@@ -26,6 +28,8 @@ export function ManagerDashboardReportsHeader({
   customStartDate,
   customEndDate,
   dateValidationError,
+  todayIso,
+  canExport = true,
   isFetching,
   onRefresh,
   onExportCsv,
@@ -69,7 +73,8 @@ export function ManagerDashboardReportsHeader({
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3.5 py-2 rounded-md bg-card border border-border hover:border-primary text-text-primary text-caption font-bold hover:bg-surface-hover shadow-card motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            disabled={!canExport}
+            className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3.5 py-2 rounded-md bg-card border border-border hover:border-primary text-text-primary text-caption font-bold hover:bg-surface-hover shadow-card motion-safe:transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <Download size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
             <span>{tManagerUi('export_csv')}</span>
@@ -158,7 +163,7 @@ export function ManagerDashboardReportsHeader({
                 id="manager-reports-start-date"
                 name="startDate"
                 type="date"
-                max={customEndDate || undefined}
+                max={customEndDate && (!todayIso || customEndDate < todayIso) ? customEndDate : todayIso}
                 aria-label={tManagerUi('date_from')}
                 aria-invalid={Boolean(dateValidationError)}
                 aria-describedby={dateValidationError ? 'manager-reports-date-error' : undefined}
@@ -172,6 +177,7 @@ export function ManagerDashboardReportsHeader({
                 name="endDate"
                 type="date"
                 min={customStartDate || undefined}
+                max={todayIso}
                 aria-label={tManagerUi('date_to')}
                 aria-invalid={Boolean(dateValidationError)}
                 aria-describedby={dateValidationError ? 'manager-reports-date-error' : undefined}

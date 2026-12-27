@@ -8,7 +8,7 @@ import {
 import { CheckCircle2, MessageSquare, Printer, Send, ShieldCheck, X } from 'lucide-react';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface ManagerMembersIdCardBulkDispatchModalProps {
   isOpen: boolean;

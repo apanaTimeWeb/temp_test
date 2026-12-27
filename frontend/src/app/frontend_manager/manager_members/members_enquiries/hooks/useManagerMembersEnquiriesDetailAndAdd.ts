@@ -24,7 +24,7 @@ import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** DATA FLOW: Enquiry Add/Detail forms -> TanStack Query v5 useMutation with retry-safe Idempotency-Key -> tenant-scoped invalidated cache. */
 

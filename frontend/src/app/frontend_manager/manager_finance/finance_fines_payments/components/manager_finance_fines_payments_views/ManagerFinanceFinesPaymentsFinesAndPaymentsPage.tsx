@@ -20,7 +20,7 @@ import { AlertCircle, CheckCircle, DollarSign, Receipt, RotateCcw } from 'lucide
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export type { ManagerFinanceTimeHorizon };
 
@@ -51,6 +51,7 @@ const TABS = [
 export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQuery: ManagerFinanceFinesPaymentsRouteQueryProps) {
   const router = useRouter();
   const tManagerUi = useTranslations('manager.manager_fines_payments.ui');
+  const tErrors = useTranslations('manager.manager_fines_payments.errors');
   const { formatCurrency } = useManagerFinesPaymentsFormatting();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [selectedReceipt, setSelectedReceipt] = useState<ManagerReceiptRecord | null>(null);
@@ -90,14 +91,14 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
     try {
       const res = await setManagerFineRenewalFlag(fine.id, true, createIdempotencyKey());
       if (!res.success) { throw new Error(res.message || 'Failed to flag fine for renewal.'); }
-      const qs = new URLSearchParams({ name: fine.member, fineId: fine.id });
-      toast.info(`Opening Renewals for ${fine.member} with fine ${fine.id} (${formatCurrency(fine.amount)}).`, { id: 'fines-add-renewal-nav' });
+      const qs = new URLSearchParams({ fineId: fine.id });
+      toast.info(tManagerUi('toast_opening_renewals', { id: fine.id, amount: formatCurrency(fine.amount) }), { id: 'fines-add-renewal-nav' });
       router.push(`${MANAGER_FINANCE_FINES_PAYMENTS_ROUTES.RENEWALS}?${qs.toString()}`);
-    } catch (err) {
+    } catch {
       setLocalRenewalAdded((prev) => { const next = new Set(prev); next.delete(fine.id); return next; });
-      toast.error(err instanceof Error && err.message ? err.message : 'Failed to flag fine for renewal. Please retry.', { id: 'fines-renewal-flag-error' });
+      toast.error(tErrors('GENERIC_BODY'), { id: 'fines-renewal-flag-error' });
     }
-  }, [formatCurrency, router]);
+  }, [formatCurrency, router, tErrors, tManagerUi]);
 
   const handleCollectFine = useCallback((fine: { id: string; member: string; amount: number }) => setActionTarget({ kind: 'collect', fine }), []);
   const handleWaiveFine = useCallback((fine: { id: string; member: string; amount: number }) => setActionTarget({ kind: 'waive', fine }), []);

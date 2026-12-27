@@ -3,10 +3,10 @@ import { ManagerCommunicationComplaintsResolveModal } from '@/app/frontend_manag
 import { ManagerCommunicationComplaintsHarness } from '@/app/frontend_manager/manager_communication/communication_complaints/tests/harness/ManagerCommunicationComplaintsHarness';
 import type { ManagerCommunicationComplaintsComplaint } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('sonner', () => ({
+vi.mock('@/lib/toast', () => ({
   toast: {
     success: vi.fn(),
     error: vi.fn(),

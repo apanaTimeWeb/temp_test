@@ -18,6 +18,7 @@ import { ManagerMembersGroupAdmissionRepository } from '@/backend-manager/manage
 import {
   assertGrpDb,
   assertGrpUuid,
+  assertValidGrpDate,
   normalizeGrpPaymentMode,
   resolveGrpRequestId,
   resolveScopedGrpBranch,
@@ -116,7 +117,7 @@ export class ManagerMembersGroupAdmissionService {
         seatId: assertGrpUuid(m.seatId, 'seatId'),
         lockerId: m.lockerId?.trim() ? assertGrpUuid(m.lockerId, 'lockerId') : undefined,
         gender: sanitizeGrpText(m.gender, 24),
-        dob: sanitizeGrpText(m.dob, 10),
+        dob: assertValidGrpDate(m.dob, 'dob'),
         department: sanitizeGrpText(m.department, 80),
         address: sanitizeGrpText(m.address, 255),
         bloodGroup: sanitizeGrpText(m.bloodGroup, 16),

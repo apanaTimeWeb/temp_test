@@ -7,21 +7,39 @@
   "consumedHostContracts": [
     "JwtAuthGuard",
     "RolesGuard",
+    "Roles",
     "ManagerTenantId",
-    "PaginationQueryDto",
-    "buildPaginationMeta",
+    "CoreFeatureEntitlementGuard",
+    "CorePlanCapabilityGuard",
     "TypeORM DataSource"
+  ],
+  "utilityImports": [
+    "@/core/dto/pagination-query.dto.js",
+    "@/core/utils/pagination.utils.js",
+    "@/core/utils/trust-score.utils.js",
+    "@/core/feature-governance/core-require-feature.decorator.js",
+    "@/core/feature-governance/core-require-plan-capability.decorator.js"
   ],
   "contracts": [
     { "name": "JwtAuthGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js", "required": true },
     { "name": "RolesGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js", "required": true },
+    { "name": "Roles", "source": "@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js", "required": true },
     { "name": "ManagerTenantId", "source": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js", "required": true },
-    { "name": "PaginationQueryDto", "source": "@/core/dto/pagination-query.dto.js", "required": true },
-    { "name": "buildPaginationMeta", "source": "@/core/utils/pagination.utils.js", "required": true },
+    { "name": "CoreFeatureEntitlementGuard", "source": "@/core/feature-governance/core-feature-entitlement.guard.js", "required": true },
+    { "name": "CorePlanCapabilityGuard", "source": "@/core/feature-governance/core-plan-capability.guard.js", "required": true },
     { "name": "TypeORM DataSource", "source": "typeorm", "required": true }
   ],
   "emittedEvents": [],
   "consumedEvents": [],
+  "sameDbReadTables": [
+    "public.branches",
+    "public.libraries",
+    "public.admin_members",
+    "public.admin_shifts",
+    "public.manager_member_trust_scores",
+    "public.manager_payment_promises"
+  ],
+  "ownedWriteTables": [],
   "mockCatalogImplemented": true,
   "offlineTestable": true
 }

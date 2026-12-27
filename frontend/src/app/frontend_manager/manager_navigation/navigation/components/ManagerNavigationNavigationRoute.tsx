@@ -15,25 +15,17 @@ import { ManagerNavigationShellErrorBoundary } from '@/app/frontend_manager/mana
 import { MANAGER_NAVIGATION_NAVIGATION_ROUTES } from '@/app/frontend_manager/manager_navigation/navigation/config/manager_navigation_navigation.url_config';
 import { resolveManagerModuleIdForPath } from '@/app/frontend_manager/manager_navigation/navigation/constants/ManagerFeatureModuleMap';
 import { useManagerFeatureEntitlements } from '@/app/frontend_manager/manager_navigation/navigation/hooks/useManagerFeatureEntitlements';
-import type { ManagerNavigationRouteProps } from '@/app/frontend_manager/manager_navigation/navigation/types/ManagerNavigationNavigationComponentTypes';
-
-interface ShellFrameProps {
-  readonly collapsed: boolean;
-  readonly onToggle: () => void;
-  readonly mobileOpen: boolean;
-  readonly onMobileOpen: () => void;
-  readonly onMobileClose: () => void;
-  readonly lockedHrefs: readonly string[];
-  readonly hiddenHrefs: readonly string[];
-  readonly content: ReactNode;
-}
+import type {
+  ManagerNavigationRouteProps,
+  ManagerNavigationShellFrameProps,
+} from '@/app/frontend_manager/manager_navigation/navigation/types/ManagerNavigationNavigationComponentTypes';
 
 const BILLING_RECOVERY_MODULES = new Set([
   'manager:settings-help-support',
   'manager:settings-security',
 ]);
 
-function ManagerShellFrame(props: ShellFrameProps) {
+function ManagerShellFrame(props: ManagerNavigationShellFrameProps) {
   const tManagerUi = useTranslations('manager.manager_navigation.ui');
   return (
     <div className="mgr-theme" data-testid="manager-role-shell">
@@ -71,7 +63,7 @@ function ManagerShellLiveBridge({
   mobileOpen,
   onMobileOpen,
   onMobileClose,
-}: Omit<ShellFrameProps, 'lockedHrefs' | 'hiddenHrefs' | 'content'> & {
+}: Omit<ManagerNavigationShellFrameProps, 'lockedHrefs' | 'hiddenHrefs' | 'content'> & {
   readonly pathname: string;
   readonly pageContent: ReactNode;
 }) {

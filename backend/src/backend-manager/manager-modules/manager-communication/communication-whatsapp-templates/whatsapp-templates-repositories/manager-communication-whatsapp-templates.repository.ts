@@ -14,18 +14,17 @@ import {
   ManagerCommunicationWhatsappTemplatesNotFoundException,
   ManagerCommunicationWhatsappTemplatesValidationException,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.js';
-import {
-  extractWhatsappTemplateTokens,
-  findUnknownWhatsappTemplateTokens,
-  ManagerCommunicationWhatsappTemplatesMapper,
-  renderWhatsappTemplatePreview,
-} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-mappers/manager-communication-whatsapp-templates.mapper.js';
+import { ManagerCommunicationWhatsappTemplatesMapper } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-mappers/manager-communication-whatsapp-templates.mapper.js';
 import {
   maskPhoneForAudit,
   recordTemplateAuditAndOutbox,
   unwrapReturningRows,
   WHATSAPP_TEMPLATE_SELECT_COLUMNS,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-repositories/manager-communication-whatsapp-templates-audit.helper.js';
+import {
+  renderServerWhatsappTestMessage,
+  validateTemplateBodyPlaceholders,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-repositories/manager-communication-whatsapp-templates-write.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerWhatsappTemplateDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-domain/manager-communication-whatsapp-templates.domain.js';
@@ -57,76 +56,33 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
     )) as Array<{ id: string; title: string; body?: string | null; dispatchMode: string; revision: number }>;
 
     const current = locked[0];
-    if (!current) {
-      throw new ManagerCommunicationWhatsappTemplatesNotFoundException('WhatsApp template not found');
-    }
+    if (!current) throw new ManagerCommunicationWhatsappTemplatesNotFoundException('WhatsApp template not found');
     if (Number(current.revision) !== input.expectedRevision) {
       throw new ManagerCommunicationWhatsappTemplatesConflictException('Template was modified by another user; refresh and try again');
     }
-    // Validate balanced {{placeholder}} braces and preserve existing required placeholders.
-    const nextBody = String(input.body ?? '');
-    const strippedPairs = nextBody.replaceAll(/\{\{[a-zA-Z0-9_.]+\}\}/g, '').replaceAll(/\{[a-zA-Z0-9_.]+\}/g, '');
-    if (strippedPairs.includes('{') || strippedPairs.includes('}')) {
-      throw new ManagerCommunicationWhatsappTemplatesValidationException('Template contains malformed or unclosed placeholder braces');
-    }
-    const existingAllowedTokens = new Set(current.body ? extractWhatsappTemplateTokens(current.body) : []);
-    const unknownTokens = findUnknownWhatsappTemplateTokens(nextBody).filter((tok) => !existingAllowedTokens.has(tok));
-    if (unknownTokens.length > 0) {
-      throw new ManagerCommunicationWhatsappTemplatesValidationException(
-        `Template contains unsupported placeholder token(s): ${unknownTokens.map((tok) => `{${tok}}`).join(', ')}`,
-      );
-    }
-    if (current.body) {
-      const extractTokens = (text: string): Set<string> => {
-        const matches = text.match(/\{\{[a-zA-Z0-9_.]+\}\}|\{[a-zA-Z0-9_.]+\}/g) ?? [];
-        return new Set(matches);
-      };
-      const existingTokens = extractTokens(current.body);
-      const nextTokens = extractTokens(nextBody);
-      const missing = Array.from(existingTokens).filter((tok) => !nextTokens.has(tok));
-      if (missing.length > 0) {
-        throw new ManagerCommunicationWhatsappTemplatesValidationException(
-          `Template is missing required placeholder(s): ${missing.join(', ')}`,
-        );
-      }
-    }
+    validateTemplateBodyPlaceholders(current.body, input.body);
 
     const updatedRaw = await manager.query(
       `UPDATE public.admin_whatsapp_templates
-          SET body = $3,
-              title = COALESCE($4, title),
+          SET body = $3, title = COALESCE($4, title),
               dispatch_mode = COALESCE($5::public.admin_whatsapp_templates_dispatch_mode_enum, dispatch_mode),
-              revision = revision + 1,
-              updated_at = NOW()
+              revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND revision = $6::int AND deleted_at IS NULL
         RETURNING ${WHATSAPP_TEMPLATE_SELECT_COLUMNS}`,
       [libraryId, id, input.body, input.title ?? null, input.dispatchMode ?? null, input.expectedRevision],
     );
     const row = unwrapReturningRows<ManagerWhatsappTemplateRow>(updatedRaw)[0];
-    if (!row) {
-      throw new ManagerCommunicationWhatsappTemplatesConflictException('Template revision conflict; refresh and try again');
-    }
+    if (!row) throw new ManagerCommunicationWhatsappTemplatesConflictException('Template revision conflict; refresh and try again');
     const domain = ManagerCommunicationWhatsappTemplatesMapper.toDomain(row);
 
     await recordTemplateAuditAndOutbox(manager, {
-      actor,
-      libraryId,
-      resourceType: 'admin_whatsapp_templates',
-      resourceId: domain.id,
-      aggregateId: domain.id,
-      operation: MANAGER_WHATSAPP_TEMPLATES_EVENTS.UPDATED,
-      eventType: MANAGER_WHATSAPP_TEMPLATES_EVENTS.UPDATED,
+      actor, libraryId, resourceType: 'admin_whatsapp_templates', resourceId: domain.id, aggregateId: domain.id,
+      operation: MANAGER_WHATSAPP_TEMPLATES_EVENTS.UPDATED, eventType: MANAGER_WHATSAPP_TEMPLATES_EVENTS.UPDATED,
       detail: `Updated WhatsApp template ${domain.templateKey}`,
       oldValue: { title: current.title, dispatchMode: current.dispatchMode, revision: current.revision },
       newValue: { title: domain.title, dispatchMode: domain.dispatchMode, revision: domain.revision },
-      payload: {
-        templateId: domain.id,
-        templateKey: domain.templateKey,
-        dispatchMode: domain.dispatchMode,
-        revision: domain.revision,
-      },
+      payload: { templateId: domain.id, templateKey: domain.templateKey, dispatchMode: domain.dispatchMode, revision: domain.revision },
     });
-
     return domain;
   }
 
@@ -154,7 +110,6 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
     if (!defaultBody) {
       throw new ManagerCommunicationWhatsappTemplatesValidationException(`No canonical default body exists for template key: ${current.templateKey}`);
     }
-
     const updatedRaw = await manager.query(
       `UPDATE public.admin_whatsapp_templates
           SET body = $3, revision = revision + 1, updated_at = NOW()
@@ -192,29 +147,10 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
     )) as Array<{ id: string; templateKey: string; title: string; body: string; dispatchMode: string }>;
 
     const tpl = rows[0];
-    if (!tpl) {
-      throw new ManagerCommunicationWhatsappTemplatesNotFoundException('WhatsApp template not found');
-    }
+    if (!tpl) throw new ManagerCommunicationWhatsappTemplatesNotFoundException('WhatsApp template not found');
 
-    const libRows = (await manager.query(
-      `SELECT NULLIF(BTRIM(name), '') AS "libraryName"
-         FROM public.libraries
-        WHERE id = $1::uuid AND deleted_at IS NULL
-        LIMIT 1`,
-      [libraryId],
-    )) as Array<{ libraryName?: string | null }>;
-    const resolvedLibraryName = libRows[0]?.libraryName?.trim() || 'Library';
-
-    // Always render server-side from approved DB template body (ignore any client-supplied renderedMessage to prevent spoofing).
-    const rendered = renderWhatsappTemplatePreview(tpl.body, {
-      studentName: 'Test Student',
-      amount: 'INR 1,200',
-      dueDate: '2026-01-31',
-      planName: 'Sample Plan',
-      libraryName: resolvedLibraryName,
-      seat: 'S-01',
-      phone: maskPhoneForAudit(input.phone),
-    });
+    // Always render server-side from approved DB template body (ignore any client-supplied renderedMessage).
+    const rendered = await renderServerWhatsappTestMessage(manager, libraryId, tpl.body, input.phone);
     const logId = randomUUID();
     const dispatchMode = (tpl.dispatchMode || 'MANUAL_FREE_WEB').slice(0, 32);
     const providerConfigured = Boolean(process.env.WHATSAPP_API_URL?.trim() && process.env.WHATSAPP_ACCESS_TOKEN?.trim());
@@ -232,30 +168,11 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
     );
 
     await recordTemplateAuditAndOutbox(manager, {
-      actor,
-      libraryId,
-      resourceType: 'admin_whatsapp_logs',
-      resourceId: logId,
-      aggregateId: logId,
-      operation: 'WHATSAPP_TEMPLATE_TEST_QUEUED',
-      eventType: MANAGER_WHATSAPP_TEMPLATES_EVENTS.LOG_DISPATCHED,
+      actor, libraryId, resourceType: 'admin_whatsapp_logs', resourceId: logId, aggregateId: logId,
+      operation: 'WHATSAPP_TEMPLATE_TEST_QUEUED', eventType: MANAGER_WHATSAPP_TEMPLATES_EVENTS.LOG_DISPATCHED,
       detail: `Queued test WhatsApp message for template ${tpl.templateKey}`,
-      newValue: {
-        logId,
-        templateId: tpl.id,
-        branchId: input.branchId,
-        dispatchMode,
-        recipientPhoneMasked: maskPhoneForAudit(input.phone),
-      },
-      payload: {
-        logId,
-        templateId: tpl.id,
-        branchId: input.branchId,
-        messageType: 'TEST_TEMPLATE',
-        dispatchMode,
-        status: 'QUEUED',
-        providerStatus,
-      },
+      newValue: { logId, templateId: tpl.id, branchId: input.branchId, dispatchMode, recipientPhoneMasked: maskPhoneForAudit(input.phone) },
+      payload: { logId, templateId: tpl.id, branchId: input.branchId, messageType: 'TEST_TEMPLATE', dispatchMode, status: 'QUEUED', providerStatus },
     });
 
     return { logId, templateId: tpl.id, phone: maskPhoneForAudit(input.phone), message: rendered, status: 'QUEUED', providerStatus };

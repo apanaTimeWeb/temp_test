@@ -4,10 +4,23 @@
 import { MANAGER_NAVIGATION_NAVIGATION_ROUTES } from '@/app/frontend_manager/manager_navigation/navigation/config/manager_navigation_navigation.url_config';
 import type { ManagerNavigationNotificationsPopoverProps } from '@/app/frontend_manager/manager_navigation/navigation/types/ManagerNavigationNavigationComponentTypes';
 import { displayValue } from '@/lib/display_value';
+import { format, isValid, parseISO } from 'date-fns';
+import { enUS, hi } from 'date-fns/locale';
 import { Bell, ChevronRight, Loader2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
+
+function formatNotificationTime(raw: string, locale: string): string {
+  if (!raw || !/^\d{4}-\d{2}-\d{2}T/.test(raw)) {
+    return displayValue(raw);
+  }
+  const parsed = parseISO(raw);
+  if (!isValid(parsed)) {
+    return displayValue(raw);
+  }
+  return format(parsed, 'dd MMM, HH:mm', { locale: locale === 'hi' ? hi : enUS });
+}
 
 export function ManagerNavigationNotificationsPopover({
   menuRef,
@@ -25,6 +38,7 @@ export function ManagerNavigationNotificationsPopover({
 }: ManagerNavigationNotificationsPopoverProps) {
   const tManagerUi = useTranslations('manager.manager_navigation.ui');
   const tErrors = useTranslations('manager.manager_navigation.errors');
+  const activeLocale = useLocale();
   const bellLabel =
     unreadCount > 0
       ? tManagerUi('notifications_unread_count', { count: unreadCount })
@@ -97,7 +111,14 @@ export function ManagerNavigationNotificationsPopover({
                 onClick={onMarkAllAsRead}
                 className="inline-flex items-center gap-1 min-w-24 justify-end text-badge font-medium text-primary-text hover:opacity-80 motion-safe:transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
               >
-                {isMarkingAllRead && <Loader2 size={14} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />}
+                {isMarkingAllRead && (
+                  <Loader2
+                    size={18}
+                    strokeWidth={2}
+                    className="motion-safe:animate-spin motion-reduce:hidden"
+                    aria-hidden="true"
+                  />
+                )}
                 <span>{tManagerUi('notifications_mark_all_read')}</span>
               </button>
             )}
@@ -111,7 +132,12 @@ export function ManagerNavigationNotificationsPopover({
                 aria-busy="true"
                 data-testid="manager-notifications-loading"
               >
-                <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin text-primary-text" aria-hidden="true" />
+                <Loader2
+                  size={18}
+                  strokeWidth={2}
+                  className="motion-safe:animate-spin motion-reduce:hidden text-primary-text"
+                  aria-hidden="true"
+                />
                 <span>{tManagerUi('notifications_loading')}</span>
               </div>
             ) : isError ? (
@@ -169,7 +195,7 @@ export function ManagerNavigationNotificationsPopover({
                             {displayValue(item.title)}
                           </p>
                           <span className="text-badge text-text-secondary shrink-0 font-mono">
-                            {displayValue(item.time)}
+                            {formatNotificationTime(item.time, activeLocale)}
                           </span>
                         </div>
                         <p className="text-badge text-text-secondary line-clamp-2 leading-relaxed">

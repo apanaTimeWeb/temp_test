@@ -8,8 +8,7 @@ import {
   ManagerMembersReferralMembersListSchema,
 } from '@/app/frontend_manager/manager_members/members_referral_bonus/schemas/ManagerMembersReferralBonusApiSchema';
 import { apiFetch, type ApiResponse } from '@/lib/api';
-
-const HTTP_BAD_GATEWAY = 502;
+import { StatusCodes } from 'http-status-codes';
 
 function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
   return {
@@ -17,7 +16,7 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
     data: null,
     message: 'Unexpected response format from referral bonus service.',
     errorCode: 'INVALID_RESPONSE_SCHEMA',
-    statusCode: HTTP_BAD_GATEWAY,
+    statusCode: StatusCodes.BAD_GATEWAY,
     requestId,
   };
 }

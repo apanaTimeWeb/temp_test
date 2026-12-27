@@ -7,19 +7,25 @@
   "consumedHostContracts": [
     "JwtAuthGuard",
     "RolesGuard",
+    "Roles",
     "ManagerTenantId",
     "IdempotencyInterceptor",
-    "PaginationQueryDto",
-    "buildPaginationMeta",
+    "CoreFeatureEntitlementGuard",
     "TypeORM DataSource"
+  ],
+  "utilityImports": [
+    "@/core/dto/pagination-query.dto.js",
+    "@/core/utils/pagination.utils.js",
+    "@/core/feature-governance/core-require-feature.decorator.js",
+    "@/core/utils/locker-pricing.utils.js"
   ],
   "contracts": [
     { "name": "JwtAuthGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js", "required": true },
     { "name": "RolesGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js", "required": true },
+    { "name": "Roles", "source": "@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js", "required": true },
     { "name": "ManagerTenantId", "source": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js", "required": true },
     { "name": "IdempotencyInterceptor", "source": "@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js", "required": true },
-    { "name": "PaginationQueryDto", "source": "@/core/dto/pagination-query.dto.js", "required": true },
-    { "name": "buildPaginationMeta", "source": "@/core/utils/pagination.utils.js", "required": true },
+    { "name": "CoreFeatureEntitlementGuard", "source": "@/core/feature-governance/core-feature-entitlement.guard.js", "required": true },
     { "name": "TypeORM DataSource", "source": "typeorm", "required": true }
   ],
   "emittedEvents": [
@@ -28,6 +34,25 @@
     "FINANCE.SECURITY_DEPOSIT.SETTLED"
   ],
   "consumedEvents": [],
+  "sameDbReadTables": [
+    "public.branches",
+    "public.libraries",
+    "public.admin_shifts",
+    "public.admin_seats",
+    "public.admin_locker_policies",
+    "public.users"
+  ],
+  "crossRoleWriteTables": [
+    "public.admin_lockers",
+    "public.admin_members",
+    "public.admin_security_deposits",
+    "public.ledger_entries"
+  ],
+  "ownedWriteTables": [
+    "public.manager_fines",
+    "public.audit_logs",
+    "public.outbox_events"
+  ],
   "mockCatalogImplemented": true,
   "offlineTestable": true
 }

@@ -5,7 +5,7 @@ import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/fronte
 import { CheckCircle2,FileText,Upload } from 'lucide-react';
 import { useState } from 'react';
 import type { UseFormSetValue,UseFormWatch } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const ALLOWED_DOC_TYPES = new Set(['application/pdf', 'image/png', 'image/jpeg', 'image/webp']);
 const MAX_DOC_BYTES = 5 * 1024 * 1024;

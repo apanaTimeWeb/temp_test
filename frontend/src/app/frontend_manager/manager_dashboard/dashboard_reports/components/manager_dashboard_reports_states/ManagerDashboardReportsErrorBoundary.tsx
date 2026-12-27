@@ -27,8 +27,8 @@ class ReportsErrorBoundaryInner extends Component<InnerProps, InnerState> {
 
   public override componentDidCatch(error: Error, info: ErrorInfo): void {
     logger.error('Manager dashboard reports error boundary caught error', {
-      message: error.message,
-      componentStack: info.componentStack,
+      name: error.name,
+      componentStack: info.componentStack?.slice(0, 200),
     });
   }
 

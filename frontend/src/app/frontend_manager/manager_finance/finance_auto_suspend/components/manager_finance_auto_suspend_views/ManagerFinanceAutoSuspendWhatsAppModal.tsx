@@ -6,7 +6,7 @@ import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { AlertCircle, Armchair, Copy, MessageCircle, Phone, Send, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface ManagerFinanceAutoSuspendWhatsAppModalProps {
   isOpen: boolean;

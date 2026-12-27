@@ -17,7 +17,7 @@ import {
 import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export class FinesPaymentsRequestError extends Error {
   constructor(readonly statusCode: number, readonly errorCode: string) {
@@ -98,7 +98,7 @@ export function useManagerFinanceFinesPaymentsMutations({
       search: tableSearchQuery.trim() || undefined,
     });
     if (!res.success) {
-      toast.error(res.message || resolveError(new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED'), { id: 'fines-export-error' });
+      toast.error(resolveError(new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED'), { id: 'fines-export-error' });
       return;
     }
     triggerFinesCsvDownload(res.data.filename, res.data.csv);
@@ -114,7 +114,7 @@ export function useManagerFinanceFinesPaymentsMutations({
       search: tableSearchQuery.trim() || undefined,
     });
     if (!res.success) {
-      toast.error(res.message || resolveError(new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED'), { id: `${toastId}-error` });
+      toast.error(resolveError(new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED'), { id: `${toastId}-error` });
       return;
     }
     triggerFinesCsvDownload(res.data.filename, res.data.csv);
@@ -132,7 +132,7 @@ export function useManagerFinanceFinesPaymentsMutations({
       search: tableSearchQuery.trim() || undefined,
     });
     if (!res.success) {
-      toast.error(res.message || resolveError(new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED'), { id: 'fines-export-history-error' });
+      toast.error(resolveError(new FinesPaymentsRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED'), 'LOAD_FAILED'), { id: 'fines-export-history-error' });
       return;
     }
     triggerFinesCsvDownload(res.data.filename, res.data.csv);

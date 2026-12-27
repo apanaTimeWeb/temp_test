@@ -9,7 +9,7 @@ import type { ManagerFinanceTrustScoresRouteQueryProps } from '@/app/frontend_ma
 import { Download, Printer, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 // RESPONSIBILITY: Entry page for the manager_trust_scores module.
 // DATA FLOW: Next.js Router -> Page -> Components

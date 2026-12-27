@@ -13,7 +13,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function useManagerAttendanceQrScanner(initialSmartId: string, scope: ManagerAttendanceQrScannerTenantScope = {}) {
   const tUi = useTranslations('manager.manager_qr_scanner.ui');

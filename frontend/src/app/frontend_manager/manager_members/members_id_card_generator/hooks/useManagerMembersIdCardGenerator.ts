@@ -19,7 +19,7 @@ import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** DATA FLOW: Tenant scope -> TanStack Query v5 ID card candidates query -> retry-safe issue/print tracking mutations. */
 

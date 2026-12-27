@@ -16,7 +16,7 @@ import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { Armchair, ArrowUpRight, CheckCircle, Eye, MessageSquare, RefreshCw, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type React from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface ManagerCommunicationComplaintsTableRowProps {
   complaint: ManagerCommunicationComplaintsComplaint;

@@ -7,11 +7,12 @@ import {
   cleanManagerEnquiriesWhatsAppPhone,
   type ManagerEnquiriesWhatsAppBranchMeta,
 } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesWhatsAppTemplates';
+import { useManagerEnquiriesDialogFocus } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/ManagerMembersEnquiriesDialogFocus';
 import { CheckCircle,Info,MessageCircle,RotateCcw,Users,X } from 'lucide-react';
 import { getCurrentUser } from '@/lib/auth';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
-import { useEffect,useMemo,useState } from 'react';
-import { toast } from 'sonner';
+import { useMemo,useRef,useState } from 'react';
+import { toast } from '@/lib/toast';
 
 export interface ManagerMembersEnquiriesBulkWhatsAppModalProps {
   isOpen: boolean;
@@ -31,15 +32,9 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
   const [template, setTemplate] = useState<string>(MANAGER_CRM_DEFAULT_WHATSAPP_TEMPLATES[0].text);
   const [openedKeys, setOpenedKeys] = useState<Set<string>>(new Set());
   const [statusFilter, setStatusFilter] = useState<string>('All');
+  const dialogRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  useManagerEnquiriesDialogFocus(dialogRef, onClose, isOpen);
 
   const filteredRecipients = useMemo(() => {
     if (statusFilter === 'All') return recipients;
@@ -103,7 +98,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
       className="fixed inset-0 z-30 flex items-center justify-center p-4 overflow-y-auto"
     >
       <div className="fixed inset-0 bg-page/80 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
-      <div className="relative z-10 bg-overlay border border-border rounded-2xl w-full max-w-2xl flex flex-col max-h-[90vh] shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-base">
+      <div ref={dialogRef} tabIndex={-1} className="relative z-10 bg-overlay border border-border rounded-2xl w-full max-w-2xl flex flex-col max-h-[90vh] shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-base">
         {/* Header */}
         <div className="px-6 py-4 bg-success text-on-success flex items-center justify-between">
           <div className="flex items-center gap-3">

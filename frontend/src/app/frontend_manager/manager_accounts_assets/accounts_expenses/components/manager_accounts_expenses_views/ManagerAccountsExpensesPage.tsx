@@ -24,7 +24,7 @@ import { resolveExpensesErrorMessage } from '@/app/frontend_manager/manager_acco
 import { isExpenseInTimeHorizon } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesHelpers';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export type { ManagerExpensesTimeHorizon };
 

@@ -24,7 +24,7 @@ import { AlertCircle, CheckCircle2, Layers, MessageSquare, Printer, RotateCcw, S
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const DEFAULT_DRAFT: ManagerCommunicationNotificationCenterNotificationDraft = {
   recipient: '',
@@ -63,14 +63,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
     [rawQuickTemplates],
   );
 
-  const {
-    register,
-    control,
-    handleSubmit,
-    reset,
-    setValue,
-    formState: { errors },
-  } = useForm<ManagerCommunicationNotificationCenterNotificationDraft>({
+  const { register, control, handleSubmit, reset, setValue, formState: { errors } } = useForm<ManagerCommunicationNotificationCenterNotificationDraft>({
     resolver: zodResolver(managerCommunicationNotificationDraftSchema),
     mode: 'onBlur',
     reValidateMode: 'onChange',
@@ -85,27 +78,13 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
     [membersSource, recipientValue],
   );
 
-  const recipientOptions: ComboboxOption[] = useMemo(
-    () => [
-      {
-        value: 'ALL_STUDENTS',
-        label: tUi('broadcast_all_active_label'),
-        subLabel: tUi('broadcast_all_active_sublabel'),
-        badge: tUi('broadcast_badge'),
-      },
-      ...membersSource.map((s) => {
-        const masked = maskNotificationPhone(s.phone);
-        const parts = [s.seat ? `${tUi('seat_prefix')} ${s.seat}` : '', masked].filter(Boolean);
-        return {
-          value: s.id,
-          label: `${s.name} (${s.memberCode ?? s.id})`,
-          subLabel: parts.join(' · ') || undefined,
-          badge: s.status,
-        };
-      }),
-    ],
-    [membersSource, tUi],
-  );
+  const recipientOptions: ComboboxOption[] = useMemo(() => [
+    { value: 'ALL_STUDENTS', label: tUi('broadcast_all_active_label'), subLabel: tUi('broadcast_all_active_sublabel'), badge: tUi('broadcast_badge') },
+    ...membersSource.map((s) => {
+      const parts = [s.seat ? `${tUi('seat_prefix')} ${s.seat}` : '', maskNotificationPhone(s.phone)].filter(Boolean);
+      return { value: s.id, label: `${s.name} (${s.memberCode ?? s.id})`, subLabel: parts.join(' · ') || undefined, badge: s.status };
+    }),
+  ], [membersSource, tUi]);
 
   const onInvalid = () => {
     const first = Object.keys(errors)[0];
@@ -254,17 +233,10 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
             }}
           />
 
-          <textarea
-            id="manager-notification-message"
-            required
-            rows={5}
-            maxLength={MANAGER_NOTIFICATION_CENTER_LIMITS.MESSAGE_MAX}
+          <textarea id="manager-notification-message" required rows={5} maxLength={MANAGER_NOTIFICATION_CENTER_LIMITS.MESSAGE_MAX}
             className="w-full min-h-11 px-3 rounded-xl border border-border bg-input text-text-primary outline-none focus:border-border-focus resize-none py-3 text-xs sm:text-sm leading-relaxed"
-            placeholder={tUi('type_your_message_here')}
-            {...register('message')}
-            aria-invalid={Boolean(errors.message)}
-            aria-describedby={errors.message ? 'manager-notification-message-error' : undefined}
-          />
+            placeholder={tUi('type_your_message_here')} {...register('message')}
+            aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'manager-notification-message-error' : undefined} />
           {fieldError('message')}
         </div>
 

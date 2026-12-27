@@ -18,7 +18,7 @@ import { AlertCircle, AlertTriangle, Download, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type React from 'react';
 import { useCallback, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function ManagerCommunicationNotificationCenterNotificationHistorySection() {
   const tUi = useTranslations('manager.manager_notification_center.ui');

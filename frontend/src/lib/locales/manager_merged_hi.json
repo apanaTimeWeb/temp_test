@@ -5667,7 +5667,8 @@
         "issue_modal_toast_amount_required": "0 से अधिक मान्य जुर्माना राशि दर्ज करें।",
         "issue_modal_toast_failed": "जुर्माना जारी करने में विफल।",
         "issue_modal_toast_success": "जुर्माना सफलतापूर्वक जारी किया गया।",
-        "issue_modal_toast_unable": "अभी जुर्माना जारी नहीं किया जा सका।"
+        "issue_modal_toast_unable": "अभी जुर्माना जारी नहीं किया जा सका।",
+        "toast_opening_renewals": "जुर्माना {id} ({amount}) के लिए नवीनीकरण खोल रहे हैं।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -10429,7 +10430,9 @@
         "upgrade_modal_toast_same": "लक्ष्य प्लान और शिफ्ट वर्तमान सदस्यता से भिन्न होने चाहिए।",
         "upgrade_modal_toast_rate": "कृपया 0 से अधिक मान्य लक्ष्य मासिक दर दर्ज करें।",
         "upgrade_modal_toast_success": "{student} का प्लान अपग्रेड हो गया: {shift} ({plan}) सक्रिय! प्रो-राटा वसूली: {amount}",
-        "upgrade_modal_toast_error": "सदस्यता अपग्रेड नहीं हो सकी। कृपया लक्ष्य प्लान/शिफ्ट जांचकर पुनः प्रयास करें।"
+        "upgrade_modal_toast_error": "सदस्यता अपग्रेड नहीं हो सकी। कृपया लक्ष्य प्लान/शिफ्ट जांचकर पुनः प्रयास करें।",
+        "bulk_notify_toast_empty": "प्रेषण के लिए कोई सिंक की गई सदस्यता नहीं चुनी गई।",
+        "bulk_notify_toast_error": "{channel} सूचनाएँ कतारबद्ध करने में विफल।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
@@ -12887,7 +12890,7 @@
         "nav_receipt": "रसीद",
         "nav_referrals": "रेफ़रल",
         "nav_refunds": "रिफंड",
-        "group_operations": "कार्य संचालन",
+        "group_operations": "उपस्थिति",
         "nav_attendance": "उपस्थिति",
         "nav_staff_attendance": "स्टाफ उपस्थिति",
         "nav_absentee_report": "अनुपस्थिति रिपोर्ट",
@@ -12926,7 +12929,7 @@
         "role_label": "भूमिका:",
         "status_label": "स्थिति:",
         "status_online": "ऑनलाइन",
-        "role_badge_manager": "MANAGER",
+        "role_badge_manager": "प्रबंधक",
         "notifications_dropdown_label": "सूचना सूची",
         "notifications_new_count": "{count} नई",
         "notifications_all_caught_up": "सभी पढ़ ली गईं",

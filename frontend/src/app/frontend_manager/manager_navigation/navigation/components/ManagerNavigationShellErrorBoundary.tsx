@@ -4,26 +4,19 @@
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
+import type {
+  ManagerNavigationErrorBoundaryProps,
+  ManagerNavigationErrorBoundaryState,
+} from '@/app/frontend_manager/manager_navigation/navigation/types/ManagerNavigationNavigationComponentTypes';
 import { logger } from '@/lib/logger';
 
-interface ErrorBoundaryProps {
-  readonly children: ReactNode;
-  readonly title: string;
-  readonly description: string;
-  readonly reloadLabel: string;
-}
-
-interface ErrorBoundaryState {
-  readonly hasError: boolean;
-}
-
 export class ManagerNavigationShellErrorBoundary extends Component<
-  ErrorBoundaryProps,
-  ErrorBoundaryState
+  ManagerNavigationErrorBoundaryProps,
+  ManagerNavigationErrorBoundaryState
 > {
-  public override state: ErrorBoundaryState = { hasError: false };
+  public override state: ManagerNavigationErrorBoundaryState = { hasError: false };
 
-  public static getDerivedStateFromError(): ErrorBoundaryState {
+  public static getDerivedStateFromError(): ManagerNavigationErrorBoundaryState {
     return { hasError: true };
   }
 

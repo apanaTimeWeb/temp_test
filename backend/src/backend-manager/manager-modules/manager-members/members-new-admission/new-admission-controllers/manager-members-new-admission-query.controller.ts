@@ -32,18 +32,23 @@ import type { ManagerAdmissionActorContext } from '@/backend-manager/manager-mod
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
-  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; roles?: string[] };
   readonly requestId?: string;
 }
 
 function extractVerifiedActor(req: AuthenticatedRequest): ManagerAdmissionActorContext {
   const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
   return {
-    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
     actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
     actorRole: roles[0],
     requestId: req.requestId,
   };
+}
+
+function sanitizeHeaderFileName(raw: string): string {
+  const cleaned = raw.replaceAll(/[\r\n"\\]/g, '_').trim();
+  return cleaned.slice(0, 120) || 'file';
 }
 
 @ApiTags('Manager Members - New Admission')
@@ -123,7 +128,7 @@ export class ManagerMembersNewAdmissionQueryController {
     const file = await this.service.downloadMemberPhoto(libraryId, memberId, extractVerifiedActor(req));
     res.setHeader('Content-Type', file.mimeType);
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Content-Disposition', `inline; filename="${file.fileName}"`);
+    res.setHeader('Content-Disposition', `inline; filename="${sanitizeHeaderFileName(file.fileName)}"`);
     res.send(file.buffer);
   }
 
@@ -141,7 +146,7 @@ export class ManagerMembersNewAdmissionQueryController {
     const file = await this.service.downloadMemberDocument(libraryId, memberId, docId, extractVerifiedActor(req));
     res.setHeader('Content-Type', file.mimeType);
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Content-Disposition', `attachment; filename="${file.fileName}"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${sanitizeHeaderFileName(file.fileName)}"`);
     res.send(file.buffer);
   }
 }

@@ -110,4 +110,27 @@ describe('ManagerDashboardOverview MSW handlers and API error mapping', () => {
     );
     await expect(fetchManagerDashboardData()).rejects.toBeInstanceOf(ManagerDashboardOverviewContractBlockedError);
   });
+
+  it('serves all 5 registered overview slice endpoints with Rule 59 error fields on failure', async () => {
+    for (const url of [
+      MANAGER_DASHBOARD_OVERVIEW_API.OVERVIEW,
+      MANAGER_DASHBOARD_OVERVIEW_API.KPIS,
+      MANAGER_DASHBOARD_OVERVIEW_API.RECENT_ACTIVITY,
+      MANAGER_DASHBOARD_OVERVIEW_API.OCCUPANCY,
+      MANAGER_DASHBOARD_OVERVIEW_API.QUICK_STATS,
+    ]) {
+      const okRes = await fetch(`http://localhost${url}`);
+      expect(okRes.status).toBe(200);
+      const okBody = (await okRes.json()) as { success: boolean; requestId?: string };
+      expect(okBody.success).toBe(true);
+      expect(okBody.requestId).toBeTruthy();
+
+      const errRes = await fetch(`http://localhost${url}?__testMode=error`);
+      expect(errRes.status).toBe(500);
+      const errBody = (await errRes.json()) as { success: boolean; error?: string; errorCode?: string };
+      expect(errBody.success).toBe(false);
+      expect(errBody.error).toBe('INTERNAL_SERVER_ERROR');
+      expect(errBody.errorCode).toBe('SERVER_ERROR');
+    }
+  });
 });

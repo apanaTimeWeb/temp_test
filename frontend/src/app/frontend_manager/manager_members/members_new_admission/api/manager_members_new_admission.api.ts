@@ -6,7 +6,8 @@ import {
   ManagerMembersNewAdmissionEnquiryPrefillSchema,
   ManagerMembersNewAdmissionOptionsSchema,
 } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionApiSchema';
-import { apiFetch, type ApiResponse } from '@/lib/api';
+import { apiFetch, createIdempotencyKey, type ApiResponse } from '@/lib/api';
+import { StatusCodes } from 'http-status-codes';
 import type { z } from 'zod';
 
 type BranchInfoPayload = z.infer<typeof ManagerMembersNewAdmissionBranchInfoSchema>;
@@ -15,15 +16,13 @@ export type NewAdmissionCouponValidationPayload = z.infer<typeof ManagerMembersN
 export type NewAdmissionEnquiryPrefillPayload = z.infer<typeof ManagerMembersNewAdmissionEnquiryPrefillSchema>;
 type CreateAdmissionPayload = z.infer<typeof ManagerMembersNewAdmissionCreateResponseSchema>;
 
-const HTTP_BAD_GATEWAY = 502;
-
 function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
   return {
     success: false,
     data: null,
     message: 'Unexpected response format from admission service.',
     errorCode: 'INVALID_RESPONSE_SCHEMA',
-    statusCode: HTTP_BAD_GATEWAY,
+    statusCode: StatusCodes.BAD_GATEWAY,
     requestId,
   };
 }
@@ -87,6 +86,7 @@ export async function submitManagerNewAdmission(
 export async function uploadManagerNewAdmissionPhoto(
   memberId: string,
   file: File,
+  idempotencyKey?: string,
 ): Promise<ApiResponse<{ memberId: string; storageKey: string; mimeType: string; sizeBytes: number }>> {
   const formData = new FormData();
   formData.append('file', file);
@@ -94,6 +94,7 @@ export async function uploadManagerNewAdmissionPhoto(
     MANAGER_MEMBERS_NEW_ADMISSION_API.UPLOAD_PHOTO(memberId),
     {
       method: 'POST',
+      idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
       body: formData,
     },
   );
@@ -103,6 +104,7 @@ export async function uploadManagerNewAdmissionDocument(
   memberId: string,
   file: File,
   meta: { id?: string; type?: string; number?: string },
+  idempotencyKey?: string,
 ): Promise<ApiResponse<{ memberId: string; document: Record<string, string | number> }>> {
   const formData = new FormData();
   formData.append('file', file);
@@ -113,6 +115,7 @@ export async function uploadManagerNewAdmissionDocument(
     MANAGER_MEMBERS_NEW_ADMISSION_API.UPLOAD_DOCUMENT(memberId),
     {
       method: 'POST',
+      idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
       body: formData,
     },
   );

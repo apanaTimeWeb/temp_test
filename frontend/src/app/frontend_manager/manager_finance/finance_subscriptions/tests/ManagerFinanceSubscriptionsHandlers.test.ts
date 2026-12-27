@@ -1,5 +1,7 @@
 import {
   cancelManagerSubscription,
+  dispatchManagerSubscriptionsBulkNotify,
+  fetchManagerSubscriptionOptions,
   fetchManagerSubscriptions,
   renewManagerSubscription,
   upgradeManagerSubscription,
@@ -22,6 +24,16 @@ describe('ManagerFinanceSubscriptions MSW handlers and CSV safety', () => {
     const popRes = await fetchManagerSubscriptions();
     expect(popRes.success).toBe(true);
     if (popRes.success) expect(popRes.data).toHaveLength(1);
+
+    const optRes = await fetchManagerSubscriptionOptions();
+    expect(optRes.success).toBe(true);
+    if (optRes.success) expect(optRes.data.plans).toHaveLength(1);
+
+    const notifyRes = await dispatchManagerSubscriptionsBulkNotify(
+      { channel: 'EMAIL', subscriptionIds: ['11111111-1111-4111-8111-111111111111'] },
+      '11111111-1111-4111-8111-111111111199',
+    );
+    expect(notifyRes.success).toBe(true);
 
     server.use(...createManagerFinanceSubscriptionsHandlers('empty'));
     const emptyRes = await fetchManagerSubscriptions();

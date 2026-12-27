@@ -1,5 +1,6 @@
 'use client';
 
+import { MANAGER_SETTINGS_BRANCH_INFO_ROUTES } from '@/app/frontend_manager/manager_settings/settings_branch_info/config/manager_settings_branch_info.url_config';
 import type { ManagerSettingsBranchInfoDraft } from '@/app/frontend_manager/manager_settings/settings_branch_info/schemas/ManagerSettingsBranchInfoSchema';
 import { formatBranchInfoDate } from '@/app/frontend_manager/manager_settings/settings_branch_info/utils/ManagerSettingsBranchInfoFormatting';
 import { ArrowUpRight, Calendar, Clock, History, LifeBuoy, Mail, Phone, PhoneCall, User } from 'lucide-react';
@@ -103,7 +104,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
               </div>
             </div>
             <Link
-              href="/frontend_manager/manager_settings/settings_help_support"
+              href={MANAGER_SETTINGS_BRANCH_INFO_ROUTES.HELP_SUPPORT}
               data-testid="manager_settings_branch_info-link-help-support"
               className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-success-bg hover:opacity-80 text-success-text text-xs font-semibold motion-safe:transition-all shrink-0 cursor-pointer"
             >

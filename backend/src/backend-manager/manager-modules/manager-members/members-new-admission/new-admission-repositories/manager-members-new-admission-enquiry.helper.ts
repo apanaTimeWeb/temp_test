@@ -51,3 +51,30 @@ export async function fetchAdmissionEnquiryPrefill(
     status: row.status,
   };
 }
+
+/** Resolves an active branch-scoped referrer member ID by UUID or member code/phone/name. */
+export async function resolveActiveReferrer(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+  referredByMemberId?: string,
+  referredBy?: string,
+): Promise<string | null> {
+  if (referredByMemberId) {
+    const chk = (await manager.query(
+      `SELECT id FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, branchId, referredByMemberId],
+    )) as Array<{ id: string }>;
+    if (!chk[0]) throw new ManagerNewAdmissionNotFoundException('Active referrer member not found in branch');
+    return referredByMemberId;
+  }
+  if (referredBy?.trim()) {
+    const refRows = (await manager.query(
+      `SELECT id FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $2::uuid AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL
+          AND (LOWER(member_code) = LOWER($3) OR phone = $3 OR LOWER(name) = LOWER($3)) LIMIT 1`,
+      [libraryId, branchId, referredBy.trim()],
+    )) as Array<{ id: string }>;
+    return refRows[0]?.id ?? null;
+  }
+  return null;
+}

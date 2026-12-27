@@ -43,7 +43,7 @@ import {
 } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsHelpers';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export default function ManagerCommunicationComplaintsPage({
   view,
@@ -89,95 +89,34 @@ export default function ManagerCommunicationComplaintsPage({
   const closeComplaintDialog = useCallback(() => setViewItem(null), []);
   useManagerComplaintsDialogFocus(dialogRef, closeComplaintDialog, Boolean(viewItem));
 
-  const handleConfirmResolve = useCallback(
-    async (
-      complaintId: string,
-      resolvedNote: string,
-      shouldSendWhatsApp: boolean,
-    ): Promise<boolean> => {
-      try {
-        await statusMutation.mutateAsync({
-          complaintId,
-          status: 'RESOLVED',
-          resolvedNote,
-          notifyStudent: shouldSendWhatsApp,
-          expectedRevision: resolveModalComplaint?.revision,
-        });
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    [statusMutation, resolveModalComplaint?.revision],
-  );
+  const handleConfirmResolve = useCallback(async (complaintId: string, resolvedNote: string, shouldSendWhatsApp: boolean): Promise<boolean> => {
+    try { await statusMutation.mutateAsync({ complaintId, status: 'RESOLVED', resolvedNote, notifyStudent: shouldSendWhatsApp, expectedRevision: resolveModalComplaint?.revision }); return true; } catch { return false; }
+  }, [statusMutation, resolveModalComplaint?.revision]);
 
-  const handleStatusChange = useCallback(
-    async (cid: string, newStatus: ManagerCommunicationComplaintsComplaintStatus) => {
-      const target = complaints.find((c) => c.id === cid);
-      try {
-        await statusMutation.mutateAsync({
-          complaintId: cid,
-          status: MANAGER_COMPLAINT_STATUS_TO_BACKEND[newStatus],
-          expectedRevision: target?.revision,
-        });
-      } catch {
-        return;
-      }
-      toast.success(
-        target?.status === 'Resolved' && newStatus === 'Open'
-          ? tUi('toast_reopened', { id: cid })
-          : tUi('toast_status_updated', { id: cid, status: newStatus }),
-        { id: `manager-complaints-status-${cid}` },
-      );
-    },
-    [complaints, statusMutation, tUi],
-  );
+  const handleStatusChange = useCallback(async (cid: string, newStatus: ManagerCommunicationComplaintsComplaintStatus) => {
+    const target = complaints.find((c) => c.id === cid);
+    try { await statusMutation.mutateAsync({ complaintId: cid, status: MANAGER_COMPLAINT_STATUS_TO_BACKEND[newStatus], expectedRevision: target?.revision }); } catch { return; }
+    toast.success(target?.status === 'Resolved' && newStatus === 'Open' ? tUi('toast_reopened', { id: cid }) : tUi('toast_status_updated', { id: cid, status: newStatus }), { id: `manager-complaints-status-${cid}` });
+  }, [complaints, statusMutation, tUi]);
 
-  const handleEscalateHq = useCallback(
-    async (complaint: ManagerCommunicationComplaintsComplaint) => {
-      try {
-        await statusMutation.mutateAsync({
-          complaintId: complaint.id,
-          status: 'IN_PROGRESS',
-          escalateToHq: true,
-          expectedRevision: complaint.revision,
-        });
-      } catch {
-        return;
-      }
-      toast.success(tUi('toast_escalated_hq', { id: complaint.id }), {
-        id: `manager-complaints-escalate-${complaint.id}`,
-      });
-    },
-    [statusMutation, tUi],
-  );
+  const handleEscalateHq = useCallback(async (complaint: ManagerCommunicationComplaintsComplaint) => {
+    try { await statusMutation.mutateAsync({ complaintId: complaint.id, status: 'IN_PROGRESS', escalateToHq: true, expectedRevision: complaint.revision }); } catch { return; }
+    toast.success(tUi('toast_escalated_hq', { id: complaint.id }), { id: `manager-complaints-escalate-${complaint.id}` });
+  }, [statusMutation, tUi]);
 
-  const handleAddComplaint = useCallback(
-    async (payload: CreateManagerComplaintPayload): Promise<boolean> => {
-      try {
-        await createMutation.mutateAsync(payload);
-        setToastMessage(tUi('banner_complaint_saved'));
-        if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-        toastTimerRef.current = window.setTimeout(() => { setToastMessage(null); toastTimerRef.current = null; }, 4000);
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    [createMutation, tUi],
-  );
+  const handleAddComplaint = useCallback(async (payload: CreateManagerComplaintPayload): Promise<boolean> => {
+    try {
+      await createMutation.mutateAsync(payload);
+      setToastMessage(tUi('banner_complaint_saved'));
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = window.setTimeout(() => { setToastMessage(null); toastTimerRef.current = null; }, 4000);
+      return true;
+    } catch { return false; }
+  }, [createMutation, tUi]);
 
   const stats = useMemo(() => {
     if (!kpis) return computeComplaintStats(complaints);
-    const total = kpis.totalCount;
-    const resolutionRate = total > 0 ? Math.round((kpis.resolvedCount / total) * 100) : 0;
-    return {
-      total,
-      openCount: kpis.openCount,
-      inProgressCount: kpis.inProgressCount,
-      resolvedCount: kpis.resolvedCount,
-      resolutionRate,
-    };
+    return { total: kpis.totalCount, openCount: kpis.openCount, inProgressCount: kpis.inProgressCount, resolvedCount: kpis.resolvedCount, resolutionRate: kpis.totalCount > 0 ? Math.round((kpis.resolvedCount / kpis.totalCount) * 100) : 0 };
   }, [kpis, complaints]);
   const filtered = useMemo(
     () => filterComplaintsList(complaints, tab, categoryFilter, debouncedSearch),
@@ -308,36 +247,9 @@ export default function ManagerCommunicationComplaintsPage({
         </div>
       </ManagerCommunicationComplaintsSectionErrorBoundary>
 
-      {viewItem && (
-        <ManagerCommunicationComplaintsViewModal
-          viewItem={viewItem}
-          dialogRef={dialogRef}
-          locale={locale}
-          onClose={closeComplaintDialog}
-          formatKnownIsoCalendarDate={formatComplaintCalendarDate}
-          statusBadge={renderStatusBadge}
-          onResolveClick={setResolveModalComplaint}
-          onStatusChange={handleStatusChange}
-          onEscalateHq={handleEscalateHq}
-        />
-      )}
-
-      {resolveModalComplaint && (
-        <ManagerCommunicationComplaintsResolveModal
-          complaint={resolveModalComplaint}
-          isOpen={Boolean(resolveModalComplaint)}
-          isSubmitting={statusMutation.isPending}
-          onClose={() => setResolveModalComplaint(null)}
-          onConfirmResolve={handleConfirmResolve}
-        />
-      )}
-
-      <ManagerCommunicationComplaintsAddModal
-        isOpen={isAddModalOpen}
-        isSubmitting={createMutation.isPending}
-        onClose={() => setIsAddModalOpen(false)}
-        onSubmit={handleAddComplaint}
-      />
+      {viewItem && <ManagerCommunicationComplaintsViewModal viewItem={viewItem} dialogRef={dialogRef} locale={locale} onClose={closeComplaintDialog} formatKnownIsoCalendarDate={formatComplaintCalendarDate} statusBadge={renderStatusBadge} onResolveClick={setResolveModalComplaint} onStatusChange={handleStatusChange} onEscalateHq={handleEscalateHq} />}
+      {resolveModalComplaint && <ManagerCommunicationComplaintsResolveModal complaint={resolveModalComplaint} isOpen={Boolean(resolveModalComplaint)} isSubmitting={statusMutation.isPending} onClose={() => setResolveModalComplaint(null)} onConfirmResolve={handleConfirmResolve} />}
+      <ManagerCommunicationComplaintsAddModal isOpen={isAddModalOpen} isSubmitting={createMutation.isPending} onClose={() => setIsAddModalOpen(false)} onSubmit={handleAddComplaint} />
     </div>
   );
 }

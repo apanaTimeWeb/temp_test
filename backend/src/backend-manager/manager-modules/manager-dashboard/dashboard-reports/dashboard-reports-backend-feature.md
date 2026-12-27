@@ -54,7 +54,7 @@ See `dashboard-reports-backend-contract.md`.
 - Branch-scoped JWT (`actorBranchId`) strictly enforced (`403` on branch conflict); `a.branch_id = l.branch_id` added to maintenance asset join.
 
 ## 8. Data and State Architecture
-- Pure read-only across `public.{branches,libraries,admin_members,manager_member_attendances,admin_enquiries,admin_shifts,admin_complaints,admin_lockers,manager_asset_maintenance_logs,admin_assets}` (`deleted_at IS NULL`).
+- Pure read-only across 13 tables: `public.{branches,libraries,admin_members,manager_member_attendances,admin_enquiries,admin_shifts,admin_seats,admin_complaints,admin_payments,admin_refunds,admin_lockers,manager_asset_maintenance_logs,admin_assets}` (`deleted_at IS NULL`).
 - Live PG enum fixes: attendance `('PRESENT', 'LATE')`, lockers `('OCCUPIED')`, maintenance `('PENDING' | 'IN_PROGRESS' | 'COMPLETED')`.
 
 ## 9. Repository Layer & Query Methods
@@ -83,7 +83,7 @@ See `dashboard-reports-backend-contract.md`.
 - `?format=rag` recursively strips `smartId`, `phone`, `email`, `libraryId`, and student `name` inside `absenteeRows` & `absenteesChartData` while preserving shift/category names.
 
 ## 16. Approved External & Infrastructure Dependencies
-- 5 / 7 host contracts declared in `contracts/required-core-contracts.json`.
+- 6 / 7 host contracts declared in `contracts/required-core-contracts.json` (incl. `CoreFeatureEntitlementGuard`).
 - Zero sibling sub-module imports.
 
 ## 17. File Responsibility Map & Architecture Exceptions
@@ -92,7 +92,7 @@ See `dashboard-reports-backend-contract.md`.
 
 ## 18. ADR & Known Contract Gaps
 - **ADR-001**: Preserved clean 4-file repository split (`base`, `rows.types`, `sql.helper`, `repository`) with `over200=[]`.
-- **Known Gaps (`⚠️`)**: `manager_member_attendances` & `manager_asset_maintenance_logs` absent from host `data-architecture-registry.json` (previously noted in Units 04/07); `manager-core` `JwtAuthGuard` lacks `alg`/`iss`/`aud`; host global exception filter E2E not run; CI scanners not installed.
+- **Known Gaps (`⚠️`)**: `SOURCE_CONFLICT` logged — migration `1796600000155` restored PG enum labels `CHECKED_IN`/`CHECKED_OUT`/`OVERSTAY`, while `manager-attendance-daily.constants.ts:55-57` normalizes them to `PRESENT` on write; kept `('PRESENT', 'LATE')` unchanged. `manager_member_attendances` & `manager_asset_maintenance_logs` absent from host `data-architecture-registry.json`; `manager-core` `JwtAuthGuard` lacks `alg`/`iss`/`aud`; host global exception filter E2E not run; CI scanners not installed.
 
 ## 19. Rule Compliance Checklist
 | Rule | Check | Status |
@@ -120,6 +120,7 @@ See `dashboard-reports-backend-contract.md`.
 ## 22. Deliverables & Version History
 | Version | Date | Author | Changes |
 |---|---|---|---|
+| 1.1.2 | 2026-12-27 | U03 Fresh Audit | Added `req.user.sub` fallback in `extractActor`, synced 3 missing `sameDbReadTables` (`admin_payments`, `admin_refunds`, `admin_seats`) + `CoreFeatureEntitlementGuard` (`6/7`) in `contracts/required-core-contracts.json`, added `req.user.sub` unit assertion, verified all 9 SQL queries verbatim on live PG 18 (`library_os_g0_fresh`). |
 | 1.1.1 | 2026-12-21 | Backend Audit | Replaced UTC `toISOString().slice(0, 10)` fallback in `resolveTenantBusinessDate` with `Asia/Kolkata` `en-CA` formatter; verified live `ManagerDashboardReportsService.getReports` inside `BEGIN READ ONLY` against real seeded `library_os_master` rows (incl. cross-branch `403`). |
 | 1.1.0 | 2026-12-21 | Backend Audit | Fixed ghost PG enums (`PRESENT/LATE`, lockers `OCCUPIED`, maintenance `PENDING`), replaced float math with `BigInt` `minorToMajorRounded`, added tenant business date (`libraries.timezone`) + `Date.UTC` + calendar-date check, JWT actor/branch guard (`403`), `a.branch_id = l.branch_id` join, tie-breakers, recursive absentee PII-scrubbed RAG envelope, `reports-types/`, EN/HI Roman Hinglish locales, 5/7 contracts manifest, live PG read-only test. |
 | 1.0.0 | 2026-12-10 | AI Architect | Initial static source scan documentation. |

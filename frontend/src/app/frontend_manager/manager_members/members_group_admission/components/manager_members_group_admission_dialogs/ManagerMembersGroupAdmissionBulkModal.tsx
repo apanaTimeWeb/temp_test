@@ -9,7 +9,7 @@ import type { GroupStudentEntry as ManualGroupStudentEntry } from '@/app/fronten
 import { parseManagerGroupAdmissionCsv } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionCsv';
 import { Armchair, CheckCircle2, FileSpreadsheet, Upload, Users, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface BulkParsedCsvRow {
   id: string;

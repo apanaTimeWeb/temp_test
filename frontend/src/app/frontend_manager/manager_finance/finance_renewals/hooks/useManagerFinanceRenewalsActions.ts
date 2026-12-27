@@ -12,7 +12,7 @@ import { logger } from '@/lib/logger';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 type ActionErrorCode = 'RENEW_FAILED' | 'REMINDER_FAILED' | 'RELEASE_SEAT_FAILED' | 'AUTO_RELEASE_FAILED';
 class RenewalActionError extends Error {

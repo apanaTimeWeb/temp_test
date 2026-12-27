@@ -9,8 +9,8 @@
     "RolesGuard",
     "ManagerTenantId",
     "IdempotencyInterceptor",
-    "PaginationQueryDto",
-    "buildPaginationMeta",
+    "CoreFeatureEntitlementGuard",
+    "CorePlanCapabilityGuard",
     "TypeORM DataSource"
   ],
   "contracts": [
@@ -18,12 +18,27 @@
     { "name": "RolesGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js", "required": true },
     { "name": "ManagerTenantId", "source": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js", "required": true },
     { "name": "IdempotencyInterceptor", "source": "@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js", "required": true },
-    { "name": "PaginationQueryDto", "source": "@/core/dto/pagination-query.dto.js", "required": true },
-    { "name": "buildPaginationMeta", "source": "@/core/utils/pagination.utils.js", "required": true },
+    { "name": "CoreFeatureEntitlementGuard", "source": "@/core/feature-governance/core-feature-entitlement.guard.js", "required": true },
+    { "name": "CorePlanCapabilityGuard", "source": "@/core/feature-governance/core-plan-capability.guard.js", "required": true },
     { "name": "TypeORM DataSource", "source": "typeorm", "required": true }
+  ],
+  "utilityImports": [
+    "PaginationQueryDto",
+    "buildPaginationMeta"
+  ],
+  "sameDbReadTables": [
+    "libraries",
+    "branches",
+    "admin_members",
+    "admin_seats",
+    "admin_membership_plans",
+    "admin_shifts",
+    "admin_referral_payout_vouchers",
+    "ledger_entries"
   ],
   "emittedEvents": [
     "FINANCE.REFERRAL.CREATED",
+    "FINANCE.REFERRAL.DELETED",
     "FINANCE.REFERRAL.VOUCHER_ISSUED",
     "ADMIN.MEMBERS_DIRECTORY.UPDATED"
   ],

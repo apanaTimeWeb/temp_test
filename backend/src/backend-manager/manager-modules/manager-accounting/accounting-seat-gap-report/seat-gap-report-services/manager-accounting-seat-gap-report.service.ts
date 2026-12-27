@@ -89,7 +89,9 @@ export class ManagerAccountingSeatGapReportService {
     if (err instanceof HttpException) throw err;
     const code = extractPgCode(err);
     if (code === '23505') throw new ManagerAccountingSeatGapConflictException(false, 'Seat gap conflict.');
-    if (code === '22P02') throw new ManagerAccountingSeatGapValidationException('Invalid UUID or input format.');
+    if (code === '22P02' || code === '22001' || code === '23503') {
+      throw new ManagerAccountingSeatGapValidationException('Invalid UUID, value length, or reference.');
+    }
     throw new ManagerAccountingSeatGapTransactionFailedException();
   }
 

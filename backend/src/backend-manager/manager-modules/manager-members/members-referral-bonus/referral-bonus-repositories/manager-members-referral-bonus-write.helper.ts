@@ -10,6 +10,7 @@ import {
   ManagerMembersReferralBonusValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-exceptions/manager-members-referral-bonus.exceptions.js';
 
+import { minorToRoundedMajorBigInt } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-mappers/manager-members-referral-bonus.mapper.js';
 import type { EntityManager } from 'typeorm';
 import type { ManagerReferralActorContext } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-types/manager-members-referral-bonus.types.js';
 
@@ -117,10 +118,10 @@ export async function reverseVoucherInTx(
   },
 ): Promise<{ branchId: string; amountStr: string }> {
   const refRows = (await manager.query(
-    `SELECT id, branch_id, currency FROM public.admin_referrals
+    `SELECT id, branch_id, referrer_member_id, currency FROM public.admin_referrals
       WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
     [input.libraryId, input.referralId],
-  )) as Array<{ id: string; branch_id: string; currency: string }>;
+  )) as Array<{ id: string; branch_id: string; referrer_member_id?: string | null; currency: string }>;
   const ref = refRows[0];
   if (!ref) throw new ManagerMembersReferralBonusNotFoundException('Referral record not found');
   if (input.actor.actorBranchId && ref.branch_id !== input.actor.actorBranchId) {
@@ -154,5 +155,13 @@ export async function reverseVoucherInTx(
     entryDate: input.entryDate,
     reverse: true,
   });
+  if (ref.referrer_member_id && amountBig > 0n) {
+    const restoredPts = minorToRoundedMajorBigInt(amountBig);
+    await manager.query(
+      `UPDATE public.admin_members SET referral_points = COALESCE(referral_points, 0) + $3::bigint, revision = revision + 1, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $4::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [input.libraryId, ref.referrer_member_id, restoredPts.toString(), ref.branch_id],
+    );
+  }
   return { branchId: ref.branch_id, amountStr: amountBig.toString() };
 }

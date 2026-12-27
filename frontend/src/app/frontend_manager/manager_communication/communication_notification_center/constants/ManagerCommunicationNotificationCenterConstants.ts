@@ -1,14 +1,19 @@
 // RESPONSIBILITY: Stable constants, HTTP status codes, and verified backend DTO limits for notification center.
 
+import { StatusCodes } from 'http-status-codes';
+
 export const MANAGER_NOTIFICATION_CENTER_HTTP_STATUS = {
-  BAD_REQUEST: 400,
-  UNAUTHORIZED: 401,
-  FORBIDDEN: 403,
-  NOT_FOUND: 404,
-  CONFLICT: 409,
-  TOO_MANY_REQUESTS: 429,
-  INTERNAL_SERVER_ERROR: 500,
-  BAD_GATEWAY: 502,
+  OK: StatusCodes.OK,
+  CREATED: StatusCodes.CREATED,
+  BAD_REQUEST: StatusCodes.BAD_REQUEST,
+  UNAUTHORIZED: StatusCodes.UNAUTHORIZED,
+  FORBIDDEN: StatusCodes.FORBIDDEN,
+  NOT_FOUND: StatusCodes.NOT_FOUND,
+  CONFLICT: StatusCodes.CONFLICT,
+  TOO_MANY_REQUESTS: StatusCodes.TOO_MANY_REQUESTS,
+  INTERNAL_SERVER_ERROR: StatusCodes.INTERNAL_SERVER_ERROR,
+  BAD_GATEWAY: StatusCodes.BAD_GATEWAY,
+  GATEWAY_TIMEOUT: StatusCodes.GATEWAY_TIMEOUT,
 } as const;
 
 export const MANAGER_NOTIFICATION_CENTER_LIMITS = {

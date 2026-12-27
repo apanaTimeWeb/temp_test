@@ -12,7 +12,8 @@ import { AlertCircle, CheckCircle2, Eye, EyeOff, KeyRound, Loader2, ShieldCheck,
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { MANAGER_SETTINGS_SECURITY_ROUTES } from '@/app/frontend_manager/manager_settings/settings_security/config/manager_settings_security.url_config';
+import { toast } from '@/lib/toast';
 
 interface ManagerSettingsSecurityPasswordFormProps {
   passwordPolicy?: ManagerPasswordPolicyRule | null;
@@ -100,7 +101,7 @@ export function ManagerSettingsSecurityPasswordForm({ passwordPolicy }: ManagerS
     if (!outcome.ok) { setStatusMessage({ type: 'error', text: outcome.error }); return; }
     setStatusMessage({ type: 'success', text: tUi('password_updated_success') });
     setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
-    if (forcePasswordReset) router.replace('/frontend_manager/manager_dashboard/dashboard_overview');
+    if (forcePasswordReset) router.replace(MANAGER_SETTINGS_SECURITY_ROUTES.DASHBOARD);
   };
 
   return (

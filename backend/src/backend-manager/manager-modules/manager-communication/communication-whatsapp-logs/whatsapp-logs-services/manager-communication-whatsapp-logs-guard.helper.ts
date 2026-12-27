@@ -10,6 +10,7 @@ import {
   type ManagerWhatsappLogStatus,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.js';
 import {
+  ManagerCommunicationWhatsappLogsConflictException,
   ManagerCommunicationWhatsappLogsDatabaseUnavailableException,
   ManagerCommunicationWhatsappLogsForbiddenException,
   ManagerCommunicationWhatsappLogsTransactionFailedException,
@@ -81,11 +82,26 @@ export function resolveWaRequestId(actor: ManagerWhatsappLogsActorContext): stri
   return actor.requestId?.trim() || randomUUID();
 }
 
+function extractPgCode(err: unknown): string | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const e = err as { code?: unknown; driverError?: { code?: unknown } };
+  if (typeof e.code === 'string') return e.code;
+  if (typeof e.driverError?.code === 'string') return e.driverError.code;
+  return undefined;
+}
+
 export async function runWaOp<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (err) {
     if (err instanceof HttpException) throw err;
+    const pgCode = extractPgCode(err);
+    if (pgCode === '23505') {
+      throw new ManagerCommunicationWhatsappLogsConflictException('Duplicate WhatsApp log record');
+    }
+    if (pgCode === '22P02' || pgCode === '22001' || pgCode === '23503') {
+      throw new ManagerCommunicationWhatsappLogsValidationException('Invalid WhatsApp log payload reference or format');
+    }
     throw new ManagerCommunicationWhatsappLogsTransactionFailedException();
   }
 }

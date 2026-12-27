@@ -21,7 +21,7 @@ import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface LiveAdmissionOptionsState {
   plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number; durationLabel: string; shiftRatesMinor?: Record<string, number> | null }>;
@@ -131,7 +131,9 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
           securityDeposit: params.secDepositNum > 0 ? String(params.secDepositNum) : undefined,
         };
       } catch (err) {
-        logger.warn('Admission submission rejected', { err: err instanceof Error ? err.message : 'UNKNOWN' });
+        const status = typeof err === 'object' && err !== null && 'status' in err && typeof err.status === 'number' ? err.status : undefined;
+        const code = typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string' ? err.code : undefined;
+        logger.warn('Admission submission rejected', { status, code });
         return null;
       }
     },

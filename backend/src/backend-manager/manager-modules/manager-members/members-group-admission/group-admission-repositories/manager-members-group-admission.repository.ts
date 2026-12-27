@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
+import { assertManualDiscountWithinPolicy } from '@/core/authorization/core-discount-policy.helper.js';
 import { MANAGER_GROUP_ADMISSION_EVENTS } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-constants/manager-members-group-admission.constants.js';
 import {
   ManagerGroupAdmissionConflictException,
@@ -122,7 +123,6 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
         `SELECT max_manual_discount_percent AS pct FROM public.branches WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
         [libraryId, input.branchId],
       )) as Array<{ pct?: number | null }>;
-      const { assertManualDiscountWithinPolicy } = await import('@/core/authorization/core-discount-policy.helper.js');
       assertManualDiscountWithinPolicy({
         baseAmountMinor: amounts.grossMinor,
         manualDiscountMinor: amounts.discountMinor,

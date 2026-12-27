@@ -14,7 +14,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export type CollectFeeStudentRecord = ManagerFinanceCollectFeeStudent;
 export type CollectFeeValidatedCoupon = CollectFeeCouponValidationPayload;

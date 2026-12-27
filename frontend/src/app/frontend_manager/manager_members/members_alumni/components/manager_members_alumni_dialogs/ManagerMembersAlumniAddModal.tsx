@@ -11,7 +11,7 @@ import { focusFirstInvalidFieldInForm } from '@/lib/formValidationFocus';
 import { Check, CheckCircle2, GraduationCap } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface ManagerMembersAlumniAddModalProps {
   isOpen: boolean;
@@ -108,7 +108,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, tenantScope, onClose, onA
 
   const handleClearSelectedStudent = () => {
     setSelectedStudentId(''); setName(''); setPhone(''); setExam('');
-    setHasHeldDeposit(false); setDepositAmount(0); setDepositSettlementStatus('Refunded');
+    setHasHeldDeposit(false); setDepositAmount(0); setDepositAmountMinor(undefined); setDepositSettlementStatus('Refunded');
   };
 
   const handleClose = () => { handleResetForm(); onClose(); };

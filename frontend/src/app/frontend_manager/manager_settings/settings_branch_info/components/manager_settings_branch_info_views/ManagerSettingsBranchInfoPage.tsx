@@ -19,7 +19,7 @@ import {
 import { Building2, Share2, Wifi } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** Main branch information dashboard view with live Wi-Fi QR standee and clipboard actions. */
 export default function ManagerSettingsBranchInfoPage() {

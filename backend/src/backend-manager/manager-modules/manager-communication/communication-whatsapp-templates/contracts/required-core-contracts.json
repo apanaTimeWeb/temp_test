@@ -28,7 +28,8 @@
   ],
   "consumedEvents": [],
   "sameDbReadTables": [
-    "public.branches"
+    "public.branches",
+    "public.libraries"
   ],
   "ownedWriteTables": [
     "public.admin_whatsapp_templates",

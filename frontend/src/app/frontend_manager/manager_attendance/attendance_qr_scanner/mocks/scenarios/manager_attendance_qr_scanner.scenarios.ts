@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Canonical isolated test scenarios for manager QR attendance scanner (never imported in production).
+import { StatusCodes } from 'http-status-codes';
 
 export const MANAGER_ATTENDANCE_QR_SCANNER_SCENARIO_SCAN = {
   id: 'att-qr-1',
@@ -19,7 +20,8 @@ export const MANAGER_ATTENDANCE_QR_SCANNER_SCENARIOS = {
   early_shift_conflict: {
     success: false as const,
     data: null,
-    statusCode: 409,
+    statusCode: StatusCodes.CONFLICT,
+    error: 'MANAGER_QR_SCAN_CONFLICT',
     errorCode: 'MANAGER_QR_SCAN_CONFLICT',
     requestId: 'req-qr-early',
     message: '[EARLY_SHIFT]|Vikas|LIB-005|Evening|18:00 - 22:00|08:30 AM|9.5',

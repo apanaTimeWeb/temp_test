@@ -10,8 +10,14 @@
     "@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js",
     "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js",
     "@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js",
+    "@/core/feature-governance/core-feature-entitlement.guard.js",
+    "@/core/feature-governance/core-plan-capability.guard.js"
+  ],
+  "utilityImports": [
     "@/core/dto/pagination-query.dto.js",
-    "@/core/utils/pagination.utils.js"
+    "@/core/utils/pagination.utils.js",
+    "@/core/feature-governance/core-require-feature.decorator.js",
+    "@/core/feature-governance/core-require-plan-capability.decorator.js"
   ],
   "contracts": [
     { "id": "JwtAuthGuard", "path": "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js" },
@@ -19,10 +25,11 @@
     { "id": "Roles", "path": "@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js" },
     { "id": "ManagerTenantId", "path": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js" },
     { "id": "IdempotencyInterceptor", "path": "@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js" },
-    { "id": "PaginationQueryDto", "path": "@/core/dto/pagination-query.dto.js" },
-    { "id": "buildPaginationMeta", "path": "@/core/utils/pagination.utils.js" }
+    { "id": "CoreFeatureEntitlementGuard", "path": "@/core/feature-governance/core-feature-entitlement.guard.js" },
+    { "id": "CorePlanCapabilityGuard", "path": "@/core/feature-governance/core-plan-capability.guard.js" }
   ],
   "emittedEvents": [
+    "FINANCE.SECURITY_DEPOSIT.CREATED",
     "FINANCE.SECURITY_DEPOSIT.SETTLED",
     "FINANCE.REFUND.CREATED"
   ],
@@ -30,11 +37,17 @@
   "sameDbReadTables": [
     "public.branches",
     "public.libraries",
-    "public.admin_members"
+    "public.admin_members",
+    "public.admin_seats",
+    "public.admin_staff",
+    "public.users",
+    "public.admin_locker_policies"
   ],
   "crossRoleWriteTables": [
     "public.admin_security_deposits",
-    "public.admin_refunds"
+    "public.admin_refunds",
+    "public.manager_alumni_records",
+    "public.ledger_entries"
   ],
   "ownedWriteTables": [
     "public.audit_logs",

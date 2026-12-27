@@ -23,8 +23,8 @@ class BranchInfoBoundaryInner extends Component<InnerProps, { readonly hasError:
 
   public override componentDidCatch(error: Error, info: ErrorInfo): void {
     logger.error('Manager branch info error boundary caught error', {
-      message: error.message,
-      componentStack: info.componentStack,
+      name: error.name,
+      componentStack: info.componentStack?.slice(0, 200),
     });
   }
 

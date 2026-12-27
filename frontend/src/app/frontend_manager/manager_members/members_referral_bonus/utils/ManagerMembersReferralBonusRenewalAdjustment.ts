@@ -1,3 +1,4 @@
+import { MANAGER_MEMBERS_REFERRAL_BONUS_ROUTES } from '@/app/frontend_manager/manager_members/members_referral_bonus/config/manager_members_referral_bonus.url_config';
 import { formatReferralLocalIsoDate } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
 
 export const formatReferralInr = (amount: number, currency = 'INR'): string => {
@@ -77,7 +78,7 @@ export function getReferralRenewalFinanceUrl(memberId: string, discount: number,
   if (memberId) params.set('memberId', memberId.trim());
   if (discount) params.set('discount', String(discount));
   if (refId) params.set('refId', refId);
-  return `/frontend_manager/manager_finance/finance_renewals?${params.toString()}`;
+  return `${MANAGER_MEMBERS_REFERRAL_BONUS_ROUTES.FINANCE_RENEWALS}?${params.toString()}`;
 }
 
 export function applyReferralBonusToNextRenewal(

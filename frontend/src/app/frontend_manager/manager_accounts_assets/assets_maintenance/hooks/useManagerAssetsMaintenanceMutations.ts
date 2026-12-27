@@ -20,7 +20,7 @@ import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface Params {
   sessionScope: ManagerAssetsMaintenanceQueryTenantScope;
@@ -47,17 +47,12 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
     mutationFn: async (newLog: MaintenanceLogItem) => {
       const wantAutoPost = Boolean(newLog.cost > 0 && newLog.autoPostToExpenses !== false);
       const payload = {
-        assetId: String(newLog.assetId ?? newLog.id),
-        issue: newLog.issue,
-        scheduledDate: newLog.scheduledDate || undefined,
-        vendorName: newLog.vendor || undefined,
-        costMinor: Math.max(0, Math.round(Number(newLog.cost || 0))),
+        assetId: String(newLog.assetId ?? newLog.id), issue: newLog.issue, scheduledDate: newLog.scheduledDate || undefined,
+        vendorName: newLog.vendor || undefined, costMinor: Math.max(0, Math.round(Number(newLog.cost || 0))),
         ...(newLog.priority ? { priority: newLog.priority.toUpperCase() as 'ROUTINE' | 'URGENT' | 'EMERGENCY' } : {}),
         ...(newLog.type ? { maintenanceType: newLog.type.toUpperCase() as 'PREVENTIVE' | 'BREAKDOWN' | 'INSPECTION' } : {}),
         autoPostToExpenses: wantAutoPost,
-        ...(wantAutoPost
-          ? { expensePaymentSource: (newLog.expensePaymentSource === 'bank_direct' ? 'BANK_DIRECT' : 'PETTY_CASH') as 'PETTY_CASH' | 'BANK_DIRECT' }
-          : {}),
+        ...(wantAutoPost ? { expensePaymentSource: (newLog.expensePaymentSource === 'bank_direct' ? 'BANK_DIRECT' : 'PETTY_CASH') as 'PETTY_CASH' | 'BANK_DIRECT' } : {}),
       };
       const fingerprint = JSON.stringify(payload);
       if (!createKeyRef.current || createKeyRef.current.fingerprint !== fingerprint) createKeyRef.current = { fingerprint, key: createIdempotencyKey() };
@@ -71,29 +66,18 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
       if (newLog.cost > 0 && newLog.autoPostToExpenses !== false && newLog.expensePaymentSource) {
         pendingExpenseModeRef.current.set(ticketKey, newLog.expensePaymentSource === 'bank_direct' ? 'BANK' : 'CASH');
       }
-      const msg = newLog.cost > 0 && newLog.autoPostToExpenses !== false
-        ? tUi('toast_created_pending_expense', { assetName: newLog.assetName })
-        : tUi('toast_created', { assetName: newLog.assetName });
+      const msg = newLog.cost > 0 && newLog.autoPostToExpenses !== false ? tUi('toast_created_pending_expense', { assetName: newLog.assetName }) : tUi('toast_created', { assetName: newLog.assetName });
       toast.success(msg, { id: `manager-maintenance-create-${ticketKey}` });
       await invalidate();
     },
   });
 
   const statusMutation = useMutation({
-    mutationFn: async (vars: {
-      logItem: MaintenanceLogItem;
-      nextStatus: string;
-      mode?: string;
-      options?: { costMinor?: number; autoPostToExpenses?: boolean; isPettyCashRequest?: boolean };
-    }) => {
+    mutationFn: async (vars: { logItem: MaintenanceLogItem; nextStatus: string; mode?: string; options?: { costMinor?: number; autoPostToExpenses?: boolean; isPettyCashRequest?: boolean } }) => {
       const idStr = vars.logItem.backendId ?? String(vars.logItem.id);
       const backendStatus = vars.nextStatus === 'completed' ? 'COMPLETED' : vars.nextStatus === 'in-progress' ? 'IN_PROGRESS' : 'PENDING';
-      if (!statusKeyRef.current || statusKeyRef.current.id !== idStr || statusKeyRef.current.status !== backendStatus) {
-        statusKeyRef.current = { id: idStr, status: backendStatus, key: createIdempotencyKey() };
-      }
-      const resolvedMode = vars.mode ?? (backendStatus === 'COMPLETED'
-        ? (pendingExpenseModeRef.current.get(idStr) ?? (vars.logItem.expensePaymentSource === 'bank_direct' ? 'BANK' : undefined))
-        : undefined);
+      if (!statusKeyRef.current || statusKeyRef.current.id !== idStr || statusKeyRef.current.status !== backendStatus) statusKeyRef.current = { id: idStr, status: backendStatus, key: createIdempotencyKey() };
+      const resolvedMode = vars.mode ?? (backendStatus === 'COMPLETED' ? (pendingExpenseModeRef.current.get(idStr) ?? (vars.logItem.expensePaymentSource === 'bank_direct' ? 'BANK' : undefined)) : undefined);
       const res = await updateManagerAssetsMaintenanceStatus(idStr, backendStatus, statusKeyRef.current.key, resolvedMode, vars.options);
       if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
       if (backendStatus === 'COMPLETED') pendingExpenseModeRef.current.delete(idStr);
@@ -101,9 +85,7 @@ export function useManagerAssetsMaintenanceMutations({ sessionScope, logsList }:
     },
     onSuccess: async ({ logItem, nextStatus }) => {
       statusKeyRef.current = null;
-      toast.success(tUi('toast_status_updated', { assetName: logItem.assetName, status: nextStatus.toUpperCase() }), {
-        id: `manager-maintenance-status-${logItem.backendId ?? logItem.id}`,
-      });
+      toast.success(tUi('toast_status_updated', { assetName: logItem.assetName, status: nextStatus.toUpperCase() }), { id: `manager-maintenance-status-${logItem.backendId ?? logItem.id}` });
       await invalidate();
     },
   });

@@ -4,7 +4,7 @@
 import { ArrowLeft, LifeBuoy, Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 import { ManagerSettingsHelpSupportLoadingState } from '@/app/frontend_manager/manager_settings/settings_help_support/components/ManagerSettingsHelpSupportLoadingState';
 import { ManagerSettingsHelpSupportTicketForm } from '@/app/frontend_manager/manager_settings/settings_help_support/components/manager_settings_help_support_forms/ManagerSettingsHelpSupportTicketForm';

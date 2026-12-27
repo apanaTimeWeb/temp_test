@@ -7,50 +7,31 @@ import {
   markManagerHeaderNotificationRead,
 } from '@/app/frontend_manager/manager_navigation/navigation/api/manager_navigation_navigation.api';
 import { MANAGER_NAVIGATION_NAVIGATION_QUERY_KEYS } from '@/app/frontend_manager/manager_navigation/navigation/api/manager_navigation_navigation.query_keys';
-import type { ManagerNavigationNotificationRawItem } from '@/app/frontend_manager/manager_navigation/navigation/schemas/manager_navigation_navigation.schemas';
 import type {
   ManagerHeaderNotificationItem,
   ManagerNavigationTenantScope,
 } from '@/app/frontend_manager/manager_navigation/navigation/types/ManagerNavigationNavigationComponentTypes';
+import {
+  ManagerNavigationHandledError,
+  extractManagerNavigationErrorMeta,
+  getManagerNavigationErrorKey,
+  mapManagerNavigationNotificationRow,
+} from '@/app/frontend_manager/manager_navigation/navigation/utils/manager_navigation_navigation.utils';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
+import { toast } from '@/lib/toast';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
 
-const NOTIFICATION_PRIORITY_VALUES = ['high', 'medium', 'info'] as const;
 const NOTIFICATIONS_STALE_TIME_MS = 60_000;
 const EMPTY_NOTIFICATIONS: ManagerHeaderNotificationItem[] = [];
 
-class HandledNavError extends Error {}
-
-function mapNotificationRow(row: ManagerNavigationNotificationRawItem): ManagerHeaderNotificationItem {
-  const rawPriority = String(row.priority ?? '').toLowerCase();
-  const priority = NOTIFICATION_PRIORITY_VALUES.includes(rawPriority as (typeof NOTIFICATION_PRIORITY_VALUES)[number])
-    ? (rawPriority as ManagerHeaderNotificationItem['priority'])
-    : 'info';
-  return {
-    id: row.id, title: row.title ?? '', description: row.message ?? row.body ?? row.description ?? '',
-    time: row.createdAt ?? row.time ?? '', category: row.category ?? '', priority,
-    read: Boolean(row.isRead ?? row.read), branch: row.branchName ?? row.branch ?? '',
-  };
-}
-
-function getNavErrorKey(status?: number, errorCode?: string) {
-  if (typeof navigator !== 'undefined' && !navigator.onLine) return 'network' as const;
-  const code = (errorCode ?? '').toUpperCase();
-  if (status === StatusCodes.UNAUTHORIZED || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED' as const;
-  if (status === StatusCodes.FORBIDDEN || code.includes('FORBIDDEN')) return 'FORBIDDEN' as const;
-  if (status === StatusCodes.NOT_FOUND || code.includes('NOT_FOUND')) return 'NOT_FOUND' as const;
-  if (status === StatusCodes.CONFLICT || code.includes('CONFLICT')) return 'CONFLICT' as const;
-  if (status === StatusCodes.TOO_MANY_REQUESTS || code.includes('RATE_LIMIT')) return 'RATE_LIMITED' as const;
-  return status !== undefined && status >= StatusCodes.INTERNAL_SERVER_ERROR ? ('SERVER_ERROR' as const) : ('unexpected' as const);
-}
-
 /** Manages live header notifications via TanStack Query v5 with tenant-scoped cache keys and ref-backed idempotency. */
-export function useManagerNavigationNotifications(scope?: Partial<ManagerNavigationTenantScope>) {
+export function useManagerNavigationNotifications(
+  scope?: Partial<ManagerNavigationTenantScope>,
+  options?: { enabled?: boolean },
+) {
   const tErrors = useTranslations('manager.manager_navigation.errors');
   const tUi = useTranslations('manager.manager_navigation.ui');
   const queryClient = useQueryClient();
@@ -62,21 +43,31 @@ export function useManagerNavigationNotifications(scope?: Partial<ManagerNavigat
   const markAllKeyRef = useRef<string | null>(null);
   const markOneKeyRef = useRef<{ id: string; key: string } | null>(null);
 
+  const reportError = useCallback(
+    (logLabel: string, fallbackId: string, err: unknown, explicitMeta?: { statusCode?: number; errorCode?: string }) => {
+      const meta = explicitMeta ?? extractManagerNavigationErrorMeta(err);
+      if (explicitMeta) logger.warn(logLabel, { status: meta.statusCode, code: meta.errorCode });
+      else logger.error(logLabel, { status: meta.statusCode, code: meta.errorCode });
+      toast.error(tErrors(getManagerNavigationErrorKey(meta.statusCode, meta.errorCode)), { id: meta.errorCode || fallbackId });
+    },
+    [tErrors],
+  );
+
   const notificationsQuery = useQuery({
-    queryKey, staleTime: NOTIFICATIONS_STALE_TIME_MS,
+    queryKey,
+    enabled: options?.enabled ?? true,
+    staleTime: NOTIFICATIONS_STALE_TIME_MS,
     queryFn: async (): Promise<ManagerHeaderNotificationItem[]> => {
       try {
         const res = await fetchManagerHeaderNotifications();
         if (!res.success) {
-          logger.warn('Failed to fetch manager header notifications', { status: res.statusCode, code: res.errorCode });
-          toast.error(tErrors(getNavErrorKey(res.statusCode, res.errorCode)), { id: res.errorCode || 'manager-header-notif-load-error' });
-          throw new HandledNavError('NOTIFICATIONS_LOAD_FAILED');
+          reportError('Failed to fetch manager header notifications', 'manager-header-notif-load-error', null, res);
+          throw new ManagerNavigationHandledError('NOTIFICATIONS_LOAD_FAILED');
         }
-        return res.data.map(mapNotificationRow);
+        return res.data.map(mapManagerNavigationNotificationRow);
       } catch (err) {
-        if (!(err instanceof HandledNavError)) {
-          logger.error('Failed to fetch manager header notifications', err);
-          toast.error(tErrors(getNavErrorKey()), { id: 'manager-header-notif-load-error' });
+        if (!(err instanceof ManagerNavigationHandledError)) {
+          reportError('Failed to fetch manager header notifications', 'manager-header-notif-load-error', err);
         }
         throw err;
       }
@@ -87,22 +78,22 @@ export function useManagerNavigationNotifications(scope?: Partial<ManagerNavigat
     mutationFn: async (idempotencyKey: string) => {
       const res = await markAllManagerHeaderNotificationsRead(idempotencyKey);
       if (!res.success) {
-        logger.warn('Failed to clear manager header notifications', { status: res.statusCode, code: res.errorCode });
-        toast.error(tErrors(getNavErrorKey(res.statusCode, res.errorCode)), { id: res.errorCode || 'manager-header-notif-clear-error' });
-        throw new HandledNavError('NOTIFICATIONS_CLEAR_FAILED');
+        reportError('Failed to clear manager header notifications', 'manager-header-notif-clear-error', null, res);
+        throw new ManagerNavigationHandledError('NOTIFICATIONS_CLEAR_FAILED');
       }
       return res;
     },
     onSuccess: () => {
       markAllKeyRef.current = null;
-      queryClient.setQueryData<ManagerHeaderNotificationItem[]>(queryKey, (prev) => (prev ?? EMPTY_NOTIFICATIONS).map((item) => ({ ...item, read: true })));
-      void queryClient.invalidateQueries({ queryKey: MANAGER_NAVIGATION_NAVIGATION_QUERY_KEYS.all(tenantScope) });
+      queryClient.setQueryData<ManagerHeaderNotificationItem[]>(queryKey, (prev) =>
+        (prev ?? EMPTY_NOTIFICATIONS).map((item) => ({ ...item, read: true })),
+      );
+      void queryClient.invalidateQueries({ queryKey });
       toast.success(tUi('notifications_marked_all_read'), { id: 'manager-header-mark-all-read' });
     },
     onError: (err) => {
-      if (!(err instanceof HandledNavError)) {
-        logger.error('Failed to mark all manager header notifications read', err);
-        toast.error(tErrors(getNavErrorKey()), { id: 'manager-header-notif-clear-error' });
+      if (!(err instanceof ManagerNavigationHandledError)) {
+        reportError('Failed to mark all manager header notifications read', 'manager-header-notif-clear-error', err);
       }
     },
   });
@@ -111,9 +102,8 @@ export function useManagerNavigationNotifications(scope?: Partial<ManagerNavigat
     mutationFn: async ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => {
       const res = await markManagerHeaderNotificationRead(id, idempotencyKey);
       if (!res.success) {
-        logger.warn('Failed to mark manager header notification read', { status: res.statusCode, code: res.errorCode });
-        toast.error(tErrors(getNavErrorKey(res.statusCode, res.errorCode)), { id: res.errorCode || `manager-header-notif-read-${id}` });
-        throw new HandledNavError('NOTIFICATION_READ_FAILED');
+        reportError('Failed to mark manager header notification read', `manager-header-notif-read-${id}`, null, res);
+        throw new ManagerNavigationHandledError('NOTIFICATION_READ_FAILED');
       }
       return { id };
     },
@@ -122,12 +112,11 @@ export function useManagerNavigationNotifications(scope?: Partial<ManagerNavigat
       queryClient.setQueryData<ManagerHeaderNotificationItem[]>(queryKey, (prev) =>
         (prev ?? EMPTY_NOTIFICATIONS).map((item) => (item.id === id ? { ...item, read: true } : item)),
       );
-      void queryClient.invalidateQueries({ queryKey: MANAGER_NAVIGATION_NAVIGATION_QUERY_KEYS.all(tenantScope) });
+      void queryClient.invalidateQueries({ queryKey });
     },
     onError: (err) => {
-      if (!(err instanceof HandledNavError)) {
-        logger.error('Failed to mark manager header notification read', err);
-        toast.error(tErrors(getNavErrorKey()), { id: 'manager-header-notif-read-error' });
+      if (!(err instanceof ManagerNavigationHandledError)) {
+        reportError('Failed to mark manager header notification read', 'manager-header-notif-read-error', err);
       }
     },
   });
@@ -136,14 +125,18 @@ export function useManagerNavigationNotifications(scope?: Partial<ManagerNavigat
     if (!markAllKeyRef.current) markAllKeyRef.current = createIdempotencyKey();
     try { await markAllMutation.mutateAsync(markAllKeyRef.current); } catch { /* Handled via onError */ }
   }, [markAllMutation]);
+
   const markAsRead = useCallback(async (id: string) => {
-    if (!markOneKeyRef.current || markOneKeyRef.current.id !== id) markOneKeyRef.current = { id, key: createIdempotencyKey() };
+    if (!markOneKeyRef.current || markOneKeyRef.current.id !== id) {
+      markOneKeyRef.current = { id, key: createIdempotencyKey() };
+    }
     try { await markOneMutation.mutateAsync({ id, idempotencyKey: markOneKeyRef.current.key }); } catch { /* Handled via onError */ }
   }, [markOneMutation]);
 
   const notifications = notificationsQuery.data ?? EMPTY_NOTIFICATIONS;
   return {
-    notifications, unreadCount: notifications.filter((n) => !n.read).length, isPending: notificationsQuery.isPending, isError: notificationsQuery.isError,
+    notifications, unreadCount: notifications.filter((n) => !n.read).length,
+    isPending: notificationsQuery.isPending, isError: notificationsQuery.isError,
     isMarkingAllRead: markAllMutation.isPending, markAllAsRead, markAsRead, refetch: notificationsQuery.refetch,
   };
 }

@@ -13,7 +13,7 @@ import { logger } from '@/lib/logger';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const EMPTY_MEMBERS: AlumniStudentOption[] = [];
 const DEFAULT_ACTIVE_MEMBERS_LIMIT = 25;

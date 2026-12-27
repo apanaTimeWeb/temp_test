@@ -6,7 +6,7 @@ import { parseAdmissionRupeesToMinor } from '@/app/frontend_manager/manager_memb
 import { formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { useEffect, useMemo, useState } from 'react';
 import type { UseFormSetValue } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface AppliedAdmissionCoupon {
   couponId: string;

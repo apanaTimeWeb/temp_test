@@ -46,6 +46,7 @@ const NAV_ICON_BADGE_CLASS: Record<string, string> = {
   nav_auto_suspend: 'mgr-nav-badge--red',
   nav_attendance: 'mgr-nav-badge--green',
   nav_staff_attendance: 'mgr-nav-badge--teal',
+  nav_monthly_history: 'mgr-nav-badge--indigo',
   nav_absentee_report: 'mgr-nav-badge--amber',
   nav_qr_scanner: 'mgr-nav-badge--sky',
   nav_expenses: 'mgr-nav-badge--red',
@@ -90,7 +91,7 @@ export function ManagerNavigationSidebarNavSection({
         onClick={onLinkClick}
       >
         <span className={`mgr-nav-icon-badge ${badgeClass}`}>
-          <Icon size={16} strokeWidth={2.2} className="mgr-nav-item-icon" aria-hidden="true" />
+          <Icon size={18} strokeWidth={2} className="mgr-nav-item-icon" aria-hidden="true" />
         </span>
         {(!collapsed || mobileOpen) && (
           <>
@@ -98,9 +99,9 @@ export function ManagerNavigationSidebarNavSection({
             {isLocked && (
               <span
                 data-testid={`manager-nav-locked-badge-${item.href.replace(/[^a-zA-Z0-9]+/g, '-')}`}
-                className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-warning-bg px-1.5 py-0.5 text-xs font-semibold text-warning-text"
+                className="ms-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-warning-bg px-1.5 py-0.5 text-badge font-semibold text-warning-text"
               >
-                <Lock size={11} strokeWidth={2} aria-hidden="true" />
+                <Lock size={12} strokeWidth={2} aria-hidden="true" />
                 <span>{getNavLabel('feature_upgrade_badge')}</span>
               </span>
             )}
@@ -127,7 +128,8 @@ export function ManagerNavigationSidebarNavSection({
         >
           <span>{getNavLabel(section.labelKey!)}</span>
           <ChevronDown
-            size={14}
+            size={18}
+            strokeWidth={2}
             aria-hidden="true"
             className={`mgr-nav-group-chevron${expanded ? ' is-expanded' : ''}`}
           />

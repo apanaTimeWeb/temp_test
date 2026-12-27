@@ -36,12 +36,8 @@ export interface SendManagerNotificationPayload {
 
 function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
   const failure: ApiFailure = {
-    success: false,
-    data: null,
-    message: 'INVALID_RESPONSE_SCHEMA',
-    errorCode: 'INVALID_RESPONSE_SCHEMA',
-    statusCode: MANAGER_NOTIFICATION_CENTER_HTTP_STATUS.BAD_GATEWAY,
-    requestId,
+    success: false, data: null, message: 'INVALID_RESPONSE_SCHEMA', error: 'INVALID_RESPONSE_SCHEMA',
+    errorCode: 'INVALID_RESPONSE_SCHEMA', statusCode: MANAGER_NOTIFICATION_CENTER_HTTP_STATUS.BAD_GATEWAY, requestId,
   };
   return failure;
 }
@@ -119,92 +115,45 @@ export async function sendManagerNotification(
   body: SendManagerNotificationPayload,
   idempotencyKey: string,
 ): Promise<ApiResponse<ManagerNotificationRawRecord>> {
-  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.SEND, {
-    method: 'POST',
-    idempotencyKey,
-    body: JSON.stringify(body),
-  });
+  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.SEND, { method: 'POST', idempotencyKey, body: JSON.stringify(body) });
   if (!res.success) return res;
   const parsed = ManagerNotificationItemSchema.safeParse(res.data);
-  if (!parsed.success) {
-    return invalidContractResponse<ManagerNotificationRawRecord>(res.requestId);
-  }
-  return { ...res, data: parsed.data };
+  return parsed.success ? { ...res, data: parsed.data } : invalidContractResponse<ManagerNotificationRawRecord>(res.requestId);
 }
 
-export async function markManagerNotificationRead(
-  id: string,
-  idempotencyKey: string,
-  isRead = true,
-): Promise<ApiResponse<ManagerNotificationRawRecord>> {
-  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.MARK_READ(id), {
-    method: 'PATCH',
-    idempotencyKey,
-    body: JSON.stringify({ isRead }),
-  });
+export async function markManagerNotificationRead(id: string, idempotencyKey: string, isRead = true): Promise<ApiResponse<ManagerNotificationRawRecord>> {
+  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.MARK_READ(id), { method: 'PATCH', idempotencyKey, body: JSON.stringify({ isRead }) });
   if (!res.success) return res;
   const parsed = ManagerNotificationItemSchema.safeParse(res.data);
-  if (!parsed.success) {
-    return invalidContractResponse<ManagerNotificationRawRecord>(res.requestId);
-  }
-  return { ...res, data: parsed.data };
+  return parsed.success ? { ...res, data: parsed.data } : invalidContractResponse<ManagerNotificationRawRecord>(res.requestId);
 }
 
-export async function dismissManagerNotification(
-  id: string,
-  idempotencyKey: string,
-): Promise<ApiResponse<ManagerNotificationDismissResult>> {
-  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.DISMISS(id), {
-    method: 'DELETE',
-    idempotencyKey,
-  });
+export async function dismissManagerNotification(id: string, idempotencyKey: string): Promise<ApiResponse<ManagerNotificationDismissResult>> {
+  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.DISMISS(id), { method: 'DELETE', idempotencyKey });
   if (!res.success) return res;
   const parsed = ManagerNotificationDismissSchema.safeParse(res.data);
-  if (!parsed.success) {
-    return invalidContractResponse<ManagerNotificationDismissResult>(res.requestId);
-  }
-  return { ...res, data: parsed.data };
+  return parsed.success ? { ...res, data: parsed.data } : invalidContractResponse<ManagerNotificationDismissResult>(res.requestId);
 }
 
-export async function clearAllManagerNotifications(
-  idempotencyKey: string,
-  branchId?: string,
-): Promise<ApiResponse<ManagerNotificationsClearAllResult>> {
+export async function clearAllManagerNotifications(idempotencyKey: string, branchId?: string): Promise<ApiResponse<ManagerNotificationsClearAllResult>> {
   const url = withBranchQuery(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.CLEAR_ALL, { branchId });
   const res = await apiFetch<unknown>(url, { method: 'POST', idempotencyKey });
   if (!res.success) return res;
   const parsed = ManagerNotificationsClearAllSchema.safeParse(res.data);
-  if (!parsed.success) {
-    return invalidContractResponse<ManagerNotificationsClearAllResult>(res.requestId);
-  }
-  return { ...res, data: parsed.data };
+  return parsed.success ? { ...res, data: parsed.data } : invalidContractResponse<ManagerNotificationsClearAllResult>(res.requestId);
 }
 
-export async function fetchManagerNotificationMembers(
-  branchId?: string,
-): Promise<ApiResponse<ManagerCommunicationNotificationCenterMemberOption[]>> {
-  const url = withBranchQuery(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.MEMBERS_DIRECTORY, {
-    branchId,
-  });
+export async function fetchManagerNotificationMembers(branchId?: string): Promise<ApiResponse<ManagerCommunicationNotificationCenterMemberOption[]>> {
+  const url = withBranchQuery(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.MEMBERS_DIRECTORY, { branchId });
   const res = await apiFetch<unknown>(url, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerNotificationMembersListSchema.safeParse(res.data);
-  if (!parsed.success) {
-    return invalidContractResponse<ManagerCommunicationNotificationCenterMemberOption[]>(res.requestId);
-  }
-  return { ...res, data: parsed.data };
+  return parsed.success ? { ...res, data: parsed.data } : invalidContractResponse<ManagerCommunicationNotificationCenterMemberOption[]>(res.requestId);
 }
 
-export async function fetchManagerQuickTemplates(): Promise<
-  ApiResponse<ManagerNotificationQuickTemplateRecord[]>
-> {
-  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.QUICK_TEMPLATES, {
-    method: 'GET',
-  });
+export async function fetchManagerQuickTemplates(): Promise<ApiResponse<ManagerNotificationQuickTemplateRecord[]>> {
+  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.QUICK_TEMPLATES, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerNotificationQuickTemplatesListSchema.safeParse(res.data);
-  if (!parsed.success) {
-    return invalidContractResponse<ManagerNotificationQuickTemplateRecord[]>(res.requestId);
-  }
-  return { ...res, data: parsed.data };
+  return parsed.success ? { ...res, data: parsed.data } : invalidContractResponse<ManagerNotificationQuickTemplateRecord[]>(res.requestId);
 }

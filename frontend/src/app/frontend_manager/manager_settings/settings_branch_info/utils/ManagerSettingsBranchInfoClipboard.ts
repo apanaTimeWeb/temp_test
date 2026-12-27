@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Safe async clipboard copy and SVG download helpers for settings_branch_info.
 // FLOW: BranchInfoPage / WifiModal -> copyTextSafe / downloadSvgElement -> browser APIs + honest toast feedback.
 
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** Writes text to clipboard with explicit availability/rejection handling (never fires fake success). */
 export async function copyTextSafe(

@@ -1,18 +1,10 @@
 'use client';
 // RESPONSIBILITY: Render the manager sidebar search input and collapsed search trigger.
 
+import type { ManagerNavigationSidebarSearchProps } from '@/app/frontend_manager/manager_navigation/navigation/types/ManagerNavigationNavigationComponentTypes';
 import { Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useRef } from 'react';
-
-interface ManagerNavigationSidebarSearchProps {
-  collapsed: boolean;
-  mobileOpen: boolean;
-  searchQuery: string;
-  setSearchQuery: (val: string) => void;
-  searchInputRef: React.RefObject<HTMLInputElement>;
-  onToggle: () => void;
-}
+import { useEffect, useRef } from 'react';
 
 export function ManagerNavigationSidebarSearch({
   collapsed,
@@ -38,7 +30,7 @@ export function ManagerNavigationSidebarSearch({
     return (
       <div className="mgr-sidebar-search">
         <div className="mgr-sidebar-search-wrap">
-          <Search size={14} className="mgr-sidebar-search-icon" aria-hidden="true" />
+          <Search size={18} strokeWidth={2} className="mgr-sidebar-search-icon" aria-hidden="true" />
           <input
             id="manager-sidebar-search-input"
             name="sidebarSearch"

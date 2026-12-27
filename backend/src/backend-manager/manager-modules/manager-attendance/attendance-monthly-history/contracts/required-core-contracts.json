@@ -5,21 +5,38 @@
   "externalDependencyBudget": 7,
   "maxContracts": 7,
   "consumedHostContracts": [
-    "TenantContext",
-    "ApiResponse",
-    "PaginationMeta",
-    "AuthGuard",
-    "DatabaseConnection"
+    "JwtAuthGuard",
+    "RolesGuard",
+    "Roles",
+    "ManagerTenantId",
+    "CoreFeatureEntitlementGuard",
+    "CorePlanCapabilityGuard"
+  ],
+  "utilityImports": [
+    "@/core/utils/pagination.utils.js",
+    "@/core/feature-governance/core-require-feature.decorator.js",
+    "@/core/feature-governance/core-require-plan-capability.decorator.js"
   ],
   "contracts": [
-    "TenantContext",
-    "ApiResponse",
-    "PaginationMeta",
-    "AuthGuard",
-    "DatabaseConnection"
+    { "name": "JwtAuthGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js", "required": true },
+    { "name": "RolesGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js", "required": true },
+    { "name": "Roles", "source": "@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js", "required": true },
+    { "name": "ManagerTenantId", "source": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js", "required": true },
+    { "name": "CoreFeatureEntitlementGuard", "source": "@/core/feature-governance/core-feature-entitlement.guard.js", "required": true },
+    { "name": "CorePlanCapabilityGuard", "source": "@/core/feature-governance/core-plan-capability.guard.js", "required": true }
   ],
   "emittedEvents": [],
   "consumedEvents": [],
+  "sameDbReadTables": [
+    "public.libraries",
+    "public.admin_members",
+    "public.admin_shifts",
+    "public.admin_seats",
+    "public.manager_member_attendances",
+    "public.admin_holidays"
+  ],
+  "crossRoleWriteTables": [],
+  "ownedWriteTables": [],
   "mockCatalogImplemented": true,
   "offlineTestable": true
 }

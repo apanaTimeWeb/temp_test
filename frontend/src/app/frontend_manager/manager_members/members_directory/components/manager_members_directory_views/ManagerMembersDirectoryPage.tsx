@@ -21,7 +21,7 @@ import { triggerDirectoryCsvDownload } from '@/app/frontend_manager/manager_memb
 import { isExpiryWithinDays, resolveDirectoryJoinDateBounds } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersDirectoryRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_member_directory.ui');
@@ -84,35 +84,22 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
     }
   };
 
-  const multiFilteredMembers = useMemo(() => {
-    return timeFilteredMembers.filter((m) => {
-      // 1. Status tab filter
-      if (activeTab === 'Active Members' && m.status !== 'Active') return false;
-      if (activeTab === 'Expired Members' && m.status !== 'Expired') return false;
-      if (activeTab === 'Suspended Members' && m.status !== 'Suspended') return false;
-
-      // 2. Search query filter (uses 300ms debounced query)
-      if (debouncedSearchQuery.trim()) {
-        const q = debouncedSearchQuery.toLowerCase().trim();
-        const matches =
-          m.name.toLowerCase().includes(q) ||
-          m.id.toLowerCase().includes(q) ||
-          (m.phone && m.phone.toLowerCase().includes(q)) ||
-          (m.email && m.email.toLowerCase().includes(q)) ||
-          (m.smartId && m.smartId.toLowerCase().includes(q)) ||
-          (m.seat && m.seat.toLowerCase().includes(q));
-        if (!matches) return false;
-      }
-
-      // 3. Dropdown filters
-      if (planFilter !== 'all' && m.type !== planFilter) return false;
-      if (shiftFilter !== 'all' && m.shift !== shiftFilter) return false;
-      if (genderFilter !== 'all' && m.gender !== genderFilter) return false;
-      if (expiryFilter === '7days' && !isExpiryWithinDays(m.expiryDate, 7)) return false;
-      if (expiryFilter === '30days' && !isExpiryWithinDays(m.expiryDate, 30)) return false;
-      return true;
-    });
-  }, [timeFilteredMembers, activeTab, debouncedSearchQuery, planFilter, shiftFilter, genderFilter, expiryFilter]);
+  const multiFilteredMembers = useMemo(() => timeFilteredMembers.filter((m) => {
+    if (activeTab === 'Active Members' && m.status !== 'Active') return false;
+    if (activeTab === 'Expired Members' && m.status !== 'Expired') return false;
+    if (activeTab === 'Suspended Members' && m.status !== 'Suspended') return false;
+    if (debouncedSearchQuery.trim()) {
+      const q = debouncedSearchQuery.toLowerCase().trim();
+      const matches = m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q) || Boolean(m.phone?.toLowerCase().includes(q)) || Boolean(m.email?.toLowerCase().includes(q)) || Boolean(m.smartId?.toLowerCase().includes(q)) || Boolean(m.seat?.toLowerCase().includes(q));
+      if (!matches) return false;
+    }
+    if (planFilter !== 'all' && m.type !== planFilter) return false;
+    if (shiftFilter !== 'all' && m.shift !== shiftFilter) return false;
+    if (genderFilter !== 'all' && m.gender !== genderFilter) return false;
+    if (expiryFilter === '7days' && !isExpiryWithinDays(m.expiryDate, 7)) return false;
+    if (expiryFilter === '30days' && !isExpiryWithinDays(m.expiryDate, 30)) return false;
+    return true;
+  }), [timeFilteredMembers, activeTab, debouncedSearchQuery, planFilter, shiftFilter, genderFilter, expiryFilter]);
 
   const hasActiveFilters =
     searchQuery.trim().length > 0 ||

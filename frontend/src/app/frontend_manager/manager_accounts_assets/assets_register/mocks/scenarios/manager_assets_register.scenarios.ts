@@ -1,4 +1,5 @@
 // Canonical 5 MSW/test scenarios for manager assets_register (tests & isolated dev only).
+import { MANAGER_ASSETS_REGISTER_HTTP_STATUS } from '@/app/frontend_manager/manager_accounts_assets/assets_register/constants/ManagerAssetsRegisterConstants';
 import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 
 const ACTIVE_ASSETS: ManagerAssetsRegisterAsset[] = [
@@ -32,21 +33,22 @@ const ACTIVE_ASSETS: ManagerAssetsRegisterAsset[] = [
 export const MANAGER_ASSETS_REGISTER_SCENARIOS = {
   ACTIVE_RECORDS: {
     success: true as const,
-    statusCode: 200,
+    statusCode: MANAGER_ASSETS_REGISTER_HTTP_STATUS.OK,
     requestId: 'req_u5_active',
     message: 'ok',
     data: ACTIVE_ASSETS,
   },
   EMPTY_DATA: {
     success: true as const,
-    statusCode: 200,
+    statusCode: MANAGER_ASSETS_REGISTER_HTTP_STATUS.OK,
     requestId: 'req_u5_empty',
     message: 'ok',
     data: [] as ManagerAssetsRegisterAsset[],
   },
   SERVER_500_ERROR: {
     success: false as const,
-    statusCode: 500,
+    statusCode: MANAGER_ASSETS_REGISTER_HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    error: 'INTERNAL_SERVER_ERROR',
     errorCode: 'INTERNAL_SERVER_ERROR',
     requestId: 'req_u5_500',
     message: 'Internal server error',
@@ -54,7 +56,8 @@ export const MANAGER_ASSETS_REGISTER_SCENARIOS = {
   },
   NETWORK_TIMEOUT: {
     success: false as const,
-    statusCode: 504,
+    statusCode: MANAGER_ASSETS_REGISTER_HTTP_STATUS.GATEWAY_TIMEOUT,
+    error: 'TIMEOUT',
     errorCode: 'TIMEOUT',
     requestId: 'req_u5_timeout',
     message: 'Request timed out',
@@ -62,7 +65,8 @@ export const MANAGER_ASSETS_REGISTER_SCENARIOS = {
   },
   UNAUTHORIZED_401: {
     success: false as const,
-    statusCode: 401,
+    statusCode: MANAGER_ASSETS_REGISTER_HTTP_STATUS.UNAUTHORIZED,
+    error: 'UNAUTHORIZED',
     errorCode: 'UNAUTHORIZED',
     requestId: 'req_u5_401',
     message: 'Unauthorized',

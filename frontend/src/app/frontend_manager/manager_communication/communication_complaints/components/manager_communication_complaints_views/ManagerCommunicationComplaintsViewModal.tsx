@@ -15,7 +15,7 @@ import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { Armchair, ArrowUpRight, Calendar, CheckCircle2, Copy, MessageSquare, Printer, RotateCcw, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type React from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface ManagerCommunicationComplaintsViewModalProps {
   viewItem: ManagerCommunicationComplaintsComplaint;

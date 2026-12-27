@@ -4,18 +4,20 @@ export const MANAGER_MAINTENANCE_PRIORITIES = ['routine', 'urgent', 'emergency']
 export const MANAGER_MAINTENANCE_TYPES = ['preventive', 'breakdown', 'inspection'] as const;
 export const MANAGER_MAINTENANCE_PAYMENT_SOURCES = ['petty_cash', 'bank_direct'] as const;
 
-/** Named HTTP status constants (http-status-codes is not installed in host package.json). */
+import { StatusCodes } from 'http-status-codes';
+
+/** Named HTTP status constants mapped from http-status-codes (Rule 12). */
 export const MANAGER_MAINTENANCE_HTTP_STATUS = {
-  OK: 200,
-  CREATED: 201,
-  BAD_REQUEST: 400,
-  UNAUTHORIZED: 401,
-  FORBIDDEN: 403,
-  NOT_FOUND: 404,
-  CONFLICT: 409,
-  INTERNAL_SERVER_ERROR: 500,
-  BAD_GATEWAY: 502,
-  SERVICE_UNAVAILABLE: 503,
+  OK: StatusCodes.OK,
+  CREATED: StatusCodes.CREATED,
+  BAD_REQUEST: StatusCodes.BAD_REQUEST,
+  UNAUTHORIZED: StatusCodes.UNAUTHORIZED,
+  FORBIDDEN: StatusCodes.FORBIDDEN,
+  NOT_FOUND: StatusCodes.NOT_FOUND,
+  CONFLICT: StatusCodes.CONFLICT,
+  INTERNAL_SERVER_ERROR: StatusCodes.INTERNAL_SERVER_ERROR,
+  BAD_GATEWAY: StatusCodes.BAD_GATEWAY,
+  SERVICE_UNAVAILABLE: StatusCodes.SERVICE_UNAVAILABLE,
 } as const;
 
 export const MANAGER_MAINTENANCE_ERROR_CODES = {

@@ -28,6 +28,7 @@ import {
   assertValidAlumniDate,
   normalizeAlumniCurrentStatus,
   normalizeAlumniDepositStatus,
+  runAlumniOp,
   sanitizeAlumniText,
 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-services/manager-members-alumni-guard.helper.js';
 import { ManagerMembersAlumniService } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-services/manager-members-alumni.service.js';
@@ -186,5 +187,9 @@ describe('ManagerMembersAlumni behavioral suite', () => {
     await assert.rejects(() => repo.archiveMemberAsAlumni(dsCross.manager, LIB_ID, input, { actorBranchId: BR_A }), ManagerMembersAlumniForbiddenException);
     const dsDelCross = makeDs(() => [{ id: ALUMNI_ID, branch_id: BR_B, member_id: MEM_ID }]);
     await assert.rejects(() => repo.deleteAlumniRecord(dsDelCross.manager, LIB_ID, ALUMNI_ID, { actorBranchId: BR_A }), ManagerMembersAlumniForbiddenException);
+
+    await assert.rejects(() => runAlumniOp(async () => { throw Object.assign(new Error('dup'), { driverError: { code: '23505' } }); }), ManagerMembersAlumniConflictException);
+    await assert.rejects(() => runAlumniOp(async () => { throw Object.assign(new Error('bad uuid'), { code: '22P02' }); }), ManagerMembersAlumniValidationException);
+    await assert.rejects(() => runAlumniOp(async () => { throw new Error('boom'); }), ManagerMembersAlumniTransactionFailedException);
   });
 });

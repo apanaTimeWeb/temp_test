@@ -22,6 +22,7 @@ import { ManagerMembersEnquiriesRepository } from '@/backend-manager/manager-mod
 import {
   assertValidEnqDate,
   resolveScopedEnqBranch,
+  runEnqOp,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-services/manager-members-enquiries-guard.helper.js';
 import { ManagerMembersEnquiriesService } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-services/manager-members-enquiries.service.js';
 import { MANAGERMEMBERSENQUIRIES_8_STATES } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-tests/fixtures/manager-members-enquiries-8states.fixture.js';
@@ -249,5 +250,18 @@ describe('ManagerMembersEnquiries unit suite', () => {
     });
     await new ManagerMembersEnquiriesService(listDs.ds, repo).listEnquiries(LIB_ID, {}, { actorBranchId: BRANCH_A });
     assert.ok(listDs.calls.some((c) => c.sql.includes('FROM public.admin_enquiry_follow_ups') && c.sql.includes('AT TIME ZONE')));
+
+    await assert.rejects(
+      () => runEnqOp(async () => { throw Object.assign(new Error('dup'), { driverError: { code: '23505' } }); }),
+      ManagerMembersEnquiriesConflictException,
+    );
+    await assert.rejects(
+      () => runEnqOp(async () => { throw Object.assign(new Error('bad uuid'), { code: '22P02' }); }),
+      ManagerMembersEnquiriesValidationException,
+    );
+    await assert.rejects(
+      () => runEnqOp(async () => { throw new Error('boom'); }),
+      ManagerMembersEnquiriesTransactionFailedException,
+    );
   });
 });

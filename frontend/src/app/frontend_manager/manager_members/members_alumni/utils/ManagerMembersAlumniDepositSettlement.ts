@@ -1,3 +1,4 @@
+import { MANAGER_MEMBERS_ALUMNI_ROUTES } from '@/app/frontend_manager/manager_members/members_alumni/config/manager_members_alumni.url_config';
 import { parseAlumniRupeesToMinor } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniMoney';
 
 export interface MemberDepositSettlementInfo {
@@ -55,7 +56,7 @@ export function getDepositSettlementFinanceUrl(memberId?: string): string {
   const params = new URLSearchParams();
   if (memberId?.trim()) params.set('memberId', memberId.trim());
   const qs = params.toString();
-  return `/frontend_manager/manager_finance/finance_security_deposits${qs ? `?${qs}` : ''}`;
+  return `${MANAGER_MEMBERS_ALUMNI_ROUTES.FINANCE_SECURITY_DEPOSITS}${qs ? `?${qs}` : ''}`;
 }
 
 /** No-op compatibility wrapper; authoritative deposit refunds execute in PostgreSQL inside archiveMemberAsAlumni. */

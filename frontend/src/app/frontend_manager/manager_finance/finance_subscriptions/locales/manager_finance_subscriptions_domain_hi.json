@@ -500,7 +500,9 @@
         "upgrade_modal_toast_same": "लक्ष्य प्लान और शिफ्ट वर्तमान सदस्यता से भिन्न होने चाहिए।",
         "upgrade_modal_toast_rate": "कृपया 0 से अधिक मान्य लक्ष्य मासिक दर दर्ज करें।",
         "upgrade_modal_toast_success": "{student} का प्लान अपग्रेड हो गया: {shift} ({plan}) सक्रिय! प्रो-राटा वसूली: {amount}",
-        "upgrade_modal_toast_error": "सदस्यता अपग्रेड नहीं हो सकी। कृपया लक्ष्य प्लान/शिफ्ट जांचकर पुनः प्रयास करें।"
+        "upgrade_modal_toast_error": "सदस्यता अपग्रेड नहीं हो सकी। कृपया लक्ष्य प्लान/शिफ्ट जांचकर पुनः प्रयास करें।",
+        "bulk_notify_toast_empty": "प्रेषण के लिए कोई सिंक की गई सदस्यता नहीं चुनी गई।",
+        "bulk_notify_toast_error": "{channel} सूचनाएँ कतारबद्ध करने में विफल।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

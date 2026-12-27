@@ -16,6 +16,10 @@ import {
 } from '@/app/frontend_manager/manager_members/members_enquiries/constants/ManagerMembersEnquiriesConstants';
 import { managerCrmAddEnquirySchema,type ManagerMembersEnquiriesAddEnquiryFormData } from '@/app/frontend_manager/manager_members/members_enquiries/schemas/ManagerMembersEnquiriesSchema';
 import type { ManagerMembersEnquiriesAddPageRouteProps } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesComponentTypes';
+import {
+  extractEnquiriesErrorMeta,
+  resolveEnquiriesErrorKey,
+} from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PhoneCall,Save,X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -25,6 +29,7 @@ import { useForm } from 'react-hook-form';
 
 export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembersEnquiriesAddPageRouteProps) {
   const tManagerUi = useTranslations('manager.manager_enquiries.ui');
+  const tErrors = useTranslations('manager.manager_enquiries.errors');
   const sourceLabel = (source: string) => ({ 'Walk-in': tManagerUi('source_walk_in'), WhatsApp: tManagerUi('source_whatsapp'), Referral: tManagerUi('source_referral'), 'Social Media': tManagerUi('source_social_media'), 'Phone Call': tManagerUi('source_phone_call'), 'Google Ads': tManagerUi('source_google_ads'), Instagram: tManagerUi('source_instagram'), Facebook: tManagerUi('source_facebook'), Other: tManagerUi('source_other') } as Record<string, string>)[source] ?? source;
   const [draftFeedback, setDraftFeedback] = useState<string | null>(null);
   const router = useRouter();
@@ -56,10 +61,8 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
       });
       router.push(MANAGER_MEMBERS_ENQUIRIES_ROUTES.LIST);
     } catch (err) {
-      const message = err instanceof Error && err.message.trim()
-        ? err.message.trim()
-        : 'Failed to save enquiry. Please verify connection and retry.';
-      setDraftFeedback(message);
+      const meta = extractEnquiriesErrorMeta(err);
+      setDraftFeedback(tErrors(resolveEnquiriesErrorKey(meta.statusCode, meta.errorCode, 'CREATE_FAILED')));
     }
   });
   const handleClose = () => {

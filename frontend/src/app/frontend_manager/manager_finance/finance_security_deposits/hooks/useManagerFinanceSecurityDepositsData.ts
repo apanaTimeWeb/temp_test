@@ -9,10 +9,10 @@ import { downloadServerSecurityDepositsCsv } from '@/app/frontend_manager/manage
 import { createIdempotencyKey } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { logger } from '@/lib/logger';
+import { toast } from '@/lib/toast';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, type SetStateAction } from 'react';
-import { toast } from 'sonner';
 
 const EMPTY_DEPOSITS: ManagerFinanceSecurityDepositsSampleDeposit[] = [];
 const LIST_PAGE_LIMIT = 100; const LIST_MAX_PAGES = 10;
@@ -21,11 +21,9 @@ const majorToMinorInt = (major: number): number => {
   const [w, f = '00'] = major.toFixed(2).split('.'); const b = BigInt(w) * 100n + BigInt(f.padEnd(2, '0'));
   return b > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(b);
 };
-
 class DepositRequestError extends Error {
   constructor(public readonly code: DepositsErrorMessageKey) { super(code); this.name = 'DepositRequestError'; }
 }
-
 export interface RefundDepositOptions { reason?: string; referenceId?: string; deductionAmountMajor?: number; deductionReason?: string; }
 
 /** Manages live paginated security deposit records, atomic refunds, validated deductions, and server CSV export. */
@@ -38,15 +36,13 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
   const collectKeyRef = useRef<{ fp: string; key: string } | null>(null);
   const scope = useMemo(() => ({
     libraryId: libraryId ?? currentUser?.libraryId ?? currentUser?.tenantId,
-    branchId: currentUser?.branchId ?? null,
-    userId: currentUser?.userId,
+    branchId: currentUser?.branchId ?? null, userId: currentUser?.userId,
   }), [libraryId, currentUser?.libraryId, currentUser?.tenantId, currentUser?.branchId, currentUser?.userId]);
   const listKey = MANAGER_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS.list(scope);
   const invalidateAll = () => queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_SECURITY_DEPOSITS_QUERY_KEYS.all });
 
   const query = useQuery({
-    queryKey: listKey,
-    staleTime: 30_000,
+    queryKey: listKey, staleTime: 30_000,
     queryFn: async (): Promise<ManagerFinanceSecurityDepositsSampleDeposit[]> => {
       const collected: ManagerFinanceSecurityDepositsSampleDeposit[] = [];
       for (let page = 1; page <= LIST_MAX_PAGES; page += 1) {
@@ -103,39 +99,6 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
     onSuccess: async () => { deductKeyRef.current = null; await invalidateAll(); },
   });
 
-  const setDepositsList = useCallback((updater: SetStateAction<ManagerFinanceSecurityDepositsSampleDeposit[]>) => {
-    queryClient.setQueryData<ManagerFinanceSecurityDepositsSampleDeposit[]>(listKey, (prev = []) => (typeof updater === 'function' ? updater(prev) : updater));
-  }, [listKey, queryClient]);
-
-  const refundDeposit = useCallback(async (target: ManagerFinanceSecurityDepositsSampleDeposit, paymentMode: string, options?: RefundDepositOptions): Promise<{ ok: boolean; error?: string }> => {
-    try { await refundMutation.mutateAsync({ target, paymentMode, options }); return { ok: true }; }
-    catch (err) {
-      const msg = tErrors(err instanceof DepositRequestError ? err.code : 'REFUND_FAILED');
-      toast.error(msg, { id: 'security-deposits-refund-error' });
-      return { ok: false, error: msg };
-    }
-  }, [refundMutation, tErrors]);
-
-  const deductDeposit = useCallback(async (target: ManagerFinanceSecurityDepositsSampleDeposit, amountMajor: number, reasonText: string): Promise<{ ok: boolean; error?: string }> => {
-    try { await deductMutation.mutateAsync({ target, amountMajor, reasonText }); return { ok: true }; }
-    catch (err) {
-      const msg = tErrors(err instanceof DepositRequestError ? err.code : 'DEDUCT_FAILED');
-      toast.error(msg, { id: 'security-deposits-deduct-error' });
-      return { ok: false, error: msg };
-    }
-  }, [deductMutation, tErrors]);
-
-  const exportDepositsCsv = useCallback(async (params?: { status?: string; search?: string }): Promise<{ ok: boolean; count?: number; error?: string }> => {
-    const res = await exportManagerSecurityDepositsReport(params);
-    if (!res.success) {
-      const msg = tErrors(resolveDepositsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));
-      toast.error(msg, { id: 'security-deposits-export-error' });
-      return { ok: false, error: msg };
-    }
-    downloadServerSecurityDepositsCsv(res.data.filename, res.data.csv);
-    return { ok: true, count: res.data.count };
-  }, [tErrors]);
-
   const collectMutation = useMutation({
     mutationFn: async (vars: { memberId: string; amountMajor: number; mode: string; seatCode?: string; collectedDate?: string }) => {
       if (!Number.isFinite(vars.amountMajor) || vars.amountMajor <= 0) throw new DepositRequestError('LOAD_FAILED');
@@ -153,20 +116,34 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
     onSuccess: async () => { collectKeyRef.current = null; await invalidateAll(); },
   });
 
-  const collectDeposit = useCallback(async (vars: { memberId: string; amountMajor: number; mode: string; seatCode?: string; collectedDate?: string }): Promise<{ ok: boolean; error?: string }> => {
-    try { await collectMutation.mutateAsync(vars); return { ok: true }; }
-    catch (err) {
-      const msg = tErrors(err instanceof DepositRequestError ? err.code : 'LOAD_FAILED');
-      toast.error(msg, { id: 'security-deposits-collect-error' });
-      return { ok: false, error: msg };
+  const runAction = useCallback(async <T,>(fn: () => Promise<T>, fallback: DepositsErrorMessageKey, toastId: string): Promise<{ ok: boolean; error?: string }> => {
+    try { await fn(); return { ok: true }; } catch (err) {
+      const msg = tErrors(err instanceof DepositRequestError ? err.code : fallback);
+      toast.error(msg, { id: toastId }); return { ok: false, error: msg };
     }
-  }, [collectMutation, tErrors]);
+  }, [tErrors]);
+  const setDepositsList = useCallback((updater: SetStateAction<ManagerFinanceSecurityDepositsSampleDeposit[]>) => {
+    queryClient.setQueryData<ManagerFinanceSecurityDepositsSampleDeposit[]>(listKey, (prev = []) => (typeof updater === 'function' ? updater(prev) : updater));
+  }, [listKey, queryClient]);
+  const refundDeposit = useCallback((target: ManagerFinanceSecurityDepositsSampleDeposit, paymentMode: string, options?: RefundDepositOptions) =>
+    runAction(() => refundMutation.mutateAsync({ target, paymentMode, options }), 'REFUND_FAILED', 'security-deposits-refund-error'), [refundMutation, runAction]);
+  const deductDeposit = useCallback((target: ManagerFinanceSecurityDepositsSampleDeposit, amountMajor: number, reasonText: string) =>
+    runAction(() => deductMutation.mutateAsync({ target, amountMajor, reasonText }), 'DEDUCT_FAILED', 'security-deposits-deduct-error'), [deductMutation, runAction]);
+  const collectDeposit = useCallback((vars: { memberId: string; amountMajor: number; mode: string; seatCode?: string; collectedDate?: string }) =>
+    runAction(() => collectMutation.mutateAsync(vars), 'LOAD_FAILED', 'security-deposits-collect-error'), [collectMutation, runAction]);
+  const exportDepositsCsv = useCallback(async (params?: { status?: string; search?: string }): Promise<{ ok: boolean; count?: number; error?: string }> => {
+    const res = await exportManagerSecurityDepositsReport(params);
+    if (!res.success) {
+      const msg = tErrors(resolveDepositsErrorKey(res.statusCode, res.errorCode, 'LOAD_FAILED'));
+      toast.error(msg, { id: 'security-deposits-export-error' }); return { ok: false, error: msg };
+    }
+    downloadServerSecurityDepositsCsv(res.data.filename, res.data.csv); return { ok: true, count: res.data.count };
+  }, [tErrors]);
 
   return {
     depositsList: query.data ?? EMPTY_DEPOSITS, setDepositsList, collectDeposit, refundDeposit, deductDeposit, exportDepositsCsv,
-    isLoading: query.isPending, isFetching: query.isFetching,
-    isCollecting: collectMutation.isPending, isRefunding: refundMutation.isPending, isDeducting: deductMutation.isPending,
-    error: query.error ? tErrors(query.error instanceof DepositRequestError ? query.error.code : 'LOAD_FAILED') : null,
-    refetch: query.refetch,
+    isLoading: query.isPending, isFetching: query.isFetching, isCollecting: collectMutation.isPending,
+    isRefunding: refundMutation.isPending, isDeducting: deductMutation.isPending,
+    error: query.error ? tErrors(query.error instanceof DepositRequestError ? query.error.code : 'LOAD_FAILED') : null, refetch: query.refetch,
   };
 }

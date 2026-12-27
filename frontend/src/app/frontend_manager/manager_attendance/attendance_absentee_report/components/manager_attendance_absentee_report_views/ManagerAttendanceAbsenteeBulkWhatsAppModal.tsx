@@ -13,7 +13,7 @@ import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { CheckCircle2, MessageSquare, Send, ShieldCheck, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 function progressWidthClass(pct: number): string {

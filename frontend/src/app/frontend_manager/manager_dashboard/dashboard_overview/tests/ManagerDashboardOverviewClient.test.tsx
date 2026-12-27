@@ -178,4 +178,16 @@ describe('ManagerDashboardOverviewClient behavioral integration', () => {
     expect(screen.getByLabelText(/seat M-1 \(Maintenance\)/i)).toBeTruthy();
     expect(screen.getByLabelText(/seat B-1 \(Broken\)/i)).toBeTruthy();
   });
+
+  it('blocks API fetch and shows validation error for future custom endDate', async () => {
+    currentSearchParams = new URLSearchParams('timeRange=custom&startDate=2026-12-01&endDate=2099-12-31');
+    const spy = vi.spyOn(dashboardApi, 'fetchManagerDashboardData');
+
+    renderDashboard();
+
+    const alerts = await screen.findAllByRole('alert');
+    expect(alerts.length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/End date cannot be in the future/i).length).toBeGreaterThanOrEqual(1);
+    expect(spy).not.toHaveBeenCalled();
+  });
 });

@@ -4,6 +4,7 @@ const ROOT = '/frontend_manager/manager_finance/finance_subscriptions' as const;
 export const MANAGER_FINANCE_SUBSCRIPTIONS_ROUTES = {
   root: ROOT,
   SUBSCRIPTIONS: `${ROOT}?${new URLSearchParams({ view: 'subscriptions' }).toString()}`,
+  COLLECT_FEE: '/frontend_manager/manager_finance/finance_collect_fee',
 } as const;
 
 export const MANAGER_FINANCE_SUBSCRIPTIONS_API = {

@@ -6,7 +6,7 @@ import { Camera, Mail, Phone, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const ALLOWED_PHOTO_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
@@ -113,7 +113,7 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
             </label>
             <div className="mgr-input-icon-wrap">
               <User size={18} strokeWidth={2} className="mgr-input-icon" />
-              <input maxLength={100}
+              <input maxLength={120}
                 id="admission-full-name"
                 {...register('fullName')}
                 className={`mgr-input mgr-input-with-icon${errors.fullName ? ' mgr-input-error' : ''}`}

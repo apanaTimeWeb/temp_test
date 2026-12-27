@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
+import { assertManualDiscountWithinPolicy } from '@/core/authorization/core-discount-policy.helper.js';
 import { MANAGER_NEW_ADMISSION_EVENTS } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
 import {
   ManagerNewAdmissionForbiddenException,
@@ -22,6 +23,7 @@ import {
   resolvePlanShiftPriceMinor,
   validateAndNormalizeAdmissionAmounts,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-bill-guard.helper.js';
+import { resolveActiveReferrer } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-enquiry.helper.js';
 import {
   computeAuthoritativeGrossMinor,
   isReservedCabinSeat,
@@ -51,26 +53,6 @@ import type {
 /** [Scope: TENANT_DB] manager-members-new-admission.repository implementation. */
 @Injectable()
 export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmissionRepositoryBase {
-  private async resolveActiveReferrer(manager: EntityManager, libraryId: string, dto: CreateManagerNewAdmissionDto): Promise<string | null> {
-    if (dto.referredByMemberId) {
-      const chk = (await manager.query(
-        `SELECT id FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL LIMIT 1`,
-        [libraryId, dto.branchId, dto.referredByMemberId],
-      )) as Array<{ id: string }>;
-      if (!chk[0]) throw new ManagerNewAdmissionNotFoundException('Active referrer member not found in branch');
-      return dto.referredByMemberId;
-    }
-    if (dto.referredBy?.trim()) {
-      const refRows = (await manager.query(
-        `SELECT id FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $2::uuid AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL
-            AND (LOWER(member_code) = LOWER($3) OR phone = $3 OR LOWER(name) = LOWER($3)) LIMIT 1`,
-        [libraryId, dto.branchId, dto.referredBy.trim()],
-      )) as Array<{ id: string }>;
-      return refRows[0]?.id ?? null;
-    }
-    return null;
-  }
-
   private async applyCouponIfProvided(
     manager: EntityManager, libraryId: string, dto: CreateManagerNewAdmissionDto,
     expectedGrossMinor: bigint, currency: string, joinDate: string, outboxEvents: AdmissionOutboxEventItem[],
@@ -141,7 +123,6 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
         `SELECT max_manual_discount_percent AS pct FROM public.branches WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
         [libraryId, dto.branchId],
       )) as Array<{ pct?: number | null }>;
-      const { assertManualDiscountWithinPolicy } = await import('@/core/authorization/core-discount-policy.helper.js');
       assertManualDiscountWithinPolicy({
         baseAmountMinor: expectedGrossMinor,
         manualDiscountMinor: manualDiscountBig,
@@ -153,7 +134,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
     const actorUuid = toAdmUuidOrNull(actor.actorId);
     const memberCode = `SM-${randomUUID().replaceAll('-', '').slice(0, 6).toUpperCase()}`;
     const memberId = randomUUID();
-    const resolvedReferrerId = await this.resolveActiveReferrer(manager, libraryId, dto);
+    const resolvedReferrerId = await resolveActiveReferrer(manager, libraryId, dto.branchId, dto.referredByMemberId, dto.referredBy);
 
     // admin_members.email is NOT NULL + unique active index (owner: admin-members-directory); RFC 2606 .invalid placeholder prevents collision.
     const rawInserted: unknown = await manager.query(SQL_QUERY_3, [

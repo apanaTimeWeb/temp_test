@@ -1,13 +1,15 @@
 'use client';
 
+import { MANAGER_MEMBERS_NEW_ADMISSION_ROUTES } from '@/app/frontend_manager/manager_members/members_new_admission/config/manager_members_new_admission.url_config';
+import { useManagerNewAdmissionDialogFocus } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/ManagerMembersNewAdmissionDialogFocus';
 import { normalizeAdmissionWhatsAppPhone } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionMoneyAndPhone';
 import { formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { getCurrentUser } from '@/lib/auth';
+import { toast } from '@/lib/toast';
 import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { AlertCircle, CheckCircle2, IdCard, MessageSquare, UserPlus } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { useRef, useState } from 'react';
 
 export interface AdmittedStudentInfo {
   memberId?: string;
@@ -37,24 +39,10 @@ export function ManagerMembersNewAdmissionSuccessBanner({
 }: ManagerMembersNewAdmissionSuccessBannerProps) {
   const [showWhatsAppConfirm, setShowWhatsAppConfirm] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
-  const openerRef = useRef<HTMLElement | null>(null);
-  const anyDialogOpen = showWhatsAppConfirm || showResetConfirm;
-
-  useEffect(() => {
-    if (!anyDialogOpen) return;
-    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setShowWhatsAppConfirm(false);
-        setShowResetConfirm(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      openerRef.current?.focus();
-    };
-  }, [anyDialogOpen]);
+  const waDialogRef = useRef<HTMLDivElement>(null);
+  const resetDialogRef = useRef<HTMLDivElement>(null);
+  useManagerNewAdmissionDialogFocus(waDialogRef, () => setShowWhatsAppConfirm(false), showWhatsAppConfirm);
+  useManagerNewAdmissionDialogFocus(resetDialogRef, () => setShowResetConfirm(false), showResetConfirm);
   let cleanPhone = student.phone.replace(/\D/g, '');
   if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.slice(1);
 
@@ -155,7 +143,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
 
             {/* BUG-21: Avoid passing PII (phone, name) in query parameters */}
             <Link
-              href={`/frontend_manager/manager_members/members_id_card_generator?id=${encodeURIComponent(student.smartId)}`}
+              href={MANAGER_MEMBERS_NEW_ADMISSION_ROUTES.ID_CARD_FOR_STUDENT(student.smartId)}
               aria-label="View digital ID card for student"
               className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-surface border border-border text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
             >
@@ -186,7 +174,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
               </span>
             </div>
             <Link
-              href={`/frontend_manager/manager_finance/finance_payment_promises?smartId=${encodeURIComponent(student.smartId)}`}
+              href={MANAGER_MEMBERS_NEW_ADMISSION_ROUTES.PAYMENT_PROMISES_FOR_STUDENT(student.smartId)}
               className="inline-flex items-center gap-1 font-bold text-warning-text hover:opacity-80 underline shrink-0"
             >
               View in Payment Promises →
@@ -208,7 +196,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
       {/* WhatsApp Confirmation Dialog (BUG-18) */}
       {showWhatsAppConfirm && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" role="dialog" aria-modal="true" aria-labelledby="wa-confirm-title">
-          <div className="w-full max-w-md rounded-2xl bg-overlay border border-border p-6 shadow-dialog space-y-4">
+          <div ref={waDialogRef} tabIndex={-1} className="w-full max-w-md rounded-2xl bg-overlay border border-border p-6 shadow-dialog space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center text-primary-text">
                 <MessageSquare size={20} />
@@ -246,7 +234,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
       {/* Reset Confirmation Dialog (BUG-20) */}
       {showResetConfirm && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title">
-          <div className="w-full max-w-md rounded-2xl bg-overlay border border-border p-6 shadow-dialog space-y-4">
+          <div ref={resetDialogRef} tabIndex={-1} className="w-full max-w-md rounded-2xl bg-overlay border border-border p-6 shadow-dialog space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-surface border border-warning text-warning flex items-center justify-center">
                 <AlertCircle size={20} />

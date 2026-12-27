@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
 import * as navApi from '@/app/frontend_manager/manager_navigation/navigation/api/manager_navigation_navigation.api';
+import { ApiResponseError } from '@/lib/api';
 import ManagerNavigationHeader from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationNavigationHeader';
 import messages from '@/app/frontend_manager/manager_navigation/navigation/locales/manager_navigation_navigation_domain_en.json';
 import { createManagerNavigationTestQueryClient } from '@/app/frontend_manager/manager_navigation/navigation/tests/harness/bootstrap';
@@ -189,5 +190,39 @@ describe('ManagerNavigationNavigationHeader notification dropdown contract', () 
     fireEvent.click(trigger);
     expect(screen.getByRole('menu')).toBeTruthy();
     expect(screen.getByRole('menuitem', { name: /Log out/i })).toBeTruthy();
+  });
+
+  it('maps thrown ApiResponseError(403) to FORBIDDEN toast and formats ISO notification timestamps', async () => {
+    vi.spyOn(navApi, 'fetchManagerHeaderNotifications').mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      data: [{
+        id: 'iso-1',
+        title: 'ISO Time Notice',
+        description: 'Timestamp format check',
+        createdAt: '2026-12-27T08:30:00.000Z',
+        category: 'General',
+        priority: 'info',
+        isRead: false,
+        branchName: 'Central Library',
+      }],
+      requestId: 'req-iso',
+    });
+
+    renderHeader();
+    fireEvent.click(screen.getByTestId('manager-bell-btn'));
+    expect(await screen.findByText('ISO Time Notice')).toBeTruthy();
+    expect(screen.queryByText('2026-12-27T08:30:00.000Z')).toBeNull();
+
+    vi.spyOn(navApi, 'markManagerHeaderNotificationRead').mockRejectedValueOnce(
+      new ApiResponseError('Forbidden', { statusCode: 403, errorCode: 'AUTH.ACCESS.FORBIDDEN' }),
+    );
+    fireEvent.click(screen.getByText('ISO Time Notice'));
+    await waitFor(() => {
+      expect(toastMock.error).toHaveBeenCalledWith(
+        'You do not have permission to perform this action.',
+        { id: 'AUTH.ACCESS.FORBIDDEN' },
+      );
+    });
   });
 });

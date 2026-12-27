@@ -14,6 +14,7 @@ import {
   disableActorMfa,
   verifyAndEnableActorMfa,
 } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-repositories/manager-settings-security-mfa.helper.js';
+import { upsertSecurityPolicyRecord } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-repositories/manager-settings-security-policy.helper.js';
 import {
   readPlatformPasswordPolicy,
   readSecurityOverview,
@@ -58,40 +59,7 @@ export class ManagerSettingsSecurityRepository {
     manager: EntityManager, libraryId: string, dto: UpdateManagerSecurityPolicyDto, scopedBranchId: string | undefined, actor: ManagerSecurityActorContext,
   ): Promise<ManagerSettingsSecurityOverviewDomain> {
     if (scopedBranchId) await assertSecurityBranchBelongsToLibrary(manager, libraryId, scopedBranchId);
-    let policyId: string | null = null;
-    let prevMfa: boolean | null = null;
-    let prevTimeout: number | null = null;
-    if (dto.mfaRequired !== undefined || dto.sessionTimeoutMinutes !== undefined) {
-      const existing = (await manager.query(
-        `SELECT id, mfa_required, session_timeout_minutes FROM public.admin_security_policies WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1 FOR UPDATE`,
-        [libraryId],
-      )) as Array<{ id: string; mfa_required: boolean; session_timeout_minutes: number }>;
-      if (existing[0]) {
-        policyId = existing[0].id;
-        prevMfa = existing[0].mfa_required;
-        prevTimeout = existing[0].session_timeout_minutes;
-        await manager.query(
-          `UPDATE public.admin_security_policies
-              SET mfa_required = COALESCE($3, mfa_required), session_timeout_minutes = COALESCE($4, session_timeout_minutes),
-                  revision = revision + 1, updated_at = NOW()
-            WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-          [libraryId, policyId, dto.mfaRequired ?? null, dto.sessionTimeoutMinutes ?? null],
-        );
-      } else {
-        policyId = randomUUID();
-        const upserted = extractSecurityReturningRows<{ id: string }>(await manager.query(
-          `INSERT INTO public.admin_security_policies (id, library_id, mfa_required, session_timeout_minutes, max_failed_attempts, ip_allowlist, revision)
-           VALUES ($1::uuid, $2::uuid, COALESCE($3::boolean, false), COALESCE($4::int, 60), 5, '[]'::jsonb, 0)
-           ON CONFLICT (library_id) WHERE deleted_at IS NULL DO UPDATE SET
-             mfa_required = COALESCE($3::boolean, admin_security_policies.mfa_required),
-             session_timeout_minutes = COALESCE($4::int, admin_security_policies.session_timeout_minutes),
-             revision = admin_security_policies.revision + 1, updated_at = NOW()
-           RETURNING id::text AS id`,
-          [policyId, libraryId, dto.mfaRequired ?? null, dto.sessionTimeoutMinutes ?? null],
-        ));
-        policyId = upserted[0]?.id ?? policyId;
-      }
-    }
+    const { policyId, prevMfa, prevTimeout } = await upsertSecurityPolicyRecord(manager, libraryId, dto);
     const aggId = policyId ?? randomUUID();
     await recordSecurityAuditAndOutbox(manager, {
       actor, libraryId, operation: 'SECURITY_POLICY_UPDATED', resourceType: 'admin_security_policies', resourceId: aggId,

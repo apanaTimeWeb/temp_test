@@ -25,7 +25,7 @@ import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export type { GroupBatchSubmitMeta };
 
@@ -95,7 +95,7 @@ export function useManagerMembersGroupAdmissionData(
         toast.success(`Group admission registered successfully! Enrolled ${built.payload.members.length} members.`, { id: 'group-manual-confirm' });
         return true;
       } catch (err) {
-        logger.warn('Group admission batch rejected', { err: err instanceof Error ? err.message : 'UNKNOWN' });
+        logger.warn('Group admission batch rejected', extractGroupErrorMeta(err));
         return false;
       }
     },

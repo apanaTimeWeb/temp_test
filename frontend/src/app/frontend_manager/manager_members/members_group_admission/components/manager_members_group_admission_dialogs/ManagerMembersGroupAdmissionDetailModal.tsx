@@ -7,7 +7,7 @@ import {
 } from '@/app/frontend_manager/manager_members/members_group_admission/api/manager_members_group_admission.api';
 import { formatGroupAdmissionInr } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionFormatAndStorage';
 import { Loader2, Users2, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface ManagerMembersGroupAdmissionDetailModalProps {
   batchId: string | null;
@@ -21,9 +21,11 @@ export function ManagerMembersGroupAdmissionDetailModal({
   const [detail, setDetail] = useState<ManagerMembersGroupBatchDetail | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!batchId) return;
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     let cancelled = false;
     setIsLoading(true);
     setErrorMsg(null);
@@ -45,6 +47,7 @@ export function ManagerMembersGroupAdmissionDetailModal({
     return () => {
       cancelled = true;
       window.removeEventListener('keydown', onKeyDown);
+      if (openerRef.current?.isConnected) openerRef.current.focus();
     };
   }, [batchId, onClose]);
 

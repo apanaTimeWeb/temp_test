@@ -20,7 +20,7 @@ import { buildLiveAdmissionDerivedData } from '@/app/frontend_manager/manager_me
 import { parseAdmissionRupeesToMinor } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionMoneyAndPhone';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -116,7 +116,8 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   const { appliedCoupon, couponStatus, couponMessage, couponDiscountRupees, handleApplyCoupon, handleClearCoupon, resetCouponState } =
     useManagerMembersNewAdmissionCoupon({
       watchedCouponCode: watchedCouponCode ?? '',
-      preCouponPayableRupees: baseDerived.calcResult.finalPayable,
+      // Match BE computeAuthoritativeGrossMinor: evaluate coupon against payable BEFORE manual discount.
+      preCouponPayableRupees: Number((baseDerived.calcResult.finalPayable + baseDerived.calcResult.manualDiscountAmount).toFixed(2)),
       setValue,
       validateCoupon,
     });

@@ -54,7 +54,7 @@ export function ManagerMembersNewAdmissionAdmissionSummary({
                     <div key={`${item.label}-${item.amount}`} className="flex items-center justify-between text-xs">
                       <span className="text-text-secondary">{item.label}</span>
                       <span className={item.isNegative ? 'mgr-text-warning font-semibold' : 'font-semibold text-primary-text'}>
-                        {item.isNegative ? '− ' : ''}{formatCurrency(item.amount * 100, currency)}
+                        {item.isNegative ? '− ' : ''}{formatCurrency(parseAdmissionRupeesToMinor(item.amount), currency)}
                       </span>
                     </div>
                   ))}

@@ -1,5 +1,6 @@
 'use client';
 
+import { MANAGER_LOCKERS_MANAGEMENT_ROUTES } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/config/manager_lockers_management.url_config';
 import type {
   ManagerLockerPolicy,
   ManagerLockersManagementSampleLocker as Locker,
@@ -191,8 +192,12 @@ export function ManagerLockersManagementStudentModal({
                 type="button"
                 onClick={() => {
                   onClose();
-                  const query = locker.studentId && locker.studentId !== '—' ? locker.studentId : locker.assignedTo;
-                  router.push(`/frontend_manager/manager_members/members_directory?search=${encodeURIComponent(query)}`);
+                  const smartId = locker.studentId && locker.studentId !== '—' ? locker.studentId.trim() : '';
+                  router.push(
+                    smartId
+                      ? MANAGER_LOCKERS_MANAGEMENT_ROUTES.STUDENTS_FILTER_BY_SMART_ID(smartId)
+                      : MANAGER_LOCKERS_MANAGEMENT_ROUTES.STUDENTS_FILTER,
+                  );
                 }}
                 className="mgr-btn-outline text-xs flex-1 flex items-center justify-center gap-1.5 py-2"
               >

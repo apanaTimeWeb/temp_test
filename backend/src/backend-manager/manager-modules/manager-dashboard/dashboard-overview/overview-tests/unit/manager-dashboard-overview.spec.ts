@@ -214,10 +214,18 @@ describe('ManagerDashboardOverview unit suite', () => {
     assert.ok(countsSql.includes('all_members_count'));
     assert.ok(countsSql.includes('new_enquiries_unactioned_count'));
     assert.ok(countsSql.includes('public.manager_payment_promises'));
+    assert.ok(countsSql.includes("ds2.status <> 'APPROVED'::public.admin_daily_settlements_status_enum"));
+    assert.ok(countsSql.includes('ds.branch_id = $2::uuid'));
     const drawerSql = queries.find((q) => q.sql.includes('FULL OUTER JOIN ref'))!.sql;
     assert.ok(drawerSql.includes('public.admin_refunds'));
     assert.ok(drawerSql.includes('public.admin_expenses'));
     assert.ok(drawerSql.includes('GROUP BY UPPER'));
+
+    queries.length = 0;
+    await ctrl.getOverview(LIB_ID, {}, { tenantContext: { libraryId: LIB_ID, roles: ['ADMIN'] }, user: { sub: ACTOR_ID }, requestId: ACTOR_ID });
+    const orgCountsSql = queries.find((q) => q.sql.includes('AS total_members'))!.sql;
+    assert.ok(orgCountsSql.includes('COUNT(DISTINCT (ds.branch_id, ds.settlement_date))'));
+    assert.ok(orgCountsSql.includes("LOWER(br.status) = 'active'"));
   });
 
   it('enforces cross-branch 403 and propagates DB errors without fake fallbacks', async () => {

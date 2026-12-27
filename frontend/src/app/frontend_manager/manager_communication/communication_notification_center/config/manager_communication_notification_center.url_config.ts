@@ -1,5 +1,9 @@
 /** Canonical route ownership for manager communication notification center. */
-export const MANAGER_COMMUNICATION_NOTIFICATION_CENTER_ROUTES = { root: '/frontend_manager/manager_communication/communication_notification_center' } as const;
+export const MANAGER_COMMUNICATION_NOTIFICATION_CENTER_ROUTES = {
+  root: '/frontend_manager/manager_communication/communication_notification_center',
+  whatsappLogs: '/frontend_manager/manager_communication/communication_whatsapp_logs',
+  whatsappTemplates: '/frontend_manager/manager_communication/communication_whatsapp_templates',
+} as const;
 
 export const MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API = {
   LIST: '/api/v1/manager/communication/notifications' as const,

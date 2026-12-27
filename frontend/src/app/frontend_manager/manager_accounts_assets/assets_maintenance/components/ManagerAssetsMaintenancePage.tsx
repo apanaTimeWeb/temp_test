@@ -16,7 +16,7 @@ import { useManagerAssetsMaintenanceFilters } from '@/app/frontend_manager/manag
 import type { MaintenanceLogItem, MaintenanceSortField, ManagerAssetsMaintenanceMainProps } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/types/ManagerAssetsMaintenanceTypes';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssetsMaintenanceMainProps) {
   const tUi = useTranslations('manager.manager_assets_maintenance.ui');

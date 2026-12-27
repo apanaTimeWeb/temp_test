@@ -15,7 +15,7 @@ import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface PunchIntentPayload {
   readonly staffId: string;
@@ -75,8 +75,8 @@ export function useManagerAttendanceStaffMutations(
       });
       toast.success(t('toasts.punch_saved'), { id: 'mgr-staff-att-saved' });
     },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : t('toasts.punch_error'), { id: 'mgr-staff-att-err' });
+    onError: () => {
+      toast.error(t('toasts.punch_error'), { id: 'mgr-staff-att-err' });
     },
   });
 
@@ -96,8 +96,8 @@ export function useManagerAttendanceStaffMutations(
       });
       toast.success(t('toasts.leave_saved'), { id: 'mgr-staff-leave-saved' });
     },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : t('toasts.leave_error'), { id: 'mgr-staff-leave-err' });
+    onError: () => {
+      toast.error(t('toasts.leave_error'), { id: 'mgr-staff-leave-err' });
     },
   });
 

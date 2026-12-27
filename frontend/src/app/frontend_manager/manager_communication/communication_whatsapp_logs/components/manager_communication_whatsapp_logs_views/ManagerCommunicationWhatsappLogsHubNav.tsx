@@ -1,14 +1,15 @@
 'use client';
 // RESPONSIBILITY: Module-local M8 Messaging Hub sub-navigation bar for S33 WhatsApp Logs.
 
+import { MANAGER_COMMUNICATION_WHATSAPP_LOGS_ROUTES } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/config/manager_communication_whatsapp_logs.url_config';
 import { Bell, FileText, MessageSquareText } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 const HUB_ITEMS = [
-  { key: 'inbox', href: '/frontend_manager/manager_communication/communication_notification_center', labelKey: 'hub_tab_inbox_notices', icon: Bell, testId: 'manager_whatsapp_logs-hub-link-inbox', active: false },
-  { key: 'whatsapp-logs', href: '/frontend_manager/manager_communication/communication_whatsapp_logs', labelKey: 'hub_tab_whatsapp_logs', icon: MessageSquareText, testId: 'manager_whatsapp_logs-hub-link-whatsapp-logs', active: true },
-  { key: 'templates', href: '/frontend_manager/manager_communication/communication_whatsapp_templates', labelKey: 'hub_tab_templates', icon: FileText, testId: 'manager_whatsapp_logs-hub-link-templates', active: false },
+  { key: 'inbox', href: MANAGER_COMMUNICATION_WHATSAPP_LOGS_ROUTES.notificationCenter, labelKey: 'hub_tab_inbox_notices', icon: Bell, testId: 'manager_whatsapp_logs-hub-link-inbox', active: false },
+  { key: 'whatsapp-logs', href: MANAGER_COMMUNICATION_WHATSAPP_LOGS_ROUTES.root, labelKey: 'hub_tab_whatsapp_logs', icon: MessageSquareText, testId: 'manager_whatsapp_logs-hub-link-whatsapp-logs', active: true },
+  { key: 'templates', href: MANAGER_COMMUNICATION_WHATSAPP_LOGS_ROUTES.whatsappTemplates, labelKey: 'hub_tab_templates', icon: FileText, testId: 'manager_whatsapp_logs-hub-link-templates', active: false },
 ] as const;
 
 export function ManagerCommunicationWhatsappLogsHubNav() {

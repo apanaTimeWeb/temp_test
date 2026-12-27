@@ -96,7 +96,7 @@ export default function ManagerFinanceAutoSuspendKioskModal({
       const checker = onCheckGate ?? checkManagerAutoSuspendKioskAccess;
       const res = await checker(memberId);
       if (!res.success) {
-        setErrorMessage(res.message || tManagerUi('kiosk_error_generic'));
+        setErrorMessage(tManagerUi('kiosk_error_generic'));
         setScanResult('error');
         return;
       }

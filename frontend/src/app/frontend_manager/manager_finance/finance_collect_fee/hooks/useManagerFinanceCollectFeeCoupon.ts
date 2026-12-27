@@ -6,7 +6,7 @@ import type { ManagerFinanceCollectFeeContractStatus } from '@/app/frontend_mana
 import { formatCollectFeeInr } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface UseCollectFeeCouponOptions {
   amount: string;

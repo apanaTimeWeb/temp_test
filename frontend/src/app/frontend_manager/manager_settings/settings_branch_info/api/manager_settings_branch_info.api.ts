@@ -3,6 +3,7 @@ import {
   ManagerSettingsBranchInfoApiResponseSchema,
   ManagerSettingsBranchInfoWifiCredentialsSchema,
 } from '@/app/frontend_manager/manager_settings/settings_branch_info/schemas/ManagerSettingsBranchInfoApiSchema';
+import { StatusCodes } from 'http-status-codes';
 import type { z } from 'zod';
 
 export type ManagerBranchWifiCredentialsPayload = z.infer<typeof ManagerSettingsBranchInfoWifiCredentialsSchema>;
@@ -10,7 +11,7 @@ import type { ManagerSettingsBranchInfoDraft } from '@/app/frontend_manager/mana
 import { apiFetch } from '@/lib/api';
 import type { ApiResponse } from '@/lib/apiSchema';
 
-const HTTP_BAD_GATEWAY = 502;
+const HTTP_BAD_GATEWAY = StatusCodes.BAD_GATEWAY;
 
 function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
   return {

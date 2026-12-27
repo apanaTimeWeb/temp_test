@@ -39,12 +39,16 @@ export const SETTLEMENT_MAX_NAME_LENGTH = 120;
 export const SETTLEMENT_MAX_NOTES_LENGTH = 500;
 export const SETTLEMENT_MAX_BANK_REF_LENGTH = 100;
 
-/** Named HTTP status constants (host package.json does not include http-status-codes). */
+import { StatusCodes } from 'http-status-codes';
+
+/** Named HTTP status constants mapped from http-status-codes (Rule 12). */
 export const SETTLEMENT_HTTP_STATUS = {
-  BAD_GATEWAY: 502,
-  INTERNAL_SERVER_ERROR: 500,
-  UNAUTHORIZED: 401,
-  FORBIDDEN: 403,
+  OK: StatusCodes.OK,
+  BAD_GATEWAY: StatusCodes.BAD_GATEWAY,
+  INTERNAL_SERVER_ERROR: StatusCodes.INTERNAL_SERVER_ERROR,
+  GATEWAY_TIMEOUT: StatusCodes.GATEWAY_TIMEOUT,
+  UNAUTHORIZED: StatusCodes.UNAUTHORIZED,
+  FORBIDDEN: StatusCodes.FORBIDDEN,
 } as const;
 
 export const SETTLEMENT_ERROR_CODES = {

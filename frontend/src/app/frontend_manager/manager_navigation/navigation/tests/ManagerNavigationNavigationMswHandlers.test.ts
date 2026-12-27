@@ -23,12 +23,12 @@ async function callEndpoint(path: string, init?: RequestInit) {
   return { status: res.status, body };
 }
 
-describe('ManagerNavigationNavigation MSW v2 Handlers (all 4 verified endpoints)', () => {
+describe('ManagerNavigationNavigation MSW v2 Handlers (all 5 verified endpoints)', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterEach(() => server.resetHandlers());
   afterAll(() => server.close());
 
-  it('serves GET notifications and profile envelopes', async () => {
+  it('serves GET notifications, profile, and entitlements envelopes', async () => {
     const listRes = await callEndpoint('/api/v1/manager/navigation/notifications');
     expect(listRes.status).toBe(200);
     expect(Array.isArray(listRes.body.data)).toBe(true);
@@ -36,6 +36,10 @@ describe('ManagerNavigationNavigation MSW v2 Handlers (all 4 verified endpoints)
     const profileRes = await callEndpoint('/api/v1/manager/navigation/profile');
     expect(profileRes.status).toBe(200);
     expect((profileRes.body.data as { branchLabel: string }).branchLabel).toBe('Central Library');
+
+    const entRes = await callEndpoint('/api/v1/manager/navigation/entitlements');
+    expect(entRes.status).toBe(200);
+    expect((entRes.body.data as { portal: string }).portal).toBe('MANAGER');
   });
 
   it('enforces Idempotency-Key on PATCH read and POST clear-all mutations', async () => {

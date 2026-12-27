@@ -98,7 +98,9 @@ export async function runLockerOp<T>(fn: () => Promise<T>): Promise<T> {
     const code = (err as { code?: string; driverError?: { code?: string } })?.code
       ?? (err as { driverError?: { code?: string } })?.driverError?.code;
     if (code === '23505') throw new ManagerLockersManagementConflictException('Duplicate locker record');
-    if (code === '22P02') throw new ManagerLockersManagementValidationException('Invalid identifier or enum value');
+    if (code === '22P02' || code === '22001' || code === '23503') {
+      throw new ManagerLockersManagementValidationException('Invalid identifier or input value');
+    }
     throw new ManagerLockersManagementTransactionFailedException();
   }
 }

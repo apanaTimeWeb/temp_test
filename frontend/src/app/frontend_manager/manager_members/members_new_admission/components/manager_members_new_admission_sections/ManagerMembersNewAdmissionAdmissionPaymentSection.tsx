@@ -120,7 +120,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
               <div className="mgr-input-icon-wrap flex-1 min-w-0">
                 <Tag size={18} strokeWidth={2} className="mgr-input-icon text-text-secondary" />
                 <input
-                  maxLength={50}
+                  maxLength={40}
                   id="admission-coupon"
                   {...register('couponCode')}
                   type="text"
@@ -230,7 +230,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
             </label>
             <div className="mgr-input-icon-wrap">
               <MessageSquare size={18} strokeWidth={2} className="mgr-input-icon text-text-secondary" />
-              <input maxLength={250} id="admission-remarks" {...register('remarks')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Student requested quiet corner near window, fee paid in full" />
+              <input maxLength={255} id="admission-remarks" {...register('remarks')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Student requested quiet corner near window, fee paid in full" />
             </div>
           </div>
         </div>

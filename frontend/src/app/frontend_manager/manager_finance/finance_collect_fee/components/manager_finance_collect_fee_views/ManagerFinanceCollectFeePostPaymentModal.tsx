@@ -6,7 +6,7 @@ import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { ArrowRight, CheckCircle2, MessageSquare, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface FeeReceiptLineItem {
   id: string;

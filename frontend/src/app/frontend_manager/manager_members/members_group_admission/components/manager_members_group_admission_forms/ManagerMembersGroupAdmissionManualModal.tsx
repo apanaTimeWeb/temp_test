@@ -16,7 +16,7 @@ import {
 import { validateGroupManualRows } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionValidation';
 import { CheckCircle2, LayoutList, Plus, SlidersHorizontal, Users2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface GroupStudentEntry {
   id: string; name: string; phone: string; email: string; gender: 'Male' | 'Female' | 'Other';

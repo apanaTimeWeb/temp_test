@@ -11,7 +11,7 @@ import { downloadServerAssetRegisterCsv } from '@/app/frontend_manager/manager_a
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function useManagerAssetsRegisterExport(scope: ManagerAssetsRegisterQueryTenantScope) {
   const tUi = useTranslations('manager.manager_assets_register.ui');

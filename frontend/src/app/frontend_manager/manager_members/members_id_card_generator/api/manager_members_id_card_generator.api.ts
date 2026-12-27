@@ -9,8 +9,7 @@ import {
   IdCardRequestError,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardGeneratorCurrencyFormatting';
 import { apiFetch, type ApiResponse } from '@/lib/api';
-
-const HTTP_BAD_GATEWAY = 502;
+import { StatusCodes } from 'http-status-codes';
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
   if (!response.success) {
@@ -92,7 +91,7 @@ export async function fetchManagerIdCardGenerator(): Promise<ManagerStudent[]> {
         : [];
     return ManagerMembersIdCardGeneratorListResponseSchema.parse(rawList.map(normalizeCandidateRow));
   }
-  throw new IdCardRequestError('Unable to load student records.', HTTP_BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
+  throw new IdCardRequestError('Unable to load student records.', StatusCodes.BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
 }
 
 export async function fetchManagerStudentById(id: string): Promise<ManagerStudent> {
@@ -103,7 +102,7 @@ export async function fetchManagerStudentById(id: string): Promise<ManagerStuden
     }
     return ManagerStudentDetailResponseSchema.parse(normalizeCandidateRow(response.data));
   }
-  throw new IdCardRequestError('Unable to load the selected student.', HTTP_BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
+  throw new IdCardRequestError('Unable to load the selected student.', StatusCodes.BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
 }
 
 export async function generateManagerIdCard(

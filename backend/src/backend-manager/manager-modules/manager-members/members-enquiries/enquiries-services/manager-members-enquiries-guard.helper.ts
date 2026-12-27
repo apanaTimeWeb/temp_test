@@ -10,6 +10,7 @@ import {
   type ManagerEnquiryStatusValue,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
 import {
+  ManagerMembersEnquiriesConflictException,
   ManagerMembersEnquiriesDatabaseUnavailableException,
   ManagerMembersEnquiriesForbiddenException,
   ManagerMembersEnquiriesTransactionFailedException,
@@ -77,11 +78,26 @@ export function resolveEnqRequestId(actor: ManagerEnquiryActorContext): string {
   return actor.requestId?.trim() || randomUUID();
 }
 
+function extractPgErrorCode(err: unknown): string | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const rec = err as { code?: unknown; driverError?: { code?: unknown } };
+  if (typeof rec.code === 'string') return rec.code;
+  if (rec.driverError && typeof rec.driverError.code === 'string') return rec.driverError.code;
+  return undefined;
+}
+
 export async function runEnqOp<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (err) {
     if (err instanceof HttpException) throw err;
+    const pgCode = extractPgErrorCode(err);
+    if (pgCode === '23505') {
+      throw new ManagerMembersEnquiriesConflictException('Duplicate enquiry record');
+    }
+    if (pgCode === '22P02') {
+      throw new ManagerMembersEnquiriesValidationException('Invalid identifier or value');
+    }
     throw new ManagerMembersEnquiriesTransactionFailedException();
   }
 }

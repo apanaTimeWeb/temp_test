@@ -12,7 +12,7 @@ import {
 } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusRenewalAdjustment';
 import { Calendar, Check, ExternalLink, Gift, IndianRupee, Loader2, Receipt, ShieldCheck, User, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface ManagerMembersReferralBonusApplyRenewalModalProps {
   isOpen: boolean;

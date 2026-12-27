@@ -6,12 +6,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { MANAGER_NAVIGATION_NAVIGATION_ROUTES } from '@/app/frontend_manager/manager_navigation/navigation/config/manager_navigation_navigation.url_config';
-
-interface ManagerNavigationFeatureFallbackProps {
-  readonly mode: 'LOCKED' | 'HIDDEN';
-  readonly planTier?: string | null;
-  readonly reason?: string | null;
-}
+import type { ManagerNavigationFeatureFallbackProps } from '@/app/frontend_manager/manager_navigation/navigation/types/ManagerNavigationNavigationComponentTypes';
 
 export function ManagerNavigationFeatureFallback({ mode, planTier, reason }: ManagerNavigationFeatureFallbackProps) {
   const t = useTranslations('manager.manager_navigation.ui');

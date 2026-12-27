@@ -22,16 +22,35 @@ export const ManagerNavigationNotificationRawItemSchema = z
 /** Runtime Zod schema supporting either array or `{ items: [...] }` envelope data. */
 export const ManagerNavigationNotificationsPayloadSchema = z.union([
   z.array(ManagerNavigationNotificationRawItemSchema),
-  z.object({
-    items: z.array(ManagerNavigationNotificationRawItemSchema),
-    total: z.number().int().min(0).optional(),
-    unreadCount: z.number().int().min(0).optional(),
-    page: z.number().int().min(1).optional(),
-    limit: z.number().int().min(1).optional(),
-  }).strict(),
+  z
+    .object({
+      items: z.array(ManagerNavigationNotificationRawItemSchema),
+      total: z.number().int().min(0).optional(),
+      unreadCount: z.number().int().min(0).optional(),
+      page: z.number().int().min(1).optional(),
+      limit: z.number().int().min(1).optional(),
+    })
+    .strict(),
 ]);
 
-export type ManagerNavigationNotificationRawItem = z.infer<typeof ManagerNavigationNotificationRawItemSchema>;
+export type ManagerNavigationNotificationRawItem = z.infer<
+  typeof ManagerNavigationNotificationRawItemSchema
+>;
+
+/** Runtime Zod schema for the authenticated manager header profile response payload. */
+export const ManagerNavigationProfilePayloadSchema = z
+  .object({
+    userName: z.string().optional(),
+    userEmail: z.string().optional(),
+    libraryName: z.string().optional(),
+    branchLabel: z.string().optional(),
+    tenantId: z.string().optional(),
+    branchId: z.string().nullable().optional(),
+    userId: z.string().optional(),
+  })
+  .strip();
+
+export type ManagerNavigationProfilePayload = z.infer<typeof ManagerNavigationProfilePayloadSchema>;
 
 export const ManagerFeatureVisibilitySchema = z.enum(['VISIBLE', 'LOCKED', 'HIDDEN']);
 export type ManagerFeatureVisibility = z.infer<typeof ManagerFeatureVisibilitySchema>;
@@ -62,4 +81,6 @@ export const ManagerPortalEntitlementsPayloadSchema = z.object({
   decisions: z.record(z.string(), ManagerFeatureDecisionSchema),
   resolvedAt: z.string().min(1),
 });
-export type ManagerPortalEntitlementsPayload = z.infer<typeof ManagerPortalEntitlementsPayloadSchema>;
+export type ManagerPortalEntitlementsPayload = z.infer<
+  typeof ManagerPortalEntitlementsPayloadSchema
+>;

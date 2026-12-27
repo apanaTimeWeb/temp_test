@@ -25,7 +25,7 @@ import { renderDefaultTemplatePreview } from '@/app/frontend_manager/manager_com
 import { AlertCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const TEMPLATE_LABEL_KEYS: Record<string, string> = {
   welcome: 'template_label_welcome_message',

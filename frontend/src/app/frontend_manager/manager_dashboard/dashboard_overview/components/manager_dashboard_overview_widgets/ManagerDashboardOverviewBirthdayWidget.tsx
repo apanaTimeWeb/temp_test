@@ -9,7 +9,7 @@ import { recordManualWhatsappDispatchAsync } from '@/lib/whatsapp-log';
 import { Cake, Check, MessageSquare, Phone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const DEFAULT_COUNTRY_CODE = '91';
 const LOCAL_PHONE_LEN = 10;

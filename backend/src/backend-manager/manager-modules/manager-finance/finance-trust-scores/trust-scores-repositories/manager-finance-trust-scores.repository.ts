@@ -87,16 +87,8 @@ const TRUST_SELECT_SQL = `
 
 const TRUST_JOINS_SQL = `
   FROM effective_scores t
-  JOIN public.admin_members m
-    ON m.id = t.member_id
-   AND m.library_id = t.library_id
-   AND m.branch_id = t.branch_id
-   AND m.deleted_at IS NULL
-  LEFT JOIN public.admin_shifts sh
-    ON sh.id = m.shift_id
-   AND sh.library_id = t.library_id
-   AND sh.branch_id = t.branch_id
-   AND sh.deleted_at IS NULL
+  JOIN public.admin_members m ON m.id = t.member_id AND m.library_id = t.library_id AND m.branch_id = t.branch_id AND m.deleted_at IS NULL
+  LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = t.library_id AND sh.branch_id = t.branch_id AND sh.deleted_at IS NULL
 `;
 
 @Injectable()
@@ -165,12 +157,7 @@ export class ManagerFinanceTrustScoresRepository {
       rowParams,
     )) as ManagerTrustScoreSqlRow[];
 
-    return {
-      items: rows.map((row) => ManagerFinanceTrustScoresMapper.toDomain(row)),
-      total: Number(countRows[0]?.total ?? 0),
-      page,
-      limit,
-    };
+    return { items: rows.map((row) => ManagerFinanceTrustScoresMapper.toDomain(row)), total: Number(countRows[0]?.total ?? 0), page, limit };
   }
 
   /** Fetches a single trust score by exact smartId or member UUID with SQL branch scoping before LIMIT 1. */

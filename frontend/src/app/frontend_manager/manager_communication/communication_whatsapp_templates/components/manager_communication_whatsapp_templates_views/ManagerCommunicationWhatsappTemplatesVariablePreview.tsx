@@ -23,7 +23,7 @@ import {
 import { AlertCircle, AlertTriangle, Check, CheckCheck, CheckCircle2, Copy, Eye, SlidersHorizontal, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export { DEFAULT_SAMPLE_PROFILES, KNOWN_VARIABLE_ALIASES, STANDARD_VARIABLES, analyzeVariables };
 export type { StudentSampleProfile, VariableDiagnostics };

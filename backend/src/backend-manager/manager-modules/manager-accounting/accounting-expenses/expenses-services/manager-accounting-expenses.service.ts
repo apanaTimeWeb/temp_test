@@ -122,6 +122,9 @@ export class ManagerAccountingExpensesService {
     const validBranchId = this.resolveBranchId(query.branchId, actor);
     const dateFrom = this.assertValidDate(query.dateFrom, 'dateFrom');
     const dateTo = this.assertValidDate(query.dateTo, 'dateTo');
+    if (dateFrom && dateTo && dateFrom > dateTo) {
+      throw new ManagerAccountingExpensesValidationException('dateFrom cannot be after dateTo');
+    }
     const ds = this.assertDb();
     try {
       const result = await this.readRepository.listExpenses(ds.manager, validLibraryId, {
@@ -152,6 +155,9 @@ export class ManagerAccountingExpensesService {
     const validBranchId = this.resolveBranchId(query.branchId, actor);
     const dateFrom = this.assertValidDate(query.dateFrom, 'dateFrom');
     const dateTo = this.assertValidDate(query.dateTo, 'dateTo');
+    if (dateFrom && dateTo && dateFrom > dateTo) {
+      throw new ManagerAccountingExpensesValidationException('dateFrom cannot be after dateTo');
+    }
     const ds = this.assertDb();
     try {
       const rows: ManagerAccountingExpenseDomain[] = [];

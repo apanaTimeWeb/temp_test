@@ -21,7 +21,22 @@ import type { DataSource } from 'typeorm';
 import type { ManagerGroupActorContext } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-types/manager-members-group-admission.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const PAYMENT_MODE_SET = new Set<string>(MANAGER_GROUP_ADMISSION_PAYMENT_MODES);
+
+export function assertValidGrpDate(raw: string | undefined, field: string): string | undefined {
+  if (!raw?.trim()) return undefined;
+  const iso = raw.trim().slice(0, 10);
+  if (!ISO_DATE_RE.test(iso)) {
+    throw new ManagerGroupAdmissionValidationException(`Invalid ${field} date format`);
+  }
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+    throw new ManagerGroupAdmissionValidationException(`Invalid calendar date for ${field}`);
+  }
+  return iso;
+}
 
 export function assertGrpUuid(val: string | undefined, field: string): string {
   const trimmed = val?.trim().toLowerCase();

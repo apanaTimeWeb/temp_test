@@ -20,7 +20,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface UseManagerCommunicationWhatsappLogsDataOptions extends FetchManagerWhatsappLogsParams {
   libraryId?: string;

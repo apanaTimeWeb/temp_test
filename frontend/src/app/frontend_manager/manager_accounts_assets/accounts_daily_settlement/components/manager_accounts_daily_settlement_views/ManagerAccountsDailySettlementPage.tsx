@@ -25,7 +25,7 @@ import type { ManagerAccountsDailySettlementMainProps } from '@/app/frontend_man
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export default function ManagerAccountsDailySettlementPage({ view, id }: ManagerAccountsDailySettlementMainProps) {
   const tUi = useTranslations('manager.manager_daily_settlement.ui');

@@ -147,9 +147,13 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
   };
 
   const handleCollectThisAmount = (promise: ManagerFinancePaymentPromisesPaymentPromiseSample) => {
-    const phoneParam = promise.phone ? `&phone=${encodeURIComponent(promise.phone)}` : '';
-    const memberParam = encodeURIComponent(promise.memberId ?? String(promise.id));
-    router.push(`${MANAGER_FINANCE_PAYMENT_PROMISES_ROUTES.COLLECT_FEE_TARGET}?id=${memberParam}&name=${encodeURIComponent(promise.studentName)}&smartId=${encodeURIComponent(promise.smartId)}&amount=${formatPromiseMinorDecimal(promise.promisedAmount)}&promiseId=${encodeURIComponent(promise.backendId ?? String(promise.id))}${phoneParam}`);
+    const qs = new URLSearchParams({
+      id: promise.memberId ?? String(promise.id),
+      smartId: promise.smartId,
+      amount: formatPromiseMinorDecimal(promise.promisedAmount),
+      promiseId: promise.backendId ?? String(promise.id),
+    });
+    router.push(`${MANAGER_FINANCE_PAYMENT_PROMISES_ROUTES.COLLECT_FEE_TARGET}?${qs.toString()}`);
   };
 
   const handleWhatsAppPromise = (p: ManagerFinancePaymentPromisesPaymentPromiseSample) => {

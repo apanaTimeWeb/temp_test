@@ -20,9 +20,15 @@ import { useManagerAssetsRegisterDebounce } from '@/app/frontend_manager/manager
 import { useManagerAssetsRegisterFilters } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/useManagerAssetsRegisterFilters';
 import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import type { ManagerAssetsRegisterMainProps } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterMainTypes';
+import {
+  ASSET_STATUS_TO_BACKEND,
+  filterAndSortAssets,
+  translateAssetCategory,
+  translateAssetStatus,
+} from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterViewHelpers';
+import { toast } from '@/lib/toast';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
 
 export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsRegisterMainProps) {
   const tUi = useTranslations('manager.manager_assets_register.ui');
@@ -77,33 +83,8 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
   }, [assets]);
 
   const categories = knownCategories;
-
-  const categoryLabel = (category: string) => {
-    const map: Record<string, string> = {
-      AC_HVAC: tUi('category_ac_hvac'),
-      INVERTER_POWER: tUi('category_inverter_power'),
-      FURNITURE: tUi('category_furniture'),
-      WATER_PURIFIER: tUi('category_water_purifier'),
-      CCTV_SECURITY: tUi('category_cctv_security'),
-      NETWORK_HARDWARE: tUi('category_network_hardware'),
-      ELECTRONICS: tUi('category_electronics'),
-      OTHER: tUi('category_other'),
-      Appliance: tUi('category_appliance'),
-      Security: tUi('category_security'),
-      Furniture: tUi('category_furniture'),
-      Electronics: tUi('category_electronics'),
-    };
-    return map[category] ?? category;
-  };
-
-  const statusLabel = (status: ManagerAssetsRegisterAsset['status']) => {
-    const map: Record<ManagerAssetsRegisterAsset['status'], string> = {
-      active: tUi('status_active'),
-      maintenance: tUi('status_maintenance'),
-      disposed: tUi('status_disposed'),
-    };
-    return map[status] ?? status;
-  };
+  const categoryLabel = (category: string) => translateAssetCategory(category, (k) => tUi(k));
+  const statusLabel = (status: ManagerAssetsRegisterAsset['status']) => translateAssetStatus(status, (k) => tUi(k));
 
   const handleConfirmAddAsset = async () => {
     if (!pendingNewAsset) return;
@@ -126,48 +107,14 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
     toast.info(tUi('toast_filters_reset'), { id: 'manager-assets-reset-filters' });
   };
 
-  const visible = useMemo(() => {
-    const q = debouncedSearch.trim().toLowerCase();
-    return assets.filter((a) => {
-      const matchStatus = filters.statusFilter === 'all' || a.status === filters.statusFilter;
-      const matchCat = filters.catFilter === 'all' || a.category === filters.catFilter;
-      const matchQ =
-        !q ||
-        a.name.toLowerCase().includes(q) ||
-        a.location.toLowerCase().includes(q) ||
-        a.category.toLowerCase().includes(q) ||
-        (a.assetCode ?? '').toLowerCase().includes(q) ||
-        (a.serialNumber ?? '').toLowerCase().includes(q) ||
-        (a.vendorName ?? '').toLowerCase().includes(q);
-      return matchStatus && matchCat && matchQ;
-    });
-  }, [assets, filters.statusFilter, filters.catFilter, debouncedSearch]);
-
-  const sortedRows = useMemo(() => {
-    if (!filters.sortField) return visible;
-    const field = filters.sortField;
-    return [...visible].sort((a, b) => {
-      const aVal = a[field];
-      const bVal = b[field];
-      const cmp =
-        typeof aVal === 'number' && typeof bVal === 'number'
-          ? aVal - bVal
-          : String(aVal ?? '').localeCompare(String(bVal ?? ''), undefined, {
-              numeric: true,
-              sensitivity: 'base',
-            });
-      return filters.sortDirection === 'asc' ? cmp : -cmp;
-    });
-  }, [visible, filters.sortField, filters.sortDirection]);
+  const sortedRows = useMemo(
+    () => filterAndSortAssets(assets, filters.statusFilter, filters.catFilter, debouncedSearch, filters.sortField, filters.sortDirection),
+    [assets, filters.statusFilter, filters.catFilter, debouncedSearch, filters.sortField, filters.sortDirection],
+  );
 
   const handleExportCsv = () => {
-    const statusMap: Record<string, string> = {
-      active: 'OPERATIONAL',
-      maintenance: 'UNDER_REPAIR',
-      disposed: 'DISPOSED',
-    };
     void exportServerCsv({
-      ...(filters.statusFilter !== 'all' ? { status: statusMap[filters.statusFilter] ?? filters.statusFilter } : {}),
+      ...(filters.statusFilter !== 'all' ? { status: ASSET_STATUS_TO_BACKEND[filters.statusFilter as ManagerAssetsRegisterAsset['status']] ?? filters.statusFilter } : {}),
       ...(filters.catFilter !== 'all' ? { category: filters.catFilter } : {}),
       ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
     });
@@ -259,7 +206,7 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
         <ManagerAssetsRegisterTable
           paginated={paginated}
           totalRows={totalRows}
-          filteredCount={visible.length}
+          filteredCount={sortedRows.length}
           searchQuery={debouncedSearch}
           sortField={filters.sortField}
           sortDirection={filters.sortDirection}

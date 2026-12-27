@@ -13,6 +13,7 @@ import {
   type ManagerPaymentPromiseMode,
 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-constants/manager-finance-payment-promises.constants.js';
 import {
+  ManagerFinancePaymentPromisesConflictException,
   ManagerFinancePaymentPromisesDatabaseUnavailableException,
   ManagerFinancePaymentPromisesForbiddenException,
   ManagerFinancePaymentPromisesTransactionFailedException,
@@ -126,6 +127,14 @@ export async function runPtpOp<T>(fn: () => Promise<T>): Promise<T> {
     return await fn();
   } catch (err) {
     if (err instanceof HttpException) throw err;
+    const pgCode = (err as { code?: unknown; driverError?: { code?: unknown } } | null)?.code
+      ?? (err as { driverError?: { code?: unknown } } | null)?.driverError?.code;
+    if (pgCode === '23505') {
+      throw new ManagerFinancePaymentPromisesConflictException('Duplicate or conflicting payment promise record');
+    }
+    if (pgCode === '22P02') {
+      throw new ManagerFinancePaymentPromisesValidationException('Invalid input format');
+    }
     throw new ManagerFinancePaymentPromisesTransactionFailedException();
   }
 }

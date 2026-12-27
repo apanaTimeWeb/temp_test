@@ -19,7 +19,7 @@ import { logger } from '@/lib/logger';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** DATA FLOW: useManagerSettingsSecurityData -> retry-safe Idempotency-Key MFA/session mutations -> settings_security.api. */
 export function useManagerSettingsSecurityMutations(

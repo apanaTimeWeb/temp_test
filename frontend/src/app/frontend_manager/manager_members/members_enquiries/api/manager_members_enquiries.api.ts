@@ -8,8 +8,7 @@ import type { ManagerMembersEnquiriesEnquiry, ManagerMembersEnquiriesEnquiryStat
 import { normalizeManagerEnquiriesEnquiry } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
 import { EnquiriesRequestError } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { apiFetch, type ApiResponse } from '@/lib/api';
-
-const HTTP_BAD_GATEWAY = 502;
+import { StatusCodes } from 'http-status-codes';
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
   if (!response.success) {
@@ -85,7 +84,7 @@ export async function fetchManagerMembersEnquiriesPage(
   if (response && typeof response === 'object' && 'success' in response) {
     if (!response.success) {
       unwrapManagerApiResponse(response, 'Unable to load CRM enquiries.');
-      throw new EnquiriesRequestError('Unable to load CRM enquiries.', HTTP_BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
+      throw new EnquiriesRequestError('Unable to load CRM enquiries.', StatusCodes.BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
     }
     const rawItems = Array.isArray(response.data) ? response.data : [];
     const preNormalized = rawItems.map((row) => preNormalizeEnquiryRow(row));
@@ -97,7 +96,7 @@ export async function fetchManagerMembersEnquiriesPage(
     const totalPages = typeof m?.totalPages === 'number' ? m.totalPages : Math.max(0, Math.ceil(total / limit));
     return { items, meta: { total, page, limit, totalPages } };
   }
-  throw new EnquiriesRequestError('Unable to load CRM enquiries.', HTTP_BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
+  throw new EnquiriesRequestError('Unable to load CRM enquiries.', StatusCodes.BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
 }
 
 export async function fetchManagerMembersEnquiries(
@@ -116,7 +115,7 @@ export async function fetchManagerEnquiriesEnquiryById(id: string): Promise<Mana
       (managerCrmEnquirySchema.or(managerCrmNormalizedEnquirySchema)).parse(preNormalizeEnquiryRow(response.data)),
     );
   }
-  throw new EnquiriesRequestError('Unable to load the selected CRM enquiry.', HTTP_BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
+  throw new EnquiriesRequestError('Unable to load the selected CRM enquiry.', StatusCodes.BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
 }
 
 export async function fetchManagerEnquiriesBranchInfo() {

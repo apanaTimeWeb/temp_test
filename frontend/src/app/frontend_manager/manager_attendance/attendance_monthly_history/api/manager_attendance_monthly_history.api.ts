@@ -33,7 +33,7 @@ function normalizeThrownError<T>(err: unknown): ApiResponse<T> {
     return {
       success: false,
       data: null,
-      message: err.message,
+      message: err.errorCode ?? 'REQUEST_FAILED',
       errorCode: err.errorCode ?? 'REQUEST_FAILED',
       statusCode: err.statusCode ?? MANAGER_ATTENDANCE_MONTHLY_HISTORY_HTTP_STATUS.INTERNAL_SERVER_ERROR,
       requestId: err.requestId ?? '',
