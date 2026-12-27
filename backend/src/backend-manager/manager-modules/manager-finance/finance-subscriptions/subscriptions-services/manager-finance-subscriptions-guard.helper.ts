@@ -12,6 +12,7 @@ import {
   type ManagerSubscriptionStatus,
 } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-constants/manager-finance-subscriptions.constants.js';
 import {
+  ManagerFinanceSubscriptionsConflictException,
   ManagerFinanceSubscriptionsDatabaseUnavailableException,
   ManagerFinanceSubscriptionsForbiddenException,
   ManagerFinanceSubscriptionsTransactionFailedException,
@@ -97,6 +98,14 @@ export async function runSubOp<T>(fn: () => Promise<T>): Promise<T> {
     return await fn();
   } catch (err) {
     if (err instanceof HttpException) throw err;
+    const pgCode = (err as { code?: unknown; driverError?: { code?: unknown } } | null)?.code
+      ?? (err as { driverError?: { code?: unknown } } | null)?.driverError?.code;
+    if (pgCode === '23505') {
+      throw new ManagerFinanceSubscriptionsConflictException('Duplicate or conflicting subscription record');
+    }
+    if (pgCode === '22P02') {
+      throw new ManagerFinanceSubscriptionsValidationException('Invalid input format');
+    }
     throw new ManagerFinanceSubscriptionsTransactionFailedException();
   }
 }

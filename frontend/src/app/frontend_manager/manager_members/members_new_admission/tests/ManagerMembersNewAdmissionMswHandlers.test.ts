@@ -115,6 +115,30 @@ describe('ManagerMembersNewAdmission MSW v2 Handlers (all 4 verified endpoints)'
     });
   });
 
+  it('serves enquiry prefill and enforces Idempotency-Key on photo and document uploads', async () => {
+    const enqRes = await callEndpoint('/api/v1/manager/members/new-admission/enquiries/enq-123');
+    expect(enqRes.status).toBe(200);
+    expect((enqRes.body.data as { id: string }).id).toBe('enq-123');
+
+    await expect(
+      callEndpoint('/api/v1/manager/members/new-admission/mem-1/photo', { method: 'POST' }),
+    ).rejects.toMatchObject({ statusCode: 400 });
+    const photoRes = await callEndpoint('/api/v1/manager/members/new-admission/mem-1/photo', {
+      method: 'POST',
+      headers: { 'Idempotency-Key': '11111111-1111-4111-8111-111111111111' },
+    });
+    expect(photoRes.status).toBe(200);
+
+    await expect(
+      callEndpoint('/api/v1/manager/members/new-admission/mem-1/documents', { method: 'POST' }),
+    ).rejects.toMatchObject({ statusCode: 400 });
+    const docRes = await callEndpoint('/api/v1/manager/members/new-admission/mem-1/documents', {
+      method: 'POST',
+      headers: { 'Idempotency-Key': '22222222-2222-4222-8222-222222222222' },
+    });
+    expect(docRes.status).toBe(200);
+  });
+
   it('formats local ISO dates, maps localized error keys, and reuses idempotency keys by payload fingerprint', () => {
     expect(formatAdmissionLocalIsoDate(new Date(2026, 0, 5, 0, 15, 0))).toBe('2026-01-05');
     expect(formatAdmissionLocalIsoDate(new Date(2026, 11, 21, 23, 55, 0))).toBe('2026-12-21');

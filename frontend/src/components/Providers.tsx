@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import NextDevIndicator from '@/components/NextDevIndicator';
 import { FormInvalidFocusObserver } from '@/components/FormInvalidFocusObserver';
+import { registerAuthClearHandler } from '@/lib/auth';
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -20,6 +21,12 @@ export function Providers({ children }: { children: ReactNode }) {
         },
       }),
   );
+
+  useEffect(() => {
+    return registerAuthClearHandler(() => {
+      queryClient.clear();
+    });
+  }, [queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>

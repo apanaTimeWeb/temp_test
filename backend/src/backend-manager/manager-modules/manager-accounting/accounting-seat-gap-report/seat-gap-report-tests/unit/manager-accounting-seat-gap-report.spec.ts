@@ -23,6 +23,7 @@ import {
 import {
   ManagerAccountingSeatGapReportMapper,
   escapeCsvCell,
+  formatMinorToMajorCsv,
   parseSafeMinorBigInt,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-mappers/manager-accounting-seat-gap-report.mapper.js';
 import { mapManagerAccountingSeatGapReportListToRag } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-mappers/manager-accounting-seat-gap-report-rag.mapper.js';
@@ -41,17 +42,21 @@ const ACTOR_ID = '44444444-4444-4444-8444-444444444444';
 const SHIFT_ID = '55555555-5555-4555-8555-555555555555';
 const SEAT_ID = '66666666-6666-4666-8666-666666666666';
 
-function makeShiftRow(overrides: Record<string, unknown> = {}) {
+function makeSeatRow(overrides: Record<string, unknown> = {}) {
   return {
-    shift_id: SHIFT_ID,
-    shift_name: 'Morning',
+    seat_id: SEAT_ID,
+    seat_code: 'A-12',
     branch_id: BRANCH_ID,
+    shift_id: SHIFT_ID,
+    shift_name: 'Morning Shift',
     timing: '06:00 - 12:00',
-    total_capacity: 50,
-    occupied_seats: 30,
+    floor_label: 'First Floor - Silent Zone',
+    last_occupied_date: '2026-12-01',
+    gap_days: 15,
     monthly_rate_minor: '150000',
+    seat_status: 'FREE',
     currency: 'INR',
-    is_active: true,
+    total_count: 1,
     ...overrides,
   };
 }
@@ -76,20 +81,35 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
     assert.equal(meta.totalPages, 2);
 
     const rag = mapManagerAccountingSeatGapReportListToRag([
-      { id: SEAT_ID, name: 'Lead A', phone: '9999999999', libraryId: LIB_ID },
+      { id: SEAT_ID, name: 'Lead A', phone: '9999999999', libraryId: LIB_ID, branchId: BRANCH_ID },
     ]) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'manager-accounting-seat-gap-report');
     assert.equal('phone' in rag[0].metadata, false);
+    assert.equal('name' in rag[0].metadata, false);
     assert.equal('libraryId' in rag[0].metadata, false);
+    assert.equal('branchId' in rag[0].metadata, false);
   });
 
-  it('computes BigInt revenue gap accurately, detects overflow, and sanitizes CSV formulas', () => {
-    const mapped = ManagerAccountingSeatGapReportMapper.toDomain(makeShiftRow({ total_capacity: 40, occupied_seats: 10, monthly_rate_minor: '100000000' }));
-    assert.equal(mapped.vacantSeats, 30);
-    assert.equal(mapped.occupancyPct, 25);
-    assert.equal(mapped.actualRevenueMinor, 1000000000);
-    assert.equal(mapped.potentialRevenueMinor, 4000000000);
-    assert.equal(mapped.revenueGapMinor, 3000000000);
+  it('computes BigInt physical seat revenue loss accurately, maps maintenance status, formats major CSV units, and sanitizes formulas', () => {
+    const mapped = ManagerAccountingSeatGapReportMapper.toDomain(makeSeatRow({ gap_days: 15, monthly_rate_minor: '150000', seat_status: 'FREE' }));
+    assert.equal(mapped.id, SEAT_ID);
+    assert.equal(mapped.seatNo, 'A-12');
+    assert.equal(mapped.floor, 'First Floor - Silent Zone');
+    assert.equal(mapped.gapDays, 15);
+    assert.equal(mapped.revenueLossMinor, 75000);
+    assert.equal(mapped.revenueGapMinor, 75000);
+    assert.equal(mapped.status, 'vacant');
+
+    const maint = ManagerAccountingSeatGapReportMapper.toDomain(makeSeatRow({ gap_days: 0, seat_status: 'MAINTENANCE' }));
+    assert.equal(maint.status, 'maintenance');
+    assert.equal(maint.revenueLossMinor, 0);
+
+    const broken = ManagerAccountingSeatGapReportMapper.toDomain(makeSeatRow({ gap_days: 10, monthly_rate_minor: '300000', seat_status: 'BROKEN' }));
+    assert.equal(broken.status, 'maintenance');
+    assert.equal(broken.revenueLossMinor, 100000);
+
+    assert.equal(formatMinorToMajorCsv(150050, 'INR'), '1500.50');
+    assert.equal(formatMinorToMajorCsv(1500, 'JPY'), '1500');
     assert.throws(() => parseSafeMinorBigInt(BigInt('9999999999999999999'), 'revenueGapMinor'), ManagerAccountingSeatGapValidationException);
     assert.equal(escapeCsvCell('=HYPERLINK("x")'), `"'=HYPERLINK(""x"")"`);
     assert.equal(escapeCsvCell('  =1+1'), `"'  =1+1"`);
@@ -104,12 +124,12 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
     assert.equal((await validate(bad)).some((e) => e.property === 'status'), true);
   });
 
-  it('enforces branch-scoped member join, PaginationMeta totalPages=0, branch spoofing denial, and fail-closed errors', async () => {
+  it('queries physical admin_seats with branch scoping, gapDays order, branch spoofing denial, and fail-closed errors', async () => {
     const calls: Array<{ sql: string }> = [];
     const em = {
       query: async (sql: string) => {
         calls.push({ sql });
-        if (sql.includes('COUNT(*)')) return [{ total: 0 }];
+        if (sql.includes('FROM public.libraries')) return [{ tz: 'Asia/Kolkata' }];
         return [];
       },
     } as unknown as EntityManager;
@@ -117,8 +137,11 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
 
     const res = await svc.getReport(LIB_ID, undefined, { page: 1, limit: 10 }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.equal(res.meta?.totalPages, 0);
-    assert.match(calls[1].sql, /m\.branch_id = sh\.branch_id/);
-    assert.match(calls[1].sql, /ORDER BY sh\.start_time ASC, sh\.id ASC/);
+    const reportSql = calls.find((c) => c.sql.includes('FROM public.admin_seats s'))?.sql ?? '';
+    assert.match(reportSql, /'FREE', 'MAINTENANCE', 'BROKEN'/);
+    assert.match(reportSql, /s\.branch_id = \$\d+::uuid/);
+    assert.match(reportSql, /s\.zone_label AS floor_label/);
+    assert.match(reportSql, /ORDER BY gap_days DESC, s\.seat_code ASC, s\.id ASC/);
 
     await assert.rejects(
       () => svc.getReport(LIB_ID, OTHER_BRANCH_ID, {}, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
@@ -134,10 +157,9 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
     );
   });
 
-  it('blocks toggling OCCUPIED or EXPIRING seats with 409 CONFLICT and returns 404 when missing', async () => {
+  it('blocks toggling OCCUPIED/EXPIRING/BROKEN seats (409) and NEVER touches admin_shifts when given a shift UUID (404)', async () => {
     const emOcc = {
       query: async (sql: string) => {
-        if (sql.includes('FROM public.admin_shifts')) return [];
         if (sql.includes('FROM public.admin_seats')) return [{ id: SEAT_ID, branchId: BRANCH_ID, status: 'OCCUPIED' }];
         return [];
       },
@@ -151,75 +173,93 @@ describe('ManagerAccountingSeatGapReport behavioral unit suite', () => {
         err.errorCode === 'ACCOUNTING.SEAT_GAP.SEAT_OCCUPIED',
     );
 
-    const emMiss = { query: async () => [] } as unknown as EntityManager;
-    await assert.rejects(
-      () => makeService(emMiss).updateStatus(LIB_ID, SEAT_ID, 'vacant', { actorId: ACTOR_ID, branchId: BRANCH_ID }),
-      ManagerAccountingSeatGapNotFoundException,
-    );
-  });
-
-  it('toggles shift and free seat with enum cast, branch scoping, audit_logs, and registered outbox_events', async () => {
-    const shiftCalls: Array<{ sql: string; params: unknown[] }> = [];
-    const emShift = {
-      query: async (sql: string, params: unknown[] = []) => {
-        shiftCalls.push({ sql, params });
-        if (sql.includes('FROM public.admin_shifts')) return [{ id: SHIFT_ID, branchId: BRANCH_ID, active: true }];
+    const emBroken = {
+      query: async (sql: string) => {
+        if (sql.includes('FROM public.admin_seats')) return [{ id: SEAT_ID, branchId: BRANCH_ID, status: 'BROKEN' }];
         return [];
       },
     } as unknown as EntityManager;
-    const ctrlShift = new ManagerAccountingSeatGapReportCommandController(makeService(emShift));
-    const shiftRes = await ctrlShift.updateStatus(
-      LIB_ID,
-      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
-      SHIFT_ID,
-      { status: ManagerSeatGapStatus.MAINTENANCE },
+    await assert.rejects(
+      () => makeService(emBroken).updateStatus(LIB_ID, SEAT_ID, 'vacant', { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      (err: unknown) => err instanceof ManagerAccountingSeatGapConflictException && err.getStatus() === HttpStatus.CONFLICT,
     );
-    assert.deepEqual(shiftRes.data, { id: SHIFT_ID, status: 'maintenance' });
-    assert.equal(shiftCalls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'))?.params[2], MANAGER_SEAT_GAP_EVENTS.SHIFT_UPDATED);
 
+    // MGR-28.2: Passing a shift UUID MUST NEVER query or update public.admin_shifts; returns 404 NOT_FOUND.
+    const shiftAttemptSqls: string[] = [];
+    const emShiftAttempt = {
+      query: async (sql: string) => {
+        shiftAttemptSqls.push(sql);
+        return [];
+      },
+    } as unknown as EntityManager;
+    await assert.rejects(
+      () => makeService(emShiftAttempt).updateStatus(LIB_ID, SHIFT_ID, 'maintenance', { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerAccountingSeatGapNotFoundException,
+    );
+    assert.equal(shiftAttemptSqls.some((s) => s.includes('admin_shifts')), false);
+  });
+
+  it('toggles physical free seat with enum cast, branch scoping, audit_logs, and registered outbox_events', async () => {
     const seatCalls: Array<{ sql: string; params: unknown[] }> = [];
     const emSeat = {
       query: async (sql: string, params: unknown[] = []) => {
         seatCalls.push({ sql, params });
         if (sql.includes('FROM public.libraries')) return [{ tz: 'Asia/Kolkata' }];
-        if (sql.includes('FROM public.admin_shifts')) return [];
         if (sql.includes('FROM public.admin_seats')) return [{ id: SEAT_ID, branchId: BRANCH_ID, status: 'FREE' }];
         if (sql.includes('UPDATE public.admin_seats')) return [[{ id: SEAT_ID }]];
         return [];
       },
     } as unknown as EntityManager;
-    const seatRes = await makeService(emSeat).updateStatus(LIB_ID, SEAT_ID, 'maintenance', { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    const ctrlSeat = new ManagerAccountingSeatGapReportCommandController(makeService(emSeat));
+    const seatRes = await ctrlSeat.updateStatus(
+      LIB_ID,
+      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
+      SEAT_ID,
+      { status: ManagerSeatGapStatus.MAINTENANCE },
+    );
     assert.deepEqual(seatRes.data, { id: SEAT_ID, status: 'maintenance' });
     const updSeat = seatCalls.find((c) => c.sql.includes('UPDATE public.admin_seats'));
     assert.match(updSeat?.sql ?? '', /::public\.admin_seats_status_enum/);
+    assert.match(updSeat?.sql ?? '', /NOT IN \('OCCUPIED', 'EXPIRING', 'BROKEN'\)/);
     assert.equal((updSeat?.sql ?? '').includes('CURRENT_DATE'), false);
     assert.match(updSeat?.sql ?? '', /\$5::date/);
     assert.match(String(updSeat?.params[4] ?? ''), /^\d{4}-\d{2}-\d{2}$/);
     assert.equal(seatCalls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'))?.params[2], MANAGER_SEAT_GAP_EVENTS.SEAT_STATUS_UPDATED);
   });
 
-  it('exports multi-page formula-safe CSV and paginates matching leads cleanly', async () => {
+  it('exports multi-page formula-safe physical-seat major-unit CSV and preserves NULL preferredShift in matching leads', async () => {
+    let leadSql = '';
     const em = {
       query: async (sql: string, params: unknown[] = []) => {
         if (sql.includes('FROM public.libraries')) return [{ tz: 'Asia/Kolkata' }];
-        if (sql.includes('FROM public.admin_shifts') && sql.includes('COUNT(*)')) return [{ total: 101 }];
-        if (sql.includes('FROM public.admin_shifts')) {
+        if (sql.includes('FROM public.admin_seats s')) {
           const offset = Number(params[params.length - 1] ?? 0);
-          if (offset === 0) return Array.from({ length: 100 }, (_, i) => makeShiftRow({ shift_id: `s-${i}`, shift_name: i === 0 ? '=EVIL()' : `Shift ${i}` }));
-          return [makeShiftRow({ shift_id: 's-100', shift_name: 'Night' })];
+          if (offset === 0) {
+            return Array.from({ length: 100 }, (_, i) =>
+              makeSeatRow({ seat_id: `s-${i}`, seat_code: i === 0 ? '=EVIL()' : `A-${i}`, total_count: 101 }),
+            );
+          }
+          return [makeSeatRow({ seat_id: 's-100', seat_code: 'B-01', gap_days: 30, monthly_rate_minor: '150000', total_count: 101 })];
         }
         if (sql.includes('FROM public.admin_enquiries') && sql.includes('COUNT(*)')) return [{ total: 1 }];
-        return [{ id: SEAT_ID, name: 'Lead 1', phone: '9999999999', preferredShift: 'Morning', status: 'NEW', enquiryDate: '2026-12-20', createdAt: '2026-12-20T00:00:00Z' }];
+        leadSql = sql;
+        return [{ id: SEAT_ID, name: 'Lead 1', phone: '9999999999', preferredShift: null, status: 'NEW', enquiryDate: '2026-12-20', createdAt: '2026-12-20T00:00:00Z' }];
       },
     } as unknown as EntityManager;
     const svc = makeService(em);
 
     const csv = await svc.exportCsv(LIB_ID, undefined, { actorId: ACTOR_ID, branchId: BRANCH_ID });
     assert.equal(csv.data.count, 101);
-    assert.equal(csv.data.csv.startsWith('Shift,Timing,Capacity,Occupied,Vacant,Occupancy %,Actual Revenue (Paise),Potential Revenue (Paise),Revenue Gap (Paise)\n'), true);
+    assert.equal(csv.data.totalMatching, 101);
+    assert.equal(csv.data.truncated, false);
+    assert.equal(csv.data.csv.startsWith('\uFEFFSeat No,Shift,Floor,Last Occupied Date,Gap Days,Currency,Revenue Loss,Status\r\n'), true);
     assert.equal(csv.data.csv.includes(`"'=EVIL()"`), true);
+    assert.equal(csv.data.csv.includes('"INR",750.00,"vacant"'), true);
+    assert.equal(csv.data.csv.includes('"INR",1500.00,"vacant"'), true);
 
     const leads = await svc.listMatchingLeads(LIB_ID, undefined, { page: 1, limit: 10 }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    assert.equal(leadSql.includes("'Morning'"), false);
+    assert.equal(leads.data[0].preferredShift, null);
     assert.equal(leads.meta?.total, 1);
     assert.equal(leads.meta?.totalPages, 1);
   });

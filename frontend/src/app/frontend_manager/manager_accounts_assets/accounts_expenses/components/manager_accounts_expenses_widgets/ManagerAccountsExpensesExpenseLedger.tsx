@@ -19,6 +19,7 @@ export default function ManagerAccountsExpensesExpenseLedger({
   onResetFilters,
   onViewDetails,
   onRequestDelete,
+  canDeleteExpense,
   formatCurrency,
 }: ManagerAccountsExpensesExpenseLedgerProps) {
   const tUi = useTranslations('manager.manager_expenses.ui');
@@ -37,6 +38,14 @@ export default function ManagerAccountsExpensesExpenseLedger({
   const renderMobileCard = (row: Expense) => {
     const isPetty = row.source === 'petty_cash' || (!row.source && row.mode === 'cash');
     const rowId = row.voucherNo?.trim() || row.description?.trim() || row.backendId || String(row.id);
+    const status = (row.status ?? 'PENDING_APPROVAL').toUpperCase();
+    const canDelete = canDeleteExpense ? canDeleteExpense(row) : !row.status || status === 'PENDING_APPROVAL';
+    const badgeCls =
+      status === 'APPROVED' || status === 'PAID' || status === 'SETTLED'
+        ? 'border-success bg-success-bg text-success-text'
+        : status === 'REJECTED'
+          ? 'border-danger bg-danger-bg text-danger-text'
+          : 'border-warning bg-warning-bg text-warning-text';
     return (
       <article className="rounded-xl border border-border bg-surface-highlight p-4 space-y-3">
         <div className="flex items-start justify-between gap-3">
@@ -46,6 +55,9 @@ export default function ManagerAccountsExpensesExpenseLedger({
               <span className="font-mono">{displayValue(row.date)}</span>
               <span className="rounded-full border border-border bg-primary-subtle px-2 py-0.5 font-semibold text-primary-text">
                 {displayValue(row.category)}
+              </span>
+              <span className={`rounded-full border px-2 py-0.5 font-semibold ${badgeCls}`}>
+                {status.replaceAll('_', ' ')}
               </span>
             </div>
           </div>
@@ -63,6 +75,13 @@ export default function ManagerAccountsExpensesExpenseLedger({
           </div>
           <span className="text-text-secondary">{displayValue(row.paidBy)}</span>
         </div>
+        {(row.vendorName || row.notes) && (
+          <p className="text-xs text-text-secondary break-words">
+            {row.vendorName ? `${tUi('vendor')}: ${row.vendorName}` : ''}
+            {row.vendorName && row.notes ? ' · ' : ''}
+            {row.notes ?? ''}
+          </p>
+        )}
 
         <div className="flex items-center justify-end gap-2 pt-1">
           {onViewDetails && (
@@ -76,7 +95,7 @@ export default function ManagerAccountsExpensesExpenseLedger({
               <span>{tUi('view_action')}</span>
             </button>
           )}
-          {onRequestDelete && (
+          {onRequestDelete && canDelete && (
             <button
               type="button"
               onClick={() => onRequestDelete(row)}

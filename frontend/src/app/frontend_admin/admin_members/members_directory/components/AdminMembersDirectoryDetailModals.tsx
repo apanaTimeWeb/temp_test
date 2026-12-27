@@ -15,6 +15,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Award, Check, Download, FileText, MessageSquare, Printer, Receipt, ShieldCheck, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from '@/lib/toast';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 const WAIVER_OPTIONS: readonly WaiverCategory[] = ['EWS_ASSISTANCE', 'MERIT_SCHOLARSHIP', 'LATE_FEE_WAIVER', 'SPECIAL_ADMIN_DISCRETION'];
 
@@ -202,7 +203,30 @@ export function AdminMembersDirectoryDetailModals({
               </div>
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
                 <button type="button" onClick={() => printWaiverSlipHtml(member, previewWaiverSlip)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover"><Printer size={13} aria-hidden="true" /> Print Order Letter</button>
-                <button type="button" onClick={() => { const popup = window.open(`https://wa.me/?text=${encodeURIComponent(`Smart Library Official Concession Notice:\nOrder: ${previewWaiverSlip.id}\nBeneficiary: ${member.name} (${member.id})\nApproved Concession: ${previewWaiverSlip.amount}\nCategory: ${previewWaiverSlip.category}\nAuthorized by Master Admin.`)}`, '_blank', 'noopener,noreferrer'); if (popup) popup.opener = null; }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-success text-on-success font-semibold text-xs hover:opacity-90"><MessageSquare size={13} aria-hidden="true" /> WhatsApp Student</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const digits = (member.phone ?? '').replace(/\D/g, '');
+                    const clean = digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
+                    const waPhone = clean.length === 10 ? `91${clean}` : clean;
+                    const message = `Smart Library Official Concession Notice:\nOrder: ${previewWaiverSlip.id}\nBeneficiary: ${member.name} (${member.id})\nApproved Concession: ${previewWaiverSlip.amount}\nCategory: ${previewWaiverSlip.category}\nAuthorized by Master Admin.`;
+                    const target = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}` : `https://wa.me/?text=${encodeURIComponent(message)}`;
+                    const popup = window.open(target, '_blank', 'noopener,noreferrer');
+                    if (popup) popup.opener = null;
+                    if (waPhone) {
+                      recordAdminManualWhatsappDispatch({
+                        recipientPhone: waPhone,
+                        messageContent: message,
+                        messageType: 'fee_receipt',
+                        memberId: member.id,
+                        branchId: member.branchId,
+                      });
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-success text-on-success font-semibold text-xs hover:opacity-90"
+                >
+                  <MessageSquare size={13} aria-hidden="true" /> WhatsApp Student
+                </button>
               </div>
             </>
           )}

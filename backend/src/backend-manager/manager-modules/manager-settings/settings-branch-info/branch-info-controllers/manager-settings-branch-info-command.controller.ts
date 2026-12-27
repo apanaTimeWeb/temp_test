@@ -11,6 +11,8 @@ import {
 } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
 import { MANAGER_BRANCH_INFO_RATE_TIERS } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-constants/manager-settings-branch-info.constants.js';
 import { UpdateManagerBranchInfoDto } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-dto/manager-settings-branch-info.dto.js';
@@ -22,14 +24,14 @@ import type { ManagerBranchInfoActorContext } from '@/backend-manager/manager-mo
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
-  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; roles?: string[] };
   readonly requestId?: string;
 }
 
 function extractActor(req: AuthenticatedRequest): ManagerBranchInfoActorContext {
   const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
   return {
-    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
     actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
     actorRole: roles[0],
     requestId: req.requestId,
@@ -38,7 +40,8 @@ function extractActor(req: AuthenticatedRequest): ManagerBranchInfoActorContext 
 
 @ApiTags('Manager Settings - Branch Info')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('manager:settings-branch-info')
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/settings/branch-info')
 export class ManagerSettingsBranchInfoCommandController {

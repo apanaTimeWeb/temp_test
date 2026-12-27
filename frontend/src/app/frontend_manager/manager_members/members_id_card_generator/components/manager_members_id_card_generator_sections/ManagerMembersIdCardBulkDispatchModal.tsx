@@ -1,14 +1,20 @@
 'use client';
 
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorTypes';
+import {
+  formatIdCardDisplayPhone,
+  normalizeIdCardWhatsAppPhone,
+} from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardWhatsApp';
 import { CheckCircle2, MessageSquare, Printer, Send, ShieldCheck, X } from 'lucide-react';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface ManagerMembersIdCardBulkDispatchModalProps {
   isOpen: boolean;
   onClose: () => void;
   students: ManagerStudent[];
+  onRecordBulkPrint?: () => Promise<boolean>;
   onComplete: () => void;
 }
 
@@ -16,9 +22,11 @@ export function ManagerMembersIdCardBulkDispatchModal({
   isOpen,
   onClose,
   students,
+  onRecordBulkPrint,
   onComplete,
 }: ManagerMembersIdCardBulkDispatchModalProps) {
   const [openedKeys, setOpenedKeys] = useState<Set<string>>(new Set());
+  const [isPrinting, setIsPrinting] = useState(false);
   const [customNote, setCustomNote] = useState(
     'Please present your digital ID details at the library reception upon arrival.'
   );
@@ -40,26 +48,35 @@ export function ManagerMembersIdCardBulkDispatchModal({
   if (!isOpen || students.length === 0) return null;
 
   const handleSendSingle = (student: ManagerStudent) => {
-    let digits = student.phone.replace(/\D/g, '');
-    if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
-    const displayPhone = digits.length > 10 && digits.startsWith('91') ? digits.slice(2) : digits;
-    const targetPhone = digits.length === 10 ? `91${digits}` : digits;
+    const targetPhone = normalizeIdCardWhatsAppPhone(student.phone);
+    if (!targetPhone) {
+      toast.error(`Valid phone number is missing for ${student.name}.`, { id: 'idcard-bulk-wa-missing' });
+      return;
+    }
+    const displayPhone = `+${targetPhone}`;
+    const orgLabel = (student.brandName ?? '').trim() || (student.branch ?? '').trim() || 'Library Administration';
 
-    const message = encodeURIComponent(
+    const rawMessage =
       `Hello ${student.name},\nYour Library Smart ID Card is ready! 🪪\n\n` +
       `• Smart ID: ${student.smartId}\n` +
       `• Shift: ${student.shift}\n` +
       `• Assigned Seat: ${student.seat}\n` +
       `• Plan: ${student.plan}\n\n` +
       `${customNote}\n\n` +
-      `— Central Library Administration`
-    );
+      `— ${orgLabel}`;
+    const message = encodeURIComponent(rawMessage);
 
     const url = `https://wa.me/${targetPhone}?text=${message}`;
     const popup = window.open(url, '_blank', 'noopener,noreferrer');
     if (popup) {
       popup.opener = null;
     }
+    recordManualWhatsappDispatch({
+      recipientPhone: targetPhone,
+      messageContent: rawMessage,
+      messageType: 'id_card',
+      memberId: student.id,
+    });
 
     setOpenedKeys((prev) => {
       const next = new Set(prev);
@@ -67,7 +84,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
       return next;
     });
 
-    toast.success(`ID Card WhatsApp opened for ${student.name} (+91 ${displayPhone})`, { id: 'idcard-bulk-wa' });
+    toast.success(`ID Card WhatsApp opened for ${student.name} (${displayPhone})`, { id: 'idcard-bulk-wa' });
   };
 
   const openedCount = openedKeys.size;
@@ -142,7 +159,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
             <label htmlFor="id-card-custom-note" className="text-xs font-semibold text-text-secondary block mb-1">
               Instructions note appended to ID card message:
             </label>
-            <input maxLength={250}
+            <input name="id_card_custom_note" maxLength={250}
               id="id-card-custom-note"
               type="text"
               aria-label="Instructions note appended to ID card message"
@@ -157,8 +174,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
           <div className="border border-border rounded-xl divide-y divide-border overflow-hidden bg-surface">
             {students.map((student) => {
               const isOpened = openedKeys.has(student.smartId);
-              const digits = student.phone.replace(/\D/g, '');
-              const displayPhone = digits.length > 10 && digits.startsWith('91') ? digits.slice(2) : digits;
+              const phoneLabel = formatIdCardDisplayPhone(student.phone);
               return (
                 <div
                   key={student.smartId}
@@ -173,7 +189,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
                         {student.name}
                       </p>
                       <p className="text-xs text-text-secondary mt-0.5">
-                        <span className="font-mono">{student.smartId}</span> • Seat: {student.seat} • Shift: {student.shift} • +91 {displayPhone}
+                        <span className="font-mono">{student.smartId}</span> • Seat: {student.seat} • Shift: {student.shift} • {phoneLabel}
                       </p>
                     </div>
                   </div>
@@ -213,9 +229,20 @@ export function ManagerMembersIdCardBulkDispatchModal({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => window.print()}
+              disabled={isPrinting}
+              onClick={() => {
+                void (async () => {
+                  if (onRecordBulkPrint) {
+                    setIsPrinting(true);
+                    const allowed = await onRecordBulkPrint();
+                    setIsPrinting(false);
+                    if (!allowed) return;
+                  }
+                  window.print();
+                })();
+              }}
               data-testid="manager-id-card-bulk-print-btn"
-              className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-surface border border-border text-text-primary hover:bg-surface-hover shadow-card motion-safe:transition-colors cursor-pointer"
+              className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-surface border border-border text-text-primary hover:bg-surface-hover shadow-card motion-safe:transition-colors cursor-pointer disabled:opacity-60"
               title="Print all selected students' ID cards"
             >
               <Printer size={13} />

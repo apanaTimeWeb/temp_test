@@ -342,5 +342,10 @@ describe('accounts_daily_settlement enhancements & security regressions', () => 
       </NextIntlClientProvider>,
     );
     expect(screen.getByText('Across all recorded shifts')).toBeInTheDocument();
+    expect(en.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.RECORD_BTN).toBeTruthy();
+    expect(hi.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.RECORD_BTN).toBeTruthy();
+    expect(Object.keys(en.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_CREATE).sort()).toEqual(
+      Object.keys(hi.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.MODAL_CREATE).sort(),
+    );
   });
 });

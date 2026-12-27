@@ -27,7 +27,7 @@ const ABSENTEE_FROM_AND_SELECT = `
       WHERE ap.library_id = m.library_id AND ap.branch_id = m.branch_id AND ap.member_id = m.id
         AND ap.deleted_at IS NULL AND ap.status::text IN ('PRESENT', 'LATE')) AS last_seen,
     m.parent_phone,
-    m.email AS parent_email,
+    COALESCE(NULLIF(BTRIM(m.parent_email), ''), m.email) AS parent_email,
     COALESCE(att.parent_notified, false) AS parent_notified,
     COALESCE(att.excused, false) AS excused,
     att.leave_reason,
@@ -43,6 +43,8 @@ const ABSENTEE_FROM_AND_SELECT = `
      ORDER BY a.attendance_date DESC, a.id DESC
      LIMIT 1
   ) att ON true`;
+
+const escapeLike = (raw: string): string => raw.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');
 
 /**
  * [Scope: TENANT_DB] Read-only queries across admin_members, admin_shifts, manager_member_attendances, and libraries timezone.
@@ -72,36 +74,84 @@ export class ManagerAttendanceAbsenteeReportReadRepository {
     query: ManagerAbsenteeListFilters,
   ): Promise<ManagerAbsenteeListResult> {
     const minDays = Math.max(1, Number(query.minDays ?? 1));
-    const params: unknown[] = [libraryId, minDays];
-    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE' AND COALESCE(m.consecutive_absent_days, 0) >= $2::int`;
+    const params: unknown[] = [libraryId];
+    const outerFilters: string[] = [];
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE'`;
+    if (query.leaveStatus !== 'on_leave') {
+      params.push(minDays);
+      if (query.leaveStatus === 'unexcused_risk') {
+        where += ` AND COALESCE(m.consecutive_absent_days, 0) >= $${params.length}::int`;
+      } else {
+        where += ` AND (COALESCE(m.consecutive_absent_days, 0) >= $${params.length}::int OR EXISTS (
+          SELECT 1 FROM (
+            SELECT a.excused
+              FROM public.manager_member_attendances a
+             WHERE a.library_id = m.library_id AND a.branch_id = m.branch_id AND a.member_id = m.id
+               AND a.deleted_at IS NULL AND a.status::text IN ('ABSENT', 'EXCUSED')
+             ORDER BY a.attendance_date DESC, a.id DESC
+             LIMIT 1
+          ) latest_att WHERE latest_att.excused = true
+        ))`;
+      }
+    }
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND m.branch_id = $${params.length}::uuid`;
     }
+    const shift = query.shift?.trim();
+    if (shift && shift.toLowerCase() !== 'all') {
+      params.push(`%${escapeLike(shift)}%`);
+      outerFilters.push(`LOWER(COALESCE(q.shift_name, '')) LIKE LOWER($${params.length}) ESCAPE '\\'`);
+    }
+    if (query.alertStatus === 'notified') outerFilters.push(`q.parent_notified = true`);
+    else if (query.alertStatus === 'pending') outerFilters.push(`q.parent_notified = false`);
+    if (query.leaveStatus === 'on_leave') outerFilters.push(`q.excused = true`);
+    else if (query.leaveStatus === 'unexcused_risk') outerFilters.push(`q.excused = false`);
+    const search = query.search?.trim();
+    if (search) {
+      params.push(`%${escapeLike(search)}%`);
+      const idx = params.length;
+      outerFilters.push(`(LOWER(COALESCE(q.name, '')) LIKE LOWER($${idx}) ESCAPE '\\' OR LOWER(COALESCE(q.member_code, '')) LIKE LOWER($${idx}) ESCAPE '\\' OR COALESCE(q.parent_phone, '') LIKE $${idx} ESCAPE '\\')`);
+    }
+    if (query.timeHorizon && query.timeHorizon !== 'all') {
+      const bizDate = await this.resolveTenantBusinessDate(manager, libraryId);
+      if (query.timeHorizon === 'today') {
+        params.push(bizDate);
+        outerFilters.push(`(q.last_seen IS NOT NULL AND q.last_seen::date = $${params.length}::date)`);
+      } else if (query.timeHorizon === 'this_week') {
+        params.push(bizDate);
+        outerFilters.push(`(q.last_seen IS NOT NULL AND q.last_seen::date <= $${params.length}::date AND q.last_seen::date >= ($${params.length}::date - INTERVAL '7 days')::date)`);
+      } else if (query.timeHorizon === 'this_month') {
+        params.push(bizDate);
+        outerFilters.push(`(q.last_seen IS NOT NULL AND DATE_TRUNC('month', q.last_seen::date) = DATE_TRUNC('month', $${params.length}::date))`);
+      } else if (query.timeHorizon === 'custom') {
+        if (query.fromDate) {
+          params.push(query.fromDate);
+          outerFilters.push(`(q.last_seen IS NOT NULL AND q.last_seen::date >= $${params.length}::date)`);
+        }
+        if (query.toDate) {
+          params.push(query.toDate);
+          outerFilters.push(`(q.last_seen IS NOT NULL AND q.last_seen::date <= $${params.length}::date)`);
+        }
+      }
+    }
     const page = Math.max(1, Number(query.page ?? 1));
     const limit = Math.min(100, Math.max(1, Number(query.limit ?? 100)));
     const offset = (page - 1) * limit;
-
+    if (outerFilters.length === 0) {
+      const [countRows, rows] = await Promise.all([
+        manager.query(`SELECT COUNT(*)::int AS total FROM public.admin_members m WHERE ${where}`, params) as Promise<Array<{ total: number }>>,
+        manager.query(`${ABSENTEE_FROM_AND_SELECT} WHERE ${where} ORDER BY m.consecutive_absent_days DESC, m.name ASC, m.id ASC LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`, [...params, limit, offset]) as Promise<ManagerAbsenteeDbRow[]>,
+      ]);
+      return { items: rows.map((row) => ManagerAttendanceAbsenteeReportMapper.toDomain(row)), total: Number(countRows[0]?.total ?? 0), page, limit };
+    }
+    const outerWhere = outerFilters.join(' AND ');
+    const baseSub = `${ABSENTEE_FROM_AND_SELECT} WHERE ${where}`;
     const [countRows, rows] = await Promise.all([
-      manager.query(
-        `SELECT COUNT(*)::int AS total FROM public.admin_members m WHERE ${where}`,
-        params,
-      ) as Promise<Array<{ total: number }>>,
-      manager.query(
-        `${ABSENTEE_FROM_AND_SELECT}
-          WHERE ${where}
-          ORDER BY m.consecutive_absent_days DESC, m.name ASC, m.id ASC
-          LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`,
-        [...params, limit, offset],
-      ) as Promise<ManagerAbsenteeDbRow[]>,
+      manager.query(`SELECT COUNT(*)::int AS total FROM (${baseSub}) q WHERE ${outerWhere}`, params) as Promise<Array<{ total: number }>>,
+      manager.query(`SELECT q.member_id, q.branch_id, q.name, q.member_code, q.shift_name, q.consecutive_absent_days, q.last_seen, q.parent_phone, q.parent_email, q.parent_notified, q.excused, q.leave_reason, q.leave_duration FROM (${baseSub}) q WHERE ${outerWhere} ORDER BY q.consecutive_absent_days DESC, q.name ASC, q.member_id ASC LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`, [...params, limit, offset]) as Promise<ManagerAbsenteeDbRow[]>,
     ]);
-
-    return {
-      items: rows.map((row) => ManagerAttendanceAbsenteeReportMapper.toDomain(row)),
-      total: Number(countRows[0]?.total ?? 0),
-      page,
-      limit,
-    };
+    return { items: rows.map((row) => ManagerAttendanceAbsenteeReportMapper.toDomain(row)), total: Number(countRows[0]?.total ?? 0), page, limit };
   }
 
   /**

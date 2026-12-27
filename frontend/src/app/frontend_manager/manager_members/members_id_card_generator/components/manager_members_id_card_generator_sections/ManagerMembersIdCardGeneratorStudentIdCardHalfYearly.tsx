@@ -1,9 +1,9 @@
 'use client';
 // RESPONSIBILITY: Render the HALF-YEARLY plan front ID card — Signature Edition with mini-chip, guilloche, and inline holo seal.
 import { ManagerMembersIdCardGeneratorBarcodeStripes, ManagerMembersIdCardGeneratorQrSvg } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorQrSvgs';
+import { ManagerMembersIdCardGeneratorSideToggle } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorSideToggle';
 import { ManagerMembersIdCardGeneratorStudentIdCardHalfYearlyBack } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorStudentIdCardHalfYearlyBack';
 import type { IdCardSide, ManagerMembersIdCardGeneratorStudentIdCardProps } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorComponentTypes';
-import { CreditCard, RotateCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 function maskPhone(phone?: string | null): string {
@@ -13,8 +13,8 @@ function maskPhone(phone?: string | null): string {
   return '•••••• ' + digits.slice(-4);
 }
 
-const HyQrSvg = ({ code }: { code: string }) => <ManagerMembersIdCardGeneratorQrSvg code={code} darkColor="#05080F" />;
-const HyBarcode = ({ id }: { id: string }) => <ManagerMembersIdCardGeneratorBarcodeStripes id={id} count={36} palette={['#f4d35e', '#a78bfa', '#e8eaed']} prefix="hy-bar" />;
+const HyQrSvg = ({ code }: { code: string }) => <ManagerMembersIdCardGeneratorQrSvg code={code} />;
+const HyBarcode = ({ id }: { id: string }) => <ManagerMembersIdCardGeneratorBarcodeStripes id={id} prefix="hy-bar" />;
 
 export default function ManagerMembersIdCardGeneratorStudentIdCardHalfYearly({
   data,
@@ -36,9 +36,33 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardHalfYearly({
   const validJoinDate = data.joinDate || '—';
   const validExpiryDate = data.expiryDate && !data.expiryDate.includes('unavailable') ? data.expiryDate : '—';
 
-  const vClass = data.status === 'Suspended' ? 'hy-status-suspended' : data.status === 'Expired' ? 'hy-status-expired' : 'hy-status-active';
-  const vTitle = data.status === 'Suspended' ? '⚠ Suspended' : data.status === 'Expired' ? '✕ Expired' : '🛡️ Verified';
-  const vSub = data.status === 'Suspended' ? 'Review' : data.status === 'Expired' ? 'Renew' : 'Authorized';
+  const brandName = (data.brandName ?? '').trim() || (data.branch ?? '').trim() || 'Library Branch';
+  const branchLabel = (data.branch ?? '').trim() || '—';
+
+  const vClass =
+    data.status === 'Blocked'
+      ? 'hy-status-expired'
+      : data.status === 'Suspended'
+        ? 'hy-status-suspended'
+        : data.status === 'Expired'
+          ? 'hy-status-expired'
+          : 'hy-status-active';
+  const vTitle =
+    data.status === 'Blocked'
+      ? '⛔ Blocked'
+      : data.status === 'Suspended'
+        ? '⚠ Suspended'
+        : data.status === 'Expired'
+          ? '✕ Expired'
+          : '🛡️ Verified';
+  const vSub =
+    data.status === 'Blocked'
+      ? 'Denied'
+      : data.status === 'Suspended'
+        ? 'Review'
+        : data.status === 'Expired'
+          ? 'Renew'
+          : 'Authorized';
 
   const scaleClass = scale === '100' ? 'mgr-scale-100' : scale === '150' ? 'mgr-scale-150' : 'mgr-scale-133';
 
@@ -56,8 +80,8 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardHalfYearly({
         <div className="hy-foil-brand">
           <div className="hy-foil-logo">📚</div>
           <div className="hy-foil-text">
-            <div className="hy-foil-name">STUDY LIB OS</div>
-            <div className="hy-foil-branch">📍 {data.branch || 'Central Library'}</div>
+            <div className="hy-foil-name">{brandName}</div>
+            <div className="hy-foil-branch">📍 {branchLabel}</div>
           </div>
         </div>
         <div className="hy-foil-right">
@@ -77,7 +101,13 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardHalfYearly({
         {/* Profile Row */}
         <div className="hy-profile-row">
           <div className="hy-photo-frame">
-            <div className="hy-photo">{initials}</div>
+            <div className="hy-photo">
+              {data.avatar ? (
+                <img src={data.avatar} alt={data.name} className="w-full h-full object-cover rounded-[inherit]" referrerPolicy="no-referrer" />
+              ) : (
+                initials
+              )}
+            </div>
             <div className="hy-live-dot" aria-hidden="true" />
           </div>
           <div className="hy-identity">
@@ -110,7 +140,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardHalfYearly({
           </div>
           <div className="hy-detail hy-d-plan">
             <div className="hy-detail-label">Plan</div>
-            <div className="hy-detail-value">Half-Yearly</div>
+            <div className="hy-detail-value" title={data.plan || 'Half-Yearly'}>{data.plan || 'Half-Yearly'}</div>
           </div>
           <div className="hy-detail hy-d-locker">
             <div className="hy-detail-label">Locker</div>
@@ -134,7 +164,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardHalfYearly({
         {/* Bottom Row */}
         <div className="hy-front-bottom">
           <div className="hy-qr-box" title="Scan to Verify">
-            <HyQrSvg code={data.smartId} />
+            <HyQrSvg code={data.qrPayload || data.smartId} />
             <span className="sr-only">Scan to Verify</span>
           </div>
           <div className="hy-barcode-wrap">
@@ -156,33 +186,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardHalfYearly({
 
   return (
     <div className="flex flex-col items-center w-full overflow-x-auto">
-      {/* Side Toggle */}
-      <div className="flex flex-wrap items-center justify-center gap-1 p-1 rounded-xl bg-surface border border-border mb-3 no-print w-full sm:w-auto">
-        <button
-          type="button"
-          onClick={() => handleSideSelect('front')}
-          data-testid="id-card-side-front-btn"
-          className={`flex-1 sm:flex-none justify-center px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${currentSide === 'front' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}
-        >
-          <CreditCard size={13} /><span>Front Side</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => handleSideSelect('back')}
-          data-testid="id-card-side-back-btn"
-          className={`flex-1 sm:flex-none justify-center px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${currentSide === 'back' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}
-        >
-          <RotateCw size={13} /><span>Back Side</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => handleSideSelect('both')}
-          data-testid="id-card-side-both-btn"
-          className={`flex-1 sm:flex-none justify-center px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${currentSide === 'both' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}
-        >
-          <span>Both Sides</span>
-        </button>
-      </div>
+      <ManagerMembersIdCardGeneratorSideToggle currentSide={currentSide} onSelect={handleSideSelect} />
 
       {currentSide === 'front' && (
         <div className="flex flex-col items-center">
@@ -206,7 +210,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardHalfYearly({
             <div className="side-label no-print">
               <span className="dot dot--emerald-lg" />
               <span>Front Side</span>
-              <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">85.60 × 53.98 mm</span>
+              <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary-text font-semibold ml-2 hidden sm:inline-block">85.60 × 53.98 mm</span>
             </div>
             <div className={`mgr-idcard-wrap ${scaleClass}`}>{renderFront()}</div>
           </div>
@@ -214,7 +218,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardHalfYearly({
             <div className="side-label no-print">
               <span className="dot dot--emerald" />
               <span>Back Side</span>
-              <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">85.60 × 53.98 mm</span>
+              <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary-text font-semibold ml-2 hidden sm:inline-block">85.60 × 53.98 mm</span>
             </div>
             <div className={`mgr-idcard-wrap ${scaleClass}`}>
               <ManagerMembersIdCardGeneratorStudentIdCardHalfYearlyBack data={data} />

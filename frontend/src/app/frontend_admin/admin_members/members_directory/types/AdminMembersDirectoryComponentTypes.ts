@@ -24,6 +24,7 @@ export interface AdminMembersMemberTableProps {
   onToggleSelectOne?: (id: string) => void;
   onToggleSelectAll?: () => void;
   onQuickWhatsApp?: (member: AdminMembersMember) => void;
+  onFilteredIdsChange?: (ids: readonly string[]) => void;
 }
 
 export interface AdminMembersDirectorySecondaryViewsProps { model: ReturnType<typeof useAdminMembersDirectoryMain>; }

@@ -180,6 +180,7 @@ export default function ManagerAttendanceAbsenteeReportNativeTable<T extends obj
             </label>
             <select
               id="rows-per-page-absentee-report"
+              name="rowsPerPage"
               value={pageSize}
               onChange={(e) => {
                 setPageSize(Number(e.target.value));

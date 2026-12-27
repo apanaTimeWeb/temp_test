@@ -17,6 +17,7 @@ interface ManagerCommunicationComplaintsToolbarProps {
   tab: ManagerCommunicationComplaintsComplaintStatus | 'All';
   setTab: (tab: ManagerCommunicationComplaintsComplaintStatus | 'All') => void;
   allComplaints: ManagerCommunicationComplaintsComplaint[];
+  kpisCounts?: { total: number; openCount: number; inProgressCount: number; resolvedCount: number } | null;
   searchQuery: string;
   setSearchQuery: (val: string) => void;
   categoryFilter: string;
@@ -40,7 +41,7 @@ const TAB_CONFIG: Record<
   string,
   { icon: typeof Layers; iconClass: string; activeClass: string; badgeActiveClass: string }
 > = {
-  All: { icon: Layers, iconClass: 'text-primary', activeClass: 'bg-primary-subtle border-primary text-primary', badgeActiveClass: 'bg-card text-primary border-primary' },
+  All: { icon: Layers, iconClass: 'text-primary-text', activeClass: 'bg-primary-subtle border-primary text-primary-text', badgeActiveClass: 'bg-card text-primary-text border-primary' },
   Open: { icon: AlertCircle, iconClass: 'text-danger-text', activeClass: 'bg-danger-bg border-danger text-danger-text', badgeActiveClass: 'bg-card text-danger-text border-danger' },
   'In-Progress': { icon: Clock, iconClass: 'text-warning-text', activeClass: 'bg-warning-bg border-warning text-warning-text', badgeActiveClass: 'bg-card text-warning-text border-warning' },
   Resolved: { icon: CheckCircle2, iconClass: 'text-success-text', activeClass: 'bg-success-bg border-success text-success-text', badgeActiveClass: 'bg-card text-success-text border-success' },
@@ -50,6 +51,7 @@ export function ManagerCommunicationComplaintsToolbar({
   tab,
   setTab,
   allComplaints,
+  kpisCounts,
   searchQuery,
   setSearchQuery,
   categoryFilter,
@@ -68,8 +70,9 @@ export function ManagerCommunicationComplaintsToolbar({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
           {MANAGER_COMMUNICATION_COMPLAINT_TABS.map((item) => {
-            const count =
-              item === 'All' ? allComplaints.length : allComplaints.filter((c) => c.status === item).length;
+            const count = kpisCounts
+              ? (item === 'All' ? kpisCounts.total : item === 'Open' ? kpisCounts.openCount : item === 'In-Progress' ? kpisCounts.inProgressCount : kpisCounts.resolvedCount)
+              : (item === 'All' ? allComplaints.length : allComplaints.filter((c) => c.status === item).length);
             const isActive = tab === item;
             const config = TAB_CONFIG[item] ?? TAB_CONFIG.All;
             const TabIcon = config.icon;
@@ -145,6 +148,8 @@ export function ManagerCommunicationComplaintsToolbar({
             aria-hidden="true"
           />
           <input
+            id="complaints-search"
+            name="searchQuery"
             maxLength={MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.SEARCH_MAX}
             type="search"
             aria-label={tUi('search_complaints_aria')}
@@ -173,6 +178,8 @@ export function ManagerCommunicationComplaintsToolbar({
 
         <div className="flex items-center gap-2 w-full md:w-auto">
           <select
+            id="complaints-category-filter"
+            name="categoryFilter"
             aria-label={tUi('filter_by_category')}
             value={categoryFilter}
             onChange={(e) => {

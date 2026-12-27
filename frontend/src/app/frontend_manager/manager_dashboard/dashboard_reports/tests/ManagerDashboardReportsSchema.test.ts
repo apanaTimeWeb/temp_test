@@ -51,4 +51,45 @@ describe('managerReportsSchema', () => {
     const result = managerReportsSchema.parse({ ...completeEmptyReport, kpiCards: [{ title: 'Count', value: 4, icon: 'Users', iconClass: 'bg-red-500' }] });
     expect(result.kpiCards[0]).not.toHaveProperty('iconClass');
   });
+  it('accepts signed negative net revenue, nullable maintenance priority with status, and empty reported/lastPresent', () => {
+    const parsed = managerReportsSchema.parse({
+      ...completeEmptyReport,
+      absenteeRows: [{ id: 'm-1', name: 'Asha', smartId: 'PENDING', shift: 'Morning', daysAbsent: 2, lastPresent: '' }],
+      maintenanceRows: [{ id: 'mt-1', item: 'Chair', location: '', reported: '', status: 'PENDING', priority: null }],
+      shiftProfitabilityRows: [{
+        shift: 'Morning',
+        timing: '06:00 - 12:00',
+        studentsCount: 10,
+        monthlyRate: 1000,
+        monthlyRateMinor: 100000,
+        grossRevenue: -500,
+        grossRevenueMinor: -50000,
+        currency: 'USD',
+        collectionRate: '0%',
+        marginRating: 'Moderate',
+      }],
+    });
+    expect(parsed.shiftProfitabilityRows?.[0].grossRevenue).toBe(-500);
+    expect(parsed.maintenanceRows[0].priority).toBeNull();
+    expect(parsed.maintenanceRows[0].status).toBe('PENDING');
+  });
+  it('accepts null collectionRate and marginRating when denominator is zero with positive collections', () => {
+    const parsed = managerReportsSchema.parse({
+      ...completeEmptyReport,
+      shiftProfitabilityRows: [{
+        shift: 'Morning',
+        timing: '06:00 - 12:00',
+        studentsCount: 0,
+        monthlyRate: 1200,
+        monthlyRateMinor: 120000,
+        grossRevenue: 500,
+        grossRevenueMinor: 50000,
+        currency: 'INR',
+        collectionRate: null,
+        marginRating: null,
+      }],
+    });
+    expect(parsed.shiftProfitabilityRows?.[0].collectionRate).toBeNull();
+    expect(parsed.shiftProfitabilityRows?.[0].marginRating).toBeNull();
+  });
 });

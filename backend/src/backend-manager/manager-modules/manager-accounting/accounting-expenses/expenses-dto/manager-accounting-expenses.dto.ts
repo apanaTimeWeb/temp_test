@@ -41,6 +41,36 @@ export class ManagerExpensesQueryDto extends PaginationQueryDto {
   @IsIn(MANAGER_EXPENSE_STATUS_FILTER_VALUES)
   status?: ManagerExpenseStatusFilter;
 
+  @ApiPropertyOptional({ enum: ManagerExpensePaymentMode, description: 'Optional payment mode filter' })
+  @IsOptional()
+  @Transform(({ value }) => normalizeUpper(value))
+  @IsEnum(ManagerExpensePaymentMode)
+  mode?: ManagerExpensePaymentMode;
+
+  @ApiPropertyOptional({ maxLength: MANAGER_EXPENSES_CATEGORY_MAX_LEN })
+  @IsOptional()
+  @Transform(({ value }) => sanitizeText(value))
+  @IsString()
+  @MaxLength(MANAGER_EXPENSES_CATEGORY_MAX_LEN)
+  category?: string;
+
+  @ApiPropertyOptional({ maxLength: 100 })
+  @IsOptional()
+  @Transform(({ value }) => sanitizeText(value))
+  @IsString()
+  @MaxLength(100)
+  search?: string;
+
+  @ApiPropertyOptional({ description: 'Start expense date (YYYY-MM-DD)' })
+  @IsOptional()
+  @IsDateString()
+  dateFrom?: string;
+
+  @ApiPropertyOptional({ description: 'End expense date (YYYY-MM-DD)' })
+  @IsOptional()
+  @IsDateString()
+  dateTo?: string;
+
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
   @IsString()
@@ -60,56 +90,21 @@ export class CreateManagerExpenseDto {
   expenseDate?: string;
 
   @ApiPropertyOptional({ description: 'Optional expense category UUID (must belong to same library)' })
-  @IsOptional()
-  @IsUUID()
-  categoryId?: string;
-
-  @ApiProperty({ maxLength: MANAGER_EXPENSES_CATEGORY_MAX_LEN })
-  @Transform(({ value }) => sanitizeText(value))
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(MANAGER_EXPENSES_CATEGORY_MAX_LEN)
-  categoryName!: string;
-
+  @IsOptional() @IsUUID() categoryId?: string;
+  @ApiProperty({ maxLength: MANAGER_EXPENSES_CATEGORY_MAX_LEN, description: 'Must match an active category name when categoryId is omitted' })
+  @Transform(({ value }) => sanitizeText(value)) @IsString() @IsNotEmpty() @MaxLength(MANAGER_EXPENSES_CATEGORY_MAX_LEN) categoryName!: string;
   @ApiProperty({ maxLength: MANAGER_EXPENSES_DESCRIPTION_MAX_LEN })
-  @Transform(({ value }) => sanitizeText(value))
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(MANAGER_EXPENSES_DESCRIPTION_MAX_LEN)
-  description!: string;
-
+  @Transform(({ value }) => sanitizeText(value)) @IsString() @IsNotEmpty() @MaxLength(MANAGER_EXPENSES_DESCRIPTION_MAX_LEN) description!: string;
   @ApiProperty({ minimum: 1, maximum: MANAGER_EXPENSES_MAX_AMOUNT_MINOR, description: 'Amount in integer minor units (paise)' })
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(MANAGER_EXPENSES_MAX_AMOUNT_MINOR)
-  amountMinor!: number;
-
+  @Type(() => Number) @IsInt() @Min(1) @Max(MANAGER_EXPENSES_MAX_AMOUNT_MINOR) amountMinor!: number;
   @ApiProperty({ enum: ManagerExpensePaymentMode, description: 'Payment mode (case-insensitive input normalized to PG enum)' })
-  @Transform(({ value }) => normalizeUpper(value))
-  @IsEnum(ManagerExpensePaymentMode)
-  mode!: ManagerExpensePaymentMode;
-
+  @Transform(({ value }) => normalizeUpper(value)) @IsEnum(ManagerExpensePaymentMode) mode!: ManagerExpensePaymentMode;
   @ApiPropertyOptional({ maxLength: 120 })
-  @IsOptional()
-  @Transform(({ value }) => sanitizeText(value))
-  @IsString()
-  @MaxLength(120)
-  paidBy?: string;
-
+  @IsOptional() @Transform(({ value }) => sanitizeText(value)) @IsString() @MaxLength(120) paidBy?: string;
   @ApiPropertyOptional({ maxLength: 120 })
-  @IsOptional()
-  @Transform(({ value }) => sanitizeText(value))
-  @IsString()
-  @MaxLength(120)
-  vendorName?: string;
-
+  @IsOptional() @Transform(({ value }) => sanitizeText(value)) @IsString() @MaxLength(120) vendorName?: string;
   @ApiPropertyOptional({ maxLength: 64 })
-  @IsOptional()
-  @Transform(({ value }) => sanitizeText(value))
-  @IsString()
-  @MaxLength(64)
-  voucherNo?: string;
+  @IsOptional() @Transform(({ value }) => sanitizeText(value)) @IsString() @MaxLength(64) voucherNo?: string;
 
   @ApiPropertyOptional({ maxLength: 500, description: 'HTTP(S) URL or relative upload path' })
   @IsOptional()

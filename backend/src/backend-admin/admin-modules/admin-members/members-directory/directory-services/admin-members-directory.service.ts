@@ -269,13 +269,14 @@ export class AdminMembersDirectoryService {
     }
   }
 
-  /** Lists active plans, shifts, free seats, and free lockers for member enrollment forms. */
-  async listOptions(libraryId?: string, branchId?: string): Promise<ApiSuccess<MemberOptionsResult>> {
+  /** Lists active plans, shifts, free seats, and free lockers (plus an edited member's assigned seat/locker) for member enrollment forms. */
+  async listOptions(libraryId?: string, branchId?: string, includeMemberId?: string): Promise<ApiSuccess<MemberOptionsResult>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validIncludeMemberId = includeMemberId?.trim() ? this.assertUuid(includeMemberId, 'includeMemberId') : undefined;
     const ds = this.assertDb();
     try {
-      const data = await this.repository.listOptions(ds.manager, validLibraryId, validBranchId);
+      const data = await this.repository.listOptions(ds.manager, validLibraryId, validBranchId, validIncludeMemberId);
       return { success: true, message: ADMIN_MEMBERS_DIRECTORY_MESSAGES.OPTIONS_LISTED, data, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.mapPgError(err);

@@ -62,6 +62,12 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
     [],
   );
 
+  const hasFilters = Boolean(
+    (filters?.category && filters.category !== 'ALL') ||
+    (filters?.dispatchMode && filters.dispatchMode !== 'ALL') ||
+    filters?.search?.trim(),
+  );
+
   const query = useQuery({
     queryKey: adminCommunicationWhatsappTemplatesQueryKeys.list(scope, filters),
     queryFn: () =>
@@ -74,11 +80,22 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
     placeholderData: (previousData) => (prevScopeRef.current === scopeKey ? previousData : undefined),
   });
 
+  const allTemplatesQuery = useQuery({
+    queryKey: adminCommunicationWhatsappTemplatesQueryKeys.list(scope),
+    queryFn: () => fetchAdminWhatsappTemplates(),
+    enabled: isHydrated && hasFilters,
+    placeholderData: (previousData) => (prevScopeRef.current === scopeKey ? previousData : undefined),
+  });
+
   useEffect(() => {
     prevScopeRef.current = scopeKey;
   }, [scopeKey]);
 
   const templates = useMemo(() => query.data ?? [], [query.data]);
+  const allTemplates = useMemo(
+    () => (hasFilters ? (allTemplatesQuery.data ?? []) : templates),
+    [hasFilters, allTemplatesQuery.data, templates],
+  );
 
   useEffect(() => {
     if (templates[0]?.id && !templates.some((item) => item.id === activeId)) {
@@ -102,12 +119,14 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
 
   return {
     templates,
+    allTemplates,
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: query.isError,
     errorMessage,
     isSaving,
     scopeKey,
+    branchId: scope.branchId ?? undefined,
     libraryName,
     refetch: () => query.refetch(),
     activeId,

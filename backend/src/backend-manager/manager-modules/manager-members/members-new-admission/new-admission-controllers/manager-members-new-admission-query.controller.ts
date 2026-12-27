@@ -10,6 +10,8 @@ import {
   ManagerTenantId,
   type ManagerTenantContext,
 } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
 import { MANAGER_NEW_ADMISSION_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
@@ -30,23 +32,29 @@ import type { ManagerAdmissionActorContext } from '@/backend-manager/manager-mod
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
-  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; roles?: string[] };
   readonly requestId?: string;
 }
 
 function extractVerifiedActor(req: AuthenticatedRequest): ManagerAdmissionActorContext {
   const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
   return {
-    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
     actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
     actorRole: roles[0],
     requestId: req.requestId,
   };
 }
 
+function sanitizeHeaderFileName(raw: string): string {
+  const cleaned = raw.replaceAll(/[\r\n"\\]/g, '_').trim();
+  return cleaned.slice(0, 120) || 'file';
+}
+
 @ApiTags('Manager Members - New Admission')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('manager:members-new-admission')
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/members/new-admission')
 export class ManagerMembersNewAdmissionQueryController {
@@ -120,7 +128,7 @@ export class ManagerMembersNewAdmissionQueryController {
     const file = await this.service.downloadMemberPhoto(libraryId, memberId, extractVerifiedActor(req));
     res.setHeader('Content-Type', file.mimeType);
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Content-Disposition', `inline; filename="${file.fileName}"`);
+    res.setHeader('Content-Disposition', `inline; filename="${sanitizeHeaderFileName(file.fileName)}"`);
     res.send(file.buffer);
   }
 
@@ -138,7 +146,7 @@ export class ManagerMembersNewAdmissionQueryController {
     const file = await this.service.downloadMemberDocument(libraryId, memberId, docId, extractVerifiedActor(req));
     res.setHeader('Content-Type', file.mimeType);
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Content-Disposition', `attachment; filename="${file.fileName}"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${sanitizeHeaderFileName(file.fileName)}"`);
     res.send(file.buffer);
   }
 }

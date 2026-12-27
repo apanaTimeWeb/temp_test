@@ -4,6 +4,7 @@
 import type {
   ManagerFineLiveStatus,
   ManagerFinePaymentMode,
+  ManagerFineType,
 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-constants/manager-finance-fines-payments.constants.js';
 
 export interface ManagerFinesActorContext {
@@ -16,6 +17,11 @@ export interface ManagerFinesActorContext {
 export interface ManagerFinesListFilters {
   readonly branchId?: string;
   readonly status?: ManagerFineLiveStatus;
+  readonly fineType?: ManagerFineType;
+  readonly timeHorizon?: 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
+  readonly fromDate?: string;
+  readonly toDate?: string;
+  readonly businessDate?: string;
   readonly search?: string;
   readonly page?: number;
   readonly limit?: number;
@@ -38,12 +44,14 @@ export interface ManagerFineSqlRow {
   readonly fineType: string;
   readonly amountMinorText: string;
   readonly waivedMinorText: string;
+  readonly paidMinorText: string;
   readonly currency: string;
   readonly daysOverdue: number | string;
   readonly dueDate: string | null;
   readonly waiveReason: string | null;
   readonly status: string;
   readonly paidAt: string | null;
+  readonly addToRenewal?: boolean | null;
 }
 
 export interface ManagerFineLockedRow {
@@ -52,6 +60,7 @@ export interface ManagerFineLockedRow {
   readonly member_id: string;
   readonly amount_minor_text: string;
   readonly waived_minor_text: string;
+  readonly paid_minor_text: string;
   readonly currency: string;
   readonly status: ManagerFineLiveStatus;
 }

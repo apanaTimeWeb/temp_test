@@ -1,6 +1,8 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-accounting-expenses (Rule 117).
 // FLOW: ManagerAccountingExpensesQueryController -> manager-accounting-expenses-rag.mapper.ts -> sanitized RAG output
 
+import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface ManagerAccountingExpensesRagDocument {
   readonly id: string;
   readonly source: 'manager-accounting-expenses';
@@ -11,7 +13,7 @@ export interface ManagerAccountingExpensesRagDocument {
 
 const PII_KEYS = new Set([
   'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
-  'libraryId', 'library_id',
+  'libraryId', 'library_id', 'branchId', 'branch_id', 'requestedBy', 'requested_by',
 ]);
 
 /**
@@ -21,7 +23,7 @@ export function mapManagerAccountingExpensesToRag(item: unknown, index = 0): Man
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
+    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
   }
   const id = typeof rec.id === 'string' ? rec.id : `manager-accounting-expenses-${String(index)}`;
   const title =

@@ -10,8 +10,11 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { CheckCircle2, MessageSquare, X } from 'lucide-react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
 
 export interface AdminCommunicationWhatsappTemplatesEditModalProps {
   showEditModal: boolean;
@@ -56,9 +59,28 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
 }: AdminCommunicationWhatsappTemplatesEditModalProps) {
   const t = useTranslations('ADMIN_COMMUNICATION');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
-  const [titleError, setTitleError] = useState('');
-  const [bodyError, setBodyError] = useState('');
+  const titleRef = useRef<HTMLInputElement | null>(null);
   const bodyRef = useRef<HTMLTextAreaElement | null>(null);
+  const schema = useMemo(() => z.object({
+    title: z.string().trim().min(1, t('WHATSAPP_TPL_VALIDATION_TITLE')).max(160),
+    body: z.string().trim().min(1, t('WHATSAPP_TPL_VALIDATION_BODY')).max(ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS),
+  }), [t]);
+  const { setValue, trigger, clearErrors, formState: { errors } } = useForm<{ title: string; body: string }>({
+    resolver: zodResolver(schema),
+    defaultValues: { title: formTitle, body: formBody },
+  });
+  const titleError = errors.title?.message ?? '';
+  const bodyError = errors.body?.message ?? '';
+  const setTitleError = (msg: string) => { if (!msg) clearErrors('title'); };
+  const setBodyError = (msg: string) => { if (!msg) clearErrors('body'); };
+
+  useEffect(() => {
+    setValue('title', formTitle, { shouldValidate: false });
+  }, [formTitle, setValue]);
+
+  useEffect(() => {
+    setValue('body', formBody, { shouldValidate: false });
+  }, [formBody, setValue]);
 
   const insertTokenAtCursor = (token: string) => {
     const el = bodyRef.current;
@@ -98,12 +120,13 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
     setShowEditModal(false);
   };
 
-  const handleSave = () => {
-    const nextTitleErr = !formTitle.trim() ? t('WHATSAPP_TPL_VALIDATION_TITLE') : '';
-    const nextBodyErr = !formBody.trim() ? t('WHATSAPP_TPL_VALIDATION_BODY') : '';
-    setTitleError(nextTitleErr);
-    setBodyError(nextBodyErr);
-    if (nextTitleErr || nextBodyErr) return;
+  const handleSave = async () => {
+    const valid = await trigger(['title', 'body']);
+    if (!valid) {
+      if (!formTitle.trim()) titleRef.current?.focus();
+      else bodyRef.current?.focus();
+      return;
+    }
     onSaveTemplate();
   };
 
@@ -146,6 +169,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
                 {t('WHATSAPP_TPL_FIELD_TITLE')}
               </label>
               <input
+                ref={titleRef}
                 id="wa-template-title"
                 data-testid="admin_communication-wa-template-title-input"
                 maxLength={120}
@@ -277,7 +301,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
             type="button"
             data-testid="admin_communication-wa-template-save-btn"
             disabled={isSaving}
-            onClick={handleSave}
+            onClick={() => void handleSave()}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-success shadow-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             <CheckCircle2 size={13} aria-hidden="true" />

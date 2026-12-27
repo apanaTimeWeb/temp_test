@@ -47,6 +47,8 @@ export interface ManagerMembersNewAdmissionAdmissionPaymentSectionProps {
   appliedCouponCode?: string | null;
   onApplyCoupon?: () => void;
   onClearCoupon?: () => void;
+  defaultRegistrationFee?: number;
+  defaultSecurityDeposit?: number;
 }
 
 export interface ManagerMembersNewAdmissionAdmissionPersonalSectionProps {

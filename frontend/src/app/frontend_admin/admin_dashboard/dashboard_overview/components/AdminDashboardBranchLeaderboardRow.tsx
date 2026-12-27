@@ -26,9 +26,9 @@ export function AdminDashboardBranchLeaderboardRow({
         : 'accent-danger';
 
   return (
-    <tr className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast">
+    <tr className="group hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast">
       {/* Rank Badge */}
-      <td className="px-3.5 py-3.5 text-center whitespace-nowrap">
+      <td className="px-2 py-3 lg:px-3.5 text-center whitespace-nowrap">
         {rank === 1 && (
           <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-warning-bg text-warning-text border border-warning text-xs font-bold shadow-card">
             1
@@ -52,7 +52,7 @@ export function AdminDashboardBranchLeaderboardRow({
       </td>
 
       {/* Branch & Manager */}
-      <td className="px-3.5 py-3.5">
+      <td className="px-2.5 py-3 lg:px-3.5 min-w-36 max-w-52">
         <p className="font-bold text-text-primary text-xs sm:text-sm break-words">{item.name}</p>
         <p className="text-xs text-text-secondary mt-0.5 break-words">
           {item.city} · {t('LEADERBOARD_MGR_LABEL')}{' '}
@@ -61,7 +61,7 @@ export function AdminDashboardBranchLeaderboardRow({
       </td>
 
       {/* Capacity & Accessible Occupancy Meter */}
-      <td className="px-3.5 py-3.5 whitespace-nowrap min-w-40">
+      <td className="px-2.5 py-3 lg:px-3.5 whitespace-nowrap min-w-32 lg:min-w-40">
         <div className="flex items-center justify-between text-xs mb-1 gap-2">
           <span className="font-medium text-text-secondary">
             {item.occupiedSeats}/{item.totalSeats} {t('LEADERBOARD_SEATS_UNIT')}
@@ -87,24 +87,24 @@ export function AdminDashboardBranchLeaderboardRow({
       </td>
 
       {/* Revenue */}
-      <td className="px-3.5 py-3.5 text-end font-mono font-semibold text-text-primary whitespace-nowrap tabular-nums">
+      <td className="px-2.5 py-3 lg:px-3.5 text-end font-mono font-semibold text-text-primary whitespace-nowrap tabular-nums">
         {formatAmount(item.revenueMinor)}
       </td>
 
       {/* Expenses */}
-      <td className="px-3.5 py-3.5 text-end font-mono text-text-secondary whitespace-nowrap tabular-nums">
+      <td className="px-2.5 py-3 lg:px-3.5 text-end font-mono text-text-secondary whitespace-nowrap tabular-nums">
         {formatAmount(item.expensesMinor)}
       </td>
 
       {/* Net Profit */}
-      <td className="px-3.5 py-3.5 text-end font-mono font-bold whitespace-nowrap tabular-nums">
+      <td className="px-2.5 py-3 lg:px-3.5 text-end font-mono font-bold whitespace-nowrap tabular-nums">
         <span className={isProfitPositive ? 'text-success-text' : item.profitMinor < 0n ? 'text-danger-text' : 'text-text-secondary'}>
           {isProfitPositive ? `+${formatAmount(currentProfit)}` : formatAmount(currentProfit)}
         </span>
       </td>
 
       {/* Active Member Share */}
-      <td className="px-3.5 py-3.5 text-center whitespace-nowrap">
+      <td className="px-2.5 py-3 lg:px-3.5 text-center whitespace-nowrap">
         <span
           className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
             item.activeMemberPercent >= 80
@@ -119,9 +119,9 @@ export function AdminDashboardBranchLeaderboardRow({
       </td>
 
       {/* Top Loss Reason / Growth Bottleneck */}
-      <td className="px-3.5 py-3.5">
-        <div className="flex items-center gap-1.5 text-xs text-text-secondary">
-          {item.topBottleneck && <ShieldAlert size={18} strokeWidth={2} className="text-warning-text shrink-0" aria-hidden="true" />}
+      <td className="sticky end-0 z-10 border-s border-border bg-card group-hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast px-2.5 py-3 lg:px-3.5 min-w-36 max-w-48 lg:min-w-40 lg:max-w-56">
+        <div className="flex items-start gap-1.5 text-xs text-text-secondary">
+          {item.topBottleneck && <ShieldAlert size={18} strokeWidth={2} className="text-warning-text shrink-0 mt-0.5" aria-hidden="true" />}
           <span className="font-medium text-text-primary break-words">{displayValue(item.topBottleneck)}</span>
         </div>
       </td>

@@ -15,4 +15,5 @@ export interface ManagerLockerItemDomain {
   expiryDate?: string;
   lostKeyReported: boolean;
   lostKeyFineMinor: number;
+  heldDepositMinor?: number;
 }

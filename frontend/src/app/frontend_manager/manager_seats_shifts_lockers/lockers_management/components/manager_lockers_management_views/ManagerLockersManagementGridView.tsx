@@ -1,6 +1,7 @@
 'use client';
 
 import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
+import { isLockerDateExpired } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementFormatting';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { AlertTriangle, CheckCircle2, DoorClosed, User } from 'lucide-react';
 
@@ -43,7 +44,7 @@ export function ManagerLockersManagementGridView({
             <span>Plan Expired / Overdue</span>
           </div>
           <div className="flex items-center gap-1.5 font-medium text-text-secondary">
-            <span className="w-2.5 h-2.5 rounded-full bg-warning" />
+            <span className="w-2.5 h-2.5 rounded-full bg-text-secondary border border-border" />
             <span>Under Maintenance</span>
           </div>
         </div>
@@ -58,9 +59,7 @@ export function ManagerLockersManagementGridView({
           const isOccupied = locker.status === 'Occupied';
           const isFree = locker.status === 'Free';
           const isMaintenance = locker.status === 'Maintenance';
-          const isExpired =
-            (isOccupied || locker.status === 'Expired') &&
-            Boolean(locker.expiryDate && new Date(locker.expiryDate) < new Date());
+          const isExpired = (isOccupied || locker.status === 'Expired') && isLockerDateExpired(locker.expiryDate);
 
           return (
             <div
@@ -91,7 +90,7 @@ export function ManagerLockersManagementGridView({
                   ? 'bg-card border-danger hover:border-danger hover:bg-danger-bg shadow-card hover:shadow-md'
                   : isFree
                   ? 'bg-card border-success hover:border-success hover:bg-success-bg shadow-card'
-                  : 'bg-card border-warning hover:border-warning hover:bg-warning-bg opacity-80'
+                  : 'bg-surface border-dashed border-border hover:border-primary opacity-85'
               }`}
             >
               {/* Locker Top: ID & Status Badge */}
@@ -105,7 +104,7 @@ export function ManagerLockersManagementGridView({
                         ? 'bg-danger-bg text-danger'
                         : isFree
                         ? 'bg-success-bg text-success'
-                        : 'bg-warning-bg text-warning'
+                        : 'bg-surface-highlight text-text-secondary'
                     }`}
                   >
                     <DoorClosed size={14} />
@@ -115,14 +114,14 @@ export function ManagerLockersManagementGridView({
                       {locker.lockerId}
                     </span>
                     <span className="font-mono text-xs text-text-secondary">
-                      {locker.keyNumber || `KEY-${locker.lockerId}`}
+                      {locker.keyNumber?.trim() || 'Key: —'}
                     </span>
                   </div>
                 </div>
 
                 <span
                   className={`w-2 h-2 rounded-full shrink-0 mt-1 ${
-                    isExpired ? 'bg-warning motion-safe:animate-pulse' : isOccupied ? 'bg-danger' : isFree ? 'bg-success' : 'bg-warning'
+                    isExpired ? 'bg-warning motion-safe:animate-pulse' : isOccupied ? 'bg-danger' : isFree ? 'bg-success' : 'bg-text-secondary'
                   }`}
                   title={isExpired ? 'Plan Expired' : locker.status}
                 />
@@ -174,9 +173,6 @@ export function ManagerLockersManagementGridView({
                       <CheckCircle2 size={12} className="shrink-0" />
                       <span>Available</span>
                     </div>
-                    <div className="text-xs text-text-secondary font-mono">
-                      Key: #{locker.lockerId}
-                    </div>
                     <div className="pt-1.5 text-xs font-medium text-success group-hover:underline flex items-center gap-1">
                       <span>Allot Locker</span>
                       <span aria-hidden="true">+</span>
@@ -184,11 +180,11 @@ export function ManagerLockersManagementGridView({
                   </>
                 ) : (
                   <>
-                    <div className="flex items-center gap-1 text-xs font-medium text-warning">
+                    <div className="flex items-center gap-1 text-xs font-medium text-text-secondary">
                       <AlertTriangle size={12} className="shrink-0" />
                       <span>Maintenance</span>
                     </div>
-                    <div className="text-xs text-text-secondary">Service required</div>
+                    <div className="text-xs text-text-secondary">Click to mark Free</div>
                   </>
                 )}
               </div>

@@ -20,6 +20,10 @@ export interface ManagerAssetMaintenanceRow {
   readonly costMinor: string | number;
   readonly currency: string;
   readonly status: string;
+  readonly priority?: string | null;
+  readonly maintenanceType?: string | null;
+  readonly autoPostToExpenses?: boolean | null;
+  readonly expensePaymentSource?: string | null;
 }
 
 export interface ManagerAssetOptionItem {
@@ -33,8 +37,20 @@ export interface ManagerAssetOptionItem {
 export interface ManagerAssetMaintenanceListFilters {
   readonly branchId?: string;
   readonly status?: ManagerAssetMaintenanceStatus;
+  readonly priority?: 'ROUTINE' | 'URGENT' | 'EMERGENCY';
+  readonly maintenanceType?: 'PREVENTIVE' | 'BREAKDOWN' | 'INSPECTION';
+  readonly search?: string;
   readonly page?: number;
   readonly limit?: number;
+}
+
+export interface ManagerAssetMaintenanceKpisResult {
+  readonly totalLogs: number;
+  readonly pendingCount: number;
+  readonly inProgressCount: number;
+  readonly completedCount: number;
+  readonly completedCostMinor: string;
+  readonly currency: string;
 }
 
 export interface ManagerAssetMaintenanceListResult {
@@ -55,6 +71,8 @@ export interface ManagerAssetMaintenanceExportResult {
   readonly filename: string;
   readonly csv: string;
   readonly count: number;
+  readonly totalMatching?: number;
+  readonly truncated?: boolean;
 }
 
 export interface ManagerAssetMaintenanceDeleteOutcome {

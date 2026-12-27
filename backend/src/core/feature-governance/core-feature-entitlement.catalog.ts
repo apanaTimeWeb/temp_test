@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Canonical 1:1 registry mapping all 34 Admin and 36 Manager submodules to portal scope, core lock, parent commercial bundle, and default plan tier.
+// RESPONSIBILITY: Canonical 1:1 registry mapping all 34 Admin and 37 Manager submodules to portal scope, core lock, parent commercial bundle, and default plan tier.
 // FLOW: core-feature-entitlement-resolver & superadmin-features -> core-feature-entitlement.catalog.ts
 
 import type {
@@ -80,6 +80,7 @@ const MANAGER_TUPLES: readonly CatalogTuple[] = [
   ['manager:attendance-monthly-history', 'attendance-monthly-history', 'attendance', 'Monthly History', 'mod_attendance', false, 'operations', 'Professional'],
   ['manager:attendance-absentee-report', 'attendance-absentee-report', 'attendance', 'Absentee Report', 'mod_attendance', false, 'operations', 'Professional'],
   ['manager:attendance-qr-scanner', 'attendance-qr-scanner', 'attendance', 'QR Scanner', 'mod_barcode_qr', false, 'operations', 'Professional'],
+  ['manager:attendance-staff', 'attendance-staff', 'attendance', 'Staff Attendance', 'mod_attendance', false, 'operations', 'Professional'],
   ['manager:accounting-expenses', 'accounting-expenses', 'accounting', 'Expenses', 'mod_accounts', false, 'finance', 'Professional'],
   ['manager:accounting-daily-settlement', 'accounting-daily-settlement', 'accounting', 'Daily Settlement', 'mod_accounts', false, 'finance', 'Professional'],
   ['manager:accounting-seat-gap-report', 'accounting-seat-gap-report', 'accounting', 'Seat Gap Report', 'mod_analytics', false, 'developer', 'Professional'],

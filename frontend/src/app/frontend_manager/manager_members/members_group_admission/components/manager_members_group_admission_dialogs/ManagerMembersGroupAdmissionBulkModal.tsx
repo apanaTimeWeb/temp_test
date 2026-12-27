@@ -1,9 +1,15 @@
 'use client';
+import type { GroupAdmissionOptionsPayload } from '@/app/frontend_manager/manager_members/members_group_admission/api/manager_members_group_admission.api';
+import {
+  ManagerMembersGroupAdmissionBulkMetaBar,
+  type BulkBatchMetaState,
+} from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_dialogs/ManagerMembersGroupAdmissionBulkMetaBar';
+import type { GroupBatchSubmitMeta } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionPayloadBuilder';
 import type { GroupStudentEntry as ManualGroupStudentEntry } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionManualModal';
-import { autoAllocateAdjacentSeats } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionAdjacentSeats';
+import { parseManagerGroupAdmissionCsv } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionCsv';
 import { Armchair, CheckCircle2, FileSpreadsheet, Upload, Users, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface BulkParsedCsvRow {
   id: string;
@@ -15,21 +21,27 @@ interface BulkParsedCsvRow {
   seat?: string;
 }
 
+const MAX_CSV_BYTES = 2 * 1024 * 1024;
+const MAX_CSV_ROWS = 100;
+
 interface ManagerMembersGroupAdmissionBulkModalProps {
   isOpen: boolean;
   onClose: () => void;
   recentGroupsCount?: number;
-  onConfirmBatch: (batchName: string, students: ManualGroupStudentEntry[]) => Promise<boolean> | boolean | void;
+  admissionOptions?: GroupAdmissionOptionsPayload | null;
+  onConfirmBatch: (batchName: string, students: ManualGroupStudentEntry[], meta?: GroupBatchSubmitMeta) => Promise<boolean> | boolean | void;
 }
 
 export function ManagerMembersGroupAdmissionBulkModal({
   isOpen,
   onClose,
+  admissionOptions,
   onConfirmBatch,
 }: ManagerMembersGroupAdmissionBulkModalProps) {
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [parsedRows, setParsedRows] = useState<BulkParsedCsvRow[]>([]);
   const [batchName, setBatchName] = useState('');
+  const [bulkMeta, setBulkMeta] = useState<BulkBatchMetaState>({ coordinatorName: '', coordinatorPhone: '', planName: '', paymentMode: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const openerRef = useRef<HTMLElement | null>(null);
 
@@ -64,30 +76,44 @@ export function ManagerMembersGroupAdmissionBulkModal({
       event.target.value = '';
       return;
     }
+    if (file.size > MAX_CSV_BYTES) {
+      toast.error('CSV file exceeds maximum allowed size of 2 MB.', { id: 'group-bulk-max-size' });
+      event.target.value = '';
+      return;
+    }
 
     setUploadedFile(file);
     if (!batchName) setBatchName(file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ').slice(0, 80));
 
+    const liveFreeSeats = (admissionOptions?.availableSeats ?? admissionOptions?.seats ?? [])
+      .filter((s) => !s.status || s.status === 'FREE')
+      .map((s) => s.seatCode || s.seat_code || '')
+      .filter(Boolean);
+
     const reader = new FileReader();
     reader.onload = (e) => {
-      const text = e.target?.result as string;
-      const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+      const text = String(e.target?.result ?? '');
+      const matrix = parseManagerGroupAdmissionCsv(text);
+      const startIndex = matrix[0]?.[0]?.toLowerCase().includes('name') ? 1 : 0;
+      const dataRows = matrix.slice(startIndex);
+      if (dataRows.length > MAX_CSV_ROWS) {
+        toast.error(`CSV exceeds maximum limit of ${MAX_CSV_ROWS} members per batch.`, { id: 'group-bulk-max-rows' });
+        setParsedRows([]);
+        return;
+      }
       const rows: BulkParsedCsvRow[] = [];
-      const startIndex = lines[0]?.toLowerCase().includes('name') ? 1 : 0;
-      const totalCandidates = Math.max(1, lines.length - startIndex);
-      const adjacentSeats = autoAllocateAdjacentSeats(totalCandidates, 'row-a');
-      for (let i = startIndex; i < lines.length; i++) {
-        const parts = lines[i]?.split(',').map((p) => p.trim());
-        if (parts && parts[0]) {
+      for (let i = 0; i < dataRows.length; i += 1) {
+        const parts = dataRows[i] ?? [];
+        if (parts[0]) {
           const cleanPhone = (parts[1] || '').replace(/\D/g, '').slice(0, 10);
           rows.push({
-            id: String(i),
-            name: parts[0].slice(0, 50),
+            id: `csv-${i + 1}`,
+            name: parts[0].slice(0, 120),
             phone: cleanPhone,
-            email: (parts[2] || '').slice(0, 80),
+            email: (parts[2] || '').slice(0, 254),
             plan: parts[3] || '',
             shift: parts[4] || '',
-            seat: adjacentSeats[rows.length] || `S-${String(rows.length + 1).padStart(2, '0')}`,
+            seat: liveFreeSeats[rows.length] ?? '',
           });
         }
       }
@@ -131,32 +157,35 @@ export function ManagerMembersGroupAdmissionBulkModal({
       toast.error(`${invalidEmailRows.length} student row(s) have invalid email format.`, { id: 'group-bulk-bad-email' });
       return;
     }
+    if (bulkMeta.coordinatorName.trim().length < 2 || bulkMeta.coordinatorPhone.length !== 10) {
+      toast.error('Please enter coordinator name and a valid 10-digit coordinator phone.', { id: 'group-bulk-bad-coord' });
+      return;
+    }
+    if (!bulkMeta.planName || !bulkMeta.paymentMode) {
+      toast.error('Please select both membership plan and payment mode before importing.', { id: 'group-bulk-bad-meta' });
+      return;
+    }
+    if (parsedRows.some((r) => !r.shift.trim())) {
+      toast.error('Every CSV row must specify a valid Shift name.', { id: 'group-bulk-bad-shift' });
+      return;
+    }
 
     const confirmedBatchName = batchName.trim() || 'Bulk Uploaded Batch';
-    const mappedStudents: ManualGroupStudentEntry[] = parsedRows.map((row, idx) => ({
-      id: row.id,
-      name: row.name,
-      phone: row.phone,
-      email: row.email,
-      gender: 'Other',
-      guardianPhone: '',
-      preparationFor: '',
-      plan: row.plan,
-      shift: row.shift,
-      seatPreference: row.seat || `S-${String(idx + 1).padStart(2, '0')}`,
+    const mappedStudents: ManualGroupStudentEntry[] = parsedRows.map((row) => ({
+      id: row.id, name: row.name, phone: row.phone, email: row.email, gender: 'Other',
+      guardianPhone: '', preparationFor: '', plan: row.plan || bulkMeta.planName, shift: row.shift, seatPreference: row.seat || '',
     }));
-
     setIsSubmitting(true);
     try {
-      const ok = await onConfirmBatch(confirmedBatchName, mappedStudents);
+      const ok = await onConfirmBatch(confirmedBatchName, mappedStudents, {
+        coordinatorName: bulkMeta.coordinatorName.trim(), coordinatorPhone: bulkMeta.coordinatorPhone,
+        planName: bulkMeta.planName, paymentMode: bulkMeta.paymentMode,
+      });
       if (ok === false) return;
-      setUploadedFile(null);
-      setParsedRows([]);
-      setBatchName('');
+      setUploadedFile(null); setParsedRows([]); setBatchName('');
+      setBulkMeta({ coordinatorName: '', coordinatorPhone: '', planName: '', paymentMode: '' });
       onClose();
-    } finally {
-      setIsSubmitting(false);
-    }
+    } finally { setIsSubmitting(false); }
   };
 
   return (
@@ -176,8 +205,8 @@ export function ManagerMembersGroupAdmissionBulkModal({
             Batch / Group Name
           </label>
           <div className="mgr-input-icon-wrap">
-            <Users size={15} className="mgr-input-icon text-primary" />
-            <input
+            <Users size={15} className="mgr-input-icon text-primary-text" />
+            <input name="bulk_batch_name"
               id="bulk-batch-name"
               type="text"
               maxLength={80}
@@ -189,11 +218,17 @@ export function ManagerMembersGroupAdmissionBulkModal({
           </div>
         </div>
 
+        <ManagerMembersGroupAdmissionBulkMetaBar
+          meta={bulkMeta}
+          admissionOptions={admissionOptions}
+          onChange={(patch) => setBulkMeta((prev) => ({ ...prev, ...patch }))}
+        />
+
         <div className="border-2 border-dashed border-border rounded-xl p-4 sm:p-6 text-center bg-floating">
-          <input type="file" accept=".csv" id="group-csv-file" className="sr-only" onChange={handleCsvFileUpload} />
+          <input name="group_csv_file" type="file" accept=".csv" id="group-csv-file" className="sr-only" onChange={handleCsvFileUpload} />
           <label htmlFor="group-csv-file" className="cursor-pointer flex flex-col items-center gap-2">
-            <Upload size={30} className="text-primary" />
-            <span className="text-sm font-semibold text-primary">
+            <Upload size={30} className="text-primary-text" />
+            <span className="text-sm font-semibold text-primary-text">
               {uploadedFile ? uploadedFile.name : 'Click to select CSV file from your computer'}
             </span>
             <span className="text-xs text-text-secondary">Columns: Name, Phone (10 digits), Email, Plan, Shift</span>
@@ -223,10 +258,9 @@ export function ManagerMembersGroupAdmissionBulkModal({
                       <td className="p-2 font-mono">{row.phone}</td>
                       <td className="p-2">{row.email}</td>
                       <td className="p-2">{row.shift}</td>
-                      <td className="p-2 font-mono text-primary font-bold flex items-center gap-1.5">
-                        <Armchair size={13} className="text-primary" />
-                        <span>{row.seat || `S-${String(idx + 1).padStart(2, '0')}`}</span>
-                        {idx > 0 && <span className="text-xs text-success-text font-sans font-normal">(Adjacent)</span>}
+                      <td className="p-2 font-mono text-primary-text font-bold flex items-center gap-1.5">
+                        <Armchair size={13} className="text-primary-text" />
+                        <span>{row.seat || 'Auto-assign'}</span>
                       </td>
                     </tr>
                   ))}

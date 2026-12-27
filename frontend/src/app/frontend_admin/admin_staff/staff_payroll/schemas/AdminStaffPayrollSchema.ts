@@ -25,6 +25,7 @@ export const StaffSalaryRecordSchema = z.object({
   id: z.string(),
   staffId: z.string(),
   staffName: z.string(),
+  staffPhone: z.string().nullable().optional(),
   role: z.string(),
   branchId: z.string(),
   branchName: z.string(),
@@ -51,4 +52,27 @@ export const DisburseSalaryInputSchema = z.object({
   notes: z.string().optional(),
 });
 export type DisburseSalaryInput = z.infer<typeof DisburseSalaryInputSchema>;
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+const DECIMAL_PATTERN = /^\d+(?:\.\d{1,2})?$/;
+
+function isPositiveDecimal(val: string): boolean {
+  const t = val.trim();
+  if (!DECIMAL_PATTERN.test(t)) return false;
+  const [w = '0', f = ''] = t.split('.');
+  return BigInt(w) * 100n + BigInt(f.padEnd(2, '0')) > 0n;
+}
+
+export const CreatePayrollInputSchema = z.object({
+  branchId: z.string().trim().regex(UUID_PATTERN, 'Select a valid branch.'),
+  staffId: z.string().trim().regex(UUID_PATTERN, 'Select a valid staff member.'),
+  payrollMonth: z.string().trim().regex(MONTH_PATTERN, 'Payroll month must be YYYY-MM.'),
+  baseSalary: z.string().trim().refine(isPositiveDecimal, 'Enter a valid positive base salary (max 2 decimals).'),
+  allowances: z.string().trim().refine((v) => v === '' || DECIMAL_PATTERN.test(v), 'Enter a valid non-negative amount (max 2 decimals).'),
+  deductions: z.string().trim().refine((v) => v === '' || DECIMAL_PATTERN.test(v), 'Enter a valid non-negative amount (max 2 decimals).'),
+  advance: z.string().trim().refine((v) => v === '' || DECIMAL_PATTERN.test(v), 'Enter a valid non-negative amount (max 2 decimals).'),
+  currency: z.string().trim().regex(/^[A-Za-z]{3}$/, 'Use a 3-letter ISO currency code.'),
+});
+export type CreatePayrollInput = z.infer<typeof CreatePayrollInputSchema>;
 

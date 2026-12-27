@@ -2,6 +2,7 @@
 
 import {
   fetchManagerIdCardGenerator,
+  fetchManagerStudentById,
   generateManagerIdCard,
   recordManagerIdCardPrint,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/api/manager_members_id_card_generator.api';
@@ -17,8 +18,8 @@ import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useCallback, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from '@/lib/toast';
 
 /** DATA FLOW: Tenant scope -> TanStack Query v5 ID card candidates query -> retry-safe issue/print tracking mutations. */
 
@@ -58,7 +59,10 @@ export function useManagerIdCardGenerator(scope: ManagerMembersIdCardGeneratorTe
         if (!printRes.success) {
           throw new IdCardRequestError('ID_CARD_PRINT_FAILED', printRes.statusCode, printRes.errorCode);
         }
+        const rawPw = printRes.data && typeof printRes.data === 'object' ? (printRes.data as { wifiPassword?: unknown }).wifiPassword : null;
+        return typeof rawPw === 'string' && rawPw.trim().length > 0 ? rawPw : null;
       }
+      return null;
     },
     onSuccess: () => {
       issueKeyRef.current = null;
@@ -72,13 +76,42 @@ export function useManagerIdCardGenerator(scope: ManagerMembersIdCardGeneratorTe
     },
   });
 
-  const recordPrintActivity = useCallback(
-    (vars: { memberId: string; cardId?: string; templateCode?: string }) => {
-      if (printMutation.isPending) return;
-      printMutation.mutate(vars);
+  const recordPrintForTarget = useCallback(
+    async (vars: { memberId: string; cardId?: string; templateCode?: string }): Promise<{ ok: boolean; wifiPassword: string | null }> => {
+      if (printMutation.isPending) return { ok: false, wifiPassword: null };
+      try {
+        const wifiPassword = await printMutation.mutateAsync(vars);
+        return { ok: true, wifiPassword: wifiPassword ?? null };
+      } catch {
+        return { ok: false, wifiPassword: null };
+      }
     },
     [printMutation],
   );
 
-  return { ...query, recordPrintActivity, isRecordingPrint: printMutation.isPending };
+  const recordPrintActivity = useCallback(
+    async (vars: { memberId: string; cardId?: string; templateCode?: string }): Promise<boolean> =>
+      (await recordPrintForTarget(vars)).ok,
+    [recordPrintForTarget],
+  );
+
+  return { ...query, recordPrintActivity, recordPrintForTarget, isRecordingPrint: printMutation.isPending };
+}
+
+/** Lazily loads single-member Wi-Fi password for active selected card (never leaked in bulk /candidates). */
+export function useSelectedIdCardWifiPassword(selected: { id: string; status: string; wifiConfigured?: boolean; wifiPassword?: string } | undefined) {
+  const [cache, setCache] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (!selected || selected.status !== 'Active' || !selected.wifiConfigured || selected.wifiPassword || cache[selected.id]) return;
+    let cancelled = false;
+    void fetchManagerStudentById(selected.id)
+      .then((detail) => {
+        if (!cancelled && detail.wifiPassword) {
+          setCache((prev) => ({ ...prev, [selected.id]: detail.wifiPassword as string }));
+        }
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [selected, cache]);
+  return cache;
 }

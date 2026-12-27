@@ -225,7 +225,9 @@ export function AdminAccountsExpensesTableSection({
     },
     {
       headerName: t('ACTIONS'),
-      width: 128,
+      width: 156,
+      minWidth: 156,
+      pinned: 'right',
       sortable: false,
       cellRenderer: (params: DataGridCellParams<AdminAccountingExpense>) => (
         <ExpenseActionButtons expense={params.data} canMutate={canMutate} t={t} onRequestApprove={onRequestApprove} onRequestReject={onRequestReject} onRequestDelete={onRequestDelete} />

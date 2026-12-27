@@ -17,18 +17,21 @@ import '@/app/frontend_manager/manager_members/members_directory/components/mana
 import { MANAGER_MEMBERS_DIRECTORY_ROUTES } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 import type { ManagerMembersDirectoryProfileSectionProps } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryComponentTypes';
 import type { ManagerMembersDirectoryLeaveDetails, ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
-import { formatDirectoryLocalIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
+import { formatDirectoryLocalIsoDate, DirectoryRequestError } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
+import { normalizeDirectoryWhatsAppPhone, parseDirectoryRupeesToMinor } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMoneyAndPhone';
 import { graduateMemberToAlumni } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryGraduateAlumni';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { AlertTriangle, ArrowLeft, CheckCircle, Clock, GraduationCap, IndianRupee, MessageCircle, PauseCircle, Pencil, PlayCircle, Search, Users, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function ManagerMembersDirectoryProfileSection({
   searchValue,
   onSearchChange,
   member,
+  tenantScope,
   onUpdateMember,
   onUpdateStatus,
   onGraduateMember,
@@ -36,6 +39,7 @@ export function ManagerMembersDirectoryProfileSection({
   onBack,
 }: ManagerMembersDirectoryProfileSectionProps) {
   const tManagerUi = useTranslations('manager.manager_member_directory.ui');
+  const tErrors = useTranslations('manager.manager_member_directory.errors');
   const locale = useLocale();
   const router = useRouter();
   const [isEditModalOpen, setIsEditModalOpen] = useState(Boolean(initialEdit));
@@ -64,81 +68,75 @@ export function ManagerMembersDirectoryProfileSection({
     let newExpiry = member.expiryDate;
     if (details.extendExpiry && member.expiryDate) {
       const cur = new Date(member.expiryDate);
-      if (!isNaN(cur.getTime())) {
-        cur.setDate(cur.getDate() + details.days);
-        newExpiry = formatDirectoryLocalIsoDate(cur);
+      if (!isNaN(cur.getTime())) { cur.setDate(cur.getDate() + details.days); newExpiry = formatDirectoryLocalIsoDate(cur); }
+    }
+    try {
+      if (onUpdateStatus) {
+        await onUpdateStatus(member.id, 'ON_LEAVE', { expiryDate: newExpiry !== member.expiryDate ? newExpiry : undefined, releaseSeat: details.releaseSeatBuffer });
+      } else {
+        await onUpdateMember?.({ ...member, status: 'On Leave', isFrozen: true, leaveDetails: details, expiryDate: newExpiry });
       }
-    }
-    if (onUpdateStatus) {
-      await onUpdateStatus(member.id, 'ON_LEAVE', {
-        expiryDate: newExpiry !== member.expiryDate ? newExpiry : undefined,
-        releaseSeat: details.releaseSeatBuffer,
-      });
-    } else {
-      await onUpdateMember?.({ ...member, status: 'On Leave', isFrozen: true, leaveDetails: details, expiryDate: newExpiry });
-    }
-    toast.success(tManagerUi('member_frozen'), {
-      id: `manager-members-freeze-${member.id}`,
-    });
+      toast.success(tManagerUi('member_frozen'), { id: `manager-members-freeze-${member.id}` });
+    } catch { /* mutation hook already reports localized error toast */ }
   };
 
   const handleResumeMember = async () => {
     if (!member) return;
-    if (onUpdateStatus) {
-      await onUpdateStatus(member.id, 'ACTIVE');
-    } else {
-      await onUpdateMember?.({ ...member, status: 'Active', isFrozen: false });
-    }
-    toast.success(tManagerUi('member_resumed'), {
-      id: `manager-members-resume-${member.id}`,
-    });
+    try {
+      if (onUpdateStatus) await onUpdateStatus(member.id, 'ACTIVE');
+      else await onUpdateMember?.({ ...member, status: 'Active', isFrozen: false });
+      toast.success(tManagerUi('member_resumed'), { id: `manager-members-resume-${member.id}` });
+    } catch { /* mutation hook already reports localized error toast */ }
   };
 
   const handleSaveMember = async (updated: ManagerMembersDirectoryRecord) => {
-    await onUpdateMember?.(updated);
-    setIsEditModalOpen(false);
-    toast.success(tManagerUi('profile_updated'), {
-      id: `manager-members-save-${updated.id}`,
-    });
+    try {
+      await onUpdateMember?.(updated);
+      setIsEditModalOpen(false);
+      toast.success(tManagerUi('profile_updated'), { id: `manager-members-save-${updated.id}` });
+    } catch (err) {
+      const msg = err instanceof DirectoryRequestError && err.message ? err.message : tErrors('UPDATE_FAILED');
+      toast.error(msg, { id: `manager-members-save-error-${updated.id}` });
+    }
   };
 
   const handleGraduateMember = async (targetMember: ManagerMembersDirectoryRecord, details: ManagerGraduateAlumniDetails) => {
-    if (onGraduateMember) {
-      await onGraduateMember(targetMember.id, {
-        leftDate: details.leftDate,
-        duration: details.duration || '12 Months',
-        exam: details.exam,
-        currentStatus: details.currentStatus,
-        ...(details.designation ? { designation: details.designation } : {}),
-        ...(details.testimonial ? { testimonial: details.testimonial } : {}),
-        releaseSeat: details.releaseSeat,
-        depositSettlementStatus: details.depositSettlementStatus,
-        ...(typeof details.depositAmount === 'number' && details.depositAmount > 0
-          ? { depositAmountMinor: Math.round(details.depositAmount * 100) }
-          : {}),
-      });
-      toast.success(
-        `${targetMember.name} graduated to Alumni! ${details.releaseSeat && targetMember.seat ? `Seat ${targetMember.seat} released.` : ''}`,
-        { id: `manager-members-graduate-${targetMember.id}` },
-      );
-    } else {
-      graduateMemberToAlumni(targetMember, details, onUpdateMember);
-    }
-    setIsGraduateModalOpen(false);
+    try {
+      if (onGraduateMember) {
+        await onGraduateMember(targetMember.id, {
+          leftDate: details.leftDate, duration: details.duration || '12 Months', exam: details.exam, currentStatus: details.currentStatus,
+          ...(details.designation ? { designation: details.designation } : {}), ...(details.testimonial ? { testimonial: details.testimonial } : {}),
+          releaseSeat: details.releaseSeat, depositSettlementStatus: details.depositSettlementStatus,
+          ...(typeof details.depositAmount === 'number' && details.depositAmount > 0 ? { depositAmountMinor: parseDirectoryRupeesToMinor(details.depositAmount) } : {}),
+        });
+        toast.success(`${targetMember.name} graduated to Alumni! ${details.releaseSeat && targetMember.seat ? `Seat ${targetMember.seat} released.` : ''}`, { id: `manager-members-graduate-${targetMember.id}` });
+      } else {
+        graduateMemberToAlumni(targetMember, details, onUpdateMember);
+      }
+      setIsGraduateModalOpen(false);
+    } catch { /* mutation hook already reports localized error toast */ }
   };
 
   const handleWhatsAppMember = () => {
     if (!member) return;
-    let cleanPhone = member.phone.replace(/\D/g, '');
-    if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.slice(1);
-    const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-    const text = encodeURIComponent(
-      `Hello ${member.name},\nThis is Central Library Management regarding your membership (${member.id} • ${member.type} Plan).\n` +
-        `Assigned Seat: ${member.seat || 'General Study'} • Shift: ${member.shift || 'Morning'}.\n\n` +
-        `How may we assist you today?\n— Central Library Administration`
-    );
+    const targetPhone = normalizeDirectoryWhatsAppPhone(member.phone);
+    if (!targetPhone) {
+      toast.error(`Valid phone number missing for ${member.name}.`, { id: `manager-members-wa-invalid-${member.id}` });
+      return;
+    }
+    const displayId = member.smartId?.trim() || member.id;
+    const rawMessage =
+      `Hello ${member.name},\nThis is our library management team regarding your membership (${displayId} • ${member.type} Plan).\n` +
+        `Assigned Seat: ${member.seat || 'General Study'} • Shift: ${member.shift || '—'}.\n\nHow may we assist you today?`;
+    const text = encodeURIComponent(rawMessage);
     const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    recordManualWhatsappDispatch({
+      recipientPhone: targetPhone,
+      messageContent: rawMessage,
+      messageType: 'notice',
+      memberId: member.id,
+    });
     toast.success(`WhatsApp opened for ${member.name} (+${targetPhone})`, { id: `manager-members-wa-${member.id}` });
   };
 
@@ -147,8 +145,9 @@ export function ManagerMembersDirectoryProfileSection({
     Active: tManagerUi('member_status_active'),
     Expired: tManagerUi('member_status_expired'),
     Suspended: tManagerUi('member_status_suspended'),
-    Blocked: 'Blocked',
-    'On Leave': tManagerUi('member_status_on_leave') || 'On Leave',
+    Blocked: tManagerUi('member_status_blocked'),
+    'On Leave': tManagerUi('member_status_on_leave'),
+    Pending: tManagerUi('member_status_pending'),
   };
   const membershipTypeLabel = member ? (membershipTypeLabels[member.type] ?? member.type) : '';
   const memberStatusLabel = member ? (memberStatusLabels[member.status] ?? member.status) : '';
@@ -159,15 +158,16 @@ export function ManagerMembersDirectoryProfileSection({
         Suspended: { container: 'bg-warning-bg border-warning text-warning-text', icon: <AlertTriangle size={13} aria-hidden="true" /> },
         Blocked: { container: 'bg-danger-bg border-danger text-danger-text', icon: <AlertTriangle size={13} aria-hidden="true" /> },
         'On Leave': { container: 'bg-info-bg border-info text-info-text', icon: <PauseCircle size={13} aria-hidden="true" /> },
-      }[member.status] ?? { container: 'bg-card border-border text-primary', icon: <CheckCircle size={13} aria-hidden="true" /> }
-    : { container: 'bg-card border-border text-primary', icon: <CheckCircle size={13} aria-hidden="true" /> };
+        Pending: { container: 'bg-warning-bg border-warning text-warning-text', icon: <Clock size={13} aria-hidden="true" /> },
+      }[member.status] ?? { container: 'bg-card border-border text-primary-text', icon: <CheckCircle size={13} aria-hidden="true" /> }
+    : { container: 'bg-card border-border text-primary-text', icon: <CheckCircle size={13} aria-hidden="true" /> };
 
   return (
     <section className="motion-safe:transition-all motion-safe:duration-base w-full max-w-full min-w-0" aria-labelledby="manager-members-profile-title">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 border-b border-border pb-4">
-        <h2 id="manager-members-profile-title" className="text-xl font-bold text-primary">{tManagerUi('search_view_profile')}</h2>
+        <h2 id="manager-members-profile-title" className="text-xl font-bold text-primary-text">{tManagerUi('search_view_profile')}</h2>
         {onBack && (
-          <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 px-3 py-1.5 rounded-xl border border-primary bg-primary-subtle text-primary hover:text-on-primary hover:bg-primary motion-safe:transition-all cursor-pointer font-semibold text-xs shadow-sm self-start sm:self-auto">
+          <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 px-3 py-1.5 rounded-xl border border-primary bg-primary-subtle text-primary-text hover:text-on-primary hover:bg-primary motion-safe:transition-all cursor-pointer font-semibold text-xs shadow-sm self-start sm:self-auto">
             <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" /><span>{tManagerUi('back_to_all_members')}</span>
           </button>
         )}
@@ -176,11 +176,11 @@ export function ManagerMembersDirectoryProfileSection({
       <div className="flex flex-col sm:flex-row gap-3 mb-8">
         <label className="sr-only" htmlFor="manager-members-profile-search">{tManagerUi('member_id_or_name')}</label>
         <div className="relative flex-1 min-w-0">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary pointer-events-none z-10" />
-          <input maxLength={100} id="manager-members-profile-search" type="search" className="mgr-input !pl-10 text-xs sm:text-sm w-full" placeholder={tManagerUi('enter_member_id_or_name_e_g_lib_001')} value={searchValue} onChange={(e) => onSearchChange(e.target.value)} />
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none z-10" />
+          <input maxLength={100} id="manager-members-profile-search" name="profileSearch" type="search" className="mgr-input !pl-10 !pr-11 text-xs sm:text-sm w-full" placeholder={tManagerUi('enter_member_id_or_name_e_g_lib_001')} value={searchValue} onChange={(e) => onSearchChange(e.target.value)} />
           {searchValue && (
-            <button type="button" onClick={() => onSearchChange('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer p-0.5" title="Clear search">
-              <X size={13} />
+            <button type="button" onClick={() => onSearchChange('')} aria-label="Clear search" className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-primary-text motion-safe:transition-colors cursor-pointer" title="Clear search">
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -203,12 +203,14 @@ export function ManagerMembersDirectoryProfileSection({
                   aria-label="View enlarged member photo"
                   className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-primary-subtle border-2 border-primary flex items-center justify-center shrink-0 cursor-pointer hover:border-primary hover:scale-105 motion-safe:transition-all shadow-md group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >
-                  <Users size={38} className="text-primary group-hover:scale-110 motion-safe:transition-transform" />
+                  <Users size={38} className="text-primary-text group-hover:scale-110 motion-safe:transition-transform" />
                 </button>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-xl sm:text-2xl font-black text-primary tracking-tight truncate" title={member.name}>{member.name}</h3>
+                  <h3 className="text-xl sm:text-2xl font-black text-primary-text tracking-tight truncate" title={member.name}>{member.name}</h3>
                   <div className="flex items-center gap-2 flex-wrap mt-1.5">
-                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-primary-subtle text-primary border border-primary">{member.id}</span>
+                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-primary-subtle text-primary-text border border-primary" title={member.id}>
+                      {member.smartId?.trim() || member.id}
+                    </span>
                     <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-primary-subtle text-primary-text border border-primary">{membershipTypeLabel} {tManagerUi('plan')}</span>
                     <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md border ${statusConfig.container}`}>{statusConfig.icon}<span>{memberStatusLabel}</span></span>
                   </div>
@@ -260,10 +262,10 @@ export function ManagerMembersDirectoryProfileSection({
 
       {member && (
         <>
-          <ManagerMembersDirectoryEditModal member={member} isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} onSave={handleSaveMember} />
+          <ManagerMembersDirectoryEditModal member={member} isOpen={isEditModalOpen} tenantScope={tenantScope} onClose={() => setIsEditModalOpen(false)} onSave={handleSaveMember} />
           <ManagerMembersDirectoryGraduateAlumniModal isOpen={isGraduateModalOpen} onClose={() => setIsGraduateModalOpen(false)} member={member} onGraduate={handleGraduateMember} />
           <ManagerMembersDirectoryFreezeModal isOpen={isFreezeModalOpen} onClose={() => setIsFreezeModalOpen(false)} member={member} onConfirmFreeze={handleConfirmFreeze} />
-          <ManagerMembersDirectoryDocLightbox isZoomed={isZoomed} setIsZoomed={setIsZoomed} selectedDocPreview={selectedDocPreview} setSelectedDocPreview={setSelectedDocPreview} memberName={member.name} memberId={member.id} memberJoinDate={member.joinDate} />
+          <ManagerMembersDirectoryDocLightbox isZoomed={isZoomed} setIsZoomed={setIsZoomed} selectedDocPreview={selectedDocPreview} setSelectedDocPreview={setSelectedDocPreview} memberName={member.name} memberId={member.smartId?.trim() || member.id} memberJoinDate={member.joinDate} />
         </>
       )}
     </section>

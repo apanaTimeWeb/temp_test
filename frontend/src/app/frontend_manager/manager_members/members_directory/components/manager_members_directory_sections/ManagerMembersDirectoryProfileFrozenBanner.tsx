@@ -32,7 +32,7 @@ export function ManagerMembersDirectoryProfileFrozenBanner({
           </div>
           <p className="text-text-secondary mt-1">
             <span>Duration: </span>
-            <span className="font-semibold text-primary">
+            <span className="font-semibold text-primary-text">
               {leaveDetails?.startDate || 'Today'} to {leaveDetails?.endDate || '15 days'}
             </span>
             <span className="mx-2 text-text-secondary">•</span>

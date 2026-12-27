@@ -26,7 +26,7 @@ import {
   printAdminEnquiriesRoster,
 } from '@/app/frontend_admin/admin_members/members_enquiries/utils/AdminMembersEnquiriesTextUtils';
 import AdminEmptyState from '@/app/frontend_admin/components/ui/admin-primitives/AdminPrimitiveEmptyState';
-import { Download, FileSpreadsheet, LayoutGrid, List, Mail, MessageSquare, MoreHorizontal, PhoneCall, Plus, Printer, Search, Smartphone, Upload } from 'lucide-react';
+import { Download, FileSpreadsheet, LayoutGrid, List, Mail, MessageSquare, PhoneCall, Plus, Printer, Search, Smartphone, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
@@ -254,9 +254,6 @@ export default function AdminEnquiriesPageView() {
                         <span className="truncate text-xs font-bold text-text-primary uppercase tracking-wider">{statusLabel(col.label)}</span>
                         <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-card px-2 text-xs font-bold text-text-secondary border border-border">{cards.length}</span>
                       </div>
-                      <button type="button" data-testid="admin_enquiries-AdminEnquiriesPageView-control-013" className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-40" title={t('COLUMN_ACTIONS_UNAVAILABLE')} aria-label={t('COLUMN_OPTIONS')} disabled>
-                        <MoreHorizontal size={16} strokeWidth={2} aria-hidden="true" />
-                      </button>
                     </div>
                     <div className="flex min-h-40 flex-col gap-3 p-3">
                       {cards.length === 0 ? (

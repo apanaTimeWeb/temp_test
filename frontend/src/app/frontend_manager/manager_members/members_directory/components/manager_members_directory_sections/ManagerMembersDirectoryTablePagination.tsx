@@ -33,11 +33,11 @@ export function ManagerMembersDirectoryTablePagination({
           <label htmlFor="rows-per-page-members-directory" className="text-xs text-text-secondary whitespace-nowrap">
             Rows per page:
           </label>
-          <select
+          <select name="rows_per_page_members_directory"
             id="rows-per-page-members-directory"
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="rounded border border-border bg-surface px-2 py-1 text-xs text-primary"
+            className="rounded border border-border bg-surface px-2 py-1 text-xs text-primary-text"
           >
             <option value={10}>10</option>
             <option value={25}>25</option>
@@ -47,7 +47,7 @@ export function ManagerMembersDirectoryTablePagination({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-primary-subtle border border-primary text-primary hover:text-on-primary hover:bg-primary disabled:opacity-40 motion-safe:transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-primary-subtle border border-primary text-primary-text hover:text-on-primary hover:bg-primary disabled:opacity-40 motion-safe:transition-all cursor-pointer shadow-sm"
             disabled={effectivePage <= 0}
             onClick={() => onPageChange(Math.max(0, effectivePage - 1))}
           >
@@ -59,7 +59,7 @@ export function ManagerMembersDirectoryTablePagination({
           </span>
           <button
             type="button"
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-primary-subtle border border-primary text-primary hover:text-on-primary hover:bg-primary disabled:opacity-40 motion-safe:transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-primary-subtle border border-primary text-primary-text hover:text-on-primary hover:bg-primary disabled:opacity-40 motion-safe:transition-all cursor-pointer shadow-sm"
             disabled={effectivePage >= pageCount - 1}
             onClick={() => onPageChange(Math.min(pageCount - 1, effectivePage + 1))}
           >

@@ -77,9 +77,9 @@ export class AdminMembersDirectoryRepository {
   grantMemberWaiver(manager: EntityManager, input: MemberWaiverInput, member: { id: string; branchId: string; currency: string }): Promise<AdminMemberWaiverDomain | null> {
     return insertMemberWaiverAndLedger(manager, input, member);
   }
-  /** Lists active plans, shifts, free seats, and free lockers for member forms. */
-  listOptions(manager: EntityManager, libraryId: string, branchId?: string): Promise<MemberOptionsResult> {
-    return queryMemberFormOptions(manager, libraryId, branchId);
+  /** Lists active plans, shifts, free seats, and free lockers (plus an edited member's assigned seat/locker) for member forms. */
+  listOptions(manager: EntityManager, libraryId: string, branchId?: string, includeMemberId?: string): Promise<MemberOptionsResult> {
+    return queryMemberFormOptions(manager, libraryId, branchId, includeMemberId);
   }
   /** Writes an audit trail record in public.audit_logs within the active transaction. */
   writeAuditLog(manager: EntityManager, input: MemberAuditLogInput): Promise<void> {

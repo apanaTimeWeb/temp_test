@@ -55,7 +55,7 @@ export function createManagerAccountsDailySettlementColumns({
       align: 'right',
       cellRenderer: (p: NativeCellParams<Entry>) => (
         <span className="text-text-secondary text-xs font-mono">
-          {formatCurrency(Number(p.value ?? 0), p.data?.currency ?? 'INR')}
+          {p.data?.currency ? formatCurrency(Number(p.value ?? 0), p.data.currency) : '—'}
         </span>
       ),
     },
@@ -65,7 +65,7 @@ export function createManagerAccountsDailySettlementColumns({
       align: 'right',
       cellRenderer: (p: NativeCellParams<Entry>) => (
         <span className="text-success-text font-bold text-xs font-mono">
-          {formatCurrency(Number(p.value ?? 0), p.data?.currency ?? 'INR')}
+          {p.data?.currency ? formatCurrency(Number(p.value ?? 0), p.data.currency) : '—'}
         </span>
       ),
     },
@@ -75,7 +75,7 @@ export function createManagerAccountsDailySettlementColumns({
       align: 'right',
       cellRenderer: (p: NativeCellParams<Entry>) => (
         <span className="text-info-text font-bold text-xs font-mono">
-          {formatCurrency(Number(p.value ?? 0), p.data?.currency ?? 'INR')}
+          {p.data?.currency ? formatCurrency(Number(p.value ?? 0), p.data.currency) : '—'}
         </span>
       ),
     },
@@ -85,7 +85,7 @@ export function createManagerAccountsDailySettlementColumns({
       align: 'right',
       cellRenderer: (p: NativeCellParams<Entry>) => (
         <span className="text-danger-text font-bold text-xs font-mono">
-          {formatCurrency(Number(p.value ?? 0), p.data?.currency ?? 'INR')}
+          {p.data?.currency ? formatCurrency(Number(p.value ?? 0), p.data.currency) : '—'}
         </span>
       ),
     },
@@ -95,7 +95,7 @@ export function createManagerAccountsDailySettlementColumns({
       align: 'right',
       cellRenderer: (p: NativeCellParams<Entry>) => (
         <span className="text-text-primary font-bold text-xs font-mono">
-          {formatCurrency(Number(p.value ?? 0), p.data?.currency ?? 'INR')}
+          {p.data?.currency ? formatCurrency(Number(p.value ?? 0), p.data.currency) : '—'}
         </span>
       ),
     },

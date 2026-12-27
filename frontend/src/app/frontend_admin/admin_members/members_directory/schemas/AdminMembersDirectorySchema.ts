@@ -59,7 +59,9 @@ export interface AdminMembersMember {
   branch?: string;
   shift?: string;
   seat?: string;
+  seatId?: string | null;
   locker?: string;
+  lockerId?: string | null;
   joinDate?: string;
   feeStatus?: 'Paid' | 'Due';
   totalPaidMinor?: number;

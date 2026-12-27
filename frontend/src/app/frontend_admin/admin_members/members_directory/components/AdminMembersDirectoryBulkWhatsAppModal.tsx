@@ -7,6 +7,7 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { CheckCircle2, ExternalLink, MessageSquare, Send, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 export interface AdminMembersDirectoryBulkWhatsAppModalProps {
   isOpen: boolean;
@@ -59,6 +60,13 @@ export default function AdminMembersDirectoryBulkWhatsAppModal({
     const personalized = template.replace(/\{name\}/gi, member.name || 'Member');
     const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(personalized)}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    recordAdminManualWhatsappDispatch({
+      recipientPhone: phone,
+      messageContent: personalized,
+      messageType: 'member_bulk',
+      memberId: member.id,
+      branchId: member.branchId,
+    });
     setOpenedIds((prev) => new Set(prev).add(member.id));
   };
 

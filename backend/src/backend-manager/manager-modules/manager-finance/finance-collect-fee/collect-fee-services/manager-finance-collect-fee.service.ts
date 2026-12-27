@@ -9,7 +9,10 @@ import {
   MANAGER_COLLECT_FEE_MESSAGES,
   MANAGER_COLLECT_FEE_PAYMENT_MODES,
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-constants/manager-finance-collect-fee.constants.js';
-import { ManagerFinanceCollectFeeNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
+import {
+  ManagerFinanceCollectFeeNotFoundException,
+  ManagerFinanceCollectFeeValidationException,
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
 import { ManagerFinanceCollectFeeReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee-read.repository.js';
 import { ManagerFinanceCollectFeeRepository } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee.repository.js';
 import {
@@ -162,22 +165,50 @@ export class ManagerFinanceCollectFeeService {
       ...actor,
       actorBranchId: actor.actorBranchId ? assertCollectFeeUuid(actor.actorBranchId, 'actorBranchId') : undefined,
     };
-    const receivedBy =
-      sanitizeCollectFeeText(actor.actorId, MANAGER_COLLECT_FEE_LIMITS.RECEIVED_BY_MAX) ??
-      sanitizeCollectFeeText(dto.receivedBy, MANAGER_COLLECT_FEE_LIMITS.RECEIVED_BY_MAX) ??
-      'Manager';
+    const lateFeeMinor = dto.lateFeeMinor ?? 0;
+    if (dto.amountMinor + lateFeeMinor <= 0) {
+      throw new ManagerFinanceCollectFeeValidationException('Total collection amount must be greater than zero');
+    }
+    // Always attribute receipt collection strictly to verified JWT actor identity (ignore client-spoofed dto.receivedBy).
     const ds = assertCollectFeeDb(this.dataSource);
     return runCollectFeeOp(async () => {
       const data = await ds.transaction(async (em) => {
-        const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        const tenantToday = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        if (dto.paymentDate && dto.paymentDate > tenantToday) {
+          throw new ManagerFinanceCollectFeeValidationException('Payment date cannot be in the future');
+        }
+        if (dto.periodStart && dto.periodEnd && dto.periodStart > dto.periodEnd) {
+          throw new ManagerFinanceCollectFeeValidationException('Billing period start cannot be after period end');
+        }
+        if (dto.promisedDate && dto.promisedDate < tenantToday) {
+          throw new ManagerFinanceCollectFeeValidationException('Promised payment date cannot be in the past');
+        }
+        const resolvedActorName = await this.readRepo.resolveActorDisplayName(em, validLibraryId, actor.actorId);
+        const receivedBy = sanitizeCollectFeeText(resolvedActorName, MANAGER_COLLECT_FEE_LIMITS.RECEIVED_BY_MAX) ?? 'SYSTEM';
+        const businessDate = dto.paymentDate ?? tenantToday;
         return this.repository.collectFee(
           em, validLibraryId,
           {
-            memberId: validMemberId, amountMinor: dto.amountMinor, lateFeeMinor: dto.lateFeeMinor ?? 0, mode,
+            memberId: validMemberId, amountMinor: dto.amountMinor, lateFeeMinor, mode,
             couponId: validCouponId, couponCode: sanitizeCollectFeeText(dto.couponCode, MANAGER_COLLECT_FEE_LIMITS.COUPON_CODE_MAX),
             promiseId: validPromiseId,
             txnId: sanitizeCollectFeeText(dto.txnId, MANAGER_COLLECT_FEE_LIMITS.TXN_ID_MAX), receivedBy,
-            remark: sanitizeCollectFeeText(dto.remark, MANAGER_COLLECT_FEE_LIMITS.REMARK_MAX) ?? 'Fee collection', businessDate,
+            remark: sanitizeCollectFeeText(dto.remark, MANAGER_COLLECT_FEE_LIMITS.REMARK_MAX) ?? 'Fee collection',
+            businessDate,
+            billingMonth: dto.billingMonth,
+            monthsToRenew: dto.monthsToRenew,
+            collectionType: dto.collectionType,
+            periodStart: dto.periodStart,
+            periodEnd: dto.periodEnd,
+            targetAmountMinor: dto.targetAmountMinor,
+            promisedDate: dto.promisedDate,
+            compositeItems: dto.compositeItems?.map((i) => ({
+              id: i.id,
+              label: sanitizeCollectFeeText(i.label, 120) ?? i.id,
+              amountMinor: i.amountMinor,
+              ...(i.type ? { type: sanitizeCollectFeeText(i.type, 40) } : {}),
+              ...(i.category ? { category: sanitizeCollectFeeText(i.category, 40) } : {}),
+            })),
           },
           scopedActor,
         );

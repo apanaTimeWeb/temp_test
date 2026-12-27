@@ -5,6 +5,7 @@ import type {
   ManagerMembersDirectoryRecord,
   ManagerMembersDirectoryStatusOptions,
   ManagerMembersDirectoryTab,
+  ManagerMembersDirectoryTenantScope,
 } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 
 export type ManagerMembersDirectoryMainProps = { view?: string; id?: string; name?: string; phone?: string; smartId?: string; seat?: string };
@@ -13,6 +14,7 @@ export interface ManagerMembersDirectoryProfileSectionProps {
   searchValue: string;
   onSearchChange: (value: string) => void;
   member: ManagerMembersDirectoryRecord | null;
+  tenantScope?: ManagerMembersDirectoryTenantScope;
   onUpdateMember?: (updatedMember: ManagerMembersDirectoryRecord) => void | Promise<void>;
   onUpdateStatus?: (id: string, status: ManagerMembersDirectoryBackendStatus, options?: ManagerMembersDirectoryStatusOptions) => void | Promise<void>;
   onGraduateMember?: (id: string, payload: ManagerMembersDirectoryGraduatePayload) => void | Promise<void>;

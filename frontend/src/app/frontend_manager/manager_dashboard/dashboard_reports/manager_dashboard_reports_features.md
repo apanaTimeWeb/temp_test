@@ -121,14 +121,13 @@ Client API module: `api/manager_dashboard_reports.api.ts`:
 
 ## 18. Known Contract Gaps
 
-- `http-status-codes` host package not installed; typed `const HTTP_STATUS` used locally.
-- Host `src/lib/api.ts` omits `credentials: 'include'`, `X-CSRF-Token`, and auto `Accept-Language`.
-- Live backend/browser runtime verification explicitly waived (`DEFERRED_TO_HOST_RUNTIME`).
+- `http-status-codes` is installed and used in `api/manager_dashboard_reports.api.ts` and `mocks/scenarios/manager_dashboard_reports.scenarios.ts`.
+- Live BE/FE browser runtime verification (`00.07`/`00.11`) remains open (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 19. Rule Compliance Checklist
 
 - Verified via `scan_u15.mjs` (18/18 checks = 0, `barrels: []`, `bom: []`, `lineViolations: []`), EN/HI locale parity (`manager_merged_{en,hi}.json`), standalone `tsc` (`tsconfig.u15.json` exit 0), and Vitest (`8/8` files).
-- Sizing note: `countedBusinessFiles: 29` (single cohesive analytics leaf; documented as `⚠️` advisory).
+- Sizing note: `FE_EXEC=30` (single cohesive read-only analytics leaf; no forced sibling split under Rule 0I).
 
 ## 20. Standalone Run, Mock & Test Harness
 
@@ -143,5 +142,6 @@ Client API module: `api/manager_dashboard_reports.api.ts`:
 
 ## 22. Deliverables & Version History
 
+- **v2.2 (2026-12-27, U03 Combined Fresh Audit):** Added `max={todayIso}` date-picker bounds and disabled `Export CSV` during loading/error/invalid date range; fixed `NativeTable` pagination buttons to check `effectivePage`, renamed placeholder `select_1_1` → `rowsPerPage`, upgraded select border to `border-border-input` / `var(--color-border-input)`, switched to RTL `text-start`; sanitized `ErrorBoundary` log (removed raw `error.message`); switched MSW scenario HTTP codes to `StatusCodes.*`; added future-date regression test.
 - **v2.1 (2026-12-21 re-audit):** Replaced UTC `toISOString().slice(0, 10)` in CSV export filename with `formatManagerReportsLocalIsoDate()` + added unit assertion; wrapped `shiftLabel`/`priorityLabel` in `useCallback` and updated `useMemo` deps in `TablesGrid.tsx` (0 ESLint warnings); verified `ManagerDashboardReportsManager_reports.css` uses valid `--color-*` tokens from `globals.css` (preserved print/reduced-motion/responsive rules).
 - **v2 (2026-12-19, Unit 15 Audit):** Verified backend controller 1:1; converted entire stylesheet from Tailwind v4 `theme(--...)`/hex/`rgba()` to Tailwind v3.4.14 `var(--color-*)`; converted chart theme hook to dynamic CSS var reads (zero hex); fixed `apiFetch<unknown>` double wrap & raw error leak; removed `keepPreviousData`; extracted `ManagerDashboardReportsHeader.tsx` (Page.tsx 301 → <160 lines); fixed duplicate DOM `id` in `NativeTable.tsx` with `useId()`; fixed stale `useMemo` deps in `TablesGrid.tsx`; localized hardcoded strings across Header/Charts/NativeTable/TablesGrid; removed duplicate `loading_reports` locale key; strengthened CSV formula guard + renamed prefix to `manager_report_`; added `logger.error` in `error.tsx`; wired real MSW handler + tests.

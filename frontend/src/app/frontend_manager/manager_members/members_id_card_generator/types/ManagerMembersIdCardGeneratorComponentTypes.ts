@@ -23,6 +23,10 @@ export interface IdCardData {
   joinDate?: string;
   expiryDate?: string;
   branch?: string;
+  brandName?: string;
+  qrPayload?: string;
+  cardStatus?: string;
+  avatar?: string;
   college?: string;
   wifiSsid?: string;
   wifiPassword?: string;
@@ -30,6 +34,7 @@ export interface IdCardData {
   serial?: string;
   emergencyPhone?: string;
   helpdeskPhone?: string;
+  helpdeskEmail?: string;
   rules?: string[];
 }
 

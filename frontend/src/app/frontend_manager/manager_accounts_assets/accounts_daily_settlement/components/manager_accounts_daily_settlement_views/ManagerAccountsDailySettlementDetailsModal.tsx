@@ -35,8 +35,13 @@ export function ManagerAccountsDailySettlementDetailsModal({
 
   const isSettled = entry.status === 'settled';
   const isVariance = entry.status === 'variance';
-  const currency = entry.currency ?? 'INR';
-  const totalCollections = entry.cashCollected + entry.upiCollected;
+  const currency = entry.currency;
+  const fmtMoney = (val: number) => (currency ? formatCurrency(val, currency) : '—');
+  const totalCollections =
+    entry.cashCollected +
+    entry.upiCollected +
+    (entry.cardCollected ?? 0) +
+    (entry.bankCollected ?? 0);
   const badgeClasses = isSettled
     ? 'bg-success-bg text-success-text border-success'
     : isVariance
@@ -103,19 +108,19 @@ export function ManagerAccountsDailySettlementDetailsModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
               <span className="text-xs text-text-secondary flex items-center gap-1.5 font-medium"><Building2 size={18} strokeWidth={2} aria-hidden="true" /><span>{tUi('details_opening_float')}</span></span>
-              <p className="font-semibold text-text-primary font-mono text-sm">{formatCurrency(entry.openingBalance, currency)}</p>
+              <p className="font-semibold text-text-primary font-mono text-sm">{fmtMoney(entry.openingBalance)}</p>
             </div>
             <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
               <span className="text-xs text-text-secondary flex items-center gap-1.5 font-medium"><Coins size={18} strokeWidth={2} className="text-success-text" aria-hidden="true" /><span>{tUi('details_cash_collected')}</span></span>
-              <p className="font-semibold text-success-text font-mono text-sm">{formatCurrency(entry.cashCollected, currency)}</p>
+              <p className="font-semibold text-success-text font-mono text-sm">{fmtMoney(entry.cashCollected)}</p>
             </div>
             <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
               <span className="text-xs text-text-secondary flex items-center gap-1.5 font-medium"><QrCode size={18} strokeWidth={2} className="text-info-text" aria-hidden="true" /><span>{tUi('details_upi_collected')}</span></span>
-              <p className="font-semibold text-info-text font-mono text-sm">{formatCurrency(entry.upiCollected, currency)}</p>
+              <p className="font-semibold text-info-text font-mono text-sm">{fmtMoney(entry.upiCollected)}</p>
             </div>
             <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
               <span className="text-xs text-text-secondary flex items-center gap-1.5 font-medium"><TrendingDown size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true" /><span>{tUi('details_expenses_paid')}</span></span>
-              <p className="font-semibold text-danger-text font-mono text-sm">{formatCurrency(entry.expenses, currency)}</p>
+              <p className="font-semibold text-danger-text font-mono text-sm">{fmtMoney(entry.expenses)}</p>
             </div>
           </div>
         </div>
@@ -126,23 +131,29 @@ export function ManagerAccountsDailySettlementDetailsModal({
               <span className="font-bold text-text-primary block">{tUi('details_expected_closing')}</span>
               <span className="text-text-secondary">{tUi('details_expected_formula')}</span>
             </div>
-            <span className="text-lg font-bold font-mono text-text-primary">{formatCurrency(entry.closingBalance, currency)}</span>
+            <span className="text-lg font-bold font-mono text-text-primary">{fmtMoney(entry.closingBalance)}</span>
           </div>
           <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
             <span className="text-text-secondary">{tUi('details_total_collections')}</span>
-            <span className="font-semibold font-mono text-text-primary">{formatCurrency(totalCollections, currency)}</span>
+            <span className="font-semibold font-mono text-text-primary">{fmtMoney(totalCollections)}</span>
           </div>
           {entry.actualHandoverCashMinor !== undefined ? (
             <div className="flex items-center justify-between gap-2">
               <span className="text-text-secondary">{tUi('details_actual_handover')}</span>
-              <span className="font-semibold font-mono text-text-primary">{formatCurrency(entry.actualHandoverCashMinor, currency)}</span>
+              <span className="font-semibold font-mono text-text-primary">{fmtMoney(entry.actualHandoverCashMinor)}</span>
+            </div>
+          ) : null}
+          {entry.retainedFloatMinor !== undefined && entry.retainedFloatMinor > 0 ? (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-text-secondary">{tUi('denom_retained_float_label')}</span>
+              <span className="font-semibold font-mono text-text-primary">{fmtMoney(entry.retainedFloatMinor)}</span>
             </div>
           ) : null}
           {entry.differenceMinor !== undefined ? (
             <div className="flex items-center justify-between gap-2">
               <span className="text-text-secondary">{tUi('details_difference')}</span>
               <span className={`font-semibold font-mono ${entry.differenceMinor === 0 ? 'text-success-text' : entry.differenceMinor > 0 ? 'text-warning-text' : 'text-danger-text'}`}>
-                {formatCurrency(entry.differenceMinor, currency)}
+                {fmtMoney(entry.differenceMinor)}
               </span>
             </div>
           ) : null}

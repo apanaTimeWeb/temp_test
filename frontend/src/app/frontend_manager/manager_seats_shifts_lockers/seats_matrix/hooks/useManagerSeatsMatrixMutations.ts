@@ -18,7 +18,7 @@ import { logger } from '@/lib/logger';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** DATA FLOW: useManagerSeatsMatrix -> retry-safe fp Idempotency-Key mutations -> seats_matrix.api -> backend. */
 export function useManagerSeatsMatrixMutations(
@@ -39,7 +39,13 @@ export function useManagerSeatsMatrixMutations(
 
   const createMutation = useMutation({
     mutationFn: async (newSeat: SeatData) => {
-      const body = { seatCode: newSeat.id, wing: newSeat.wing, status: (newSeat.status === 'maintenance' ? 'MAINTENANCE' : 'FREE') as 'FREE' | 'MAINTENANCE' };
+      const status = newSeat.status === 'broken' ? 'BROKEN' : newSeat.status === 'maintenance' ? 'MAINTENANCE' : 'FREE';
+      const body = {
+        seatCode: newSeat.id,
+        ...(newSeat.wing ? { wing: newSeat.wing } : {}),
+        status: status as 'FREE' | 'MAINTENANCE' | 'BROKEN',
+        ...(typeof newSeat.socketAvailable === 'boolean' ? { socketAvailable: newSeat.socketAvailable } : {}),
+      };
       const res = await createManagerMatrixSeat(body, nextMatrixIdempotencyKey(createKeyRef, JSON.stringify(body), createIdempotencyKey));
       if (!res.success) {
         logger.warn('Seat create failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
@@ -65,8 +71,12 @@ export function useManagerSeatsMatrixMutations(
   });
 
   const allocateMutation = useMutation({
-    mutationFn: async (vars: { seatId: string; memberId: string; shiftName?: string }) => {
-      const body = { seatId: resolveSeatUuid(vars.seatId), memberId: vars.memberId, ...(vars.shiftName ? { shiftName: vars.shiftName } : {}) };
+    mutationFn: async (vars: { seatId: string; memberId: string; shiftId?: string; shiftName?: string }) => {
+      const body = {
+        seatId: resolveSeatUuid(vars.seatId),
+        memberId: vars.memberId,
+        ...(vars.shiftId ? { shiftId: vars.shiftId } : vars.shiftName ? { shiftName: vars.shiftName } : {}),
+      };
       const res = await allocateManagerMatrixSeat(body, nextMatrixIdempotencyKey(allocateKeyRef, JSON.stringify(body), createIdempotencyKey));
       if (!res.success) {
         logger.warn('Seat allocate failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
@@ -80,11 +90,18 @@ export function useManagerSeatsMatrixMutations(
 
   const updateSeatMutation = useMutation({
     mutationFn: async (vars: { seatId: string; updates: Partial<SeatData> }) => {
-      const payload: { status?: 'FREE' | 'MAINTENANCE'; wing?: string } = {};
-      if (vars.updates.status === 'maintenance') payload.status = 'MAINTENANCE';
+      const payload: { status?: 'FREE' | 'MAINTENANCE' | 'BROKEN'; wing?: string; socketAvailable?: boolean; maintenanceNote?: string } = {};
+      if (vars.updates.status === 'broken') payload.status = 'BROKEN';
+      else if (vars.updates.status === 'maintenance') payload.status = 'MAINTENANCE';
       else if (vars.updates.status === 'free') payload.status = 'FREE';
-      if (vars.updates.wing) payload.wing = vars.updates.wing;
-      const res = await updateManagerMatrixSeat(resolveSeatUuid(vars.seatId), payload, nextMatrixIdempotencyKey(updateKeyRef, JSON.stringify({ id: vars.seatId, ...payload }), createIdempotencyKey));
+      if (vars.updates.wing !== undefined) payload.wing = vars.updates.wing;
+      if (typeof vars.updates.socketAvailable === 'boolean') payload.socketAvailable = vars.updates.socketAvailable;
+      if (vars.updates.maintenanceNote !== undefined) payload.maintenanceNote = vars.updates.maintenanceNote;
+      const res = await updateManagerMatrixSeat(
+        resolveSeatUuid(vars.seatId),
+        payload,
+        nextMatrixIdempotencyKey(updateKeyRef, JSON.stringify({ id: vars.seatId, ...payload }), createIdempotencyKey),
+      );
       if (!res.success) {
         logger.warn('Seat update failed', { errorCode: res.errorCode, statusCode: res.statusCode, requestId: res.requestId });
         throw new SeatsMatrixApiError('Seat update failed', res.statusCode, res.errorCode);

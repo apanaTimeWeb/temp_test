@@ -30,9 +30,6 @@ export const EXPENSE_SELECT_COLS = `
  */
 @Injectable()
 export class ManagerAccountingExpensesReadRepository {
-  /**
-   * Verifies that the requested branch exists, is active, and belongs to the authenticated library.
-   */
   async branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
     const rows = (await manager.query(
       `SELECT 1 AS ok FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
@@ -41,14 +38,7 @@ export class ManagerAccountingExpensesReadRepository {
     return rows.length > 0;
   }
 
-  /**
-   * Resolves an active, non-deleted expense category owned by the authenticated library (returns authoritative name).
-   */
-  async findActiveCategoryById(
-    manager: EntityManager,
-    libraryId: string,
-    categoryId: string,
-  ): Promise<{ id: string; name: string } | null> {
+  async findActiveCategoryById(manager: EntityManager, libraryId: string, categoryId: string): Promise<{ id: string; name: string } | null> {
     const rows = (await manager.query(
       `SELECT id::text AS id, name FROM public.admin_expense_categories
         WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL AND COALESCE(is_active, true) = true LIMIT 1`,
@@ -57,9 +47,26 @@ export class ManagerAccountingExpensesReadRepository {
     return rows[0] ?? null;
   }
 
-  /**
-   * Checks whether an active non-deleted expense already uses the given voucher number inside the tenant (case-insensitive).
-   */
+  async findActiveCategoryByName(manager: EntityManager, libraryId: string, categoryName: string): Promise<{ id: string; name: string } | null> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, name FROM public.admin_expense_categories
+        WHERE library_id = $1::uuid AND LOWER(BTRIM(name)) = LOWER(BTRIM($2)) AND deleted_at IS NULL AND COALESCE(is_active, true) = true LIMIT 1`,
+      [libraryId, categoryName],
+    )) as Array<{ id: string; name: string }>;
+    return rows[0] ?? null;
+  }
+
+  async listActiveCategories(manager: EntityManager, libraryId: string): Promise<Array<{ id: string; name: string; budgetMinor?: string; currency?: string }>> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, name, COALESCE(budget_minor, 0)::bigint::text AS "budgetMinor", COALESCE(NULLIF(BTRIM(currency), ''), 'INR') AS currency
+         FROM public.admin_expense_categories
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND COALESCE(is_active, true) = true
+        ORDER BY name ASC, id ASC LIMIT 200`,
+      [libraryId],
+    )) as Array<{ id: string; name: string; budgetMinor?: string; currency?: string }>;
+    return rows.map((r) => ({ id: r.id, name: r.name, budgetMinor: r.budgetMinor ?? '0', currency: r.currency ?? 'INR' }));
+  }
+
   async existsByVoucherNo(manager: EntityManager, libraryId: string, voucherNo: string): Promise<boolean> {
     const rows = (await manager.query(
       `SELECT 1 AS ok FROM public.admin_expenses
@@ -69,16 +76,10 @@ export class ManagerAccountingExpensesReadRepository {
     return rows.length > 0;
   }
 
-  /**
-   * Verifies that an optional active expense category UUID belongs to the authenticated library (prevents cross-tenant FK links).
-   */
   async categoryBelongsToLibrary(manager: EntityManager, libraryId: string, categoryId: string): Promise<boolean> {
     return (await this.findActiveCategoryById(manager, libraryId, categoryId)) !== null;
   }
 
-  /**
-   * Resolves the current YYYY-MM-DD business date in the tenant IANA timezone (Rules 71, 124).
-   */
   async resolveTenantBusinessDate(manager: EntityManager, libraryId: string): Promise<string> {
     const rows = (await manager.query(
       `SELECT (NOW() AT TIME ZONE COALESCE(
@@ -87,17 +88,10 @@ export class ManagerAccountingExpensesReadRepository {
        ))::date::text AS "businessDate"`,
       [libraryId, MANAGER_EXPENSES_DEFAULT_TIMEZONE],
     )) as Array<{ businessDate?: string }>;
-    return rows[0]?.businessDate ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    return rows[0]?.businessDate ?? new Intl.DateTimeFormat('en-CA', { timeZone: MANAGER_EXPENSES_DEFAULT_TIMEZONE }).format(new Date());
   }
 
-  /**
-   * Lists paginated branch expenses with safe enum/alias status filtering and deterministic ordering.
-   */
-  async listExpenses(
-    manager: EntityManager,
-    libraryId: string,
-    query: ManagerExpensesListFilters,
-  ): Promise<ManagerExpensesListResult> {
+  async listExpenses(manager: EntityManager, libraryId: string, query: ManagerExpensesListFilters): Promise<ManagerExpensesListResult> {
     const params: unknown[] = [libraryId];
     let where = `library_id = $1::uuid AND deleted_at IS NULL`;
     if (query.branchId) {
@@ -105,60 +99,55 @@ export class ManagerAccountingExpensesReadRepository {
       where += ` AND branch_id = $${params.length}::uuid`;
     }
     if (query.status) {
-      const mapped = MANAGER_EXPENSE_STATUS_ALIAS_MAP[query.status];
-      params.push([...mapped]);
+      params.push([...MANAGER_EXPENSE_STATUS_ALIAS_MAP[query.status]]);
       where += ` AND status::text = ANY($${params.length}::text[])`;
+    }
+    if (query.mode) {
+      params.push(query.mode.trim().toUpperCase());
+      where += ` AND UPPER(mode::text) = $${params.length}`;
+    }
+    if (query.category?.trim()) {
+      params.push(query.category.trim());
+      where += ` AND LOWER(category_name) = LOWER($${params.length})`;
+    }
+    if (query.dateFrom?.trim()) {
+      params.push(query.dateFrom.trim().slice(0, 10));
+      where += ` AND expense_date >= $${params.length}::date`;
+    }
+    if (query.dateTo?.trim()) {
+      params.push(query.dateTo.trim().slice(0, 10));
+      where += ` AND expense_date <= $${params.length}::date`;
+    }
+    if (query.search?.trim()) {
+      const escaped = query.search.trim().replace(/[\\%_]/g, (m) => `\\${m}`);
+      params.push(`%${escaped}%`);
+      const p = `$${params.length}`;
+      where += ` AND (description ILIKE ${p} ESCAPE '\\' OR category_name ILIKE ${p} ESCAPE '\\' OR COALESCE(vendor_name, '') ILIKE ${p} ESCAPE '\\' OR COALESCE(voucher_no, '') ILIKE ${p} ESCAPE '\\' OR COALESCE(paid_by, '') ILIKE ${p} ESCAPE '\\')`;
     }
     const page = Math.max(1, Number(query.page ?? 1));
     const limit = Math.min(100, Math.max(1, Number(query.limit ?? 20)));
     const offset = (page - 1) * limit;
-
     const [countRows, rows] = await Promise.all([
       manager.query(`SELECT COUNT(*)::int AS total FROM public.admin_expenses WHERE ${where}`, params) as Promise<Array<{ total: number }>>,
       manager.query(
-        `SELECT ${EXPENSE_SELECT_COLS} FROM public.admin_expenses
-          WHERE ${where}
-          ORDER BY expense_date DESC, created_at DESC, id DESC
-          LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`,
+        `SELECT ${EXPENSE_SELECT_COLS} FROM public.admin_expenses WHERE ${where}
+          ORDER BY expense_date DESC, created_at DESC, id DESC LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`,
         [...params, limit, offset],
       ) as Promise<ManagerExpenseRow[]>,
     ]);
-
-    return {
-      items: rows.map((row) => ManagerAccountingExpensesMapper.toDomain(row)),
-      total: Number(countRows[0]?.total ?? 0),
-      page,
-      limit,
-    };
+    return { items: rows.map((row) => ManagerAccountingExpensesMapper.toDomain(row)), total: Number(countRows[0]?.total ?? 0), page, limit };
   }
 
-  /**
-   * Loads a single non-deleted expense scoped by libraryId (and optional branchId).
-   */
-  async findById(
-    manager: EntityManager,
-    libraryId: string,
-    id: string,
-    branchId?: string,
-  ): Promise<ManagerAccountingExpenseDomain | undefined> {
+  async findById(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<ManagerAccountingExpenseDomain | undefined> {
     const rows = (await manager.query(
       `SELECT ${EXPENSE_SELECT_COLS} FROM public.admin_expenses
-        WHERE library_id = $1::uuid AND id = $2::uuid
-          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
-          AND deleted_at IS NULL LIMIT 1`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL LIMIT 1`,
       [libraryId, id, branchId ?? null],
     )) as ManagerExpenseRow[];
     return rows[0] ? ManagerAccountingExpensesMapper.toDomain(rows[0]) : undefined;
   }
 
-  /**
-   * Resolves the active branch context (JWT branchId first, else admin_branch_settings, else earliest active branch).
-   */
-  async getBranchContext(
-    manager: EntityManager,
-    libraryId: string,
-    actorBranchId?: string,
-  ): Promise<{ branchId: string | null }> {
+  async getBranchContext(manager: EntityManager, libraryId: string, actorBranchId?: string): Promise<{ branchId: string | null }> {
     if (actorBranchId) return { branchId: actorBranchId };
     const settingsRows = (await manager.query(
       `SELECT branch_id::text AS "branchId" FROM public.admin_branch_settings
@@ -166,7 +155,6 @@ export class ManagerAccountingExpensesReadRepository {
       [libraryId],
     )) as Array<{ branchId: string }>;
     if (settingsRows[0]?.branchId) return { branchId: settingsRows[0].branchId };
-
     const branchRows = (await manager.query(
       `SELECT id::text AS "branchId" FROM public.branches
         WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1`,

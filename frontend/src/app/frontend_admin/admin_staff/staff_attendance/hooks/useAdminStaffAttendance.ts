@@ -45,6 +45,8 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
     activeStaffCount,
     rosterSlots,
     leaveRequests,
+    shiftOptions,
+    isLoadingShiftOptions,
     regularizeRecord,
     decideLeave,
     isRegularizing,
@@ -58,10 +60,15 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   } = useAdminStaffAttendanceData(effectiveBranchId, isDateFilterActive ? selectedDate : undefined);
 
   const filteredRecords = useMemo(() => {
+    const normalizedShiftFilter = selectedShift.trim().toLowerCase();
     return records.filter((r) => {
       if (effectiveBranchId !== 'all' && r.branchId !== effectiveBranchId) return false;
       if (isDateFilterActive && selectedDate && r.date && r.date !== selectedDate) return false;
-      if (selectedShift !== 'all' && r.shiftType !== selectedShift) return false;
+      if (selectedShift !== 'all') {
+        const shiftTypeMatch = (r.shiftType ?? '').trim().toLowerCase() === normalizedShiftFilter;
+        const shiftNameMatch = (r.shiftName ?? '').trim().toLowerCase() === normalizedShiftFilter;
+        if (!shiftTypeMatch && !shiftNameMatch) return false;
+      }
       if (statusFilter !== 'all' && r.status !== statusFilter) return false;
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase().trim();
@@ -70,9 +77,10 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   }, [records, effectiveBranchId, isDateFilterActive, selectedDate, selectedShift, statusFilter, searchQuery]);
 
   const filteredRoster = useMemo(() => {
+    const normalizedShiftFilter = selectedShift.trim().toLowerCase();
     return rosterSlots.filter((slot) => {
       if (effectiveBranchId !== 'all' && slot.branchId !== effectiveBranchId) return false;
-      if (selectedShift !== 'all' && slot.shiftType !== selectedShift) return false;
+      if (selectedShift !== 'all' && (slot.shiftType ?? '').trim().toLowerCase() !== normalizedShiftFilter) return false;
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase().trim();
       return slot.staffName.toLowerCase().includes(q) || slot.role.toLowerCase().includes(q);
@@ -138,6 +146,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   return {
     filters, setTab, setSelectedBranchId, setSelectedDate, setSelectedShift, setStatusFilter, setSearchQuery,
     kpis, records: filteredRecords, rosterSlots: filteredRoster, leaveRequests: filteredLeaves,
+    shiftOptions, isLoadingShiftOptions,
     inspectingRecord, setInspectingRecord, regularizingRecord, setRegularizingRecord,
     handleRegularizeSubmit, handleLeaveAction, isRegularizing, isDecidingLeave, pendingLeaveId,
     isLoading, isError, error, errorMessage, reload, isDateFilterActive, clearDateFilter,

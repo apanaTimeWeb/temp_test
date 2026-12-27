@@ -92,6 +92,8 @@ describe('AdminAccountingSeatGapReport unit suite', () => {
     assert.ok(c?.sql.includes("ESCAPE '\\'"));
     assert.ok(c?.sql.includes('ORDER BY gap_days DESC, s.seat_code ASC, s.id ASC'));
     assert.ok(c?.sql.includes('AND seat_id IS NOT NULL'));
+    assert.ok(c?.sql.includes("status::text IN ('EXPIRED', 'SUSPENDED', 'BLOCKED', 'LEFT', 'ALUMNI', 'INACTIVE')"));
+    assert.ok(c?.sql.includes('AND expiry_date <= (NOW() AT TIME ZONE tenant_tz.tz)::date'));
     assert.ok(c?.sql.includes('LEAST(lm.max_expiry_date::date, (NOW() AT TIME ZONE tenant_tz.tz)::date)'));
     assert.ok(c?.sql.includes('LEAST(shist.max_released_date::date, (NOW() AT TIME ZONE tenant_tz.tz)::date)'));
     assert.equal(c?.params?.filter((p) => p === BRANCH_ID).length, 1);

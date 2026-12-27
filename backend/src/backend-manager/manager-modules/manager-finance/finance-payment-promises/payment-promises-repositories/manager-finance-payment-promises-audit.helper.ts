@@ -3,6 +3,8 @@
 
 import { randomUUID } from 'node:crypto';
 
+import { computeMemberTrustScore } from '@/core/utils/trust-score.utils.js';
+
 import { MANAGER_PAYMENT_PROMISES_EVENTS } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-constants/manager-finance-payment-promises.constants.js';
 
 import type { EntityManager } from 'typeorm';
@@ -64,7 +66,7 @@ export async function recordPtpAuditAndOutbox(
        resource_type, resource_id, request_id, library_id, old_value, new_value, detail
      ) VALUES (
        $1::uuid, $2::uuid, $3, $4, NOW(), 'SUCCESS',
-       '${input.resourceType}', $5::text, $6::uuid, $7::uuid, $8::jsonb, $9::jsonb, $10
+       $11, $5::text, $6::uuid, $7::uuid, $8::jsonb, $9::jsonb, $10
      )`,
     [
       randomUUID(),
@@ -77,6 +79,7 @@ export async function recordPtpAuditAndOutbox(
       JSON.stringify(input.oldValue),
       JSON.stringify(input.newValue),
       input.detail,
+      input.resourceType,
     ],
   );
 
@@ -110,16 +113,15 @@ export async function upsertMemberTrustScoreTx(
             COUNT(*) FILTER (WHERE status::text = 'FULFILLED')::int AS fulfilled_count,
             COUNT(*) FILTER (WHERE status::text = 'BROKEN')::int AS broken_count
        FROM public.manager_payment_promises
-      WHERE library_id = $1::uuid AND member_id = $2::uuid AND deleted_at IS NULL`,
-    [libraryId, memberId],
+      WHERE library_id = $1::uuid AND branch_id = $3::uuid AND member_id = $2::uuid AND deleted_at IS NULL`,
+    [libraryId, memberId, branchId],
   )) as Array<{ total_promises: number; times_changed: number; fulfilled_count: number; broken_count: number }>;
   const agg = aggRows[0] ?? { total_promises: 0, times_changed: 0, fulfilled_count: 0, broken_count: 0 };
   const total = Number(agg.total_promises ?? 0);
   const changed = Number(agg.times_changed ?? 0);
   const fulfilled = Number(agg.fulfilled_count ?? 0);
   const broken = Number(agg.broken_count ?? 0);
-  const score = Math.min(100, Math.max(0, 100 - changed * 5 - broken * 20 + fulfilled * 2));
-  const badge = score >= 75 ? 'RELIABLE' : score >= 45 ? 'MODERATE' : 'LOW';
+  const { score, badge } = computeMemberTrustScore(changed, broken, fulfilled);
 
   await manager.query(
     `INSERT INTO public.manager_member_trust_scores (
@@ -139,4 +141,26 @@ export async function upsertMemberTrustScoreTx(
        updated_at = NOW()`,
     [randomUUID(), libraryId, branchId, memberId, score, total, changed, fulfilled, badge],
   );
+}
+
+/** Checks canonical active blacklist status for a member within tenant/branch scope. */
+export async function isPtpMemberBlacklistedTx(
+  manager: EntityManager,
+  libraryId: string,
+  branchId: string,
+  memberId: string,
+  phone: string | null | undefined,
+  businessDate: string,
+): Promise<boolean> {
+  const digits = (phone ?? '').replace(/\D/g, '').slice(-10);
+  const rows = (await manager.query(
+    `SELECT id::text AS id FROM public.admin_blacklist_entries bl
+      WHERE bl.library_id = $1::uuid AND bl.status::text = 'BLACKLISTED' AND bl.deleted_at IS NULL
+        AND (bl.ban_valid_until IS NULL OR bl.ban_valid_until >= $5::date)
+        AND (bl.ban_scope::text = 'NETWORK_WIDE' OR bl.branch_id = $3::uuid)
+        AND (bl.member_id = $2::uuid OR ($4::text <> '' AND LENGTH($4::text) >= 7 AND RIGHT(REGEXP_REPLACE(COALESCE(bl.phone, ''), '\\D', '', 'g'), 10) = $4::text))
+      LIMIT 1`,
+    [libraryId, memberId, branchId, digits, businessDate],
+  )) as Array<{ id: string }>;
+  return rows.length > 0;
 }

@@ -14,6 +14,7 @@ import {
   ManagerAutoSuspendQueryDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-dto/manager-finance-auto-suspend.dto.js';
 import {
+  ManagerFinanceAutoSuspendConflictException,
   ManagerFinanceAutoSuspendDatabaseUnavailableException,
   ManagerFinanceAutoSuspendForbiddenException,
   ManagerFinanceAutoSuspendNotFoundException,
@@ -24,6 +25,7 @@ import { parseSafeDueMinor } from '@/backend-manager/manager-modules/manager-fin
 import { mapManagerFinanceAutoSuspendListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-mappers/manager-finance-auto-suspend-rag.mapper.js';
 import { ManagerFinanceAutoSuspendReadRepository } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-repositories/manager-finance-auto-suspend-read.repository.js';
 import { ManagerFinanceAutoSuspendRepository } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-repositories/manager-finance-auto-suspend.repository.js';
+import { runAutoSuspendOp } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-services/manager-finance-auto-suspend-guard.helper.js';
 import { ManagerFinanceAutoSuspendService } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-services/manager-finance-auto-suspend.service.js';
 import { MANAGERFINANCEAUTOSUSPEND_8_STATES } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-tests/fixtures/manager-finance-auto-suspend-8states.fixture.js';
 import { createManagerFinanceAutoSuspendHarness } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-tests/harness/manager-finance-auto-suspend.harness.js';
@@ -114,8 +116,9 @@ describe('ManagerFinanceAutoSuspend unit suite', () => {
       if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
       if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('COUNT(*)::int AS total')) return [{ total: 1 }];
-      if (sql.includes('FROM public.admin_auto_suspend_rules')) return [{ days_before_suspend: 7 }];
-      if (sql.includes('AS currently_suspended')) return [{ currently_suspended: 1, restored_month: 2 }];
+      if (sql.includes('FROM public.admin_auto_suspend_rules')) return [{ days_before_suspend: 7, grace_days: 7 }];
+      if (sql.includes('AS currently_suspended')) return [{ currently_suspended: 1 }];
+      if (sql.includes('AS auto_restored_month')) return [{ auto_restored_month: 3, manual_restores: 1 }];
       if (sql.includes('AS "dueFeeMinorText"')) return [makeMemberRow()];
       return [];
     });
@@ -162,10 +165,13 @@ describe('ManagerFinanceAutoSuspend unit suite', () => {
     const same = makeService(async (sql) => {
       if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('FOR UPDATE')) {
-        return [{ id: MEMBER_ID, branch_id: BRANCH_A, seat_id: SEAT_ID, status: 'ACTIVE', fee_status: 'DUE', due_fee_minor_text: '150000', consecutive_absent_days: 5, revision: 1 }];
+        const isReinstate = same.queries.some((q) => q.sql.includes('INSERT INTO public.audit_logs'));
+        return [{ id: MEMBER_ID, branch_id: BRANCH_A, seat_id: SEAT_ID, phone: '9876543210', status: isReinstate ? 'SUSPENDED' : 'ACTIVE', fee_status: 'DUE', due_fee_minor_text: '150000', consecutive_absent_days: 5, revision: 1 }];
       }
-      if (sql.includes('FROM public.admin_auto_suspend_rules')) return [{ release_seat_on_suspend: true }];
       if (sql.includes('AS "dueFeeMinorText"')) return [makeMemberRow({ status: 'SUSPENDED', seatCode: null })];
+      if (sql.includes('FROM public.manager_payment_promises')) return [];
+      if (sql.includes('FROM public.admin_blacklist_entries')) return [];
+      if (sql.includes('FROM public.admin_auto_suspend_rules')) return [{ release_seat_on_suspend: true }];
       return [];
     });
 
@@ -175,8 +181,27 @@ describe('ManagerFinanceAutoSuspend unit suite', () => {
     const sqls = same.queries.map((x) => x.sql).join('\n');
     assert.equal(sqls.includes("'AVAILABLE'"), false);
     assert.ok(sqls.includes("'FREE'::public.admin_seats_status_enum"));
+    assert.ok(sqls.includes('NOT EXISTS ('));
+    assert.ok(sqls.includes('enabled = true'));
     assert.ok(sqls.includes("'RELEASED'::public.manager_seat_allocation_history_status_enum"));
+    assert.ok(sqls.includes('branch_id = $3::uuid') && sqls.includes("status = 'SUSPENDED'"));
     assert.ok(sqls.includes('revision = revision + 1'));
+
+    // Guard checks: BLOCKED member cannot be reinstated, active payment promise blocks suspend
+    const blocked = makeService(async (sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FOR UPDATE')) return [{ id: MEMBER_ID, branch_id: BRANCH_A, seat_id: SEAT_ID, status: 'BLOCKED', fee_status: 'DUE', due_fee_minor_text: '0', consecutive_absent_days: 0, revision: 1 }];
+      return [];
+    });
+    await assert.rejects(() => blocked.service.reinstateMember(LIB_ID, MEMBER_ID, {}, { actorBranchId: BRANCH_A }), ManagerFinanceAutoSuspendConflictException);
+
+    const promised = makeService(async (sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FOR UPDATE')) return [{ id: MEMBER_ID, branch_id: BRANCH_A, seat_id: SEAT_ID, status: 'ACTIVE', fee_status: 'DUE', due_fee_minor_text: '50000', consecutive_absent_days: 0, revision: 1 }];
+      if (sql.includes('FROM public.manager_payment_promises')) return [{ id: 'ptp-1' }];
+      return [];
+    });
+    await assert.rejects(() => promised.service.suspendMember(LIB_ID, MEMBER_ID, {}, { actorBranchId: BRANCH_A }), ManagerFinanceAutoSuspendConflictException);
 
     const audits = same.queries.filter((x) => x.sql.includes('INSERT INTO public.audit_logs'));
     assert.equal(audits.length, 2);
@@ -218,5 +243,46 @@ describe('ManagerFinanceAutoSuspend unit suite', () => {
       throw new Error('pg fail');
     });
     await assert.rejects(() => failing.service.listQueue(LIB_ID, {}), ManagerFinanceAutoSuspendTransactionFailedException);
+  });
+
+  it('evaluates live POST /kiosk-check for blacklisted, suspended, expired promise-exempt, and active members', async () => {
+    const makeKiosk = (member: Record<string, unknown>, blacklisted = false, hasPromise = false) =>
+      makeService(async (sql) => {
+        if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-27' }];
+        if (sql.includes('FROM public.admin_members')) return [member];
+        if (sql.includes('FROM public.admin_blacklist_entries')) return blacklisted ? [{ id: 'bl-1' }] : [];
+        if (sql.includes('FROM public.manager_payment_promises')) return hasPromise ? [{ id: 'pp-1' }] : [];
+        return [];
+      });
+
+    const bl = await makeKiosk({ id: MEMBER_ID, branch_id: BRANCH_A, phone: '9876543210', status: 'ACTIVE', expiry_date: '2027-01-31', suspended_since: null, consecutive_absent_days: 0 }, true).service.checkKioskAccess(LIB_ID, { memberId: MEMBER_ID }, { actorBranchId: BRANCH_A });
+    assert.equal(bl.data.allowed, false);
+    assert.equal(bl.data.reason, 'BLACKLISTED');
+    assert.equal(bl.data.isBlacklisted, true);
+
+    const susp = await makeKiosk({ id: MEMBER_ID, branch_id: BRANCH_A, phone: '9876543210', status: 'SUSPENDED', expiry_date: '2026-12-20', suspended_since: '2026-12-21', consecutive_absent_days: 4 }).service.checkKioskAccess(LIB_ID, { memberId: MEMBER_ID }, { actorBranchId: BRANCH_A });
+    assert.equal(susp.data.allowed, false);
+    assert.equal(susp.data.reason, 'MEMBER_SUSPENDED');
+    assert.equal(susp.data.daysOverdue, 7);
+
+    const exempt = await makeKiosk({ id: MEMBER_ID, branch_id: BRANCH_A, phone: '9876543210', status: 'EXPIRED', expiry_date: '2026-12-24', suspended_since: null, consecutive_absent_days: 0 }, false, true).service.checkKioskAccess(LIB_ID, { memberId: MEMBER_ID }, { actorBranchId: BRANCH_A });
+    assert.equal(exempt.data.allowed, true);
+    assert.equal(exempt.data.reason, 'PAYMENT_PROMISE_EXEMPTION');
+    assert.equal(exempt.data.hasActivePaymentPromise, true);
+
+    await assert.rejects(
+      () => makeKiosk({ id: MEMBER_ID, branch_id: BRANCH_B, phone: '9876543210', status: 'ACTIVE', expiry_date: '2027-01-31', suspended_since: null, consecutive_absent_days: 0 }).service.checkKioskAccess(LIB_ID, { memberId: MEMBER_ID }, { actorBranchId: BRANCH_A }),
+      ManagerFinanceAutoSuspendForbiddenException,
+    );
+
+    // runAutoSuspendOp maps PG 23505 -> 409 Conflict and 22P02 -> 400 Validation
+    await assert.rejects(
+      () => runAutoSuspendOp(async () => { throw Object.assign(new Error('dup'), { code: '23505' }); }),
+      ManagerFinanceAutoSuspendConflictException,
+    );
+    await assert.rejects(
+      () => runAutoSuspendOp(async () => { throw Object.assign(new Error('bad uuid'), { driverError: { code: '22P02' } }); }),
+      ManagerFinanceAutoSuspendValidationException,
+    );
   });
 });

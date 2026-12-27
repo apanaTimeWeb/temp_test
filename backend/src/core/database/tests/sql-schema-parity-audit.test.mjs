@@ -239,6 +239,7 @@ const IGNORE_TABLES = new Set([
   'generate_series', 'migrations', 'excluded', 'cte', 'changed', 'logged', 'queued', 'updated',
   'inserted', 'deleted', 'rows', 'target', 'source', 'sub', 'tmp', 'stats', 'summary', 'counts',
   'latest', 'ranked', 'income_m', 'expense_m', 'filtered_events',
+  'currency_ref', 'filtered_s', 'filtered_e', 'tenant_tz', 'report_currency',
 ]);
 
 const SQL_KEYWORDS = new Set([

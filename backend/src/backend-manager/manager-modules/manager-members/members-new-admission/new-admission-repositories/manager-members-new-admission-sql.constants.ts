@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Parameterized SQL constants with explicit PG enum casts and revision bumps.
 // FLOW: repositories -> manager-members-new-admission-sql.constants.ts
 
-export const SQL_QUERY_1 = `SELECT id, status::text AS status, seat_code
+export const SQL_QUERY_1 = `SELECT id, status::text AS status, seat_code, zone_label
          FROM public.admin_seats
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
         FOR UPDATE`;
@@ -11,9 +11,9 @@ export const SQL_QUERY_2 = `SELECT id, status::text AS status
           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
           FOR UPDATE`;
 
-export const SQL_CHECK_SHIFT = `SELECT id, name FROM public.admin_shifts
+export const SQL_CHECK_SHIFT = `SELECT id, name, COALESCE(monthly_price_minor, 0)::bigint::text AS monthly_price_minor FROM public.admin_shifts
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid
-          AND active = true AND deleted_at IS NULL LIMIT 1`;
+          AND active = true AND deleted_at IS NULL LIMIT 1 FOR UPDATE`;
 
 export const SQL_CHECK_ENQUIRY = `SELECT id, branch_id, status::text AS status FROM public.admin_enquiries
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`;
@@ -22,15 +22,17 @@ export const SQL_QUERY_3 = `INSERT INTO public.admin_members (
         id, library_id, branch_id, member_code, name, email, phone,
         plan_id, shift_id, seat_id, locker_id, status, fee_status,
         join_date, expiry_date, total_paid_minor, due_fee_minor, currency,
-        category, department, address, dob, gender, parent_phone, parent_email,
-        referred_by_member_id, admission_group_id, documents, enquiry_id
+        category, department, address, dob, gender, guardian_name, parent_phone, parent_email,
+        referred_by_member_id, admission_group_id, documents, enquiry_id,
+        blood_group, medical_issues, disability, additional_shift_ids
       ) VALUES (
         $1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7,
         $8::uuid, $9::uuid, $10::uuid, $11::uuid,
         'ACTIVE'::public.admin_members_status_enum, $12::public.admin_members_fee_status_enum,
         $13::date, $14::date, $15::bigint, $16::bigint, $17,
-        $18, $19, $20, $21::date, $22, $23, $24,
-        $25::uuid, $26::uuid, $27::jsonb, $28::uuid
+        $18, $19, $20, $21::date, $22, $29, $23, $24,
+        $25::uuid, $26::uuid, $27::jsonb, $28::uuid,
+        $30, $31, $32, $33::uuid[]
       )
       RETURNING id, member_code, name, phone, email, branch_id, shift_id, seat_id, locker_id,
                 plan_id, status::text AS status, fee_status::text AS fee_status,
@@ -68,15 +70,15 @@ export const SQL_QUERY_5 = `INSERT INTO public.admin_payments (
         late_fee_minor, currency, mode, received_by, status, remark
       ) VALUES (
         $1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::uuid, $7::date, $8::bigint,
-        0, $9, $10::public.admin_payments_mode_enum, $11, 'PAID'::public.admin_payments_status_enum, 'New admission fee'
+        0, $9, $10::public.admin_payments_mode_enum, $11, $12::public.admin_payments_status_enum, COALESCE(NULLIF($13, ''), 'New admission fee')
       )`;
 
 export const SQL_INSERT_DEPOSIT = `INSERT INTO public.admin_security_deposits (
         id, library_id, branch_id, member_id, deposit_amount_minor, deduction_amount_minor,
-        currency, collected_by, collected_date, seat_code, status
+        currency, mode, collected_by, collected_date, seat_code, status
       ) VALUES (
         $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, 0,
-        $6, $7, $8::date, $9, 'HELD'::public.admin_security_deposits_status_enum
+        $6, $10, $7, $8::date, $9, 'HELD'::public.admin_security_deposits_status_enum
       )`;
 
 export const SQL_INSERT_PROMISE = `INSERT INTO public.manager_payment_promises (

@@ -1,24 +1,80 @@
 'use client';
 // RESPONSIBILITY: Orchestrate client-side view and local interactions for referral bonus management.
+import { exportManagerReferralBonusCsv } from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.api';
 import { ManagerMembersReferralBonusAddModal } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_dialogs/ManagerMembersReferralBonusAddModal';
 import { ManagerMembersReferralBonusApplyRenewalModal } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_dialogs/ManagerMembersReferralBonusApplyRenewalModal';
 import ManagerMembersReferralBonusKpis from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusKpis';
 import { ManagerMembersReferralBonusTable, type ReferralSortField } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusTable';
 import { ManagerMembersReferralBonusDeleteModal } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusTableRowAndDeleteModal';
 import ManagerMembersReferralBonusTimeHorizonBar, { type ManagerReferralTimeHorizon } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusTimeHorizonBar';
-import { exportManagerReferralBonusCsv } from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.api';
+import { useManagerMembersReferralBonusCandidates } from '@/app/frontend_manager/manager_members/members_referral_bonus/hooks/useManagerMembersReferralBonusCandidates';
 import { useManagerMembersReferralBonusData } from '@/app/frontend_manager/manager_members/members_referral_bonus/hooks/useManagerMembersReferralBonusData';
+import type { ReferralRow, ReferralStatusFilter } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
 import { formatReferralLocalIsoDate } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusFormatting';
-import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
+import { parseReferralRupeesToMinor } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusMoney';
+import { getCurrentUser } from '@/lib/auth';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function ManagerMembersReferralBonusReferralsClient() {
   const tManagerUi = useTranslations('manager.manager_referral_bonus.ui');
-  const { records, updateRecords, approveReferral, createReferral, deleteReferral, isError, refetch } = useManagerMembersReferralBonusData();
+  const tenantScope = useMemo(() => {
+    const user = getCurrentUser('manager');
+    return {
+      tenantId: user?.tenantId ?? user?.libraryId ?? null,
+      branchId: user?.branchId ?? null,
+      userId: user?.id ?? null,
+    };
+  }, []);
+  const [timeHorizon, setTimeHorizon] = useState<ManagerReferralTimeHorizon>('all');
+  const [customStartDate, setCustomStartDate] = useState('');
+  const [customEndDate, setCustomEndDate] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<ReferralStatusFilter>('All');
+  const [methodFilter, setMethodFilter] = useState<'All' | 'Fee Discount' | 'UPI Cash'>('All');
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedSearch(searchQuery.trim()), 300);
+    return () => window.clearTimeout(t);
+  }, [searchQuery]);
+  const invalidCustomRange = Boolean(timeHorizon === 'custom' && customStartDate && customEndDate && customStartDate > customEndDate);
+  const dateRange = useMemo(() => {
+    if (timeHorizon === 'all' || invalidCustomRange) return {};
+    const now = new Date();
+    const todayIso = formatReferralLocalIsoDate(now);
+    if (timeHorizon === 'today') return { dateFrom: todayIso, dateTo: todayIso };
+    if (timeHorizon === 'this_week') {
+      return { dateFrom: formatReferralLocalIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)), dateTo: todayIso };
+    }
+    if (timeHorizon === 'this_month') {
+      const monthEnd = formatReferralLocalIsoDate(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+      return { dateFrom: `${todayIso.slice(0, 7)}-01`, dateTo: monthEnd };
+    }
+    return { ...(customStartDate ? { dateFrom: customStartDate } : {}), ...(customEndDate ? { dateTo: customEndDate } : {}) };
+  }, [timeHorizon, customStartDate, customEndDate, invalidCustomRange]);
+  const {
+    records,
+    meta: referralMeta,
+    approveReferral,
+    reverseVoucher,
+    createReferral,
+    deleteReferral,
+    isError,
+    refetch,
+  } = useManagerMembersReferralBonusData(tenantScope, {
+    page: page + 1,
+    limit: pageSize,
+    search: debouncedSearch || undefined,
+    status: statusFilter !== 'All' ? statusFilter : undefined,
+    method: methodFilter === 'UPI Cash' ? 'CASH_UPI' : methodFilter === 'Fee Discount' ? 'FEE_ADJUSTMENT' : undefined,
+    ...dateRange,
+  });
   const [deleteTarget, setDeleteTarget] = useState<ReferralRow | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -26,20 +82,13 @@ export function ManagerMembersReferralBonusReferralsClient() {
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     };
   }, []);
-
-  const [timeHorizon, setTimeHorizon] = useState<ManagerReferralTimeHorizon>('all');
-  const [customStartDate, setCustomStartDate] = useState('');
-  const [customEndDate, setCustomEndDate] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'All' | 'Credited' | 'Pending' | 'Adjusted in Renewal'>('All');
-  const [methodFilter, setMethodFilter] = useState<'All' | 'Fee Discount' | 'UPI Cash'>('All');
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
   const [sortField, setSortField] = useState<ReferralSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [applyRenewalTarget, setApplyRenewalTarget] = useState<ReferralRow | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  const renewalCandidates = useManagerMembersReferralBonusCandidates(Boolean(applyRenewalTarget), tenantScope);
 
   const toggleSort = (field: ReferralSortField) => {
     if (sortField === field) {
@@ -54,17 +103,18 @@ export function ManagerMembersReferralBonusReferralsClient() {
   const timeFilteredRecords = useMemo(() => {
     if (timeHorizon === 'all') return records;
     const now = new Date();
+    const todayIso = formatReferralLocalIsoDate(now);
+    const weekStartDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+    const weekStartIso = formatReferralLocalIsoDate(weekStartDate);
+    const monthPrefix = todayIso.slice(0, 7);
     return records.filter((r) => {
-      const recDate = new Date(r.date);
-      if (isNaN(recDate.getTime())) return true;
-      if (timeHorizon === 'today') return formatReferralLocalIsoDate(recDate) === formatReferralLocalIsoDate(now);
-      if (timeHorizon === 'this_week') {
-        const diffDays = (now.getTime() - recDate.getTime()) / (1000 * 3600 * 24);
-        return diffDays >= 0 && diffDays <= 7;
-      }
-      if (timeHorizon === 'this_month') return recDate.getFullYear() === now.getFullYear() && recDate.getMonth() === now.getMonth();
+      const dateStr = (r.date ?? '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return true;
+      if (timeHorizon === 'today') return dateStr === todayIso;
+      if (timeHorizon === 'this_week') return dateStr >= weekStartIso && dateStr <= todayIso;
+      if (timeHorizon === 'this_month') return dateStr.startsWith(monthPrefix);
       if (timeHorizon === 'custom') {
-        const dateStr = formatReferralLocalIsoDate(recDate);
+        if (customStartDate && customEndDate && customStartDate > customEndDate) return false;
         if (customStartDate && dateStr < customStartDate) return false;
         if (customEndDate && dateStr > customEndDate) return false;
         return true;
@@ -99,10 +149,10 @@ export function ManagerMembersReferralBonusReferralsClient() {
     });
   }, [filteredRows, sortField, sortDirection]);
 
-  const totalRows = sortedRows.length;
+  const totalRows = invalidCustomRange ? 0 : referralMeta.total;
   const pageCount = Math.max(1, Math.ceil(totalRows / pageSize));
   const effectivePage = Math.min(page, pageCount - 1);
-  const paginatedRows = sortedRows.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize);
+  const paginatedRows = invalidCustomRange ? [] : sortedRows;
   const startItem = totalRows === 0 ? 0 : effectivePage * pageSize + 1;
   const endItem = Math.min((effectivePage + 1) * pageSize, totalRows);
 
@@ -120,51 +170,56 @@ export function ManagerMembersReferralBonusReferralsClient() {
     showTempToastMsg(`Referral ${id} approved and bonus credited!`);
   };
 
-  const handleRenewalApplied = async (updatedRow: ReferralRow) => {
-    const redeemMinor = Math.max(100, Math.round((updatedRow.appliedDiscountAmount ?? 500) * 100));
+  const handleReverseVoucher = async (row: ReferralRow) => {
+    if (!row.latestVoucherId) return;
+    const ok = await reverseVoucher(row.id, row.latestVoucherId, 'Reversed by Branch Manager');
+    if (!ok) return;
+    showTempToastMsg(`Latest payout voucher for referral ${row.id} reversed.`);
+  };
+
+  const handleRenewalApplied = async (updatedRow: ReferralRow): Promise<boolean> => {
+    const redeemMinor = parseReferralRupeesToMinor(updatedRow.appliedDiscountAmount ?? 0);
+    if (redeemMinor <= 0) return false;
     const ok = await approveReferral(updatedRow.id, {
       redeemAmountMinor: redeemMinor,
       method: 'FEE_ADJUSTMENT',
       notes: 'Adjusted in next renewal',
     });
-    if (!ok) return;
-    updateRecords((prev) => prev.map((r) => (r.id === updatedRow.id ? updatedRow : r)));
+    if (!ok) return false;
     showTempToastMsg(`Referral ${updatedRow.id} bonus applied to ${updatedRow.referrer}'s next renewal!`);
+    return true;
   };
 
   const handleConfirmDelete = async () => {
-    if (!deleteTarget) return;
+    if (!deleteTarget || isDeleting) return;
     const { id, referred } = deleteTarget;
-    setDeleteTarget(null);
-    const ok = await deleteReferral(id);
-    if (!ok) return;
-    showTempToastMsg(`Referral record ${id} (${referred}) removed successfully.`);
+    setIsDeleting(true);
+    try {
+      const ok = await deleteReferral(id);
+      if (!ok) return;
+      setDeleteTarget(null);
+      showTempToastMsg(`Referral record ${id} (${referred}) removed successfully.`);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
-  const escapeCsvCell = (val: unknown) => {
-    let str = String(val ?? '');
-    if (/^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/.test(str)) str = `'${str}`;
-    return `"${str.replace(/"/g, '""')}"`;
-  };
-
+  // Never fall back to client-side CSV generation when BE denies export (preserves CorePlanCapabilityGuard('exportAccess')).
   const handleExportCsv = async () => {
     const liveExport = await exportManagerReferralBonusCsv();
-    const csvContent =
-      liveExport.success && liveExport.data?.csv
-        ? liveExport.data.csv
-        : (() => {
-            const headers = ['Ref ID', 'Referrer (Existing Student)', 'Referred Student (New)', 'Date', 'Bonus Amount', 'Payout Method', 'Status'].map(escapeCsvCell).join(',');
-            const rows = filteredRows.map((r) => [r.id, r.referrer, r.referred, r.date, r.bonus, r.method, r.status].map(escapeCsvCell).join(',')).join('\r\n');
-            return `\uFEFF${headers}\r\n${rows}`;
-          })();
-    const filename =
-      liveExport.success && liveExport.data?.filename
-        ? liveExport.data.filename
-        : `referrals_${formatReferralLocalIsoDate()}.csv`;
-    const url = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8' }));
+    if (!liveExport.success || !liveExport.data?.csv) {
+      toast.error(
+        !liveExport.success
+          ? liveExport.message || 'CSV export is unavailable on your current plan.'
+          : 'CSV export returned empty data.',
+        { id: 'referral-export-error' },
+      );
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([liveExport.data.csv], { type: 'text/csv;charset=utf-8' }));
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = filename;
+    anchor.download = liveExport.data.filename;
     anchor.hidden = true;
     document.body.appendChild(anchor);
     anchor.click();
@@ -184,37 +239,37 @@ export function ManagerMembersReferralBonusReferralsClient() {
     <div className="mgr-page">
       <div className="mgr-page-header flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="mgr-page-title text-xl sm:text-2xl font-bold text-primary">{tManagerUi('referral_program')}</h1>
+          <h1 className="mgr-page-title text-xl sm:text-2xl font-bold text-primary-text">{tManagerUi('referral_program')}</h1>
           <p className="mgr-page-subtitle text-xs sm:text-sm text-text-secondary mt-1">Track student referrals, approve rewards, and disburse peer invite bonuses.</p>
         </div>
         <div className="mgr-page-actions flex flex-wrap items-center gap-2.5">
-          <button type="button" onClick={() => setIsAddModalOpen(true)} className="mgr-btn-primary inline-flex items-center justify-center gap-2 text-xs h-9 px-4 rounded-lg font-semibold w-full sm:w-auto motion-safe:transition-colors">
+          <button type="button" onClick={() => setIsAddModalOpen(true)} className="mgr-btn-primary inline-flex items-center justify-center gap-2 text-xs min-h-11 px-4 rounded-lg font-semibold w-full sm:w-auto motion-safe:transition-colors">
             <Plus size={16} className="shrink-0 text-on-primary" /><span>Add Referral</span>
           </button>
-          <button type="button" onClick={handleExportCsv} className="mgr-btn mgr-btn-secondary inline-flex items-center justify-center gap-2 text-xs h-9 px-4 rounded-lg font-semibold w-full sm:w-auto motion-safe:transition-colors">
-            <Download size={16} className="shrink-0 text-primary" /><span>Export CSV</span>
+          <button type="button" onClick={() => { void handleExportCsv(); }} className="mgr-btn mgr-btn-secondary inline-flex items-center justify-center gap-2 text-xs min-h-11 px-4 rounded-lg font-semibold w-full sm:w-auto motion-safe:transition-colors">
+            <Download size={16} className="shrink-0 text-primary-text" /><span>Export CSV</span>
           </button>
         </div>
       </div>
 
       {toastMsg && (
-        <div className="mb-4 p-3 rounded-xl bg-success-bg border border-border text-success text-xs font-semibold flex items-center justify-between gap-2" role="status">
-          <span className="flex items-center gap-2"><CheckCircle2 size={16} className="text-success shrink-0" /><span>{toastMsg}</span></span>
-          <button type="button" onClick={() => setToastMsg(null)} className="p-1 text-danger hover:opacity-80 rounded-lg motion-safe:transition-colors cursor-pointer" aria-label="Dismiss message"><X size={14} className="shrink-0 text-danger" /></button>
+        <div className="mb-4 p-3 rounded-xl bg-success-bg border border-border text-success-text text-xs font-semibold flex items-center justify-between gap-2" role="status">
+          <span className="flex items-center gap-2"><CheckCircle2 size={16} className="shrink-0" /><span>{toastMsg}</span></span>
+          <button type="button" onClick={() => setToastMsg(null)} className="min-h-11 min-w-11 flex items-center justify-center p-1 text-danger-text hover:opacity-80 rounded-lg motion-safe:transition-colors cursor-pointer" aria-label="Dismiss message"><X size={14} className="shrink-0" /></button>
         </div>
       )}
 
       {isError && (
-        <div className="mb-4 p-3 rounded-xl bg-danger-bg border border-border text-danger text-xs font-semibold flex items-center justify-between gap-2" role="alert">
+        <div className="mb-4 p-3 rounded-xl bg-danger-bg border border-border text-danger-text text-xs font-semibold flex items-center justify-between gap-2" role="alert">
           <span>Failed to load referral bonus records. Please retry.</span>
-          <button type="button" onClick={() => void refetch()} className="rounded-lg border border-border bg-background px-3 py-1 text-xs font-semibold text-primary hover:bg-surface-hover">
+          <button type="button" onClick={() => void refetch()} className="min-h-11 rounded-lg border border-border bg-card px-3 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover">
             Retry
           </button>
         </div>
       )}
 
-      <ManagerMembersReferralBonusTimeHorizonBar timeHorizon={timeHorizon} onChangeTimeHorizon={setTimeHorizon} customStartDate={customStartDate} onCustomStartDateChange={setCustomStartDate} customEndDate={customEndDate} onCustomEndDateChange={setCustomEndDate} activeCount={filteredRows.length} />
-      <ManagerMembersReferralBonusKpis records={timeFilteredRecords} timeHorizonLabel={timeHorizonLabel} statusFilter={statusFilter} onSelectStatusFilter={(status) => { setStatusFilter(status); setPage(0); }} />
+      <ManagerMembersReferralBonusTimeHorizonBar timeHorizon={timeHorizon} onChangeTimeHorizon={(h) => { setTimeHorizon(h); setPage(0); }} customStartDate={customStartDate} onCustomStartDateChange={(d) => { setCustomStartDate(d); setPage(0); }} customEndDate={customEndDate} onCustomEndDateChange={(d) => { setCustomEndDate(d); setPage(0); }} activeCount={invalidCustomRange ? 0 : filteredRows.length} />
+      <ManagerMembersReferralBonusKpis records={timeFilteredRecords} isError={isError} timeHorizonLabel={timeHorizonLabel} statusFilter={statusFilter} onSelectStatusFilter={(status) => { setStatusFilter(status); setPage(0); }} />
       <ManagerMembersReferralBonusTable
         filteredRows={filteredRows} paginatedRows={paginatedRows} totalRows={totalRows}
         searchQuery={searchQuery} setSearchQuery={(val) => { setSearchQuery(val); setPage(0); }}
@@ -223,14 +278,16 @@ export function ManagerMembersReferralBonusReferralsClient() {
         hasActiveFilters={hasActiveFilters}
         onResetFilters={() => { setSearchQuery(''); setStatusFilter('All'); setMethodFilter('All'); setTimeHorizon('all'); setPage(0); }}
         sortField={sortField} sortDirection={sortDirection} onToggleSort={toggleSort}
-        onApprove={handleApprove} onApplyToRenewal={setApplyRenewalTarget}
+        onApprove={(id) => { void handleApprove(id); }}
+        onApplyToRenewal={setApplyRenewalTarget}
+        onReverseVoucher={(row) => { void handleReverseVoucher(row); }}
         onDeleteReferral={(id) => { const t = records.find((r) => r.id === id); if (t) setDeleteTarget(t); }}
-        onExportCsv={handleExportCsv} page={page} pageSize={pageSize} pageCount={pageCount} startItem={startItem} endItem={endItem}
+        onExportCsv={() => { void handleExportCsv(); }} page={page} pageSize={pageSize} pageCount={pageCount} startItem={startItem} endItem={endItem}
         onPageChange={setPage} onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(0); }}
       />
-      <ManagerMembersReferralBonusAddModal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} onAddReferral={handleAddReferral} nextId={`REF-${100 + records.length + 1}`} />
-      <ManagerMembersReferralBonusApplyRenewalModal isOpen={Boolean(applyRenewalTarget)} onClose={() => setApplyRenewalTarget(null)} referral={applyRenewalTarget} onApplied={handleRenewalApplied} />
-      <ManagerMembersReferralBonusDeleteModal deleteTarget={deleteTarget} onCancel={() => setDeleteTarget(null)} onConfirm={handleConfirmDelete} />
+      <ManagerMembersReferralBonusAddModal isOpen={isAddModalOpen} tenantScope={tenantScope} onClose={() => setIsAddModalOpen(false)} onAddReferral={handleAddReferral} nextId={`REF-${100 + records.length + 1}`} />
+      <ManagerMembersReferralBonusApplyRenewalModal isOpen={Boolean(applyRenewalTarget)} onClose={() => setApplyRenewalTarget(null)} referral={applyRenewalTarget} candidates={renewalCandidates} onApplied={handleRenewalApplied} />
+      <ManagerMembersReferralBonusDeleteModal deleteTarget={deleteTarget} isDeleting={isDeleting} onCancel={() => setDeleteTarget(null)} onConfirm={() => { void handleConfirmDelete(); }} />
     </div>
   );
 }

@@ -5,9 +5,24 @@ import { SUPERADMIN_SUPPORT_TICKET_SLA_HOURS } from '@/backend-superadmin/supera
 import type { SupportTicketPriority, SupportTicketStatus } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-types/superadmin-support-tickets-record.types.js';
 
 export const SLA_BREACH_EXPR_SQL = `(status IN ('Open', 'In-Progress', 'Escalated', 'Reopened') AND ((priority = 'Urgent' AND created_at < NOW() - INTERVAL '4 hours') OR (priority = 'High' AND created_at < NOW() - INTERVAL '24 hours') OR (priority = 'Medium' AND created_at < NOW() - INTERVAL '48 hours') OR (priority = 'Low' AND created_at < NOW() - INTERVAL '72 hours')))`;
-export interface TenantSyncedMessage { id: string; sender: string; role: 'tenant_admin' | 'support_agent' | 'system'; timestamp: string; text: string; }
+export interface TenantSyncedMessage {
+  id: string;
+  sender: string;
+  role: 'tenant_admin' | 'library_admin' | 'manager' | 'branch_manager' | 'admin' | 'superadmin' | 'support_agent' | 'system';
+  timestamp: string;
+  text: string;
+}
 
-const ALLOWED_ROLES = new Set(['tenant_admin', 'support_agent', 'system']);
+const ALLOWED_ROLES = new Set([
+  'tenant_admin',
+  'library_admin',
+  'manager',
+  'branch_manager',
+  'admin',
+  'superadmin',
+  'support_agent',
+  'system',
+]);
 
 function readSafeOwnValue(obj: Record<string, unknown>, key: string): { ok: true; value: unknown } | { ok: false } {
   const desc = Object.getOwnPropertyDescriptor(obj, key);

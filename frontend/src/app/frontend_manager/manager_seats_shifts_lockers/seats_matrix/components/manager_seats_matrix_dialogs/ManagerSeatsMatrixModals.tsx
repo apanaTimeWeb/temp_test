@@ -9,19 +9,20 @@ import type { RegisteredStudentCandidate, SeatData, SeatMatrixBranchShift } from
 
 export interface ManagerSeatsMatrixModalsProps {
   visible: SeatData[];
+  allSeats?: SeatData[];
   candidates?: RegisteredStudentCandidate[];
   shifts?: SeatMatrixBranchShift[];
   selectedSeat: SeatData | null;
   setSelectedSeat: (seat: SeatData | null) => void;
-  updateSeat: (seatId: string, patch: Partial<SeatData>) => void;
-  addSeat: (seat: SeatData) => void;
+  updateSeat: (seatId: string, patch: Partial<SeatData>) => Promise<boolean> | void;
+  addSeat: (seat: SeatData) => Promise<boolean> | void;
   isAddModalOpen: boolean;
   setIsAddModalOpen: (open: boolean) => void;
   isSwapModalOpen: boolean;
   setIsSwapModalOpen: (open: boolean) => void;
   swapSourceSeat: SeatData | null;
   setSwapSourceSeat: (seat: SeatData | null) => void;
-  onConfirmSwap: (sourceSeatId: string, targetSeatId: string, reason?: string) => void;
+  onConfirmSwap: (sourceSeatId: string, targetSeatId: string, reason?: string) => Promise<boolean> | void;
   profileSeat: SeatData | null;
   setProfileSeat: (seat: SeatData | null) => void;
   onNavigateToDirectory: (url: string) => void;
@@ -30,6 +31,7 @@ export interface ManagerSeatsMatrixModalsProps {
 /** Modal cluster for Seat Matrix: add seat, seat manage dialog, swap dialog, and student profile preview. */
 export function ManagerSeatsMatrixModals({
   visible,
+  allSeats,
   candidates = [],
   shifts = [],
   selectedSeat,
@@ -56,6 +58,7 @@ export function ManagerSeatsMatrixModals({
       />
 
       <ManagerSeatsMatrixModal
+        key={selectedSeat?.uuid ?? selectedSeat?.id ?? 'none'}
         selectedSeat={selectedSeat}
         candidates={candidates}
         shifts={shifts}
@@ -75,7 +78,7 @@ export function ManagerSeatsMatrixModals({
       <ManagerSeatsMatrixSwapModal
         isOpen={isSwapModalOpen}
         sourceSeat={swapSourceSeat}
-        allSeats={visible}
+        allSeats={allSeats ?? visible}
         onClose={() => {
           setIsSwapModalOpen(false);
           setSwapSourceSeat(null);
@@ -87,6 +90,7 @@ export function ManagerSeatsMatrixModals({
         isOpen={Boolean(profileSeat)}
         seat={profileSeat}
         candidates={candidates}
+        shifts={shifts}
         onClose={() => setProfileSeat(null)}
         onNavigateToDirectory={(smartId) => {
           setProfileSeat(null);

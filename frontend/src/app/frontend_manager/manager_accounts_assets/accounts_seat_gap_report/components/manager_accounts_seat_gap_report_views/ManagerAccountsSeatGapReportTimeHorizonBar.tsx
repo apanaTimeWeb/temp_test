@@ -84,6 +84,8 @@ export function ManagerAccountsSeatGapReportTimeHorizonBar({
               <Calendar size={18} strokeWidth={2} className="text-warning-text shrink-0" aria-hidden="true" />
               <span>{tUi('date_from')}</span>
               <input
+                id="seat-gap-custom-start-date"
+                name="customStartDate"
                 type="date"
                 value={customStartDate}
                 onChange={(e) => onCustomStartDateChange(e.target.value)}
@@ -93,6 +95,8 @@ export function ManagerAccountsSeatGapReportTimeHorizonBar({
             <label className="flex items-center gap-1.5 text-text-secondary">
               <span>{tUi('date_to')}</span>
               <input
+                id="seat-gap-custom-end-date"
+                name="customEndDate"
                 type="date"
                 value={customEndDate}
                 onChange={(e) => onCustomEndDateChange(e.target.value)}

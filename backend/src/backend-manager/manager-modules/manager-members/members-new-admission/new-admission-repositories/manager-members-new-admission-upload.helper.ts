@@ -17,6 +17,8 @@ import {
   ManagerNewAdmissionNotFoundException,
   ManagerNewAdmissionValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
+import { MANAGER_NEW_ADMISSION_EVENTS } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
+import { recordAdmissionAuditAndOutbox } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-audit.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerAdmissionActorContext } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-types/manager-members-new-admission.types.js';
@@ -39,10 +41,22 @@ function sanitizeDisplayName(rawName: string): string {
   return (base || 'file').slice(0, 120);
 }
 
-async function assertScopedMember(manager: EntityManager, libraryId: string, memberId: string, actor: ManagerAdmissionActorContext) {
+async function resolveTenantDate(manager: EntityManager, libraryId: string): Promise<string> {
+  const rows = (await manager.query(
+    `SELECT to_char(NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(timezone), ''), 'Asia/Kolkata'), 'YYYY-MM-DD') AS "businessDate"
+       FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+    [libraryId],
+  )) as Array<{ businessDate?: string }>;
+  const raw = rows[0]?.businessDate;
+  return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw)
+    ? raw
+    : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+}
+
+async function assertScopedMember(manager: EntityManager, libraryId: string, memberId: string, actor: ManagerAdmissionActorContext, forUpdate = false) {
   const rows = (await manager.query(
     `SELECT id, branch_id, photo_storage_key, photo_mime, documents FROM public.admin_members
-      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1${forUpdate ? ' FOR UPDATE' : ''}`,
     [libraryId, memberId],
   )) as Array<{ id: string; branch_id: string; photo_storage_key: string | null; photo_mime: string | null; documents: unknown }>;
   const row = rows[0];
@@ -70,7 +84,7 @@ export async function saveMemberPhotoTx(
   if (!detected) {
     throw new ManagerNewAdmissionValidationException('Unsupported photo format. Only PNG, JPG, and WEBP are allowed.');
   }
-  const member = await assertScopedMember(manager, libraryId, memberId, actor);
+  const member = await assertScopedMember(manager, libraryId, memberId, actor, true);
   const photoDir = resolveLibraryStorageDir(libraryId, 'members/photos');
   const stored = await saveScopedFile(photoDir, file.buffer, detected.ext);
   try {
@@ -80,6 +94,11 @@ export async function saveMemberPhotoTx(
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $6::uuid AND deleted_at IS NULL`,
       [libraryId, member.branch_id, stored.storageKey, detected.mime, stored.sizeBytes, memberId],
     );
+    await recordAdmissionAuditAndOutbox(manager, {
+      actor, libraryId, resourceId: memberId, operation: 'MEMBER_PHOTO_UPLOADED', detail: 'Member photo uploaded',
+      newValue: { branchId: member.branch_id, mimeType: detected.mime, sizeBytes: stored.sizeBytes },
+      outboxEvents: [{ eventType: MANAGER_NEW_ADMISSION_EVENTS.PHOTO_UPLOADED, aggregateId: memberId, payload: { memberId, branchId: member.branch_id, mimeType: detected.mime, sizeBytes: stored.sizeBytes } }],
+    });
   } catch (err) {
     await deleteScopedFileQuietly(photoDir, stored.storageKey);
     throw err;
@@ -108,12 +127,22 @@ export async function saveMemberDocumentTx(
   if (!detected) {
     throw new ManagerNewAdmissionValidationException('Unsupported document format. Only PDF, PNG, JPG, and WEBP are allowed.');
   }
-  const member = await assertScopedMember(manager, libraryId, memberId, actor);
+  const member = await assertScopedMember(manager, libraryId, memberId, actor, true);
+  const docId = (meta.id?.trim() || `doc-${randomUUID().slice(0, 8)}`).slice(0, 64);
+  if (!/^[a-zA-Z0-9._-]+$/.test(docId)) {
+    throw new ManagerNewAdmissionValidationException('Invalid document identifier format');
+  }
+  const existing = Array.isArray(member.documents) ? member.documents : [];
+  const replaced = existing.find((d) => String((d as Record<string, unknown>)?.id ?? '') === docId) as Record<string, unknown> | undefined;
+  const oldStorageKey = typeof replaced?.storageKey === 'string' ? replaced.storageKey : null;
+  const filtered = existing.filter((d) => String((d as Record<string, unknown>)?.id ?? '') !== docId);
+  if (filtered.length >= 20) {
+    throw new ManagerNewAdmissionValidationException('Maximum 20 KYC documents allowed per member.');
+  }
   const docDir = resolveLibraryStorageDir(libraryId, 'members/kyc');
   const stored = await saveScopedFile(docDir, file.buffer, detected.ext);
-
-  const docId = (meta.id?.trim() || `doc-${randomUUID().slice(0, 8)}`).slice(0, 64);
   const displayName = sanitizeDisplayName(file.originalname);
+  const uploadDate = await resolveTenantDate(manager, libraryId);
   const entry: Record<string, string | number> = {
     id: docId,
     type: (meta.type?.trim() || 'KYC Document').slice(0, 64),
@@ -122,20 +151,27 @@ export async function saveMemberDocumentTx(
     storageKey: stored.storageKey,
     mimeType: detected.mime,
     sizeBytes: stored.sizeBytes,
-    status: 'Verified',
-    uploadDate: new Intl.DateTimeFormat('en-CA').format(new Date()),
+    status: 'Pending',
+    uploadDate,
   };
-  const existing = Array.isArray(member.documents) ? member.documents : [];
-  const nextDocs = [...existing.filter((d) => String((d as Record<string, unknown>)?.id ?? '') !== docId), entry].slice(0, 20);
+  const nextDocs = [...filtered, entry];
   try {
     await manager.query(
       `UPDATE public.admin_members SET documents = $3::jsonb, revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $4::uuid AND deleted_at IS NULL`,
       [libraryId, member.branch_id, JSON.stringify(nextDocs), memberId],
     );
+    await recordAdmissionAuditAndOutbox(manager, {
+      actor, libraryId, resourceId: memberId, operation: 'MEMBER_DOCUMENT_UPLOADED', detail: 'Member KYC document uploaded',
+      newValue: { branchId: member.branch_id, docId, type: entry.type, status: 'Pending', sizeBytes: stored.sizeBytes },
+      outboxEvents: [{ eventType: MANAGER_NEW_ADMISSION_EVENTS.DOCUMENT_UPLOADED, aggregateId: memberId, payload: { memberId, branchId: member.branch_id, docId, docType: entry.type, sizeBytes: stored.sizeBytes } }],
+    });
   } catch (err) {
     await deleteScopedFileQuietly(docDir, stored.storageKey, { allowPdf: true });
     throw err;
+  }
+  if (oldStorageKey && oldStorageKey !== stored.storageKey) {
+    await deleteScopedFileQuietly(docDir, oldStorageKey, { allowPdf: true, legacyFallbackDir: LEGACY_DOC_ROOT });
   }
   return { memberId, document: entry };
 }

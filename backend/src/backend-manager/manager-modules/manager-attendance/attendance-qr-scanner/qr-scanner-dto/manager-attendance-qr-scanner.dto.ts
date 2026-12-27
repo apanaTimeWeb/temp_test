@@ -37,11 +37,11 @@ export class ScanManagerQrAttendanceDto {
   @IsUUID()
   memberId?: string;
 
-  @ApiPropertyOptional({ maxLength: 64, description: 'Smart ID, member code, phone, name, or UUID token' })
+  @ApiPropertyOptional({ maxLength: 255, description: 'Signed idc1 QR token, exact Smart ID / member code, or member UUID' })
   @Transform(({ value }) => sanitizeText(value))
   @IsOptional()
   @IsString()
-  @MaxLength(64)
+  @MaxLength(255)
   smartId?: string;
 
   @ApiPropertyOptional({ enum: ['AUTO', 'CHECK_IN', 'CHECK_OUT'] })

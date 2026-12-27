@@ -6,7 +6,7 @@ import type { ManagerFinanceCollectFeeContractStatus } from '@/app/frontend_mana
 import { formatCollectFeeInr } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface UseCollectFeeCouponOptions {
   amount: string;
@@ -45,11 +45,14 @@ export function useManagerFinanceCollectFeeCoupon({
   useEffect(() => {
     if (!appliedCoupon) return;
     const baseRupees = Math.max(0, Number(amount) || 0);
-    const nextDiscount =
-      appliedCoupon.discountType === 'FLAT'
-        ? Math.min(baseRupees > 0 ? baseRupees : appliedCoupon.discountValue, appliedCoupon.discountValue)
-        : Math.round((baseRupees * appliedCoupon.discountValue) / 100);
-    const safeDiscount = Math.max(0, nextDiscount);
+    const [bw, bf = '00'] = baseRupees.toFixed(2).split('.');
+    const basePaise = BigInt(bw) * 100n + BigInt(bf.padEnd(2, '0'));
+    const [pw, pf = '00'] = Math.max(0, appliedCoupon.discountValue).toFixed(2).split('.');
+    const pctBasis = BigInt(pw) * 100n + BigInt(pf.padEnd(2, '0'));
+    const discountMinor = appliedCoupon.discountType === 'FLAT'
+      ? Math.min(Number(basePaise) > 0 ? Number(basePaise) : appliedCoupon.discountMinor, appliedCoupon.discountMinor)
+      : Number((basePaise * pctBasis + 5000n) / 10000n);
+    const safeDiscount = Math.max(0, discountMinor) / 100;
     setCouponDiscount(safeDiscount);
     setCouponFeedback(tManagerUi('coupon_applied_feedback', { code: appliedCoupon.code, amount: formatCollectFeeInr(safeDiscount) }));
   }, [amount, appliedCoupon, tManagerUi]);
@@ -69,8 +72,9 @@ export function useManagerFinanceCollectFeeCoupon({
       return;
     }
     const baseRupees = Math.max(0, Number(amount) || 0);
-    const discountRupees = Math.round(res.coupon.discountMinor / 100);
-    const clampedDiscount = baseRupees > 0 ? Math.min(baseRupees, discountRupees) : discountRupees;
+    const basePaise = Math.trunc(Number(baseRupees.toFixed(2).replace('.', '')));
+    const clampedMinor = basePaise > 0 ? Math.min(basePaise, res.coupon.discountMinor) : res.coupon.discountMinor;
+    const clampedDiscount = Math.max(0, clampedMinor) / 100;
     setCouponCode(res.coupon.code);
     setAppliedCoupon(res.coupon);
     setCouponDiscount(clampedDiscount);

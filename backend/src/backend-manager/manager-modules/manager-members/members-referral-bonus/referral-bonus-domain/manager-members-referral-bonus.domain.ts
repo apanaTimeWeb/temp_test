@@ -15,4 +15,7 @@ export interface ManagerReferralBonusDomain {
   balanceMinor: number;
   currency: string;
   method: string;
+  plannedMethod?: string | null;
+  latestMode?: string | null;
+  latestVoucherId?: string | null;
 }

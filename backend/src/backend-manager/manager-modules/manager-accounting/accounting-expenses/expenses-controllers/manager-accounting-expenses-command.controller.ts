@@ -67,17 +67,19 @@ export class ManagerAccountingExpensesCommandController {
     return this.service.createExpense(libraryId, dto, extractVerifiedActor(req));
   }
 
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Optional UUIDv4 idempotency key (DELETE is naturally idempotent)' })
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique UUIDv4 idempotency key for safe retries' })
   @ApiParam({ name: 'id', description: 'Expense UUID' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_EXPENSES_RATE_TIERS.WRITE)
-  @ApiOperation({ summary: 'Soft delete a branch expense record' })
+  @ApiOperation({ summary: 'Soft delete a PENDING_APPROVAL branch expense record' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Expense soft-deleted' })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid UUID' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid UUID or missing Idempotency-Key' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid JWT' })
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or branch scope violation' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Expense not found in tenant/branch scope' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Approved/rejected expense cannot be deleted' })
   deleteExpense(
     @ManagerTenantId() libraryId: string | undefined,
     @Req() req: ManagerCommandRequest,

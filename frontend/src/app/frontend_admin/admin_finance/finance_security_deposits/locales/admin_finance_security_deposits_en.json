@@ -133,6 +133,15 @@
     "REASON_OVERSTAY": "Unpaid Late Overstay Fee",
     "REASON_OTHER": "Other Specific Deduction",
     "DEDUCTION_AMOUNT_LABEL": "Deduction Amount",
+    "DEDUCTION_AMOUNT_PLACEHOLDER": "Enter amount",
+    "NO_POLICY_FEE_HINT": "No branch locker policy fee configured; enter deduction amount manually.",
+    "MEMBER_LABEL": "Member",
+    "MEMBER_SELECT_PLACEHOLDER": "Select a member...",
+    "MEMBER_SEARCH_PLACEHOLDER": "Search by name, ID, or phone...",
+    "MEMBER_LOADING": "Loading members...",
+    "MEMBER_NO_MATCH": "No matching members found.",
+    "MEMBER_LOAD_ERROR": "Unable to load members.",
+    "MEMBER_CLEAR_ARIA": "Clear selected member",
     "APPLY_DEDUCTION_BTN": "Apply {amount} Deduction"
   }
 }

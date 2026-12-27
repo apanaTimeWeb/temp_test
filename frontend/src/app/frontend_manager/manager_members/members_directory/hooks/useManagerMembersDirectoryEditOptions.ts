@@ -22,7 +22,9 @@ export function useManagerMembersDirectoryAllEditOptions(
     queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.editOptions(tenantScope),
     queryFn: async (): Promise<ManagerMembersDirectoryEditOptionsResult> => {
       const res = await fetchManagerMembersDirectoryEditOptions();
-      if (!res.success) return { plans: [] };
+      if (!res.success) {
+        throw new Error(res.message || 'Unable to load edit options.');
+      }
       return res.data;
     },
     staleTime: 60_000,

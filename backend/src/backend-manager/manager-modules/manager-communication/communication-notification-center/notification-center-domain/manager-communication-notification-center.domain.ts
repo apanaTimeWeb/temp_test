@@ -2,7 +2,8 @@
 // FLOW: controllers | services | repositories | mappers -> manager-communication-notification-center.domain.ts
 
 import type {
-  ManagerNotificationChannel,
+  ManagerNotificationDeliveryStatus,
+  ManagerNotificationDisplayChannel,
   ManagerNotificationPriority,
 } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-constants/manager-communication-notification-center.constants.js';
 
@@ -18,7 +19,9 @@ export interface ManagerNotificationDomain {
   readonly isRead: boolean;
   readonly revision: number;
   readonly createdAt: string;
+  readonly targetRoles?: readonly string[];
   readonly recipient: string;
-  readonly channel: ManagerNotificationChannel;
-  readonly status: 'Delivered';
+  readonly channel: ManagerNotificationDisplayChannel;
+  readonly status: ManagerNotificationDeliveryStatus;
+  readonly recipientCount?: number;
 }

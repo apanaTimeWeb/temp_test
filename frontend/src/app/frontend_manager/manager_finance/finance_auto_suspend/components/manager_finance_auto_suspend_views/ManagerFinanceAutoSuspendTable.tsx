@@ -29,7 +29,7 @@ export interface ManagerFinanceAutoSuspendTableProps {
   onSuspendStudent?: (student: SuspendedStudent) => void;
   isMutating?: boolean;
   onTestKioskScan?: (student: SuspendedStudent) => void;
-  remindedStudents?: Record<number, string>;
+  remindedStudents?: Record<string, string>;
   shiftLabels: Record<string, string>;
   labels: {
     student: string;
@@ -85,7 +85,7 @@ export default function ManagerFinanceAutoSuspendTable({
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className="group inline-flex items-center gap-1.5 min-h-9 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 cursor-pointer"
+          className="group inline-flex items-center gap-1.5 min-h-11 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 cursor-pointer"
           aria-label={tManagerUi('sort_by_column', { column: label, direction: nextDir })}
         >
           <span>{label}</span>
@@ -106,7 +106,7 @@ export default function ManagerFinanceAutoSuspendTable({
   return (
     <>
       <div className="w-full overflow-x-auto">
-        <table className="w-full min-w-[850px]">
+        <table className="w-full min-w-[760px]">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
               {renderSortableHeader('studentName', labels.student)}
@@ -137,11 +137,31 @@ export default function ManagerFinanceAutoSuspendTable({
                 </td>
               </tr>
             ) : (
-              paginated.map((s) => (
-                <tr key={s.id} className="border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra h-14 motion-safe:transition-colors">
-                  <td className="py-3 px-4">
-                    <div className="font-semibold text-text-primary text-sm">{s.studentName}</div>
+              paginated.map((s) => {
+                const rowKey = s.backendId ?? String(s.id);
+                return (
+                <tr key={rowKey} className="border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra h-14 motion-safe:transition-colors">
+                  <td className="py-2.5 px-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-semibold text-text-primary text-sm">{s.studentName}</span>
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border border-border ${!s.status || s.status === 'SUSPENDED' ? 'bg-danger-bg text-danger-text' : 'bg-warning-bg text-warning-text'}`}>
+                        {tManagerUi(!s.status || s.status === 'SUSPENDED' ? 'status_suspended' : 'status_at_risk_due')}
+                      </span>
+                      {s.hasActivePaymentPromise && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info-text border border-border" title={tManagerUi('payment_promise_active_hint')}>
+                          {tManagerUi('badge_payment_promise')}
+                        </span>
+                      )}
+                    </div>
                     <div className="text-xs text-text-secondary font-mono">{s.smartId}</div>
+                    {s.reason && (
+                      <div className="mt-0.5 text-xs text-text-secondary">
+                        {s.reason}
+                        {typeof s.dueFeeMinor === 'number' && s.dueFeeMinor > 0
+                          ? ` • ${new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(s.dueFeeMinor / 100)}`
+                          : ''}
+                      </div>
+                    )}
                   </td>
                   <td className="py-3 px-4 font-medium text-text-primary text-sm">{s.seat}</td>
                   <td className="py-3 px-4">
@@ -156,15 +176,15 @@ export default function ManagerFinanceAutoSuspendTable({
                       {labels.daysSuffix}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-xs text-text-secondary">{s.suspendedSince || '—'}</td>
+                  <td className="py-2.5 px-3 text-xs text-text-secondary">{s.status === 'SUSPENDED' ? (s.suspendedSince || '—') : 'Not suspended'}</td>
                   <td className="py-3 px-4">
                     <div className="flex items-center justify-end gap-2">
                       {onTestKioskScan && (
                         <button
                           type="button"
-                          data-testid={`test-gate-btn-${s.id}`}
+                          data-testid={`test-gate-btn-${rowKey}`}
                           onClick={() => onTestKioskScan(s)}
-                          className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg border border-border bg-danger-bg text-danger-text text-xs font-semibold motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                          className="inline-flex items-center gap-1.5 min-h-11 px-3 py-1.5 rounded-lg border border-border bg-danger-bg text-danger-text text-xs font-semibold motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                           title={tManagerUi('title_test_gate_scan', { name: s.studentName })}
                         >
                           <QrCode size={13} aria-hidden="true" />
@@ -174,23 +194,23 @@ export default function ManagerFinanceAutoSuspendTable({
                       <button
                         type="button"
                         onClick={() => onSendReminder(s)}
-                        className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg border border-border bg-success-bg text-success-text text-xs font-semibold motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        className="inline-flex items-center gap-1.5 min-h-11 px-3 py-1.5 rounded-lg border border-border bg-success-bg text-success-text text-xs font-semibold motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                         title={
-                          remindedStudents[s.id]
-                            ? tManagerUi('title_wa_reminded_at', { time: remindedStudents[s.id] })
+                          remindedStudents[rowKey]
+                            ? tManagerUi('title_wa_reminded_at', { time: remindedStudents[rowKey] })
                             : tManagerUi('title_send_wa_to', { name: s.studentName })
                         }
                       >
                         <MessageCircle size={13} className="fin-wa-accent" aria-hidden="true" />
-                        <span>{remindedStudents[s.id] ? tManagerUi('btn_reminded') : tManagerUi('whatsapp')}</span>
+                        <span>{remindedStudents[rowKey] ? tManagerUi('btn_reminded') : tManagerUi('whatsapp')}</span>
                       </button>
                       {onSuspendStudent && s.status && s.status !== 'SUSPENDED' ? (
                         <button
                           type="button"
                           disabled={isMutating}
                           onClick={() => onSuspendStudent(s)}
-                          className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg border border-border bg-danger-bg hover:bg-danger hover:text-on-danger text-danger-text text-xs font-semibold motion-safe:transition-all cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                          title={tManagerUi('title_suspend_student', { name: s.studentName })}
+                          className="inline-flex items-center gap-1.5 min-h-11 px-3 py-1.5 rounded-lg border border-border bg-danger-bg hover:bg-danger hover:text-on-danger text-danger-text text-xs font-semibold motion-safe:transition-all cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                          title={s.hasActivePaymentPromise ? tManagerUi('payment_promise_active_hint') : tManagerUi('title_suspend_student', { name: s.studentName })}
                         >
                           <Ban size={13} aria-hidden="true" />
                           <span>{tManagerUi('btn_suspend')}</span>
@@ -200,7 +220,7 @@ export default function ManagerFinanceAutoSuspendTable({
                           type="button"
                           disabled={isMutating}
                           onClick={() => onRestoreStudent(s)}
-                          className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg border border-border bg-success-bg hover:bg-success hover:text-on-success text-success-text text-xs font-semibold motion-safe:transition-all cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                          className="inline-flex items-center gap-1.5 min-h-11 px-3 py-1.5 rounded-lg border border-border bg-success-bg hover:bg-success hover:text-on-success text-success-text text-xs font-semibold motion-safe:transition-all cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                           title={tManagerUi('title_restore_student', { name: s.studentName })}
                         >
                           <RotateCcw size={13} aria-hidden="true" />
@@ -210,7 +230,8 @@ export default function ManagerFinanceAutoSuspendTable({
                     </div>
                   </td>
                 </tr>
-              ))
+              );
+              })
             )}
           </tbody>
         </table>
@@ -228,9 +249,10 @@ export default function ManagerFinanceAutoSuspendTable({
               </label>
               <select
                 id={pageSizeSelectId}
+                name="rowsPerPage"
                 value={pageSize}
                 onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                className="min-h-9 rounded border border-border bg-input px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-h-11 rounded border border-border bg-input px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>

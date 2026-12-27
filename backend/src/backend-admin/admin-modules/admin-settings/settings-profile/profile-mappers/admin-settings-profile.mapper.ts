@@ -31,6 +31,7 @@ export interface AdminProfileLoginHistoryDbRow {
   readonly ip_address: string | null;
   readonly device: string | null;
   readonly browser: string | null;
+  readonly location?: string | null;
   readonly status: string;
   readonly failure_reason: string | null;
 }
@@ -101,6 +102,7 @@ export class AdminSettingsProfileMapper {
       ipAddress: row.ip_address,
       device: row.device,
       browser: row.browser,
+      location: row.location ?? null,
       status: row.status.toUpperCase() === 'SUCCESS' ? 'SUCCESS' : 'FAILED',
       failureReason: row.failure_reason,
     };

@@ -31,8 +31,9 @@ export interface ManagerGroupOptionsPayload {
   readonly branchId?: string;
   readonly plans: ReadonlyArray<{ id: string; name: string; priceMinor: number }>;
   readonly shifts: ReadonlyArray<{ id: string; name: string }>;
-  readonly availableSeats: ReadonlyArray<{ id: string; seatCode: string; status: string }>;
-  readonly seats: ReadonlyArray<{ id: string; seatCode: string; status: string }>;
+  readonly availableSeats: ReadonlyArray<{ id: string; seatCode: string; status: string; zoneLabel?: string | null }>;
+  readonly seats: ReadonlyArray<{ id: string; seatCode: string; status: string; zoneLabel?: string | null }>;
+  readonly availableLockers?: ReadonlyArray<{ id: string; lockerCode: string; keyNumber?: string | null; status: string }>;
 }
 
 export interface ManagerGroupMemberWriteItem {
@@ -42,6 +43,14 @@ export interface ManagerGroupMemberWriteItem {
   readonly shiftId: string;
   readonly seatId: string;
   readonly lockerId?: string;
+  readonly gender?: string;
+  readonly dob?: string;
+  readonly department?: string;
+  readonly address?: string;
+  readonly bloodGroup?: string;
+  readonly guardianName?: string;
+  readonly parentPhone?: string;
+  readonly paymentMode?: ManagerGroupPaymentMode;
 }
 
 export interface ManagerGroupCreateInput {
@@ -52,6 +61,7 @@ export interface ManagerGroupCreateInput {
   readonly coordinatorPhone: string;
   readonly planId: string;
   readonly discountMinor: number;
+  readonly dueFeeMinor?: number;
   readonly amountPaidMinor: number;
   readonly paymentMode: ManagerGroupPaymentMode;
   readonly businessDate: string;

@@ -9,6 +9,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
 import {
+  MANAGER_DAILY_SETTLEMENT_ALLOWED_SHIFTS,
   MANAGER_DAILY_SETTLEMENT_EXPORT_PAGE_SIZE,
   MANAGER_DAILY_SETTLEMENT_MAX_EXPORT_ROWS,
   MANAGER_DAILY_SETTLEMENT_MAX_SHIFT_LENGTH,
@@ -22,7 +23,12 @@ import {
   ManagerAccountingDailySettlementTransactionFailedException,
   ManagerAccountingDailySettlementValidationException,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-exceptions/manager-accounting-daily-settlement.exceptions.js';
-import { escapeCsvCell } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-mappers/manager-accounting-daily-settlement.mapper.js';
+import {
+  assertSettlementUuid,
+  assertSettlementValidDate,
+  buildSettlementsCsvExport,
+  extractSettlementPgCode,
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-domain/manager-accounting-daily-settlement-validation.helper.js';
 import { recordSettlementAuditAndOutbox } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-repositories/manager-accounting-daily-settlement-audit.helper.js';
 import { ManagerAccountingDailySettlementRepository } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-repositories/manager-accounting-daily-settlement.repository.js';
 
@@ -31,6 +37,7 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   ManagerDailySettlementDomain,
   ManagerDailySettlementKpisDomain,
+  ManagerDailySettlementShiftOptionDomain,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-domain/manager-accounting-daily-settlement.domain.js';
 import type {
   ManagerDailySettlementQueryDto,
@@ -40,17 +47,6 @@ import type {
   ManagerDailySettlementActorContext,
   ManagerDailySettlementExportResult,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-types/manager-accounting-daily-settlement.types.js';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const DATE_PREFIX_RE = /^(\d{4})-(\d{2})-(\d{2})/;
-
-function extractPgCode(err: unknown): string | undefined {
-  if (!err || typeof err !== 'object') return undefined;
-  const rec = err as { code?: unknown; driverError?: { code?: unknown } };
-  if (typeof rec.code === 'string') return rec.code;
-  if (rec.driverError && typeof rec.driverError.code === 'string') return rec.driverError.code;
-  return undefined;
-}
 
 /**
  * Orchestrates tenant/branch-scoped daily cash settlement queries, exports, and atomic settlement writes.
@@ -62,28 +58,6 @@ export class ManagerAccountingDailySettlementService {
     private readonly repository: ManagerAccountingDailySettlementRepository,
   ) {}
 
-  private assertUuid(val: string | undefined, field: string): string {
-    const trimmed = val?.trim().toLowerCase();
-    if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new ManagerAccountingDailySettlementValidationException(`Valid ${field} UUID is required`);
-    }
-    return trimmed;
-  }
-
-  private assertValidDate(raw: string | undefined, field: string): string | undefined {
-    if (!raw?.trim()) return undefined;
-    const match = DATE_PREFIX_RE.exec(raw.trim());
-    if (!match) throw new ManagerAccountingDailySettlementValidationException(`Valid ${field} date is required`);
-    const y = Number(match[1]);
-    const m = Number(match[2]);
-    const d = Number(match[3]);
-    const dt = new Date(Date.UTC(y, m - 1, d));
-    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
-      throw new ManagerAccountingDailySettlementValidationException(`Invalid calendar date for ${field}`);
-    }
-    return `${match[1]}-${match[2]}-${match[3]}`;
-  }
-
   private assertDb(): DataSource {
     if (!this.dataSource || !this.dataSource.isInitialized) {
       throw new ManagerAccountingDailySettlementDatabaseUnavailableException();
@@ -92,8 +66,8 @@ export class ManagerAccountingDailySettlementService {
   }
 
   private resolveEffectiveBranchId(requested: string | undefined, actor?: ManagerDailySettlementActorContext): string | undefined {
-    const cleanRequested = requested?.trim() ? this.assertUuid(requested, 'branchId') : undefined;
-    const cleanActorBranch = actor?.branchId?.trim() ? this.assertUuid(actor.branchId, 'branchId') : undefined;
+    const cleanRequested = requested?.trim() ? assertSettlementUuid(requested, 'branchId') : undefined;
+    const cleanActorBranch = actor?.branchId?.trim() ? assertSettlementUuid(actor.branchId, 'branchId') : undefined;
     if (cleanActorBranch && cleanRequested && cleanActorBranch !== cleanRequested) {
       throw new ManagerAccountingDailySettlementForbiddenException('Requested branchId is outside JWT branch scope.');
     }
@@ -114,9 +88,11 @@ export class ManagerAccountingDailySettlementService {
 
   private mapError(err: unknown): never {
     if (err instanceof HttpException) throw err;
-    const pgCode = extractPgCode(err);
+    const pgCode = extractSettlementPgCode(err);
     if (pgCode === '23505') throw new ManagerAccountingDailySettlementConflictException(false, 'Duplicate settlement shift conflict.');
-    if (pgCode === '22P02') throw new ManagerAccountingDailySettlementValidationException('Invalid identifier or input syntax.');
+    if (pgCode === '22P02' || pgCode === '22001' || pgCode === '23503') {
+      throw new ManagerAccountingDailySettlementValidationException('Invalid identifier, value length, or reference.');
+    }
     throw new ManagerAccountingDailySettlementTransactionFailedException();
   }
 
@@ -128,9 +104,9 @@ export class ManagerAccountingDailySettlementService {
     query: ManagerDailySettlementQueryDto,
     actor?: ManagerDailySettlementActorContext,
   ): Promise<ApiSuccess<ManagerDailySettlementDomain[]>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validLibraryId = assertSettlementUuid(libraryId, 'libraryId');
     const validBranchId = this.resolveEffectiveBranchId(query.branchId, actor);
-    const validDate = this.assertValidDate(query.date, 'date');
+    const validDate = assertSettlementValidDate(query.date, 'date');
     const ds = this.assertDb();
     try {
       const result = await this.repository.listSettlements(ds.manager, validLibraryId, {
@@ -159,19 +135,43 @@ export class ManagerAccountingDailySettlementService {
     query: ManagerDailySettlementQueryDto,
     actor?: ManagerDailySettlementActorContext,
   ): Promise<ApiSuccess<ManagerDailySettlementKpisDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validLibraryId = assertSettlementUuid(libraryId, 'libraryId');
     const validBranchId = this.resolveEffectiveBranchId(query.branchId, actor);
-    const validDate = this.assertValidDate(query.date, 'date');
+    const validDate = assertSettlementValidDate(query.date, 'date');
     const ds = this.assertDb();
     try {
       const data = await this.repository.getKpis(ds.manager, validLibraryId, {
         ...query,
         branchId: validBranchId,
         date: validDate,
+        allDates: query.allDates,
       });
       return {
         success: true,
         message: MANAGER_DAILY_SETTLEMENT_MESSAGES.KPIS_LOADED,
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      this.mapError(err);
+    }
+  }
+
+  /** Lists active branch shifts from admin_shifts for Toolbar filtering and empty-date settlement initiation (MGR-27.2/27.4). */
+  async listActiveShifts(
+    libraryId: string | undefined,
+    query: ManagerDailySettlementQueryDto,
+    actor?: ManagerDailySettlementActorContext,
+  ): Promise<ApiSuccess<ManagerDailySettlementShiftOptionDomain[]>> {
+    const validLibraryId = assertSettlementUuid(libraryId, 'libraryId');
+    const validBranchId = this.resolveEffectiveBranchId(query.branchId, actor);
+    const ds = this.assertDb();
+    try {
+      const data = await this.repository.listActiveShifts(ds.manager, validLibraryId, validBranchId);
+      return {
+        success: true,
+        message: MANAGER_DAILY_SETTLEMENT_MESSAGES.LISTED,
         data,
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
@@ -189,12 +189,13 @@ export class ManagerAccountingDailySettlementService {
     query: ManagerDailySettlementQueryDto,
     actor?: ManagerDailySettlementActorContext,
   ): Promise<ApiSuccess<ManagerDailySettlementExportResult>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validLibraryId = assertSettlementUuid(libraryId, 'libraryId');
     const validBranchId = this.resolveEffectiveBranchId(query.branchId, actor);
-    const validDate = this.assertValidDate(query.date, 'date');
+    const validDate = assertSettlementValidDate(query.date, 'date');
     const ds = this.assertDb();
     try {
       const rows: ManagerDailySettlementDomain[] = [];
+      let totalMatching = 0;
       let page = 1;
       while (rows.length < MANAGER_DAILY_SETTLEMENT_MAX_EXPORT_ROWS) {
         const batch = await this.repository.listSettlements(ds.manager, validLibraryId, {
@@ -204,46 +205,16 @@ export class ManagerAccountingDailySettlementService {
           page,
           limit: MANAGER_DAILY_SETTLEMENT_EXPORT_PAGE_SIZE,
         });
+        totalMatching = batch.total;
         rows.push(...batch.items);
         if (batch.items.length < MANAGER_DAILY_SETTLEMENT_EXPORT_PAGE_SIZE || rows.length >= batch.total) break;
         page += 1;
       }
-      const bounded = rows.slice(0, MANAGER_DAILY_SETTLEMENT_MAX_EXPORT_ROWS);
-      const businessDate = (await this.repository.resolveTenantBusinessDate(ds.manager, validLibraryId)) || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
-      const header = [
-        'Date',
-        'Shift',
-        'Manager',
-        'Cash Collected (Paise)',
-        'UPI Collected (Paise)',
-        'Expenses (Paise)',
-        'Expected (Paise)',
-        'Handover (Paise)',
-        'Difference (Paise)',
-        'Status',
-      ].join(',');
-      const lines = bounded.map((r) =>
-        [
-          escapeCsvCell(r.settlementDate),
-          escapeCsvCell(r.shiftName),
-          escapeCsvCell(r.managerName),
-          String(r.cashCollectedMinor),
-          String(r.upiCollectedMinor),
-          String(r.expensesPaidMinor),
-          String(r.expectedClosingCashMinor),
-          String(r.actualHandoverCashMinor),
-          String(r.differenceMinor),
-          escapeCsvCell(r.status),
-        ].join(','),
-      );
+      const businessDate = await this.repository.resolveTenantBusinessDate(ds.manager, validLibraryId);
       return {
         success: true,
         message: MANAGER_DAILY_SETTLEMENT_MESSAGES.EXPORTED,
-        data: {
-          filename: `manager-daily-settlements-${businessDate}.csv`,
-          csv: [header, ...lines].join('\n'),
-          count: bounded.length,
-        },
+        data: buildSettlementsCsvExport(rows, totalMatching, MANAGER_DAILY_SETTLEMENT_MAX_EXPORT_ROWS, businessDate),
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
@@ -261,20 +232,34 @@ export class ManagerAccountingDailySettlementService {
     dto: SettleManagerShiftDto,
     actor?: ManagerDailySettlementActorContext,
   ): Promise<ApiSuccess<ManagerDailySettlementDomain>> {
-    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validActorId = this.assertUuid(actor?.actorId, 'actorId');
+    const validLibraryId = assertSettlementUuid(libraryId, 'libraryId');
+    const validActorId = assertSettlementUuid(actor?.actorId, 'actorId');
     const candidateBranchId = this.resolveEffectiveBranchId(dto.branchId, actor);
-    const validSettlementDate = this.assertValidDate(dto.settlementDate, 'settlementDate');
+    const validSettlementDate = assertSettlementValidDate(dto.settlementDate, 'settlementDate');
     const trimmedShift = shift?.replace(/[\u0000-\u001F\u007F]/g, '').trim();
     if (!trimmedShift || trimmedShift.length > MANAGER_DAILY_SETTLEMENT_MAX_SHIFT_LENGTH) {
-      throw new ManagerAccountingDailySettlementValidationException(`Valid shift name (1-${MANAGER_DAILY_SETTLEMENT_MAX_SHIFT_LENGTH} chars) is required`);
+      throw new ManagerAccountingDailySettlementValidationException(
+        `Valid shift name (${MANAGER_DAILY_SETTLEMENT_ALLOWED_SHIFTS.join(', ')}) is required`,
+      );
     }
+    const isAllowlisted = (MANAGER_DAILY_SETTLEMENT_ALLOWED_SHIFTS as readonly string[]).includes(trimmedShift.toUpperCase());
     const ds = this.assertDb();
     const requestId = randomUUID();
     const actorRole = actor?.actorRole?.trim().toUpperCase() || actor?.roles?.[0]?.toUpperCase() || 'MANAGER';
     try {
       const data = await ds.transaction(async (em) => {
         const branchId = await this.verifyWriteBranchId(em, validLibraryId, candidateBranchId);
+        if (!isAllowlisted) {
+          const activeShifts = await this.repository.listActiveShifts(em, validLibraryId, branchId);
+          const matchesDbShift = activeShifts.some(
+            (s) => s.name.trim().toLowerCase() === trimmedShift.toLowerCase(),
+          );
+          if (!matchesDbShift) {
+            throw new ManagerAccountingDailySettlementValidationException(
+              `Valid shift name (${MANAGER_DAILY_SETTLEMENT_ALLOWED_SHIFTS.join(', ')}) or active branch shift is required`,
+            );
+          }
+        }
         const persisted = await this.repository.settleShift(em, validLibraryId, branchId, validActorId, trimmedShift, {
           ...dto,
           settlementDate: validSettlementDate,

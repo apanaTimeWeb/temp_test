@@ -35,7 +35,7 @@ describe('Module 15: Renewals - 1-Click WhatsApp Reminders & Seat Release Policy
     // Verify Auto-Release button
     const releaseBtn = screen.getByTestId('manager-finance-bulk-seat-release');
     expect(releaseBtn).toBeInTheDocument();
-    expect(releaseBtn).toHaveTextContent('Auto-Release Expired Seats (1)');
+    expect(releaseBtn).toHaveTextContent('Release Expired Seats (1)');
 
     fireEvent.click(releaseBtn);
     expect(handleAutoRelease).toHaveBeenCalledTimes(1);

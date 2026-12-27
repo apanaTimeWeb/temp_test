@@ -58,6 +58,21 @@ export function normalizeHistStatus(raw: string | undefined): ManagerSeatHistory
   return clean as ManagerSeatHistoryStatusValue;
 }
 
+export function assertValidHistDate(raw: string | undefined, field: string): string | undefined {
+  const trimmed = raw?.trim();
+  if (!trimmed) return undefined;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (!match) throw new ManagerSeatsHistoryValidationException(`${field} must be YYYY-MM-DD`);
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) {
+    throw new ManagerSeatsHistoryValidationException(`Invalid calendar date for ${field}`);
+  }
+  return trimmed;
+}
+
 export function sanitizeHistText(raw: string | undefined, maxLen: number): string | undefined {
   if (!raw) return undefined;
   const clean = raw.replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replaceAll(/<[^>]*>/g, '').trim().slice(0, maxLen);

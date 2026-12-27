@@ -7,6 +7,7 @@ import test from 'node:test';
 
 import {
   getExternalTransportReadiness,
+  sendEmailViaWebhook,
   sendPushViaWebhook,
   sendSmsViaWebhook,
 } from '@/core/notifications/adapters/core-webhook-sms-push.adapter.js';
@@ -35,6 +36,7 @@ test('isWhatsappCloudConfigured & getExternalTransportReadiness reflect env stri
     whatsappWebhook: false,
     sms: false,
     push: false,
+    email: false,
   });
   assert.deepEqual(
     getExternalTransportReadiness({
@@ -45,7 +47,7 @@ test('isWhatsappCloudConfigured & getExternalTransportReadiness reflect env stri
       SMS_API_KEY: 'sms-key',
       PUSH_WEBHOOK_URL: 'https://push.example.com/hook',
     }),
-    { whatsappCloud: true, whatsappWebhook: true, sms: true, push: false },
+    { whatsappCloud: true, whatsappWebhook: true, sms: true, push: false, email: false },
   );
   assert.deepEqual(
     getExternalTransportReadiness({
@@ -56,8 +58,10 @@ test('isWhatsappCloudConfigured & getExternalTransportReadiness reflect env stri
       SMS_API_KEY: 'sms-key',
       PUSH_WEBHOOK_URL: 'https://push.example.com/hook',
       PUSH_API_KEY: 'push-key',
+      EMAIL_WEBHOOK_URL: 'https://email.example.com/hook',
+      EMAIL_API_KEY: 'email-key',
     }),
-    { whatsappCloud: true, whatsappWebhook: true, sms: true, push: true },
+    { whatsappCloud: true, whatsappWebhook: true, sms: true, push: true, email: true },
   );
 });
 
@@ -216,6 +220,25 @@ test('sendSmsViaWebhook & sendPushViaWebhook handle missing env, success, HTTP 5
   assert.deepEqual(
     await sendPushViaWebhook({ to: 'fcm-token-1', title: 'A', body: 'B', env: pushEnv, fetchFn: failNet }),
     { ok: false, status: 'NETWORK_ERROR', providerMessageId: null },
+  );
+
+  // Email webhook adapter checks
+  assert.deepEqual(
+    await sendEmailViaWebhook({ to: 'a@example.com', subject: 'Hi', text: 'Body', env: {}, fetchFn: untouched }),
+    { ok: false, status: 'PROVIDER_NOT_CONFIGURED', providerMessageId: null },
+  );
+  const emailEnv = { EMAIL_WEBHOOK_URL: 'https://email.example.test/send', EMAIL_API_KEY: 'email-k' };
+  assert.deepEqual(
+    await sendEmailViaWebhook({ to: 'not-an-email', subject: 'Hi', text: 'Body', env: emailEnv, fetchFn: untouched }),
+    { ok: false, status: 'INVALID_RECIPIENT', providerMessageId: null },
+  );
+  const emailOk: TransportFetchFn = async (_url, init) => {
+    assert.ok(init?.signal instanceof AbortSignal);
+    return new Response(JSON.stringify({ id: 'mail-003' }), { status: 202 });
+  };
+  assert.deepEqual(
+    await sendEmailViaWebhook({ to: 'student@example.com', subject: 'Fee Due', text: 'Please pay', env: emailEnv, fetchFn: emailOk }),
+    { ok: true, status: 'SENT', providerMessageId: 'mail-003' },
   );
 });
 

@@ -34,5 +34,6 @@ export function useManagerDashboardData(
     queryKey: MANAGER_DASHBOARD_QUERY_KEYS.overview(tenantScope, params),
     queryFn: () => fetchManagerDashboardData(params),
     staleTime: DASHBOARD_STALE_TIME_MS,
+    enabled: scope?.enabled ?? true,
   });
 }

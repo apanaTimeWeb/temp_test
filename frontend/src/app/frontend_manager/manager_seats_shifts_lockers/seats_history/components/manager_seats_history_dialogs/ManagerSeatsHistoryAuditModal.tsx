@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Modal dialog for auditing seat occupancy history, especially for damage or theft incident investigations (e.g. past 1 month occupants of a specific seat).
 import { Calendar,Check,Clock,Copy,Filter,Search,ShieldAlert,User,X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import type { ManagerSeatsHistoryRow } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/types/ManagerSeatsHistoryTypes';
 import { formatHistoryLocalIsoDate } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/utils/ManagerSeatsHistoryFormatting';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
@@ -82,8 +82,13 @@ export function ManagerSeatsHistoryAuditModal({
       .filter((row) => {
         if (row.seatNo !== selectedSeat) return false;
         if (cutoffStr) {
-          // If occupiedTill is on/after cutoff OR occupiedFrom is on/after cutoff
-          const isWithinHorizon = row.occupiedTill >= cutoffStr || row.occupiedFrom >= cutoffStr;
+          const fromIso = /^\d{4}-\d{2}-\d{2}/.test(row.occupiedFrom) ? row.occupiedFrom.slice(0, 10) : '';
+          const isOngoing =
+            !row.occupiedTill ||
+            row.occupiedTill === 'Present' ||
+            !/^\d{4}-\d{2}-\d{2}/.test(row.occupiedTill);
+          const tillIso = isOngoing ? '' : row.occupiedTill.slice(0, 10);
+          const isWithinHorizon = isOngoing || tillIso >= cutoffStr || fromIso >= cutoffStr;
           if (!isWithinHorizon) return false;
         }
         if (q) {
@@ -98,7 +103,7 @@ export function ManagerSeatsHistoryAuditModal({
 
   if (!isOpen) return null;
 
-  const handleCopyReport = () => {
+  const handleCopyReport = async () => {
     if (seatOccupants.length === 0) {
       toast.error('No occupant records to copy.', { id: 'manager-seat-audit-copy-empty' });
       return;
@@ -112,14 +117,18 @@ export function ManagerSeatsHistoryAuditModal({
       `----------------------------------------`,
       ...seatOccupants.map(
         (o, i) =>
-          `${i + 1}. ${o.studentName} (${o.smartId}) | Shift: ${o.shift} | Dates: ${o.occupiedFrom} to ${o.occupiedTill} | Reason: ${o.reason}`
+          `${i + 1}. ${o.studentName || '—'} (${o.smartId || '—'}) | Shift: ${o.shift || '—'} | Dates: ${o.occupiedFrom} to ${o.occupiedTill || 'Ongoing'} | Reason: ${o.reason}`
       ),
     ];
-    navigator.clipboard.writeText(lines.join('\n'));
-    setCopied(true);
-    toast.success('Audit report copied to clipboard', { id: 'manager-seat-audit-copy-success' });
-    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = window.setTimeout(() => { setCopied(false); copyTimerRef.current = null; }, 2000);
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopied(true);
+      toast.success('Audit report copied to clipboard', { id: 'manager-seat-audit-copy-success' });
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => { setCopied(false); copyTimerRef.current = null; }, 2000);
+    } catch {
+      toast.error('Clipboard access denied. Please copy the report manually.', { id: 'manager-seat-audit-copy-error' });
+    }
   };
 
   const handleApplyFilter = () => {
@@ -162,7 +171,7 @@ export function ManagerSeatsHistoryAuditModal({
 
           <div className="space-y-1">
             <label htmlFor="audit-horizon-select" className="text-xs font-bold text-text-secondary uppercase tracking-wider">Audit Time Horizon</label>
-            <select id="audit-horizon-select" data-testid="manager-audit-horizon-select" value={timeHorizon} onChange={(e) => setTimeHorizon(e.target.value as '30days' | '7days' | '90days' | 'all')} className="w-full h-9 px-2.5 rounded-lg border border-border bg-card text-text-primary text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer">
+            <select id="audit-horizon-select" name="timeHorizon" data-testid="manager-audit-horizon-select" value={timeHorizon} onChange={(e) => setTimeHorizon(e.target.value as '30days' | '7days' | '90days' | 'all')} className="w-full min-h-11 px-2.5 rounded-lg border border-border bg-card text-text-primary text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer">
               <option value="30days">🗓️ Past 1 Month (30 Days)</option>
               <option value="7days">⚡ Past 7 Days</option>
               <option value="90days">📅 Past 3 Months (90 Days)</option>
@@ -174,7 +183,7 @@ export function ManagerSeatsHistoryAuditModal({
             <label htmlFor="audit-student-search" className="text-xs font-bold text-text-secondary uppercase tracking-wider">Filter By Student Name</label>
             <div className="relative">
               <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-              <input maxLength={100} id="audit-student-search" data-testid="manager-audit-student-search" type="text" placeholder="Search student..." value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} className="w-full h-9 pl-7 pr-2.5 rounded-lg border border-border bg-card text-text-primary text-xs placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary" />
+              <input maxLength={100} id="audit-student-search" name="studentSearch" data-testid="manager-audit-student-search" type="text" placeholder="Search student..." value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} className="w-full min-h-11 pl-7 pr-2.5 rounded-lg border border-border bg-card text-text-primary text-xs placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary" />
             </div>
           </div>
         </div>
@@ -186,7 +195,7 @@ export function ManagerSeatsHistoryAuditModal({
               {seatOccupants.length} student{seatOccupants.length === 1 ? '' : 's'} on Seat {selectedSeat}
             </span>
           </div>
-          <button type="button" data-testid="manager-audit-copy-report-btn" onClick={handleCopyReport} className="inline-flex items-center gap-1 text-xs font-semibold text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer">
+          <button type="button" data-testid="manager-audit-copy-report-btn" onClick={() => { void handleCopyReport(); }} className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer">
             {copied ? <Check size={13} className="text-success" /> : <Copy size={13} />}
             <span>{copied ? 'Copied' : 'Copy Audit Report'}</span>
           </button>
@@ -200,7 +209,7 @@ export function ManagerSeatsHistoryAuditModal({
             </div>
           ) : (
             seatOccupants.map((occ, idx) => (
-              <div key={`${occ.smartId}-${occ.occupiedFrom}-${idx}`} className="p-3 rounded-xl border border-border bg-surface hover:border-primary motion-safe:transition-colors space-y-1.5">
+              <div key={occ.id || `${occ.seatNo}-${occ.smartId}-${occ.occupiedFrom}-${idx}`} className="p-3 rounded-xl border border-border bg-surface hover:border-primary motion-safe:transition-colors space-y-1.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className="w-7 h-7 rounded-lg bg-primary-subtle text-text-primary flex items-center justify-center shrink-0"><User size={14} /></div>
@@ -213,7 +222,7 @@ export function ManagerSeatsHistoryAuditModal({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between text-xs text-text-secondary pt-1 border-t border-border">
-                  <span className="flex items-center gap-1 font-mono"><Calendar size={11} className="text-text-secondary" />{occ.occupiedFrom} → {occ.occupiedTill}</span>
+                  <span className="flex items-center gap-1 font-mono"><Calendar size={11} className="text-text-secondary" />{occ.occupiedFrom} → {occ.occupiedTill || 'Ongoing'}</span>
                   <span className="flex items-center gap-1 font-mono"><Clock size={11} className="text-text-secondary" />Duration: {occ.duration}</span>
                 </div>
               </div>

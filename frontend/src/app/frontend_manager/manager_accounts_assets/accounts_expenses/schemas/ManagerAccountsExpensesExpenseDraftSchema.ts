@@ -42,6 +42,15 @@ export type ManagerAccountsExpensesExpenseDraft = z.infer<typeof managerAccounti
 
 /** Modal create-expense schema returning i18n keys for all validation messages. */
 export const managerAccountsExpensesAddExpenseModalSchema = z.object({
+  expenseDate: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v),
+      'validation_date_required',
+    )
+    .optional()
+    .default(''),
   category: z
     .string()
     .trim()
@@ -69,6 +78,28 @@ export const managerAccountsExpensesAddExpenseModalSchema = z.object({
     .string()
     .trim()
     .max(MANAGER_EXPENSES_LIMITS.VOUCHER_NO_MAX, 'validation_voucher_too_long')
+    .optional()
+    .default(''),
+  vendorName: z
+    .string()
+    .trim()
+    .max(MANAGER_EXPENSES_LIMITS.VENDOR_NAME_MAX, 'validation_field_invalid')
+    .optional()
+    .default(''),
+  receiptUrl: z
+    .string()
+    .trim()
+    .max(MANAGER_EXPENSES_LIMITS.RECEIPT_URL_MAX, 'validation_field_invalid')
+    .refine(
+      (v) => v === '' || /^(https?:\/\/[^\s"'<>]+|\/(?!\/)[^\s"'<>\\]*)$/i.test(v),
+      'validation_field_invalid',
+    )
+    .optional()
+    .default(''),
+  notes: z
+    .string()
+    .trim()
+    .max(MANAGER_EXPENSES_LIMITS.NOTES_MAX, 'validation_notes_too_long')
     .optional()
     .default(''),
 });

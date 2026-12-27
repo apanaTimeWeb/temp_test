@@ -282,4 +282,25 @@ describe('AdminAssetsRegister unit suite', () => {
     assert.ok(amcCall?.params?.includes(null));
     assert.equal(amcCall?.params?.includes(''), false);
   });
+
+  it('blocks soft-delete with 409 Conflict when active maintenance logs exist', async () => {
+    const calls: Array<{ sql: string }> = [];
+    const manager = {
+      query: async (sql: string) => {
+        calls.push({ sql });
+        if (sql.includes('FOR UPDATE OF a')) return [makeRow({ status: 'OPERATIONAL' })];
+        if (sql.includes('FROM public.manager_asset_maintenance_logs')) return [{ '?column?': 1 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager, transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(manager) } as unknown as DataSource;
+    const service = new AdminAssetsRegisterService(ds, new AdminAssetsRegisterRepository());
+
+    await assert.rejects(
+      () => service.deleteAsset(LIBRARY_ID, ASSET_ID, BRANCH_ID, ACTOR),
+      (e: unknown) => e instanceof AdminAssetsRegisterConflictException,
+    );
+    assert.equal(calls.some((c) => c.sql.includes('UPDATE public.admin_assets')), false);
+    assert.equal(calls.some((c) => c.sql.includes('UPDATE public.manager_asset_maintenance_logs')), false);
+  });
 });

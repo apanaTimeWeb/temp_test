@@ -29,16 +29,44 @@ export function ManagerSeatsMatrixShiftRoster({
       ([k]) => k.trim().toLowerCase() === normalized,
     );
     if (allocEntry?.[1]) {
-      return { isBooked: true, label: allocEntry[1].student || 'Occupied' };
+      return {
+        tone: 'booked' as const,
+        label: allocEntry[1].student || 'Occupied',
+      };
     }
     const seatShift = (selectedSeat.shift ?? '').trim().toLowerCase();
     const isOccupiedStatus = selectedSeat.status === 'occupied' || selectedSeat.status === 'expiring';
+    const isUnavailable =
+      selectedSeat.status === 'maintenance' ||
+      selectedSeat.status === 'broken' ||
+      selectedSeat.status === 'reserved';
     const isBooked =
       isOccupiedStatus &&
-      (seatShift === normalized || seatShift === 'full day' || (Boolean(seatShift) && seatShift.includes(normalized)));
+      (seatShift === normalized ||
+        seatShift === 'full day' ||
+        seatShift.includes('full day') ||
+        (Boolean(seatShift) && (seatShift.includes(normalized) || normalized.includes(seatShift))));
+    if (isBooked) {
+      return {
+        tone: 'booked' as const,
+        label: selectedSeat.student || 'Occupied',
+      };
+    }
+    if (isOccupiedStatus) {
+      return {
+        tone: 'exclusive' as const,
+        label: 'Seat Occupied (Release first)',
+      };
+    }
+    if (isUnavailable) {
+      return {
+        tone: 'unavailable' as const,
+        label: 'Unavailable',
+      };
+    }
     return {
-      isBooked,
-      label: isBooked ? (selectedSeat.student || 'Occupied') : 'Available for Booking',
+      tone: 'free' as const,
+      label: 'Available for Booking',
     };
   };
 
@@ -60,6 +88,14 @@ export function ManagerSeatsMatrixShiftRoster({
           {shiftItems.map((sh) => {
             const slot = getShiftStatus(sh.name);
             const timeRange = sh.startTime && sh.endTime ? ` (${sh.startTime} – ${sh.endTime})` : '';
+            const badgeClass =
+              slot.tone === 'booked'
+                ? 'bg-danger-bg text-danger-text border border-danger'
+                : slot.tone === 'exclusive'
+                  ? 'bg-warning-bg text-warning-text border border-warning'
+                  : slot.tone === 'unavailable'
+                    ? 'bg-surface text-text-secondary border border-border'
+                    : 'bg-success-bg text-success-text border border-success';
             return (
               <div key={sh.id} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-surface border border-border">
                 <div className="flex items-center gap-2 min-w-0">
@@ -67,11 +103,7 @@ export function ManagerSeatsMatrixShiftRoster({
                   <span className="font-semibold text-text-primary truncate">{sh.name}{timeRange}</span>
                 </div>
                 <span
-                  className={`font-mono text-xs px-2 py-0.5 rounded font-semibold shrink-0 ${
-                    slot.isBooked
-                      ? 'bg-danger-bg text-danger border border-danger'
-                      : 'bg-success-bg text-success border border-success'
-                  }`}
+                  className={`font-mono text-xs px-2 py-0.5 rounded font-semibold shrink-0 ${badgeClass}`}
                 >
                   {slot.label}
                 </span>

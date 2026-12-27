@@ -181,7 +181,7 @@ export function AdminStaffAttendancePage() {
           onRegularize={model.setRegularizingRecord}
         />
       ) : model.filters.tab === 'roster' ? (
-        <AdminStaffAttendanceRosterSection slots={model.rosterSlots} />
+        <AdminStaffAttendanceRosterSection slots={model.rosterSlots} shiftOptions={model.shiftOptions} />
       ) : (
         <AdminStaffAttendanceLeavesSection
           leaveRequests={model.leaveRequests}

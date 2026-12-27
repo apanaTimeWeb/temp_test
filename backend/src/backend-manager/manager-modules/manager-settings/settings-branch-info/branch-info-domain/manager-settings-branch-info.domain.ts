@@ -1,6 +1,15 @@
 // RESPONSIBILITY: Domain contracts for manager branch info and Wi-Fi settings.
 // FLOW: controllers | services | repositories | mappers -> manager-settings-branch-info.domain.ts
 
+export interface ManagerBranchInfoShiftItem {
+  id: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+  capacity: number;
+  active: boolean;
+}
+
 export interface ManagerBranchInfoDomain {
   id: string;
   branchId: string;
@@ -14,9 +23,12 @@ export interface ManagerBranchInfoDomain {
   managerName: string;
   timingLabel: string | null;
   workingHours?: string | null;
+  weeklyHolidays?: string | null;
   totalCapacity: number;
+  liveSeatsCount?: number | null;
   totalFloors: number;
   shiftsCount?: number | null;
+  liveShifts?: ManagerBranchInfoShiftItem[];
   establishmentDate?: string | null;
   profileCreatedDate?: string | null;
   lastUpdatedDate?: string | null;

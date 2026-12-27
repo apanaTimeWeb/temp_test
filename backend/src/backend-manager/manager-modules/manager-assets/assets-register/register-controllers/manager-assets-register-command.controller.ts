@@ -86,6 +86,8 @@ export class ManagerAssetsRegisterCommandController {
     return this.service.updateAsset(libraryId, id, dto, extractVerifiedActor(req));
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique UUIDv4 idempotency key for safe retries' })
   @ApiParam({ name: 'id', description: 'Asset UUID' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
@@ -93,6 +95,7 @@ export class ManagerAssetsRegisterCommandController {
   @ApiOperation({ summary: 'Soft delete a branch asset record' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Asset soft-deleted' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Asset not found in tenant/branch scope' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Asset has open maintenance logs' })
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or branch scope violation' })
   deleteAsset(
     @ManagerTenantId() libraryId: string | undefined,

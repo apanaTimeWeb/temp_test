@@ -2,10 +2,11 @@
 
 import { formatCollectFeeInr } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
 import { normalizeCollectFeePhone } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeMapper';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { ArrowRight, CheckCircle2, MessageSquare, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface FeeReceiptLineItem {
   id: string;
@@ -71,21 +72,25 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
         ? lineItems.map((item) => `  • ${item.label}: ${formatCollectFeeInr(item.amount)}`).join('\n')
         : `  • ${tManagerUi('fee_collection_item')}: ${formatCollectFeeInr(totalAmount)}`;
 
-    const text = encodeURIComponent(
-      tManagerUi('wa_receipt_message', {
-        name: studentName,
-        receiptNumber,
-        smartId,
-        total: formatCollectFeeInr(totalAmount),
-        items: itemsSummary,
-        mode: paymentMode.toUpperCase() + (txnId ? ` (Ref: ${txnId})` : ''),
-        cycle: billingPeriod ? `\n• ${tManagerUi('billing_period_label')}: ${billingPeriod}` : '',
-        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
-      }),
-    );
+    const rawMessage = tManagerUi('wa_receipt_message', {
+      name: studentName,
+      receiptNumber,
+      smartId,
+      total: formatCollectFeeInr(totalAmount),
+      items: itemsSummary,
+      mode: paymentMode.toUpperCase() + (txnId ? ` (Ref: ${txnId})` : ''),
+      cycle: billingPeriod ? `\n• ${tManagerUi('billing_period_label')}: ${billingPeriod}` : '',
+      date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+    });
+    const text = encodeURIComponent(rawMessage);
 
     const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    recordManualWhatsappDispatch({
+      recipientPhone: targetPhone,
+      messageContent: rawMessage,
+      messageType: 'receipt',
+    });
     toast.success(tManagerUi('toast_wa_receipt_opened', { name: studentName }), { id: 'collect-fee-post-wa' });
   };
 
@@ -97,7 +102,7 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
       aria-labelledby={titleId}
       data-testid="manager-finance-post-payment-modal"
     >
-      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-success bg-card p-6 shadow-2xl space-y-5 motion-safe:animate-in zoom-in-95 motion-safe:duration-base">
+      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-success bg-card p-6 shadow-2xl space-y-5 motion-safe:animate-in zoom-in-95 motion-safe:duration-base print-target">
         <div className="flex flex-col items-center text-center space-y-2">
           <div className="w-14 h-14 rounded-full bg-success-bg border-2 border-success flex items-center justify-center text-success-text">
             <CheckCircle2 size={32} className="stroke-[2.5]" aria-hidden="true" />
@@ -152,7 +157,7 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
           </div>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 no-print">
           <button
             type="button"
             onClick={handlePrintThermal}

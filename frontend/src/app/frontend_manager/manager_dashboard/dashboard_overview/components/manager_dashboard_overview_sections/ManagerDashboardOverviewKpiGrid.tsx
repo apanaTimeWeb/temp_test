@@ -4,7 +4,7 @@
 import { ManagerDashboardOverviewEmptyState } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/ManagerDashboardOverviewEmptyState';
 import {
   getManagerDashboardKpiRoute,
-  getManagerDashboardKpiSubtitle,
+  getManagerDashboardKpiSubtitleKey,
   getManagerDashboardKpiTheme,
 } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/constants/ManagerDashboardOverviewKpiThemes';
 import type { ManagerDashboardOverviewKpiGridProps } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewComponentTypes';
@@ -54,6 +54,7 @@ export function ManagerDashboardOverviewKpiGrid({
         return tManagerUi('kpi_renewals_due');
       case 'Attendance Today':
       case 'Today Attendance':
+      case 'Period Attendance':
         return timeRange === 'today'
           ? tManagerUi('dashboard_kpi_attendance_today')
           : tManagerUi('kpi_attendance_period', { period: periodBadgeLabel });
@@ -88,6 +89,13 @@ export function ManagerDashboardOverviewKpiGrid({
         const tone = getManagerDashboardTrendTone(kpi.trend);
         const route = getManagerDashboardKpiRoute(kpi.title);
         const theme = getManagerDashboardKpiTheme(kpi.title);
+        const subtitleKey = getManagerDashboardKpiSubtitleKey(kpi, timeRange);
+        const isLiveSnapshotKpi =
+          kpi.title === 'Total Students' ||
+          kpi.title === 'Total Members' ||
+          kpi.title === 'Occupied Seats' ||
+          kpi.title === 'Seats Occupied';
+        const cardBadgeLabel = isLiveSnapshotKpi ? tManagerUi('badge_live') : periodBadgeLabel;
 
         return (
           <Link
@@ -122,14 +130,14 @@ export function ManagerDashboardOverviewKpiGrid({
                     {localizeKnownTitle(kpi.title)}
                   </p>
                   <span className={`text-badge font-semibold px-2 py-0.5 rounded-full border ${theme.badge}`}>
-                    {periodBadgeLabel}
+                    {cardBadgeLabel}
                   </span>
                 </div>
                 <p className={`mt-1 text-kpi font-bold tracking-tight ${theme.valColor}`}>
                   {displayValue(kpi.value)}
                 </p>
                 <p className={`mt-1 text-caption ${theme.textMuted}`}>
-                  {getManagerDashboardKpiSubtitle(kpi, timeRange)}
+                  {subtitleKey ? tManagerUi(subtitleKey) : (kpi.trend || tManagerUi('badge_live'))}
                 </p>
               </div>
             </div>

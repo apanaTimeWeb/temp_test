@@ -19,6 +19,7 @@ import type { ManagerFinanceSubscriptionDomain } from '@/backend-manager/manager
 import type {
   ManagerSubscriptionActorContext,
   ManagerSubscriptionListFilters,
+  ManagerSubscriptionOptionsDomain,
   ManagerSubscriptionSqlRow,
 } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-types/manager-finance-subscriptions.types.js';
 
@@ -66,9 +67,18 @@ export class ManagerFinanceSubscriptionsReadRepository {
       params.push(filters.status);
       where += ` AND sub.status = $${params.length}::public.manager_member_subscriptions_status_enum`;
     }
+    if (filters.plan) {
+      params.push(filters.plan);
+      where += ` AND LOWER(COALESCE(p.name, 'Standard')) = LOWER($${params.length})`;
+    }
+    if (filters.shift) {
+      params.push(filters.shift);
+      where += ` AND LOWER(COALESCE(sh.name, 'Full Day')) = LOWER($${params.length})`;
+    }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (m.name ILIKE $${params.length} OR m.member_code ILIKE $${params.length} OR COALESCE(p.name, '') ILIKE $${params.length})`;
+      const escaped = filters.search.replace(/[%_\\]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (m.name ILIKE $${params.length} ESCAPE '\\' OR m.member_code ILIKE $${params.length} ESCAPE '\\' OR COALESCE(p.name, '') ILIKE $${params.length} ESCAPE '\\')`;
     }
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_SUBSCRIPTIONS_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 25));
@@ -114,5 +124,70 @@ export class ManagerFinanceSubscriptionsReadRepository {
       throw new ManagerFinanceSubscriptionsForbiddenException('Cross-branch access denied');
     }
     return ManagerFinanceSubscriptionsMapper.toDomain(row);
+  }
+
+  /** Lists active branch-scoped membership plans and shifts for subscription upgrade dropdowns. */
+  async listOptions(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<ManagerSubscriptionOptionsDomain> {
+    const planRows = (await manager.query(
+      `SELECT id::text AS id, name, COALESCE(duration_days, 30)::int AS "durationDays",
+              COALESCE(price_minor, 0)::bigint::text AS "priceMinorText", currency, branch_applicability AS "branchApplicability",
+              shift_rates_minor AS "shiftRatesMinor"
+         FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND COALESCE(status::text, 'ACTIVE') = 'ACTIVE' AND deleted_at IS NULL
+        ORDER BY duration_days ASC, name ASC, id ASC LIMIT 100`,
+      [libraryId],
+    )) as Array<{
+      id: string; name: string; durationDays: number; priceMinorText: string;
+      currency: string; branchApplicability: string | null; shiftRatesMinor?: Record<string, unknown> | null;
+    }>;
+    const shiftParams: unknown[] = [libraryId];
+    let shiftWhere = `library_id = $1::uuid AND active = true AND deleted_at IS NULL`;
+    if (branchId) {
+      shiftParams.push(branchId);
+      shiftWhere += ` AND branch_id = $${shiftParams.length}::uuid`;
+    }
+    const shiftRows = (await manager.query(
+      `SELECT id::text AS id, name, COALESCE(monthly_price_minor, 0)::bigint::text AS "monthlyPriceMinorText"
+         FROM public.admin_shifts WHERE ${shiftWhere} ORDER BY name ASC, id ASC LIMIT 100`,
+      shiftParams,
+    )) as Array<{ id: string; name: string; monthlyPriceMinorText: string }>;
+    const filteredPlans = planRows.filter((p) => {
+      if (!branchId) return true;
+      const raw = (p.branchApplicability ?? '').trim();
+      if (!raw || raw.toUpperCase() === 'ALL') return true;
+      return raw.split(',').map((s) => s.trim().toLowerCase()).includes(branchId.trim().toLowerCase());
+    });
+    return {
+      plans: filteredPlans.map((p) => {
+        const big = BigInt(p.priceMinorText || '0');
+        let shiftRatesMinor: Record<string, number> | null = null;
+        if (p.shiftRatesMinor && typeof p.shiftRatesMinor === 'object') {
+          const parsedMap: Record<string, number> = {};
+          for (const [k, v] of Object.entries(p.shiftRatesMinor)) {
+            const n = Number(v);
+            if (Number.isFinite(n) && n >= 0) parsedMap[k] = Math.trunc(n);
+          }
+          if (Object.keys(parsedMap).length > 0) shiftRatesMinor = parsedMap;
+        }
+        return {
+          id: p.id, name: p.name, durationDays: p.durationDays,
+          priceMinor: big > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(big),
+          currency: p.currency || 'INR', branchApplicability: p.branchApplicability ?? null,
+          shiftRatesMinor,
+        };
+      }),
+      shifts: shiftRows.map((s) => {
+        const big = BigInt(s.monthlyPriceMinorText || '0');
+        return {
+          id: s.id,
+          name: s.name,
+          monthlyPriceMinor: big > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(big),
+        };
+      }),
+    };
   }
 }

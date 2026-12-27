@@ -17,12 +17,18 @@ import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feat
 import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 
 import { ADMIN_WA_LOGS_RATE_TIER } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-constants/admin-communication-whatsapp-logs.constants.js';
-import { AdminCommunicationWhatsappLogsListQueryDto } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-dto/admin-communication-whatsapp-logs.dto.js';
+import {
+  AdminCommunicationWhatsappLogsListQueryDto,
+  AdminCommunicationWhatsappLogsSummaryQueryDto,
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-dto/admin-communication-whatsapp-logs.dto.js';
 import { mapAdminCommunicationWhatsappLogsListToRag } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-mappers/admin-communication-whatsapp-logs-rag.mapper.js';
 import { AdminCommunicationWhatsappLogsService } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-services/admin-communication-whatsapp-logs.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminCommunicationWhatsappLogDomain } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
+import type {
+  AdminCommunicationWhatsappLogDomain,
+  AdminCommunicationWhatsappLogsSummaryDomain,
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
 
 @ApiTags('Admin Communication - WhatsApp Logs')
 @UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
@@ -74,5 +80,25 @@ export class AdminCommunicationWhatsappLogsQueryController {
       return mapAdminCommunicationWhatsappLogsListToRag(res);
     }
     return res;
+  }
+
+  @Get('summary')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_WA_LOGS_RATE_TIER)
+  @ApiOperation({ summary: 'Get branch-scoped WhatsApp delivery log KPI summary counts' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional tenant hint; verified JWT libraryId is authoritative' })
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiResponse({ status: HttpStatus.OK, description: 'WhatsApp delivery summary returned' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid query parameters' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role' })
+  @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'Database unavailable' })
+  async getSummary(
+    @AdminTenantId() libraryId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @Query() query: AdminCommunicationWhatsappLogsSummaryQueryDto = new AdminCommunicationWhatsappLogsSummaryQueryDto(),
+  ): Promise<ApiSuccess<AdminCommunicationWhatsappLogsSummaryDomain>> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query.branchId);
+    return this.service.getSummary(libraryId, authorizedBranchId);
   }
 }

@@ -68,6 +68,7 @@ export function ManagerAccountsDailySettlementDenominationGrid({
                 <span className="text-xs text-text-secondary font-mono" aria-hidden="true">×</span>
                 <input
                   id={inputId}
+                  name={`count_${d.key}`}
                   type="text"
                   inputMode="numeric"
                   value={count === 0 ? '' : String(count)}

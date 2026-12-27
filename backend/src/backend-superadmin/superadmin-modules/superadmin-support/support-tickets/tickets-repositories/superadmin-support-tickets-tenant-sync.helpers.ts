@@ -17,15 +17,26 @@ interface SqlRunner {
   query(sql: string, params?: unknown[]): Promise<unknown>;
 }
 
-/** Mirrors a Superadmin-created ticket into admin_support_tickets when libraryId is a valid UUID with an active branch. */
+/** Mirrors a Superadmin-created ticket into admin_support_tickets using explicit branchId or unambiguous single active branch. */
 export async function mirrorCreatedTicketToTenantTx(tx: SqlRunner, record: SupportTicketRecord): Promise<void> {
   if (!UUID_REGEX.test(record.id) || !UUID_REGEX.test(record.libraryId)) return;
-  const branches = (await tx.query(
-    `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1`,
-    [record.libraryId],
-  )) as Array<{ id?: string }>;
-  const branchId = branches[0]?.id;
-  if (!branchId) return;
+  let branchId: string | null = null;
+  if (record.branchId && UUID_REGEX.test(record.branchId)) {
+    const verified = (await tx.query(
+      `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [record.libraryId, record.branchId],
+    )) as Array<{ id?: string }>;
+    branchId = verified[0]?.id ?? null;
+  }
+  if (!branchId) {
+    const branches = (await tx.query(
+      `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 2`,
+      [record.libraryId],
+    )) as Array<{ id?: string }>;
+    // Do not silently mirror onto an arbitrary first branch when a tenant has 0 or multiple active branches.
+    if (branches.length !== 1 || !branches[0]?.id) return;
+    branchId = branches[0].id;
+  }
 
   const publicMessages = buildTenantSyncedMessages(record.messages);
   const ticketCode = `SUP-${record.id.slice(0, 6).toUpperCase()}`;
@@ -51,10 +62,15 @@ export async function mirrorCreatedTicketToTenantTx(tx: SqlRunner, record: Suppo
 
 /** Syncs Superadmin ticket status, priority, public replies (never internal notes), and resolution notes back to Admin/Manager. */
 export async function syncTransitionToTenantTx(tx: SqlRunner, record: SupportTicketRecord): Promise<void> {
-  if (!UUID_REGEX.test(record.id)) return;
+  if (!UUID_REGEX.test(record.id) || !UUID_REGEX.test(record.libraryId)) return;
   const publicMessages = buildTenantSyncedMessages(record.messages);
   const resolutionNotes =
     record.resolutionNotes ?? (typeof record.resolution?.notes === 'string' ? record.resolution.notes : null);
+  const params: unknown[] = [
+    record.id, mapSaStatusToAdminEnum(record.status), mapSaPriorityToAdminEnum(record.priority),
+    JSON.stringify(publicMessages), countSupportReplies(publicMessages), resolutionNotes,
+    record.libraryId,
+  ];
   await tx.query(
     `UPDATE public.admin_support_tickets
         SET status = $2::text::public.admin_support_tickets_status_enum,
@@ -64,11 +80,8 @@ export async function syncTransitionToTenantTx(tx: SqlRunner, record: SupportTic
             resolution_notes = COALESCE($6, resolution_notes),
             revision = revision + 1,
             updated_at = NOW()
-      WHERE superadmin_ticket_id = $1::uuid
+      WHERE superadmin_ticket_id = $1::uuid AND library_id = $7::uuid
         AND deleted_at IS NULL`,
-    [
-      record.id, mapSaStatusToAdminEnum(record.status), mapSaPriorityToAdminEnum(record.priority),
-      JSON.stringify(publicMessages), countSupportReplies(publicMessages), resolutionNotes,
-    ],
+    params,
   );
 }

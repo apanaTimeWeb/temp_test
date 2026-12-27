@@ -17,6 +17,7 @@ export interface ManagerFinanceAutoSuspendItemDomain {
   dueFeeMinor: number;
   consecutiveAbsentDays: number;
   expiryDate: string | null;
+  hasActivePaymentPromise?: boolean;
   reason: string;
 }
 
@@ -25,9 +26,24 @@ export interface ManagerFinanceAutoSuspendConfigDomain {
   currentlySuspended: number;
   autoRestoredThisMonth: number;
   manualRestores: number;
+  maxConsecutiveAbsentDays?: number;
+  releaseSeatOnSuspend?: boolean;
+  sendWhatsappWarning?: boolean;
+  ruleEnabled?: boolean;
 }
 
 export interface ManagerFinanceAutoSuspendListPayloadDomain {
   items: ManagerFinanceAutoSuspendItemDomain[];
   config: ManagerFinanceAutoSuspendConfigDomain;
+}
+
+export interface ManagerFinanceAutoSuspendKioskCheckResultDomain {
+  memberId: string;
+  allowed: boolean;
+  reason: string;
+  status: string;
+  daysOverdue: number;
+  hasActivePaymentPromise: boolean;
+  suspendedSince: string | null;
+  isBlacklisted: boolean;
 }

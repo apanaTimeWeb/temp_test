@@ -16,6 +16,8 @@ export interface ManagerMonthlyHistoryMemberRow {
   readonly member_code: string;
   readonly shift_name: string | null;
   readonly seat_code: string | null;
+  readonly join_date?: string | null;
+  readonly member_status?: string | null;
 }
 
 export interface ManagerMonthlyHistoryLogRow {
@@ -32,6 +34,7 @@ export interface ManagerMonthlyHistoryFilters {
   readonly memberId?: string;
   readonly smartId?: string;
   readonly month: string;
+  readonly businessDate?: string;
   readonly page?: number;
   readonly limit?: number;
 }
@@ -47,4 +50,6 @@ export interface ManagerMonthlyHistoryExportResult {
   readonly filename: string;
   readonly csv: string;
   readonly count: number;
+  readonly totalMatching?: number;
+  readonly truncated?: boolean;
 }

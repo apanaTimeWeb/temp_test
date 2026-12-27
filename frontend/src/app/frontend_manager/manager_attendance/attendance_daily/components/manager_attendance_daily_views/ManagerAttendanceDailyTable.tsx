@@ -96,6 +96,7 @@ export function ManagerAttendanceDailyTable({
               </label>
               <select
                 id="daily-att-rows-per-page"
+                name="rowsPerPage"
                 value={pageSize}
                 onChange={(e) => {
                   setPageSize(Number(e.target.value));

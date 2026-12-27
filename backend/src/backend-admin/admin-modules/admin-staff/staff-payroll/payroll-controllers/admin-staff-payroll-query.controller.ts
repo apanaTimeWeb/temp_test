@@ -13,11 +13,11 @@ import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminT
 
 import { mapAdminStaffPayrollListToRag, mapAdminStaffPayrollToRag } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-mappers/admin-staff-payroll-rag.mapper.js';
 import { ADMIN_STAFF_PAYROLL_RATE_TIER } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-constants/admin-staff-payroll.constants.js';
-import { AdminStaffPayrollListQueryDto } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-dto/admin-staff-payroll.dto.js';
+import { AdminStaffPayrollListQueryDto, AdminStaffPayrollOptionsQueryDto } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-dto/admin-staff-payroll.dto.js';
 import { AdminStaffPayrollService } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-services/admin-staff-payroll.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminStaffPayrollDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-domain/admin-staff-payroll.domain.js';
+import type { AdminStaffPayrollDomain, AdminStaffPayrollStaffOptionDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-domain/admin-staff-payroll.domain.js';
 
 @ApiTags('Admin Staff - Payroll')
 @UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
@@ -51,6 +51,21 @@ export class AdminStaffPayrollQueryController {
       query,
     );
     return query?.format === 'rag' ? mapAdminStaffPayrollListToRag(res) : res;
+  }
+
+  @Get('staff-options')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_STAFF_PAYROLL_RATE_TIER)
+  @ApiOperation({ summary: 'List active staff options with base salary for payroll creation' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Active staff options listed successfully' })
+  listStaffOptions(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @AdminTenantId() libraryId?: string,
+    @Query() query?: AdminStaffPayrollOptionsQueryDto,
+  ): Promise<ApiSuccess<AdminStaffPayrollStaffOptionDomain[]>> {
+    return this.service.listStaffOptions(libraryId, resolveAuthorizedBranchId(tenantContext, query?.branchId));
   }
 
   @Get(':id/slip')

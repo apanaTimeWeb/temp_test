@@ -2,6 +2,7 @@
 
 import { ManagerFinanceSubscriptionsRenewDurationSelector } from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsRenewDurationSelector';
 import type { SubscriptionListRecord } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
+import { addMonths, format } from 'date-fns';
 import { Calendar, Loader2, RefreshCw, User, X } from 'lucide-react';
 import React, { useEffect, useId, useRef, useState } from 'react';
 
@@ -29,11 +30,10 @@ const RENEWAL_DURATIONS = [
 const PAYMENT_MODES = ['UPI', 'Cash', 'Card', 'Bank Transfer'] as const;
 
 function addMonthsToDate(dateStr: string, months: number): string {
-  const d = new Date(dateStr);
-  const base = isNaN(d.getTime()) ? new Date() : d;
-  const result = new Date(base.getTime());
-  result.setMonth(result.getMonth() + months);
-  return new Intl.DateTimeFormat('en-CA').format(result);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+  const base = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0, 0) : new Date(dateStr);
+  const safeBase = Number.isNaN(base.getTime()) ? new Date() : base;
+  return format(addMonths(safeBase, months), 'yyyy-MM-dd');
 }
 
 /** Accessible renewal dialog with duration selector, discount preview, and idempotent submit. */
@@ -86,14 +86,16 @@ export default function ManagerFinanceSubscriptionsRenewModal({
   const daysAdded = selectedMonths * 30;
   const calculatedDaysLeft = isExpired ? daysAdded : subscription.daysLeft + daysAdded;
   const selectedDuration = RENEWAL_DURATIONS.find((d) => d.months === selectedMonths) || RENEWAL_DURATIONS[0];
-  const monthlyBaseMinor = Math.max(0, Number(subscription.base) || 0);
-  const grossTotalMinor = monthlyBaseMinor * selectedMonths;
+  // Scale against actual plan cycle duration (prevents 6-mo plan * 12 = 72x overcharge, MG-P4-U19-B05).
+  const cycleMonths = Math.max(1, Math.round((subscription.planDurationDays ?? 30) / 30));
+  const cycleBaseMinor = Math.max(0, Number(subscription.planPriceMinor && subscription.planPriceMinor > 0 ? subscription.planPriceMinor : subscription.base) || 0);
+  const grossTotalMinor = Math.round((cycleBaseMinor * selectedMonths) / cycleMonths);
   const discountMinor = Math.round((grossTotalMinor * selectedDuration.discountPercent) / 100);
   const netTotalMinor = grossTotalMinor - discountMinor;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (monthlyBaseMinor <= 0) return;
+    if (cycleBaseMinor <= 0) return;
     setIsSubmitting(true);
     const renewedRecord: SubscriptionRecord = {
       ...subscription, startDate: newStartDate, endDate: newEndDate, daysLeft: calculatedDaysLeft,
@@ -179,13 +181,13 @@ export default function ManagerFinanceSubscriptionsRenewModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor={modeId} className="text-xs font-semibold text-text-primary block mb-1">Payment Mode <span className="text-danger-text">*</span></label>
-              <select id={modeId} value={paymentMode} onChange={(e) => setPaymentMode(e.target.value)} className="mgr-input text-xs w-full cursor-pointer" required>
+              <select id={modeId} name="paymentMode" value={paymentMode} onChange={(e) => setPaymentMode(e.target.value)} className="mgr-input text-xs w-full cursor-pointer" required>
                 {PAYMENT_MODES.map((mode) => <option key={mode} value={mode}>{mode}</option>)}
               </select>
             </div>
             <div>
               <label htmlFor={refId} className="text-xs font-semibold text-text-primary block mb-1">Txn / Receipt Ref</label>
-              <input id={refId} maxLength={100} type="text" value={referenceNo} onChange={(e) => setReferenceNo(e.target.value)} placeholder="e.g. UPI-992123" className="mgr-input text-xs w-full font-mono" />
+              <input id={refId} name="referenceNo" maxLength={120} type="text" value={referenceNo} onChange={(e) => setReferenceNo(e.target.value)} placeholder="e.g. UPI-992123" className="mgr-input text-xs w-full font-mono" />
             </div>
           </div>
 
@@ -206,7 +208,7 @@ export default function ManagerFinanceSubscriptionsRenewModal({
             </div>
           </div>
 
-          {monthlyBaseMinor <= 0 && (
+          {cycleBaseMinor <= 0 && (
             <p role="alert" className="rounded-lg border border-warning bg-warning-bg px-3 py-2 text-xs text-warning-text">
               Base plan price is not available for this subscription. Please assign a valid plan rate before renewing.
             </p>
@@ -216,7 +218,7 @@ export default function ManagerFinanceSubscriptionsRenewModal({
             <button type="button" onClick={onClose} disabled={isSubmitting} className="mgr-btn-ghost min-h-11 mgr-btn-sm cursor-pointer">Cancel</button>
             <button
               type="submit"
-              disabled={isSubmitting || monthlyBaseMinor <= 0}
+              disabled={isSubmitting || cycleBaseMinor <= 0}
               className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm cursor-pointer disabled:opacity-50 motion-safe:transition-colors"
             >
               {isSubmitting ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : null}

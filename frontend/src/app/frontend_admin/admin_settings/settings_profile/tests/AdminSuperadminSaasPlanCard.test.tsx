@@ -33,6 +33,8 @@ const { toastMock, subMock } = vi.hoisted(() => {
         lockers: { used: 18, total: 10, limit: 10, isUnlimited: false, isExceeded: true, overBy: 8 },
         messages: { used: 450, total: 2000, limit: 2000, isUnlimited: false, isExceeded: false, overBy: 0 },
         staff: { used: 4, total: 3, limit: 3, isUnlimited: false, isExceeded: true, overBy: 1 },
+        admins: { used: 2, total: 3, limit: 3, isUnlimited: false, isExceeded: false, overBy: 0 },
+        storageBytes: { used: null, total: 1073741824, limit: 1073741824, isUnlimited: false, isExceeded: false, overBy: 0, isTracked: false },
       },
     },
   };
@@ -100,6 +102,8 @@ describe('AdminSettingsProfileReadOnlyPanels SuperAdmin SaaS Plan & Branch Entit
     expect(screen.getByText('18/10')).toBeTruthy();
     expect(screen.getByText('Over limit by 8')).toBeTruthy();
     expect(screen.getByText(/300 \/ Unlimited/i)).toBeTruthy();
+    expect(screen.getByText('2/3')).toBeTruthy();
+    expect(screen.getByText('Not tracked / 1 GB')).toBeTruthy();
 
     const upgradeLink = screen.getByRole('link', { name: /Contact SuperAdmin to Upgrade/i });
     expect(upgradeLink.getAttribute('href')).toBe(ADMIN_SETTINGS_PROFILE_ROUTES.SUBSCRIPTION_SUPPORT);

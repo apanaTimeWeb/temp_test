@@ -205,7 +205,7 @@ describe('ManagerAttendanceMonthlyHistory', () => {
 
     expect(screen.getByText('Select Month:')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Server CSV' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Export CSV' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Export CSV' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Print Register' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Server CSV' }));
@@ -233,7 +233,8 @@ describe('ManagerAttendanceMonthlyHistory', () => {
 
     expect(screen.getByText('माह चुनें:')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'सर्वर CSV' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'रात' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'सुबह' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'रात' })).not.toBeInTheDocument();
   });
 
   it('renders safe localized error banner on 500 without leaking raw backend message', async () => {

@@ -31,4 +31,7 @@ export const ADMIN_SETTINGS_BRANCHES_QUERY_KEYS = {
   quotas: () => [...ADMIN_SETTINGS_BRANCHES_QUERY_KEYS.all, 'quota'] as const,
   quota: (scope?: AdminSettingsBranchesQueryScope) =>
     [...ADMIN_SETTINGS_BRANCHES_QUERY_KEYS.quotas(), normalizeScope(scope)] as const,
+  managerOptionsRoot: () => [...ADMIN_SETTINGS_BRANCHES_QUERY_KEYS.all, 'manager-options'] as const,
+  managerOptions: (scope?: AdminSettingsBranchesQueryScope, branchId?: string | null) =>
+    [...ADMIN_SETTINGS_BRANCHES_QUERY_KEYS.managerOptionsRoot(), normalizeScope({ ...scope, branchId: branchId ?? 'all' })] as const,
 } as const;

@@ -7,6 +7,7 @@ import {
   fetchAdminSecurityDeposits,
   settleAdminSecurityDeposit,
 } from '@/app/frontend_admin/admin_finance/finance_security_deposits/api/admin_finance_security_deposits.api';
+import { AdminFinanceSecurityDepositsDeductionModal } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsDeductionModal';
 import { AdminFinanceSecurityDepositsKpis } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsKpis';
 import { AdminFinanceSecurityDepositsRefundModal } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsRefundModal';
 import { AdminFinanceSecurityDepositsTable } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsTable';
@@ -255,5 +256,79 @@ describe('AdminFinanceSecurityDeposits Components', () => {
       deductionReason: 'Locker Key Lost',
     });
     vi.unstubAllEnvs();
+  });
+
+  it('uses DB lostKeyFeeMinor in deduction modal without hardcoded defaults and pins table Actions cleanly', () => {
+    const uuidMap: Record<number, string> = {};
+    const withFee = mapDepositRow(
+      { id: 'dep-fee-1', studentName: 'Asha', smartId: 'SL-1', depositAmountMinor: '100000', deductionAmountMinor: '0', lostKeyFeeMinor: '27500', status: 'HELD' },
+      0,
+      undefined,
+      uuidMap,
+    );
+    expect(withFee.lostKeyFeeMinor).toBe(275);
+
+    const onAmountChange = vi.fn();
+    const onReasonChange = vi.fn();
+    const { rerender } = render(
+      <NextIntlClientProvider locale="en" messages={depositsEn}>
+        <AdminFinanceSecurityDepositsDeductionModal
+          deductionTarget={withFee}
+          onClose={vi.fn()}
+          deductionReason="Desk or Chair Damage"
+          onDeductionReasonChange={onReasonChange}
+          deductionAmount=""
+          onDeductionAmountChange={onAmountChange}
+          onConfirmDeduction={vi.fn()}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByRole('option', { name: 'Desk or Chair Damage' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Lost Library RFID Smart ID' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /Locker Key Lost \(₹275\)/ })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Deduction Reason/i), { target: { value: 'Locker Key Lost' } });
+    expect(onAmountChange).toHaveBeenCalledWith('275');
+
+    rerender(
+      <NextIntlClientProvider locale="en" messages={depositsEn}>
+        <AdminFinanceSecurityDepositsDeductionModal
+          deductionTarget={{ ...withFee, lostKeyFeeMinor: null }}
+          onClose={vi.fn()}
+          deductionReason="Locker Key Lost"
+          onDeductionReasonChange={onReasonChange}
+          deductionAmount=""
+          onDeductionAmountChange={onAmountChange}
+          onConfirmDeduction={vi.fn()}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText(/No branch locker policy fee configured/i)).toBeInTheDocument();
+
+    const { container } = render(
+      <AdminFinanceSecurityDepositsTable
+        filtered={[withFee]}
+        paginated={[withFee]}
+        sortField={null}
+        sortDirection="asc"
+        onToggleSort={vi.fn()}
+        onOpenRefund={vi.fn()}
+        onOpenDeduct={vi.fn()}
+        startItem={1}
+        endItem={1}
+        totalRows={1}
+        pageSize={10}
+        onPageSizeChange={vi.fn()}
+        effectivePage={0}
+        pageCount={1}
+        onPrevPage={vi.fn()}
+        onNextPage={vi.fn()}
+        labels={{ student: 'Student', seatBranch: 'Seat', deposit: 'Deposit', status: 'Status', collectedBy: 'By', collectedDate: 'Date', deduction: 'Ded', refundedDate: 'Net', actions: 'Actions', noDeposits: 'None' }}
+      />,
+    );
+    const table = container.querySelector('table');
+    expect(table?.className).not.toContain('min-w-max');
+    const actionsTh = screen.getByRole('columnheader', { name: 'Actions' });
+    expect(actionsTh.className).toContain('sticky');
+    expect(actionsTh.className).toContain('end-0');
   });
 });

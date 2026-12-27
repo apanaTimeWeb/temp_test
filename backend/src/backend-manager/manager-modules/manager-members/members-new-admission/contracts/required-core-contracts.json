@@ -9,16 +9,36 @@
     "RolesGuard",
     "ManagerTenantId",
     "IdempotencyInterceptor",
-    "PaginationQueryDto",
+    "CoreFeatureEntitlementGuard",
+    "CoreQuotaPolicyService",
     "TypeORM DataSource"
+  ],
+  "utilityDtos": [
+    "PaginationQueryDto"
   ],
   "contracts": [
     { "name": "JwtAuthGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js", "required": true },
     { "name": "RolesGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js", "required": true },
     { "name": "ManagerTenantId", "source": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js", "required": true },
     { "name": "IdempotencyInterceptor", "source": "@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js", "required": true },
-    { "name": "PaginationQueryDto", "source": "@/core/dto/pagination-query.dto.js", "required": true },
+    { "name": "CoreFeatureEntitlementGuard", "source": "@/core/feature-governance/core-feature-entitlement.guard.js", "required": true },
+    { "name": "CoreQuotaPolicyService", "source": "@/core/feature-governance/core-quota-policy.service.js", "required": true },
     { "name": "TypeORM DataSource", "source": "typeorm", "required": true }
+  ],
+  "sameDbReadTables": [
+    "libraries",
+    "branches",
+    "admin_branch_settings",
+    "admin_membership_plans",
+    "admin_shifts",
+    "admin_seats",
+    "admin_lockers",
+    "admin_locker_policies",
+    "admin_library_pricing_rules",
+    "admin_coupons",
+    "admin_blacklist_entries",
+    "admin_enquiries",
+    "admin_members"
   ],
   "emittedEvents": [
     "ADMIN.MEMBERS_DIRECTORY.CREATED",
@@ -26,8 +46,11 @@
     "ADMIN.LOCKERS_MATRIX.UPDATED",
     "FINANCE.PAYMENT.CREATED",
     "FINANCE.SECURITY_DEPOSIT.CREATED",
+    "FINANCE.REFERRAL.CREATED",
     "MEMBER.COUPON.UPDATED",
-    "MEMBER.ENQUIRY.STATUS_UPDATED"
+    "MEMBER.ENQUIRY.STATUS_UPDATED",
+    "MEMBER.PHOTO.UPLOADED",
+    "MEMBER.DOCUMENT.UPLOADED"
   ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,

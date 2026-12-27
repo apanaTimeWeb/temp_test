@@ -49,11 +49,11 @@ export function ManagerMembersEnquiriesBulkToolbar({
           <button
             type="button"
             onClick={onSelectAllFiltered}
-            className="menq-chip-btn px-2.5 py-1 rounded-lg border border-primary hover:bg-primary-subtle text-primary font-medium motion-safe:transition-colors cursor-pointer"
+            className="menq-chip-btn px-2.5 py-1 rounded-lg border border-primary hover:bg-primary-subtle text-primary-text font-medium motion-safe:transition-colors cursor-pointer"
             title="Select all current filtered leads"
           >
             <span className="flex items-center gap-1.5">
-              <Users size={12} className="text-primary" />
+              <Users size={12} className="text-primary-text" />
               All Filtered ({totalFilteredCount})
             </span>
           </button>
@@ -62,7 +62,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
             <button
               type="button"
               onClick={() => onSelectByStatus('Visited')}
-              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-info hover:bg-info-bg text-primary font-medium motion-safe:transition-colors cursor-pointer"
+              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-info hover:bg-info-bg text-primary-text font-medium motion-safe:transition-colors cursor-pointer"
               title="Select all leads who visited"
             >
               <span className="flex items-center gap-1.5">
@@ -76,7 +76,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
             <button
               type="button"
               onClick={() => onSelectByStatus('New')}
-              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-info hover:bg-info-bg text-primary font-medium motion-safe:transition-colors cursor-pointer"
+              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-info hover:bg-info-bg text-primary-text font-medium motion-safe:transition-colors cursor-pointer"
               title="Select all new leads"
             >
               <span className="flex items-center gap-1.5">

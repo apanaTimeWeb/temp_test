@@ -21,15 +21,15 @@ export function ManagerMembersDirectoryProfileContactGrid({
         <div className="space-y-2.5 text-xs sm:text-sm">
           <div className="flex items-center gap-2.5 text-text-secondary min-w-0">
             <Phone size={15} className="text-warning shrink-0" />
-            <span className="font-semibold text-primary">{maskManagerMemberPhone(member.phone)}</span>
+            <span className="font-semibold text-primary-text">{maskManagerMemberPhone(member.phone)}</span>
           </div>
           <div className="flex items-center gap-2.5 text-text-secondary min-w-0">
             <Mail size={15} className="text-info shrink-0" />
-            <span className="truncate text-primary" title={member.email || 'No email'}>{member.email || tManagerUi('no_email_provided')}</span>
+            <span className="truncate text-primary-text" title={member.email || 'No email'}>{member.email || tManagerUi('no_email_provided')}</span>
           </div>
           <div className="flex items-start gap-2.5 text-text-secondary min-w-0">
             <MapPin size={15} className="text-danger shrink-0 mt-0.5" />
-            <span className="text-primary break-words">{member.address || tManagerUi('address_not_provided')}</span>
+            <span className="text-primary-text break-words">{member.address || tManagerUi('address_not_provided')}</span>
           </div>
         </div>
       </div>
@@ -39,11 +39,11 @@ export function ManagerMembersDirectoryProfileContactGrid({
         <div className="grid grid-cols-2 gap-3 text-xs sm:text-sm">
           <div className="bg-surface p-3 rounded-lg border border-border min-w-0">
             <span className="text-xs text-text-secondary font-medium block uppercase tracking-wider mb-1">{tManagerUi('joined')}</span>
-            <span className="text-primary font-bold block truncate">{formatManagerMemberDirectoryCalendarDate(member.joinDate, locale)}</span>
+            <span className="text-primary-text font-bold block truncate">{formatManagerMemberDirectoryCalendarDate(member.joinDate, locale)}</span>
           </div>
           <div className="bg-surface p-3 rounded-lg border border-border min-w-0">
             <span className="text-xs text-text-secondary font-medium block uppercase tracking-wider mb-1">{tManagerUi('expires')}</span>
-            <span className="text-primary font-bold block truncate">{formatManagerMemberDirectoryCalendarDate(member.expiryDate, locale)}</span>
+            <span className="text-primary-text font-bold block truncate">{formatManagerMemberDirectoryCalendarDate(member.expiryDate, locale)}</span>
           </div>
         </div>
       </div>
@@ -72,14 +72,14 @@ export function ManagerMembersDirectoryProfileKycAndRewards({
             <Award size={24} />
           </div>
           <div className="min-w-0">
-            <h4 className="font-bold text-primary flex items-center gap-2 flex-wrap">
+            <h4 className="font-bold text-primary-text flex items-center gap-2 flex-wrap">
               <span>{tManagerUi('referral_rewards')}</span>
               <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-warning-bg text-warning border border-warning">
                 {referralPoints} {tManagerUi('points')}
               </span>
             </h4>
             <p className="text-xs text-text-secondary mt-0.5 truncate">
-              {tManagerUi('referred_by')}: <span className="font-medium text-primary">{referredBy}</span>
+              {tManagerUi('referred_by')}: <span className="font-medium text-primary-text">{referredBy}</span>
             </p>
           </div>
         </div>
@@ -92,7 +92,7 @@ export function ManagerMembersDirectoryProfileKycAndRewards({
 
       <div className="p-5 sm:p-6 rounded-2xl bg-floating border border-border min-w-0">
         <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
-          <h4 className="font-bold text-primary flex items-center gap-2">
+          <h4 className="font-bold text-primary-text flex items-center gap-2">
             <ShieldCheck size={20} className="text-success" />
             <span>{tManagerUi('kyc_documents')}</span>
           </h4>
@@ -101,7 +101,7 @@ export function ManagerMembersDirectoryProfileKycAndRewards({
         {displayDocuments.length === 0 ? (
           <div className="p-6 rounded-xl bg-card border border-border text-center text-xs text-text-secondary">
             <FileText size={24} className="mx-auto text-text-secondary mb-2 opacity-50" />
-            <p className="font-semibold text-primary">No KYC Documents Attached</p>
+            <p className="font-semibold text-primary-text">No KYC Documents Attached</p>
             <p className="mt-1">Member identity proof documents have not been uploaded to this account yet.</p>
           </div>
         ) : (
@@ -110,9 +110,9 @@ export function ManagerMembersDirectoryProfileKycAndRewards({
               <div key={doc.id} className="p-4 rounded-xl bg-card border border-border flex flex-col justify-between gap-3 min-w-0">
                 <div className="flex items-start justify-between gap-2 min-w-0">
                   <div className="flex items-center gap-2 min-w-0">
-                    <FileText size={18} className="text-primary shrink-0" />
+                    <FileText size={18} className="text-primary-text shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-primary leading-tight truncate">{doc.type}</p>
+                      <p className="text-sm font-bold text-primary-text leading-tight truncate">{doc.type}</p>
                       <p className="text-xs text-text-secondary font-mono mt-0.5 truncate">{doc.number || doc.fileName}</p>
                     </div>
                   </div>
@@ -126,7 +126,7 @@ export function ManagerMembersDirectoryProfileKycAndRewards({
                   <button
                     type="button"
                     onClick={() => onSelectDocPreview(`${doc.type}: ${doc.number || doc.fileName || 'Verified Document'}`)}
-                    className="text-primary hover:opacity-80 flex items-center gap-1 text-xs cursor-pointer font-medium shrink-0"
+                    className="text-primary-text hover:opacity-80 flex items-center gap-1 text-xs cursor-pointer font-medium shrink-0"
                     title={tManagerUi('preview')}
                   >
                     <ExternalLink size={12} /> <span>{tManagerUi('preview')}</span>

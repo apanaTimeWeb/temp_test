@@ -11,6 +11,8 @@ import {
 } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { CorePlanCapabilityGuard } from '@/core/feature-governance/core-plan-capability.guard.js';
 import { RequirePlanCapability } from '@/core/feature-governance/core-require-plan-capability.decorator.js';
 import { MANAGER_MEMBERS_DIRECTORY_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-constants/manager-members-directory.constants.js';
@@ -27,14 +29,14 @@ import type {
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
-  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; roles?: string[] };
   readonly requestId?: string;
 }
 
 function extractVerifiedActor(req: AuthenticatedRequest): ManagerDirectoryActorContext {
   const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
   return {
-    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
     actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
     actorRole: roles[0],
     requestId: req.requestId,
@@ -43,7 +45,8 @@ function extractVerifiedActor(req: AuthenticatedRequest): ManagerDirectoryActorC
 
 @ApiTags('Manager Members - Directory')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('manager:members-directory')
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/members/directory')
 export class ManagerMembersDirectoryQueryController {
@@ -88,7 +91,7 @@ export class ManagerMembersDirectoryQueryController {
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerMembersDirectoryListQueryDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number; truncated: boolean }>> {
     return this.service.exportCsv(libraryId, query, extractVerifiedActor(req));
   }
 

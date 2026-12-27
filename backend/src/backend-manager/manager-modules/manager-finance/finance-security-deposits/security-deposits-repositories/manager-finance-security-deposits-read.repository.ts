@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import { MANAGER_SECURITY_DEPOSITS_LIMITS } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-constants/manager-finance-security-deposits.constants.js';
 import {
+  ManagerFinanceSecurityDepositsConflictException,
   ManagerFinanceSecurityDepositsForbiddenException,
   ManagerFinanceSecurityDepositsNotFoundException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-exceptions/manager-finance-security-deposits.exceptions.js';
@@ -19,6 +20,8 @@ import type { ManagerFinanceSecurityDepositDomain } from '@/backend-manager/mana
 import type {
   ManagerDepositActorContext,
   ManagerDepositListFilters,
+  ManagerDepositLockedRow,
+  ManagerDepositMemberOption,
   ManagerDepositSqlRow,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-types/manager-finance-security-deposits.types.js';
 
@@ -63,8 +66,9 @@ export class ManagerFinanceSecurityDepositsReadRepository {
       where += ` AND d.status = $${params.length}::public.admin_security_deposits_status_enum`;
     }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (m.name ILIKE $${params.length} OR m.member_code ILIKE $${params.length} OR COALESCE(d.seat_code, '') ILIKE $${params.length})`;
+      const escaped = filters.search.replace(/[%_\\]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (m.name ILIKE $${params.length} ESCAPE '\\' OR m.member_code ILIKE $${params.length} ESCAPE '\\' OR COALESCE(d.seat_code, '') ILIKE $${params.length} ESCAPE '\\')`;
     }
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_SECURITY_DEPOSITS_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 25));
@@ -91,6 +95,38 @@ export class ManagerFinanceSecurityDepositsReadRepository {
     };
   }
 
+  /** Lists active branch-scoped members for the standalone Collect Deposit picker. */
+  async listMemberOptions(
+    manager: EntityManager,
+    libraryId: string,
+    search: string | undefined,
+    branchId: string | undefined,
+  ): Promise<ManagerDepositMemberOption[]> {
+    const params: unknown[] = [libraryId];
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text <> 'BLOCKED'`;
+    if (branchId) {
+      params.push(branchId);
+      where += ` AND m.branch_id = $${params.length}::uuid`;
+    }
+    if (search?.trim()) {
+      const escaped = search.trim().replace(/[%_\\]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (m.name ILIKE $${params.length} ESCAPE '\\' OR m.member_code ILIKE $${params.length} ESCAPE '\\')`;
+    }
+    const rows = (await manager.query(
+      `SELECT m.id::text AS id, COALESCE(m.member_code, '') AS "smartId", m.name,
+              st.seat_code AS "seatCode", COALESCE(m.currency, 'INR') AS currency
+         FROM public.admin_members m
+         LEFT JOIN public.admin_seats st
+           ON st.id = m.seat_id AND st.library_id = m.library_id AND st.branch_id = m.branch_id AND st.deleted_at IS NULL
+        WHERE ${where}
+        ORDER BY m.name ASC, m.id ASC
+        LIMIT 50`,
+      params,
+    )) as ManagerDepositMemberOption[];
+    return rows;
+  }
+
   /** Fetches a single security deposit within tenant and branch scope. */
   async getById(
     manager: EntityManager,
@@ -110,5 +146,20 @@ export class ManagerFinanceSecurityDepositsReadRepository {
       throw new ManagerFinanceSecurityDepositsForbiddenException('Cross-branch access denied');
     }
     return ManagerFinanceSecurityDepositsMapper.toDomain(row);
+  }
+
+  /** Locks an open HELD deposit for atomic write updates within tenant/branch scope. */
+  async lockOpenDeposit(manager: EntityManager, libraryId: string, id: string, actor: ManagerDepositActorContext): Promise<ManagerDepositLockedRow> {
+    const rows = (await manager.query(
+      `SELECT id, branch_id, member_id, COALESCE(deposit_amount_minor, 0)::bigint::text AS deposit_amount_minor_text,
+              COALESCE(deduction_amount_minor, 0)::bigint::text AS deduction_amount_minor_text, currency, status::text AS status
+         FROM public.admin_security_deposits WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
+      [libraryId, id],
+    )) as ManagerDepositLockedRow[];
+    const dep = rows[0];
+    if (!dep) throw new ManagerFinanceSecurityDepositsNotFoundException('Security deposit record not found');
+    if (actor.actorBranchId && dep.branch_id !== actor.actorBranchId) throw new ManagerFinanceSecurityDepositsForbiddenException('Cross-branch access denied');
+    if (dep.status === 'REFUNDED' || dep.status === 'FORFEITED') throw new ManagerFinanceSecurityDepositsConflictException(`Deposit is already ${dep.status}`);
+    return dep;
   }
 }

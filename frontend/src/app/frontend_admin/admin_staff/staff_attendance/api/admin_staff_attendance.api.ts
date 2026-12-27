@@ -112,6 +112,43 @@ export async function createAdminStaffRoster(
   });
 }
 
+export interface AdminStaffAttendanceStaffOption {
+  id: string;
+  branchId: string;
+  name: string;
+  staffCode: string | null;
+  roleLabel: string | null;
+}
+
+export interface AdminStaffAttendanceShiftOption {
+  id: string;
+  branchId: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+  timing: string;
+  active: boolean;
+}
+
+function buildBranchQuery(branchId?: string): string {
+  if (!branchId || branchId === 'all' || branchId === 'ALL') return '';
+  return `?${new URLSearchParams({ branchId }).toString()}`;
+}
+
+export async function fetchAdminStaffAttendanceStaffOptions(branchId?: string) {
+  return apiFetch<AdminStaffAttendanceStaffOption[]>(
+    `${ADMIN_STAFF_ATTENDANCE_API.STAFF_OPTIONS}${buildBranchQuery(branchId)}`,
+    { method: 'GET' },
+  );
+}
+
+export async function fetchAdminStaffAttendanceShiftOptions(branchId?: string) {
+  return apiFetch<AdminStaffAttendanceShiftOption[]>(
+    `${ADMIN_STAFF_ATTENDANCE_API.SHIFT_OPTIONS}${buildBranchQuery(branchId)}`,
+    { method: 'GET' },
+  );
+}
+
 export async function createAdminStaffLeave(
   body: { branchId: string; staffId: string; fromDate: string; toDate: string; leaveType: string; daysCount: number; reason: string },
   idempotencyKey: string,

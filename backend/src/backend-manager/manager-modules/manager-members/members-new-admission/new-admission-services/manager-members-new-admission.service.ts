@@ -51,7 +51,7 @@ export class ManagerMembersNewAdmissionService {
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerMembersNewAdmissionRepository,
-    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
+    @Inject(CoreQuotaPolicyService) private readonly quotaPolicy: CoreQuotaPolicyService,
   ) {}
 
   async getOptions(
@@ -122,9 +122,7 @@ export class ManagerMembersNewAdmissionService {
     const ds = assertAdmDb(this.dataSource);
     return runAdmOp(async () => {
       const data = await ds.transaction(async (em) => {
-        if (this.quotaPolicy) {
-          await this.quotaPolicy.assertCanCreate({ executor: em, libraryId: validLibraryId, resource: 'MEMBERS', delta: 1 });
-        }
+        await this.quotaPolicy.assertCanCreate({ executor: em, libraryId: validLibraryId, resource: 'MEMBERS', delta: 1 });
         const businessDate = await this.repository.resolveTenantBusinessDate(em, validLibraryId);
         return this.repository.admitMember(em, validLibraryId, sanitizedDto, undefined, scopedActor, businessDate);
       });
@@ -214,7 +212,9 @@ export class ManagerMembersNewAdmissionService {
     const validLibraryId = assertAdmUuid(libraryId, 'libraryId');
     const validMemberId = assertAdmUuid(memberId, 'memberId');
     const safeDocId = sanitizeAdmText(docId, 64);
-    if (!safeDocId) throw new ManagerNewAdmissionValidationException('Valid docId is required');
+    if (!safeDocId || !/^[a-zA-Z0-9._-]+$/.test(safeDocId)) {
+      throw new ManagerNewAdmissionValidationException('Valid docId is required');
+    }
     const scopedActor: ManagerAdmissionActorContext = { ...actor, actorBranchId: resolveScopedAdmBranch(undefined, actor) };
     const ds = assertAdmDb(this.dataSource);
     return runAdmOp(() => readMemberDocumentFile(ds.manager, validLibraryId, validMemberId, safeDocId, scopedActor));

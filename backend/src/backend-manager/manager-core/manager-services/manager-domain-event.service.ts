@@ -4,7 +4,7 @@
 import { EventEmitter } from 'node:events';
 import { randomUUID } from 'node:crypto';
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
 
 export interface ManagerDomainEvent {
   readonly eventId: string;
@@ -31,8 +31,8 @@ export class ManagerDomainEventService {
   ): ManagerDomainEvent {
     const cleanName = eventName?.trim();
     const cleanLibraryId = libraryId?.trim();
-    if (!cleanName) throw new Error('EVENT.NAME.REQUIRED');
-    if (!cleanLibraryId) throw new Error('EVENT.LIBRARY_ID.REQUIRED');
+    if (!cleanName) throw new BadRequestException({ errorCode: 'EVENT.NAME.REQUIRED', message: 'Event name is required' });
+    if (!cleanLibraryId) throw new BadRequestException({ errorCode: 'EVENT.LIBRARY_ID.REQUIRED', message: 'Library ID is required' });
 
     const event: ManagerDomainEvent = {
       eventId: randomUUID(),

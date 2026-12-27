@@ -9,8 +9,7 @@
     "RolesGuard",
     "ManagerTenantId",
     "IdempotencyInterceptor",
-    "PaginationQueryDto",
-    "buildPaginationMeta",
+    "CoreFeatureEntitlementGuard",
     "TypeORM DataSource"
   ],
   "contracts": [
@@ -18,11 +17,30 @@
     { "name": "RolesGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js", "required": true },
     { "name": "ManagerTenantId", "source": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js", "required": true },
     { "name": "IdempotencyInterceptor", "source": "@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js", "required": true },
-    { "name": "PaginationQueryDto", "source": "@/core/dto/pagination-query.dto.js", "required": true },
-    { "name": "buildPaginationMeta", "source": "@/core/utils/pagination.utils.js", "required": true },
+    { "name": "CoreFeatureEntitlementGuard", "source": "@/core/feature-governance/core-feature-entitlement.guard.js", "required": true },
     { "name": "TypeORM DataSource", "source": "typeorm", "required": true }
   ],
-  "emittedEvents": [],
+  "utilityImports": [
+    "PaginationQueryDto",
+    "buildPaginationMeta",
+    "signIdCardQrPayload",
+    "verifySignedIdCardQrPayload"
+  ],
+  "sameDbReadTables": [
+    "libraries",
+    "branches",
+    "admin_members",
+    "admin_shifts",
+    "admin_seats",
+    "admin_lockers",
+    "admin_branch_settings",
+    "manager_member_subscriptions",
+    "admin_membership_plans"
+  ],
+  "emittedEvents": [
+    "MEMBER.ID_CARD.GENERATED",
+    "MEMBER.ID_CARD.PRINTED"
+  ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": true

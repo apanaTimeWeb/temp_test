@@ -52,28 +52,85 @@ export class ManagerMembersDirectoryReadRepository {
     manager: EntityManager,
     libraryId: string,
     filters: ManagerDirectoryListFilters,
-  ): Promise<{ items: ManagerMembersDirectoryDomain[]; total: number; page: number; limit: number }> {
-    const params: unknown[] = [libraryId];
-    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
+    includeSummary = true,
+  ): Promise<{
+    items: ManagerMembersDirectoryDomain[];
+    total: number;
+    page: number;
+    limit: number;
+    summary?: { totalCount: number; activeCount: number; expiredCount: number; suspendedCount: number };
+  }> {
+    const baseParams: unknown[] = [libraryId];
+    let baseWhere = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
     if (filters.branchId) {
-      params.push(filters.branchId);
-      where += ` AND m.branch_id = $${params.length}::uuid`;
+      baseParams.push(filters.branchId);
+      baseWhere += ` AND m.branch_id = $${baseParams.length}::uuid`;
     }
+    if (filters.search) {
+      const trimmedSearch = filters.search.trim();
+      const escaped = trimmedSearch.replace(/[%_\\]/g, '\\$&');
+      baseParams.push(`%${escaped}%`);
+      const likeIdx = baseParams.length;
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmedSearch)) {
+        baseParams.push(trimmedSearch.toLowerCase());
+        baseWhere += ` AND (m.name ILIKE $${likeIdx} ESCAPE '\\' OR m.phone ILIKE $${likeIdx} ESCAPE '\\' OR m.member_code ILIKE $${likeIdx} ESCAPE '\\' OR m.id = $${baseParams.length}::uuid)`;
+      } else {
+        baseWhere += ` AND (m.name ILIKE $${likeIdx} ESCAPE '\\' OR m.phone ILIKE $${likeIdx} ESCAPE '\\' OR m.member_code ILIKE $${likeIdx} ESCAPE '\\')`;
+      }
+    }
+    if (filters.plan) {
+      baseParams.push(filters.plan);
+      baseWhere += ` AND LOWER(COALESCE(pl.name, m.category, '')) = LOWER($${baseParams.length})`;
+    }
+    if (filters.shift) {
+      baseParams.push(filters.shift);
+      baseWhere += ` AND LOWER(COALESCE(sh.name, '')) = LOWER($${baseParams.length})`;
+    }
+    if (filters.gender) {
+      baseParams.push(filters.gender);
+      baseWhere += ` AND LOWER(COALESCE(m.gender, '')) = LOWER($${baseParams.length})`;
+    }
+    if (filters.expiringWithinDays !== undefined && filters.expiringWithinDays >= 0) {
+      const businessDate = await this.resolveTenantBusinessDate(manager, libraryId);
+      baseParams.push(businessDate, filters.expiringWithinDays);
+      baseWhere += ` AND m.expiry_date >= $${baseParams.length - 1}::date AND m.expiry_date <= $${baseParams.length - 1}::date + ($${baseParams.length}::int * INTERVAL '1 day')`;
+    }
+    if (filters.joinDateFrom) {
+      baseParams.push(filters.joinDateFrom);
+      baseWhere += ` AND m.join_date >= $${baseParams.length}::date`;
+    }
+    if (filters.joinDateTo) {
+      baseParams.push(filters.joinDateTo);
+      baseWhere += ` AND m.join_date <= $${baseParams.length}::date`;
+    }
+    const params: unknown[] = [...baseParams];
+    let where = baseWhere;
     if (filters.status) {
       params.push(filters.status);
       where += ` AND m.status = $${params.length}::public.admin_members_status_enum`;
-    }
-    if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (m.name ILIKE $${params.length} OR m.phone ILIKE $${params.length} OR m.member_code ILIKE $${params.length})`;
     }
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_MEMBERS_DIRECTORY_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 25));
 
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total FROM public.admin_members m WHERE ${where}`,
+      `SELECT COUNT(*)::int AS total ${DIR_JOINS_SQL} WHERE ${where}`,
       params,
     )) as Array<{ total: number | string }>;
+    let summary: { totalCount: number; activeCount: number; expiredCount: number; suspendedCount: number } | undefined;
+    if (includeSummary) {
+      const sRows = (await manager.query(
+        `SELECT COUNT(*)::int AS all_count,
+                COUNT(*) FILTER (WHERE m.status::text = 'ACTIVE')::int AS active_count,
+                COUNT(*) FILTER (WHERE m.status::text = 'EXPIRED')::int AS expired_count,
+                COUNT(*) FILTER (WHERE m.status::text = 'SUSPENDED')::int AS suspended_count
+           ${DIR_JOINS_SQL} WHERE ${baseWhere}`,
+        baseParams,
+      )) as Array<{ all_count?: number | string; active_count?: number | string; expired_count?: number | string; suspended_count?: number | string }>;
+      const s = sRows[0];
+      if (s && ('active_count' in s || 'all_count' in s)) {
+        summary = { totalCount: Number(s.all_count ?? 0), activeCount: Number(s.active_count ?? 0), expiredCount: Number(s.expired_count ?? 0), suspendedCount: Number(s.suspended_count ?? 0) };
+      }
+    }
 
     const rowParams = [...params, limit, (page - 1) * limit];
     const rows = (await manager.query(
@@ -84,7 +141,7 @@ export class ManagerMembersDirectoryReadRepository {
       rowParams,
     )) as ManagerDirectorySqlRow[];
 
-    return { items: rows.map((r) => ManagerMembersDirectoryMapper.toDomain(r)), total: Number(countRows[0]?.total ?? 0), page, limit };
+    return { items: rows.map((r) => ManagerMembersDirectoryMapper.toDomain(r)), total: Number(countRows[0]?.total ?? 0), page, limit, ...(summary ? { summary } : {}) };
   }
 
   async getMemberById(
@@ -114,19 +171,26 @@ export class ManagerMembersDirectoryReadRepository {
       `SELECT id, name, COALESCE(price_minor, 0)::bigint::text AS "priceMinorText", duration_days AS "durationDays"
          FROM public.admin_membership_plans
         WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'::public.admin_membership_plans_status_enum
-        ORDER BY price_minor ASC, id ASC LIMIT 100`,
-      [libraryId],
+          AND (
+            $2::uuid IS NULL
+            OR NULLIF(BTRIM(COALESCE(branch_applicability, '')), '') IS NULL
+            OR LOWER(BTRIM(branch_applicability)) IN ('all', 'all branches')
+            OR LOWER(BTRIM(branch_applicability)) = LOWER($2::text)
+            OR LOWER(BTRIM(branch_applicability)) = COALESCE((SELECT LOWER(BTRIM(b.name)) FROM public.branches b WHERE b.id = $2::uuid AND b.library_id = $1::uuid AND b.deleted_at IS NULL LIMIT 1), '')
+          )
+        ORDER BY price_minor ASC, id ASC LIMIT 200`,
+      [libraryId, branchId ?? null],
     )) as Array<{ id: string; name: string; priceMinorText: string; durationDays: number }>;
     const shifts = (await manager.query(
-      `SELECT id, name, start_time::text AS "startTime", end_time::text AS "endTime" FROM public.admin_shifts WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true${branchClause} ORDER BY start_time ASC, id ASC LIMIT 100`,
+      `SELECT id, name, start_time::text AS "startTime", end_time::text AS "endTime" FROM public.admin_shifts WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true${branchClause} ORDER BY start_time ASC, id ASC LIMIT 200`,
       branchParams,
     )) as Array<{ id: string; name: string; startTime?: string | null; endTime?: string | null }>;
     const availableSeats = (await manager.query(
-      `SELECT id, seat_code AS "seatCode" FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL${branchClause} ORDER BY seat_code ASC, id ASC LIMIT 500`,
+      `SELECT id, seat_code AS "seatCode" FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'FREE'::public.admin_seats_status_enum${branchClause} ORDER BY seat_code ASC, id ASC LIMIT 1000`,
       branchParams,
     )) as Array<{ id: string; seatCode: string }>;
     const availableLockers = (await manager.query(
-      `SELECT id, locker_code AS "lockerCode" FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL${branchClause} ORDER BY locker_code ASC, id ASC LIMIT 500`,
+      `SELECT id, locker_code AS "lockerCode" FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'FREE'::public.admin_lockers_status_enum${branchClause} ORDER BY locker_code ASC, id ASC LIMIT 1000`,
       branchParams,
     )) as Array<{ id: string; lockerCode: string }>;
 

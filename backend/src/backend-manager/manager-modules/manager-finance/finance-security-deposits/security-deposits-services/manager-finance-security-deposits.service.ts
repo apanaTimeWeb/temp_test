@@ -31,11 +31,12 @@ import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceSecurityDepositDomain } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-domain/manager-finance-security-deposits.domain.js';
 import type {
+  CreateManagerSecurityDepositDto,
   DeductManagerSecurityDepositDto,
   ManagerSecurityDepositsQueryDto,
   RefundManagerSecurityDepositDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-dto/manager-finance-security-deposits.dto.js';
-import type { ManagerDepositActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-types/manager-finance-security-deposits.types.js';
+import type { ManagerDepositActorContext, ManagerDepositMemberOption } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-types/manager-finance-security-deposits.types.js';
 
 @Injectable()
 export class ManagerFinanceSecurityDepositsService {
@@ -99,10 +100,11 @@ export class ManagerFinanceSecurityDepositsService {
         page += 1;
       }
       const rows = collected.slice(0, MANAGER_SECURITY_DEPOSITS_LIMITS.EXPORT_MAX_ROWS);
-      const header = ['Smart ID', 'Name', 'Deposit', 'Deduction', 'Refundable', 'Seat', 'Status'].join(',');
+      const toMajor = (minor: number) => (minor / 100).toFixed(2);
+      const header = ['Smart ID', 'Name', 'Deposit (INR)', 'Deduction (INR)', 'Refundable (INR)', 'Seat', 'Status'].join(',');
       const lines = rows.map((r) => [
         escapeDepositsCsvCell(r.smartId), escapeDepositsCsvCell(r.studentName),
-        String(r.depositAmountMinor), String(r.deductionAmountMinor), String(r.refundableMinor),
+        toMajor(r.depositAmountMinor), toMajor(r.deductionAmountMinor), toMajor(r.refundableMinor),
         escapeDepositsCsvCell(r.seatCode ?? ''), escapeDepositsCsvCell(r.status),
       ].join(','));
       return {
@@ -113,7 +115,55 @@ export class ManagerFinanceSecurityDepositsService {
     });
   }
 
-  /** Records a deduction inside a transaction with sanitized reason and audit logging. */
+  /** Lists active branch-scoped members for the standalone Collect Deposit picker. */
+  async listMemberOptions(
+    libraryId: string | undefined,
+    search: string | undefined,
+    branchId: string | undefined,
+    actor: ManagerDepositActorContext = {},
+  ): Promise<ApiSuccess<ManagerDepositMemberOption[]>> {
+    const validLibraryId = assertDepositsUuid(libraryId, 'libraryId');
+    const scopedBranchId = resolveScopedDepositsBranch(branchId, actor);
+    const ds = assertDepositsDb(this.dataSource);
+    return runDepositsOp(async () => ({
+      success: true,
+      message: MANAGER_SECURITY_DEPOSITS_MESSAGES.DEPOSITS_LISTED,
+      data: await this.readRepo.listMemberOptions(ds.manager, validLibraryId, sanitizeDepositsText(search, MANAGER_SECURITY_DEPOSITS_LIMITS.SEARCH_MAX), scopedBranchId),
+      requestId: resolveDepositsRequestId(actor),
+      statusCode: HttpStatus.OK,
+    }));
+  }
+
+  /** Collects a new HELD security deposit atomically with balanced ledger, audit, and outbox. */
+  async createDeposit(
+    libraryId: string | undefined,
+    dto: CreateManagerSecurityDepositDto,
+    actor: ManagerDepositActorContext = {},
+  ): Promise<ApiSuccess<ManagerFinanceSecurityDepositDomain>> {
+    const validLibraryId = assertDepositsUuid(libraryId, 'libraryId');
+    const validMemberId = assertDepositsUuid(dto.memberId, 'memberId');
+    const mode = normalizeDepositRefundMode(dto.mode);
+    const scopedActor: ManagerDepositActorContext = { ...actor, actorBranchId: resolveScopedDepositsBranch(undefined, actor) };
+    const ds = assertDepositsDb(this.dataSource);
+    return runDepositsOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const tenantToday = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        if (dto.collectedDate && dto.collectedDate > tenantToday) {
+          throw new ManagerFinanceSecurityDepositsValidationException('Collection date cannot be in the future');
+        }
+        return this.repository.createDeposit(em, validLibraryId, {
+          memberId: validMemberId,
+          depositAmountMinor: dto.depositAmountMinor,
+          mode,
+          collectedDate: dto.collectedDate ?? tenantToday,
+          seatCode: sanitizeDepositsText(dto.seatCode, 32),
+        }, scopedActor);
+      });
+      return { success: true, message: MANAGER_SECURITY_DEPOSITS_MESSAGES.DEPOSIT_CREATED, data, requestId: resolveDepositsRequestId(actor), statusCode: HttpStatus.CREATED };
+    });
+  }
+
+  /** Records a deduction inside a transaction with sanitized reason, business date, ledger, and audit logging. */
   async deductDeposit(
     libraryId: string | undefined,
     id: string,
@@ -126,14 +176,16 @@ export class ManagerFinanceSecurityDepositsService {
     if (!reason) throw new ManagerFinanceSecurityDepositsValidationException('Valid deduction reason is required');
     const scopedActor: ManagerDepositActorContext = { ...actor, actorBranchId: resolveScopedDepositsBranch(undefined, actor) };
     const ds = assertDepositsDb(this.dataSource);
-    return runDepositsOp(async () => ({
-      success: true, message: MANAGER_SECURITY_DEPOSITS_MESSAGES.DEPOSIT_DEDUCTED,
-      data: await ds.transaction((em) => this.repository.deductDeposit(em, validLibraryId, validId, { deductionAmountMinor: dto.deductionAmountMinor, reason }, scopedActor)),
-      requestId: resolveDepositsRequestId(actor), statusCode: HttpStatus.OK,
-    }));
+    return runDepositsOp(async () => {
+      const data = await ds.transaction(async (em) => {
+        const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
+        return this.repository.deductDeposit(em, validLibraryId, validId, { deductionAmountMinor: dto.deductionAmountMinor, reason, businessDate }, scopedActor);
+      });
+      return { success: true, message: MANAGER_SECURITY_DEPOSITS_MESSAGES.DEPOSIT_DEDUCTED, data, requestId: resolveDepositsRequestId(actor), statusCode: HttpStatus.OK };
+    });
   }
 
-  /** Refunds remaining deposit balance inside a transaction using tenant business date. */
+  /** Refunds remaining deposit balance atomically with optional damage deduction and transaction_utr reference. */
   async refundDeposit(
     libraryId: string | undefined,
     id: string,
@@ -144,12 +196,18 @@ export class ManagerFinanceSecurityDepositsService {
     const validId = assertDepositsUuid(id, 'id');
     const mode = normalizeDepositRefundMode(dto.mode);
     const reason = sanitizeDepositsText(dto.reason, MANAGER_SECURITY_DEPOSITS_LIMITS.REASON_MAX) ?? 'Security deposit refund';
+    const referenceId = sanitizeDepositsText(dto.referenceId, 120);
+    const deductionReason = sanitizeDepositsText(dto.deductionReason, MANAGER_SECURITY_DEPOSITS_LIMITS.REASON_MAX);
     const scopedActor: ManagerDepositActorContext = { ...actor, actorBranchId: resolveScopedDepositsBranch(undefined, actor) };
     const ds = assertDepositsDb(this.dataSource);
     return runDepositsOp(async () => {
       const data = await ds.transaction(async (em) => {
         const businessDate = await this.readRepo.resolveTenantBusinessDate(em, validLibraryId);
-        return this.repository.refundDeposit(em, validLibraryId, validId, { mode, reason, businessDate }, scopedActor);
+        return this.repository.refundDeposit(em, validLibraryId, validId, {
+          mode, reason, businessDate, referenceId,
+          deductionAmountMinor: dto.deductionAmountMinor,
+          deductionReason,
+        }, scopedActor);
       });
       return { success: true, message: MANAGER_SECURITY_DEPOSITS_MESSAGES.DEPOSIT_REFUNDED, data, requestId: resolveDepositsRequestId(actor), statusCode: HttpStatus.OK };
     });

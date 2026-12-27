@@ -11,7 +11,7 @@ export interface ManagerSeatsMatrixSwapModalProps {
   sourceSeat: SeatData | null;
   allSeats: SeatData[];
   onClose: () => void;
-  onConfirmSwap: (sourceSeatId: string, targetSeatId: string, reason?: string) => void;
+  onConfirmSwap: (sourceSeatId: string, targetSeatId: string, reason?: string) => Promise<boolean> | void;
 }
 
 export function ManagerSeatsMatrixSwapModal({
@@ -24,11 +24,12 @@ export function ManagerSeatsMatrixSwapModal({
   const [selectedTargetId, setSelectedTargetId] = useState<string>('');
   const [swapReason, setSwapReason] = useState<string>(SEAT_SWAP_REASONS[0]);
   const [targetFilter, setTargetFilter] = useState<'all' | 'free' | 'occupied'>('all');
+  const [swapping, setSwapping] = useState(false);
 
-  // Available destination seats excluding the source seat and maintenance seats
+  // Available destination seats excluding the source seat, maintenance, broken, and reserved seats
   const candidateSeats = useMemo(() => {
     if (!sourceSeat) return [];
-    return allSeats.filter((s) => s.id !== sourceSeat.id && s.status !== 'maintenance');
+    return allSeats.filter((s) => s.id !== sourceSeat.id && s.status !== 'maintenance' && s.status !== 'broken' && s.status !== 'reserved');
   }, [allSeats, sourceSeat]);
 
   const filteredCandidates = useMemo(() => {
@@ -48,11 +49,18 @@ export function ManagerSeatsMatrixSwapModal({
   const isTargetFree = targetSeat?.status === 'free';
   const isTargetOccupied = targetSeat?.status === 'occupied' || targetSeat?.status === 'expiring';
 
-  const handleConfirm = () => {
-    if (!selectedTargetId) return;
-    onConfirmSwap(sourceSeat.id, selectedTargetId, swapReason);
-    setSelectedTargetId('');
-    onClose();
+  const handleConfirm = async () => {
+    if (!selectedTargetId || swapping) return;
+    setSwapping(true);
+    try {
+      const ok = await Promise.resolve(onConfirmSwap(sourceSeat.id, selectedTargetId, swapReason));
+      if (ok !== false) {
+        setSelectedTargetId('');
+        onClose();
+      }
+    } finally {
+      setSwapping(false);
+    }
   };
 
   return (
@@ -169,9 +177,10 @@ export function ManagerSeatsMatrixSwapModal({
           <label htmlFor="swap-reason-select" className="font-bold text-text-secondary uppercase tracking-wider text-xs">Reason for Swap / Relocation</label>
           <select
             id="swap-reason-select"
+            name="swapReason"
             value={swapReason}
             onChange={(e) => setSwapReason(e.target.value)}
-            className="w-full h-9 px-3 rounded-xl border border-border bg-surface text-text-primary text-xs focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+            className="w-full min-h-11 px-3 rounded-xl border border-border bg-surface text-text-primary text-xs focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
           >
             {SEAT_SWAP_REASONS.map((r) => (
               <option key={r} value={r}>
@@ -185,20 +194,21 @@ export function ManagerSeatsMatrixSwapModal({
         <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
           <button
             type="button"
+            disabled={swapping}
             onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer"
+            className="px-4 min-h-11 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="button"
             data-testid="manager-confirm-seat-swap-btn"
-            disabled={!selectedTargetId}
-            onClick={handleConfirm}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary text-on-primary hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm motion-safe:transition-all cursor-pointer"
+            disabled={!selectedTargetId || swapping}
+            onClick={() => { void handleConfirm(); }}
+            className="inline-flex items-center gap-1.5 px-4 min-h-11 rounded-xl text-xs font-bold bg-primary text-on-primary hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm motion-safe:transition-all cursor-pointer"
           >
             <ArrowLeftRight size={14} />
-            <span>Confirm Seat Swap</span>
+            <span>{swapping ? 'Swapping…' : 'Confirm Seat Swap'}</span>
           </button>
         </div>
       </div>

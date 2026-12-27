@@ -3,7 +3,8 @@
 // DATA FLOW: Enquiries Main -> AddPage -> enquiry form UI.
 import { useManagerEnquiriesDialogFocus } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/ManagerMembersEnquiriesDialogFocus';
 import { useTranslations } from 'next-intl';
-import { useRef,useState } from 'react';
+import { useRef,useState,useMemo } from 'react';
+import { getCurrentUser } from '@/lib/auth';
 
 import { MANAGER_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
 
@@ -15,6 +16,10 @@ import {
 } from '@/app/frontend_manager/manager_members/members_enquiries/constants/ManagerMembersEnquiriesConstants';
 import { managerCrmAddEnquirySchema,type ManagerMembersEnquiriesAddEnquiryFormData } from '@/app/frontend_manager/manager_members/members_enquiries/schemas/ManagerMembersEnquiriesSchema';
 import type { ManagerMembersEnquiriesAddPageRouteProps } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesComponentTypes';
+import {
+  extractEnquiriesErrorMeta,
+  resolveEnquiriesErrorKey,
+} from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PhoneCall,Save,X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -24,12 +29,17 @@ import { useForm } from 'react-hook-form';
 
 export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembersEnquiriesAddPageRouteProps) {
   const tManagerUi = useTranslations('manager.manager_enquiries.ui');
+  const tErrors = useTranslations('manager.manager_enquiries.errors');
   const sourceLabel = (source: string) => ({ 'Walk-in': tManagerUi('source_walk_in'), WhatsApp: tManagerUi('source_whatsapp'), Referral: tManagerUi('source_referral'), 'Social Media': tManagerUi('source_social_media'), 'Phone Call': tManagerUi('source_phone_call'), 'Google Ads': tManagerUi('source_google_ads'), Instagram: tManagerUi('source_instagram'), Facebook: tManagerUi('source_facebook'), Other: tManagerUi('source_other') } as Record<string, string>)[source] ?? source;
   const [draftFeedback, setDraftFeedback] = useState<string | null>(null);
   const router = useRouter();
   const dialogRef = useRef<HTMLElement>(null);
   const { confirm, dialog: unsavedConfirmDialog } = useManagerMembersEnquiriesConfirm();
-  const { submitEnquiry } = useManagerMembersEnquiriesAdd();
+  const tenantScope = useMemo(() => {
+    const user = getCurrentUser('manager');
+    return { tenantId: user?.tenantId ?? null, branchId: user?.branchId ?? null, userId: user?.id ?? null };
+  }, []);
+  const { submitEnquiry, isSubmitting } = useManagerMembersEnquiriesAdd(tenantScope);
   const { register, handleSubmit, watch, setValue, formState: { errors, isDirty } } = useForm<ManagerMembersEnquiriesAddEnquiryFormData>({
     resolver: zodResolver(managerCrmAddEnquirySchema),
     mode: 'onBlur',
@@ -50,8 +60,9 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
         ...(values.notes?.trim() ? { notes: values.notes.trim() } : {}),
       });
       router.push(MANAGER_MEMBERS_ENQUIRIES_ROUTES.LIST);
-    } catch {
-      setDraftFeedback('Failed to save enquiry. Please verify connection and retry.');
+    } catch (err) {
+      const meta = extractEnquiriesErrorMeta(err);
+      setDraftFeedback(tErrors(resolveEnquiriesErrorKey(meta.statusCode, meta.errorCode, 'CREATE_FAILED')));
     }
   });
   const handleClose = () => {
@@ -77,16 +88,16 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
       >
         <div className="flex items-center justify-between border-b border-border pb-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary-text flex items-center justify-center">
               <PhoneCall size={20} aria-hidden="true" />
             </div>
             <div>
-              <h2 id="crm-new-enquiry-title" className="text-base font-bold text-primary">{tManagerUi('new_enquiry')}</h2>
+              <h2 id="crm-new-enquiry-title" className="text-base font-bold text-primary-text">{tManagerUi('new_enquiry')}</h2>
               <p className="text-xs text-text-secondary">{tManagerUi('capture_a_new_prospective_student')}</p>
             </div>
           </div>
-          <button type="button" className="text-text-secondary hover:text-primary p-1 rounded-lg hover:bg-surface-zebra cursor-pointer" onClick={handleClose} title={tManagerUi('close')} aria-label={tManagerUi('close')}>
-            <X size={18} />
+          <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-primary-text rounded-lg hover:bg-surface-zebra cursor-pointer" onClick={handleClose} title={tManagerUi('close')} aria-label={tManagerUi('close')}>
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
         {draftFeedback && <p className="crm-contract-warning text-xs p-2.5 rounded-xl bg-warning-bg border border-warning text-warning-text" role="status" aria-live="polite" data-testid="manager-crm-create-draft-feedback">{draftFeedback}</p>}
@@ -120,7 +131,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
               {errors.phone && <p id="enq-phone-error" className="crm-error text-danger mt-1" role="alert">{errors.phone.message}</p>}
             </div>
             <div className="crm-field">
-              <label htmlFor="enq-shift" className="crm-label font-semibold block mb-1">{tManagerUi('preferred_shift')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
+              <label htmlFor="enq-shift" className="crm-label font-semibold block mb-1">{tManagerUi('preferred_shift')} <span className="text-text-secondary font-normal">{tManagerUi('optional')}</span></label>
               <input
                 id="enq-shift"
                 type="text"
@@ -131,14 +142,14 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
               />
             </div>
             <div className="crm-field">
-              <label htmlFor="enq-source" className="crm-label font-semibold block mb-1">{tManagerUi('source')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
+              <label htmlFor="enq-source" className="crm-label font-semibold block mb-1">{tManagerUi('source')} <span className="text-text-secondary font-normal">{tManagerUi('optional')}</span></label>
               <select id="enq-source" className="mgr-select w-full" {...register('source')}>
                 <option value="">{tManagerUi('how_did_they_find_us')}</option>
                 {MANAGER_CRM_SOURCE_OPTIONS.map((source) => <option key={source} value={source}>{sourceLabel(source)}</option>)}
               </select>
             </div>
             <div className="crm-field">
-              <label htmlFor="enq-handled-by" className="crm-label font-semibold block mb-1">{tManagerUi('handled_by')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
+              <label htmlFor="enq-handled-by" className="crm-label font-semibold block mb-1">{tManagerUi('handled_by')} <span className="text-text-secondary font-normal">{tManagerUi('optional')}</span></label>
               <input
                 id="enq-handled-by"
                 type="text"
@@ -149,14 +160,14 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
               />
             </div>
             <div className="crm-field">
-              <label htmlFor="enq-notes" className="crm-label font-semibold block mb-1">{tManagerUi('notes')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
+              <label htmlFor="enq-notes" className="crm-label font-semibold block mb-1">{tManagerUi('notes')} <span className="text-text-secondary font-normal">{tManagerUi('optional')}</span></label>
               <textarea maxLength={1000} id="enq-notes" rows={2} className="mgr-input w-full resize-none" {...register('notes')} />
             </div>
           </div>
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border shrink-0">
-            <button type="button" className="px-4 py-2 text-xs font-semibold rounded-xl border border-border text-text-secondary hover:text-primary hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer" onClick={handleClose}>{tManagerUi('cancel')}</button>
-            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-on-primary hover:bg-primary-hover cursor-pointer">
-              <Save size={14} />Save Enquiry
+            <button type="button" className="inline-flex min-h-11 items-center px-4 py-2 text-xs font-semibold rounded-xl border border-border text-text-secondary hover:text-primary-text hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer" onClick={handleClose}>{tManagerUi('cancel')}</button>
+            <button type="submit" disabled={isSubmitting} className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-on-primary hover:bg-primary-hover cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+              <Save size={14} aria-hidden="true" />{isSubmitting ? tManagerUi('saving') : tManagerUi('save_lead')}
             </button>
           </div>
         </form>

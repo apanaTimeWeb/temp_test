@@ -13,6 +13,8 @@ import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthor
 
 import { ADMIN_SETTINGS_BRANCHES_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-constants/admin-settings-branches.constants.js';
 import {
+  AdminSettingsBranchManagerOptionDto,
+  AdminSettingsBranchManagerOptionsQueryDto,
   AdminSettingsBranchQuotaResponseDto,
   AdminSettingsBranchesListQueryDto,
   AdminSettingsBranchResponseDto,
@@ -40,6 +42,22 @@ export class AdminSettingsBranchesQueryController {
     @AdminTenantId() libraryId?: string,
   ): Promise<ApiSuccess<AdminSettingsBranchQuotaResponseDto>> {
     return this.service.getBranchQuota(libraryId);
+  }
+
+  @Get('manager-options')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_BRANCHES_RATE_TIER)
+  @ApiOperation({ summary: 'List active staff eligible for branch manager assignment' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiResponse({ status: HttpStatus.OK, type: [AdminSettingsBranchManagerOptionDto] })
+  listManagerOptions(
+    @AdminTenantId() libraryId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @Query() query?: AdminSettingsBranchManagerOptionsQueryDto,
+  ): Promise<ApiSuccess<AdminSettingsBranchManagerOptionDto[]>> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query?.branchId);
+    return this.service.listManagerOptions(libraryId, authorizedBranchId);
   }
 
   @Get()

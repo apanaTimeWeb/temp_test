@@ -6,6 +6,7 @@ import {
   closingBalanceToMajorRupees,
   type DenominationCounts,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementDenominationHelpers';
+import type { ManagerDailySettlementKpis } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/schemas/ManagerAccountsDailySettlementApiSchema';
 import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 
 const BACKEND_ERROR_CODE_KEYS: Readonly<Record<string, string>> = {
@@ -19,9 +20,7 @@ const BACKEND_ERROR_CODE_KEYS: Readonly<Record<string, string>> = {
   'IDEMPOTENCY.REQUEST.IN_PROGRESS': 'CONFLICT',
 };
 
-const RAW_KEY_PREFIXES = ['MANAGER.', 'ACCOUNTING.', 'IDEMPOTENCY.', 'errors.', 'messages.'] as const;
-
-/** Maps API error codes and HTTP statuses into safe localized translation messages without exposing raw JS errors or i18n keys. */
+/** Maps API error codes and HTTP statuses into safe localized translation messages without exposing raw backend text or i18n keys. */
 export function resolveSettlementErrorMessage(
   errorCode: string | undefined,
   statusCode: number | undefined,
@@ -29,16 +28,13 @@ export function resolveSettlementErrorMessage(
   tErrors: (key: string) => string,
   fallbackKey: string,
 ): string {
+  void backendMessage;
   if (statusCode === SETTLEMENT_HTTP_STATUS.UNAUTHORIZED) return tErrors('UNAUTHORIZED');
   if (statusCode === SETTLEMENT_HTTP_STATUS.FORBIDDEN) return tErrors('FORBIDDEN');
   if (errorCode === SETTLEMENT_ERROR_CODES.NETWORK_ERROR) return tErrors('NETWORK_ERROR');
   if (errorCode === SETTLEMENT_ERROR_CODES.REQUEST_TIMEOUT) return tErrors('TIMEOUT_ERROR');
   if (errorCode === SETTLEMENT_ERROR_CODES.INVALID_RESPONSE_SCHEMA) return tErrors('INVALID_CONTRACT');
   if (errorCode && BACKEND_ERROR_CODE_KEYS[errorCode]) return tErrors(BACKEND_ERROR_CODE_KEYS[errorCode]!);
-  const trimmed = backendMessage?.trim() ?? '';
-  if (trimmed.length > 0 && !RAW_KEY_PREFIXES.some((prefix) => trimmed.startsWith(prefix))) {
-    return trimmed;
-  }
   return tErrors(fallbackKey);
 }
 
@@ -78,5 +74,29 @@ export function buildHandoverFormDefaults(entry: Entry | null | undefined, defau
     managerName: entry?.settledBy?.trim() || defaultManagerName,
     bankReferenceNumber: entry?.bankReferenceNumber ?? '',
     managerNotes: entry?.managerNotes ?? '',
+  };
+}
+
+/** Builds a shift settlement payload using live date-scoped KPIs when available (MGR-27.5). */
+export function buildSettleShiftPayload(input: {
+  shiftToSettle: string; entries: Entry[]; settlementDate: string; scopeBranchId: string | null;
+  liveKpis?: ManagerDailySettlementKpis | null;
+  options?: { settlementDate?: string; actualHandoverCashMinor?: number; retainedFloatMinor?: number; managerName?: string; managerNotes?: string; bankReferenceNumber?: string };
+}) {
+  const { shiftToSettle, entries, settlementDate, scopeBranchId, liveKpis, options } = input;
+  const targetEntry = entries.find((e) => e.shift === shiftToSettle);
+  const targetDate = options?.settlementDate || targetEntry?.settlementDate || settlementDate || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  const siblings = entries.filter((e) => e.settlementDate === targetDate && e.shift.toLowerCase() !== shiftToSettle.toLowerCase());
+  const useLive = Boolean(liveKpis) && Boolean(settlementDate) && settlementDate === targetDate;
+  const retainedFloatMinor = options?.retainedFloatMinor ?? targetEntry?.retainedFloatMinor ?? 0;
+  const openingBalance = targetEntry?.openingBalance ?? 0;
+  const expectedCash = useLive && liveKpis
+    ? Math.max(0, openingBalance + Math.max(0, liveKpis.totalCashCollected - siblings.reduce((s, e) => s + e.cashCollected, 0)) - Math.max(0, liveKpis.totalExpenses - siblings.reduce((s, e) => s + e.expenses, 0)) - retainedFloatMinor)
+    : Math.max(0, Math.round(Number(targetEntry?.closingBalance ?? targetEntry?.cashCollected ?? 0)) - retainedFloatMinor);
+  return {
+    branchId: targetEntry?.branchId ?? scopeBranchId ?? undefined, settlementDate: targetDate,
+    actualHandoverCashMinor: options?.actualHandoverCashMinor ?? expectedCash, retainedFloatMinor,
+    openingCashMinor: targetEntry?.openingBalance, managerName: options?.managerName,
+    managerNotes: options?.managerNotes, bankReferenceNumber: options?.bankReferenceNumber,
   };
 }

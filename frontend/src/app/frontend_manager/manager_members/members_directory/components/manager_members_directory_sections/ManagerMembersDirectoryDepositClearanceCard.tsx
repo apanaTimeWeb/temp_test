@@ -27,7 +27,7 @@ export function ManagerMembersDirectoryDepositClearanceCard({
         <div className="flex items-center gap-2.5">
           <ShieldCheck size={16} className="text-success shrink-0" />
           <div>
-            <span className="font-semibold text-primary block">Verify No-Dues & Deposit Clearance</span>
+            <span className="font-semibold text-primary-text block">Verify No-Dues & Deposit Clearance</span>
             <span className="text-xs text-text-secondary block">
               {depositInfo.status === 'Refunded'
                 ? 'Security deposit is already refunded. Safe to graduate without outstanding financial dues.'
@@ -40,7 +40,7 @@ export function ManagerMembersDirectoryDepositClearanceCard({
             href={getDepositSettlementFinanceUrl(member.name, member.phone)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-text-secondary hover:text-primary hover:underline"
+            className="inline-flex items-center gap-1 text-xs text-text-secondary hover:text-primary-text hover:underline"
             title="View Security Deposits ledger"
           >
             <span>Ledger</span>
@@ -88,19 +88,19 @@ export function ManagerMembersDirectoryDepositClearanceCard({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-warning text-xs">
         <label
           className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer motion-safe:transition-colors ${
-            depositAction === 'refund_now' ? 'bg-warning-bg border-warning text-primary font-semibold' : 'bg-surface border-border text-text-secondary hover:bg-surface-hover'
+            depositAction === 'refund_now' ? 'bg-warning-bg border-warning text-primary-text font-semibold' : 'bg-surface border-border text-text-secondary hover:bg-surface-hover'
           }`}
         >
-          <input type="radio" name="depositAction" value="refund_now" checked={depositAction === 'refund_now'} onChange={() => setDepositAction('refund_now')} className="w-3.5 h-3.5 text-warning focus:ring-warning cursor-pointer" />
+          <input id="membersdirectorydepositclearancecard_depositaction_1" type="radio" name="depositAction" value="refund_now" checked={depositAction === 'refund_now'} onChange={() => setDepositAction('refund_now')} className="w-3.5 h-3.5 text-warning focus:ring-warning cursor-pointer" />
           <span>{`Mark Refunded Now (${formatDirectoryInrRupees(depositInfo.amount)})`}</span>
         </label>
 
         <label
           className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer motion-safe:transition-colors ${
-            depositAction === 'leave_held' ? 'bg-warning-bg border-warning text-primary font-semibold' : 'bg-surface border-border text-text-secondary hover:bg-surface-hover'
+            depositAction === 'leave_held' ? 'bg-warning-bg border-warning text-primary-text font-semibold' : 'bg-surface border-border text-text-secondary hover:bg-surface-hover'
           }`}
         >
-          <input type="radio" name="depositAction" value="leave_held" checked={depositAction === 'leave_held'} onChange={() => setDepositAction('leave_held')} className="w-3.5 h-3.5 text-warning focus:ring-warning cursor-pointer" />
+          <input id="membersdirectorydepositclearancecard_depositaction_2" type="radio" name="depositAction" value="leave_held" checked={depositAction === 'leave_held'} onChange={() => setDepositAction('leave_held')} className="w-3.5 h-3.5 text-warning focus:ring-warning cursor-pointer" />
           <span>Keep Held (Settle Later in Alumni)</span>
         </label>
       </div>

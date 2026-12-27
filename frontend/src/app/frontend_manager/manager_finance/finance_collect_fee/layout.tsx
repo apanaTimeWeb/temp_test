@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Collect Fee | Library OS',
+  title: 'Collect Fee | Smart Library 360',
   description: 'Collect student fees, generate thermal receipts, and record payment modes',
 };
 

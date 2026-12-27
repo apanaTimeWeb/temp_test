@@ -99,4 +99,21 @@ describe('ManagerAttendanceDailyOverstayAlert', () => {
     expect(screen.getByText('Overstay Alerts')).toBeInTheDocument();
     expect(screen.getByText('Exceeding shift end window')).toBeInTheDocument();
   });
+
+  it('includes late members in presence rate and hides turnover item once verified', async () => {
+    const { isStudentInTurnoverQueue } = await import('@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyMapping');
+    expect(isStudentInTurnoverQueue({ id: '1', smartId: 'S1', name: 'A', initials: 'A', shift: 'Morning', consecutiveAbsent: 0, status: 'present', inTime: '08:00', outTime: '14:00', isTurnoverVerified: false })).toBe(true);
+    expect(isStudentInTurnoverQueue({ id: '1', smartId: 'S1', name: 'A', initials: 'A', shift: 'Morning', consecutiveAbsent: 0, status: 'present', inTime: '08:00', outTime: '14:00', isTurnoverVerified: true })).toBe(false);
+
+    const students: Student[] = [
+      { id: '1', smartId: 'SL-001', name: 'A', initials: 'A', shift: 'Morning', consecutiveAbsent: 0, status: 'present', inTime: '06:15', outTime: '' },
+      { id: '2', smartId: 'SL-002', name: 'B', initials: 'B', shift: 'Morning', consecutiveAbsent: 0, status: 'late', inTime: '07:00', outTime: '' },
+    ];
+    render(
+      <ManagerAttendanceDailyHarness locale="en">
+        <ManagerAttendanceDailyKpis filtered={students} dateLabel="Today" shift="Morning" shiftLabel={(s) => s} present={1} absent={0} late={1} marked={2} />
+      </ManagerAttendanceDailyHarness>,
+    );
+    expect(screen.getByText('100% attendance rate')).toBeInTheDocument();
+  });
 });

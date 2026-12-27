@@ -24,6 +24,11 @@ export function ManagerMembersEnquiriesTable({
   onToggleSelectAll,
   onQuickWhatsApp,
   onMarkLost,
+  serverTotal,
+  serverPage,
+  serverPageSize,
+  onServerPageChange,
+  onServerPageSizeChange,
 }: ManagerMembersEnquiriesTableProps) {
   const tManagerUi = useTranslations('manager.manager_enquiries.ui');
   const locale = useLocale();
@@ -75,7 +80,7 @@ export function ManagerMembersEnquiriesTable({
   if (filtered.length === 0) {
     return (
       <div className="menq-surface-card rounded-2xl border p-12 text-center shadow-xl">
-        <PhoneCall size={44} className="text-primary mx-auto mb-4 opacity-80" />
+        <PhoneCall size={44} className="text-primary-text mx-auto mb-4 opacity-80" />
         <p className="text-text-primary font-bold text-lg mb-2">{tManagerUi('no_enquiries_found')}</p>
         <p className="text-text-secondary text-sm mb-6">{tManagerUi('try_a_different_search_or_status_filter')}</p>
         <button
@@ -89,12 +94,23 @@ export function ManagerMembersEnquiriesTable({
     );
   }
 
-  const totalRows = sortedEnquiries.length;
-  const pageCount = Math.max(1, Math.ceil(totalRows / pageSize));
-  const effectivePage = Math.min(page, pageCount - 1);
-  const paginated = sortedEnquiries.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize);
-  const startItem = totalRows === 0 ? 0 : effectivePage * pageSize + 1;
-  const endItem = Math.min((effectivePage + 1) * pageSize, totalRows);
+  const isServerPaginated =
+    typeof serverTotal === 'number' &&
+    typeof serverPage === 'number' &&
+    typeof serverPageSize === 'number' &&
+    typeof onServerPageChange === 'function' &&
+    typeof onServerPageSizeChange === 'function';
+
+  const totalRows = isServerPaginated ? serverTotal : sortedEnquiries.length;
+  const activePageSize = isServerPaginated ? serverPageSize : pageSize;
+  const pageCount = Math.max(1, Math.ceil(totalRows / activePageSize));
+  const effectivePage = isServerPaginated ? Math.min(Math.max(0, serverPage - 1), pageCount - 1) : Math.min(page, pageCount - 1);
+  const paginated = isServerPaginated
+    ? sortedEnquiries
+    : sortedEnquiries.slice(effectivePage * activePageSize, (effectivePage + 1) * activePageSize);
+  const startItem = totalRows === 0 ? 0 : effectivePage * activePageSize + 1;
+  const endItem = Math.min((effectivePage + 1) * activePageSize, totalRows);
+  const allVisibleSelected = filtered.length > 0 && filtered.every((item) => selectedIds.includes(item.id));
 
   const renderSortableHeader = (field: EnqSortField, label: string) => {
     const isActive = sortField === field;
@@ -109,9 +125,9 @@ export function ManagerMembersEnquiriesTable({
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowUp size={14} className="text-primary-text font-bold shrink-0" aria-hidden="true" />
             ) : (
-              <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowDown size={14} className="text-primary-text font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown size={14} className="text-text-secondary opacity-50 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
@@ -187,7 +203,18 @@ export function ManagerMembersEnquiriesTable({
       <div className="w-full crm-table-wrap overflow-x-auto">
         <table className="crm-table w-full text-left border-collapse">
           <thead>
-            <tr className="menq-table-head-row border-b text-primary text-xs uppercase font-bold tracking-wider">
+            <tr className="menq-table-head-row border-b text-primary-text text-xs uppercase font-bold tracking-wider">
+              {onToggleSelectOne && (
+                <th scope="col" className="p-3.5 w-10">
+                  <input
+                    type="checkbox"
+                    checked={allVisibleSelected}
+                    onChange={() => onToggleSelectAll?.()}
+                    aria-label="Select all visible enquiries"
+                    className="h-4 w-4 rounded border-border accent-primary cursor-pointer"
+                  />
+                </th>
+              )}
               <th className="p-3.5 w-14 text-xs font-bold uppercase tracking-wider text-text-secondary whitespace-nowrap">
                 Sr. No.
               </th>
@@ -205,11 +232,13 @@ export function ManagerMembersEnquiriesTable({
               <ManagerMembersEnquiriesDesktopRow
                 key={enq.id}
                 enq={enq}
-                srNo={effectivePage * pageSize + idx + 1}
+                srNo={effectivePage * activePageSize + idx + 1}
                 locale={locale}
                 tManagerUi={tManagerUi}
                 shiftBadge={renderShiftBadge(enq.shift)}
                 statusBadge={renderStatusBadge(enq.status, enq.lostReason)}
+                isSelected={selectedIds.includes(enq.id)}
+                onToggleSelectOne={onToggleSelectOne}
                 onOpenDetails={openDetails}
                 onKeyDown={handleRowKeyDown}
                 onSendWhatsApp={handleSendWhatsApp}
@@ -221,7 +250,30 @@ export function ManagerMembersEnquiriesTable({
         </table>
       </div>
 
-      <ManagerMembersEnquiriesTablePagination startItem={startItem} endItem={endItem} totalRows={totalRows} pageSize={pageSize} effectivePage={effectivePage} pageCount={pageCount} onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(0); }} onPageChange={setPage} />
+      <ManagerMembersEnquiriesTablePagination
+        startItem={startItem}
+        endItem={endItem}
+        totalRows={totalRows}
+        pageSize={activePageSize}
+        effectivePage={effectivePage}
+        pageCount={pageCount}
+        onPageSizeChange={(newSize) => {
+          if (isServerPaginated) {
+            onServerPageSizeChange(newSize);
+            onServerPageChange(1);
+          } else {
+            setPageSize(newSize);
+            setPage(0);
+          }
+        }}
+        onPageChange={(nextPage) => {
+          if (isServerPaginated) {
+            onServerPageChange(nextPage + 1);
+          } else {
+            setPage(nextPage);
+          }
+        }}
+      />
     </div>
 
     <ManagerMembersEnquiriesLostReasonModal isOpen={Boolean(lostModalEnquiry)} onClose={() => setLostModalEnquiry(null)} enquiry={lostModalEnquiry} onConfirm={(reason, notes) => { if (lostModalEnquiry && onMarkLost) onMarkLost(lostModalEnquiry.id, reason, notes); }} />

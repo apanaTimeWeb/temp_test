@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Query controller for manager member complaints (Rules 9, 12, 48, 83, 116, 117).
 // FLOW: HTTP GET -> ManagerCommunicationComplaintsQueryController -> Service -> ApiSuccess | RAG projection
 
-import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
@@ -12,7 +12,11 @@ import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decor
 import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 
 import { MANAGER_COMPLAINTS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-constants/manager-communication-complaints.constants.js';
-import { ManagerComplaintsQueryDto } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-dto/manager-communication-complaints.dto.js';
+import {
+  ManagerComplaintKpisQueryDto,
+  ManagerComplaintMemberOptionsQueryDto,
+  ManagerComplaintsQueryDto,
+} from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-dto/manager-communication-complaints.dto.js';
 import { mapManagerCommunicationComplaintsListToRag } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-mappers/manager-communication-complaints-rag.mapper.js';
 import { ManagerCommunicationComplaintsService } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-services/manager-communication-complaints.service.js';
 
@@ -21,6 +25,7 @@ import type { ManagerTenantContext } from '@/backend-manager/manager-core/manage
 import type { ManagerCommunicationComplaintDomain } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-domain/manager-communication-complaints.domain.js';
 import type {
   ManagerComplaintActorContext,
+  ManagerComplaintKpisResult,
   ManagerComplaintMemberOption,
 } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-types/manager-communication-complaints.types.js';
 
@@ -63,6 +68,21 @@ export class ManagerCommunicationComplaintsQueryController {
     return query.format === 'rag' ? mapManagerCommunicationComplaintsListToRag(res) : res;
   }
 
+  @Get('kpis')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_COMPLAINTS_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Get aggregated complaint KPI counts for branch' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Aggregated complaint KPI summary' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid JWT' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or branch scope violation' })
+  getKpis(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: ManagerQueryRequest,
+    @Query() query: ManagerComplaintKpisQueryDto,
+  ): Promise<ApiSuccess<ManagerComplaintKpisResult>> {
+    return this.service.getKpis(libraryId, query.branchId, extractActor(req));
+  }
+
   @Get('member-options')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_COMPLAINTS_RATE_TIERS.READ)
@@ -73,9 +93,24 @@ export class ManagerCommunicationComplaintsQueryController {
   async listMemberOptions(
     @ManagerTenantId() libraryId: string | undefined,
     @Req() req: ManagerQueryRequest,
-    @Query() query: ManagerComplaintsQueryDto,
+    @Query() query: ManagerComplaintMemberOptionsQueryDto,
   ): Promise<ApiSuccess<ManagerComplaintMemberOption[]> | unknown> {
-    const res = await this.service.listMemberOptions(libraryId, query.branchId, extractActor(req));
+    const res = await this.service.listMemberOptions(libraryId, query.branchId, extractActor(req), query.search, query.limit);
     return query.format === 'rag' ? mapManagerCommunicationComplaintsListToRag(res) : res;
+  }
+
+  @Get(':id/contact')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_COMPLAINTS_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Retrieve unmasked contact phone for a single non-anonymous complaint on WhatsApp dispatch' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Single complaint contact phone (null for anonymous)' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Complaint not found in tenant/branch scope' })
+  getComplaintContact(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: ManagerQueryRequest,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ): Promise<ApiSuccess<{ id: string; studentPhone: string | null }>> {
+    return this.service.getComplaintContact(libraryId, id, extractActor(req));
   }
 }

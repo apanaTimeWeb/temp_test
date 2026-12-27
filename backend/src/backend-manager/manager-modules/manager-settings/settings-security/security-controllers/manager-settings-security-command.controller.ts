@@ -1,9 +1,11 @@
-// RESPONSIBILITY: Thin command controller for manager security settings with verified actor and idempotency (Rule 48).
+// RESPONSIBILITY: Thin command controller for manager security policy (ADMIN), self-service MFA, passwords, and session revocation.
 // FLOW: HTTP mutation -> ManagerSettingsSecurityCommandController -> ManagerSettingsSecurityService -> response envelope
 
 import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import {
   ManagerTenantId,
@@ -15,7 +17,9 @@ import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-i
 import { MANAGER_SECURITY_RATE_TIERS } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-constants/manager-settings-security.constants.js';
 import {
   ChangeManagerPasswordDto,
+  DisableManagerMfaDto,
   UpdateManagerSecurityPolicyDto,
+  VerifyManagerMfaDto,
 } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-dto/manager-settings-security.dto.js';
 import { ManagerSettingsSecurityService } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-services/manager-settings-security.service.js';
 
@@ -42,7 +46,8 @@ function extractActor(req: AuthenticatedRequest): ManagerSecurityActorContext {
 
 @ApiTags('Manager Settings - Security')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('manager:settings-security')
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/settings/security')
 export class ManagerSettingsSecurityCommandController {
@@ -54,8 +59,7 @@ export class ManagerSettingsSecurityCommandController {
   @Patch()
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SECURITY_RATE_TIERS.WRITE)
-  @ApiOperation({ summary: 'Update library-wide security policy preferences (ADMIN only; MFA, session timeout)' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'Updated security overview envelope' })
+  @ApiOperation({ summary: 'Update organization-wide security policy (ADMIN only)' })
   updateSecurityPolicy(
     @ManagerTenantId() libraryId: string | undefined,
     @Req() req: AuthenticatedRequest,
@@ -65,27 +69,66 @@ export class ManagerSettingsSecurityCommandController {
   }
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true })
+  @Post('mfa/setup')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_SECURITY_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Start self-service 2FA enrollment (returns secret once)' })
+  setupMfa(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<{ secretKey: string; qrPayload: string }>> {
+    return this.service.setupMfa(libraryId, extractActor(req));
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true })
+  @Post('mfa/verify')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_SECURITY_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Verify RFC 6238 TOTP code and enable personal 2FA' })
+  verifyMfa(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: VerifyManagerMfaDto,
+  ): Promise<ApiSuccess<{ enabled: boolean; backupCodes: string[] }>> {
+    return this.service.verifyMfa(libraryId, extractActor(req), dto);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true })
+  @Post('mfa/disable')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_SECURITY_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Verify current TOTP code and disable personal 2FA' })
+  disableMfa(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: DisableManagerMfaDto,
+  ): Promise<ApiSuccess<{ enabled: boolean }>> {
+    return this.service.disableMfa(libraryId, extractActor(req), dto);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true })
   @Patch('password')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SECURITY_RATE_TIERS.WRITE)
-  @ApiOperation({ summary: 'Change authenticated Manager password and clear temporary password flag' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'Password updated envelope' })
+  @ApiOperation({ summary: 'Change password and revoke other active sessions atomically' })
   changePassword(
     @ManagerTenantId() libraryId: string | undefined,
     @Req() req: AuthenticatedRequest,
     @Body() dto: ChangeManagerPasswordDto,
-  ): Promise<ApiSuccess<{ updated: boolean; mustChangePassword: boolean }>> {
+  ): Promise<ApiSuccess<{ updated: boolean; mustChangePassword: boolean; revokedSessionsCount: number }>> {
     return this.service.changePassword(libraryId, extractActor(req), dto);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true })
   @Delete('sessions/:sessionId')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SECURITY_RATE_TIERS.WRITE)
-  @ApiOperation({ summary: 'Revoke a specific active manager session in PostgreSQL' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'Revoked session id envelope' })
+  @ApiOperation({ summary: 'Revoke a specific remote active manager session' })
   revokeSession(
     @ManagerTenantId() libraryId: string | undefined,
     @Req() req: AuthenticatedRequest,
@@ -95,12 +138,11 @@ export class ManagerSettingsSecurityCommandController {
   }
 
   @UseInterceptors(IdempotencyInterceptor)
-  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true })
   @Post('sessions/revoke-others')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SECURITY_RATE_TIERS.WRITE)
-  @ApiOperation({ summary: 'Terminate all active manager sessions except current session' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'Revoked sessions count envelope' })
+  @ApiOperation({ summary: 'Terminate all other active manager sessions safely' })
   revokeOtherSessions(
     @ManagerTenantId() libraryId: string | undefined,
     @Req() req: AuthenticatedRequest,

@@ -12,7 +12,7 @@ import { formatMatrixLocalIsoDate } from '@/app/frontend_manager/manager_seats_s
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 // RESPONSIBILITY: Main Client view for Seat Matrix (Unified interactive map & tabular manager). Glues data hook to UI. It does not own backend persistence or cross-feature business logic.
 
@@ -31,6 +31,7 @@ export function ManagerSeatsMatrixClient() {
     isPending,
     isFetching,
     refetch,
+    seats,
     visible,
     branchShifts,
     freeCount,
@@ -109,19 +110,17 @@ export function ManagerSeatsMatrixClient() {
     setPage(0);
   };
 
-  const handleConfirmSwap = async (sourceSeatId: string, targetSeatId: string, reason?: string) => {
-    const success = await swapSeats(sourceSeatId, targetSeatId, reason);
-    if (success) {
+  const handleConfirmSwap = async (sourceSeatId: string, targetSeatId: string, reason?: string): Promise<boolean> => {
+    try {
+      await swapSeats(sourceSeatId, targetSeatId, reason);
       toast.success(
-        `Seat ${sourceSeatId} successfully swapped with Seat ${targetSeatId}${
-          reason ? ` · ${reason}` : ''
-        }`,
-        { id: 'manager-seat-matrix-swap-success' }
+        `Seat ${sourceSeatId} successfully swapped with Seat ${targetSeatId}${reason ? ` · ${reason}` : ''}`,
+        { id: 'manager-seat-matrix-swap-success' },
       );
-    } else {
-      toast.error('Unable to swap seats. Please check allocations and try again.', {
-        id: 'manager-seat-matrix-swap-error',
-      });
+      return true;
+    } catch {
+      // Localized error toast is handled by swapMutation.onError.
+      return false;
     }
   };
 
@@ -201,13 +200,13 @@ export function ManagerSeatsMatrixClient() {
         }}
         activeTab={activeTab} onTabChange={(tab) => { setActiveTab(tab); setPage(0); }}
         shiftOptions={branchShifts}
-        zoneOptions={Array.from(new Set(visible.map((s) => s.wing).filter((w): w is string => Boolean(w && w.trim())))).sort((a, b) => a.localeCompare(b))}
+        zoneOptions={Array.from(new Set(seats.map((s) => s.wing).filter((w): w is string => Boolean(w && w.trim())))).sort((a, b) => a.localeCompare(b))}
         statusFilter={statusFilter} onStatusChange={(val) => { setStatusFilter(val); setPage(0); }}
         genderFilter={genderFilter} onGenderChange={(val) => { setGenderFilter(val); setPage(0); }}
         zoneFilter={zoneFilter} onZoneChange={(val) => { setZoneFilter(val); setPage(0); }}
         isFiltered={isFiltered} onResetFilters={handleResetFilters} onExportCsv={handleExportCsv}
         onOpenSwapModal={() => {
-          setSwapSourceSeat(selectedSeat || visible.find((s) => s.status === 'occupied') || visible[0] || null);
+          setSwapSourceSeat(selectedSeat || seats.find((s) => s.status === 'occupied') || seats[0] || null);
           setIsSwapModalOpen(true);
         }}
         onOpenAddModal={() => setIsAddModalOpen(true)}
@@ -223,6 +222,7 @@ export function ManagerSeatsMatrixClient() {
           shiftLabel={shiftLabel}
           searchQuery={searchQuery}
           shifts={branchShifts}
+          zoneFilter={zoneFilter}
         />
       ) : (
         <ManagerSeatsMatrixTableView
@@ -238,7 +238,7 @@ export function ManagerSeatsMatrixClient() {
       )}
 
       <ManagerSeatsMatrixModals
-        visible={visible} candidates={candidates} shifts={branchShifts} selectedSeat={selectedSeat} setSelectedSeat={setSelectedSeat}
+        visible={visible} allSeats={seats} candidates={candidates} shifts={branchShifts} selectedSeat={selectedSeat} setSelectedSeat={setSelectedSeat}
         updateSeat={updateSeat} addSeat={addSeat} isAddModalOpen={isAddModalOpen}
         setIsAddModalOpen={setIsAddModalOpen} isSwapModalOpen={isSwapModalOpen}
         setIsSwapModalOpen={setIsSwapModalOpen} swapSourceSeat={swapSourceSeat}

@@ -303,6 +303,7 @@
       "PAGINATION_NEXT": "अगला",
       "PAGINATION_PAGE_OF": "पृष्ठ {page} / {total}",
       "SEARCH_LABEL": "खोजें",
+      "PRINT_REPORT": "प्रिंट",
       "SEARCH_PLACEHOLDER": "सीट नंबर, मंज़िल, शिफ्ट खोजें...",
       "PERIOD_LABEL": "अवधि:",
       "RANGE_ALL_TIME": "सभी समय",

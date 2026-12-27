@@ -1,14 +1,14 @@
 import { z } from 'zod';
 
 export const ManagerMembersNewAdmissionAdmissionSchema = z.object({
-  fullName: z.string().trim().min(2, 'Full name is required (at least 2 characters)'),
+  fullName: z.string().trim().min(2, 'Full name is required (at least 2 characters)').max(120, 'Full name must be at most 120 characters'),
   phone: z
     .string()
     .trim()
     .min(1, 'Mobile number is required')
     .regex(/^[6-9]\d{9}$/, 'Must be a valid 10-digit mobile number starting with 6-9'),
-  email: z.string().trim().email('Valid email required').optional().or(z.literal('')),
-  gender: z.string().min(1, 'Please select a gender'),
+  email: z.string().trim().max(254, 'Email must be at most 254 characters').email('Valid email required').optional().or(z.literal('')),
+  gender: z.string().min(1, 'Please select a gender').max(24),
   dob: z
     .string()
     .optional()
@@ -16,8 +16,8 @@ export const ManagerMembersNewAdmissionAdmissionSchema = z.object({
       message: 'Date of birth cannot be in the future',
     })
     .or(z.literal('')),
-  address: z.string().optional(),
-  parentName: z.string().optional(),
+  address: z.string().max(255).optional(),
+  parentName: z.string().max(120).optional(),
   parentPhone: z
     .string()
     .trim()
@@ -26,14 +26,14 @@ export const ManagerMembersNewAdmissionAdmissionSchema = z.object({
     })
     .optional()
     .or(z.literal('')),
-  college: z.string().optional(),
-  preparationFor: z.string().optional(),
+  college: z.string().max(80).optional(),
+  preparationFor: z.string().max(64).optional(),
   avatar: z.string().optional(),
   photoUrl: z.string().optional(),
   branch: z.string().optional(),
-  bloodGroup: z.string().optional(),
-  medicalIssues: z.string().optional(),
-  disability: z.string().optional(),
+  bloodGroup: z.string().max(16).optional(),
+  medicalIssues: z.string().max(500).optional(),
+  disability: z.string().max(255).optional(),
   floor: z.string().optional(),
   shift: z.string().min(1, 'Select a shift'),
   seat: z.string().min(1, 'Select a seat'),
@@ -41,7 +41,7 @@ export const ManagerMembersNewAdmissionAdmissionSchema = z.object({
   plan: z.string().min(1, 'Select a plan'),
   registrationFee: z.string().optional(),
   securityDeposit: z.string().optional(),
-  couponCode: z.string().optional(),
+  couponCode: z.string().max(40).optional(),
   manualDiscount: z
     .string()
     .optional()
@@ -59,22 +59,22 @@ export const ManagerMembersNewAdmissionAdmissionSchema = z.object({
     .min(1, 'Amount paid is required')
     .refine((val) => {
       const num = Number(val);
-      return !isNaN(num) && num > 0;
+      return Number.isFinite(num) && num >= 0;
     }, {
-      message: 'Amount paid must be greater than 0',
+      message: 'Amount paid cannot be negative',
     }),
   paymentMode: z.string().min(1, 'Payment mode is required'),
-  remarks: z.string().optional(),
-  referredBy: z.string().optional(),
+  remarks: z.string().max(255).optional(),
+  referredBy: z.string().max(120).optional(),
   paymentType: z.enum(['full', 'partial']).optional(),
   promiseDueDate: z.string().optional(),
-  promiseRemarks: z.string().optional(),
+  promiseRemarks: z.string().max(255).optional(),
   documents: z.array(z.object({
     id: z.string(),
     type: z.string(),
     number: z.string().optional(),
     fileName: z.string(),
-    status: z.enum(['Verified', 'Pending', 'Rejected']).default('Verified'),
+    status: z.enum(['Verified', 'Pending', 'Rejected']).default('Pending'),
     uploadDate: z.string(),
   }).superRefine((doc, ctx) => {
     if (doc.type === 'Aadhaar Card' && doc.number && doc.number.trim().length > 0) {

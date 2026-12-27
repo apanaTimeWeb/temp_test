@@ -25,7 +25,7 @@ export default function useAdminEnquiriesEnquiryDetailPage(params: Promise<{ id:
   const t = useTranslations('ADMIN_ENQUIRIES');
   const queryClient = useQueryClient();
   const { selectedBranch, selectedBranchId } = useAdminBranch();
-  const statusKeyRef = useRef<{ status: EnquiryStatus; key: string } | null>(null);
+  const statusKeyRef = useRef<{ sig: string; key: string } | null>(null);
   const followUpKeyRef = useRef<{ sig: string; key: string } | null>(null);
   const currentUser = getCurrentUser('admin');
   const scope = useMemo(
@@ -47,8 +47,8 @@ export default function useAdminEnquiriesEnquiryDetailPage(params: Promise<{ id:
   });
 
   const statusMutation = useMutation({
-    mutationFn: ({ nextStatus, idempotencyKey }: { nextStatus: EnquiryStatus; idempotencyKey: string }) =>
-      updateAdminEnquiryStatus(id, nextStatus, idempotencyKey),
+    mutationFn: ({ nextStatus, idempotencyKey, extra }: { nextStatus: EnquiryStatus; idempotencyKey: string; extra?: { lostReason?: string; convertedMemberId?: string } }) =>
+      updateAdminEnquiryStatus(id, nextStatus, idempotencyKey, extra),
     onSuccess: async (_updated, vars) => {
       statusKeyRef.current = null;
       await queryClient.invalidateQueries({ queryKey: ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS.all });
@@ -72,11 +72,12 @@ export default function useAdminEnquiriesEnquiryDetailPage(params: Promise<{ id:
     },
   });
 
-  const updateStatus = (nextStatus: EnquiryStatus) => {
-    if (statusKeyRef.current?.status !== nextStatus) {
-      statusKeyRef.current = { status: nextStatus, key: createIdempotencyKey() };
+  const updateStatus = (nextStatus: EnquiryStatus, extra?: { lostReason?: string; convertedMemberId?: string }) => {
+    const sig = JSON.stringify({ status: nextStatus, lostReason: extra?.lostReason?.trim() ?? '', convertedMemberId: extra?.convertedMemberId?.trim() ?? '' });
+    if (statusKeyRef.current?.sig !== sig) {
+      statusKeyRef.current = { sig, key: createIdempotencyKey() };
     }
-    return statusMutation.mutateAsync({ nextStatus, idempotencyKey: statusKeyRef.current.key });
+    return statusMutation.mutateAsync({ nextStatus, idempotencyKey: statusKeyRef.current.key, extra });
   };
 
   const addFollowUp = (payload: { followUpDate: string; remark: string; byStaff: string }) => {

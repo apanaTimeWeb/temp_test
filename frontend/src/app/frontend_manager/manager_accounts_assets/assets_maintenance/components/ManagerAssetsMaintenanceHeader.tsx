@@ -1,6 +1,6 @@
 'use client';
-// RESPONSIBILITY: Page header bar with print, refresh, local CSV, server CSV, and log-request triggers.
-import { Download, FileSpreadsheet, Loader2, Plus, Printer, RefreshCw } from 'lucide-react';
+// RESPONSIBILITY: Page header bar with print, refresh, server CSV export, and log-request triggers.
+import { FileSpreadsheet, Loader2, Plus, Printer, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface Props {
@@ -8,13 +8,12 @@ interface Props {
   isExportingCsv: boolean;
   onPrint: () => void;
   onRefresh: () => void;
-  onExportCsv: () => void;
   onExportServerCsv: () => void;
   onOpenAdd: () => void;
 }
 
 export function ManagerAssetsMaintenanceHeader({
-  isRefreshing, isExportingCsv, onPrint, onRefresh, onExportCsv, onExportServerCsv, onOpenAdd,
+  isRefreshing, isExportingCsv, onPrint, onRefresh, onExportServerCsv, onOpenAdd,
 }: Props) {
   const tUi = useTranslations('manager.manager_assets_maintenance.ui');
 
@@ -32,10 +31,6 @@ export function ManagerAssetsMaintenanceHeader({
         <button type="button" disabled={isRefreshing} onClick={onRefresh} className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer shadow-card disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
           {isRefreshing ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />}
           <span>{tUi('refresh_report')}</span>
-        </button>
-        <button type="button" onClick={onExportCsv} className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
-          <Download size={18} strokeWidth={2} aria-hidden="true" />
-          <span>{tUi('export_csv')}</span>
         </button>
         <button type="button" disabled={isExportingCsv} onClick={onExportServerCsv} className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-surface-highlight text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer shadow-card disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
           {isExportingCsv ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <FileSpreadsheet size={18} strokeWidth={2} aria-hidden="true" />}

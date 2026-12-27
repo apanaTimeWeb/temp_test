@@ -20,6 +20,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from '@/lib/toast';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 /** Validates and provisions a branch manager account via live staff directory mutation. */
@@ -32,6 +33,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
   const [createdManagerCreds, setCreatedManagerCreds] = useState<ManagerAppointmentCreds | null>(null);
   const [copiedKey, setCopiedKey] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
+  const createdBranchIdRef = useRef<string | undefined>(undefined);
 
   useEffect(() => () => {
     if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
@@ -86,6 +88,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
           const tempPassword = typeof outcome === 'string' ? '' : (outcome.temporaryPassword ?? '');
           if (result === 'created') {
             const rawBranch = values.branchId;
+            createdBranchIdRef.current = rawBranch || undefined;
             const branchName = branches.find((b) => b.id === rawBranch)?.name || '—';
             setCreatedManagerCreds({
               fullName: values.fullName.trim(), username: values.username.trim(),
@@ -268,7 +271,16 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
           )}
 
           <DialogFooter className="flex flex-col sm:flex-row gap-2">
-            <button type="button" onClick={() => { if (!createdManagerCreds) return; const loginUrl = typeof window !== 'undefined' && window.location.origin ? `${window.location.origin}/login` : '/login'; const waUrl = buildAdminStaffWhatsappUrl(createdManagerCreds.phone, `*Manager Appointment*\n\nHello ${createdManagerCreds.fullName},\nYou have been appointed as Operations Manager at *${createdManagerCreds.branchName}*.\n\n*Login URL:* ${loginUrl}\n*Username:* @${createdManagerCreds.username}\n\nYour temporary password is shared separately and is not included in this message.\nPlease change your password upon your first login.\n- Head Office Administration`); if (!waUrl) { toast.error(t('VALIDATION_PHONE'), { id: 'admin-staff-directory-wa-err' }); return; } const popup = window.open(waUrl, '_blank', 'noopener,noreferrer'); if (popup) popup.opener = null; }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-success hover:opacity-90 text-on-success font-semibold text-xs motion-safe:transition-colors"><MessageSquare size={14} /> {t('CREDS_SEND_WHATSAPP')}</button>
+            <button type="button" onClick={() => {
+              if (!createdManagerCreds) return;
+              const loginUrl = typeof window !== 'undefined' && window.location.origin ? `${window.location.origin}/login` : '/login';
+              const message = `*Manager Appointment*\n\nHello ${createdManagerCreds.fullName},\nYou have been appointed as Operations Manager at *${createdManagerCreds.branchName}*.\n\n*Login URL:* ${loginUrl}\n*Username:* @${createdManagerCreds.username}\n\nYour temporary password is shared separately and is not included in this message.\nPlease change your password upon your first login.\n- Head Office Administration`;
+              const waUrl = buildAdminStaffWhatsappUrl(createdManagerCreds.phone, message);
+              if (!waUrl) { toast.error(t('VALIDATION_PHONE'), { id: 'admin-staff-directory-wa-err' }); return; }
+              const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
+              if (popup) popup.opener = null;
+              recordAdminManualWhatsappDispatch({ recipientPhone: createdManagerCreds.phone, messageContent: message, messageType: 'staff_notice', branchId: createdBranchIdRef.current });
+            }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-success hover:opacity-90 text-on-success font-semibold text-xs motion-safe:transition-colors"><MessageSquare size={14} /> {t('CREDS_SEND_WHATSAPP')}</button>
             <button type="button" onClick={() => { if (createdManagerCreds) printManagerAppointmentLetter(createdManagerCreds); }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-card hover:bg-surface-hover text-text-primary font-semibold text-xs motion-safe:transition-colors"><Printer size={14} /> {t('CREDS_PRINT_LETTER')}</button>
             <button type="button" onClick={() => { setCreatedManagerCreds(null); onCreatedFlowComplete?.(); }} className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs motion-safe:transition-colors">{t('CREDS_DONE')}</button>
           </DialogFooter>

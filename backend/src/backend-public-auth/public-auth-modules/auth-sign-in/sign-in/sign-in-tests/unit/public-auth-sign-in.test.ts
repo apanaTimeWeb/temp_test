@@ -111,8 +111,8 @@ function createSignInDataSource(options?: { initialFailedCount?: number; library
     }
     if (sql.includes('INSERT INTO public.user_sessions')) {
       sessions.push({
-        id: String(params[0]), userId: String(params[1]), status: String(params[3]),
-        expiresAt: String(params[4]), sessionTokenHash: String(params[5]), revokedAt: null, revision: 0,
+        id: String(params[0]), userId: String(params[1]), status: String(params[5]),
+        expiresAt: String(params[6]), sessionTokenHash: String(params[7]), revokedAt: null, revision: 0,
       });
       return [];
     }
@@ -132,9 +132,9 @@ function createSignInDataSource(options?: { initialFailedCount?: number; library
       return [{ id: found.id }];
     }
     if (sql.includes('INSERT INTO public.user_login_attempts')) {
-      const status = String(params[4]);
+      const status = String(params[7]);
       if (status === 'FAILED') failedCount += 1;
-      attempts.push({ userId: (params[1] as string | null) ?? null, status, reason: (params[5] as string | null) ?? null });
+      attempts.push({ userId: (params[1] as string | null) ?? null, status, reason: (params[8] as string | null) ?? null });
       return [];
     }
     return [];
@@ -434,4 +434,34 @@ test('auth-sign-in policy helper enforces tenant IP allowlist CIDR rules and mas
   assert.equal(isIpAllowedByPolicy('2001:db9::1', ['2001:db8::/32']), false);
   assert.equal(maskAttemptedEmail('Rahul.Sharma@Library.in'), 'ra***@library.in');
   assert.equal(maskAttemptedEmail('invalid'), '***');
+});
+
+test('auth-sign-in includes public.libraries.timezone and falls back to Asia/Kolkata', async () => {
+  const passwordHash = PublicAuthSignInService.hashPassword('Secret123');
+  let customTz: string | null = 'America/New_York';
+  const query = async (sql: string, params: unknown[] = []) => {
+    if (sql.includes('FROM public.users')) {
+      return [{ id: '11111111-1111-1111-1111-111111111111', email: 'mgr@lib.in', display_name: 'Mgr', password_hash: passwordHash, status: 'ACTIVE' }];
+    }
+    if (sql.includes('COUNT(*)::int AS failed_count')) return [{ failed_count: 0 }];
+    if (sql.includes('FROM public.role_user_assignments') && sql.includes('rua.library_id')) {
+      return [{ library_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', branch_id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' }];
+    }
+    if (sql.includes('FROM public.role_user_assignments') && sql.includes('permission_key')) return [];
+    if (sql.includes('FROM public.role_user_assignments')) return [{ role_name: 'manager' }];
+    if (sql.includes('FROM public.libraries') && sql.includes('timezone')) {
+      return [{ timezone: customTz }];
+    }
+    if (sql.includes('FROM public.libraries')) return [{ id: String(params[0]) }];
+    return [];
+  };
+  const ds = { isInitialized: true, manager: { query }, transaction: async <T>(fn: (m: { query: typeof query }) => Promise<T>) => fn({ query }) } as unknown as DataSource;
+  const svc = new PublicAuthSignInService(ds);
+
+  const withTz = await svc.login({ email: 'mgr@lib.in', password: 'Secret123', role: 'manager' });
+  assert.equal(withTz.data.timezone, 'America/New_York');
+
+  customTz = null;
+  const fallbackTz = await svc.login({ email: 'mgr@lib.in', password: 'Secret123', role: 'manager' });
+  assert.equal(fallbackTz.data.timezone, 'Asia/Kolkata');
 });

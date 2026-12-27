@@ -8,7 +8,10 @@ export const MANAGER_FINANCE_COLLECT_FEE_ROUTES = {
 
 export const MANAGER_FINANCE_COLLECT_FEE_API = {
   COLLECT: '/api/v1/manager/finance/collect-fee' as const,
-  STUDENT_LOOKUP: (query: string) => `/api/v1/manager/finance/collect-fee/lookup?q=${encodeURIComponent(query)}` as const,
+  STUDENT_LOOKUP: (query: string, page = 1, limit = 100) => {
+    const qs = new URLSearchParams({ q: query, page: String(page), limit: String(limit) });
+    return `/api/v1/manager/finance/collect-fee/lookup?${qs.toString()}`;
+  },
   STUDENT_PLAN: (studentId: string) => `/api/v1/manager/finance/collect-fee/student/${encodeURIComponent(studentId)}/plan` as const,
   PAYMENT_MODES: '/api/v1/manager/finance/collect-fee/payment-modes' as const,
   VALIDATE_COUPON: (code: string, memberId?: string, amountMinor?: number) => {

@@ -40,8 +40,10 @@ export const ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS = {
     [...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.details(scope), resourceId] as const,
   ledger: (memberId: string, scope?: AdminMembersDirectoryQueryScope) =>
     [...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all, 'ledger', normalizeScope(scope), memberId] as const,
-  options: (scope?: AdminMembersDirectoryQueryScope) =>
-    [...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all, 'options', normalizeScope(scope)] as const,
+  options: (scope?: AdminMembersDirectoryQueryScope, includeMemberId?: string) =>
+    includeMemberId
+      ? ([...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all, 'options', normalizeScope(scope), { includeMemberId }] as const)
+      : ([...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all, 'options', normalizeScope(scope)] as const),
   metadataOptions: (scope?: AdminMembersDirectoryQueryScope) =>
     [...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all, 'metadata_options', normalizeScope(scope)] as const,
   renewalReminders: (scope?: AdminMembersDirectoryQueryScope) =>

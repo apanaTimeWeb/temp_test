@@ -10,6 +10,7 @@ export const ADMIN_SETTINGS_PROFILE_ROUTES = {
 export const ADMIN_SETTINGS_PROFILE_API = {
   GET: '/api/v1/admin/settings/profile',
   UPDATE: '/api/v1/admin/settings/profile',
+  UPDATE_ACCOUNT: '/api/v1/admin/settings/profile/account',
   CHANGE_PASSWORD: '/api/v1/admin/settings/profile/password',
   SUBSCRIPTION: '/api/v1/admin/settings/profile/subscription',
   SESSIONS: '/api/v1/admin/settings/profile/sessions',

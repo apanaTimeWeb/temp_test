@@ -21,7 +21,7 @@ export function printReferralsLeaderboard(
   if (!printWindow) { window.print(); return; }
   printWindow.opener = null;
   const html = `
-    <!DOCTYPE html><html><head><title>Smart Library - Referral Rewards Leaderboard</title>
+    <!DOCTYPE html><html><head><title>Library Management - Referral Rewards Leaderboard</title>
       <style>
         @page { size: A4; margin: 15mm; }
         body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; margin: 0; padding: 15px; font-size: 12px; }
@@ -35,7 +35,7 @@ export function printReferralsLeaderboard(
     </head>
     <body>
       <div class="header">
-        <div><div class="title">SMART LIBRARY NETWORK</div><div style="font-size: 11px; color: #64748b;">Referral Rewards Program & Student Leaderboard · ${escapeReferralsHtml(timeRangeLabel)}</div></div>
+        <div><div class="title">LIBRARY MANAGEMENT</div><div style="font-size: 11px; color: #64748b;">Referral Rewards Program & Student Leaderboard · ${escapeReferralsHtml(timeRangeLabel)}</div></div>
         <div style="text-align: right; font-size: 11px; color: #64748b;"><div>Scope: ${escapeReferralsHtml(branchLabel)}</div><div>Generated: ${escapeReferralsHtml(new Date().toLocaleDateString('en-IN'))}</div></div>
       </div>
       <table><thead><tr><th>Rank</th><th>Referrer Name</th><th>Smart ID</th><th>Referred Count</th><th style="text-align: right;">Total Bonus</th><th style="text-align: right;">Redeemed</th><th style="text-align: right;">Balance</th></tr></thead>

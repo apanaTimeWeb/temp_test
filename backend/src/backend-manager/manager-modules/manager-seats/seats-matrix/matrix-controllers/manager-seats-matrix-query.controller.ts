@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin query controller for manager seats matrix with verified actor and envelope RAG (Rule 48).
 // FLOW: HTTP GET -> ManagerSeatsMatrixQueryController -> ManagerSeatsMatrixService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
@@ -11,6 +11,8 @@ import {
 } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
+import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
+import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { MANAGER_SEATS_MATRIX_RATE_TIERS } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-constants/manager-seats-matrix.constants.js';
 import { ManagerSeatsMatrixQueryDto } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-dto/manager-seats-matrix.dto.js';
 import { mapManagerSeatsMatrixListToRag } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-mappers/manager-seats-matrix-rag.mapper.js';
@@ -30,14 +32,14 @@ import type {
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
-  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; roles?: string[] };
   readonly requestId?: string;
 }
 
 function extractActor(req: AuthenticatedRequest): ManagerSeatsMatrixActorContext {
   const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
   return {
-    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
     actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
     actorRole: roles[0],
     requestId: req.requestId,
@@ -46,7 +48,8 @@ function extractActor(req: AuthenticatedRequest): ManagerSeatsMatrixActorContext
 
 @ApiTags('Manager Seats - Matrix')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
+@RequireFeature('manager:seats-matrix')
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/seats/matrix')
 export class ManagerSeatsMatrixQueryController {
@@ -90,7 +93,7 @@ export class ManagerSeatsMatrixQueryController {
     @Query() query: ManagerSeatsMatrixQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<SeatMatrixCandidateRow[]> | unknown> {
-    const result = await this.service.listCandidates(libraryId, query.branchId, extractActor(req));
+    const result = await this.service.listCandidates(libraryId, query.branchId, extractActor(req), query);
     return query.format === 'rag' ? mapManagerSeatsMatrixListToRag(result) : result;
   }
 
@@ -114,10 +117,10 @@ export class ManagerSeatsMatrixQueryController {
   @ApiResponse({ status: HttpStatus.OK, description: 'Seat allocation history envelope' })
   listSeatHistory(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('seatId') seatId: string,
+    @Param('seatId', new ParseUUIDPipe()) seatId: string,
     @Query() query: ManagerSeatsMatrixQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<SeatMatrixHistoryItem[]>> {
-    return this.service.listSeatHistory(libraryId, seatId, query.branchId, extractActor(req));
+    return this.service.listSeatHistory(libraryId, seatId, query.branchId, extractActor(req), query);
   }
 }

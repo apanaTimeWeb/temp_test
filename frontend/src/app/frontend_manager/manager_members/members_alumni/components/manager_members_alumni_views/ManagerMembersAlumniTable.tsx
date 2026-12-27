@@ -16,6 +16,7 @@ export interface ManagerMembersAlumniTableProps {
   setSearchQuery: (val: string) => void;
   yearFilter: string;
   setYearFilter: (val: string) => void;
+  yearOptions?: string[];
   examFilter: string;
   setExamFilter: (val: string) => void;
   statusFilter: string;
@@ -43,6 +44,7 @@ export function ManagerMembersAlumniTable({
   setSearchQuery,
   yearFilter,
   setYearFilter,
+  yearOptions = [],
   examFilter,
   setExamFilter,
   statusFilter,
@@ -100,6 +102,8 @@ export function ManagerMembersAlumniTable({
           <div className="mgr-input-icon-wrap relative flex-1 min-w-0">
             <Search size={16} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
             <input
+              id="manager-alumni-search"
+              name="search"
               type="search"
               maxLength={80}
               placeholder={tManagerUi('search_alumni_placeholder')}
@@ -125,6 +129,8 @@ export function ManagerMembersAlumniTable({
           <div className="grid grid-cols-1 sm:grid-cols-3 lg:flex lg:items-center gap-2.5 sm:gap-3">
             <div className="w-full lg:w-36">
               <select
+                id="manager-alumni-year-filter"
+                name="yearFilter"
                 data-testid="manager-alumni-year-filter"
                 aria-label={tManagerUi('filter_by_year_label')}
                 value={yearFilter}
@@ -132,14 +138,16 @@ export function ManagerMembersAlumniTable({
                 className="mgr-select text-xs w-full min-h-11"
               >
                 <option value="All">{tManagerUi('all_years_option')}</option>
-                <option value="2026">2026</option>
-                <option value="2025">2025</option>
-                <option value="2024">2024</option>
+                {yearOptions.map((y) => (
+                  <option key={y} value={y}>{y}</option>
+                ))}
               </select>
             </div>
 
             <div className="w-full lg:w-44">
               <select
+                id="manager-alumni-exam-filter"
+                name="examFilter"
                 data-testid="manager-alumni-exam-filter"
                 aria-label={tManagerUi('filter_by_exam_label')}
                 value={examFilter}
@@ -157,6 +165,8 @@ export function ManagerMembersAlumniTable({
 
             <div className="w-full lg:w-36">
               <select
+                id="manager-alumni-status-filter"
+                name="statusFilter"
                 data-testid="manager-alumni-status-filter"
                 aria-label={tManagerUi('filter_by_status_label')}
                 value={statusFilter}
@@ -167,6 +177,7 @@ export function ManagerMembersAlumniTable({
                 <option value="Cleared Exam">{tManagerUi('status_cleared_exam')}</option>
                 <option value="Employed">{tManagerUi('status_employed')}</option>
                 <option value="Higher Studies">{tManagerUi('status_higher_studies')}</option>
+                <option value="Other">Other</option>
               </select>
             </div>
 

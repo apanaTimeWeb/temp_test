@@ -102,12 +102,14 @@ export class ManagerAttendanceMonthlyHistoryService {
     const explicitMonth = this.assertMonth(query.month);
     const ds = this.assertDb();
     try {
-      const month = explicitMonth ?? (await this.repository.resolveTenantBusinessMonth(ds.manager, validLibraryId));
+      const clock = await this.repository.resolveTenantBusinessClock(ds.manager, validLibraryId);
+      const month = explicitMonth ?? clock.businessMonth;
       const result = await this.repository.getMonthlySummaries(ds.manager, validLibraryId, {
         branchId: validBranchId,
         memberId: validMemberId,
         smartId: query.smartId,
         month,
+        businessDate: clock.businessDate,
         page: query.page,
         limit: query.limit,
       });
@@ -138,8 +140,10 @@ export class ManagerAttendanceMonthlyHistoryService {
     const explicitMonth = this.assertMonth(query.month);
     const ds = this.assertDb();
     try {
-      const month = explicitMonth ?? (await this.repository.resolveTenantBusinessMonth(ds.manager, validLibraryId));
+      const clock = await this.repository.resolveTenantBusinessClock(ds.manager, validLibraryId);
+      const month = explicitMonth ?? clock.businessMonth;
       const rows: ManagerStudentMonthlyAttendanceDomain[] = [];
+      let totalMatching = 0;
       let page = 1;
       while (rows.length < MANAGER_MONTHLY_HISTORY_MAX_EXPORT_ROWS) {
         const batch = await this.repository.getMonthlySummaries(ds.manager, validLibraryId, {
@@ -147,20 +151,23 @@ export class ManagerAttendanceMonthlyHistoryService {
           memberId: validMemberId,
           smartId: query.smartId,
           month,
+          businessDate: clock.businessDate,
           page,
           limit: MANAGER_MONTHLY_HISTORY_EXPORT_PAGE_SIZE,
         });
+        totalMatching = batch.total;
         rows.push(...batch.items);
         if (batch.items.length < MANAGER_MONTHLY_HISTORY_EXPORT_PAGE_SIZE || rows.length >= batch.total) break;
         page += 1;
       }
       const bounded = rows.slice(0, MANAGER_MONTHLY_HISTORY_MAX_EXPORT_ROWS);
-      const header = ['Smart ID', 'Name', 'Shift', 'Seat', 'Month', 'Present', 'Absent', 'Late', 'Rate %', 'Study Hours'].join(',');
-      const lines = bounded.map((r) => [escapeCsvCell(r.smartId), escapeCsvCell(r.studentName), escapeCsvCell(r.shift), escapeCsvCell(r.seat), escapeCsvCell(r.month), String(r.presentDays), String(r.absentDays), String(r.lateDays), `${r.attendanceRate}%`, String(r.totalStudyHours)].join(','));
+      const truncated = totalMatching > bounded.length || rows.length > bounded.length;
+      const header = ['Smart ID', 'Name', 'Shift', 'Seat', 'Month', 'Present', 'Absent', 'Late', 'Leave', 'Rate %', 'Study Hours'].join(',');
+      const lines = bounded.map((r) => [escapeCsvCell(r.smartId), escapeCsvCell(r.studentName), escapeCsvCell(r.shift), escapeCsvCell(r.seat), escapeCsvCell(r.month), String(r.presentDays), String(r.absentDays), String(r.lateDays), String(r.leaveDays ?? 0), `${r.attendanceRate}%`, String(r.totalStudyHours)].join(','));
       return {
         success: true,
         message: MANAGER_MONTHLY_HISTORY_MESSAGES.EXPORTED,
-        data: { filename: `manager-monthly-attendance-${month}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length },
+        data: { filename: `manager-monthly-attendance-${month}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length, totalMatching, truncated },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };

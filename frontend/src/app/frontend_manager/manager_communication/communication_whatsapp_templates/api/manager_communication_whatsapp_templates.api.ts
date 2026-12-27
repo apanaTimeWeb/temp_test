@@ -21,6 +21,7 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
     success: false,
     data: null,
     message: 'INVALID_RESPONSE_SCHEMA',
+    error: 'INVALID_RESPONSE_SCHEMA',
     errorCode: 'INVALID_RESPONSE_SCHEMA',
     statusCode: MANAGER_WHATSAPP_TEMPLATES_HTTP_STATUS.BAD_GATEWAY,
     requestId,
@@ -65,7 +66,7 @@ export async function fetchManagerWhatsappTemplatePreview(
 
 export async function updateManagerWhatsappTemplate(
   id: string,
-  body: { body: string; title?: string; dispatchMode?: 'AUTO_API_SINGLE' | 'MANUAL_FREE_WEB' },
+  body: { body: string; title?: string; dispatchMode?: 'AUTO_API_SINGLE' | 'MANUAL_FREE_WEB'; expectedRevision: number },
   idempotencyKey: string,
 ): Promise<ApiResponse<Template>> {
   const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API.UPDATE(id), {
@@ -81,9 +82,27 @@ export async function updateManagerWhatsappTemplate(
   return { ...res, data: parsed.data };
 }
 
+export async function resetManagerWhatsappTemplateDefault(
+  id: string,
+  expectedRevision: number,
+  idempotencyKey: string,
+): Promise<ApiResponse<Template>> {
+  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API.RESET_DEFAULT(id), {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify({ expectedRevision }),
+  });
+  if (!res.success) return res;
+  const parsed = ManagerWhatsappTemplateItemSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<Template>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
 export async function sendTestManagerWhatsappTemplate(
   id: string,
-  body: { phone: string; renderedMessage?: string; branchId?: string },
+  body: { phone: string; branchId?: string },
   idempotencyKey: string,
 ): Promise<ApiResponse<ManagerWhatsappTemplateTestResult>> {
   const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API.TEST(id), {

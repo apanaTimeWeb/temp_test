@@ -8,10 +8,18 @@ import { formatDirectoryLocalIsoDate } from '@/app/frontend_manager/manager_memb
 export function useManagerMembersDirectoryTimeFilter(
   filteredMembers: ManagerMembersDirectoryRecord[],
   referenceDate?: Date,
+  controlled?: {
+    timeHorizon: ManagerMembersTimeHorizon;
+    customStartDate: string;
+    customEndDate: string;
+  },
 ) {
-  const [timeHorizon, setTimeHorizon] = useState<ManagerMembersTimeHorizon>('all');
-  const [customStartDate, setCustomStartDate] = useState('');
-  const [customEndDate, setCustomEndDate] = useState('');
+  const [internalHorizon, setInternalHorizon] = useState<ManagerMembersTimeHorizon>('all');
+  const [internalStart, setInternalStart] = useState('');
+  const [internalEnd, setInternalEnd] = useState('');
+  const timeHorizon = controlled?.timeHorizon ?? internalHorizon;
+  const customStartDate = controlled?.customStartDate ?? internalStart;
+  const customEndDate = controlled?.customEndDate ?? internalEnd;
 
   const timeFilteredMembers = useMemo(() => {
     if (timeHorizon === 'all') return filteredMembers;
@@ -48,11 +56,11 @@ export function useManagerMembersDirectoryTimeFilter(
 
   return {
     timeHorizon,
-    setTimeHorizon,
+    setTimeHorizon: setInternalHorizon,
     customStartDate,
-    setCustomStartDate,
+    setCustomStartDate: setInternalStart,
     customEndDate,
-    setCustomEndDate,
+    setCustomEndDate: setInternalEnd,
     timeFilteredMembers,
     timeHorizonLabel,
   };

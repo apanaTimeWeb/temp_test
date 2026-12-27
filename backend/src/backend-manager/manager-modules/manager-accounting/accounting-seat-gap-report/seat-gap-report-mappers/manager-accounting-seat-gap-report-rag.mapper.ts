@@ -1,6 +1,8 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-accounting-seat-gap-report (Rule 117).
 // FLOW: ManagerAccountingSeatGapReportQueryController -> manager-accounting-seat-gap-report-rag.mapper.ts -> sanitized RAG output
 
+import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface ManagerAccountingSeatGapReportRagDocument {
   readonly id: string;
   readonly source: 'manager-accounting-seat-gap-report';
@@ -10,8 +12,8 @@ export interface ManagerAccountingSeatGapReportRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
-  'libraryId', 'library_id',
+  'email', 'phone', 'mobile', 'name', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'libraryId', 'library_id', 'branchId', 'branch_id',
 ]);
 
 /**
@@ -21,7 +23,7 @@ export function mapManagerAccountingSeatGapReportToRag(item: unknown, index = 0)
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
+    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
   }
   const id =
     (typeof rec.shiftId === 'string' && rec.shiftId) ||

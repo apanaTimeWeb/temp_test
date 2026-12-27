@@ -274,6 +274,7 @@
         "add_alumni_label": "पूर्व छात्र जोड़ें",
         "export_csv_label": "CSV निर्यात करें",
         "exported_csv_notice": "पूर्व छात्र निर्देशिका CSV सफलतापूर्वक निर्यात की गई।",
+        "exported_csv_truncated_notice": "पूर्व छात्र CSV निर्यात की गई (प्रथम 1,000 मिलान रिकॉर्ड)।",
         "alumni_created_notice": "{name} ({exam}) के लिए पूर्व छात्र रिकॉर्ड बनाया गया।",
         "alumni_removed_notice": "{name} को पूर्व छात्र निर्देशिका से हटा दिया गया।",
         "dismiss_message_label": "संदेश बंद करें",

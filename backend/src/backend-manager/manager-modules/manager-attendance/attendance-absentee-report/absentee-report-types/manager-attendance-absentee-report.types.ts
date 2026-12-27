@@ -29,6 +29,13 @@ export interface ManagerAbsenteeDbRow {
 export interface ManagerAbsenteeListFilters {
   readonly branchId?: string;
   readonly minDays?: number;
+  readonly shift?: string;
+  readonly alertStatus?: 'all' | 'pending' | 'notified';
+  readonly leaveStatus?: 'all' | 'unexcused_risk' | 'on_leave';
+  readonly timeHorizon?: 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
+  readonly fromDate?: string;
+  readonly toDate?: string;
+  readonly search?: string;
   readonly page?: number;
   readonly limit?: number;
 }

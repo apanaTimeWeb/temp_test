@@ -7,7 +7,7 @@ import type {
   NativeColumn,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
 import { displayValue } from '@/lib/display_value';
-import { AlertCircle, CheckCheck, Clock, Eye, Mail, MessageSquare, RotateCcw, Smartphone } from 'lucide-react';
+import { AlertCircle, Bell, CheckCheck, Clock, Eye, Mail, MessageSquare, RotateCcw, Smartphone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type React from 'react';
 import { useMemo } from 'react';
@@ -76,10 +76,18 @@ export function useNotificationHistoryColumns({
               </span>
             );
           }
+          if (p.value === 'WhatsApp') {
+            return (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
+                <Smartphone size={12} aria-hidden="true" />
+                <span>{tUi('whatsapp')}</span>
+              </span>
+            );
+          }
           return (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
-              <Smartphone size={12} aria-hidden="true" />
-              <span>{tUi('whatsapp')}</span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface text-text-secondary border border-border">
+              <Bell size={12} aria-hidden="true" />
+              <span>{tUi('in_app_channel')}</span>
             </span>
           );
         },
@@ -97,18 +105,38 @@ export function useNotificationHistoryColumns({
       {
         field: 'status',
         headerName: tUi('status'),
-        cellRenderer: (p: NativeCellParams) =>
-          p.value === 'Delivered' ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
-              <CheckCheck size={12} aria-hidden="true" />
-              <span>{tUi('delivered')}</span>
-            </span>
-          ) : (
+        cellRenderer: (p: NativeCellParams) => {
+          if (p.value === 'Delivered') {
+            return (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
+                <CheckCheck size={12} aria-hidden="true" />
+                <span>{tUi('delivered')}</span>
+              </span>
+            );
+          }
+          if (p.value === 'Queued') {
+            return (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning-text border border-warning">
+                <Clock size={12} aria-hidden="true" />
+                <span>{tUi('status_queued')}</span>
+              </span>
+            );
+          }
+          if (p.value === 'Not Configured') {
+            return (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface text-text-secondary border border-border">
+                <AlertCircle size={12} aria-hidden="true" />
+                <span>{tUi('status_not_configured')}</span>
+              </span>
+            );
+          }
+          return (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-danger">
               <AlertCircle size={12} aria-hidden="true" />
               <span>{tUi('failed')}</span>
             </span>
-          ),
+          );
+        },
       },
       {
         field: 'actions',

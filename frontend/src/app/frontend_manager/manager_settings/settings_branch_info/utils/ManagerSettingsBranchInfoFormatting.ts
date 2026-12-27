@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 /** Typed branch-info API error, localized error-key mapping, and payload-fingerprinted idempotency keys. */
 
 export class BranchInfoApiError extends Error {
@@ -24,12 +25,12 @@ export type BranchInfoErrorKey =
 /** Maps HTTP status / dotted backend errorCode to a localized branch-info error key. */
 export function resolveBranchInfoErrorKey(statusCode: number | undefined, errorCode: string | undefined): BranchInfoErrorKey {
   const code = (errorCode ?? '').toUpperCase();
-  if (statusCode === 401 || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
-  if (statusCode === 403 || code.includes('FORBIDDEN')) return 'FORBIDDEN';
-  if (statusCode === 404 || code.includes('NOT_FOUND')) return 'NOT_FOUND';
-  if (statusCode === 409 || code.includes('CONFLICT')) return 'CONFLICT';
-  if (statusCode === 429 || code.includes('RATE_LIMIT')) return 'RATE_LIMITED';
-  if (code.includes('DATABASE_UNAVAILABLE') || code.includes('TRANSACTION_FAILED') || (statusCode !== undefined && statusCode >= 500)) {
+  if (statusCode === StatusCodes.UNAUTHORIZED || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
+  if (statusCode === StatusCodes.FORBIDDEN || code.includes('FORBIDDEN')) return 'FORBIDDEN';
+  if (statusCode === StatusCodes.NOT_FOUND || code.includes('NOT_FOUND')) return 'NOT_FOUND';
+  if (statusCode === StatusCodes.CONFLICT || code.includes('CONFLICT')) return 'CONFLICT';
+  if (statusCode === StatusCodes.TOO_MANY_REQUESTS || code.includes('RATE_LIMIT')) return 'RATE_LIMITED';
+  if (code.includes('DATABASE_UNAVAILABLE') || code.includes('TRANSACTION_FAILED') || (statusCode !== undefined && statusCode >= StatusCodes.INTERNAL_SERVER_ERROR)) {
     return 'SERVER_ERROR';
   }
   return 'GENERIC_BODY';
@@ -41,4 +42,27 @@ export function nextBranchInfoIdempotencyKey(ref: { current: { fp: string; key: 
   const key = mint();
   ref.current = { fp, key };
   return key;
+}
+
+/** Formats an ISO calendar date string (YYYY-MM-DD) safely using Intl.DateTimeFormat, preserving fallback text. */
+export function formatBranchInfoDate(raw: string | null | undefined, locale: string): string {
+  const clean = (raw ?? '').trim();
+  if (!clean) return '—';
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(clean);
+  if (!match) return clean;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (Number.isNaN(date.getTime())) return clean;
+  try {
+    return new Intl.DateTimeFormat(locale || 'en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(date);
+  } catch {
+    return clean;
+  }
 }

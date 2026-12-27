@@ -17,4 +17,5 @@ export interface ManagerMemberIdCardDomain {
   expiryDate: string | null;
   printCount: number;
   status: string;
+  wifiPassword?: string | null;
 }

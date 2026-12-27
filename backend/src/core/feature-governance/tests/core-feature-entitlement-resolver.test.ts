@@ -22,12 +22,12 @@ const NOW_MS = Date.parse('2026-12-22T12:00:00.000Z');
 const LIB_A = '00000000-0000-4000-8000-0000000000a1';
 const BRANCH_A1 = '00000000-0000-4000-8000-0000000000b1';
 
-test('canonical portal catalog maintains exact 1:1 counts (34 Admin + 36 Manager) with unique IDs', () => {
+test('canonical portal catalog maintains exact 1:1 counts (34 Admin + 37 Manager) with unique IDs', () => {
   assert.equal(ADMIN_FEATURE_CATALOG.length, 34);
-  assert.equal(MANAGER_FEATURE_CATALOG.length, 36);
-  assert.equal(PORTAL_FEATURE_CATALOG.length, 70);
+  assert.equal(MANAGER_FEATURE_CATALOG.length, 37);
+  assert.equal(PORTAL_FEATURE_CATALOG.length, 71);
   const ids = PORTAL_FEATURE_CATALOG.map((e) => e.moduleId);
-  assert.equal(new Set(ids).size, 70);
+  assert.equal(new Set(ids).size, 71);
   for (const entry of PORTAL_FEATURE_CATALOG) {
     assert.ok(entry.moduleId.startsWith(`${entry.portal.toLowerCase()}:`));
     assert.ok(entry.parentModuleId.startsWith('mod_'));

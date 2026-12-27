@@ -18,8 +18,8 @@ const SAFE_MESSAGE_KEY_REGEX = /^[a-z0-9_.-]{1,120}$/i;
 function defaultErrorCodeForStatus(status: number): string {
   if (status === 400) return 'VALIDATION.DTO.FAILED';
   if (status === 401) return 'AUTH.TOKEN.INVALID';
-  if (status === 403) return 'AUTH.PLATFORM.FORBIDDEN';
-  if (status === 404) return 'PLANS.RESOURCE.NOT_FOUND';
+  if (status === 403) return 'AUTH.ACCESS.FORBIDDEN';
+  if (status === 404) return 'HTTP.RESOURCE.NOT_FOUND';
   if (status === 409) return 'HTTP.RESOURCE.CONFLICT';
   if (status === 413) return 'HTTP.BODY.TOO_LARGE';
   if (status === 429) return 'RATE_LIMIT.REQUEST.EXCEEDED';

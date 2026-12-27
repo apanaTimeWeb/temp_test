@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
 import * as navApi from '@/app/frontend_manager/manager_navigation/navigation/api/manager_navigation_navigation.api';
+import { ApiResponseError } from '@/lib/api';
 import ManagerNavigationHeader from '@/app/frontend_manager/manager_navigation/navigation/components/ManagerNavigationNavigationHeader';
 import messages from '@/app/frontend_manager/manager_navigation/navigation/locales/manager_navigation_navigation_domain_en.json';
 import { createManagerNavigationTestQueryClient } from '@/app/frontend_manager/manager_navigation/navigation/tests/harness/bootstrap';
@@ -16,11 +17,16 @@ const SAMPLE_NOTIFICATIONS = [
   { id: 'mgr-notif-4', title: 'Member Attendance Notice', description: 'Biometric scan sync completed for Morning Shift.', time: '1d ago', category: 'Attendance', priority: 'info', isRead: true, branchName: 'Central Library' },
 ];
 
-const { toastMock } = vi.hoisted(() => {
+const { toastMock, routerRefreshMock } = vi.hoisted(() => {
   const toastMock = { info: vi.fn(), error: vi.fn(), success: vi.fn() };
-  return { toastMock };
+  return { toastMock, routerRefreshMock: vi.fn() };
 });
 vi.mock('sonner', () => ({ default: toastMock, toast: toastMock, Toaster: () => null }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: routerRefreshMock, push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  usePathname: () => '/frontend_manager/manager_dashboard/dashboard_overview',
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => <button type="button">Theme</button> }));
 
 function renderHeader(props: { collapsed?: boolean; onMobileOpen?: () => void } = {}) {
@@ -41,6 +47,8 @@ function renderHeader(props: { collapsed?: boolean; onMobileOpen?: () => void } 
 describe('ManagerNavigationNavigationHeader notification dropdown contract', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    routerRefreshMock.mockReset();
+    document.cookie = 'NEXT_LOCALE=en; path=/; max-age=3600';
     vi.spyOn(navApi, 'fetchManagerHeaderNotifications').mockResolvedValue({
       success: true,
       message: 'OK',
@@ -158,5 +166,85 @@ describe('ManagerNavigationNavigationHeader notification dropdown contract', () 
 
     fireEvent.mouseDown(document.body);
     expect(screen.queryByTestId('manager-notifications-dropdown')).toBeNull();
+  });
+
+  it('shows retryable error state instead of empty state when notifications fetch fails', async () => {
+    vi.spyOn(navApi, 'fetchManagerHeaderNotifications').mockResolvedValueOnce({
+      success: false,
+      message: 'Service unavailable',
+      data: null,
+      error: 'SERVICE_UNAVAILABLE',
+      errorCode: 'SERVER_ERROR',
+      statusCode: 500,
+      requestId: 'test-notif-error',
+    });
+
+    renderHeader();
+    fireEvent.click(screen.getByTestId('manager-bell-btn'));
+
+    expect(await screen.findByTestId('manager-notifications-error')).toBeTruthy();
+    expect(screen.queryByText('No notifications yet')).toBeNull();
+    expect(screen.getByTestId('manager-notifications-retry')).toBeTruthy();
+  });
+
+  it('opens profile menu on click with role=menuitem (not hover-only)', () => {
+    renderHeader();
+
+    const trigger = screen.getByTestId('manager-account-menu-trigger');
+    fireEvent.mouseEnter(trigger.parentElement!);
+    expect(screen.queryByRole('menu')).toBeNull();
+
+    fireEvent.click(trigger);
+    expect(screen.getByRole('menu')).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: /Log out/i })).toBeTruthy();
+  });
+
+  it('maps thrown ApiResponseError(403) to FORBIDDEN toast and formats ISO notification timestamps', async () => {
+    vi.spyOn(navApi, 'fetchManagerHeaderNotifications').mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      data: [{
+        id: 'iso-1',
+        title: 'ISO Time Notice',
+        description: 'Timestamp format check',
+        createdAt: '2026-12-27T08:30:00.000Z',
+        category: 'General',
+        priority: 'info',
+        isRead: false,
+        branchName: 'Central Library',
+      }],
+      requestId: 'req-iso',
+    });
+
+    renderHeader();
+    fireEvent.click(screen.getByTestId('manager-bell-btn'));
+    expect(await screen.findByText('ISO Time Notice')).toBeTruthy();
+    expect(screen.queryByText('2026-12-27T08:30:00.000Z')).toBeNull();
+
+    vi.spyOn(navApi, 'markManagerHeaderNotificationRead').mockRejectedValueOnce(
+      new ApiResponseError('Forbidden', { statusCode: 403, errorCode: 'AUTH.ACCESS.FORBIDDEN' }),
+    );
+    fireEvent.click(screen.getByText('ISO Time Notice'));
+    await waitFor(() => {
+      expect(toastMock.error).toHaveBeenCalledWith(
+        'You do not have permission to perform this action.',
+        { id: 'AUTH.ACCESS.FORBIDDEN' },
+      );
+    });
+  });
+
+  it('switches NEXT_LOCALE cookie and refreshes router via compact header toggle and profile menu toggle', () => {
+    renderHeader();
+
+    const compactToggle = screen.getByTestId('manager_navigation-language-toggle');
+    fireEvent.click(compactToggle);
+    expect(document.cookie).toContain('NEXT_LOCALE=hi');
+    expect(routerRefreshMock).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByTestId('manager-account-menu-trigger'));
+    const menuHiBtn = screen.getByTestId('manager_navigation-language-toggle-hi');
+    fireEvent.click(menuHiBtn);
+    expect(document.cookie).toContain('NEXT_LOCALE=hi');
+    expect(routerRefreshMock).toHaveBeenCalledTimes(2);
   });
 });

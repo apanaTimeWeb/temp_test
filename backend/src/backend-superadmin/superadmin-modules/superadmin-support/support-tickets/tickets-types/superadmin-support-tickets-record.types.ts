@@ -7,6 +7,7 @@ export type SupportTicketPriority = 'Low' | 'Medium' | 'High' | 'Urgent';
 export interface SupportTicketRecord {
   id: string;
   libraryId: string;
+  branchId?: string;
   tenantName: string;
   category: string;
   priority: SupportTicketPriority;

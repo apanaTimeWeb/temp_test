@@ -1,6 +1,8 @@
 import {
+  createManagerSecurityDeposit,
   deductManagerSecurityDeposit,
   exportManagerSecurityDepositsReport,
+  fetchManagerSecurityDepositMembers,
   fetchManagerSecurityDeposits,
   refundManagerSecurityDeposit,
 } from '@/app/frontend_manager/manager_finance/finance_security_deposits/api/manager_finance_security_deposits.api';
@@ -27,6 +29,14 @@ describe('ManagerFinanceSecurityDeposits MSW handlers and CSV safety', () => {
 
     expect(listRes.success).toBe(true);
     if (listRes.success) expect(listRes.data).toHaveLength(1);
+    const membersRes = await fetchManagerSecurityDepositMembers();
+    expect(membersRes.success).toBe(true);
+    if (membersRes.success) expect(membersRes.data).toHaveLength(1);
+    const createRes = await createManagerSecurityDeposit(
+      { memberId: '22222222-2222-4222-8222-222222222222', depositAmountMinor: 50000, mode: 'UPI' },
+      '11111111-1111-4111-8111-111111111119',
+    );
+    expect(createRes.success).toBe(true);
     expect(exportRes.success).toBe(true);
     if (exportRes.success) expect(exportRes.data.count).toBe(1);
   });

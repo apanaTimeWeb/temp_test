@@ -20,7 +20,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function useManagerNotificationCenterScope(): ManagerNotificationCenterTenantScope {
   const user = getCurrentUser('manager');
@@ -74,18 +74,27 @@ export function useManagerSendNotificationMutation() {
 export function useManagerNotificationHistoryData() {
   const scope = useManagerNotificationCenterScope();
   const query = useQuery({
-    queryKey: MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.list(scope),
+    queryKey: [...MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.list(scope), 'history'],
     staleTime: 30_000,
     queryFn: async () => {
-      const res = await fetchManagerNotifications(scope.branchId);
+      const res = await fetchManagerNotifications(scope.branchId, 'history');
       if (!res.success) {
         throw new NotificationCenterRequestError(res.statusCode, res.errorCode || 'LOAD_FAILED');
       }
-      return res.data.map(mapRawToHistoryRow);
+      const totalFromMeta = typeof res.totalCount === 'number' ? res.totalCount : res.data.length;
+      const isTruncated = Boolean(res.isTruncated || totalFromMeta > res.data.length);
+      return {
+        rows: res.data.map(mapRawToHistoryRow),
+        isTruncated,
+        totalCount: totalFromMeta,
+      };
     },
   });
+  const rows = query.data?.rows ?? [];
   return {
-    historyRows: query.data ?? [],
+    historyRows: rows,
+    isTruncated: Boolean(query.data?.isTruncated),
+    totalCount: query.data?.totalCount ?? rows.length,
     isLoading: query.isLoading,
     isError: query.isError,
     errorKey: query.isError ? resolveNotificationCenterErrorKey(query.error, 'LOAD_FAILED') : null,
@@ -106,7 +115,12 @@ export function useManagerNotificationMemberOptions() {
       return res.data;
     },
   });
-  return query.data ?? [];
+  return {
+    members: query.data ?? [],
+    isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: query.refetch,
+  };
 }
 
 export function useManagerNotificationQuickTemplates() {

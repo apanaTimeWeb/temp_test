@@ -48,7 +48,7 @@ export function AdminCommunicationWhatsappLogsPage() {
     setViewLog((prev) => (prev?.id === id ? { ...prev, status: 'Sent', error: '' } : prev));
   }, []);
 
-  const { logs, isLoading, isError, isRetrying, errorMessage, refetch, selectedBranch, isAllBranches, handleRetry } =
+  const { logs, summary, isLoading, isError, isRetrying, errorMessage, refetch, selectedBranch, isAllBranches, handleRetry } =
     useAdminCommunicationWhatsappLogsData(showToast, handleRetrySuccess, {
       status: statusFilter,
       messageType: typeFilter,
@@ -210,7 +210,7 @@ export function AdminCommunicationWhatsappLogsPage() {
         <span><strong>{t('WHATSAPP_COST_PROTECTION_TITLE')}</strong> {t('WHATSAPP_COST_PROTECTION_DESC')}</span>
       </div>
 
-      <AdminCommunicationWhatsappLogsKpis visibleLogs={visibleLogs} />
+      <AdminCommunicationWhatsappLogsKpis visibleLogs={visibleLogs} summary={summary} />
 
       <AdminCommunicationWhatsappLogsFilterBar
         visibleLogs={visibleLogs}

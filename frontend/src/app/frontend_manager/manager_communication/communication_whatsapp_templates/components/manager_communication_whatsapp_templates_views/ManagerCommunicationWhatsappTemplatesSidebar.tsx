@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Localized template list sidebar selector with semantic tokens and accessible pressed states.
 
+import { resolveDispatchBadgeKeys } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesConfig';
 import type {
   Template,
   TemplateMeta,
@@ -26,7 +27,7 @@ export function ManagerCommunicationWhatsappTemplatesSidebar({
   const tUi = useTranslations('manager.manager_whatsapp_templates.ui');
 
   return (
-    <div className="lg:col-span-4 xl:col-span-4 space-y-3">
+    <div className="lg:col-span-4 xl:col-span-4 space-y-3" data-testid="manager_whatsapp_templates-sidebar">
       <div className="flex items-center justify-between px-1 gap-2">
         <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">
           {tUi('trigger_conditions_heading', { count: templates.length })}
@@ -37,11 +38,14 @@ export function ManagerCommunicationWhatsappTemplatesSidebar({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
         {templates.map((t) => {
           const config = templateConfigs[t.templateKey ?? t.id] || templateConfigs.welcome;
+          const dispatchKeys = resolveDispatchBadgeKeys(t.dispatchChannel);
+          const dispatchMeta = { tag: tUi(dispatchKeys.tagKey), desc: tUi(dispatchKeys.descKey) };
           const isActive = activeId === t.id;
           return (
             <button
               key={t.id}
               type="button"
+              data-testid={`manager_whatsapp_templates-sidebar-item-${t.templateKey ?? t.id}`}
               onClick={() => setActiveId(t.id)}
               aria-pressed={isActive}
               className={`w-full min-h-11 p-3 sm:p-3.5 rounded-xl text-left motion-safe:transition-colors cursor-pointer flex items-center justify-between border ${
@@ -58,13 +62,13 @@ export function ManagerCommunicationWhatsappTemplatesSidebar({
                   <span className="text-xs sm:text-sm font-bold truncate block text-text-primary">
                     {templateLabel(t)}
                   </span>
-                  <p className="text-xs text-text-secondary truncate mt-0.5">{config.conditionDesc}</p>
+                  <p className="text-xs text-text-secondary truncate mt-0.5">{dispatchMeta.desc}</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0 ml-2">
                 <span className={`text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${config.badge}`}>
-                  {config.conditionTag}
+                  {dispatchMeta.tag}
                 </span>
                 <ChevronRight
                   size={14}

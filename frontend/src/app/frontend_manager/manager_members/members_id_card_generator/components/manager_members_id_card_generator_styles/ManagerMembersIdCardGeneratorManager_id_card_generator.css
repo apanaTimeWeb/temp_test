@@ -487,6 +487,12 @@
   .card-verify.suspended .card-verify-title { color: var(--color-warning); }
   .mgr-students-theme .card-verify.expired .card-verify-title,
   .card-verify.expired .card-verify-title { color: var(--color-danger); }
+  .mgr-students-theme .card-verify.blocked .card-verify-title,
+  .card-verify.blocked .card-verify-title { color: var(--color-danger); }
+  .mgr-idcard-qr-box { background: #ffffff; color: #0f172a; }
+  .mgr-idcard-qr-bg { fill: #ffffff; }
+  .mgr-idcard-qr-fg { fill: #0f172a; }
+  .mgr-idcard-barcode-svg { background: #ffffff; border-radius: 2px; }
 
   .mgr-students-theme .side-label,
   .side-label {
@@ -786,13 +792,14 @@
       size: auto;
     }
     html, body {
-      background: var(--color-text-primary) !important;
-      color: var(--color-text-on-primary) !important;
+      background: #ffffff !important;
+      color: #111111 !important;
       margin: 0 !important;
       padding: 0 !important;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
+    [role="dialog"],
     .no-print,
     .mgr-page-header,
     .mgr-idcard-preview-label,

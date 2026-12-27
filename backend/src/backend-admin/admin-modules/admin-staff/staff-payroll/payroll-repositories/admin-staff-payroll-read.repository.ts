@@ -21,7 +21,7 @@ const PAYROLL_SELECT_COLS = `p.id, p.library_id, p.branch_id, p.staff_id, p.payr
   p.gross_amount_minor, p.allowances_minor, p.deductions_minor, p.advance_salary_deduction_minor,
   p.net_amount_minor, p.currency, p.status::text AS status, p.payment_method, p.transaction_ref,
   p.attendance_stats, p.disbursed_at, p.revision, p.created_at, p.updated_at,
-  b.name AS branch_name, s.name AS staff_name, s.staff_code, s.role_label, s.bank_details`;
+  b.name AS branch_name, s.name AS staff_name, s.staff_code, s.phone AS staff_phone, s.role_label, s.bank_details`;
 
 @Injectable()
 export class AdminStaffPayrollReadRepository {

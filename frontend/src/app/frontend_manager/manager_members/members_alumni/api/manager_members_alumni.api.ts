@@ -8,8 +8,7 @@ import { ManagerMembersAlumniListResponseSchema } from '@/app/frontend_manager/m
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniTypes';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { normalizeArrayEnvelope } from '@/lib/apiSchema';
-
-const HTTP_BAD_GATEWAY = 502;
+import { StatusCodes } from 'http-status-codes';
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
   if (!response.success) {
@@ -28,7 +27,7 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
     data: null,
     message: 'Unexpected response format from alumni service.',
     errorCode: 'INVALID_RESPONSE_SCHEMA',
-    statusCode: HTTP_BAD_GATEWAY,
+    statusCode: StatusCodes.BAD_GATEWAY,
     requestId,
   };
 }
@@ -40,16 +39,31 @@ export async function fetchManagerAlumni(): Promise<ManagerStudent[]> {
   return ManagerMembersAlumniListResponseSchema.parse(data);
 }
 
-export async function fetchManagerAlumniRecords() {
-  const res = await apiFetch<unknown>(MANAGER_MEMBERS_ALUMNI_API.RECORDS, { method: 'GET' });
+export async function fetchManagerAlumniRecords(params?: { page?: number; limit?: number; search?: string; year?: string; status?: string; examStatus?: string }) {
+  const qs = new URLSearchParams();
+  if (params?.page !== undefined) qs.set('page', String(params.page));
+  if (params?.limit !== undefined) qs.set('limit', String(params.limit));
+  if (params?.search) qs.set('search', params.search);
+  if (params?.year) qs.set('year', params.year);
+  if (params?.status) qs.set('status', params.status);
+  if (params?.examStatus) qs.set('examStatus', params.examStatus);
+  const queryStr = qs.toString();
+  const url = queryStr ? `${MANAGER_MEMBERS_ALUMNI_API.RECORDS}?${queryStr}` : MANAGER_MEMBERS_ALUMNI_API.RECORDS;
+  const res = await apiFetch<unknown>(url, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerMembersAlumniRecordsListSchema.safeParse(res.data);
   if (!parsed.success) return invalidContractResponse(res.requestId);
   return { ...res, data: parsed.data };
 }
 
-export async function fetchManagerAlumniActiveMembers() {
-  const res = await apiFetch<unknown>(MANAGER_MEMBERS_ALUMNI_API.MEMBERS_DIRECTORY, { method: 'GET' });
+export async function fetchManagerAlumniActiveMembers(params?: { search?: string; page?: number; limit?: number }) {
+  const qs = new URLSearchParams();
+  if (params?.search) qs.set('search', params.search);
+  if (params?.page !== undefined) qs.set('page', String(params.page));
+  if (params?.limit !== undefined) qs.set('limit', String(params.limit));
+  const queryStr = qs.toString();
+  const url = queryStr ? `${MANAGER_MEMBERS_ALUMNI_API.MEMBERS_DIRECTORY}?${queryStr}` : MANAGER_MEMBERS_ALUMNI_API.MEMBERS_DIRECTORY;
+  const res = await apiFetch<unknown>(url, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerMembersAlumniMembersListSchema.safeParse(res.data);
   if (!parsed.success) return invalidContractResponse(res.requestId);

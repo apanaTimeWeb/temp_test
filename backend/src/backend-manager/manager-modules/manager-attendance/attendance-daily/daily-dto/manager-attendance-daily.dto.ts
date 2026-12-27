@@ -2,34 +2,19 @@
 // FLOW: HTTP payload/query -> DTOs -> Controller -> Service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-
 import { Transform, Type } from 'class-transformer';
 import {
-  ArrayMaxSize,
-  ArrayMinSize,
-  IsArray,
-  IsBoolean,
-  IsDateString,
-  IsIn,
-  IsInt,
-  IsOptional,
-  IsString,
-  IsUUID,
-  Max,
-  MaxLength,
-  Min,
-  ValidateNested,
+  ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsDateString, IsIn, IsInt,
+  IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateIf, ValidateNested,
 } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
-
 import {
   MANAGER_ATTENDANCE_CHECK_IN_METHODS,
   MANAGER_ATTENDANCE_DAILY_LEAVE_REASON_MAX,
   MANAGER_ATTENDANCE_QUERY_STATUSES,
   MANAGER_ATTENDANCE_STATUSES,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-constants/manager-attendance-daily.constants.js';
-
 import type {
   ManagerAttendanceCheckInMethodInput,
   ManagerAttendanceQueryStatusInput,
@@ -44,6 +29,8 @@ function sanitizeText(value: unknown): unknown {
 function normalizeUpper(value: unknown): unknown {
   return typeof value === 'string' ? value.trim().toUpperCase().replace(/-/g, '_') : value;
 }
+
+const TIME_24H_RE = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
 
 export class ManagerAttendanceDailyQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ description: 'Optional branch UUID (403 if outside JWT branch scope)' })
@@ -89,18 +76,20 @@ export class MarkManagerDailyAttendanceDto {
   @IsIn(MANAGER_ATTENDANCE_STATUSES)
   status!: ManagerAttendanceStatusInput;
 
-  @ApiPropertyOptional({ maxLength: 16 })
+  @ApiPropertyOptional({ maxLength: 16, description: 'HH:mm or HH:mm:ss (24h)' })
   @Transform(({ value }) => sanitizeText(value))
-  @IsOptional()
+  @ValidateIf((_, v) => v !== undefined && v !== null && v !== '')
   @IsString()
   @MaxLength(16)
+  @Matches(TIME_24H_RE, { message: 'inTime must be valid 24h HH:mm or HH:mm:ss' })
   inTime?: string;
 
-  @ApiPropertyOptional({ maxLength: 16 })
+  @ApiPropertyOptional({ maxLength: 16, description: 'HH:mm, HH:mm:ss, or empty string to clear checkout' })
   @Transform(({ value }) => sanitizeText(value))
-  @IsOptional()
+  @ValidateIf((_, v) => v !== undefined && v !== null && v !== '')
   @IsString()
   @MaxLength(16)
+  @Matches(TIME_24H_RE, { message: 'outTime must be valid 24h HH:mm or HH:mm:ss' })
   outTime?: string;
 
   @ApiPropertyOptional({ enum: MANAGER_ATTENDANCE_CHECK_IN_METHODS })
@@ -126,7 +115,12 @@ export class MarkManagerDailyAttendanceDto {
   @MaxLength(MANAGER_ATTENDANCE_DAILY_LEAVE_REASON_MAX)
   leaveReason?: string;
 
-  @ApiPropertyOptional({ description: 'Optional overstay late-fee fine in minor units (paise)' })
+  @ApiPropertyOptional({ description: 'When true on OVERSTAY, server applies canonical branch policy fine if configured' })
+  @IsOptional()
+  @IsBoolean()
+  applyOverstayFine?: boolean;
+
+  @ApiPropertyOptional({ description: 'Deprecated: arbitrary client fine rejected unless matching server policy' })
   @IsOptional()
   @Type(() => Number)
   @IsInt()

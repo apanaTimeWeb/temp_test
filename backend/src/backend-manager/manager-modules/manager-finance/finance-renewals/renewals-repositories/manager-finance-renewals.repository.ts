@@ -6,10 +6,24 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 
 import { MANAGER_RENEWALS_EVENTS, MANAGER_RENEWALS_LIMITS } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
-import { ManagerFinanceRenewalsConflictException, ManagerFinanceRenewalsForbiddenException, ManagerFinanceRenewalsNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-exceptions/manager-finance-renewals.exceptions.js';
-import { addUtcDaysToIsoDate, parseSafeRenewalMinor, renewalMinorToSafeNumber } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-mappers/manager-finance-renewals.mapper.js';
+import {
+  ManagerFinanceRenewalsForbiddenException,
+  ManagerFinanceRenewalsNotFoundException,
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-exceptions/manager-finance-renewals.exceptions.js';
+import {
+  addUtcDaysToIsoDate,
+  parseSafeRenewalMinor,
+  renewalMinorToSafeNumber,
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-mappers/manager-finance-renewals.mapper.js';
 import { recordRenewalAuditAndOutbox } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-audit.helper.js';
-import { autoReleaseSeatsTx, releaseSingleSeatTx } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-seat.helper.js';
+import { syncRenewalPromisesAndTrustTx } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-promise-sync.helper.js';
+import { autoReleaseSeatsTx, releaseSingleSeatTx, resolveRenewalActorDisplayName } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-seat.helper.js';
+import {
+  assertCurrencyAndDiscount,
+  lockMemberForRenewalTx,
+  resolvePlanForRenewalTx,
+  settleRenewalFinesTx,
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals-write.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -21,9 +35,16 @@ import type {
   ManagerRenewMemberWriteInput,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-types/manager-finance-renewals.types.js';
 
+const DEBIT_ACCOUNT_MAP: Readonly<Record<string, string>> = {
+  UPI: 'UPI_CLEARING',
+  CARD: 'CARD_SETTLEMENT',
+  BANK: 'BANK_SETTLEMENT',
+  BANK_TRANSFER: 'BANK_SETTLEMENT',
+};
+
 @Injectable()
 export class ManagerFinanceRenewalsRepository {
-  /** Renews member atomically with FOR UPDATE, BigInt math, live PG enum casts, revision bump, audit, and outbox. */
+  /** Renews member atomically with FOR UPDATE, BigInt fine/fee split, currency check, revision bump, audit, and outbox. */
   async renewMember(
     manager: EntityManager,
     libraryId: string,
@@ -31,31 +52,49 @@ export class ManagerFinanceRenewalsRepository {
     input: ManagerRenewMemberWriteInput,
     actor: ManagerRenewalsActorContext,
   ): Promise<ManagerFinanceRenewalResultDomain> {
-    const member = await this.lockMember(manager, libraryId, memberId, actor, input.businessDate);
-    const plan = await this.resolvePlan(manager, libraryId, input.planId ?? member.plan_id);
+    const member = await lockMemberForRenewalTx(manager, libraryId, memberId, actor, input.businessDate);
+    const plan = await resolvePlanForRenewalTx(manager, libraryId, input.planId ?? member.plan_id);
     const baseStart = member.expiry_date && member.expiry_date > input.businessDate ? member.expiry_date : input.businessDate;
     const newExpiryDate = addUtcDaysToIsoDate(baseStart, plan.duration_days || 30);
     const planPriceBig = parseSafeRenewalMinor(plan.price_minor_text, 'price_minor');
+    const priorDueBig = parseSafeRenewalMinor(member.due_fee_minor_text ?? '0', 'due_fee_minor');
     const discountBig = BigInt(input.discountMinor);
     const paidBig = BigInt(input.amountPaidMinor);
-    const totalBig = planPriceBig > discountBig ? planPriceBig - discountBig : 0n;
-    const dueBig = totalBig > paidBig ? totalBig - paidBig : 0n;
-    const currency = plan.currency || member.currency || 'INR';
-    const receiptNumber = `RCP-REN-${input.businessDate.replaceAll('-', '')}-${randomBytes(3).toString('hex').toUpperCase()}`;
+    const currency = assertCurrencyAndDiscount(member.currency, plan.currency, planPriceBig, discountBig);
+
     const paymentId = randomUUID();
     const subscriptionId = randomUUID();
-    const receivedBy = actor.actorId?.trim() || 'Manager';
+    const fineTotalBig = input.fineIds?.length
+      ? await settleRenewalFinesTx(manager, libraryId, member.branch_id, memberId, paymentId, input.fineIds, paidBig)
+      : 0n;
+    const feePaymentBig = paidBig - fineTotalBig;
+    const totalBig = planPriceBig - discountBig;
+    const combinedPayableBig = priorDueBig + totalBig;
+    const newTotalDueBig = combinedPayableBig > feePaymentBig ? combinedPayableBig - feePaymentBig : 0n;
+    const cycleDueBig = totalBig > feePaymentBig ? totalBig - feePaymentBig : 0n;
+    const receiptNumber = `RCP-REN-${input.businessDate.replaceAll('-', '')}-${randomBytes(3).toString('hex').toUpperCase()}`;
+    const receivedBy = await resolveRenewalActorDisplayName(manager, libraryId, actor.actorId);
 
     await manager.query(
       `UPDATE public.admin_members
           SET plan_id = $3::uuid, status = 'ACTIVE'::public.admin_members_status_enum,
-              fee_status = (CASE WHEN COALESCE(due_fee_minor, 0) + $6::bigint > 0 THEN 'DUE' ELSE 'PAID' END)::public.admin_members_fee_status_enum,
+              fee_status = (CASE WHEN $6::bigint > 0 THEN 'DUE' ELSE 'PAID' END)::public.admin_members_fee_status_enum,
               expiry_date = $4::date,
               total_paid_minor = COALESCE(total_paid_minor, 0) + $5::bigint,
-              due_fee_minor = COALESCE(due_fee_minor, 0) + $6::bigint,
+              due_fee_minor = $6::bigint,
               revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $7::uuid AND deleted_at IS NULL`,
-      [libraryId, member.branch_id, plan.id, newExpiryDate, paidBig.toString(), dueBig.toString(), memberId],
+      [libraryId, member.branch_id, plan.id, newExpiryDate, paidBig.toString(), newTotalDueBig.toString(), memberId],
+    );
+    const priorDueReductionBig = priorDueBig > newTotalDueBig ? priorDueBig - newTotalDueBig : 0n;
+    await syncRenewalPromisesAndTrustTx(
+      manager,
+      libraryId,
+      member.branch_id,
+      memberId,
+      input.businessDate,
+      priorDueReductionBig,
+      newTotalDueBig,
     );
     await manager.query(
       `UPDATE public.manager_member_subscriptions
@@ -72,48 +111,63 @@ export class ManagerFinanceRenewalsRepository {
         $9::bigint, $10::bigint, $11::bigint, $12::bigint, $13::bigint, $14, 'ACTIVE'::public.manager_member_subscriptions_status_enum)`,
       [
         subscriptionId, libraryId, member.branch_id, memberId, plan.id, member.shift_id, baseStart, newExpiryDate,
-        planPriceBig.toString(), discountBig.toString(), totalBig.toString(), paidBig.toString(), dueBig.toString(), currency,
+        planPriceBig.toString(), discountBig.toString(), totalBig.toString(), feePaymentBig.toString(), cycleDueBig.toString(), currency,
       ],
     );
+    let planName: string | null = null;
+    const planNameRows = (await manager.query(
+      `SELECT name FROM public.admin_membership_plans WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, plan.id],
+    )) as Array<{ name?: string }>;
+    planName = planNameRows[0]?.name ?? null;
+    let shiftName: string | null = null;
+    if (member.shift_id) {
+      const shiftRows = (await manager.query(
+        `SELECT name FROM public.admin_shifts WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+        [libraryId, member.branch_id, member.shift_id],
+      )) as Array<{ name?: string }>;
+      shiftName = shiftRows[0]?.name ?? null;
+    }
     await manager.query(
       `INSERT INTO public.admin_payments (
         id, library_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
-        late_fee_minor, currency, mode, received_by, status, remark
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint, 0, $8,
-        $9::public.admin_payments_mode_enum, $10, 'PAID'::public.admin_payments_status_enum, $11)`,
-      [paymentId, libraryId, member.branch_id, receiptNumber, memberId, input.businessDate, paidBig.toString(), currency, input.paymentMode, receivedBy, input.remark],
+        late_fee_minor, currency, mode, received_by, status, remark,
+        plan_name, shift_name, period_start, period_end
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint, $12::bigint, $8,
+        $9::public.admin_payments_mode_enum, $10, 'PAID'::public.admin_payments_status_enum, $11,
+        $13, $14, $15::date, $16::date)`,
+      [
+        paymentId, libraryId, member.branch_id, receiptNumber, memberId, input.businessDate,
+        feePaymentBig.toString(), currency, input.paymentMode, receivedBy, input.remark, fineTotalBig.toString(),
+        planName, shiftName, baseStart, newExpiryDate,
+      ],
     );
     if (paidBig > 0n) {
-      await manager.query(
-        `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
-         VALUES ($1::uuid, $2::uuid, $8::uuid, 'RENEWAL', $9::uuid, $10::date, $3::uuid, $4, 'DEBIT', $5::bigint, $6),
-                ($7::uuid, $2::uuid, $8::uuid, 'RENEWAL', $9::uuid, $10::date, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $5::bigint, $6)`,
-        [randomUUID(), libraryId, randomUUID(), ({ UPI: 'UPI_CLEARING', CARD: 'CARD_SETTLEMENT', BANK: 'BANK_SETTLEMENT', BANK_TRANSFER: 'BANK_SETTLEMENT' } as Record<string, string>)[String(input.paymentMode).toUpperCase()] ?? 'CASH_RECEIPTS', paidBig.toString(), currency, randomUUID(), member.branch_id, paymentId, input.businessDate],
-      );
-    }
-    if (input.fineIds && input.fineIds.length > 0) {
-      await manager.query(
-        `UPDATE public.manager_fines
-            SET status = 'PAID'::public.manager_fines_status_enum,
-                payment_id = $4::uuid,
-                paid_at = NOW(),
-                updated_at = NOW()
-          WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
-            AND id = ANY($5::uuid[])
-            AND status::text IN ('PENDING', 'PARTIAL', 'OVERDUE') AND deleted_at IS NULL`,
-        [libraryId, member.branch_id, memberId, paymentId, input.fineIds],
-      );
+      const journalId = randomUUID();
+      const debitAccount = DEBIT_ACCOUNT_MAP[String(input.paymentMode).toUpperCase()] ?? 'CASH_RECEIPTS';
+      const lines: Array<{ account: string; dir: 'DEBIT' | 'CREDIT'; amount: bigint }> = [
+        { account: debitAccount, dir: 'DEBIT', amount: paidBig },
+      ];
+      if (feePaymentBig > 0n) lines.push({ account: 'MEMBER_FEE_REVENUE', dir: 'CREDIT', amount: feePaymentBig });
+      if (fineTotalBig > 0n) lines.push({ account: 'FINE_REVENUE', dir: 'CREDIT', amount: fineTotalBig });
+      for (const line of lines) {
+        await manager.query(
+          `INSERT INTO public.ledger_entries (id, library_id, branch_id, source_type, source_id, entry_date, journal_id, account_id, direction, amount_minor_units, currency)
+           VALUES ($1::uuid, $2::uuid, $3::uuid, 'RENEWAL', $4::uuid, $5::date, $6::uuid, $7, $8, $9::bigint, $10)`,
+          [randomUUID(), libraryId, member.branch_id, paymentId, input.businessDate, journalId, line.account, line.dir, line.amount.toString(), currency],
+        );
+      }
     }
 
-    const dueFeeMinor = renewalMinorToSafeNumber(dueBig, 'dueFeeMinor');
+    const dueFeeMinor = renewalMinorToSafeNumber(newTotalDueBig, 'dueFeeMinor');
     await recordRenewalAuditAndOutbox(manager, {
       actor, libraryId, resourceType: 'admin_members', resourceId: memberId,
       operation: 'FINANCE_MEMBER_RENEWED', detail: `Renewed member via ${receiptNumber}`,
       oldValue: { expiryDate: member.expiry_date, planId: member.plan_id },
-      newValue: { newExpiryDate, planId: plan.id, receiptNumber, amountPaidMinor: input.amountPaidMinor, dueFeeMinor },
+      newValue: { newExpiryDate, planId: plan.id, receiptNumber, amountPaidMinor: input.amountPaidMinor, fineSettledMinor: renewalMinorToSafeNumber(fineTotalBig, 'fineSettledMinor'), dueFeeMinor },
       outboxEvents: [
         { eventType: MANAGER_RENEWALS_EVENTS.SUBSCRIPTION_RENEWED, aggregateId: subscriptionId, payload: { memberId, branchId: member.branch_id, planId: plan.id, newExpiryDate } },
-        { eventType: MANAGER_RENEWALS_EVENTS.PAYMENT_CREATED, aggregateId: paymentId, payload: { memberId, branchId: member.branch_id, receiptNumber, amountMinor: input.amountPaidMinor, mode: input.paymentMode, currency } },
+        { eventType: MANAGER_RENEWALS_EVENTS.PAYMENT_CREATED, aggregateId: paymentId, payload: { memberId, branchId: member.branch_id, receiptNumber, amountMinor: input.amountPaidMinor, fineMinor: renewalMinorToSafeNumber(fineTotalBig, 'fineMinor'), mode: input.paymentMode, currency } },
       ],
     });
     return { memberId, newExpiryDate, receiptNumber, amountPaidMinor: input.amountPaidMinor, dueFeeMinor, status: 'ACTIVE' };
@@ -146,43 +200,11 @@ export class ManagerFinanceRenewalsRepository {
     return { memberId, sent: true };
   }
 
-  /** Releases one overdue member seat via seat helper. */
-  releaseSeat(manager: EntityManager, libraryId: string, memberId: string, actor: ManagerRenewalsActorContext): Promise<ManagerFinanceRenewalReleaseSeatResultDomain> {
-    return releaseSingleSeatTx(manager, libraryId, memberId, actor);
+  releaseSeat(manager: EntityManager, libraryId: string, memberId: string, actor: ManagerRenewalsActorContext, businessDate?: string): Promise<ManagerFinanceRenewalReleaseSeatResultDomain> {
+    return releaseSingleSeatTx(manager, libraryId, memberId, actor, businessDate);
   }
 
-  /** Auto-releases seats overdue past grace period via seat helper. */
   autoReleaseSeats(manager: EntityManager, libraryId: string, businessDate: string, actor: ManagerRenewalsActorContext): Promise<ManagerFinanceRenewalReleaseSeatResultDomain> {
     return autoReleaseSeatsTx(manager, libraryId, businessDate, actor);
-  }
-
-  private async lockMember(manager: EntityManager, libraryId: string, memberId: string, actor: ManagerRenewalsActorContext, businessDate: string) {
-    const rows = (await manager.query(
-      `SELECT id, branch_id, shift_id, plan_id, seat_id, status::text AS status, expiry_date::text, currency, phone FROM public.admin_members
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
-      [libraryId, memberId],
-    )) as Array<{ id: string; branch_id: string; shift_id: string | null; plan_id: string | null; seat_id: string | null; status?: string; expiry_date: string | null; currency: string; phone?: string | null }>;
-    const member = rows[0];
-    if (!member) throw new ManagerFinanceRenewalsNotFoundException('Member not found');
-    if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) throw new ManagerFinanceRenewalsForbiddenException('Cross-branch access denied');
-    if ((member.status ?? '').toUpperCase() === 'BLOCKED') throw new ManagerFinanceRenewalsConflictException('Blacklisted/blocked member cannot be renewed');
-    const digits = (member.phone ?? '').replace(/\D/g, '').slice(-10);
-    const blRows = (await manager.query(
-      `SELECT id::text AS id FROM public.admin_blacklist_entries bl WHERE bl.library_id = $1::uuid AND bl.status::text = 'BLACKLISTED' AND bl.deleted_at IS NULL
-        AND (bl.ban_valid_until IS NULL OR bl.ban_valid_until >= $5::date) AND (bl.ban_scope::text = 'NETWORK_WIDE' OR bl.branch_id = $3::uuid)
-        AND (bl.member_id = $2::uuid OR ($4::text <> '' AND LENGTH($4::text) >= 7 AND RIGHT(REGEXP_REPLACE(COALESCE(bl.phone, ''), '\\D', '', 'g'), 10) = $4::text)) LIMIT 1`,
-      [libraryId, member.id, member.branch_id, digits, businessDate],
-    )) as Array<{ id: string }>;
-    if (blRows.length > 0) throw new ManagerFinanceRenewalsConflictException('Blacklisted member cannot be renewed');
-    return member;
-  }
-
-  private async resolvePlan(manager: EntityManager, libraryId: string, planId: string | null) {
-    const rows = (planId
-      ? await manager.query(`SELECT id, COALESCE(price_minor, 0)::bigint::text AS price_minor_text, duration_days, currency FROM public.admin_membership_plans WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`, [libraryId, planId])
-      : await manager.query(`SELECT id, COALESCE(price_minor, 0)::bigint::text AS price_minor_text, duration_days, currency FROM public.admin_membership_plans WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1`, [libraryId])
-    ) as Array<{ id: string; price_minor_text: string; duration_days: number; currency: string }>;
-    if (!rows[0]) throw new ManagerFinanceRenewalsNotFoundException('Membership plan not found');
-    return rows[0];
   }
 }

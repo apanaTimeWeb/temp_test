@@ -47,7 +47,7 @@ export default function ManagerAttendanceMonthlyHistoryPage({
 
   const { students, tenantScope, isLoading, isError, errorKey, refetch } =
     useManagerAttendanceMonthlyHistoryData(selectedMonth);
-  const { exportServerCsv, isExportingServerCsv } =
+  const { exportServerCsv, authorizeMemberExport, isExportingServerCsv } =
     useManagerAttendanceMonthlyHistoryExport(selectedMonth, tenantScope);
 
   useEffect(() => {
@@ -95,11 +95,11 @@ export default function ManagerAttendanceMonthlyHistoryPage({
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary-subtle border border-border text-primary flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary-subtle border border-border text-primary-text flex items-center justify-center shrink-0">
             <CalendarDays size={20} aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-text-primary tracking-tight">
               {tManagerUi('title')}
             </h1>
             <p className="text-xs sm:text-sm text-text-secondary mt-0.5">{tManagerUi('subtitle')}</p>
@@ -108,7 +108,7 @@ export default function ManagerAttendanceMonthlyHistoryPage({
 
         <Link
           href={MANAGER_ATTENDANCE_MONTHLY_HISTORY_ROUTES.dailyAttendance}
-          className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-secondary hover:text-primary motion-safe:transition-colors self-start sm:self-auto shadow-sm"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-secondary hover:text-text-primary motion-safe:transition-colors self-start sm:self-auto shadow-sm"
         >
           <ArrowLeft size={14} aria-hidden="true" />
           <span>{tManagerUi('back_to_daily')}</span>
@@ -129,6 +129,7 @@ export default function ManagerAttendanceMonthlyHistoryPage({
           onOpenStudentHistory={(student) => setSelectedStudentId(student.id)}
           onExportServerCsv={exportServerCsv}
           isExportingServerCsv={isExportingServerCsv}
+          isError={isError}
           monthOptions={monthOptions}
         />
       </ManagerAttendanceMonthlyHistorySectionErrorBoundary>
@@ -141,6 +142,7 @@ export default function ManagerAttendanceMonthlyHistoryPage({
         onSelectMonth={setSelectedMonth}
         onClose={() => setSelectedStudentId(null)}
         monthOptions={monthOptions}
+        onAuthorizeExport={authorizeMemberExport}
       />
     </div>
   );

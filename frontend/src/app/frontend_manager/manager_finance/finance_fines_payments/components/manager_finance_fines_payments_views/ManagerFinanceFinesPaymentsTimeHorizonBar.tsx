@@ -46,7 +46,7 @@ export default function ManagerFinanceFinesPaymentsTimeHorizonBar({
               key={opt.id}
               type="button"
               onClick={() => onChangeTimeHorizon(opt.id)}
-              className={`min-h-8 px-3 py-1 text-xs font-medium rounded-lg motion-safe:transition-all ${
+              className={`min-h-11 px-3 py-2 text-xs font-medium rounded-lg motion-safe:transition-all ${
                 timeHorizon === opt.id
                   ? 'bg-primary text-on-primary font-semibold shadow-sm'
                   : 'text-text-secondary hover:text-text-primary'
@@ -62,20 +62,24 @@ export default function ManagerFinanceFinesPaymentsTimeHorizonBar({
           <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight p-1.5 rounded-lg border border-border">
             <label className="flex items-center gap-1 text-text-secondary">
               <span>From:</span>
-              <input maxLength={100}
+              <input
+                id="fines-custom-start-date"
+                name="customStartDate"
                 type="date"
                 value={customStartDate}
                 onChange={(e) => onCustomStartDateChange(e.target.value)}
-                className="px-2 py-1 bg-card border border-border rounded text-xs text-text-primary outline-none focus:border-primary"
+                className="min-h-11 px-2 py-1 bg-card border border-border rounded text-xs text-text-primary outline-none focus:border-primary"
               />
             </label>
             <label className="flex items-center gap-1 text-text-secondary">
               <span>To:</span>
-              <input maxLength={100}
+              <input
+                id="fines-custom-end-date"
+                name="customEndDate"
                 type="date"
                 value={customEndDate}
                 onChange={(e) => onCustomEndDateChange(e.target.value)}
-                className="px-2 py-1 bg-card border border-border rounded text-xs text-text-primary outline-none focus:border-primary"
+                className="min-h-11 px-2 py-1 bg-card border border-border rounded text-xs text-text-primary outline-none focus:border-primary"
               />
             </label>
             {(customStartDate || customEndDate) && (
@@ -86,7 +90,7 @@ export default function ManagerFinanceFinesPaymentsTimeHorizonBar({
                   onCustomStartDateChange('');
                   onCustomEndDateChange('');
                 }}
-                className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-md text-text-secondary hover:text-danger cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-text-secondary hover:text-danger cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 title="Clear custom dates"
               >
                 <X size={14} aria-hidden="true" />

@@ -34,6 +34,7 @@ export function ManagerCommunicationComplaintsLocationPriorityFields({
         </div>
         <input
           id="complaint-seat-tag"
+          name="seatNumber"
           maxLength={MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.SEAT_MAX}
           type="text"
           className="min-h-11 w-full rounded-lg border border-warning bg-card px-3 text-xs font-semibold text-text-primary outline-none focus:border-border-focus"
@@ -49,7 +50,7 @@ export function ManagerCommunicationComplaintsLocationPriorityFields({
                 key={tag}
                 type="button"
                 onClick={() => onSeatTagChange(tag)}
-                className={`min-h-9 text-xs px-2.5 py-1 rounded-md border font-mono motion-safe:transition-colors cursor-pointer ${
+                className={`min-h-11 text-xs px-2.5 py-1 rounded-md border font-mono motion-safe:transition-colors cursor-pointer ${
                   seatTag === tag
                     ? 'bg-card text-warning-text border-warning font-bold'
                     : 'bg-card text-text-secondary border-border hover:border-warning hover:text-text-primary'

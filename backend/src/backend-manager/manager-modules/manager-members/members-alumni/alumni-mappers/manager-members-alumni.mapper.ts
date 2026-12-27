@@ -31,10 +31,15 @@ export function minorToMajorRoundedBigInt(minorText: string | null | undefined):
 export class ManagerMembersAlumniMapper {
   static toDomain(row: ManagerAlumniSqlRow): ManagerMembersAlumniDomain {
     const depBig = parseSafeAlumniMinor(row.deposit_amount_minor_text, 'depositAmountMinor');
+    const liveHeldBig = parseSafeAlumniMinor(row.live_held_deposit_minor_text ?? '0', 'liveHeldDepositMinor');
+    const hasLiveHeld = liveHeldBig > 0n;
+    const effectiveStatus = hasLiveHeld ? 'HELD' : row.deposit_settlement_status;
+    const effectiveAmountBig = hasLiveHeld ? liveHeldBig : depBig;
     return {
       id: row.id,
       branchId: row.branch_id,
       memberId: row.member_id,
+      ...(row.member_code ? { memberCode: row.member_code } : {}),
       name: row.name,
       phone: row.phone ?? '',
       leftDate: row.left_date,
@@ -43,8 +48,8 @@ export class ManagerMembersAlumniMapper {
       currentStatus: row.current_status,
       ...(row.designation ? { designation: row.designation } : {}),
       ...(row.testimonial ? { testimonial: row.testimonial } : {}),
-      depositSettlementStatus: row.deposit_settlement_status,
-      depositAmountMinor: alumniMinorToSafeNumber(depBig, 'depositAmountMinor'),
+      depositSettlementStatus: effectiveStatus,
+      depositAmountMinor: alumniMinorToSafeNumber(effectiveAmountBig, 'depositAmountMinor'),
       currency: row.currency || 'INR',
     };
   }

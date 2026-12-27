@@ -17,6 +17,7 @@ import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-i
 import { MANAGER_PAYMENT_PROMISES_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-constants/manager-finance-payment-promises.constants.js';
 import {
   CreateManagerPaymentPromiseDto,
+  MarkPaymentPromisePaidDto,
   UpdateManagerPaymentPromiseDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-dto/manager-finance-payment-promises.dto.js';
 import { ManagerFinancePaymentPromisesService } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-services/manager-finance-payment-promises.service.js';
@@ -27,14 +28,14 @@ import type { ManagerPtpActorContext } from '@/backend-manager/manager-modules/m
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
-  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; roles?: string[] };
   readonly requestId?: string;
 }
 
 function extractVerifiedActor(req: AuthenticatedRequest): ManagerPtpActorContext {
   const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
   return {
-    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
     actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
     actorRole: roles[0],
     requestId: req.requestId,
@@ -93,8 +94,9 @@ export class ManagerFinancePaymentPromisesCommandController {
   markPaid(
     @ManagerTenantId() libraryId: string | undefined,
     @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: MarkPaymentPromisePaidDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain>> {
-    return this.service.markPaid(libraryId, id, extractVerifiedActor(req));
+    return this.service.markPaid(libraryId, id, extractVerifiedActor(req), dto);
   }
 }

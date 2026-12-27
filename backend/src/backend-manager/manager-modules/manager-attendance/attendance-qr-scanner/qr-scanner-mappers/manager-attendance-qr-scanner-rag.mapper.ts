@@ -1,6 +1,8 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-attendance-qr-scanner (Rule 117).
 // FLOW: ManagerAttendanceQrScannerQueryController -> manager-attendance-qr-scanner-rag.mapper.ts -> PII-stripped RAG output
 
+import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface ManagerAttendanceQrScannerRagDocument {
   readonly id: string;
   readonly source: 'manager-attendance-qr-scanner';
@@ -10,8 +12,10 @@ export interface ManagerAttendanceQrScannerRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
-  'libraryId', 'library_id',
+  'email', 'phone', 'mobile', 'studentName', 'student_name', 'name',
+  'smartId', 'smart_id', 'memberCode', 'member_code', 'memberId', 'member_id',
+  'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'libraryId', 'library_id', 'branchId', 'branch_id',
 ]);
 
 /**
@@ -21,13 +25,12 @@ export function mapManagerAttendanceQrScannerToRag(item: unknown, index = 0): Ma
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
+    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
   }
   const id = typeof rec.id === 'string' ? rec.id : `manager-attendance-qr-scanner-${String(index)}`;
   const title =
-    (typeof rec.studentName === 'string' && rec.studentName) ||
-    (typeof rec.name === 'string' && rec.name) ||
-    (typeof rec.smartId === 'string' && rec.smartId) ||
+    (typeof rec.attendanceDate === 'string' && rec.attendanceDate) ||
+    (typeof rec.action === 'string' && rec.action) ||
     id;
   const actionPart = typeof rec.action === 'string' ? ` (${rec.action})` : '';
   return {

@@ -25,6 +25,7 @@ vi.mock(
   () => ({
     fetchManagerDailySettlements: vi.fn(),
     fetchManagerDailySettlementKpis: vi.fn(),
+    fetchManagerDailySettlementShifts: vi.fn().mockResolvedValue({ success: true, message: 'OK', requestId: 'r-sh', data: [] }),
     settleManagerDailyShift: vi.fn(),
     exportManagerDailySettlementsReport: vi.fn(),
   }),
@@ -44,10 +45,15 @@ describe('ManagerAccountsDailySettlementPage integration', () => {
       data: {
         totalCashCollected: 730000,
         totalUpiCollected: 510000,
+        totalCardCollected: 0,
+        totalBankCollected: 0,
         totalExpenses: 60000,
         netClosingBalance: 1280000,
         pendingCount: 1,
+        pendingApprovalCount: 1,
+        discrepancyCount: 0,
         settledCount: 1,
+        currency: 'INR',
       },
     });
   });
@@ -161,10 +167,15 @@ describe('ManagerAccountsDailySettlementPage integration', () => {
       data: {
         totalCashCollected: 0,
         totalUpiCollected: 0,
+        totalCardCollected: 0,
+        totalBankCollected: 0,
         totalExpenses: 0,
         netClosingBalance: 0,
         pendingCount: 0,
+        pendingApprovalCount: 0,
+        discrepancyCount: 0,
         settledCount: 0,
+        currency: 'INR',
       },
     });
 

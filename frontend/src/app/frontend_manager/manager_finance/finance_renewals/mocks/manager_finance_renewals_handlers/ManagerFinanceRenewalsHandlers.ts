@@ -1,5 +1,6 @@
 import { MANAGER_FINANCE_RENEWALS_API } from '@/app/frontend_manager/manager_finance/finance_renewals/config/manager_finance_renewals.url_config';
 import { MANAGER_FINANCE_RENEWALS_SCENARIOS } from '@/app/frontend_manager/manager_finance/finance_renewals/mocks/scenarios/manager_finance_renewals.scenarios';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
 export type RenewalsMockScenario =
@@ -24,6 +25,7 @@ function buildErrorEnvelope(status: number, errorCode: string, message: string) 
       success: false,
       message,
       data: null,
+      error: errorCode,
       errorCode,
       statusCode: status,
       requestId: 'msw-renewals-err',
@@ -32,8 +34,15 @@ function buildErrorEnvelope(status: number, errorCode: string, message: string) 
   );
 }
 
+function scenarioError(scenario: RenewalsMockScenario) {
+  if (scenario === 'serverError') return buildErrorEnvelope(StatusCodes.INTERNAL_SERVER_ERROR, 'INTERNAL_ERROR', 'Internal server error');
+  if (scenario === 'unauthorized') return buildErrorEnvelope(StatusCodes.UNAUTHORIZED, 'UNAUTHORIZED', 'Unauthorized');
+  if (scenario === 'timeout') return buildErrorEnvelope(StatusCodes.GATEWAY_TIMEOUT, 'GATEWAY_TIMEOUT', 'Gateway timeout');
+  return null;
+}
+
 /**
- * MSW v2 handlers covering all 6 verified backend endpoints owned by
+ * MSW v2 handlers covering all 10 verified backend endpoints owned by
  * manager_finance/finance_renewals.
  */
 export function createManagerFinanceRenewalsHandlers(
@@ -43,15 +52,15 @@ export function createManagerFinanceRenewalsHandlers(
 
   return [
     http.get(base, () => {
-      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
-      if (scenario === 'unauthorized') return buildErrorEnvelope(401, 'UNAUTHORIZED', 'Unauthorized');
-      if (scenario === 'timeout') return buildErrorEnvelope(504, 'GATEWAY_TIMEOUT', 'Gateway timeout');
+      const err = scenarioError(scenario);
+      if (err) return err;
       const rows = scenario === 'empty' ? [] : MANAGER_FINANCE_RENEWALS_SCENARIOS.backendDomainShape;
       return HttpResponse.json(buildEnvelope(rows));
     }),
 
     http.get(`*${MANAGER_FINANCE_RENEWALS_API.EXPORT_CSV}`, () => {
-      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+      const err = scenarioError(scenario);
+      if (err) return err;
       return HttpResponse.json(
         buildEnvelope({
           filename: 'manager_renewals.csv',
@@ -61,11 +70,24 @@ export function createManagerFinanceRenewalsHandlers(
       );
     }),
 
+    http.get(`${base}/linked-fine/:fineId`, ({ params }) => {
+      const err = scenarioError(scenario);
+      if (err) return err;
+      return HttpResponse.json(buildEnvelope({ id: String(params.fineId), fineType: 'LATE_FEE', remainingMinor: 10000, currency: 'INR', status: 'PENDING' }));
+    }),
+
+    http.get(`*${MANAGER_FINANCE_RENEWALS_API.PLANS}`, () => {
+      const err = scenarioError(scenario);
+      if (err) return err;
+      return HttpResponse.json(buildEnvelope(scenario === 'empty' ? [] : [{ id: '11111111-1111-4111-8111-111111111111', name: 'Monthly', durationDays: 30, priceMinor: 120000, currency: 'INR' }]));
+    }),
+
     http.post(`${base}/:id/renew`, async ({ params, request }) => {
       if (!request.headers.get('Idempotency-Key')) {
-        return buildErrorEnvelope(400, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
+        return buildErrorEnvelope(StatusCodes.BAD_REQUEST, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
       }
-      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+      const err = scenarioError(scenario);
+      if (err) return err;
       const body = (await request.clone().json()) as { amountPaidMinor: number };
       return HttpResponse.json(
         buildEnvelope({
@@ -81,26 +103,47 @@ export function createManagerFinanceRenewalsHandlers(
 
     http.post(`*${MANAGER_FINANCE_RENEWALS_API.AUTO_RELEASE_SEATS}`, ({ request }) => {
       if (!request.headers.get('Idempotency-Key')) {
-        return buildErrorEnvelope(400, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
+        return buildErrorEnvelope(StatusCodes.BAD_REQUEST, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
       }
-      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+      const err = scenarioError(scenario);
+      if (err) return err;
       return HttpResponse.json(buildEnvelope({ releasedCount: 2, releasedIds: ['mem-1', 'mem-2'] }));
     }),
 
     http.post(`${base}/:id/release-seat`, ({ params, request }) => {
       if (!request.headers.get('Idempotency-Key')) {
-        return buildErrorEnvelope(400, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
+        return buildErrorEnvelope(StatusCodes.BAD_REQUEST, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
       }
-      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+      const err = scenarioError(scenario);
+      if (err) return err;
       return HttpResponse.json(buildEnvelope({ releasedCount: 1, releasedIds: [String(params.id)] }));
     }),
 
     http.post(`${base}/:id/reminder`, ({ params, request }) => {
       if (!request.headers.get('Idempotency-Key')) {
-        return buildErrorEnvelope(400, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
+        return buildErrorEnvelope(StatusCodes.BAD_REQUEST, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
       }
-      if (scenario === 'serverError') return buildErrorEnvelope(500, 'INTERNAL_ERROR', 'Internal server error');
+      const err = scenarioError(scenario);
+      if (err) return err;
       return HttpResponse.json(buildEnvelope({ memberId: String(params.id), sent: true }));
+    }),
+
+    http.post(`*${MANAGER_FINANCE_RENEWALS_API.IMPORT_CSV}`, ({ request }) => {
+      if (!request.headers.get('Idempotency-Key')) {
+        return buildErrorEnvelope(StatusCodes.BAD_REQUEST, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
+      }
+      const err = scenarioError(scenario);
+      if (err) return err;
+      return HttpResponse.json(buildEnvelope({ importedCount: 1, failedCount: 0, errors: [] }));
+    }),
+
+    http.post(`*${MANAGER_FINANCE_RENEWALS_API.BULK_NOTIFY}`, ({ request }) => {
+      if (!request.headers.get('Idempotency-Key')) {
+        return buildErrorEnvelope(StatusCodes.BAD_REQUEST, 'MISSING_IDEMPOTENCY_KEY', 'Idempotency-Key header required');
+      }
+      const err = scenarioError(scenario);
+      if (err) return err;
+      return HttpResponse.json(buildEnvelope({ queuedCount: 1, skippedCount: 0 }));
     }),
   ];
 }

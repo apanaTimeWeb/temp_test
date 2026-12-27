@@ -31,7 +31,7 @@ export interface ManagerIdCardCandidateSqlRow {
   readonly branchId: string;
   readonly smartId: string | null;
   readonly name: string;
-  readonly phone: string;
+  readonly phone: string | null;
   readonly status: string;
   readonly joined: string;
   readonly expiryDate: string | null;
@@ -40,8 +40,10 @@ export interface ManagerIdCardCandidateSqlRow {
   readonly seat: string;
   readonly locker: string | null;
   readonly branch: string;
+  readonly brandName: string | null;
   readonly wifiSsid: string | null;
   readonly wifiPassword: string | null;
+  readonly wifiConfigured?: boolean;
   readonly helpdeskPhone: string | null;
   readonly emergencyPhone: string | null;
   readonly plan: string;
@@ -49,7 +51,10 @@ export interface ManagerIdCardCandidateSqlRow {
   readonly currency: string;
   readonly cardId: string | null;
   readonly cardNumber: string | null;
+  readonly qrPayload: string | null;
+  readonly cardStatus: string | null;
   readonly printCount: number;
+  readonly photoUrl?: string | null;
 }
 
 export interface ManagerIdCardCandidateDto {
@@ -57,7 +62,7 @@ export interface ManagerIdCardCandidateDto {
   readonly branchId: string;
   readonly smartId: string;
   readonly name: string;
-  readonly phone: string;
+  readonly phone: string | null;
   readonly status: string;
   readonly joined: string;
   readonly expiryDate: string | null;
@@ -66,8 +71,10 @@ export interface ManagerIdCardCandidateDto {
   readonly seat: string;
   readonly locker: string | null;
   readonly branch: string;
+  readonly brandName: string | null;
   readonly wifiSsid: string | null;
   readonly wifiPassword: string | null;
+  readonly wifiConfigured?: boolean;
   readonly helpdeskPhone: string | null;
   readonly emergencyPhone: string | null;
   readonly plan: string;
@@ -75,7 +82,10 @@ export interface ManagerIdCardCandidateDto {
   readonly currency: string;
   readonly cardId: string | null;
   readonly cardNumber: string | null;
+  readonly qrPayload: string | null;
+  readonly cardStatus: string | null;
   readonly printCount: number;
+  readonly photoUrl?: string | null;
 }
 
 export interface ManagerIdCardListFilters {

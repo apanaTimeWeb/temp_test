@@ -11,7 +11,7 @@ import {
 } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/utils/ManagerAttendanceMonthlyHistoryErrorHelpers';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function useManagerAttendanceMonthlyHistoryExport(
   selectedMonth: string,
@@ -36,6 +36,13 @@ export function useManagerAttendanceMonthlyHistoryExport(
     },
     onSuccess: (payload) => {
       downloadServerMonthlyHistoryCsv(payload, selectedMonth);
+      if (payload.truncated) {
+        toast.warning(
+          tUi('toast_server_csv_truncated', { count: payload.count, total: payload.totalMatching ?? payload.count }),
+          { id: 'monthly-history-server-csv-success' },
+        );
+        return;
+      }
       toast.success(tUi('server_csv_exported', { count: payload.count }), {
         id: 'monthly-history-server-csv-success',
       });
@@ -48,8 +55,27 @@ export function useManagerAttendanceMonthlyHistoryExport(
     },
   });
 
+  const authorizeMemberExport = async (memberId: string): Promise<boolean> => {
+    const res = await exportManagerAttendanceMonthlyHistoryCsv({
+      month: selectedMonth,
+      branchId: tenantScope.branchId ?? undefined,
+      memberId,
+    });
+    if (!res.success) {
+      const key = resolveMonthlyHistoryErrorKey(
+        res.statusCode ?? MANAGER_ATTENDANCE_MONTHLY_HISTORY_HTTP_STATUS.INTERNAL_SERVER_ERROR,
+        'EXPORT_FAILED',
+        res.errorCode || 'EXPORT_FAILED',
+      );
+      toast.error(tErrors(key), { id: 'monthly-history-member-csv-error' });
+      return false;
+    }
+    return true;
+  };
+
   return {
     exportServerCsv: () => mutation.mutate(),
+    authorizeMemberExport,
     isExportingServerCsv: mutation.isPending,
   };
 }

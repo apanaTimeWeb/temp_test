@@ -1,5 +1,6 @@
 import { MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API } from '@/app/frontend_manager/manager_communication/communication_notification_center/config/manager_communication_notification_center.url_config';
 import { MANAGER_COMMUNICATION_NOTIFICATION_CENTER_SCENARIOS } from '@/app/frontend_manager/manager_communication/communication_notification_center/mocks/scenarios/manager_communication_notification_center.scenarios';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
 const TEST_REQUEST_ID = 'msw-manager-communication-notification-center';
@@ -9,20 +10,20 @@ export const managerNotificationCenterHandlers = [
     const mode = new URL(request.url).searchParams.get('__testMode');
     if (mode === 'error') {
       return HttpResponse.json(
-        { success: false, message: 'Server error', data: null, errorCode: 'SERVER_ERROR', statusCode: 500, requestId: TEST_REQUEST_ID },
-        { status: 500 },
+        { success: false, message: 'Server error', data: null, error: 'INTERNAL_SERVER_ERROR', errorCode: 'SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: TEST_REQUEST_ID },
+        { status: StatusCodes.INTERNAL_SERVER_ERROR },
       );
     }
     if (mode === 'unauthorized') {
       return HttpResponse.json(
-        { success: false, message: 'Unauthorized', data: null, errorCode: 'UNAUTHORIZED', statusCode: 401, requestId: TEST_REQUEST_ID },
-        { status: 401 },
+        { success: false, message: 'Unauthorized', data: null, error: 'UNAUTHORIZED', errorCode: 'UNAUTHORIZED', statusCode: StatusCodes.UNAUTHORIZED, requestId: TEST_REQUEST_ID },
+        { status: StatusCodes.UNAUTHORIZED },
       );
     }
     if (mode === 'timeout') {
       return HttpResponse.json(
-        { success: false, message: 'Gateway timeout', data: null, errorCode: 'NETWORK_TIMEOUT', statusCode: 504, requestId: TEST_REQUEST_ID },
-        { status: 504 },
+        { success: false, message: 'Gateway timeout', data: null, error: 'GATEWAY_TIMEOUT', errorCode: 'NETWORK_TIMEOUT', statusCode: StatusCodes.GATEWAY_TIMEOUT, requestId: TEST_REQUEST_ID },
+        { status: StatusCodes.GATEWAY_TIMEOUT },
       );
     }
     return HttpResponse.json({
@@ -66,7 +67,7 @@ export const managerNotificationCenterHandlers = [
         data: MANAGER_COMMUNICATION_NOTIFICATION_CENTER_SCENARIOS.notifications[0],
         requestId: TEST_REQUEST_ID,
       },
-      { status: 201 },
+      { status: StatusCodes.CREATED },
     ),
   ),
   http.patch(`*${MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.LIST}/:id/read`, () =>

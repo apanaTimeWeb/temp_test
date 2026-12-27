@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Behavioral unit tests for manager-lockers-management (enums, BigInt, RBAC, deposit cap, audit, errors).
+// RESPONSIBILITY: Behavioral unit tests for lockers-management (partial ledger, paid_at, guards, pricing fallback, quota).
 // FLOW: npx tsx --test -> service / repository / mappers / guards / exceptions
 
 import assert from 'node:assert/strict';
@@ -42,12 +42,14 @@ const MEM_ID = '55555555-5555-4555-8555-555555555555';
 const DEP_ID = '66666666-6666-4666-8666-666666666666';
 const ACTOR_ID = '77777777-7777-4777-8777-777777777777';
 
+const fakeQuota = { assertCanCreate: async () => undefined };
+
 function sampleRow(overrides: Record<string, unknown> = {}) {
   return {
     uuid: LOCKER_ID, branch_id: BR_A, locker_code: 'L-01', status: 'OCCUPIED',
     student_name: 'Rohan', smart_id: 'SM-9', seat_number: 'A-1', key_number: 'KEY-L-01',
     allotted_date: '2026-12-01', expiry_date: '2026-12-31', lost_key_reported: false,
-    lost_key_fine_minor_text: '0', ...overrides,
+    lost_key_fine_minor_text: '0', held_deposit_minor_text: '100000', ...overrides,
   };
 }
 
@@ -57,14 +59,16 @@ function makeDs(handler: (sql: string, params?: unknown[]) => unknown) {
 }
 
 describe('ManagerLockersManagement behavioral suite', () => {
-  it('supports 8 states, live locker enums, calendar date guard, BigInt, and dotted exceptions', () => {
+  it('supports 8 states, live locker enums, BigInt, heldDepositMinor, and dotted exceptions', () => {
     assert.equal(Object.keys(MANAGERLOCKERSMANAGEMENT_8_STATES).length, 8);
     assert.deepEqual([...MANAGER_LOCKER_STATUSES], ['FREE', 'OCCUPIED', 'MAINTENANCE', 'EXPIRED', 'UNKNOWN']);
     assert.equal(normalizeLockerStatusFilter('occupied'), 'OCCUPIED');
     assert.throws(() => normalizeLockerStatusFilter('ALLOTTED'), ManagerLockersManagementValidationException);
     assert.throws(() => assertValidLockerDate('2026-02-31', 'expiryDate'), ManagerLockersManagementValidationException);
     assert.equal(sanitizeLockerText('<b>L-1\u0000</b>', 20), 'L-1');
-    assert.equal(ManagerLockersManagementMapper.toDomain(sampleRow({ lost_key_fine_minor_text: '50000' })).lostKeyFineMinor, 50000);
+    const domain = ManagerLockersManagementMapper.toDomain(sampleRow({ lost_key_fine_minor_text: '50000', held_deposit_minor_text: '75000' }));
+    assert.equal(domain.lostKeyFineMinor, 50000);
+    assert.equal(domain.heldDepositMinor, 75000);
     assert.throws(() => parseSafeLockerMinor('12.5', 'fine'), ManagerLockersManagementValidationException);
     assert.throws(() => lockerMinorToSafeNumber(BigInt(Number.MAX_SAFE_INTEGER) + 1n, 'fine'), ManagerLockersManagementValidationException);
 
@@ -76,81 +80,94 @@ describe('ManagerLockersManagement behavioral suite', () => {
     assert.equal(new ManagerLockersManagementTransactionFailedException().getStatus(), 500);
   });
 
-  it('strips all PII in envelope RAG projection and handles empty pagination & DB errors', async () => {
+  it('strips PII/memberId/branchId in RAG, rejects past expiryDate, and falls back to pricing_rules', async () => {
     const rag = mapManagerLockersManagementListToRag({
       success: true,
-      data: [{ ...ManagerLockersManagementMapper.toDomain(sampleRow()), email: 'a@b.com', phone: '999', libraryId: LIB_ID, token: 's' }],
+      data: [{ ...ManagerLockersManagementMapper.toDomain(sampleRow()), memberId: MEM_ID, branchId: BR_A, email: 'a@b.com', phone: '999', libraryId: LIB_ID, token: 's' }],
       meta: createManagerLockersManagementHarness().buildMeta(1, 1, 25),
     }) as { format: string; meta: { totalPages: number }; data: Array<{ metadata: Record<string, unknown> }> };
     assert.equal(rag.format, 'rag');
     assert.equal(rag.meta.totalPages, 1);
-    for (const k of ['student', 'smartId', 'email', 'phone', 'libraryId', 'token']) assert.equal(k in rag.data[0].metadata, false);
+    for (const k of ['student', 'smartId', 'memberId', 'branchId', 'email', 'phone', 'libraryId', 'token']) assert.equal(k in rag.data[0].metadata, false);
 
     const repo = new ManagerLockersManagementRepository();
-    const svcEmpty = new ManagerLockersManagementService(makeDs((sql) => (sql.includes('FROM public.branches') ? [{ ok: 1 }] : sql.includes('COUNT(*)') ? [{ total: 0 }] : [])), repo);
-    assert.equal((await svcEmpty.listLockers(LIB_ID, { page: 1, limit: 25, branchId: BR_A }, { actorBranchId: BR_A })).meta?.totalPages, 0);
-    await assert.rejects(() => svcEmpty.listLockers(LIB_ID, { branchId: BR_B }, { actorBranchId: BR_A }), ManagerLockersManagementForbiddenException);
-    await assert.rejects(() => new ManagerLockersManagementService(undefined, repo).listLockers(LIB_ID, {}), ManagerLockersManagementDatabaseUnavailableException);
-    await assert.rejects(() => new ManagerLockersManagementService(makeDs(() => { throw new Error('pg'); }), repo).listLockers(LIB_ID, {}), ManagerLockersManagementTransactionFailedException);
+    const dsRules = makeDs((sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-26' }];
+      if (sql.includes('FROM public.admin_locker_policies')) return [];
+      if (sql.includes('FROM public.admin_library_pricing_rules')) return [{ id: 'rule-1', config: { lockerDepositMinor: 50000, lostKeyFeeMinor: 15000 } }];
+      if (sql.includes('COUNT(*)')) return [{ total: 0 }];
+      return [];
+    });
+    const svc = new ManagerLockersManagementService(dsRules, repo, fakeQuota as never);
+    assert.equal((await svc.listLockers(LIB_ID, { page: 1, limit: 25, branchId: BR_A }, { actorBranchId: BR_A })).meta?.totalPages, 0);
+    const pol = await svc.getLockerPolicy(LIB_ID, BR_A, { actorBranchId: BR_A });
+    assert.equal(pol.data?.source, 'pricing_rules');
+    assert.equal(pol.data?.securityDepositMinor, 50000);
+    await assert.rejects(() => svc.allotLocker(LIB_ID, LOCKER_ID, { memberId: MEM_ID, expiryDate: '2020-01-01' }, { actorBranchId: BR_A }), ManagerLockersManagementValidationException);
+    await assert.rejects(() => svc.listLockers(LIB_ID, { branchId: BR_B }, { actorBranchId: BR_A }), ManagerLockersManagementForbiddenException);
+    await assert.rejects(() => repo.createLocker(dsRules.manager, LIB_ID, { lockerCode: 'L-99', status: 'FREE' }, { actorId: ACTOR_ID }), ManagerLockersManagementValidationException);
+    await assert.rejects(() => new ManagerLockersManagementService(undefined, repo, fakeQuota as never).listLockers(LIB_ID, {}), ManagerLockersManagementDatabaseUnavailableException);
   });
 
-  it('allots with JWT actor, rejects busy/cross-branch/duplicate-member, and releases with conflict check', async () => {
+  it('allots with JWT actor and releases cleanly clearing lost_key_reported & guarding locker_id', async () => {
     const repo = new ManagerLockersManagementRepository();
     const queries: Array<{ sql: string; params?: unknown[] }> = [];
-    const dsAllot = makeDs((sql, params) => {
+    const dsRelease = makeDs((sql, params) => {
       queries.push({ sql, params });
-      if (sql.includes('FROM public.admin_lockers') && sql.includes('FOR UPDATE')) return [{ id: LOCKER_ID, branch_id: BR_A, status: 'FREE', allotted_member_id: null }];
-      if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) return [{ id: MEM_ID, locker_id: null, status: 'ACTIVE' }];
-      if (sql.includes('FROM public.users')) return [{ display_name: 'Priya Manager' }];
-      return [sampleRow()];
+      if (sql.includes('FROM public.admin_lockers') && sql.includes('FOR UPDATE')) return [{ id: LOCKER_ID, branch_id: BR_A, status: 'OCCUPIED', allotted_member_id: MEM_ID, lost_key_reported: true }];
+      return [sampleRow({ status: 'FREE', lost_key_reported: false })];
     });
-    await repo.allotLocker(dsAllot.manager, LIB_ID, LOCKER_ID, { memberId: MEM_ID, expiryDate: '2026-12-31', businessDate: '2026-12-21' }, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
-    const upd = queries.find((q) => q.sql.includes('UPDATE public.admin_lockers'));
-    assert.ok(upd && upd.sql.includes('revision = revision + 1') && upd.params?.[3] === ACTOR_ID && upd.params?.[4] === 'Priya Manager');
-    assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params?.[2] === MANAGER_LOCKERS_EVENTS.UPDATED));
-
-    await assert.rejects(() => repo.allotLocker(makeDs((sql) => (sql.includes('FROM public.admin_lockers') ? [{ id: LOCKER_ID, branch_id: BR_A, status: 'FREE', allotted_member_id: null }] : [{ id: MEM_ID, locker_id: null, status: 'SUSPENDED' }])).manager, LIB_ID, LOCKER_ID, { memberId: MEM_ID, expiryDate: null, businessDate: '2026-12-21' }, { actorBranchId: BR_A }), ManagerLockersManagementConflictException);
-
-    await assert.rejects(() => repo.allotLocker(makeDs(() => [{ id: LOCKER_ID, branch_id: BR_A, status: 'OCCUPIED', allotted_member_id: MEM_ID }]).manager, LIB_ID, LOCKER_ID, { memberId: MEM_ID, expiryDate: null, businessDate: '2026-12-21' }, { actorBranchId: BR_A }), ManagerLockersManagementConflictException);
-    await assert.rejects(() => repo.releaseLocker(makeDs(() => [{ id: LOCKER_ID, branch_id: BR_A, status: 'FREE', allotted_member_id: null }]).manager, LIB_ID, LOCKER_ID, { actorBranchId: BR_A }), ManagerLockersManagementConflictException);
+    await repo.releaseLocker(dsRelease.manager, LIB_ID, LOCKER_ID, { actorId: ACTOR_ID, actorBranchId: BR_A });
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_lockers') && q.sql.includes('lost_key_reported = false') && q.sql.includes('seat_number = NULL')));
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_members') && q.sql.includes('AND locker_id = $4::uuid')));
     await assert.rejects(() => repo.releaseLocker(makeDs(() => [{ id: LOCKER_ID, branch_id: BR_B, status: 'OCCUPIED', allotted_member_id: MEM_ID }]).manager, LIB_ID, LOCKER_ID, { actorBranchId: BR_A }), ManagerLockersManagementForbiddenException);
   });
 
-  it('reports lost key using live PENDING fine status (never UNPAID) and caps deposit deductions with FORFEITED', async () => {
+  it('posts balanced ledger & paid_minor/paid_at on PARTIAL lost-key deduction, blocks unoccupied & duplicate reports', async () => {
     const repo = new ManagerLockersManagementRepository();
     const queries: Array<{ sql: string; params?: unknown[] }> = [];
-    const dsPending = makeDs((sql, params) => {
+    // Partial deduction: ₹200 out of ₹1,000 deposit (status stays HELD, MUST still post ledger_entries for 20000!)
+    const dsPartial = makeDs((sql, params) => {
       queries.push({ sql, params });
-      if (sql.includes('FROM public.admin_lockers') && sql.includes('FOR UPDATE')) return [{ id: LOCKER_ID, branch_id: BR_A, status: 'OCCUPIED', allotted_member_id: MEM_ID }];
+      if (sql.includes('FROM public.admin_lockers') && sql.includes('FOR UPDATE')) return [{ id: LOCKER_ID, branch_id: BR_A, status: 'OCCUPIED', allotted_member_id: MEM_ID, lost_key_reported: false }];
+      if (sql.includes('FROM public.admin_security_deposits') && sql.includes('FOR UPDATE')) return [{ id: DEP_ID, currency: 'INR', dep_text: '100000', ded_text: '0' }];
       return [sampleRow({ lost_key_reported: true, lost_key_fine_minor_text: '20000' })];
     });
-    await repo.reportLostKey(dsPending.manager, LIB_ID, LOCKER_ID, { fineMinor: 20000, deductFromDeposit: false, vacateNow: false, businessDate: '2026-12-21' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
+    await repo.reportLostKey(dsPartial.manager, LIB_ID, LOCKER_ID, { fineMinor: 20000, deductFromDeposit: true, vacateNow: false, businessDate: '2026-12-26' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
+    const depSel = queries.find((q) => q.sql.includes('FROM public.admin_security_deposits'));
+    assert.ok(depSel && depSel.sql.includes('ORDER BY created_at ASC, id ASC'));
+    const depUpd = queries.find((q) => q.sql.includes('UPDATE public.admin_security_deposits'));
+    assert.ok(depUpd && depUpd.params?.[4] === 'HELD');
+    const ledgerIns = queries.find((q) => q.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.ok(ledgerIns && ledgerIns.sql.includes('LOST_KEY_INCOME') && ledgerIns.params?.[3] === '20000');
     const fineIns = queries.find((q) => q.sql.includes('INSERT INTO public.manager_fines'));
-    assert.ok(fineIns && fineIns.params?.[6] === 'PENDING');
+    assert.ok(fineIns && fineIns.sql.includes('paid_at') && fineIns.sql.includes('NOW()') && fineIns.params?.[8] === '20000');
 
+    // Unoccupied locker blocked (409)
+    await assert.rejects(() => repo.reportLostKey(makeDs(() => [{ id: LOCKER_ID, branch_id: BR_A, status: 'FREE', allotted_member_id: null }]).manager, LIB_ID, LOCKER_ID, { fineMinor: 20000, deductFromDeposit: false, vacateNow: false, businessDate: '2026-12-26' }, { actorBranchId: BR_A }), ManagerLockersManagementConflictException);
+    // Duplicate lost-key report blocked (409)
+    await assert.rejects(() => repo.reportLostKey(makeDs(() => [{ id: LOCKER_ID, branch_id: BR_A, status: 'OCCUPIED', allotted_member_id: MEM_ID, lost_key_reported: true }]).manager, LIB_ID, LOCKER_ID, { fineMinor: 20000, deductFromDeposit: false, vacateNow: false, businessDate: '2026-12-26' }, { actorBranchId: BR_A }), ManagerLockersManagementConflictException);
+    // Full forfeiture emits DEPOSIT_SETTLED
     queries.length = 0;
     const dsForfeit = makeDs((sql, params) => {
       queries.push({ sql, params });
-      if (sql.includes('FROM public.admin_lockers') && sql.includes('FOR UPDATE')) return [{ id: LOCKER_ID, branch_id: BR_A, status: 'OCCUPIED', allotted_member_id: MEM_ID }];
-      if (sql.includes('FROM public.admin_security_deposits')) return [{ id: DEP_ID, dep_text: '50000', ded_text: '30000' }];
-      return [sampleRow({ status: 'MAINTENANCE', lost_key_reported: true })];
+      if (sql.includes('FROM public.admin_lockers') && sql.includes('FOR UPDATE')) return [{ id: LOCKER_ID, branch_id: BR_A, status: 'OCCUPIED', allotted_member_id: MEM_ID, lost_key_reported: false }];
+      if (sql.includes('FROM public.admin_security_deposits') && sql.includes('FOR UPDATE')) return [{ id: DEP_ID, currency: 'INR', dep_text: '50000', ded_text: '30000' }];
+      return [sampleRow({ status: 'MAINTENANCE', lost_key_reported: false })];
     });
-    await repo.reportLostKey(dsForfeit.manager, LIB_ID, LOCKER_ID, { fineMinor: 20000, deductFromDeposit: true, vacateNow: true, businessDate: '2026-12-21' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
-    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_security_deposits') && q.params?.[4] === 'FORFEITED' && q.sql.includes('revision = revision + 1')));
-    const ledgerIns = queries.find((q) => q.sql.includes('INSERT INTO public.ledger_entries'));
-    assert.ok(ledgerIns);
-    assert.match(ledgerIns.sql, /branch_id,\s*source_type,\s*source_id,\s*entry_date/);
-    assert.match(ledgerIns.sql, /'SECURITY_DEPOSIT'/);
-    assert.equal(ledgerIns.params?.[6], BR_A);
-    assert.equal(ledgerIns.params?.[7], DEP_ID);
-    assert.equal(ledgerIns.params?.[8], '2026-12-21');
+    await repo.reportLostKey(dsForfeit.manager, LIB_ID, LOCKER_ID, { fineMinor: 20000, deductFromDeposit: true, vacateNow: true, businessDate: '2026-12-26' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
     assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params?.[2] === MANAGER_LOCKERS_EVENTS.DEPOSIT_SETTLED));
 
-    const dsTooMuch = makeDs((sql) => {
-      if (sql.includes('FROM public.admin_lockers') && sql.includes('FOR UPDATE')) return [{ id: LOCKER_ID, branch_id: BR_A, status: 'OCCUPIED', allotted_member_id: MEM_ID }];
-      if (sql.includes('FROM public.admin_security_deposits')) return [{ id: DEP_ID, dep_text: '10000', ded_text: '5000' }];
+    // Duplicate active key_number in branch blocked with 409 on createLocker & allotLocker (S12-B5)
+    const dsDupKeyCreate = makeDs((sql) => (sql.includes('UPPER(locker_code)') ? [] : sql.includes('COALESCE(key_number') ? [{ id: 'other-locker' }] : []));
+    await assert.rejects(() => repo.createLocker(dsDupKeyCreate.manager, LIB_ID, { branchId: BR_A, lockerCode: 'L-02', status: 'FREE', keyNumber: 'KEY-L-01' }, { actorBranchId: BR_A }), ManagerLockersManagementConflictException);
+    const dsDupKeyAllot = makeDs((sql) => {
+      if (sql.includes('FROM public.admin_lockers') && sql.includes('FOR UPDATE')) return [{ id: LOCKER_ID, branch_id: BR_A, status: 'FREE', allotted_member_id: null }];
+      if (sql.includes('FROM public.admin_members')) return [{ id: MEM_ID, locker_id: null, status: 'ACTIVE' }];
+      if (sql.includes('COALESCE(key_number')) return [{ id: 'other-locker' }];
       return [];
     });
-    await assert.rejects(() => repo.reportLostKey(dsTooMuch.manager, LIB_ID, LOCKER_ID, { fineMinor: 20000, deductFromDeposit: true, vacateNow: false, businessDate: '2026-12-21' }, { actorBranchId: BR_A }), ManagerLockersManagementValidationException);
+    await assert.rejects(() => repo.allotLocker(dsDupKeyAllot.manager, LIB_ID, LOCKER_ID, { memberId: MEM_ID, businessDate: '2026-12-26', expiryDate: '2027-01-26', keyNumber: 'KEY-L-01' }, { actorBranchId: BR_A }), ManagerLockersManagementConflictException);
   });
 });

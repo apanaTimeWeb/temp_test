@@ -111,9 +111,18 @@ export class ManagerAttendanceDailyService {
     const explicitDate = this.assertValidDate(query.date, 'date');
     const ds = this.assertDb();
     try {
-      const targetDate = explicitDate ?? (await this.readRepository.resolveTenantBusinessClock(ds.manager, validLibraryId)).businessDate;
+      const clock = await this.readRepository.resolveTenantBusinessClock(ds.manager, validLibraryId);
+      const targetDate = explicitDate ?? clock.businessDate;
       const result = await this.readRepository.listDailyAttendance(ds.manager, validLibraryId, { branchId: validBranchId, date: targetDate, shiftId: query.shiftId, status: query.status, page: query.page, limit: query.limit });
-      return { success: true, message: MANAGER_ATTENDANCE_DAILY_MESSAGES.LISTED, data: result.items, meta: buildPaginationMeta(result.total, result.page, result.limit), requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const items = result.items.map((item) => ({ ...item, businessDate: clock.businessDate, businessTime: clock.businessTime }));
+      return {
+        success: true,
+        message: MANAGER_ATTENDANCE_DAILY_MESSAGES.LISTED,
+        data: items,
+        meta: buildPaginationMeta(result.total, result.page, result.limit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       this.mapError(err);
     }
@@ -130,17 +139,20 @@ export class ManagerAttendanceDailyService {
     try {
       const targetDate = explicitDate ?? (await this.readRepository.resolveTenantBusinessClock(ds.manager, validLibraryId)).businessDate;
       const rows: ManagerAttendanceDailyRecordDomain[] = [];
+      let totalMatching = 0;
       let page = 1;
       while (rows.length < MANAGER_ATTENDANCE_DAILY_MAX_EXPORT_ROWS) {
         const batch = await this.readRepository.listDailyAttendance(ds.manager, validLibraryId, { branchId: validBranchId, date: targetDate, shiftId: query.shiftId, status: query.status, page, limit: MANAGER_ATTENDANCE_DAILY_EXPORT_PAGE_SIZE });
+        totalMatching = batch.total;
         rows.push(...batch.items);
         if (batch.items.length < MANAGER_ATTENDANCE_DAILY_EXPORT_PAGE_SIZE || rows.length >= batch.total) break;
         page += 1;
       }
       const bounded = rows.slice(0, MANAGER_ATTENDANCE_DAILY_MAX_EXPORT_ROWS);
+      const truncated = totalMatching > bounded.length || rows.length > bounded.length;
       const header = ['Smart ID', 'Name', 'Shift', 'Seat', 'Date', 'Status', 'In Time', 'Out Time'].join(',');
       const lines = bounded.map((r) => [escapeCsvCell(r.smartId), escapeCsvCell(r.studentName), escapeCsvCell(r.shift), escapeCsvCell(r.seat), escapeCsvCell(r.attendanceDate), escapeCsvCell(r.status), escapeCsvCell(r.inTime ?? ''), escapeCsvCell(r.outTime ?? '')].join(','));
-      return { success: true, message: MANAGER_ATTENDANCE_DAILY_MESSAGES.EXPORTED, data: { filename: `manager-attendance-${targetDate}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return { success: true, message: MANAGER_ATTENDANCE_DAILY_MESSAGES.EXPORTED, data: { filename: `manager-attendance-${targetDate}.csv`, csv: [header, ...lines].join('\n'), count: bounded.length, totalMatching, truncated }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       this.mapError(err);
     }

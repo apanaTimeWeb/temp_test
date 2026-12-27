@@ -18,13 +18,30 @@ export interface DepositSqlRow {
   readonly deposit_amount_minor: string;
   readonly deduction_amount_minor: string;
   readonly currency: string;
+  readonly mode?: string | null;
   readonly deduction_reason: string | null;
   readonly collected_by: string;
   readonly collected_date: Date | string;
   readonly refunded_date: Date | string | null;
   readonly seat_code: string | null;
   readonly status: string;
+  readonly lost_key_fee_minor?: string | null;
   readonly created_at: Date | string;
+}
+
+export interface DepositMemberOptionSqlRow {
+  readonly id: string;
+  readonly branch_id: string;
+  readonly name: string;
+  readonly member_code: string | null;
+  readonly status: string;
+}
+
+export interface DepositMemberOptionsFilter {
+  readonly libraryId: string;
+  readonly branchId?: string | undefined;
+  readonly search?: string | undefined;
+  readonly limit: number;
 }
 
 export interface DepositListFilter {
@@ -44,6 +61,7 @@ export interface DepositCreateInput {
   readonly memberId: string;
   readonly depositAmountMinor: number;
   readonly currency: string;
+  readonly mode?: string;
   readonly collectedBy: string;
   readonly collectedDate: string;
   readonly seatCode: string | null;
@@ -53,10 +71,14 @@ export interface DepositCreateInput {
 export interface DepositSettleInput {
   readonly status: string;
   readonly deductionAmountMinor: number;
+  readonly deductionDeltaMinor?: number | null;
+  readonly appendDeductionReason?: boolean;
   readonly deductionReason: string | null;
   readonly refundedDate: string | null;
   readonly refundMode?: string | null;
   readonly transactionRef?: string | null;
+  readonly actorId?: string | undefined;
+  readonly processedBy?: string | undefined;
 }
 
 export interface DepositAuditLogInput {

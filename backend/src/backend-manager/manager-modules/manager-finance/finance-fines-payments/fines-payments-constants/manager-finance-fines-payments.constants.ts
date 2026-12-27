@@ -6,6 +6,10 @@ export const MANAGER_FINES_PAYMENTS_RATE_TIERS = Object.freeze({
   WRITE: 'MANAGER_FINANCE_WRITE',
 });
 
+// Live PG public.manager_fines_fine_type_enum.
+export const MANAGER_FINES_TYPES = ['LATE_FEE', 'LOST_KEY', 'DISCIPLINE', 'DAMAGE'] as const;
+export type ManagerFineType = (typeof MANAGER_FINES_TYPES)[number];
+
 // Live PG public.manager_fines_status_enum (aligned via migration 1796600000065).
 export const MANAGER_FINES_STATUSES = ['PENDING', 'PARTIAL', 'PAID', 'WAIVED', 'OVERDUE'] as const;
 export type ManagerFineLiveStatus = (typeof MANAGER_FINES_STATUSES)[number];
@@ -41,6 +45,7 @@ export const MANAGER_FINES_PAYMENTS_EVENTS = Object.freeze({
 export const MANAGER_FINES_PAYMENTS_MESSAGES = Object.freeze({
   FINES_LISTED: 'MANAGER.FINES.LISTED',
   FINES_EXPORTED: 'MANAGER.FINES.EXPORTED',
+  FINE_CREATED: 'MANAGER.FINES.CREATED',
   FINE_WAIVED: 'MANAGER.FINES.WAIVED',
   FINE_COLLECTED: 'MANAGER.FINES.COLLECTED',
 });

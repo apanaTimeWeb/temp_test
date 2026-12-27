@@ -30,4 +30,5 @@ export interface PublicAuthSignInSessionDomain {
   readonly refreshExpiresAt: string;
   readonly idempotencyKey: string | null;
   readonly mustChangePassword?: boolean;
+  readonly timezone?: string;
 }

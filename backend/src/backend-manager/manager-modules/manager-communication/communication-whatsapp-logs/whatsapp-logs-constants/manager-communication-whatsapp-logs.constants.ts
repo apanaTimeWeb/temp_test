@@ -19,12 +19,23 @@ export const MANAGER_WHATSAPP_LOG_STATUS_ALIASES: Readonly<Record<string, Manage
   ERROR: 'FAILED',
 });
 
+export const MANAGER_WHATSAPP_LOG_DISPATCH_MODES = ['AUTO_API_SINGLE', 'AUTO_API_BULK', 'MANUAL_FREE_WEB'] as const;
+export type ManagerWhatsappLogDispatchMode = (typeof MANAGER_WHATSAPP_LOG_DISPATCH_MODES)[number];
+
+export const MANAGER_WHATSAPP_LOG_DISPATCH_MODE_ALIASES: Readonly<Record<string, readonly ManagerWhatsappLogDispatchMode[]>> = Object.freeze({
+  AUTO_API: ['AUTO_API_SINGLE', 'AUTO_API_BULK'],
+  AUTO_API_SINGLE: ['AUTO_API_SINGLE'],
+  AUTO_API_BULK: ['AUTO_API_BULK'],
+  MANUAL_FREE_WEB: ['MANUAL_FREE_WEB'],
+});
+
 export const MANAGER_WHATSAPP_LOGS_LIMITS = Object.freeze({
   LIST_LIMIT_MAX: 100,
   CSV_MAX_ROWS: 1000,
   CSV_PAGE_SIZE: 100,
   SEARCH_MAX: 100,
   STATUS_MAX: 32,
+  DISPATCH_MODE_MAX: 64,
 });
 
 export const MANAGER_WHATSAPP_LOGS_EVENTS = Object.freeze({
@@ -57,6 +68,11 @@ export const MANAGER_WHATSAPP_LOGS_ERRORS = Object.freeze({
     error: 'CONFLICT',
     errorCode: 'MANAGER.WA_LOGS.CONFLICT',
     messageKey: 'MANAGER.WA_LOGS.CONFLICT',
+  },
+  MANUAL_WEB_RESEND_BLOCKED: {
+    error: 'CONFLICT',
+    errorCode: 'MANAGER.WA_LOGS.MANUAL_WEB_RESEND_BLOCKED',
+    messageKey: 'MANAGER.WA_LOGS.MANUAL_WEB_RESEND_BLOCKED',
   },
   DATABASE_UNAVAILABLE: {
     error: 'SERVICE_UNAVAILABLE',

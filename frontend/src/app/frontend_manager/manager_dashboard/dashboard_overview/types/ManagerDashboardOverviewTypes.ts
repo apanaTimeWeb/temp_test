@@ -4,6 +4,7 @@ export interface ManagerDashboardOverviewTenantScope {
   tenantId: string;
   branchId?: string | null;
   userId?: string;
+  enabled?: boolean;
 }
 
 export interface ManagerDashboardOverviewQueryParams {
@@ -38,6 +39,7 @@ export interface ManagerDashboardOverviewRecentAdmission {
   name: string;
   smartId: string;
   shift: string;
+  status?: string;
 }
 
 export interface ManagerDashboardOverviewRecentEnquiry {
@@ -57,11 +59,19 @@ export interface ManagerDashboardOverviewLiveShift {
   floorBreakdown?: string;
 }
 
+export interface ManagerDashboardOverviewCurrencyDrawerTotal {
+  currency: string;
+  cashInDrawerMinor: number;
+  digitalCollectionsMinor: number;
+  totalCollectionsMinor: number;
+}
+
 export interface ManagerDashboardOverviewCashDrawer {
   cashInDrawerMinor: number;
   digitalCollectionsMinor: number;
   totalCollectionsMinor: number;
   currency: string;
+  currencyTotals?: ManagerDashboardOverviewCurrencyDrawerTotal[];
   settlementStatus: 'pending' | 'verified';
 }
 

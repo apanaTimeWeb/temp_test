@@ -33,4 +33,8 @@ export const ADMIN_STAFF_ATTENDANCE_QUERY_KEYS = {
     [...ADMIN_STAFF_ATTENDANCE_QUERY_KEYS.all, 'roster', normalizeScope(scope)] as const,
   leaves: (scope?: AdminStaffAttendanceQueryScope) =>
     [...ADMIN_STAFF_ATTENDANCE_QUERY_KEYS.all, 'leaves', normalizeScope(scope)] as const,
+  staffOptions: (scope?: AdminStaffAttendanceQueryScope) =>
+    [...ADMIN_STAFF_ATTENDANCE_QUERY_KEYS.all, 'staff-options', normalizeScope(scope)] as const,
+  shiftOptions: (scope?: AdminStaffAttendanceQueryScope) =>
+    [...ADMIN_STAFF_ATTENDANCE_QUERY_KEYS.all, 'shift-options', normalizeScope(scope)] as const,
 } as const;

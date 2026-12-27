@@ -2,6 +2,8 @@
 // RESPONSIBILITY: Render responsive complaints list (mobile card stack + sticky desktop table) and pagination.
 
 import { ManagerCommunicationComplaintsPagination } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsPagination';
+import { fetchManagerComplaintContact } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.api';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { ManagerCommunicationComplaintsTableRow } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsTableRow';
 import type {
   ManagerCommunicationComplaintsComplaint,
@@ -12,10 +14,10 @@ import {
   maskComplaintPhone,
 } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsHelpers';
 import { displayValue } from '@/lib/display_value';
-import { ArrowDown, ArrowUp, ArrowUpDown, CheckCircle, Eye, MessageSquare, RefreshCw } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, CheckCircle, Eye, MessageSquare, RefreshCw, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type React from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export type ComplaintSortField = 'title' | 'student' | 'description' | 'status' | 'date' | 'resolvedBy';
 
@@ -39,12 +41,13 @@ interface ManagerCommunicationComplaintsTableProps {
   toggleSort: (field: ComplaintSortField) => void;
   onStatusChange?: (id: string, newStatus: ManagerCommunicationComplaintsComplaintStatus) => void;
   onResolveClick?: (complaint: ManagerCommunicationComplaintsComplaint) => void;
+  onEscalateHq?: (complaint: ManagerCommunicationComplaintsComplaint) => void;
 }
 
 export function ManagerCommunicationComplaintsTable({
   paginated, totalRows, startItem, endItem, effectivePage, pageCount, pageSize,
   setPageSize, setPage, expandedDesc, toggleDesc, statusBadge, formatDate,
-  onViewItem, sortField, sortDirection, toggleSort, onStatusChange, onResolveClick,
+  onViewItem, sortField, sortDirection, toggleSort, onStatusChange, onResolveClick, onEscalateHq,
 }: ManagerCommunicationComplaintsTableProps) {
   const tUi = useTranslations('manager.manager_complaints.ui');
 
@@ -116,25 +119,56 @@ export function ManagerCommunicationComplaintsTable({
                     <CheckCircle size={14} aria-hidden="true" /> {tUi('resolve_ticket')}
                   </button>
                 )}
+                {complaint.status !== 'Resolved' && !complaint.isEscalatedToHq && onEscalateHq && (
+                  <button
+                    type="button"
+                    onClick={() => onEscalateHq(complaint)}
+                    className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-lg border border-info bg-info-bg text-xs font-semibold text-info-text cursor-pointer"
+                    aria-label={tUi('aria_escalate_hq', { id: complaint.id })}
+                  >
+                    <ArrowUpRight size={14} aria-hidden="true" /> {tUi('action_escalate_hq')}
+                  </button>
+                )}
+                {complaint.status === 'Resolved' && !complaint.isEscalatedToHq && onStatusChange && (
+                  <button
+                    type="button"
+                    onClick={() => onStatusChange(complaint.id, 'Open')}
+                    className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-lg border border-warning bg-warning-bg text-xs font-semibold text-warning-text cursor-pointer"
+                    aria-label={tUi('aria_reopen', { id: complaint.id })}
+                  >
+                    <RotateCcw size={14} aria-hidden="true" /> {tUi('action_reopen')}
+                  </button>
+                )}
                 <button
                   type="button"
                   aria-label={tUi('action_whatsapp_student')}
                   onClick={() => {
-                    const text = tUi('whatsapp_status_message', {
-                      name: complaint.student || tUi('anonymous'),
-                      id: complaint.id,
-                      title: complaint.title,
-                      location: locationTag,
-                      status: complaint.status,
-                      note: complaint.resolvedNote ? `\n${tUi('resolution')} ${complaint.resolvedNote}` : '',
-                    });
-                    const url = buildSafeComplaintWhatsAppUrl(complaint.phone, text);
-                    if (!url) {
-                      toast.error(tUi('toast_no_phone'), { id: `complaints-no-phone-${complaint.id}` });
-                      return;
-                    }
-                    const popup = window.open(url, '_blank', 'noopener,noreferrer');
-                    if (popup) popup.opener = null;
+                    void (async () => {
+                      const rawPhone = await fetchManagerComplaintContact(complaint.id);
+                      const text = tUi('whatsapp_status_message', {
+                        name: complaint.student || tUi('anonymous'),
+                        id: complaint.id,
+                        title: complaint.title,
+                        location: locationTag,
+                        status: complaint.status,
+                        note: complaint.resolvedNote ? `\n${tUi('resolution')} ${complaint.resolvedNote}` : '',
+                      });
+                      const url = buildSafeComplaintWhatsAppUrl(rawPhone, text);
+                      if (!url) {
+                        toast.error(tUi('toast_no_phone'), { id: `complaints-no-phone-${complaint.id}` });
+                        return;
+                      }
+                      const popup = window.open(url, '_blank', 'noopener,noreferrer');
+                      if (popup) popup.opener = null;
+                      if (rawPhone) {
+                        recordManualWhatsappDispatch({
+                          recipientPhone: rawPhone,
+                          messageContent: text,
+                          messageType: 'complaint',
+                          status: 'SENT',
+                        });
+                      }
+                    })();
                   }}
                   className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text cursor-pointer"
                 >
@@ -175,6 +209,7 @@ export function ManagerCommunicationComplaintsTable({
                 onViewItem={onViewItem}
                 onStatusChange={onStatusChange}
                 onResolveClick={onResolveClick}
+                onEscalateHq={onEscalateHq}
               />
             ))}
           </tbody>

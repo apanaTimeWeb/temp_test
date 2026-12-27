@@ -18,6 +18,7 @@ import { ManagerMembersGroupAdmissionRepository } from '@/backend-manager/manage
 import {
   assertGrpDb,
   assertGrpUuid,
+  assertValidGrpDate,
   normalizeGrpPaymentMode,
   resolveGrpRequestId,
   resolveScopedGrpBranch,
@@ -44,7 +45,7 @@ export class ManagerMembersGroupAdmissionService {
   constructor(
     @Optional() @InjectDataSource() private readonly dataSource: DataSource | undefined,
     private readonly repository: ManagerMembersGroupAdmissionRepository,
-    @Optional() @Inject(CoreQuotaPolicyService) private readonly quotaPolicy?: CoreQuotaPolicyService,
+    @Inject(CoreQuotaPolicyService) private readonly quotaPolicy: CoreQuotaPolicyService,
   ) {}
 
   async listGroups(
@@ -60,7 +61,7 @@ export class ManagerMembersGroupAdmissionService {
         throw new ManagerGroupAdmissionNotFoundException('Branch not found');
       }
       const { items, total, page, limit } = await this.repository.listGroups(ds.manager, validLibraryId, {
-        branchId: scopedBranchId, page: query.page, limit: query.limit,
+        branchId: scopedBranchId, search: sanitizeGrpText(query.search, 100), page: query.page, limit: query.limit,
       });
       return {
         success: true, message: MANAGER_GROUP_ADMISSION_MESSAGES.LISTED, data: items,
@@ -115,21 +116,27 @@ export class ManagerMembersGroupAdmissionService {
         shiftId: assertGrpUuid(m.shiftId, 'shiftId'),
         seatId: assertGrpUuid(m.seatId, 'seatId'),
         lockerId: m.lockerId?.trim() ? assertGrpUuid(m.lockerId, 'lockerId') : undefined,
+        gender: sanitizeGrpText(m.gender, 24),
+        dob: assertValidGrpDate(m.dob, 'dob'),
+        department: sanitizeGrpText(m.department, 80),
+        address: sanitizeGrpText(m.address, 255),
+        bloodGroup: sanitizeGrpText(m.bloodGroup, 16),
+        guardianName: sanitizeGrpText(m.guardianName, 120),
+        parentPhone: sanitizeGrpText(m.parentPhone, 10),
+        paymentMode: m.paymentMode ? normalizeGrpPaymentMode(m.paymentMode) : undefined,
       };
     });
     const scopedActor: ManagerGroupActorContext = { ...actor, actorBranchId: resolveScopedGrpBranch(undefined, actor) };
     const ds = assertGrpDb(this.dataSource);
     return runGrpOp(async () => {
       const data = await ds.transaction(async (em) => {
-        if (this.quotaPolicy) {
-          await this.quotaPolicy.assertCanCreate({ executor: em, libraryId: validLibraryId, resource: 'MEMBERS', delta: members.length });
-        }
+        await this.quotaPolicy.assertCanCreate({ executor: em, libraryId: validLibraryId, resource: 'MEMBERS', delta: members.length });
         const businessDate = await this.repository.resolveTenantBusinessDate(em, validLibraryId);
         return this.repository.createGroupAdmission(em, validLibraryId, {
           branchId: validBranchId, groupName,
           organizationName: sanitizeGrpText(dto.organizationName, MANAGER_GROUP_ADMISSION_LIMITS.ORG_NAME_MAX) ?? null,
           coordinatorName, coordinatorPhone: dto.coordinatorPhone.trim(), planId: validPlanId,
-          discountMinor: dto.discountMinor ?? 0, amountPaidMinor: dto.amountPaidMinor, paymentMode, businessDate, members,
+          discountMinor: dto.discountMinor ?? 0, dueFeeMinor: dto.dueFeeMinor, amountPaidMinor: dto.amountPaidMinor, paymentMode, businessDate, members,
         }, scopedActor);
       });
       return {

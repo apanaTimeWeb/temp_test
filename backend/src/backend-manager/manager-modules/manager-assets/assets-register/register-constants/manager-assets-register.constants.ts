@@ -13,7 +13,7 @@ export const MANAGER_ASSETS_REGISTER_DEFAULT_LOCATION = 'Main Reading Hall';
 export const MANAGER_ASSETS_REGISTER_DEFAULT_VENDOR = 'Direct Purchase';
 export const MANAGER_ASSETS_REGISTER_OUTBOX_SCHEMA_VERSION = 1;
 
-export const MANAGER_ASSETS_REGISTER_MAX_COST_MINOR = 1_000_000_000;
+export const MANAGER_ASSETS_REGISTER_MAX_COST_MINOR = 100_000_000_000;
 export const MANAGER_ASSETS_REGISTER_MAX_EXPORT_ROWS = 1000;
 export const MANAGER_ASSETS_REGISTER_EXPORT_PAGE_SIZE = 100;
 
@@ -69,8 +69,20 @@ export const MANAGER_ASSETS_REGISTER_EVENTS = {
   DELETED: 'ASSETS.REGISTER.DELETED',
 } as const;
 
+export const MANAGER_ASSET_CATEGORY_VALUES = [
+  'AC_HVAC',
+  'INVERTER_POWER',
+  'FURNITURE',
+  'WATER_PURIFIER',
+  'CCTV_SECURITY',
+  'NETWORK_HARDWARE',
+  'ELECTRONICS',
+  'OTHER',
+] as const;
+
 export const MANAGER_ASSETS_REGISTER_MESSAGES = {
   LISTED: 'Assets loaded successfully.',
+  KPIS_RETRIEVED: 'Asset register KPIs loaded successfully.',
   EXPORTED: 'Assets CSV exported successfully.',
   CREATED: 'Asset registered successfully.',
   UPDATED: 'Asset updated successfully.',

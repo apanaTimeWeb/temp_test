@@ -7,6 +7,8 @@ export interface AdminSeatMatrixSeatMatrixViewModel {
   id: string;
   uuid?: string;
   status: AdminSeatMatrixSeatMatrixStatus;
+  hardwareStatus?: string;
+  zoneLabel?: string;
   student?: string;
   smartId?: string;
   phone?: string;

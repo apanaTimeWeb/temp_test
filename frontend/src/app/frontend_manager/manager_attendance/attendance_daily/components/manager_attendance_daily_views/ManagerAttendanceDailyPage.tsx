@@ -14,10 +14,8 @@ import { useManagerAttendanceDailyData } from '@/app/frontend_manager/manager_at
 import { useManagerAttendanceDailyDebounce } from '@/app/frontend_manager/manager_attendance/attendance_daily/hooks/useManagerAttendanceDailyDebounce';
 import type { Student } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
 import type { ManagerAttendanceDailyMainProps } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyMainTypes';
-import {
-  exportManagerAttendanceDailyCsv,
-  formatDailyLocalIsoDate,
-} from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyCsv';
+import { formatDailyLocalIsoDate } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyCsv';
+import { isStudentInTurnoverQueue } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyMapping';
 import {
   resolveDailyAttendanceErrorMessage,
   type DailyAttendanceErrorKey,
@@ -26,7 +24,7 @@ import { Loader2, Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export default function ManagerAttendanceDailyPage({ view, id, name, phone, smartId }: ManagerAttendanceDailyMainProps) {
   const tUi = useTranslations('manager.manager_attendance.ui');
@@ -48,7 +46,7 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
 
   const shiftLabel = (value: string) => {
     const map: Record<string, string> = {
-      All: tUi('all'),
+      All: tUi('all_shifts'),
       Morning: tUi('morning'),
       Afternoon: tUi('afternoon'),
       Evening: tUi('evening'),
@@ -98,20 +96,13 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
 
   const dateLabel = date === todayStr ? tUi('date_today') : date === yesterdayStr ? tUi('date_yesterday') : date;
 
-  const handleExportCsv = () => {
-    exportManagerAttendanceDailyCsv(filtered, dateLabel, [
-      tUi('col_smart_id'), tUi('col_name'), tUi('col_shift'), tUi('col_status'), tUi('in'), tUi('out'),
-    ]);
-    toast.success(tUi('toast_csv_exported'), { id: 'attendance-daily-export-csv' });
-  };
-
   const handlePrint = () => {
     if (typeof window !== 'undefined') window.print();
     toast.success(tUi('toast_print_sent'), { id: 'attendance-daily-print' });
   };
 
   const turnoverCount = useMemo(
-    () => data.students.filter((s) => Boolean(s.isOverstay) || (s.status === 'present' && Boolean(s.outTime) && s.outTime !== '—')).length,
+    () => data.students.filter(isStudentInTurnoverQueue).length,
     [data.students],
   );
 
@@ -134,7 +125,6 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
         isSyncing={data.isFetching}
         isExportingServerCsv={data.isExportingCsv}
         onSync={() => void handleSync()}
-        onExportCsv={handleExportCsv}
         onExportServerCsv={() => void data.exportServerCsv()}
         onPrint={handlePrint}
       />
@@ -174,12 +164,12 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
               searchQuery={searchQuery} setSearchQuery={setSearchQuery} shift={shift} setShift={setShift}
               shiftOptions={Array.from(new Set(data.students.map((s) => s.shift).filter((s): s is string => Boolean(s && s.trim())))).sort((a, b) => a.localeCompare(b))}
               present={present} absent={absent} late={late} startItem={startItem} endItem={endItem} totalRows={totalRows}
-              onExportCsv={handleExportCsv} onResetPage={() => setPage(0)}
+              onResetPage={() => setPage(0)}
             />
           </ManagerAttendanceDailySectionErrorBoundary>
 
           <ManagerAttendanceDailySectionErrorBoundary sectionName="kpis" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>
-            <ManagerAttendanceDailyKpis filtered={filtered} dateLabel={dateLabel} shift={shift} shiftLabel={shiftLabel} present={present} absent={absent} late={late} marked={marked} />
+            <ManagerAttendanceDailyKpis filtered={filtered} dateLabel={dateLabel} shift={shift} shiftLabel={shiftLabel} present={present} absent={absent} late={late} marked={marked} isError={data.isError} />
           </ManagerAttendanceDailySectionErrorBoundary>
 
           <ManagerAttendanceDailySectionErrorBoundary sectionName="table" fallbackTitle={tErrors('SECTION_FAILED')} retryLabel={tErrors('RETRY')}>

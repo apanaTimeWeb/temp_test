@@ -77,6 +77,9 @@ describe('ManagerCommunicationComplaints behavioral unit suite', () => {
     assert.equal(rag[0].source, 'manager-communication-complaints');
     assert.equal('studentPhone' in rag[0].metadata, false);
     assert.equal('libraryId' in rag[0].metadata, false);
+    assert.equal('seatNumber' in rag[0].metadata, false);
+    assert.equal('memberId' in rag[0].metadata, false);
+    assert.equal('branchId' in rag[0].metadata, false);
   });
 
   it('enforces subject<=160, priority enum normalization, HTML sanitize, and status normalization', async () => {
@@ -116,7 +119,39 @@ describe('ManagerCommunicationComplaints behavioral unit suite', () => {
     assert.equal(res.data[0].studentName, 'Anonymous');
     assert.equal(res.data[0].studentPhone, null);
     assert.match(sqls[1], /c\.is_escalated_to_hq = true/);
+    assert.match(sqls[1], /CASE WHEN c\.anonymous THEN NULL ELSE c\.seat_number END AS "seatNumber"/);
     assert.match(sqls[1], /m\.branch_id = c\.branch_id/);
+
+    const emNamed = {
+      query: async (sql: string) => {
+        if (sql.includes('COUNT(*)')) return [{ total: 1 }];
+        return [mockComplaintRow({ anonymous: false, studentPhone: '9876543210' })];
+      },
+    } as unknown as EntityManager;
+    const namedList = (await new ManagerCommunicationComplaintsQueryController(makeService(emNamed)).listComplaints(
+      LIB_ID,
+      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
+      { page: 1, limit: 20 },
+    )) as { data: Array<{ studentPhone: string | null }> };
+    assert.equal(namedList.data[0].studentPhone, '••••••3210');
+
+    const contactRes = await new ManagerCommunicationComplaintsQueryController(makeService(emNamed)).getComplaintContact(
+      LIB_ID,
+      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
+      COMP_ID,
+    );
+    assert.equal(contactRes.data.studentPhone, '9876543210');
+
+    const optSqls: string[] = [];
+    const emOpt = { query: async (sql: string) => { optSqls.push(sql); return []; } } as unknown as EntityManager;
+    await qCtrl.listMemberOptions.call(
+      new ManagerCommunicationComplaintsQueryController(makeService(emOpt)),
+      LIB_ID,
+      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
+      { search: 'Aarav', limit: 25 },
+    );
+    assert.match(optSqls[0], /REGEXP_REPLACE\(m\.phone/);
+    assert.match(optSqls[0], /ESCAPE '\\'/);
 
     await assert.rejects(
       () => makeService(em).listComplaints(LIB_ID, { branchId: OTHER_BRANCH_ID }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
@@ -151,7 +186,17 @@ describe('ManagerCommunicationComplaints behavioral unit suite', () => {
     const ins = calls.find((c) => c.sql.includes('INSERT INTO public.admin_complaints'));
     assert.match(ins?.sql ?? '', /::public\.admin_complaints_priority_enum/);
     assert.equal(ins?.params[8], ManagerComplaintDbPriority.MEDIUM);
+    assert.equal(ins?.params[10], null); // anonymous seatNumber stripped
     assert.equal(ins?.params[11], null); // anonymous phone stripped
+
+    await assert.rejects(
+      () => makeService({ query: async () => [] } as unknown as EntityManager).createComplaint(
+        LIB_ID,
+        { subject: 'Missing branch', description: 'No branch or member' },
+        { actorId: ACTOR_ID },
+      ),
+      /Valid branchId UUID/,
+    );
 
     const outboxSub = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
     assert.equal(outboxSub?.params[2], MANAGER_COMPLAINTS_EVENTS.SUBMITTED);
@@ -190,6 +235,41 @@ describe('ManagerCommunicationComplaints behavioral unit suite', () => {
       ManagerCommunicationComplaintsConflictException,
     );
 
+    await assert.rejects(
+      () => makeService({
+        query: async (sql: string) => {
+          if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
+          if (sql.includes('FOR UPDATE')) return [{ id: COMP_ID, branch_id: BRANCH_ID, status: 'IN_PROGRESS', is_escalated_to_hq: true, revision: 2, anonymous: false }];
+          return [];
+        },
+      } as unknown as EntityManager).resolveComplaint(LIB_ID, COMP_ID, { status: 'OPEN' }, { actorId: ACTOR_ID, branchId: BRANCH_ID, roles: ['MANAGER'] }),
+      ManagerCommunicationComplaintsForbiddenException,
+    );
+
+    await assert.rejects(
+      () => makeService({
+        query: async (sql: string) => {
+          if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
+          if (sql.includes('FOR UPDATE')) return [{ id: COMP_ID, branch_id: BRANCH_ID, status: 'OPEN', is_escalated_to_hq: false, revision: 3, anonymous: false }];
+          return [];
+        },
+      } as unknown as EntityManager).resolveComplaint(LIB_ID, COMP_ID, { status: 'IN_PROGRESS', expectedRevision: 1 }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerCommunicationComplaintsConflictException,
+    );
+
+    const notifyCalls: Array<{ sql: string; params: unknown[] }> = [];
+    await makeService({
+      query: async (sql: string, params: unknown[] = []) => {
+        notifyCalls.push({ sql, params });
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-21' }];
+        if (sql.includes('FOR UPDATE')) return [{ id: COMP_ID, branch_id: BRANCH_ID, status: 'OPEN', is_escalated_to_hq: false, revision: 0, anonymous: false }];
+        if (sql.includes('FROM public.admin_complaints c')) return [mockComplaintRow({ status: 'RESOLVED', anonymous: false })];
+        return [];
+      },
+    } as unknown as EntityManager).resolveComplaint(LIB_ID, COMP_ID, { status: 'RESOLVED', notifyStudent: true, expectedRevision: 0 }, { actorId: ACTOR_ID, branchId: BRANCH_ID });
+    const notifyOutbox = notifyCalls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
+    assert.equal(String(notifyOutbox?.params[4]).includes('notifyWhatsAppRequested'), true);
+
     const reopenSqls: string[] = [];
     await makeService({
       query: async (sql: string) => {
@@ -203,5 +283,40 @@ describe('ManagerCommunicationComplaints behavioral unit suite', () => {
     const reopenUpd = reopenSqls.find((s) => s.includes('UPDATE public.admin_complaints')) ?? '';
     assert.match(reopenUpd, /WHEN \$9::text = 'RESOLVED' THEN NULL/);
     assert.match(reopenUpd, /resolved_by = CASE WHEN \$3::text = 'RESOLVED' THEN \$7 ELSE NULL END/);
+  });
+
+  it('supports additive search (privacy-safe for anonymous), category filter, and GET /kpis', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const em = {
+      query: async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        if (sql.includes('urgentOpenCount')) {
+          return [{ totalCount: 5, openCount: 2, inProgressCount: 1, resolvedCount: 2, escalatedCount: 1, urgentOpenCount: 1 }];
+        }
+        if (sql.includes('COUNT(*)')) return [{ total: 1 }];
+        return [mockComplaintRow({ category: 'HVAC' })];
+      },
+    } as unknown as EntityManager;
+    const qCtrl = new ManagerCommunicationComplaintsQueryController(makeService(em));
+
+    const kpis = await qCtrl.getKpis(
+      LIB_ID,
+      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
+      {},
+    );
+    assert.equal(kpis.data.totalCount, 5);
+    assert.equal(kpis.data.openCount, 2);
+    assert.equal(kpis.data.urgentOpenCount, 1);
+
+    await qCtrl.listComplaints(
+      LIB_ID,
+      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
+      { category: 'HVAC', search: '50%_ac', page: 1, limit: 20 },
+    );
+    const listCall = calls.find((c) => c.sql.includes('ORDER BY c.created_at DESC'));
+    assert.match(listCall?.sql ?? '', /LOWER\(COALESCE\(c\.category, ''\)\) = LOWER\(/);
+    assert.match(listCall?.sql ?? '', /c\.anonymous = false AND \(/);
+    assert.equal(listCall?.params.includes('HVAC'), true);
+    assert.equal(listCall?.params.includes('%50\\%\\_ac%'), true);
   });
 });

@@ -274,6 +274,7 @@
         "add_alumni_label": "Add Alumni",
         "export_csv_label": "Export CSV",
         "exported_csv_notice": "Alumni directory CSV exported successfully.",
+        "exported_csv_truncated_notice": "Alumni CSV exported (first 1,000 matching rows).",
         "alumni_created_notice": "Alumni record created for {name} ({exam}).",
         "alumni_removed_notice": "Removed {name} from alumni directory.",
         "dismiss_message_label": "Dismiss message",

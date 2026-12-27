@@ -15,6 +15,7 @@ export interface AdminFinancePayment {
   amount: number;
   currencyCode?: string;
   amountUnit?: AdminFinancePaymentAmountUnit;
+  gstRatePercent?: number;
   mode: AdminFinancePaymentMode2;
   txnId?: string;
   lateFee?: number;

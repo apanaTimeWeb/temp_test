@@ -71,6 +71,29 @@ export function ManagerSeatsMatrixModalActionsTab({
     );
   }
 
+  if (selectedSeat.status === 'reserved') {
+    return (
+      <div className="space-y-4">
+        <div className="p-4 rounded-xl bg-info-bg border border-info flex items-start justify-between gap-3">
+          <div className="space-y-1">
+            <h3 className="text-sm font-bold text-info-text">{tManagerUi('reserved')} — {tManagerUi('seat_b90b32')} {selectedSeat.id}</h3>
+            <p className="text-xs text-text-primary">{tManagerUi('seat_reserved_unavailable')}</p>
+          </div>
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-card text-info-text border border-info shrink-0">
+            {tManagerUi('reserved')}
+          </span>
+        </div>
+        <button
+          type="button"
+          className="mgr-btn-ghost w-full min-h-11 text-xs font-semibold rounded-xl border border-border text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
+          onClick={onClose}
+        >
+          {tManagerUi('close')}
+        </button>
+      </div>
+    );
+  }
+
   if (selectedSeat.status === 'unknown') {
     return (
       <div className="space-y-4">
@@ -89,22 +112,23 @@ export function ManagerSeatsMatrixModalActionsTab({
     );
   }
 
-  if (selectedSeat.status === 'maintenance') {
+  if (selectedSeat.status === 'maintenance' || selectedSeat.status === 'broken') {
+    const isBroken = selectedSeat.status === 'broken';
     return (
       <div className="space-y-4">
         <div className="p-4 rounded-xl bg-surface border border-border flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-warning-bg text-warning flex items-center justify-center shrink-0">
-            <Wrench size={20} className="text-warning" />
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isBroken ? 'bg-danger-bg text-danger' : 'bg-warning-bg text-warning'}`}>
+            <Wrench size={20} className={isBroken ? 'text-danger' : 'text-warning'} />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-text-primary">Seat Under Maintenance</h3>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-surface text-text-secondary border border-border shrink-0">
-                {tManagerUi('maintenance')}
+              <h3 className="text-sm font-bold text-text-primary">{isBroken ? 'Seat Broken — Needs Repair' : 'Seat Under Maintenance'}</h3>
+              <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border shrink-0 ${isBroken ? 'bg-danger-bg text-danger border-danger' : 'bg-surface text-text-secondary border-border'}`}>
+                {isBroken ? tManagerUi('broken') : tManagerUi('maintenance')}
               </span>
             </div>
             <p className="text-xs text-text-secondary mt-1">
-              {tManagerUi('this_seat_is_under_maintenance_and_unavailable')}
+              {selectedSeat.maintenanceNote?.trim() || tManagerUi('this_seat_is_under_maintenance_and_unavailable')}
             </p>
           </div>
         </div>
@@ -112,14 +136,14 @@ export function ManagerSeatsMatrixModalActionsTab({
         <div className="flex gap-2.5 pt-2">
           <button
             type="button"
-            className="mgr-btn-primary flex-1 h-9 text-xs font-semibold flex items-center justify-center gap-1.5 rounded-xl motion-safe:transition-colors cursor-pointer"
+            className="mgr-btn-primary flex-1 min-h-11 text-xs font-semibold flex items-center justify-center gap-1.5 rounded-xl motion-safe:transition-colors cursor-pointer"
             onClick={handleToggleMaintenance}
           >
             <CheckCircle size={15} /> Mark Available
           </button>
           <button
             type="button"
-            className="mgr-btn-ghost text-xs font-semibold px-4 h-9 rounded-xl border border-border text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
+            className="mgr-btn-ghost text-xs font-semibold px-4 min-h-11 rounded-xl border border-border text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             onClick={onClose}
           >
             {tManagerUi('close')}
@@ -187,7 +211,7 @@ export function ManagerSeatsMatrixModalActionsTab({
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            className="mgr-btn-primary flex-1 min-w-[130px] h-9 text-xs font-semibold flex items-center justify-center gap-1.5 rounded-xl motion-safe:transition-colors cursor-pointer disabled:opacity-50"
+            className="mgr-btn-primary flex-1 min-w-[130px] min-h-11 text-xs font-semibold flex items-center justify-center gap-1.5 rounded-xl motion-safe:transition-colors cursor-pointer disabled:opacity-50"
             disabled={!selectedSeat.student}
             onClick={() => {
               if (onOpenStudentProfile) {
@@ -204,7 +228,7 @@ export function ManagerSeatsMatrixModalActionsTab({
             <button
               type="button"
               data-testid="manager-seat-swap-action-btn"
-              className="inline-flex items-center justify-center gap-1.5 px-3 h-9 rounded-xl border border-primary bg-primary-subtle text-text-primary hover:opacity-90 text-xs font-bold motion-safe:transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3 min-h-11 rounded-xl border border-primary bg-primary-subtle text-text-primary hover:opacity-90 text-xs font-bold motion-safe:transition-colors cursor-pointer"
               onClick={() => onOpenSwapModal(selectedSeat)}
               title="Directly swap or relocate this seat allocation"
             >
@@ -214,7 +238,7 @@ export function ManagerSeatsMatrixModalActionsTab({
           )}
           <button
             type="button"
-            className="mgr-btn-ghost text-xs font-semibold px-4 h-9 rounded-xl border border-border text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
+            className="mgr-btn-ghost text-xs font-semibold px-4 min-h-11 rounded-xl border border-border text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             onClick={onClose}
           >
             {tManagerUi('close')}
@@ -224,7 +248,7 @@ export function ManagerSeatsMatrixModalActionsTab({
         <div className="flex gap-2.5 pt-2 border-t border-border">
           <button
             type="button"
-            className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold h-9 px-3 rounded-xl border border-danger bg-danger-bg text-danger hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold min-h-11 px-3 rounded-xl border border-danger bg-danger-bg text-danger hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
             onClick={handleVacateSeat}
           >
             <LogOut size={13} />
@@ -232,7 +256,7 @@ export function ManagerSeatsMatrixModalActionsTab({
           </button>
           <button
             type="button"
-            className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold h-9 px-3 rounded-xl border border-warning bg-warning-bg text-warning hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold min-h-11 px-3 rounded-xl border border-warning bg-warning-bg text-warning hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
             onClick={handleToggleMaintenance}
           >
             <Wrench size={13} />
@@ -246,6 +270,7 @@ export function ManagerSeatsMatrixModalActionsTab({
           isOpen={isProfileModalOpen}
           seat={selectedSeat}
           candidates={candidates}
+          shifts={shifts}
           onClose={() => setIsProfileModalOpen(false)}
           onNavigateToDirectory={(smartId) => {
             setIsProfileModalOpen(false);

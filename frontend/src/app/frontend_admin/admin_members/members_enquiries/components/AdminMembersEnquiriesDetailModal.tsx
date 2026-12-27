@@ -14,6 +14,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, Building2, CalendarDays, CheckCircle2, Clock, ExternalLink, FileText, MessageSquare, Phone, ShieldCheck, Tag, UserCheck, UserPlus, X } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 export interface AdminMembersEnquiriesDetailModalProps {
   isOpen: boolean;
@@ -57,9 +58,10 @@ export default function AdminMembersEnquiriesDetailModal({
   };
 
   const statusBadgeCls = ADMIN_ENQUIRIES_ENQUIRY_STATUS_BADGE[resolvedEnquiry.status] || ADMIN_ENQUIRIES_ENQUIRY_STATUS_BADGE.New;
-  const cleanPhoneDigits = resolvedEnquiry.phone.replace(/\D/g, '');
+  const cleanPhoneDigits = (resolvedEnquiry.phone ?? '').replace(/\D/g, '');
   const waPhone = cleanPhoneDigits.length === 10 ? `91${cleanPhoneDigits}` : cleanPhoneDigits.startsWith('0') ? `91${cleanPhoneDigits.slice(1)}` : cleanPhoneDigits;
-  const whatsappUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(`Hello ${resolvedEnquiry.name}, greetings from Smart Library! We are reaching out regarding your enquiry.`)}`;
+  const whatsappMessage = `Hello ${resolvedEnquiry.name}, greetings from Smart Library! We are reaching out regarding your enquiry.`;
+  const whatsappUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(whatsappMessage)}`;
   const followUps = resolvedEnquiry.followUps || [];
 
   return (
@@ -107,7 +109,23 @@ export default function AdminMembersEnquiriesDetailModal({
                 <span>{tOr('CONVERT_TO_MEMBER', 'Convert to Member')}</span>
               </Link>
             )}
-            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" title={tOr('CHAT_ON_WHATSAPP', 'Chat on WhatsApp')}>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                if (waPhone) {
+                  recordAdminManualWhatsappDispatch({
+                    recipientPhone: waPhone,
+                    messageContent: whatsappMessage,
+                    messageType: 'enquiry_followup',
+                    branchId: resolvedEnquiry.branchId,
+                  });
+                }
+              }}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              title={tOr('CHAT_ON_WHATSAPP', 'Chat on WhatsApp')}
+            >
               <MessageSquare size={14} aria-hidden="true" />
               <span className="hidden sm:inline">{tOr('WHATSAPP_LABEL', 'WhatsApp')}</span>
             </a>

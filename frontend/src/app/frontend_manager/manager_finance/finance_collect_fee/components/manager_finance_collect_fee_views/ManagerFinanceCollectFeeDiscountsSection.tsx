@@ -52,7 +52,7 @@ export default function ManagerFinanceCollectFeeDiscountsSection({
       <div>
         <label className="fin-label" htmlFor="rbg4-managerfinancecollectfeepage-160">{couponCodeLabel}</label>
         <div className="flex gap-2 mt-1">
-          <input maxLength={50}
+          <input name="rbg4_managerfinancecollectfeepage_160" maxLength={50}
             id="rbg4-managerfinancecollectfeepage-160"
             className="fin-input flex-1 uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             placeholder={enterCouponCodePlaceholder}
@@ -108,7 +108,7 @@ export default function ManagerFinanceCollectFeeDiscountsSection({
             {overrideLabel}
           </label>
         </div>
-        <input
+        <input name="manager_collect_fee_late_fee"
           id="manager-collect-fee-late-fee"
           type="number" min="0"
           className="fin-input w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -119,8 +119,9 @@ export default function ManagerFinanceCollectFeeDiscountsSection({
       </div>
       <div>
         <label className="fin-label" htmlFor="rbg4-managerfinancecollectfeepage-178">{remarkOptionalLabel}</label>
-        <textarea maxLength={1000}
+        <textarea maxLength={255}
           id="rbg4-managerfinancecollectfeepage-178"
+          name="remark"
           className="fin-textarea mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           rows={2}
           placeholder={anyNotesPlaceholder}

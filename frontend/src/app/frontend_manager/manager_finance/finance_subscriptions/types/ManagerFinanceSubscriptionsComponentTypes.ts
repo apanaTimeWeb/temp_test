@@ -21,6 +21,8 @@ export type SubscriptionListRecord = {
   studentName: string;
   smartId: string;
   plan: string;
+  planDurationDays?: number;
+  planPriceMinor?: number;
   shift: string;
   startDate: string;
   endDate: string;
@@ -31,6 +33,7 @@ export type SubscriptionListRecord = {
   paid: number;
   due: number;
   status: string;
+  memberStatus?: string;
 };
 
 export interface ManagerFinanceSubscriptionsTenantScope {

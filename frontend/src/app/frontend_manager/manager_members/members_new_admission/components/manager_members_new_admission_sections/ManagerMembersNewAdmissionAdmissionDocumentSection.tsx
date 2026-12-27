@@ -5,7 +5,7 @@ import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/fronte
 import { CheckCircle2,FileText,Upload } from 'lucide-react';
 import { useState } from 'react';
 import type { UseFormSetValue,UseFormWatch } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const ALLOWED_DOC_TYPES = new Set(['application/pdf', 'image/png', 'image/jpeg', 'image/webp']);
 const MAX_DOC_BYTES = 5 * 1024 * 1024;
@@ -43,7 +43,7 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
             type,
             number: sanitizedNum,
             fileName: fileName || `${type.toLowerCase().replace(/\s+/g, '_')}.pdf`,
-            status: 'Verified',
+            status: 'Pending',
             uploadDate: new Intl.DateTimeFormat('en-CA').format(new Date()),
           },
         ],
@@ -116,7 +116,7 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
             <label className="mgr-label" htmlFor="admission-doc-type">Document Type</label>
             <div className="mgr-input-icon-wrap">
               <FileText size={18} strokeWidth={2} className="mgr-input-icon" />
-              <select
+              <select name="admission_doc_type"
                 id="admission-doc-type"
                 value={docType}
                 onChange={handleDocTypeChange}
@@ -134,7 +134,7 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
 
           <div className="mgr-form-field">
             <label className="mgr-label" htmlFor="admission-doc-number">{docType} Number / ID</label>
-            <input
+            <input name="admission_doc_number"
               id="admission-doc-number"
               type="text"
               inputMode={isAadhaar ? 'numeric' : 'text'}
@@ -174,7 +174,7 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
                 <Upload size={16} />
                 <span>Choose File</span>
               </label>
-              <input
+              <input name="admission_doc_file"
                 id="admission-doc-file"
                 type="file"
                 accept=".pdf,.png,.jpg,.jpeg,.webp"

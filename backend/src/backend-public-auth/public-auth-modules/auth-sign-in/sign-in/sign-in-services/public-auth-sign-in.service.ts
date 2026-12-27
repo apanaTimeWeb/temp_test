@@ -20,7 +20,7 @@ import {
   verifySignInPasswordSync,
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-runtime.helper.js';
 import { issueSessionTokenPair } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-session-pair.helper.js';
-import { isIpAllowedByPolicy, maskAttemptedEmail } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-policy.helper.js';
+import { isIpAllowedByPolicy, maskAttemptedEmail, parseUserAgentMetadata, resolveSafeClientLocation } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-policy.helper.js';
 import { hashSessionSecret } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-token.helper.js';
 import {
   resolveSignInRequestId,
@@ -95,10 +95,10 @@ export class PublicAuthSignInService {
     return { dto, trimmedKey };
   }
 
-  private async recordFailedAttemptDurably(userId: string | null, failureReason: string, emailSha256: string, requestId: string, libraryId?: string | null, attemptedEmailMasked?: string | null, ipAddress?: string | null): Promise<void> {
+  private async recordFailedAttemptDurably(userId: string | null, failureReason: string, emailSha256: string, requestId: string, libraryId?: string | null, attemptedEmailMasked?: string | null, ipAddress?: string | null, clientMeta?: { device: string; browser: string }, location?: string | null): Promise<void> {
     if (!this.dataSource || !this.dataSource.isInitialized) return;
     try {
-      await this.writeRepository.recordAttempt(this.dataSource.manager, { userId, libraryId: libraryId ?? null, attemptedEmailMasked: attemptedEmailMasked ?? null, status: 'FAILED', failureReason, ipAddress: ipAddress ?? null });
+      await this.writeRepository.recordAttempt(this.dataSource.manager, { userId, libraryId: libraryId ?? null, attemptedEmailMasked: attemptedEmailMasked ?? null, status: 'FAILED', failureReason, ipAddress: ipAddress ?? null, device: clientMeta?.device ?? null, browser: clientMeta?.browser ?? null, location: location ?? null });
       await this.writeRepository.insertOutboxEvent(this.dataSource.manager, {
         eventType: PUBLIC_AUTH_SIGN_IN_EVENTS.LOGIN_FAILED,
         aggregateId: userId ?? PUBLIC_AUTH_SIGN_IN_ANONYMOUS_AGGREGATE_ID,
@@ -131,6 +131,8 @@ export class PublicAuthSignInService {
 
     let failureToRecord: { userId: string | null; libraryId?: string | null; reason: string; error: HttpException } | null = null;
     const maskedEmail = maskAttemptedEmail(emailKey);
+    const clientMeta = parseUserAgentMetadata(options?.userAgent);
+    const clientLocation = options?.location ?? resolveSafeClientLocation(options?.ipAddress, options?.headers);
     let replayed = false;
     let warmPayload: WarmCachePayload | null = null;
     let result: ApiSuccess<PublicAuthSignInResponseDto>;
@@ -229,20 +231,26 @@ export class PublicAuthSignInService {
           this.logger.warn(`SIGN_IN.MFA_POLICY_ENROLLMENT_PENDING libraryId=${authClaims.libraryId} requestId=${requestId}`);
         }
 
+        const timezone =
+          authClaims.libraryId && typeof this.readRepository.findLibraryTimezone === 'function'
+            ? await this.readRepository.findLibraryTimezone(manager, authClaims.libraryId)
+            : 'Asia/Kolkata';
+
         const sessionId = randomUUID();
         const issued = issueSessionTokenPair(
           {
             userId: user.id, sessionId, email: user.email, displayName: user.displayName, role: dto.role,
             libraryId: authClaims.libraryId, branchId: authClaims.branchId, idempotencyKey: trimmedKey,
             mustChangePassword: Boolean(user.isTemporaryPassword),
+            timezone,
           },
           runtimeConfig,
         );
         const policyExpiryMs = policy && policy.sessionTimeoutMinutes > 0 ? Date.now() + policy.sessionTimeoutMinutes * 60_000 : Number.POSITIVE_INFINITY;
         const effectiveExpiryIso = new Date(Math.min(Date.parse(issued.refreshExpiresAt), policyExpiryMs)).toISOString();
 
-        await this.writeRepository.createSession(manager, { sessionId, userId: user.id, expiresAtIso: effectiveExpiryIso, sessionTokenHash: issued.sessionTokenHash, ipAddress: options?.ipAddress ?? null });
-        await this.writeRepository.recordAttempt(manager, { userId: user.id, libraryId: authClaims.libraryId ?? null, attemptedEmailMasked: maskedEmail, status: 'SUCCESS', failureReason: null, ipAddress: options?.ipAddress ?? null });
+        await this.writeRepository.createSession(manager, { sessionId, userId: user.id, expiresAtIso: effectiveExpiryIso, sessionTokenHash: issued.sessionTokenHash, ipAddress: options?.ipAddress ?? null, device: clientMeta.device, browser: clientMeta.browser, location: clientLocation });
+        await this.writeRepository.recordAttempt(manager, { userId: user.id, libraryId: authClaims.libraryId ?? null, attemptedEmailMasked: maskedEmail, status: 'SUCCESS', failureReason: null, ipAddress: options?.ipAddress ?? null, device: clientMeta.device, browser: clientMeta.browser, location: clientLocation });
         await this.writeRepository.insertOutboxEvent(manager, { eventType: PUBLIC_AUTH_SIGN_IN_EVENTS.SESSION_CREATED, aggregateId: sessionId, payload: { sessionId, userId: user.id, role: dto.role, expiresAt: effectiveExpiryIso } });
         await this.writeRepository.insertAuditLog(manager, { actorId: user.id, actorRole: dto.role.toUpperCase(), operation: PUBLIC_AUTH_SIGN_IN_AUDIT_ACTIONS.SESSION_CREATED, resourceType: 'user_session', resourceId: sessionId, requestId, detail: 'Authenticated user session issued', newValue: { sessionId, role: dto.role, expiresAt: effectiveExpiryIso } });
 
@@ -269,7 +277,7 @@ export class PublicAuthSignInService {
 
     if (failureToRecord) {
       const failure = failureToRecord as { userId: string | null; libraryId?: string | null; reason: string; error: HttpException };
-      await this.recordFailedAttemptDurably(failure.userId, failure.reason, emailSha256, requestId, failure.libraryId ?? null, maskedEmail, options?.ipAddress ?? null);
+      await this.recordFailedAttemptDurably(failure.userId, failure.reason, emailSha256, requestId, failure.libraryId ?? null, maskedEmail, options?.ipAddress ?? null, clientMeta, clientLocation);
       throw failure.error;
     }
     if (replayed) {

@@ -14,6 +14,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Building2, CheckCircle2, Clock, Download, MessageSquare, Printer, Receipt, RotateCcw, ShieldCheck, User, X, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from '@/lib/toast';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 interface AdminFinanceRefundDetailModalProps {
   refund: AdminFinanceRefund | null;
@@ -40,7 +41,7 @@ export function AdminFinanceRefundDetailModal({ refund, isOpen, onClose, onAppro
     printWindow.opener = null;
     printWindow.document.open();
     printWindow.document.write(buildRefundDetailPrintHtml(refund, {
-      orgTitle: tl('REF_PRINT_ORG', 'SMART LIBRARY NETWORK'),
+      orgTitle: tl('REF_PRINT_ORG', 'LIBRARY MANAGEMENT'),
       feeRefundType: tl('REF_BADGE_FEE', 'Fee Refund'),
       depositRefundType: tl('REF_BADGE_DEPOSIT', 'Security Deposit Refund'),
       voucherBadge: tl('REF_PRINT_BADGE', 'REFUND SETTLEMENT VOUCHER'),
@@ -74,9 +75,11 @@ export function AdminFinanceRefundDetailModal({ refund, isOpen, onClose, onAppro
   const handleSendNotification = () => {
     const cleanPhoneDigits = (refund.studentPhone ?? '').replace(/\D/g, '');
     if (cleanPhoneDigits.length < 7) { toast.error(tl('REF_WA_MISSING_PHONE', 'Student phone number is missing. Cannot open WhatsApp without a valid recipient.'), { id: 'refund-detail-whatsapp-missing-phone' }); return; }
-    const popup = window.open(buildWhatsAppLink(refund.studentPhone, buildRefundNotificationMessage(refund, true)), '_blank', 'noopener,noreferrer');
+    const waMsg = buildRefundNotificationMessage(refund, true);
+    const popup = window.open(buildWhatsAppLink(refund.studentPhone, waMsg), '_blank', 'noopener,noreferrer');
     if (!popup) { toast.error(tl('REF_WA_BLOCKED', 'Popup was blocked by the browser. Please allow popups to open WhatsApp.'), { id: 'refund-detail-whatsapp-blocked' }); return; }
     popup.opener = null;
+    if (refund.studentPhone) recordAdminManualWhatsappDispatch({ recipientPhone: refund.studentPhone, messageContent: waMsg, messageType: 'refund', branchId: refund.branchId });
     toast.success(tl('REF_WA_OPENED', `WhatsApp draft opened for ${refund.studentName}`, { name: refund.studentName }), { id: 'refund-detail-whatsapp-sent' });
   };
 

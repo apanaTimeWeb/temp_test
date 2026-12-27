@@ -31,6 +31,17 @@ export async function updateAdminProfile(
   });
 }
 
+export async function updateAdminAccount(
+  body: { displayName: string },
+  idempotencyKey: string,
+): Promise<ApiResponse<Record<string, unknown>>> {
+  return apiFetch<ApiResponse<Record<string, unknown>>>(ADMIN_SETTINGS_PROFILE_API.UPDATE_ACCOUNT, {
+    method: 'PATCH',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+}
+
 export async function updateAdminSettingsProfilePassword(
   body: { currentPassword: string; newPassword: string; confirmPassword: string },
   idempotencyKey: string,

@@ -30,18 +30,27 @@ export function resolveReportDateBounds(
   customWindow?: ManagerDashboardReportsDateWindow,
 ): ManagerDashboardReportsResolvedBounds {
   const today = assertValidReportDate(businessDate, 'businessDate');
-  if (customWindow?.startDate && customWindow?.endDate) {
-    const startDate = assertValidReportDate(customWindow.startDate, 'startDate');
-    const endDate = assertValidReportDate(customWindow.endDate, 'endDate');
+  const hasStart = Boolean(customWindow?.startDate?.trim());
+  const hasEnd = Boolean(customWindow?.endDate?.trim());
+  if (hasStart !== hasEnd) {
+    throw new ManagerDashboardReportsValidationException('Both startDate and endDate are required for custom range');
+  }
+  if (hasStart && hasEnd) {
+    const startDate = assertValidReportDate(customWindow!.startDate!, 'startDate');
+    const endDate = assertValidReportDate(customWindow!.endDate!, 'endDate');
     if (startDate > endDate) {
       throw new ManagerDashboardReportsValidationException('startDate must not be after endDate');
+    }
+    if (endDate > today) {
+      throw new ManagerDashboardReportsValidationException('endDate cannot be in the future');
     }
     return { startDate, endDate, businessDate: today };
   }
   const [y, m, d] = today.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
   if (range === 'This Week') {
-    dt.setUTCDate(dt.getUTCDate() - 6);
+    const day = dt.getUTCDay();
+    dt.setUTCDate(dt.getUTCDate() - (day === 0 ? 6 : day - 1));
     return { startDate: dt.toISOString().slice(0, 10), endDate: today, businessDate: today };
   }
   if (range === 'Last 30 Days') {
@@ -51,21 +60,33 @@ export function resolveReportDateBounds(
   return { startDate: `${today.slice(0, 7)}-01`, endDate: today, businessDate: today };
 }
 
-/**
- * Converts integer minor units (paise) to rounded major units using BigInt arithmetic (no floats).
- */
+/** Parses signed integer minor units safely without clamping negative net losses to zero. */
+export function parseSignedMinorInt(raw: string | number | null | undefined): number {
+  const str = String(raw ?? '0').trim();
+  if (!/^-?\d+$/.test(str)) {
+    throw new ManagerDashboardReportsValidationException('Invalid minor-unit monetary value');
+  }
+  const big = BigInt(str);
+  if (big < BigInt(Number.MIN_SAFE_INTEGER) || big > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new ManagerDashboardReportsValidationException('Monetary value exceeds safe integer precision');
+  }
+  return Number(big);
+}
+
+/** Converts signed integer minor units (paise) to rounded major units using BigInt arithmetic. */
 export function minorToMajorRounded(raw: string | number | null | undefined): number {
   const str = String(raw ?? '0').trim();
   if (!/^-?\d+$/.test(str)) {
     throw new ManagerDashboardReportsValidationException('Invalid minor-unit monetary value');
   }
   const big = BigInt(str);
-  if (big <= 0n) return 0;
-  const rounded = (big + 50n) / 100n;
+  const isNeg = big < 0n;
+  const abs = isNeg ? -big : big;
+  const rounded = (abs + 50n) / 100n;
   if (rounded > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new ManagerDashboardReportsValidationException('Monetary value exceeds safe integer precision');
   }
-  return Number(rounded);
+  return isNeg ? -Number(rounded) : Number(rounded);
 }
 
 export class ManagerDashboardReportsMapper {

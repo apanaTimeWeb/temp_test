@@ -8,6 +8,7 @@ import {
   findActiveHeldDeposit,
   findActorDisplayNameById,
   lockDepositForUpdate,
+  queryDepositMemberOptions,
   queryDepositsList,
 } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-repositories/admin-finance-security-deposits-read.repository.js';
 import {
@@ -18,11 +19,15 @@ import {
 } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-repositories/admin-finance-security-deposits-write.repository.js';
 
 import type { EntityManager } from 'typeorm';
-import type { AdminFinanceSecurityDepositDomain } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-domain/admin-finance-security-deposits.domain.js';
+import type {
+  AdminFinanceSecurityDepositDomain,
+  AdminFinanceSecurityDepositMemberOptionDomain,
+} from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-domain/admin-finance-security-deposits.domain.js';
 import type {
   DepositAuditLogInput,
   DepositCreateInput,
   DepositListFilter,
+  DepositMemberOptionsFilter,
   DepositOutboxEventInput,
   DepositSettleInput,
   DepositSqlRow,
@@ -30,6 +35,14 @@ import type {
 
 @Injectable()
 export class AdminFinanceSecurityDepositsRepository {
+  /** Lists tenant-scoped members for deposit collection searchable dropdown. */
+  listMemberOptions(
+    manager: EntityManager,
+    filter: DepositMemberOptionsFilter,
+  ): Promise<AdminFinanceSecurityDepositMemberOptionDomain[]> {
+    return queryDepositMemberOptions(manager, filter);
+  }
+
   /**
    * Lists tenant-scoped security deposits with escaped LIKE search and deterministic sorting.
    */

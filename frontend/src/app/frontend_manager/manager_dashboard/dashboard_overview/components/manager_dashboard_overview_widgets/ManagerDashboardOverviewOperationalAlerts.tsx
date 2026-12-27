@@ -60,7 +60,7 @@ export function ManagerDashboardOverviewOperationalAlerts({
         ) : (
           <div className="space-y-3">
             <Link
-              href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.ENGAGEMENT_ATTENDANCE}
+              href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.ENGAGEMENT_ABSENTEE_REPORT}
               className="group block p-3 rounded-lg border border-border bg-surface-highlight hover:border-danger hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <div className="flex items-start justify-between gap-2.5">

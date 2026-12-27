@@ -16,7 +16,7 @@ import {
   ManagerMembersReferralBonusTransactionFailedException,
   ManagerMembersReferralBonusValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-exceptions/manager-members-referral-bonus.exceptions.js';
-import { minorToRoundedMajorBigInt } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-mappers/manager-members-referral-bonus.mapper.js';
+import { ManagerMembersReferralBonusMapper, minorToRoundedMajorBigInt } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-mappers/manager-members-referral-bonus.mapper.js';
 import { mapManagerMembersReferralBonusListToRag } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-mappers/manager-members-referral-bonus-rag.mapper.js';
 import { ManagerMembersReferralBonusRepository } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-repositories/manager-members-referral-bonus.repository.js';
 import {
@@ -85,19 +85,25 @@ describe('ManagerMembersReferralBonus unit suite', () => {
     assert.equal(out.data[0].metadata.status, 'Pending');
   });
 
-  it('creates referral with revision+1, audit_logs, registered events, and blocks cross-branch 403', async () => {
+  it('creates referral with revision+1, audit_logs, registered events, and blocks cross-branch 403 / BLOCKED / self / duplicate', async () => {
     const repo = new ManagerMembersReferralBonusRepository();
     const { ds, calls } = makeMockDb((sql) => {
       if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
-        return [{ id: MEMBER_ID, branch_id: BRANCH_A, currency: 'INR' }];
+        return [{ id: MEMBER_ID, branch_id: BRANCH_A, name: 'Riya', currency: 'INR', status: 'ACTIVE' }];
       }
-      if (sql.includes('FROM public.admin_referrals r')) {
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('jsonb_array_elements_text')) {
+        return [];
+      }
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('LIMIT 1') && !sql.includes('latest_voucher_id')) {
+        return [];
+      }
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('latest_voucher_id')) {
         return [{
           id: REF_ID, branch_id: BRANCH_A, referrer_member_id: MEMBER_ID, referrer_name: 'Riya',
           referred_member_names: ['Kiran'], bonus_earned_minor: '50000', redeemed_minor: '0',
           balance_minor: '50000', currency: 'INR', created_at: '2026-12-21T10:00:00Z',
-          latest_mode: null, latest_notes: null,
+          created_date: '2026-12-21', latest_mode: null, latest_notes: null,
         }];
       }
       return [];
@@ -124,38 +130,124 @@ describe('ManagerMembersReferralBonus unit suite', () => {
       () => service.createReferralBonus(LIB_ID, { referrerMemberId: MEMBER_ID, referredMemberName: 'Kiran', bonusMinor: 50000 }, { actorId: ACTOR_ID, actorBranchId: BRANCH_B }),
       ManagerMembersReferralBonusForbiddenException,
     );
+
+    // Self-referral blocked (UUID match & name match)
+    await assert.rejects(
+      () => service.createReferralBonus(LIB_ID, { referrerMemberId: MEMBER_ID, referredMemberId: MEMBER_ID, referredMemberName: 'Riya', bonusMinor: 50000 }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A }),
+      ManagerMembersReferralBonusConflictException,
+    );
+    await assert.rejects(
+      () => service.createReferralBonus(LIB_ID, { referrerMemberId: MEMBER_ID, referredMemberName: 'riya', bonusMinor: 50000 }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A }),
+      ManagerMembersReferralBonusConflictException,
+    );
+
+    // BLOCKED referrer rejected with 409
+    const blockedDb = makeMockDb((sql) =>
+      sql.includes('FOR UPDATE') ? [{ id: MEMBER_ID, branch_id: BRANCH_A, name: 'Riya', currency: 'INR', status: 'BLOCKED' }] : [],
+    );
+    await assert.rejects(
+      () => new ManagerMembersReferralBonusService(blockedDb.ds, repo).createReferralBonus(LIB_ID, { referrerMemberId: MEMBER_ID, referredMemberName: 'New Friend', bonusMinor: 50000 }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A }),
+      ManagerMembersReferralBonusConflictException,
+    );
+
+    // Duplicate referral rejected with 409
+    const dupDb = makeMockDb((sql) => {
+      if (sql.includes('FOR UPDATE')) return [{ id: MEMBER_ID, branch_id: BRANCH_A, name: 'Riya', currency: 'INR', status: 'ACTIVE' }];
+      if (sql.includes('jsonb_array_elements_text')) return [{ ok: 1 }];
+      return [];
+    });
+    await assert.rejects(
+      () => new ManagerMembersReferralBonusService(dupDb.ds, repo).createReferralBonus(LIB_ID, { referrerMemberId: MEMBER_ID, referredMemberName: 'Kiran', bonusMinor: 50000 }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A }),
+      ManagerMembersReferralBonusConflictException,
+    );
   });
 
-  it('approves referral with BigInt balance check, enum cast, revision+1, and rejects over-redemption', async () => {
+  it('approves referral with balanced payout journal, strict payout mode, voucher reversal, and exact DB-derived mapper', async () => {
     const repo = new ManagerMembersReferralBonusRepository();
     const { ds, calls } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('FROM public.admin_referrals') && sql.includes('FOR UPDATE')) {
         return [{ id: REF_ID, branch_id: BRANCH_A, redeemed_minor: '0', balance_minor: '50000', currency: 'INR' }];
       }
-      if (sql.includes('FROM public.admin_referrals r')) {
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('LIMIT 1') && !sql.includes('latest_voucher_id')) {
+        return [];
+      }
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('latest_voucher_id')) {
         return [{
           id: REF_ID, branch_id: BRANCH_A, referrer_member_id: MEMBER_ID, referrer_name: 'Riya',
-          referred_member_names: ['Kiran'], bonus_earned_minor: '50000', redeemed_minor: '20000',
-          balance_minor: '30000', currency: 'INR', created_at: '2026-12-21T10:00:00Z',
-          latest_mode: 'CASH_UPI', latest_notes: 'Partial UPI',
+          referred_member_names: ['Kiran'], bonus_earned_minor: '50050', redeemed_minor: '20000',
+          balance_minor: '30050', currency: 'INR', created_at: '2026-12-21T23:30:00Z',
+          created_date: '2026-12-22', latest_voucher_id: ACTOR_ID, latest_mode: 'CASH_UPI', latest_notes: 'NOT adjusted in renewal',
         }];
       }
       return [];
     });
     const service = new ManagerMembersReferralBonusService(ds, repo);
-    await service.approveReferralBonus(
+    const approved = await service.approveReferralBonus(
       LIB_ID, REF_ID, { redeemAmountMinor: 20000, method: 'UPI', notes: 'Partial UPI' },
       { actorId: ACTOR_ID, actorBranchId: BRANCH_A, requestId: ACTOR_ID },
     );
     assert.ok(calls.some((c) => c.sql.includes('UPDATE public.admin_referrals') && c.sql.includes('revision = revision + 1')));
     assert.ok(calls.some((c) => c.sql.includes('admin_referral_payout_vouchers_mode_enum')));
+    // Balanced payout journal posted in same tx (B01)
+    const payoutLedger = calls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.ok(payoutLedger);
+    assert.equal(payoutLedger.params[9], 'REFERRAL_PAYOUT_VOUCHER');
+    assert.equal(payoutLedger.params[10], 'MEMBER_REFERRAL_LIABILITY');
+    assert.equal(payoutLedger.params[11], 'REFERRAL_VOUCHER_PAYOUT');
+    // Mapper derives Partial strictly from DB (ignores "NOT adjusted in renewal") and preserves paise (B06)
+    assert.equal(approved.data.status, 'Partial');
+    assert.equal(approved.data.bonus, '₹500.50');
+    assert.equal(approved.data.date, '2026-12-22');
+    const pendingDomain = ManagerMembersReferralBonusMapper.toDomain({
+      id: REF_ID, branch_id: BRANCH_A, referrer_member_id: MEMBER_ID, referrer_name: 'Riya',
+      referred_member_names: ['Kiran'], bonus_earned_minor: '50000', redeemed_minor: '0', balance_minor: '50000',
+      currency: 'INR', created_at: '2026-12-21T10:00:00Z', latest_mode: null, latest_notes: null,
+    });
+    assert.equal(pendingDomain.status, 'Pending');
+    assert.equal(pendingDomain.method, '—');
+
     const ev = calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events'));
     assert.equal(ev?.params[2], MANAGER_MEMBERS_REFERRAL_BONUS_EVENTS.VOUCHER_ISSUED);
 
+    // Invalid payout method rejected (B03)
+    await assert.rejects(
+      () => service.approveReferralBonus(LIB_ID, REF_ID, { redeemAmountMinor: 10000, method: 'CRYPTO' }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A }),
+      ManagerMembersReferralBonusValidationException,
+    );
     await assert.rejects(
       () => service.approveReferralBonus(LIB_ID, REF_ID, { redeemAmountMinor: 99999 }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A }),
       ManagerMembersReferralBonusValidationException,
     );
+
+    // Voucher reversal posts reversing journal (B03)
+    const revDb = makeMockDb((sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-22' }];
+      if (sql.includes('FROM public.admin_referrals') && sql.includes('FOR UPDATE')) return [{ id: REF_ID, branch_id: BRANCH_A, referrer_member_id: MEMBER_ID, currency: 'INR' }];
+      if (sql.includes('FROM public.admin_referral_payout_vouchers') && sql.includes('FOR UPDATE')) return [{ id: ACTOR_ID, amount_minor: '20000', currency: 'INR' }];
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('LIMIT 1') && !sql.includes('latest_voucher_id')) {
+        return [];
+      }
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('latest_voucher_id')) {
+        return [{
+          id: REF_ID, branch_id: BRANCH_A, referrer_member_id: MEMBER_ID, referrer_name: 'Riya',
+          referred_member_names: ['Kiran'], bonus_earned_minor: '50000', redeemed_minor: '0',
+          balance_minor: '50000', currency: 'INR', created_at: '2026-12-21T10:00:00Z',
+          latest_voucher_id: null, latest_mode: null, latest_notes: null,
+        }];
+      }
+      return [];
+    });
+    const revRes = await new ManagerMembersReferralBonusService(revDb.ds, repo).reverseReferralVoucher(LIB_ID, REF_ID, ACTOR_ID, 'Duplicate voucher', { actorId: ACTOR_ID, actorBranchId: BRANCH_A });
+    assert.equal(revRes.data.status, 'Pending');
+    const revLedger = revDb.calls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
+    assert.ok(revLedger);
+    assert.equal(revLedger.params[9], 'REFERRAL_PAYOUT_REVERSAL');
+    assert.equal(revLedger.params[10], 'REFERRAL_VOUCHER_PAYOUT');
+    assert.equal(revLedger.params[11], 'MEMBER_REFERRAL_LIABILITY');
+    const restoredPts = revDb.calls.find((c) => c.sql.includes('UPDATE public.admin_members') && c.sql.includes('COALESCE(referral_points, 0) +'));
+    assert.ok(restoredPts, 'Expected referral_points restoration on voucher reversal');
+    assert.equal(restoredPts.params[2], '200');
   });
 
   it('emits registered FINANCE.REFERRAL.DELETED outbox event on deleteReferralBonus', async () => {
@@ -200,5 +292,36 @@ describe('ManagerMembersReferralBonus unit suite', () => {
       () => new ManagerMembersReferralBonusService(hasVoucher.ds, repo).deleteReferralBonus(LIB_ID, REF_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_A }),
       ManagerMembersReferralBonusValidationException,
     );
+  });
+
+  it('persists plannedMethod on createReferralBonus and exposes display fallback in mapper', async () => {
+    const repo = new ManagerMembersReferralBonusRepository();
+    const { ds, calls } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.admin_members') && sql.includes('FOR UPDATE')) {
+        return [{ id: MEMBER_ID, branch_id: BRANCH_A, currency: 'INR', status: 'ACTIVE' }];
+      }
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-27' }];
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('LIMIT 1') && !sql.includes('latest_voucher_id')) {
+        return [];
+      }
+      if (sql.includes('FROM public.admin_referrals r') && sql.includes('latest_voucher_id')) {
+        return [{
+          id: REF_ID, branch_id: BRANCH_A, referrer_member_id: MEMBER_ID, referrer_name: 'Riya',
+          referred_member_names: ['Kiran'], bonus_earned_minor: '25000', redeemed_minor: '0',
+          balance_minor: '25000', currency: 'INR', created_at: '2026-12-27T10:00:00Z',
+          planned_method: 'CASH_UPI', latest_voucher_id: null, latest_mode: null, latest_notes: null,
+        }];
+      }
+      return [];
+    });
+    const res = await new ManagerMembersReferralBonusService(ds, repo).createReferralBonus(
+      LIB_ID,
+      { referrerMemberId: MEMBER_ID, referredMemberName: 'Kiran', bonusMinor: 25000, plannedMethod: 'CASH_UPI' },
+      { actorId: ACTOR_ID, actorBranchId: BRANCH_A },
+    );
+    const ins = calls.find((c) => c.sql.includes('INSERT INTO public.admin_referrals'));
+    assert.equal(ins?.params[7], 'CASH_UPI');
+    assert.equal(res.data.plannedMethod, 'CASH_UPI');
+    assert.equal(res.data.method, 'UPI Cash');
   });
 });

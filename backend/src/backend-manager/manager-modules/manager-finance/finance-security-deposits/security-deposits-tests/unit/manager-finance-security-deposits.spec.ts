@@ -30,6 +30,7 @@ import {
   escapeDepositsCsvCell,
   normalizeDepositRefundMode,
   normalizeDepositStatusFilter,
+  runDepositsOp,
   sanitizeDepositsText,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-services/manager-finance-security-deposits-guard.helper.js';
 import { ManagerFinanceSecurityDepositsService } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-services/manager-finance-security-deposits.service.js';
@@ -134,6 +135,8 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
     const csv = await svcCsv.exportCsv(LIB_ID, {}, {});
     assert.equal(csv.data.filename, 'manager-security-deposits-2026-12-21.csv');
     assert.match(csv.data.csv, /"'=SUM\(1,1\)"/);
+    assert.match(csv.data.csv, /Deposit \(INR\),Deduction \(INR\),Refundable \(INR\)/);
+    assert.match(csv.data.csv, /,1000\.00,200\.00,800\.00,/);
 
     const svcNoDb = new ManagerFinanceSecurityDepositsService(
       undefined,
@@ -150,7 +153,7 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
     await assert.rejects(() => svcBoom.listDeposits(LIB_ID, {}, {}), ManagerFinanceSecurityDepositsTransactionFailedException);
   });
 
-  it('executes deductDeposit with HELD/FORFEITED transitions, overflow 400, closed 409, cross-branch 403, and audit', async () => {
+  it('executes deductDeposit with balanced ledger entries, active-refund 409, HELD/FORFEITED transitions, overflow 400, closed 409, cross-branch 403', async () => {
     const readRepo = new ManagerFinanceSecurityDepositsReadRepository();
     const repo = new ManagerFinanceSecurityDepositsRepository(readRepo);
     const queries: Array<{ sql: string; params?: unknown[] }> = [];
@@ -162,93 +165,123 @@ describe('ManagerFinanceSecurityDeposits behavioral suite', () => {
 
     const dsFull = makeDs((sql, params) => {
       queries.push({ sql, params });
+      if (sql.includes('FROM public.admin_staff')) return [{ displayName: 'Asha Manager' }];
+      if (sql.includes('FROM public.admin_refunds')) return [];
       if (sql.includes('FOR UPDATE')) return [makeLocked('HELD')];
       if (sql.includes('LIMIT 1')) return [sampleSqlRow({ deductionAmountMinorText: '100000', status: 'FORFEITED' })];
       return [];
     });
-    const out = await repo.deductDeposit(dsFull.manager, LIB_ID, DEP_ID, { deductionAmountMinor: 80000, reason: 'Damage' }, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
+    const out = await repo.deductDeposit(dsFull.manager, LIB_ID, DEP_ID, { deductionAmountMinor: 80000, reason: 'Damage', businessDate: '2026-12-21' }, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
     assert.equal(out.status, 'FORFEITED');
     assert.ok(queries.some((q) => q.sql.includes('revision = revision + 1') && q.params?.[4] === 'FORFEITED'));
+    assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.ledger_entries') && q.sql.includes('SECURITY_DEPOSIT_LIABILITY') && q.sql.includes('DEPOSIT_FORFEIT_INCOME') && q.params?.[6] === '80000'));
     assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.audit_logs')));
     assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.outbox_events') && q.params?.[2] === MANAGER_SECURITY_DEPOSITS_EVENTS.DEPOSIT_SETTLED));
 
     const dsPartial = makeDs((sql, params) => {
       queries.push({ sql, params });
+      if (sql.includes('FROM public.admin_staff')) return [{ displayName: 'Asha Manager' }];
+      if (sql.includes('FROM public.admin_refunds')) return [];
       if (sql.includes('FOR UPDATE')) return [makeLocked('HELD')];
       return [sampleSqlRow({ deductionAmountMinorText: '30000', status: 'HELD' })];
     });
     queries.length = 0;
-    const partial = await repo.deductDeposit(dsPartial.manager, LIB_ID, DEP_ID, { deductionAmountMinor: 10000, reason: 'Key lost' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
+    const partial = await repo.deductDeposit(dsPartial.manager, LIB_ID, DEP_ID, { deductionAmountMinor: 10000, reason: 'Key lost', businessDate: '2026-12-21' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
     assert.equal(partial.status, 'HELD');
+    assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.ledger_entries') && q.params?.[6] === '10000'));
     assert.equal(queries.some((q) => q.sql.includes('INSERT INTO public.outbox_events')), false);
 
+    const dsActiveRefund = makeDs((sql) => {
+      if (sql.includes('FROM public.admin_refunds')) return [{ id: 'ref-1', status: 'PENDING' }];
+      return [makeLocked('HELD')];
+    });
     await assert.rejects(
-      () => repo.deductDeposit(makeDs(() => [makeLocked('HELD')]).manager, LIB_ID, DEP_ID, { deductionAmountMinor: 90000, reason: 'Too much' }, { actorBranchId: BR_A }),
-      ManagerFinanceSecurityDepositsValidationException,
-    );
-    await assert.rejects(
-      () => repo.deductDeposit(makeDs(() => [makeLocked('REFUNDED')]).manager, LIB_ID, DEP_ID, { deductionAmountMinor: 100, reason: 'Closed' }, { actorBranchId: BR_A }),
+      () => repo.deductDeposit(dsActiveRefund.manager, LIB_ID, DEP_ID, { deductionAmountMinor: 100, reason: 'Locked', businessDate: '2026-12-21' }, { actorBranchId: BR_A }),
       ManagerFinanceSecurityDepositsConflictException,
     );
     await assert.rejects(
-      () => repo.deductDeposit(makeDs(() => [makeLocked('HELD', '100000', '0', BR_B)]).manager, LIB_ID, DEP_ID, { deductionAmountMinor: 100, reason: 'Wrong' }, { actorBranchId: BR_A }),
+      () => repo.deductDeposit(makeDs((sql) => (sql.includes('FROM public.admin_refunds') ? [] : [makeLocked('HELD')])).manager, LIB_ID, DEP_ID, { deductionAmountMinor: 90000, reason: 'Too much', businessDate: '2026-12-21' }, { actorBranchId: BR_A }),
+      ManagerFinanceSecurityDepositsValidationException,
+    );
+    await assert.rejects(
+      () => repo.deductDeposit(makeDs(() => [makeLocked('REFUNDED')]).manager, LIB_ID, DEP_ID, { deductionAmountMinor: 100, reason: 'Closed', businessDate: '2026-12-21' }, { actorBranchId: BR_A }),
+      ManagerFinanceSecurityDepositsConflictException,
+    );
+    await assert.rejects(
+      () => repo.deductDeposit(makeDs(() => [makeLocked('HELD', '100000', '0', BR_B)]).manager, LIB_ID, DEP_ID, { deductionAmountMinor: 100, reason: 'Wrong', businessDate: '2026-12-21' }, { actorBranchId: BR_A }),
       ManagerFinanceSecurityDepositsForbiddenException,
     );
   });
 
-  it('executes refundDeposit with JWT processed_by, admin_refunds, both registered events, and zero-refundable skip', async () => {
+  it('executes atomic refundDeposit with double-refund 409, inline deduction, transaction_utr, balanced ledger, and zero-refundable skip', async () => {
     const readRepo = new ManagerFinanceSecurityDepositsReadRepository();
     const repo = new ManagerFinanceSecurityDepositsRepository(readRepo);
     const queries: Array<{ sql: string; params?: unknown[] }> = [];
 
+    const dsConflict = makeDs((sql) => {
+      if (sql.includes('FROM public.admin_refunds')) return [{ id: 'ref-open', status: 'PENDING' }];
+      return [{ id: DEP_ID, branch_id: BR_A, member_id: MEM_ID, deposit_amount_minor_text: '100000', deduction_amount_minor_text: '0', currency: 'INR', status: 'HELD' }];
+    });
+    await assert.rejects(
+      () => repo.refundDeposit(dsConflict.manager, LIB_ID, DEP_ID, { mode: 'UPI', reason: 'Exit', businessDate: '2026-12-21' }, { actorId: ACTOR_ID, actorBranchId: BR_A }),
+      ManagerFinanceSecurityDepositsConflictException,
+    );
+
     const dsRefund = makeDs((sql, params) => {
       queries.push({ sql, params });
+      if (sql.includes('FROM public.admin_staff')) return [{ displayName: 'Asha Manager' }];
+      if (sql.includes('FROM public.admin_refunds')) return [];
       if (sql.includes('FOR UPDATE')) {
         return [{ id: DEP_ID, branch_id: BR_A, member_id: MEM_ID, deposit_amount_minor_text: '100000', deduction_amount_minor_text: '25000', currency: 'INR', status: 'HELD' }];
       }
-      return [sampleSqlRow({ deductionAmountMinorText: '25000', status: 'REFUNDED', refundedDate: '2026-12-21' })];
+      return [sampleSqlRow({ deductionAmountMinorText: '40000', status: 'REFUNDED', refundedDate: '2026-12-21' })];
     });
     const refunded = await repo.refundDeposit(
       dsRefund.manager,
       LIB_ID,
       DEP_ID,
-      { mode: 'BANK', reason: 'Exit', businessDate: '2026-12-21' },
+      { mode: 'BANK', reason: 'Exit', referenceId: 'UTR-2026-991', deductionAmountMinor: 15000, deductionReason: 'Desk scratch', businessDate: '2026-12-21' },
       { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' },
     );
     assert.equal(refunded.status, 'REFUNDED');
     const refundInsert = queries.find((q) => q.sql.includes('INSERT INTO public.admin_refunds'));
     assert.ok(refundInsert);
-    assert.equal(refundInsert.params?.[7], '75000');
+    assert.equal(refundInsert.params?.[6], '40000');
+    assert.equal(refundInsert.params?.[7], '60000');
     assert.equal(refundInsert.params?.[9], 'BANK');
-    assert.equal(refundInsert.params?.[12], ACTOR_ID);
+    assert.equal(refundInsert.params?.[10], 'UTR-2026-991');
+    assert.equal(refundInsert.params?.[12], 'Exit');
+    assert.equal(refundInsert.params?.[13], 'Asha Manager');
     const eventTypes = queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).map((q) => q.params?.[2]);
     assert.deepEqual(eventTypes, [MANAGER_SECURITY_DEPOSITS_EVENTS.DEPOSIT_SETTLED, MANAGER_SECURITY_DEPOSITS_EVENTS.REFUND_CREATED]);
     const refundLedger = queries.filter((q) => q.sql.includes('INSERT INTO public.ledger_entries'));
-    assert.equal(refundLedger.length, 3);
-    for (const entry of refundLedger) {
-      assert.match(entry.sql, /branch_id,\s*source_type,\s*source_id,\s*entry_date/);
-      assert.match(entry.sql, /'SECURITY_DEPOSIT'/);
-      const offset = entry.params?.length === 9 ? 6 : 5;
-      assert.equal(entry.params?.[offset], BR_A);
-      assert.equal(entry.params?.[offset + 1], DEP_ID);
-      assert.equal(entry.params?.[offset + 2], '2026-12-21');
-    }
+    assert.equal(refundLedger.length, 2);
+    assert.ok(refundLedger.some((e) => e.sql.includes('DEPOSIT_FORFEIT_INCOME') && e.params?.[6] === '15000'));
+    assert.ok(refundLedger.some((e) => e.params?.[9] === 'BANK_SETTLEMENT' && e.params?.[6] === '60000'));
 
     queries.length = 0;
     const dsZero = makeDs((sql, params) => {
       queries.push({ sql, params });
+      if (sql.includes('FROM public.admin_staff')) return [{ displayName: 'Asha Manager' }];
+      if (sql.includes('FROM public.admin_refunds')) return [];
       if (sql.includes('FOR UPDATE')) {
         return [{ id: DEP_ID, branch_id: BR_A, member_id: MEM_ID, deposit_amount_minor_text: '50000', deduction_amount_minor_text: '50000', currency: 'INR', status: 'HELD' }];
       }
-      return [sampleSqlRow({ depositAmountMinorText: '50000', deductionAmountMinorText: '50000', status: 'REFUNDED', refundedDate: '2026-12-21' })];
+      return [sampleSqlRow({ depositAmountMinorText: '50000', deductionAmountMinorText: '50000', status: 'FORFEITED', refundedDate: '2026-12-21' })];
     });
     await repo.refundDeposit(dsZero.manager, LIB_ID, DEP_ID, { mode: 'CASH', reason: 'Zero', businessDate: '2026-12-21' }, { actorId: ACTOR_ID, actorBranchId: BR_A });
     assert.equal(queries.some((q) => q.sql.includes('INSERT INTO public.admin_refunds')), false);
     assert.equal(queries.filter((q) => q.sql.includes('INSERT INTO public.outbox_events')).length, 1);
-    const zeroLedger = queries.filter((q) => q.sql.includes('INSERT INTO public.ledger_entries'));
-    assert.equal(zeroLedger.length, 2);
-    assert.equal(zeroLedger.some((q) => q.sql.includes('SECURITY_DEPOSIT_LIABILITY') && q.params?.[3] === '50000' && q.params?.[5] === BR_A && q.params?.[6] === DEP_ID && q.params?.[7] === '2026-12-21'), true);
-    assert.equal(zeroLedger.some((q) => q.sql.includes('DEPOSIT_FORFEIT_INCOME') && q.params?.[3] === '50000' && q.params?.[5] === BR_A && q.params?.[6] === DEP_ID && q.params?.[7] === '2026-12-21'), true);
-    assert.equal(zeroLedger.some((q) => q.sql.includes('CASH_RECEIPTS')), false);
+    assert.equal(queries.some((q) => q.sql.includes('INSERT INTO public.ledger_entries')), false);
+
+    // runDepositsOp maps PG 23505 -> 409 Conflict and 22P02 -> 400 Validation
+    await assert.rejects(
+      () => runDepositsOp(async () => { throw Object.assign(new Error('dup'), { code: '23505' }); }),
+      ManagerFinanceSecurityDepositsConflictException,
+    );
+    await assert.rejects(
+      () => runDepositsOp(async () => { throw Object.assign(new Error('bad uuid'), { driverError: { code: '22P02' } }); }),
+      ManagerFinanceSecurityDepositsValidationException,
+    );
   });
 });

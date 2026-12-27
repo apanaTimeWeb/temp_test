@@ -18,6 +18,8 @@ export type ManagerAttendanceDailySampleAttendanceStudent = {
   isOverstay?: boolean;
   overstayMinutes?: number;
   shiftEnd?: string;
+  isTurnoverVerified?: boolean;
+  turnoverVerifiedAt?: string | null;
 };
 
 export type ManagerAttendanceDailyEmptyStateProps = {

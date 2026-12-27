@@ -1,21 +1,20 @@
-// RESPONSIBILITY: Transactional SQL write repository for member ID card generation and print tracking.
+// RESPONSIBILITY: Transactional SQL write repository for member ID card generation, revocation, and print tracking.
 // FLOW: ManagerMembersIdCardGeneratorService -> ManagerMembersIdCardGeneratorRepository -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
+import { MANAGER_ID_CARD_EVENTS } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-constants/manager-members-id-card-generator.constants.js';
 import {
-  MANAGER_ID_CARD_EVENTS,
-  MANAGER_ID_CARD_LIMITS,
-} from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-constants/manager-members-id-card-generator.constants.js';
-import {
+  ManagerMembersIdCardConflictException,
   ManagerMembersIdCardForbiddenException,
   ManagerMembersIdCardNotFoundException,
 } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-exceptions/manager-members-id-card-generator.exceptions.js';
 import { recordIdCardAudit } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-repositories/manager-members-id-card-generator-audit.helper.js';
 import { ManagerMembersIdCardGeneratorReadRepository } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-repositories/manager-members-id-card-generator-read.repository.js';
 import { buildBoundedCardNumber } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-services/manager-members-id-card-generator-guard.helper.js';
+import { buildSignedIdCardQrPayload } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-services/manager-members-id-card-generator-qr.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerMemberIdCardDomain } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-domain/manager-members-id-card-generator.domain.js';
@@ -31,22 +30,37 @@ export class ManagerMembersIdCardGeneratorRepository extends ManagerMembersIdCar
     actor: ManagerIdCardActorContext = {},
   ): Promise<ManagerMemberIdCardDomain> {
     const memberRows = (await manager.query(
-      `SELECT id, branch_id, member_code, expiry_date::text AS expiry_date
+      `SELECT id, branch_id, member_code, status::text AS status, expiry_date::text AS expiry_date
          FROM public.admin_members
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL FOR UPDATE`,
       [libraryId, input.memberId],
-    )) as Array<{ id: string; branch_id: string; member_code: string | null; expiry_date: string | null }>;
+    )) as Array<{ id: string; branch_id: string; member_code: string | null; status?: string; expiry_date: string | null }>;
 
     const member = memberRows[0];
     if (!member) throw new ManagerMembersIdCardNotFoundException('Member not found');
     if (actor.actorBranchId && member.branch_id !== actor.actorBranchId) {
       throw new ManagerMembersIdCardForbiddenException('Cross-branch access denied');
     }
+    if (String(member.status ?? '').toUpperCase() !== 'ACTIVE') {
+      throw new ManagerMembersIdCardConflictException(`Cannot issue ID card for ${String(member.status ?? 'inactive').toUpperCase()} member`);
+    }
+    if (member.expiry_date && member.expiry_date.slice(0, 10) < input.businessDate) {
+      throw new ManagerMembersIdCardConflictException('Cannot issue ID card for an expired membership');
+    }
+
+    // Revoke any previously active card for this member before reissuing a new one.
+    await manager.query(
+      `UPDATE public.manager_member_id_cards
+          SET status = 'REVOKED'::public.manager_member_id_cards_status_enum, updated_at = NOW()
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND member_id = $3::uuid
+          AND status = 'ACTIVE'::public.manager_member_id_cards_status_enum AND deleted_at IS NULL`,
+      [libraryId, member.branch_id, member.id],
+    );
 
     const cardId = randomUUID();
     const cardNumber = buildBoundedCardNumber(member.member_code, member.id);
     const smartId = member.member_code ?? member.id.slice(0, 8).toUpperCase();
-    const qrPayload = JSON.stringify({ libraryId, memberId: member.id, smartId, cardNumber }).slice(0, MANAGER_ID_CARD_LIMITS.QR_PAYLOAD_MAX);
+    const qrPayload = buildSignedIdCardQrPayload({ cardId, cardNumber, smartId, issuedDate: input.businessDate });
 
     await manager.query(
       `INSERT INTO public.manager_member_id_cards (
@@ -69,7 +83,9 @@ export class ManagerMembersIdCardGeneratorRepository extends ManagerMembersIdCar
       },
     });
 
-    return this.getCardById(manager, libraryId, cardId);
+    const card = await this.getCardById(manager, libraryId, cardId);
+    const wifiPassword = await this.getAuthorizedCardWifiPassword(manager, libraryId, member.branch_id, member.id);
+    return wifiPassword ? { ...card, wifiPassword } : card;
   }
 
   async recordPrint(
@@ -79,17 +95,20 @@ export class ManagerMembersIdCardGeneratorRepository extends ManagerMembersIdCar
     actor: ManagerIdCardActorContext = {},
   ): Promise<ManagerMemberIdCardDomain> {
     const existing = (await manager.query(
-      `SELECT id, branch_id, print_count
+      `SELECT id, branch_id, print_count, status::text AS status
          FROM public.manager_member_id_cards
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
       [libraryId, cardId],
-    )) as Array<{ id: string; branch_id: string; print_count: number }>;
+    )) as Array<{ id: string; branch_id: string; print_count: number; status?: string }>;
 
     const row = existing[0];
     if (!row) throw new ManagerMembersIdCardNotFoundException('ID card not found');
     if (actor.actorBranchId && row.branch_id !== actor.actorBranchId) {
       throw new ManagerMembersIdCardForbiddenException('Cross-branch access denied');
+    }
+    if (row.status && String(row.status).toUpperCase() !== 'ACTIVE') {
+      throw new ManagerMembersIdCardConflictException(`Cannot print a ${String(row.status).toUpperCase()} ID card`);
     }
 
     await manager.query(
@@ -109,6 +128,8 @@ export class ManagerMembersIdCardGeneratorRepository extends ManagerMembersIdCar
       },
     });
 
-    return this.getCardById(manager, libraryId, cardId);
+    const card = await this.getCardById(manager, libraryId, cardId);
+    const wifiPassword = await this.getAuthorizedCardWifiPassword(manager, libraryId, row.branch_id, card.memberId);
+    return wifiPassword ? { ...card, wifiPassword } : card;
   }
 }

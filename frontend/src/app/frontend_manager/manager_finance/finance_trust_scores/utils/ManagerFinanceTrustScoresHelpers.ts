@@ -1,4 +1,5 @@
 import { sanitizeManagerTrustScoresCsvCell } from '@/app/frontend_manager/manager_finance/finance_trust_scores/utils/ManagerFinanceTrustScoresCsv';
+import { StatusCodes } from 'http-status-codes';
 
 export interface TrustScoreCsvRow {
   rank: number;
@@ -45,6 +46,18 @@ export function exportTrustScoresCsv(
   URL.revokeObjectURL(url);
 }
 
+export function downloadServerTrustScoresCsv(filename: string, csv: string): void {
+  const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', filename);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
 /**
  * Resolves a localized trust-scores error key from backend errorCode or HTTP status.
  */
@@ -53,12 +66,12 @@ export function resolveTrustScoresErrorKey(
   errorCode?: string,
 ): 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'CONFLICT' | 'RATE_LIMITED' | 'SERVER_ERROR' | 'LOAD_FAILED' {
   const code = (errorCode ?? '').toUpperCase();
-  if (statusCode === 401 || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
-  if (statusCode === 403 || code.includes('FORBIDDEN')) return 'FORBIDDEN';
-  if (statusCode === 404 || code.includes('NOT_FOUND')) return 'NOT_FOUND';
-  if (statusCode === 409 || code.includes('CONFLICT')) return 'CONFLICT';
-  if (statusCode === 429 || code.includes('RATE_LIMIT')) return 'RATE_LIMITED';
-  if (code.includes('DATABASE_UNAVAILABLE') || code.includes('TRANSACTION_FAILED') || (statusCode !== undefined && statusCode >= 500)) {
+  if (statusCode === StatusCodes.UNAUTHORIZED || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
+  if (statusCode === StatusCodes.FORBIDDEN || code.includes('FORBIDDEN')) return 'FORBIDDEN';
+  if (statusCode === StatusCodes.NOT_FOUND || code.includes('NOT_FOUND')) return 'NOT_FOUND';
+  if (statusCode === StatusCodes.CONFLICT || code.includes('CONFLICT')) return 'CONFLICT';
+  if (statusCode === StatusCodes.TOO_MANY_REQUESTS || code.includes('RATE_LIMIT')) return 'RATE_LIMITED';
+  if (code.includes('DATABASE_UNAVAILABLE') || code.includes('TRANSACTION_FAILED') || (statusCode !== undefined && statusCode >= StatusCodes.INTERNAL_SERVER_ERROR)) {
     return 'SERVER_ERROR';
   }
   return 'LOAD_FAILED';

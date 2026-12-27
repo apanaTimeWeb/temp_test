@@ -8,6 +8,7 @@
         "loading_this_section": "Loading this section…",
         "seat_membership": "Seat & Membership",
         "shift": "Shift",
+        "shift_selection": "Shift Selection",
         "seat_number": "Seat Number",
         "locker_optional": "Locker (Optional)",
         "admission_confirmed": "Admission confirmed.",
@@ -43,7 +44,7 @@
         "admission_summary": "Admission Summary",
         "plan_ae2f98": "Plan",
         "seat_b90b32": "Seat",
-        "locker": "L",
+        "locker": "Locker",
         "base_amount": "Base Amount",
         "discount": "Discount",
         "total_payable": "Total Payable",
@@ -123,7 +124,7 @@
         "back_to_students": "← Back to Students",
         "download_csv_template": "Download CSV Template",
         "new_group": "New Group",
-        "bulk_upload_excel_csv": "Bulk Upload (Excel/CSV)",
+        "bulk_upload_excel_csv": "Bulk Upload (CSV)",
         "upload_multiple_student_records_at_once_using_our_standa_7438cf": "Upload multiple student records at once using our standard template.",
         "choose_group_admission_file": "Choose group admission file",
         "choose_file": "Choose File",
@@ -268,7 +269,8 @@
         "invalid_resource_title": "A record is required",
         "invalid_resource_description": "This link is missing a valid record identifier. Return to the feature list and open the record again.",
         "adjust_search_or_filters": "Try changing your search or filters.",
-        "clear_filters": "Clear filters"
+        "clear_filters": "Clear filters",
+        "retry": "Retry"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

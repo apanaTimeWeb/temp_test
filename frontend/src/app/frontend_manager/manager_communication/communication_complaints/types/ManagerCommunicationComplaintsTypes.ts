@@ -9,6 +9,10 @@ export type ManagerCommunicationComplaintsComplaint = {
   phone?: string | null;
   seatTag?: string | null;
   priority?: 'Normal' | 'Urgent' | null;
+  category?: string | null;
+  anonymous?: boolean;
+  isEscalatedToHq?: boolean;
+  revision?: number;
   description: string;
   status: ManagerCommunicationComplaintsComplaintStatus;
   date: string;
@@ -21,16 +25,28 @@ export interface ManagerCommunicationComplaintsTenantScope {
   tenantId?: string | null;
   branchId?: string | null;
   userId?: string | null;
+  timezone?: string | null;
 }
 
 export interface ManagerCommunicationComplaintsKeyFilters {
   status?: string;
+  category?: string;
   search?: string;
+}
+
+export interface ManagerCommunicationComplaintsKpis {
+  totalCount: number;
+  openCount: number;
+  inProgressCount: number;
+  resolvedCount: number;
+  escalatedCount: number;
+  urgentOpenCount: number;
 }
 
 export interface CreateManagerComplaintPayload {
   branchId?: string;
   memberId?: string;
+  studentName?: string;
   subject: string;
   description: string;
   category?: string;
@@ -44,6 +60,8 @@ export interface ResolveManagerComplaintPayload {
   status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
   resolvedNote?: string;
   escalateToHq?: boolean;
+  expectedRevision?: number;
+  notifyStudent?: boolean;
 }
 
 export interface ComplaintMemberOption {

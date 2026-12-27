@@ -152,7 +152,9 @@ export function buildAdminCommunicationNoticeColumns({
     },
     {
       headerName: t('NOTICE_COLUMN_ACTIONS'),
-      width: 138,
+      width: 156,
+      minWidth: 156,
+      pinned: 'right',
       sortable: false,
       cellRenderer: (params: DataGridCellParams<Notice>) => {
         const isPlatformSynced = Boolean(params.data.superadminNoticeId);

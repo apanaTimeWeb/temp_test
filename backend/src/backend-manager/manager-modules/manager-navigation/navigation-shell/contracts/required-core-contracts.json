@@ -22,6 +22,6 @@
   ],
   "emittedEvents": [],
   "consumedEvents": [],
-  "mockCatalogImplemented": false,
+  "mockCatalogImplemented": true,
   "offlineTestable": true
 }

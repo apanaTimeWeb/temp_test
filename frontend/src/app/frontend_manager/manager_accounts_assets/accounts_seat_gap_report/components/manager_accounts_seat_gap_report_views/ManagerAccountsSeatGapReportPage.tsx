@@ -14,14 +14,13 @@ import { useManagerSeatGapReportData } from '@/app/frontend_manager/manager_acco
 import { useManagerAccountsSeatGapReportFilters } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/useManagerAccountsSeatGapReportFilters';
 import type { GapRow, GapSortField } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportComponentTypes';
 import type { ManagerAccountsSeatGapReportMainProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportMainTypes';
-import { exportSeatGapReportCsv } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportCsv';
 import {
   filterGapRowsByTimeHorizon,
   matchesShiftBucket,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAccountsSeatGapReportMainProps) {
   const tUi = useTranslations('manager.manager_seat_gap_report.ui');
@@ -96,14 +95,24 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
   const startItem = totalRows === 0 ? 0 : effectivePage * pageSize + 1;
   const endItem = Math.min((effectivePage + 1) * pageSize, totalRows);
 
-  const handleExportCsv = () => {
-    exportSeatGapReportCsv(sortedRows);
-    toast.success(tUi('toast_csv_exported'), { id: 'manager-seat-gap-export-csv' });
-  };
+  const shiftOptions = useMemo(() => {
+    const base = [
+      { id: 'all', label: tUi('all_shifts'), count: data.gapList.length },
+      { id: 'Morning', label: tUi('morning'), count: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Morning')).length },
+      { id: 'Afternoon', label: tUi('afternoon'), count: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Afternoon')).length },
+      { id: 'Evening', label: tUi('evening'), count: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Evening')).length },
+      { id: 'Full Day', label: tUi('full_day'), count: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Full Day')).length },
+    ];
+    const nightCount = data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Night')).length;
+    if (nightCount > 0) base.push({ id: 'Night', label: tUi('night'), count: nightCount });
+    return base;
+  }, [data.gapList, tUi]);
 
-  const totalLoss = visible.reduce((s, r) => s + r.revenueLoss, 0);
-  const avgGapDays = visible.length ? Math.round(visible.reduce((s, r) => s + r.gapDays, 0) / visible.length) : 0;
+  const vacantRows = visible.filter((r) => r.status === 'vacant');
+  const totalLoss = vacantRows.reduce((s, r) => s + r.revenueLoss, 0);
+  const avgGapDays = vacantRows.length ? Math.round(vacantRows.reduce((s, r) => s + r.gapDays, 0) / vacantRows.length) : 0;
   const maintenanceCount = visible.filter((r) => r.status === 'maintenance').length;
+  const unassignedSeats = data.gapList.reduce((max, r) => Math.max(max, r.unassignedBranchSeats ?? 0), 0);
 
   if (data.isPending && data.gapList.length === 0) {
     return <ManagerAccountsSeatGapReportLoadingState />;
@@ -128,7 +137,6 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
         isRefreshing={data.isFetching}
         isExportingCsv={data.isExportingCsv}
         onPrint={() => window.print()}
-        onExportCsv={handleExportCsv}
         onExportServerCsv={() => void data.exportServerCsv()}
         onRefresh={() => void data.refetchReport()}
       />
@@ -145,12 +153,19 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
         />
       </ManagerAccountsSeatGapReportSectionErrorBoundary>
 
+      {unassignedSeats > 0 && (
+        <div role="status" className="rounded-2xl border border-warning bg-warning-bg px-4 py-3 text-xs font-semibold text-warning-text">
+          {tUi('unassigned_seats_notice', { count: unassignedSeats })}
+        </div>
+      )}
+
       <ManagerAccountsSeatGapReportSectionErrorBoundary sectionName="kpis" title={tErrors('SECTION_ERROR')} retryLabel={tErrors('RETRY')}>
         <ManagerAccountsSeatGapReportKpis
           visibleCount={visible.length}
           totalLossFormatted={formatCurrency(totalLoss)}
           avgGapDays={avgGapDays}
           maintenanceCount={maintenanceCount}
+          isError={Boolean(data.error)}
           labels={{
             totalGapSeats: tUi('total_gap_seats'),
             revenueLoss: tUi('revenue_loss'),
@@ -171,10 +186,13 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
           searchQuery={filters.searchQuery}
           onSearchChange={(q) => { filters.setSearchQuery(q); setPage(0); }}
           floors={floors}
+          shiftOptions={shiftOptions}
           counts={{
             all: data.gapList.length,
             morning: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Morning')).length,
             afternoon: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Afternoon')).length,
+            evening: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Evening')).length,
+            fullDay: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Full Day')).length,
             night: data.gapList.filter((r) => matchesShiftBucket(r.shift, 'Night')).length,
           }}
           onResetFilters={handleResetFilters}

@@ -32,6 +32,13 @@ export const MANAGER_DAILY_SETTLEMENT_STATUS_ALIAS_MAP: Readonly<Record<ManagerD
 
 export const MANAGER_DAILY_SETTLEMENT_DEFAULT_TIMEZONE = 'Asia/Kolkata';
 export const MANAGER_DAILY_SETTLEMENT_DEFAULT_CURRENCY = 'INR';
+export const MANAGER_DAILY_SETTLEMENT_ALLOWED_SHIFTS = [
+  'MORNING',
+  'AFTERNOON',
+  'EVENING',
+  'NIGHT',
+  'FULL DAY',
+] as const;
 export const MANAGER_DAILY_SETTLEMENT_MAX_EXPORT_ROWS = 1000;
 export const MANAGER_DAILY_SETTLEMENT_EXPORT_PAGE_SIZE = 100;
 export const MANAGER_DAILY_SETTLEMENT_OUTBOX_SCHEMA_VERSION = 1;
@@ -52,10 +59,10 @@ export const MANAGER_DAILY_SETTLEMENT_EVENTS = {
 } as const;
 
 export const MANAGER_DAILY_SETTLEMENT_MESSAGES = {
-  LISTED: 'messages.manager_accounting_daily_settlement.listed',
-  KPIS_LOADED: 'messages.manager_accounting_daily_settlement.kpisLoaded',
-  EXPORTED: 'messages.manager_accounting_daily_settlement.exported',
-  SETTLED: 'messages.manager_accounting_daily_settlement.settled',
+  LISTED: 'Daily settlements loaded successfully.',
+  KPIS_LOADED: 'Daily settlement KPIs loaded successfully.',
+  EXPORTED: 'Daily settlements CSV exported successfully.',
+  SETTLED: 'Shift daily settlement submitted successfully.',
 } as const;
 
 export const MANAGER_DAILY_SETTLEMENT_ERRORS = {

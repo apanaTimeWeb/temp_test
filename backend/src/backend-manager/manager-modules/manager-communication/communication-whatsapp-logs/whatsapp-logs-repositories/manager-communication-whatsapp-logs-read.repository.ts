@@ -3,7 +3,10 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { MANAGER_WHATSAPP_LOGS_LIMITS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.js';
+import {
+  MANAGER_WHATSAPP_LOG_DISPATCH_MODE_ALIASES,
+  MANAGER_WHATSAPP_LOGS_LIMITS,
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.js';
 import { ManagerCommunicationWhatsappLogsMapper } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-mappers/manager-communication-whatsapp-logs.mapper.js';
 import { WHATSAPP_LOG_SELECT_COLUMNS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-repositories/manager-communication-whatsapp-logs-audit.helper.js';
 
@@ -60,9 +63,52 @@ export class ManagerCommunicationWhatsappLogsReadRepository {
       params.push(filters.status);
       where += ` AND w.status = $${params.length}::public.admin_whatsapp_logs_status_enum`;
     }
+    if (filters.messageType) {
+      params.push(filters.messageType.trim().toLowerCase());
+      where += ` AND LOWER(COALESCE(w.message_type, '')) = $${params.length}`;
+    }
+    if (filters.dispatchMode) {
+      const tokens = filters.dispatchMode
+        .split(',')
+        .map((token) => token.trim().toUpperCase())
+        .filter(Boolean);
+      const includeUnknown = tokens.includes('UNKNOWN');
+      const expanded = Array.from(
+        new Set(tokens.flatMap((token) => MANAGER_WHATSAPP_LOG_DISPATCH_MODE_ALIASES[token] ?? [])),
+      );
+      const clauses: string[] = [];
+      if (expanded.length === 1) {
+        params.push(expanded[0]);
+        clauses.push(`UPPER(COALESCE(w.dispatch_mode, '')) = $${params.length}`);
+      } else if (expanded.length > 1) {
+        params.push(expanded);
+        clauses.push(`UPPER(COALESCE(w.dispatch_mode, '')) = ANY($${params.length}::text[])`);
+      }
+      if (includeUnknown) {
+        clauses.push(
+          `(w.dispatch_mode IS NULL OR BTRIM(w.dispatch_mode) = '' OR (UPPER(w.dispatch_mode) NOT LIKE '%API%' AND UPPER(w.dispatch_mode) NOT LIKE '%WEB%' AND UPPER(w.dispatch_mode) NOT LIKE '%MANUAL%'))`,
+        );
+      }
+      if (clauses.length === 1) {
+        where += ` AND ${clauses[0]}`;
+      } else if (clauses.length > 1) {
+        where += ` AND (${clauses.join(' OR ')})`;
+      } else {
+        where += ` AND FALSE`;
+      }
+    }
+    if (filters.dateFrom) {
+      params.push(filters.dateFrom);
+      where += ` AND (w.created_at AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(lib.timezone), '') FROM public.libraries lib WHERE lib.id = $1::uuid AND lib.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date >= $${params.length}::date`;
+    }
+    if (filters.dateTo) {
+      params.push(filters.dateTo);
+      where += ` AND (w.created_at AT TIME ZONE COALESCE((SELECT NULLIF(BTRIM(lib.timezone), '') FROM public.libraries lib WHERE lib.id = $1::uuid AND lib.deleted_at IS NULL LIMIT 1), 'Asia/Kolkata'))::date <= $${params.length}::date`;
+    }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (LOWER(COALESCE(m.name, '')) LIKE LOWER($${params.length}) OR w.recipient_phone LIKE $${params.length})`;
+      const escaped = filters.search.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');
+      params.push(`%${escaped}%`);
+      where += ` AND (LOWER(COALESCE(m.name, '')) LIKE LOWER($${params.length}) ESCAPE '\\' OR w.recipient_phone LIKE $${params.length} ESCAPE '\\')`;
     }
     return { where, params };
   }

@@ -1,4 +1,5 @@
 import { MANAGER_FINANCE_COLLECT_FEE_API } from '@/app/frontend_manager/manager_finance/finance_collect_fee/config/manager_finance_collect_fee.url_config';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
 const REQ_ID = 'msw-finance-collect-fee';
@@ -55,8 +56,8 @@ export const managerFinanceCollectFeeHandlers = [
   http.post(`*${MANAGER_FINANCE_COLLECT_FEE_API.COLLECT}`, ({ request }) => {
     if (!request.headers.get('Idempotency-Key')) {
       return HttpResponse.json(
-        { success: false, message: 'Missing key', data: null, errorCode: 'MISSING_IDEMPOTENCY_KEY', statusCode: 400, requestId: REQ_ID },
-        { status: 400 },
+        { success: false, message: 'Missing key', data: null, error: 'MISSING_IDEMPOTENCY_KEY', errorCode: 'MISSING_IDEMPOTENCY_KEY', statusCode: StatusCodes.BAD_REQUEST, requestId: REQ_ID },
+        { status: StatusCodes.BAD_REQUEST },
       );
     }
     return HttpResponse.json(
@@ -66,7 +67,7 @@ export const managerFinanceCollectFeeHandlers = [
         requestId: REQ_ID,
         data: { paymentId: '33333333-3333-4333-8333-333333333333', receiptNumber: 'REC-100001', remainingDueMinor: 0, feeStatus: 'PAID', paymentDate: '2026-12-19' },
       },
-      { status: 201 },
+      { status: StatusCodes.CREATED },
     );
   }),
 ];

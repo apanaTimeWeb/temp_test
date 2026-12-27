@@ -3,14 +3,23 @@
 import { ManagerMembersEnquiriesBulkWhatsAppItem } from '@/app/frontend_manager/manager_members/members_enquiries/components/manager_members_enquiries_widgets/ManagerMembersEnquiriesBulkWhatsAppItem';
 import { MANAGER_CRM_DEFAULT_WHATSAPP_TEMPLATES } from '@/app/frontend_manager/manager_members/members_enquiries/constants/ManagerMembersEnquiriesConstants';
 import type { ManagerMembersEnquiriesEnquiry } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
+import {
+  cleanManagerEnquiriesWhatsAppPhone,
+  type ManagerEnquiriesWhatsAppBranchMeta,
+} from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesWhatsAppTemplates';
+import { useManagerEnquiriesDialogFocus } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/ManagerMembersEnquiriesDialogFocus';
 import { CheckCircle,Info,MessageCircle,RotateCcw,Users,X } from 'lucide-react';
-import { useEffect,useMemo,useState } from 'react';
+import { getCurrentUser } from '@/lib/auth';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
+import { useMemo,useRef,useState } from 'react';
+import { toast } from '@/lib/toast';
 
 export interface ManagerMembersEnquiriesBulkWhatsAppModalProps {
   isOpen: boolean;
   onClose: () => void;
   recipients: ManagerMembersEnquiriesEnquiry[];
   onClearSelection: () => void;
+  branchProfile?: ManagerEnquiriesWhatsAppBranchMeta | null;
 }
 
 export function ManagerMembersEnquiriesBulkWhatsAppModal({
@@ -18,19 +27,14 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
   onClose,
   recipients,
   onClearSelection,
+  branchProfile,
 }: ManagerMembersEnquiriesBulkWhatsAppModalProps) {
   const [template, setTemplate] = useState<string>(MANAGER_CRM_DEFAULT_WHATSAPP_TEMPLATES[0].text);
   const [openedKeys, setOpenedKeys] = useState<Set<string>>(new Set());
   const [statusFilter, setStatusFilter] = useState<string>('All');
+  const dialogRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  useManagerEnquiriesDialogFocus(dialogRef, onClose, isOpen);
 
   const filteredRecipients = useMemo(() => {
     if (statusFilter === 'All') return recipients;
@@ -40,17 +44,20 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
   if (!isOpen) return null;
 
   const personalize = (text: string, name: string) => {
-    return text.replace(/{name}/gi, name);
+    return text
+      .replace(/{name}/gi, name)
+      .replace(/{branchName}/gi, branchProfile?.branchName?.trim() || 'Our Library')
+      .replace(/{branchAddress}/gi, branchProfile?.address?.trim() || 'Contact desk for directions')
+      .replace(/{timings}/gi, branchProfile?.workingHours?.trim() || 'Contact desk for timings')
+      .replace(/{branchPhone}/gi, branchProfile?.phone?.trim() || 'Front Desk');
   };
 
   const handleSendOne = (recipient: ManagerMembersEnquiriesEnquiry) => {
-    let rawDigits = recipient.phone.replace(/\D/g, '');
-    if (!rawDigits) return;
-
-    if (rawDigits.length === 11 && rawDigits.startsWith('0')) {
-      rawDigits = rawDigits.slice(1);
+    const formattedPhone = cleanManagerEnquiriesWhatsAppPhone(recipient.phone);
+    if (!formattedPhone) {
+      toast.error(`Valid phone number missing for ${recipient.name}.`, { id: `enquiry-bulk-wa-invalid-${recipient.id}` });
+      return;
     }
-    const formattedPhone = rawDigits.length === 10 ? `91${rawDigits}` : rawDigits;
     const body = personalize(template, recipient.name);
     const url = `https://wa.me/${formattedPhone}?text=${encodeURIComponent(body)}`;
 
@@ -58,6 +65,13 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
     if (win) {
       win.opener = null;
     }
+    const branchId = branchProfile?.branchId ?? getCurrentUser('manager')?.branchId ?? undefined;
+    recordManualWhatsappDispatch({
+      recipientPhone: formattedPhone,
+      messageContent: body,
+      messageType: 'notice',
+      ...(branchId ? { branchId } : {}),
+    });
 
     setOpenedKeys((prev) => new Set(prev).add(recipient.id));
   };
@@ -84,7 +98,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
       className="fixed inset-0 z-30 flex items-center justify-center p-4 overflow-y-auto"
     >
       <div className="fixed inset-0 bg-page/80 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
-      <div className="relative z-10 bg-overlay border border-border rounded-2xl w-full max-w-2xl flex flex-col max-h-[90vh] shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-base">
+      <div ref={dialogRef} tabIndex={-1} className="relative z-10 bg-overlay border border-border rounded-2xl w-full max-w-2xl flex flex-col max-h-[90vh] shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-base">
         {/* Header */}
         <div className="px-6 py-4 bg-success text-on-success flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -104,16 +118,17 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl hover:bg-surface-hover motion-safe:transition-colors text-on-primary cursor-pointer"
+            aria-label="Close dialog"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl hover:bg-surface-hover motion-safe:transition-colors text-on-primary cursor-pointer"
             title="Close dialog"
           >
-            <X size={20} />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
         {/* Informational Guidance Notice */}
         <div className="px-6 py-2.5 bg-surface-highlight border-b border-border flex items-center gap-2 text-xs text-text-secondary">
-          <Info size={14} className="text-primary shrink-0" />
+          <Info size={14} className="text-primary-text shrink-0" />
           <span>
             Uses official WhatsApp Click-to-Chat (`wa.me`). Opens each chat with personalized text without browser popup blocks or number ban risks.
           </span>
@@ -126,7 +141,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
               htmlFor="bulk-whatsapp-template-input"
               className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5"
             >
-              <MessageCircle size={13} className="text-primary" />
+              <MessageCircle size={13} className="text-primary-text" />
               <span>Message Template (Use {'{name}'} for dynamic lead name)</span>
             </label>
             <div className="flex items-center gap-1.5 text-xs">
@@ -144,7 +159,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
             </div>
           </div>
 
-          <textarea maxLength={1000}
+          <textarea name="bulk_whatsapp_template_input" maxLength={1000}
             id="bulk-whatsapp-template-input"
             rows={3}
             value={template}

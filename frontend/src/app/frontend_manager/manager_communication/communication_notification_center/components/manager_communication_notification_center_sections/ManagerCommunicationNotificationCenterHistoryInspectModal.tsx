@@ -8,7 +8,7 @@ import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Copy, Mail, MessageSquare, Printer, Send, Smartphone, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface ManagerCommunicationNotificationCenterHistoryInspectModalProps {
   row: ManagerCommunicationNotificationCenterNotificationHistoryRow;
@@ -39,7 +39,11 @@ export function ManagerCommunicationNotificationCenterHistoryInspectModal({
       .join('\n');
 
     try {
-      await navigator.clipboard.writeText(text);
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error('CLIPBOARD_UNAVAILABLE');
+      }
       toast.success(tUi('toast_summary_copied'), { id: 'manager-notif-history-copy' });
     } catch {
       toast.error(tUi('toast_copy_failed'), { id: 'manager-notif-history-copy-error' });
@@ -71,10 +75,20 @@ export function ManagerCommunicationNotificationCenterHistoryInspectModal({
                 className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
                   row.status === 'Delivered'
                     ? 'bg-success-bg text-success-text border-success'
-                    : 'bg-danger-bg text-danger-text border-danger'
+                    : row.status === 'Queued'
+                      ? 'bg-warning-bg text-warning-text border-warning'
+                      : row.status === 'Not Configured'
+                        ? 'bg-surface text-text-secondary border-border'
+                        : 'bg-danger-bg text-danger-text border-danger'
                 }`}
               >
-                {row.status === 'Delivered' ? tUi('delivered') : tUi('failed')}
+                {row.status === 'Delivered'
+                  ? tUi('delivered')
+                  : row.status === 'Queued'
+                    ? tUi('status_queued')
+                    : row.status === 'Not Configured'
+                      ? tUi('status_not_configured')
+                      : tUi('failed')}
               </span>
             </div>
             <h3 id="notif-history-inspect-title" className="text-lg font-bold text-text-primary">

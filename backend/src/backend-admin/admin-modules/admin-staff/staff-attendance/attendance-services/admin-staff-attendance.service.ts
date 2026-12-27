@@ -38,17 +38,14 @@ import {
   extractAttendancePgErrorCode,
   isValidAttendanceCalendarDate,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-mappers/admin-staff-attendance.mapper.js';
+import { queryAttendanceShiftOptions, queryAttendanceStaffOptions } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-repositories/admin-staff-attendance-options.repository.js';
 import { AdminStaffAttendanceReadRepository } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-repositories/admin-staff-attendance-read.repository.js';
 import { AdminStaffAttendanceWriteRepository } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-repositories/admin-staff-attendance-write.repository.js';
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type {
-  AdminStaffAttendanceRecordDomain,
-  AdminStaffLeaveRequestDomain,
-  AdminStaffRosterSlotDomain,
-} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
+import type { AdminStaffAttendanceRecordDomain, AdminStaffAttendanceShiftOptionDomain, AdminStaffAttendanceStaffOptionDomain, AdminStaffLeaveRequestDomain, AdminStaffRosterSlotDomain } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
 import type {
   AdminStaffAttendanceActor,
   AttendanceMutationRecordParams,
@@ -288,4 +285,11 @@ export class AdminStaffAttendanceService {
       return { success: true, message: ADMIN_STAFF_ATTENDANCE_MESSAGES.LEAVE_DECIDED, data: decided, requestId, statusCode: HttpStatus.OK };
     });
   }
+
+  private async listOptions<T>(libraryId: string | undefined, branchId: string | undefined, message: string, fetcher: (m: EntityManager, l: string, b?: string) => Promise<T[]>): Promise<ApiSuccess<T[]>> {
+    const [validLibraryId, validBranchId] = [this.assertUuid(libraryId, 'libraryId'), branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined];
+    try { return { success: true, message, data: await fetcher(this.assertDb().manager, validLibraryId, validBranchId), requestId: randomUUID(), statusCode: HttpStatus.OK }; } catch (err) { this.mapPgError(err); }
+  }
+  listStaffOptions(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminStaffAttendanceStaffOptionDomain[]>> { return this.listOptions(libraryId, branchId, ADMIN_STAFF_ATTENDANCE_MESSAGES.STAFF_OPTIONS_LISTED, queryAttendanceStaffOptions); }
+  listShiftOptions(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminStaffAttendanceShiftOptionDomain[]>> { return this.listOptions(libraryId, branchId, ADMIN_STAFF_ATTENDANCE_MESSAGES.SHIFT_OPTIONS_LISTED, queryAttendanceShiftOptions); }
 }

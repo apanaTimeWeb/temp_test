@@ -7,6 +7,7 @@ import { Logger } from '@nestjs/common';
 
 import type { DataSource } from 'typeorm';
 import type { ClaimedAdminDomainEvent } from '@/core/event-infrastructure/repositories/core-admin-domain-dispatch.repository.js';
+import { mapExtendedAdminDomainEventTemplate } from '@/core/event-infrastructure/services/core-admin-domain-notification-templates.helper.js';
 
 export type AdminNotificationProjectorPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 
@@ -78,7 +79,7 @@ function mapEventTemplate(
       priority: payload.requiresApproval === true ? 'HIGH' : 'MEDIUM',
       icon: '💸',
       actionLink: '/admin/admin_accounting/accounts_expenses',
-      targetRoles: ['ADMIN'],
+      targetRoles: ['ADMIN', 'MANAGER'],
     };
   }
   if (eventType === 'ACCOUNTING.EXPENSE.APPROVED' || eventType === 'ACCOUNTING.EXPENSE.REJECTED') {
@@ -107,7 +108,7 @@ function mapEventTemplate(
       priority: flagged ? 'URGENT' : approved ? 'LOW' : 'HIGH',
       icon: flagged ? '🚨' : approved ? '✅' : '🧾',
       actionLink: '/admin/admin_accounting/accounts_daily_settlement',
-      targetRoles: flagged ? ['ADMIN', 'MANAGER'] : ['ADMIN'],
+      targetRoles: flagged ? ['ADMIN', 'MANAGER'] : approved ? ['ADMIN'] : ['ADMIN', 'MANAGER'],
     };
   }
   if (eventType.startsWith('MEMBER.BLACKLIST.') || eventType.startsWith('ADMIN.MEMBERS_BLACKLIST.')) {
@@ -179,7 +180,7 @@ function mapEventTemplate(
       targetRoles: ['ADMIN'],
     };
   }
-  return null;
+  return mapExtendedAdminDomainEventTemplate(eventType, payload, suffix);
 }
 
 /** Projects a claimed Admin domain event into a normalized notification row or null if unmapped/unscoped. */

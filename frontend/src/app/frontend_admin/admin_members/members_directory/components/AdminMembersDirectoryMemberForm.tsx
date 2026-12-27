@@ -114,10 +114,19 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
       plan: values.plan,
       ...(values.branch?.trim() ? { branch: values.branch.trim() } : {}),
       ...(values.shift?.trim() ? { shift: values.shift.trim() } : {}),
-      ...(values.seat?.trim() ? { seat: values.seat.trim() } : {}),
-      ...(values.locker?.trim() ? { locker: values.locker.trim() } : {}),
-      ...(values.category?.trim() ? { category: values.category.trim() } : {}),
-      ...(values.department?.trim() ? { department: values.department.trim() } : {}),
+      ...(isEditing
+        ? {
+            seat: values.seat?.trim() ?? '',
+            locker: values.locker?.trim() ?? '',
+            category: values.category?.trim() ?? '',
+            department: values.department?.trim() ?? '',
+          }
+        : {
+            ...(values.seat?.trim() ? { seat: values.seat.trim() } : {}),
+            ...(values.locker?.trim() ? { locker: values.locker.trim() } : {}),
+            ...(values.category?.trim() ? { category: values.category.trim() } : {}),
+            ...(values.department?.trim() ? { department: values.department.trim() } : {}),
+          }),
     };
     if (editingMember) model.handleSaveDemoMember(editingMember, cleanedValues);
     else model.handleAddMember(cleanedValues);

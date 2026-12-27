@@ -35,7 +35,7 @@ export function AdminSeatsMatrixHeader({
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary flex items-center gap-2.5">
             <Armchair size={24} className="text-primary-text" aria-hidden="true" />
             {activeBranchFilter === 'All Branches'
-              ? tOr('headerTitleAll', 'Smart Library Network · Seat Matrix')
+              ? tOr('headerTitleAll', 'Library Management · Seat Matrix')
               : tOr('headerTitleBranch', `${activeBranchFilter} · Floor Plan & Seat Matrix`, { branch: activeBranchFilter })}
           </h1>
           <p className="text-xs sm:text-sm text-text-secondary">

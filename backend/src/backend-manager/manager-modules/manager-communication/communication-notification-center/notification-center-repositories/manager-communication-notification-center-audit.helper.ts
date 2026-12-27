@@ -17,15 +17,15 @@ import type {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const NOTIFICATION_SELECT_COLUMNS = `
-  id, branch_id AS "branchId", title, message, category, priority,
+  id, branch_id AS "branchId", title, message, category, priority::text AS priority,
   icon, action_link AS "actionLink", is_read AS "isRead", revision,
-  created_at::text AS "createdAt"
+  target_roles AS "targetRoles", created_at::text AS "createdAt"
 `;
 
 export const NOTIFICATION_SELECT_COLUMNS_USER = `
-  n.id, n.branch_id AS "branchId", n.title, n.message, n.category, n.priority,
+  n.id, n.branch_id AS "branchId", n.title, n.message, n.category, n.priority::text AS priority,
   n.icon, n.action_link AS "actionLink", COALESCE(nr.is_read, false) AS "isRead", n.revision,
-  n.created_at::text AS "createdAt"
+  n.target_roles AS "targetRoles", n.created_at::text AS "createdAt"
 `;
 
 export function unwrapReturningRows<T>(raw: unknown): T[] {
@@ -83,24 +83,32 @@ export async function lockOwnedNotification(
   return current;
 }
 
-export async function upsertUserNotificationReadSql(manager: EntityManager, libraryId: string, id: string, userId: string): Promise<unknown> {
+export async function upsertUserNotificationReadSql(
+  manager: EntityManager,
+  libraryId: string,
+  id: string,
+  userId: string,
+  isRead = true,
+): Promise<unknown> {
   return manager.query(
     `WITH target AS (
-       SELECT n.id, n.library_id, n.branch_id, n.title, n.message, n.category, n.priority, n.icon, n.action_link, n.revision, n.created_at
+       SELECT n.id, n.library_id, n.branch_id, n.title, n.message, n.category, n.priority, n.icon, n.action_link, n.revision, n.target_roles, n.created_at
          FROM public.admin_notifications n
         WHERE n.library_id = $1::uuid AND n.id = $2::uuid AND n.deleted_at IS NULL
           AND COALESCE(n.target_roles, '["ADMIN","MANAGER"]'::jsonb) @> '["MANAGER"]'::jsonb
      ), upserted AS (
        INSERT INTO public.admin_notification_reads (library_id, notification_id, user_id, is_read, read_at, dismissed_at)
-       SELECT t.library_id, t.id, $3::uuid, true, NOW(), NULL FROM target t
+       SELECT t.library_id, t.id, $3::uuid, $4::boolean, CASE WHEN $4::boolean THEN NOW() ELSE NULL END, NULL FROM target t
        ON CONFLICT (notification_id, user_id) DO UPDATE
-          SET is_read = true, read_at = COALESCE(public.admin_notification_reads.read_at, NOW()), updated_at = NOW()
+          SET is_read = $4::boolean,
+              read_at = CASE WHEN $4::boolean THEN COALESCE(public.admin_notification_reads.read_at, NOW()) ELSE NULL END,
+              updated_at = NOW()
        RETURNING notification_id
      )
      SELECT t.id, t.branch_id AS "branchId", t.title, t.message, t.category, t.priority,
-            t.icon, t.action_link AS "actionLink", true AS "isRead", t.revision, t.created_at::text AS "createdAt"
+            t.icon, t.action_link AS "actionLink", $4::boolean AS "isRead", t.revision, t.target_roles AS "targetRoles", t.created_at::text AS "createdAt"
        FROM target t INNER JOIN upserted u ON u.notification_id = t.id`,
-    [libraryId, id, userId],
+    [libraryId, id, userId, isRead],
   );
 }
 

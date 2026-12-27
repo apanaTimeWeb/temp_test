@@ -4,7 +4,19 @@
 import type { ManagerWhatsappTemplateDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-domain/manager-communication-whatsapp-templates.domain.js';
 import type { ManagerWhatsappTemplateRow } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-types/manager-communication-whatsapp-templates.types.js';
 
-const TEMPLATE_TOKEN_RE = /\{\{?\s*([a-zA-Z0-9_]+)\s*\}?\}/g;
+const TEMPLATE_TOKEN_RE = /\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}|\{\s*([a-zA-Z0-9_.]+)\s*\}/g;
+
+const CANONICAL_TOKEN_SET = new Set([
+  'name', 'student_name', 'studentname', 'student', 'name_of_student',
+  'amount', 'fee', 'fee_amount', 'fees',
+  'duedate', 'due_date', 'date', 'expiry', 'expiry_date', 'valid_till',
+  'planname', 'plan_name', 'plan', 'membership_plan',
+  'libraryname', 'library_name', 'branch', 'branch_name', 'library',
+  'phone', 'mobile', 'contact', 'phone_number',
+  'seat', 'seat_no', 'seat_number', 'cabin',
+  'shift', 'smartid', 'smart_id', 'receipt', 'receipt_no', 'receipt_number',
+  'url', 'link', 'days', 'time',
+]);
 
 export interface WhatsappPreviewVars {
   readonly studentName?: string;
@@ -12,6 +24,8 @@ export interface WhatsappPreviewVars {
   readonly dueDate?: string;
   readonly planName?: string;
   readonly libraryName?: string;
+  readonly seat?: string;
+  readonly phone?: string;
 }
 
 /** Normalizes null/empty/whitespace category strings to 'GENERAL' for non-null manager DTO parity. */
@@ -21,12 +35,12 @@ export function normalizeWhatsappTemplateCategory(raw: string | null | undefined
   return trimmed.length > 0 ? trimmed : 'GENERAL';
 }
 
-/** Extracts unique lowercase placeholder token names (e.g. name, amount, duedate, planname, libraryname). */
+/** Extracts unique lowercase placeholder token names strictly matching balanced {token} or {{token}} syntax. */
 export function extractWhatsappTemplateTokens(body: string): string[] {
   const seen = new Set<string>();
   const tokens: string[] = [];
   for (const match of body.matchAll(TEMPLATE_TOKEN_RE)) {
-    const key = match[1]?.trim().toLowerCase();
+    const key = (match[1] ?? match[2])?.trim().toLowerCase();
     if (!key || seen.has(key)) continue;
     seen.add(key);
     tokens.push(key);
@@ -34,14 +48,23 @@ export function extractWhatsappTemplateTokens(body: string): string[] {
   return tokens;
 }
 
-/** Replaces supported single- and double-brace placeholders consistently for preview and test dispatch. */
+/** Returns any unrecognized placeholder token names inside a template body. */
+export function findUnknownWhatsappTemplateTokens(body: string): string[] {
+  return extractWhatsappTemplateTokens(body).filter((token) => !CANONICAL_TOKEN_SET.has(token));
+}
+
+/** Replaces supported single- and double-brace placeholders consistently for preview and server-side test dispatch. */
 export function renderWhatsappTemplatePreview(body: string, vars: WhatsappPreviewVars): string {
+  const replaceToken = (names: string, fallback: string) =>
+    new RegExp(`\\{\\{\\s*(?:${names})\\s*\\}\\}|\\{\\s*(?:${names})\\s*\\}`, 'gi');
   return body
-    .replaceAll(/\{\{\s*(?:student_?name|name)\s*\}\}|\{\s*(?:student_?name|name)\s*\}/gi, vars.studentName || '[Student Name]')
-    .replaceAll(/\{\{\s*amount\s*\}\}|\{\s*amount\s*\}/gi, vars.amount || '[Amount]')
-    .replaceAll(/\{\{\s*due_?date\s*\}\}|\{\s*due_?date\s*\}/gi, vars.dueDate || '[Due Date]')
-    .replaceAll(/\{\{\s*plan_?name\s*\}\}|\{\s*plan_?name\s*\}/gi, vars.planName || '[Plan Name]')
-    .replaceAll(/\{\{\s*library_?name\s*\}\}|\{\s*library_?name\s*\}/gi, vars.libraryName || '[Library Name]');
+    .replaceAll(replaceToken('student_?name|name_of_student|student|name', ''), vars.studentName || '[Student Name]')
+    .replaceAll(replaceToken('fee_?amount|amount|fees|fee', ''), vars.amount || '[Amount]')
+    .replaceAll(replaceToken('due_?date|expiry_?date|valid_?till|date', ''), vars.dueDate || '[Due Date]')
+    .replaceAll(replaceToken('membership_?plan|plan_?name|plan', ''), vars.planName || '[Plan Name]')
+    .replaceAll(replaceToken('library_?name|branch_?name|library|branch', ''), vars.libraryName || '[Library Name]')
+    .replaceAll(replaceToken('seat_?number|seat_?no|cabin|seat', ''), vars.seat || '[Seat]')
+    .replaceAll(replaceToken('phone_?number|phone|mobile|contact', ''), vars.phone || '[Phone]');
 }
 
 export class ManagerCommunicationWhatsappTemplatesMapper {

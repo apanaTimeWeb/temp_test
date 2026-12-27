@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Read-only SQL base repository for lockers matrix, detail, member options, and tenant date.
+// RESPONSIBILITY: Read-only SQL base repository with canonical locker pricing resolver & escaped member search.
 // FLOW: ManagerLockersManagementRepository -> ManagerLockersManagementRepositoryBase -> PostgreSQL
 
 import { MANAGER_LOCKERS_LIMITS } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-constants/manager-lockers-management.constants.js';
@@ -6,14 +6,12 @@ import {
   ManagerLockersManagementForbiddenException,
   ManagerLockersManagementNotFoundException,
 } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-exceptions/manager-lockers-management.exceptions.js';
-import {
-  ManagerLockersManagementMapper,
-  parseSafeLockerMinor,
-} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-mappers/manager-lockers-management.mapper.js';
+import { ManagerLockersManagementMapper } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-mappers/manager-lockers-management.mapper.js';
 import {
   LOCKER_JOINS_SQL,
   LOCKER_SELECT_SQL,
 } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-repositories/manager-lockers-management-audit.helper.js';
+import { resolveCanonicalLockerPolicy } from '@/core/utils/locker-pricing.utils.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerLockerItemDomain } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-domain/manager-lockers-management.domain.js';
@@ -64,11 +62,7 @@ export abstract class ManagerLockersManagementRepositoryBase {
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_LOCKERS_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 25));
 
-    const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total FROM public.admin_lockers l WHERE ${where}`,
-      params,
-    )) as Array<{ total: number | string }>;
-
+    const countRows = (await manager.query(`SELECT COUNT(*)::int AS total FROM public.admin_lockers l WHERE ${where}`, params)) as Array<{ total: number | string }>;
     const rowParams = [...params, limit, (page - 1) * limit];
     const rows = (await manager.query(
       `SELECT ${LOCKER_SELECT_SQL} ${LOCKER_JOINS_SQL}
@@ -105,65 +99,61 @@ export abstract class ManagerLockersManagementRepositoryBase {
     manager: EntityManager,
     libraryId: string,
     branchId?: string,
+    search?: string,
   ): Promise<ManagerLockerMemberOption[]> {
-    const params: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
-    const branchClause = branchId ? ' AND m.branch_id = $2::uuid' : '';
+    const params: unknown[] = [libraryId];
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE'::public.admin_members_status_enum AND m.locker_id IS NULL`;
+    if (branchId) {
+      params.push(branchId);
+      where += ` AND m.branch_id = $${params.length}::uuid`;
+    }
+    const clean = search?.trim();
+    if (clean) {
+      const escaped = clean.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');
+      params.push(`%${escaped}%`);
+      const idx = params.length;
+      where += ` AND (LOWER(m.name) LIKE LOWER($${idx}) ESCAPE '\\' OR LOWER(COALESCE(m.member_code, '')) LIKE LOWER($${idx}) ESCAPE '\\')`;
+    }
     return (await manager.query(
-      `SELECT m.id, m.member_code AS "smartId", m.name,
-              COALESCE(m.department, 'General') AS exam,
-              COALESCE(sh.name, 'Active Plan') AS plan,
+      `SELECT m.id, COALESCE(m.member_code, '') AS "smartId", m.name,
+              COALESCE(m.department, '') AS exam,
+              COALESCE(sh.name, '') AS plan,
               m.locker_id AS "lockerId"
          FROM public.admin_members m
          LEFT JOIN public.admin_shifts sh
            ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
-        WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL
-          AND m.status = 'ACTIVE'::public.admin_members_status_enum
-          AND m.locker_id IS NULL${branchClause}
+        WHERE ${where}
         ORDER BY m.name ASC, m.id ASC
         LIMIT ${MANAGER_LOCKERS_LIMITS.MEMBER_OPTIONS_LIMIT}`,
       params,
     )) as ManagerLockerMemberOption[];
   }
 
-  async getLockerPolicy(
-    manager: EntityManager,
-    libraryId: string,
-    branchId?: string,
-  ): Promise<ManagerLockerPolicy | null> {
-    const rows = (await manager.query(
-      `SELECT id, branch_id,
-              monthly_rent_minor::bigint::text AS monthly_rent_minor_text,
-              security_deposit_minor::bigint::text AS security_deposit_minor_text,
-              lost_key_fee_minor::bigint::text AS lost_key_fee_minor_text,
-              late_fee_per_day_minor::bigint::text AS late_fee_per_day_minor_text,
-              currency
-         FROM public.admin_locker_policies
-        WHERE library_id = $1::uuid
-          AND deleted_at IS NULL
-          AND (branch_id = $2::uuid OR branch_id IS NULL)
-        ORDER BY CASE WHEN branch_id = $2::uuid THEN 0 ELSE 1 END ASC
+  async getLockerPolicy(manager: EntityManager, libraryId: string, branchId?: string): Promise<ManagerLockerPolicy | null> {
+    if (branchId?.trim()) {
+      return resolveCanonicalLockerPolicy(manager, libraryId, branchId.trim());
+    }
+    const direct = await resolveCanonicalLockerPolicy(manager, libraryId, undefined);
+    if (direct) return direct;
+
+    // Manager accounts may omit branchId in JWT; resolve an active branch policy or default branch cleanly.
+    const policyBranchRows = (await manager.query(
+      `SELECT branch_id FROM public.admin_locker_policies
+        WHERE library_id = $1::uuid AND branch_id IS NOT NULL AND deleted_at IS NULL
+        ORDER BY updated_at DESC NULLS LAST, id ASC
         LIMIT 1`,
-      [libraryId, branchId ?? null],
-    )) as Array<{
-      id: string;
-      branch_id: string | null;
-      monthly_rent_minor_text: string;
-      security_deposit_minor_text: string;
-      lost_key_fee_minor_text: string;
-      late_fee_per_day_minor_text: string;
-      currency: string;
-    }>;
-    const row = rows[0];
-    if (!row) return null;
-    return {
-      id: row.id,
-      branchId: row.branch_id,
-      source: row.branch_id ? 'branch' : 'library',
-      monthlyRentMinor: Number(parseSafeLockerMinor(row.monthly_rent_minor_text, 'monthly_rent_minor')),
-      securityDepositMinor: Number(parseSafeLockerMinor(row.security_deposit_minor_text, 'security_deposit_minor')),
-      lostKeyFeeMinor: Number(parseSafeLockerMinor(row.lost_key_fee_minor_text, 'lost_key_fee_minor')),
-      lateFeePerDayMinor: Number(parseSafeLockerMinor(row.late_fee_per_day_minor_text, 'late_fee_per_day_minor')),
-      currency: row.currency || 'INR',
-    };
+      [libraryId],
+    )) as Array<{ branch_id?: string | null }>;
+    if (policyBranchRows[0]?.branch_id) {
+      return resolveCanonicalLockerPolicy(manager, libraryId, policyBranchRows[0].branch_id);
+    }
+    const branchRows = (await manager.query(
+      `SELECT id FROM public.branches
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
+        ORDER BY created_at ASC, id ASC
+        LIMIT 1`,
+      [libraryId],
+    )) as Array<{ id?: string | null }>;
+    return branchRows[0]?.id ? resolveCanonicalLockerPolicy(manager, libraryId, branchRows[0].id) : null;
   }
 }

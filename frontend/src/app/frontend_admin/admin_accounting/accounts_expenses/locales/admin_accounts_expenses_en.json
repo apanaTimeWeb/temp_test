@@ -354,7 +354,16 @@
       "VOUCHER_PRINT": "Print Voucher",
       "VOUCHER_WHATSAPP": "WhatsApp",
       "VOUCHER_APPROVE_RELEASE": "Approve & Release Cash",
-      "VOUCHER_CLOSE": "Close"
+      "VOUCHER_CLOSE": "Close",
+      "VOUCHER_WA_PANEL_TITLE": "Share Voucher via WhatsApp",
+      "VOUCHER_WA_PHONE_LABEL": "Vendor / Recipient Phone (Optional)",
+      "VOUCHER_WA_PHONE_PLACEHOLDER": "e.g. 919876543210",
+      "VOUCHER_WA_PHONE_HINT": "Enter 7–15 digits with country code to open direct chat and save an audit log.",
+      "VOUCHER_WA_PHONE_INVALID": "Enter a valid 7–15 digit phone number to log this dispatch.",
+      "VOUCHER_WA_SEND_LOG": "Send & Log on WhatsApp",
+      "VOUCHER_WA_SHARE_UNLOGGED": "Share Sheet (Not Logged)",
+      "VOUCHER_WA_LOGGED_TOAST": "WhatsApp opened and voucher dispatch logged.",
+      "VOUCHER_WA_UNLOGGED_TOAST": "Generic WhatsApp share opened — not logged without a recipient phone."
     },
     "EXPENSE_ADD": {
       "LIVE_UNAVAILABLE": "Unable to reach the expense creation service right now. Please try again.",

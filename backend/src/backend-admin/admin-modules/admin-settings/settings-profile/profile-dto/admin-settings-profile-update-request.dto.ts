@@ -98,4 +98,12 @@ export class AdminSettingsProfileQueryDto {
   declare format?: 'json' | 'rag';
 }
 
+export class AdminSettingsProfileUpdateAccountDto {
+  @ApiProperty({ example: 'Aarav Verma', minLength: 2, maxLength: 120 })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  declare displayName: string;
+}
+
 export class AdminSettingsProfileUpdateRequestListQueryDto extends PaginationQueryDto {}

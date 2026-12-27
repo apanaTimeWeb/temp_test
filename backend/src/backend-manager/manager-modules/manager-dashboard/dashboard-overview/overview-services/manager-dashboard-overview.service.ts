@@ -90,11 +90,14 @@ export class ManagerDashboardOverviewService {
       if (slice === 'recent_activity') {
         data = await this.repository.getRecentActivity(ds.manager, validLibraryId, scopedBranchId);
       } else {
-        const businessDate = await this.countsRepository.resolveTenantBusinessDate(ds.manager, validLibraryId);
+        const ctx = await this.countsRepository.resolveTenantBusinessContext(ds.manager, validLibraryId);
         if (slice === 'occupancy_summary') {
-          data = await this.repository.getOccupancySummary(ds.manager, validLibraryId, scopedBranchId, businessDate);
+          data = await this.repository.getOccupancySummary(ds.manager, validLibraryId, scopedBranchId, ctx.businessDate, ctx.timeHHMM);
         } else {
-          const range = resolveOverviewDateRange(businessDate, filters);
+          const range = resolveOverviewDateRange(ctx.businessDate, filters, {
+            timezone: ctx.timezone,
+            timeHHMM: ctx.timeHHMM,
+          });
           if (slice === 'kpis') data = await this.repository.getKpis(ds.manager, validLibraryId, scopedBranchId, range);
           else if (slice === 'quick_stats') data = await this.repository.getQuickStats(ds.manager, validLibraryId, scopedBranchId, range);
           else data = await this.repository.getOverview(ds.manager, validLibraryId, scopedBranchId, range);

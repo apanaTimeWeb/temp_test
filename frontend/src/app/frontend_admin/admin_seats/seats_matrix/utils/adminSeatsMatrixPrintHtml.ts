@@ -37,10 +37,10 @@ export function printSeatMatrixRosterHtml(
   printWindow.opener = null;
   const dateStr = escapeSeatMatrixHtml(new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
   const html = `
-    <!DOCTYPE html><html><head><title>Smart Library - Seat Matrix & Floor Plan Roster</title><style>${SEAT_ROSTER_CSS}</style></head>
+    <!DOCTYPE html><html><head><title>Library Management - Seat Matrix & Floor Plan Roster</title><style>${SEAT_ROSTER_CSS}</style></head>
       <body>
         <div class="header">
-          <div><div class="title">Smart Library Network · Seat Matrix Master Roster</div><div class="subtitle">Branch: ${escapeSeatMatrixHtml(activeBranchFilter)} · Total Desks: ${visible.length}</div></div>
+          <div><div class="title">Library Management · Seat Matrix Master Roster</div><div class="subtitle">Branch: ${escapeSeatMatrixHtml(activeBranchFilter)} · Total Desks: ${visible.length}</div></div>
           <div style="font-size: 11px; text-align: right; color: #475569;"><div><strong>Generated:</strong> ${dateStr}</div><div><strong>Authority:</strong> Central Operations Desk</div></div>
         </div>
         <div class="kpis">

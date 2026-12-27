@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 /** Local ISO date formatting, typed security API error, localized error mapping, and fp keys. */
 
 export type SecurityErrorKey =
@@ -32,11 +33,11 @@ export function formatSecurityLocalIsoDate(date: Date = new Date()): string {
 export function resolveSecurityErrorKey(err: unknown): SecurityErrorKey {
   const status = err instanceof SecurityApiError ? err.statusCode : undefined;
   const code = err instanceof SecurityApiError ? err.errorCode : undefined;
-  if (status === 401 || code?.includes('UNAUTHORIZED')) return 'ERR_UNAUTHORIZED';
-  if (status === 403 || code?.includes('FORBIDDEN')) return 'ERR_FORBIDDEN';
-  if (status === 404 || code?.includes('NOT_FOUND')) return 'ERR_NOT_FOUND';
-  if (status === 409 || code?.includes('CONFLICT')) return 'ERR_CONFLICT';
-  if (status === 400 || status === 422 || code?.includes('VALIDATION')) return 'ERR_VALIDATION';
+  if (status === StatusCodes.UNAUTHORIZED || code?.includes('UNAUTHORIZED')) return 'ERR_UNAUTHORIZED';
+  if (status === StatusCodes.FORBIDDEN || code?.includes('FORBIDDEN')) return 'ERR_FORBIDDEN';
+  if (status === StatusCodes.NOT_FOUND || code?.includes('NOT_FOUND')) return 'ERR_NOT_FOUND';
+  if (status === StatusCodes.CONFLICT || code?.includes('CONFLICT')) return 'ERR_CONFLICT';
+  if (status === StatusCodes.BAD_REQUEST || status === StatusCodes.UNPROCESSABLE_ENTITY || code?.includes('VALIDATION')) return 'ERR_VALIDATION';
   return 'ERR_GENERIC';
 }
 

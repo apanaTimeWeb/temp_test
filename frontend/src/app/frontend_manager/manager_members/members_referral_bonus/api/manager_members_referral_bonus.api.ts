@@ -8,8 +8,7 @@ import {
   ManagerMembersReferralMembersListSchema,
 } from '@/app/frontend_manager/manager_members/members_referral_bonus/schemas/ManagerMembersReferralBonusApiSchema';
 import { apiFetch, type ApiResponse } from '@/lib/api';
-
-const HTTP_BAD_GATEWAY = 502;
+import { StatusCodes } from 'http-status-codes';
 
 function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
   return {
@@ -17,13 +16,23 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
     data: null,
     message: 'Unexpected response format from referral bonus service.',
     errorCode: 'INVALID_RESPONSE_SCHEMA',
-    statusCode: HTTP_BAD_GATEWAY,
+    statusCode: StatusCodes.BAD_GATEWAY,
     requestId,
   };
 }
 
-export async function fetchManagerReferralBonuses() {
-  const res = await apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.LIST, { method: 'GET' });
+export async function fetchManagerReferralBonuses(params?: { page?: number; limit?: number; search?: string; status?: string; method?: string; dateFrom?: string; dateTo?: string }) {
+  const qs = new URLSearchParams();
+  if (params?.page) qs.set('page', String(params.page));
+  if (params?.limit) qs.set('limit', String(params.limit));
+  if (params?.search) qs.set('search', params.search);
+  if (params?.status) qs.set('status', params.status);
+  if (params?.method) qs.set('method', params.method);
+  if (params?.dateFrom) qs.set('dateFrom', params.dateFrom);
+  if (params?.dateTo) qs.set('dateTo', params.dateTo);
+  const query = qs.toString();
+  const url = query ? `${MANAGER_MEMBERS_REFERRAL_BONUS_API.LIST}?${query}` : MANAGER_MEMBERS_REFERRAL_BONUS_API.LIST;
+  const res = await apiFetch<unknown>(url, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerMembersReferralListSchema.safeParse(res.data);
   if (!parsed.success) return invalidContractResponse(res.requestId);
@@ -54,6 +63,23 @@ export async function approveManagerReferralBonus(
   return { ...res, data: parsed.data };
 }
 
+export async function reverseManagerReferralVoucher(
+  id: string,
+  voucherId: string,
+  idempotencyKey: string,
+  reason?: string,
+) {
+  const res = await apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.REVERSE_VOUCHER(id, voucherId), {
+    method: 'PATCH',
+    idempotencyKey,
+    body: JSON.stringify(reason ? { reason } : {}),
+  });
+  if (!res.success) return res;
+  const parsed = ManagerMembersReferralApproveResponseSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse(res.requestId);
+  return { ...res, data: parsed.data };
+}
+
 export async function deleteManagerReferralBonus(id: string, idempotencyKey: string) {
   const res = await apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.DELETE(id), {
     method: 'DELETE',
@@ -76,8 +102,10 @@ export async function exportManagerReferralBonusCsv() {
 export async function createManagerReferralBonus(
   body: {
     referrerMemberId: string;
+    referredMemberId?: string;
     referredMemberName: string;
     bonusMinor: number;
+    plannedMethod?: 'FEE_ADJUSTMENT' | 'CASH_UPI';
   },
   idempotencyKey: string,
 ) {

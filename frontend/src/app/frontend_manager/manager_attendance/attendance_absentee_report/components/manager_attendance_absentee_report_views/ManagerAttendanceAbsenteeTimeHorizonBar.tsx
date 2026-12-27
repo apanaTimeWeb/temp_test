@@ -89,6 +89,8 @@ export function ManagerAttendanceAbsenteeTimeHorizonBar({
             <label className="flex items-center gap-1.5 text-text-secondary">
               <span className="text-xs font-medium">{tUi('date_from')}</span>
               <input
+                id="absentee-custom-start-date"
+                name="customStartDate"
                 type="date"
                 value={customStartDate}
                 onChange={(e) => onCustomStartDateChange(e.target.value)}
@@ -98,6 +100,8 @@ export function ManagerAttendanceAbsenteeTimeHorizonBar({
             <label className="flex items-center gap-1.5 text-text-secondary">
               <span className="text-xs font-medium">{tUi('date_to')}</span>
               <input
+                id="absentee-custom-end-date"
+                name="customEndDate"
                 type="date"
                 value={customEndDate}
                 onChange={(e) => onCustomEndDateChange(e.target.value)}

@@ -10,6 +10,7 @@ import {
 const REQUEST_TIMEOUT_MS = 10_000;
 const ALLOWED_PHONE_CHARS = /^\+?[\d\s()-]+$/;
 const E164_DIGITS_REGEX = /^\d{7,15}$/;
+const SIMPLE_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NOT_CONFIGURED: ExternalTransportResult = { ok: false, status: 'PROVIDER_NOT_CONFIGURED', providerMessageId: null };
 
 export interface SendSmsWebhookParams {
@@ -28,11 +29,20 @@ export interface SendPushWebhookParams {
   readonly env?: NodeJS.ProcessEnv;
 }
 
+export interface SendEmailWebhookParams {
+  readonly to: string;
+  readonly subject: string;
+  readonly text: string;
+  readonly fetchFn?: TransportFetchFn;
+  readonly env?: NodeJS.ProcessEnv;
+}
+
 export interface ExternalTransportReadiness {
   readonly whatsappCloud: boolean;
   readonly whatsappWebhook: boolean;
   readonly sms: boolean;
   readonly push: boolean;
+  readonly email: boolean;
 }
 
 function readEnv(env: NodeJS.ProcessEnv, key: string): string {
@@ -109,6 +119,17 @@ export async function sendPushViaWebhook(params: SendPushWebhookParams): Promise
   return postJsonWebhook(url, apiKey, payload, params.fetchFn, env);
 }
 
+/** Sends an Email via configured webhook; returns PROVIDER_NOT_CONFIGURED when env vars are unset. */
+export async function sendEmailViaWebhook(params: SendEmailWebhookParams): Promise<ExternalTransportResult> {
+  const env = params.env ?? process.env;
+  const url = readEnv(env, 'EMAIL_WEBHOOK_URL');
+  const apiKey = readEnv(env, 'EMAIL_API_KEY');
+  if (!url || !apiKey || !isHttpUrl(url, env)) return NOT_CONFIGURED;
+  const to = params.to.trim();
+  if (!to || !SIMPLE_EMAIL_REGEX.test(to)) return { ok: false, status: 'INVALID_RECIPIENT', providerMessageId: null };
+  return postJsonWebhook(url, apiKey, { to, subject: params.subject, text: params.text }, params.fetchFn, env);
+}
+
 /** Reports per-channel configuration readiness strictly from environment variables (never leaks secrets). */
 export function getExternalTransportReadiness(env: NodeJS.ProcessEnv = process.env): ExternalTransportReadiness {
   return {
@@ -116,5 +137,6 @@ export function getExternalTransportReadiness(env: NodeJS.ProcessEnv = process.e
     whatsappWebhook: (readEnv(env, 'WHATSAPP_WEBHOOK_APP_SECRET') || readEnv(env, 'WHATSAPP_APP_SECRET')).length > 0,
     sms: readEnv(env, 'SMS_WEBHOOK_URL').length > 0 && readEnv(env, 'SMS_API_KEY').length > 0,
     push: readEnv(env, 'PUSH_WEBHOOK_URL').length > 0 && readEnv(env, 'PUSH_API_KEY').length > 0,
+    email: readEnv(env, 'EMAIL_WEBHOOK_URL').length > 0 && readEnv(env, 'EMAIL_API_KEY').length > 0,
   };
 }

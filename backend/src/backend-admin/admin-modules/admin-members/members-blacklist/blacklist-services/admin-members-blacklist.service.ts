@@ -116,6 +116,19 @@ export class AdminMembersBlacklistService {
     }
   }
 
+  /** Lists tenant/branch-scoped seat codes for blacklist previous-seat picker. */
+  async listSeatOptions(libraryId?: string, branchId?: string): Promise<ApiSuccess<Array<{ id: string; seatCode: string; branchId: string; status: string }>>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const items = await this.repository.listSeatOptions(ds.manager, validLibraryId, validBranchId);
+      return { success: true, message: ADMIN_MEMBERS_BLACKLIST_MESSAGES.LISTED, data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      this.mapPgError(err);
+    }
+  }
+
   /** Creates a blacklist entry with normalized enums, verified actor, member blocking, audit, and outbox. */
   async createEntry(libraryId: string | undefined, rawInput: unknown, actor?: AdminBlacklistActorContext): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');

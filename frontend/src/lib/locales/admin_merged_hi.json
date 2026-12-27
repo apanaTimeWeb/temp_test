@@ -389,7 +389,16 @@
       "VOUCHER_PRINT": "वाउचर प्रिंट करें",
       "VOUCHER_WHATSAPP": "WhatsApp",
       "VOUCHER_APPROVE_RELEASE": "स्वीकृत करें और नकद जारी करें",
-      "VOUCHER_CLOSE": "बंद करें"
+      "VOUCHER_CLOSE": "बंद करें",
+      "VOUCHER_WA_PANEL_TITLE": "WhatsApp के माध्यम से वाउचर साझा करें",
+      "VOUCHER_WA_PHONE_LABEL": "विक्रेता / प्राप्तकर्ता फ़ोन (वैकल्पिक)",
+      "VOUCHER_WA_PHONE_PLACEHOLDER": "जैसे 919876543210",
+      "VOUCHER_WA_PHONE_HINT": "सीधी चैट खोलने और ऑडिट लॉग सहेजने के लिए देश कोड सहित 7–15 अंक दर्ज करें।",
+      "VOUCHER_WA_PHONE_INVALID": "इस प्रेषण को लॉग करने के लिए 7–15 अंकों का मान्य फ़ोन नंबर दर्ज करें।",
+      "VOUCHER_WA_SEND_LOG": "WhatsApp पर भेजें और लॉग करें",
+      "VOUCHER_WA_SHARE_UNLOGGED": "शेयर शीट (लॉग नहीं होगा)",
+      "VOUCHER_WA_LOGGED_TOAST": "WhatsApp खोला गया और वाउचर प्रेषण लॉग हो गया।",
+      "VOUCHER_WA_UNLOGGED_TOAST": "सामान्य WhatsApp शेयर खोला गया — प्राप्तकर्ता फ़ोन के बिना लॉग नहीं हुआ।"
     },
     "EXPENSE_ADD": {
       "LIVE_UNAVAILABLE": "खर्च निर्माण सेवा अभी उपलब्ध नहीं है। कृपया पुनः प्रयास करें।",
@@ -452,7 +461,7 @@
     "SEAT_GAP": {
       "LIVE_UNAVAILABLE": "लाइव सीट-गैप डेटा अभी लोड करने में असमर्थ। कृपया पुनः प्रयास करें।",
       "TITLE": "सीट गैप रिपोर्ट",
-      "SUBTITLE": "खाली या रखरखाव में पड़े भौतिक डेस्क और अनुमानित राजस्व नुकसान दिखाता है। शिफ्ट-स्लॉट क्षमता के लिए Shift Gap Analytics देखें।",
+      "SUBTITLE": "खाली सीटों और अनुमानित राजस्व हानि की पहचान करें।",
       "TOTAL_GAP_SEATS": "कुल गैप सीटें",
       "REVENUE_LOSS": "राजस्व हानि",
       "AVG_GAP_DAYS": "औसत गैप दिन",
@@ -472,7 +481,7 @@
       "LAST_OCCUPIED": "अंतिम उपयोग",
       "GAP_DAYS": "गैप दिन",
       "NO_GAP_SEATS": "कोई गैप सीट नहीं मिली।",
-      "EXPORT_BLOCKED": "निर्यात के लिए कोई सीट-गैप रिकॉर्ड उपलब्ध नहीं है।",
+      "EXPORT_BLOCKED": "सीट-गैप निर्यात अस्थायी रूप से अनुपलब्ध है।",
       "DEMO_EXPORTED": "सीट-गैप निर्यात तैयार है।",
       "EXPORT_SUCCESS": "सीट-गैप रिपोर्ट CSV के रूप में निर्यात की गई।",
       "LOAD_FAILED": "सीट-गैप रिपोर्ट लोड करने में विफल।",
@@ -2703,7 +2712,7 @@
     "REF_PAG_PREV": "पिछला",
     "REF_PAG_NEXT": "अगला",
     "REF_PAG_PAGE": "पृष्ठ",
-    "REF_PRINT_ORG": "स्मार्ट लाइब्रेरी नेटवर्क",
+    "REF_PRINT_ORG": "लाइब्रेरी प्रबंधन",
     "REF_PRINT_DIVISION": "ट्रेजरी निपटान प्रभाग",
     "REF_PRINT_BADGE": "रिफंड निपटान वाउचर",
     "REF_PRINT_SUFFIX": "वाउचर",
@@ -3303,7 +3312,7 @@
     "PARDON_LIFT_BAN": "क्षमा करें / प्रतिबंध हटाएँ",
     "BAN_ALERT_NETWORK_TITLE": "नेटवर्क-वाइड प्रतिबंध लागू",
     "BAN_ALERT_BRANCH_TITLE": "शाखा प्रतिबंध लागू",
-    "BAN_ALERT_NETWORK_DESC": "छात्र को स्मार्ट लाइब्रेरी नेटवर्क की सभी शाखाओं में प्रवेश, सीट आरक्षण या टर्नस्टाइल प्रवेश से सख्ती से प्रतिबंधित किया गया है।",
+    "BAN_ALERT_NETWORK_DESC": "छात्र को लाइब्रेरी की सभी शाखाओं में प्रवेश, सीट आरक्षण या टर्नस्टाइल प्रवेश से सख्ती से प्रतिबंधित किया गया है।",
     "BAN_ALERT_BRANCH_DESC": "छात्र को {branch} में प्रवेश से प्रतिबंधित किया गया है।",
     "DOSSIER_OFFICER": "स्वीकृति अधिकारी",
     "DOSSIER_VACATED_SEAT": "खाली की गई सीट",
@@ -5501,7 +5510,7 @@
     "toastBulkBranchRequired": "सीटें बनाने से पहले एक शाखा चुनें।",
     "toastBulkCreated": "शाखा में {count} सीटें बनाई गईं।",
     "toastBulkFailed": "{count} सीटें विफल रहीं: {error}",
-    "headerTitleAll": "स्मार्ट लाइब्रेरी नेटवर्क · सीट मैट्रिक्स",
+    "headerTitleAll": "लाइब्रेरी प्रबंधन · सीट मैट्रिक्स",
     "headerTitleBranch": "{branch} · फ़्लोर प्लान और सीट मैट्रिक्स",
     "headerSubtitle": "डेस्क लेआउट, 4-शिफ्ट लाइव उपयोग (सुबह, दोपहर, शाम, रात) और छात्र आवंटन",
     "viewFloorPlan": "फ़्लोर प्लान",
@@ -8146,7 +8155,7 @@
     "PENDING_AUDIT": "ऑडिट लंबित",
     "PRINT": {
       "SUMMARY_TITLE": "स्मार्ट लाइब्रेरी - दैनिक नकद हैंडओवर समापन सारांश",
-      "SUMMARY_HEADING": "स्मार्ट लाइब्रेरी नेटवर्क · दैनिक निपटान रिपोर्ट",
+      "SUMMARY_HEADING": "लाइब्रेरी प्रबंधन · दैनिक निपटान रिपोर्ट",
       "SCOPE": "दायरा",
       "FILTER": "फ़िल्टर",
       "RECORDS": "रिकॉर्ड",
@@ -8168,7 +8177,7 @@
       "SUMMARY_FOOTER": "ट्रेजरी एवं लेखा ऑडिट प्रभाग · स्मार्ट लाइब्रेरी सिस्टम",
       "GENERATED_ON": "निर्मित तिथि",
       "VOUCHER_TITLE": "दैनिक नकद हैंडओवर वाउचर",
-      "VOUCHER_ORG": "स्मार्ट लाइब्रेरी नेटवर्क",
+      "VOUCHER_ORG": "लाइब्रेरी प्रबंधन",
       "VOUCHER_SUBTITLE": "दैनिक नकद समापन एवं हैंडओवर वाउचर",
       "VOUCHER_BADGE": "दैनिक निपटान",
       "BRANCH_SHIFT_TITLE": "शाखा एवं शिफ्ट विवरण",
@@ -9300,5 +9309,83 @@
   "HOLD_DISBURSE_BLOCKED": "वेतन भुगतान से पहले होल्ड हटाएँ",
   "TOAST_HOLD_SUCCESS": "{name} का पेरोल होल्ड पर रखा गया।",
   "TOAST_RELEASE_SUCCESS": "{name} के पेरोल का होल्ड हटाया गया।",
-  "TOAST_STATUS_ERROR": "पेरोल स्थिति अपडेट करने में विफल।"
+  "TOAST_STATUS_ERROR": "पेरोल स्थिति अपडेट करने में विफल।",
+  "ADMIN_ASSETS_MAINTENANCE": {
+    "BADGE_READ_ONLY": "शाखा प्रबंधकों द्वारा प्रबंधित",
+    "TITLE": "संपत्तियाँ रखरखाव",
+    "SUBTITLE": "आपकी लाइब्रेरी की सभी शाखाओं में प्रबंधकों द्वारा दर्ज रखरखाव टिकटों का केवल-पठन दृश्य।",
+    "LOADING_ARIA": "रखरखाव टिकट लोड हो रहे हैं",
+    "LOAD_FAILED": "रखरखाव टिकट अभी लोड नहीं हो सके। कृपया पुनः प्रयास करें।",
+    "RETRY": "पुनः प्रयास करें",
+    "KPIS": {
+      "TOTAL_LOGS": "कुल टिकट",
+      "TOTAL_LOGS_SUB": "सभी दर्ज लॉग",
+      "PENDING": "लंबित / खुले",
+      "PENDING_SUB": "कार्रवाई प्रतीक्षित",
+      "IN_PROGRESS": "प्रगति पर",
+      "IN_PROGRESS_SUB": "मरम्मत कार्य जारी",
+      "COMPLETED_COST": "पूर्ण लागत",
+      "COMPLETED_COUNT": "{count} पूर्ण"
+    },
+    "FILTERS": {
+      "BRANCH_LABEL": "शाखा के अनुसार फ़िल्टर करें",
+      "ALL_BRANCHES": "सभी शाखाएँ",
+      "STATUS_LABEL": "स्थिति के अनुसार फ़िल्टर करें",
+      "ALL_STATUSES": "सभी स्थितियाँ",
+      "PRIORITY_LABEL": "प्राथमिकता के अनुसार फ़िल्टर करें",
+      "ALL_PRIORITIES": "सभी प्राथमिकताएँ",
+      "TYPE_LABEL": "रखरखाव प्रकार के अनुसार फ़िल्टर करें",
+      "ALL_TYPES": "सभी प्रकार",
+      "SEARCH_LABEL": "रखरखाव टिकट खोजें",
+      "SEARCH_PLACEHOLDER": "संपत्ति, समस्या, विक्रेता या शाखा खोजें...",
+      "CLEAR": "फ़िल्टर साफ़ करें"
+    },
+    "STATUS": {
+      "PENDING": "लंबित",
+      "OPEN": "खुला",
+      "IN_PROGRESS": "प्रगति पर",
+      "COMPLETED": "पूर्ण"
+    },
+    "PRIORITY": {
+      "ROUTINE": "सामान्य",
+      "URGENT": "तत्काल",
+      "EMERGENCY": "आपातकालीन"
+    },
+    "TYPE": {
+      "PREVENTIVE": "निवारक",
+      "BREAKDOWN": "खराबी",
+      "INSPECTION": "निरीक्षण"
+    },
+    "EXPENSE_SOURCE": {
+      "PETTY_CASH": "खुदरा नकद",
+      "BANK_DIRECT": "सीधा बैंक"
+    },
+    "TABLE": {
+      "ARIA_LABEL": "संपत्ति रखरखाव टिकट तालिका",
+      "MOBILE_LIST_ARIA": "संपत्ति रखरखाव टिकट सूची",
+      "ASSET": "संपत्ति",
+      "BRANCH": "शाखा",
+      "ISSUE": "समस्या",
+      "TYPE": "प्रकार",
+      "PRIORITY": "प्राथमिकता",
+      "STATUS": "स्थिति",
+      "REPORTED": "दर्ज तिथि",
+      "SCHEDULED": "निर्धारित",
+      "COMPLETED": "पूर्ण तिथि",
+      "VENDOR": "विक्रेता",
+      "COST": "लागत",
+      "AUTO_EXPENSE": "स्वतः खर्च",
+      "EMPTY_TITLE": "कोई रखरखाव टिकट नहीं मिला",
+      "EMPTY_DESC": "शाखा प्रबंधकों ने अभी तक कोई मेल खाने वाला रखरखाव टिकट दर्ज नहीं किया है।"
+    },
+    "PAGINATION": {
+      "SHOWING": "दिखाया जा रहा है",
+      "OF": "में से",
+      "RESULTS": "टिकट",
+      "ROWS_PER_PAGE": "प्रति पृष्ठ पंक्तियाँ:",
+      "PREVIOUS": "पिछला",
+      "NEXT": "अगला",
+      "PAGE": "पृष्ठ"
+    }
+  }
 }

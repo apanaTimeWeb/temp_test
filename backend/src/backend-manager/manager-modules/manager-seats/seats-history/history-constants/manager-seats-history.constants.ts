@@ -11,7 +11,7 @@ export const MANAGER_SEATS_HISTORY_STATUSES = [
 export type ManagerSeatHistoryStatusValue = (typeof MANAGER_SEATS_HISTORY_STATUSES)[number];
 
 export const MANAGER_SEATS_HISTORY_LIMITS = Object.freeze({
-  LIST_LIMIT_MAX: 100,
+  LIST_LIMIT_MAX: 200,
   SEARCH_MAX: 80,
   REASON_MAX: 120,
 });

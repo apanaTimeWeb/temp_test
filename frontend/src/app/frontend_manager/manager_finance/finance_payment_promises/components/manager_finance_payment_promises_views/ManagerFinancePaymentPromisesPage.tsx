@@ -5,6 +5,7 @@ import { ManagerFinancePaymentPromisesAddModal } from '@/app/frontend_manager/ma
 import ManagerFinancePaymentPromisesDueBanner from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesDueBanner';
 import ManagerFinancePaymentPromisesEditModal from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesEditModal';
 import { ManagerFinancePaymentPromisesKpis } from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesKpis';
+import { ManagerFinancePaymentPromisesMarkPaidModal } from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesMarkPaidModal';
 import ManagerFinancePaymentPromisesTable, { type PromiseSortField } from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesTable';
 import ManagerFinancePaymentPromisesTimeHorizonBar, { type ManagerPromisesTimeHorizon } from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesTimeHorizonBar';
 import { MANAGER_FINANCE_PAYMENT_PROMISES_ROUTES } from '@/app/frontend_manager/manager_finance/finance_payment_promises/config/manager_finance_payment_promises.url_config';
@@ -14,7 +15,7 @@ import { useManagerFinancePaymentPromisesData } from '@/app/frontend_manager/man
 import type { ManagerFinancePaymentPromisesRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesComponentTypes';
 import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
 import { formatPaymentPromisesLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesFormatting';
-import { dispatchBulkPromiseWhatsApp, exportPaymentPromisesCsv, getPromiseMajorUnits, openPromiseWhatsAppReminder } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
+import { dispatchBulkPromiseWhatsApp, formatPromiseMinorDecimal, openPromiseWhatsAppReminder } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
 import { Download, Plus, Printer, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -30,7 +31,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
   const searchInputId = useId();
   const statusSelectId = useId();
   const todayDateStr = useMemo(() => formatPaymentPromisesLocalIsoDate(), []);
-  const { promisesList, memberCandidates, markPromisePaid, createPromise, updatePromise, isLoading, isCreating, error, refetch } = useManagerFinancePaymentPromisesData(todayDateStr);
+  const { promisesList, memberCandidates, markPromisePaid, exportPromisesCsv, createPromise, updatePromise, isLoading, isCreating, isMarkingPaid, error, refetch } = useManagerFinancePaymentPromisesData(todayDateStr);
 
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState(() => _routeQuery.name || _routeQuery.smartId || _routeQuery.phone || '');
@@ -40,6 +41,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
   const [page, setPage] = useState(0);
   const [feedbackToast, setFeedbackToast] = useState<string | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [markPaidTarget, setMarkPaidTarget] = useState<ManagerFinancePaymentPromisesPaymentPromiseSample | null>(null);
   const [selectedPromise, setSelectedPromise] = useState<ManagerFinancePaymentPromisesPaymentPromiseSample | null>(null);
   const [editModalMode, setEditModalMode] = useState<'edit' | 'details'>('edit');
   const [editAmount, setEditAmount] = useState('');
@@ -58,7 +60,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
   };
 
   const dueTodayPromises = useMemo(
-    () => promisesList.filter((p) => p.status !== 'fulfilled' && (p.expectedDate === todayDateStr || p.daysUntilDue <= 0)),
+    () => promisesList.filter((p) => p.status !== 'fulfilled' && p.status !== 'broken' && (p.expectedDate === todayDateStr || p.daysUntilDue <= 0)),
     [promisesList, todayDateStr],
   );
   const dueTodayTotal = useMemo(() => dueTodayPromises.reduce((sum, p) => sum + p.promisedAmount, 0), [dueTodayPromises]);
@@ -74,6 +76,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
     if (timeHorizon === 'this_week') return (p.daysUntilDue >= 0 && p.daysUntilDue <= 7) || (p.status === 'overdue' && p.daysUntilDue >= -7);
     if (timeHorizon === 'this_month') return (p.daysUntilDue >= 0 && p.daysUntilDue <= 30) || (p.status === 'overdue' && p.daysUntilDue >= -30);
     if (timeHorizon === 'custom') {
+      if (customStartDate && customEndDate && customStartDate > customEndDate) return false;
       if (customStartDate && p.expectedDate < customStartDate) return false;
       if (customEndDate && p.expectedDate > customEndDate) return false;
     }
@@ -102,18 +105,21 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
   const effectivePage = Math.min(page, pageCount - 1);
   const paginated = sortedRows.slice(effectivePage * PAGE_SIZE, (effectivePage + 1) * PAGE_SIZE);
 
-  const handleMarkPaid = async (promise: ManagerFinancePaymentPromisesPaymentPromiseSample) => {
-    const formattedAmt = formatCurrency(promise.promisedAmount);
-    const ok = await confirm(`Mark payment commitment for ${promise.studentName} (${formattedAmt}) as fulfilled / paid?`, tManagerUi('cancel'), tManagerUi('confirm_mark_paid'));
-    if (!ok) return;
-    const result = await markPromisePaid(promise);
-    showNotice(result.ok ? `Promise marked as PAID for ${promise.studentName} (${formattedAmt})!` : (result.error || tManagerUi('mark_paid_failed_notice')));
+  const handleMarkPaid = (promise: ManagerFinancePaymentPromisesPaymentPromiseSample) => {
+    setMarkPaidTarget(promise);
+  };
+
+  const handleConfirmMarkPaid = async (payload: { promise: ManagerFinancePaymentPromisesPaymentPromiseSample; mode: 'CASH' | 'UPI' | 'CARD' | 'BANK'; txnId?: string }) => {
+    const formattedAmt = formatCurrency(payload.promise.promisedAmount);
+    const result = await markPromisePaid(payload.promise, payload.mode, payload.txnId);
+    showNotice(result.ok ? `Promise marked as PAID (${payload.mode}) for ${payload.promise.studentName} (${formattedAmt})!` : (result.error || tManagerUi('mark_paid_failed_notice')));
+    if (result.ok) setMarkPaidTarget(null);
   };
 
   const openModalWith = (promise: ManagerFinancePaymentPromisesPaymentPromiseSample, mode: 'edit' | 'details') => {
     setSelectedPromise(promise);
     setEditModalMode(mode);
-    setEditAmount(String(getPromiseMajorUnits(promise.promisedAmount)));
+    setEditAmount(formatPromiseMinorDecimal(promise.promisedAmount));
     setEditDate(promise.expectedDate);
     setEditRemarks(promise.remarks || '');
   };
@@ -121,11 +127,17 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
   const handleSavePromise = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPromise) return;
-    const updatedAmount = Math.round((Number(editAmount) || 0) * 100) || selectedPromise.promisedAmount;
+    const rawEdit = editAmount.trim();
+    let updatedAmount = selectedPromise.promisedAmount;
+    if (/^\d+(?:\.\d{1,2})?$/.test(rawEdit)) {
+      const [whole, frac = ''] = rawEdit.split('.');
+      const minorBig = BigInt(whole) * 100n + BigInt(frac.padEnd(2, '0'));
+      if (minorBig > 0n && minorBig <= BigInt(Number.MAX_SAFE_INTEGER)) updatedAmount = Number(minorBig);
+    }
     try {
       await updatePromise({
         id: selectedPromise.backendId ?? String(selectedPromise.id),
-        body: { promisedAmountMinor: updatedAmount, expectedDate: editDate || selectedPromise.expectedDate, notes: editRemarks.trim() || undefined },
+        body: { promisedAmountMinor: updatedAmount, expectedDate: editDate || selectedPromise.expectedDate, notes: editRemarks.trim() },
       });
       showNotice(`Payment promise updated successfully for ${selectedPromise.studentName}!`);
       setSelectedPromise(null);
@@ -135,9 +147,13 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
   };
 
   const handleCollectThisAmount = (promise: ManagerFinancePaymentPromisesPaymentPromiseSample) => {
-    const phoneParam = promise.phone ? `&phone=${encodeURIComponent(promise.phone)}` : '';
-    const memberParam = encodeURIComponent(promise.memberId ?? String(promise.id));
-    router.push(`${MANAGER_FINANCE_PAYMENT_PROMISES_ROUTES.COLLECT_FEE_TARGET}?id=${memberParam}&name=${encodeURIComponent(promise.studentName)}&smartId=${encodeURIComponent(promise.smartId)}&amount=${getPromiseMajorUnits(promise.promisedAmount)}&promiseId=${encodeURIComponent(promise.backendId ?? String(promise.id))}${phoneParam}`);
+    const qs = new URLSearchParams({
+      id: promise.memberId ?? String(promise.id),
+      smartId: promise.smartId,
+      amount: formatPromiseMinorDecimal(promise.promisedAmount),
+      promiseId: promise.backendId ?? String(promise.id),
+    });
+    router.push(`${MANAGER_FINANCE_PAYMENT_PROMISES_ROUTES.COLLECT_FEE_TARGET}?${qs.toString()}`);
   };
 
   const handleWhatsAppPromise = (p: ManagerFinancePaymentPromisesPaymentPromiseSample) => {
@@ -187,7 +203,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
           <p className="fin-page-subtitle">{tManagerUi('track_and_manage_student_payment_commitments')}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <button type="button" disabled={filtered.length === 0} onClick={() => { exportPaymentPromisesCsv(filtered); showNotice(tManagerUi('exported_promises_csv', { count: filtered.length })); }} className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none">
+          <button type="button" disabled={filtered.length === 0} onClick={() => void exportPromisesCsv({ status: statusFilter !== 'all' ? statusFilter.toUpperCase() : undefined, search: searchQuery.trim() || undefined }).then((r) => { if (r.ok) showNotice(tManagerUi('exported_promises_csv', { count: r.count ?? filtered.length })); })} className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none">
             <Download size={13} className="text-text-secondary" />
             <span>{tManagerUi('export_csv_label')}</span>
           </button>
@@ -229,6 +245,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
           <option value="pending">{tManagerUi('pending_96f608')}</option>
           <option value="fulfilled">{tManagerUi('fulfilled')}</option>
           <option value="overdue">{tManagerUi('overdue')}</option>
+          <option value="broken">Broken</option>
         </select>
         {(statusFilter !== 'all' || searchQuery.trim() !== '') && (
           <button type="button" onClick={() => { setSearchQuery(''); setStatusFilter('all'); setPage(0); }} className="min-h-11 w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
@@ -264,6 +281,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
           showNotice(`Payment commitment recorded for ${created.studentName} (${formatCurrency(created.promisedAmount)}) due on ${formatDate(created.expectedDate)}!`);
         }}
       />
+      <ManagerFinancePaymentPromisesMarkPaidModal promise={markPaidTarget} isSubmitting={isMarkingPaid} formatCurrency={formatCurrency} onClose={() => setMarkPaidTarget(null)} onConfirm={handleConfirmMarkPaid} />
       {confirmDialog}
     </div>
   );

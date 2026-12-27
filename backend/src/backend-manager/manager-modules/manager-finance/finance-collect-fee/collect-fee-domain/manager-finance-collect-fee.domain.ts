@@ -25,7 +25,10 @@ export interface ManagerCollectFeeStudentPlanDomain {
   planId: string | null;
   planName: string | null;
   planPriceMinor: number;
+  planDurationDays?: number | null;
   dueFeeMinor: number;
+  openFineMinor: number;
+  lockerRentMinor?: number;
   currency: string;
   expiryDate: string | null;
 }
@@ -54,4 +57,5 @@ export interface ManagerCollectFeeReceiptDomain {
   paymentDate: string;
   remainingDueMinor: number;
   feeStatus: string;
+  promiseId?: string | null;
 }

@@ -7,16 +7,20 @@ import assert from 'node:assert/strict';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
+import { ADMIN_DOMAIN_EVENT_TYPES, assertRegisteredEvent } from '@/core/event-registry.constants.js';
+import { isWhatsappProviderConfigured } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-repositories/manager-communication-whatsapp-logs-write.helper.js';
 import { MANAGER_WHATSAPP_LOGS_EVENTS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.js';
 import { ManagerCommunicationWhatsappLogsQueryController } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-controllers/manager-communication-whatsapp-logs-query.controller.js';
 import { ManagerWhatsappLogsQueryDto } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
 import {
+  ManagerCommunicationWhatsappLogsConflictException,
   ManagerCommunicationWhatsappLogsDatabaseUnavailableException,
   ManagerCommunicationWhatsappLogsForbiddenException,
   ManagerCommunicationWhatsappLogsNotFoundException,
   ManagerCommunicationWhatsappLogsTransactionFailedException,
   ManagerCommunicationWhatsappLogsValidationException,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-exceptions/manager-communication-whatsapp-logs.exceptions.js';
+import { redactSensitiveMessagePreview } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-mappers/manager-communication-whatsapp-logs.mapper.js';
 import { mapManagerCommunicationWhatsappLogsListToRag } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-mappers/manager-communication-whatsapp-logs-rag.mapper.js';
 import { ManagerCommunicationWhatsappLogsReadRepository } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-repositories/manager-communication-whatsapp-logs-read.repository.js';
 import { ManagerCommunicationWhatsappLogsRepository } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-repositories/manager-communication-whatsapp-logs.repository.js';
@@ -116,9 +120,20 @@ describe('ManagerCommunicationWhatsappLogs unit suite', () => {
     assert.equal('recipientPhone' in res.data[0].metadata, false);
     assert.equal('studentName' in res.data[0].metadata, false);
     assert.equal('messageContent' in res.data[0].metadata, false);
+    assert.equal('branchId' in res.data[0].metadata, false);
+    assert.equal('memberId' in res.data[0].metadata, false);
     assert.equal(res.data[0].metadata.status, 'FAILED');
     assert.ok(queries.some((q) => q.sql.includes('m.branch_id = w.branch_id')));
+    assert.ok(queries.some((q) => q.sql.includes('REPEAT(')));
     assert.ok(queries.some((q) => q.sql.includes('::public.admin_whatsapp_logs_status_enum') && q.params.includes('QUEUED')));
+    assert.equal(redactSensitiveMessagePreview('Your OTP is 123456'), 'Your OTP is 123456');
+    assert.equal(redactSensitiveMessagePreview('OTP: 123456'), 'OTP: [REDACTED]');
+    assert.equal(redactSensitiveMessagePreview('https://x.test?token=secret123&ok=1'), 'https://x.test?token=[REDACTED]&ok=1');
+
+    await controller.listLogs(LIB_ID, { search: '50%_off', page: 1, limit: 10 }, req);
+    const searchQuery = queries.find((q) => q.sql.includes("ESCAPE '\\'"));
+    assert.ok(searchQuery);
+    assert.equal(searchQuery.params.includes('%50\\%\\_off%'), true);
   });
 
   it('normalizes status aliases, sanitizes search, and rejects invalid status in DTO', async () => {
@@ -132,6 +147,21 @@ describe('ManagerCommunicationWhatsappLogs unit suite', () => {
 
     const bad = plainToInstance(ManagerWhatsappLogsQueryDto, { status: 'GHOST_STATUS' });
     assert.ok((await validate(bad)).length > 0);
+
+    const unknownModeDto = plainToInstance(ManagerWhatsappLogsQueryDto, { dispatchMode: 'unknown' });
+    assert.deepEqual(await validate(unknownModeDto), []);
+    assert.equal(unknownModeDto.dispatchMode, 'UNKNOWN');
+
+    const badModeDto = plainToInstance(ManagerWhatsappLogsQueryDto, { dispatchMode: 'INVALID_MODE' });
+    assert.ok((await validate(badModeDto)).length > 0);
+
+    const { service, queries } = makeService(async (sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('COUNT(*)::int AS total')) return [{ total: 0 }];
+      return [];
+    });
+    await service.listLogs(LIB_ID, { branchId: BRANCH_A, dispatchMode: 'UNKNOWN', page: 1, limit: 25 }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A });
+    assert.ok(queries.some((q) => q.sql.includes("NOT LIKE '%API%'") && q.sql.includes("NOT LIKE '%WEB%'") && q.sql.includes("NOT LIKE '%MANUAL%'")));
   });
 
   it('exports formula-safe bounded multi-page CSV using tenant business date', async () => {
@@ -149,6 +179,10 @@ describe('ManagerCommunicationWhatsappLogs unit suite', () => {
     const csvRes = await service.exportCsv(LIB_ID, { branchId: BRANCH_A }, { actorId: ACTOR_ID, actorBranchId: BRANCH_A });
     assert.equal(csvRes.data.filename, 'manager-whatsapp-logs-2026-12-21.csv');
     assert.equal(csvRes.data.count, 102);
+    assert.equal(csvRes.data.totalMatching, 102);
+    assert.equal(csvRes.data.truncated, false);
+    assert.equal(csvRes.data.csv.startsWith('\uFEFF'), true);
+    assert.equal(csvRes.data.csv.includes('\r\n'), true);
     assert.ok(csvRes.data.csv.includes(`"'=CMD|calc"`));
     assert.ok(csvRes.data.csv.includes(`"'+HYPERLINK(""evil"")"`));
     assert.ok(csvRes.data.csv.includes(`"'  =SUM(A1:A2)"`));
@@ -164,6 +198,17 @@ describe('ManagerCommunicationWhatsappLogs unit suite', () => {
     await assert.rejects(
       () => cross.service.resendMessage(LIB_ID, LOG_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'BRANCH_MANAGER' }),
       ManagerCommunicationWhatsappLogsForbiddenException,
+    );
+
+    const alreadySent = makeService(async (sql) => {
+      if (sql.includes('FOR UPDATE')) {
+        return [{ id: LOG_ID, branch_id: BRANCH_A, member_id: null, template_id: null, recipient_phone: '9876543210', status: 'SENT', message_type: 'notice', dispatch_mode: 'AUTO_API_SINGLE', message_content: 'Hi', revision: 0 }];
+      }
+      return [];
+    });
+    await assert.rejects(
+      () => alreadySent.service.resendMessage(LIB_ID, LOG_ID, { actorId: ACTOR_ID, actorBranchId: BRANCH_A, actorRole: 'MANAGER' }),
+      ManagerCommunicationWhatsappLogsConflictException,
     );
 
     const same = makeService(async (sql) => {
@@ -204,5 +249,39 @@ describe('ManagerCommunicationWhatsappLogs unit suite', () => {
       throw new Error('pg timeout');
     });
     await assert.rejects(() => failing.service.listLogs(LIB_ID, {}), ManagerCommunicationWhatsappLogsTransactionFailedException);
+  });
+
+  it('aligns WhatsApp config check with CoreWhatsappCloudAdapter env vars and registers all 7 outbox event types', () => {
+    const prevToken = process.env.WHATSAPP_ACCESS_TOKEN;
+    const prevPhoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+    const prevApiUrl = process.env.WHATSAPP_API_URL;
+    try {
+      process.env.WHATSAPP_ACCESS_TOKEN = 'tok-test';
+      delete process.env.WHATSAPP_PHONE_NUMBER_ID;
+      process.env.WHATSAPP_API_URL = 'https://legacy.example/wa';
+      assert.equal(isWhatsappProviderConfigured(), false);
+
+      process.env.WHATSAPP_PHONE_NUMBER_ID = '123456789';
+      delete process.env.WHATSAPP_API_URL;
+      assert.equal(isWhatsappProviderConfigured(), true);
+    } finally {
+      if (prevToken === undefined) delete process.env.WHATSAPP_ACCESS_TOKEN; else process.env.WHATSAPP_ACCESS_TOKEN = prevToken;
+      if (prevPhoneId === undefined) delete process.env.WHATSAPP_PHONE_NUMBER_ID; else process.env.WHATSAPP_PHONE_NUMBER_ID = prevPhoneId;
+      if (prevApiUrl === undefined) delete process.env.WHATSAPP_API_URL; else process.env.WHATSAPP_API_URL = prevApiUrl;
+    }
+
+    const expectedEvents = [
+      'ADMIN.SETTINGS_PROFILE.ACCOUNT_UPDATED',
+      'ADMIN.STAFF_PAYROLL.AUTO_GENERATED',
+      'ADMIN.SETTINGS_SUPPORT.TICKET_CLOSED',
+      'ADMIN.SETTINGS_SUPPORT.TICKET_REOPENED',
+      'ADMIN.SETTINGS_SECURITY.MFA_ENABLED',
+      'ADMIN.SETTINGS_SECURITY.MFA_DISABLED',
+      'COMMUNICATION.NOTIFICATION.UNREAD',
+    ] as const;
+    for (const evt of expectedEvents) {
+      assert.ok(ADMIN_DOMAIN_EVENT_TYPES.includes(evt), `missing in ADMIN_DOMAIN_EVENT_TYPES: ${evt}`);
+      assert.doesNotThrow(() => assertRegisteredEvent(evt, 1));
+    }
   });
 });

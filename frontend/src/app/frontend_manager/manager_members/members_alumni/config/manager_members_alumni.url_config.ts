@@ -9,6 +9,7 @@ export const MANAGER_MEMBERS_ALUMNI_ROUTES = {
   ALUMNI: ROOT,
   REFERRALS: '/frontend_manager/manager_members/members_referral_bonus',
   ID_CARD: '/frontend_manager/manager_members/members_id_card_generator',
+  FINANCE_SECURITY_DEPOSITS: '/frontend_manager/manager_finance/finance_security_deposits',
   DETAIL: (id: string) => `/frontend_manager/manager_members/members_directory?${new URLSearchParams({ view: 'profile', id }).toString()}`,
   EDIT: (id: string) => `/frontend_manager/manager_members/members_directory?${new URLSearchParams({ view: 'edit', id }).toString()}`,
 } as const;

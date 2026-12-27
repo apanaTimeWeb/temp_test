@@ -31,7 +31,7 @@ describe('ManagerFinanceCollectFee API Contract', () => {
 
     const res = await lookupManagerCollectFeeStudents('LIB 101');
     expect(res.success).toBe(true);
-    expect(mockedApiFetch).toHaveBeenCalledWith('/api/v1/manager/finance/collect-fee/lookup?q=LIB%20101');
+    expect(mockedApiFetch).toHaveBeenCalledWith('/api/v1/manager/finance/collect-fee/lookup?q=LIB+101&page=1&limit=100');
   });
 
   it('rejects malformed lookup payload at boundary', async () => {
@@ -105,8 +105,9 @@ describe('ManagerFinanceCollectFee API Contract', () => {
       success: true,
       data: {
         studentId: '11111111-1111-4111-8111-111111111111',
-        planName: 'Monthly Pro',
-        planPriceMinor: 120000,
+        planName: 'Quarterly Pro',
+        planPriceMinor: 360000,
+        planDurationDays: 90,
         dueFeeMinor: 240000,
         expiryDate: '2026-12-31',
       },
@@ -117,6 +118,7 @@ describe('ManagerFinanceCollectFee API Contract', () => {
     expect(planRes.success).toBe(true);
     if (planRes.success) {
       expect(planRes.data.dueFeeMinor).toBe(240000);
+      expect(planRes.data.planDurationDays).toBe(90);
     }
 
     mockedApiFetch.mockResolvedValueOnce({

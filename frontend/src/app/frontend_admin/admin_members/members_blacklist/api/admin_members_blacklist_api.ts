@@ -66,18 +66,26 @@ export async function fetchAdminBlacklist(branchId?: string, opts?: { page?: num
       const errObj = raw as { message?: unknown; errorCode?: string; statusCode?: number; requestId?: string };
       throw new ApiResponseError(typeof errObj.message === 'string' && errObj.message.trim().length > 0 ? errObj.message : 'Failed to load blacklist records.', { errorCode: errObj.errorCode, statusCode: errObj.statusCode, requestId: errObj.requestId });
     }
-    const meta = raw && typeof raw === 'object' && 'meta' in raw ? (raw as { meta?: { total?: number; totalPages?: number } }).meta : undefined;
+    const meta = raw && typeof raw === 'object' && 'meta' in raw ? (raw as { meta?: { total?: number; totalPages?: number; hasNextPage?: boolean } }).meta : undefined;
     const payload = parseApiResponseData(normalizeArrayEnvelope(raw), AdminBlacklistApiResponseSchema);
     return { items: payload.map((r) => mapBlacklistRecord(r as Record<string, unknown>)), meta };
   };
   if (opts?.page && opts.page > 0) return (await fetchOne(opts.page)).items;
+  const MAX_PAGES = 50;
   const first = await fetchOne(1);
   const byId = new Map<string, AdminBlacklistRecord>();
   for (const r of first.items) byId.set(r.id, r);
   const limit = opts?.limit && opts.limit > 0 ? opts.limit : 100;
-  const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / limit)) || 1));
+  const hasExplicitTotal = typeof first.meta?.totalPages === 'number' || typeof first.meta?.total === 'number';
+  const totalPages = Math.min(MAX_PAGES, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / limit)) || 1));
+  if (first.items.length === 0 || first.meta?.hasNextPage === false || (!hasExplicitTotal && first.items.length < limit)) {
+    return Array.from(byId.values());
+  }
   for (let p = 2; p <= totalPages; p++) {
-    for (const r of (await fetchOne(p)).items) byId.set(r.id, r);
+    const next = await fetchOne(p);
+    if (next.items.length === 0) break;
+    for (const r of next.items) byId.set(r.id, r);
+    if (next.meta?.hasNextPage === false || next.items.length < limit) break;
   }
   return Array.from(byId.values());
 }

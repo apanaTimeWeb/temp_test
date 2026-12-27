@@ -47,7 +47,8 @@ export const SQL_CHECK_BLACKLIST_BATCH = `SELECT id::text AS id
 export const SQL_CHECK_SHIFTS = `SELECT id
          FROM public.admin_shifts
         WHERE library_id = $1::uuid AND branch_id = $2::uuid
-          AND id = ANY($3::uuid[]) AND active = true AND deleted_at IS NULL`;
+          AND id = ANY($3::uuid[]) AND active = true AND deleted_at IS NULL
+        FOR UPDATE`;
 
 export const SQL_QUERY_4 = `INSERT INTO public.manager_admission_groups (
         id, library_id, branch_id, group_name, organization_name, coordinator_name,
@@ -57,17 +58,20 @@ export const SQL_QUERY_4 = `INSERT INTO public.manager_admission_groups (
         $7, $8::uuid, $9, $10::bigint, $11::bigint, $12, 'COMPLETED'::public.manager_admission_groups_status_enum
       )
       RETURNING id, branch_id, group_name, organization_name, coordinator_name, coordinator_phone,
-                plan_id, member_count, discount_minor::text, total_fee_minor::text, currency, status::text AS status`;
+                plan_id, member_count, discount_minor::text, total_fee_minor::text, currency, status::text AS status,
+                created_at::text`;
 
 export const SQL_QUERY_5 = `INSERT INTO public.admin_members (
           id, library_id, branch_id, member_code, name, email, phone,
           plan_id, shift_id, seat_id, locker_id, status, fee_status,
-          join_date, expiry_date, total_paid_minor, due_fee_minor, currency, admission_group_id
+          join_date, expiry_date, total_paid_minor, due_fee_minor, currency, admission_group_id,
+          gender, dob, department, address, parent_phone, blood_group, guardian_name
         ) VALUES (
           $1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7,
           $8::uuid, $9::uuid, $10::uuid, $11::uuid,
-          'ACTIVE'::public.admin_members_status_enum, 'PAID'::public.admin_members_fee_status_enum,
-          $12::date, $13::date, $14::bigint, 0, $15, $16::uuid
+          'ACTIVE'::public.admin_members_status_enum, $17::public.admin_members_fee_status_enum,
+          $12::date, $13::date, $14::bigint, $18::bigint, $15, $16::uuid,
+          $19, $20::date, $21, $22, $23, $24, $25
         )`;
 
 export const SQL_OCCUPY_SEAT = `UPDATE public.admin_seats
@@ -92,7 +96,7 @@ export const SQL_QUERY_6 = `INSERT INTO public.manager_member_subscriptions (
           base_amount_minor, discount_minor, total_amount_minor, paid_amount_minor, due_amount_minor, currency, status
         ) VALUES (
           $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date, $8::date,
-          $9::bigint, 0, $9::bigint, $9::bigint, 0, $10, 'ACTIVE'::public.manager_member_subscriptions_status_enum
+          $9::bigint, $11::bigint, $12::bigint, $13::bigint, $14::bigint, $10, 'ACTIVE'::public.manager_member_subscriptions_status_enum
         )`;
 
 export const SQL_QUERY_7 = `INSERT INTO public.admin_payments (
@@ -100,5 +104,5 @@ export const SQL_QUERY_7 = `INSERT INTO public.admin_payments (
           late_fee_minor, currency, mode, received_by, status, remark
         ) VALUES (
           $1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint,
-          0, $8, $9::public.admin_payments_mode_enum, $10, 'PAID'::public.admin_payments_status_enum, $11
+          0, $8, $9::public.admin_payments_mode_enum, $10, $12::public.admin_payments_status_enum, $11
         )`;

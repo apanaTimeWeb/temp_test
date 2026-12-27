@@ -68,9 +68,9 @@ export function ManagerMembersIdCardPaginationBar({
     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 mt-3 text-xs text-text-secondary">
       <span>{effectivePage * pageSize + 1}–{Math.min((effectivePage + 1) * pageSize, totalFiltered)} of {totalFiltered}</span>
       <div className="flex items-center gap-1.5">
-        <button type="button" disabled={effectivePage <= 0} onClick={onPrev} className="px-2 py-1 rounded border border-border bg-surface text-text-secondary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed">Prev</button>
-        <span className="px-1 font-medium text-primary">{effectivePage + 1}/{totalPages}</span>
-        <button type="button" disabled={effectivePage >= totalPages - 1} onClick={onNext} className="px-2 py-1 rounded border border-border bg-surface text-text-secondary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed">Next</button>
+        <button type="button" disabled={effectivePage <= 0} onClick={onPrev} className="px-2 py-1 rounded border border-border bg-surface text-text-secondary hover:text-primary-text disabled:opacity-40 disabled:cursor-not-allowed">Prev</button>
+        <span className="px-1 font-medium text-primary-text">{effectivePage + 1}/{totalPages}</span>
+        <button type="button" disabled={effectivePage >= totalPages - 1} onClick={onNext} className="px-2 py-1 rounded border border-border bg-surface text-text-secondary hover:text-primary-text disabled:opacity-40 disabled:cursor-not-allowed">Next</button>
       </div>
     </div>
   );

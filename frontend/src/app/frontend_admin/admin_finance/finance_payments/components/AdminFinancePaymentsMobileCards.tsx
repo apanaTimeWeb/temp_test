@@ -79,7 +79,7 @@ export function AdminFinancePaymentsMobileCards({
                 <div>
                   <dt className="text-text-secondary">{t('AMOUNT')}</dt>
                   <dd className="font-bold text-text-primary">
-                    {formatAdminFinanceApiAmount(payment.amount, payment.currencyCode, payment.amountUnit)}
+                    {formatAdminFinanceApiAmount(payment.amount + (payment.lateFee ?? 0), payment.currencyCode, payment.amountUnit)}
                   </dd>
                 </div>
                 <div>

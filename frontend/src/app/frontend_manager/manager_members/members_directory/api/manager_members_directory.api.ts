@@ -13,8 +13,7 @@ import type {
   ManagerMembersDirectoryStatusOptions,
 } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { apiFetch, type ApiResponse } from '@/lib/api';
-
-const HTTP_BAD_GATEWAY = 502;
+import { StatusCodes } from 'http-status-codes';
 
 function buildDirectoryQueryString(params?: ManagerMembersDirectoryQueryParams): string {
   if (!params) return '';
@@ -25,6 +24,8 @@ function buildDirectoryQueryString(params?: ManagerMembersDirectoryQueryParams):
   if (params.shift) search.set('shift', params.shift);
   if (params.gender) search.set('gender', params.gender);
   if (params.expiringWithinDays !== undefined) search.set('expiringWithinDays', String(params.expiringWithinDays));
+  if (params.joinDateFrom) search.set('joinDateFrom', params.joinDateFrom);
+  if (params.joinDateTo) search.set('joinDateTo', params.joinDateTo);
   if (params.page !== undefined) search.set('page', String(params.page));
   if (params.limit !== undefined) search.set('limit', String(params.limit));
   const qs = search.toString();
@@ -37,7 +38,7 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
     data: null,
     message: 'Unexpected response format from members directory service.',
     errorCode: 'INVALID_RESPONSE_SCHEMA',
-    statusCode: HTTP_BAD_GATEWAY,
+    statusCode: StatusCodes.BAD_GATEWAY,
     requestId,
   };
 }

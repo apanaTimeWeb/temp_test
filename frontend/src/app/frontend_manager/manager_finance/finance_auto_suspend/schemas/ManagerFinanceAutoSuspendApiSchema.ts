@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 const RawAutoSuspendRowSchema = z.object({
   id: z.union([z.number(), z.string()]),
+  branchId: z.string().nullable().optional(),
   studentId: z.coerce.number().optional(),
   studentName: z.string().nullable().optional(),
   smartId: z.string().nullable().optional(),
@@ -19,21 +20,33 @@ const RawAutoSuspendRowSchema = z.object({
   expiryDate: z.string().nullable().optional(),
   phone: z.string().nullable().optional(),
   status: z.string().nullable().optional(),
-}).passthrough();
+  feeStatus: z.string().nullable().optional(),
+  dueFeeMinor: z.coerce.number().nullable().optional(),
+  hasActivePaymentPromise: z.boolean().nullable().optional(),
+  reason: z.string().nullable().optional(),
+}).strict();
 
 const ConfigPatchSchema = z.object({
   daysBeforeSuspend: z.coerce.number().optional(),
   currentlySuspended: z.coerce.number().optional(),
   autoRestoredThisMonth: z.coerce.number().optional(),
   manualRestores: z.coerce.number().optional(),
-}).passthrough();
+  maxConsecutiveAbsentDays: z.coerce.number().optional(),
+  releaseSeatOnSuspend: z.boolean().optional(),
+  sendWhatsappWarning: z.boolean().optional(),
+  ruleEnabled: z.boolean().optional(),
+}).strict();
 
 function normalizeRow(row: z.infer<typeof RawAutoSuspendRowSchema>, fallbackIndex: number): ManagerFinanceAutoSuspendSuspendedStudent {
-  const numericId = typeof row.id === 'number' ? row.id : Number.parseInt(String(row.id).replace(/\D/g, ''), 10);
-  const id = Number.isFinite(numericId) && numericId > 0 ? numericId : fallbackIndex + 1;
+  const rawId = String(row.id);
+  const id = typeof row.id === 'number' && Number.isFinite(row.id) && row.id > 0
+    ? row.id
+    : /^\d+$/.test(rawId) && Number(rawId) > 0 && Number.isSafeInteger(Number(rawId))
+      ? Number(rawId)
+      : fallbackIndex + 1;
   return {
     id,
-    backendId: String(row.id),
+    backendId: rawId,
     studentId: row.studentId ?? id,
     studentName: row.studentName ?? '',
     smartId: row.smartId ?? '',
@@ -41,9 +54,13 @@ function normalizeRow(row: z.infer<typeof RawAutoSuspendRowSchema>, fallbackInde
     shift: row.shift ?? 'Full Day',
     lastPaymentDate: row.lastPaymentDate ?? null,
     daysOverdue: row.daysOverdue ?? row.consecutiveAbsentDays ?? 0,
-    suspendedSince: row.suspendedSince ?? row.expiryDate ?? '',
+    suspendedSince: row.suspendedSince ?? '',
     phone: row.phone ?? undefined,
     status: row.status ?? undefined,
+    feeStatus: row.feeStatus ?? undefined,
+    dueFeeMinor: typeof row.dueFeeMinor === 'number' && Number.isFinite(row.dueFeeMinor) ? row.dueFeeMinor : undefined,
+    hasActivePaymentPromise: row.hasActivePaymentPromise ?? undefined,
+    reason: row.reason ?? undefined,
   };
 }
 
@@ -62,7 +79,7 @@ export const ManagerFinanceAutoSuspendListSchema = z
     z.object({
       items: z.array(RawAutoSuspendRowSchema).optional().default([]),
       config: ConfigPatchSchema.optional(),
-    }).passthrough(),
+    }).strict(),
   ])
   .transform((payload): ManagerFinanceAutoSuspendPayload => {
     const rawRows = Array.isArray(payload) ? payload : payload.items;
@@ -75,6 +92,10 @@ export const ManagerFinanceAutoSuspendListSchema = z
         currentlySuspended: patch?.currentlySuspended ?? rows.length,
         autoRestoredThisMonth: patch?.autoRestoredThisMonth ?? 0,
         manualRestores: patch?.manualRestores ?? 0,
+        maxConsecutiveAbsentDays: patch?.maxConsecutiveAbsentDays,
+        releaseSeatOnSuspend: patch?.releaseSeatOnSuspend,
+        sendWhatsappWarning: patch?.sendWhatsappWarning,
+        ruleEnabled: patch?.ruleEnabled,
       },
     };
   });
@@ -83,6 +104,18 @@ export const ManagerFinanceAutoSuspendExportCsvSchema = z.object({
   filename: z.string(),
   csv: z.string(),
   count: z.coerce.number(),
-}).passthrough();
+}).strict();
+
+export const ManagerFinanceAutoSuspendKioskCheckSchema = z.object({
+  memberId: z.string(),
+  allowed: z.boolean(),
+  reason: z.string(),
+  status: z.string(),
+  daysOverdue: z.coerce.number(),
+  hasActivePaymentPromise: z.boolean(),
+  suspendedSince: z.string().nullable().optional().default(null),
+  isBlacklisted: z.boolean().optional().default(false),
+}).strict();
 
 export type ManagerFinanceAutoSuspendExportCsvResult = z.infer<typeof ManagerFinanceAutoSuspendExportCsvSchema>;
+export type ManagerFinanceAutoSuspendKioskCheckResult = z.infer<typeof ManagerFinanceAutoSuspendKioskCheckSchema>;

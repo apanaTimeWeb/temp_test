@@ -9,6 +9,7 @@ import {
 import { MANAGER_ATTENDANCE_ABSENTEE_REPORT_QUERY_KEYS } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/api/manager_attendance_absentee_report.query_keys';
 import { useManagerAttendanceAbsenteeExport } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/hooks/useManagerAttendanceAbsenteeExport';
 import type {
+  ManagerAttendanceAbsenteeReportQueryParams,
   ManagerAttendanceAbsenteeReportSampleAbsentee,
   ManagerAttendanceAbsenteeReportTenantScope,
 } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
@@ -20,7 +21,7 @@ import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 type TaggedKey = { tag: string; key: string };
 
@@ -43,14 +44,15 @@ export function useManagerAttendanceAbsenteeMutations(
   );
 
   const notifyMutation = useMutation({
-    mutationFn: async (item: ManagerAttendanceAbsenteeReportSampleAbsentee) => {
-      const targetId = String(item.id);
-      if (!notifyKeyRef.current || notifyKeyRef.current.tag !== targetId) {
-        notifyKeyRef.current = { tag: targetId, key: createIdempotencyKey() };
+    mutationFn: async (vars: { item: ManagerAttendanceAbsenteeReportSampleAbsentee; message?: string }) => {
+      const targetId = String(vars.item.id);
+      const tag = JSON.stringify({ targetId, message: vars.message ?? '' });
+      if (!notifyKeyRef.current || notifyKeyRef.current.tag !== tag) {
+        notifyKeyRef.current = { tag, key: createIdempotencyKey() };
       }
-      const res = await notifyManagerAbsenteeParent(targetId, notifyKeyRef.current.key);
+      const res = await notifyManagerAbsenteeParent(targetId, notifyKeyRef.current.key, vars.message);
       if (!res.success) throw res;
-      return item;
+      return vars.item;
     },
     onSuccess: async (item) => {
       notifyKeyRef.current = null;
@@ -61,12 +63,13 @@ export function useManagerAttendanceAbsenteeMutations(
   });
 
   const bulkMutation = useMutation({
-    mutationFn: async () => {
-      const tag = scope.branchId ?? 'all';
+    mutationFn: async (filters?: ManagerAttendanceAbsenteeReportQueryParams) => {
+      const merged = { ...(scope.branchId ? { branchId: scope.branchId } : {}), ...(filters ?? {}) };
+      const tag = JSON.stringify(merged);
       if (!bulkKeyRef.current || bulkKeyRef.current.tag !== tag) {
         bulkKeyRef.current = { tag, key: createIdempotencyKey() };
       }
-      const res = await sendManagerAbsenteeAlerts(bulkKeyRef.current.key, scope.branchId ? { branchId: scope.branchId } : undefined);
+      const res = await sendManagerAbsenteeAlerts(bulkKeyRef.current.key, merged);
       if (!res.success) throw res;
       return res.data;
     },
@@ -107,12 +110,12 @@ export function useManagerAttendanceAbsenteeMutations(
     onError: (err) => toast.error(errMsg(err), { id: 'absentee-excused-error' }),
   });
 
-  const notifyParent = useCallback(async (item: ManagerAttendanceAbsenteeReportSampleAbsentee) => {
-    try { await notifyMutation.mutateAsync(item); return true; } catch { return false; }
+  const notifyParent = useCallback(async (item: ManagerAttendanceAbsenteeReportSampleAbsentee, message?: string) => {
+    try { await notifyMutation.mutateAsync({ item, message }); return true; } catch { return false; }
   }, [notifyMutation]);
 
-  const dispatchBulkAlerts = useCallback(async () => {
-    try { await bulkMutation.mutateAsync(); } catch { /* handled */ }
+  const dispatchBulkAlerts = useCallback(async (filters?: ManagerAttendanceAbsenteeReportQueryParams): Promise<boolean> => {
+    try { await bulkMutation.mutateAsync(filters); return true; } catch { return false; }
   }, [bulkMutation]);
 
   const updateExcused = useCallback(async (smartId: string, excused: boolean, reason?: string, duration?: string) => {

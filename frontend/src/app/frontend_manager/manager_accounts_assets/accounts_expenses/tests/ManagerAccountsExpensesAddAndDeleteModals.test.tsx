@@ -24,7 +24,7 @@ describe('ManagerAccountsExpenses Add & Delete Confirm Modals', () => {
 
     render(
       <ManagerAccountsExpensesHarness>
-        <ManagerAccountsExpensesAddExpenseModal isOpen onClose={onClose} onAddExpense={onAddExpense} />
+        <ManagerAccountsExpensesAddExpenseModal isOpen categories={['Electricity', 'Internet']} onClose={onClose} onAddExpense={onAddExpense} />
       </ManagerAccountsExpensesHarness>,
     );
 
@@ -102,7 +102,7 @@ describe('ManagerAccountsExpenses Add & Delete Confirm Modals', () => {
     const onClose = vi.fn();
     render(
       <ManagerAccountsExpensesHarness>
-        <ManagerAccountsExpensesAddExpenseModal isOpen onClose={onClose} onAddExpense={vi.fn()} />
+        <ManagerAccountsExpensesAddExpenseModal isOpen categories={['Electricity', 'Internet']} onClose={onClose} onAddExpense={vi.fn()} />
       </ManagerAccountsExpensesHarness>,
     );
     fireEvent.change(screen.getByLabelText(/Description \/ Purpose/i), { target: { value: 'Tea & Cups' } });
@@ -112,5 +112,15 @@ describe('ManagerAccountsExpenses Add & Delete Confirm Modals', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Discard/i }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables category select and shows empty-state hint when Admin has not configured categories', () => {
+    render(
+      <ManagerAccountsExpensesHarness>
+        <ManagerAccountsExpensesAddExpenseModal isOpen categories={[]} onClose={vi.fn()} onAddExpense={vi.fn()} />
+      </ManagerAccountsExpensesHarness>,
+    );
+    expect(screen.getByLabelText(/Expense Category/i)).toBeDisabled();
+    expect(screen.getByText(/No active expense categories are configured yet/i)).toBeInTheDocument();
   });
 });

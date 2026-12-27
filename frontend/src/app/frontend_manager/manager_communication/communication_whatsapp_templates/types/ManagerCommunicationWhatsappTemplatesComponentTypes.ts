@@ -12,6 +12,7 @@ export interface Template {
   icon: string;
   body: string;
   dispatchChannel?: TemplateDispatchChannel;
+  revision?: number;
 }
 
 export interface TemplateMeta {

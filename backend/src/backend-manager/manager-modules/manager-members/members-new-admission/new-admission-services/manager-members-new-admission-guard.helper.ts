@@ -74,16 +74,38 @@ function getAdmCurrencyMinorFactor(currency = 'INR'): bigint {
   }
 }
 
+function parseDecimalScaled(value: number): { num: bigint; scale: bigint } {
+  if (!Number.isFinite(value) || value <= 0) return { num: 0n, scale: 1n };
+  const raw = String(value).trim();
+  const match = /^(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(raw);
+  if (!match) {
+    const fixed = value.toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+    const [i, f = ''] = fixed.split('.');
+    return { num: BigInt(`${i}${f}` || '0'), scale: 10n ** BigInt(f.length) };
+  }
+  const intPart = match[1];
+  const fracPart = match[2] ?? '';
+  const exp = Number(match[3] ?? 0);
+  const netDigits = exp - fracPart.length;
+  const digits = BigInt(`${intPart}${fracPart}`);
+  if (netDigits >= 0) return { num: digits * (10n ** BigInt(netDigits)), scale: 1n };
+  return { num: digits, scale: 10n ** BigInt(-netDigits) };
+}
+
 export function computeCouponDiscountMinorBigInt(
   discountType: 'FLAT' | 'PERCENT',
   discountValue: number,
   amountMinor: number,
   currency = 'INR',
 ): number {
-  const valBig = BigInt(Math.max(0, Math.trunc(discountValue)));
-  const amtBig = BigInt(Math.max(0, Math.trunc(amountMinor)));
-  const raw = discountType === 'FLAT' ? valBig * getAdmCurrencyMinorFactor(currency) : (amtBig * valBig + 50n) / 100n;
-  const capped = amtBig > 0n && raw > amtBig ? amtBig : raw;
+  const amtBig = BigInt(Math.max(0, Math.round(Number.isFinite(amountMinor) ? amountMinor : 0)));
+  if (amtBig <= 0n || !Number.isFinite(discountValue) || discountValue <= 0) return 0;
+  const { num, scale } = parseDecimalScaled(discountValue);
+  const raw =
+    discountType === 'FLAT'
+      ? (num * getAdmCurrencyMinorFactor(currency) + scale / 2n) / scale
+      : (amtBig * num + (100n * scale) / 2n) / (100n * scale);
+  const capped = raw > amtBig ? amtBig : raw;
   const maxSafe = BigInt(Number.MAX_SAFE_INTEGER);
   return capped > maxSafe ? Number.MAX_SAFE_INTEGER : Number(capped);
 }

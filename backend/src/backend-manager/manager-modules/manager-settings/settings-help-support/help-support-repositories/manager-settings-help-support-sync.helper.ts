@@ -2,11 +2,21 @@
 // FLOW: ManagerSettingsHelpSupportRepository -> manager-settings-help-support-sync.helper.ts
 
 import type {
+  ManagerSupportMessageRole,
   ManagerSupportTicketDomain,
   ManagerSupportTicketMessage,
 } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-domain/manager-settings-help-support.domain.js';
 
-const PUBLIC_ROLES = new Set(['tenant_admin', 'support_agent', 'system']);
+const PUBLIC_ROLES = new Set<string>([
+  'tenant_admin',
+  'library_admin',
+  'manager',
+  'branch_manager',
+  'admin',
+  'superadmin',
+  'support_agent',
+  'system',
+]);
 
 function readSafeOwnValue(obj: Record<string, unknown>, key: string): { ok: true; value: unknown } | { ok: false } {
   const desc = Object.getOwnPropertyDescriptor(obj, key);
@@ -62,7 +72,7 @@ export function sanitizeManagerTicketRow(row: ManagerSupportTicketDomain): Manag
       messages.push({
         id: String(msg.id ?? ''),
         sender: String(msg.sender ?? 'Support Team').trim() || 'Support Team',
-        role: role as ManagerSupportTicketMessage['role'],
+        role: role as ManagerSupportMessageRole,
         timestamp: String(msg.timestamp ?? ''),
         text,
       });

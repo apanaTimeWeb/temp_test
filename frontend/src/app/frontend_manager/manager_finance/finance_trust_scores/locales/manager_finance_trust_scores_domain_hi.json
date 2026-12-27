@@ -379,9 +379,9 @@
         "badge": "बैज",
         "start_recording_payment_promises_to_build_trust_scores": "विश्वास स्कोर बनाने के लिए भुगतान वादे दर्ज करना शुरू करें।",
         "x": "x",
-        "reliable_9ad75f": "🟢 विश्वसनीय",
-        "moderate": "🟡 मध्यम",
-        "low_trust": "🔴 कम विश्वास",
+        "reliable_9ad75f": "विश्वसनीय",
+        "moderate": "मध्यम",
+        "low_trust": "कम विश्वास",
         "view_receipt": "रसीद देखें",
         "view_invoice": "चालान देखें",
         "void_payment_unavailable": "इस भुगतान को रद्द करना उपलब्ध नहीं है",
@@ -473,7 +473,9 @@
         "kpi_high_risk_badge": "उच्च जोखिम",
         "kpi_high_risk_caption": "अग्रिम जमा की आवश्यकता वाले कम विश्वसनीय प्रोफ़ाइल",
         "kpi_campus_standing_badge": "परिसर स्तर",
-        "kpi_campus_standing_caption": "परिसर-व्यापी विश्वसनीयता मानक"
+        "kpi_campus_standing_caption": "परिसर-व्यापी विश्वसनीयता मानक",
+        "unrated_badge": "अमूल्यांकित",
+        "unrated_history_label": "अमूल्यांकित (0 इतिहास)"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

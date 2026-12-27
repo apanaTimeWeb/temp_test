@@ -16,7 +16,7 @@
         "alert_unavailable": "Alert unavailable",
         "engagement": "Operations",
         "absentee_report": "Absentee Report",
-        "absentee_report_23bf56": "📋 Absentee Report",
+        "absentee_report_23bf56": "Absentee Report",
         "students_with_consecutive_absences_requiring_attention": "Students with consecutive absences requiring attention.",
         "student_contact_rows_are_sample_data_individual_and_bulk_64dbd3": "Student/contact rows are sample data. Individual and bulk parent alerts are disabled until a verified messaging integration contract is supplied.",
         "bulk_alerts_unavailable_verified_messaging_integration_c_f7eade": "Bulk alerts unavailable: verified messaging integration contract not supplied",

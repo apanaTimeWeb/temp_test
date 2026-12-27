@@ -37,15 +37,6 @@ export function ManagerDashboardReportsTablesGrid({
     } as Record<string, string>)[raw] ?? raw;
   }, [tManagerUi]);
 
-  const priorityLabel = useCallback((value: unknown) => {
-    const raw = String(value ?? '');
-    return ({
-      High: tManagerUi('priority_high'),
-      Medium: tManagerUi('priority_medium'),
-      Low: tManagerUi('priority_low'),
-    } as Record<string, string>)[raw] ?? raw;
-  }, [tManagerUi]);
-
   const absentee = useMemo<NativeColumn<ManagerDashboardReportsTableAbsenteeRow>[]>(
     () => [
       { field: 'name', headerName: tManagerUi('name') },
@@ -86,45 +77,113 @@ export function ManagerDashboardReportsTablesGrid({
     [tManagerUi]
   );
 
+  const statusLabel = useCallback((value: unknown) => {
+    const raw = String(value ?? '').toUpperCase();
+    return ({
+      PENDING: tManagerUi('status_pending'),
+      OPEN: tManagerUi('status_open'),
+      IN_PROGRESS: tManagerUi('status_in_progress'),
+      COMPLETED: tManagerUi('status_completed'),
+      MAINTENANCE: tManagerUi('status_maintenance'),
+      BROKEN: tManagerUi('status_broken'),
+    } as Record<string, string>)[raw] ?? (raw || '—');
+  }, [tManagerUi]);
+
   const maintenance = useMemo<NativeColumn<ManagerDashboardReportsMaintenanceRow>[]>(
     () => [
       { field: 'item', headerName: tManagerUi('item') },
       { field: 'location', headerName: tManagerUi('location'), cellClass: 'mgr-cell-secondary' },
-      { field: 'reported', headerName: tManagerUi('reported'), cellClass: 'mgr-cell-secondary', cellRenderer: (p) => formatManagerReportsCalendarDate(String(p.value ?? ''), locale) },
-      { field: 'priority', headerName: tManagerUi('priority'), cellRenderer: (p) => priorityLabel(p.value), cellClass: (p) => p.value === 'High' ? 'mgr-cell-danger' : p.value === 'Medium' ? 'mgr-cell-warning' : 'mgr-cell-info' },
+      { field: 'reported', headerName: tManagerUi('reported'), cellClass: 'mgr-cell-secondary', cellRenderer: (p) => (p.value ? formatManagerReportsCalendarDate(String(p.value), locale) : '—') },
+      {
+        field: 'status',
+        headerName: tManagerUi('status_col'),
+        cellRenderer: (p) => statusLabel(p.value ?? p.data?.priority ?? ''),
+        cellClass: (p) => {
+          const st = String(p.value ?? '').toUpperCase();
+          if (st === 'PENDING' || st === 'OPEN' || st === 'BROKEN' || p.data?.priority === 'High') return 'mgr-cell-danger';
+          if (st === 'IN_PROGRESS' || st === 'MAINTENANCE' || p.data?.priority === 'Medium') return 'mgr-cell-warning';
+          return 'mgr-cell-info';
+        },
+      },
     ],
-    [tManagerUi, locale, priorityLabel]
+    [tManagerUi, locale, statusLabel]
   );
 
   const profitabilityColumns = useMemo<NativeColumn<ManagerDashboardReportsShiftProfitabilityRow>[]>(
     () => [
       { field: 'shift', headerName: tManagerUi('col_shift_tier'), cellClass: 'mgr-cell-primary font-bold' },
       { field: 'timing', headerName: tManagerUi('col_shift_hours'), cellClass: 'mgr-cell-secondary font-mono' },
-      { field: 'studentsCount', headerName: tManagerUi('col_students_enrolled') },
+      {
+        field: 'studentsCount',
+        headerName: tManagerUi('col_students_enrolled'),
+        cellRenderer: (p) => {
+          const activeCount = Number(p.value ?? 0);
+          const totalCount = p.data?.totalMembersCount;
+          if (typeof totalCount === 'number' && totalCount > activeCount) {
+            return `${activeCount} (${tManagerUi('total_members_inline', { total: totalCount })})`;
+          }
+          return String(activeCount);
+        },
+      },
       {
         field: 'monthlyRate',
         headerName: tManagerUi('col_monthly_fee'),
-        cellRenderer: (p) => formatManagerDashboardReportsCurrency(Number(p.value)),
+        cellRenderer: (p) =>
+          p.data?.monthlyRateMinor !== undefined
+            ? formatManagerDashboardReportsCurrency(p.data.monthlyRateMinor, p.data.currency ?? 'INR', locale, true)
+            : formatManagerDashboardReportsCurrency(Number(p.value), p.data?.currency ?? 'INR', locale, false),
       },
       {
         field: 'grossRevenue',
         headerName: tManagerUi('col_gross_monthly_revenue'),
-        cellClass: 'mgr-cell-success font-extrabold',
-        cellRenderer: (p) => formatManagerDashboardReportsCurrency(Number(p.value)),
+        cellClass: (p) => (Number(p.value) < 0 ? 'mgr-cell-danger font-extrabold' : 'mgr-cell-success font-extrabold'),
+        cellRenderer: (p) => {
+          const currency = p.data?.currency ?? 'INR';
+          const totalText = p.data?.grossRevenueMinor !== undefined
+            ? formatManagerDashboardReportsCurrency(p.data.grossRevenueMinor, currency, locale, true)
+            : formatManagerDashboardReportsCurrency(Number(p.value), currency, locale, false);
+          const inactiveMinor = p.data?.inactiveCollectedMinor;
+          const activeMinor = p.data?.activeCollectedMinor;
+          if (typeof inactiveMinor === 'number' && inactiveMinor !== 0 && typeof activeMinor === 'number') {
+            return (
+              <div className="flex flex-col leading-tight">
+                <span>{totalText}</span>
+                <span className="text-xs font-normal text-text-secondary">
+                  {tManagerUi('revenue_split_active_inactive', {
+                    active: formatManagerDashboardReportsCurrency(activeMinor, currency, locale, true),
+                    inactive: formatManagerDashboardReportsCurrency(inactiveMinor, currency, locale, true),
+                  })}
+                </span>
+              </div>
+            );
+          }
+          return totalText;
+        },
       },
       {
         field: 'collectionRate',
         headerName: tManagerUi('col_collection_rate'),
-        cellRenderer: (p) => (
-          <span className="font-semibold text-success-text">
-            {String(p.value)}
-          </span>
-        ),
+        cellRenderer: (p) => {
+          if (p.value === null || p.value === undefined || String(p.value).trim() === '') {
+            return <span className="font-semibold text-text-secondary">—</span>;
+          }
+          const pct = Number.parseFloat(String(p.value)) || 0;
+          const tone =
+            pct >= 85 ? 'text-success-text' : pct >= 50 ? 'text-warning-text' : 'text-danger-text';
+          return <span className={`font-semibold ${tone}`}>{String(p.value)}</span>;
+        },
       },
       {
         field: 'marginRating',
         headerName: tManagerUi('col_profitability_margin'),
         cellRenderer: (p) => {
+          if (p.value === null || p.value === undefined || String(p.value).trim() === '') {
+            return (
+              <span className="inline-block px-2 py-0.5 rounded-full text-xs font-bold border bg-surface text-text-secondary border-border">
+                —
+              </span>
+            );
+          }
           const val = String(p.value);
           const colorClass =
             val === 'High'
@@ -146,8 +205,10 @@ export function ManagerDashboardReportsTablesGrid({
         },
       },
     ],
-    [tManagerUi]
+    [tManagerUi, locale]
   );
+
+  const liveBadge = tManagerUi('badge_live');
 
   return (
     <div className="mgr-reports-table-grid">
@@ -158,17 +219,17 @@ export function ManagerDashboardReportsTablesGrid({
             emptyMessage={tManagerUi('no_report_data_available')}
             rows={data.shiftProfitabilityRows}
             columns={profitabilityColumns}
-            getRowKey={(row: ManagerDashboardReportsShiftProfitabilityRow) => row.shift}
+            getRowKey={(row: ManagerDashboardReportsShiftProfitabilityRow) => `${row.shift}|${row.timing}`}
             height={280}
           />
         </div>
       )}
       <ManagerDashboardReportsTableCard<ManagerDashboardReportsTableAbsenteeRow>
-        title={`${tManagerUi('absentee_report')} [${dateRange}]`}
+        title={`${tManagerUi('absentee_report')} [${liveBadge}]`}
         emptyMessage={tManagerUi('no_report_data_available')}
         rows={data.absenteeRows}
         columns={absentee}
-        getRowKey={(row: ManagerDashboardReportsTableAbsenteeRow) => row.smartId}
+        getRowKey={(row: ManagerDashboardReportsTableAbsenteeRow) => row.id ?? `${row.smartId}|${row.name}|${row.shift}`}
         height={280}
       />
       <ManagerDashboardReportsTableCard<ManagerDashboardReportsConversionRow>
@@ -180,15 +241,15 @@ export function ManagerDashboardReportsTablesGrid({
         height={280}
       />
       <ManagerDashboardReportsTableCard<ManagerDashboardReportsSeatRow>
-        title={`${tManagerUi('seat_utilization_report')} [${dateRange}]`}
+        title={`${tManagerUi('seat_utilization_report')} [${liveBadge}]`}
         emptyMessage={tManagerUi('no_report_data_available')}
         rows={data.seatRows}
         columns={seat}
-        getRowKey={(row: ManagerDashboardReportsSeatRow) => row.shift}
+        getRowKey={(row: ManagerDashboardReportsSeatRow) => `${row.shift}|${row.avgDuration}`}
         height={260}
       />
       <ManagerDashboardReportsTableCard<ManagerDashboardReportsLockerRow>
-        title={`${tManagerUi('locker_utilization_report')} [${dateRange}]`}
+        title={`${tManagerUi('locker_utilization_report')} [${liveBadge}]`}
         emptyMessage={tManagerUi('no_report_data_available')}
         rows={data.lockerRows}
         columns={locker}
@@ -201,7 +262,7 @@ export function ManagerDashboardReportsTablesGrid({
           emptyMessage={tManagerUi('no_report_data_available')}
           rows={data.maintenanceRows}
           columns={maintenance}
-          getRowKey={(row: ManagerDashboardReportsMaintenanceRow) => `${row.item}|${row.location}|${row.reported}`}
+          getRowKey={(row: ManagerDashboardReportsMaintenanceRow) => row.id ?? `${row.item}|${row.location}|${row.reported}`}
           height={260}
         />
       </div>

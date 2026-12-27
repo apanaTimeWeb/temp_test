@@ -17,4 +17,8 @@ export interface ManagerAssetMaintenanceDomain {
   costMinor: number;
   currency: string;
   status: string;
+  priority?: string;
+  maintenanceType?: string;
+  autoPostToExpenses?: boolean;
+  expensePaymentSource?: 'petty_cash' | 'bank_direct';
 }

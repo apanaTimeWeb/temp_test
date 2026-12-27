@@ -6,7 +6,9 @@ import type { DataSource, QueryRunner } from 'typeorm';
 
 import { computeNextCronRunIso, matchesCronMinute } from '@/core/scheduler/core-cron-matcher.helper.js';
 import { runBlacklistExpirySweep } from '@/core/scheduler/core-blacklist-expiry-sweep.helper.js';
+import { runExpiredSeatAutoReleaseSweep } from '@/core/scheduler/core-expired-seat-release-sweep.helper.js';
 import { runMemberAutoSuspendSweep } from '@/core/scheduler/core-member-auto-suspend-sweep.helper.js';
+import { runOverduePromiseBrokenSweep } from '@/core/scheduler/core-overdue-promise-sweep.helper.js';
 import {
   runScheduledArchiveEvaluation,
   runScheduledAutoInvoiceSweep,
@@ -39,6 +41,8 @@ export interface SchedulerTickReport {
   readonly autoSuspended: number;
   readonly memberAutoSuspended?: number;
   readonly blacklistExpired?: number;
+  readonly expiredSeatsReleased?: number;
+  readonly overduePromisesBroken?: number;
   readonly autoInvoicesCreated: number;
   readonly archiveRulesEvaluated: number;
 }
@@ -138,11 +142,18 @@ export class CoreBackgroundSchedulerService {
       const blacklistExpired = await this.runOncePerBucket(
         'blacklist_expiry', utcDate, hour > 2 || (hour === 2 && minute >= 15), 0, () => runBlacklistExpirySweep(this.dataSource),
       );
+      const expiredSeatsReleased = await this.runOncePerBucket(
+        'expired_seat_release', utcDate, hour > 2 || (hour === 2 && minute >= 30), 0, () => runExpiredSeatAutoReleaseSweep(this.dataSource),
+      );
+      const overduePromisesBroken = await this.runOncePerBucket(
+        'overdue_promise_broken', utcDate, hour > 2 || (hour === 2 && minute >= 45), 0, () => runOverduePromiseBrokenSweep(this.dataSource),
+      );
 
       return {
         ranAt: now.toISOString(), skippedLocked: false, backupsEvaluated,
         dunningRetried: dunning.retried, autoSuspended: dunning.suspended,
-        memberAutoSuspended, blacklistExpired, autoInvoicesCreated, archiveRulesEvaluated,
+        memberAutoSuspended, blacklistExpired, expiredSeatsReleased, overduePromisesBroken,
+        autoInvoicesCreated, archiveRulesEvaluated,
       };
     } finally {
       if (locked && lockRunner) {

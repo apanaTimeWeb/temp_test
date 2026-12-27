@@ -4,11 +4,13 @@
 import { useManagerCollectFeeFormatting } from '@/app/frontend_manager/manager_finance/finance_collect_fee/hooks/ManagerFinanceCollectFeeFormattingHook';
 import type { ManagerFinanceCollectFeeReceiptPreviewProps } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeTypes';
 import { normalizeCollectFeePhone } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeMapper';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { formatCollectFeeLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeFormatting';
 import { formatCollectFeeInr, maskManagerCollectFeePhone } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
+import { getCurrentUser } from '@/lib/auth';
 import { AlertCircle, BookOpen, CheckCircle, Loader2, MessageSquare, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function ManagerFinanceCollectFeeReceiptPreview({
   selectedStudent,
@@ -34,7 +36,13 @@ export function ManagerFinanceCollectFeeReceiptPreview({
 }: ManagerFinanceCollectFeeReceiptPreviewProps) {
   const tManagerUi = useTranslations('manager.manager_collect_fee.ui');
   const { formatCurrency, toMinorUnits, formatDate } = useManagerCollectFeeFormatting();
-  const isDisabled = !isCollectAvailable || !selectedStudent || !amount || parseFloat(amount) <= 0 || (mode !== 'cash' && !txnId?.trim()) || isSubmitting;
+  const activeUser = getCurrentUser('manager');
+  const brandName = (typeof activeUser?.libraryName === 'string' && activeUser.libraryName.trim())
+    || (typeof activeUser?.branchName === 'string' && activeUser.branchName.trim())
+    || 'Library Receipt';
+  const isDraftReceipt = !receiptNumber || receiptNumber === 'PENDING';
+  const displayReceiptNumber = isDraftReceipt ? 'Draft (pending submit)' : receiptNumber;
+  const isDisabled = !isCollectAvailable || !selectedStudent || total <= 0 || (mode !== 'cash' && !txnId?.trim()) || isSubmitting;
 
   const handleSendReceiptWhatsApp = () => {
     if (!selectedStudent) return;
@@ -45,20 +53,24 @@ export function ManagerFinanceCollectFeeReceiptPreview({
     }
     const formattedTotal = total > 0 ? formatCurrency(toMinorUnits(total)) : formatCollectFeeInr(0);
     const activeDate = paymentDate ? formatDate(paymentDate) : formatDate(new Date().toISOString());
-    const text = encodeURIComponent(
-      tManagerUi('wa_receipt_message', {
-        name: selectedStudent.name,
-        receiptNumber,
-        smartId: selectedStudent.smartId,
-        total: formattedTotal,
-        items: `  • ${collectionTypeLabel} (${feeCategory})`,
-        mode: `${modeLabels[mode] || mode}${txnId ? ` (Ref: ${txnId})` : ''}`,
-        cycle: billingPeriod || billingMonth ? `\n• ${tManagerUi('billing_period_label')}: ${billingPeriod || billingMonth}` : '',
-        date: activeDate,
-      }),
-    );
+    const rawMessage = tManagerUi('wa_receipt_message', {
+      name: selectedStudent.name,
+      receiptNumber: displayReceiptNumber,
+      smartId: selectedStudent.smartId,
+      total: formattedTotal,
+      items: `  • ${collectionTypeLabel} (${feeCategory})`,
+      mode: `${modeLabels[mode] || mode}${txnId ? ` (Ref: ${txnId})` : ''}`,
+      cycle: billingPeriod || billingMonth ? `\n• ${tManagerUi('billing_period_label')}: ${billingPeriod || billingMonth}` : '',
+      date: activeDate,
+    });
+    const text = encodeURIComponent(rawMessage);
     const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    recordManualWhatsappDispatch({
+      recipientPhone: targetPhone,
+      messageContent: rawMessage,
+      messageType: 'receipt',
+    });
     toast.success(
       tManagerUi('toast_wa_receipt_opened_masked', {
         name: selectedStudent.name,
@@ -81,7 +93,7 @@ export function ManagerFinanceCollectFeeReceiptPreview({
             <div className="fin-receipt-logo-circle">
               <BookOpen size={28} className="fin-receipt-accent-icon" aria-hidden="true" />
             </div>
-            <p className="fin-receipt-brand">{tManagerUi('library_os')}</p>
+            <p className="fin-receipt-brand">{brandName}</p>
             <p className="fin-receipt-title">{tManagerUi('payment_receipt')}</p>
             <p className="text-xs text-text-secondary mt-0.5">{tManagerUi('official_voucher_subtitle')}</p>
             <p className="sr-only" data-testid="manager-finance-receipt-preview-disclaimer" role="status">
@@ -89,14 +101,14 @@ export function ManagerFinanceCollectFeeReceiptPreview({
             </p>
             <div className="fin-receipt-id-box mt-6">
               <p className="fin-receipt-id-label">{tManagerUi('receipt_number_37553f')}</p>
-              <p className="fin-receipt-id-value" suppressHydrationWarning>{receiptNumber}</p>
+              <p className="fin-receipt-id-value" suppressHydrationWarning>{displayReceiptNumber}</p>
             </div>
             <div className="space-y-2.5 text-left mb-6 text-xs">
               {[
                 { label: tManagerUi('date'), value: paymentDate ? formatDate(paymentDate) : formatDate(formatCollectFeeLocalIsoDate(new Date())) },
                 { label: tManagerUi('student'), value: selectedStudent?.name || '—' },
                 { label: tManagerUi('smart_id'), value: selectedStudent?.smartId || '—' },
-                { label: tManagerUi('phone_label'), value: selectedStudent ? `+91-${maskManagerCollectFeePhone(selectedStudent.phone)}` : '—' },
+                { label: tManagerUi('phone_label'), value: selectedStudent ? maskManagerCollectFeePhone(selectedStudent.phone) : '—' },
                 { label: tManagerUi('purpose_label'), value: collectionTypeLabel },
                 { label: tManagerUi('fee_category_label'), value: feeCategory },
                 ...(billingPeriod || billingMonth ? [{ label: tManagerUi('billing_period_label'), value: billingPeriod || billingMonth || '—' }] : []),

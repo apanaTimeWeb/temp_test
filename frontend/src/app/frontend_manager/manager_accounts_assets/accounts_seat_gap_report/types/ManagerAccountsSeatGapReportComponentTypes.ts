@@ -35,6 +35,13 @@ export type GapRow = {
   floor: string;
   lastOccupied: string;
   gapDays: number;
+  vacantSeats?: number;
+  occupiedSeats?: number;
+  totalCapacity?: number;
+  occupancyPct?: number;
+  overbookedCount?: number;
+  unassignedBranchSeats?: number;
+  currency?: string;
   revenueLoss: number;
   status: ManagerSeatGapStatus;
 };

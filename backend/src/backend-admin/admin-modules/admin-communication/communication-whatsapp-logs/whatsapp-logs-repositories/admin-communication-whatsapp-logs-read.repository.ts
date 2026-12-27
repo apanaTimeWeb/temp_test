@@ -8,7 +8,10 @@ import {
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-mappers/admin-communication-whatsapp-logs.mapper.js';
 
 import type { EntityManager } from 'typeorm';
-import type { AdminCommunicationWhatsappLogDomain } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
+import type {
+  AdminCommunicationWhatsappLogDomain,
+  AdminCommunicationWhatsappLogsSummaryDomain,
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
 import type {
   AdminWhatsappLogListFilter,
   AdminWhatsappLogSqlRow,
@@ -143,4 +146,44 @@ export async function checkWhatsappLogTemplateOwnership(
     [templateId, libraryId],
   )) as Array<{ ok: number }>;
   return rows.length > 0;
+}
+
+export async function getAdminWhatsappLogsSummary(
+  manager: EntityManager,
+  libraryId: string,
+  branchId?: string,
+): Promise<AdminCommunicationWhatsappLogsSummaryDomain> {
+  const params: unknown[] = [libraryId];
+  let whereSql = ` WHERE l.library_id = $1::uuid AND l.deleted_at IS NULL`;
+  if (branchId) {
+    params.push(branchId);
+    whereSql += ` AND l.branch_id = $${params.length}::uuid`;
+  }
+  const rows = (await manager.query(
+    `SELECT
+       COUNT(*)::int AS total,
+       COUNT(*) FILTER (WHERE l.status::text IN ('DELIVERED', 'READ'))::int AS delivered,
+       COUNT(*) FILTER (WHERE l.status::text IN ('QUEUED', 'SENT'))::int AS in_transit,
+       COUNT(*) FILTER (WHERE l.status::text = 'FAILED')::int AS failed
+     FROM public.admin_whatsapp_logs l${whereSql}`,
+    params,
+  )) as Array<{ total?: number | string; delivered?: number | string; in_transit?: number | string; failed?: number | string }>;
+  const row = rows[0];
+  return {
+    total: Number(row?.total ?? 0) || 0,
+    delivered: Number(row?.delivered ?? 0) || 0,
+    inTransit: Number(row?.in_transit ?? 0) || 0,
+    failed: Number(row?.failed ?? 0) || 0,
+  };
+}
+
+export async function findDefaultWhatsappLogBranchId(
+  manager: EntityManager,
+  libraryId: string,
+): Promise<string | null> {
+  const rows = (await manager.query(
+    `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 1`,
+    [libraryId],
+  )) as Array<{ id?: string }>;
+  return rows[0]?.id ?? null;
 }

@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { describe,expect,it,vi } from 'vitest';
 import enMessages from '@/app/frontend_admin/admin_finance/finance_auto_suspend/locales/admin_finance_auto_suspend_en.json';
 import hiMessages from '@/app/frontend_admin/admin_finance/finance_auto_suspend/locales/admin_finance_auto_suspend_hi.json';
+import { AdminFinanceAutoSuspendConfirmModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendConfirmModal';
 import { AdminFinanceAutoSuspendKioskModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendKioskModal';
 import { AdminFinanceAutoSuspendTable } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendTable';
 import { AdminFinanceAutoSuspendWhatsAppModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendWhatsAppModal';
@@ -199,5 +200,21 @@ describe('AdminFinanceAutoSuspend Components', () => {
     expect(screen.getByDisplayValue('')).toHaveAttribute('id', 'admin-wa-phone-input');
     expect(screen.queryByDisplayValue('9876543210')).toBeNull();
     expect(screen.queryByText(/1,500/)).toBeNull();
+  });
+
+  it('renders confirmation modal safely for run and restore actions with Cancel and Confirm callbacks', () => {
+    const onCancel = vi.fn();
+    const onConfirm = vi.fn();
+    const { rerender } = render(
+      <AdminFinanceAutoSuspendConfirmModal isOpen={true} variant="run" title="Run Auto-Suspend Check?" description="Scan Main branch?" confirmLabel="Confirm & Run" cancelLabel="Cancel" isBusy={false} onCancel={onCancel} onConfirm={onConfirm} />,
+    );
+    fireEvent.click(screen.getByTestId('admin_finance_auto_suspend-confirm-cancel'));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId('admin_finance_auto_suspend-confirm-submit'));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    rerender(
+      <AdminFinanceAutoSuspendConfirmModal isOpen={true} variant="restore" title="Restore Member Access?" description="Restore Rahul?" confirmLabel="Confirm Restore" cancelLabel="Cancel" isBusy={false} onCancel={onCancel} onConfirm={onConfirm} />,
+    );
+    expect(screen.getByTestId('admin_finance_auto_suspend-confirm-restore')).toBeInTheDocument();
   });
 });

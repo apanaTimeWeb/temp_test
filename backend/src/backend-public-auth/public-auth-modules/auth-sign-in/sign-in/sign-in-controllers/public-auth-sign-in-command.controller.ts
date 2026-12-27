@@ -55,13 +55,18 @@ export class PublicAuthSignInCommandController {
     @Body() body: PublicAuthSignInRequestDto,
     @Res({ passthrough: true }) response?: HeaderWriterResponse,
     @Headers('x-request-id') requestIdHeader?: string,
-    @Req() request?: { ip?: string; socket?: { remoteAddress?: string } },
+    @Req() request?: { ip?: string; socket?: { remoteAddress?: string }; headers?: Record<string, string | string[] | undefined> },
+    @Headers('user-agent') userAgentHeader?: string,
   ): Promise<ApiSuccess<PublicAuthSignInResponseDto>> {
     const effectiveKey = resolveSignInIdempotencyHeaders(idempotencyKey, xIdempotencyKey);
+    const reqUa = request?.headers?.['user-agent'];
+    const effectiveUserAgent = userAgentHeader ?? (typeof reqUa === 'string' ? reqUa : Array.isArray(reqUa) ? reqUa[0] : undefined);
     let replayed = false;
     const result = await this.service.login(body, effectiveKey, {
       requestId: requestIdHeader?.trim(),
       ipAddress: request?.ip ?? request?.socket?.remoteAddress,
+      userAgent: effectiveUserAgent,
+      headers: request?.headers,
       onReplay: () => {
         replayed = true;
       },

@@ -14,7 +14,7 @@ export interface AdminFinancePaymentsCsvRecord {
   remark?: string;
 }
 
-function escapeAdminFinanceCsvCell(value: unknown): string {
+export function escapeAdminFinanceCsvCell(value: unknown): string {
   let text = String(value ?? '');
   if (typeof value === 'string' && /^[\u0000-\u0020]*[=+\-@]/.test(text)) text = `'${text}`;
   return `"${text.replaceAll('"', '""')}"`;

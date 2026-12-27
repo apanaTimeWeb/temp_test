@@ -4,28 +4,35 @@ import type { ManagerAccountsExpensesExpenseSummaryCardsProps } from '@/app/fron
 import { Building, Calendar, TrendingDown, Wallet } from 'lucide-react';
 
 export default function ManagerAccountsExpensesExpenseSummaryCards({
-  expenses,
   visibleExpenses,
+  isError = false,
   formatCurrency,
   labels,
 }: ManagerAccountsExpensesExpenseSummaryCardsProps) {
-  const totalOutflow = expenses.reduce((sum, expense) => sum + expense.amount, 0);
-  const activeHorizonOutflow = visibleExpenses.reduce((sum, expense) => sum + expense.amount, 0);
-  const totalEntries = visibleExpenses.length;
-  const distinctCategories = new Set(visibleExpenses.map((expense) => expense.category)).size;
+  const isUnrealized = (status?: string) =>
+    status !== undefined && ['PENDING_APPROVAL', 'REJECTED'].includes(status.trim().toUpperCase());
 
-  const isPettyCash = (exp: (typeof visibleExpenses)[0]) =>
+  // MGR-26.2 & MGR-26.4: Realized KPIs respect active time horizon & exclude PENDING_APPROVAL / REJECTED rows.
+  const realizedRows = visibleExpenses.filter((e) => !isUnrealized(e.status));
+  const pendingRows = visibleExpenses.filter((e) => (e.status ?? '').trim().toUpperCase() === 'PENDING_APPROVAL');
+  const pendingOutflow = pendingRows.reduce((sum, expense) => sum + expense.amount, 0);
+
+  const totalOutflow = realizedRows.reduce((sum, expense) => sum + expense.amount, 0);
+  const totalEntries = realizedRows.length;
+  const distinctCategories = new Set(realizedRows.map((expense) => expense.category)).size;
+
+  const isPettyCash = (exp: (typeof realizedRows)[0]) =>
     exp.source === 'petty_cash' || (!exp.source && exp.mode === 'cash');
 
-  const pettyCashRows = visibleExpenses.filter(isPettyCash);
-  const bankRows = visibleExpenses.filter((e) => !isPettyCash(e));
+  const pettyCashRows = realizedRows.filter(isPettyCash);
+  const bankRows = realizedRows.filter((e) => !isPettyCash(e));
 
   const pettyCashOutflow = pettyCashRows.reduce((sum, expense) => sum + expense.amount, 0);
   const bankOutflow = bankRows.reduce((sum, expense) => sum + expense.amount, 0);
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div className="rounded-2xl border border-danger bg-danger-bg p-5 shadow-card flex flex-col justify-between">
+      <div className="rounded-2xl border border-danger bg-danger-bg p-5 shadow-card flex flex-col justify-between min-w-0">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold text-danger-text uppercase tracking-wider">
             {labels.totalExpenses}
@@ -34,15 +41,19 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
             <TrendingDown size={18} strokeWidth={2} aria-hidden="true" />
           </div>
         </div>
-        <div className="mt-3">
-          <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-danger-text font-mono">
-            {formatCurrency(totalOutflow)}
+        <div className="mt-3 min-w-0">
+          <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-danger-text font-mono break-words">
+            {isError ? '—' : formatCurrency(totalOutflow)}
           </div>
-          <p className="mt-1 text-xs text-text-secondary">{labels.cumulativeRecordedOutflow}</p>
+          <p className="mt-1 text-xs text-text-secondary">
+            {!isError && pendingRows.length > 0 && labels.pendingApprovalSummary
+              ? labels.pendingApprovalSummary(formatCurrency(pendingOutflow), pendingRows.length)
+              : labels.cumulativeRecordedOutflow}
+          </p>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-success bg-success-bg p-5 shadow-card flex flex-col justify-between">
+      <div className="rounded-2xl border border-success bg-success-bg p-5 shadow-card flex flex-col justify-between min-w-0">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold text-success-text uppercase tracking-wider">
             {labels.pettyCashFloat}
@@ -51,9 +62,9 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
             <Wallet size={18} strokeWidth={2} aria-hidden="true" />
           </div>
         </div>
-        <div className="mt-3">
-          <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-success-text font-mono">
-            {formatCurrency(pettyCashOutflow)}
+        <div className="mt-3 min-w-0">
+          <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-success-text font-mono break-words">
+            {isError ? '—' : formatCurrency(pettyCashOutflow)}
           </div>
           <p className="mt-1 text-xs text-success-text">
             {labels.counterDrawerCash(pettyCashRows.length)}
@@ -61,7 +72,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-info bg-info-bg p-5 shadow-card flex flex-col justify-between">
+      <div className="rounded-2xl border border-info bg-info-bg p-5 shadow-card flex flex-col justify-between min-w-0">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold text-info-text uppercase tracking-wider">
             {labels.bankOwnerAccount}
@@ -70,9 +81,9 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
             <Building size={18} strokeWidth={2} aria-hidden="true" />
           </div>
         </div>
-        <div className="mt-3">
-          <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-info-text font-mono">
-            {formatCurrency(bankOutflow)}
+        <div className="mt-3 min-w-0">
+          <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-info-text font-mono break-words">
+            {isError ? '—' : formatCurrency(bankOutflow)}
           </div>
           <p className="mt-1 text-xs text-info-text">
             {labels.directBankUpi(bankRows.length)}
@@ -80,7 +91,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-warning bg-warning-bg p-5 shadow-card flex flex-col justify-between">
+      <div className="rounded-2xl border border-warning bg-warning-bg p-5 shadow-card flex flex-col justify-between min-w-0">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold text-warning-text uppercase tracking-wider">
             {labels.thisMonth}
@@ -89,9 +100,9 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
             <Calendar size={18} strokeWidth={2} aria-hidden="true" />
           </div>
         </div>
-        <div className="mt-3">
-          <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-warning-text font-mono">
-            {formatCurrency(activeHorizonOutflow)}
+        <div className="mt-3 min-w-0">
+          <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-warning-text font-mono break-words">
+            {isError ? '—' : formatCurrency(totalOutflow)}
           </div>
           <p className="mt-1 text-xs text-text-secondary">
             {totalEntries} {labels.entries} • {distinctCategories} {labels.categories}

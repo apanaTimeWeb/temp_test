@@ -32,6 +32,9 @@ export class AdminFinanceSecurityDepositsDepositEntity extends BaseBranchScopedE
   @Column({ name: 'currency', type: 'varchar', length: 3, default: 'INR', comment: 'ISO 4217 currency code (Rule 109).' })
   declare currency: string;
 
+  @Column({ name: 'mode', type: 'varchar', length: 24, nullable: true, comment: 'Payment mode (CASH/UPI/CARD/BANK).' })
+  declare mode: string | null;
+
   @Column({ name: 'deduction_reason', type: 'varchar', length: 255, nullable: true, comment: 'Reason for any deduction.' })
   declare deductionReason: string | null;
 

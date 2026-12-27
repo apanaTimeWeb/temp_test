@@ -17,14 +17,7 @@ export default function ManagerNavigationSidebar({
   collapsed, onToggle, mobileOpen, onMobileClose, lockedHrefs = [], hiddenHrefs = [],
 }: ManagerNavigationSidebarProps) {
   const tManagerUi = useTranslations('manager.manager_navigation.ui');
-  const getNavLabel = (key: string) => {
-    const text = tManagerUi(key);
-    if (!text || text.startsWith('manager.manager_nav')) {
-      if (key === 'nav_help_support' || key === 'group_help_support') return 'Help & Support';
-      if (key === 'nav_security_settings') return 'Security';
-    }
-    return text;
-  };
+  const getNavLabel = (key: string) => tManagerUi(key);
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [expandedGroups, setExpandedGroups] = useState<string[]>(() =>
@@ -68,10 +61,10 @@ export default function ManagerNavigationSidebar({
       const isOutside = !mobileDrawerRef.current?.contains(document.activeElement);
       if (event.shiftKey && (document.activeElement === first || isOutside)) {
         event.preventDefault();
-        last.focus();
+        last?.focus();
       } else if (!event.shiftKey && (document.activeElement === last || isOutside)) {
         event.preventDefault();
-        first.focus();
+        first?.focus();
       }
     };
 
@@ -222,10 +215,10 @@ export default function ManagerNavigationSidebar({
         <nav className="mgr-sidebar-nav" data-testid="manager-navigation" aria-label={tManagerUi('manager_navigation')}>
           {filteredSections.length === 0 ? (
             <div className="mgr-nav-search-empty" role="status" data-testid="manager-nav-search-empty">
-              <Search size={24} className="mgr-nav-search-empty-icon" aria-hidden="true" />
-              <p className="mgr-nav-search-empty-title">{tManagerUi('no_matching_modules') ?? 'No matching modules'}</p>
-              <p className="mgr-nav-search-empty-sub">{tManagerUi('no_results_for') ?? 'No results for'} &ldquo;{searchQuery}&rdquo;</p>
-              <button type="button" onClick={() => setSearchQuery('')} className="mgr-nav-search-empty-btn" data-testid="manager-nav-search-empty-clear">{tManagerUi('clear_search') ?? 'Clear search'}</button>
+              <Search size={18} strokeWidth={2} className="mgr-nav-search-empty-icon" aria-hidden="true" />
+              <p className="mgr-nav-search-empty-title">{tManagerUi('no_matching_modules')}</p>
+              <p className="mgr-nav-search-empty-sub">{tManagerUi('no_results_for')} &ldquo;{searchQuery}&rdquo;</p>
+              <button type="button" onClick={() => setSearchQuery('')} className="mgr-nav-search-empty-btn" data-testid="manager-nav-search-empty-clear">{tManagerUi('clear_search')}</button>
             </div>
           ) : (
             filteredSections.map((section) => {

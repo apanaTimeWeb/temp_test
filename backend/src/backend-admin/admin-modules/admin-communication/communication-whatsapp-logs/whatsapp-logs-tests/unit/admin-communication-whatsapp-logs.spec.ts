@@ -227,4 +227,28 @@ describe('AdminCommunicationWhatsappLogs unit suite', () => {
       AdminWhatsappLogsNotFoundException,
     );
   });
+
+  it('computes branch-scoped unfiltered KPI summary counts safely', async () => {
+    const queries: Array<{ sql: string; params?: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params?: unknown[]) => {
+        queries.push({ sql, params });
+        return [{ total: 10, delivered: 5, in_transit: 3, failed: 2 }];
+      },
+    } as unknown as EntityManager;
+    const svc = new AdminCommunicationWhatsappLogsService(
+      { isInitialized: true, manager } as unknown as DataSource,
+      new AdminCommunicationWhatsappLogsRepository(),
+    );
+
+    await assert.rejects(() => svc.getSummary(undefined), AdminWhatsappLogsValidationException);
+    const res = await svc.getSummary(LIBRARY_ID, BRANCH_ID);
+    assert.deepEqual(res.data, { total: 10, delivered: 5, inTransit: 3, failed: 2 });
+    assert.equal(queries.length, 1);
+    assert.ok(queries[0]?.sql.includes('l.library_id = $1::uuid'));
+    assert.ok(queries[0]?.sql.includes('l.branch_id = $2::uuid'));
+    assert.ok(queries[0]?.sql.includes("l.status::text IN ('DELIVERED', 'READ')"));
+    assert.ok(queries[0]?.sql.includes("l.status::text IN ('QUEUED', 'SENT')"));
+    assert.ok(queries[0]?.sql.includes("l.status::text = 'FAILED'"));
+  });
 });

@@ -269,4 +269,22 @@ describe('AdminFinanceRefunds unit suite', () => {
     }
     assert.deepEqual(calls[0].params, calls[1].params.slice(0, calls[0].params.length));
   });
+
+  it('rejects Admin refund settlement with 409 before posting ledger when linked security deposit is already settled (MG-P4-U18-B01)', async () => {
+    const depId = '99999999-9999-4999-8999-999999999999';
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('FOR UPDATE OF r')) return [sampleRow({ status: 'APPROVED', security_deposit_id: depId })];
+      if (sql.includes('UPDATE public.admin_refunds')) return [[sampleRow({ status: 'PROCESSED', security_deposit_id: depId, processed_by: ACTOR_ID })], 1];
+      if (sql.includes('UPDATE public.admin_security_deposits')) return [[], 0];
+      return [];
+    });
+    const service = new AdminFinanceRefundsService(ds, new AdminFinanceRefundsRepository());
+    await assert.rejects(
+      () => service.updateStatus(LIB_ID, REFUND_ID, { status: 'PROCESSED', paymentMethod: 'UPI' }, BRANCH_ID, { actorId: ACTOR_ID, actorRole: 'ADMIN' }),
+      AdminFinanceRefundsConflictException,
+    );
+    assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.ledger_entries')), false);
+  });
 });

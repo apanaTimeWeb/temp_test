@@ -44,6 +44,28 @@ export interface AdminProfileLoginHistoryRecord {
   failureReason: string | null;
 }
 
+export interface AdminProfileSignedInAccount {
+  id: string;
+  displayName: string | null;
+  email: string | null;
+  username: string | null;
+  role: string | null;
+}
+
+export function extractSignedInAccount(profile: Record<string, unknown> | null | undefined): AdminProfileSignedInAccount | null {
+  const raw = profile?.signedInAccount;
+  if (!raw || typeof raw !== 'object') return null;
+  const rec = raw as Record<string, unknown>;
+  if (typeof rec.id !== 'string' || !rec.id.trim()) return null;
+  return {
+    id: rec.id,
+    displayName: typeof rec.displayName === 'string' ? rec.displayName : null,
+    email: typeof rec.email === 'string' ? rec.email : null,
+    username: typeof rec.username === 'string' ? rec.username : null,
+    role: typeof rec.role === 'string' ? rec.role : null,
+  };
+}
+
 export interface AdminProfileQuotaUsage {
   used: number;
   total: number;
@@ -51,6 +73,16 @@ export interface AdminProfileQuotaUsage {
   isUnlimited?: boolean;
   isExceeded?: boolean;
   overBy?: number;
+}
+
+export interface AdminProfileStorageQuotaUsage {
+  used: number | null;
+  total: number;
+  limit?: number | null;
+  isUnlimited?: boolean;
+  isExceeded?: boolean;
+  overBy?: number;
+  isTracked: boolean;
 }
 
 export interface AdminProfileSubscriptionSummary {
@@ -76,5 +108,7 @@ export interface AdminProfileSubscriptionSummary {
     lockers?: AdminProfileQuotaUsage;
     messages: AdminProfileQuotaUsage;
     staff: AdminProfileQuotaUsage;
+    admins?: AdminProfileQuotaUsage;
+    storageBytes?: AdminProfileStorageQuotaUsage;
   };
 }

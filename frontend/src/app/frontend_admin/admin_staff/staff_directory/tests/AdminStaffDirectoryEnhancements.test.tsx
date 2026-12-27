@@ -1,4 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  fetchAdminStaffActivity,
+  fetchAdminStaffLoginHistory,
+  fetchAdminStaffSessions,
+} from '@/app/frontend_admin/admin_staff/staff_directory/api/admin_staff_directory.api';
+import * as apiMod from '@/lib/api';
 import {
   ADMIN_STAFF_DIRECTORY_QUERY_KEYS,
   buildStaffDirectoryScopeKey,
@@ -84,5 +90,52 @@ describe('staff_directory enhancements', () => {
     expect(ADMIN_STAFF_DIRECTORY_SKELETON_KPIS.length).toBe(4);
     expect(ADMIN_STAFF_DIRECTORY_SKELETON_ROWS.length).toBe(5);
     expect(ADMIN_STAFF_DIRECTORY_ROUTES.ROOT).toBe('/admin/admin_staff/staff_directory');
+  });
+
+  it('paginates audit helpers safely across pages, terminates on hasNextPage=false/short page, and caps at 50 pages', async () => {
+    const spy = vi.spyOn(apiMod, 'apiFetch');
+    try {
+      // Sessions: 2 pages terminated by hasNextPage: false
+      spy.mockResolvedValueOnce({
+        success: true,
+        data: Array.from({ length: 100 }, (_, i) => ({ id: `s-${i}` })),
+        meta: { total: 101, totalPages: 2, hasNextPage: true },
+      } as never);
+      spy.mockResolvedValueOnce({
+        success: true,
+        data: [{ id: 's-100' }],
+        meta: { total: 101, totalPages: 2, hasNextPage: false },
+      } as never);
+      const sessions = await fetchAdminStaffSessions('br-1', 'st-1');
+      expect(sessions).toHaveLength(101);
+      expect(spy).toHaveBeenCalledTimes(2);
+
+      // Login history: terminates cleanly on short page
+      spy.mockClear();
+      spy.mockResolvedValueOnce({
+        success: true,
+        data: [{ id: 'h-1' }, { id: 'h-2' }],
+      } as never);
+      const history = await fetchAdminStaffLoginHistory();
+      expect(history).toHaveLength(2);
+      expect(spy).toHaveBeenCalledTimes(1);
+
+      // Activity: bounded at MAX_PAGES = 50 even if server claims more pages
+      spy.mockClear();
+      spy.mockImplementation(async (url: string | URL | Request) => {
+        const rawUrl = typeof url === 'string' ? url : url instanceof URL ? url.toString() : url.url;
+        const pageNum = new URLSearchParams(rawUrl.split('?')[1] ?? '').get('page') ?? '1';
+        return {
+          success: true,
+          data: Array.from({ length: 100 }, (_, i) => ({ id: `a-${pageNum}-${i}` })),
+          meta: { total: 9999, totalPages: 100, hasNextPage: true },
+        } as never;
+      });
+      const activity = await fetchAdminStaffActivity('br-1');
+      expect(spy).toHaveBeenCalledTimes(50);
+      expect(activity).toHaveLength(5000);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

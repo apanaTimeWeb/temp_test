@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Domain contracts for manager security policy and fraud/audit alerts.
-// FLOW: ManagerSettingsSecurityCommandController | ManagerSettingsSecurityQueryController | ManagerSettingsSecurityRepository | ManagerSettingsSecurityService -> manager-settings-security.domain.ts
+// RESPONSIBILITY: Domain contracts for manager security policy, MFA, sessions, login history, and fraud alerts.
+// FLOW: controllers | repositories | service -> manager-settings-security.domain.ts
 
 export interface ManagerSecurityPolicyDomain {
   mfaRequired: boolean;
@@ -33,6 +33,7 @@ export interface ManagerSecurityProfileDomain {
 
 export interface ManagerSecurityTwoFactorDomain {
   enabled: boolean;
+  pendingSetup?: boolean;
   secretKey: string;
   qrPayload: string;
   backupCodesRemaining: number;
@@ -62,12 +63,24 @@ export interface ManagerSecurityLoginHistoryDomain {
   failureReason?: string;
 }
 
+export interface ManagerPasswordPolicyRuleDomain {
+  minLength: number;
+  requireUpper: boolean;
+  requireLower: boolean;
+  requireNumbers: boolean;
+  requireSymbol: boolean;
+  expiryDays: number;
+}
+
 export interface ManagerSettingsSecurityOverviewDomain {
   policy: ManagerSecurityPolicyDomain;
+  passwordPolicy?: ManagerPasswordPolicyRuleDomain;
   recentAlerts: ManagerSecurityAlertDomain[];
   profile?: ManagerSecurityProfileDomain;
   mfaRequired?: boolean;
   twoFactor?: ManagerSecurityTwoFactorDomain;
   activeSessions?: ManagerSecurityActiveSessionDomain[];
+  activeSessionsTotal?: number;
   loginHistory?: ManagerSecurityLoginHistoryDomain[];
+  loginHistoryTotal?: number;
 }

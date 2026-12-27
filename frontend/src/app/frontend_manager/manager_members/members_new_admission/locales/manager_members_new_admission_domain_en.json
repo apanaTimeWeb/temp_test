@@ -16,7 +16,7 @@
         "new_student_admission": "New Student Admission",
         "fill_all_mandatory_fields_accurately_smart_id_is_auto_ge_026bb4": "Fill all mandatory (*) fields accurately. Smart ID is auto-generated.",
         "smart_id": "Smart ID",
-        "lib_new": "LIB-NEW",
+        "lib_new": "SM-AUTO",
         "assigned_on_save": "Assigned on save",
         "fee_payment": "Fee & Payment",
         "subscription_plan": "Subscription Plan",
@@ -268,7 +268,10 @@
         "invalid_resource_title": "A record is required",
         "invalid_resource_description": "This link is missing a valid record identifier. Return to the feature list and open the record again.",
         "adjust_search_or_filters": "Try changing your search or filters.",
-        "clear_filters": "Clear filters"
+        "clear_filters": "Clear filters",
+        "retry": "Retry",
+        "refundable_deposit_held": "Refundable Deposit (Held)",
+        "total_to_collect_today": "Total to Collect (Fee + Deposit)"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

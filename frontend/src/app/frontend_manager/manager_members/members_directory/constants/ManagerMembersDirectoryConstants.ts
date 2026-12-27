@@ -20,4 +20,5 @@ export const MANAGER_MEMBERS_STATUS_BADGES = {
   Suspended: { className: 'mgr-badge--warning', labelKey: 'member_status_suspended' },
   Blocked: { className: 'mgr-badge--danger', labelKey: 'member_status_blocked' },
   'On Leave': { className: 'mgr-badge--info', labelKey: 'member_status_on_leave' },
+  Pending: { className: 'mgr-badge--warning', labelKey: 'member_status_pending' },
 } as const satisfies Record<ManagerMembersDirectoryRecord['status'], { className: string; labelKey: ManagerMembersDirectoryStatusLabelKey }>;

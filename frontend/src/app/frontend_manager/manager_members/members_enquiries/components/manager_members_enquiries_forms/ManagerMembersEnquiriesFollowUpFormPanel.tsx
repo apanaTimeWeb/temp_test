@@ -41,7 +41,7 @@ export function ManagerMembersEnquiriesFollowUpFormPanel({
   const dateError = form.formState.errors.date;
   const remarkError = form.formState.errors.remark;
 
-  const handleManualAdd = () => {
+  const handleManualAdd = async () => {
     const dateVal = form.getValues('date');
     const remarkVal = form.getValues('remark');
     if (!remarkVal || !remarkVal.trim()) {
@@ -49,8 +49,10 @@ export function ManagerMembersEnquiriesFollowUpFormPanel({
       return;
     }
     const targetDate = dateVal && dateVal.trim() ? dateVal : formatEnquiriesLocalIsoDate();
-    onAddFollowUp?.({ date: targetDate, remark: remarkVal.trim() });
-    form.reset({ date: '', remark: '' });
+    const ok = await onAddFollowUp?.({ date: targetDate, remark: remarkVal.trim() });
+    if (ok !== false) {
+      form.reset({ date: '', remark: '' });
+    }
   };
 
   return (
@@ -58,7 +60,7 @@ export function ManagerMembersEnquiriesFollowUpFormPanel({
     {unsavedConfirmDialog}
     <div className="crm-card">
       <h3 className="crm-section-label">{title}</h3>
-      <form onSubmit={(event) => { event.preventDefault(); handleManualAdd(); }} noValidate className="crm-form-stack">
+      <form onSubmit={(event) => { event.preventDefault(); void handleManualAdd(); }} noValidate className="crm-form-stack">
         <div className="crm-field">
           <label htmlFor="crm-followup-date" className="crm-label crm-label--required">{dateLabel}</label>
           <input

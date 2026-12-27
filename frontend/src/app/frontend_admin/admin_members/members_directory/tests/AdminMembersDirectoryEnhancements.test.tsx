@@ -12,10 +12,16 @@ import { sanitizeMemberPrefillParams } from '@/app/frontend_admin/admin_members/
 import { buildAdminMembersDemoExcel } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectorySpreadsheet';
 import { resolveAdminMembersDirectoryErrorMessage } from '@/app/frontend_admin/admin_members/members_directory/utils/resolveAdminMembersDirectoryErrorMessage';
 import { ApiResponseError } from '@/lib/apiSchema';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, renderHook, act } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { useAdminMembersDirectoryMutations } from '@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryMutations';
+import AdminMembersMemberTable from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryMemberTable';
+import * as dirApi from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
+import { fetchAdminMembersDirectoryOptions } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_ledger.api';
+import * as libApi from '@/lib/api';
 
 const tEn = (key: string) => {
   const value = (enMessages.ADMIN_MEMBERS as Record<string, unknown>)[key];
@@ -218,5 +224,88 @@ describe('Unit 3 — members_directory enhancements & regressions', () => {
     expect((screen.getByLabelText('Phone') as HTMLInputElement).value).toBe('9876543210');
     expect(screen.getByLabelText('Category (Optional)')).toBeTruthy();
     expect(screen.getByLabelText('Department (Optional)')).toBeTruthy();
+  });
+
+  it('preserves occupied seat/locker on edit when unresolved and sends null only when explicitly cleared', async () => {
+    const updateSpy = vi.spyOn(dirApi, 'updateAdminDirectoryMember').mockResolvedValue(null);
+    const apiSpy = vi.spyOn(libApi, 'apiFetch').mockResolvedValue({ success: true, message: 'OK', requestId: 'r1', data: { plans: [], shifts: [], seats: [], lockers: [] } });
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={qc}>
+        <NextIntlClientProvider locale="en" messages={enMessages}>{children}</NextIntlClientProvider>
+      </QueryClientProvider>
+    );
+    const occupiedMember = {
+      id: '33333333-3333-4333-8333-333333333333',
+      name: 'Riya', email: 'riya@example.com', phone: '9876543210',
+      plan: 'Monthly', status: 'Active' as const, expiryDate: '2026-12-31',
+      seat: 'S-01', seatId: '55555555-5555-4555-8555-555555555555',
+      locker: 'L-02', lockerId: '66666666-6666-4666-8666-666666666666',
+    };
+    const { result } = renderHook(() => useAdminMembersDirectoryMutations({
+      selectedBranch: { id: '22222222-2222-4222-8222-222222222222', name: 'Main' },
+      branches: [{ id: '22222222-2222-4222-8222-222222222222', name: 'Main' }],
+      memberOptions: { plans: [], shifts: [], seats: [{ id: '99999999-9999-4999-8999-999999999999', seatCode: 'S-99' }], lockers: [] },
+      setActiveTab: vi.fn(), setViewingMember: vi.fn(), setEditingMember: vi.fn(),
+    }), { wrapper });
+
+    await act(async () => {
+      result.current.handleSaveDemoMember(occupiedMember, { name: 'Riya Sharma', email: 'riya@example.com', phone: '9876543210', plan: 'Monthly', seat: 'S-01', locker: 'L-02' });
+    });
+    expect(updateSpy).toHaveBeenCalledTimes(1);
+    const preservedPayload = updateSpy.mock.calls[0][1];
+    expect('seatId' in preservedPayload).toBe(false);
+    expect('lockerId' in preservedPayload).toBe(false);
+
+    await act(async () => {
+      result.current.handleSaveDemoMember(occupiedMember, { name: 'Riya Sharma', email: 'riya@example.com', phone: '9876543210', plan: 'Monthly', seat: '', locker: '' });
+    });
+    expect(updateSpy).toHaveBeenCalledTimes(2);
+    expect(updateSpy.mock.calls[1][1].seatId).toBeNull();
+    expect(updateSpy.mock.calls[1][1].lockerId).toBeNull();
+
+    await fetchAdminMembersDirectoryOptions('22222222-2222-4222-8222-222222222222', occupiedMember.id);
+    expect(apiSpy).toHaveBeenCalledWith(expect.stringContaining(`includeMemberId=${occupiedMember.id}`), expect.objectContaining({ method: 'GET' }));
+    updateSpy.mockRestore();
+    apiSpy.mockRestore();
+  });
+
+  it('guards empty phone before wa.me/, makes Actions sticky, and exposes mobile Delete button', () => {
+    const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
+    const onDelete = vi.fn();
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <AdminMembersMemberTable
+          members={[{ id: 'M-1', name: 'NoPhone User', email: 'np@example.com', phone: '—', plan: 'Monthly', status: 'Active', expiryDate: '2026-12-31' }]}
+          onSelectMember={vi.fn()}
+          onAction={vi.fn()}
+          onDeleteMember={onDelete}
+        />
+      </NextIntlClientProvider>,
+    );
+    const actionsHeader = screen.getByRole('columnheader', { name: 'Actions' });
+    expect(actionsHeader.className).toContain('sticky');
+    expect(actionsHeader.className).toContain('end-0');
+    const waButtons = screen.getAllByRole('button', { name: /Chat with NoPhone User on WhatsApp/i });
+    fireEvent.click(waButtons[0]);
+    fireEvent.click(waButtons[1]);
+    expect(openSpy).not.toHaveBeenCalled();
+    const deleteButtons = screen.getAllByRole('button', { name: 'Delete NoPhone User' });
+    expect(deleteButtons.length).toBe(2);
+    fireEvent.click(deleteButtons[1]);
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    openSpy.mockRestore();
+  });
+
+  it('continues bounded multi-page fetch when totalPages metadata is omitted', async () => {
+    const page1 = Array.from({ length: 2 }, (_, i) => ({ id: `id-${i + 1}`, name: `M${i + 1}`, email: `m${i}@e.com`, phone: '9876543210', status: 'ACTIVE', expiryDate: '2026-12-31' }));
+    const page2 = [{ id: 'id-3', name: 'M3', email: 'm3@e.com', phone: '9876543210', status: 'ACTIVE', expiryDate: '2026-12-31' }];
+    const apiSpy = vi.spyOn(libApi, 'apiFetch')
+      .mockResolvedValueOnce({ success: true, message: 'OK', requestId: 'p1', data: page1 })
+      .mockResolvedValueOnce({ success: true, message: 'OK', requestId: 'p2', data: page2 });
+    const rows = await dirApi.fetchAdminMembersDirectory(undefined, { limit: 2, maxPages: 5 });
+    expect(rows.map((r) => r.id)).toEqual(['id-1', 'id-2', 'id-3']);
+    expect(apiSpy).toHaveBeenCalledTimes(2);
+    apiSpy.mockRestore();
   });
 });

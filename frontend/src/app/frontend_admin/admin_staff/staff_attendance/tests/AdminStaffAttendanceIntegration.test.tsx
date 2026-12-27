@@ -69,6 +69,8 @@ vi.mock('@/app/frontend_admin/admin_staff/staff_attendance/api/admin_staff_atten
       },
     ],
   })),
+  fetchAdminStaffAttendanceStaffOptions: vi.fn(async () => ({ success: true, message: 'OK', data: [] })),
+  fetchAdminStaffAttendanceShiftOptions: vi.fn(async () => ({ success: true, message: 'OK', data: [] })),
   regularizeAdminStaffAttendance: vi.fn(async () => ({ success: true, message: 'OK', data: {} })),
   decideAdminStaffLeave: vi.fn(async () => ({ success: true, message: 'OK', data: {} })),
 }));

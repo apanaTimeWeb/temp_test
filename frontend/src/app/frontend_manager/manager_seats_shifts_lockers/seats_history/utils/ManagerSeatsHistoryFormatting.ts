@@ -1,4 +1,5 @@
 /** Local ISO date formatting, typed seats-history API error, and localized error-key mapping. */
+import { StatusCodes } from 'http-status-codes';
 
 export class SeatsHistoryApiError extends Error {
   readonly statusCode?: number;
@@ -32,12 +33,16 @@ export type HistoryErrorKey =
 /** Maps HTTP status / dotted backend errorCode to a localized seat-history error key. */
 export function resolveHistoryErrorKey(statusCode: number | undefined, errorCode: string | undefined): HistoryErrorKey {
   const code = (errorCode ?? '').toUpperCase();
-  if (statusCode === 401 || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
-  if (statusCode === 403 || code.includes('FORBIDDEN')) return 'FORBIDDEN';
-  if (statusCode === 404 || code.includes('NOT_FOUND')) return 'NOT_FOUND';
-  if (statusCode === 409 || code.includes('CONFLICT')) return 'CONFLICT';
-  if (statusCode === 429 || code.includes('RATE_LIMIT')) return 'RATE_LIMITED';
-  if (code.includes('DATABASE_UNAVAILABLE') || code.includes('TRANSACTION_FAILED') || (statusCode !== undefined && statusCode >= 500)) {
+  if (statusCode === StatusCodes.UNAUTHORIZED || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
+  if (statusCode === StatusCodes.FORBIDDEN || code.includes('FORBIDDEN')) return 'FORBIDDEN';
+  if (statusCode === StatusCodes.NOT_FOUND || code.includes('NOT_FOUND')) return 'NOT_FOUND';
+  if (statusCode === StatusCodes.CONFLICT || code.includes('CONFLICT')) return 'CONFLICT';
+  if (statusCode === StatusCodes.TOO_MANY_REQUESTS || code.includes('RATE_LIMIT')) return 'RATE_LIMITED';
+  if (
+    code.includes('DATABASE_UNAVAILABLE') ||
+    code.includes('TRANSACTION_FAILED') ||
+    (statusCode !== undefined && statusCode >= StatusCodes.INTERNAL_SERVER_ERROR)
+  ) {
     return 'SERVER_ERROR';
   }
   return 'GENERIC_BODY';

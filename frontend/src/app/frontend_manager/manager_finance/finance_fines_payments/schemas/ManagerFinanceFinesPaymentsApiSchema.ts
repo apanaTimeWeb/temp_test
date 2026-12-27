@@ -12,7 +12,8 @@ const PendingFineRowSchema = z.object({
   amount: z.coerce.number(),
   status: z.string(),
   date: z.string(),
-}).passthrough();
+  addToRenewal: z.boolean().optional(),
+}).strict();
 
 const PaymentHistoryRowSchema = z.object({
   id: z.string(),
@@ -23,7 +24,7 @@ const PaymentHistoryRowSchema = z.object({
   mode: z.string(),
   date: z.string(),
   collectedBy: z.string(),
-}).passthrough();
+}).strict();
 
 const ReceiptRecordSchema = z.object({
   id: z.string(),
@@ -39,7 +40,7 @@ const ReceiptRecordSchema = z.object({
   date: z.string(),
   collectedBy: z.string(),
   status: z.string().optional().default('Valid'),
-}).passthrough();
+}).strict();
 
 export const ManagerFinanceFineDomainSchema = z.object({
   id: z.string(),
@@ -58,13 +59,15 @@ export const ManagerFinanceFineDomainSchema = z.object({
   fineType: z.string().optional().default('Late Fee'),
   amountMinor: z.coerce.number().optional().default(0),
   waivedMinor: z.coerce.number().optional().default(0),
+  paidMinor: z.coerce.number().optional().default(0),
   currency: z.string().optional().default('INR'),
   daysOverdue: z.coerce.number().optional().default(0),
   dueDate: z.string().nullable().optional().default(null),
   waiveReason: z.string().nullable().optional().default(null),
   status: z.string().optional().default('Pending'),
   paidAt: z.string().nullable().optional().default(null),
-}).passthrough();
+  addToRenewal: z.boolean().optional().default(false),
+}).strict();
 
 function formatModeLabel(mode: string | null | undefined): string {
   const normalized = String(mode ?? 'CASH').trim().toUpperCase();
@@ -85,7 +88,7 @@ const ObjectEnvelopeSchema = z.object({
   pendingFines: z.array(PendingFineRowSchema).optional().default([]),
   paymentHistory: z.array(PaymentHistoryRowSchema).optional().default([]),
   receipts: z.array(ReceiptRecordSchema).optional().default([]),
-}).passthrough();
+}).strict();
 
 export const ManagerFinanceFinesPaymentsListSchema = z
   .union([
@@ -139,13 +142,15 @@ export const ManagerFinanceFinesPaymentsListSchema = z
           status: 'Valid',
         });
       } else if (normalizedStatus !== 'WAIVED') {
+        const remaining = Math.max(0, row.amountMinor - row.waivedMinor - row.paidMinor);
         pendingFines.push({
           id: row.id,
           member: row.studentName,
           type: row.fineType,
-          amount: Math.max(0, row.amountMinor - row.waivedMinor),
+          amount: remaining,
           status: normalizedStatus === 'PARTIAL' ? 'Partially Paid' : 'Pending',
           date: row.dueDate ?? '',
+          addToRenewal: Boolean(row.addToRenewal),
         });
       }
     }
@@ -157,7 +162,30 @@ export const ManagerFinanceFinesExportCsvSchema = z.object({
   filename: z.string(),
   csv: z.string(),
   count: z.coerce.number(),
-}).passthrough();
+}).strict();
+
+export const ManagerFinanceFinesPaymentModeTotalsSchema = z.object({
+  upiMinor: z.coerce.number(),
+  cashMinor: z.coerce.number(),
+  cardBankMinor: z.coerce.number(),
+  totalMinor: z.coerce.number(),
+  receiptCount: z.coerce.number(),
+}).strict();
+
+export const ManagerFinanceFinesKpisSchema = z.object({
+  todaysCollectionMinor: z.coerce.number(),
+  totalPendingFinesMinor: z.coerce.number(),
+  overdueFinesMinor: z.coerce.number(),
+  lostKeyChargesMinor: z.coerce.number(),
+  damageChargesMinor: z.coerce.number(),
+  pendingCount: z.coerce.number(),
+  partiallyPaidCount: z.coerce.number(),
+  paidCount: z.coerce.number(),
+  receiptsCount: z.coerce.number(),
+  paymentModeTotals: ManagerFinanceFinesPaymentModeTotalsSchema.optional(),
+}).strict();
 
 export type ManagerFinanceFineDomainRecord = z.infer<typeof ManagerFinanceFineDomainSchema>;
 export type ManagerFinanceFinesExportCsvResult = z.infer<typeof ManagerFinanceFinesExportCsvSchema>;
+export type ManagerFinanceFinesPaymentModeTotals = z.infer<typeof ManagerFinanceFinesPaymentModeTotalsSchema>;
+export type ManagerFinanceFinesKpisResult = z.infer<typeof ManagerFinanceFinesKpisSchema>;

@@ -24,6 +24,7 @@ import type { ManagerAssetMaintenanceDomain } from '@/backend-manager/manager-mo
 import type {
   ManagerAssetMaintenanceActorContext,
   ManagerAssetMaintenanceExportResult,
+  ManagerAssetMaintenanceKpisResult,
   ManagerAssetOptionItem,
 } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-types/manager-assets-maintenance.types.js';
 
@@ -64,6 +65,22 @@ export class ManagerAssetsMaintenanceQueryController {
     @Query() query: ManagerAssetsMaintenanceQueryDto,
   ): Promise<ApiSuccess<ManagerAssetMaintenanceDomain[]> | unknown> {
     const res = await this.service.listLogs(libraryId, query, extractActor(req));
+    return query.format === 'rag' ? mapManagerAssetsMaintenanceListToRag(res) : res;
+  }
+
+  @Get('kpis')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_ASSETS_MAINTENANCE_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Get SQL-aggregated KPI summary for branch asset maintenance logs' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Aggregated maintenance KPIs' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid JWT' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or branch scope violation' })
+  async getKpis(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: ManagerQueryRequest,
+    @Query() query: ManagerAssetsMaintenanceQueryDto,
+  ): Promise<ApiSuccess<ManagerAssetMaintenanceKpisResult> | unknown> {
+    const res = await this.service.getKpis(libraryId, query.branchId, extractActor(req));
     return query.format === 'rag' ? mapManagerAssetsMaintenanceListToRag(res) : res;
   }
 

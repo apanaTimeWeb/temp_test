@@ -49,7 +49,8 @@ export default function useAdminMembersBlacklistState() {
     resolveAdminMembersBlacklistErrorMessage(err, (k) => t(k), fallbackKey);
 
   const recordsQuery = useQuery({
-    queryKey: ADMIN_BLACKLIST_QUERY_KEYS.list(scope, { mode: 'live', limit: 100 }),
+    queryKey: ADMIN_BLACKLIST_QUERY_KEYS.list(scope, { mode: 'live', pageSize: 100 }),
+    // fetchAdminBlacklist performs bounded multi-page loading (limit: 100, maxPages: 50).
     queryFn: () => fetchAdminBlacklist(selectedBranchId, { limit: 100 }),
     placeholderData: (previousData) => (isSameScope ? previousData : undefined),
   });

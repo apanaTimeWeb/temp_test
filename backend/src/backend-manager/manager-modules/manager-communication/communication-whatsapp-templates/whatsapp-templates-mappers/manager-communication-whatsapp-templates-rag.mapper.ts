@@ -1,6 +1,8 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper stripping PII for manager-communication-whatsapp-templates (Rule 117).
 // FLOW: QueryController -> manager-communication-whatsapp-templates-rag.mapper.ts -> envelope-preserving RAG response
 
+import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface ManagerCommunicationWhatsappTemplatesRagDocument {
   readonly id: string;
   readonly source: 'manager-communication-whatsapp-templates';
@@ -18,6 +20,12 @@ const PII_KEYS = new Set([
   'renderedPreview',
   'libraryId',
   'library_id',
+  'branchId',
+  'branch_id',
+  'memberId',
+  'member_id',
+  'userId',
+  'user_id',
   'password',
   'passwordHash',
   'token',
@@ -34,7 +42,7 @@ export function mapManagerCommunicationWhatsappTemplatesToRag(
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
+    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
   }
   const id = typeof rec.id === 'string' && rec.id.trim()
     ? rec.id

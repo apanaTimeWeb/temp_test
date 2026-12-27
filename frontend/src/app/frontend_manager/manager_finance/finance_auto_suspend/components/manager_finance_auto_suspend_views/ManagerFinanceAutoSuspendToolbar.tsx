@@ -2,6 +2,7 @@
 
 import { Download, MessageSquare, Printer, QrCode, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useId } from 'react';
 
 interface ManagerFinanceAutoSuspendHeaderProps {
   title: string;
@@ -95,6 +96,9 @@ export function ManagerFinanceAutoSuspendFilterBar({
   onBulkWhatsApp,
 }: ManagerFinanceAutoSuspendFilterBarProps) {
   const tManagerUi = useTranslations('manager.manager_auto_suspend.ui');
+  const searchInputId = useId();
+  const shiftSelectId = useId();
+  const overdueSelectId = useId();
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-surface-highlight border border-border">
@@ -102,11 +106,13 @@ export function ManagerFinanceAutoSuspendFilterBar({
         <div className="relative w-full sm:w-72">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
           <input
+            id={searchInputId}
+            name="searchQuery"
             maxLength={100}
             type="text"
             aria-label={tManagerUi('search_placeholder')}
             placeholder={tManagerUi('search_placeholder')}
-            className="mgr-input !pl-10 !pr-9 text-xs w-full"
+            className="mgr-input !pl-10 !pr-11 text-xs w-full"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
           />
@@ -114,7 +120,7 @@ export function ManagerFinanceAutoSuspendFilterBar({
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary cursor-pointer p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               aria-label={tManagerUi('btn_clear_search')}
             >
               <X size={13} aria-hidden="true" />
@@ -123,6 +129,8 @@ export function ManagerFinanceAutoSuspendFilterBar({
         </div>
 
         <select
+          id={shiftSelectId}
+          name="shiftFilter"
           aria-label={tManagerUi('aria_filter_shift')}
           value={shiftFilter}
           onChange={(e) => onShiftChange(e.target.value)}
@@ -137,6 +145,8 @@ export function ManagerFinanceAutoSuspendFilterBar({
         </select>
 
         <select
+          id={overdueSelectId}
+          name="overdueFilter"
           aria-label={tManagerUi('aria_filter_overdue')}
           value={overdueFilter}
           onChange={(e) => onOverdueChange(e.target.value)}

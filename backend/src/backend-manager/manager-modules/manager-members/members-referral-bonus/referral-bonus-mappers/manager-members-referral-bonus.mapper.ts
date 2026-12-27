@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Pure SQL-row to domain mapper with BigInt-safe minor unit formatting (Rule 89, 109).
+// RESPONSIBILITY: Pure SQL-row to domain mapper with exact minor-unit formatting and DB-derived status (no note heuristics).
 // FLOW: repositories -> ManagerMembersReferralBonusMapper -> ManagerReferralBonusDomain
 
 import type { ManagerReferralBonusDomain } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-domain/manager-members-referral-bonus.domain.js';
@@ -18,20 +18,46 @@ export function minorToRoundedMajorBigInt(rawMinor: string | bigint): bigint {
   return big >= 0n ? (big + 50n) / 100n : -(((-big) + 50n) / 100n);
 }
 
+export function formatExactMinorCurrency(rawMinor: bigint, currency: string): string {
+  const safeCurrency = /^[A-Z]{3}$/.test(currency) ? currency : 'INR';
+  const hasPaise = rawMinor % 100n !== 0n;
+  const major = Number(rawMinor) / 100;
+  try {
+    return new Intl.NumberFormat(safeCurrency === 'INR' ? 'en-IN' : 'en-US', {
+      style: 'currency',
+      currency: safeCurrency,
+      minimumFractionDigits: hasPaise ? 2 : 0,
+      maximumFractionDigits: hasPaise ? 2 : 0,
+    }).format(major);
+  } catch {
+    return `${safeCurrency} ${major.toFixed(hasPaise ? 2 : 0)}`;
+  }
+}
+
 export class ManagerMembersReferralBonusMapper {
   static toDomain(row: ManagerReferralSqlRow): ManagerReferralBonusDomain {
     const bonusBig = BigInt(row.bonus_earned_minor || '0');
     const redeemedBig = BigInt(row.redeemed_minor || '0');
     const balanceBig = BigInt(row.balance_minor || '0');
-    const isRenewalAdjusted = typeof row.latest_notes === 'string' && row.latest_notes.toLowerCase().includes('renewal');
-    const status = redeemedBig > 0n
-      ? (isRenewalAdjusted ? 'Adjusted in Renewal' : balanceBig === 0n ? 'Credited' : 'Partial')
-      : 'Pending';
-    const rupees = minorToRoundedMajorBigInt(bonusBig);
-    const formattedBonus = row.currency === 'INR'
-      ? `₹${Number(rupees).toLocaleString('en-IN')}`
-      : `${row.currency} ${rupees.toString()}`;
-    const displayMethod = row.latest_mode === 'CASH_UPI' ? 'UPI Cash' : 'Fee Discount';
+    // Derive status strictly from persisted DB amounts and voucher mode (never free-text note substrings).
+    const status = redeemedBig <= 0n
+      ? 'Pending'
+      : balanceBig > 0n
+        ? 'Partial'
+        : row.latest_mode === 'FEE_ADJUSTMENT'
+          ? 'Adjusted in Renewal'
+          : 'Credited';
+    const currency = row.currency || 'INR';
+    const formattedBonus = formatExactMinorCurrency(bonusBig, currency);
+    const effectiveMode = row.latest_mode ?? row.planned_method ?? null;
+    const displayMethod = !effectiveMode
+      ? '—'
+      : effectiveMode === 'CASH_UPI'
+        ? 'UPI Cash'
+        : 'Fee Discount';
+    const localDate = typeof row.created_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row.created_date)
+      ? row.created_date
+      : row.created_at.slice(0, 10);
 
     return {
       id: row.id,
@@ -39,14 +65,17 @@ export class ManagerMembersReferralBonusMapper {
       referrerMemberId: row.referrer_member_id,
       referrer: row.referrer_name,
       referred: Array.isArray(row.referred_member_names) ? row.referred_member_names.join(', ') : '',
-      date: row.created_at.slice(0, 10),
+      date: localDate,
       status,
       bonus: formattedBonus,
       bonusMinor: parseSafeRefMinor(bonusBig),
       redeemedMinor: parseSafeRefMinor(redeemedBig),
       balanceMinor: parseSafeRefMinor(balanceBig),
-      currency: row.currency,
+      currency,
       method: displayMethod,
+      plannedMethod: row.planned_method ?? null,
+      latestMode: row.latest_mode ?? null,
+      latestVoucherId: row.latest_voucher_id ?? null,
     };
   }
 }

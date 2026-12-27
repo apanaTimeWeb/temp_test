@@ -107,7 +107,7 @@ export class AdminSettingsSecuritySessionReadRepository {
     const rows = (await manager.query(
       `SELECT la.id::text AS id, la.user_id::text AS user_id,
               COALESCE(NULLIF(u.email, ''), u.display_name, la.attempted_email_masked, 'Unknown account') AS account,
-              la.ip_address::text AS ip_address, la.device, la.browser, la.failure_reason, la.occurred_at
+              la.ip_address::text AS ip_address, la.device, la.browser, la.location, la.failure_reason, la.occurred_at
        FROM public.user_login_attempts la
        LEFT JOIN public.users u ON u.id = la.user_id AND u.deleted_at IS NULL
        WHERE ${scopeWhere}

@@ -14,12 +14,13 @@ interface Props {
   typeFilter: string;
   onTypeChange: (type: string) => void;
   counts: { all: number; pending: number; inProgress: number; completed: number };
+  isCapped?: boolean;
   onResetFilters: () => void;
 }
 
 export function ManagerAssetsMaintenanceToolbar({
   statusFilter, onStatusChange, searchQuery, onSearchChange, priorityFilter, onPriorityChange,
-  typeFilter, onTypeChange, counts, onResetFilters,
+  typeFilter, onTypeChange, counts, isCapped = false, onResetFilters,
 }: Props) {
   const tUi = useTranslations('manager.manager_assets_maintenance.ui');
   const isFiltered = statusFilter !== 'all' || searchQuery.trim() !== '' || priorityFilter !== 'all' || typeFilter !== 'all';
@@ -50,7 +51,9 @@ export function ManagerAssetsMaintenanceToolbar({
               >
                 <Icon size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
                 <span>{tab.label}</span>
-                <span className="text-xs px-1.5 py-0.5 rounded-full font-bold bg-card text-text-primary border border-border">{tab.count}</span>
+                <span className="text-xs px-1.5 py-0.5 rounded-full font-bold bg-card text-text-primary border border-border">
+                  {isCapped && tab.id === 'all' ? `${tab.count.toLocaleString('en-IN')}+` : tab.count}
+                </span>
               </button>
             );
           })}
@@ -72,6 +75,8 @@ export function ManagerAssetsMaintenanceToolbar({
         <div className="relative flex-1 flex items-center">
           <Search size={18} strokeWidth={2} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10" aria-hidden="true" />
           <input
+            id="maintenance-search"
+            name="searchQuery"
             maxLength={MANAGER_MAINTENANCE_LIMITS.SEARCH_MAX}
             type="text"
             value={searchQuery}
@@ -93,14 +98,14 @@ export function ManagerAssetsMaintenanceToolbar({
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
-          <select value={priorityFilter} onChange={(e) => onPriorityChange(e.target.value)} aria-label={tUi('filter_by_priority_aria')} className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer w-full sm:w-auto">
+          <select id="maintenance-priority-filter" name="priorityFilter" value={priorityFilter} onChange={(e) => onPriorityChange(e.target.value)} aria-label={tUi('filter_by_priority_aria')} className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer w-full sm:w-auto">
             <option value="all">{tUi('all_priorities')}</option>
             <option value="routine">{tUi('priority_routine')}</option>
             <option value="urgent">{tUi('priority_urgent')}</option>
             <option value="emergency">{tUi('priority_emergency')}</option>
           </select>
 
-          <select value={typeFilter} onChange={(e) => onTypeChange(e.target.value)} aria-label={tUi('filter_by_type_aria')} className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer w-full sm:w-auto">
+          <select id="maintenance-type-filter" name="typeFilter" value={typeFilter} onChange={(e) => onTypeChange(e.target.value)} aria-label={tUi('filter_by_type_aria')} className="min-h-11 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer w-full sm:w-auto">
             <option value="all">{tUi('all_service_types')}</option>
             <option value="preventive">{tUi('type_preventive')}</option>
             <option value="breakdown">{tUi('type_breakdown')}</option>

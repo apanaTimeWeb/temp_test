@@ -182,9 +182,15 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
             className="min-h-11 rounded-lg border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <option value="all">{t('ALL_SHIFTS')}</option>
-            <option value="MORNING">{t('SHIFT_MORNING')}</option>
-            <option value="EVENING">{t('SHIFT_EVENING')}</option>
-            <option value="NIGHT">{t('SHIFT_NIGHT')}</option>
+            {(model.shiftOptions ?? []).length > 0 ? (
+              (model.shiftOptions ?? []).map((shift) => (
+                <option key={shift.id} value={shift.name}>
+                  {shift.timing ? `${shift.name} (${shift.timing})` : shift.name}
+                </option>
+              ))
+            ) : (
+              <option value="__none__" disabled>—</option>
+            )}
           </select>
         </div>
       </div>

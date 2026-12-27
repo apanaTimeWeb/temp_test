@@ -330,8 +330,8 @@
     "kpiConfiguredShifts": "कॉन्फ़िगर की गई शिफ्ट",
     "kpiActiveShifts": "सक्रिय शिफ्ट",
     "kpiAcceptingBookings": "वर्तमान में बुकिंग स्वीकार कर रही",
-    "kpiTotalCapacity": "कुल क्षमता",
-    "kpiMaxConcurrentSlots": "अधिकतम समवर्ती डेस्क स्लॉट",
+    "kpiTotalCapacity": "संयुक्त शिफ्ट स्लॉट",
+    "kpiMaxConcurrentSlots": "सभी शिफ्ट का योग (भौतिक सीट संख्या नहीं)",
     "kpiEnrolledSeats": "नामांकित सीटें",
     "kpiNetworkUtilization": "{pct}% नेटवर्क उपयोग",
     "overnightBadge": "रात्रि शिफ्ट",
@@ -412,6 +412,11 @@
     "importDropTitle": "शिफ्ट CSV फ़ाइल यहाँ क्लिक करें या खींचकर छोड़ें",
     "importDropSubtitle": "UTF-8 कॉमा से अलग (.csv) शिफ्ट समय-सारणी स्वीकार्य है",
     "importSubmitCount": "{count} शिफ्ट आयात करें",
-    "importSubmitEmpty": "शिफ्ट आयात करें"
+    "importSubmitEmpty": "शिफ्ट आयात करें",
+    "discardChangesTitle": "बिना सहेजे बदलाव हटाएँ?",
+    "discardChangesDesc": "आपने इस शिफ्ट में बदलाव किए हैं। अभी बंद करने पर बिना सहेजे बदलाव हट जाएँगे।",
+    "discardAddChangesDesc": "आपने नई शिफ्ट का विवरण दर्ज किया है। अभी बंद करने पर वह हट जाएगा।",
+    "keepEditingBtn": "संपादन जारी रखें",
+    "discardChangesBtn": "बदलाव हटाएँ"
   }
 }

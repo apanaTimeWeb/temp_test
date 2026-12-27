@@ -36,7 +36,7 @@ export default function ManagerFinanceCollectFeeCompositeCard({
     <div className="fin-card p-6 space-y-4 border border-border bg-card">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-primary-subtle text-primary">
+          <div className="p-2 rounded-xl bg-primary-subtle text-primary-text">
             <Layers size={18} />
           </div>
           <div>
@@ -45,7 +45,7 @@ export default function ManagerFinanceCollectFeeCompositeCard({
           </div>
         </div>
         <label className="relative inline-flex items-center cursor-pointer select-none">
-          <input
+          <input id="financecollectfeecompositecard_input_1_1" name="input_1_1"
             type="checkbox"
             data-testid="manager-finance-composite-toggle"
             checked={compositeEnabled}
@@ -68,19 +68,19 @@ export default function ManagerFinanceCollectFeeCompositeCard({
                 }`}
               >
                 <label className="flex items-center gap-2.5 cursor-pointer flex-1 select-none">
-                  <input
+                  <input id="financecollectfeecompositecard_input_2_2" name="input_2_2"
                     type="checkbox"
                     checked={item.enabled}
                     onChange={() => onToggleItem(item.id)}
-                    className="rounded text-primary focus:ring-focus-ring w-4 h-4"
+                    className="rounded text-primary-text focus:ring-focus-ring w-4 h-4"
                   />
-                  <span className={`text-xs font-semibold ${item.enabled ? 'text-primary' : 'text-text-secondary'}`}>
+                  <span className={`text-xs font-semibold ${item.enabled ? 'text-primary-text' : 'text-text-secondary'}`}>
                     {item.label}
                   </span>
                 </label>
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs text-text-secondary font-semibold">{currencySymbol}</span>
-                  <input
+                  <input id="financecollectfeecompositecard_input_3_3" name="input_3_3"
                     type="number"
                     min="0"
                     step="50"
@@ -93,7 +93,7 @@ export default function ManagerFinanceCollectFeeCompositeCard({
               </div>
             ))}
           </div>
-          <div className="flex justify-between items-center p-3 rounded-xl bg-surface border border-border text-xs font-bold text-primary">
+          <div className="flex justify-between items-center p-3 rounded-xl bg-surface border border-border text-xs font-bold text-primary-text">
             <span>Combined Total ({enabledCount} items):</span>
             <span className="text-base font-black text-success">
               {formatCollectFeeInr(combinedTotal)}

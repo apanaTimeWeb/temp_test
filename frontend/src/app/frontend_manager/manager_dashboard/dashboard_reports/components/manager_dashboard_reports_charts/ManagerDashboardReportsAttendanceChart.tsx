@@ -19,9 +19,9 @@ export function ManagerDashboardReportsAttendanceChart({
   const tManagerUi = useTranslations('manager.manager_reports.ui');
   const chartTheme = useManagerDashboardReportsChartTheme();
 
-  const titlePrefix = dateRange === 'This Month'
+  const titlePrefix = dateRange === 'This Month' || dateRange === tManagerUi('range_this_month')
     ? tManagerUi('period_monthly')
-    : dateRange === 'This Week'
+    : dateRange === 'This Week' || dateRange === tManagerUi('range_this_week')
       ? tManagerUi('period_weekly')
       : dateRange === 'This Year'
         ? tManagerUi('period_yearly')

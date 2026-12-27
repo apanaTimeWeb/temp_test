@@ -1,6 +1,8 @@
 // RESPONSIBILITY: AI/RAG structured projection mapper for manager-communication-complaints (Rule 117).
 // FLOW: ManagerCommunicationComplaintsQueryController -> manager-communication-complaints-rag.mapper.ts -> PII-stripped RAG output
 
+import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface ManagerCommunicationComplaintsRagDocument {
   readonly id: string;
   readonly source: 'manager-communication-complaints';
@@ -11,7 +13,8 @@ export interface ManagerCommunicationComplaintsRagDocument {
 
 const PII_KEYS = new Set([
   'email', 'phone', 'mobile', 'studentPhone', 'student_phone', 'studentName', 'student_name', 'student', 'name',
-  'smartId', 'smart_id', 'memberCode', 'member_code',
+  'smartId', 'smart_id', 'memberCode', 'member_code', 'memberId', 'member_id',
+  'seatNumber', 'seat_number', 'branchId', 'branch_id',
   'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'libraryId', 'library_id',
 ]);
 
@@ -22,7 +25,7 @@ export function mapManagerCommunicationComplaintsToRag(item: unknown, index = 0)
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
-    if (!PII_KEYS.has(k)) metadata[k] = v;
+    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
   }
   const id = typeof rec.id === 'string' ? rec.id : `manager-communication-complaints-${String(index)}`;
   const title =

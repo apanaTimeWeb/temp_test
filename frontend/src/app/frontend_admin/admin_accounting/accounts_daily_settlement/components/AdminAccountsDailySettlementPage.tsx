@@ -6,6 +6,7 @@ import AdminAccountsDailySettlementDetailDrawer from '@/app/frontend_admin/admin
 import AdminAccountsDailySettlementDiscrepancyModal from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementDiscrepancyModal';
 import { AdminAccountsDailySettlementHeader } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementHeader';
 import AdminAccountsDailySettlementKpis from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementKpis';
+import { AdminAccountsDailySettlementRecordModal } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementRecordModal';
 import AdminAccountsDailySettlementTable from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementTable';
 import AdminAccountsDailySettlementToolbar from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/components/AdminAccountsDailySettlementToolbar';
 import { useAdminAccountsDailySettlementMutations } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/hooks/useAdminAccountsDailySettlementMutations';
@@ -35,6 +36,7 @@ export function AdminAccountsDailySettlementPage() {
   const yesterdayStr = subtractIsoCalendarDays(todayStr, 1);
   const [selectedDate, setSelectedDate] = useState<string>(fallbackTodayStr);
   const [dateMode, setDateMode] = useState<'all' | 'today' | 'yesterday' | 'custom'>('all');
+  const [isRecordModalOpen, setIsRecordModalOpen] = useState(false);
 
   const serverDateFilters = useMemo(() => {
     if (dateMode === 'all') return undefined;
@@ -78,10 +80,10 @@ export function AdminAccountsDailySettlementPage() {
     }
   }, [serverBusinessDate, serverTodayRef, dateMode]);
 
-  const { isSubmitting, handleApprove, handleFlagDiscrepancy } =
+  const { isSubmitting, handleCreate, handleApprove, handleFlagDiscrepancy } =
     useAdminAccountsDailySettlementMutations();
 
-  const { selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
+  const { selectedBranchId, selectedBranch, isAllBranches, branches } = useAdminBranch();
 
   useEffect(() => {
     if (isAllBranches || !selectedBranch) {
@@ -192,16 +194,7 @@ export function AdminAccountsDailySettlementPage() {
         </div>
       )}
 
-      <AdminAccountsDailySettlementHeader
-        dateMode={dateMode}
-        setDateMode={setDateMode}
-        selectedDate={selectedDate}
-        setSelectedDate={setSelectedDate}
-        todayStr={todayStr}
-        yesterdayStr={yesterdayStr}
-        dateModeLabel={dateModeLabel}
-        filteredCount={allTabCount}
-      />
+      <AdminAccountsDailySettlementHeader dateMode={dateMode} setDateMode={setDateMode} selectedDate={selectedDate} setSelectedDate={setSelectedDate} todayStr={todayStr} yesterdayStr={yesterdayStr} dateModeLabel={dateModeLabel} filteredCount={allTabCount} onRecordSettlement={() => setIsRecordModalOpen(true)} />
 
       <AdminAccountsDailySettlementKpis
         records={dateScopedBase}
@@ -292,6 +285,8 @@ export function AdminAccountsDailySettlementPage() {
         onClose={() => setFlaggingRecord(null)}
         onConfirm={handleFlagDiscrepancy}
       />
+
+      <AdminAccountsDailySettlementRecordModal isOpen={isRecordModalOpen} isSubmitting={isSubmitting} defaultBranchId={selectedBranchId} defaultDate={todayStr} branches={branches && branches.length > 0 ? branches : availableBranches} onClose={() => setIsRecordModalOpen(false)} onConfirm={handleCreate} />
     </div>
   );
 }

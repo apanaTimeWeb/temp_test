@@ -73,7 +73,20 @@ describe('manager_communication_notification_center.api contracts', () => {
     expect(readRes.success).toBe(true);
     expect(apiModule.apiFetch).toHaveBeenCalledWith(
       MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.MARK_READ('notif-1'),
-      { method: 'PATCH', idempotencyKey: 'idem-read-1' },
+      { method: 'PATCH', idempotencyKey: 'idem-read-1', body: JSON.stringify({ isRead: true }) },
+    );
+
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-2b',
+      data: { ...MANAGER_COMMUNICATION_NOTIFICATION_CENTER_SCENARIOS.notifications[0], isRead: false },
+    });
+    const unreadRes = await markManagerNotificationRead('notif-1', 'idem-unread-1', false);
+    expect(unreadRes.success).toBe(true);
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.MARK_READ('notif-1'),
+      { method: 'PATCH', idempotencyKey: 'idem-unread-1', body: JSON.stringify({ isRead: false }) },
     );
 
     mockApiFetch.mockResolvedValueOnce({
@@ -101,7 +114,8 @@ describe('manager_communication_notification_center.api contracts', () => {
     const res = await fetchManagerNotificationMembers();
     expect(res.success).toBe(true);
     if (res.success) {
-      expect(res.data[0].id).toBe('LIB-1001');
+      expect(res.data[0].id).toBe('mem-1');
+      expect(res.data[0].memberCode).toBe('LIB-1001');
       expect(res.data[0].seat).toBe('A-10');
     }
   });
@@ -165,5 +179,26 @@ describe('manager_communication_notification_center.api contracts', () => {
       MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.QUICK_TEMPLATES,
       { method: 'GET' },
     );
+  });
+
+  it('sets isTruncated and totalCount when meta.total exceeds collected rows past 20x100 cap', async () => {
+    mockApiFetch.mockResolvedValue({
+      success: true,
+      message: 'OK',
+      requestId: 'req-cap',
+      data: Array.from({ length: 100 }, (_, i) => ({
+        ...MANAGER_COMMUNICATION_NOTIFICATION_CENTER_SCENARIOS.notifications[0],
+        id: `notif-${i}`,
+      })),
+      meta: { total: 2500, page: 1, limit: 100, totalPages: 25, hasNextPage: true },
+    });
+
+    const res = await fetchManagerNotifications(undefined, 'history');
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data).toHaveLength(2000);
+      expect(res.isTruncated).toBe(true);
+      expect(res.totalCount).toBe(2500);
+    }
   });
 });

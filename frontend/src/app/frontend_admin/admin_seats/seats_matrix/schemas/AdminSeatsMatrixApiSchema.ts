@@ -9,6 +9,8 @@ export const AdminSeatMatrixSeatApiSchema = z.object({
   id: z.union([z.string().trim().min(1), z.number().int().safe().nonnegative()]).transform(String).optional(),
   seatNumber: z.string().trim().min(1),
   isActive: z.boolean(),
+  zoneLabel: optionalTrimmedString,
+  hardwareStatus: optionalTrimmedString,
   status: optionalTrimmedString,
   student: optionalTrimmedString,
   smartId: optionalTrimmedString,

@@ -38,6 +38,8 @@ export class AdminAccountingSeatGapReportRepository {
     startDate?: string,
     endDate?: string,
     range?: AdminAccountingSeatGapRangePreset,
+    limit = 500,
+    offset = 0,
   ): Promise<AdminAccountingSeatGapSummaryDomain> {
     const params: unknown[] = [
       libraryId,
@@ -136,9 +138,12 @@ export class AdminAccountingSeatGapReportRepository {
       LEFT JOIN (
         SELECT seat_id, branch_id, MAX(expiry_date) AS max_expiry_date
           FROM public.admin_members
+         CROSS JOIN tenant_tz
          WHERE library_id = $1::uuid
            AND deleted_at IS NULL
-           AND seat_id IS NOT NULL${branchParam ? `\n           AND branch_id = ${branchParam}` : ''}
+           AND seat_id IS NOT NULL
+           AND (status::text IN ('EXPIRED', 'SUSPENDED', 'BLOCKED', 'LEFT', 'ALUMNI', 'INACTIVE') OR expiry_date < ${todayExpr})
+           AND expiry_date <= ${todayExpr}${branchParam ? `\n           AND branch_id = ${branchParam}` : ''}
          GROUP BY seat_id, branch_id
       ) lm ON lm.seat_id = s.id AND lm.branch_id = s.branch_id
       WHERE s.library_id = $1::uuid
@@ -163,9 +168,12 @@ export class AdminAccountingSeatGapReportRepository {
     }
     if (endDateParam) sql += ` AND ${lastOccExpr} <= ${endDateParam}`;
 
-    sql += ` ORDER BY gap_days DESC, s.seat_code ASC, s.id ASC LIMIT 500`;
+    const safeLimit = Math.min(500, Math.max(1, Math.trunc(Number(limit) || 500)));
+    const safeOffset = Math.max(0, Math.trunc(Number(offset) || 0));
+    params.push(safeLimit, safeOffset);
+    sql += ` ORDER BY gap_days DESC, s.seat_code ASC, s.id ASC LIMIT $${params.length - 1} OFFSET $${params.length}`;
 
     const rawRows = (await manager.query(sql, params)) as SeatGapSqlRow[];
-    return AdminAccountingSeatGapReportMapper.toDomain(rawRows);
+    return AdminAccountingSeatGapReportMapper.toDomain(rawRows, safeOffset);
   }
 }

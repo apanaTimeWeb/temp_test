@@ -41,8 +41,11 @@ export class AdminSettingsProfileQueryController {
   async getProfile(
     @AdminTenantId() libraryId?: string,
     @Query() query?: AdminSettingsProfileQueryDto,
+    @Req() req?: { user?: { actorId?: string; sub?: string; role?: string; roles?: string[] } },
   ): Promise<ApiSuccess<AdminSettingsProfileResponseDto> | unknown> {
-    const res = await this.service.getProfile(libraryId);
+    const actorId = req?.user?.actorId ?? req?.user?.sub;
+    const actorRole = req?.user?.role ?? req?.user?.roles?.[0];
+    const res = await this.service.getProfile(libraryId, actorId ? { actorId, actorRole } : undefined);
     if (query?.format === 'rag') {
       return mapAdminSettingsProfileListToRag(res);
     }

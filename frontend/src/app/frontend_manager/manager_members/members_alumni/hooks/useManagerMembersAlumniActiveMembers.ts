@@ -13,9 +13,10 @@ import { logger } from '@/lib/logger';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const EMPTY_MEMBERS: AlumniStudentOption[] = [];
+const DEFAULT_ACTIVE_MEMBERS_LIMIT = 25;
 
 function parseArrayPayload(data: unknown): unknown[] {
   if (Array.isArray(data)) return data;
@@ -25,22 +26,34 @@ function parseArrayPayload(data: unknown): unknown[] {
   return [];
 }
 
-/** Manages active student options for the Add Alumni modal via TanStack Query v5. */
-export function useManagerMembersAlumniActiveMembers(isOpen: boolean, scope: ManagerMembersAlumniTenantScope = {}) {
+/** Manages active student options for the Add Alumni modal via TanStack Query v5 with server search/pagination. */
+export function useManagerMembersAlumniActiveMembers(
+  isOpen: boolean,
+  scope: ManagerMembersAlumniTenantScope = {},
+  params?: { search?: string; page?: number; limit?: number },
+) {
   const tErrors = useTranslations('manager.manager_alumni.errors');
   const tenantScope = useMemo(
     () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
     [scope.tenantId, scope.branchId, scope.userId],
   );
+  const queryParams = useMemo(
+    () => ({
+      search: params?.search?.trim() || undefined,
+      page: Math.max(1, params?.page ?? 1),
+      limit: Math.max(1, Math.min(100, params?.limit ?? DEFAULT_ACTIVE_MEMBERS_LIMIT)),
+    }),
+    [params?.search, params?.page, params?.limit],
+  );
 
   const membersQuery = useQuery({
-    queryKey: MANAGER_MEMBERS_ALUMNI_QUERY_KEYS.activeMembers(tenantScope),
+    queryKey: [...MANAGER_MEMBERS_ALUMNI_QUERY_KEYS.activeMembers(tenantScope), queryParams] as const,
     enabled: isOpen,
     staleTime: 30_000,
     queryFn: async (): Promise<AlumniStudentOption[]> => {
       let res: Awaited<ReturnType<typeof fetchManagerAlumniActiveMembers>>;
       try {
-        res = await fetchManagerAlumniActiveMembers();
+        res = await fetchManagerAlumniActiveMembers(queryParams);
       } catch (err) {
         const meta = extractAlumniErrorMeta(err);
         const safeMsg = tErrors(resolveAlumniErrorKey(meta.statusCode, meta.errorCode, 'LOAD_FAILED'));
@@ -64,6 +77,7 @@ export function useManagerMembersAlumniActiveMembers(isOpen: boolean, scope: Man
           name: String(r.name ?? 'Member'),
           phone: String(r.phone ?? ''),
           seat: typeof r.seat === 'string' ? r.seat : undefined,
+          securityDepositMinor: typeof r.heldDepositMinor === 'number' && r.heldDepositMinor > 0 ? Math.trunc(r.heldDepositMinor) : undefined,
           securityDeposit: typeof r.securityDeposit === 'number' && r.securityDeposit > 0 ? r.securityDeposit : undefined,
           department: typeof r.department === 'string' ? r.department : undefined,
           status: String(r.status ?? 'Active'),

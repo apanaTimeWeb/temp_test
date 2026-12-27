@@ -25,8 +25,15 @@ describe('manager communication complaints helpers & security', () => {
     expect(buildSafeComplaintWhatsAppUrl(null, 'Hello')).toBeNull();
     expect(buildSafeComplaintWhatsAppUrl('12345', 'Hello')).toBeNull();
     expect(buildSafeComplaintWhatsAppUrl('09876543210', 'Hi & Bye')).toBe(
+      'https://wa.me/9876543210?text=Hi%20%26%20Bye',
+    );
+    expect(buildSafeComplaintWhatsAppUrl('09876543210', 'Hi & Bye', '91')).toBe(
       'https://wa.me/919876543210?text=Hi%20%26%20Bye',
     );
+    expect(buildSafeComplaintWhatsAppUrl('+44 7911 123456', 'Hi')).toBe(
+      'https://wa.me/447911123456?text=Hi',
+    );
+    expect(buildSafeComplaintWhatsAppUrl('1234567890123456', 'Too long')).toBeNull();
   });
 
   it('neutralizes CSV formula injection and escapes Excel HTML XSS payloads', () => {
@@ -98,6 +105,8 @@ describe('manager communication complaints helpers & security', () => {
       resolutionRate: 50,
     });
     expect(filterComplaintsList(rows, 'Open', 'AC', 'aarav')).toHaveLength(1);
+    expect(filterComplaintsList([{ ...rows[0], category: 'Noise' }], 'Open', 'AC', '')).toHaveLength(0);
+    expect(filterComplaintsList([{ ...rows[0], category: 'AC' }], 'Open', 'AC', '')).toHaveLength(1);
     expect(filterComplaintsList(rows, 'All', 'all', 'priya')).toHaveLength(1);
     expect(formatComplaintCalendarDate('2026-04-12', 'en')).toContain('2026');
     expect(formatComplaintCalendarDate('not-a-date', 'en')).toBe('not-a-date');

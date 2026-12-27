@@ -10,6 +10,7 @@ import {
   type ManagerAutoSuspendMemberStatus,
 } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-constants/manager-finance-auto-suspend.constants.js';
 import {
+  ManagerFinanceAutoSuspendConflictException,
   ManagerFinanceAutoSuspendDatabaseUnavailableException,
   ManagerFinanceAutoSuspendForbiddenException,
   ManagerFinanceAutoSuspendTransactionFailedException,
@@ -86,6 +87,14 @@ export async function runAutoSuspendOp<T>(fn: () => Promise<T>): Promise<T> {
     return await fn();
   } catch (err) {
     if (err instanceof HttpException) throw err;
+    const pgCode = (err as { code?: unknown; driverError?: { code?: unknown } } | null)?.code
+      ?? (err as { driverError?: { code?: unknown } } | null)?.driverError?.code;
+    if (pgCode === '23505') {
+      throw new ManagerFinanceAutoSuspendConflictException('Duplicate or conflicting auto-suspend record');
+    }
+    if (pgCode === '22P02') {
+      throw new ManagerFinanceAutoSuspendValidationException('Invalid input format');
+    }
     throw new ManagerFinanceAutoSuspendTransactionFailedException();
   }
 }

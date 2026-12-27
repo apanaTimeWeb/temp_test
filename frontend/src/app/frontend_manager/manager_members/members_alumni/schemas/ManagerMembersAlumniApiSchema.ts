@@ -20,7 +20,9 @@ function normalizeDepositStatus(raw: string | null | undefined): MembersAlumniDe
 
 const RawAlumniRecordItemSchema = z.object({
   id: z.string(),
+  branchId: z.string().nullable().optional(),
   memberId: z.string().nullable().optional(),
+  memberCode: z.string().nullable().optional(),
   name: z.string().nullable().optional(),
   phone: z.string().nullable().optional(),
   leftDate: z.string().nullable().optional(),
@@ -32,32 +34,42 @@ const RawAlumniRecordItemSchema = z.object({
   depositSettlementStatus: z.string().nullable().optional(),
   depositAmount: z.coerce.number().nullable().optional(),
   depositAmountMinor: z.coerce.number().nullable().optional(),
-}).passthrough();
+  currency: z.string().nullable().optional(),
+});
 
-export const ManagerMembersAlumniRecordItemSchema = RawAlumniRecordItemSchema.transform((row) => ({
-  ...row,
-  id: row.id,
-  memberId: row.memberId ?? undefined,
-  name: row.name?.trim() || 'Alumni',
-  phone: row.phone ?? '',
-  leftDate: row.leftDate ?? '',
-  duration: row.duration ?? '',
-  exam: row.exam ?? '',
-  designation: row.designation ?? undefined,
-  testimonial: row.testimonial ?? undefined,
-  currentStatus: normalizeCurrentStatus(row.currentStatus),
-  depositSettlementStatus: normalizeDepositStatus(row.depositSettlementStatus),
-  depositAmount:
-    typeof row.depositAmount === 'number' && Number.isFinite(row.depositAmount)
-      ? row.depositAmount
-      : typeof row.depositAmountMinor === 'number' && Number.isFinite(row.depositAmountMinor) && row.depositAmountMinor > 0
-        ? Math.round(row.depositAmountMinor / 100)
-        : undefined,
-}));
+export const ManagerMembersAlumniRecordItemSchema = RawAlumniRecordItemSchema.transform((row) => {
+  const exactMinor =
+    typeof row.depositAmountMinor === 'number' && Number.isFinite(row.depositAmountMinor) && row.depositAmountMinor > 0
+      ? Math.trunc(row.depositAmountMinor)
+      : undefined;
+  return {
+    ...row,
+    id: row.id,
+    memberId: row.memberId ?? undefined,
+    smartId: row.memberCode?.trim() || undefined,
+    name: row.name?.trim() || 'Alumni',
+    phone: row.phone ?? '',
+    leftDate: row.leftDate ?? '',
+    duration: row.duration ?? '',
+    exam: row.exam ?? '',
+    designation: row.designation ?? undefined,
+    testimonial: row.testimonial ?? undefined,
+    currentStatus: normalizeCurrentStatus(row.currentStatus),
+    depositSettlementStatus: normalizeDepositStatus(row.depositSettlementStatus),
+    depositAmountMinor: exactMinor,
+    depositAmount:
+      typeof row.depositAmount === 'number' && Number.isFinite(row.depositAmount)
+        ? row.depositAmount
+        : exactMinor !== undefined
+          ? exactMinor / 100
+          : undefined,
+    currency: row.currency?.trim().toUpperCase() || 'INR',
+  };
+});
 
 export const ManagerMembersAlumniRecordsListSchema = z.union([
   z.array(ManagerMembersAlumniRecordItemSchema),
-  z.object({ items: z.array(ManagerMembersAlumniRecordItemSchema) }).passthrough(),
+  z.object({ items: z.array(ManagerMembersAlumniRecordItemSchema) }),
 ]);
 
 export const ManagerMembersAlumniMemberOptionSchema = z.object({
@@ -67,15 +79,16 @@ export const ManagerMembersAlumniMemberOptionSchema = z.object({
   phone: z.string().optional(),
   department: z.string().optional().nullable(),
   seat: z.string().optional().nullable(),
+  heldDepositMinor: z.coerce.number().optional().nullable(),
   securityDeposit: z.coerce.number().optional().nullable(),
   status: z.string().optional(),
-}).passthrough();
+});
 
 export const ManagerMembersAlumniMembersListSchema = z.union([
   z.array(ManagerMembersAlumniMemberOptionSchema),
-  z.object({ items: z.array(ManagerMembersAlumniMemberOptionSchema) }).passthrough(),
+  z.object({ items: z.array(ManagerMembersAlumniMemberOptionSchema) }),
 ]);
 
 export const ManagerMembersAlumniCreateResponseSchema = z.object({
   id: z.string().optional(),
-}).passthrough();
+});

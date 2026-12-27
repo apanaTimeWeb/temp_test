@@ -27,6 +27,9 @@ export class CoreUserLoginAttemptsEntity extends ImmutableBaseEntity {
   @Column({"name":"browser","type":"text","nullable":true,"comment":"Persisted browser value for user_login_attempts records."})
   declare browser: string | null;
 
+  @Column({"name":"location","type":"varchar","length":120,"nullable":true,"comment":"Persisted safe client location label (e.g. proxy geo header or Local Network) for user_login_attempts records."})
+  declare location: string | null;
+
   @Column({"name":"status","type":"text","nullable":false,"comment":"Persisted status value for user_login_attempts records."})
   declare status: string;
 

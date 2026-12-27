@@ -33,7 +33,7 @@ function normalizeThrownError<T>(err: unknown): ApiResponse<T> {
     return {
       success: false,
       data: null,
-      message: err.message,
+      message: err.errorCode ?? 'REQUEST_FAILED',
       errorCode: err.errorCode ?? 'REQUEST_FAILED',
       statusCode: err.statusCode ?? MANAGER_ATTENDANCE_MONTHLY_HISTORY_HTTP_STATUS.INTERNAL_SERVER_ERROR,
       requestId: err.requestId ?? '',
@@ -111,4 +111,29 @@ export async function exportManagerAttendanceMonthlyHistoryCsv(
   } catch (err) {
     return normalizeThrownError<ManagerAttendanceMonthlyHistoryCsvExport>(err);
   }
+}
+
+export async function fetchAllMonthlyHistoryPages(
+  input?: Omit<ManagerAttendanceMonthlyHistoryQueryParams, 'page' | 'limit'>,
+): Promise<{ success: true; data: unknown[] } | ApiResponse<never>> {
+  const combined: unknown[] = [];
+  for (let page = 1; page <= MANAGER_ATTENDANCE_MONTHLY_HISTORY_LIMITS.MAX_PAGES; page += 1) {
+    const res = await fetchManagerAttendanceMonthlyHistory({
+      ...input,
+      page,
+      limit: MANAGER_ATTENDANCE_MONTHLY_HISTORY_LIMITS.PAGE_LIMIT_MAX,
+    });
+    if (!res.success) return res as ApiResponse<never>;
+    const batch = Array.isArray(res.data)
+      ? res.data
+      : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+        ? (res.data as { items: unknown[] }).items
+        : [];
+    combined.push(...batch);
+    const meta = (res.meta ?? {}) as { total?: number; totalPages?: number };
+    if (batch.length < MANAGER_ATTENDANCE_MONTHLY_HISTORY_LIMITS.PAGE_LIMIT_MAX) break;
+    if (typeof meta.total === 'number' && combined.length >= meta.total) break;
+    if (typeof meta.totalPages === 'number' && page >= meta.totalPages) break;
+  }
+  return { success: true, data: combined };
 }

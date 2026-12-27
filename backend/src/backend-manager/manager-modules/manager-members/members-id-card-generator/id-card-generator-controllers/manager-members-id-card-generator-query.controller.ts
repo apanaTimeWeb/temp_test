@@ -27,14 +27,14 @@ import type {
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
-  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; roles?: string[] };
   readonly requestId?: string;
 }
 
 function extractVerifiedActor(req: AuthenticatedRequest): ManagerIdCardActorContext {
   const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
   return {
-    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
     actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
     actorRole: roles[0],
     requestId: req.requestId,
@@ -77,7 +77,10 @@ export class ManagerMembersIdCardGeneratorQueryController {
     @Query() query: ManagerIdCardListQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerIdCardCandidateDto[]> | unknown> {
-    const result = await this.service.listCandidates(libraryId, query.branchId, extractVerifiedActor(req));
+    const result = await this.service.listCandidates(libraryId, query.branchId, extractVerifiedActor(req), {
+      page: query.page,
+      limit: query.limit,
+    });
     return query.format === 'rag' ? mapManagerMembersIdCardGeneratorListToRag(result) : result;
   }
 

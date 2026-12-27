@@ -64,9 +64,9 @@ export function getManagerEnquiriesInitials(name: string): string {
 /** Normalizes either an API-shaped enquiry or an already-normalized feature record into one UI contract. */
 export function normalizeManagerEnquiriesEnquiry(raw: ManagerMembersEnquiriesApiEnquiry | ManagerMembersEnquiriesEnquiry): ManagerMembersEnquiriesEnquiry {
   const isApiRecord = 'createdAt' in raw;
-  const createdAt = isApiRecord ? raw.createdAt : raw.enquiryDate;
   const apiRecord = raw as ManagerMembersEnquiriesApiEnquiry;
   const normalizedRecord = raw as ManagerMembersEnquiriesEnquiry;
+  const resolvedApiDate = isApiRecord ? (apiRecord.enquiryDate?.trim() || apiRecord.createdAt) : normalizedRecord.enquiryDate;
   return {
     id: raw.id,
     name: raw.name,
@@ -75,8 +75,8 @@ export function normalizeManagerEnquiriesEnquiry(raw: ManagerMembersEnquiriesApi
     status: raw.status,
     source: raw.source ?? 'Not specified',
     handledBy: isApiRecord ? (apiRecord.handledBy?.name ?? 'Unassigned') : normalizedRecord.handledBy,
-    addedDate: isApiRecord ? createdAt : normalizedRecord.addedDate,
-    enquiryDate: isApiRecord ? createdAt : normalizedRecord.enquiryDate,
+    addedDate: isApiRecord ? resolvedApiDate : normalizedRecord.addedDate,
+    enquiryDate: isApiRecord ? resolvedApiDate : normalizedRecord.enquiryDate,
     preferredBranch: raw.preferredBranch ?? 'Not specified',
     avatar: isApiRecord ? getManagerEnquiriesInitials(raw.name) : normalizedRecord.avatar,
     followUps: raw.followUps ?? [],
@@ -91,7 +91,9 @@ export function normalizeManagerEnquiriesEnquiry(raw: ManagerMembersEnquiriesApi
 
 export {
   cleanManagerEnquiriesWhatsAppPhone,
+  getManagerEnquiriesDemoPassMessage,
   getManagerEnquiriesDemoPassWhatsAppUrl,
   getManagerEnquiriesGeneralWhatsAppUrl,
+  getManagerEnquiriesLocationMessage,
   getManagerEnquiriesLocationWhatsAppUrl,
 } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesWhatsAppTemplates';

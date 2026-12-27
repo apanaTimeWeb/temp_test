@@ -7,6 +7,32 @@ export type ManagerFinanceAutoSuspendRefundStatus = 'pending' | 'approved' | 're
 export interface ManagerFinanceAutoSuspendRefund { id: string; studentName: string; smartId: string; exitDate?: string; depositHeld?: number; deductionAmount?: number; netRefund?: number; status: ManagerFinanceAutoSuspendRefundStatus; requestedDate?: string; processedDate?: string; paymentMethod?: string; rejectionReason?: string; currency?: string; }
 
 
-export interface ManagerFinanceAutoSuspendConfig { daysBeforeSuspend: number; currentlySuspended: number; autoRestoredThisMonth: number; manualRestores: number; }
-export interface ManagerFinanceAutoSuspendSuspendedStudent { id: number; backendId?: string; studentId: number; studentName: string; smartId: string; seat: string; shift: string; lastPaymentDate?: string | null; daysOverdue: number; suspendedSince: string; phone?: string; status?: string; }
+export interface ManagerFinanceAutoSuspendConfig {
+  daysBeforeSuspend: number;
+  currentlySuspended: number;
+  autoRestoredThisMonth: number;
+  manualRestores: number;
+  maxConsecutiveAbsentDays?: number;
+  releaseSeatOnSuspend?: boolean;
+  sendWhatsappWarning?: boolean;
+  ruleEnabled?: boolean;
+}
+export interface ManagerFinanceAutoSuspendSuspendedStudent {
+  id: number;
+  backendId?: string;
+  studentId: number;
+  studentName: string;
+  smartId: string;
+  seat: string;
+  shift: string;
+  lastPaymentDate?: string | null;
+  daysOverdue: number;
+  suspendedSince: string;
+  phone?: string;
+  status?: string;
+  feeStatus?: string;
+  dueFeeMinor?: number;
+  hasActivePaymentPromise?: boolean;
+  reason?: string;
+}
 

@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsDateString, IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 
 import {
   MANAGER_MEMBERS_DIRECTORY_LIMITS,
@@ -29,6 +29,12 @@ export class ManagerMembersDirectoryListQueryDto extends PaginationQueryDto {
   @Transform(({ value }) => normalizeUpper(value)) @IsOptional() @IsIn([...MANAGER_MEMBERS_DIRECTORY_STATUSES, 'ALL']) status?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.SEARCH_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.SEARCH_MAX) search?: string;
+  @ApiPropertyOptional({ maxLength: 120 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(120) plan?: string;
+  @ApiPropertyOptional({ maxLength: 120 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(120) shift?: string;
+  @ApiPropertyOptional({ maxLength: 24 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(24) gender?: string;
+  @ApiPropertyOptional({ minimum: 0, maximum: 365 }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(365) expiringWithinDays?: number;
+  @ApiPropertyOptional({ example: '2026-01-01' }) @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) joinDateFrom?: string;
+  @ApiPropertyOptional({ example: '2026-12-31' }) @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) joinDateTo?: string;
   @ApiPropertyOptional({ enum: ['json', 'rag'] }) @IsOptional() @IsIn(['json', 'rag']) format?: 'json' | 'rag';
 }
 
@@ -46,19 +52,21 @@ export class UpdateManagerMemberProfileDto {
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.PHONE_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.PHONE_MAX) phone?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.EMAIL_MAX })
-  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.EMAIL_MAX) email?: string;
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsEmail() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.EMAIL_MAX) email?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.ADDRESS_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.ADDRESS_MAX) address?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.DEPARTMENT_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.DEPARTMENT_MAX) department?: string;
-  @ApiPropertyOptional() @IsOptional() @IsDateString() dob?: string;
+  @ApiPropertyOptional() @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsDateString() dob?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.GENDER_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.GENDER_MAX) gender?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.EMAIL_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.EMAIL_MAX) guardian?: string;
+  @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.EMAIL_MAX })
+  @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsEmail() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.EMAIL_MAX) parentEmail?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.PHONE_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.PHONE_MAX) emergencyContact?: string;
-  @ApiPropertyOptional() @IsOptional() @IsDateString() expiryDate?: string;
+  @ApiPropertyOptional() @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsDateString() expiryDate?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_DIRECTORY_LIMITS.CATEGORY_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_DIRECTORY_LIMITS.CATEGORY_MAX) type?: string;
   @ApiPropertyOptional({ maxLength: 120 })
@@ -67,6 +75,13 @@ export class UpdateManagerMemberProfileDto {
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(32) seat?: string;
   @ApiPropertyOptional({ maxLength: 32 })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(32) locker?: string;
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() clearSeat?: boolean;
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() clearLocker?: boolean;
+  @ApiPropertyOptional({ maxLength: 120 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(120) college?: string;
+  @ApiPropertyOptional({ maxLength: 120 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(120) preparationFor?: string;
+  @ApiPropertyOptional({ maxLength: 255 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(255) remarks?: string;
+  @ApiPropertyOptional({ maxLength: 120 }) @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(120) floor?: string;
+  @ApiPropertyOptional({ enum: MANAGER_MEMBERS_DIRECTORY_STATUSES }) @Transform(({ value }) => normalizeUpper(value)) @IsOptional() @IsIn(MANAGER_MEMBERS_DIRECTORY_STATUSES) status?: (typeof MANAGER_MEMBERS_DIRECTORY_STATUSES)[number];
 }
 
 export class GraduateManagerMemberDto {

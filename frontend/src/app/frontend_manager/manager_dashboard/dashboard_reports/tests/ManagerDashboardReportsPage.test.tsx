@@ -112,5 +112,19 @@ describe('ManagerDashboardReportsPage behavioral integration', () => {
         '/frontend_manager/manager_dashboard/dashboard_reports?range=This+Week',
       );
     });
+    expect(document.getElementById('manager-reports-date-range')).toBeNull();
+  });
+
+  it('blocks API fetch, shows alert, and disables Export CSV for future custom endDate', async () => {
+    currentSearchParams = new URLSearchParams('mode=custom&startDate=2026-12-01&endDate=2099-12-31');
+    const spy = vi.spyOn(reportsApi, 'fetchManagerReports');
+
+    renderReportsPage();
+
+    const alerts = await screen.findAllByRole('alert');
+    expect(alerts.length).toBeGreaterThanOrEqual(1);
+    expect(spy).not.toHaveBeenCalled();
+    const exportBtn = screen.getByRole('button', { name: /Export CSV/i });
+    expect((exportBtn as HTMLButtonElement).disabled).toBe(true);
   });
 });

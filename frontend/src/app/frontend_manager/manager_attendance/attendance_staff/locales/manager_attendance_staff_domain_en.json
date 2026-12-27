@@ -1,0 +1,93 @@
+{
+  "title": "Staff Attendance",
+  "subtitle": "Punch branch staff in/out, review shifts, and manage leave requests.",
+  "date_label": "Date",
+  "search_placeholder": "Search staff name, code, or role…",
+  "search_aria": "Search staff members",
+  "pagination": {
+    "showing": "Showing {count} of {total} staff",
+    "page_of": "Page {page} of {total}",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "kpis": {
+    "active_staff": "Active Branch Staff",
+    "present_late": "Present / Late",
+    "absent": "Absent",
+    "pending_leaves": "Pending Leaves"
+  },
+  "tabs": {
+    "roster": "Daily Roster",
+    "leaves": "Leaves"
+  },
+  "table": {
+    "staff": "Staff",
+    "role": "Role",
+    "shift": "Shift",
+    "status": "Status",
+    "check_in_out": "Check In / Out",
+    "hours": "Hours",
+    "actions": "Actions"
+  },
+  "actions": {
+    "punch_in": "Punch In",
+    "punch_out": "Punch Out",
+    "mark_late": "Mark Late",
+    "mark_on_leave": "Mark Leave",
+    "mark_absent": "Mark Absent",
+    "retry": "Retry"
+  },
+  "statuses": {
+    "PRESENT": "Present",
+    "LATE": "Late",
+    "ABSENT": "Absent",
+    "ON_LEAVE": "On Leave"
+  },
+  "leave_types": {
+    "CASUAL": "Casual",
+    "SICK": "Sick",
+    "VACATION": "Vacation",
+    "EMERGENCY": "Emergency",
+    "UNPAID": "Unpaid"
+  },
+  "leaves": {
+    "form_title": "Submit Leave Request",
+    "days_preview": "{days} day(s)",
+    "staff_label": "Staff Member",
+    "select_staff": "Select staff",
+    "type_label": "Leave Type",
+    "from_label": "From Date",
+    "to_label": "To Date",
+    "reason_label": "Reason",
+    "reason_placeholder": "Enter reason for leave",
+    "submit": "Submit Leave",
+    "submitting": "Submitting…",
+    "col_staff": "Staff",
+    "col_dates": "Dates",
+    "col_type": "Type",
+    "col_days": "Days",
+    "col_reason": "Reason",
+    "col_status": "Status"
+  },
+  "states": {
+    "loading_roster": "Loading branch staff roster…",
+    "empty_roster": "No active staff members are assigned to your branch yet.",
+    "no_search_matches": "No staff members match your search query.",
+    "loading_leaves": "Loading leave requests…",
+    "empty_leaves": "No leave requests submitted for this branch yet.",
+    "not_found_title": "Staff Attendance Page Not Found",
+    "not_found_body": "The requested staff attendance view could not be found."
+  },
+  "errors": {
+    "load_failed": "Unable to load branch staff attendance right now.",
+    "leaves_load_failed": "Unable to load staff leave requests right now.",
+    "boundary_title": "Staff attendance section failed",
+    "boundary_body": "Something went wrong while displaying staff attendance. Try again."
+  },
+  "toasts": {
+    "punch_saved": "Staff attendance updated",
+    "punch_error": "Unable to save attendance",
+    "leave_saved": "Leave request submitted",
+    "leave_error": "Unable to submit leave request"
+  }
+}

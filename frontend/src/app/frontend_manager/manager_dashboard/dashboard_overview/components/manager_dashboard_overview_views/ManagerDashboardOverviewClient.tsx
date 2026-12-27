@@ -21,7 +21,8 @@ import {
 import { useManagerDashboardOverviewSessionProfile } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/hooks/useManagerDashboardOverviewSessionProfile';
 import type { ManagerDashboardOverviewTimeRange } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewTypes';
 import { format } from 'date-fns';
-import { useTranslations } from 'next-intl';
+import { enUS, hi } from 'date-fns/locale';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -41,21 +42,22 @@ function parseTimeRange(raw: string | null): ManagerDashboardOverviewTimeRange {
 
 export function ManagerDashboardOverviewClient() {
   const tManagerUi = useTranslations('manager.manager_dashboard.ui');
+  const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const sessionProfile = useManagerDashboardOverviewSessionProfile();
 
-  const branchParam = searchParams?.get('branch') || undefined;
+  const branchParam = searchParams?.get('branchId') || searchParams?.get('branch') || undefined;
   const timeRange = parseTimeRange(searchParams?.get('timeRange') ?? null);
   const customStartDate = searchParams?.get('startDate') || '';
   const customEndDate = searchParams?.get('endDate') || '';
 
   const [currentDateStr, setCurrentDateStr] = useState<string>('');
 
-  // Dependency rationale: format client display date once after mount using date-fns to avoid SSR hydration mismatch.
+  // Dependency rationale: format client display date after mount with active locale to avoid SSR hydration mismatch.
   useEffect(() => {
-    setCurrentDateStr(format(new Date(), 'EEE, d MMM yyyy'));
-  }, []);
+    setCurrentDateStr(format(new Date(), 'EEE, d MMM yyyy', { locale: locale === 'hi' ? hi : enUS }));
+  }, [locale]);
 
   const updateUrlParams = useCallback(
     (updates: Record<string, string | undefined>) => {
@@ -86,6 +88,16 @@ export function ManagerDashboardOverviewClient() {
     [customEndDate, customStartDate, updateUrlParams],
   );
 
+  const todayIso = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
+
+  const customDateError = useMemo(() => {
+    if (timeRange !== 'custom') return null;
+    if (!customStartDate || !customEndDate) return tManagerUi('date_error_incomplete');
+    if (customStartDate > customEndDate) return tManagerUi('date_error_inverted');
+    if (customEndDate > todayIso) return tManagerUi('date_error_future');
+    return null;
+  }, [customEndDate, customStartDate, tManagerUi, timeRange, todayIso]);
+
   const queryParams = useMemo(
     () => ({
       timeRange,
@@ -100,7 +112,10 @@ export function ManagerDashboardOverviewClient() {
     tenantId: sessionProfile.tenantId,
     branchId: sessionProfile.branchId,
     userId: sessionProfile.userId,
+    enabled: sessionProfile.isReady && !customDateError,
   });
+
+  const liveBadgeLabel = tManagerUi('badge_live');
 
   const timeRangeLabel = useMemo(() => {
     switch (timeRange) {
@@ -115,36 +130,66 @@ export function ManagerDashboardOverviewClient() {
     }
   }, [tManagerUi, timeRange]);
 
+  const headerNode = (
+    <ManagerDashboardOverviewHeaderBar
+      currentDateStr={currentDateStr}
+      isFetching={isFetching}
+      onRefresh={() => void refetch()}
+      timeRange={timeRange}
+      onTimeRangeChange={handleTimeRangeChange}
+      customStartDate={customStartDate}
+      onCustomStartDateChange={(val) => updateUrlParams({ startDate: val || undefined })}
+      customEndDate={customEndDate}
+      onCustomEndDateChange={(val) => updateUrlParams({ endDate: val || undefined })}
+      dateValidationError={customDateError}
+      todayIso={todayIso}
+      managerName={sessionProfile.managerName}
+      branchName={branchParam}
+      liveHeadcount={data?.liveShift?.activeOccupancy}
+      totalCapacity={data?.liveShift?.totalCapacity}
+    />
+  );
+
+  if (customDateError) {
+    return (
+      <div className="space-y-6">
+        {headerNode}
+        <ManagerDashboardOverviewErrorState message={customDateError} />
+      </div>
+    );
+  }
   if (isPending) return <ManagerDashboardOverviewLoadingState />;
   if (isError && error instanceof ManagerDashboardOverviewContractBlockedError) {
-    return <ManagerDashboardOverviewErrorState message={tManagerUi('dashboard_data_unavailable')} />;
+    return (
+      <div className="space-y-6">
+        {headerNode}
+        <ManagerDashboardOverviewErrorState message={tManagerUi('dashboard_data_unavailable')} />
+      </div>
+    );
   }
   if (isError) {
     return (
-      <ManagerDashboardOverviewErrorState
-        message={tManagerUi('unable_to_load_dashboard_data')}
-        onRetry={() => void refetch()}
-      />
+      <div className="space-y-6">
+        {headerNode}
+        <ManagerDashboardOverviewErrorState
+          message={tManagerUi('unable_to_load_dashboard_data')}
+          onRetry={() => void refetch()}
+        />
+      </div>
     );
   }
-  if (!data) return <ManagerDashboardOverviewErrorState message={tManagerUi('dashboard_data_unavailable')} />;
+  if (!data) {
+    return (
+      <div className="space-y-6">
+        {headerNode}
+        <ManagerDashboardOverviewErrorState message={tManagerUi('dashboard_data_unavailable')} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <ManagerDashboardOverviewHeaderBar
-        currentDateStr={currentDateStr}
-        isFetching={isFetching}
-        onRefresh={() => void refetch()}
-        timeRange={timeRange}
-        onTimeRangeChange={handleTimeRangeChange}
-        customStartDate={customStartDate}
-        onCustomStartDateChange={(val) => updateUrlParams({ startDate: val || undefined })}
-        customEndDate={customEndDate}
-        onCustomEndDateChange={(val) => updateUrlParams({ endDate: val || undefined })}
-        branchName={branchParam}
-        liveHeadcount={data.liveShift?.activeOccupancy}
-        totalCapacity={data.liveShift?.totalCapacity}
-      />
+      {headerNode}
 
       <ManagerDashboardOverviewErrorBoundary>
         <ManagerDashboardOverviewLiveShiftBar
@@ -155,7 +200,7 @@ export function ManagerDashboardOverviewClient() {
           totalCapacity={data.liveShift?.totalCapacity}
           overstayCount={data.liveShift?.overstayCount}
           floorBreakdown={data.liveShift?.floorBreakdown}
-          timeRangeLabel={timeRangeLabel}
+          timeRangeLabel={liveBadgeLabel}
         />
       </ManagerDashboardOverviewErrorBoundary>
 
@@ -175,6 +220,7 @@ export function ManagerDashboardOverviewClient() {
               digitalCollectionsMinor={data.cashDrawer?.digitalCollectionsMinor}
               totalCollectionsMinor={data.cashDrawer?.totalCollectionsMinor}
               currency={data.cashDrawer?.currency}
+              currencyTotals={data.cashDrawer?.currencyTotals}
               settlementStatus={data.cashDrawer?.settlementStatus}
               timeRangeLabel={timeRangeLabel}
             />
@@ -186,7 +232,7 @@ export function ManagerDashboardOverviewClient() {
               dropoutRiskCount={data.operationalAlerts?.dropoutRiskCount}
               facilityTicketsCount={data.operationalAlerts?.facilityTicketsCount}
               hotLeadsCount={data.operationalAlerts?.hotLeadsCount}
-              timeRangeLabel={timeRangeLabel}
+              timeRangeLabel={liveBadgeLabel}
             />
           </ManagerDashboardOverviewErrorBoundary>
         </div>
@@ -195,18 +241,21 @@ export function ManagerDashboardOverviewClient() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7">
           <ManagerDashboardOverviewErrorBoundary>
-            <ManagerDashboardOverviewSeatMatrix seatData={data.seatData} timeRangeLabel={timeRangeLabel} />
+            <ManagerDashboardOverviewSeatMatrix seatData={data.seatData} timeRangeLabel={liveBadgeLabel} />
           </ManagerDashboardOverviewErrorBoundary>
         </div>
         <div className="lg:col-span-5">
           <ManagerDashboardOverviewErrorBoundary>
-            <ManagerDashboardOverviewActionItems items={data.actionItems} timeRangeLabel={timeRangeLabel} />
+            <ManagerDashboardOverviewActionItems items={data.actionItems} timeRangeLabel={liveBadgeLabel} />
           </ManagerDashboardOverviewErrorBoundary>
         </div>
       </div>
 
       <ManagerDashboardOverviewErrorBoundary>
-        <ManagerDashboardOverviewBirthdayWidget birthdays={data.birthdays} />
+        <ManagerDashboardOverviewBirthdayWidget
+          birthdays={data.birthdays}
+          branchId={branchParam ?? sessionProfile.branchId}
+        />
       </ManagerDashboardOverviewErrorBoundary>
 
       <ManagerDashboardOverviewErrorBoundary>
@@ -215,7 +264,7 @@ export function ManagerDashboardOverviewClient() {
           enquiries={data.recentEnquiries}
           studentsHref={MANAGER_DASHBOARD_OVERVIEW_ROUTES.STUDENTS}
           enquiriesHref={MANAGER_DASHBOARD_OVERVIEW_ROUTES.CRM_ENQUIRIES}
-          timeRangeLabel={timeRangeLabel}
+          timeRangeLabel={liveBadgeLabel}
         />
       </ManagerDashboardOverviewErrorBoundary>
     </div>

@@ -59,15 +59,20 @@ export class ManagerMembersAlumniService {
       if (scopedBranchId && !(await this.readRepo.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
         throw new ManagerMembersAlumniNotFoundException('Branch not found');
       }
+      const yearNum = query.year && /^\d{4}$/.test(query.year) ? Number(query.year) : undefined;
+      const statusVal = query.status && query.status.trim().toUpperCase() !== 'ALL' ? normalizeAlumniCurrentStatus(query.status) : undefined;
       const res = await this.readRepo.listAlumni(ds.manager, validLibraryId, {
         branchId: scopedBranchId,
         search: sanitizeAlumniText(query.search, MANAGER_MEMBERS_ALUMNI_LIMITS.SEARCH_MAX),
+        year: yearNum,
+        status: statusVal,
+        examStatus: query.examStatus,
         page: query.page,
         limit: query.limit,
       });
       return {
         success: true, message: MANAGER_MEMBERS_ALUMNI_MESSAGES.ALUMNI_LISTED, data: res.items,
-        meta: buildPaginationMeta(res.total, res.page, res.limit),
+        meta: { ...buildPaginationMeta(res.total, res.page, res.limit), ...(res.summary ? { summary: res.summary } : {}) },
         requestId: resolveAlumniRequestId(actor), statusCode: HttpStatus.OK,
       };
     });
@@ -77,6 +82,7 @@ export class ManagerMembersAlumniService {
     libraryId?: string,
     branchId?: string,
     actor: ManagerAlumniActorContext = {},
+    opts?: { search?: string; page?: number; limit?: number },
   ): Promise<ApiSuccess<ManagerAlumniActiveMemberItem[]>> {
     const validLibraryId = assertAlumniUuid(libraryId, 'libraryId');
     const scopedBranchId = resolveScopedAlumniBranch(branchId, actor);
@@ -87,7 +93,7 @@ export class ManagerMembersAlumniService {
       }
       return {
         success: true, message: MANAGER_MEMBERS_ALUMNI_MESSAGES.ACTIVE_MEMBERS_LISTED,
-        data: await this.readRepo.listActiveMembers(ds.manager, validLibraryId, scopedBranchId),
+        data: await this.readRepo.listActiveMembers(ds.manager, validLibraryId, scopedBranchId, opts),
         requestId: resolveAlumniRequestId(actor), statusCode: HttpStatus.OK,
       };
     });

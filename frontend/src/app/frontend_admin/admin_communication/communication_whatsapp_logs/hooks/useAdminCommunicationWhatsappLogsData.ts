@@ -2,6 +2,7 @@
 // DATA FLOW: AdminCommunicationWhatsappLogsPage -> useAdminCommunicationWhatsappLogsData -> TanStack Query -> API -> backend controller.
 import {
   fetchAdminWhatsappLogs,
+  fetchAdminWhatsappLogsSummary,
   retryAdminWhatsappLog,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/api/admin_communication_whatsapp_logs.api';
 import {
@@ -60,6 +61,12 @@ export function useAdminCommunicationWhatsappLogsData(
     placeholderData: (previousData) => (prevScopeRef.current === scopeKey ? previousData : undefined),
   });
 
+  const summaryQuery = useQuery({
+    queryKey: adminCommunicationWhatsappLogsQueryKeys.summary(scope),
+    queryFn: () => fetchAdminWhatsappLogsSummary({ branchId }),
+    placeholderData: (previousData) => (prevScopeRef.current === scopeKey ? previousData : undefined),
+  });
+
   useEffect(() => {
     prevScopeRef.current = scopeKey;
   }, [scopeKey]);
@@ -109,6 +116,7 @@ export function useAdminCommunicationWhatsappLogsData(
 
   return {
     logs,
+    summary: summaryQuery.data ?? null,
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: query.isError,

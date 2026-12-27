@@ -8,6 +8,8 @@ export const MANAGER_MEMBERS_NEW_ADMISSION_ROUTES = {
   ALUMNI: '/frontend_manager/manager_members/members_alumni',
   REFERRALS: '/frontend_manager/manager_members/members_referral_bonus',
   ID_CARD: '/frontend_manager/manager_members/members_id_card_generator',
+  ID_CARD_FOR_STUDENT: (smartId: string) => `/frontend_manager/manager_members/members_id_card_generator?${new URLSearchParams({ id: smartId }).toString()}`,
+  PAYMENT_PROMISES_FOR_STUDENT: (smartId: string) => `/frontend_manager/manager_finance/finance_payment_promises?${new URLSearchParams({ smartId }).toString()}`,
   DETAIL: (id: string) => `/frontend_manager/manager_members/members_directory?${new URLSearchParams({ view: 'profile', id }).toString()}`,
   EDIT: (id: string) => `/frontend_manager/manager_members/members_directory?${new URLSearchParams({ view: 'edit', id }).toString()}`,
   COLLECT_FEE_FOR_STUDENT: (smartId: string) => `/frontend_manager/manager_finance/finance_collect_fee?${new URLSearchParams({ id: smartId }).toString()}`,

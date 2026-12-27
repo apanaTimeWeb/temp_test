@@ -231,6 +231,8 @@
     "KPI_SUB_ALL_REGISTERED": "All Registered",
     "KPI_SUB_GOOD_STANDING": "In Good Standing",
     "KPI_SUB_CURRENT_CYCLE": "Current Cycle",
-    "KPI_SUB_ACTION_REQUIRED": "Action Required"
+    "KPI_SUB_ACTION_REQUIRED": "Action Required",
+    "ACTION_DELETE_MEMBER": "Delete",
+    "WHATSAPP_PHONE_MISSING": "No valid phone number available for WhatsApp."
   }
 }

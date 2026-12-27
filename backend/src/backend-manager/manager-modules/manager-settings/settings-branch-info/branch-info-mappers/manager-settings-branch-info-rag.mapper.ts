@@ -1,6 +1,8 @@
 // RESPONSIBILITY: PII- and secret-free AI/RAG projection mapper for manager-settings-branch-info (Rule 117).
 // FLOW: ManagerSettingsBranchInfoQueryController -> manager-settings-branch-info-rag.mapper.ts -> envelope-preserving output
 
+import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
+
 export interface ManagerSettingsBranchInfoRagDocument {
   readonly id: string;
   readonly source: 'manager-settings-branch-info';
@@ -20,7 +22,7 @@ export function mapManagerSettingsBranchInfoToRag(item: unknown, index = 0): Man
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(rec)) {
-    if (!REDACTED_KEYS.has(k)) metadata[k] = v;
+    if (!REDACTED_KEYS.has(k) && !isCanonicalRagPiiKey(k)) metadata[k] = scrubRagPayload(v);
   }
   const id = typeof rec.id === 'string' ? rec.id : `manager-settings-branch-info-${String(index)}`;
   const title =

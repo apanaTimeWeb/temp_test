@@ -4,7 +4,7 @@ import { ManagerCommunicationNotificationCenterHarness } from '@/app/frontend_ma
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('sonner', () => ({
+vi.mock('@/lib/toast', () => ({
   toast: {
     success: vi.fn(),
     info: vi.fn(),
@@ -86,5 +86,35 @@ describe('ManagerCommunicationNotificationCenterFlyerModal', () => {
     expect(printSpy).toHaveBeenCalledTimes(1);
     printSpy.mockRestore();
     vi.useRealTimers();
+  });
+
+  it('keeps printable A4 preview visible for print (not wrapped in print:hidden) and syncs updated draft props', () => {
+    const { rerender } = render(
+      <ManagerCommunicationNotificationCenterHarness>
+        <ManagerCommunicationNotificationCenterFlyerModal
+          isOpen={true}
+          onClose={vi.fn()}
+          customDraftTitle="Initial Draft Title"
+          customDraftBody="Initial Draft Body"
+        />
+      </ManagerCommunicationNotificationCenterHarness>,
+    );
+    const printableZone = document.getElementById('printable-a4-notice-zone');
+    expect(printableZone).toBeTruthy();
+    expect(printableZone?.closest('.print\\:hidden')).toBeNull();
+    expect(screen.getByText('Initial Draft Title')).toBeInTheDocument();
+
+    rerender(
+      <ManagerCommunicationNotificationCenterHarness>
+        <ManagerCommunicationNotificationCenterFlyerModal
+          isOpen={true}
+          onClose={vi.fn()}
+          customDraftTitle="Updated Draft Title"
+          customDraftBody="Updated Draft Body"
+        />
+      </ManagerCommunicationNotificationCenterHarness>,
+    );
+    expect(screen.getByText('Updated Draft Title')).toBeInTheDocument();
+    expect(screen.getByText('Updated Draft Body')).toBeInTheDocument();
   });
 });

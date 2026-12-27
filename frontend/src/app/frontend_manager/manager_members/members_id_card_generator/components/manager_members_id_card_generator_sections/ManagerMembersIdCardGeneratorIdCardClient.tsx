@@ -9,22 +9,34 @@ import {
   type IdCardPlanTheme,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorCardRenderer';
 import type { IdCardData, IdCardSide } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorStudentIdCard';
-import { MANAGER_STUDENT_STATUS_ACTIVE, MANAGER_STUDENT_STATUS_SUSPENDED, MANAGER_STUDENT_STATUSES } from '@/app/frontend_manager/manager_members/members_id_card_generator/constants/ManagerMembersIdCardGeneratorConstants';
-import { useManagerIdCardGenerator } from '@/app/frontend_manager/manager_members/members_id_card_generator/hooks/useManagerMembersIdCardGenerator';
+import { MANAGER_STUDENT_STATUS_ACTIVE, MANAGER_STUDENT_STATUS_BLOCKED, MANAGER_STUDENT_STATUS_INACTIVE, MANAGER_STUDENT_STATUS_PENDING, MANAGER_STUDENT_STATUS_SUSPENDED, MANAGER_STUDENT_STATUSES } from '@/app/frontend_manager/manager_members/members_id_card_generator/constants/ManagerMembersIdCardGeneratorConstants';
+import { useManagerIdCardGenerator, useSelectedIdCardWifiPassword } from '@/app/frontend_manager/manager_members/members_id_card_generator/hooks/useManagerMembersIdCardGenerator';
 import { useManagerIdCardGeneratorFormatting } from '@/app/frontend_manager/manager_members/members_id_card_generator/hooks/useManagerMembersIdCardGeneratorFormatting';
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorTypes';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
+import { normalizeIdCardWhatsAppPhone } from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardWhatsApp';
+import { getCurrentUser } from '@/lib/auth';
 import { CheckCircle2, IdCard, Loader2, MessageSquare, Printer, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { flushSync } from 'react-dom';
+import { toast } from '@/lib/toast';
 
 export type { IdCardPlanTheme };
 
 export function ManagerMembersIdCardGeneratorIdCardClient() {
   const tManagerUi = useTranslations('manager.manager_id_card_generator.ui');
   const { formatDate } = useManagerIdCardGeneratorFormatting();
-  const { data: students = [], isPending, isError, isFetching, refetch, recordPrintActivity } = useManagerIdCardGenerator();
+  const tenantScope = useMemo(() => {
+    const user = getCurrentUser('manager');
+    return {
+      tenantId: user?.tenantId ?? user?.libraryId ?? null,
+      branchId: user?.branchId ?? null,
+      userId: user?.id ?? null,
+    };
+  }, []);
+  const { data: students = [], isPending, isError, isFetching, refetch, recordPrintForTarget, isRecordingPrint } = useManagerIdCardGenerator(tenantScope);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -34,7 +46,12 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
   const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
   const [cardSide, setCardSide] = useState<IdCardSide>('front');
   const [previewScale, setPreviewScale] = useState<'100' | '133' | '150'>('133');
-
+  const [printTargets, setPrintTargets] = useState<ManagerStudent[] | null>(null);
+  useEffect(() => {
+    const clearPrint = () => setPrintTargets(null);
+    window.addEventListener('afterprint', clearPrint);
+    return () => window.removeEventListener('afterprint', clearPrint);
+  }, []);
   useEffect(() => {
     if (requestedId) setSelectedId(requestedId);
     else if (students.length > 0) setSelectedId((current) => current || students[0].smartId);
@@ -47,34 +64,20 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  const [search, setSearch] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState(search);
-  const [shiftFilter, setShiftFilter] = useState('All');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [page, setPage] = useState(0);
-  const pageSize = 6;
-
-  useEffect(() => {
-    const timeout = window.setTimeout(() => { setDebouncedSearch(search); setPage(0); }, 300);
-    return () => window.clearTimeout(timeout);
-  }, [search]);
-
-  const shiftOptions = useMemo(
-    () => Array.from(new Set(students.map((s) => s.shift).filter((sh): sh is string => Boolean(sh && sh.trim())))).sort((a, b) => a.localeCompare(b)),
-    [students],
-  );
-
-  const shiftLabels: Record<string, string> = useMemo(() => ({
-    Morning: tManagerUi('shift_morning'), Afternoon: tManagerUi('shift_afternoon'), Evening: tManagerUi('shift_evening'), Night: tManagerUi('shift_night'), 'Full Day': tManagerUi('shift_full_day'),
-  }), [tManagerUi]);
+  const [search, setSearch] = useState(''); const [debouncedSearch, setDebouncedSearch] = useState(search);
+  const [shiftFilter, setShiftFilter] = useState('All'); const [statusFilter, setStatusFilter] = useState('All');
+  const [page, setPage] = useState(0); const pageSize = 6;
+  useEffect(() => { const timeout = window.setTimeout(() => { setDebouncedSearch(search); setPage(0); }, 300); return () => window.clearTimeout(timeout); }, [search]);
+  const shiftOptions = useMemo(() => Array.from(new Set(students.map((s) => s.shift).filter((sh): sh is string => Boolean(sh && sh.trim())))).sort((a, b) => a.localeCompare(b)), [students]);
+  const shiftLabels: Record<string, string> = useMemo(() => ({ Morning: tManagerUi('shift_morning'), Afternoon: tManagerUi('shift_afternoon'), Evening: tManagerUi('shift_evening'), Night: tManagerUi('shift_night'), 'Full Day': tManagerUi('shift_full_day') }), [tManagerUi]);
 
   const filtered = useMemo(() => {
     const value = debouncedSearch.trim().toLowerCase();
-    return students.filter((student) => {
-      const matchesSearch = !value || student.name.toLowerCase().includes(value) || student.smartId.toLowerCase().includes(value) || student.phone.toLowerCase().includes(value);
-      const matchesShift = shiftFilter === 'All' || student.shift === shiftFilter || Boolean(student.shift?.includes(shiftFilter));
-      const matchesStatus = statusFilter === 'All' || (statusFilter === 'Active' && student.status === MANAGER_STUDENT_STATUS_ACTIVE) || (statusFilter === 'Suspended' && student.status === MANAGER_STUDENT_STATUS_SUSPENDED) || (statusFilter === 'Expired' && student.status !== MANAGER_STUDENT_STATUS_ACTIVE && student.status !== MANAGER_STUDENT_STATUS_SUSPENDED);
-      return matchesSearch && matchesShift && matchesStatus;
+    return students.filter((s) => {
+      const okQ = !value || s.name.toLowerCase().includes(value) || s.smartId.toLowerCase().includes(value) || s.phone.toLowerCase().includes(value);
+      const okSh = shiftFilter === 'All' || s.shift === shiftFilter || Boolean(s.shift?.includes(shiftFilter));
+      const okSt = statusFilter === 'All' || s.status === statusFilter;
+      return okQ && okSh && okSt;
     });
   }, [students, debouncedSearch, shiftFilter, statusFilter]);
 
@@ -83,6 +86,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
   const paginatedStudents = useMemo(() => filtered.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize), [filtered, effectivePage, pageSize]);
   const selected = useMemo(() => students.find((student) => student.smartId === selectedId), [students, selectedId]);
   const bulkStudents = useMemo(() => (bulkSelectedIds.length > 0 ? students.filter((s) => bulkSelectedIds.includes(s.smartId)) : filtered), [students, bulkSelectedIds, filtered]);
+  const selectedWifiPassword = useSelectedIdCardWifiPassword(selected);
 
   const toggleSelectOne = (smartId: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -91,24 +95,58 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
 
   const getStudentCardData = useMemo(() => (s: ManagerStudent): IdCardData => ({
     name: s.name, smartId: s.smartId, phone: s.phone, shift: s.shift, seat: s.seat, locker: s.locker || '',
-    plan: s.plan, status: s.status, joinDate: formatDate(s.joined), expiryDate: s.expiryDate,
-    branch: s.branch || '', college: s.college,
-    wifiSsid: s.wifiSsid, wifiPassword: s.wifiPassword, emergencyPhone: s.emergencyPhone, helpdeskPhone: s.helpdeskPhone,
-  }), [formatDate]);
+    plan: s.plan, status: s.status, joinDate: formatDate(s.joined), expiryDate: s.expiryDate ? formatDate(s.expiryDate) : undefined,
+    branch: s.branch || '', brandName: s.brandName, qrPayload: s.qrPayload, cardStatus: s.cardStatus,
+    avatar: s.avatar, college: s.college,
+    wifiSsid: s.wifiSsid, wifiPassword: s.wifiPassword ?? selectedWifiPassword[s.id], emergencyPhone: s.emergencyPhone, helpdeskPhone: s.helpdeskPhone,
+  }), [formatDate, selectedWifiPassword]);
 
   const cardData: IdCardData | null = useMemo(() => (selected ? getStudentCardData(selected) : null), [selected, getStudentCardData]);
 
   const handleShareWhatsApp = () => {
     if (!selected) return;
-    let digits = selected.phone.replace(/\D/g, '');
-    if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
-    const clean10 = digits.length > 10 && digits.startsWith('91') ? digits.slice(2) : digits;
-    const targetPhone = digits.length === 10 ? `91${digits}` : digits;
-    const msg = encodeURIComponent(`Hello ${selected.name},\nYour Library Smart ID Card is ready!\n\nSmart ID: ${selected.smartId}\nShift: ${selected.shift}\nAssigned Seat: ${selected.seat}\nPlan: ${selected.plan}\n\nPlease keep this card details handy while visiting the library.\n— Central Library Management`);
-    const popup = window.open(`https://wa.me/${targetPhone}?text=${msg}`, '_blank', 'noopener,noreferrer');
+    const targetPhone = normalizeIdCardWhatsAppPhone(selected.phone);
+    if (!targetPhone) {
+      toast.error(`Valid phone number is missing for ${selected.name}.`, { id: 'idcard-share-wa-missing' });
+      return;
+    }
+    const orgLabel = (selected.brandName ?? '').trim() || (selected.branch ?? '').trim() || 'Library Management';
+    const rawMsg = `Hello ${selected.name},\nYour Library Smart ID Card is ready!\n\nSmart ID: ${selected.smartId}\nShift: ${selected.shift}\nAssigned Seat: ${selected.seat}\nPlan: ${selected.plan}\n\nPlease keep these card details handy while visiting the library.\n— ${orgLabel}`;
+    const popup = window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(rawMsg)}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
-    toast.success(`Smart ID card WhatsApp link opened for ${selected.name} (+91 ${clean10})`, { id: 'idcard-share-wa' });
+    recordManualWhatsappDispatch({ recipientPhone: targetPhone, messageContent: rawMsg, messageType: 'id_card', memberId: selected.id });
+    toast.success(`Smart ID card WhatsApp link opened for ${selected.name} (+${targetPhone})`, { id: 'idcard-share-wa' });
   };
+
+  const getStatusLabel = (status: string) =>
+    status === MANAGER_STUDENT_STATUS_ACTIVE ? tManagerUi('status_active')
+      : status === MANAGER_STUDENT_STATUS_SUSPENDED ? tManagerUi('status_suspended')
+        : status === MANAGER_STUDENT_STATUS_BLOCKED ? 'Blocked'
+          : status === MANAGER_STUDENT_STATUS_PENDING ? 'Pending'
+            : status === MANAGER_STUDENT_STATUS_INACTIVE ? 'Inactive'
+              : tManagerUi('status_expired');
+
+  const handleRecordTargetsPrint = async (targets: ManagerStudent[]): Promise<ManagerStudent[]> => {
+    const allowed: ManagerStudent[] = [];
+    for (const target of targets) {
+      const templateCode = `${resolveIdCardPlanTheme(target.plan).toUpperCase().replaceAll('-', '_')}_QR`;
+      const res = await recordPrintForTarget({ memberId: target.id, cardId: target.cardId, templateCode });
+      if (res.ok) allowed.push(res.wifiPassword ? { ...target, wifiPassword: res.wifiPassword } : target);
+    }
+    return allowed;
+  };
+  const preparePrintTargets = async (targets: ManagerStudent[]): Promise<boolean> => {
+    const allowed = await handleRecordTargetsPrint(targets);
+    if (allowed.length === 0) return false;
+    flushSync(() => setPrintTargets(allowed));
+    if (allowed.length < targets.length) toast.warning(`Prepared ${allowed.length} of ${targets.length} cards; ${targets.length - allowed.length} failed.`, { id: 'idcard-print-partial' });
+    return true;
+  };
+  const handlePrintSelected = async () => {
+    const targets = bulkSelectedIds.length > 1 ? bulkStudents : selected ? [selected] : [];
+    if (targets.length > 0 && (await preparePrintTargets(targets))) { window.print(); setPrintTargets(null); }
+  };
+  const handleRecordBulkPrint = () => (bulkStudents.length === 0 ? Promise.resolve(false) : preparePrintTargets(bulkStudents));
 
   if (isError) return <div className="mgr-page mgr-students-theme"><div className="mgr-state-card mgr-state-card-error" role="alert"><p className="mgr-state-title">{tManagerUi('unable_to_load_students')}</p><p className="mgr-state-description">{tManagerUi('please_retry_from_the_students_directory')}</p><button type="button" className="mgr-btn-primary mgr-btn-sm min-h-11 mt-3 inline-flex items-center gap-1.5" onClick={() => { void refetch(); }} disabled={isFetching}>{isFetching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" /> : null}<span>{isFetching ? tManagerUi('retrying') : tManagerUi('try_again')}</span></button></div></div>;
 
@@ -129,8 +167,8 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
             <h2 className="mgr-section-title"><IdCard size={18} strokeWidth={2} /> {tManagerUi('select_student')}</h2>
             <div className="flex flex-wrap items-center gap-2">
               {filtered.length > 0 && (
-                <button type="button" onClick={() => setIsBulkModalOpen(true)} data-testid="manager-id-card-bulk-whatsapp-btn" className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-card motion-safe:transition-colors cursor-pointer" title="Send ID cards via WhatsApp to all filtered students">
-                  <MessageSquare size={13} /><span>Bulk WhatsApp ({filtered.length})</span>
+                <button type="button" onClick={() => setIsBulkModalOpen(true)} data-testid="manager-id-card-bulk-whatsapp-btn" className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-card motion-safe:transition-colors cursor-pointer" title={bulkSelectedIds.length > 0 ? `Send ID cards via WhatsApp to ${bulkStudents.length} selected students` : `Send ID cards via WhatsApp to all ${filtered.length} filtered students`}>
+                  <MessageSquare size={13} /><span>Bulk WhatsApp ({bulkStudents.length})</span>
                 </button>
               )}
               {selected && <span className="mgr-badge mgr-badge--success"><CheckCircle2 size={18} strokeWidth={2} /> {selected.name}</span>}
@@ -140,18 +178,18 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
             <div className="mgr-input-icon-wrap flex-1 mb-2">
               <Search size={16} strokeWidth={2} className="mgr-input-icon" />
               <label className="sr-only" htmlFor="manager-id-card-search">{tManagerUi('search_students')}</label>
-              <input maxLength={100} id="manager-id-card-search" className="mgr-input mgr-input-with-icon text-xs py-1.5" placeholder={tManagerUi('search_name_smart_id_phone')} value={search} onChange={(event) => setSearch(event.target.value)} />
+              <input name="manager_id_card_search" maxLength={100} id="manager-id-card-search" className="mgr-input mgr-input-with-icon text-xs py-1.5" placeholder={tManagerUi('search_name_smart_id_phone')} value={search} onChange={(event) => setSearch(event.target.value)} />
             </div>
 
             <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 mb-3">
-              <select aria-label="Filter by Shift" data-testid="manager-id-card-shift-filter" value={shiftFilter} onChange={(e) => { setShiftFilter(e.target.value); setPage(0); }} className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-xs text-primary font-medium">
+              <select id="manager-id-card-shift-filter" name="shiftFilter" aria-label="Filter by Shift" data-testid="manager-id-card-shift-filter" value={shiftFilter} onChange={(e) => { setShiftFilter(e.target.value); setPage(0); }} className="w-full min-h-11 rounded-lg border border-border bg-surface px-2 py-1.5 text-xs text-primary-text font-medium">
                 <option value="All">{tManagerUi('all_shifts')}</option>
                 {shiftOptions.map((shift) => <option key={shift} value={shift}>{shiftLabels[shift] ?? shift}</option>)}
               </select>
-              <select aria-label="Filter by Status" data-testid="manager-id-card-status-filter" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-xs text-primary font-medium">
+              <select id="manager-id-card-status-filter" name="statusFilter" aria-label="Filter by Status" data-testid="manager-id-card-status-filter" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} className="w-full min-h-11 rounded-lg border border-border bg-surface px-2 py-1.5 text-xs text-primary-text font-medium">
                 <option value="All">{tManagerUi('all_status')}</option>
                 {MANAGER_STUDENT_STATUSES.map((status) => (
-                  <option key={status} value={status}>{status === MANAGER_STUDENT_STATUS_ACTIVE ? tManagerUi('status_active') : status === MANAGER_STUDENT_STATUS_SUSPENDED ? tManagerUi('status_suspended') : tManagerUi('status_expired')}</option>
+                  <option key={status} value={status}>{getStatusLabel(status)}</option>
                 ))}
               </select>
             </div>
@@ -164,7 +202,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
                 <ManagerMembersIdCardGeneratorEmptyState className="mgr-empty-state"><div className="mgr-empty-icon"><Search size={36} strokeWidth={2} /></div><p className="mgr-empty-title">{tManagerUi('no_students_found')}</p></ManagerMembersIdCardGeneratorEmptyState>
               ) : paginatedStudents.map((student: ManagerStudent) => {
                 const initials = student.name.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase();
-                const statusLabel = student.status === MANAGER_STUDENT_STATUS_ACTIVE ? tManagerUi('status_active') : student.status === MANAGER_STUDENT_STATUS_SUSPENDED ? tManagerUi('status_suspended') : tManagerUi('status_expired');
+                const statusLabel = getStatusLabel(student.status);
                 const isChecked = bulkSelectedIds.includes(student.smartId);
                 return (
                   <div
@@ -179,7 +217,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
                       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectStudent(student.smartId); }
                     }}
                   >
-                    <input type="checkbox" checked={isChecked} onChange={(e) => toggleSelectOne(student.smartId, e as unknown as React.MouseEvent)} onClick={(e) => e.stopPropagation()} className="rounded border-border text-primary focus:ring-focus-ring h-4 w-4 shrink-0" aria-label={`Select ${student.name} for bulk ID card dispatch`} />
+                    <input id={`idcard-select-${student.id}`} name={`select_student_${student.id}`} type="checkbox" checked={isChecked} onChange={(e) => toggleSelectOne(student.smartId, e as unknown as React.MouseEvent)} onClick={(e) => e.stopPropagation()} className="rounded border-border text-primary-text focus:ring-focus-ring h-4 w-4 shrink-0" aria-label={`Select ${student.name} for bulk ID card dispatch`} />
                     <div className="mgr-avatar-sm shrink-0">{initials}</div>
                     <div className="mgr-idcard-student-info flex-1 min-w-0">
                       <p className="mgr-cell-name truncate">{student.name}</p>
@@ -230,14 +268,14 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
 
               <div className="w-full no-print mt-3 flex items-center justify-center sm:justify-end gap-2.5 flex-wrap">
                 <button type="button" onClick={handleShareWhatsApp} data-testid="manager-students-id-card-whatsapp-share" title="Share ID Card via WhatsApp" aria-label="Share ID Card via WhatsApp" className="mgr-btn-compact-wa min-h-11"><MessageSquare size={13} strokeWidth={2} /><span>Share via WhatsApp</span></button>
-                <button type="button" onClick={() => { if (selected) recordPrintActivity({ memberId: selected.id, cardId: selected.cardId }); window.print(); }} title={tManagerUi('print_id_card')} aria-label={tManagerUi('print_id_card')} className="mgr-btn-compact-print min-h-11" data-testid="manager-students-id-card-print">
+                <button type="button" onClick={() => { void handlePrintSelected(); }} disabled={isRecordingPrint} title={tManagerUi('print_id_card')} aria-label={tManagerUi('print_id_card')} className="mgr-btn-compact-print min-h-11 disabled:opacity-60" data-testid="manager-students-id-card-print">
                   <Printer size={13} strokeWidth={2} /><span>{bulkSelectedIds.length > 1 ? `Print ${bulkSelectedIds.length} Cards` : `${tManagerUi('print_id_card')} (PVC)`}</span>
                 </button>
               </div>
 
               <div className="hidden print:block mgr-print-container print-mode-pvc_single">
                 <div>
-                  {(bulkStudents.length > 0 ? bulkStudents.map(getStudentCardData) : [cardData]).map((itemData) => {
+                  {((printTargets ?? bulkStudents).length > 0 ? (printTargets ?? bulkStudents).map(getStudentCardData) : [cardData]).map((itemData) => {
                     const theme = resolveIdCardPlanTheme(itemData.plan);
                     return (
                       <Fragment key={`print-duplex-${itemData.smartId}`}>
@@ -254,7 +292,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
           )}
         </div>
       </div>
-      <ManagerMembersIdCardBulkDispatchModal isOpen={isBulkModalOpen} onClose={() => setIsBulkModalOpen(false)} students={bulkStudents} onComplete={() => { setIsBulkModalOpen(false); setBulkSelectedIds([]); }} />
+      <ManagerMembersIdCardBulkDispatchModal isOpen={isBulkModalOpen} onClose={() => setIsBulkModalOpen(false)} students={bulkStudents} onRecordBulkPrint={handleRecordBulkPrint} onComplete={() => { setIsBulkModalOpen(false); setBulkSelectedIds([]); }} />
     </div>
   );
 }

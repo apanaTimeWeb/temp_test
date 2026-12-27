@@ -27,7 +27,16 @@ export function ManagerAccountsSeatGapReportDetailsModal({
   const dialogRef = useManagerAccountsSeatGapReportDialogA11y(isOpen && Boolean(seat), onClose, isUpdatingStatus);
 
   if (!isOpen || !seat) return null;
-  const isCritical = seat.gapDays > MANAGER_SEAT_GAP_LIMITS.HIGH_GAP_DAYS;
+  const isShiftRow = seat.totalCapacity !== undefined;
+  const isCritical = isShiftRow ? (seat.overbookedCount ?? 0) > 0 : seat.gapDays > MANAGER_SEAT_GAP_LIMITS.HIGH_GAP_DAYS;
+  const occupancyText = isShiftRow
+    ? tUi('occupancy_ratio_label', { occupied: seat.occupiedSeats ?? 0, capacity: seat.totalCapacity ?? 0, pct: seat.occupancyPct ?? 0 })
+    : displayValue(seat.lastOccupied);
+  const gapMetricText = isShiftRow
+    ? (seat.overbookedCount ?? 0) > 0
+      ? tUi('overbooked_badge', { count: seat.overbookedCount ?? 0 })
+      : tUi('vacant_seats_count', { count: seat.vacantSeats ?? Math.max(0, (seat.totalCapacity ?? 0) - (seat.occupiedSeats ?? 0)) })
+    : tUi('consecutive_days_vacant', { count: seat.gapDays });
 
   return (
     <div
@@ -89,7 +98,7 @@ export function ManagerAccountsSeatGapReportDetailsModal({
               <Calendar size={18} strokeWidth={2} className="text-text-primary shrink-0" aria-hidden="true" />
               {tUi('last_occupied')}
             </span>
-            <p className="font-semibold text-text-primary">{displayValue(seat.lastOccupied)}</p>
+            <p className="font-semibold text-text-primary">{occupancyText}</p>
           </div>
           <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
             <span className="text-text-secondary flex items-center gap-1.5 font-medium">
@@ -97,7 +106,7 @@ export function ManagerAccountsSeatGapReportDetailsModal({
               {tUi('total_gap_duration')}
             </span>
             <p className={`font-semibold ${isCritical ? 'text-danger-text' : 'text-warning-text'}`}>
-              {tUi('consecutive_days_vacant', { count: seat.gapDays })}
+              {gapMetricText}
             </p>
           </div>
           <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">

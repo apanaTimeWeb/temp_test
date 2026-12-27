@@ -2,10 +2,11 @@
 
 import type { NewAdmissionCouponValidationPayload } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
 import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
+import { parseAdmissionRupeesToMinor } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionMoneyAndPhone';
 import { formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { useEffect, useMemo, useState } from 'react';
 import type { UseFormSetValue } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface AppliedAdmissionCoupon {
   couponId: string;
@@ -34,9 +35,9 @@ export function useManagerMembersNewAdmissionCoupon(params: {
     if (!appliedCoupon || preCouponPayableRupees <= 0) return 0;
     const rawRupees =
       appliedCoupon.discountType === 'PERCENT'
-        ? Math.round((preCouponPayableRupees * appliedCoupon.discountValue) / 100)
-        : Math.round(appliedCoupon.discountMinor / 100);
-    return Math.min(preCouponPayableRupees, Math.max(0, rawRupees));
+        ? Number(((preCouponPayableRupees * appliedCoupon.discountValue) / 100).toFixed(2))
+        : Number((appliedCoupon.discountMinor / 100).toFixed(2));
+    return Number(Math.min(preCouponPayableRupees, Math.max(0, rawRupees)).toFixed(2));
   }, [appliedCoupon, preCouponPayableRupees]);
 
   useEffect(() => {
@@ -61,7 +62,7 @@ export function useManagerMembersNewAdmissionCoupon(params: {
     }
     setCouponStatus('applying');
     setCouponMessage(null);
-    const validationResult = await validateCoupon(normalized, Math.max(0, Math.round(preCouponPayableRupees * 100)));
+    const validationResult = await validateCoupon(normalized, Math.max(0, parseAdmissionRupeesToMinor(preCouponPayableRupees)));
     if (!validationResult.success) {
       setAppliedCoupon(null);
       setCouponStatus('invalid');
@@ -69,7 +70,7 @@ export function useManagerMembersNewAdmissionCoupon(params: {
       toast.error(validationResult.message, { id: 'new-admission-coupon-error' });
       return;
     }
-    const savedRupees = Math.min(preCouponPayableRupees, Math.max(0, Math.round(validationResult.data.discountMinor / 100)));
+    const savedRupees = Number(Math.min(preCouponPayableRupees, Math.max(0, validationResult.data.discountMinor / 100)).toFixed(2));
     setAppliedCoupon({
       couponId: validationResult.data.couponId,
       code: validationResult.data.code,

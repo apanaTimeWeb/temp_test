@@ -2,7 +2,10 @@
 // RESPONSIBILITY: Server CSV export mutation hook for attendance_absentee_report.
 
 import { exportManagerAbsenteeReportCsv } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/api/manager_attendance_absentee_report.api';
-import type { ManagerAttendanceAbsenteeReportTenantScope } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
+import type {
+  ManagerAttendanceAbsenteeReportQueryParams,
+  ManagerAttendanceAbsenteeReportTenantScope,
+} from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
 import { downloadServerAbsenteeReportCsv } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportCsv';
 import {
   resolveAbsenteeErrorMessage,
@@ -11,17 +14,17 @@ import {
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function useManagerAttendanceAbsenteeExport(scope: ManagerAttendanceAbsenteeReportTenantScope) {
   const tUi = useTranslations('manager.manager_absentee_report.ui');
   const tErrors = useTranslations('manager.manager_absentee_report.errors');
 
   const mutation = useMutation({
-    mutationFn: async (minDays?: number) => {
+    mutationFn: async (filters?: ManagerAttendanceAbsenteeReportQueryParams) => {
       const res = await exportManagerAbsenteeReportCsv({
         ...(scope.branchId ? { branchId: scope.branchId } : {}),
-        ...(typeof minDays === 'number' ? { minDays } : {}),
+        ...(filters ?? {}),
       });
       if (!res.success) throw res;
       return res.data;
@@ -39,9 +42,9 @@ export function useManagerAttendanceAbsenteeExport(scope: ManagerAttendanceAbsen
   });
 
   const exportServerCsv = useCallback(
-    async (minDays?: number): Promise<void> => {
+    async (filters?: ManagerAttendanceAbsenteeReportQueryParams): Promise<void> => {
       try {
-        await mutation.mutateAsync(minDays);
+        await mutation.mutateAsync(filters);
       } catch {
         // handled in onError
       }

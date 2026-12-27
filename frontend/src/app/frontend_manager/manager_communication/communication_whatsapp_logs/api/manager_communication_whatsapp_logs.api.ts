@@ -19,6 +19,7 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
     success: false,
     data: null,
     message: 'INVALID_RESPONSE_SCHEMA',
+    error: 'INVALID_RESPONSE_SCHEMA',
     errorCode: 'INVALID_RESPONSE_SCHEMA',
     statusCode: MANAGER_WHATSAPP_LOGS_HTTP_STATUS.BAD_GATEWAY,
     requestId,
@@ -29,30 +30,78 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
 export interface FetchManagerWhatsappLogsParams {
   branchId?: string;
   status?: string;
+  messageType?: string;
+  dispatchMode?: string;
+  dateFrom?: string;
+  dateTo?: string;
   search?: string;
 }
 
-function buildQueryString(params?: FetchManagerWhatsappLogsParams): string {
+function buildQueryString(params?: FetchManagerWhatsappLogsParams, page = 1): string {
   const query = new URLSearchParams({ limit: String(MANAGER_WHATSAPP_LOGS_LIMITS.LIST_LIMIT_MAX) });
+  if (page > 1) query.set('page', String(page));
   if (params?.branchId?.trim()) query.set('branchId', params.branchId.trim());
   if (params?.status?.trim()) query.set('status', params.status.trim());
+  if (params?.messageType?.trim()) query.set('messageType', params.messageType.trim());
+  if (params?.dispatchMode?.trim()) query.set('dispatchMode', params.dispatchMode.trim());
+  if (params?.dateFrom?.trim()) query.set('dateFrom', params.dateFrom.trim());
+  if (params?.dateTo?.trim()) query.set('dateTo', params.dateTo.trim());
   if (params?.search?.trim()) query.set('search', params.search.trim());
   return `?${query.toString()}`;
 }
 
+export type FetchManagerWhatsappLogsResult = ApiResponse<WaLog[]> & {
+  isTruncated?: boolean;
+  totalCount?: number;
+};
+
 export async function fetchManagerWhatsappLogs(
   params?: FetchManagerWhatsappLogsParams,
-): Promise<ApiResponse<WaLog[]>> {
-  const qs = buildQueryString(params);
-  const res = await apiFetch<unknown>(`${MANAGER_COMMUNICATION_WHATSAPP_LOGS_API.LIST}${qs}`, {
-    method: 'GET',
-  });
-  if (!res.success) return res;
-  const parsed = ManagerWhatsappLogsListSchema.safeParse(res.data);
-  if (!parsed.success) {
-    return invalidContractResponse<WaLog[]>(res.requestId);
+): Promise<FetchManagerWhatsappLogsResult> {
+  const MAX_PAGES = 20;
+  const collected: WaLog[] = [];
+  let firstRequestId = '';
+  let firstMessage = 'OK';
+  let lastMeta: Record<string, unknown> | undefined;
+  let lastHasMore = false;
+  let pagesFetched = 0;
+
+  for (let page = 1; page <= MAX_PAGES; page += 1) {
+    const res = await apiFetch<unknown>(`${MANAGER_COMMUNICATION_WHATSAPP_LOGS_API.LIST}${buildQueryString(params, page)}`, {
+      method: 'GET',
+    });
+    if (!res.success) return res;
+    const parsed = ManagerWhatsappLogsListSchema.safeParse(res.data);
+    if (!parsed.success) {
+      return invalidContractResponse<WaLog[]>(res.requestId);
+    }
+    if (!firstRequestId) {
+      firstRequestId = res.requestId;
+      firstMessage = res.message;
+    }
+    collected.push(...parsed.data);
+    pagesFetched = page;
+    const meta = (res as { meta?: { total?: number; hasNextPage?: boolean; totalPages?: number } }).meta;
+    lastMeta = meta as Record<string, unknown> | undefined;
+    const hasMore = meta?.hasNextPage === true || (typeof meta?.totalPages === 'number' && page < meta.totalPages);
+    lastHasMore = hasMore;
+    if (!hasMore) break;
   }
-  return { ...res, data: parsed.data };
+
+  const totalFromMeta = typeof lastMeta?.total === 'number' ? lastMeta.total : undefined;
+  const isTruncated =
+    (typeof totalFromMeta === 'number' && totalFromMeta > collected.length) ||
+    (pagesFetched >= MAX_PAGES && lastHasMore);
+
+  return {
+    success: true,
+    message: firstMessage,
+    data: collected,
+    requestId: firstRequestId,
+    isTruncated,
+    ...(typeof totalFromMeta === 'number' ? { totalCount: totalFromMeta } : {}),
+    ...(lastMeta ? { meta: lastMeta } : {}),
+  } as FetchManagerWhatsappLogsResult;
 }
 
 export async function resendManagerWhatsappLog(

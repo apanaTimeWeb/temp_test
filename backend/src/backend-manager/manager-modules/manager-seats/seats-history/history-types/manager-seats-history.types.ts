@@ -17,20 +17,24 @@ export interface ManagerSeatsHistoryFilters {
   readonly status?: ManagerSeatHistoryStatusValue;
   readonly search?: string;
   readonly reason?: string;
+  readonly dateFrom?: string;
+  readonly dateTo?: string;
   readonly page?: number;
   readonly limit?: number;
 }
 
 export interface ManagerSeatHistorySqlRow {
   readonly id: string;
-  readonly seat_code: string;
+  readonly seat_code: string | null;
   readonly member_id: string;
-  readonly member_name: string;
+  readonly member_name: string | null;
   readonly member_code: string | null;
-  readonly shift_name: string;
+  readonly shift_name: string | null;
   readonly occupied_from: string;
   readonly occupied_till: string | null;
   readonly duration_days: number | null;
   readonly reason: string;
   readonly status: string;
+  readonly member_deleted?: boolean | null;
+  readonly member_transferred?: boolean | null;
 }

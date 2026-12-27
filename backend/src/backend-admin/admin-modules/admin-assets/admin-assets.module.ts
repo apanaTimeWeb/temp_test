@@ -3,10 +3,11 @@
 
 import { Module } from '@nestjs/common';
 
+import { AssetsMaintenanceModule } from '@/backend-admin/admin-modules/admin-assets/assets-maintenance/assets-maintenance.module.js';
 import { AssetsRegisterModule } from '@/backend-admin/admin-modules/admin-assets/assets-register/assets-register.module.js';
 
 @Module({
-  imports: [AssetsRegisterModule],
-  exports: [AssetsRegisterModule],
+  imports: [AssetsMaintenanceModule, AssetsRegisterModule],
+  exports: [AssetsMaintenanceModule, AssetsRegisterModule],
 })
 export class AdminAssetsDomainModule {}

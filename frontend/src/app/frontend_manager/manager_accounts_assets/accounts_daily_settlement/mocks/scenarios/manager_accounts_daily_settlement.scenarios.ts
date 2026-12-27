@@ -40,7 +40,7 @@ export const MANAGER_ACCOUNTS_DAILY_SETTLEMENT_SCENARIOS = {
   empty: [] as Entry[],
   populated: POPULATED_ENTRIES,
   ACTIVE_RECORDS: {
-    status: 200,
+    status: SETTLEMENT_HTTP_STATUS.OK,
     envelope: {
       success: true as const,
       message: 'OK',
@@ -50,7 +50,7 @@ export const MANAGER_ACCOUNTS_DAILY_SETTLEMENT_SCENARIOS = {
     },
   },
   EMPTY_DATA: {
-    status: 200,
+    status: SETTLEMENT_HTTP_STATUS.OK,
     envelope: {
       success: true as const,
       message: 'OK',
@@ -73,14 +73,14 @@ export const MANAGER_ACCOUNTS_DAILY_SETTLEMENT_SCENARIOS = {
   },
   NETWORK_TIMEOUT: {
     delayMs: 15000,
-    status: 504,
+    status: SETTLEMENT_HTTP_STATUS.GATEWAY_TIMEOUT,
     envelope: {
       success: false as const,
       message: 'Gateway timeout',
       data: null,
       error: 'GATEWAY_TIMEOUT',
       errorCode: 'ERR_TIMEOUT',
-      statusCode: 504,
+      statusCode: SETTLEMENT_HTTP_STATUS.GATEWAY_TIMEOUT,
       requestId: 'req-mock-504',
     },
   },

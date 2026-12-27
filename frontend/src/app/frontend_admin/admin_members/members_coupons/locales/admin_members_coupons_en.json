@@ -70,6 +70,7 @@
     "DELETE_DEMO_COUPON_LABEL": "Delete coupon {code}",
     "DELETE_DIALOG_TITLE": "Delete Coupon?",
     "DELETE_DIALOG_DESCRIPTION": "Delete coupon {code}? Members will no longer be able to redeem this code.",
+    "DELETE_USED_WARNING": "Warning: This coupon has already been redeemed {count} time(s). Deleting it removes the code from active management while keeping past redemption records.",
     "CONFIRM_DEMO_DELETE": "Delete Coupon",
     "UNSAVED_CHANGES_NOTICE": "You have unsaved changes.",
     "UNSAVED_CHANGES_TITLE": "Discard changes?",

@@ -23,6 +23,7 @@ export interface IssueSessionTokenPairInput {
   readonly branchId?: string;
   readonly idempotencyKey: string | null;
   readonly mustChangePassword: boolean;
+  readonly timezone?: string;
 }
 
 /** Issues a paired short-lived access token + rotation-tracked refresh token domain record. */
@@ -78,6 +79,7 @@ export function issueSessionTokenPair(
       refreshExpiresAt,
       idempotencyKey: input.idempotencyKey,
       mustChangePassword: input.mustChangePassword,
+      ...(input.timezone ? { timezone: input.timezone } : {}),
     },
     sessionTokenHash,
     refreshExpiresAt,

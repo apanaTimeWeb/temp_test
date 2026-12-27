@@ -250,6 +250,54 @@ export function AdminMembersPlansPricingRuleSettings() {
           )}
         </div>
       </div>
+
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 border-t border-border pt-4">
+        <div className="flex items-center justify-between rounded-xl border border-border bg-surface-highlight p-3.5 hover:border-border-focus motion-safe:transition-colors">
+          <div>
+            <p className="text-xs font-semibold text-text-primary">{tOr('PRICING_DEFAULT_REG_FEE', 'Default Registration Fee')}</p>
+            <p className="text-xs text-text-secondary">{tOr('PRICING_DEFAULT_REG_FEE_SUB', 'One-time fee applied on new admissions')}</p>
+          </div>
+          {isEditing ? (
+            <div className="flex items-center gap-1">
+              <span className="text-xs text-text-secondary">{currencySymbol}</span>
+              <input
+                type="number"
+                min="0"
+                step="50"
+                aria-label={tOr('PRICING_DEFAULT_REG_FEE', 'Default Registration Fee')}
+                value={draftConfig.defaultRegistrationFee}
+                onChange={(e) => setDraftConfig({ ...draftConfig, defaultRegistrationFee: Math.max(0, Number(e.target.value) || 0) })}
+                className="w-24 rounded-lg border border-border bg-input px-2 py-1 text-end text-xs font-bold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus"
+              />
+            </div>
+          ) : (
+            <span className="text-xs font-bold text-text-primary font-mono tabular-nums">{formatAdminMembersPlansInr(config.defaultRegistrationFee, locale)}</span>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between rounded-xl border border-border bg-surface-highlight p-3.5 hover:border-border-focus motion-safe:transition-colors">
+          <div>
+            <p className="text-xs font-semibold text-text-primary">{tOr('PRICING_DEFAULT_SEC_DEPOSIT', 'Default Security Deposit')}</p>
+            <p className="text-xs text-text-secondary">{tOr('PRICING_DEFAULT_SEC_DEPOSIT_SUB', 'Refundable deposit prefill on new admissions')}</p>
+          </div>
+          {isEditing ? (
+            <div className="flex items-center gap-1">
+              <span className="text-xs text-text-secondary">{currencySymbol}</span>
+              <input
+                type="number"
+                min="0"
+                step="50"
+                aria-label={tOr('PRICING_DEFAULT_SEC_DEPOSIT', 'Default Security Deposit')}
+                value={draftConfig.defaultSecurityDeposit}
+                onChange={(e) => setDraftConfig({ ...draftConfig, defaultSecurityDeposit: Math.max(0, Number(e.target.value) || 0) })}
+                className="w-24 rounded-lg border border-border bg-input px-2 py-1 text-end text-xs font-bold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus"
+              />
+            </div>
+          ) : (
+            <span className="text-xs font-bold text-text-primary font-mono tabular-nums">{formatAdminMembersPlansInr(config.defaultSecurityDeposit, locale)}</span>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

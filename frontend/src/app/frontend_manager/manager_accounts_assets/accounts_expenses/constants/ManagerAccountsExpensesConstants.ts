@@ -23,16 +23,18 @@ export const MANAGER_EXPENSES_TIME_HORIZONS = [
   'custom',
 ] as const;
 
-/** Named HTTP status constants (http-status-codes is not installed in host package.json). */
+import { StatusCodes } from 'http-status-codes';
+
+/** Named HTTP status constants mapped from http-status-codes (Rule 12). */
 export const MANAGER_EXPENSES_HTTP_STATUS = {
-  OK: 200,
-  CREATED: 201,
-  BAD_REQUEST: 400,
-  UNAUTHORIZED: 401,
-  FORBIDDEN: 403,
-  NOT_FOUND: 404,
-  INTERNAL_SERVER_ERROR: 500,
-  BAD_GATEWAY: 502,
+  OK: StatusCodes.OK,
+  CREATED: StatusCodes.CREATED,
+  BAD_REQUEST: StatusCodes.BAD_REQUEST,
+  UNAUTHORIZED: StatusCodes.UNAUTHORIZED,
+  FORBIDDEN: StatusCodes.FORBIDDEN,
+  NOT_FOUND: StatusCodes.NOT_FOUND,
+  INTERNAL_SERVER_ERROR: StatusCodes.INTERNAL_SERVER_ERROR,
+  BAD_GATEWAY: StatusCodes.BAD_GATEWAY,
 } as const;
 
 export const MANAGER_EXPENSES_ERROR_CODES = {

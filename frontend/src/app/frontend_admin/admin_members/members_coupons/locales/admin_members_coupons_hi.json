@@ -70,6 +70,7 @@
     "DELETE_DEMO_COUPON_LABEL": "कूपन {code} हटाएँ",
     "DELETE_DIALOG_TITLE": "कूपन हटाएँ?",
     "DELETE_DIALOG_DESCRIPTION": "क्या आप वाकई कूपन {code} को हटाना चाहते हैं? सदस्य अब इस कोड को रिडीम नहीं कर सकेंगे।",
+    "DELETE_USED_WARNING": "चेतावनी: इस कूपन का पहले ही {count} बार उपयोग किया जा चुका है। इसे हटाने से कोड सक्रिय प्रबंधन से हट जाएगा, जबकि पिछले उपयोग रिकॉर्ड सुरक्षित रहेंगे।",
     "CONFIRM_DEMO_DELETE": "कूपन हटाएँ",
     "UNSAVED_CHANGES_NOTICE": "आपके बदलाव सहेजे नहीं गए हैं।",
     "UNSAVED_CHANGES_TITLE": "बदलाव छोड़ दें?",

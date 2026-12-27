@@ -31,9 +31,11 @@ export function ManagerSeatsMatrixGridLegend() {
                       ? 'bg-success'
                       : cls === 'ss-legend-dot--danger'
                         ? 'bg-danger'
-                        : cls === 'ss-legend-dot--warning'
-                          ? 'bg-warning'
-                          : 'bg-text-muted border border-border'
+                        : cls === 'ss-legend-dot--info'
+                          ? 'bg-info'
+                          : cls === 'ss-legend-dot--warning'
+                            ? 'bg-warning'
+                            : 'bg-text-disabled border border-border'
                   }`}
                 />
                 <span className="text-text-primary font-semibold">{tManagerUi(labelKey)}</span>

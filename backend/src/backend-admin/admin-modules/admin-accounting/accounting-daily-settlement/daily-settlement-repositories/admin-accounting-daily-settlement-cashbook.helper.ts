@@ -51,13 +51,17 @@ export async function queryServerCashbookSummary(
       [libraryId, branchId, settlementDate, resolvedCurrency],
     ) as Promise<Array<{ expense_count?: number; cash_expenses_minor?: string }>>,
     manager.query(
-      `SELECT COUNT(*)::int AS deposit_count, COALESCE(SUM(d.deposit_amount_minor), 0)::text AS cash_deposits_minor
+      `SELECT
+         COUNT(*)::int AS deposit_count,
+         COALESCE(SUM(d.deposit_amount_minor) FILTER (WHERE UPPER(COALESCE(d.mode, 'CASH')) = 'CASH'), 0)::text AS cash_deposits_minor,
+         COALESCE(SUM(d.deposit_amount_minor) FILTER (WHERE UPPER(COALESCE(d.mode, 'CASH')) = 'UPI'), 0)::text AS upi_deposits_minor,
+         COALESCE(SUM(d.deposit_amount_minor) FILTER (WHERE UPPER(COALESCE(d.mode, 'CASH')) IN ('UPI', 'CARD', 'BANK', 'BANK_TRANSFER')), 0)::text AS digital_deposits_minor
          FROM public.admin_security_deposits d
         WHERE d.library_id = $1::uuid AND d.branch_id = $2::uuid
           AND d.collected_date = $3::date AND UPPER(d.currency) = $4::text
           AND d.deleted_at IS NULL`,
       [libraryId, branchId, settlementDate, resolvedCurrency],
-    ) as Promise<Array<{ deposit_count?: number; cash_deposits_minor?: string }>>,
+    ) as Promise<Array<{ deposit_count?: number; cash_deposits_minor?: string; upi_deposits_minor?: string; digital_deposits_minor?: string }>>,
     manager.query(
       `SELECT COUNT(*)::int AS refund_count, COALESCE(SUM(r.refund_amount_minor), 0)::text AS cash_refunds_minor
          FROM public.admin_refunds r
@@ -70,8 +74,8 @@ export async function queryServerCashbookSummary(
   ]);
 
   const cashCollectedMinor = BigInt(payRows[0]?.cash_collected_minor ?? '0') + BigInt(depRows[0]?.cash_deposits_minor ?? '0');
-  const upiCollectedMinor = BigInt(payRows[0]?.upi_collected_minor ?? '0');
-  const digitalCollectedMinor = BigInt(payRows[0]?.digital_collected_minor ?? '0');
+  const upiCollectedMinor = BigInt(payRows[0]?.upi_collected_minor ?? '0') + BigInt(depRows[0]?.upi_deposits_minor ?? '0');
+  const digitalCollectedMinor = BigInt(payRows[0]?.digital_collected_minor ?? '0') + BigInt(depRows[0]?.digital_deposits_minor ?? '0');
   const cashExpensesMinor = BigInt(expRows[0]?.cash_expenses_minor ?? '0') + BigInt(refRows[0]?.cash_refunds_minor ?? '0');
   const paymentCount = Number(payRows[0]?.payment_count ?? 0) + Number(depRows[0]?.deposit_count ?? 0);
   const expenseCount = Number(expRows[0]?.expense_count ?? 0) + Number(refRows[0]?.refund_count ?? 0);

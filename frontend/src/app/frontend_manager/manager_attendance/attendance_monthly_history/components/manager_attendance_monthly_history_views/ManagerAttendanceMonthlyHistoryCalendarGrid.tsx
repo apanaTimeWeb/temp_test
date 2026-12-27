@@ -45,6 +45,12 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
             <Clock size={11} aria-hidden="true" /> {tUi('status_late')}
           </span>
         );
+      case 'leave':
+        return (
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold bg-info-bg text-info-text border border-info">
+            {tUi('status_leave')}
+          </span>
+        );
       case 'holiday':
         return (
           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium bg-surface-highlight text-text-secondary border border-border">
@@ -57,7 +63,7 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
   if (dailyLogs.length === 0) {
     return (
       <div className="rounded-xl border border-border bg-surface-highlight p-8 text-center">
-        <p className="text-sm font-semibold text-primary">{tUi('empty_daily_logs_title')}</p>
+        <p className="text-sm font-semibold text-text-primary">{tUi('empty_daily_logs_title')}</p>
         <p className="mt-1 text-xs text-text-secondary">{tUi('empty_daily_logs_body')}</p>
       </div>
     );
@@ -83,11 +89,13 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
                         ? 'border-danger bg-danger-bg'
                         : log.status === 'late'
                           ? 'border-warning bg-warning-bg'
-                          : 'border-border bg-card opacity-75'
+                          : log.status === 'leave'
+                            ? 'border-info bg-info-bg'
+                            : 'border-border bg-card opacity-75'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="font-mono text-xs font-bold text-primary">
+                  <span className="font-mono text-xs font-bold text-text-primary">
                     {tUi('day_label', { day: log.dayNumber })}
                   </span>
                   <span className="text-xs uppercase font-semibold text-text-secondary">{log.dayOfWeek}</span>
@@ -95,7 +103,7 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
                 <div className="my-0.5">{renderStatusBadge(log.status)}</div>
                 <div className="text-xs font-mono text-text-secondary pt-1 border-t border-border flex items-center justify-between gap-1">
                   <span className="truncate">{punchLabel}</span>
-                  {log.studyHours > 0 && <span className="font-semibold text-primary">{log.studyHours}h</span>}
+                  {log.studyHours > 0 && <span className="font-semibold text-text-primary">{log.studyHours}h</span>}
                 </div>
               </div>
             );
@@ -114,7 +122,7 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
           filteredLogs.map((log) => (
             <div key={log.dayNumber} className="p-3.5 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-primary">
+                <span className="text-xs font-semibold text-text-primary">
                   {log.dateStr} <span className="text-text-secondary font-mono">({log.dayOfWeek})</span>
                 </span>
                 {renderStatusBadge(log.status)}
@@ -122,15 +130,15 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
               <div className="grid grid-cols-3 gap-2 text-xs font-mono">
                 <div>
                   <span className="block text-text-secondary font-sans">{tUi('col_in_time')}</span>
-                  <span className="text-primary">{displayValue(log.inTime)}</span>
+                  <span className="text-text-primary">{displayValue(log.inTime)}</span>
                 </div>
                 <div>
                   <span className="block text-text-secondary font-sans">{tUi('col_out_time')}</span>
-                  <span className="text-primary">{displayValue(log.outTime)}</span>
+                  <span className="text-text-primary">{displayValue(log.outTime)}</span>
                 </div>
                 <div>
                   <span className="block text-text-secondary font-sans">{tUi('col_study_duration')}</span>
-                  <span className="text-primary">
+                  <span className="text-text-primary">
                     {log.studyHours > 0 ? tUi('hours_suffix', { hours: log.studyHours }) : '—'}
                   </span>
                 </div>
@@ -163,13 +171,13 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
             ) : (
               filteredLogs.map((log) => (
                 <tr key={log.dayNumber} className="hover:bg-surface-hover motion-safe:transition-colors">
-                  <td className="py-2.5 px-3 font-medium text-primary">
+                  <td className="py-2.5 px-3 font-medium text-text-primary">
                     {log.dateStr} <span className="text-text-secondary font-normal font-mono">({log.dayOfWeek})</span>
                   </td>
                   <td className="py-2.5 px-3">{renderStatusBadge(log.status)}</td>
-                  <td className="py-2.5 px-3 font-mono text-primary">{displayValue(log.inTime)}</td>
-                  <td className="py-2.5 px-3 font-mono text-primary">{displayValue(log.outTime)}</td>
-                  <td className="py-2.5 px-3 font-mono text-primary">
+                  <td className="py-2.5 px-3 font-mono text-text-primary">{displayValue(log.inTime)}</td>
+                  <td className="py-2.5 px-3 font-mono text-text-primary">{displayValue(log.outTime)}</td>
+                  <td className="py-2.5 px-3 font-mono text-text-primary">
                     {log.studyHours > 0 ? tUi('hours_suffix', { hours: log.studyHours }) : '—'}
                   </td>
                   <td className="py-2.5 px-3 text-text-secondary text-xs">

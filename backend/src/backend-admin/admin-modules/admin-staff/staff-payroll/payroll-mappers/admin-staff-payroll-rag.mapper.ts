@@ -10,7 +10,7 @@ export interface AdminStaffPayrollRagDocument {
 }
 
 const PII_KEYS_LOWER = new Set([
-  'email', 'phone', 'phone_number', 'mobile', 'mobile_number', 'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'phone', 'phone_number', 'staffphone', 'staff_phone', 'mobile', 'mobile_number', 'password', 'passwordhash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
   'bankdetails', 'bank_details', 'accountnomasked', 'account_no_masked', 'ifsc', 'transactionref', 'transaction_ref',
   'staffcode', 'staff_code', 'staffname', 'staff_name', 'name', 'fullname', 'full_name', 'actorname', 'actor_name',
   'libraryid', 'library_id', 'branchid', 'branch_id', 'tenantid', 'tenant_id',

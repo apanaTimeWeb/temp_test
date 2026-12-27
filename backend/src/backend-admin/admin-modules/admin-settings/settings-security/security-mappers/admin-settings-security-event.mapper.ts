@@ -81,6 +81,7 @@ export class AdminSettingsSecurityEventMapper {
       ipAddress: maskIpValue(row.ip_address),
       device: row.device,
       browser: row.browser,
+      location: row.location ?? null,
       failureReason: row.failure_reason,
       occurredAt: toIso(row.occurred_at),
     };

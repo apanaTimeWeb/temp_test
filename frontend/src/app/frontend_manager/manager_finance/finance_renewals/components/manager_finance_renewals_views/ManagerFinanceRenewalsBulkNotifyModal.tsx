@@ -9,7 +9,7 @@ import { useManagerRenewalsDialogFocus } from '@/app/frontend_manager/manager_fi
 import { createIdempotencyKey } from '@/lib/api';
 import { Mail, Send, Smartphone, X } from 'lucide-react';
 import { useId, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -134,6 +134,7 @@ export function ManagerFinanceRenewalsBulkNotifyModal({
             </label>
             <input
               id={subjectId}
+              name="subject"
               type="text"
               maxLength={160}
               value={subject}
@@ -147,8 +148,9 @@ export function ManagerFinanceRenewalsBulkNotifyModal({
             </label>
             <textarea
               id={messageId}
+              name="message"
               rows={4}
-              maxLength={1000}
+              maxLength={255}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               className="w-full rounded-xl border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"

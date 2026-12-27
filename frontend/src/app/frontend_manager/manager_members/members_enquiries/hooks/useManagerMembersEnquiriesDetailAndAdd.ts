@@ -6,9 +6,13 @@ import {
   fetchManagerEnquiriesBranchInfo,
   fetchManagerEnquiriesEnquiryById,
   updateManagerEnquiriesEnquiryStatus,
+  type ManagerEnquiriesBranchInfo,
 } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.api';
 import { MANAGER_CRM_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.query_keys';
-import type { ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
+import type {
+  ManagerMembersEnquiriesEnquiryStatus,
+  ManagerMembersEnquiriesTenantScope,
+} from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
 import {
   EnquiriesRequestError,
   extractEnquiriesErrorMeta,
@@ -16,20 +20,38 @@ import {
   resolveEnquiriesErrorKey,
 } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { createIdempotencyKey } from '@/lib/api';
-import { readBrowserStorageItem } from '@/lib/browserStorage';
 import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useCallback, useRef } from 'react';
-import { toast } from 'sonner';
+import { useCallback, useMemo, useRef } from 'react';
+import { toast } from '@/lib/toast';
 
-/** DATA FLOW: Enquiry Add/Detail forms -> TanStack Query v5 useMutation with retry-safe Idempotency-Key -> invalidated cache. */
+/** DATA FLOW: Enquiry Add/Detail forms -> TanStack Query v5 useMutation with retry-safe Idempotency-Key -> tenant-scoped invalidated cache. */
 
-/** Handles branch resolution and idempotent enquiry creation for AddPage. */
-export function useManagerMembersEnquiriesAdd() {
+export function useManagerMembersEnquiriesBranchProfile(scope: ManagerMembersEnquiriesTenantScope = {}) {
+  const tenantScope = useMemo(
+    () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
+    [scope.tenantId, scope.branchId, scope.userId],
+  );
+  return useQuery({
+    queryKey: [...MANAGER_CRM_QUERY_KEYS.all(tenantScope), 'branch_context'] as const,
+    queryFn: async (): Promise<ManagerEnquiriesBranchInfo | null> => {
+      const res = await fetchManagerEnquiriesBranchInfo();
+      return res.success && res.data ? res.data : null;
+    },
+    staleTime: 300_000,
+  });
+}
+
+/** Handles server-authoritative branch resolution and idempotent enquiry creation for AddPage. */
+export function useManagerMembersEnquiriesAdd(scope: ManagerMembersEnquiriesTenantScope = {}) {
   const tErrors = useTranslations('manager.manager_enquiries.errors');
   const queryClient = useQueryClient();
   const createKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const tenantScope = useMemo(
+    () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
+    [scope.tenantId, scope.branchId, scope.userId],
+  );
 
   const createMutation = useMutation({
     mutationFn: async (input: {
@@ -41,7 +63,7 @@ export function useManagerMembersEnquiriesAdd() {
     },
     onSuccess: async () => {
       createKeyRef.current = null;
-      await queryClient.invalidateQueries({ queryKey: MANAGER_CRM_QUERY_KEYS.all() });
+      await queryClient.invalidateQueries({ queryKey: MANAGER_CRM_QUERY_KEYS.all(tenantScope) });
     },
   });
 
@@ -49,12 +71,8 @@ export function useManagerMembersEnquiriesAdd() {
     async (input: {
       name: string; phone: string; preferredShift?: string; source?: string; handledBy?: string; notes?: string;
     }) => {
-      const stored = readBrowserStorageItem('manager_selected_branch');
-      let branchId = stored.available && stored.value ? stored.value : '';
-      if (!branchId) {
-        const info = await fetchManagerEnquiriesBranchInfo();
-        if (info.success && info.data) branchId = String(info.data.branchId ?? '');
-      }
+      const info = await fetchManagerEnquiriesBranchInfo();
+      const branchId = info.success && info.data?.branchId ? String(info.data.branchId) : '';
       if (!branchId) {
         throw new EnquiriesRequestError(tErrors('BRANCH_REQUIRED'), 400, 'BRANCH_REQUIRED');
       }
@@ -66,15 +84,19 @@ export function useManagerMembersEnquiriesAdd() {
   return { submitEnquiry, isSubmitting: createMutation.isPending };
 }
 
-/** Handles enquiry detail query, status updates, and follow-up creation for DetailPage. */
-export function useManagerMembersEnquiriesDetail(id: string) {
+/** Handles tenant-scoped enquiry detail query, status updates, and non-swallowed follow-up creation for DetailPage. */
+export function useManagerMembersEnquiriesDetail(id: string, scope: ManagerMembersEnquiriesTenantScope = {}) {
   const tErrors = useTranslations('manager.manager_enquiries.errors');
   const queryClient = useQueryClient();
   const followUpKeyRef = useRef<{ fp: string; key: string } | null>(null);
   const statusKeyRef = useRef<{ fp: string; key: string } | null>(null);
+  const tenantScope = useMemo(
+    () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
+    [scope.tenantId, scope.branchId, scope.userId],
+  );
 
   const enquiryQuery = useQuery({
-    queryKey: MANAGER_CRM_QUERY_KEYS.enquiry(id),
+    queryKey: MANAGER_CRM_QUERY_KEYS.enquiry(id, tenantScope),
     queryFn: () => fetchManagerEnquiriesEnquiryById(id),
     staleTime: 15_000,
   });
@@ -86,8 +108,7 @@ export function useManagerMembersEnquiriesDetail(id: string) {
     },
     onSuccess: async () => {
       followUpKeyRef.current = null;
-      await queryClient.invalidateQueries({ queryKey: MANAGER_CRM_QUERY_KEYS.enquiry(id) });
-      await queryClient.invalidateQueries({ queryKey: MANAGER_CRM_QUERY_KEYS.enquiries() });
+      await queryClient.invalidateQueries({ queryKey: MANAGER_CRM_QUERY_KEYS.all(tenantScope) });
     },
     onError: (err) => {
       const meta = extractEnquiriesErrorMeta(err);
@@ -103,8 +124,7 @@ export function useManagerMembersEnquiriesDetail(id: string) {
     },
     onSuccess: async () => {
       statusKeyRef.current = null;
-      await queryClient.invalidateQueries({ queryKey: MANAGER_CRM_QUERY_KEYS.enquiry(id) });
-      await queryClient.invalidateQueries({ queryKey: MANAGER_CRM_QUERY_KEYS.enquiries() });
+      await queryClient.invalidateQueries({ queryKey: MANAGER_CRM_QUERY_KEYS.all(tenantScope) });
     },
     onError: (err) => {
       const meta = extractEnquiriesErrorMeta(err);
@@ -113,11 +133,11 @@ export function useManagerMembersEnquiriesDetail(id: string) {
     },
   });
 
-  const addFollowUp = useCallback(async (data: { date: string; remark: string }) => {
-    await followUpMutation.mutateAsync(data).catch(() => undefined);
+  const addFollowUp = useCallback(async (data: { date: string; remark: string }): Promise<boolean> => {
+    return followUpMutation.mutateAsync(data).then(() => true).catch(() => false);
   }, [followUpMutation]);
 
-  const changeStatus = useCallback(async (status: ManagerMembersEnquiriesEnquiryStatus, reason?: string) => {
+  const changeStatus = useCallback(async (status: ManagerMembersEnquiriesEnquiryStatus, reason?: string): Promise<boolean> => {
     return statusMutation.mutateAsync({ status, reason }).then(() => true).catch(() => false);
   }, [statusMutation]);
 

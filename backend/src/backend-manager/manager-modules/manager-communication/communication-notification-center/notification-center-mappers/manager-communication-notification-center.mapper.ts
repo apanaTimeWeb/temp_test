@@ -3,7 +3,7 @@
 
 import {
   MANAGER_NOTIFICATION_CHANNELS,
-  type ManagerNotificationChannel,
+  type ManagerNotificationDisplayChannel,
 } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-constants/manager-communication-notification-center.constants.js';
 
 import type { ManagerNotificationDomain } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-domain/manager-communication-notification-center.domain.js';
@@ -11,15 +11,21 @@ import type { ManagerNotificationRow } from '@/backend-manager/manager-modules/m
 
 const CHANNEL_SET = new Set<string>(MANAGER_NOTIFICATION_CHANNELS);
 
-function resolveChannel(icon: string | null, fallback: ManagerNotificationChannel = 'WhatsApp'): ManagerNotificationChannel {
+function resolveChannel(
+  icon: string | null,
+  fallback: ManagerNotificationDisplayChannel = 'In-App',
+): ManagerNotificationDisplayChannel {
   if (icon && CHANNEL_SET.has(icon)) {
-    return icon as ManagerNotificationChannel;
+    return icon as ManagerNotificationDisplayChannel;
   }
   return fallback;
 }
 
 export class ManagerCommunicationNotificationCenterMapper {
-  static toDomain(row: ManagerNotificationRow, fallbackChannel: ManagerNotificationChannel = 'WhatsApp'): ManagerNotificationDomain {
+  static toDomain(
+    row: ManagerNotificationRow,
+    fallbackChannel: ManagerNotificationDisplayChannel = 'In-App',
+  ): ManagerNotificationDomain {
     return {
       id: row.id,
       branchId: row.branchId,
@@ -32,10 +38,11 @@ export class ManagerCommunicationNotificationCenterMapper {
       isRead: Boolean(row.isRead),
       revision: Number(row.revision ?? 0),
       createdAt: row.createdAt,
+      ...(Array.isArray(row.targetRoles) ? { targetRoles: row.targetRoles } : {}),
       recipient: row.title,
       channel: resolveChannel(row.icon, fallbackChannel),
-      // FE history grid/modal contract currently renders Delivery chip strictly on 'Delivered' (admin_notifications lacks delivery_status column).
-      status: 'Delivered',
+      // Honest delivery state: admin_notifications stores in-app persistence only; external delivery is queued via outbox.
+      status: 'Queued',
     };
   }
 
@@ -51,6 +58,7 @@ export class ManagerCommunicationNotificationCenterMapper {
       action_link: domain.actionLink ?? null,
       is_read: domain.isRead ?? false,
       revision: domain.revision ?? 0,
+      ...(domain.targetRoles ? { target_roles: domain.targetRoles } : {}),
     };
   }
 }

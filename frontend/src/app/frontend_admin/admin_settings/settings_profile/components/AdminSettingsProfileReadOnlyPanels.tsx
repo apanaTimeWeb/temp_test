@@ -4,9 +4,10 @@
 
 import { AdminSettingsProfileHistoryPanel } from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileHistoryPanel';
 import { AdminSettingsProfileSessionConfirmDialog } from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileSessionConfirmDialog';
+import { AdminSettingsProfileSignedInCard } from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileSignedInCard';
 import { AdminSettingsProfileSubscriptionPanel } from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileSubscriptionPanel';
 import { useAdminSettingsProfileQuery, useAdminSettingsProfileSessions } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
-import type { AdminSettingsProfileReadOnlyPanelsProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
+import { extractSignedInAccount, type AdminSettingsProfileReadOnlyPanelsProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
 import { resolveAdminSettingsProfileErrorMessage } from '@/app/frontend_admin/admin_settings/settings_profile/utils/resolveAdminSettingsProfileErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { displayValue } from '@/lib/display_value';
@@ -110,6 +111,8 @@ export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettin
             </div>
           </div>
         </section>
+
+        <AdminSettingsProfileSignedInCard account={extractSignedInAccount(profile)} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:transition-colors hover:border-border-focus">

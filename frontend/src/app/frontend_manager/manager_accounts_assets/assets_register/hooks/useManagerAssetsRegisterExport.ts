@@ -11,17 +11,20 @@ import { downloadServerAssetRegisterCsv } from '@/app/frontend_manager/manager_a
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function useManagerAssetsRegisterExport(scope: ManagerAssetsRegisterQueryTenantScope) {
   const tUi = useTranslations('manager.manager_assets_register.ui');
   const tErrors = useTranslations('manager.manager_assets_register.errors');
 
   const mutation = useMutation({
-    mutationFn: async () => {
-      const res = await exportManagerAssetsRegisterReport(
-        scope.branchId ? { branchId: scope.branchId } : undefined,
-      );
+    mutationFn: async (filters?: { status?: string; category?: string; search?: string }) => {
+      const res = await exportManagerAssetsRegisterReport({
+        ...(scope.branchId ? { branchId: scope.branchId } : {}),
+        ...(filters?.status && filters.status !== 'all' ? { status: filters.status } : {}),
+        ...(filters?.category && filters.category !== 'all' ? { category: filters.category } : {}),
+        ...(filters?.search?.trim() ? { search: filters.search.trim() } : {}),
+      });
       if (!res.success) throw res;
       return res.data;
     },
@@ -37,9 +40,9 @@ export function useManagerAssetsRegisterExport(scope: ManagerAssetsRegisterQuery
     },
   });
 
-  const exportServerCsv = useCallback(async (): Promise<void> => {
+  const exportServerCsv = useCallback(async (filters?: { status?: string; category?: string; search?: string }): Promise<void> => {
     try {
-      await mutation.mutateAsync();
+      await mutation.mutateAsync(filters);
     } catch {
       // handled in onError
     }

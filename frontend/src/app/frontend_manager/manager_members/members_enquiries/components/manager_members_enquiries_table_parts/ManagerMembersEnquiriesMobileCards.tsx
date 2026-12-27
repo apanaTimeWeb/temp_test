@@ -50,8 +50,8 @@ export function ManagerMembersEnquiriesMobileCards({
       case 'Afternoon':
       case 'Evening':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary border border-primary">
-            <Sunset size={10} className="text-primary" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-primary">
+            <Sunset size={10} className="text-primary-text" />
             {label}
           </span>
         );
@@ -64,7 +64,7 @@ export function ManagerMembersEnquiriesMobileCards({
         );
       case 'Full Day':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info border border-info-border">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info border border-info">
             <Clock size={10} className="text-info" />
             {label}
           </span>
@@ -83,7 +83,7 @@ export function ManagerMembersEnquiriesMobileCards({
     switch (status) {
       case 'New':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-info-bg text-info border border-info-border">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-info-bg text-info border border-info">
             <UserPlus size={10} className="text-info" />
             {label}
           </span>
@@ -130,14 +130,24 @@ export function ManagerMembersEnquiriesMobileCards({
   return (
     <div className="crm-mobile-enquiry-list flex flex-col gap-3 p-3">
       {paginated.map((enq, idx) => {
-        const cleanDigits = enq.phone.replace(/\D/g, '');
+        const isConvertDisabled = enq.status === 'Converted' || enq.status === 'Lost';
+        const isSelected = selectedIds.includes(enq.id);
         return (
           <article className="crm-mobile-enquiry-card menq-surface-card border rounded-2xl p-4 shadow-md motion-safe:transition-all hover:border-primary" key={`mobile-${enq.id}`}>
             <div className="flex items-center gap-2.5 pb-2">
+              {onToggleSelectOne && (
+                <input
+                  type="checkbox"
+                  checked={isSelected}
+                  onChange={() => onToggleSelectOne(enq.id)}
+                  aria-label={`Select enquiry ${enq.name}`}
+                  className="h-4 w-4 shrink-0 rounded border-border accent-primary cursor-pointer"
+                />
+              )}
               <button type="button" className="crm-mobile-enquiry-main flex-1 text-left cursor-pointer" onClick={() => onOpenDetails(enq.id)}>
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-primary bg-primary-subtle border border-primary px-2 py-0.5 rounded-md">
+                    <span className="text-xs font-bold text-primary-text bg-primary-subtle border border-primary px-2 py-0.5 rounded-md">
                       Sr. {effectivePage * pageSize + idx + 1}
                     </span>
                     <span className="font-bold text-text-primary text-sm">{enq.name}</span>
@@ -161,7 +171,7 @@ export function ManagerMembersEnquiriesMobileCards({
               <div>
                 <span className="text-text-secondary text-xs uppercase font-semibold block mb-1">{tManagerUi('handled_by')}</span>
                 <span className="inline-flex items-center gap-1 text-text-primary">
-                  <User size={12} className="text-primary" />
+                  <User size={12} className="text-primary-text" />
                   {enq.handledBy === 'Unassigned' ? tManagerUi('unassigned') : enq.handledBy}
                 </span>
               </div>
@@ -191,7 +201,7 @@ export function ManagerMembersEnquiriesMobileCards({
               {/* View Button */}
               <button
                 type="button"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-info-bg text-info border border-info-border hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-info-bg text-info border border-info hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
                 aria-label={tManagerUi('view_details')}
                 title={tManagerUi('view_details')}
                 onClick={() => onOpenDetails(enq.id)}
@@ -202,9 +212,12 @@ export function ManagerMembersEnquiriesMobileCards({
               {/* Convert Button */}
               <button
                 type="button"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-subtle text-primary border border-primary hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
-                aria-label={tManagerUi('convert_to_admission')}
-                title={tManagerUi('convert_to_admission')}
+                disabled={isConvertDisabled}
+                className={`inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-subtle text-primary-text border border-primary motion-safe:transition-all shadow-sm ${
+                  isConvertDisabled ? 'opacity-40 cursor-not-allowed' : 'hover:opacity-90 cursor-pointer'
+                }`}
+                aria-label={enq.status === 'Converted' ? tManagerUi('already_converted') : enq.status === 'Lost' ? tManagerUi('already_marked_lost') : tManagerUi('convert_to_admission')}
+                title={enq.status === 'Converted' ? tManagerUi('already_converted') : enq.status === 'Lost' ? tManagerUi('already_marked_lost') : tManagerUi('convert_to_admission')}
                 onClick={(e) => onQuickConvert(e, enq)}
               >
                 <CheckCircle size={14} />

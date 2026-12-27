@@ -66,7 +66,7 @@ export default function ManagerFinanceCollectFeeDurationSelector({
             </span>
             <span className="text-xs text-text-secondary">Target payment cycle</span>
           </label>
-          <select
+          <select name="manager_collect_fee_billing_month"
             id="manager-collect-fee-billing-month"
             className="fin-select w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             value={billingMonth || ''}
@@ -98,13 +98,13 @@ export default function ManagerFinanceCollectFeeDurationSelector({
                 onToggleCustomDuration(true);
               }
             }}
-            className="text-xs text-primary font-medium hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 rounded"
+            className="text-xs text-primary-text font-medium hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 rounded"
           >
             {isCustomDuration ? 'Standard Cycle' : '+ Custom Duration'}
           </button>
         </div>
         {!isCustomDuration ? (
-          <select
+          <select name="rbg4_managerfinancecollectfeepage_128"
             id="rbg4-managerfinancecollectfeepage-128"
             className="fin-select w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             value={monthsToRenew}
@@ -144,8 +144,8 @@ export default function ManagerFinanceCollectFeeDurationSelector({
                 onChange={(e) => {
                   const m = e.target.value;
                   onMonthsToRenewChange(m);
-                  if (Number(m) > 0 && Number(m) <= 36) {
-                    onAmountChange(String(Number(m) * 1200));
+                  if (monthlyRate > 0 && Number(m) > 0 && Number(m) <= 36) {
+                    onAmountChange(String(Number(m) * monthlyRate));
                   }
                 }}
               />
@@ -171,10 +171,10 @@ export default function ManagerFinanceCollectFeeDurationSelector({
           {nextDueDateFormatted && (
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
               <span className="text-text-secondary font-medium flex items-center gap-1 shrink-0">
-                <Clock size={11} className="text-primary" />
+                <Clock size={11} className="text-primary-text" />
                 <span>Next Due Date:</span>
               </span>
-              <span className="font-semibold text-primary text-left sm:text-right">{nextDueDateFormatted}</span>
+              <span className="font-semibold text-primary-text text-left sm:text-right">{nextDueDateFormatted}</span>
             </div>
           )}
         </div>

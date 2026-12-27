@@ -14,7 +14,13 @@ export interface ManagerLockersManagementLostKeyModalProps {
   locker: Locker | null;
   policy?: ManagerLockerPolicy | null;
   dialogRef?: React.Ref<HTMLDivElement>;
-  onConfirmLostKey: (lockerId: string, fineAmount: number, deductFromDeposit: boolean, vacateNow: boolean) => void;
+  onConfirmLostKey: (
+    lockerId: string,
+    fineAmount: number,
+    deductFromDeposit: boolean,
+    vacateNow: boolean,
+    remarks?: string,
+  ) => void;
 }
 
 export function ManagerLockersManagementLostKeyModal({
@@ -26,26 +32,34 @@ export function ManagerLockersManagementLostKeyModal({
   onConfirmLostKey,
 }: ManagerLockersManagementLostKeyModalProps) {
   const defaultFine = policy ? policy.lostKeyFeeMinor / 100 : 0;
-  const depositHeld = policy ? policy.securityDepositMinor / 100 : null;
+  const depositHeld = typeof locker?.heldDepositMinor === 'number' ? locker.heldDepositMinor / 100 : null;
+  const hasHeldDeposit = depositHeld !== null && depositHeld > 0;
   const [fineAmount, setFineAmount] = useState<number>(defaultFine);
-  const [deductFromDeposit, setDeductFromDeposit] = useState<boolean>(depositHeld !== null);
+  const [deductFromDeposit, setDeductFromDeposit] = useState<boolean>(hasHeldDeposit);
   const [vacateNow, setVacateNow] = useState<boolean>(true);
+  const [remarks, setRemarks] = useState<string>('');
 
   useEffect(() => {
     if (isOpen) {
-      setFineAmount(policy ? policy.lostKeyFeeMinor / 100 : 0);
-      setDeductFromDeposit(policy !== null);
+      const nextFine = policy ? policy.lostKeyFeeMinor / 100 : 0;
+      const nextDeposit = typeof locker?.heldDepositMinor === 'number' ? locker.heldDepositMinor / 100 : 0;
+      setFineAmount(nextFine);
+      setDeductFromDeposit(nextDeposit > 0 && nextFine <= nextDeposit);
+      setVacateNow(true);
+      setRemarks('');
     }
-  }, [isOpen, locker?.lockerId, policy]);
+  }, [isOpen, locker?.lockerId, locker?.heldDepositMinor, policy]);
 
   if (!isOpen || !locker) return null;
 
-  const netRefund = depositHeld !== null && deductFromDeposit ? Math.max(0, depositHeld - fineAmount) : depositHeld;
-  const keyTag = locker.keyNumber || `KEY-${locker.lockerId}`;
+  const canDeductFromDeposit = hasHeldDeposit && fineAmount <= depositHeld;
+  const effectiveDeduct = canDeductFromDeposit && deductFromDeposit;
+  const netRefund = depositHeld !== null && effectiveDeduct ? Math.max(0, depositHeld - fineAmount) : depositHeld;
+  const keyTag = locker.keyNumber?.trim() || '—';
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onConfirmLostKey(locker.lockerId, fineAmount, deductFromDeposit, vacateNow);
+    onConfirmLostKey(locker.lockerId, fineAmount, effectiveDeduct, vacateNow, remarks.trim() || undefined);
   };
 
   return (
@@ -130,13 +144,14 @@ export function ManagerLockersManagementLostKeyModal({
               </span>
               <input
                 id="lost-key-fine-input"
+                name="fineAmount"
                 data-testid="manager-lost-key-fine-input"
                 type="number"
                 min="0"
                 step="10"
                 value={fineAmount}
-                onChange={(e) => setFineAmount(Number(e.target.value) || 0)}
-                className="w-full h-10 pl-7 pr-3 rounded-xl border border-border bg-surface text-text-primary font-bold text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+                onChange={(e) => setFineAmount(Math.max(0, Number(e.target.value) || 0))}
+                className="w-full min-h-11 pl-7 pr-3 rounded-xl border border-border bg-surface text-text-primary font-bold text-xs focus:outline-none focus:ring-1 focus:ring-primary"
                 required
               />
             </div>
@@ -152,31 +167,34 @@ export function ManagerLockersManagementLostKeyModal({
             <span className="text-xs font-bold uppercase tracking-wider text-text-secondary block">
               Penalty Settlement Mode
             </span>
-            <label className="flex items-start gap-2.5 cursor-pointer">
-              <input
+            <label className={`flex items-start gap-2.5 ${canDeductFromDeposit ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'}`}>
+              <input id="lockersmanagementlostkeymodal_settlementmode_1"
                 type="radio"
                 name="settlementMode"
-                checked={deductFromDeposit}
+                disabled={!canDeductFromDeposit}
+                checked={effectiveDeduct}
                 onChange={() => setDeductFromDeposit(true)}
                 className="mt-0.5 text-text-primary"
               />
               <div>
                 <span className="font-bold text-text-primary block">
-                  Deduct from Held Security Deposit ({depositHeld !== null ? `${formatManagerLockerInr(depositHeld)} held` : 'policy not set'})
+                  Deduct from Held Security Deposit ({hasHeldDeposit ? `${formatManagerLockerInr(depositHeld)} held` : 'No HELD deposit'})
                 </span>
                 <span className="text-xs text-text-secondary">
-                  {depositHeld !== null
-                    ? <>{formatManagerLockerInr(fineAmount)} penalty deducted directly. Net refund payable to student: <strong>{formatManagerLockerInr(netRefund ?? 0, true)}</strong>.</>
-                    : <>Only available when the member has an active HELD security deposit record.</>}
+                  {!hasHeldDeposit
+                    ? <>No active HELD security deposit found for this student. Fine will be added to pending dues.</>
+                    : fineAmount > depositHeld
+                      ? <>Fine ({formatManagerLockerInr(fineAmount)}) exceeds held deposit ({formatManagerLockerInr(depositHeld)}). Add to pending dues instead.</>
+                      : <>{formatManagerLockerInr(fineAmount)} penalty deducted directly. Net refund payable to student: <strong>{formatManagerLockerInr(netRefund ?? 0, true)}</strong>.</>}
                 </span>
               </div>
             </label>
 
             <label className="flex items-start gap-2.5 cursor-pointer pt-1">
-              <input
+              <input id="lockersmanagementlostkeymodal_settlementmode_2"
                 type="radio"
                 name="settlementMode"
-                checked={!deductFromDeposit}
+                checked={!effectiveDeduct}
                 onChange={() => setDeductFromDeposit(false)}
                 className="mt-0.5 text-text-primary"
               />
@@ -196,15 +214,34 @@ export function ManagerLockersManagementLostKeyModal({
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
+                id="lost-key-vacate-checkbox"
+                name="vacateNow"
                 data-testid="manager-lost-key-vacate-checkbox"
                 checked={vacateNow}
                 onChange={(e) => setVacateNow(e.target.checked)}
                 className="rounded border-border text-text-primary focus:ring-primary w-4 h-4 cursor-pointer"
               />
               <span className="text-text-primary font-medium">
-                Vacate locker immediately and mark as available for new allotment
+                Vacate locker immediately and mark under Maintenance (for re-keying)
               </span>
             </label>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="lost-key-remarks-input" className="text-xs font-bold text-text-secondary uppercase tracking-wider block">
+              Remarks (Optional)
+            </label>
+            <textarea
+              id="lost-key-remarks-input"
+              name="remarks"
+              data-testid="manager-lost-key-remarks-input"
+              rows={2}
+              maxLength={255}
+              value={remarks}
+              onChange={(e) => setRemarks(e.target.value)}
+              placeholder="Note handover details or replacement lock reference..."
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
+            />
           </div>
 
           {/* Footer Actions */}

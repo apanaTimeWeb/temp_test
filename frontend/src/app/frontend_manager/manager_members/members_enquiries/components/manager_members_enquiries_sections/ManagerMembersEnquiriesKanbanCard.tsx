@@ -70,7 +70,7 @@ export function ManagerMembersEnquiriesKanbanCard({ enq, colClass, onClick }: Ma
       </div>
 
       <div className="crm-card-badges flex flex-wrap gap-1.5 mb-2.5">
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary border border-primary">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-primary">
           {renderShiftIcon(enq.shift)}
           {shiftLabels[enq.shift] ?? enq.shift}
         </span>
@@ -105,8 +105,8 @@ export function ManagerMembersEnquiriesKanbanCard({ enq, colClass, onClick }: Ma
             {formatManagerEnquiriesDisplayDate(enq.convertedDate, locale, { today: tManagerUi('today'), yesterday: tManagerUi('yesterday') })}
           </span>
         )}
-        <span className="crm-card-footer-item inline-flex items-center gap-1 text-primary">
-          <User size={11} className="text-primary" />
+        <span className="crm-card-footer-item inline-flex items-center gap-1 text-primary-text">
+          <User size={11} className="text-primary-text" />
           {enq.handledBy === 'Unassigned' ? tManagerUi('unassigned') : enq.handledBy.split(' ')[0]}
         </span>
       </div>

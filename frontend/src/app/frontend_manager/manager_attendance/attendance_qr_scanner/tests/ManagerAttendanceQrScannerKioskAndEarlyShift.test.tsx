@@ -59,6 +59,7 @@ const mockedScan = vi.mocked(scanManagerAttendanceQr);
 describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.sessionStorage.clear();
     mockedFetchRecent.mockResolvedValue([]);
   });
 
@@ -73,14 +74,21 @@ describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
       </ManagerAttendanceQrScannerHarness>,
     );
 
-    const sessionPinInput = await screen.findByPlaceholderText('Optional lock PIN (min 4)');
+    const sessionPinInput = await screen.findByPlaceholderText('Lock PIN (4-6 digits)');
     expect(screen.queryByText(/1234/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Quick Test/i)).not.toBeInTheDocument();
+
+    // Empty or invalid PIN must NOT launch kiosk mode
+    fireEvent.click(screen.getByRole('button', { name: /Launch Locked Kiosk Mode/i }));
+    expect(screen.queryByText(/Kiosk Tablet Mode Active \(Locked\)/i)).not.toBeInTheDocument();
+    fireEvent.change(sessionPinInput, { target: { value: '12ab' } });
+    fireEvent.click(screen.getByRole('button', { name: /Launch Locked Kiosk Mode/i }));
+    expect(screen.queryByText(/Kiosk Tablet Mode Active \(Locked\)/i)).not.toBeInTheDocument();
 
     fireEvent.change(sessionPinInput, { target: { value: '7410' } });
     fireEvent.click(screen.getByRole('button', { name: /Launch Locked Kiosk Mode/i }));
 
-    expect(screen.getByText(/Kiosk Tablet Mode Active \(Locked\)/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Kiosk Tablet Mode Active \(Locked\)/i)).toBeInTheDocument();
     expect(screen.queryByText(/Gate Hardware Decoder Connected/i)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Exit Kiosk/i }));
@@ -95,6 +103,7 @@ describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
     // Manager-configured ephemeral session PIN unlocks
     fireEvent.change(unlockInput, { target: { value: '7410' } });
     fireEvent.click(screen.getByRole('button', { name: /^Unlock$/i }));
+    await screen.findByText(/Desk \/ Barcode Gate Check-In/i);
     expect(screen.queryByText(/Kiosk Tablet Mode Active \(Locked\)/i)).not.toBeInTheDocument();
   });
 
@@ -113,10 +122,13 @@ describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
     expect(screen.getByText(/Reject Entry \(Keep Gate Closed\)/i)).toBeInTheDocument();
     const overrideBtn = screen.getByRole('button', { name: /Manager Override \(Allow Exceptional Entry\)/i });
 
+    // Mutating input after warning must NOT override the wrong student!
+    fireEvent.change(input, { target: { value: 'LIB-999' } });
     fireEvent.click(overrideBtn);
     expect(await screen.findByText(/Gate Check-In Verified/i)).toBeInTheDocument();
     expect(screen.getByText(/Manager Override: Approved Early Entry/i)).toBeInTheDocument();
     expect(mockedScan).toHaveBeenCalledTimes(2);
+    expect(mockedScan.mock.calls[1]?.[0]?.smartId).toBe('LIB-005');
   });
 
   it('renders Hindi locale cleanly without raw keys', async () => {

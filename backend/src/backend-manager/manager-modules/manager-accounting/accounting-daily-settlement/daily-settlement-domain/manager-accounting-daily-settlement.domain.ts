@@ -11,9 +11,12 @@ export interface ManagerDailySettlementDomain {
   openingCashMinor: number;
   cashCollectedMinor: number;
   upiCollectedMinor: number;
+  cardCollectedMinor?: number;
+  bankCollectedMinor?: number;
   expensesPaidMinor: number;
   expectedClosingCashMinor: number;
   actualHandoverCashMinor: number;
+  retainedFloatMinor?: number;
   differenceMinor: number;
   currency: string;
   bankDepositSlipUrl: string | null;
@@ -25,8 +28,20 @@ export interface ManagerDailySettlementDomain {
 export interface ManagerDailySettlementKpisDomain {
   totalCashCollectedMinor: number;
   totalUpiCollectedMinor: number;
+  totalCardCollectedMinor?: number;
+  totalBankCollectedMinor?: number;
   totalExpensesMinor: number;
   netExpectedCashMinor: number;
   pendingCount: number;
+  pendingApprovalCount?: number;
+  discrepancyCount?: number;
   settledCount: number;
+  currency?: string;
+}
+
+export interface ManagerDailySettlementShiftOptionDomain {
+  id: string;
+  name: string;
+  startTime: string;
+  endTime: string;
 }

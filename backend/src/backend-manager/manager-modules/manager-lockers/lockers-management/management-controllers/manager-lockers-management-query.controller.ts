@@ -28,14 +28,14 @@ import type {
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
-  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; roles?: string[] };
   readonly requestId?: string;
 }
 
 function extractVerifiedActor(req: AuthenticatedRequest): ManagerLockerActorContext {
   const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
   return {
-    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
     actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
     actorRole: roles[0],
     requestId: req.requestId,
@@ -78,7 +78,7 @@ export class ManagerLockersManagementQueryController {
     @Query() query: ManagerLockersListQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerLockerMemberOption[]>> {
-    return this.service.listMemberOptions(libraryId, query.branchId, extractVerifiedActor(req));
+    return this.service.listMemberOptions(libraryId, query.branchId, extractVerifiedActor(req), query.search);
   }
 
   @Get('policy')

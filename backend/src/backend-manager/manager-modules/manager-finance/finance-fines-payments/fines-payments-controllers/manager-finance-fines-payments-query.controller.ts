@@ -22,18 +22,19 @@ import { ManagerFinanceFinesPaymentsService } from '@/backend-manager/manager-mo
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceFineDomain } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-domain/manager-finance-fines-payments.domain.js';
+import type { ManagerFinesKpisResult } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-repositories/manager-finance-fines-payments-kpi.helper.js';
 import type { ManagerFinesActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-types/manager-finance-fines-payments.types.js';
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
-  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; roles?: string[] };
   readonly requestId?: string;
 }
 
 function extractVerifiedActor(req: AuthenticatedRequest): ManagerFinesActorContext {
   const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
   return {
-    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
     actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
     actorRole: roles[0],
     requestId: req.requestId,
@@ -66,6 +67,19 @@ export class ManagerFinanceFinesPaymentsQueryController {
     return res;
   }
 
+  @Get('kpis')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_FINES_PAYMENTS_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Get full-scope time-horizon KPIs and tab counts for fines & payments' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Full-scope KPI totals (minor units) and tab counts' })
+  getKpis(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerFinesPaymentsQueryDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerFinesKpisResult>> {
+    return this.service.getKpis(libraryId, query, extractVerifiedActor(req));
+  }
+
   @Get('payments')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_FINES_PAYMENTS_RATE_TIERS.READ)
@@ -78,6 +92,19 @@ export class ManagerFinanceFinesPaymentsQueryController {
   ): Promise<unknown> {
     const result = await this.service.listPaymentsLedger(libraryId, query, extractVerifiedActor(req));
     return query.format === 'rag' ? mapManagerFinanceFinesPaymentsListToRag(result) : result;
+  }
+
+  @Get('members')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_FINES_PAYMENTS_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List branch members eligible for issuing a manual fine' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Member candidates list' })
+  listMemberCandidates(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerFinesPaymentsQueryDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; smartId: string; status: string }>>> {
+    return this.service.listMemberCandidates(libraryId, query, extractVerifiedActor(req));
   }
 
   @Get('export-csv')

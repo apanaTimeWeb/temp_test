@@ -60,7 +60,7 @@ export default function ManagerFinanceSecurityDepositsTable({
 }: ManagerFinanceSecurityDepositsTableProps) {
   return (
     <div className="w-full fin-card overflow-x-auto">
-      <table className="w-full min-w-[950px]">
+      <table className="w-full min-w-[760px]">
         <thead className="whitespace-nowrap">
           <tr className="fin-table-header-row bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
             {renderSortableHeader('studentName', labels.student, 'left')}
@@ -87,12 +87,14 @@ export default function ManagerFinanceSecurityDepositsTable({
           ) : (
             paginated.map((d) => (
               <tr
-                key={d.id}
+                key={d.backendId ?? String(d.id)}
                 className="fin-table-hover-row fin-table-row border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra h-12"
               >
-                <td className="py-3 px-4">
+                <td className="py-2.5 px-3">
                   <div className="fin-cell-name font-semibold">{d.studentName}</div>
-                  <div className="fin-cell-subtext font-mono">{d.smartId}</div>
+                  <div className="fin-cell-subtext font-mono">
+                    {d.smartId}{d.seatCode ? ` • ${d.seatCode}` : ''}
+                  </div>
                 </td>
                 <td className="py-3 px-4 text-right font-semibold fin-text-body">{formatDepositInr(d.depositAmount)}</td>
                 <td className="py-3 px-4">
@@ -110,9 +112,9 @@ export default function ManagerFinanceSecurityDepositsTable({
                     <div className="flex items-center justify-end gap-1.5">
                       <button
                         type="button"
-                        data-testid={`refund-deposit-btn-${d.id}`}
+                        data-testid={`refund-deposit-btn-${d.backendId ?? d.id}`}
                         onClick={() => onOpenRefund(d)}
-                        className="fin-badge fin-badge--success min-h-9 cursor-pointer hover:opacity-90 flex items-center gap-1"
+                        className="fin-badge fin-badge--success min-h-11 px-3 cursor-pointer hover:opacity-90 flex items-center gap-1"
                         title="Process mandatory exit clearance and deposit return to student"
                       >
                         <Undo2 size={11} aria-hidden="true" /> Exit Clearance & Refund
@@ -120,7 +122,7 @@ export default function ManagerFinanceSecurityDepositsTable({
                       <button
                         type="button"
                         onClick={() => onOpenDeduct(d)}
-                        className="fin-badge fin-badge--warning min-h-9 cursor-pointer hover:opacity-90 flex items-center gap-1"
+                        className="fin-badge fin-badge--warning min-h-11 px-3 cursor-pointer hover:opacity-90 flex items-center gap-1"
                         title="Add penalty or damage deduction"
                       >
                         <Minus size={11} aria-hidden="true" /> Deduct
@@ -129,6 +131,9 @@ export default function ManagerFinanceSecurityDepositsTable({
                   )}
                   {d.status === 'refunded' && (
                     <span className="fin-cell-subtext text-success-text font-medium">✓ Refunded {d.refundedDate}</span>
+                  )}
+                  {d.status === 'forfeited' && (
+                    <span className="fin-cell-subtext text-danger-text font-medium">Forfeited</span>
                   )}
                 </td>
               </tr>

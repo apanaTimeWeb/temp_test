@@ -35,6 +35,7 @@ export interface ManagerAutoSuspendRow {
   readonly dueFeeMinorText: string;
   readonly consecutiveAbsentDays: number | string;
   readonly expiryDate: string | null;
+  readonly hasActivePaymentPromise?: boolean;
   readonly reason: string;
 }
 

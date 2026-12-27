@@ -10,6 +10,8 @@ import { Eye, IndianRupee, MessageCircle, ShieldCheck } from 'lucide-react';
 interface ManagerMembersDirectoryTableRowProps {
   member: ManagerMembersDirectoryRecord;
   locale: string;
+  isSelected?: boolean;
+  onToggleSelectOne?: (id: string) => void;
   onSelectMemberProfile: (id: string) => void;
   onPreviewMember: (member: ManagerMembersDirectoryRecord) => void;
   onQuickCollectFee: (e: React.MouseEvent, member: ManagerMembersDirectoryRecord) => void;
@@ -20,6 +22,8 @@ interface ManagerMembersDirectoryTableRowProps {
 export function ManagerMembersDirectoryTableRow({
   member,
   locale,
+  isSelected = false,
+  onToggleSelectOne,
   onSelectMemberProfile,
   onPreviewMember,
   onQuickCollectFee,
@@ -27,6 +31,11 @@ export function ManagerMembersDirectoryTableRow({
   tManagerUi,
 }: ManagerMembersDirectoryTableRowProps) {
   const badge = (MANAGER_MEMBERS_STATUS_BADGES as Record<string, { readonly className: string; readonly labelKey: string }>)[member.status];
+  const dueMinor = typeof member.dueFeeMinor === 'number' && Number.isFinite(member.dueFeeMinor) ? member.dueFeeMinor : 0;
+  const hasFeeDue = dueMinor > 0 || member.feeStatus === 'DUE';
+  const dueLabel = dueMinor > 0
+    ? `DUE ${new Intl.NumberFormat(locale === 'hi' || locale === 'hi-IN' ? 'hi-IN' : 'en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: dueMinor % 100 === 0 ? 0 : 2 }).format(dueMinor / 100)}`
+    : 'DUE';
 
   return (
     <tr
@@ -40,12 +49,23 @@ export function ManagerMembersDirectoryTableRow({
       }}
       className="border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface h-12 cursor-pointer motion-safe:transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
     >
+      {onToggleSelectOne && (
+        <td className="px-3 py-3 align-middle w-10" onClick={(e) => e.stopPropagation()}>
+          <input
+            type="checkbox"
+            checked={isSelected}
+            onChange={() => onToggleSelectOne(member.id)}
+            aria-label={`Select member ${member.name}`}
+            className="h-4 w-4 rounded border-border accent-primary cursor-pointer"
+          />
+        </td>
+      )}
       <td className="px-3 py-3 align-middle">
-        <span className="font-mono text-primary font-semibold group-hover:underline" title={member.smartId ? undefined : member.id}>
+        <span className="font-mono text-primary-text font-semibold group-hover:underline" title={member.smartId ? undefined : member.id}>
           {member.smartId?.trim() || (member.id.length > 16 ? `${member.id.slice(0, 8)}…` : member.id)}
         </span>
       </td>
-      <td className="px-3 py-3 align-middle font-bold text-primary group-hover:text-primary-hover">
+      <td className="px-3 py-3 align-middle font-bold text-primary-text group-hover:text-primary-hover">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
@@ -53,15 +73,16 @@ export function ManagerMembersDirectoryTableRow({
               e.stopPropagation();
               onPreviewMember(member);
             }}
-            className="w-8 h-8 rounded-full border border-primary bg-surface-zebra flex items-center justify-center shrink-0 overflow-hidden cursor-pointer hover:ring-2 hover:ring-focus-ring motion-safe:transition-all text-xs font-bold text-primary"
+            className="min-h-11 min-w-11 w-11 h-11 rounded-full border border-primary bg-surface-zebra flex items-center justify-center shrink-0 overflow-hidden cursor-pointer hover:ring-2 hover:ring-focus-ring motion-safe:transition-all text-xs font-bold text-primary-text"
             title={`Preview Photo & KYC of ${member.name}`}
+            aria-label={`Preview photo of ${member.name}`}
           >
             {member.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
           </button>
           <div>
             <span className="block leading-tight">{member.name}</span>
             <span className="text-xs text-text-secondary font-normal block">
-              {member.seat ? `${tManagerUi('seat_prefix')} ${member.seat}` : tManagerUi('general_study')} · {member.shift || tManagerUi('shift_morning')}
+              {member.seat ? `${tManagerUi('seat_prefix')} ${member.seat}` : tManagerUi('general_study')} · {displayValue(member.shift)}
             </span>
           </div>
         </div>
@@ -71,9 +92,16 @@ export function ManagerMembersDirectoryTableRow({
         <span className="mgr-badge mgr-badge--info">{member.type}</span>
       </td>
       <td className="px-3 py-3 align-middle">
-        <span className={`mgr-badge ${badge?.className ?? 'mgr-badge--neutral'}`}>
-          {badge ? tManagerUi(badge.labelKey) : tManagerUi('status_unknown')}
-        </span>
+        <div className="flex flex-col items-start gap-1">
+          <span className={`mgr-badge ${badge?.className ?? 'mgr-badge--neutral'}`}>
+            {badge ? tManagerUi(badge.labelKey) : tManagerUi('status_unknown')}
+          </span>
+          {hasFeeDue && (
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-bold bg-danger-bg text-danger-text border border-danger whitespace-nowrap">
+              {dueLabel}
+            </span>
+          )}
+        </div>
       </td>
       <td className="px-3 py-3 align-middle">{formatManagerMemberDirectoryCalendarDate(displayValue(member.expiryDate), locale)}</td>
       <td className="px-3 py-3 align-middle text-right">

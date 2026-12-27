@@ -27,22 +27,46 @@ export const ID_CARD_JOINS_SQL = `
 
 export const CANDIDATE_SELECT_SQL = `
   m.id, m.branch_id AS "branchId", m.member_code AS "smartId", m.name,
-  COALESCE(NULLIF(BTRIM(m.phone), ''), '0000000') AS phone, m.status::text AS status,
+  NULLIF(BTRIM(m.phone), '') AS phone, m.status::text AS status,
   COALESCE(m.join_date::text, TO_CHAR(m.created_at, 'YYYY-MM-DD')) AS joined,
   m.expiry_date::text AS "expiryDate", m.department AS college,
   COALESCE(sh.name, 'Unassigned') AS shift, COALESCE(s.seat_code, 'Unassigned') AS seat,
   lk.locker_code AS locker, COALESCE(b.name, 'Library Branch') AS branch,
-  bs.wifi_ssid AS "wifiSsid", bs.wifi_password AS "wifiPassword",
-  bs.support_phone AS "helpdeskPhone", m.parent_phone AS "emergencyPhone",
+  l.name AS "brandName",
+  CASE WHEN m.status = 'ACTIVE'::public.admin_members_status_enum
+        AND (m.expiry_date IS NULL OR m.expiry_date >= (NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(l.timezone), ''), 'Asia/Kolkata'))::date)
+       THEN bs.wifi_ssid ELSE NULL END AS "wifiSsid",
+  NULL::text AS "wifiPassword",
+  CASE WHEN m.status = 'ACTIVE'::public.admin_members_status_enum
+        AND (m.expiry_date IS NULL OR m.expiry_date >= (NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(l.timezone), ''), 'Asia/Kolkata'))::date)
+        AND NULLIF(BTRIM(bs.wifi_ssid), '') IS NOT NULL
+        AND NULLIF(BTRIM(bs.wifi_password), '') IS NOT NULL
+       THEN true ELSE false END AS "wifiConfigured",
+  COALESCE(NULLIF(BTRIM(bs.support_phone), ''), NULLIF(BTRIM(b.phone), ''), l.contact_phone) AS "helpdeskPhone",
+  m.parent_phone AS "emergencyPhone",
   COALESCE(sub.plan_name, m.category, 'Monthly') AS plan,
   COALESCE(sub.due_minor, 0)::bigint::text AS "dueMinor",
   COALESCE(sub.currency, 'INR') AS currency,
   idc.card_id AS "cardId", idc.card_number AS "cardNumber",
-  COALESCE(idc.print_count, 0)::int AS "printCount"
+  idc.qr_payload AS "qrPayload", idc.card_status AS "cardStatus",
+  COALESCE(idc.print_count, 0)::int AS "printCount",
+  CASE WHEN m.photo_storage_key IS NOT NULL AND BTRIM(m.photo_storage_key) <> ''
+       THEN '/api/v1/manager/members/new-admission/' || m.id::text || '/photo'
+       ELSE NULL END AS "photoUrl"
 `;
+
+/** Single-member authorized projection (GET /:id only) to render WPA Wi-Fi QR without leaking credentials in bulk /candidates. */
+export const CANDIDATE_SELECT_WITH_WIFI_SQL = CANDIDATE_SELECT_SQL.replace(
+  'NULL::text AS "wifiPassword",',
+  `CASE WHEN m.status = 'ACTIVE'::public.admin_members_status_enum
+        AND (m.expiry_date IS NULL OR m.expiry_date >= (NOW() AT TIME ZONE COALESCE(NULLIF(BTRIM(l.timezone), ''), 'Asia/Kolkata'))::date)
+       THEN bs.wifi_password ELSE NULL END AS "wifiPassword",`,
+);
 
 export const CANDIDATE_JOINS_SQL = `
   FROM public.admin_members m
+  LEFT JOIN public.libraries l
+    ON l.id = m.library_id AND l.deleted_at IS NULL
   LEFT JOIN public.admin_shifts sh
     ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.branch_id = m.branch_id AND sh.deleted_at IS NULL
   LEFT JOIN public.admin_seats s
@@ -59,14 +83,14 @@ export const CANDIDATE_JOINS_SQL = `
       LEFT JOIN public.admin_membership_plans p
         ON p.id = sub_i.plan_id AND p.library_id = sub_i.library_id AND p.deleted_at IS NULL
      WHERE sub_i.library_id = m.library_id AND sub_i.branch_id = m.branch_id
-       AND sub_i.member_id = m.id AND sub_i.deleted_at IS NULL
+       AND sub_i.member_id = m.id AND sub_i.status = 'ACTIVE' AND sub_i.deleted_at IS NULL
      ORDER BY sub_i.created_at DESC, sub_i.id DESC LIMIT 1
   ) sub ON true
   LEFT JOIN LATERAL (
-    SELECT ic.id AS card_id, ic.card_number, ic.print_count
+    SELECT ic.id AS card_id, ic.card_number, ic.qr_payload, ic.status::text AS card_status, ic.print_count
       FROM public.manager_member_id_cards ic
      WHERE ic.library_id = m.library_id AND ic.branch_id = m.branch_id
-       AND ic.member_id = m.id AND ic.deleted_at IS NULL
+       AND ic.member_id = m.id AND ic.status = 'ACTIVE'::public.manager_member_id_cards_status_enum AND ic.deleted_at IS NULL
      ORDER BY ic.created_at DESC, ic.id DESC LIMIT 1
   ) idc ON true
 `;

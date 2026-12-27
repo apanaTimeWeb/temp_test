@@ -27,8 +27,18 @@ export const AdminFinanceSecurityDepositApiSchema = z
     phone: z.string().nullable().optional(),
     branchName: z.string().nullable().optional(),
     branch: z.string().nullable().optional(),
+    lostKeyFeeMinor: z.union([z.number(), z.string()]).nullable().optional(),
+    lostKeyFeeMinorText: z.union([z.number(), z.string()]).nullable().optional(),
   })
   .passthrough();
+
+export const AdminFinanceSecurityDepositMemberOptionSchema = z.object({
+  id: z.string(),
+  branchId: z.string().optional(),
+  name: z.string(),
+  memberCode: z.string().nullable().optional(),
+  status: z.string().optional(),
+});
 
 export const AdminFinanceSecurityDepositSettleApiSchema = z
   .object({

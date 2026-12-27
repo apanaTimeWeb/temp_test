@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import {
@@ -34,6 +34,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 @Injectable()
 export class ManagerDashboardReportsService {
+  private readonly logger = new Logger(ManagerDashboardReportsService.name);
+
   constructor(
     @Optional()
     @InjectDataSource()
@@ -92,9 +94,9 @@ export class ManagerDashboardReportsService {
           throw new ManagerDashboardReportsForbiddenException('Branch does not belong to this library');
         }
       }
-      const businessDate = await this.repository.resolveTenantBusinessDate(ds.manager, validLibraryId);
-      const bounds = resolveReportDateBounds(businessDate, normRange, customWindow);
-      const data = await this.repository.getReports(ds.manager, validLibraryId, bounds, scopedBranchId);
+      const ctx = await this.repository.resolveTenantBusinessContext(ds.manager, validLibraryId);
+      const bounds = resolveReportDateBounds(ctx.businessDate, normRange, customWindow);
+      const data = await this.repository.getReports(ds.manager, validLibraryId, bounds, scopedBranchId, ctx.timezone);
       return {
         success: true,
         message: MANAGER_DASHBOARD_REPORTS_MESSAGES.GENERATED,
@@ -104,6 +106,16 @@ export class ManagerDashboardReportsService {
       };
     } catch (err) {
       if (err instanceof HttpException) throw err;
+      const pgCode = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code ?? '') : '';
+      const errName = err instanceof Error ? err.name : typeof err;
+      const errMessage = err instanceof Error ? err.message.slice(0, 300) : 'non-error';
+      this.logger.error({
+        event: 'MANAGER.DASH_REPORTS.QUERY_FAILED',
+        requestId: actor.requestId ?? null,
+        pgCode,
+        errName,
+        errMessage,
+      });
       throw new ManagerDashboardReportsTransactionFailedException();
     }
   }

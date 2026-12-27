@@ -9,6 +9,7 @@ import { MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS } from '@/app/frontend_manager/man
 import type {
   ManagerMembersDirectoryBackendStatus,
   ManagerMembersDirectoryGraduatePayload,
+  ManagerMembersDirectoryProfileUpdatePayload,
   ManagerMembersDirectoryRecord,
   ManagerMembersDirectoryStatusOptions,
   ManagerMembersDirectoryTenantScope,
@@ -23,7 +24,20 @@ import { logger } from '@/lib/logger';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
+
+function toBackendStatus(status?: ManagerMembersDirectoryRecord['status']): ManagerMembersDirectoryBackendStatus | undefined {
+  if (!status) return undefined;
+  const map: Record<ManagerMembersDirectoryRecord['status'], ManagerMembersDirectoryBackendStatus> = {
+    Active: 'ACTIVE',
+    Expired: 'EXPIRED',
+    Suspended: 'SUSPENDED',
+    Blocked: 'BLOCKED',
+    'On Leave': 'ON_LEAVE',
+    Pending: 'PENDING',
+  };
+  return map[status];
+}
 
 /** DATA FLOW: UI mutation intent -> retry-safe useRef Idempotency-Key -> PATCH/POST API -> invalidateQueries cache reconciliation. */
 export function useManagerMembersDirectoryMutations(tenantScope: ManagerMembersDirectoryTenantScope) {
@@ -35,14 +49,25 @@ export function useManagerMembersDirectoryMutations(tenantScope: ManagerMembersD
 
   const profileMutation = useMutation({
     mutationFn: async (updatedMember: ManagerMembersDirectoryRecord) => {
-      const payload = {
+      const normalizedSeat = updatedMember.seat?.trim() ?? '';
+      const normalizedLocker = updatedMember.locker?.trim() ?? '';
+      const payload: ManagerMembersDirectoryProfileUpdatePayload = {
         name: updatedMember.name, phone: updatedMember.phone, email: updatedMember.email,
-        address: updatedMember.address, dob: updatedMember.dob, gender: updatedMember.gender,
+        address: updatedMember.address,
+        dob: updatedMember.dob?.trim() ? updatedMember.dob.trim() : undefined,
+        gender: updatedMember.gender,
         department: updatedMember.department, college: updatedMember.college,
         preparationFor: updatedMember.preparationFor, guardian: updatedMember.guardian,
         emergencyContact: updatedMember.emergencyContact, remarks: updatedMember.remarks,
-        type: updatedMember.type, expiryDate: updatedMember.expiryDate,
-        shift: updatedMember.shift, seat: updatedMember.seat, locker: updatedMember.locker,
+        type: updatedMember.type,
+        expiryDate: updatedMember.expiryDate?.trim() ? updatedMember.expiryDate.trim() : undefined,
+        shift: updatedMember.shift,
+        floor: updatedMember.floor,
+        seat: normalizedSeat || undefined,
+        locker: normalizedLocker || undefined,
+        clearSeat: updatedMember.seat === '',
+        clearLocker: updatedMember.locker === '',
+        status: toBackendStatus(updatedMember.status),
       };
       const key = nextDirectoryIdempotencyKey(profileKeyRef, JSON.stringify({ id: updatedMember.id, payload }), createIdempotencyKey);
       const res = await updateManagerMemberProfile(updatedMember.id, payload, key);
@@ -55,7 +80,7 @@ export function useManagerMembersDirectoryMutations(tenantScope: ManagerMembersD
     },
     onSuccess: async () => {
       profileKeyRef.current = null;
-      await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.lists(tenantScope) });
+      await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.all(tenantScope) });
     },
     onError: (err) => toast.error(err instanceof DirectoryRequestError ? err.message : tErrors('UPDATE_FAILED'), { id: 'members-directory-update-error' }),
   });
@@ -75,7 +100,7 @@ export function useManagerMembersDirectoryMutations(tenantScope: ManagerMembersD
     },
     onSuccess: async () => {
       statusKeyRef.current = null;
-      await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.lists(tenantScope) });
+      await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.all(tenantScope) });
     },
     onError: (err) => toast.error(err instanceof DirectoryRequestError ? err.message : tErrors('UPDATE_FAILED'), { id: 'members-directory-status-error' }),
   });
@@ -93,7 +118,7 @@ export function useManagerMembersDirectoryMutations(tenantScope: ManagerMembersD
     },
     onSuccess: async () => {
       graduateKeyRef.current = null;
-      await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.lists(tenantScope) });
+      await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.all(tenantScope) });
     },
     onError: (err) => toast.error(err instanceof DirectoryRequestError ? err.message : tErrors('UPDATE_FAILED'), { id: 'members-directory-graduate-error' }),
   });

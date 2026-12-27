@@ -33,7 +33,49 @@ export async function resolveSupportBusinessDate(manager: EntityManager, library
   }
 }
 
-export async function recordSupportTicketCreatedAuditAndOutbox(
+export async function recordSupportTicketAuditAndOutbox(
+  manager: EntityManager,
+  input: {
+    readonly actor: ManagerHelpSupportActorContext;
+    readonly libraryId: string;
+    readonly branchId: string;
+    readonly ticketId: string;
+    readonly ticketCode: string;
+    readonly operation: string;
+    readonly eventType: string;
+    readonly detail: string;
+    readonly newValue: Record<string, unknown>;
+  },
+): Promise<void> {
+  const actorId = toSupportUuidOrNull(input.actor.actorId);
+  const requestId = toSupportUuidOrNull(input.actor.requestId);
+  await manager.query(
+    `INSERT INTO public.audit_logs (
+       id, actor_id, actor_role, operation, occurred_at, outcome,
+       resource_type, resource_id, request_id, library_id, old_value, new_value, detail
+     ) VALUES (
+       $1::uuid, $2::uuid, $3, $4, NOW(), 'SUCCESS',
+       'admin_support_tickets', $5::text, $6::uuid, $7::uuid, '{}'::jsonb, $8::jsonb, $9
+     )`,
+    [
+      randomUUID(), actorId, input.actor.actorRole ?? null, input.operation,
+      input.ticketId, requestId, input.libraryId,
+      JSON.stringify(input.newValue), input.detail.slice(0, 255),
+    ],
+  );
+  await manager.query(
+    `INSERT INTO public.outbox_events (
+       id, event_id, event_type, aggregate_id, payload, schema_version,
+       available_at, attempt_count, status
+     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
+    [
+      randomUUID(), randomUUID(), input.eventType, input.ticketId,
+      JSON.stringify({ libraryId: input.libraryId, branchId: input.branchId, actorId, requestId, ticketId: input.ticketId, ticketCode: input.ticketCode, ...input.newValue }),
+    ],
+  );
+}
+
+export function recordSupportTicketCreatedAuditAndOutbox(
   manager: EntityManager,
   input: {
     readonly actor: ManagerHelpSupportActorContext;
@@ -45,38 +87,11 @@ export async function recordSupportTicketCreatedAuditAndOutbox(
     readonly priority: string;
   },
 ): Promise<void> {
-  const actorId = toSupportUuidOrNull(input.actor.actorId);
-  const requestId = toSupportUuidOrNull(input.actor.requestId);
-  await manager.query(
-    `INSERT INTO public.audit_logs (
-       id, actor_id, actor_role, operation, occurred_at, outcome,
-       resource_type, resource_id, request_id, library_id, old_value, new_value, detail
-     ) VALUES (
-       $1::uuid, $2::uuid, $3, 'SUPPORT_TICKET_CREATED', NOW(), 'SUCCESS',
-       'admin_support_tickets', $4::text, $5::uuid, $6::uuid, '{}'::jsonb, $7::jsonb, $8
-     )`,
-    [
-      randomUUID(),
-      actorId,
-      input.actor.actorRole ?? null,
-      input.ticketId,
-      requestId,
-      input.libraryId,
-      JSON.stringify({ ticketCode: input.ticketCode, branchId: input.branchId, category: input.category, priority: input.priority, status: 'OPEN' }),
-      `Created support ticket ${input.ticketCode}`.slice(0, 255),
-    ],
-  );
-  await manager.query(
-    `INSERT INTO public.outbox_events (
-       id, event_id, event_type, aggregate_id, payload, schema_version,
-       available_at, attempt_count, status
-     ) VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
-    [
-      randomUUID(),
-      randomUUID(),
-      MANAGER_HELP_SUPPORT_EVENTS.TICKET_CREATED,
-      input.ticketId,
-      JSON.stringify({ libraryId: input.libraryId, branchId: input.branchId, actorId, requestId, ticketId: input.ticketId, ticketCode: input.ticketCode, category: input.category, priority: input.priority }),
-    ],
-  );
+  return recordSupportTicketAuditAndOutbox(manager, {
+    ...input,
+    operation: 'SUPPORT_TICKET_CREATED',
+    eventType: MANAGER_HELP_SUPPORT_EVENTS.TICKET_CREATED,
+    detail: `Created support ticket ${input.ticketCode}`,
+    newValue: { ticketCode: input.ticketCode, branchId: input.branchId, category: input.category, priority: input.priority, status: 'OPEN' },
+  });
 }

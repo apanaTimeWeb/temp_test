@@ -9,6 +9,8 @@ export function ManagerCommunicationWhatsappTemplatesLoadingState() {
       aria-busy="true"
       aria-label="Loading WhatsApp templates"
     >
+      <div className="h-11 w-full max-w-lg rounded-xl bg-skeleton-base" />
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">
           <div className="h-7 w-52 rounded-md bg-skeleton-base" />

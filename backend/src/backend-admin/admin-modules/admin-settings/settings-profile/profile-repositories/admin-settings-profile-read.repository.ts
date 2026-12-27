@@ -14,6 +14,7 @@ import type {
   AdminSettingsProfileDomain,
   AdminSettingsProfileLoginHistoryDomain,
   AdminSettingsProfileSessionDomain,
+  AdminSettingsProfileSignedInAccountDomain,
 } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
 import type {
   AdminSettingsProfileLibraryFallbackRow,
@@ -96,5 +97,14 @@ export class AdminSettingsProfileReadRepository {
   /** [Scope: MASTER_DB] Delegates standalone login history listing to MasterReadRepository. */
   listUserLoginHistory(manager: EntityManager, userId: string): Promise<AdminSettingsProfileLoginHistoryDomain[]> {
     return this.masterReadRepo.listUserLoginHistory(manager, userId);
+  }
+
+  /** [Scope: MASTER_DB] Delegates standalone signed-in account lookup to MasterReadRepository. */
+  findSignedInAccount(
+    manager: EntityManager,
+    userId: string,
+    actorRole?: string | null,
+  ): Promise<AdminSettingsProfileSignedInAccountDomain | null> {
+    return this.masterReadRepo.findSignedInAccount(manager, userId, actorRole);
   }
 }

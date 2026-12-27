@@ -2,18 +2,22 @@
 // FLOW: ManagerAccountingSeatGapReportQueryController | ManagerAccountingSeatGapReportRepository | ManagerAccountingSeatGapReportService -> manager-accounting-seat-gap-report.domain.ts
 
 export interface ManagerSeatGapReportRowDomain {
-  shiftId: string;
+  id: string;
+  seatId: string;
+  seatCode: string;
+  seatNo: string;
+  shiftId: string | null;
   shiftName: string;
   branchId: string;
-  timing: string;
-  totalCapacity: number;
-  occupiedSeats: number;
-  vacantSeats: number;
-  occupancyPct: number;
+  timing?: string;
+  floor: string;
+  floorLabel: string | null;
+  lastOccupied: string;
+  lastOccupiedDate: string;
+  gapDays: number;
   monthlyRateMinor: number;
-  actualRevenueMinor: number;
-  potentialRevenueMinor: number;
+  revenueLossMinor: number;
   revenueGapMinor: number;
   currency: string;
-  status?: 'vacant' | 'maintenance';
+  status: 'vacant' | 'maintenance';
 }

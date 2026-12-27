@@ -18,9 +18,11 @@ import type { EntityManager } from 'typeorm';
 import type {
   AdminSettingsProfileLoginHistoryDomain,
   AdminSettingsProfileSessionDomain,
+  AdminSettingsProfileSignedInAccountDomain,
 } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
 import type {
   AdminSettingsProfileLibraryFallbackRow,
+  AdminSettingsProfileSignedInAccountRow,
   AdminSettingsProfileUserCredentialRow,
 } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-types/admin-settings-profile.types.js';
 
@@ -94,12 +96,39 @@ export class AdminSettingsProfileMasterReadRepository {
   }
 
   /**
+   * [Scope: MASTER_DB] Reads signed-in user identity metadata (separate from tenant library details).
+   */
+  async findSignedInAccount(
+    manager: EntityManager,
+    userId: string,
+    actorRole?: string | null,
+  ): Promise<AdminSettingsProfileSignedInAccountDomain | null> {
+    assertSeparateMasterReadManager(manager);
+    const rows = (await manager.query(
+      `SELECT id::text AS id, display_name, email, username
+       FROM public.users
+       WHERE id = $1::uuid AND deleted_at IS NULL
+       LIMIT 1`,
+      [userId],
+    )) as AdminSettingsProfileSignedInAccountRow[];
+    const row = rows[0];
+    if (!row) return null;
+    return {
+      id: row.id,
+      displayName: row.display_name ?? null,
+      email: row.email ?? null,
+      username: row.username ?? null,
+      role: actorRole?.trim() || null,
+    };
+  }
+
+  /**
    * [Scope: MASTER_DB] Lists recent authentication attempts in a standalone MASTER_DB read call with deterministic ordering.
    */
   async listUserLoginHistory(manager: EntityManager, userId: string): Promise<AdminSettingsProfileLoginHistoryDomain[]> {
     assertSeparateMasterReadManager(manager);
     const rows = (await manager.query(
-      `SELECT id::text AS id, occurred_at, ip_address::text AS ip_address, device, browser, status, failure_reason
+      `SELECT id::text AS id, occurred_at, ip_address::text AS ip_address, device, browser, location, status, failure_reason
        FROM public.user_login_attempts
        WHERE user_id = $1::uuid
        ORDER BY occurred_at DESC, id DESC

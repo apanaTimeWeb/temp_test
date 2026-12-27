@@ -34,6 +34,76 @@ export function parseShiftMinutes(timeStr: string | null | undefined): number | 
 }
 
 /**
+ * Computes minutes early before shift start, correctly handling overnight shifts crossing midnight (U26-B06).
+ * Returns `0` when within grace period or currently inside an active daytime/overnight shift.
+ */
+export function computeEarlyShiftMinutes(
+  currentMinutes: number,
+  shiftStartTime: string | null | undefined,
+  shiftEndTime: string | null | undefined,
+  graceMinutes: number,
+): number {
+  const startMin = parseShiftMinutes(shiftStartTime);
+  if (startMin === null) return 0;
+  const endMin = parseShiftMinutes(shiftEndTime);
+  const isOvernight = endMin !== null && endMin <= startMin;
+  if (isOvernight) {
+    // Active overnight window spans [startMin - grace, 1440) U [0, endMin]
+    if (currentMinutes >= startMin - graceMinutes || currentMinutes <= endMin) return 0;
+    return startMin - currentMinutes;
+  }
+  if (currentMinutes >= startMin - graceMinutes) return 0;
+  return startMin - currentMinutes;
+}
+
+/**
+ * Evaluates whether a QR check-in is LATE (> lateGraceMinutes past shift start) inside an active shift window.
+ */
+export function resolveQrCheckInStatus(
+  currentMinutes: number,
+  shiftStartTime: string | null | undefined,
+  shiftEndTime: string | null | undefined,
+  lateGraceMinutes = 15,
+): 'PRESENT' | 'LATE' {
+  const startMin = parseShiftMinutes(shiftStartTime);
+  if (startMin === null) return 'PRESENT';
+  const endMin = parseShiftMinutes(shiftEndTime);
+  const isOvernight = endMin !== null && endMin <= startMin;
+  if (isOvernight) {
+    const afterStartSameDay = currentMinutes > startMin + lateGraceMinutes;
+    const earlyMorningInShift = endMin !== null && currentMinutes <= endMin;
+    return afterStartSameDay || earlyMorningInShift ? 'LATE' : 'PRESENT';
+  }
+  if (currentMinutes > startMin + lateGraceMinutes) return 'LATE';
+  return 'PRESENT';
+}
+
+/**
+ * Computes real overstay status and minutes at QR check-out relative to shift end time (overnight-safe).
+ */
+export function computeQrCheckoutOverstay(
+  currentMinutes: number,
+  shiftStartTime: string | null | undefined,
+  shiftEndTime: string | null | undefined,
+): { isOverstay: boolean; overstayMinutes: number } {
+  const endMin = parseShiftMinutes(shiftEndTime);
+  if (endMin === null) return { isOverstay: false, overstayMinutes: 0 };
+  const startMin = parseShiftMinutes(shiftStartTime);
+  const isOvernight = startMin !== null && endMin <= startMin;
+  if (isOvernight) {
+    if (startMin !== null && currentMinutes >= startMin) return { isOverstay: false, overstayMinutes: 0 };
+    if (currentMinutes > endMin) {
+      return { isOverstay: true, overstayMinutes: currentMinutes - endMin };
+    }
+    return { isOverstay: false, overstayMinutes: 0 };
+  }
+  if (currentMinutes > endMin) {
+    return { isOverstay: true, overstayMinutes: currentMinutes - endMin };
+  }
+  return { isOverstay: false, overstayMinutes: 0 };
+}
+
+/**
  * Pure mapper converting DB scan rows into ManagerQrScanResultDomain with accurate CHECK_IN/CHECK_OUT action derivation.
  */
 export class ManagerAttendanceQrScannerMapper {

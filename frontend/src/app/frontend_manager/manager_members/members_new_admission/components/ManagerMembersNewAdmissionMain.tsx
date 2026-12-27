@@ -3,7 +3,6 @@ import { Loader2 } from 'lucide-react';
 import ManagerMembersNewAdmissionAdmissionForm from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_forms/ManagerMembersNewAdmissionAdmissionForm';
 import { ManagerMembersNewAdmissionErrorBoundary } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_states/ManagerMembersNewAdmissionErrorBoundary';
 import type { ManagerMembersNewAdmissionMainProps } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionMainTypes';
-import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
 
 // RESPONSIBILITY: Preserve route query context for the manager members new admission feature.
@@ -11,7 +10,6 @@ import { Suspense } from 'react';
 
 
 export function ManagerMembersNewAdmissionMain(props: ManagerMembersNewAdmissionMainProps) {
-  const t = useTranslations('manager.manager_new_admission.ui');
   return (
     <div
       data-route-view={props.view}

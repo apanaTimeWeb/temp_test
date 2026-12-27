@@ -231,6 +231,8 @@
     "KPI_SUB_ALL_REGISTERED": "सभी पंजीकृत",
     "KPI_SUB_GOOD_STANDING": "सक्रिय व नियमित",
     "KPI_SUB_CURRENT_CYCLE": "वर्तमान चक्र",
-    "KPI_SUB_ACTION_REQUIRED": "कार्रवाई आवश्यक"
+    "KPI_SUB_ACTION_REQUIRED": "कार्रवाई आवश्यक",
+    "ACTION_DELETE_MEMBER": "हटाएं",
+    "WHATSAPP_PHONE_MISSING": "WhatsApp के लिए कोई मान्य फ़ोन नंबर उपलब्ध नहीं है।"
   }
 }

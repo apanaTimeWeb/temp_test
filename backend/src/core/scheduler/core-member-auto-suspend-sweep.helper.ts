@@ -21,13 +21,33 @@ export async function runMemberAutoSuspendSweep(dataSource: DataSource): Promise
          ),
          bounds AS (SELECT (NOW() AT TIME ZONE tenant_tz.tz)::date AS today FROM tenant_tz),
          candidates AS (
-           SELECT m.id, m.seat_id FROM public.admin_members m CROSS JOIN bounds
+           SELECT m.id, m.seat_id,
+                  CASE
+                    WHEN (m.due_fee_minor > 0 AND m.expiry_date < bounds.today - $3::int) THEN 'AUTO_SUSPEND_OVERDUE'
+                    ELSE 'AUTO_SUSPEND_ABSENT'
+                  END AS suspend_reason
+             FROM public.admin_members m CROSS JOIN bounds
             WHERE m.library_id = $1::uuid AND m.branch_id = $2::uuid AND m.status::text = 'ACTIVE' AND m.deleted_at IS NULL
-              AND ((m.due_fee_minor > 0 AND m.expiry_date < bounds.today - $3::int) OR ($4::int > 0 AND m.consecutive_absent_days >= $4::int))
+              AND (
+                (m.due_fee_minor > 0 AND m.expiry_date < bounds.today - $3::int)
+                OR (
+                  $4::int > 0
+                  AND m.consecutive_absent_days >= $4::int
+                  AND EXISTS (
+                    SELECT 1 FROM public.manager_member_attendances ma
+                     WHERE ma.library_id = m.library_id AND ma.branch_id = m.branch_id AND ma.member_id = m.id
+                       AND ma.deleted_at IS NULL AND ma.status::text = 'ABSENT'
+                       AND ma.attendance_date >= bounds.today - (GREATEST($4::int, 1) + 1)
+                       AND ma.attendance_date <= bounds.today
+                  )
+                )
+              )
               AND NOT EXISTS (
                 SELECT 1 FROM public.manager_payment_promises pp
                  WHERE pp.library_id = m.library_id AND pp.branch_id = m.branch_id AND pp.member_id = m.id
-                   AND pp.status::text = 'PENDING' AND pp.expected_date >= bounds.today AND pp.deleted_at IS NULL
+                   AND pp.status::text = 'PENDING' AND pp.promised_amount_minor > 0
+                   AND pp.expected_date >= bounds.today AND pp.expected_date <= bounds.today + 30
+                   AND pp.deleted_at IS NULL
               )
             ORDER BY m.id ASC FOR UPDATE OF m
          ),
@@ -36,6 +56,7 @@ export async function runMemberAutoSuspendSweep(dataSource: DataSource): Promise
               SET status = 'SUSPENDED'::public.admin_members_status_enum,
                   status_changed_at = clock_timestamp(),
                   suspended_since = CURRENT_TIMESTAMP,
+                  suspension_reason = c.suspend_reason,
                   seat_id = CASE WHEN $5::boolean THEN NULL ELSE m.seat_id END,
                   revision = m.revision + 1, updated_at = CURRENT_TIMESTAMP
              FROM candidates c WHERE m.id = c.id

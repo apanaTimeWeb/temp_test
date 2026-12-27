@@ -14,11 +14,13 @@ import { ADMIN_SETTINGS_PROFILE_RATE_TIER } from '@/backend-admin/admin-modules/
 import { AdminSettingsProfileResponseDto } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-response.dto.js';
 import {
   AdminSettingsProfileChangePasswordDto,
+  AdminSettingsProfileUpdateAccountDto,
   AdminSettingsProfileUpdateRequestDto,
 } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-update-request.dto.js';
 import { AdminSettingsProfileService } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-services/admin-settings-profile.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminSettingsProfileSignedInAccountDomain } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
 import type { AdminSettingsProfileActor } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-types/admin-settings-profile.types.js';
 
 interface AuthenticatedProfileRequest {
@@ -64,6 +66,23 @@ export class AdminSettingsProfileCommandController {
     @Body() body: AdminSettingsProfileUpdateRequestDto,
   ): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
     return this.service.updateProfile(libraryId, body, extractActor(req));
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Patch('account')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
+  @ApiOperation({ summary: 'Update signed-in admin personal account display name' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Personal account display name updated' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid displayName payload' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid authenticated actor' })
+  updateAccount(
+    @AdminTenantId() libraryId: string | undefined,
+    @Req() req: AuthenticatedProfileRequest,
+    @Body() body: AdminSettingsProfileUpdateAccountDto,
+  ): Promise<ApiSuccess<AdminSettingsProfileSignedInAccountDomain>> {
+    return this.service.updateAccount(extractActor(req), body, libraryId);
   }
 
   @UseInterceptors(IdempotencyInterceptor)

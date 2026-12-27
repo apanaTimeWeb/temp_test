@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Render one localized complaint desktop table row with masked phone and safe WhatsApp dispatch.
 
+import { fetchManagerComplaintContact } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.api';
 import { MANAGER_COMMUNICATION_COMPLAINTS_LIMITS } from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
 import type {
   ManagerCommunicationComplaintsComplaint,
@@ -11,10 +12,11 @@ import {
   maskComplaintPhone,
 } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsHelpers';
 import { displayValue } from '@/lib/display_value';
-import { Armchair, CheckCircle, Eye, MessageSquare, RefreshCw } from 'lucide-react';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
+import { Armchair, ArrowUpRight, CheckCircle, Eye, MessageSquare, RefreshCw, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type React from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface ManagerCommunicationComplaintsTableRowProps {
   complaint: ManagerCommunicationComplaintsComplaint;
@@ -26,6 +28,7 @@ interface ManagerCommunicationComplaintsTableRowProps {
   onViewItem: (complaint: ManagerCommunicationComplaintsComplaint) => void;
   onStatusChange?: (id: string, newStatus: ManagerCommunicationComplaintsComplaintStatus) => void;
   onResolveClick?: (complaint: ManagerCommunicationComplaintsComplaint) => void;
+  onEscalateHq?: (complaint: ManagerCommunicationComplaintsComplaint) => void;
 }
 
 export function ManagerCommunicationComplaintsTableRow({
@@ -38,14 +41,16 @@ export function ManagerCommunicationComplaintsTableRow({
   onViewItem,
   onStatusChange,
   onResolveClick,
+  onEscalateHq,
 }: ManagerCommunicationComplaintsTableRowProps) {
   const tUi = useTranslations('manager.manager_complaints.ui');
   const long = complaint.description.length > MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.DESCRIPTION_PREVIEW_LEN;
   const locationTag = complaint.seatTag || tUi('general_area');
   const maskedPhone = maskComplaintPhone(complaint.phone);
 
-  const handleWhatsApp = (e: React.MouseEvent) => {
+  const handleWhatsApp = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    const rawPhone = await fetchManagerComplaintContact(complaint.id);
     const text = tUi('whatsapp_status_message', {
       name: complaint.student || tUi('anonymous'),
       id: complaint.id,
@@ -54,17 +59,23 @@ export function ManagerCommunicationComplaintsTableRow({
       status: complaint.status,
       note: complaint.resolvedNote ? `\n${tUi('resolution')} ${complaint.resolvedNote}` : '',
     });
-    const url = buildSafeComplaintWhatsAppUrl(complaint.phone, text);
+    const url = buildSafeComplaintWhatsAppUrl(rawPhone, text);
     if (!url) {
       toast.error(tUi('toast_no_phone'), { id: `complaints-no-phone-${complaint.id}` });
       return;
     }
     const popup = window.open(url, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    recordManualWhatsappDispatch({
+      recipientPhone: rawPhone ?? '',
+      messageContent: text,
+      messageType: 'complaint',
+      status: 'SENT',
+    });
   };
 
   return (
-    <tr className="border-b border-border last:border-0 hover:bg-surface-hover h-12">
+    <tr className="border-b border-border last:border-0 hover:bg-surface-hover min-h-12">
       <td className="font-mono text-xs text-text-secondary px-3 py-3 align-middle">{rowNumber}</td>
       <td className="font-semibold px-3 py-3 align-middle">
         <div className="space-y-1">
@@ -73,6 +84,11 @@ export function ManagerCommunicationComplaintsTableRow({
             {complaint.priority === 'Urgent' && (
               <span className="text-xs font-bold px-1.5 py-0.5 rounded-sm bg-danger-bg text-danger-text border border-danger">
                 {tUi('priority_urgent_badge')}
+              </span>
+            )}
+            {complaint.isEscalatedToHq && (
+              <span className="text-xs font-bold px-1.5 py-0.5 rounded-sm bg-info-bg text-info-text border border-info">
+                {tUi('escalated_hq_badge')}
               </span>
             )}
           </div>
@@ -90,14 +106,14 @@ export function ManagerCommunicationComplaintsTableRow({
           )}
         </div>
       </td>
-      <td className="px-3 py-3 align-middle">
+      <td className="px-3 py-3 align-middle leading-relaxed break-words max-w-xs">
         <span>
           {long && !expanded
             ? `${complaint.description.slice(0, MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.DESCRIPTION_PREVIEW_LEN)}…`
             : complaint.description}
         </span>
         {long && (
-          <button type="button" onClick={() => toggleDesc(complaint.id)} className="bg-transparent border-0 text-primary text-xs underline ml-1 cursor-pointer">
+          <button type="button" onClick={() => toggleDesc(complaint.id)} className="bg-transparent border-0 text-primary-text text-xs underline ml-1 cursor-pointer">
             {expanded ? tUi('less') : tUi('more')}
           </button>
         )}
@@ -151,9 +167,33 @@ export function ManagerCommunicationComplaintsTableRow({
             </button>
           )}
 
+          {complaint.status !== 'Resolved' && !complaint.isEscalatedToHq && onEscalateHq && (
+            <button
+              type="button"
+              onClick={() => onEscalateHq(complaint)}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text cursor-pointer"
+              title={tUi('action_escalate_hq')}
+              aria-label={tUi('aria_escalate_hq', { id: complaint.id })}
+            >
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </button>
+          )}
+
+          {complaint.status === 'Resolved' && !complaint.isEscalatedToHq && onStatusChange && (
+            <button
+              type="button"
+              onClick={() => onStatusChange(complaint.id, 'Open')}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-warning bg-warning-bg text-warning-text cursor-pointer"
+              title={tUi('action_reopen')}
+              aria-label={tUi('aria_reopen', { id: complaint.id })}
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={handleWhatsApp}
+            onClick={(e) => void handleWhatsApp(e)}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text cursor-pointer"
             title={tUi('action_whatsapp_student')}
             aria-label={tUi('action_whatsapp_student')}

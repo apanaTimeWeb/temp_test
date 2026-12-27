@@ -10,6 +10,7 @@ import {
   MANAGER_MEMBERS_ENQUIRIES_MESSAGES,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
 import {
+  ManagerMembersEnquiriesConflictException,
   ManagerMembersEnquiriesDatabaseUnavailableException,
   ManagerMembersEnquiriesForbiddenException,
   ManagerMembersEnquiriesNotFoundException,
@@ -21,6 +22,7 @@ import { ManagerMembersEnquiriesRepository } from '@/backend-manager/manager-mod
 import {
   assertValidEnqDate,
   resolveScopedEnqBranch,
+  runEnqOp,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-services/manager-members-enquiries-guard.helper.js';
 import { ManagerMembersEnquiriesService } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-services/manager-members-enquiries.service.js';
 import { MANAGERMEMBERSENQUIRIES_8_STATES } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-tests/fixtures/manager-members-enquiries-8states.fixture.js';
@@ -107,9 +109,11 @@ describe('ManagerMembersEnquiries unit suite', () => {
   it('creates enquiry with tenant businessDate, audit_logs, and registered outbox event', async () => {
     const repo = new ManagerMembersEnquiriesRepository();
     const { ds, calls } = makeMockDb((sql) => {
+      if (sql.includes('FROM public.admin_blacklist_entries')) return [];
       if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
       if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
       if (sql.includes('FROM public.admin_enquiries') && sql.includes('LIMIT 1')) {
+        if (sql.includes("status IN ('NEW', 'FOLLOW_UP', 'VISITED')")) return [];
         return [{
           id: ENQ_ID, branch_id: BRANCH_A, name: 'Riya', phone: '9876543210',
           preferred_shift: 'Morning', source: 'Walk-In', handled_by: 'Manager',
@@ -187,5 +191,77 @@ describe('ManagerMembersEnquiries unit suite', () => {
     assert.deepEqual(delRes.data, { deletedIds: [ENQ_ID], count: 1 });
     const fuUpdate = delMock.calls.find((c) => c.sql.includes('UPDATE public.admin_enquiry_follow_ups'));
     assert.deepEqual(fuUpdate?.params[1], [ENQ_ID]);
+    const delOutbox = delMock.calls.find((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params[2] === MANAGER_MEMBERS_ENQUIRIES_EVENTS.DELETED);
+    assert.ok(delOutbox, 'Expected DELETED outbox event');
+  });
+
+  it('enforces state machine, blocks terminal follow-ups/deletes, blacklist/dup phone, 404 single delete & IST TZ', async () => {
+    const repo = new ManagerMembersEnquiriesRepository();
+    const convDs = makeMockDb((sql) => (sql.includes('FOR UPDATE') ? [{ id: ENQ_ID, branch_id: BRANCH_A, status: 'CONVERTED', lost_reason: null }] : []));
+    const convSvc = new ManagerMembersEnquiriesService(convDs.ds, repo);
+    await assert.rejects(
+      () => convSvc.updateStatus(LIB_ID, ENQ_ID, { status: 'LOST' }, { actorBranchId: BRANCH_A }),
+      ManagerMembersEnquiriesConflictException,
+    );
+    await assert.rejects(
+      () => convSvc.addFollowUp(LIB_ID, ENQ_ID, { date: '2026-12-22', remark: 'Late note' }, { actorBranchId: BRANCH_A }),
+      ManagerMembersEnquiriesConflictException,
+    );
+    await assert.rejects(
+      () => convSvc.deleteEnquiry(LIB_ID, ENQ_ID, { actorBranchId: BRANCH_A }),
+      ManagerMembersEnquiriesConflictException,
+    );
+
+    const openDs = makeMockDb((sql) => (sql.includes('FOR UPDATE') ? [{ id: ENQ_ID, branch_id: BRANCH_A, status: 'NEW', lost_reason: null }] : []));
+    await assert.rejects(
+      () => new ManagerMembersEnquiriesService(openDs.ds, repo).updateStatus(LIB_ID, ENQ_ID, { status: 'CONVERTED' }, { actorBranchId: BRANCH_A }),
+      ManagerMembersEnquiriesConflictException,
+    );
+
+    await assert.rejects(
+      () => new ManagerMembersEnquiriesService(openDs.ds, repo).createEnquiry(LIB_ID, { name: 'Bad Phone', phone: '1234567890' }, { actorBranchId: BRANCH_A }),
+      ManagerMembersEnquiriesValidationException,
+    );
+
+    const banDs = makeMockDb((sql) => {
+      if (sql.includes('FROM public.libraries')) return [{ businessDate: '2026-12-21' }];
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('FROM public.admin_blacklist_entries')) return [{ id: 'ban-1' }];
+      return [];
+    });
+    await assert.rejects(
+      () => new ManagerMembersEnquiriesService(banDs.ds, repo).createEnquiry(LIB_ID, { name: 'Banned Lead', phone: '9876543210' }, { actorBranchId: BRANCH_A }),
+      ManagerMembersEnquiriesConflictException,
+    );
+
+    const missDs = makeMockDb(() => []);
+    await assert.rejects(
+      () => new ManagerMembersEnquiriesService(missDs.ds, repo).deleteEnquiry(LIB_ID, ENQ_ID, { actorBranchId: BRANCH_A }),
+      ManagerMembersEnquiriesNotFoundException,
+    );
+
+    const listDs = makeMockDb((sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('COUNT(*)')) return [{ total: 1 }];
+      if (sql.includes('FROM public.admin_enquiries')) {
+        return [{ id: ENQ_ID, branch_id: BRANCH_A, name: 'Riya', phone: '9876543210', preferred_shift: 'Morning', source: 'Walk-in', handled_by: 'Manager', status: 'NEW', lost_reason: null, notes: null, enquiry_date: '2026-12-21', converted_member_id: null, created_at: '2026-12-21T04:30:00Z' }];
+      }
+      return [];
+    });
+    await new ManagerMembersEnquiriesService(listDs.ds, repo).listEnquiries(LIB_ID, {}, { actorBranchId: BRANCH_A });
+    assert.ok(listDs.calls.some((c) => c.sql.includes('FROM public.admin_enquiry_follow_ups') && c.sql.includes('AT TIME ZONE')));
+
+    await assert.rejects(
+      () => runEnqOp(async () => { throw Object.assign(new Error('dup'), { driverError: { code: '23505' } }); }),
+      ManagerMembersEnquiriesConflictException,
+    );
+    await assert.rejects(
+      () => runEnqOp(async () => { throw Object.assign(new Error('bad uuid'), { code: '22P02' }); }),
+      ManagerMembersEnquiriesValidationException,
+    );
+    await assert.rejects(
+      () => runEnqOp(async () => { throw new Error('boom'); }),
+      ManagerMembersEnquiriesTransactionFailedException,
+    );
   });
 });

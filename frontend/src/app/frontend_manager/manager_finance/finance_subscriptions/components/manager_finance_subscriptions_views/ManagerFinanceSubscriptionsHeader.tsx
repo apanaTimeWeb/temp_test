@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, Mail, MessageSquare, Printer, RefreshCw, Smartphone, Upload } from 'lucide-react';
+import { Download, Mail, MessageSquare, Printer, RefreshCw, Smartphone } from 'lucide-react';
 
 interface ManagerFinanceSubscriptionsHeaderProps {
   title: string;
@@ -71,9 +71,10 @@ export default function ManagerFinanceSubscriptionsHeader({
           type="button"
           className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-sm cursor-pointer motion-safe:transition-all"
           onClick={onImport}
-          title={importLabel}
+          title="Sync latest subscriptions from server"
+          aria-label="Sync latest subscriptions from server"
         >
-          <Upload size={13} className="text-text-secondary" />
+          <RefreshCw size={13} className="text-text-secondary" aria-hidden="true" />
           <span>{importLabel}</span>
         </button>
         <div className="flex items-center gap-1.5 pl-3 border-l border-border">

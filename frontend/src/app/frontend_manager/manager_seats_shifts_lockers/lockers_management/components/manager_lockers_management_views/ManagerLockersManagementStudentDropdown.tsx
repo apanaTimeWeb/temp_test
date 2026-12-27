@@ -64,6 +64,8 @@ export function ManagerLockersManagementStudentDropdown({
       <div className="relative">
         <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
         <input
+          id="locker-student-search"
+          name="studentSearch"
           maxLength={100}
           type="text"
           value={selectedStudent ? selectedStudent.name : searchTerm}
@@ -74,7 +76,7 @@ export function ManagerLockersManagementStudentDropdown({
           }}
           onFocus={() => setIsOpen(true)}
           placeholder="Search student by name, Smart ID, or exam..."
-          className="mgr-input !pl-10 !pr-10 text-xs w-full h-10 rounded-xl border border-border bg-surface text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+          className="mgr-input !pl-10 !pr-10 text-xs w-full min-h-11 rounded-xl border border-border bg-surface text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
         />
 
         <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
@@ -167,7 +169,7 @@ export function ManagerLockersManagementStudentDropdown({
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-text-primary">{selectedStudent.name}</span>
-                <span className="text-xs font-mono font-semibold px-1.5 py-0.2 rounded bg-primary-subtle text-text-primary">
+                <span className="text-xs font-mono font-semibold px-1.5 py-0.5 rounded bg-primary-subtle text-text-primary">
                   {selectedStudent.smartId}
                 </span>
               </div>

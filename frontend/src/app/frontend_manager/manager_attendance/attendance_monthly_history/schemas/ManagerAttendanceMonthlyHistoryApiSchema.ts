@@ -8,7 +8,7 @@ const DailyLogItemSchema = z.object({
   dateStr: z.string(),
   dayOfWeek: z.string(),
   isSunday: z.boolean(),
-  status: z.enum(['present', 'absent', 'late', 'holiday']),
+  status: z.enum(['present', 'absent', 'late', 'holiday', 'leave']),
   inTime: z.string(),
   outTime: z.string(),
   studyHours: z.number(),
@@ -21,6 +21,7 @@ const RawMonthlyHistoryItemSchema = z.object({
   smartId: z.string().optional(),
   name: z.string().optional(),
   studentName: z.string().optional(),
+  memberStatus: z.string().optional(),
   initials: z.string().optional(),
   shift: z.string().optional(),
   seat: z.string().optional(),
@@ -32,11 +33,12 @@ const RawMonthlyHistoryItemSchema = z.object({
   absentDays: z.number().optional(),
   lateDays: z.number().optional(),
   holidayDays: z.number().optional(),
+  leaveDays: z.number().optional(),
   attendanceRate: z.number().optional(),
   totalStudyHours: z.number().optional(),
   dailyLogs: z.array(DailyLogItemSchema).optional(),
   consecutiveAbsent: z.number().optional(),
-}).passthrough();
+});
 
 function deriveInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -61,6 +63,7 @@ export const ManagerAttendanceMonthlyHistoryItemSchema = RawMonthlyHistoryItemSc
           studentId: r.studentId ?? id,
           studentName: r.studentName ?? name,
           smartId,
+          ...(r.memberStatus ? { memberStatus: r.memberStatus.toUpperCase() } : {}),
           shift,
           seat,
           month: r.month,
@@ -71,6 +74,7 @@ export const ManagerAttendanceMonthlyHistoryItemSchema = RawMonthlyHistoryItemSc
           absentDays: r.absentDays ?? 0,
           lateDays: r.lateDays ?? 0,
           holidayDays: r.holidayDays ?? 0,
+          leaveDays: r.leaveDays ?? 0,
           attendanceRate: r.attendanceRate ?? 0,
           totalStudyHours: r.totalStudyHours ?? 0,
           dailyLogs: r.dailyLogs,
@@ -95,11 +99,13 @@ export const ManagerAttendanceMonthlyHistoryItemSchema = RawMonthlyHistoryItemSc
 
 export const ManagerAttendanceMonthlyHistoryListSchema = z.union([
   z.array(ManagerAttendanceMonthlyHistoryItemSchema),
-  z.object({ items: z.array(ManagerAttendanceMonthlyHistoryItemSchema) }).passthrough(),
+  z.object({ items: z.array(ManagerAttendanceMonthlyHistoryItemSchema) }),
 ]);
 
 export const ManagerAttendanceMonthlyHistoryCsvExportSchema = z.object({
   filename: z.string().min(1),
   csv: z.string(),
   count: z.number().int().min(0),
+  totalMatching: z.number().int().min(0).optional(),
+  truncated: z.boolean().optional(),
 });

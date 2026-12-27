@@ -10,12 +10,25 @@ export const MANAGER_PAYMENT_PROMISES_RATE_TIERS = Object.freeze({
 export const MANAGER_PAYMENT_PROMISE_STATUSES = ['PENDING', 'OVERDUE', 'FULFILLED', 'BROKEN'] as const;
 export type ManagerPaymentPromiseLiveStatus = (typeof MANAGER_PAYMENT_PROMISE_STATUSES)[number];
 
+export const MANAGER_PAYMENT_PROMISE_MODES = ['CASH', 'UPI', 'CARD', 'BANK'] as const;
+export type ManagerPaymentPromiseMode = (typeof MANAGER_PAYMENT_PROMISE_MODES)[number];
+export const MANAGER_PAYMENT_PROMISE_MODE_ALIASES: Readonly<Record<string, ManagerPaymentPromiseMode>> = Object.freeze({
+  CASH: 'CASH',
+  UPI: 'UPI',
+  CARD: 'CARD',
+  BANK: 'BANK',
+  BANK_TRANSFER: 'BANK',
+});
+
 export const MANAGER_PAYMENT_PROMISES_LIMITS = Object.freeze({
   LIST_LIMIT_MAX: 100,
   CANDIDATES_LIMIT_MAX: 100,
   EXPORT_MAX_ROWS: 1000,
+  MAX_HORIZON_DAYS: 30,
+  MAX_TIMES_CHANGED: 3,
   SEARCH_MAX: 100,
   NOTES_MAX: 255,
+  TXN_ID_MAX: 120,
   MAX_AMOUNT_MINOR: 1000000000,
 });
 

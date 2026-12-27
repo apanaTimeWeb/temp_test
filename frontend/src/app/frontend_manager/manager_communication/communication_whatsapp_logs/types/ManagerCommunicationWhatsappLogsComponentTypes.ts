@@ -8,11 +8,12 @@ export interface WaLog {
   dateTime: string;
   student: string;
   phone: string;
-  type: 'welcome' | 'fee_reminder' | 'receipt' | 'notice' | 'renewal';
+  type: string;
   channelType?: string;
   message: string;
-  status: 'Delivered' | 'Sent' | 'Pending' | 'Failed';
+  status: 'Delivered' | 'Read' | 'Sent' | 'Pending' | 'Failed';
   error?: string;
+  providerStatus?: 'NOT_CONFIGURED' | 'QUEUED';
 }
 
 export interface ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialogProps {
@@ -104,6 +105,7 @@ export type ManagerWhatsappLogsErrorKey =
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'CONFLICT'
+  | 'MANUAL_WEB_RESEND_BLOCKED'
   | 'RATE_LIMITED'
   | 'SERVER_ERROR'
   | 'LOAD_FAILED'

@@ -16,7 +16,7 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
         <label className="text-xs font-medium text-text-secondary block mb-1">Date of Birth (Optional)</label>
         <div className="mgr-input-icon-wrap">
           <Calendar size={15} className="mgr-input-icon text-text-secondary" />
-          <input
+          <input id={`grp-extra-dob-${row.id}`} name={`dob_${index}`}
             maxLength={100}
             type="date"
             max={new Intl.DateTimeFormat('en-CA').format(new Date())}
@@ -32,7 +32,7 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
         <label className="text-xs font-medium text-text-secondary block mb-1">Blood Group</label>
         <div className="mgr-input-icon-wrap">
           <Droplet size={15} className="mgr-input-icon text-danger opacity-70" />
-          <select
+          <select id={`grp-extra-blood-${row.id}`} name={`bloodGroup_${index}`}
             className="mgr-select mgr-input-with-icon text-xs"
             value={row.bloodGroup || ''}
             onChange={(e) => updateStudent(index, 'bloodGroup', e.target.value)}
@@ -49,7 +49,7 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
         <label className="text-xs font-medium text-text-secondary block mb-1">College / Institute (Optional)</label>
         <div className="mgr-input-icon-wrap">
           <Building2 size={15} className="mgr-input-icon text-text-secondary" />
-          <input
+          <input id={`grp-extra-college-${row.id}`} name={`college_${index}`}
             type="text"
             maxLength={80}
             className="mgr-input mgr-input-with-icon text-xs"
@@ -64,14 +64,14 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
         <label className="text-xs font-medium text-text-secondary block mb-1">Guardian Full Name (Optional)</label>
         <div className="mgr-input-icon-wrap">
           <UserCheck size={15} className="mgr-input-icon text-text-secondary" />
-          <input
+          <input id={`grp-extra-guardian-${row.id}`} name={`guardianName_${index}`}
             type="text"
             maxLength={50}
             className="mgr-input mgr-input-with-icon text-xs"
             placeholder="Father / Mother Name"
             value={row.guardianName || ''}
             onChange={(e) =>
-              updateStudent(index, 'guardianName', e.target.value.replace(/[^a-zA-Z\s.-]/g, '').slice(0, 50))
+              updateStudent(index, 'guardianName', e.target.value.replace(/[^\p{L}\p{M}\s.-]/gu, '').slice(0, 50))
             }
           />
         </div>
@@ -80,8 +80,8 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
       <div>
         <label className="text-xs font-medium text-text-secondary block mb-1">Guardian Phone *</label>
         <div className="mgr-input-icon-wrap">
-          <ShieldCheck size={15} className="mgr-input-icon text-primary" />
-          <input
+          <ShieldCheck size={15} className="mgr-input-icon text-primary-text" />
+          <input id={`grp-extra-gphone-${row.id}`} name={`guardianPhone_${index}`}
             type="tel"
             inputMode="numeric"
             pattern="[6-9][0-9]{9}"
@@ -114,7 +114,7 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
         <label className="text-xs font-medium text-text-secondary block mb-1">Payment Mode</label>
         <div className="mgr-input-icon-wrap">
           <Wallet size={15} className="mgr-input-icon text-text-secondary" />
-          <select
+          <select id={`grp-extra-paymode-${row.id}`} name={`paymentMode_${index}`}
             className="mgr-select mgr-input-with-icon text-xs"
             value={row.paymentMode || 'Cash'}
             onChange={(e) => updateStudent(index, 'paymentMode', e.target.value)}
@@ -129,7 +129,7 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
         <label className="text-xs font-medium text-text-secondary block mb-1">Residential Address (Optional)</label>
         <div className="mgr-input-icon-wrap">
           <MapPin size={15} className="mgr-input-icon text-text-secondary" />
-          <input
+          <input id={`grp-extra-addr-${row.id}`} name={`address_${index}`}
             type="text"
             maxLength={150}
             className="mgr-input mgr-input-with-icon text-xs"

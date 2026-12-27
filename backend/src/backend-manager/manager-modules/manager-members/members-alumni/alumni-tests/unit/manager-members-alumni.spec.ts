@@ -28,6 +28,7 @@ import {
   assertValidAlumniDate,
   normalizeAlumniCurrentStatus,
   normalizeAlumniDepositStatus,
+  runAlumniOp,
   sanitizeAlumniText,
 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-services/manager-members-alumni-guard.helper.js';
 import { ManagerMembersAlumniService } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-services/manager-members-alumni.service.js';
@@ -107,19 +108,31 @@ describe('ManagerMembersAlumni behavioral suite', () => {
       }
       if (sql.includes('SELECT id FROM public.manager_alumni_records')) return [];
       if (sql.includes('UPDATE public.admin_security_deposits')) return [[{ id: DEP_ID, dep_text: '50000', ded_text: '10000', currency: 'INR' }], 1];
+      if (sql.includes('SELECT account_id FROM public.ledger_entries')) return [{ account_id: 'UPI_CLEARING' }];
       return [sampleRow()];
     });
     const out = await repo.archiveMemberAsAlumni(ds.manager, LIB_ID, {
       memberId: MEM_ID, leftDate: '2026-12-20', duration: '12 Months', exam: 'UPSC',
       currentStatus: 'CLEARED_EXAM', designation: 'IAS', testimonial: 'Great',
-      depositSettlementStatus: 'REFUNDED', depositAmountMinor: 50000,
+      depositSettlementStatus: 'REFUNDED', depositAmountMinor: 100,
     }, { actorId: ACTOR_ID, actorBranchId: BR_A, actorRole: 'MANAGER' });
     assert.equal(out.currentStatus, 'CLEARED_EXAM');
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_seats') && q.sql.includes('revision = revision + 1')));
-    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_lockers') && q.sql.includes('revision = revision + 1')));
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.manager_seat_allocation_history') && q.sql.includes('>= occupied_from') && q.sql.includes('duration_days = CASE')));
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_lockers') && q.sql.includes('allotted_member_id = $4::uuid')));
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.manager_member_subscriptions') && q.sql.includes("status = 'EXPIRED'")));
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.manager_payment_promises') && q.sql.includes("'BROKEN'::public.manager_payment_promises_status_enum") && !q.sql.includes('CANCELLED')));
+    assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.manager_member_trust_scores')));
     assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_members') && q.sql.includes('revision = revision + 1')));
+    const refundIns = queries.find((q) => q.sql.includes('INSERT INTO public.admin_refunds'));
+    assert.ok(refundIns, 'Expected canonical admin_refunds row');
+    assert.equal(refundIns?.params?.[11], 'UPI');
+    assert.equal(refundIns?.params?.[8], '40000');
+    const alumniIns = queries.find((q) => q.sql.includes('INSERT INTO public.manager_alumni_records'));
+    assert.equal(alumniIns?.params?.[11], '50000');
     const ledgerRows = queries.filter((q) => q.sql.includes('INSERT INTO public.ledger_entries'));
     assert.equal(ledgerRows.length, 3);
+    assert.equal(ledgerRows[1]?.params?.[8], 'UPI_CLEARING');
     for (const entry of ledgerRows) {
       assert.match(entry.sql, /branch_id,\s*source_type,\s*source_id,\s*entry_date/);
       assert.match(entry.sql, /'SECURITY_DEPOSIT'/);
@@ -133,6 +146,28 @@ describe('ManagerMembersAlumni behavioral suite', () => {
       [MANAGER_MEMBERS_ALUMNI_EVENTS.MEMBER_UPDATED, MANAGER_MEMBERS_ALUMNI_EVENTS.DEPOSIT_SETTLED, MANAGER_MEMBERS_ALUMNI_EVENTS.LOCKER_UPDATED],
     );
     assert.equal(outboxRows[1]?.params?.[3], DEP_ID);
+
+    const svcSum = new ManagerMembersAlumniService(makeDs((sql) => {
+      if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+      if (sql.includes('exam_total_count')) return [{ total: 20, exam_total_count: 16, cleared_count: 12, officers_count: 10, total_tenure_months: '300' }];
+      return [sampleRow()];
+    }), readRepo, repo);
+    const sumMeta = (await svcSum.listAlumni(LIB_ID, { page: 1, limit: 10, branchId: BR_A }, { actorBranchId: BR_A })).meta as { total?: number; summary?: { totalCount: number; successRatePct: number | null; officersPct: number; avgTenureMonths: number } };
+    assert.equal(sumMeta.total, 20);
+    assert.equal(sumMeta.summary?.successRatePct, 75);
+    assert.equal(sumMeta.summary?.officersPct, 50);
+    assert.equal(sumMeta.summary?.avgTenureMonths, 15);
+
+    const dsBlocked = makeDs(() => [{ id: MEM_ID, branch_id: BR_A, seat_id: null, locker_id: null, currency: 'INR', status: 'BLOCKED' }]);
+    await assert.rejects(() => repo.archiveMemberAsAlumni(dsBlocked.manager, LIB_ID, {
+      memberId: MEM_ID, leftDate: '2026-12-20', duration: '6m', exam: 'SSC',
+      currentStatus: 'OTHER', designation: null, testimonial: null, depositSettlementStatus: 'NONE', depositAmountMinor: 0,
+    }, { actorBranchId: BR_A }), ManagerMembersAlumniConflictException);
+
+    const dsActive = makeDs(() => [{ id: MEM_ID, memberCode: 'M-1', name: 'Asha', phone: '9876543210', department: 'UPSC', status: 'ACTIVE', seat: 'S-1', heldDepositMinorText: '50075' }]);
+    const activeList = await readRepo.listActiveMembers(dsActive.manager, LIB_ID, BR_A, { search: 'Asha', page: 1, limit: 50 });
+    assert.equal(activeList[0]?.heldDepositMinor, 50075);
+    assert.equal(activeList[0]?.securityDeposit, 500.75);
   });
 
   it('rejects duplicate alumni archival (409) and cross-branch archive/delete (403)', async () => {
@@ -152,5 +187,9 @@ describe('ManagerMembersAlumni behavioral suite', () => {
     await assert.rejects(() => repo.archiveMemberAsAlumni(dsCross.manager, LIB_ID, input, { actorBranchId: BR_A }), ManagerMembersAlumniForbiddenException);
     const dsDelCross = makeDs(() => [{ id: ALUMNI_ID, branch_id: BR_B, member_id: MEM_ID }]);
     await assert.rejects(() => repo.deleteAlumniRecord(dsDelCross.manager, LIB_ID, ALUMNI_ID, { actorBranchId: BR_A }), ManagerMembersAlumniForbiddenException);
+
+    await assert.rejects(() => runAlumniOp(async () => { throw Object.assign(new Error('dup'), { driverError: { code: '23505' } }); }), ManagerMembersAlumniConflictException);
+    await assert.rejects(() => runAlumniOp(async () => { throw Object.assign(new Error('bad uuid'), { code: '22P02' }); }), ManagerMembersAlumniValidationException);
+    await assert.rejects(() => runAlumniOp(async () => { throw new Error('boom'); }), ManagerMembersAlumniTransactionFailedException);
   });
 });

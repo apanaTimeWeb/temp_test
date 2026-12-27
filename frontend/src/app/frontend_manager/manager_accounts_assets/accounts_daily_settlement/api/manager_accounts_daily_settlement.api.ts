@@ -8,9 +8,11 @@ import {
   ManagerDailySettlementExportCsvSchema,
   ManagerDailySettlementItemSchema,
   ManagerDailySettlementKpisSchema,
+  ManagerDailySettlementShiftsListSchema,
   ManagerDailySettlementsListSchema,
   type ManagerDailySettlementExportCsvResult,
   type ManagerDailySettlementKpis,
+  type ManagerDailySettlementShiftOption,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/schemas/ManagerAccountsDailySettlementApiSchema';
 import type {
   Entry,
@@ -25,6 +27,7 @@ function buildQueryString(params: string | ManagerDailySettlementListParams): st
     if (params.trim()) qs.set('date', params.trim());
   } else {
     if (params.date?.trim()) qs.set('date', params.date.trim());
+    if (params.allDates) qs.set('allDates', 'true');
     if (params.branchId?.trim()) qs.set('branchId', params.branchId.trim());
     if (params.status) qs.set('status', params.status);
     if (typeof params.page === 'number' && params.page >= 1) qs.set('page', String(Math.floor(params.page)));
@@ -53,7 +56,7 @@ function normalizeThrownError<T>(err: unknown): ApiResponse<T> {
     return {
       success: false,
       data: null,
-      message: err.message || '',
+      message: '',
       errorCode: err.errorCode || SETTLEMENT_ERROR_CODES.UNEXPECTED_ERROR,
       statusCode: err.statusCode ?? SETTLEMENT_HTTP_STATUS.INTERNAL_SERVER_ERROR,
       requestId: err.requestId || 'client-error',
@@ -129,6 +132,26 @@ export async function settleManagerDailyShift(
     return { ...res, data: parsed.data };
   } catch (err) {
     return normalizeThrownError<Entry>(err);
+  }
+}
+
+export async function fetchManagerDailySettlementShifts(
+  branchId?: string,
+): Promise<ApiResponse<ManagerDailySettlementShiftOption[]>> {
+  try {
+    const qs = branchId?.trim() ? `?branchId=${encodeURIComponent(branchId.trim())}` : '';
+    const res = await apiFetch<unknown>(
+      `${MANAGER_ACCOUNTS_DAILY_SETTLEMENT_API.SHIFTS}${qs}`,
+      { method: 'GET' },
+    );
+    if (!res.success) return res;
+    const parsed = ManagerDailySettlementShiftsListSchema.safeParse(res.data);
+    if (!parsed.success) {
+      return invalidContractResponse<ManagerDailySettlementShiftOption[]>(res.requestId);
+    }
+    return { ...res, data: parsed.data };
+  } catch (err) {
+    return normalizeThrownError<ManagerDailySettlementShiftOption[]>(err);
   }
 }
 

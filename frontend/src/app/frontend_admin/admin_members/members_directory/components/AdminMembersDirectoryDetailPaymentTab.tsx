@@ -9,6 +9,7 @@ import {
 } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailData';
 import { formatAdminMembersDirectoryCurrency } from '@/app/frontend_admin/admin_members/members_directory/utils/formatAdminMembersDirectoryCurrency';
 import { displayValue } from '@/lib/display_value';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { Award, FileText, MessageSquare, Receipt, ShieldCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -112,10 +113,20 @@ export function AdminMembersDirectoryDetailPaymentTab({
                           const digits = (member.phone ?? '').replace(/\D/g, '');
                           const clean = digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
                           const waPhone = clean.length === 10 ? `91${clean}` : clean;
-                          const msg = encodeURIComponent(p.isWaiver ? `Smart Library Concession Order: ${p.id}\nStudent: ${member.name} (${member.id})\nApproved Waiver: ${p.amount}\nCategory: ${p.category}` : `Smart Library Receipt: ${p.id}\nMember: ${member.name}\nAmount: ${p.amount}\nDate: ${p.date}\nStatus: ${p.status}`);
+                          const message = p.isWaiver ? `Smart Library Concession Order: ${p.id}\nStudent: ${member.name} (${member.id})\nApproved Waiver: ${p.amount}\nCategory: ${p.category}` : `Smart Library Receipt: ${p.id}\nMember: ${member.name}\nAmount: ${p.amount}\nDate: ${p.date}\nStatus: ${p.status}`;
+                          const msg = encodeURIComponent(message);
                           const target = waPhone ? `https://wa.me/${waPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
                           const popup = window.open(target, '_blank', 'noopener,noreferrer');
                           if (popup) popup.opener = null;
+                          if (waPhone) {
+                            recordAdminManualWhatsappDispatch({
+                              recipientPhone: waPhone,
+                              messageContent: message,
+                              messageType: 'fee_receipt',
+                              memberId: member.id,
+                              branchId: member.branchId,
+                            });
+                          }
                         }}
                         className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-success bg-success-bg text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
                         title={p.isWaiver ? 'Share Concession on WhatsApp' : 'Share Receipt on WhatsApp'}

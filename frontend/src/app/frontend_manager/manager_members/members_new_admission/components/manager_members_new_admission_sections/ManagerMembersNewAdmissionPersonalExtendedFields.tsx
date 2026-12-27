@@ -80,7 +80,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
         <label className="mgr-label" htmlFor="admission-address">Permanent / Local Address</label>
         <div className="mgr-input-icon-wrap">
           <MapPin size={18} strokeWidth={2} className="mgr-input-icon" />
-          <input maxLength={250} id="admission-address" {...register('address')} type="text" className="mgr-input mgr-input-with-icon" placeholder="House/Flat No, Street, Landmark, City, Pincode" />
+          <input maxLength={255} id="admission-address" {...register('address')} type="text" className="mgr-input mgr-input-with-icon" placeholder="House/Flat No, Street, Landmark, City, Pincode" />
         </div>
       </div>
 
@@ -89,7 +89,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
         <label className="mgr-label" htmlFor="admission-parent-name">Parent / Guardian Name</label>
         <div className="mgr-input-icon-wrap">
           <User size={18} strokeWidth={2} className="mgr-input-icon" />
-          <input maxLength={100} id="admission-parent-name" {...register('parentName')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Guardian Full Name (Father/Mother)" />
+          <input maxLength={120} id="admission-parent-name" {...register('parentName')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Guardian Full Name (Father/Mother)" />
         </div>
       </div>
 
@@ -132,7 +132,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
         </label>
         <div className="mgr-input-icon-wrap">
           <GraduationCap size={18} strokeWidth={2} className="mgr-input-icon" />
-          <input maxLength={120} id="admission-college" {...register('college')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Delhi University / Self-Study" />
+          <input maxLength={80} id="admission-college" {...register('college')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Delhi University / Self-Study" />
         </div>
       </div>
 
@@ -142,7 +142,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
         <SearchableCombobox
           id="admission-preparation"
           options={MANAGER_ADMISSION_PREPARATION_OPTIONS}
-          value={watchedPrep || 'UPSC Civil Services'}
+          value={watchedPrep}
           onChange={(val) => {
             if (setValue) setValue('preparationFor', val, { shouldValidate: true, shouldDirty: true });
           }}
@@ -157,14 +157,14 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
           Library Branch <span className="text-xs font-semibold text-success">(Current Branch)</span>
         </label>
         <div className="mgr-input-icon-wrap">
-          <Building size={18} strokeWidth={2} className="mgr-input-icon text-primary" />
-          <input
+          <Building size={18} strokeWidth={2} className="mgr-input-icon text-primary-text" />
+          <input name="admission_branch"
             maxLength={100}
             id="admission-branch"
             type="text"
             readOnly
             value={branchName || 'Assigned Branch'}
-            className="mgr-input mgr-input-with-icon bg-surface font-semibold text-primary cursor-not-allowed"
+            className="mgr-input mgr-input-with-icon bg-surface font-semibold text-primary-text cursor-not-allowed"
             title="Branch is fixed to manager's authorized branch"
           />
           <input type="hidden" {...register('branch')} value={branchName || ''} />
@@ -191,7 +191,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
         <label className="mgr-label" htmlFor="admission-medical-issues">Medical Issues / Allergies (Optional)</label>
         <div className="mgr-input-icon-wrap">
           <Activity size={18} strokeWidth={2} className="mgr-input-icon text-warning" />
-          <input maxLength={120} id="admission-medical-issues" {...register('medicalIssues')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Asthma, Dust Allergy, None" />
+          <input maxLength={500} id="admission-medical-issues" {...register('medicalIssues')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Asthma, Dust Allergy, None" />
         </div>
       </div>
 
@@ -200,7 +200,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
         <label className="mgr-label" htmlFor="admission-disability">Disability / Special Needs (Optional)</label>
         <div className="mgr-input-icon-wrap">
           <Accessibility size={18} strokeWidth={2} className="mgr-input-icon" />
-          <input maxLength={120} id="admission-disability" {...register('disability')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Wheelchair access, None" />
+          <input maxLength={255} id="admission-disability" {...register('disability')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Wheelchair access, None" />
         </div>
       </div>
 

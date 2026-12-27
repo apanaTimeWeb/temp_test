@@ -14,20 +14,17 @@ import { ManagerAccountsExpensesToolbar } from '@/app/frontend_manager/manager_a
 import { createManagerExpensesExpenseColumnDefinitions } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_table_parts/ManagerAccountsExpensesExpenseColumnDefinitions';
 import type { NativeColumn } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_table_parts/ManagerAccountsExpensesNativeTable';
 import ManagerAccountsExpensesExpenseLedger from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_widgets/ManagerAccountsExpensesExpenseLedger';
-import {
-  MANAGER_ACCOUNTING_EXPENSE_CATEGORIES as CATEGORIES,
-  type ManagerExpensesTimeHorizon,
-} from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
+import { type ManagerExpensesTimeHorizon } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
 import { useManagerExpensesCurrencyFormatter } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/ManagerAccountsExpensesFormattingHook';
 import { useManagerAccountsExpensesData } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/useManagerAccountsExpensesData';
 import { useManagerAccountsExpensesFilters } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/useManagerAccountsExpensesFilters';
 import type { Expense } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
 import type { ManagerAccountsExpensesMainProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesMainTypes';
 import { resolveExpensesErrorMessage } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesErrorHelpers';
-import { exportExpensesToCsv, isExpenseInTimeHorizon } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesHelpers';
+import { isExpenseInTimeHorizon } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesHelpers';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export type { ManagerExpensesTimeHorizon };
 
@@ -102,6 +99,18 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
     });
   }, [visible, filters.modeFilter, filters.debouncedSearchQuery]);
 
+  const canDeleteExpense = useCallback(
+    (expense: Expense): boolean => {
+      const status = (expense.status ?? 'PENDING_APPROVAL').trim().toUpperCase();
+      if (status !== 'PENDING_APPROVAL') return false;
+      if (data.isAdminRole) return true;
+      if (expense.requestedBy === undefined) return true;
+      if (expense.requestedBy === null || expense.requestedBy.trim() === '') return false;
+      return Boolean(data.currentUserId) && expense.requestedBy.trim().toLowerCase() === data.currentUserId.trim().toLowerCase();
+    },
+    [data.currentUserId, data.isAdminRole],
+  );
+
   const handleRequestDelete = useCallback((expense: Expense) => {
     setSelectedExpense(null);
     setPendingDeleteExpense(expense);
@@ -114,11 +123,6 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
     },
     [data],
   );
-
-  const handleExportCsv = () => {
-    exportExpensesToCsv(searchedExpenses, timeHorizonLabel);
-    toast.success(tUi('toast_csv_exported'), { id: 'manager-expenses-export-csv' });
-  };
 
   const handleResetFilters = () => {
     filters.resetFilters();
@@ -135,8 +139,9 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
           amount: tUi('amount_inr'),
           mode: tUi('mode'),
           paidBy: tUi('paid_by'),
+          status: tUi('status'),
           actions: tUi('actions'),
-          deleteUnavailable: tUi('delete_unavailable_verified_backend_mutation_contract_no_e31d2b'),
+          deleteUnavailable: tUi('delete_unavailable'),
           pettyCashBadge: tUi('petty_cash_badge'),
           bankOwnerBadge: tUi('bank_owner_badge'),
           viewVoucherLabel: (description) => tUi('view_voucher_aria', { description }),
@@ -147,8 +152,9 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
         formatCurrency,
         (expense) => setSelectedExpense(expense),
         handleRequestDelete,
+        canDeleteExpense,
       ),
-    [tUi, formatCurrency, handleRequestDelete],
+    [tUi, formatCurrency, handleRequestDelete, canDeleteExpense],
   );
 
   if (data.isPending && data.expenses.length === 0) {
@@ -157,7 +163,7 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
 
   return (
     <div className="space-y-6" data-route-view={view} data-route-id={id}>
-      {data.error && data.expenses.length === 0 && (
+      {data.error && (
         <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span className="text-xs font-semibold text-danger-text">{data.error}</span>
           <button
@@ -194,6 +200,7 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
         <ManagerAccountsExpensesExpenseSummaryCards
           expenses={data.expenses}
           visibleExpenses={visible}
+          isError={data.isError}
           formatCurrency={formatCurrency}
           labels={{
             totalExpenses: tUi('total_expenses'),
@@ -205,20 +212,27 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
             counterDrawerCash: (count) => tUi('counter_drawer_cash', { count }),
             bankOwnerAccount: tUi('bank_owner_account'),
             directBankUpi: (count) => tUi('direct_bank_upi', { count }),
+            pendingApprovalSummary: (amount, count) => tUi('pending_approval_summary', { amount, count }),
           }}
           timeHorizonLabel={timeHorizonLabel}
         />
       </ManagerAccountsExpensesSectionErrorBoundary>
 
+      {data.isListTruncated && (
+        <div role="status" className="rounded-xl border border-warning bg-warning-bg px-4 py-2.5 text-xs font-semibold text-warning-text">
+          {tUi('truncated_ledger_notice', { shown: data.expenses.length, total: data.totalServerCount })}
+        </div>
+      )}
+
       <ManagerAccountsExpensesSectionErrorBoundary sectionName="filters" title={tErrors('SECTION_ERROR')} retryLabel={tErrors('RETRY')}>
         <ManagerAccountsExpensesExpenseCategoryFilter
-          categories={CATEGORIES}
+          categories={data.categories}
           value={filters.catFilter}
           onChange={filters.setCatFilter}
           onViewCategories={() => setIsCategoryReviewOpen(true)}
           labels={{ filterByCategory: tUi('filter_by_category'), allCategories: tUi('all_categories'), viewCategories: tUi('view_categories'), moreCategories: tUi('more_categories') }}
         />
-        <ManagerAccountsExpensesCategoryReview isOpen={isCategoryReviewOpen} categories={CATEGORIES} onClose={() => setIsCategoryReviewOpen(false)} />
+        <ManagerAccountsExpensesCategoryReview isOpen={isCategoryReviewOpen} categories={data.categories} categoryBudgets={data.categoryBudgets} onClose={() => setIsCategoryReviewOpen(false)} />
       </ManagerAccountsExpensesSectionErrorBoundary>
 
       <ManagerAccountsExpensesToolbar
@@ -231,8 +245,15 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
         searchedCount={searchedExpenses.length}
         totalCount={data.expenses.length}
         timeHorizonLabel={timeHorizonLabel}
-        onExportCsv={handleExportCsv}
-        onExportServerCsv={() => void data.exportServerCsv()}
+        onExportServerCsv={() =>
+          void data.exportServerCsv({
+            ...(filters.catFilter !== 'all' ? { category: filters.catFilter } : {}),
+            ...(filters.modeFilter !== 'all' ? { mode: filters.modeFilter.toUpperCase() } : {}),
+            ...(filters.debouncedSearchQuery.trim() ? { search: filters.debouncedSearchQuery.trim() } : {}),
+            ...(filters.timeHorizon === 'custom' && filters.customStartDate ? { dateFrom: filters.customStartDate } : {}),
+            ...(filters.timeHorizon === 'custom' && filters.customEndDate ? { dateTo: filters.customEndDate } : {}),
+          })
+        }
         isExportingCsv={data.isExportingCsv}
       />
 
@@ -246,12 +267,13 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
           columnDefs={colDefs}
           onViewDetails={(expense) => setSelectedExpense(expense)}
           onRequestDelete={handleRequestDelete}
+          canDeleteExpense={canDeleteExpense}
           formatCurrency={formatCurrency}
         />
       </ManagerAccountsExpensesSectionErrorBoundary>
 
-      <ManagerAccountsExpensesAddExpenseModal isOpen={isAddExpenseOpen} isCreating={data.isCreating} onClose={() => setIsAddExpenseOpen(false)} onAddExpense={(expense) => data.addExpense(expense)} />
-      <ManagerAccountsExpensesDetailsModal isOpen={Boolean(selectedExpense)} expense={selectedExpense} formatCurrency={formatCurrency} onClose={() => setSelectedExpense(null)} onRequestDelete={handleRequestDelete} />
+      <ManagerAccountsExpensesAddExpenseModal isOpen={isAddExpenseOpen} isCreating={data.isCreating} categories={data.categories} onClose={() => setIsAddExpenseOpen(false)} onAddExpense={(expense) => data.addExpense(expense)} />
+      <ManagerAccountsExpensesDetailsModal isOpen={Boolean(selectedExpense)} expense={selectedExpense} formatCurrency={formatCurrency} onClose={() => setSelectedExpense(null)} onRequestDelete={handleRequestDelete} canDeleteExpense={canDeleteExpense} />
       <ManagerAccountsExpensesDeleteConfirmModal expense={pendingDeleteExpense} isDeleting={data.isDeleting} formatCurrency={formatCurrency} onCancel={() => { if (!data.isDeleting) setPendingDeleteExpense(null); }} onConfirm={handleConfirmDelete} />
     </div>
   );

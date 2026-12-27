@@ -5,23 +5,42 @@
   "externalDependencyBudget": 7,
   "maxContracts": 7,
   "consumedHostContracts": [
-    "TenantContext",
-    "ApiResponse",
-    "PaginationMeta",
-    "AuthGuard",
+    "JwtAuthGuard",
+    "RolesGuard",
+    "Roles",
+    "ManagerTenantId",
     "IdempotencyInterceptor",
-    "AuditLogger"
+    "CoreFeatureEntitlementGuard"
+  ],
+  "utilityImports": [
+    "@/core/utils/pagination.utils.js",
+    "@/core/feature-governance/core-require-feature.decorator.js",
+    "@/core/utils/qr-id-token.utils.js"
   ],
   "contracts": [
-    "TenantContext",
-    "ApiResponse",
-    "PaginationMeta",
-    "AuthGuard",
-    "IdempotencyInterceptor",
-    "AuditLogger"
+    { "name": "JwtAuthGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js", "required": true },
+    { "name": "RolesGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js", "required": true },
+    { "name": "Roles", "source": "@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js", "required": true },
+    { "name": "ManagerTenantId", "source": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js", "required": true },
+    { "name": "IdempotencyInterceptor", "source": "@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js", "required": true },
+    { "name": "CoreFeatureEntitlementGuard", "source": "@/core/feature-governance/core-feature-entitlement.guard.js", "required": true }
   ],
   "emittedEvents": [],
   "consumedEvents": [],
+  "sameDbReadTables": [
+    "public.libraries",
+    "public.admin_shifts",
+    "public.admin_seats",
+    "public.manager_member_id_cards",
+    "public.admin_blacklist_entries"
+  ],
+  "crossRoleWriteTables": [
+    "public.admin_members"
+  ],
+  "ownedWriteTables": [
+    "public.manager_member_attendances",
+    "public.audit_logs"
+  ],
   "mockCatalogImplemented": true,
   "offlineTestable": true
 }

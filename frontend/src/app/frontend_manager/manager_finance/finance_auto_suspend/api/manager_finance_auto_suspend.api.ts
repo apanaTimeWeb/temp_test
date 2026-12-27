@@ -2,14 +2,15 @@ import { MANAGER_FINANCE_AUTO_SUSPEND_API } from '@/app/frontend_manager/manager
 import {
   ManagerFinanceAutoSuspendExportCsvSchema,
   ManagerFinanceAutoSuspendItemSchema,
+  ManagerFinanceAutoSuspendKioskCheckSchema,
   ManagerFinanceAutoSuspendListSchema,
   type ManagerFinanceAutoSuspendExportCsvResult,
+  type ManagerFinanceAutoSuspendKioskCheckResult,
   type ManagerFinanceAutoSuspendPayload,
 } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/schemas/ManagerFinanceAutoSuspendApiSchema';
 import type { ManagerFinanceAutoSuspendSuspendedStudent } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
-import { apiFetch, type ApiFailure, type ApiResponse } from '@/lib/api';
-
-const HTTP_BAD_GATEWAY = 502;
+import { apiFetch, createIdempotencyKey, type ApiFailure, type ApiResponse } from '@/lib/api';
+import { StatusCodes } from 'http-status-codes';
 
 function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
   const failure: ApiFailure = {
@@ -17,7 +18,7 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
     data: null,
     message: 'Unexpected response format from auto-suspend service.',
     errorCode: 'INVALID_RESPONSE_SCHEMA',
-    statusCode: HTTP_BAD_GATEWAY,
+    statusCode: StatusCodes.BAD_GATEWAY,
     requestId,
   };
   return failure;
@@ -96,6 +97,23 @@ export async function exportManagerAutoSuspendReport(
   const parsed = ManagerFinanceAutoSuspendExportCsvSchema.safeParse(res.data);
   if (!parsed.success) {
     return invalidContractResponse<ManagerFinanceAutoSuspendExportCsvResult>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
+export async function checkManagerAutoSuspendKioskAccess(
+  memberId: string,
+  idempotencyKey?: string,
+): Promise<ApiResponse<ManagerFinanceAutoSuspendKioskCheckResult>> {
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_AUTO_SUSPEND_API.KIOSK_CHECK, {
+    method: 'POST',
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    body: JSON.stringify({ memberId }),
+  });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceAutoSuspendKioskCheckSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerFinanceAutoSuspendKioskCheckResult>(res.requestId);
   }
   return { ...res, data: parsed.data };
 }

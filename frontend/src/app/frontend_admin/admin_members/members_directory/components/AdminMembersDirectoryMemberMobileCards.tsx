@@ -3,7 +3,9 @@
 
 import type { AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import { displayValue } from '@/lib/display_value';
-import { Armchair, CalendarClock, CreditCard, Eye, Mail, MessageSquare, Pencil } from 'lucide-react';
+import { toast } from '@/lib/toast';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
+import { Armchair, CalendarClock, CreditCard, Eye, Mail, MessageSquare, Pencil, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export interface AdminMembersDirectoryMemberMobileCardsProps {
@@ -12,6 +14,7 @@ export interface AdminMembersDirectoryMemberMobileCardsProps {
   onToggleSelectOne?: (id: string) => void;
   onSelectMember: (member: AdminMembersMember) => void;
   onAction: (action: string, member: AdminMembersMember) => void;
+  onDeleteMember?: (member: AdminMembersMember) => void;
   canMutate?: boolean;
   statusLabel: (status: AdminMembersMember['status']) => string;
   expiryLabel: (date: string) => string;
@@ -23,6 +26,7 @@ export default function AdminMembersDirectoryMemberMobileCards({
   onToggleSelectOne,
   onSelectMember,
   onAction,
+  onDeleteMember,
   canMutate = true,
   statusLabel,
   expiryLabel,
@@ -111,12 +115,35 @@ export default function AdminMembersDirectoryMemberMobileCards({
                 const digits = (member.phone || '').replace(/\D/g, '');
                 const clean = digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
                 const phone = clean.length === 10 ? `91${clean}` : clean;
-                const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${member.name}, greetings from Library Administration!`)}`, '_blank', 'noopener,noreferrer');
+                if (!phone || phone.length < 7) {
+                  toast.error(t('WHATSAPP_PHONE_MISSING'), { id: 'admin-members-whatsapp-no-phone' });
+                  return;
+                }
+                const message = `Hello ${member.name}, greetings from Library Administration!`;
+                const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
                 if (popup) popup.opener = null;
+                recordAdminManualWhatsappDispatch({
+                  recipientPhone: phone,
+                  messageContent: message,
+                  messageType: 'member_direct',
+                  memberId: member.id,
+                  branchId: member.branchId,
+                });
               }}
             >
               <MessageSquare size={14} aria-hidden="true" /> WhatsApp
             </button>
+            {onDeleteMember && (
+              <button
+                type="button"
+                className="min-h-11 rounded-xl border border-danger bg-danger-bg px-3 text-xs font-semibold text-danger-text hover:opacity-90 inline-flex items-center justify-center gap-1.5 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                aria-label={`Delete ${member.name}`}
+                title={`Delete ${member.name}`}
+                onClick={() => onDeleteMember(member)}
+              >
+                <Trash2 size={14} aria-hidden="true" /> {t('ACTION_DELETE_MEMBER')}
+              </button>
+            )}
           </div>
         </article>
       ))}

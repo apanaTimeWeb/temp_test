@@ -1,5 +1,7 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper with recursive PII scrubbing for manager-dashboard-reports (Rule 117).
+// RESPONSIBILITY: AI/RAG structured projection mapper with recursive PII/UUID scrubbing and factual summary for manager-dashboard-reports (Rule 117).
 // FLOW: QueryController -> manager-dashboard-reports-rag.mapper.ts -> envelope-preserving RAG response
+
+import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
 
 export interface ManagerDashboardReportsRagDocument {
   readonly id: string;
@@ -10,13 +12,27 @@ export interface ManagerDashboardReportsRagDocument {
 }
 
 const PII_KEYS = new Set([
+  'id',
+  'userId',
+  'user_id',
+  'memberId',
+  'member_id',
+  'memberCode',
+  'member_code',
+  'smartId',
+  'smart_id',
+  'branchId',
+  'branch_id',
+  'tenantId',
+  'tenant_id',
+  'libraryId',
+  'library_id',
   'email',
   'phone',
   'mobile',
-  'smartId',
   'studentName',
-  'libraryId',
-  'library_id',
+  'dob',
+  'birthDate',
   'password',
   'passwordHash',
   'token',
@@ -36,14 +52,24 @@ function scrubPiiRecursive(value: unknown, parentKey?: string): unknown {
   }
   const clean: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-    if (PII_KEYS.has(k)) continue;
-    // Strip student names inside absentee chart/table rows while keeping category/shift names intact.
+    if (PII_KEYS.has(k) || isCanonicalRagPiiKey(k)) continue;
     if (k === 'name' && (parentKey === 'absenteeRows' || parentKey === 'absenteesChartData')) {
       continue;
     }
-    clean[k] = scrubPiiRecursive(v, k);
+    clean[k] = scrubRagPayload(scrubPiiRecursive(v, k));
   }
   return clean;
+}
+
+function buildFactualSummary(rec: Record<string, unknown>, title: string): string {
+  if (Array.isArray(rec.kpiCards) && rec.kpiCards.length > 0) {
+    const kpis = rec.kpiCards
+      .filter((k): k is Record<string, unknown> => Boolean(k && typeof k === 'object'))
+      .map((k) => `${String(k.title ?? '')}: ${String(k.value ?? '')}`)
+      .filter((s) => !s.startsWith(':'));
+    if (kpis.length > 0) return kpis.join(', ');
+  }
+  return title;
 }
 
 export function mapManagerDashboardReportsToRag(
@@ -52,9 +78,7 @@ export function mapManagerDashboardReportsToRag(
 ): ManagerDashboardReportsRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata = scrubPiiRecursive(rec) as Record<string, unknown>;
-  const id = typeof rec.id === 'string' && rec.id.trim()
-    ? rec.id
-    : `manager-dashboard-reports-${String(index)}`;
+  const id = `manager-dashboard-reports-${String(index)}`;
   const title =
     (typeof rec.title === 'string' && rec.title.trim()) ||
     'Dashboard Reports Summary';
@@ -62,7 +86,7 @@ export function mapManagerDashboardReportsToRag(
     id,
     source: 'manager-dashboard-reports',
     title,
-    summary: `manager-dashboard-reports record ${title}`,
+    summary: buildFactualSummary(rec, title),
     metadata,
   };
 }

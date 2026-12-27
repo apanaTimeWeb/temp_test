@@ -24,6 +24,7 @@ import type { ManagerAssetRegisterDomain } from '@/backend-manager/manager-modul
 import type {
   ManagerAssetRegisterActorContext,
   ManagerAssetRegisterExportResult,
+  ManagerAssetRegisterKpisResult,
 } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-types/manager-assets-register.types.js';
 
 interface ManagerQueryRequest {
@@ -63,6 +64,22 @@ export class ManagerAssetsRegisterQueryController {
     @Query() query: ManagerAssetsRegisterQueryDto,
   ): Promise<ApiSuccess<ManagerAssetRegisterDomain[]> | unknown> {
     const res = await this.service.listAssets(libraryId, query, extractActor(req));
+    return query.format === 'rag' ? mapManagerAssetsRegisterListToRag(res) : res;
+  }
+
+  @Get('kpis')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_ASSETS_REGISTER_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Get SQL-aggregated KPI summary for branch assets register' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Aggregated asset KPIs' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Missing or invalid JWT' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient role or branch scope violation' })
+  async getKpis(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: ManagerQueryRequest,
+    @Query() query: ManagerAssetsRegisterQueryDto,
+  ): Promise<ApiSuccess<ManagerAssetRegisterKpisResult> | unknown> {
+    const res = await this.service.getKpis(libraryId, query.branchId, extractActor(req));
     return query.format === 'rag' ? mapManagerAssetsRegisterListToRag(res) : res;
   }
 

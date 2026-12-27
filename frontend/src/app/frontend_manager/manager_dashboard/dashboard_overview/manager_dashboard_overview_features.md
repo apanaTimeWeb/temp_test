@@ -138,9 +138,8 @@ Client API module: `api/manager_dashboard_overview.api.ts`:
 
 ## 18. Known Contract Gaps
 
-- `http-status-codes` package is absent in host `package.json`; typed `const HTTP_STATUS` used locally.
-- Host `src/lib/api.ts` omits `credentials: 'include'`, `X-CSRF-Token`, and auto `Accept-Language` (out of submodule edit scope).
-- Live backend/browser runtime verification explicitly waived by user (`DEFERRED_TO_HOST_RUNTIME`).
+- `http-status-codes` is installed and used in `api/manager_dashboard_overview.api.ts` and `mocks/manager_dashboard_overview_handlers/ManagerDashboardOverviewHandlers.ts`.
+- Live BE/FE browser runtime verification (`00.07`/`00.11`) remains open (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 19. Rule Compliance Checklist
 
@@ -161,5 +160,6 @@ Client API module: `api/manager_dashboard_overview.api.ts`:
 
 ## 22. Deliverables & Version History
 
+- **v2.2 (2026-12-27, U02 Combined Fresh Audit):** Standardized toast transport (`@/lib/toast` in `BirthdayWidget`); added locale-aware `date-fns` (`enUS`/`hi`) date formatting & `max={todayIso}` date-picker bounds + deduplicated `sessionProfile` hook pass into `HeaderBar`; standardized `RecentActivity` Lucide icons (`strokeWidth={2}`, `aria-hidden`), `displayValue(row.smartId)`, logical RTL `text-start`/`text-end`, `min-w-80`; removed duplicate header comment in `ErrorState`; expanded MSW handlers to `5/5` registered routes with `StatusCodes.*` & Rule 59 `error` field; added regression tests for `5/5` MSW routes and future `endDate` guard. `FE_EXEC=29` documented as single cohesive read-only overview workflow (no forced sibling split).
 - **v2.1 (2026-12-21 re-audit):** Removed standalone `ManagerDashboardOverviewManager_dashboard.css` (undefined `--bg-card`/`--border` vars) + dir; migrated `layout.tsx`, `Client`, `ErrorFallback` (also fixed `text-danger`/`text-secondary` contrast), `ErrorState`, `KpiGrid`, `KpiThemes`, `CashDrawerCard`, `SeatMatrix`, and `SEAT_CLASS` constants directly to native Tailwind v3 semantic classes.
 - **v2 (2026-12-19, Unit 14 Audit):** Verified backend controller 1:1; fixed Tailwind v3 CSS (removed v4 `theme()`/`color-mix()`/`rgba()` and contrast bug); removed `ApiResponse` double wrap and magic `502`; removed `keepPreviousData`; added `logger.error` in error boundaries; guarded birthday WhatsApp phone `<10` digits and fixed greeting copy; localized hardcoded strings in `RecentActivity` and `HeaderBar`; added `aria-pressed` & `min-h-11` targets; implemented MSW handler + `ManagerDashboardOverviewHandlers.test.ts`; synced EN/HI locales with parity.

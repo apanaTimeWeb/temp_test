@@ -43,7 +43,7 @@ import {
 } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsHelpers';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export default function ManagerCommunicationComplaintsPage({
   view,
@@ -52,10 +52,6 @@ export default function ManagerCommunicationComplaintsPage({
   const tUi = useTranslations('manager.manager_complaints.ui');
   const tErrors = useTranslations('manager.manager_complaints.errors');
   const locale = useLocale();
-
-  const { complaints, isPending, isError, errorKey, refetch } = useManagerCommunicationComplaints();
-  const statusMutation = useManagerComplaintStatusMutation();
-  const createMutation = useManagerCreateComplaintMutation();
 
   const [tab, setTab] = useState<ManagerCommunicationComplaintsComplaintStatus | 'All'>('All');
   const [viewItem, setViewItem] = useState<ManagerCommunicationComplaintsComplaint | null>(null);
@@ -70,6 +66,18 @@ export default function ManagerCommunicationComplaintsPage({
     MANAGER_COMMUNICATION_COMPLAINTS_LIMITS.DEBOUNCE_MS,
   );
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const serverFilters = useMemo(
+    () => ({
+      ...(tab !== 'All' ? { status: MANAGER_COMPLAINT_STATUS_TO_BACKEND[tab] } : {}),
+      ...(categoryFilter !== 'all' ? { category: categoryFilter } : {}),
+      ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
+    }),
+    [tab, categoryFilter, debouncedSearch],
+  );
+  const { complaints, kpis, isTruncated, totalServerCount, isPending, isError, errorKey, refetch } =
+    useManagerCommunicationComplaints(undefined, serverFilters);
+  const statusMutation = useManagerComplaintStatusMutation();
+  const createMutation = useManagerCreateComplaintMutation();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [expandedDesc, setExpandedDesc] = useState<string[]>([]);
@@ -81,48 +89,35 @@ export default function ManagerCommunicationComplaintsPage({
   const closeComplaintDialog = useCallback(() => setViewItem(null), []);
   useManagerComplaintsDialogFocus(dialogRef, closeComplaintDialog, Boolean(viewItem));
 
-  const handleConfirmResolve = useCallback(
-    async (complaintId: string, resolvedNote: string): Promise<boolean> => {
-      try {
-        await statusMutation.mutateAsync({ complaintId, status: 'RESOLVED', resolvedNote });
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    [statusMutation],
-  );
+  const handleConfirmResolve = useCallback(async (complaintId: string, resolvedNote: string, shouldSendWhatsApp: boolean): Promise<boolean> => {
+    try { await statusMutation.mutateAsync({ complaintId, status: 'RESOLVED', resolvedNote, notifyStudent: shouldSendWhatsApp, expectedRevision: resolveModalComplaint?.revision }); return true; } catch { return false; }
+  }, [statusMutation, resolveModalComplaint?.revision]);
 
-  const handleStatusChange = useCallback(
-    async (cid: string, newStatus: ManagerCommunicationComplaintsComplaintStatus) => {
-      try {
-        await statusMutation.mutateAsync({ complaintId: cid, status: MANAGER_COMPLAINT_STATUS_TO_BACKEND[newStatus] });
-      } catch {
-        return;
-      }
-      toast.success(tUi('toast_status_updated', { id: cid, status: newStatus }), {
-        id: `manager-complaints-status-${cid}`,
-      });
-    },
-    [statusMutation, tUi],
-  );
+  const handleStatusChange = useCallback(async (cid: string, newStatus: ManagerCommunicationComplaintsComplaintStatus) => {
+    const target = complaints.find((c) => c.id === cid);
+    try { await statusMutation.mutateAsync({ complaintId: cid, status: MANAGER_COMPLAINT_STATUS_TO_BACKEND[newStatus], expectedRevision: target?.revision }); } catch { return; }
+    toast.success(target?.status === 'Resolved' && newStatus === 'Open' ? tUi('toast_reopened', { id: cid }) : tUi('toast_status_updated', { id: cid, status: newStatus }), { id: `manager-complaints-status-${cid}` });
+  }, [complaints, statusMutation, tUi]);
 
-  const handleAddComplaint = useCallback(
-    async (payload: CreateManagerComplaintPayload): Promise<boolean> => {
-      try {
-        await createMutation.mutateAsync(payload);
-        setToastMessage(tUi('banner_complaint_saved'));
-        if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-        toastTimerRef.current = window.setTimeout(() => { setToastMessage(null); toastTimerRef.current = null; }, 4000);
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    [createMutation, tUi],
-  );
+  const handleEscalateHq = useCallback(async (complaint: ManagerCommunicationComplaintsComplaint) => {
+    try { await statusMutation.mutateAsync({ complaintId: complaint.id, status: 'IN_PROGRESS', escalateToHq: true, expectedRevision: complaint.revision }); } catch { return; }
+    toast.success(tUi('toast_escalated_hq', { id: complaint.id }), { id: `manager-complaints-escalate-${complaint.id}` });
+  }, [statusMutation, tUi]);
 
-  const stats = useMemo(() => computeComplaintStats(complaints), [complaints]);
+  const handleAddComplaint = useCallback(async (payload: CreateManagerComplaintPayload): Promise<boolean> => {
+    try {
+      await createMutation.mutateAsync(payload);
+      setToastMessage(tUi('banner_complaint_saved'));
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = window.setTimeout(() => { setToastMessage(null); toastTimerRef.current = null; }, 4000);
+      return true;
+    } catch { return false; }
+  }, [createMutation, tUi]);
+
+  const stats = useMemo(() => {
+    if (!kpis) return computeComplaintStats(complaints);
+    return { total: kpis.totalCount, openCount: kpis.openCount, inProgressCount: kpis.inProgressCount, resolvedCount: kpis.resolvedCount, resolutionRate: kpis.totalCount > 0 ? Math.round((kpis.resolvedCount / kpis.totalCount) * 100) : 0 };
+  }, [kpis, complaints]);
   const filtered = useMemo(
     () => filterComplaintsList(complaints, tab, categoryFilter, debouncedSearch),
     [complaints, tab, debouncedSearch, categoryFilter],
@@ -172,12 +167,19 @@ export default function ManagerCommunicationComplaintsPage({
         body={tErrors('GENERIC_BODY')}
         retryLabel={tErrors('RETRY')}
       >
-        <ManagerCommunicationComplaintsKpis stats={stats} />
+        <ManagerCommunicationComplaintsKpis stats={stats} isPending={isPending} isError={isError} />
+
+        {isTruncated && (
+          <div role="status" className="rounded-xl border border-warning bg-warning-bg px-4 py-2.5 text-xs font-semibold text-warning-text">
+            {tUi('truncated_list_notice', { shown: complaints.length, total: totalServerCount })}
+          </div>
+        )}
 
         <ManagerCommunicationComplaintsToolbar
           tab={tab}
           setTab={setTab}
           allComplaints={complaints}
+          kpisCounts={kpis ? stats : null}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           categoryFilter={categoryFilter}
@@ -186,7 +188,6 @@ export default function ManagerCommunicationComplaintsPage({
           onResetFilters={() => { setTab('All'); setSearchQuery(''); setCategoryFilter('all'); setPage(0); }}
           onExportCsv={() => { exportComplaintsToCsv(sortedComplaints); toast.success(tUi('toast_csv_exported'), { id: 'manager-complaints-export-csv' }); }}
           onExportExcel={() => { exportComplaintsToExcel(sortedComplaints); toast.success(tUi('toast_excel_exported'), { id: 'manager-complaints-export-excel' }); }}
-          onPrint={() => window.print()}
           onResetPage={() => setPage(0)}
         />
 
@@ -240,39 +241,15 @@ export default function ManagerCommunicationComplaintsPage({
               toggleSort={toggleSort}
               onStatusChange={handleStatusChange}
               onResolveClick={setResolveModalComplaint}
+              onEscalateHq={handleEscalateHq}
             />
           )}
         </div>
       </ManagerCommunicationComplaintsSectionErrorBoundary>
 
-      {viewItem && (
-        <ManagerCommunicationComplaintsViewModal
-          viewItem={viewItem}
-          dialogRef={dialogRef}
-          locale={locale}
-          onClose={closeComplaintDialog}
-          formatKnownIsoCalendarDate={formatComplaintCalendarDate}
-          statusBadge={renderStatusBadge}
-          onResolveClick={setResolveModalComplaint}
-        />
-      )}
-
-      {resolveModalComplaint && (
-        <ManagerCommunicationComplaintsResolveModal
-          complaint={resolveModalComplaint}
-          isOpen={Boolean(resolveModalComplaint)}
-          isSubmitting={statusMutation.isPending}
-          onClose={() => setResolveModalComplaint(null)}
-          onConfirmResolve={handleConfirmResolve}
-        />
-      )}
-
-      <ManagerCommunicationComplaintsAddModal
-        isOpen={isAddModalOpen}
-        isSubmitting={createMutation.isPending}
-        onClose={() => setIsAddModalOpen(false)}
-        onSubmit={handleAddComplaint}
-      />
+      {viewItem && <ManagerCommunicationComplaintsViewModal viewItem={viewItem} dialogRef={dialogRef} locale={locale} onClose={closeComplaintDialog} formatKnownIsoCalendarDate={formatComplaintCalendarDate} statusBadge={renderStatusBadge} onResolveClick={setResolveModalComplaint} onStatusChange={handleStatusChange} onEscalateHq={handleEscalateHq} />}
+      {resolveModalComplaint && <ManagerCommunicationComplaintsResolveModal complaint={resolveModalComplaint} isOpen={Boolean(resolveModalComplaint)} isSubmitting={statusMutation.isPending} onClose={() => setResolveModalComplaint(null)} onConfirmResolve={handleConfirmResolve} />}
+      <ManagerCommunicationComplaintsAddModal isOpen={isAddModalOpen} isSubmitting={createMutation.isPending} onClose={() => setIsAddModalOpen(false)} onSubmit={handleAddComplaint} />
     </div>
   );
 }

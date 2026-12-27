@@ -19,9 +19,9 @@ export type Student = {
   monthlySummary?: StudentMonthlyAttendanceSummary;
 };
 
-export type AttendanceMonthlyHistoryMonthStatus = 'present' | 'absent' | 'late' | 'holiday';
+export type AttendanceMonthlyHistoryMonthStatus = 'present' | 'absent' | 'late' | 'holiday' | 'leave';
 
-export type AttendanceMonthlyHistoryStatusFilter = 'all' | 'present' | 'absent' | 'late';
+export type AttendanceMonthlyHistoryStatusFilter = 'all' | 'present' | 'absent' | 'late' | 'leave';
 
 export interface AttendanceMonthlyHistoryDayRecord {
   dayNumber: number;
@@ -39,6 +39,7 @@ export interface StudentMonthlyAttendanceSummary {
   studentId: string;
   studentName: string;
   smartId: string;
+  memberStatus?: string;
   shift: string;
   seat: string;
   month: string;
@@ -49,6 +50,7 @@ export interface StudentMonthlyAttendanceSummary {
   absentDays: number;
   lateDays: number;
   holidayDays: number;
+  leaveDays?: number;
   attendanceRate: number;
   totalStudyHours: number;
   dailyLogs: AttendanceMonthlyHistoryDayRecord[];
@@ -67,6 +69,8 @@ export interface ManagerAttendanceMonthlyHistoryCsvExport {
   filename: string;
   csv: string;
   count: number;
+  totalMatching?: number;
+  truncated?: boolean;
 }
 
 export type ManagerAttendanceMonthlyHistoryErrorKey =

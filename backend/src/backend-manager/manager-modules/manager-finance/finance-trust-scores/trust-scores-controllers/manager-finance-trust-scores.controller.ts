@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Thin query controller for trust scores with verified actor scope, Swagger, and envelope RAG.
 // FLOW: HTTP GET -> ManagerFinanceTrustScoresQueryController -> ManagerFinanceTrustScoresService -> ApiSuccess envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Param, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { BadRequestException, Controller, Get, HttpCode, HttpStatus, Param, PipeTransform, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { ManagerRole, Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
@@ -26,18 +26,29 @@ import type { ManagerTrustScoreActorContext } from '@/backend-manager/manager-mo
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
-  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; roles?: string[] };
   readonly requestId?: string;
 }
 
 function extractVerifiedActor(req: AuthenticatedRequest): ManagerTrustScoreActorContext {
   const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
   return {
-    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
     actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
     actorRole: roles[0],
     requestId: req.requestId,
   };
+}
+
+const SMART_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+class SmartIdParamPipe implements PipeTransform<string, string> {
+  transform(value: string): string {
+    const clean = (value ?? '').trim();
+    if (!SMART_ID_RE.test(clean)) {
+      throw new BadRequestException('Invalid smartId format');
+    }
+    return clean;
+  }
 }
 
 @ApiTags('Manager Finance - Trust Scores')
@@ -89,7 +100,7 @@ export class ManagerFinanceTrustScoresQueryController {
   @ApiResponse({ status: HttpStatus.OK, description: 'Member trust score detail envelope' })
   getBySmartId(
     @ManagerTenantId() libraryId: string | undefined,
-    @Param('smartId') smartId: string,
+    @Param('smartId', SmartIdParamPipe) smartId: string,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain>> {
     return this.service.getBySmartId(libraryId, smartId, extractVerifiedActor(req));

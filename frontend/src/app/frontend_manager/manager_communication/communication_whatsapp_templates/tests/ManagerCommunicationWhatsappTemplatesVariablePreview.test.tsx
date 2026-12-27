@@ -7,7 +7,7 @@ import { ManagerCommunicationWhatsappTemplatesHarness } from '@/app/frontend_man
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('sonner', () => ({
+vi.mock('@/lib/toast', () => ({
   toast: {
     success: vi.fn(),
     error: vi.fn(),
@@ -45,10 +45,11 @@ describe('ManagerCommunicationWhatsappTemplatesVariablePreview', () => {
       ]);
     });
 
-    it('identifies unrecognized variables', () => {
-      const result = analyzeVariables('Welcome {name}, coupon {coupon_xyz}.');
+    it('identifies unrecognized variables and flags double-brace syntax drift for canonicalization', () => {
+      const result = analyzeVariables('Welcome {name}, coupon {coupon_xyz}, double {{name}}.');
       expect(result.isAllValid).toBe(false);
       expect(result.unknownTokens).toEqual(['{coupon_xyz}']);
+      expect(result.aliasTokens).toEqual([{ token: '{{name}}', suggested: '{name}' }]);
     });
   });
 
@@ -64,7 +65,7 @@ describe('ManagerCommunicationWhatsappTemplatesVariablePreview', () => {
 
       expect(screen.getByText(/Live Student Variable Preview/i)).toBeInTheDocument();
       expect(screen.getByText(/Variables OK/i)).toBeInTheDocument();
-      expect(screen.getByText(/Dear Rahul Sharma, fee ₹1,000 due on 15-Apr-2026/i)).toBeInTheDocument();
+      expect(screen.getByText(/Dear Sample Student A, fee ₹1,000 due on DD-MMM-YYYY/i)).toBeInTheDocument();
     });
 
     it('renders Hindi translations when locale is hi', () => {
@@ -85,8 +86,8 @@ describe('ManagerCommunicationWhatsappTemplatesVariablePreview', () => {
         </ManagerCommunicationWhatsappTemplatesHarness>,
       );
 
-      fireEvent.click(screen.getByRole('button', { name: /Priya Patel/i }));
-      expect(screen.getByText(/Dear Priya Patel, fee ₹1,500 due on 10-May-2026/i)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /Sample Student B/i }));
+      expect(screen.getByText(/Dear Sample Student B, fee ₹1,500 due on DD-MMM-YYYY/i)).toBeInTheDocument();
 
       fireEvent.click(screen.getByRole('button', { name: /Custom Student Data/i }));
       fireEvent.change(screen.getByLabelText(/Member Name/i), { target: { value: 'Aarav Gupta' } });

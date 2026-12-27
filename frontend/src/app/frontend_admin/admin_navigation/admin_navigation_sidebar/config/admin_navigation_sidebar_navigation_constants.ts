@@ -10,7 +10,7 @@ import {
   FileText, History, LayoutDashboard, LayoutGrid, LifeBuoy,
   MessageCircle, MessageSquare, Phone, Receipt, RotateCcw,
   Settings, ShieldAlert, ShieldCheck, TrendingUp, UserCheck,
-  UserCog, Users, Users2, WalletCards,
+  UserCog, Users, Users2, WalletCards, Wrench,
 } from 'lucide-react';
 
 /** One primary sidebar destination per approved business domain; child features navigate in domain secondary navigation. */
@@ -121,6 +121,7 @@ export const ADMIN_NAVIGATION_GROUPS: AdminNavigationGroup[] = [
     icon: Building2,
     submodules: [
       { href: ADMIN_ROUTES.ASSETS_REGISTER, icon: Building, label: 'Assets Register', labelKey: 'SUBMODULE_ASSETS_REGISTER' },
+      { href: ADMIN_ROUTES.ASSETS_MAINTENANCE, icon: Wrench, label: 'Assets Maintenance', labelKey: 'SUBMODULE_ASSETS_MAINTENANCE' },
     ],
   },
   {

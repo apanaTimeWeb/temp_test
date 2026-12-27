@@ -46,7 +46,7 @@ export async function recordTemplateAuditAndOutbox(
   input: {
     readonly actor: ManagerWhatsappTemplatesActorContext;
     readonly libraryId: string;
-    readonly resourceType: 'admin_whatsapp_template' | 'admin_whatsapp_templates' | 'admin_whatsapp_logs';
+    readonly resourceType: 'admin_whatsapp_templates' | 'admin_whatsapp_logs';
     readonly resourceId: string;
     readonly aggregateId: string;
     readonly operation: string;

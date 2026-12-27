@@ -7,7 +7,7 @@ import { logger } from '@/lib/logger';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** DATA FLOW: Tenant scope + modal open state -> TanStack Query v5 member candidates -> Add Referral modal. */
 
@@ -40,6 +40,14 @@ export function useManagerMembersReferralBonusCandidates(
           : [];
       return rows.map((raw) => {
         const r = raw as Record<string, unknown>;
+        const feeMinorRaw = r.monthlyFeeMinor;
+        const feeFromMinor =
+          typeof feeMinorRaw === 'number'
+            ? feeMinorRaw / 100
+            : typeof feeMinorRaw === 'string' && /^\d+$/.test(feeMinorRaw)
+              ? Number(BigInt(feeMinorRaw)) / 100
+              : 0;
+        const directFee = typeof r.monthlyFee === 'number' && Number.isFinite(r.monthlyFee) ? r.monthlyFee : 0;
         return {
           id: String(r.memberCode ?? r.id ?? ''),
           memberUuid: typeof r.id === 'string' ? r.id : '',
@@ -47,6 +55,9 @@ export function useManagerMembersReferralBonusCandidates(
           phone: String(r.phone ?? ''),
           seat: typeof r.seatCode === 'string' ? r.seatCode : typeof r.seat === 'string' ? r.seat : undefined,
           status: String(r.status ?? 'Active'),
+          planName: typeof r.planName === 'string' && r.planName.trim() ? r.planName.trim() : undefined,
+          expiryDate: typeof r.expiryDate === 'string' && r.expiryDate.trim() ? r.expiryDate.slice(0, 10) : undefined,
+          monthlyFee: directFee > 0 ? directFee : feeFromMinor,
         };
       });
     },

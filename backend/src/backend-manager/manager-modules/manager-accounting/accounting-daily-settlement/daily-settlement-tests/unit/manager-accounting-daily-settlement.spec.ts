@@ -245,9 +245,9 @@ describe('ManagerAccountingDailySettlement behavioral unit suite', () => {
     const insertCall = calls.find((c) => c.sql.includes('INSERT INTO public.admin_daily_settlements'));
     assert.ok(insertCall);
     assert.equal(insertCall.params[5], ACTOR_ID);
-    assert.equal(insertCall.params[11], '550000');
-    assert.equal(insertCall.params[13], '-10000');
-    assert.equal(insertCall.params[18], 'DISCREPANCY_FLAGGED');
+    assert.equal(insertCall.params[13], '550000');
+    assert.equal(insertCall.params[16], '-10000');
+    assert.equal(insertCall.params[21], 'DISCREPANCY_FLAGGED');
 
     const auditCall = calls.find((c) => c.sql.includes('INSERT INTO public.audit_logs'));
     assert.ok(auditCall);
@@ -296,13 +296,31 @@ describe('ManagerAccountingDailySettlement behavioral unit suite', () => {
     assert.match(calls[0].sql, /'PENDING_APPROVAL', 'DISCREPANCY_FLAGGED'/);
     assert.match(calls[0].sql, /WITH currency_ref AS/);
     assert.match(calls[0].sql, /public\.admin_security_deposits/);
+    assert.match(calls[0].sql, /status::text = 'HELD'/);
+    assert.match(calls[0].sql, /UPPER\(COALESCE\(d\.mode, 'CASH'\)\) = 'CASH'/);
+    assert.match(calls[0].sql, /UPPER\(COALESCE\(d\.mode, 'CASH'\)\) = 'UPI'/);
+    assert.match(calls[0].sql, /UPPER\(COALESCE\(d\.mode, 'CASH'\)\) = 'CARD'/);
+    assert.match(calls[0].sql, /UPPER\(COALESCE\(d\.mode, 'CASH'\)\) = 'BANK'/);
+    assert.match(calls[0].sql, /pendingApprovalCount/);
+    assert.match(calls[0].sql, /discrepancyCount/);
+    assert.match(calls[0].sql, /UPPER\(TRIM\(payment_method\)\) = 'CASH'/);
+    assert.match(calls[0].sql, /mode = 'CARD'/);
+    assert.match(calls[0].sql, /mode = 'BANK'/);
     assert.match(calls[0].sql, /public\.admin_refunds/);
-    assert.equal((calls[0].sql.match(/currency = currency_ref\.code/g) ?? []).length, 5);
+    assert.equal((calls[0].sql.match(/currency = currency_ref\.code/g) ?? []).length, 10);
 
     const csvRes = await service.exportCsv(LIB_ID, { date: '2026-12-21' }, { actorId: ACTOR_ID });
     assert.equal(csvRes.data.count, 101);
-    assert.equal(csvRes.data.csv.includes('Cash Collected (Paise)'), true);
-    assert.equal(csvRes.data.csv.includes('Difference (Paise)'), true);
+    assert.equal(csvRes.data.truncated, false);
+    assert.equal(csvRes.data.csv.startsWith('\uFEFF'), true);
+    assert.equal(csvRes.data.csv.includes('\r\n'), true);
+    assert.equal(csvRes.data.csv.includes('Opening Cash'), true);
+    assert.equal(csvRes.data.csv.includes('Cash Collected'), true);
+    assert.equal(csvRes.data.csv.includes('Retained Float'), true);
+    assert.equal(csvRes.data.csv.includes('Bank Reference'), true);
+    assert.equal(csvRes.data.csv.includes('Manager Notes'), true);
+    assert.equal(csvRes.data.csv.includes('"5000.00"'), true);
+    assert.equal(csvRes.data.csv.includes('Difference'), true);
     assert.equal(csvRes.data.csv.includes(`"'=CMD()"`), true);
   });
 
@@ -333,5 +351,57 @@ describe('ManagerAccountingDailySettlement behavioral unit suite', () => {
     const dsBad = { isInitialized: true, manager: { query: async () => { throw { driverError: { code: '22P02' } }; } } } as unknown as DataSource;
     const svcBad = new ManagerAccountingDailySettlementService(dsBad, new ManagerAccountingDailySettlementRepository());
     await assert.rejects(() => svcBad.listSettlements(LIB_ID, {}, { actorId: ACTOR_ID }), ManagerAccountingDailySettlementValidationException);
+  });
+
+  it('U30: locks before KPI read, subtracts sibling shift totals (no 2x), includes retainedFloatMinor, and validates shift allowlist', async () => {
+    const order: string[] = [];
+    let insertParams: unknown[] = [];
+    const em = {
+      query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('pg_advisory_xact_lock')) order.push('lock');
+        if (sql.includes('FROM public.branches')) return [{ ok: 1 }];
+        if (sql.includes('FOR UPDATE')) return [];
+        if (sql.includes('LOWER(shift_name) <> LOWER')) {
+          return [{ cash_sum: '300000', upi_sum: '100000', card_sum: '50000', bank_sum: '0', exp_sum: '10000' }];
+        }
+        if (sql.includes('WITH currency_ref AS')) {
+          order.push('kpi');
+          return [{ currency: 'INR', totalCashCollectedMinor: '500000', totalUpiCollectedMinor: '200000', totalCardCollectedMinor: '50000', totalBankCollectedMinor: '100000', totalExpensesMinor: '50000', pendingCount: 0, settledCount: 0 }];
+        }
+        if (sql.includes('INSERT INTO public.admin_daily_settlements')) {
+          insertParams = params;
+          return [];
+        }
+        if (sql.includes('FROM public.admin_daily_settlements') && sql.includes('id = $2::uuid')) {
+          return [mockSettlementRow({ shiftName: 'Evening', cashCollectedMinor: '200000', upiCollectedMinor: '100000', expensesPaidMinor: '40000', expectedClosingCashMinor: '160000', actualHandoverCashMinor: '100000', retainedFloatMinor: '60000', differenceMinor: '0' })];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: em, transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(em) } as unknown as DataSource;
+    const service = new ManagerAccountingDailySettlementService(ds, new ManagerAccountingDailySettlementRepository());
+
+    await assert.rejects(
+      () => service.settleShift(LIB_ID, 'ArbitraryShift', { actualHandoverCashMinor: 100 }, { actorId: ACTOR_ID, branchId: BRANCH_ID }),
+      ManagerAccountingDailySettlementValidationException,
+    );
+
+    const res = await service.settleShift(
+      LIB_ID,
+      'Evening',
+      { openingCashMinor: 0, actualHandoverCashMinor: 100000, retainedFloatMinor: 60000, settlementDate: '2026-12-21' },
+      { actorId: ACTOR_ID, branchId: BRANCH_ID },
+    );
+    assert.deepEqual(order, ['lock', 'kpi']);
+    assert.equal(insertParams[8], '200000'); // 500k - 300k sibling
+    assert.equal(insertParams[9], '100000'); // 200k - 100k sibling
+    assert.equal(insertParams[10], '0'); // 50k - 50k card sibling
+    assert.equal(insertParams[11], '100000'); // bank intact
+    assert.equal(insertParams[12], '40000'); // 50k - 10k expense sibling
+    assert.equal(insertParams[13], '160000'); // expected
+    assert.equal(insertParams[14], '100000'); // actual handover
+    assert.equal(insertParams[15], '60000'); // retained float
+    assert.equal(insertParams[16], '0'); // (100k + 60k) - 160k = 0!
+    assert.equal(res.data.status, 'PENDING_APPROVAL');
   });
 });

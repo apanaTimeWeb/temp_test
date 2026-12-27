@@ -5,9 +5,25 @@ import { MANAGER_SEAT_GAP_DEFAULT_CURRENCY } from '@/backend-manager/manager-mod
 import { ManagerAccountingSeatGapValidationException } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-exceptions/manager-accounting-seat-gap-report.exceptions.js';
 
 import type { ManagerSeatGapReportRowDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-domain/manager-accounting-seat-gap-report.domain.js';
-import type { ShiftGapSqlRow } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-types/manager-accounting-seat-gap-report.types.js';
+import type { SeatGapSqlRow } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-types/manager-accounting-seat-gap-report.types.js';
 
-const CSV_FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]/;
+const CSV_FORMULA_PREFIX_RE = /^[\u0000-\u0020]*[=+\-@]|^[\t\r]/;
+const ZERO_DECIMAL_CURRENCIES = new Set(['BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF']);
+
+/**
+ * Formats integer minor-unit amount as exact major-unit decimal string without float precision drift.
+ */
+export function formatMinorToMajorCsv(minor: number | bigint, currency = MANAGER_SEAT_GAP_DEFAULT_CURRENCY): string {
+  const bi = typeof minor === 'bigint' ? minor : BigInt(Math.trunc(minor));
+  const negative = bi < 0n;
+  const abs = negative ? -bi : bi;
+  if (ZERO_DECIMAL_CURRENCIES.has(currency.trim().toUpperCase())) {
+    return `${negative ? '-' : ''}${abs.toString()}`;
+  }
+  const whole = abs / 100n;
+  const frac = (abs % 100n).toString().padStart(2, '0');
+  return `${negative ? '-' : ''}${whole.toString()}.${frac}`;
+}
 
 /**
  * Safely parses a BigInt value into a JS safe integer minor-unit amount without float precision drift.
@@ -29,34 +45,36 @@ export function escapeCsvCell(raw: string): string {
 }
 
 /**
- * Pure mapper computing shift occupancy %, actual, potential, and revenue gap strictly using BigInt math.
+ * Pure mapper computing physical seat vacancy gap days and estimated revenue loss strictly using BigInt math (MGR-28.1 parity with Admin).
  */
 export class ManagerAccountingSeatGapReportMapper {
-  static toDomain(row: ShiftGapSqlRow): ManagerSeatGapReportRowDomain {
-    const capacity = Math.max(0, Number(row.total_capacity ?? 0));
-    const occupied = Math.max(0, Number(row.occupied_seats ?? 0));
-    const vacantSeats = Math.max(0, capacity - occupied);
-    const occupancyPct = capacity > 0 ? Math.min(100, Math.round((occupied / capacity) * 100)) : 0;
+  static toDomain(row: SeatGapSqlRow): ManagerSeatGapReportRowDomain {
+    const gapDays = Math.max(0, Number(row.gap_days ?? 0));
     const rateBi = BigInt(String(row.monthly_rate_minor ?? '0').trim() || '0');
-    const actualBi = BigInt(occupied) * rateBi;
-    const potentialBi = BigInt(capacity) * rateBi;
-    const gapBi = potentialBi > actualBi ? potentialBi - actualBi : 0n;
+    const lossBi = rateBi > 0n && gapDays > 0 ? (rateBi * BigInt(gapDays)) / 30n : 0n;
+    const isMaintenance = ['MAINTENANCE', 'BROKEN'].includes(String(row.seat_status ?? '').trim().toUpperCase());
+    const floorLabel = row.floor_label?.trim() || null;
+    const lossMinor = parseSafeMinorBigInt(lossBi, 'revenueLossMinor');
 
     return {
-      shiftId: row.shift_id,
-      shiftName: row.shift_name,
+      id: row.seat_id,
+      seatId: row.seat_id,
+      seatCode: row.seat_code,
+      seatNo: row.seat_code,
+      shiftId: row.shift_id ?? null,
+      shiftName: row.shift_name?.trim() || 'Unassigned',
       branchId: row.branch_id,
-      timing: row.timing,
-      totalCapacity: capacity,
-      occupiedSeats: occupied,
-      vacantSeats,
-      occupancyPct,
+      ...(row.timing ? { timing: row.timing } : {}),
+      floor: floorLabel ?? '',
+      floorLabel,
+      lastOccupied: row.last_occupied_date,
+      lastOccupiedDate: row.last_occupied_date,
+      gapDays,
       monthlyRateMinor: parseSafeMinorBigInt(rateBi, 'monthlyRateMinor'),
-      actualRevenueMinor: parseSafeMinorBigInt(actualBi, 'actualRevenueMinor'),
-      potentialRevenueMinor: parseSafeMinorBigInt(potentialBi, 'potentialRevenueMinor'),
-      revenueGapMinor: parseSafeMinorBigInt(gapBi, 'revenueGapMinor'),
+      revenueLossMinor: lossMinor,
+      revenueGapMinor: lossMinor,
       currency: row.currency || MANAGER_SEAT_GAP_DEFAULT_CURRENCY,
-      status: row.is_active === false ? 'maintenance' : 'vacant',
+      status: isMaintenance ? 'maintenance' : 'vacant',
     };
   }
 

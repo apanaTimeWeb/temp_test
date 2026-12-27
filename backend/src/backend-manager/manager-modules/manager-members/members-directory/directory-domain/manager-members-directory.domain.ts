@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Domain contracts for manager members directory matching frontend_manager/manager_members/members_directory.
 // FLOW: ManagerMembersDirectoryCommandController | ManagerMembersDirectoryQueryController | ManagerMembersDirectoryRepository | ManagerMembersDirectoryService -> manager-members-directory.domain.ts
 
-export type ManagerMembersDirectoryUiStatus = 'Active' | 'Expired' | 'Suspended' | 'Blocked' | 'On Leave';
+export type ManagerMembersDirectoryUiStatus = 'Active' | 'Expired' | 'Suspended' | 'Blocked' | 'Pending' | 'On Leave';
 
 export interface ManagerMembersDirectoryDocumentDomain {
   id: string;
@@ -29,8 +29,17 @@ export interface ManagerMembersDirectoryDomain {
   dob?: string;
   gender?: string;
   department?: string;
+  college?: string;
+  preparationFor?: string;
+  remarks?: string;
+  floor?: string;
   guardian?: string;
+  parentEmail?: string;
   emergencyContact?: string;
+  securityDeposit?: number;
+  securityDepositMinor?: number;
+  feeStatus?: string;
+  dueFeeMinor?: number;
   referralPoints: number;
   referredBy?: string;
   documents: ManagerMembersDirectoryDocumentDomain[];

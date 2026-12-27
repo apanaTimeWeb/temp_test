@@ -63,16 +63,18 @@ export function useAdminMembersDirectoryMutations({
 
   const handleSaveDemoMember = (member: AdminMembersMember, values: AdminMembersCreateFormValues) => {
     const ids = resolveMemberOptionIds(values, memberOptions);
-    const trimmedCategory = values.category?.trim();
-    const trimmedDepartment = values.department?.trim();
+    const norm = (val?: string | null) => (val ?? '').trim().toLowerCase();
+    const prevSeat = norm(member.seat); const nextSeat = norm(values.seat);
+    const prevLocker = norm(member.locker); const nextLocker = norm(values.locker);
+    const seatPatch = values.seat !== undefined && nextSeat === '' && (prevSeat || member.seatId) ? { seatId: null } : nextSeat !== '' && nextSeat !== prevSeat && ids.seatId ? { seatId: ids.seatId } : {};
+    const lockerPatch = values.locker !== undefined && nextLocker === '' && (prevLocker || member.lockerId) ? { lockerId: null } : nextLocker !== '' && nextLocker !== prevLocker && ids.lockerId ? { lockerId: ids.lockerId } : {};
+    const trimmedCategory = values.category?.trim(); const trimmedDepartment = values.department?.trim();
     const payload = {
       name: values.name.trim(), phone: values.phone.trim(),
       ...(trimmedCategory ? { category: trimmedCategory.slice(0, 64) } : values.category === '' ? { category: '' } : {}),
       ...(trimmedDepartment ? { department: trimmedDepartment.slice(0, 80) } : values.department === '' ? { department: '' } : {}),
-      ...(ids.planId ? { planId: ids.planId } : {}),
-      ...(ids.shiftId ? { shiftId: ids.shiftId } : {}),
-      seatId: ids.seatId ?? null,
-      lockerId: ids.lockerId ?? null,
+      ...(ids.planId ? { planId: ids.planId } : {}), ...(ids.shiftId ? { shiftId: ids.shiftId } : {}),
+      ...seatPatch, ...lockerPatch,
     };
     const sig = JSON.stringify({ op: 'UPDATE', id: member.id, payload });
     if (updateKeyRef.current?.signature !== sig) updateKeyRef.current = { signature: sig, key: createIdempotencyKey() };

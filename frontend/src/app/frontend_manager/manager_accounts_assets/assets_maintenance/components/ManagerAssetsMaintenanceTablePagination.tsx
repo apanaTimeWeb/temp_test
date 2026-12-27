@@ -27,6 +27,7 @@ export function ManagerAssetsMaintenanceTablePagination({
           <label htmlFor="rows-per-page-assets-maintenance" className="whitespace-nowrap">{tUi('rows_per_page')}</label>
           <select
             id="rows-per-page-assets-maintenance"
+            name="rowsPerPage"
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
             className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus cursor-pointer"

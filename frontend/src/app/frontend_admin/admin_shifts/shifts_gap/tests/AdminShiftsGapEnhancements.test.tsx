@@ -9,6 +9,7 @@ import {
 } from '@/app/frontend_admin/admin_shifts/shifts_gap/api/admin_shifts_gap.query_keys';
 import enMessages from '@/app/frontend_admin/admin_shifts/shifts_gap/locales/admin_shifts_gap_en.json';
 import hiMessages from '@/app/frontend_admin/admin_shifts/shifts_gap/locales/admin_shifts_gap_hi.json';
+import { escapeShiftGapCsvCell } from '@/app/frontend_admin/admin_shifts/shifts_gap/utils/exportAdminShiftsGapCsv';
 import {
   resolveAdminShiftsGapErrorMessage,
   toShiftsGapApiError,
@@ -72,6 +73,12 @@ describe('admin_shifts_gap audit enhancements', () => {
     expect(buildShiftsGapScopeKey({ libraryId: 'lib-1', branchId: 'br-1', userId: 'u-1', role: 'admin' })).not.toBe(
       buildShiftsGapScopeKey({ libraryId: 'lib-1', branchId: 'br-2', userId: 'u-1', role: 'admin' }),
     );
+  });
+
+  it('neutralizes CSV formula injection while preserving finite numbers', () => {
+    expect(escapeShiftGapCsvCell('=SUM(A1:A2)')).toBe('"\'=SUM(A1:A2)"');
+    expect(escapeShiftGapCsvCell('+cmd|"/C calc"')).toBe('"\'+cmd|""/C calc"""');
+    expect(escapeShiftGapCsvCell(42)).toBe('"42"');
   });
 
   it('maintains EN/HI locale parity including new gapNotFound/gapError keys', () => {

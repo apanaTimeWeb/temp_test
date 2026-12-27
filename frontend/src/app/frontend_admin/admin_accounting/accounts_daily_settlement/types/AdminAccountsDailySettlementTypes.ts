@@ -97,3 +97,20 @@ export interface FlagDiscrepancyPayload {
   resolutionAction?: DiscrepancyResolutionAction;
 }
 
+export interface CreateDailySettlementPayload {
+  branchId: string;
+  settlementDate: string;
+  shiftName: string;
+  managerId: string;
+  managerName?: string;
+  openingCashMinor: number;
+  cashCollectedMinor: number;
+  upiCollectedMinor: number;
+  expensesPaidMinor: number;
+  actualHandoverCashMinor: number;
+  currency?: string;
+  bankDepositSlipUrl?: string;
+  bankReferenceNumber?: string;
+  managerNotes?: string;
+}
+

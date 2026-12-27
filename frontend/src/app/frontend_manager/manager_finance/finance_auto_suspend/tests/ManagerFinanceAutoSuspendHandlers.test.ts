@@ -1,4 +1,6 @@
 import {
+  checkManagerAutoSuspendKioskAccess,
+  exportManagerAutoSuspendReport,
   fetchManagerAutoSuspendList,
   reinstateManagerAutoSuspendStudent,
   suspendManagerAutoSuspendStudent,
@@ -18,6 +20,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 const server = setupServer(...managerFinanceAutoSuspendHandlers);
 
 vi.mock('@/lib/api', () => ({
+  createIdempotencyKey: () => '11111111-1111-4111-8111-111111111199',
   apiFetch: async <T>(url: string, options?: RequestInit & { idempotencyKey?: string }) => {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (options?.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;
@@ -79,18 +82,24 @@ describe('ManagerFinanceAutoSuspend MSW handlers and phone safety', () => {
     }
   });
 
-  it('forwards Idempotency-Key on suspend and reinstate mutations', async () => {
+  it('forwards Idempotency-Key on suspend/reinstate and covers export-csv + kiosk-check', async () => {
     const s = await suspendManagerAutoSuspendStudent('301', 'idem-1', 'overdue');
     expect(s.success).toBe(true);
     const r = await reinstateManagerAutoSuspendStudent('301', 'idem-2');
     expect(r.success).toBe(true);
+    const exp = await exportManagerAutoSuspendReport();
+    expect(exp.success).toBe(true);
+    const kiosk = await checkManagerAutoSuspendKioskAccess('11111111-1111-4111-8111-111111111111');
+    expect(kiosk.success).toBe(true);
+    if (kiosk.success) expect(kiosk.data.allowed).toBe(true);
   });
 
   it('rejects missing/short phone numbers instead of falling back to fake digits', () => {
     expect(normalizeWhatsAppDigits('')).toBeNull();
     expect(normalizeWhatsAppDigits('12345')).toBeNull();
-    expect(normalizeWhatsAppDigits('9876500001')).toBe('919876500001');
-    expect(normalizeWhatsAppDigits('09876500001')).toBe('919876500001');
+    expect(normalizeWhatsAppDigits('9876500001')).toBe('9876500001');
+    expect(normalizeWhatsAppDigits('09876500001')).toBe('9876500001');
+    expect(normalizeWhatsAppDigits('9876500001', '91')).toBe('919876500001');
 
     const result = dispatchBulkSuspendedWhatsApp(
       [{ id: 1, studentId: 1, studentName: 'No Phone', smartId: 'S1', seat: 'A1', shift: 'Morning', daysOverdue: 5, suspendedSince: '2026-10-01', phone: '' }],

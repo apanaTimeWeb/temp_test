@@ -1,3 +1,4 @@
+import { MANAGER_MEMBERS_DIRECTORY_ROUTES } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 import { formatDirectoryLocalIsoDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryDateFormatting';
 
 export interface MemberDepositSettlementInfo {
@@ -28,7 +29,7 @@ export function getDepositSettlementFinanceUrl(studentName: string, phone?: stri
   if (studentName) params.set('name', studentName.trim());
   const digits = phone ? cleanDigits(phone) : '';
   if (digits.length === 10) params.set('phone', digits);
-  return `/frontend_manager/manager_finance/finance_security_deposits?${params.toString()}`;
+  return `${MANAGER_MEMBERS_DIRECTORY_ROUTES.securityDeposits}?${params.toString()}`;
 }
 
 /** No-op compatibility wrapper; authoritative deposit refunds are persisted in PostgreSQL via finance_security_deposits. */

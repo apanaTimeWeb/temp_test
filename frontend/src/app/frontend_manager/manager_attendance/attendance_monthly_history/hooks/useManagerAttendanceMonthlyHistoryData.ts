@@ -2,7 +2,7 @@
 // DATA FLOW: attendance_monthly_history page -> TanStack Query v5 -> attendance_monthly_history.api -> backend.
 // RESPONSIBILITY: Fetch tenant/branch/user-scoped monthly attendance summaries without placeholderData leakage or queryFn toasts.
 
-import { fetchManagerAttendanceMonthlyHistory } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/api/manager_attendance_monthly_history.api';
+import { fetchAllMonthlyHistoryPages } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/api/manager_attendance_monthly_history.api';
 import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_QUERY_KEYS } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/api/manager_attendance_monthly_history.query_keys';
 import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_HTTP_STATUS } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/constants/ManagerAttendanceMonthlyHistoryConstants';
 import type {
@@ -36,7 +36,7 @@ export function useManagerAttendanceMonthlyHistoryData(
     queryKey: MANAGER_ATTENDANCE_MONTHLY_HISTORY_QUERY_KEYS.byMonth(resolvedMonth, tenantScope),
     staleTime: 30_000,
     queryFn: async (): Promise<Student[]> => {
-      const res = await fetchManagerAttendanceMonthlyHistory({
+      const res = await fetchAllMonthlyHistoryPages({
         month: resolvedMonth,
         branchId: tenantScope.branchId ?? undefined,
       });
@@ -46,12 +46,7 @@ export function useManagerAttendanceMonthlyHistoryData(
           res.errorCode || 'LOAD_FAILED',
         );
       }
-      const rows = Array.isArray(res.data)
-        ? res.data
-        : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-          ? (res.data as { items: unknown[] }).items
-          : [];
-      return rows as Student[];
+      return res.data as Student[];
     },
   });
 

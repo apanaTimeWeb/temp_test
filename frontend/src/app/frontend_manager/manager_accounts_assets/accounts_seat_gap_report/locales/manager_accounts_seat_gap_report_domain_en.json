@@ -121,6 +121,8 @@
         "all_shifts": "All Shifts",
         "morning": "Morning",
         "afternoon": "Afternoon",
+        "evening": "Evening",
+        "full_day": "Full Day",
         "night": "Night",
         "vacant": "Vacant",
         "maintenance": "Maintenance",
@@ -255,6 +257,7 @@
         "offer_immediate_desc": "Reserved till 6 PM",
         "retarget_step_3": "3. Live WhatsApp Offer Message Preview",
         "retarget_wa_preview_tag": "WhatsApp Preview • Ready to send",
+        "retarget_manual_dispatch_notice": "Manual dispatch only: opens a WhatsApp draft or copies text to clipboard. No server campaign log is recorded.",
         "retarget_broadcast_btn": "Broadcast to All ({count})",
         "retarget_send_wa_btn": "Send WhatsApp Offer to {name}",
         "status_under_maintenance_label": "UNDER MAINTENANCE",
@@ -267,7 +270,14 @@
         "toast_retarget_copied": "Retargeting WhatsApp offer copied.",
         "toast_retarget_missing_phone": "Cannot open WhatsApp: this lead has no valid phone number.",
         "toast_retarget_draft_opened": "WhatsApp offer draft opened for {name}.",
-        "toast_retarget_broadcast_notice": "Offer draft copied for manual sharing with {count} matching leads (automated bulk send unavailable)."
+        "toast_retarget_broadcast_notice": "Copied 1 sample draft ({name}) to clipboard only — NOT saved to DB or message logs. Open WhatsApp to send manually.",
+        "toast_retarget_copy_failed": "Could not copy message to clipboard. Please copy it manually.",
+        "overbooked_badge": "OVERBOOKED (+{count})",
+        "vacant_seats_count": "{count} vacant",
+        "occupancy_ratio_label": "{occupied}/{capacity} ({pct}%)",
+        "any_shift": "Any Shift",
+        "unassigned_seats_notice": "{count} active branch seat(s) are not assigned to any shift and are excluded from shift totals.",
+        "retarget_copy_broadcast_btn": "Copy Sample Draft (Not Logged)"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",

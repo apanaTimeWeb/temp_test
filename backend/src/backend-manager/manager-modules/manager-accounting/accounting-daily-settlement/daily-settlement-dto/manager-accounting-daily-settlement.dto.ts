@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
-import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -37,6 +37,12 @@ export class ManagerDailySettlementQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsDateString()
   date?: string;
+
+  @ApiPropertyOptional({ description: 'When true and date is omitted, aggregates KPIs across all dates' })
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true' || value === '1')
+  @IsBoolean()
+  allDates?: boolean;
 
   @ApiPropertyOptional({ enum: MANAGER_DAILY_SETTLEMENT_STATUS_FILTER_VALUES })
   @IsOptional()
@@ -90,6 +96,14 @@ export class SettleManagerShiftDto {
   @Min(0)
   @Max(MANAGER_DAILY_SETTLEMENT_MAX_SAFE_MINOR)
   actualHandoverCashMinor!: number;
+
+  @ApiPropertyOptional({ minimum: 0, description: 'Retained drawer float kept for the next shift in integer minor units (paise)' })
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(MANAGER_DAILY_SETTLEMENT_MAX_SAFE_MINOR)
+  retainedFloatMinor?: number;
 
   @ApiPropertyOptional({ maxLength: 500, description: 'HTTP(S) URL or relative upload path for bank deposit slip' })
   @IsOptional()

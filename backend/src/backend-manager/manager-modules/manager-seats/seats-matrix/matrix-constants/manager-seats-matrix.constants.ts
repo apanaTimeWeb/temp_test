@@ -15,7 +15,7 @@ export const MANAGER_SEATS_MATRIX_EVENTS = {
   MEMBER_UPDATED: 'ADMIN.MEMBERS_DIRECTORY.UPDATED',
 } as const;
 
-export const MANAGER_SEATS_MATRIX_WRITE_STATUSES = ['FREE', 'MAINTENANCE'] as const;
+export const MANAGER_SEATS_MATRIX_WRITE_STATUSES = ['FREE', 'MAINTENANCE', 'BROKEN'] as const;
 export type ManagerSeatMatrixWriteStatus = (typeof MANAGER_SEATS_MATRIX_WRITE_STATUSES)[number];
 
 export const MANAGER_SEATS_MATRIX_DEFAULT_TIMEZONE = 'Asia/Kolkata';

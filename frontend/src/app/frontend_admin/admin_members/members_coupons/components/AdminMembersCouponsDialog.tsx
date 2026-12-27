@@ -28,7 +28,7 @@ const COUPON_PRESETS = [
 
 export function AdminCouponsDialog({
   open, intent, onOpenChange, onCreateDemoCoupon,
-  deleteOpen = false, couponCode = '', onDeleteOpenChange = () => undefined, onConfirmDelete = () => undefined,
+  deleteOpen = false, couponCode = '', couponUsedCount = 0, onDeleteOpenChange = () => undefined, onConfirmDelete = () => undefined,
 }: AdminCouponsCreateDialogProps) {
   const t = useTranslations('ADMIN_COUPONS');
   const router = useRouter();
@@ -149,7 +149,7 @@ export function AdminCouponsDialog({
             </div>
             <div className="flex flex-wrap gap-1.5">
               {COUPON_PRESETS.map((p) => {
-                const label = p.type === 'Flat' ? `FLAT${currencySymbol}${p.discount}` : p.label;
+                const label = p.type === 'Flat' ? `FLAT ${currencySymbol}${p.discount}` : p.label;
                 const desc = p.type === 'Flat' ? `${currencySymbol}${p.desc}` : p.desc;
                 return (
                   <button key={p.code} type="button" onClick={() => applyPreset(p)}
@@ -281,7 +281,17 @@ export function AdminCouponsDialog({
 
       <Dialog open={deleteOpen} onOpenChange={onDeleteOpenChange}>
         <DialogContent className="space-y-5">
-          <div className="space-y-2"><DialogTitle>{t('DELETE_DIALOG_TITLE')}</DialogTitle><DialogDescription>{t('DELETE_DIALOG_DESCRIPTION', { code: couponCode })}</DialogDescription></div>
+          <div className="space-y-2">
+            <DialogTitle>{t('DELETE_DIALOG_TITLE')}</DialogTitle>
+            <DialogDescription>{t('DELETE_DIALOG_DESCRIPTION', { code: couponCode })}</DialogDescription>
+            {couponUsedCount > 0 && (
+              <div role="alert" data-testid="admin_coupons-delete-used-warning" className="rounded-xl border border-warning bg-warning-bg p-3 text-xs font-medium text-warning-text">
+                {typeof t.has === 'function' && t.has('DELETE_USED_WARNING')
+                  ? t('DELETE_USED_WARNING', { count: couponUsedCount })
+                  : `Warning: This coupon has already been redeemed ${couponUsedCount} time(s). Deleting it removes the code from active management while keeping past redemption records.`}
+              </div>
+            )}
+          </div>
           <DialogFooter className="border-t border-border pt-4">
             <button type="button" className="min-h-11 rounded-md border border-border px-4 py-2 text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => onDeleteOpenChange(false)}>{t('CANCEL')}</button>
             <button type="button" aria-label={t('CONFIRM_DEMO_DELETE')} className="min-h-11 rounded-md bg-danger px-4 py-2 font-medium text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={onConfirmDelete}>

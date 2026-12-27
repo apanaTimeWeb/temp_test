@@ -14,7 +14,10 @@ import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manage
 import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feature-entitlement.guard.js';
 import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { MANAGER_NOTIFICATION_CENTER_RATE_TIERS } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-constants/manager-communication-notification-center.constants.js';
-import { ManagerNotificationCenterQueryDto } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-dto/manager-communication-notification-center.dto.js';
+import {
+  ManagerNotificationCenterQueryDto,
+  ManagerNotificationMemberOptionsQueryDto,
+} from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-dto/manager-communication-notification-center.dto.js';
 import { mapManagerCommunicationNotificationCenterListToRag } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-mappers/manager-communication-notification-center-rag.mapper.js';
 import { ManagerCommunicationNotificationCenterService } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-services/manager-communication-notification-center.service.js';
 
@@ -74,10 +77,13 @@ export class ManagerCommunicationNotificationCenterQueryController {
   @ApiResponse({ status: HttpStatus.OK, description: 'Member options list envelope' })
   async listMemberOptions(
     @ManagerTenantId() libraryId: string | undefined,
-    @Query() query: ManagerNotificationCenterQueryDto,
+    @Query() query: ManagerNotificationMemberOptionsQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerNotificationMemberOption[]> | unknown> {
-    const res = await this.service.listMemberOptions(libraryId, query.branchId, extractActor(req));
+    const res = await this.service.listMemberOptions(libraryId, query.branchId, extractActor(req), {
+      search: query.search,
+      limit: query.limit,
+    });
     return query.format === 'rag' ? mapManagerCommunicationNotificationCenterListToRag(res) : res;
   }
 

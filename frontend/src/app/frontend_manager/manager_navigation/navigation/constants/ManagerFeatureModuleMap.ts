@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Exact 1:1 map linking every Manager portal route prefix (36 submodules) to its canonical backend moduleId.
+// RESPONSIBILITY: Exact 1:1 map linking every Manager portal route prefix (37 submodules) to its canonical backend moduleId.
 export interface ManagerFeatureRouteMapping {
   readonly href: string;
   readonly moduleId: string;
@@ -26,7 +26,7 @@ export const MANAGER_FEATURE_ROUTE_MAPPINGS: readonly ManagerFeatureRouteMapping
   { href: '/frontend_manager/manager_finance/finance_fines_payments', moduleId: 'manager:finance-fines-payments' },
   { href: '/frontend_manager/manager_finance/finance_auto_suspend', moduleId: 'manager:finance-auto-suspend' },
   { href: '/frontend_manager/manager_attendance/attendance_daily', moduleId: 'manager:attendance-daily' },
-  { href: '/frontend_manager/manager_attendance/attendance_staff', moduleId: 'manager:attendance-daily' },
+  { href: '/frontend_manager/manager_attendance/attendance_staff', moduleId: 'manager:attendance-staff' },
   { href: '/frontend_manager/manager_attendance/attendance_monthly_history', moduleId: 'manager:attendance-monthly-history' },
   { href: '/frontend_manager/manager_attendance/attendance_absentee_report', moduleId: 'manager:attendance-absentee-report' },
   { href: '/frontend_manager/manager_attendance/attendance_qr_scanner', moduleId: 'manager:attendance-qr-scanner' },
@@ -46,6 +46,9 @@ export const MANAGER_FEATURE_ROUTE_MAPPINGS: readonly ManagerFeatureRouteMapping
 
 function normalizeManagerPath(pathname: string): string {
   const clean = pathname.split('?')[0]?.split('#')[0] ?? '';
+  if (clean === '/manager') {
+    return '/frontend_manager/manager_dashboard/dashboard_overview';
+  }
   if (clean.startsWith('/manager/')) {
     if (clean === '/manager/reports' || clean === '/manager/dashboard_reports') {
       return '/frontend_manager/manager_dashboard/dashboard_reports';

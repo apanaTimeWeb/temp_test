@@ -51,6 +51,13 @@ export async function fetchAdminSettingsBranchQuotaEnvelope(): Promise<ApiRespon
   return apiFetch<ApiResponse<Record<string, unknown>>>(ADMIN_SETTINGS_BRANCHES_API.QUOTA, { method: 'GET' });
 }
 
+export async function fetchAdminSettingsBranchManagerOptionsEnvelope(branchId?: string): Promise<ApiResponse<Array<Record<string, unknown>>>> {
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL'
+    ? `?${new URLSearchParams({ branchId }).toString()}`
+    : '';
+  return apiFetch<ApiResponse<Array<Record<string, unknown>>>>(`${ADMIN_SETTINGS_BRANCHES_API.MANAGER_OPTIONS}${qs}`, { method: 'GET' });
+}
+
 export async function createAdminSettingsBranchEnvelope(
   body: Record<string, unknown>,
   idempotencyKey: string,

@@ -1,50 +1,50 @@
 'use client';
+
 import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
-import { CheckCircle } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { CheckCircle, Zap } from 'lucide-react';
+import { useState } from 'react';
 
 interface ManagerSeatsMatrixAddModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAddSeat: (seat: SeatData) => void;
+  onAddSeat: (seat: SeatData) => Promise<boolean> | void;
 }
 
-export function ManagerSeatsMatrixAddModal({
-  isOpen,
-  onClose,
-  onAddSeat,
-}: ManagerSeatsMatrixAddModalProps) {
+export function ManagerSeatsMatrixAddModal({ isOpen, onClose, onAddSeat }: ManagerSeatsMatrixAddModalProps) {
   const [newSeatLabel, setNewSeatLabel] = useState('');
   const [newSeatWing, setNewSeatWing] = useState('');
+  const [socketAvailable, setSocketAvailable] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [addFeedback, setAddFeedback] = useState<string | null>(null);
-  const addTimerRef = useRef<number | null>(null);
-
-  useEffect(() => () => {
-    if (addTimerRef.current !== null) window.clearTimeout(addTimerRef.current);
-  }, []);
+  const [addError, setAddError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const handleCreateSeat = (e: React.FormEvent) => {
+  const handleCreateSeat = async (e: React.FormEvent) => {
     e.preventDefault();
-    const label = newSeatLabel.trim();
-    if (!label) return;
+    const label = newSeatLabel.trim().toUpperCase();
+    if (!label || submitting) return;
+    setSubmitting(true);
+    setAddError(null);
+    setAddFeedback(null);
     const newSeat: SeatData = {
-      uuid: `seat-custom-${Date.now()}`,
-      id: label.toUpperCase(),
+      id: label,
       status: 'free',
-      wing: newSeatWing,
-      socketAvailable: true,
+      wing: newSeatWing.trim() || undefined,
+      socketAvailable,
     };
-    onAddSeat(newSeat);
-    setAddFeedback(`Seat ${newSeat.id} created successfully!`);
-    if (addTimerRef.current !== null) window.clearTimeout(addTimerRef.current);
-    addTimerRef.current = window.setTimeout(() => {
-      addTimerRef.current = null;
-      setAddFeedback(null);
-      onClose();
-      setNewSeatLabel('');
-    }, 1000);
+    const ok = await Promise.resolve(onAddSeat(newSeat));
+    setSubmitting(false);
+    if (ok === false) {
+      setAddError('Unable to create seat. Please check the error message and try again.');
+      return;
+    }
+    setAddFeedback(`Seat ${newSeat.id} created successfully.`);
+    setNewSeatLabel('');
+    setNewSeatWing('');
+    setSocketAvailable(false);
+    setAddFeedback(null);
+    onClose();
   };
 
   return (
@@ -52,62 +52,80 @@ export function ManagerSeatsMatrixAddModal({
       className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-3 sm:p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="add-seat-modal-title"
       onClick={onClose}
     >
-      <div
-        className="w-full max-w-md rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h3 className="text-base sm:text-lg font-bold text-text-primary">Add New Library Desk / Seat</h3>
+      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4" onClick={(e) => e.stopPropagation()}>
+        <h3 id="add-seat-modal-title" className="text-base sm:text-lg font-bold text-text-primary">Add New Library Desk / Seat</h3>
         {addFeedback && (
-          <div className="p-3 bg-success-bg border border-success text-success text-xs font-semibold rounded-xl flex items-center gap-2">
+          <div className="p-3 bg-success-bg border border-success text-success text-xs font-semibold rounded-xl flex items-center gap-2" role="status">
             <CheckCircle size={16} className="text-success shrink-0" />
             <span>{addFeedback}</span>
           </div>
         )}
-        <form onSubmit={handleCreateSeat} className="space-y-4 text-xs">
+        {addError && (
+          <div className="p-3 bg-danger-bg border border-danger text-danger text-xs font-semibold rounded-xl" role="alert">
+            {addError}
+          </div>
+        )}
+        <form onSubmit={(e) => { void handleCreateSeat(e); }} className="space-y-4 text-xs">
           <div>
-            <label htmlFor="new-seat-id" className="text-xs font-semibold text-text-secondary uppercase block mb-1">
-              Seat Number / Code
-            </label>
-            <input maxLength={50}
+            <label htmlFor="new-seat-id" className="text-xs font-semibold text-text-secondary uppercase block mb-1">Seat Number / Code</label>
+            <input
               id="new-seat-id"
+              name="seatCode"
               type="text"
+              maxLength={32}
               required
               placeholder="e.g. A-21, B-05"
               value={newSeatLabel}
               onChange={(e) => setNewSeatLabel(e.target.value)}
-              className="mgr-input text-xs w-full h-9 rounded-xl border border-border bg-surface px-3 text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="mgr-input text-xs w-full min-h-11 rounded-xl border border-border bg-surface px-3 text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
               autoFocus
             />
           </div>
           <div>
-            <label htmlFor="new-seat-wing" className="text-xs font-semibold text-text-secondary uppercase block mb-1">
-              Floor / Reading Hall / Zone
-            </label>
+            <label htmlFor="new-seat-wing" className="text-xs font-semibold text-text-secondary uppercase block mb-1">Floor / Reading Hall / Zone</label>
             <input
               id="new-seat-wing"
+              name="wing"
               type="text"
-              maxLength={120}
+              maxLength={64}
               value={newSeatWing}
               onChange={(e) => setNewSeatWing(e.target.value)}
               placeholder="e.g. Ground Floor, Section A"
-              className="mgr-input text-xs w-full h-9 rounded-xl border border-border bg-surface px-3 text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="mgr-input text-xs w-full min-h-11 rounded-xl border border-border bg-surface px-3 text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
+          <label htmlFor="new-seat-socket" className="flex items-center gap-3 p-3 rounded-xl bg-surface border border-border cursor-pointer min-h-11">
+            <input
+              id="new-seat-socket"
+              name="socketAvailable"
+              type="checkbox"
+              checked={socketAvailable}
+              onChange={(e) => setSocketAvailable(e.target.checked)}
+              className="rounded border-border text-text-primary focus:ring-primary h-4 w-4 cursor-pointer"
+            />
+            <span className="text-xs font-medium text-text-primary flex items-center gap-2">
+              <Zap size={14} className="text-warning shrink-0" />
+              Power Socket Available
+            </span>
+          </label>
           <div className="flex gap-2.5 pt-2">
             <button
               type="button"
-              className="mgr-btn-ghost flex-1 h-9 text-xs font-semibold rounded-xl border border-danger bg-danger-bg text-danger hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
+              disabled={submitting}
+              className="mgr-btn-ghost flex-1 min-h-11 text-xs font-semibold rounded-xl border border-danger bg-danger-bg text-danger hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
               onClick={onClose}
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="mgr-btn-primary flex-1 h-9 text-xs font-bold rounded-xl motion-safe:transition-colors cursor-pointer"
+              disabled={submitting}
+              className="mgr-btn-primary flex-1 min-h-11 text-xs font-bold rounded-xl motion-safe:transition-colors cursor-pointer disabled:opacity-50"
             >
-              Create Seat
+              {submitting ? 'Creating…' : 'Create Seat'}
             </button>
           </div>
         </form>
@@ -115,4 +133,3 @@ export function ManagerSeatsMatrixAddModal({
     </div>
   );
 }
-

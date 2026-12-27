@@ -16,17 +16,23 @@ const RawSettlementEntrySchema = z
     settlementDate: z.string().optional(),
     shift: z.string().optional(),
     shiftName: z.string().optional(),
+    managerId: z.string().nullable().optional(),
     openingBalance: z.coerce.number().optional(),
     openingCashMinor: z.coerce.number().optional(),
     cashCollected: z.coerce.number().optional(),
     cashCollectedMinor: z.coerce.number().optional(),
     upiCollected: z.coerce.number().optional(),
     upiCollectedMinor: z.coerce.number().optional(),
+    cardCollected: z.coerce.number().optional(),
+    cardCollectedMinor: z.coerce.number().optional(),
+    bankCollected: z.coerce.number().optional(),
+    bankCollectedMinor: z.coerce.number().optional(),
     expenses: z.coerce.number().optional(),
     expensesPaidMinor: z.coerce.number().optional(),
     closingBalance: z.coerce.number().optional(),
     expectedClosingCashMinor: z.coerce.number().optional(),
     actualHandoverCashMinor: z.coerce.number().optional(),
+    retainedFloatMinor: z.coerce.number().optional(),
     differenceMinor: z.coerce.number().optional(),
     currency: z.string().optional(),
     bankDepositSlipUrl: z.string().nullable().optional(),
@@ -35,8 +41,9 @@ const RawSettlementEntrySchema = z
     settledBy: z.string().nullable().optional(),
     managerName: z.string().nullable().optional(),
     status: z.string().optional().default('PENDING'),
+    rawStatus: z.string().optional(),
   })
-  .passthrough();
+  .strict();
 
 function normalizeStatus(raw: string): ManagerDailySettlementStatusBucket {
   const normalized = raw.trim().toLowerCase();
@@ -58,11 +65,14 @@ function normalizeEntry(row: z.infer<typeof RawSettlementEntrySchema>): Entry {
     openingBalance: row.openingCashMinor ?? row.openingBalance ?? 0,
     cashCollected: row.cashCollectedMinor ?? row.cashCollected ?? 0,
     upiCollected: row.upiCollectedMinor ?? row.upiCollected ?? 0,
+    cardCollected: row.cardCollectedMinor ?? row.cardCollected ?? 0,
+    bankCollected: row.bankCollectedMinor ?? row.bankCollected ?? 0,
     expenses: row.expensesPaidMinor ?? row.expenses ?? 0,
     closingBalance: row.expectedClosingCashMinor ?? row.closingBalance ?? 0,
     actualHandoverCashMinor: row.actualHandoverCashMinor,
+    retainedFloatMinor: row.retainedFloatMinor ?? 0,
     differenceMinor: row.differenceMinor,
-    currency: row.currency ?? 'INR',
+    ...(row.currency ? { currency: row.currency } : {}),
     bankDepositSlipUrl: row.bankDepositSlipUrl ?? null,
     bankReferenceNumber: row.bankReferenceNumber ?? null,
     managerNotes: row.managerNotes ?? null,
@@ -79,7 +89,7 @@ export const ManagerDailySettlementItemSchema = RawSettlementEntrySchema.transfo
 export const ManagerDailySettlementsListSchema = z
   .union([
     z.array(RawSettlementEntrySchema),
-    z.object({ items: z.array(RawSettlementEntrySchema) }).passthrough(),
+    z.object({ items: z.array(RawSettlementEntrySchema) }).strict(),
   ])
   .transform((payload): Entry[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
@@ -92,30 +102,51 @@ export const ManagerDailySettlementKpisSchema = z
     totalCashCollectedMinor: z.coerce.number().optional(),
     totalUpiCollected: z.coerce.number().optional(),
     totalUpiCollectedMinor: z.coerce.number().optional(),
+    totalCardCollectedMinor: z.coerce.number().optional(),
+    totalBankCollectedMinor: z.coerce.number().optional(),
     totalExpenses: z.coerce.number().optional(),
     totalExpensesMinor: z.coerce.number().optional(),
     netClosingBalance: z.coerce.number().optional(),
     netExpectedCashMinor: z.coerce.number().optional(),
     pendingCount: z.coerce.number().optional(),
+    pendingApprovalCount: z.coerce.number().optional(),
+    discrepancyCount: z.coerce.number().optional(),
     settledCount: z.coerce.number().optional(),
+    currency: z.string().optional(),
   })
-  .passthrough()
+  .strict()
   .transform((raw) => ({
     totalCashCollected: raw.totalCashCollectedMinor ?? raw.totalCashCollected ?? 0,
     totalUpiCollected: raw.totalUpiCollectedMinor ?? raw.totalUpiCollected ?? 0,
+    totalCardCollected: raw.totalCardCollectedMinor ?? 0,
+    totalBankCollected: raw.totalBankCollectedMinor ?? 0,
     totalExpenses: raw.totalExpensesMinor ?? raw.totalExpenses ?? 0,
     netClosingBalance: raw.netExpectedCashMinor ?? raw.netClosingBalance ?? 0,
     pendingCount: raw.pendingCount ?? 0,
+    pendingApprovalCount: raw.pendingApprovalCount,
+    discrepancyCount: raw.discrepancyCount,
     settledCount: raw.settledCount ?? 0,
+    ...(raw.currency ? { currency: raw.currency } : {}),
   }));
+
+export const ManagerDailySettlementShiftOptionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  startTime: z.string().optional().default(''),
+  endTime: z.string().optional().default(''),
+});
+
+export const ManagerDailySettlementShiftsListSchema = z.array(ManagerDailySettlementShiftOptionSchema);
 
 export const ManagerDailySettlementExportCsvSchema = z
   .object({
     filename: z.string(),
     csv: z.string(),
     count: z.coerce.number(),
+    totalMatching: z.coerce.number().optional(),
+    truncated: z.boolean().optional(),
   })
-  .passthrough();
+  .strict();
 
 const nonNegativeIntSchema = z.coerce
   .number()
@@ -156,5 +187,6 @@ export const ManagerDailySettlementHandoverFormSchema = z.object({
 });
 
 export type ManagerDailySettlementKpis = z.infer<typeof ManagerDailySettlementKpisSchema>;
+export type ManagerDailySettlementShiftOption = z.infer<typeof ManagerDailySettlementShiftOptionSchema>;
 export type ManagerDailySettlementExportCsvResult = z.infer<typeof ManagerDailySettlementExportCsvSchema>;
 export type ManagerDailySettlementHandoverFormValues = z.infer<typeof ManagerDailySettlementHandoverFormSchema>;

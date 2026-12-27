@@ -1,6 +1,5 @@
 'use client';
 import type { GroupStudentEntry } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionManualModal';
-import { ALL_SEAT_OPTIONS } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionAdjacentSeats';
 import { Trash2 } from 'lucide-react';
 
 interface ManagerMembersGroupAdmissionTableViewProps {
@@ -20,7 +19,7 @@ export function ManagerMembersGroupAdmissionTableView({
   planOptions,
   seatOptions,
 }: ManagerMembersGroupAdmissionTableViewProps) {
-  const effectiveSeats = seatOptions ?? ALL_SEAT_OPTIONS;
+  const effectiveSeats = seatOptions ?? [];
   return (
     <div className="border border-border rounded-xl overflow-x-auto w-full">
       <table className="w-full text-xs min-w-[720px]">
@@ -46,7 +45,7 @@ export function ManagerMembersGroupAdmissionTableView({
               <tr key={row.id} className="border-b border-border last:border-0 hover:bg-surface-hover">
                 <td className="p-2.5 font-bold text-text-secondary">{index + 1}</td>
                 <td className="p-2">
-                  <input
+                  <input id={`grp-table-name-${row.id}`} name={`memberName_${index}`}
                     type="text"
                     maxLength={50}
                     className={`mgr-input py-1.5 text-xs ${isNameBad ? 'border-danger focus:border-danger' : ''}`}
@@ -56,14 +55,14 @@ export function ManagerMembersGroupAdmissionTableView({
                       updateStudent(
                         index,
                         'name',
-                        e.target.value.replace(/[^a-zA-Z\s.-]/g, '').slice(0, 50)
+                        e.target.value.replace(/[^\p{L}\p{M}\s.-]/gu, '').slice(0, 50)
                       )
                     }
                     title={isNameBad ? 'Min 2 characters required' : undefined}
                   />
                 </td>
                 <td className="p-2">
-                  <input
+                  <input id={`grp-table-phone-${row.id}`} name={`memberPhone_${index}`}
                     type="tel"
                     inputMode="numeric"
                     pattern="[6-9][0-9]{9}"
@@ -86,7 +85,7 @@ export function ManagerMembersGroupAdmissionTableView({
                   />
                 </td>
                 <td className="p-2">
-                  <select
+                  <select id={`grp-table-gender-${row.id}`} name={`memberGender_${index}`}
                     className="mgr-select py-1.5 text-xs"
                     value={row.gender}
                     onChange={(e) => updateStudent(index, 'gender', e.target.value)}
@@ -97,7 +96,7 @@ export function ManagerMembersGroupAdmissionTableView({
                   </select>
                 </td>
                 <td className="p-2">
-                  <select
+                  <select id={`grp-table-shift-${row.id}`} name={`memberShift_${index}`}
                     className="mgr-select py-1.5 text-xs"
                     value={row.shift}
                     onChange={(e) => updateStudent(index, 'shift', e.target.value)}
@@ -110,9 +109,12 @@ export function ManagerMembersGroupAdmissionTableView({
                   </select>
                 </td>
                 <td className="p-2">
-                  <select
-                    className="mgr-select py-1.5 text-xs"
+                  <select id={`grp-table-plan-${row.id}`} name={`memberPlan_${index}`}
+                    className="mgr-select py-1.5 text-xs opacity-70 cursor-not-allowed"
                     value={row.plan}
+                    disabled
+                    aria-disabled="true"
+                    title="Plan is controlled by the batch plan selector above"
                     onChange={(e) => updateStudent(index, 'plan', e.target.value)}
                   >
                     {planOptions.map((opt) => (
@@ -123,9 +125,9 @@ export function ManagerMembersGroupAdmissionTableView({
                   </select>
                 </td>
                 <td className="p-2">
-                  <select
+                  <select id={`grp-table-seat-${row.id}`} name={`memberSeat_${index}`}
                     className="mgr-select py-1.5 text-xs font-mono font-medium"
-                    value={row.seatPreference || `S-${String(index + 1).padStart(2, '0')}`}
+                    value={row.seatPreference || 'Any Seat'}
                     onChange={(e) => updateStudent(index, 'seatPreference', e.target.value)}
                   >
                     <option value="Any Seat">Any Seat</option>

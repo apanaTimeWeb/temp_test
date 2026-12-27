@@ -40,7 +40,7 @@ export function ManagerCommunicationWhatsappLogsFilterBar({
   tManagerUi,
 }: ManagerCommunicationWhatsappLogsFilterBarProps) {
   return (
-    <div className="rounded-2xl p-4 border border-border bg-card space-y-3 shadow-card">
+    <div data-testid="manager_whatsapp_logs-filter-bar" className="rounded-2xl p-4 border border-border bg-card space-y-3 shadow-card">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="relative lg:col-span-2 flex items-center">
           <Search
@@ -49,6 +49,9 @@ export function ManagerCommunicationWhatsappLogsFilterBar({
             aria-hidden="true"
           />
           <input
+            id="mwl-search"
+            name="search"
+            data-testid="manager_whatsapp_logs-search-input"
             maxLength={MANAGER_WHATSAPP_LOGS_LIMITS.SEARCH_MAX}
             type="search"
             aria-label={tManagerUi('search_logs_aria')}
@@ -71,6 +74,9 @@ export function ManagerCommunicationWhatsappLogsFilterBar({
         </div>
 
         <select
+          id="mwl-channel-filter"
+          name="channelFilter"
+          data-testid="manager_whatsapp_logs-channel-filter"
           className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-surface text-xs text-text-primary outline-none focus:border-border-focus cursor-pointer"
           value={channelFilter}
           onChange={(e) => setChannelFilter(e.target.value)}
@@ -79,9 +85,13 @@ export function ManagerCommunicationWhatsappLogsFilterBar({
           <option value="All">{tManagerUi('all_dispatch_modes')}</option>
           <option value="Server API (1x Auto)">{tManagerUi('dispatch_server_api')}</option>
           <option value="WhatsApp Web (Free)">{tManagerUi('dispatch_whatsapp_web')}</option>
+          <option value="Unknown">{tManagerUi('unknown_mode')}</option>
         </select>
 
         <select
+          id="mwl-type-filter"
+          name="typeFilter"
+          data-testid="manager_whatsapp_logs-type-filter"
           className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-surface text-xs text-text-primary outline-none focus:border-border-focus cursor-pointer"
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
@@ -93,15 +103,22 @@ export function ManagerCommunicationWhatsappLogsFilterBar({
           <option value="receipt">{tManagerUi('receipt')}</option>
           <option value="notice">{tManagerUi('notice')}</option>
           <option value="renewal">{tManagerUi('renewal')}</option>
+          <option value="test_template">{tManagerUi('test_template')}</option>
+          <option value="absentee">{tManagerUi('absentee')}</option>
+          <option value="ptp">{tManagerUi('ptp')}</option>
         </select>
 
         <select
+          id="mwl-status-filter"
+          name="statusFilter"
+          data-testid="manager_whatsapp_logs-status-filter"
           className="w-full min-h-11 px-3 py-2 rounded-xl border border-border bg-surface text-xs text-text-primary outline-none focus:border-border-focus cursor-pointer"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label={tManagerUi('filter_by_status_aria')}
         >
           <option value="All">{tManagerUi('all_statuses')}</option>
+          <option value="Read">{tManagerUi('status_read')}</option>
           <option value="Delivered">{tManagerUi('delivered')}</option>
           <option value="Sent">{tManagerUi('sent')}</option>
           <option value="Pending">{tManagerUi('pending')}</option>
@@ -116,6 +133,7 @@ export function ManagerCommunicationWhatsappLogsFilterBar({
           </label>
           <input
             id="mwl-date-from"
+            name="dateFrom"
             type="date"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
@@ -128,6 +146,7 @@ export function ManagerCommunicationWhatsappLogsFilterBar({
           </label>
           <input
             id="mwl-date-to"
+            name="dateTo"
             type="date"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}

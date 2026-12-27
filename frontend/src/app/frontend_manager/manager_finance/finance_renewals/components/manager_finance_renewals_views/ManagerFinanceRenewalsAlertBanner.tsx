@@ -81,7 +81,7 @@ export default function ManagerFinanceRenewalsAlertBanner({
               )}
             </div>
             <p className="text-text-secondary text-xs mt-0.5">
-              Seats expired for &gt; 3 days are unassigned automatically to free up capacity for new admissions.
+              Seats expired for &gt; 3 days are eligible for manual release below to free up capacity for new admissions.
             </p>
           </div>
         </div>
@@ -94,7 +94,7 @@ export default function ManagerFinanceRenewalsAlertBanner({
             className="min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold bg-danger hover:opacity-90 text-on-danger shadow-sm motion-safe:transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <UserX size={13} />
-            <span>Auto-Release Expired Seats ({pastGraceCount})</span>
+            <span>Release Expired Seats ({pastGraceCount})</span>
           </button>
         )}
       </div>

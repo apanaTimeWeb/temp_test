@@ -12,12 +12,18 @@ import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/ad
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 
 import { ADMIN_FINANCE_SECURITY_DEPOSITS_RATE_TIER } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-constants/admin-finance-security-deposits.constants.js';
-import { AdminFinanceSecurityDepositsListQueryDto } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-dto/admin-finance-security-deposits.dto.js';
+import {
+  AdminFinanceSecurityDepositsListQueryDto,
+  AdminFinanceSecurityDepositsMembersQueryDto,
+} from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-dto/admin-finance-security-deposits.dto.js';
 import { mapAdminFinanceSecurityDepositsListToRag } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-mappers/admin-finance-security-deposits-rag.mapper.js';
 import { AdminFinanceSecurityDepositsService } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-services/admin-finance-security-deposits.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminFinanceSecurityDepositDomain } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-domain/admin-finance-security-deposits.domain.js';
+import type {
+  AdminFinanceSecurityDepositDomain,
+  AdminFinanceSecurityDepositMemberOptionDomain,
+} from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-domain/admin-finance-security-deposits.domain.js';
 
 @ApiTags('Admin Finance - Security Deposits')
 @UseGuards(JwtAuthGuard, RolesGuard, CoreFeatureEntitlementGuard)
@@ -59,5 +65,29 @@ export class AdminFinanceSecurityDepositsQueryController {
       query.dateTo,
     );
     return query.format === 'rag' ? mapAdminFinanceSecurityDepositsListToRag(res) : res;
+  }
+
+  @Get('members')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_FINANCE_SECURITY_DEPOSITS_RATE_TIER)
+  @ApiOperation({ summary: 'List member options for security deposit collection picker' })
+  @ApiHeader({ name: 'x-library-id', required: false, description: 'Optional cross-check header; must match verified JWT libraryId when supplied' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Member options listed' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid filter query' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required' })
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  listMemberOptions(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @AdminTenantId() libraryId?: string,
+    @Query() query: AdminFinanceSecurityDepositsMembersQueryDto = new AdminFinanceSecurityDepositsMembersQueryDto(),
+  ): Promise<ApiSuccess<AdminFinanceSecurityDepositMemberOptionDomain[]>> {
+    return this.service.listMemberOptions(
+      libraryId,
+      resolveAuthorizedBranchId(tenantContext, query.branchId),
+      query.search,
+      query.limit,
+    );
   }
 }

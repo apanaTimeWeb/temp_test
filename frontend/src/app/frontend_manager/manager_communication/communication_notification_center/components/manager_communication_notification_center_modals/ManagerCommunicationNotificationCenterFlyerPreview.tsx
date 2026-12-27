@@ -38,8 +38,8 @@ export function ManagerCommunicationNotificationCenterFlyerPreview({
   const tUi = useTranslations('manager.manager_notification_center.ui');
 
   return (
-    <div className="lg:col-span-7 flex flex-col items-center">
-      <div className="w-full flex items-center justify-between mb-2">
+    <div className="lg:col-span-7 flex flex-col items-center print:w-full">
+      <div className="w-full flex items-center justify-between mb-2 print:hidden">
         <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
           <Printer size={13} className="text-warning-text" aria-hidden="true" />
           <span>{tUi('flyer_preview_heading')}</span>
@@ -49,7 +49,7 @@ export function ManagerCommunicationNotificationCenterFlyerPreview({
 
       <div
         id="printable-a4-notice-zone"
-        className="w-full max-w-md rounded-2xl bg-card text-text-primary p-6 sm:p-7 shadow-dialog border-4 border-border flex flex-col justify-between relative min-h-[580px]"
+        className="w-full max-w-md rounded-2xl bg-card text-text-primary p-6 sm:p-7 shadow-dialog border-4 border-border flex flex-col justify-between relative min-h-[580px] print:max-w-none print:shadow-none print:rounded-none"
       >
         <div className="border-b-2 border-border pb-3">
           <div className="flex items-center justify-between gap-2">

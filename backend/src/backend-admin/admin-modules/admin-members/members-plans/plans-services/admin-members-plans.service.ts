@@ -266,6 +266,7 @@ export class AdminMembersPlansService {
           shifts: dto.shifts, durationTiers: dto.durationTiers, lockerMonthlyFee: dto.lockerMonthlyFee,
           reservedSeatMonthlyFee: dto.reservedSeatMonthlyFee, multiShiftDiscountPercent: dto.multiShiftDiscountPercent,
           defaultRegistrationFee: dto.defaultRegistrationFee, defaultSecurityDeposit: dto.defaultSecurityDeposit,
+          ...(dto.defaultReferralBonus !== undefined ? { defaultReferralBonus: dto.defaultReferralBonus } : {}),
         });
         await this.emitAuditAndOutbox(manager, {
           libraryId: validLibraryId, actorId, actorRole, eventType: ADMIN_MEMBERS_PLANS_EVENTS.PRICING_RULES_UPDATED,
@@ -278,6 +279,7 @@ export class AdminMembersPlansService {
             multiShiftDiscountPercent: previous.multiShiftDiscountPercent,
             defaultRegistrationFee: previous.defaultRegistrationFee,
             defaultSecurityDeposit: previous.defaultSecurityDeposit,
+            defaultReferralBonus: previous.defaultReferralBonus ?? 0,
           } : null,
           newValue: {
             shiftCount: saved.config.shifts.length,
@@ -287,6 +289,7 @@ export class AdminMembersPlansService {
             multiShiftDiscountPercent: saved.config.multiShiftDiscountPercent,
             defaultRegistrationFee: saved.config.defaultRegistrationFee,
             defaultSecurityDeposit: saved.config.defaultSecurityDeposit,
+            defaultReferralBonus: saved.config.defaultReferralBonus ?? 0,
           },
           payload: { libraryId: validLibraryId, pricingRulesId: saved.id },
         });

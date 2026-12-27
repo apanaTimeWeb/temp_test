@@ -17,6 +17,8 @@ export function buildStaffPayrollScopeKey(scope: AdminStaffPayrollQueryScope = {
 export const ADMIN_STAFF_PAYROLL_QUERY_KEYS = {
   all: ['admin', 'staff_payroll'] as const,
   lists: () => [...ADMIN_STAFF_PAYROLL_QUERY_KEYS.all, 'list'] as const,
+  staffOptions: (branchId?: string | null) =>
+    [...ADMIN_STAFF_PAYROLL_QUERY_KEYS.all, 'staff-options', branchId ?? 'all'] as const,
   list: (scope: AdminStaffPayrollQueryScope = {}) =>
     [
       ...ADMIN_STAFF_PAYROLL_QUERY_KEYS.lists(),

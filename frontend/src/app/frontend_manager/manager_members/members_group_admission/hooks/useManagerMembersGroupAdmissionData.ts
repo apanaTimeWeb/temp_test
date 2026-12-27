@@ -2,10 +2,11 @@
 
 import {
   createManagerGroupAdmissionBatch,
-  fetchManagerGroupAdmissionBatches,
+  fetchManagerGroupAdmissionBatchesPage,
   fetchManagerGroupAdmissionOptions,
   type CreateManagerGroupAdmissionPayload,
   type GroupAdmissionOptionsPayload,
+  type GroupBatchPageResult,
 } from '@/app/frontend_manager/manager_members/members_group_admission/api/manager_members_group_admission.api';
 import { MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_group_admission/api/manager_members_group_admission.query_keys';
 import type { GroupStudentEntry } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionManualModal';
@@ -15,24 +16,48 @@ import {
   nextGroupIdempotencyKey,
   resolveGroupErrorKey,
 } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionFormatAndStorage';
+import {
+  buildGroupBatchPayload,
+  type GroupBatchSubmitMeta,
+} from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionPayloadBuilder';
 import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
-type GroupBatchList = Awaited<ReturnType<typeof fetchManagerGroupAdmissionBatches>>;
-const EMPTY_GROUPS: GroupBatchList = [];
+export type { GroupBatchSubmitMeta };
 
-/** DATA FLOW: Tenant scope -> TanStack Query v5 batches + options queries -> idempotent POST mutation -> invalidated cache. */
-export function useManagerMembersGroupAdmissionData(scope: ManagerMembersGroupAdmissionTenantScope = {}) {
+const EMPTY_GROUPS: GroupBatchPageResult['items'] = [];
+const DEFAULT_BATCHES_LIMIT = 25;
+
+/** DATA FLOW: Tenant scope -> TanStack Query v5 paginated batches + options queries -> idempotent POST mutation -> invalidated cache. */
+export function useManagerMembersGroupAdmissionData(
+  scope: ManagerMembersGroupAdmissionTenantScope = {},
+  listParams?: { page?: number; limit?: number; search?: string },
+) {
   const tErrors = useTranslations('manager.manager_group_admission.errors');
   const queryClient = useQueryClient();
   const batchKeyRef = useRef<{ fp: string; key: string } | null>(null);
-  const tenantScope = useMemo(() => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }), [scope.tenantId, scope.branchId, scope.userId]);
-  const batchesQuery = useQuery({ queryKey: MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS.batches(tenantScope), queryFn: fetchManagerGroupAdmissionBatches, staleTime: 30_000 });
-  const optionsQuery = useQuery({ queryKey: MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS.options(tenantScope), queryFn: fetchManagerGroupAdmissionOptions, staleTime: 60_000 });
+  const tenantScope = useMemo(
+    () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
+    [scope.tenantId, scope.branchId, scope.userId],
+  );
+  const page = Math.max(1, listParams?.page ?? 1);
+  const limit = Math.max(1, Math.min(100, listParams?.limit ?? DEFAULT_BATCHES_LIMIT));
+  const search = listParams?.search?.trim() || undefined;
+  const queryParams = useMemo(() => ({ page, limit, ...(search ? { search } : {}) }), [page, limit, search]);
+  const batchesQuery = useQuery({
+    queryKey: [...MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS.batches(tenantScope), queryParams] as const,
+    queryFn: () => fetchManagerGroupAdmissionBatchesPage(queryParams.page, queryParams.limit, queryParams.search),
+    staleTime: 30_000,
+  });
+  const optionsQuery = useQuery({
+    queryKey: MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS.options(tenantScope),
+    queryFn: fetchManagerGroupAdmissionOptions,
+    staleTime: 60_000,
+  });
 
   const createBatchMutation = useMutation({
     mutationFn: async (payload: CreateManagerGroupAdmissionPayload) => {
@@ -41,7 +66,10 @@ export function useManagerMembersGroupAdmissionData(scope: ManagerMembersGroupAd
     },
     onSuccess: async () => {
       batchKeyRef.current = null;
-      await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS.all(tenantScope) });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS.all(tenantScope) }),
+        queryClient.invalidateQueries({ queryKey: ['manager', 'members', 'directory'] }),
+      ]);
     },
     onError: (err) => {
       const meta = extractGroupErrorMeta(err);
@@ -50,87 +78,36 @@ export function useManagerMembersGroupAdmissionData(scope: ManagerMembersGroupAd
     },
   });
 
-  const recentGroups = batchesQuery.data ?? EMPTY_GROUPS;
+  const recentGroups = batchesQuery.data?.items ?? EMPTY_GROUPS;
+  const meta = batchesQuery.data?.meta ?? { total: recentGroups.length, page, limit, totalPages: Math.max(0, Math.ceil(recentGroups.length / limit)) };
   const admissionOptions: GroupAdmissionOptionsPayload | null = optionsQuery.data ?? null;
 
   const submitManualBatch = useCallback(
-    async (confirmedBatchName: string, students: GroupStudentEntry[]): Promise<boolean> => {
+    async (confirmedBatchName: string, students: GroupStudentEntry[], submitMeta?: GroupBatchSubmitMeta): Promise<boolean> => {
       const opts = admissionOptions ?? (await optionsQuery.refetch()).data;
-      const branchId = opts?.branchId || opts?.branches?.[0]?.id;
-      const plans = opts?.plans ?? [];
-      const shifts = opts?.shifts ?? [];
-      const allSeats = opts?.availableSeats ?? opts?.seats ?? [];
-      const freeSeats = allSeats.filter((s) => !s.status || s.status === 'FREE');
-
-      if (!branchId || plans.length === 0 || shifts.length === 0 || freeSeats.length < students.length) {
-        toast.error(tErrors('OPTIONS_INSUFFICIENT'), { id: 'group-manual-options-error' });
+      const built = buildGroupBatchPayload(opts, confirmedBatchName, students, submitMeta);
+      if (!built.ok) {
+        toast.error(built.message || tErrors(built.errorKey), { id: 'group-manual-options-error' });
         return false;
       }
-
-      const firstPlanQuery = (students[0]?.plan || '').toLowerCase();
-      const selectedPlan = plans.find((p) => firstPlanQuery.includes(p.name.toLowerCase())) ?? plans[0];
-      const planPriceMinor = Number(selectedPlan.priceMinor ?? selectedPlan.price_minor ?? 0);
-      const usedSeatIds = new Set<string>();
-
-      const members = students.map((st, idx) => {
-        const shiftQuery = (st.shift || '').toLowerCase();
-        const matchedShift = shifts.find((sh) => shiftQuery.includes(sh.name.toLowerCase())) ?? shifts[0];
-        const seatCodeQuery = (st.seatPreference || '').toLowerCase();
-        const matchedSeat =
-          freeSeats.find(
-            (s) => !usedSeatIds.has(s.id) && (s.seatCode || s.seat_code || '').toLowerCase() === seatCodeQuery,
-          ) ?? freeSeats.find((s) => !usedSeatIds.has(s.id)) ?? freeSeats[idx];
-        if (matchedSeat) usedSeatIds.add(matchedSeat.id);
-        return {
-          fullName: st.name.trim(),
-          phone: st.phone.trim(),
-          ...(st.email?.trim() ? { email: st.email.trim() } : {}),
-          shiftId: matchedShift.id,
-          seatId: matchedSeat.id,
-        };
-      });
-
-      const coordinatorName = students[0]?.name.trim() ?? '';
-      const coordinatorPhone = students[0]?.phone.trim() ?? '';
-      if (!coordinatorName || !coordinatorPhone) {
-        toast.error(tErrors('CREATE_FAILED'), { id: 'group-manual-error' });
+      try {
+        await createBatchMutation.mutateAsync(built.payload);
+        toast.success(`Group admission registered successfully! Enrolled ${built.payload.members.length} members.`, { id: 'group-manual-confirm' });
+        return true;
+      } catch (err) {
+        logger.warn('Group admission batch rejected', extractGroupErrorMeta(err));
         return false;
       }
-
-      const created = await createBatchMutation
-        .mutateAsync({
-          branchId,
-          groupName: confirmedBatchName,
-          coordinatorName,
-          coordinatorPhone,
-          planId: selectedPlan.id,
-          discountMinor: 0,
-          amountPaidMinor: Math.max(1, planPriceMinor * members.length),
-          paymentMode: (students[0]?.paymentMode || 'CASH').toUpperCase(),
-          members,
-        })
-        .then(() => true)
-        .catch(() => false);
-
-      if (created) {
-        toast.success(`Group admission registered successfully! Enrolled ${members.length} members.`, {
-          id: 'group-manual-confirm',
-        });
-      }
-      return created;
     },
     [admissionOptions, createBatchMutation, optionsQuery, tErrors],
   );
 
-  const refreshBatches = useCallback(async () => {
-    await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_GROUP_ADMISSION_QUERY_KEYS.batches(tenantScope) });
-  }, [queryClient, tenantScope]);
+  const refreshAll = useCallback(async () => {
+    await Promise.all([batchesQuery.refetch(), optionsQuery.refetch()]);
+  }, [batchesQuery, optionsQuery]);
 
   return {
-    recentGroups,
-    admissionOptions,
-    submitManualBatch,
-    refreshBatches,
+    recentGroups, meta, admissionOptions, submitManualBatch, refreshBatches: refreshAll, refreshAll,
     isLoading: batchesQuery.isPending || optionsQuery.isPending,
     isError: batchesQuery.isError || optionsQuery.isError,
     error: batchesQuery.isError ? tErrors('LOAD_FAILED') : optionsQuery.isError ? tErrors('OPTIONS_INSUFFICIENT') : null,

@@ -101,6 +101,39 @@ describe('manager_accounts_seat_gap_report.api contracts', () => {
     if (csv.success) expect(csv.data.filename).toBe('seat-gap.csv');
   });
 
+  it('validates shift-level BE rows without mapping vacantSeats->gapDays or ratio->lastOccupied', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-shift',
+      data: [
+        {
+          shiftId: '550e8400-e29b-41d4-a716-446655440301',
+          shiftName: 'Morning',
+          timing: '06:00 - 12:00',
+          totalCapacity: 20,
+          occupiedSeats: 25,
+          vacantSeats: 0,
+          overbookedCount: 5,
+          occupancyPct: 125,
+          unassignedBranchSeats: 2,
+          revenueGapMinor: 0,
+          currency: 'INR',
+          status: 'vacant',
+        },
+      ],
+    });
+    const res = await fetchManagerSeatGapReport();
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data[0].gapDays).toBe(0);
+      expect(res.data[0].lastOccupied).toBe('');
+      expect(res.data[0].overbookedCount).toBe(5);
+      expect(res.data[0].occupancyPct).toBe(125);
+      expect(res.data[0].unassignedBranchSeats).toBe(2);
+    }
+  });
+
   it('forwards PATCH idempotencyKey on status toggle', async () => {
     const rowId = '550e8400-e29b-41d4-a716-446655440099';
     mockApiFetch.mockResolvedValueOnce({

@@ -31,6 +31,7 @@ export interface ManagerAttendanceDailyDbRow {
   readonly leave_reason: string | null;
   readonly phone: string | null;
   readonly consecutive_absent_days: number;
+  readonly turnover_verified_at?: string | null;
 }
 
 export interface ManagerAttendanceDailyListFilters {
@@ -53,6 +54,8 @@ export interface ManagerAttendanceDailyExportResult {
   readonly filename: string;
   readonly csv: string;
   readonly count: number;
+  readonly totalMatching?: number;
+  readonly truncated?: boolean;
 }
 
 export interface ManagerAttendanceDailyBusinessClock {

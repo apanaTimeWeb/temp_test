@@ -18,15 +18,32 @@ export interface OverviewDateRange {
   readonly startDate: string;
   readonly endDate: string;
   readonly businessDate: string;
+  readonly timezone?: string;
+  readonly currentTimeHHMM?: string;
+}
+
+export interface OverviewBusinessContext {
+  readonly businessDate: string;
+  readonly timezone: string;
+  readonly timeHHMM: string;
+}
+
+export interface OverviewCurrencyDrawerRow {
+  readonly currency: string;
+  readonly cash_minor_text: string;
+  readonly digital_minor_text: string;
 }
 
 export interface OverviewCountsRow {
   readonly total_members: number | string;
+  readonly all_members_count?: number | string;
   readonly today_attendance: number | string;
   readonly new_enquiries_today: number | string;
+  readonly new_enquiries_unactioned_count?: number | string;
   readonly total_seats: number | string;
   readonly occupied_seats: number | string;
   readonly fees_due_count: number | string;
+  readonly payment_promises_count?: number | string;
   readonly renewals_due_count: number | string;
   readonly open_enquiries_count: number | string;
   readonly dropout_risk_count: number | string;
@@ -34,6 +51,8 @@ export interface OverviewCountsRow {
   readonly overstay_count: number | string;
   readonly cash_minor_text: string;
   readonly digital_minor_text: string;
+  readonly currency?: string;
+  readonly currency_totals?: OverviewCurrencyDrawerRow[];
   readonly settlement_verified: boolean;
 }
 
@@ -47,6 +66,7 @@ export interface OverviewRecentAdmissionRow {
   readonly name: string;
   readonly member_code: string | null;
   readonly shift_name: string | null;
+  readonly status?: string | null;
 }
 
 export interface OverviewRecentEnquiryRow {

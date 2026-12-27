@@ -81,14 +81,14 @@ export function AdminDashboardBranchLeaderboard({
     const ariaLabel = isActive && sortDirection === 'asc' ? t('SORT_HEADER_DESC_ARIA', { label }) : t('SORT_HEADER_ASC_ARIA', { label });
     const alignClass = align === 'end' ? 'ms-auto' : align === 'center' ? 'mx-auto' : '';
     return (
-      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className="p-3">
+      <th scope="col" aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined} className="px-2.5 py-3 lg:px-3.5 align-middle">
         <button
           type="button"
           onClick={() => toggleSort(metric)}
-          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 cursor-pointer ${alignClass}`}
+          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 cursor-pointer leading-tight ${alignClass}`}
           aria-label={ariaLabel}
         >
-          <span>{label}</span>
+          <span className="break-words">{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? <ArrowUp size={18} strokeWidth={2} className="text-primary-text shrink-0" aria-hidden="true" /> : <ArrowDown size={18} strokeWidth={2} className="text-primary-text shrink-0" aria-hidden="true" />
           ) : (
@@ -155,18 +155,18 @@ export function AdminDashboardBranchLeaderboard({
     return (
       <>
         <AdminDashboardBranchLeaderboardMobileCards items={allRankedItems} periodLabel={periodLabel} formatAmount={formatAmount} />
-        <div ref={virtualParentRef} className={`hidden md:block w-full overflow-x-auto rounded-xl border border-border ${shouldVirtualize ? 'max-h-96 overflow-y-auto' : ''}`}>
+        <div ref={virtualParentRef} className={`isolate hidden md:block w-full overflow-x-auto rounded-xl border border-border ${shouldVirtualize ? 'max-h-96 overflow-y-auto' : ''}`}>
           <table className="w-full text-start text-xs border-collapse">
-            <thead className="whitespace-nowrap sticky top-0 z-10 bg-surface-highlight">
+            <thead className="sticky top-0 z-10 bg-surface-highlight">
               <tr className="border-b border-border bg-surface-highlight">
-                <th scope="col" className="p-3.5 uppercase font-bold text-text-secondary text-center">{t('COL_RANK')}</th>
+                <th scope="col" className="px-2 py-3 lg:px-3.5 uppercase font-bold text-text-secondary text-center whitespace-nowrap">{t('COL_RANK')}</th>
                 {renderSortableHeader('branch', t('COL_BRANCH'))}
                 {renderSortableHeader('occupancy', t('LEADERBOARD_COL_OCCUPANCY'))}
                 {renderSortableHeader('revenue', t('LEADERBOARD_COL_REVENUE_PERIOD', { period: periodLabel }), 'end')}
                 {renderSortableHeader('expenses', t('LEADERBOARD_COL_EXPENSES_PERIOD', { period: periodLabel }), 'end')}
                 {renderSortableHeader('profit', t('LEADERBOARD_COL_PROFIT_PERIOD', { period: periodLabel }), 'end')}
                 {renderSortableHeader('activeMembers', t('LEADERBOARD_ACTIVE_MEMBER_PCT'), 'center')}
-                <th scope="col" className="p-3.5 uppercase font-bold text-text-secondary">{t('LEADERBOARD_COL_BOTTLENECK_ALERT')}</th>
+                <th scope="col" className="sticky end-0 z-20 border-s border-border bg-surface-highlight px-2.5 py-3 lg:px-3.5 uppercase font-bold text-text-secondary min-w-36 max-w-48 lg:min-w-40 lg:max-w-56 leading-tight">{t('LEADERBOARD_COL_BOTTLENECK_ALERT')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

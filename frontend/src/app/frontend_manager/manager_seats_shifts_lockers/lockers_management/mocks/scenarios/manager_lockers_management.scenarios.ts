@@ -1,4 +1,4 @@
-import type { ManagerLockersManagementSampleLocker as Locker } from '../../types/ManagerLockersManagementTypes';
+import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 
 export const MANAGER_LOCKERS_MANAGEMENT_SCENARIOS = {
   lockers: [

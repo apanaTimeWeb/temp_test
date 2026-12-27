@@ -191,6 +191,8 @@ export function ManagerAttendanceAbsenteeToolbar({
           />
           <input
             maxLength={MANAGER_ATTENDANCE_ABSENTEE_LIMITS.SEARCH_MAX}
+            id="absentee-search-input"
+            name="absenteeSearch"
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
@@ -217,6 +219,7 @@ export function ManagerAttendanceAbsenteeToolbar({
             </label>
             <select
               id="absentee-threshold-select"
+              name="absenteeThreshold"
               value={threshold}
               onChange={(e) => onThresholdChange(e.target.value)}
               className="min-h-11 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-border-focus focus:border-primary cursor-pointer"

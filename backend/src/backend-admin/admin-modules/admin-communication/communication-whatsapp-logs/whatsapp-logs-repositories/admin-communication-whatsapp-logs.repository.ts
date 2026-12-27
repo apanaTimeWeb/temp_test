@@ -7,7 +7,9 @@ import {
   checkWhatsappLogBranchOwnership,
   checkWhatsappLogMemberOwnership,
   checkWhatsappLogTemplateOwnership,
+  findDefaultWhatsappLogBranchId,
   getAdminWhatsappLogByIdForUpdate,
+  getAdminWhatsappLogsSummary,
   listAdminWhatsappLogs,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-repositories/admin-communication-whatsapp-logs-read.repository.js';
 import {
@@ -20,6 +22,7 @@ import {
 import type { EntityManager } from 'typeorm';
 import type {
   AdminCommunicationWhatsappLogDomain,
+  AdminCommunicationWhatsappLogsSummaryDomain,
   AdminWhatsappDeliveryStatusType,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
 import type {
@@ -36,12 +39,20 @@ export class AdminCommunicationWhatsappLogsRepository {
     return listAdminWhatsappLogs(manager, filter);
   }
 
+  getSummary(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminCommunicationWhatsappLogsSummaryDomain> {
+    return getAdminWhatsappLogsSummary(manager, libraryId, branchId);
+  }
+
   getByIdForUpdate(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<AdminCommunicationWhatsappLogDomain | null> {
     return getAdminWhatsappLogByIdForUpdate(manager, libraryId, id, branchId);
   }
 
   branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
     return checkWhatsappLogBranchOwnership(manager, libraryId, branchId);
+  }
+
+  resolveDefaultBranchId(manager: EntityManager, libraryId: string): Promise<string | null> {
+    return findDefaultWhatsappLogBranchId(manager, libraryId);
   }
 
   memberBelongsToBranch(manager: EntityManager, libraryId: string, branchId: string, memberId: string): Promise<boolean> {

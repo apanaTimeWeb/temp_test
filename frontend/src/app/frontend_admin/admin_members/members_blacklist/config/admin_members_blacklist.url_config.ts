@@ -9,5 +9,6 @@ export const ADMIN_MEMBERS_BLACKLIST_ROUTES = {
 
 export const ADMIN_MEMBERS_BLACKLIST_API = {
   LIST: '/api/v1/admin/members/blacklist',
+  SEAT_OPTIONS: '/api/v1/admin/members/blacklist/seat-options',
   REVOKE: (id: string): string => `/api/v1/admin/members/blacklist/${encodeURIComponent(id)}/revoke`,
 } as const;

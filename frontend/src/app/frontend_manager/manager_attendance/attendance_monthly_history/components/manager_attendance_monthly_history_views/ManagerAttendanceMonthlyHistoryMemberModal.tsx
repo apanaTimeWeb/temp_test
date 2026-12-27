@@ -20,7 +20,7 @@ import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Calendar, Table2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface ManagerAttendanceMonthlyHistoryMemberModalProps {
   isOpen: boolean;
@@ -30,6 +30,7 @@ export interface ManagerAttendanceMonthlyHistoryMemberModalProps {
   selectedMonth?: string;
   onSelectMonth?: (monthId: string) => void;
   monthOptions?: string[];
+  onAuthorizeExport?: (memberId: string) => Promise<boolean>;
 }
 
 const FILTER_LABEL_KEYS: Record<AttendanceMonthlyHistoryStatusFilter, string> = {
@@ -37,6 +38,7 @@ const FILTER_LABEL_KEYS: Record<AttendanceMonthlyHistoryStatusFilter, string> = 
   present: 'status_present',
   absent: 'status_absent',
   late: 'status_late',
+  leave: 'status_leave',
 };
 
 export function ManagerAttendanceMonthlyHistoryMemberModal({
@@ -47,6 +49,7 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
   selectedMonth: controlledMonth,
   onSelectMonth,
   monthOptions: providedMonthOptions,
+  onAuthorizeExport,
 }: ManagerAttendanceMonthlyHistoryMemberModalProps) {
   const tUi = useTranslations('manager.manager_attendance_monthly_history.ui');
   const locale = useLocale();
@@ -93,7 +96,11 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
     });
   };
 
-  const handleExportCsv = () => {
+  const handleExportCsv = async () => {
+    if (onAuthorizeExport) {
+      const allowed = await onAuthorizeExport(student.id);
+      if (!allowed) return;
+    }
     exportManagerMemberMonthlyHistoryCsv(summary, student.smartId || student.id, selectedMonth);
     toast.success(tUi('toast_member_csv_exported', { month: summary.monthLabel, name: student.name }), {
       id: `monthly-history-csv-${student.id}`,
@@ -122,7 +129,7 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
           selectedMonth={selectedMonth}
           onSelectMonth={setSelectedMonth}
           onPrintSlip={handlePrintSlip}
-          onExportCsv={handleExportCsv}
+          onExportCsv={() => void handleExportCsv()}
           onClose={onClose}
         />
 
@@ -136,8 +143,8 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
               onClick={() => setActiveView('calendar')}
               className={`inline-flex min-h-11 items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg motion-safe:transition-colors cursor-pointer ${
                 activeView === 'calendar'
-                  ? 'bg-card text-primary shadow-sm font-bold'
-                  : 'text-text-secondary hover:text-primary'
+                  ? 'bg-card text-text-primary shadow-sm font-bold'
+                  : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               <Calendar size={14} aria-hidden="true" />
@@ -149,8 +156,8 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
               onClick={() => setActiveView('table')}
               className={`inline-flex min-h-11 items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg motion-safe:transition-colors cursor-pointer ${
                 activeView === 'table'
-                  ? 'bg-card text-primary shadow-sm font-bold'
-                  : 'text-text-secondary hover:text-primary'
+                  ? 'bg-card text-text-primary shadow-sm font-bold'
+                  : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               <Table2 size={14} aria-hidden="true" />
@@ -170,8 +177,8 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
                   onClick={() => setStatusFilter(filterId)}
                   className={`min-h-11 px-2.5 py-1 text-xs rounded-lg font-medium motion-safe:transition-colors cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? 'bg-primary-subtle text-primary border border-primary font-bold'
-                      : 'bg-card text-text-secondary hover:text-primary border border-border'
+                      ? 'bg-primary-subtle text-primary-text border border-primary font-bold'
+                      : 'bg-card text-text-secondary hover:text-text-primary border border-border'
                   }`}
                 >
                   {tUi(FILTER_LABEL_KEYS[filterId])}
@@ -199,7 +206,7 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 px-4 py-2 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-primary motion-safe:transition-colors cursor-pointer shadow-sm self-end sm:self-auto"
+            className="min-h-11 px-4 py-2 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-colors cursor-pointer shadow-sm self-end sm:self-auto"
           >
             {tUi('close')}
           </button>

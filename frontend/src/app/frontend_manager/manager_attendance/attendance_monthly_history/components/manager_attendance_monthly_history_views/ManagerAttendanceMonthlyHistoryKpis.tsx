@@ -9,6 +9,7 @@ interface ManagerAttendanceMonthlyHistoryKpisProps {
   highAttendanceCount: number;
   lowAttendanceCount: number;
   totalHoursLogged: number;
+  isError?: boolean;
 }
 
 export function ManagerAttendanceMonthlyHistoryKpis({
@@ -17,6 +18,7 @@ export function ManagerAttendanceMonthlyHistoryKpis({
   highAttendanceCount,
   lowAttendanceCount,
   totalHoursLogged,
+  isError = false,
 }: ManagerAttendanceMonthlyHistoryKpisProps) {
   const tUi = useTranslations('manager.manager_attendance_monthly_history.ui');
 
@@ -27,7 +29,7 @@ export function ManagerAttendanceMonthlyHistoryKpis({
       labelClass: 'text-text-secondary',
       valueClass: 'text-text-primary',
       label: tUi('kpi_enrolled_label'),
-      value: String(totalEnrolled),
+      value: isError ? '—' : String(totalEnrolled),
       hint: tUi('kpi_enrolled_hint'),
       extraClass: '',
     },
@@ -37,7 +39,7 @@ export function ManagerAttendanceMonthlyHistoryKpis({
       labelClass: 'text-success-text',
       valueClass: 'text-success-text',
       label: tUi('kpi_avg_label'),
-      value: `${avgAttendance}%`,
+      value: isError ? '—' : `${avgAttendance}%`,
       hint: tUi('kpi_avg_hint'),
       extraClass: '',
     },
@@ -47,7 +49,7 @@ export function ManagerAttendanceMonthlyHistoryKpis({
       labelClass: 'text-info-text',
       valueClass: 'text-info-text',
       label: tUi('kpi_high_label'),
-      value: String(highAttendanceCount),
+      value: isError ? '—' : String(highAttendanceCount),
       hint: tUi('kpi_high_hint'),
       extraClass: '',
     },
@@ -57,7 +59,7 @@ export function ManagerAttendanceMonthlyHistoryKpis({
       labelClass: 'text-danger-text',
       valueClass: 'text-danger-text',
       label: tUi('kpi_risk_label'),
-      value: String(lowAttendanceCount),
+      value: isError ? '—' : String(lowAttendanceCount),
       hint: tUi('kpi_risk_hint'),
       extraClass: '',
     },
@@ -67,7 +69,7 @@ export function ManagerAttendanceMonthlyHistoryKpis({
       labelClass: 'text-warning-text',
       valueClass: 'text-warning-text',
       label: tUi('kpi_hours_label'),
-      value: `${totalHoursLogged}h`,
+      value: isError ? '—' : `${totalHoursLogged}h`,
       hint: tUi('kpi_hours_hint'),
       extraClass: 'col-span-2 sm:col-span-1',
     },

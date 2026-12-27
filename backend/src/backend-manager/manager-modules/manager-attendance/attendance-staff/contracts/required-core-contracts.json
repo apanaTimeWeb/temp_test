@@ -1,0 +1,51 @@
+{
+  "submodule": "attendance-staff",
+  "role": "manager",
+  "domain": "manager-attendance",
+  "externalDependencyBudget": 7,
+  "maxContracts": 7,
+  "consumedHostContracts": [
+    "JwtAuthGuard",
+    "RolesGuard",
+    "Roles",
+    "ManagerTenantId",
+    "IdempotencyInterceptor",
+    "CoreFeatureEntitlementGuard",
+    "TypeORM DataSource"
+  ],
+  "utilityImports": [
+    "@/core/utils/pagination.utils.js",
+    "@/core/feature-governance/core-require-feature.decorator.js"
+  ],
+  "contracts": [
+    { "name": "JwtAuthGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js", "required": true },
+    { "name": "RolesGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js", "required": true },
+    { "name": "Roles", "source": "@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js", "required": true },
+    { "name": "ManagerTenantId", "source": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js", "required": true },
+    { "name": "IdempotencyInterceptor", "source": "@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js", "required": true },
+    { "name": "CoreFeatureEntitlementGuard", "source": "@/core/feature-governance/core-feature-entitlement.guard.js", "required": true },
+    { "name": "TypeORM DataSource", "source": "typeorm", "required": true }
+  ],
+  "emittedEvents": [
+    "ADMIN.STAFF_ATTENDANCE.MARKED",
+    "ADMIN.STAFF_ATTENDANCE.LEAVE_REQUESTED"
+  ],
+  "consumedEvents": [],
+  "sameDbReadTables": [
+    "public.branches",
+    "public.libraries",
+    "public.admin_branch_settings",
+    "public.admin_staff",
+    "public.admin_staff_roster_slots"
+  ],
+  "crossRoleWriteTables": [
+    "public.admin_staff_attendance",
+    "public.admin_staff_leave_requests"
+  ],
+  "ownedWriteTables": [
+    "public.audit_logs",
+    "public.outbox_events"
+  ],
+  "mockCatalogImplemented": false,
+  "offlineTestable": true
+}

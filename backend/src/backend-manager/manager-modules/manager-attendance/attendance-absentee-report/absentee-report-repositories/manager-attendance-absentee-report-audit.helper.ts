@@ -72,3 +72,35 @@ export async function recordAbsenteeAuditAndOutbox(
     ],
   );
 }
+
+/**
+ * Inserts a real QUEUED row in public.admin_whatsapp_logs inside the active transaction
+ * so WhatsApp Logs always reflects absentee alerts even when the outbox relay is offline.
+ * Never casts dispatch_mode to a nonexistent PG enum (varchar column).
+ */
+export async function recordAbsenteeWhatsappLogTx(
+  manager: EntityManager,
+  input: {
+    readonly id: string;
+    readonly libraryId: string;
+    readonly branchId: string;
+    readonly memberId: string;
+    readonly recipientPhone: string | null | undefined;
+    readonly messageContent: string;
+  },
+): Promise<boolean> {
+  const digits = (input.recipientPhone ?? '').replace(/\D/g, '');
+  if (digits.length < 10) return false;
+  const normalizedPhone = (input.recipientPhone ?? '').trim().slice(0, 32) || digits.slice(-15);
+  await manager.query(
+    `INSERT INTO public.admin_whatsapp_logs (
+       id, library_id, branch_id, member_id, recipient_phone,
+       status, message_type, dispatch_mode, message_content, revision
+     ) VALUES (
+       $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5,
+       'QUEUED'::public.admin_whatsapp_logs_status_enum, 'absentee_alert', 'MANUAL_FREE_WEB', $6, 0
+     )`,
+    [input.id, input.libraryId, input.branchId, input.memberId, normalizedPhone, input.messageContent.slice(0, 2000)],
+  );
+  return true;
+}

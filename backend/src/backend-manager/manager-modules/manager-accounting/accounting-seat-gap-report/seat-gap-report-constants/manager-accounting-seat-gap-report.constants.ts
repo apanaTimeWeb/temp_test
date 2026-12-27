@@ -22,10 +22,10 @@ export const MANAGER_SEAT_GAP_EVENTS = {
 } as const;
 
 export const MANAGER_SEAT_GAP_MESSAGES = {
-  REPORT_LOADED: 'messages.manager_accounting_seat_gap_report.reportLoaded',
-  LEADS_LOADED: 'messages.manager_accounting_seat_gap_report.leadsLoaded',
-  EXPORTED: 'messages.manager_accounting_seat_gap_report.exported',
-  STATUS_UPDATED: 'messages.manager_accounting_seat_gap_report.statusUpdated',
+  REPORT_LOADED: 'Seat gap revenue report loaded successfully.',
+  LEADS_LOADED: 'Matching waitlist leads loaded successfully.',
+  EXPORTED: 'Seat gap report CSV exported successfully.',
+  STATUS_UPDATED: 'Seat gap status updated successfully.',
 } as const;
 
 export const MANAGER_SEAT_GAP_ERRORS = {

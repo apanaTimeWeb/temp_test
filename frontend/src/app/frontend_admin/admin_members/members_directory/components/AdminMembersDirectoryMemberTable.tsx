@@ -16,8 +16,9 @@ import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_a
 import { displayValue } from '@/lib/display_value';
 import { ArrowDown, ArrowUp, ArrowUpDown, Eye, Mail, MessageSquare, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 const STATUS_TRANSLATION_KEYS = {
   Active: 'STATUS_ACTIVE',
@@ -37,6 +38,7 @@ export default function AdminMembersMemberTable({
   onToggleSelectOne,
   onToggleSelectAll,
   onQuickWhatsApp,
+  onFilteredIdsChange,
 }: AdminMembersMemberTableProps) {
   const t = useTranslations('ADMIN_MEMBERS');
   const locale = useLocale();
@@ -89,6 +91,13 @@ export default function AdminMembersMemberTable({
     return result;
   }, [filteredMembers, planFilter, feeFilter, shiftFilter, searchQuery]);
 
+  const filteredIdsKey = useMemo(() => searchedMembers.map((m) => m.id).join('|'), [searchedMembers]);
+  const lastFilteredKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!onFilteredIdsChange || lastFilteredKeyRef.current === filteredIdsKey) return;
+    lastFilteredKeyRef.current = filteredIdsKey;
+    onFilteredIdsChange(searchedMembers.map((m) => m.id));
+  }, [filteredIdsKey, onFilteredIdsChange, searchedMembers]);
   const sortedMembers = useMemo(() => {
     if (!sortField) return searchedMembers;
     return [...searchedMembers].sort((a, b) => {
@@ -192,7 +201,7 @@ export default function AdminMembersMemberTable({
                       <input
                         type="checkbox"
                         className="h-4 w-4 rounded border-border bg-input text-primary-text focus:ring-2 focus:ring-primary"
-                        checked={visibleMembers.length > 0 && visibleMembers.every((m) => selectedIds.includes(m.id))}
+                        checked={searchedMembers.length > 0 && searchedMembers.every((m) => selectedIds.includes(m.id))}
                         onChange={onToggleSelectAll}
                         aria-label={t('SELECT_ALL_MEMBERS')}
                       />
@@ -204,12 +213,12 @@ export default function AdminMembersMemberTable({
                   {renderSortableHeader('seat', 'Seat')}
                   {renderSortableHeader('expiryDate', t('TABLE_EXPIRY'))}
                   {renderSortableHeader('status', t('TABLE_STATUS'))}
-                  <th scope="col" className="px-4 py-3 text-end">{t('TABLE_ACTIONS')}</th>
+                  <th scope="col" className="sticky end-0 z-10 border-s border-border bg-surface-highlight px-4 py-3 text-end">{t('TABLE_ACTIONS')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {visibleMembers.map((member) => (
-                  <tr key={member.id} className="hover:bg-surface-hover motion-safe:transition-colors h-14">
+                  <tr key={member.id} className="group hover:bg-surface-hover motion-safe:transition-colors h-14">
                     {onToggleSelectAll && (
                       <td className="w-10 px-4 py-3">
                         <input
@@ -247,7 +256,7 @@ export default function AdminMembersMemberTable({
                         {member.feeStatus && member.feeStatus.toUpperCase() !== 'PAID' ? <span className="inline-flex items-center rounded-full border border-warning bg-warning-bg px-2 py-0.5 text-[11px] font-semibold text-warning-text">{member.feeStatus}</span> : null}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="sticky end-0 z-10 border-s border-border bg-card group-hover:bg-surface-hover px-4 py-3 motion-safe:transition-colors">
                       <div className="relative flex justify-end gap-1.5">
                         {member.email && (
                           <a href={`mailto:${member.email}?subject=${encodeURIComponent('Library Notice')}&body=${encodeURIComponent(`Dear ${member.name},\n\n`)}`} className="min-h-11 min-w-11 rounded-lg border border-border bg-purple-bg text-purple-text hover:opacity-90 inline-flex items-center justify-center motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" title={`Email ${member.name}`} aria-label={`Email ${member.name}`}><Mail size={15} strokeWidth={2} aria-hidden="true" /></a>
@@ -264,8 +273,11 @@ export default function AdminMembersMemberTable({
                             const digits = (member.phone || '').replace(/\D/g, '');
                             const clean = digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
                             const phone = clean.length === 10 ? `91${clean}` : clean;
-                            const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${member.name}, greetings from Library admin!`)}`, '_blank', 'noopener,noreferrer');
+                            if (!phone || phone.length < 7) { toast.error(t('WHATSAPP_PHONE_MISSING'), { id: 'admin-members-whatsapp-no-phone' }); return; }
+                            const message = `Hello ${member.name}, greetings from Library admin!`;
+                            const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
                             if (popup) popup.opener = null;
+                            recordAdminManualWhatsappDispatch({ recipientPhone: phone, messageContent: message, messageType: 'member_direct', memberId: member.id, branchId: member.branchId });
                           }}
                         ><MessageSquare size={17} strokeWidth={2} aria-hidden="true" /></button>
                         {onDeleteMember && <button type="button" className="min-h-11 min-w-11 rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring inline-flex items-center justify-center motion-safe:transition-opacity cursor-pointer" title={`Delete ${member.name}`} aria-label={`Delete ${member.name}`} onClick={() => onDeleteMember(member)}><Trash2 size={15} strokeWidth={2} aria-hidden="true" /></button>}
@@ -276,7 +288,7 @@ export default function AdminMembersMemberTable({
               </tbody>
             </table>
           </div>
-          <AdminMembersDirectoryMemberMobileCards visibleMembers={visibleMembers} selectedIds={selectedIds} onToggleSelectOne={onToggleSelectOne} onSelectMember={onSelectMember} onAction={onAction} canMutate={canMutate} statusLabel={statusLabel} expiryLabel={expiryLabel} />
+          <AdminMembersDirectoryMemberMobileCards visibleMembers={visibleMembers} selectedIds={selectedIds} onToggleSelectOne={onToggleSelectOne} onSelectMember={onSelectMember} onAction={onAction} onDeleteMember={onDeleteMember} canMutate={canMutate} statusLabel={statusLabel} expiryLabel={expiryLabel} />
         </>
       )}
 

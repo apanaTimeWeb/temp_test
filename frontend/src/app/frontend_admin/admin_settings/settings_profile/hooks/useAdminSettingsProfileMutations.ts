@@ -2,6 +2,7 @@
 
 import { ADMIN_SETTINGS_PROFILE_QUERY_KEYS } from '@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.query_keys';
 import {
+  updateAdminAccount,
   updateAdminProfile,
   updateAdminSettingsProfilePassword,
 } from '@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api';
@@ -42,6 +43,7 @@ type SaveProfileBody = {
 export function useAdminSettingsProfileMutations() {
   const queryClient = useQueryClient();
   const saveKeyRef = useRef<FingerprintedKey>(null);
+  const accountKeyRef = useRef<FingerprintedKey>(null);
   const passwordKeyRef = useRef<FingerprintedKey>(null);
 
   const saveMutation = useMutation({
@@ -54,6 +56,20 @@ export function useAdminSettingsProfileMutations() {
     },
     onSuccess: async () => {
       saveKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_PROFILE_QUERY_KEYS.all });
+    },
+  });
+
+  const accountMutation = useMutation({
+    mutationFn: async (vars: { body: { displayName: string }; idempotencyKey: string }) => {
+      const res = await updateAdminAccount(vars.body, vars.idempotencyKey);
+      if (!res.success) {
+        throw toProfileApiError(res, 'Failed to update account name.');
+      }
+      return res;
+    },
+    onSuccess: async () => {
+      accountKeyRef.current = null;
       await queryClient.invalidateQueries({ queryKey: ADMIN_SETTINGS_PROFILE_QUERY_KEYS.all });
     },
   });
@@ -81,6 +97,12 @@ export function useAdminSettingsProfileMutations() {
     return saveMutation.mutateAsync({ body, idempotencyKey });
   };
 
+  const saveAccount = async (body: { displayName: string }) => {
+    if (accountMutation.isPending) return undefined;
+    const idempotencyKey = resolveIdempotencyKey(accountKeyRef, JSON.stringify({ op: 'UPDATE_ACCOUNT', body }));
+    return accountMutation.mutateAsync({ body, idempotencyKey });
+  };
+
   const changePassword = async (body: { currentPassword: string; newPassword: string; confirmPassword: string }) => {
     if (passwordMutation.isPending) return undefined;
     const sig = `PW:${hashPasswordFingerprint(`${body.currentPassword}\u0000${body.newPassword}\u0000${body.confirmPassword}`)}`;
@@ -90,8 +112,10 @@ export function useAdminSettingsProfileMutations() {
 
   return {
     saveProfile,
+    saveAccount,
     changePassword,
     isSaving: saveMutation.isPending,
+    isSavingAccount: accountMutation.isPending,
     isChangingPassword: passwordMutation.isPending,
   };
 }

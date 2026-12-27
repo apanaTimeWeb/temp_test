@@ -55,11 +55,11 @@ export const MANAGER_EXPENSES_EVENTS = {
 } as const;
 
 export const MANAGER_EXPENSES_MESSAGES = {
-  LISTED: 'messages.manager_accounting_expenses.listed',
-  EXPORTED: 'messages.manager_accounting_expenses.exported',
-  CREATED: 'messages.manager_accounting_expenses.created',
-  DELETED: 'messages.manager_accounting_expenses.deleted',
-  BRANCH_CONTEXT: 'messages.manager_accounting_expenses.branchContext',
+  LISTED: 'Branch expenses loaded successfully.',
+  EXPORTED: 'Branch expenses CSV exported successfully.',
+  CREATED: 'Branch expense submitted successfully.',
+  DELETED: 'Branch expense deleted successfully.',
+  BRANCH_CONTEXT: 'Active branch context loaded successfully.',
 } as const;
 
 export const MANAGER_EXPENSES_ERRORS = {

@@ -5,20 +5,34 @@ import type { ManagerDashboardOverviewBirthdayWidgetProps } from '@/app/frontend
 import type { ManagerDashboardOverviewBirthdayStudent } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewTypes';
 import { maskManagerDashboardPhone } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/utils/ManagerDashboardOverviewUtilities';
 import { displayValue } from '@/lib/display_value';
+import { recordManualWhatsappDispatchAsync } from '@/lib/whatsapp-log';
 import { Cake, Check, MessageSquare, Phone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const DEFAULT_COUNTRY_CODE = '91';
 const LOCAL_PHONE_LEN = 10;
 const LEADING_ZERO_LEN = 11;
 
-export function ManagerDashboardOverviewBirthdayWidget({ birthdays = [] }: ManagerDashboardOverviewBirthdayWidgetProps) {
+function getGraphemeInitials(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) return '—';
+  if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+    const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+    return Array.from(seg.segment(trimmed), (entry) => entry.segment).slice(0, 2).join('').toUpperCase();
+  }
+  return Array.from(trimmed).slice(0, 2).join('').toUpperCase();
+}
+
+export function ManagerDashboardOverviewBirthdayWidget({
+  birthdays = [],
+  branchId,
+}: ManagerDashboardOverviewBirthdayWidgetProps) {
   const tManagerUi = useTranslations('manager.manager_dashboard.ui');
   const [wishedIds, setWishedIds] = useState<Record<string, boolean>>({});
 
-  const handleSendWish = (student: ManagerDashboardOverviewBirthdayStudent) => {
+  const handleSendWish = async (student: ManagerDashboardOverviewBirthdayStudent) => {
     let digits = (student.phone || '').replace(/\D/g, '');
     if (digits.length === LEADING_ZERO_LEN && digits.startsWith('0')) digits = digits.slice(1);
     if (digits.length < LOCAL_PHONE_LEN) {
@@ -27,13 +41,25 @@ export function ManagerDashboardOverviewBirthdayWidget({ birthdays = [] }: Manag
       });
       return;
     }
-    const greeting = encodeURIComponent(
-      tManagerUi('birthdays_greeting_message', { name: student.name }),
-    );
+    const rawGreeting = tManagerUi('birthdays_greeting_message', { name: student.name });
+    const greeting = encodeURIComponent(rawGreeting);
     const targetPhone = digits.length === LOCAL_PHONE_LEN ? `${DEFAULT_COUNTRY_CODE}${digits}` : digits;
     const popup = window.open(`https://wa.me/${targetPhone}?text=${greeting}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
     setWishedIds((prev) => ({ ...prev, [student.id]: true }));
+    const saved = await recordManualWhatsappDispatchAsync({
+      recipientPhone: targetPhone,
+      messageContent: rawGreeting,
+      messageType: 'birthday',
+      memberId: student.id,
+      ...(branchId ? { branchId } : {}),
+    });
+    if (!saved) {
+      toast.warning(tManagerUi('birthdays_audit_log_failed', { name: student.name }), {
+        id: `manager-birthday-audit-warn-${student.id}`,
+      });
+      return;
+    }
     toast.success(tManagerUi('birthdays_wish_sent', { name: student.name }), {
       id: `manager-birthday-wish-${student.id}`,
     });
@@ -74,7 +100,7 @@ export function ManagerDashboardOverviewBirthdayWidget({ birthdays = [] }: Manag
               >
                 <div className="flex items-start gap-3">
                   <div className="w-11 h-11 rounded-full bg-primary text-on-primary font-black text-body flex items-center justify-center shrink-0">
-                    {student.name.slice(0, 2).toUpperCase()}
+                    {getGraphemeInitials(student.name)}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="font-bold text-text-primary truncate">{displayValue(student.name)}</p>
@@ -90,7 +116,7 @@ export function ManagerDashboardOverviewBirthdayWidget({ birthdays = [] }: Manag
 
                 <button
                   type="button"
-                  onClick={() => handleSendWish(student)}
+                  onClick={() => { void handleSendWish(student); }}
                   disabled={isWished}
                   className="inline-flex items-center justify-center gap-1.5 min-h-11 w-full rounded-md bg-social-whatsapp text-on-primary text-caption font-bold px-3 py-2 motion-safe:transition-colors motion-safe:duration-fast disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >

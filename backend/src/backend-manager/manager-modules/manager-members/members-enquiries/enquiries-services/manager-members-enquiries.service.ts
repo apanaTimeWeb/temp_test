@@ -7,7 +7,9 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import {
   MANAGER_MEMBERS_ENQUIRIES_LIMITS,
   MANAGER_MEMBERS_ENQUIRIES_MESSAGES,
+  MANAGER_MEMBERS_ENQUIRY_PHONE_RE,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
+import type { EnquiryBranchContextResult } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries-checks.helper.js';
 import {
   ManagerMembersEnquiriesNotFoundException,
   ManagerMembersEnquiriesValidationException,
@@ -53,13 +55,18 @@ export class ManagerMembersEnquiriesService {
     const scopedBranchId = resolveScopedEnqBranch(query.branchId, actor);
     const status = normalizeEnqStatus(query.status);
     const search = sanitizeEnqText(query.search, MANAGER_MEMBERS_ENQUIRIES_LIMITS.SEARCH_MAX);
+    const dateFrom = query.dateFrom ? assertValidEnqDate(query.dateFrom, 'dateFrom') : undefined;
+    const dateTo = query.dateTo ? assertValidEnqDate(query.dateTo, 'dateTo') : undefined;
+    if (dateFrom && dateTo && dateFrom > dateTo) {
+      throw new ManagerMembersEnquiriesValidationException('dateFrom must be on or before dateTo');
+    }
     const ds = assertEnqDb(this.dataSource);
     return runEnqOp(async () => {
       if (scopedBranchId && !(await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
         throw new ManagerMembersEnquiriesNotFoundException('Branch not found');
       }
       const { items, total, page, limit } = await this.repository.listEnquiries(ds.manager, validLibraryId, {
-        branchId: scopedBranchId, status, search, page: query.page, limit: query.limit,
+        branchId: scopedBranchId, status, search, dateFrom, dateTo, page: query.page, limit: query.limit,
       });
       return {
         success: true, message: MANAGER_MEMBERS_ENQUIRIES_MESSAGES.LISTED, data: items,
@@ -85,8 +92,8 @@ export class ManagerMembersEnquiriesService {
     const scopedBranchId = resolveScopedEnqBranch(dto.branchId, actor);
     const name = sanitizeEnqText(dto.name, MANAGER_MEMBERS_ENQUIRIES_LIMITS.NAME_MAX);
     const phone = dto.phone?.trim();
-    if (!name || !phone || !/^\d{10}$/.test(phone)) {
-      throw new ManagerMembersEnquiriesValidationException('Valid name and 10-digit phone are required');
+    if (!name || !phone || !MANAGER_MEMBERS_ENQUIRY_PHONE_RE.test(phone)) {
+      throw new ManagerMembersEnquiriesValidationException('Valid name and 10-digit Indian mobile number (starting with 6-9) are required');
     }
     const scopedActor: ManagerEnquiryActorContext = { ...actor, actorBranchId: resolveScopedEnqBranch(undefined, actor) };
     const ds = assertEnqDb(this.dataSource);
@@ -156,7 +163,19 @@ export class ManagerMembersEnquiriesService {
     }));
   }
 
-  async getBranchContext(libraryId: string | undefined, actor: ManagerEnquiryActorContext = {}): Promise<ApiSuccess<{ branchId: string | null }>> {
+  async deleteEnquiry(libraryId: string | undefined, id: string, actor: ManagerEnquiryActorContext = {}): Promise<ApiSuccess<{ deletedIds: string[]; count: number }>> {
+    const validLibraryId = assertEnqUuid(libraryId, 'libraryId');
+    const validId = assertEnqUuid(id, 'id');
+    const scopedActor: ManagerEnquiryActorContext = { ...actor, actorBranchId: resolveScopedEnqBranch(undefined, actor) };
+    const ds = assertEnqDb(this.dataSource);
+    return runEnqOp(async () => ({
+      success: true, message: MANAGER_MEMBERS_ENQUIRIES_MESSAGES.DELETED,
+      data: await ds.transaction((em) => this.repository.softDeleteEnquiries(em, validLibraryId, [validId], scopedActor, true)),
+      requestId: resolveEnqRequestId(actor), statusCode: HttpStatus.OK,
+    }));
+  }
+
+  async getBranchContext(libraryId: string | undefined, actor: ManagerEnquiryActorContext = {}): Promise<ApiSuccess<EnquiryBranchContextResult>> {
     const validLibraryId = assertEnqUuid(libraryId, 'libraryId');
     const scopedActor: ManagerEnquiryActorContext = { ...actor, actorBranchId: resolveScopedEnqBranch(undefined, actor) };
     const ds = assertEnqDb(this.dataSource);

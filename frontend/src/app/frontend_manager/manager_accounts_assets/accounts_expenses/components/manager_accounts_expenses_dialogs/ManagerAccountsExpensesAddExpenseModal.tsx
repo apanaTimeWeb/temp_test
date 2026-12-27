@@ -6,6 +6,7 @@ import {
   MANAGER_EXPENSES_LIMITS,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
 import { useManagerAccountsExpensesDialogA11y } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/useManagerAccountsExpensesDialogA11y';
+import { parseManagerExpensesDecimalToMinor } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesFormatting';
 import {
   managerAccountsExpensesAddExpenseModalSchema,
   type ManagerAccountsExpensesAddExpenseModalFormData,
@@ -21,15 +22,23 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 interface Props {
   isOpen: boolean;
   isCreating?: boolean;
+  categories?: readonly string[];
   onClose: () => void;
   onAddExpense: (expense: Expense, amount: number) => Promise<boolean> | boolean | void;
 }
 
-const DEFAULT_VALUES: ManagerAccountsExpensesAddExpenseModalFormData = {
-  category: CATEGORIES[0], description: '', amount: '', mode: 'cash', source: 'petty_cash', paidBy: '', voucherNo: '',
-};
+function getTodayIstDate(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+}
+
+const buildDefaultValues = (defaultCategory = ''): ManagerAccountsExpensesAddExpenseModalFormData => ({
+  expenseDate: getTodayIstDate(),
+  category: defaultCategory, description: '', amount: '', mode: 'cash', source: 'petty_cash',
+  paidBy: '', voucherNo: '', vendorName: '', receiptUrl: '', notes: '',
+});
 
 const FIELD_ORDER: Array<{ name: keyof ManagerAccountsExpensesAddExpenseModalFormData; id: string }> = [
+  { name: 'expenseDate', id: 'expense-date-input' },
   { name: 'category', id: 'expense-category-select' },
   { name: 'description', id: 'expense-description-input' },
   { name: 'amount', id: 'expense-amount-input' },
@@ -40,40 +49,53 @@ const FIELD_ORDER: Array<{ name: keyof ManagerAccountsExpensesAddExpenseModalFor
 const INPUT_CLASS =
   'w-full min-h-11 px-3.5 py-2.5 bg-input border border-border rounded-xl text-xs text-text-primary placeholder:text-text-secondary outline-none focus:border-border-focus focus:ring-2 focus:ring-border-focus';
 
-export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = false, onClose, onAddExpense }: Props) {
+export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = false, categories, onClose, onAddExpense }: Props) {
   const tUi = useTranslations('manager.manager_expenses.ui');
+  const categoryOptions = categories ?? [];
+  const defaultCategory = categoryOptions[0] ?? '';
+  const formatCategoryLabel = (c: string) => {
+    const known = (CATEGORIES as readonly string[]).includes(c);
+    return known ? tUi(`category_${c.toLowerCase()}`) : c;
+  };
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
 
   const { register, handleSubmit, reset, control, setValue, formState: { errors, isSubmitting, isDirty } } =
     useForm<ManagerAccountsExpensesAddExpenseModalFormData>({
       resolver: zodResolver(managerAccountsExpensesAddExpenseModalSchema),
-      defaultValues: DEFAULT_VALUES,
+      defaultValues: buildDefaultValues(defaultCategory),
     });
 
   const busy = isSubmitting || isCreating;
   const selectedMode = useWatch({ control, name: 'mode' });
+  const selectedCategory = useWatch({ control, name: 'category' });
   const selectedSource = useWatch({ control, name: 'source' }) || (selectedMode === 'cash' ? 'petty_cash' : 'bank_direct');
 
   const requestClose = useCallback(() => {
     if (busy) return;
     if (isDirty) { setShowDiscardConfirm(true); return; }
     setShowDiscardConfirm(false);
-    reset(DEFAULT_VALUES);
+    reset(buildDefaultValues(defaultCategory));
     onClose();
-  }, [busy, isDirty, reset, onClose]);
+  }, [busy, isDirty, reset, onClose, defaultCategory]);
 
   const confirmDiscard = useCallback(() => {
     setShowDiscardConfirm(false);
-    reset(DEFAULT_VALUES);
+    reset(buildDefaultValues(defaultCategory));
     onClose();
-  }, [reset, onClose]);
+  }, [reset, onClose, defaultCategory]);
 
   useModalScrollLock(isOpen);
   const dialogRef = useManagerAccountsExpensesDialogA11y(isOpen, requestClose, busy);
 
   useEffect(() => {
-    if (!isOpen) { setShowDiscardConfirm(false); reset(DEFAULT_VALUES); }
-  }, [isOpen, reset]);
+    if (!isOpen) { setShowDiscardConfirm(false); reset(buildDefaultValues(defaultCategory)); }
+  }, [isOpen, reset, defaultCategory]);
+
+  useEffect(() => {
+    if (isOpen && !selectedCategory && defaultCategory) {
+      setValue('category', defaultCategory, { shouldDirty: false });
+    }
+  }, [isOpen, selectedCategory, defaultCategory, setValue]);
 
   useEffect(() => {
     if (!isOpen || !isDirty) return undefined;
@@ -99,17 +121,20 @@ export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = fa
     const trimmedVoucher = data.voucherNo?.trim() ?? '';
     const newExpense: Expense = {
       id: Date.now(),
-      date: new Intl.DateTimeFormat('en-CA').format(new Date()),
+      date: data.expenseDate?.trim() || getTodayIstDate(),
       category: data.category,
       description: data.description.trim(),
-      amount: Math.round(amt * 100),
+      amount: parseManagerExpensesDecimalToMinor(data.amount, 2),
       mode: data.mode,
       source: data.source || (data.mode === 'cash' ? 'petty_cash' : 'bank_direct'),
       paidBy: data.paidBy?.trim() ?? '',
       ...(trimmedVoucher ? { voucherNo: trimmedVoucher } : {}),
+      ...(data.vendorName?.trim() ? { vendorName: data.vendorName.trim() } : {}),
+      ...(data.receiptUrl?.trim() ? { receiptUrl: data.receiptUrl.trim() } : {}),
+      ...(data.notes?.trim() ? { notes: data.notes.trim() } : {}),
     };
     const ok = await onAddExpense(newExpense, amt);
-    if (ok !== false) { setShowDiscardConfirm(false); reset(DEFAULT_VALUES); onClose(); }
+    if (ok !== false) { setShowDiscardConfirm(false); reset(buildDefaultValues(defaultCategory)); onClose(); }
   };
 
   return (
@@ -157,14 +182,36 @@ export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = fa
         )}
 
         <form onSubmit={handleSubmit(onSubmit, handleInvalid)} className="p-5 sm:p-6 space-y-4" noValidate>
-          <div>
-            <label htmlFor="expense-category-select" className="text-xs font-semibold text-text-secondary block mb-1">
-              {tUi('expense_category')} <span className="text-danger-text">*</span>
-            </label>
-            <select id="expense-category-select" {...register('category')} className={`${INPUT_CLASS} cursor-pointer`}>
-              {CATEGORIES.map((c) => <option key={c} value={c}>{tUi(`category_${c.toLowerCase()}`)}</option>)}
-            </select>
-            {errors.category && <p className="text-xs text-danger-text mt-1" role="alert">{translateErr(errors.category.message)}</p>}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="expense-date-input" className="text-xs font-semibold text-text-secondary block mb-1">
+                {tUi('date')} <span className="text-danger-text">*</span>
+              </label>
+              <input
+                id="expense-date-input"
+                type="date"
+                max={getTodayIstDate()}
+                {...register('expenseDate')}
+                aria-invalid={Boolean(errors.expenseDate)}
+                className={INPUT_CLASS}
+              />
+              {errors.expenseDate && <p className="text-xs text-danger-text mt-1" role="alert">{translateErr(errors.expenseDate.message)}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="expense-category-select" className="text-xs font-semibold text-text-secondary block mb-1">
+                {tUi('expense_category')} <span className="text-danger-text">*</span>
+              </label>
+              <select id="expense-category-select" {...register('category')} disabled={categoryOptions.length === 0} aria-invalid={Boolean(errors.category)} className={`${INPUT_CLASS} cursor-pointer disabled:opacity-60`}>
+                {categoryOptions.length === 0 ? (
+                  <option value="">{tUi('select_category_empty')}</option>
+                ) : (
+                  categoryOptions.map((c) => <option key={c} value={c}>{formatCategoryLabel(c)}</option>)
+                )}
+              </select>
+              {categoryOptions.length === 0 && <p className="text-xs text-warning-text mt-1" role="status">{tUi('no_expense_categories_configured')}</p>}
+              {errors.category && <p className="text-xs text-danger-text mt-1" role="alert">{translateErr(errors.category.message)}</p>}
+            </div>
           </div>
 
           <div>
@@ -222,19 +269,35 @@ export function ManagerAccountsExpensesAddExpenseModal({ isOpen, isCreating = fa
 
           <ManagerAccountsExpensesPaymentModeSelector selectedMode={selectedMode} selectedSource={selectedSource} setValue={setValue} />
 
-          <div>
-            <label htmlFor="expense-paidby-input" className="text-xs font-semibold text-text-secondary block mb-1">
-              {tUi('disbursed_by_label')}
-            </label>
-            <input
-              maxLength={MANAGER_EXPENSES_LIMITS.PAID_BY_MAX}
-              id="expense-paidby-input"
-              type="text"
-              placeholder={tUi('disbursed_by_placeholder')}
-              {...register('paidBy')}
-              className={INPUT_CLASS}
-            />
-            {errors.paidBy && <p className="text-xs text-danger-text mt-1" role="alert">{translateErr(errors.paidBy.message)}</p>}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="expense-paidby-input" className="text-xs font-semibold text-text-secondary block mb-1">
+                {tUi('disbursed_by_label')}
+              </label>
+              <input maxLength={MANAGER_EXPENSES_LIMITS.PAID_BY_MAX} id="expense-paidby-input" type="text" placeholder={tUi('disbursed_by_placeholder')} {...register('paidBy')} className={INPUT_CLASS} />
+              {errors.paidBy && <p className="text-xs text-danger-text mt-1" role="alert">{translateErr(errors.paidBy.message)}</p>}
+            </div>
+            <div>
+              <label htmlFor="expense-vendor-input" className="text-xs font-semibold text-text-secondary block mb-1">
+                {tUi('vendor')} <span className="font-normal">({tUi('optional')})</span>
+              </label>
+              <input maxLength={MANAGER_EXPENSES_LIMITS.VENDOR_NAME_MAX} id="expense-vendor-input" type="text" placeholder={tUi('vendor')} {...register('vendorName')} className={INPUT_CLASS} />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="expense-receipt-input" className="text-xs font-semibold text-text-secondary block mb-1">
+                {tUi('receipt')} <span className="font-normal">({tUi('optional')})</span>
+              </label>
+              <input maxLength={MANAGER_EXPENSES_LIMITS.RECEIPT_URL_MAX} id="expense-receipt-input" type="url" placeholder="https://..." {...register('receiptUrl')} className={INPUT_CLASS} />
+              {errors.receiptUrl && <p className="text-xs text-danger-text mt-1" role="alert">{translateErr(errors.receiptUrl.message)}</p>}
+            </div>
+            <div>
+              <label htmlFor="expense-notes-input" className="text-xs font-semibold text-text-secondary block mb-1">
+                {tUi('notes')} <span className="font-normal">({tUi('optional')})</span>
+              </label>
+              <input maxLength={MANAGER_EXPENSES_LIMITS.NOTES_MAX} id="expense-notes-input" type="text" placeholder={tUi('optional_notes')} {...register('notes')} className={INPUT_CLASS} />
+            </div>
           </div>
 
           <div className="pt-3 border-t border-border flex flex-col-reverse sm:flex-row justify-end gap-2.5">

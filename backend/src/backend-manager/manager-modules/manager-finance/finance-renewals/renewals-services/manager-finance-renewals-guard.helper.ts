@@ -11,6 +11,7 @@ import {
   type ManagerRenewalsPaymentMode,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
 import {
+  ManagerFinanceRenewalsConflictException,
   ManagerFinanceRenewalsDatabaseUnavailableException,
   ManagerFinanceRenewalsForbiddenException,
   ManagerFinanceRenewalsTransactionFailedException,
@@ -91,11 +92,32 @@ export function resolveRenewalsRequestId(actor: ManagerRenewalsActorContext): st
   return actor.requestId?.trim() || randomUUID();
 }
 
+export function assertValidRenewalDateRange(dateFrom?: string, dateTo?: string): void {
+  if (dateFrom && dateTo && dateFrom > dateTo) {
+    throw new ManagerFinanceRenewalsValidationException('dateFrom must not be after dateTo');
+  }
+}
+
+function extractPgErrorCode(err: unknown): string | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const rec = err as { code?: unknown; driverError?: { code?: unknown } };
+  if (typeof rec.code === 'string') return rec.code;
+  if (rec.driverError && typeof rec.driverError.code === 'string') return rec.driverError.code;
+  return undefined;
+}
+
 export async function runRenewalsOp<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (err) {
     if (err instanceof HttpException) throw err;
+    const pgCode = extractPgErrorCode(err);
+    if (pgCode === '23505') {
+      throw new ManagerFinanceRenewalsConflictException('Duplicate renewal or payment record');
+    }
+    if (pgCode === '22P02') {
+      throw new ManagerFinanceRenewalsValidationException('Invalid identifier or value');
+    }
     throw new ManagerFinanceRenewalsTransactionFailedException();
   }
 }

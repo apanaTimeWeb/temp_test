@@ -62,6 +62,7 @@ export async function fetchAdminCoupons(options?: { limit?: number; branchApplic
   const endpoint = ADMIN_MEMBERS_COUPONS_API.LIST;
   if (!endpoint) throw new AdminCouponsApiContractMissingError();
   const limit = options?.limit && Number.isInteger(options.limit) && options.limit > 0 ? options.limit : 100;
+  const MAX_PAGES = 50;
   const fetchPage = async (page: number) => {
     const params = new URLSearchParams();
     params.set('limit', String(limit));
@@ -73,17 +74,23 @@ export async function fetchAdminCoupons(options?: { limit?: number; branchApplic
     if (raw && typeof raw === 'object' && 'success' in raw && (raw as { success?: boolean }).success === false) {
       throw toApiError(raw as { message?: unknown; errorCode?: string; statusCode?: number; requestId?: string }, 'Failed to load coupons.');
     }
-    const meta = raw && typeof raw === 'object' && 'meta' in raw ? (raw as { meta?: { totalPages?: number; total?: number } }).meta : undefined;
+    const meta = raw && typeof raw === 'object' && 'meta' in raw ? (raw as { meta?: { totalPages?: number; total?: number; hasNextPage?: boolean } }).meta : undefined;
     const payload = parseApiResponseData(normalizeArrayEnvelope(raw), AdminCouponsApiResponseSchema);
     return { items: mapAdminCouponsApiRecords(payload), meta };
   };
   const first = await fetchPage(1);
   const byId = new Map<string, AdminCouponsCoupon>();
   for (const c of first.items) byId.set(c.id, c);
-  const totalPages = Math.min(50, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / limit)) || 1));
+  const hasExplicitTotal = typeof first.meta?.totalPages === 'number' || typeof first.meta?.total === 'number';
+  const totalPages = Math.min(MAX_PAGES, Math.max(1, Number(first.meta?.totalPages ?? Math.ceil((first.meta?.total ?? byId.size) / limit)) || 1));
+  if (first.items.length === 0 || first.meta?.hasNextPage === false || (!hasExplicitTotal && first.items.length < limit)) {
+    return Array.from(byId.values());
+  }
   for (let page = 2; page <= totalPages; page++) {
     const next = await fetchPage(page);
+    if (next.items.length === 0) break;
     for (const c of next.items) byId.set(c.id, c);
+    if (next.meta?.hasNextPage === false || next.items.length < limit) break;
   }
   return Array.from(byId.values());
 }

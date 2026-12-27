@@ -7,6 +7,7 @@ import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/nor
 
 import { ADMIN_SEATS_MATRIX_EVENT_SCHEMA_VERSION } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
 import { AdminSeatsMatrixQueryFailedException, AdminSeatsMatrixValidationException } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-exceptions/admin-seats-matrix.exceptions.js';
+import { closeActiveMatrixHistoryBySeatTx } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix-history.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -51,6 +52,7 @@ export async function vacateMatrixSeatRecord(manager: EntityManager, libraryId: 
         AND status = 'ACTIVE'::public.admin_members_status_enum AND deleted_at IS NULL`,
     [libraryId, seatId, seatRows[0].branch_id],
   );
+  await closeActiveMatrixHistoryBySeatTx(manager, libraryId, seatRows[0].branch_id, seatId);
   return true;
 }
 

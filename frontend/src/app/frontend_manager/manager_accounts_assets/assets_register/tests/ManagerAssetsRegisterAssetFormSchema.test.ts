@@ -1,3 +1,4 @@
+import { MANAGER_ASSETS_REGISTER_LIMITS } from '@/app/frontend_manager/manager_accounts_assets/assets_register/constants/ManagerAssetsRegisterConstants';
 import { managerAssetsRegisterAssetFormSchema } from '@/app/frontend_manager/manager_accounts_assets/assets_register/schemas/ManagerAssetsRegisterAssetFormSchema';
 import { describe, expect, it } from 'vitest';
 
@@ -5,7 +6,7 @@ describe('managerAssetsRegisterAssetFormSchema', () => {
   it('validates a complete, valid asset registration payload with optional DTO fields', () => {
     const validData = {
       name: 'Ergonomic Mesh Chair Model X',
-      category: 'Furniture',
+      category: 'FURNITURE',
       purchaseValue: '4500',
       location: 'Reading Hall A',
       purchaseDate: '2026-05-10',
@@ -20,7 +21,7 @@ describe('managerAssetsRegisterAssetFormSchema', () => {
     if (result.success) {
       expect(result.data.name).toBe('Ergonomic Mesh Chair Model X');
       expect(result.data.purchaseValue).toBe(4500);
-      expect(result.data.category).toBe('Furniture');
+      expect(result.data.category).toBe('FURNITURE');
       expect(result.data.vendorName).toBe('Comfort Seating Co');
     }
   });
@@ -28,7 +29,7 @@ describe('managerAssetsRegisterAssetFormSchema', () => {
   it('returns localized validation key when asset name is shorter than 2 chars or exceeds 120', () => {
     const shortRes = managerAssetsRegisterAssetFormSchema.safeParse({
       name: 'A',
-      category: 'Furniture',
+      category: 'FURNITURE',
       purchaseValue: '1000',
       location: 'Hall',
       purchaseDate: '2026-05-10',
@@ -40,7 +41,7 @@ describe('managerAssetsRegisterAssetFormSchema', () => {
 
     const longRes = managerAssetsRegisterAssetFormSchema.safeParse({
       name: 'A'.repeat(121),
-      category: 'Furniture',
+      category: 'FURNITURE',
       purchaseValue: '1000',
       location: 'Hall',
       purchaseDate: '2026-05-10',
@@ -54,7 +55,7 @@ describe('managerAssetsRegisterAssetFormSchema', () => {
   it('fails when purchase cost is zero, negative, or exceeds DTO max', () => {
     const base = {
       name: 'Daikin AC',
-      category: 'Appliance',
+      category: 'AC_HVAC',
       location: 'Hall',
       purchaseDate: '2026-05-10',
     };
@@ -62,14 +63,23 @@ describe('managerAssetsRegisterAssetFormSchema', () => {
     expect(managerAssetsRegisterAssetFormSchema.safeParse({ ...base, purchaseValue: '0' }).success).toBe(false);
     expect(managerAssetsRegisterAssetFormSchema.safeParse({ ...base, purchaseValue: '-500' }).success).toBe(false);
     expect(
-      managerAssetsRegisterAssetFormSchema.safeParse({ ...base, purchaseValue: '10000001' }).success,
+      managerAssetsRegisterAssetFormSchema.safeParse({
+        ...base,
+        purchaseValue: String(MANAGER_ASSETS_REGISTER_LIMITS.COST_MINOR_MAX / 100 + 1),
+      }).success,
     ).toBe(false);
+    expect(
+      managerAssetsRegisterAssetFormSchema.safeParse({
+        ...base,
+        purchaseValue: '15000000',
+      }).success,
+    ).toBe(true);
   });
 
   it('requires explicit location without fake fallback default', () => {
     const res = managerAssetsRegisterAssetFormSchema.safeParse({
       name: 'Laser Printer',
-      category: 'Electronics',
+      category: 'ELECTRONICS',
       purchaseValue: '8000',
       location: '',
       purchaseDate: '2026-01-01',
@@ -84,7 +94,7 @@ describe('managerAssetsRegisterAssetFormSchema', () => {
     ['active', 'maintenance', 'disposed'].forEach((status) => {
       const result = managerAssetsRegisterAssetFormSchema.safeParse({
         name: 'Old Laser Printer',
-        category: 'Electronics',
+        category: 'ELECTRONICS',
         purchaseValue: '8000',
         location: 'Storage',
         purchaseDate: '2026-01-01',

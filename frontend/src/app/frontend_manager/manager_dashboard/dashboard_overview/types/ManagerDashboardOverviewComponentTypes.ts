@@ -2,6 +2,7 @@
 import type {
   ManagerDashboardOverviewActionItem,
   ManagerDashboardOverviewBirthdayStudent,
+  ManagerDashboardOverviewCurrencyDrawerTotal,
   ManagerDashboardOverviewKpiData,
   ManagerDashboardOverviewRecentAdmission,
   ManagerDashboardOverviewRecentEnquiry,
@@ -30,6 +31,9 @@ export interface ManagerDashboardOverviewHeaderBarProps {
   onCustomStartDateChange: (val: string) => void;
   customEndDate: string;
   onCustomEndDateChange: (val: string) => void;
+  dateValidationError?: string | null;
+  todayIso?: string;
+  managerName?: string;
   branchName?: string;
   liveHeadcount?: number;
   totalCapacity?: number;
@@ -89,6 +93,7 @@ export interface ManagerDashboardOverviewCashDrawerCardProps {
   digitalCollectionsMinor?: number;
   totalCollectionsMinor?: number;
   currency?: string;
+  currencyTotals?: ManagerDashboardOverviewCurrencyDrawerTotal[];
   settlementStatus?: 'pending' | 'verified';
   timeRangeLabel?: string;
 }
@@ -102,6 +107,7 @@ export interface ManagerDashboardOverviewOperationalAlertsProps {
 
 export interface ManagerDashboardOverviewBirthdayWidgetProps {
   birthdays?: ManagerDashboardOverviewBirthdayStudent[];
+  branchId?: string | null;
 }
 
 export type ManagerDashboardOverviewTrendTone = 'up' | 'down' | 'neutral';

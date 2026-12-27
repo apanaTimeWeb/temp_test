@@ -225,6 +225,30 @@ export class AdminSettingsBranchResponseDto {
   declare updatedAt: string;
 }
 
+export class AdminSettingsBranchManagerOptionDto {
+  @ApiProperty({ format: 'uuid' })
+  declare id: string;
+
+  @ApiProperty()
+  declare name: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  declare roleLabel: string | null;
+
+  @ApiProperty({ format: 'uuid' })
+  declare branchId: string;
+
+  @ApiProperty()
+  declare status: string;
+}
+
+export class AdminSettingsBranchManagerOptionsQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+}
+
 export class AdminSettingsBranchesListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()

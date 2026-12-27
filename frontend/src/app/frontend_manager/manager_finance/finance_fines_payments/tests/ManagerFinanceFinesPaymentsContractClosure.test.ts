@@ -14,6 +14,6 @@ describe('Finance contract-dependent interaction closure — fines payments', ()
   it('keeps policy editing unavailable at the entry point while no write contract exists', () => {
     const file = 'manager_finance/finance_auto_suspend/components/manager_finance_auto_suspend_views/ManagerFinanceAutoSuspendPage.tsx';
     const source = readSource(file);
-    expect(source, file).toMatch(/<button[^>]*disabled[^>]*title=\{tManagerUi\('save_unavailable_verified_api_contract_not_supplied'\)\}/s);
+    expect(source, file).toMatch(/<button[^>]*disabled[^>]*title=\{tManagerUi\('managed_by_admin_policy_readonly'\)\}/s);
   });
 });

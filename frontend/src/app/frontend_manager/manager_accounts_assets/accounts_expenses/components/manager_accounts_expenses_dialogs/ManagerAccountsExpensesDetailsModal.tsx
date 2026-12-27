@@ -13,6 +13,7 @@ export interface ManagerAccountsExpensesDetailsModalProps {
   formatCurrency: (val: number) => string;
   onClose: () => void;
   onRequestDelete?: (expense: Expense) => void;
+  canDeleteExpense?: (expense: Expense) => boolean;
 }
 
 export function ManagerAccountsExpensesDetailsModal({
@@ -21,6 +22,7 @@ export function ManagerAccountsExpensesDetailsModal({
   formatCurrency,
   onClose,
   onRequestDelete,
+  canDeleteExpense,
 }: ManagerAccountsExpensesDetailsModalProps) {
   const tUi = useTranslations('manager.manager_expenses.ui');
   useModalScrollLock(isOpen && Boolean(expense));
@@ -30,6 +32,11 @@ export function ManagerAccountsExpensesDetailsModal({
 
   const isPetty = expense.source === 'petty_cash' || (!expense.source && expense.mode === 'cash');
   const displayVoucherId = expense.voucherNo || expense.backendId || String(expense.id);
+  const canDelete = canDeleteExpense
+    ? canDeleteExpense(expense)
+    : !expense.status || expense.status.toUpperCase() === 'PENDING_APPROVAL';
+  const safeReceiptUrl =
+    expense.receiptUrl && /^(https?:\/\/|\/(?!\/))/i.test(expense.receiptUrl) ? expense.receiptUrl : null;
 
   return (
     <div
@@ -132,6 +139,28 @@ export function ManagerAccountsExpensesDetailsModal({
             <p className="font-semibold text-warning-text">{displayValue(expense.category)}</p>
           </div>
 
+          {expense.vendorName && (
+            <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1 sm:col-span-2">
+              <span className="text-xs text-text-secondary flex items-center gap-1.5 font-medium">
+                <User size={18} strokeWidth={2} className="text-text-primary shrink-0" aria-hidden="true" />
+                {tUi('vendor')}
+              </span>
+              <p className="font-medium text-text-primary break-words">{expense.vendorName}</p>
+            </div>
+          )}
+
+          {safeReceiptUrl && (
+            <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1 sm:col-span-2">
+              <span className="text-xs text-text-secondary flex items-center gap-1.5 font-medium">
+                <FileText size={18} strokeWidth={2} className="text-text-primary shrink-0" aria-hidden="true" />
+                {tUi('receipt')}
+              </span>
+              <a href={safeReceiptUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-primary-text underline break-all">
+                {safeReceiptUrl}
+              </a>
+            </div>
+          )}
+
           {expense.notes && (
             <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1 sm:col-span-2">
               <span className="text-xs text-text-secondary flex items-center gap-1.5 font-medium">
@@ -166,7 +195,7 @@ export function ManagerAccountsExpensesDetailsModal({
             >
               {tUi('close')}
             </button>
-            {onRequestDelete && (
+            {onRequestDelete && canDelete && (
               <button
                 type="button"
                 onClick={() => onRequestDelete(expense)}

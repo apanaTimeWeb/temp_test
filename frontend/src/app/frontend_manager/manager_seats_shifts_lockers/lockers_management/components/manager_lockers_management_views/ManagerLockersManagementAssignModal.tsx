@@ -38,8 +38,6 @@ export function ManagerLockersManagementAssignModal({
     d.setMonth(d.getMonth() + 1);
     return formatLockerLocalIsoDate(d);
   });
-  const [depositCollected, setDepositCollected] = useState(true);
-  const [keyHandedOver, setKeyHandedOver] = useState(true);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,7 +100,7 @@ export function ManagerLockersManagementAssignModal({
             <span className="text-xs text-text-secondary uppercase font-semibold">Key Tag</span>
             <div className="font-mono font-bold text-text-primary flex items-center gap-1">
               <Key size={13} className="text-text-primary" />
-              <span>KEY-{locker.lockerId}</span>
+              <span>{keyNumber || locker.keyNumber || '—'}</span>
             </div>
           </div>
           <div className="space-y-0.5">
@@ -129,13 +127,14 @@ export function ManagerLockersManagementAssignModal({
               <div className="relative">
                 <Key size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-secondary" />
                 <input
-                  maxLength={50}
+                  maxLength={32}
                   id="assign-key-number"
+                  name="keyNumber"
                   data-testid="manager-assign-key-number-input"
                   type="text"
                   value={keyNumber}
                   onChange={(e) => setKeyNumber(e.target.value)}
-                  className="w-full h-9 pl-7 pr-2.5 rounded-lg border border-border bg-card text-text-primary font-mono text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+                  className="w-full min-h-11 pl-7 pr-2.5 rounded-lg border border-border bg-card text-text-primary font-mono text-xs focus:outline-none focus:ring-1 focus:ring-primary"
                   placeholder={`KEY-${locker.lockerId}`}
                   required
                 />
@@ -149,40 +148,22 @@ export function ManagerLockersManagementAssignModal({
               </label>
               <input
                 id="assign-expiry-date"
+                name="expiryDate"
                 data-testid="manager-assign-expiry-date-input"
                 type="date"
                 value={expiryDate}
                 onChange={(e) => setExpiryDate(e.target.value)}
-                className="w-full h-9 px-2.5 rounded-lg border border-border bg-card text-text-primary text-xs focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+                className="w-full min-h-11 px-2.5 rounded-lg border border-border bg-card text-text-primary text-xs focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
                 required
               />
               <p className="text-xs text-text-secondary">Auto-links locker tenure with student seat plan.</p>
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-surface border border-border space-y-2 text-xs">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={depositCollected}
-                onChange={(e) => setDepositCollected(e.target.checked)}
-                className="rounded border-border text-text-primary focus:ring-primary w-4 h-4 cursor-pointer"
-              />
-              <span className="text-text-primary font-medium">
-                {depositAmount !== null
-                  ? `Collect ${formatManagerLockerInr(depositAmount)} refundable security deposit (Recorded in Escrow)`
-                  : 'Security deposit policy not configured yet (confirm manually if collected)'}
-              </span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={keyHandedOver}
-                onChange={(e) => setKeyHandedOver(e.target.checked)}
-                className="rounded border-border text-text-primary focus:ring-primary w-4 h-4 cursor-pointer"
-              />
-              <span className="text-text-primary font-medium">Physical key {keyNumber} handed over to student</span>
-            </label>
+          <div className="p-3 rounded-xl bg-surface border border-border text-xs text-text-secondary">
+            {depositAmount !== null
+              ? `Policy requirement: ${formatManagerLockerInr(depositAmount)} refundable security deposit (collect via Security Deposits screen if not already held). Key tag ${keyNumber} will be linked to this allotment.`
+              : `No locker deposit policy configured. Key tag ${keyNumber} will be linked to this allotment.`}
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">

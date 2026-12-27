@@ -1,5 +1,7 @@
 // RESPONSIBILITY: Typed API client for manager dashboard overview with Zod validation and safe error codes.
 
+import { StatusCodes } from 'http-status-codes';
+
 import { MANAGER_DASHBOARD_OVERVIEW_API } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';
 import { ManagerDashboardOverviewDataSchema } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/schemas/ManagerDashboardOverviewSchema';
 import type {
@@ -9,7 +11,7 @@ import type {
 import { apiFetch } from '@/lib/api';
 
 const HTTP_STATUS = {
-  BAD_GATEWAY: 502,
+  BAD_GATEWAY: StatusCodes.BAD_GATEWAY,
 } as const;
 
 /** Thrown when the backend returns a contract-blocked or unparseable dashboard response. */

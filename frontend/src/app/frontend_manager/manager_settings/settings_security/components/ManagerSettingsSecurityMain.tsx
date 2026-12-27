@@ -1,15 +1,19 @@
 'use client';
 
 import { ManagerSettingsSecurityActiveSessionsPanel } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityActiveSessionsPanel';
+import { ManagerSettingsSecurityErrorBoundary } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityErrorBoundary';
 import { ManagerSettingsSecurityHeader } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityHeader';
+import { ManagerSettingsSecurityLoadingState } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityLoadingState';
 import { ManagerSettingsSecurityLoginHistoryPanel } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityLoginHistoryPanel';
 import { ManagerSettingsSecurityPasswordForm } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityPasswordForm';
+import { ManagerSettingsSecurityPolicyAlertsCard } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityPolicyAlertsCard';
 import '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityStyles.css';
 import { ManagerSettingsSecurityTabs } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityTabs';
 import { ManagerSettingsSecurityTwoFactorPanel } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityTwoFactorPanel';
 import { useManagerSettingsSecurityData } from '@/app/frontend_manager/manager_settings/settings_security/hooks/useManagerSettingsSecurityData';
 import type { ManagerSecurityTab } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
 import { ShieldCheck } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -19,35 +23,31 @@ interface ManagerSettingsSecurityMainProps {
   initialTab?: ManagerSecurityTab;
 }
 
-export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecurityMainProps) {
+function ManagerSettingsSecurityContent({ initialTab }: ManagerSettingsSecurityMainProps) {
+  const tUi = useTranslations('manager.manager_settings_security.ui');
+  const tErr = useTranslations('manager.manager_settings_security.errors');
   const searchParams = useSearchParams();
-
   const tabFromQuery = searchParams?.get('tab') as ManagerSecurityTab | null;
 
   const initialResolvedTab: ManagerSecurityTab =
     initialTab && VALID_SECURITY_TABS.includes(initialTab)
       ? initialTab
       : tabFromQuery && VALID_SECURITY_TABS.includes(tabFromQuery)
-      ? tabFromQuery
-      : 'password';
+        ? tabFromQuery
+        : 'password';
 
   const [activeTab, setActiveTab] = useState<ManagerSecurityTab>(initialResolvedTab);
   const {
-    profile,
-    twoFactor,
-    activeSessions,
-    loginHistory,
-    isError,
-    refetch,
-    updateTwoFactor: handleUpdateTwoFactor,
-    revokeSession: handleRevokeSession,
-    logoutAllOtherSessions: handleLogoutAllOtherSessions,
+    profile, twoFactor, backupCodes, clearBackupCodes, orgMfaRequired, policy, passwordPolicy, recentAlerts, activeSessions, activeSessionsTotal, loginHistory, loginHistoryTotal,
+    historyPage, setHistoryPage, historyLimit, sessionPage, setSessionPage, sessionLimit,
+    isLoading, isError, refetch,
+    isSettingUpMfa, isVerifyingMfa, isDisablingMfa,
+    startMfaSetup, verifyAndEnableMfa, disableMfa,
+    revokeSession, logoutAllOtherSessions,
   } = useManagerSettingsSecurityData();
 
   useEffect(() => {
-    if (tabFromQuery && VALID_SECURITY_TABS.includes(tabFromQuery)) {
-      setActiveTab(tabFromQuery);
-    }
+    if (tabFromQuery && VALID_SECURITY_TABS.includes(tabFromQuery)) setActiveTab(tabFromQuery);
   }, [tabFromQuery]);
 
   const handleTabChange = (tab: ManagerSecurityTab) => {
@@ -56,83 +56,111 @@ export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecur
       const url = new URL(window.location.href);
       url.searchParams.set('tab', tab);
       window.history.replaceState({}, '', url.toString());
-    } catch {
-      // In SSR or test runners
-    }
+    } catch { /* SSR or test runner */ }
   };
 
+  if (isLoading) {
+    return <ManagerSettingsSecurityLoadingState />;
+  }
+
+  const totalSessionsDisplay = activeSessionsTotal > activeSessions.length ? activeSessionsTotal : activeSessions.length;
+
   return (
-    <div className="mgr-page-animate pb-8 space-y-4 max-w-7xl mx-auto">
-      {/* Top Header */}
+    <div data-testid="manager_settings_security-page" className="mgr-page-animate pb-8 space-y-4 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1 border-b border-border">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-text-primary flex items-center gap-2.5 tracking-tight">
             <ShieldCheck className="text-text-primary shrink-0" size={24} />
-            <span>Security & Authentication</span>
+            <span>{tUi('title')}</span>
           </h1>
-          <p className="text-xs text-text-secondary mt-0.5">
-            Manage manager password, two-factor authentication, and monitor active device sessions.
-          </p>
+          <p className="text-xs text-text-secondary mt-0.5">{tUi('subtitle')}</p>
         </div>
       </div>
 
-      {/* Hero Badge */}
       <ManagerSettingsSecurityHeader
         profile={profile}
         twoFactor={twoFactor}
+        orgMfaRequired={orgMfaRequired}
         activeSessions={activeSessions}
+        activeSessionsTotal={totalSessionsDisplay}
       />
 
       {isError && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger-bg px-4 py-3 text-xs text-danger"
+          data-testid="manager_settings_security-error-banner"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text"
         >
-          <span>Unable to load security settings. Please retry.</span>
+          <span>{tErr('GENERIC_BODY')}</span>
           <button
             type="button"
+            data-testid="manager_settings_security-btn-retry"
             onClick={() => void refetch()}
-            className="rounded-lg border border-danger/40 bg-card px-3 py-1 font-semibold text-danger hover:opacity-90"
+            className="min-h-11 rounded-lg border border-danger bg-card px-3 py-1 font-semibold text-danger-text hover:opacity-90 cursor-pointer"
           >
-            Retry
+            {tErr('RETRY')}
           </button>
         </div>
       )}
 
-      {/* Main Tabbed Container */}
+      <ManagerSettingsSecurityPolicyAlertsCard policy={policy} recentAlerts={recentAlerts} />
+
       <div className="rounded-2xl border border-primary bg-card shadow-card overflow-hidden">
-        {/* Tabs */}
         <ManagerSettingsSecurityTabs
           activeTab={activeTab}
           onTabChange={handleTabChange}
-          activeSessionsCount={activeSessions.length}
+          activeSessionsCount={totalSessionsDisplay}
           is2faEnabled={twoFactor.enabled}
         />
 
-        {/* Tab Body */}
         <div className="p-4 sm:p-6">
-          {activeTab === 'password' && <ManagerSettingsSecurityPasswordForm />}
+          {activeTab === 'password' && <ManagerSettingsSecurityPasswordForm passwordPolicy={passwordPolicy} />}
 
           {activeTab === '2fa' && (
             <ManagerSettingsSecurityTwoFactorPanel
               twoFactor={twoFactor}
-              onUpdateTwoFactor={handleUpdateTwoFactor}
+              backupCodes={backupCodes}
+              onClearBackupCodes={clearBackupCodes}
+              isSettingUpMfa={isSettingUpMfa}
+              isVerifyingMfa={isVerifyingMfa}
+              isDisablingMfa={isDisablingMfa}
+              onStartSetup={startMfaSetup}
+              onVerifyAndEnable={verifyAndEnableMfa}
+              onDisable={disableMfa}
             />
           )}
 
           {activeTab === 'sessions' && (
             <ManagerSettingsSecurityActiveSessionsPanel
               sessions={activeSessions}
-              onRevokeSession={handleRevokeSession}
-              onLogoutAllOtherSessions={handleLogoutAllOtherSessions}
+              totalCount={totalSessionsDisplay}
+              serverPage={sessionPage}
+              serverLimit={sessionLimit}
+              onServerPageChange={setSessionPage}
+              onRevokeSession={revokeSession}
+              onLogoutAllOtherSessions={logoutAllOtherSessions}
             />
           )}
 
           {activeTab === 'history' && (
-            <ManagerSettingsSecurityLoginHistoryPanel history={loginHistory} />
+            <ManagerSettingsSecurityLoginHistoryPanel
+              history={loginHistory}
+              serverTotal={loginHistoryTotal}
+              serverPage={historyPage}
+              serverLimit={historyLimit}
+              onServerPageChange={setHistoryPage}
+            />
           )}
         </div>
       </div>
     </div>
+  );
+}
+
+export function ManagerSettingsSecurityMain(props: ManagerSettingsSecurityMainProps) {
+  return (
+    <ManagerSettingsSecurityErrorBoundary>
+      <ManagerSettingsSecurityContent initialTab={props.initialTab} />
+    </ManagerSettingsSecurityErrorBoundary>
   );
 }

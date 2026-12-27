@@ -3,23 +3,27 @@
 
 import type { ManagerSeatGapReportRowDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-domain/manager-accounting-seat-gap-report.domain.js';
 
-export interface ShiftGapSqlRow {
-  readonly shift_id: string;
-  readonly shift_name: string;
+export interface SeatGapSqlRow {
+  readonly seat_id: string;
+  readonly seat_code: string;
   readonly branch_id: string;
-  readonly timing: string;
-  readonly total_capacity: number;
-  readonly occupied_seats: number;
+  readonly shift_id: string | null;
+  readonly shift_name: string | null;
+  readonly timing: string | null;
+  readonly floor_label: string | null;
+  readonly last_occupied_date: string;
+  readonly gap_days: number;
   readonly monthly_rate_minor: string;
+  readonly seat_status: string;
   readonly currency: string;
-  readonly is_active: boolean;
+  readonly total_count?: number;
 }
 
 export interface ManagerSeatGapLeadItem {
   readonly id: string;
   readonly name: string;
   readonly phone: string;
-  readonly preferredShift: string;
+  readonly preferredShift: string | null;
   readonly status: string;
   readonly enquiryDate: string | null;
   readonly createdAt: string;
@@ -46,6 +50,8 @@ export interface ManagerSeatGapExportResult {
   readonly filename: string;
   readonly csv: string;
   readonly count: number;
+  readonly totalMatching?: number;
+  readonly truncated?: boolean;
 }
 
 export interface ManagerSeatGapStatusUpdateOutcome {

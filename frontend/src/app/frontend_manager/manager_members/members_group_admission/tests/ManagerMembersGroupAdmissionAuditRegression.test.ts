@@ -181,11 +181,11 @@ describe('Manager Members Group Admission Audit Regression Tests', () => {
     );
     expect(groupPageContent).toContain('grid-cols-1 md:grid-cols-2');
 
-    const manualModalContent = readFileSync(
-      join(__dirname, '../components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionManualModal.tsx'),
+    const batchMetaContent = readFileSync(
+      join(__dirname, '../components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionBatchMetaBar.tsx'),
       'utf8'
     );
-    expect(manualModalContent).toContain('grid-cols-1 sm:grid-cols-3');
+    expect(batchMetaContent).toContain('grid-cols-1 sm:grid-cols-2 lg:grid-cols-3');
 
     const tableViewContent = readFileSync(
       join(__dirname, '../components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionTableView.tsx'),

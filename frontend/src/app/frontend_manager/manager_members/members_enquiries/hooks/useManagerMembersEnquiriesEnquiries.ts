@@ -2,7 +2,7 @@
 
 import {
   deleteManagerEnquiriesBulk,
-  fetchManagerMembersEnquiries,
+  fetchManagerMembersEnquiriesPage,
   updateManagerEnquiriesEnquiryStatus,
 } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.api';
 import { MANAGER_CRM_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.query_keys';
@@ -20,6 +20,7 @@ import {
 import {
   computeEnquiryStats,
   filterManagerEnquiries,
+  resolveEnquiryHorizonDateRange,
   type ManagerCrmTimeHorizon,
 } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesPipelineHelpers';
 import { createIdempotencyKey } from '@/lib/api';
@@ -27,7 +28,7 @@ import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /** DATA FLOW: Tenant scope -> TanStack Query v5 enquiries list -> debounced search & filters -> retry-safe mutations. */
 export type { ManagerCrmTimeHorizon };
@@ -40,6 +41,11 @@ function useDebounce(value: string, delayMs: number): string {
   return debounced;
 }
 
+const DEFAULT_ENQUIRIES_LIMIT = 25;
+const UI_TO_BACKEND_STATUS: Record<string, string> = {
+  New: 'NEW', Interested: 'FOLLOW_UP', Visited: 'VISITED', Converted: 'CONVERTED', Lost: 'LOST',
+};
+
 export function useManagerMembersEnquiries(scope: ManagerMembersEnquiriesTenantScope = {}) {
   const tErrors = useTranslations('manager.manager_enquiries.errors');
   const queryClient = useQueryClient();
@@ -50,9 +56,6 @@ export function useManagerMembersEnquiries(scope: ManagerMembersEnquiriesTenantS
     [scope.tenantId, scope.branchId, scope.userId],
   );
 
-  const query = useQuery({ queryKey: MANAGER_CRM_QUERY_KEYS.enquiries(tenantScope), queryFn: fetchManagerMembersEnquiries, staleTime: 30_000 });
-  const rows = query.data ?? EMPTY_ENQUIRIES;
-
   const [view, setView] = useState<ManagerMembersEnquiriesBoardViewMode>('table');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<ManagerMembersEnquiriesEnquiryStatus | 'All'>('All');
@@ -61,8 +64,17 @@ export function useManagerMembersEnquiries(scope: ManagerMembersEnquiriesTenantS
   const [customEndDate, setCustomEndDate] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkWhatsAppModalOpen, setBulkWhatsAppModalOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_ENQUIRIES_LIMIT);
 
   const debouncedSearch = useDebounce(search, 300);
+  useEffect(() => { setPage(1); }, [debouncedSearch, statusFilter, timeHorizon, customStartDate, customEndDate]);
+  const horizonRange = useMemo(() => resolveEnquiryHorizonDateRange(timeHorizon, customStartDate, customEndDate), [timeHorizon, customStartDate, customEndDate]);
+  const invalidCustomRange = Boolean(timeHorizon === 'custom' && customStartDate && customEndDate && customStartDate > customEndDate);
+  const listParams = useMemo(() => ({ page, limit, ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}), ...(statusFilter !== 'All' ? { status: UI_TO_BACKEND_STATUS[statusFilter] ?? statusFilter.toUpperCase() } : {}), ...(!invalidCustomRange ? horizonRange : {}) }), [page, limit, debouncedSearch, statusFilter, invalidCustomRange, horizonRange]);
+  const query = useQuery({ queryKey: [...MANAGER_CRM_QUERY_KEYS.enquiries(tenantScope), listParams] as const, queryFn: () => fetchManagerMembersEnquiriesPage(listParams), enabled: !invalidCustomRange, staleTime: 30_000 });
+  const rows = invalidCustomRange ? EMPTY_ENQUIRIES : (query.data?.items ?? EMPTY_ENQUIRIES);
+  const meta = invalidCustomRange ? { total: 0, page, limit, totalPages: 0 } : (query.data?.meta ?? { total: rows.length, page, limit, totalPages: Math.max(0, Math.ceil(rows.length / limit)) });
   const filtered = useMemo(() => filterManagerEnquiries(rows, debouncedSearch, statusFilter, timeHorizon, customStartDate, customEndDate), [rows, debouncedSearch, statusFilter, timeHorizon, customStartDate, customEndDate]);
   const stats = useMemo(() => computeEnquiryStats(filtered), [filtered]);
   const selectedEnquiries = useMemo(() => rows.filter((e) => selectedIds.includes(e.id)), [rows, selectedIds]);
@@ -104,14 +116,31 @@ export function useManagerMembersEnquiries(scope: ManagerMembersEnquiriesTenantS
   });
 
   return {
-    ...query, filtered, view, setView, search, setSearch, statusFilter, setStatusFilter,
+    ...query, filtered, page, limit, setPage, setLimit, total: meta.total, totalPages: meta.totalPages,
+    view, setView, search, setSearch, statusFilter, setStatusFilter,
     timeHorizon, setTimeHorizon, customStartDate, setCustomStartDate, customEndDate, setCustomEndDate, stats,
     getCardsByStatus: (status: ManagerMembersEnquiriesEnquiryStatus): ManagerMembersEnquiriesEnquiry[] => filtered.filter((e) => e.status === status),
     selectedIds, setSelectedIds, selectedEnquiries, bulkWhatsAppModalOpen, setBulkWhatsAppModalOpen,
     toggleSelectOne, toggleSelectAll, selectByStatus,
     selectAllFiltered: () => setSelectedIds(filtered.map((e) => e.id)),
     clearSelection: () => setSelectedIds([]),
-    deleteSelected: (targetIds?: string[]) => { const toDelete = targetIds ?? selectedIds; if (toDelete.length > 0) void deleteMutation.mutateAsync(toDelete); },
-    markEnquiryAsLost: (id: string, reason: string, notes?: string) => { void markLostMutation.mutateAsync({ id, reason: notes ? `${reason} (${notes})` : reason }); },
+    deleteSelected: (targetIds?: string[]) => {
+      const toDelete = targetIds ?? selectedIds;
+      if (toDelete.length > 0) {
+        void (async () => {
+          try {
+            await deleteMutation.mutateAsync(toDelete);
+          } catch {
+            // Error toast handled in deleteMutation.onError
+          }
+        })();
+      }
+    },
+    markEnquiryAsLost: async (id: string, reason: string, notes?: string): Promise<boolean> => {
+      return markLostMutation
+        .mutateAsync({ id, reason: notes ? `${reason} (${notes})` : reason })
+        .then(() => true)
+        .catch(() => false);
+    },
   };
 }

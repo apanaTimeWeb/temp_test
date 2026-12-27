@@ -267,7 +267,21 @@
         "invalid_resource_title": "रिकॉर्ड आवश्यक है",
         "invalid_resource_description": "इस लिंक में मान्य रिकॉर्ड पहचानकर्ता नहीं है। सुविधा सूची पर लौटें और रिकॉर्ड फिर से खोलें।",
         "adjust_search_or_filters": "अपनी खोज या फ़िल्टर बदलकर देखें।",
-        "clear_filters": "फ़िल्टर हटाएँ"
+        "clear_filters": "फ़िल्टर हटाएँ",
+        "row_adjusted_badge": "समायोजित (-{bonus})",
+        "row_approve_btn": "स्वीकृत करें",
+        "row_approve_title": "रेफ़रल स्वीकृत करें",
+        "row_apply_renewal_btn": "नवीनीकरण में लागू करें",
+        "row_apply_renewal_title": "{referrer} के अगले मासिक शुल्क नवीनीकरण पर {bonus} रेफ़रल छूट लागू करें",
+        "row_reverse_voucher_title": "नवीनतम भुगतान वाउचर उलटें",
+        "row_reverse_voucher_aria": "{id} का नवीनतम भुगतान वाउचर उलटें",
+        "row_delete_title": "रेफ़रल {id} हटाएँ",
+        "row_delete_aria": "रेफ़रल {id} हटाएँ",
+        "delete_modal_title": "रेफ़रल रिकॉर्ड हटाएँ?",
+        "delete_modal_body": "क्या आप वाकई {referred} के लिए रेफ़रल {id} हटाना चाहते हैं? यह कार्रवाई पूर्ववत नहीं की जा सकती।",
+        "delete_modal_cancel": "रद्द करें",
+        "delete_modal_deleting": "हटाया जा रहा है…",
+        "delete_modal_confirm": "हटाएँ"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

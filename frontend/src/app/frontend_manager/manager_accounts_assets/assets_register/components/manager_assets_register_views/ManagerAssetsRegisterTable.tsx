@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   Eye,
   Package,
+  Pencil,
   Trash2,
   Wrench,
 } from 'lucide-react';
@@ -36,6 +37,7 @@ interface ManagerAssetsRegisterTableProps {
   categoryLabel: (category: string) => string;
   statusLabel: (status: ManagerAssetsRegisterAsset['status']) => string;
   onViewDetails?: (asset: ManagerAssetsRegisterAsset) => void;
+  onEditAsset?: (asset: ManagerAssetsRegisterAsset) => void;
   onToggleStatus?: (asset: ManagerAssetsRegisterAsset) => void;
   onDeleteAsset?: (id: number) => void;
   isBusy?: boolean;
@@ -58,6 +60,7 @@ export function ManagerAssetsRegisterTable({
   categoryLabel,
   statusLabel,
   onViewDetails,
+  onEditAsset,
   onToggleStatus,
   onDeleteAsset,
   isBusy = false,
@@ -156,11 +159,17 @@ export function ManagerAssetsRegisterTable({
                   <span>{statusLabel(a.status)}</span>
                 </span>
               </div>
-              <div className="flex items-center justify-between text-xs text-text-secondary">
-                <span>{displayValue(a.purchaseDate)}</span>
+              <div className="flex items-center justify-between text-xs text-text-secondary gap-2">
+                <span className="font-mono">{a.assetCode ? a.assetCode : displayValue(a.purchaseDate)}</span>
                 <span className="font-mono font-semibold text-success-text">
                   {formatCurrency(a.purchaseValue)}
                 </span>
+              </div>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-text-secondary">
+                <span>{tUi('field_serial')}: <span className="font-mono text-text-primary">{displayValue(a.serialNumber)}</span></span>
+                <span>{tUi('details_book_value')}: <span className="font-mono text-text-primary">{formatCurrency(a.currentValue)}</span></span>
+                <span>{tUi('col_purchase_date')}: <span className="text-text-primary">{displayValue(a.purchaseDate)}</span></span>
+                <span>{tUi('field_warranty_expiry')}: <span className="font-mono text-text-primary">{displayValue(a.warrantyExpiryDate)}</span></span>
               </div>
               <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
                 {onViewDetails && (
@@ -194,12 +203,25 @@ export function ManagerAssetsRegisterTable({
                     )}
                   </button>
                 )}
-                {onDeleteAsset && (
+                {onEditAsset && (
                   <button
                     type="button"
                     disabled={isBusy}
+                    onClick={() => onEditAsset(a)}
+                    className="inline-flex min-h-11 items-center gap-1 px-3 rounded-lg border border-border text-xs font-semibold text-text-primary disabled:opacity-50"
+                    aria-label={tUi('edit_aria', { name: a.name })}
+                  >
+                    <Pencil size={14} strokeWidth={2} aria-hidden="true" />
+                    <span>{tUi('action_edit')}</span>
+                  </button>
+                )}
+                {onDeleteAsset && (
+                  <button
+                    type="button"
+                    disabled={isBusy || a.status !== 'disposed'}
+                    title={a.status !== 'disposed' ? tUi('delete_requires_disposed') : undefined}
                     onClick={() => onDeleteAsset(a.id)}
-                    className="inline-flex min-h-11 items-center gap-1 px-3 rounded-lg border border-danger text-xs font-semibold text-danger-text disabled:opacity-50"
+                    className="inline-flex min-h-11 items-center gap-1 px-3 rounded-lg border border-danger text-xs font-semibold text-danger-text disabled:opacity-40 disabled:cursor-not-allowed"
                     aria-label={tUi('delete_aria', { name: a.name })}
                   >
                     <Trash2 size={14} strokeWidth={2} aria-hidden="true" />
@@ -249,6 +271,7 @@ export function ManagerAssetsRegisterTable({
                   categoryLabel={categoryLabel}
                   statusLabel={statusLabel}
                   onViewDetails={onViewDetails}
+                  onEditAsset={onEditAsset}
                   onToggleStatus={onToggleStatus}
                   onDeleteAsset={onDeleteAsset}
                   isBusy={isBusy}

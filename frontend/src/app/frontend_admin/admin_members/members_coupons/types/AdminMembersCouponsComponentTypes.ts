@@ -14,6 +14,7 @@ export interface AdminCouponsCreateDialogProps {
   onCreateDemoCoupon: (values: AdminCouponsFormOutput) => void;
   deleteOpen?: boolean;
   couponCode?: string;
+  couponUsedCount?: number;
   onDeleteOpenChange?: (open: boolean) => void;
   onConfirmDelete?: () => void;
 }

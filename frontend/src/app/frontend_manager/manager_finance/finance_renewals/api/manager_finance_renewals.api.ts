@@ -1,10 +1,14 @@
 import { MANAGER_FINANCE_RENEWALS_API } from '@/app/frontend_manager/manager_finance/finance_renewals/config/manager_finance_renewals.url_config';
 import {
+  ManagerFinanceRenewalLinkedFineSchema,
+  ManagerFinanceRenewalPlanOptionSchema,
   ManagerFinanceRenewalReleaseResultSchema,
   ManagerFinanceRenewalReminderResultSchema,
   ManagerFinanceRenewalResultSchema,
   ManagerFinanceRenewalsExportCsvSchema,
   ManagerFinanceRenewalsListPayloadSchema,
+  type ManagerFinanceRenewalLinkedFine,
+  type ManagerFinanceRenewalPlanOption,
   type ManagerFinanceRenewalReleaseResult,
   type ManagerFinanceRenewalReminderResult,
   type ManagerFinanceRenewalResult,
@@ -13,7 +17,7 @@ import {
 import type { RenewalListRecord } from '@/app/frontend_manager/manager_finance/finance_renewals/types/ManagerFinanceRenewalsTypes';
 import { apiFetch, type ApiFailure, type ApiResponse } from '@/lib/api';
 
-const HTTP_BAD_GATEWAY = 502;
+import { StatusCodes } from 'http-status-codes';
 
 function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
   const failure: ApiFailure = {
@@ -21,7 +25,7 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
     data: null,
     message: 'Invalid API response contract for renewals.',
     errorCode: 'INVALID_CONTRACT',
-    statusCode: HTTP_BAD_GATEWAY,
+    statusCode: StatusCodes.BAD_GATEWAY,
     requestId,
   };
   return failure;
@@ -30,6 +34,14 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
 export interface FetchManagerRenewalsParams {
   filter?: string;
   search?: string;
+  plan?: string;
+  shift?: string;
+  due?: 'all' | 'due_only';
+  dateFrom?: string;
+  dateTo?: string;
+  daysAhead?: number;
+  page?: number;
+  limit?: number;
 }
 
 function buildRenewalsQueryString(params?: FetchManagerRenewalsParams): string {
@@ -37,6 +49,14 @@ function buildRenewalsQueryString(params?: FetchManagerRenewalsParams): string {
   const query = new URLSearchParams();
   if (params.filter) query.set('filter', params.filter);
   if (params.search?.trim()) query.set('search', params.search.trim());
+  if (params.plan?.trim()) query.set('plan', params.plan.trim());
+  if (params.shift?.trim()) query.set('shift', params.shift.trim());
+  if (params.due && params.due !== 'all') query.set('due', params.due);
+  if (params.dateFrom?.trim()) query.set('dateFrom', params.dateFrom.trim());
+  if (params.dateTo?.trim()) query.set('dateTo', params.dateTo.trim());
+  if (typeof params.daysAhead === 'number') query.set('daysAhead', String(params.daysAhead));
+  if (typeof params.page === 'number') query.set('page', String(params.page));
+  if (typeof params.limit === 'number') query.set('limit', String(params.limit));
   const qs = query.toString();
   return qs ? `?${qs}` : '';
 }
@@ -58,7 +78,7 @@ export async function fetchManagerRenewals(
 
 export async function renewManagerStudentSubscription(
   id: string,
-  body: { planId?: string; amountPaidMinor: number; paymentMode: string; fineIds?: string[] },
+  body: { planId?: string; amountPaidMinor: number; discountMinor?: number; paymentMode: string; remark?: string; fineIds?: string[] },
   idempotencyKey: string,
 ): Promise<ApiResponse<ManagerFinanceRenewalResult>> {
   const res = await apiFetch<unknown>(MANAGER_FINANCE_RENEWALS_API.RENEW(id), {
@@ -145,11 +165,13 @@ export interface ManagerRenewalsCsvImportResult {
 
 export async function importManagerRenewalsCsv(
   file: File,
+  idempotencyKey: string,
 ): Promise<ApiResponse<ManagerRenewalsCsvImportResult>> {
   const formData = new FormData();
   formData.append('file', file);
   const res = await apiFetch<ManagerRenewalsCsvImportResult>(MANAGER_FINANCE_RENEWALS_API.IMPORT_CSV, {
     method: 'POST',
+    idempotencyKey,
     body: formData,
   });
   if (!res.success) return res;
@@ -169,9 +191,23 @@ export async function dispatchManagerRenewalsBulkNotify(
   body: { channel: 'SMS' | 'EMAIL'; memberIds: string[]; subject?: string; message?: string },
   idempotencyKey: string,
 ): Promise<ApiResponse<ManagerRenewalsBulkNotifyResult>> {
-  return apiFetch<ManagerRenewalsBulkNotifyResult>(MANAGER_FINANCE_RENEWALS_API.BULK_NOTIFY, {
-    method: 'POST',
-    idempotencyKey,
-    body: JSON.stringify(body),
-  });
+  return apiFetch<ManagerRenewalsBulkNotifyResult>(MANAGER_FINANCE_RENEWALS_API.BULK_NOTIFY, { method: 'POST', idempotencyKey, body: JSON.stringify(body) });
+}
+
+export async function fetchManagerRenewalLinkedFine(
+  fineId: string,
+): Promise<ApiResponse<ManagerFinanceRenewalLinkedFine>> {
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_RENEWALS_API.LINKED_FINE(fineId), { method: 'GET' });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceRenewalLinkedFineSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse<ManagerFinanceRenewalLinkedFine>(res.requestId);
+  return { ...res, data: parsed.data };
+}
+
+export async function fetchManagerRenewalPlans(): Promise<ApiResponse<ManagerFinanceRenewalPlanOption[]>> {
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_RENEWALS_API.PLANS, { method: 'GET' });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceRenewalPlanOptionSchema.array().safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse<ManagerFinanceRenewalPlanOption[]>(res.requestId);
+  return { ...res, data: parsed.data };
 }

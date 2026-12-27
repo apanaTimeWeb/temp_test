@@ -8,7 +8,7 @@ import { ManagerFinanceCollectFeePaymentDetailsCard } from '@/app/frontend_manag
 import ManagerFinanceCollectFeePostPaymentModal from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_views/ManagerFinanceCollectFeePostPaymentModal';
 import { ManagerFinanceCollectFeeReceiptPreview } from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_views/ManagerFinanceCollectFeeReceiptPreview';
 import ManagerFinanceCollectFeeStudentInfo from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_views/ManagerFinanceCollectFeeStudentInfo';
-import { MANAGER_FINANCE_COLLECT_FEE_MODES, MANAGER_FINANCE_COLLECTION_TYPES, MANAGER_FINANCE_FEE_CATEGORIES, STANDARD_CYCLE_AMOUNTS, type ManagerFinanceCollectionType } from '@/app/frontend_manager/manager_finance/finance_collect_fee/constants/ManagerFinanceCollectFeeConstants';
+import { MANAGER_FINANCE_COLLECT_FEE_MODES, MANAGER_FINANCE_COLLECTION_TYPES, MANAGER_FINANCE_FEE_CATEGORIES, type ManagerFinanceCollectionType } from '@/app/frontend_manager/manager_finance/finance_collect_fee/constants/ManagerFinanceCollectFeeConstants';
 import { useManagerCollectFeeFormatting } from '@/app/frontend_manager/manager_finance/finance_collect_fee/hooks/ManagerFinanceCollectFeeFormattingHook';
 import { useManagerFinanceCollectFeeConfirm } from '@/app/frontend_manager/manager_finance/finance_collect_fee/hooks/useManagerFinanceCollectFeeConfirm';
 import { useManagerFinanceCollectFeeCoupon } from '@/app/frontend_manager/manager_finance/finance_collect_fee/hooks/useManagerFinanceCollectFeeCoupon';
@@ -20,6 +20,7 @@ import type { ManagerFinanceCollectFeeMode } from '@/app/frontend_manager/manage
 import { formatCollectFeeLocalIsoDate } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeFormatting';
 import { computeCollectionReconciliation, INITIAL_COMPOSITE_ITEMS } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeReconciliation';
 import { calculateBillingCycleInfo, formatCollectFeeInr, getAvailableBillingMonths, paiseToRupees } from '@/app/frontend_manager/manager_finance/finance_collect_fee/utils/ManagerFinanceCollectFeeUtilities';
+import { getCurrentUser } from '@/lib/auth';
 import { scrollAndFocusElement } from '@/lib/formValidationFocus';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, Search } from 'lucide-react';
@@ -27,13 +28,9 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
-interface PaidReceiptState {
-  receiptNumber: string; studentName: string; smartId: string; phone: string;
-  totalAmount: number; paymentMode: string; txnId?: string; billingPeriod?: string;
-  lineItems: { id: string; label: string; amount: number }[];
-}
+interface PaidReceiptState { receiptNumber: string; studentName: string; smartId: string; phone: string; totalAmount: number; paymentMode: string; txnId?: string; billingPeriod?: string; lineItems: { id: string; label: string; amount: number }[]; }
 
 export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinanceCollectFeeRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_collect_fee.ui');
@@ -52,8 +49,9 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
   useEffect(() => { const timeout = setTimeout(() => setDebouncedSearch(search), 300); return () => clearTimeout(timeout); }, [search]);
   const [showDropdown, setShowDropdown] = useState(false); const [activeStudentIndex, setActiveStudentIndex] = useState(-1);
   const [selectedStudent, setSelectedStudent] = useState<CollectFeeStudentRecord | null>(null); const [studentValidationError, setStudentValidationError] = useState(false);
-  const { students: liveStudents, studentPlan, validateCoupon, submitCollection, isLoading, isSubmitting, error: lookupError, refetch } =
-    useManagerFinanceCollectFeeData(debouncedSearch, todayDateStr, {}, selectedStudent?.id ?? null);
+  const tenantScope = useMemo(() => { const u = getCurrentUser('manager'); return { tenantId: u?.tenantId ?? u?.libraryId ?? null, branchId: u?.branchId ?? null, userId: u?.id ?? null }; }, []);
+  const { students: liveStudents, studentPlan, paymentModesError, validateCoupon, submitCollection, isLoading, isSubmitting, error: lookupError, refetch } =
+    useManagerFinanceCollectFeeData(debouncedSearch, todayDateStr, tenantScope, selectedStudent?.id ?? null);
 
   const hydratedSelectedStudent = useMemo<CollectFeeStudentRecord | null>(() => {
     if (!selectedStudent) return null;
@@ -63,10 +61,10 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
 
   const { register, watch, setValue, reset, handleSubmit, formState } = useForm<ManagerFinanceCollectFeeDraft>({
     resolver: zodResolver(managerFinanceCollectFeeDraftSchema),
-    defaultValues: { member: '', amount: '', mode: 'cash', txnId: '', couponCode: '', lateFee: '', monthsToRenew: '1', remark: '', feeCategory: 'seat_fee', collectionType: 'monthly', billingMonth: currentYearMonth, paymentDate: todayDateStr },
+    defaultValues: { member: '', amount: '', mode: 'cash', txnId: '', couponCode: '', lateFee: '', monthsToRenew: '1', remark: '', feeCategory: 'seat_fee', collectionType: 'monthly', billingMonth: currentYearMonth, paymentDate: todayDateStr, promisedDate: '' },
     mode: 'onChange',
   });
-  const { amount, mode, txnId, couponCode, lateFee, monthsToRenew, remark, feeCategory, billingMonth, paymentDate, collectionType } = watch();
+  const { amount, mode, txnId, couponCode, lateFee, monthsToRenew, remark, feeCategory, billingMonth, paymentDate, promisedDate, collectionType } = watch();
   const setDraftValue = useCallback((k: keyof ManagerFinanceCollectFeeDraft, v: string) => setValue(k, v as never, { shouldDirty: true, shouldValidate: true }), [setValue]);
   const coupon = useManagerFinanceCollectFeeCoupon({
     amount, couponCode, selectedStudentId: selectedStudent ? String(selectedStudent.id) : undefined,
@@ -74,8 +72,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
   });
 
   const [lateFeeOverride, setLateFeeOverride] = useState(false); const [isCustomDuration, setIsCustomDuration] = useState(false);
-  const [collectedBy, setCollectedBy] = useState('Branch Manager'); const [receiptNumber, setReceiptNumber] = useState('REC-000000');
-  useEffect(() => { setReceiptNumber(`REC-${Date.now().toString().slice(-6)}`); }, []);
+  const [collectedBy, setCollectedBy] = useState(() => getCurrentUser('manager')?.name || 'Authorized Staff'); const [receiptNumber, setReceiptNumber] = useState('PENDING');
   const [isPostPaymentModalOpen, setIsPostPaymentModalOpen] = useState(false); const [lastPaidReceipt, setLastPaidReceipt] = useState<PaidReceiptState | null>(null);
   const [compositeEnabled, setCompositeEnabled] = useState(false); const [compositeItems, setCompositeItems] = useState(INITIAL_COMPOSITE_ITEMS);
 
@@ -91,29 +88,22 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
     }
     if (_routeQuery.amount) setDraftValue('amount', _routeQuery.amount);
   }, [_routeQuery.id, _routeQuery.name, _routeQuery.smartId, _routeQuery.amount, liveStudents, setDraftValue, setValue]);
-
   const billingCycleInfo = useMemo(() => calculateBillingCycleInfo(billingMonth || currentYearMonth, Number(monthsToRenew) || 1), [billingMonth, currentYearMonth, monthsToRenew]);
   const activeCategory = useMemo(() => MANAGER_FINANCE_FEE_CATEGORIES.find((c) => c.id === (feeCategory || 'seat_fee')) || MANAGER_FINANCE_FEE_CATEGORIES[0], [feeCategory]);
   const activeCollectionOption = useMemo(() => MANAGER_FINANCE_COLLECTION_TYPES.find((c) => c.id === (collectionType || 'monthly')) || MANAGER_FINANCE_COLLECTION_TYPES[0], [collectionType]);
   const hasUnsavedCollectionDraft = Boolean((selectedStudent && (amount || formState.isDirty)) || amount || txnId || couponCode || lateFee || remark || monthsToRenew !== '1' || feeCategory !== 'seat_fee' || collectionType !== 'monthly');
   // Guard contract: if (confirmed) router.push(`${next.pathname}${next.search}${next.hash}`);
   useManagerFinanceCollectFeeUnsavedChangesGuard({ isDirty: hasUnsavedCollectionDraft, confirm, router, tManagerUi });
-
   const filteredStudents = liveStudents.filter((s) => !debouncedSearch.trim() || s.name.toLowerCase().includes(debouncedSearch.toLowerCase().trim()) || s.smartId.toLowerCase().includes(debouncedSearch.toLowerCase().trim()) || s.phone.includes(debouncedSearch.trim()));
-  const liveMonthlyRate = studentPlan?.planPriceMinor && studentPlan.planPriceMinor > 0 ? Math.round(studentPlan.planPriceMinor / 100) : 0;
-  const resolveCycleRate = useCallback((d: string): number => {
-    const m = Number(d);
-    if (liveMonthlyRate > 0 && Number.isFinite(m) && m > 0) return liveMonthlyRate * m;
-    return STANDARD_CYCLE_AMOUNTS[d] ?? (m > 0 ? m * 1200 : 1200);
-  }, [liveMonthlyRate]);
-
+  const liveMonthlyRate = studentPlan?.planPriceMinor && studentPlan.planPriceMinor > 0 ? Math.round(studentPlan.planPriceMinor / 100 / Math.max(1, Math.round((studentPlan.planDurationDays ?? 30) / 30))) : 0;
+  const resolveCycleRate = useCallback((d: string): number => { const m = Number(d); return liveMonthlyRate > 0 && Number.isFinite(m) && m > 0 ? liveMonthlyRate * m : 0; }, [liveMonthlyRate]);
   function applyCollectionType(type: ManagerFinanceCollectionType, student = selectedStudent, duration = monthsToRenew) {
     setDraftValue('collectionType', type);
     if (type === 'dues') { setDraftValue('amount', String(student ? paiseToRupees(student.dueAmount) : 0)); setDraftValue('feeCategory', 'seat_fee'); setDraftValue('lateFee', ''); }
-    else if (type === 'monthly') { setDraftValue('amount', String(resolveCycleRate(duration))); setDraftValue('feeCategory', 'seat_fee'); setDraftValue('lateFee', ''); }
-    else if (type === 'fine') { setDraftValue('amount', '200'); setDraftValue('feeCategory', 'fine'); setDraftValue('lateFee', '200'); }
-    else if (type === 'partial') { setDraftValue('amount', String(Math.round((student && student.dueAmount > 0 ? paiseToRupees(student.dueAmount) : 1200) / 2))); setDraftValue('feeCategory', 'seat_fee'); }
-    else if (type === 'locker') { setDraftValue('amount', '400'); setDraftValue('feeCategory', 'locker_fee'); setDraftValue('lateFee', ''); }
+    else if (type === 'monthly') { const rate = resolveCycleRate(duration); setDraftValue('amount', rate > 0 ? String(rate) : ''); setDraftValue('feeCategory', 'seat_fee'); setDraftValue('lateFee', ''); }
+    else if (type === 'fine') { const openFine = studentPlan && (!student || String(studentPlan.studentId) === String(student.id)) ? (studentPlan.openFineMinor ?? 0) : 0; setDraftValue('amount', '0'); setDraftValue('feeCategory', 'fine'); setDraftValue('lateFee', openFine > 0 ? String(paiseToRupees(openFine)) : ''); }
+    else if (type === 'partial') { setDraftValue('amount', student && student.dueAmount > 0 ? String(paiseToRupees(Math.floor(student.dueAmount / 2))) : ''); setDraftValue('feeCategory', 'seat_fee'); setDraftValue('lateFee', ''); }
+    else if (type === 'locker') { const lockerRent = studentPlan && (!student || String(studentPlan.studentId) === String(student.id)) ? (studentPlan.lockerRentMinor ?? 0) : 0; setDraftValue('amount', lockerRent > 0 ? String(paiseToRupees(lockerRent)) : ''); setDraftValue('feeCategory', 'locker_fee'); setDraftValue('lateFee', ''); }
   }
 
   function selectStudent(student: CollectFeeStudentRecord) {
@@ -135,7 +125,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
 
   const studentDuePaise = hydratedSelectedStudent?.dueAmount ?? 0;
   const { total, isAmountInvalid, studentDueMajor, targetReconciliationAmount, isPartialPayment, isFullPayment, isAdvancePayment, remainingDuePaise } = computeCollectionReconciliation({
-    amount, lateFee, couponDiscount: coupon.couponDiscount, studentDuePaise, cycleAmount: resolveCycleRate(monthsToRenew),
+    amount, lateFee, couponDiscount: coupon.couponDiscount, studentDuePaise, cycleAmount: resolveCycleRate(monthsToRenew), collectionType,
   });
   const isTxnIdMissing = mode !== 'cash' && !txnId.trim();
   const customMonthsError = isCustomDuration && (isNaN(Number(monthsToRenew)) || Number(monthsToRenew) < 1 || Number(monthsToRenew) > 36) ? tManagerUi('err_duration_range') : undefined;
@@ -143,8 +133,8 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
   const isSubmitDisabled = isSubmitting || !selectedStudent || isAmountInvalid || isTxnIdMissing || Boolean(customMonthsError) || isFuturePaymentDate;
 
   function resetForm() {
-    setSelectedStudent(null); setSearch(''); coupon.clearCoupon(); setLateFeeOverride(false); setReceiptNumber(`REC-${Date.now().toString().slice(-6)}`);
-    reset({ member: '', amount: '', mode: 'cash', txnId: '', couponCode: '', lateFee: '', monthsToRenew: '1', remark: '', feeCategory: 'seat_fee', collectionType: 'monthly', billingMonth: currentYearMonth, paymentDate: todayDateStr });
+    setSelectedStudent(null); setSearch(''); coupon.clearCoupon(); setLateFeeOverride(false); setReceiptNumber('PENDING');
+    reset({ member: '', amount: '', mode: 'cash', txnId: '', couponCode: '', lateFee: '', monthsToRenew: '1', remark: '', feeCategory: 'seat_fee', collectionType: 'monthly', billingMonth: currentYearMonth, paymentDate: todayDateStr, promisedDate: '' });
   }
 
   const handleCollect = handleSubmit(async () => {
@@ -152,14 +142,22 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
     const studentName = hydratedSelectedStudent?.name || selectedStudent.name; const purposeName = activeCollectionOption.label;
     const confirmed = await confirm(tManagerUi('confirm_collect_message', { amount: formatCollectFeeInr(total), purpose: purposeName, name: studentName }), tManagerUi('cancel'), `${tManagerUi('collect_fee')} (${formatCollectFeeInr(total)})`);
     if (!confirmed) return;
-    const baseAfterDiscount = Math.max(0, (Number(amount) || 0) - coupon.couponDiscount); const lateFeeNumeric = lateFee ? Number(lateFee) : 0;
+    const baseAfterDiscount = Math.max(0, (Number(amount) || 0) - coupon.couponDiscount); const lateFeeNumeric = Math.max(0, lateFee ? Number(lateFee) : 0);
+    const activeCollectionType = (collectionType || 'monthly') as ManagerFinanceCollectionType; const isFineOnly = activeCollectionType === 'fine';
+    const activeComposite = compositeEnabled ? compositeItems.filter((i) => i.enabled && i.amount > 0) : [];
+    const compositeFineMinor = !isFineOnly ? toMinorUnits(activeComposite.filter((i) => i.id === 'late_fine').reduce((s, i) => s + i.amount, 0)) : 0;
+    const effectiveAmountMinor = isFineOnly ? 0 : Math.max(0, toMinorUnits(baseAfterDiscount) - compositeFineMinor);
+    const combinedLateFeeMinor = (lateFeeNumeric > 0 ? toMinorUnits(lateFeeNumeric) : 0) + compositeFineMinor;
+    const effectiveLateFeeMinor = isFineOnly ? toMinorUnits(lateFeeNumeric + (Number(amount) || 0)) : combinedLateFeeMinor > 0 ? combinedLateFeeMinor : undefined;
     const result = await submitCollection({
-      memberId: String(selectedStudent.id), amountMinor: toMinorUnits(baseAfterDiscount > 0 ? baseAfterDiscount : total),
-      lateFeeMinor: lateFeeNumeric > 0 && baseAfterDiscount > 0 ? toMinorUnits(lateFeeNumeric) : undefined,
-      couponId: coupon.appliedCoupon?.couponId, couponCode: coupon.appliedCoupon?.code,
+      memberId: String(selectedStudent.id), amountMinor: effectiveAmountMinor, lateFeeMinor: effectiveLateFeeMinor,
+      paymentDate: paymentDate || undefined, billingMonth: billingMonth || undefined, monthsToRenew: Number(monthsToRenew) || 1, collectionType: activeCollectionType,
+      ...(collectionType === 'partial' && studentDuePaise === 0 && targetReconciliationAmount > 0 ? { targetAmountMinor: toMinorUnits(targetReconciliationAmount) } : {}),
+      ...(isPartialPayment && remainingDuePaise > 0 && promisedDate?.trim() ? { promisedDate: promisedDate.trim() } : {}),
+      couponId: isFineOnly ? undefined : coupon.appliedCoupon?.couponId, couponCode: isFineOnly ? undefined : coupon.appliedCoupon?.code,
       promiseId: _routeQuery.promiseId && /^[0-9a-f-]{36}$/i.test(_routeQuery.promiseId) ? _routeQuery.promiseId : undefined,
-      mode: mode === 'bank' ? 'BANK_TRANSFER' : mode.toUpperCase(), txnId: txnId.trim() || undefined,
-      receivedBy: collectedBy || undefined, remark: remark?.trim() || undefined,
+      mode: mode === 'bank' ? 'BANK_TRANSFER' : mode.toUpperCase(), txnId: txnId.trim() || undefined, remark: remark?.trim() || undefined,
+      ...(activeComposite.length > 0 ? { compositeItems: activeComposite.map((i) => ({ id: i.id, label: i.label, amountMinor: toMinorUnits(i.amount) })) } : {}),
     });
     if (!result) return;
     const issuedReceiptNumber = result.receiptNumber || receiptNumber; setReceiptNumber(issuedReceiptNumber);
@@ -186,9 +184,9 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
       {unsavedConfirmDialog}
       <div className="fin-collect-fee-theme space-y-6" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
         <ManagerFinanceCollectFeeHeader title={tManagerUi('collect_fee')} />
-        {lookupError && (
+        {(lookupError || paymentModesError) && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text" role="alert">
-            <span>{lookupError}</span>
+            <span>{lookupError || paymentModesError}</span>
             <button type="button" onClick={() => void refetch()} className="min-h-11 px-4 py-1.5 rounded-lg border border-danger bg-card text-danger-text font-semibold text-xs hover:bg-danger hover:text-on-danger cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{tManagerUi('retry')}</button>
           </div>
         )}
@@ -198,7 +196,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
               <label className="fin-section-label" htmlFor="manager-collect-fee-student-search">{tManagerUi('student')} <span className="fin-text-danger">*</span></label>
               <div className="relative">
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 fin-icon-muted" aria-hidden="true" />
-                <input maxLength={100} id="manager-collect-fee-student-search" className={`fin-input fin-input--pl9${studentValidationError && !selectedStudent ? ' border-danger ring-1 ring-danger/30' : ''}`}
+                <input name="manager_collect_fee_student_search" maxLength={100} id="manager-collect-fee-student-search" className={`fin-input fin-input--pl9${studentValidationError && !selectedStudent ? ' border-danger ring-1 ring-danger/30' : ''}`}
                   placeholder={tManagerUi('search_by_name_or_smart_id')} value={search} role="combobox" aria-autocomplete="list" aria-haspopup="listbox"
                   aria-expanded={showDropdown && !selectedStudent} aria-controls={showDropdown && !selectedStudent && filteredStudents.length > 0 ? 'manager-collect-fee-student-options' : undefined}
                   aria-activedescendant={activeStudentIndex >= 0 && filteredStudents[activeStudentIndex] ? `manager-collect-fee-student-option-${filteredStudents[activeStudentIndex].id}` : undefined}
@@ -227,7 +225,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
                   ))}
                 </div>
               ))}
-              <ManagerFinanceCollectFeeStudentInfo selectedStudent={hydratedSelectedStudent} dueAmountText={`${tManagerUi('due_amount')} `} formatCurrency={formatCurrency} onSelectCollectionType={(type) => applyCollectionType(type)} activeCollectionType={collectionType as ManagerFinanceCollectionType} />
+              <ManagerFinanceCollectFeeStudentInfo selectedStudent={hydratedSelectedStudent} dueAmountText={`${tManagerUi('due_amount')} `} formatCurrency={formatCurrency} monthlyRate={liveMonthlyRate} onSelectCollectionType={(type) => applyCollectionType(type)} activeCollectionType={collectionType as ManagerFinanceCollectionType} />
             </div>
 
             <ManagerFinanceCollectFeeCollectionTypeCard
@@ -242,7 +240,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
 
             <ManagerFinanceCollectFeeCompositeCard
               compositeEnabled={compositeEnabled} compositeItems={compositeItems}
-              onToggleEnabled={(checked) => { setCompositeEnabled(checked); setDraftValue('amount', String(checked ? compositeItems.filter((i) => i.enabled).reduce((a, c) => a + c.amount, 0) : STANDARD_CYCLE_AMOUNTS[monthsToRenew] ?? 0)); }}
+              onToggleEnabled={(checked) => { setCompositeEnabled(checked); const r = resolveCycleRate(monthsToRenew); setDraftValue('amount', checked ? String(compositeItems.filter((i) => i.enabled).reduce((a, c) => a + c.amount, 0)) : r > 0 ? String(r) : ''); }}
               onToggleItem={(id) => setCompositeItems((prev) => { const next = prev.map((i) => i.id === id ? { ...i, enabled: !i.enabled } : i); setDraftValue('amount', String(next.filter((i) => i.enabled).reduce((s, i) => s + i.amount, 0))); return next; })}
               onUpdateAmount={(id, amt) => setCompositeItems((prev) => { const next = prev.map((i) => i.id === id ? { ...i, amount: amt } : i); setDraftValue('amount', String(next.filter((i) => i.enabled).reduce((s, i) => s + i.amount, 0))); return next; })}
             />
@@ -251,12 +249,12 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
               activeCollectionLabel={activeCollectionOption.label} mode={mode} modeLabels={modeLabels} paymentDate={paymentDate} todayDateStr={todayDateStr} isFuturePaymentDate={isFuturePaymentDate}
               amount={amount} isAmountInvalid={isAmountInvalid} amountError={formState.errors.amount ? tManagerUi(formState.errors.amount.message ?? 'enter_valid_amount') : undefined}
               selectedStudent={hydratedSelectedStudent} studentDueMajor={studentDueMajor} studentDuePaise={studentDuePaise} targetReconciliationAmount={targetReconciliationAmount}
-              total={total} isPartialPayment={isPartialPayment} isFullPayment={isFullPayment} isAdvancePayment={isAdvancePayment} remainingDuePaise={remainingDuePaise}
+              total={total} isPartialPayment={isPartialPayment} isFullPayment={isFullPayment} isAdvancePayment={isAdvancePayment} remainingDuePaise={remainingDuePaise} promisedDate={promisedDate}
               collectionType={(collectionType || 'monthly') as ManagerFinanceCollectionType} txnId={txnId} isTxnIdMissing={isTxnIdMissing}
               txnIdError={formState.errors.txnId || isTxnIdMissing ? tManagerUi(formState.errors.txnId?.message ?? 'transaction_reference_required') : undefined}
               isSubmitted={formState.isSubmitted} collectedBy={collectedBy} couponCode={couponCode} couponStatus={coupon.couponStatus} couponFeedback={coupon.couponFeedback} lateFee={lateFee} lateFeeOverride={lateFeeOverride} remark={remark}
               isSubmitting={isSubmitting} isSubmitDisabled={isSubmitDisabled} formatCurrency={formatCurrency} toMinorUnits={toMinorUnits}
-              onPaymentDateChange={(v) => setDraftValue('paymentDate', v)} onAmountChange={(v) => setDraftValue('amount', v)} onTxnIdChange={(v) => setDraftValue('txnId', v)} onCollectedByChange={setCollectedBy}
+              onPaymentDateChange={(v) => setDraftValue('paymentDate', v)} onPromisedDateChange={(v) => setDraftValue('promisedDate', v)} onAmountChange={(v) => setDraftValue('amount', v)} onTxnIdChange={(v) => setDraftValue('txnId', v)} onCollectedByChange={setCollectedBy}
               onCouponCodeChange={(val) => { setDraftValue('couponCode', val); coupon.clearCoupon(); }}
               onApplyCoupon={() => { void coupon.handleApplyCoupon(); }}
               onClearCoupon={() => { setDraftValue('couponCode', ''); coupon.clearCoupon(); }}

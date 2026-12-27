@@ -16,7 +16,11 @@ export const WHATSAPP_LOG_SELECT_COLUMNS = `
   w.member_id AS "memberId",
   m.name AS "studentName",
   w.template_id AS "templateId",
-  w.recipient_phone AS "recipientPhone",
+  CASE
+    WHEN w.recipient_phone IS NULL OR BTRIM(w.recipient_phone) = '' THEN ''
+    WHEN LENGTH(REGEXP_REPLACE(w.recipient_phone, '\\D', '', 'g')) < 4 THEN '••••'
+    ELSE REPEAT('•', GREATEST(4, LENGTH(REGEXP_REPLACE(w.recipient_phone, '\\D', '', 'g')) - 4)) || RIGHT(REGEXP_REPLACE(w.recipient_phone, '\\D', '', 'g'), 4)
+  END AS "recipientPhone",
   w.status::text AS status,
   w.message_type AS "messageType",
   w.dispatch_mode AS "dispatchMode",
@@ -53,18 +57,25 @@ export async function recordWhatsappResendAuditAndOutbox(
     readonly recipientPhone: string;
     readonly messageType: string;
     readonly dispatchMode: string;
+    readonly operation?: string;
+    readonly detail?: string;
+    readonly status?: string;
+    readonly providerStatus?: 'NOT_CONFIGURED' | 'QUEUED';
   },
 ): Promise<void> {
   const actorId = toUuidOrNull(input.actor.actorId);
   const requestId = toUuidOrNull(input.actor.requestId);
   const maskedPhone = maskPhoneForAudit(input.recipientPhone);
+  const operation = input.operation ?? 'WHATSAPP_LOG_RESEND_QUEUED';
+  const status = input.status ?? 'QUEUED';
+  const detail = input.detail ?? `Re-queued WhatsApp message from log ${input.sourceLogId}`;
 
   await manager.query(
     `INSERT INTO public.audit_logs (
        id, actor_id, actor_role, operation, occurred_at, outcome,
        resource_type, resource_id, request_id, library_id, old_value, new_value, detail
      ) VALUES (
-       $1::uuid, $2::uuid, $3, 'WHATSAPP_LOG_RESEND_QUEUED', NOW(), 'SUCCESS',
+       $1::uuid, $2::uuid, $3, $10, NOW(), 'SUCCESS',
        'admin_whatsapp_logs', $4::text, $5::uuid, $6::uuid, $7::jsonb, $8::jsonb, $9
      )`,
     [
@@ -78,12 +89,13 @@ export async function recordWhatsappResendAuditAndOutbox(
       JSON.stringify({
         newLogId: input.newLogId,
         branchId: input.branchId,
-        status: 'QUEUED',
+        status,
         messageType: input.messageType,
         dispatchMode: input.dispatchMode,
         recipientPhoneMasked: maskedPhone,
       }),
-      `Re-queued WhatsApp message from log ${input.sourceLogId}`,
+      detail,
+      operation,
     ],
   );
 
@@ -106,7 +118,8 @@ export async function recordWhatsappResendAuditAndOutbox(
         sourceLogId: input.sourceLogId,
         messageType: input.messageType,
         dispatchMode: input.dispatchMode,
-        status: 'QUEUED',
+        status,
+        ...(input.providerStatus ? { providerStatus: input.providerStatus } : {}),
       }),
     ],
   );

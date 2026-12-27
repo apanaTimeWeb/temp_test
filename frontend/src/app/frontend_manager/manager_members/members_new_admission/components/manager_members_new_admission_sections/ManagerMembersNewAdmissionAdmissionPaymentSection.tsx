@@ -29,7 +29,10 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
   appliedCouponCode = null,
   onApplyCoupon,
   onClearCoupon,
+  defaultRegistrationFee,
+  defaultSecurityDeposit,
 }: ManagerMembersNewAdmissionAdmissionPaymentSectionProps) {
+  const stdRegFee = Math.max(0, Math.round(defaultRegistrationFee ?? 200));
   const tManagerUi = useTranslations('manager.manager_new_admission.ui');
   const watchedPlan = watch ? watch('plan') : '';
   const watchedCouponCode = watch ? watch('couponCode') : '';
@@ -89,17 +92,17 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
                 Registration Fee <span className="text-text-secondary font-normal text-xs">(One-Time)</span>
               </label>
               <div className="flex items-center gap-1.5 text-xs">
-                <button type="button" onClick={() => setValue?.('registrationFee', '200', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
-                  {`${formatAdmissionInr(200)} Standard`}
+                <button type="button" onClick={() => setValue?.('registrationFee', String(stdRegFee), { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary-text motion-safe:transition-colors cursor-pointer">
+                  {`${formatAdmissionInr(stdRegFee)} Standard`}
                 </button>
-                <button type="button" onClick={() => setValue?.('registrationFee', '0', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
+                <button type="button" onClick={() => setValue?.('registrationFee', '0', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary-text motion-safe:transition-colors cursor-pointer">
                   {`${formatAdmissionInr(0)} Waived`}
                 </button>
               </div>
             </div>
             <div className="mgr-input-icon-wrap">
               <IndianRupee size={18} strokeWidth={2} className="mgr-input-icon text-text-secondary" />
-              <input id="admission-reg-fee" {...register('registrationFee')} type="number" min="0" step="1" onKeyDown={(e) => { if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault(); }} className="mgr-input mgr-input-with-icon" placeholder="200" />
+              <input id="admission-reg-fee" {...register('registrationFee')} type="number" min="0" step="1" onKeyDown={(e) => { if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault(); }} className="mgr-input mgr-input-with-icon" placeholder={String(stdRegFee)} />
             </div>
           </div>
 
@@ -108,6 +111,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
             setValue={setValue}
             watchedSecurityDeposit={watchedSecurityDeposit || ''}
             watchedLocker={watchedLocker}
+            defaultSecurityDeposit={defaultSecurityDeposit}
           />
 
           <div className="mgr-form-field">
@@ -116,7 +120,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
               <div className="mgr-input-icon-wrap flex-1 min-w-0">
                 <Tag size={18} strokeWidth={2} className="mgr-input-icon text-text-secondary" />
                 <input
-                  maxLength={50}
+                  maxLength={40}
                   id="admission-coupon"
                   {...register('couponCode')}
                   type="text"
@@ -191,13 +195,13 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
               </label>
               {watchedPaymentType === 'partial' && (
                 <div className="flex items-center gap-1 text-xs">
-                  <button type="button" onClick={() => setValue?.('amountPaid', '500', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
+                  <button type="button" onClick={() => setValue?.('amountPaid', '500', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary-text motion-safe:transition-colors cursor-pointer">
                     {formatAdmissionInr(500)}
                   </button>
-                  <button type="button" onClick={() => setValue?.('amountPaid', '1000', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
+                  <button type="button" onClick={() => setValue?.('amountPaid', '1000', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary-text motion-safe:transition-colors cursor-pointer">
                     {formatAdmissionInr(1000)}
                   </button>
-                  <button type="button" onClick={() => setValue?.('amountPaid', String(Math.round((finalPayable || 0) / 2)), { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
+                  <button type="button" onClick={() => setValue?.('amountPaid', String(Math.round((finalPayable || 0) / 2)), { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary-text motion-safe:transition-colors cursor-pointer">
                     50%
                   </button>
                 </div>
@@ -205,7 +209,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
             </div>
             <div className="mgr-input-icon-wrap">
               <IndianRupee size={18} strokeWidth={2} className="mgr-input-icon" />
-              <input id="admission-amount" {...register('amountPaid')} type="number" min="1" step="1" inputMode="numeric" onKeyDown={(e) => { if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault(); }} className={`mgr-input mgr-input-with-icon${errors.amountPaid ? ' mgr-input-error' : ''}`} aria-invalid={Boolean(errors.amountPaid)} placeholder="1000" />
+              <input id="admission-amount" {...register('amountPaid')} type="number" min="0" step="0.01" inputMode="decimal" onKeyDown={(e) => { if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault(); }} className={`mgr-input mgr-input-with-icon${errors.amountPaid ? ' mgr-input-error' : ''}`} aria-invalid={Boolean(errors.amountPaid)} placeholder="1000" />
             </div>
             {errors.amountPaid && <p className="mgr-error text-danger text-xs mt-1" role="alert">{errors.amountPaid.message}</p>}
           </div>
@@ -226,7 +230,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
             </label>
             <div className="mgr-input-icon-wrap">
               <MessageSquare size={18} strokeWidth={2} className="mgr-input-icon text-text-secondary" />
-              <input maxLength={250} id="admission-remarks" {...register('remarks')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Student requested quiet corner near window, fee paid in full" />
+              <input maxLength={255} id="admission-remarks" {...register('remarks')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Student requested quiet corner near window, fee paid in full" />
             </div>
           </div>
         </div>

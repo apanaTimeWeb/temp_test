@@ -2,8 +2,17 @@
 // FLOW: ManagerDashboardOverviewQueryController | ManagerDashboardOverviewRepository | ManagerDashboardOverviewService -> manager-dashboard-overview.domain.ts
 
 export type ManagerDashboardOverviewKpiIcon = 'Users' | 'CalendarCheck' | 'Phone' | 'Armchair';
-export type ManagerDashboardOverviewSeatStatus = 'available' | 'occupied' | 'expiring';
-export type ManagerDashboardOverviewActionTitle = 'Fees due today' | 'Renewals due' | 'New enquiries';
+export type ManagerDashboardOverviewSeatStatus =
+  | 'available'
+  | 'occupied'
+  | 'expiring'
+  | 'maintenance'
+  | 'broken';
+export type ManagerDashboardOverviewActionTitle =
+  | 'Fees due today'
+  | 'Renewals due'
+  | 'New enquiries'
+  | 'Payment promises';
 export type ManagerDashboardOverviewShiftLabel = 'Morning' | 'Afternoon' | 'Evening' | 'Night' | 'Full Day';
 export type ManagerDashboardOverviewEnquiryStatus = 'New' | 'Visited' | 'Interested' | 'Converted' | 'Lost';
 
@@ -28,6 +37,7 @@ export interface ManagerDashboardOverviewRecentAdmission {
   name: string;
   smartId: string;
   shift: ManagerDashboardOverviewShiftLabel;
+  status?: string;
 }
 
 export interface ManagerDashboardOverviewRecentEnquiry {
@@ -47,11 +57,19 @@ export interface ManagerDashboardOverviewLiveShift {
   floorBreakdown?: string;
 }
 
+export interface ManagerDashboardOverviewCurrencyDrawerTotal {
+  currency: string;
+  cashInDrawerMinor: number;
+  digitalCollectionsMinor: number;
+  totalCollectionsMinor: number;
+}
+
 export interface ManagerDashboardOverviewCashDrawer {
   cashInDrawerMinor: number;
   digitalCollectionsMinor: number;
   totalCollectionsMinor: number;
   currency: string;
+  currencyTotals?: ManagerDashboardOverviewCurrencyDrawerTotal[];
   settlementStatus: 'pending' | 'verified';
 }
 

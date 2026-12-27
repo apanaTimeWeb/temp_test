@@ -38,10 +38,10 @@ export function ManagerMembersEnquiriesToolbar({
       <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 min-w-0 w-full">
         {/* Search Input */}
         <div className="relative flex-1 min-w-0 w-full">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary pointer-events-none z-10" />
-          <input maxLength={100}
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none z-10" />
+          <input id="membersenquiriestoolbar_input_1_1" name="input_1_1" maxLength={100}
             type="text"
-            className="menq-dark-input w-full !pl-10 !pr-11 py-2 border rounded-xl text-sm text-primary placeholder:text-text-secondary outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring motion-safe:transition-all"
+            className="menq-dark-input w-full !pl-10 !pr-11 py-2 border rounded-xl text-sm text-primary-text placeholder:text-text-secondary outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring motion-safe:transition-all"
             placeholder={tManagerUi('search_by_name_or_phone')}
             aria-label={tManagerUi('search_by_name_or_phone')}
             value={search}
@@ -63,9 +63,9 @@ export function ManagerMembersEnquiriesToolbar({
         {/* Status Dropdown Filter & Showing Count */}
         <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-between sm:justify-start">
           <div className="flex items-center gap-1.5 flex-1 sm:flex-initial">
-            <Filter size={14} className="text-primary shrink-0" />
-            <select
-              className="menq-dark-select w-full sm:w-auto min-h-10 py-1.5 px-3 border rounded-xl text-xs font-semibold text-primary outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring motion-safe:transition-all cursor-pointer"
+            <Filter size={14} className="text-primary-text shrink-0" />
+            <select id="membersenquiriestoolbar_select_2_2" name="select_2_2"
+              className="menq-dark-select w-full sm:w-auto min-h-10 py-1.5 px-3 border rounded-xl text-xs font-semibold text-primary-text outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring motion-safe:transition-all cursor-pointer"
               aria-label={tManagerUi('status')}
               value={statusFilter}
               onChange={(event) => {
@@ -78,9 +78,9 @@ export function ManagerMembersEnquiriesToolbar({
                 }
               }}
             >
-              <option value="All" className="menq-dark-option text-primary">{tManagerUi('all_statuses')}</option>
+              <option value="All" className="menq-dark-option text-primary-text">{tManagerUi('all_statuses')}</option>
               {MANAGER_CRM_STATUS_OPTIONS.map((status) => (
-                <option key={status} value={status} className="menq-dark-option text-primary">
+                <option key={status} value={status} className="menq-dark-option text-primary-text">
                   {statusLabels[status]}
                 </option>
               ))}
@@ -91,14 +91,14 @@ export function ManagerMembersEnquiriesToolbar({
             <button
               type="button"
               onClick={onResetFilters}
-              className="text-xs font-bold text-primary hover:opacity-80 hover:underline px-2 py-1 motion-safe:transition-colors shrink-0 cursor-pointer"
+              className="text-xs font-bold text-primary-text hover:opacity-80 hover:underline px-2 py-1 motion-safe:transition-colors shrink-0 cursor-pointer"
             >
               Reset Filters
             </button>
           )}
 
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary px-2.5 py-1.5 rounded-lg bg-primary-subtle border border-primary shrink-0 whitespace-nowrap">
-            <Users size={12} className="text-primary" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-text px-2.5 py-1.5 rounded-lg bg-primary-subtle border border-primary shrink-0 whitespace-nowrap">
+            <Users size={12} className="text-primary-text" />
             Showing {filteredCount} leads ({horizonLabel})
           </span>
         </div>
@@ -121,7 +121,7 @@ export function ManagerMembersEnquiriesToolbar({
         <button
           type="button"
           onClick={onExportCsv}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-primary bg-primary-subtle text-xs font-bold text-primary hover:text-on-primary hover:bg-primary hover:border-primary motion-safe:transition-all shadow-sm shrink-0 cursor-pointer w-full md:w-auto"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-primary bg-primary-subtle text-xs font-bold text-primary-text hover:text-on-primary hover:bg-primary hover:border-primary motion-safe:transition-all shadow-sm shrink-0 cursor-pointer w-full md:w-auto"
           title="Export CRM Enquiries as CSV"
         >
           <Download size={14} />

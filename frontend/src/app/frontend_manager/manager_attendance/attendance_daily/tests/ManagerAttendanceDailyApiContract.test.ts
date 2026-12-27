@@ -37,6 +37,34 @@ describe('ManagerAttendanceDaily API Contract', () => {
     );
   });
 
+  it('fetches multiple pages via fetchAllManagerDailyAttendancePages and forwards applyOverstayFine', async () => {
+    const { fetchAllManagerDailyAttendancePages } = await import('@/app/frontend_manager/manager_attendance/attendance_daily/api/manager_attendance_daily.api');
+    mockedApiFetch
+      .mockResolvedValueOnce({
+        success: true,
+        data: Array.from({ length: 100 }, (_, i) => ({ id: `att-${i}`, memberId: `m-${i}`, studentName: `S${i}`, status: 'PRESENT', businessTime: '09:45' })),
+        meta: { page: 1, limit: 100, total: 102, totalPages: 2, hasNextPage: true, hasPrevPage: false },
+        message: 'OK',
+        requestId: 'req-p1',
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        data: [
+          { id: 'att-100', memberId: 'm-100', studentName: 'S100', status: 'PRESENT' },
+          { id: 'att-101', memberId: 'm-101', studentName: 'S101', status: 'LATE' },
+        ],
+        meta: { page: 2, limit: 100, total: 102, totalPages: 2, hasNextPage: false, hasPrevPage: true },
+        message: 'OK',
+        requestId: 'req-p2',
+      });
+    const allRes = await fetchAllManagerDailyAttendancePages('2026-04-01', { branchId: 'b-1' });
+    expect(allRes.success).toBe(true);
+    if (allRes.success) {
+      expect(allRes.data.length).toBe(102);
+      expect(allRes.businessTime).toBe('09:45');
+    }
+  });
+
   it('normalizes thrown ApiResponseError using .errorCode/.statusCode/.requestId', async () => {
     mockedApiFetch.mockRejectedValueOnce(
       new ApiResponseError('Forbidden', { errorCode: 'FORBIDDEN', statusCode: 403, requestId: 'req-403' }),

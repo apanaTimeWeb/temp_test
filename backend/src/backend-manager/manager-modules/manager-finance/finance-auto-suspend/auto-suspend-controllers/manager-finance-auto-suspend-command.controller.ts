@@ -27,23 +27,29 @@ import { CoreFeatureEntitlementGuard } from '@/core/feature-governance/core-feat
 import { RequireFeature } from '@/core/feature-governance/core-require-feature.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
 import { MANAGER_AUTO_SUSPEND_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-constants/manager-finance-auto-suspend.constants.js';
-import { ManagerAutoSuspendActionDto } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-dto/manager-finance-auto-suspend.dto.js';
+import {
+  ManagerAutoSuspendActionDto,
+  ManagerAutoSuspendKioskCheckDto,
+} from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-dto/manager-finance-auto-suspend.dto.js';
 import { ManagerFinanceAutoSuspendService } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-services/manager-finance-auto-suspend.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { ManagerFinanceAutoSuspendItemDomain } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-domain/manager-finance-auto-suspend.domain.js';
+import type {
+  ManagerFinanceAutoSuspendItemDomain,
+  ManagerFinanceAutoSuspendKioskCheckResultDomain,
+} from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-domain/manager-finance-auto-suspend.domain.js';
 import type { ManagerAutoSuspendActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-types/manager-finance-auto-suspend.types.js';
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
-  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; roles?: string[] };
   readonly requestId?: string;
 }
 
 function extractVerifiedActor(req: AuthenticatedRequest): ManagerAutoSuspendActorContext {
   const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
   return {
-    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
     actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
     actorRole: roles[0],
     requestId: req.requestId,
@@ -58,6 +64,19 @@ function extractVerifiedActor(req: AuthenticatedRequest): ManagerAutoSuspendActo
 @Controller('api/v1/manager/finance/auto-suspend')
 export class ManagerFinanceAutoSuspendCommandController {
   constructor(private readonly service: ManagerFinanceAutoSuspendService) {}
+
+  @Post('kiosk-check')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_AUTO_SUSPEND_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Check live PostgreSQL entrance gate access for a member' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Live gate access check result envelope' })
+  checkKioskAccess(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Body() dto: ManagerAutoSuspendKioskCheckDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerFinanceAutoSuspendKioskCheckResultDomain>> {
+    return this.service.checkKioskAccess(libraryId, dto, extractVerifiedActor(req));
+  }
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })

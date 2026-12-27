@@ -5,8 +5,8 @@ IdCardSide,
 ManagerMembersIdCardGeneratorStudentIdCardProps
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorComponentTypes';
 import { ManagerMembersIdCardGeneratorBarcodeStripes, ManagerMembersIdCardGeneratorQrSvg } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorQrSvgs';
+import { ManagerMembersIdCardGeneratorSideToggle } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorSideToggle';
 import { ManagerMembersIdCardGeneratorStudentIdCardQuarterlyBack } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorStudentIdCardQuarterlyBack';
-import { CreditCard,RotateCw } from 'lucide-react';
 import { useEffect,useState } from 'react';
 
 function maskPhone(phone?: string | null): string {
@@ -17,11 +17,11 @@ function maskPhone(phone?: string | null): string {
 }
 
 const QtrQrSvg = ({ code }: { code: string }) => (
-  <ManagerMembersIdCardGeneratorQrSvg code={code} darkColor="#0F172A" />
+  <ManagerMembersIdCardGeneratorQrSvg code={code} />
 );
 
 const QtrBarcode = ({ id }: { id: string }) => (
-  <ManagerMembersIdCardGeneratorBarcodeStripes id={id} count={28} palette={['#fbbf24', '#a78bfa', '#e2e8f0']} prefix="qtr-bar" />
+  <ManagerMembersIdCardGeneratorBarcodeStripes id={id} prefix="qtr-bar" />
 );
 
 export default function ManagerMembersIdCardGeneratorStudentIdCardQuarterly({
@@ -44,9 +44,33 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardQuarterly({
   const validJoinDate = data.joinDate || '—';
   const validExpiryDate = data.expiryDate && !data.expiryDate.includes('unavailable') ? data.expiryDate : '—';
 
-  const vClass = data.status === 'Suspended' ? 'qtr-status-suspended' : data.status === 'Expired' ? 'qtr-status-expired' : 'qtr-status-active';
-  const vTitle = data.status === 'Suspended' ? '⚠ Suspended' : data.status === 'Expired' ? '✕ Expired' : '🛡️ Verified';
-  const vSub = data.status === 'Suspended' ? 'Under Review' : data.status === 'Expired' ? 'Renew Now' : 'Authorized';
+  const brandName = (data.brandName ?? '').trim() || (data.branch ?? '').trim() || 'Library Branch';
+  const branchLabel = (data.branch ?? '').trim() || '—';
+
+  const vClass =
+    data.status === 'Blocked'
+      ? 'qtr-status-expired'
+      : data.status === 'Suspended'
+        ? 'qtr-status-suspended'
+        : data.status === 'Expired'
+          ? 'qtr-status-expired'
+          : 'qtr-status-active';
+  const vTitle =
+    data.status === 'Blocked'
+      ? '⛔ Blocked'
+      : data.status === 'Suspended'
+        ? '⚠ Suspended'
+        : data.status === 'Expired'
+          ? '✕ Expired'
+          : '🛡️ Verified';
+  const vSub =
+    data.status === 'Blocked'
+      ? 'Access Denied'
+      : data.status === 'Suspended'
+        ? 'Under Review'
+        : data.status === 'Expired'
+          ? 'Renew Now'
+          : 'Authorized';
 
   const scaleClass = scale === '100' ? 'mgr-scale-100' : scale === '150' ? 'mgr-scale-150' : 'mgr-scale-133';
 
@@ -64,8 +88,8 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardQuarterly({
         <div className="qtr-foil-brand">
           <div className="qtr-foil-logo">📚</div>
           <div className="qtr-foil-text">
-            <div className="qtr-foil-name">STUDY LIB OS</div>
-            <div className="qtr-foil-branch">📍 {data.branch || 'Central Library'}</div>
+            <div className="qtr-foil-name">{brandName}</div>
+            <div className="qtr-foil-branch">📍 {branchLabel}</div>
           </div>
         </div>
         <div className="qtr-foil-right">
@@ -87,7 +111,13 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardQuarterly({
         {/* Profile Row */}
         <div className="qtr-profile-row">
           <div className="qtr-photo-frame">
-            <div className="qtr-photo">{initials}</div>
+            <div className="qtr-photo">
+              {data.avatar ? (
+                <img src={data.avatar} alt={data.name} className="w-full h-full object-cover rounded-[inherit]" referrerPolicy="no-referrer" />
+              ) : (
+                initials
+              )}
+            </div>
             <div className="qtr-live-dot" aria-hidden="true" />
           </div>
           <div className="qtr-identity">
@@ -117,7 +147,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardQuarterly({
           </div>
           <div className="qtr-detail qd-plan">
             <div className="qtr-detail-label">Plan</div>
-            <div className="qtr-detail-value">Quarterly</div>
+            <div className="qtr-detail-value" title={data.plan || 'Quarterly'}>{data.plan || 'Quarterly'}</div>
           </div>
           <div className="qtr-detail qd-locker">
             <div className="qtr-detail-label">Locker</div>
@@ -141,7 +171,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardQuarterly({
         {/* Bottom Row */}
         <div className="qtr-front-bottom">
           <div className="qtr-qr-box" title="Scan to Verify">
-            <QtrQrSvg code={data.smartId} />
+            <QtrQrSvg code={data.qrPayload || data.smartId} />
             <span className="sr-only">Scan to Verify</span>
           </div>
           <div className="qtr-barcode-wrap">
@@ -164,33 +194,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardQuarterly({
 
   return (
     <div className="flex flex-col items-center w-full overflow-x-auto">
-      {/* Side Toggle */}
-      <div className="flex flex-wrap items-center justify-center gap-1 p-1 rounded-xl bg-surface border border-border mb-3 no-print w-full sm:w-auto">
-        <button
-          type="button"
-          onClick={() => handleSideSelect('front')}
-          data-testid="id-card-side-front-btn"
-          className={`flex-1 sm:flex-none justify-center px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${currentSide === 'front' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}
-        >
-          <CreditCard size={13} /><span>Front Side</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => handleSideSelect('back')}
-          data-testid="id-card-side-back-btn"
-          className={`flex-1 sm:flex-none justify-center px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${currentSide === 'back' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}
-        >
-          <RotateCw size={13} /><span>Back Side</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => handleSideSelect('both')}
-          data-testid="id-card-side-both-btn"
-          className={`flex-1 sm:flex-none justify-center px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${currentSide === 'both' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}
-        >
-          <span>Both Sides</span>
-        </button>
-      </div>
+      <ManagerMembersIdCardGeneratorSideToggle currentSide={currentSide} onSelect={handleSideSelect} />
 
       {currentSide === 'front' && (
         <div className="flex flex-col items-center">
@@ -214,7 +218,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardQuarterly({
             <div className="side-label no-print">
               <span className="dot dot--amber" />
               <span>Front Side</span>
-              <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">85.60 × 53.98 mm</span>
+              <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary-text font-semibold ml-2 hidden sm:inline-block">85.60 × 53.98 mm</span>
             </div>
             <div className={`mgr-idcard-wrap ${scaleClass}`}>{renderFront()}</div>
           </div>
@@ -222,7 +226,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardQuarterly({
             <div className="side-label no-print">
               <span className="dot dot--emerald" />
               <span>Back Side</span>
-              <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">85.60 × 53.98 mm</span>
+              <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary-text font-semibold ml-2 hidden sm:inline-block">85.60 × 53.98 mm</span>
             </div>
             <div className={`mgr-idcard-wrap ${scaleClass}`}>
               <ManagerMembersIdCardGeneratorStudentIdCardQuarterlyBack data={data} />

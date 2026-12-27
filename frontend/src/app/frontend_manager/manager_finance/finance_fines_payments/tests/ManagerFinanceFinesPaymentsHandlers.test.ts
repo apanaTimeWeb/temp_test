@@ -1,7 +1,12 @@
 import {
   collectManagerFine,
+  createManagerFine,
   exportManagerFinesReport,
+  fetchManagerFineMemberCandidates,
+  fetchManagerFinesKpis,
   fetchManagerFinesPayments,
+  fetchManagerPaymentsLedger,
+  setManagerFineRenewalFlag,
   waiveManagerFine,
 } from '@/app/frontend_manager/manager_finance/finance_fines_payments/api/manager_finance_fines_payments.api';
 import { managerFinanceFinesPaymentsHandlers } from '@/app/frontend_manager/manager_finance/finance_fines_payments/mocks/manager_finance_fines_payments_handlers/ManagerFinanceFinesPaymentsHandlers';
@@ -34,11 +39,22 @@ describe('ManagerFinanceFinesPayments MSW handlers, CSV escaping & share safety'
   afterEach(() => server.resetHandlers());
   afterAll(() => server.close());
 
-  it('handles LIST, EXPORT_CSV, WAIVE, and COLLECT with Idempotency-Key', async () => {
+  it('handles all 9 MSW endpoints (LIST, KPIS, PAYMENTS, MEMBERS, CREATE, RENEWAL_FLAG, EXPORT_CSV, WAIVE, COLLECT) with Idempotency-Key', async () => {
     expect((await fetchManagerFinesPayments()).success).toBe(true);
+    expect((await fetchManagerFinesKpis()).success).toBe(true);
+    expect((await fetchManagerPaymentsLedger()).success).toBe(true);
+    expect((await fetchManagerFineMemberCandidates()).success).toBe(true);
     expect((await exportManagerFinesReport()).success).toBe(true);
+    expect((await createManagerFine({ memberId: '22222222-2222-4222-8222-222222222222', fineType: 'LATE_FEE', amountMinor: 15000 }, 'idem-cr-1')).success).toBe(true);
+    expect((await setManagerFineRenewalFlag('11111111-1111-4111-8111-111111111111', true, 'idem-rf-1')).success).toBe(true);
     expect((await waiveManagerFine('11111111-1111-4111-8111-111111111111', { reason: 'ok' }, 'idem-w-1')).success).toBe(true);
     expect((await collectManagerFine('11111111-1111-4111-8111-111111111111', { amountPaidMinor: 15000, paymentMode: 'CASH' }, 'idem-c-1')).success).toBe(true);
+    const missingKey = await createManagerFine({ memberId: '22222222-2222-4222-8222-222222222222', fineType: 'LATE_FEE', amountMinor: 15000 }, '');
+    expect(missingKey.success).toBe(false);
+    if (!missingKey.success) {
+      expect(missingKey.statusCode).toBe(400);
+      expect(missingKey.errorCode).toBe('MISSING_IDEMPOTENCY_KEY');
+    }
   });
 
   it('handles 500, 401, and 504 failures cleanly', async () => {
@@ -62,7 +78,8 @@ describe('ManagerFinanceFinesPayments MSW handlers, CSV escaping & share safety'
     expect(resolveFinesErrorKey(429, undefined, 'LOAD_FAILED')).toBe('RATE_LIMITED');
     expect(resolveFinesErrorKey(400, 'MANAGER.FINES.VALIDATION_FAILED', 'WAIVE_FAILED')).toBe('WAIVE_FAILED');
     expect(normalizeFinesPhone('')).toBeNull();
-    expect(normalizeFinesPhone('9876500001')).toBe('919876500001');
+    expect(normalizeFinesPhone('9876500001')).toBe('9876500001');
+    expect(normalizeFinesPhone('9876500001', '91')).toBe('919876500001');
 
     const badReceipt = { id: '1', receiptNumber: 'R1', txnId: 'T1', member: 'A', plan: 'P', lateFee: 0, amount: 100, mode: 'CASH', date: '2026-12-01', status: 'PAID', phone: '', email: 'invalid', collectedBy: 'M' };
     expect(shareReceiptViaWhatsApp(badReceipt, String)).toBe(false);

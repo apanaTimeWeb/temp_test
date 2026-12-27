@@ -11,7 +11,7 @@ import {
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function useManagerAttendanceDailyExport(
   date: string,
@@ -31,6 +31,13 @@ export function useManagerAttendanceDailyExport(
     },
     onSuccess: (payload) => {
       downloadServerDailyAttendanceCsv(payload.csv, payload.filename);
+      if (payload.truncated) {
+        toast.warning(
+          tUi('toast_server_csv_truncated', { count: payload.count, total: payload.totalMatching ?? payload.count }),
+          { id: 'attendance-daily-server-csv' },
+        );
+        return;
+      }
       toast.success(tUi('toast_server_csv_success'), { id: 'attendance-daily-server-csv' });
     },
     onError: (err) => {

@@ -163,6 +163,34 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
             next();
         });
         app.set('trust proxy', resolveTrustProxy(process.env.TRUST_PROXY)); app.use(helmet());
+        const corsAllowedOrigins = (process.env.CORS_ALLOWED_ORIGINS ?? '')
+            .split(',')
+            .map((origin) => origin.trim())
+            .filter((origin) => origin.length > 0 && origin !== '*');
+        if (corsAllowedOrigins.length > 0) {
+            const allowedOriginSet = new Set(corsAllowedOrigins);
+            app.enableCors({
+                origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+                    if (!origin || allowedOriginSet.has(origin)) {
+                        callback(null, true);
+                        return;
+                    }
+                    callback(null, false);
+                },
+                credentials: true,
+                methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+                allowedHeaders: [
+                    'Content-Type',
+                    'Authorization',
+                    'Idempotency-Key',
+                    'X-Idempotency-Key',
+                    'X-CSRF-Token',
+                    'X-Library-Id',
+                    'Accept-Language',
+                    'X-Request-Id',
+                ],
+            });
+        }
         app.use((req: IngressRequest, res: IngressResponse, next: () => void) => { void gate.handle(req, res, next); });
         app.useBodyParser('json', { limit: '128kb', strict: true }); app.useGlobalFilters(new CoreApiExceptionFilter()); app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
         const server = app.getHttpServer() as import('node:http').Server; server.headersTimeout = 10000; server.requestTimeout = 30000; server.keepAliveTimeout = 5000; server.maxHeadersCount = 100;

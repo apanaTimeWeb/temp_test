@@ -8,11 +8,12 @@ import {
   MANAGER_SEATS_HISTORY_LIMITS,
   MANAGER_SEATS_HISTORY_MESSAGES,
 } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-constants/manager-seats-history.constants.js';
-import { ManagerSeatsHistoryNotFoundException } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-exceptions/manager-seats-history.exceptions.js';
+import { ManagerSeatsHistoryNotFoundException, ManagerSeatsHistoryValidationException } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-exceptions/manager-seats-history.exceptions.js';
 import { ManagerSeatsHistoryRepository } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-repositories/manager-seats-history.repository.js';
 import {
   assertHistDb,
   assertHistUuid,
+  assertValidHistDate,
   normalizeHistStatus,
   resolveHistRequestId,
   resolveScopedHistBranch,
@@ -47,6 +48,11 @@ export class ManagerSeatsHistoryService {
     const status = normalizeHistStatus(query.status);
     const search = sanitizeHistText(query.search, MANAGER_SEATS_HISTORY_LIMITS.SEARCH_MAX);
     const reason = sanitizeHistText(query.reason, MANAGER_SEATS_HISTORY_LIMITS.REASON_MAX);
+    const dateFrom = assertValidHistDate(query.dateFrom, 'dateFrom');
+    const dateTo = assertValidHistDate(query.dateTo, 'dateTo');
+    if (dateFrom && dateTo && dateFrom > dateTo) {
+      throw new ManagerSeatsHistoryValidationException('dateFrom cannot be after dateTo');
+    }
     const ds = assertHistDb(this.dataSource);
 
     return runHistOp(async () => {
@@ -54,7 +60,9 @@ export class ManagerSeatsHistoryService {
         throw new ManagerSeatsHistoryNotFoundException('Branch not found');
       }
       const { items, total, page, limit } = await this.repository.listHistory(ds.manager, validLibraryId, {
-        branchId: scopedBranchId, seatId, memberId, status, search, reason, page: query.page, limit: query.limit,
+        branchId: scopedBranchId, seatId, memberId, status, search, reason,
+        dateFrom, dateTo,
+        page: query.page, limit: query.limit,
       });
       return {
         success: true,

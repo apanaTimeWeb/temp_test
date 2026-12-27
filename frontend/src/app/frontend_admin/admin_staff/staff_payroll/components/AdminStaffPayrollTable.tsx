@@ -5,7 +5,7 @@ import type { StaffSalaryRecord } from '@/app/frontend_admin/admin_staff/staff_p
 import { sharePayrollSlipWhatsApp } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollExports';
 import { formatAdminStaffPayrollCurrency } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/formatAdminStaffPayrollCurrency';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { AlertCircle, ArrowDown, ArrowUp, ArrowUpDown, Building2, CheckCircle2, Clock, CreditCard, FileText, MessageSquare, Send } from 'lucide-react';
+import { AlertCircle, ArrowDown, ArrowUp, ArrowUpDown, Building2, CheckCircle2, Clock, CreditCard, FileText, MessageSquare, Pencil, Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
@@ -14,6 +14,7 @@ interface Props {
   isUpdatingStatus?: boolean;
   onOpenSlip: (record: StaffSalaryRecord) => void;
   onOpenDisburse: (record: StaffSalaryRecord) => void;
+  onOpenEdit?: (record: StaffSalaryRecord) => void;
   onToggleHoldStatus?: (record: StaffSalaryRecord) => void;
 }
 
@@ -41,7 +42,7 @@ const STATUS_CONFIG: Record<'DISBURSED' | 'PENDING' | 'ON_HOLD', { bg: string; t
   ON_HOLD: { bg: 'bg-info-bg', text: 'text-info-text', border: 'border-info', dot: 'bg-info' },
 };
 
-export function AdminStaffPayrollTable({ records, isUpdatingStatus = false, onOpenSlip, onOpenDisburse, onToggleHoldStatus }: Props) {
+export function AdminStaffPayrollTable({ records, isUpdatingStatus = false, onOpenSlip, onOpenDisburse, onOpenEdit, onToggleHoldStatus }: Props) {
   const t = useTranslations('ADMIN_STAFF_PAYROLL');
   const [sortField, setSortField] = useState<PayrollSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -135,12 +136,17 @@ export function AdminStaffPayrollTable({ records, isUpdatingStatus = false, onOp
                 <div className="text-end"><span className="text-text-secondary block">{t('COL_NET_PAYABLE')}</span><span className="font-mono font-bold text-success-text">{formatAdminStaffPayrollCurrency(r.netPayable)}</span></div>
               </div>
               <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border">
-                <button type="button" data-testid={`admin_staff_payroll-m-wa-${r.id}`} onClick={() => sharePayrollSlipWhatsApp(r)} aria-label={t('TITLE_WA_SLIP')} className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90">
+                <button type="button" data-testid={`admin_staff_payroll-m-wa-${r.id}`} onClick={() => sharePayrollSlipWhatsApp(r, r.staffPhone ?? undefined)} aria-label={t('TITLE_WA_SLIP')} className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90">
                   <MessageSquare size={14} aria-hidden="true" /><span>{t('ACTION_WA_SHORT')}</span>
                 </button>
                 <button type="button" data-testid={`admin_staff_payroll-m-slip-${r.id}`} onClick={() => onOpenSlip(r)} aria-label={t('ACTION_SLIP')} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-primary hover:bg-card-hover">
                   <FileText size={14} aria-hidden="true" /><span>{t('ACTION_SLIP_SHORT')}</span>
                 </button>
+                {onOpenEdit && r.status === 'PENDING' && (
+                  <button type="button" data-testid={`admin_staff_payroll-m-edit-${r.id}`} onClick={() => onOpenEdit(r)} aria-label={typeof t.has === 'function' && t.has('ACTION_EDIT') ? t('ACTION_EDIT') : 'Edit Payroll'} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer">
+                    <Pencil size={13} aria-hidden="true" /><span>{typeof t.has === 'function' && t.has('ACTION_EDIT_SHORT') ? t('ACTION_EDIT_SHORT') : 'Edit'}</span>
+                  </button>
+                )}
                 <AdminStaffPayrollHoldButton record={r} disabled={isUpdatingStatus} compact testId={`admin_staff_payroll-m-hold-${r.id}`} onToggleHoldStatus={onToggleHoldStatus} />
                 <button type="button" data-testid={`admin_staff_payroll-m-disburse-${r.id}`} disabled={r.status !== 'PENDING' || isUpdatingStatus} onClick={() => onOpenDisburse(r)} aria-label={r.status === 'ON_HOLD' ? t('HOLD_DISBURSE_BLOCKED') : t('ACTION_DISBURSE')} title={r.status === 'ON_HOLD' ? t('HOLD_DISBURSE_BLOCKED') : t('ACTION_DISBURSE')} className={`ms-auto inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${r.status !== 'PENDING' || isUpdatingStatus ? 'bg-surface border border-border text-text-disabled cursor-not-allowed' : 'bg-success hover:opacity-90 text-on-success cursor-pointer'}`}>
                   {isDisbursed ? <CheckCircle2 size={14} aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
@@ -221,12 +227,17 @@ export function AdminStaffPayrollTable({ records, isUpdatingStatus = false, onOp
                   </td>
                   <td className="px-3.5 py-2.5 text-end whitespace-nowrap">
                     <div className="flex items-center justify-end gap-1.5">
-                      <button type="button" data-testid={`admin_staff_payroll-wa-${r.id}`} onClick={() => sharePayrollSlipWhatsApp(r)} title={t('TITLE_WA_SLIP')} aria-label={t('TITLE_WA_SLIP')} className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-success bg-success-bg px-2.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-card">
+                      <button type="button" data-testid={`admin_staff_payroll-wa-${r.id}`} onClick={() => sharePayrollSlipWhatsApp(r, r.staffPhone ?? undefined)} title={t('TITLE_WA_SLIP')} aria-label={t('TITLE_WA_SLIP')} className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-success bg-success-bg px-2.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-card">
                         <MessageSquare size={13} /><span className="hidden xl:inline">{t('ACTION_WA_SHORT')}</span>
                       </button>
                       <button type="button" data-testid={`admin_staff_payroll-slip-${r.id}`} onClick={() => onOpenSlip(r)} title={t('ACTION_SLIP')} aria-label={t('ACTION_SLIP')} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer shadow-card">
                         <FileText size={13} /><span className="hidden sm:inline">{t('ACTION_SLIP_SHORT')}</span>
                       </button>
+                      {onOpenEdit && r.status === 'PENDING' && (
+                        <button type="button" data-testid={`admin_staff_payroll-edit-${r.id}`} onClick={() => onOpenEdit(r)} title={typeof t.has === 'function' && t.has('ACTION_EDIT') ? t('ACTION_EDIT') : 'Edit Payroll'} aria-label={typeof t.has === 'function' && t.has('ACTION_EDIT') ? t('ACTION_EDIT') : 'Edit Payroll'} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-2.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer shadow-card">
+                          <Pencil size={13} aria-hidden="true" /><span className="hidden xl:inline">{typeof t.has === 'function' && t.has('ACTION_EDIT_SHORT') ? t('ACTION_EDIT_SHORT') : 'Edit'}</span>
+                        </button>
+                      )}
                       <AdminStaffPayrollHoldButton record={r} disabled={isUpdatingStatus} testId={`admin_staff_payroll-hold-${r.id}`} onToggleHoldStatus={onToggleHoldStatus} />
                       <button
                         type="button"

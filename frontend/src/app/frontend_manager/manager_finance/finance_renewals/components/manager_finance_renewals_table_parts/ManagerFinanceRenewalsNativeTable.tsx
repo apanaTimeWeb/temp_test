@@ -88,6 +88,7 @@ export default function ManagerFinanceRenewalsNativeTable<T extends object>({ ro
           </label>
           <select
             id={rowsPerPageId}
+            name="rowsPerPage"
             value={pageSize}
             onChange={(e) => {
               setPageSize(Number(e.target.value));

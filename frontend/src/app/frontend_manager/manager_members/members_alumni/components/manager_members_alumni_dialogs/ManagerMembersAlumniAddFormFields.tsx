@@ -44,15 +44,16 @@ export function ManagerMembersAlumniAddFormFields({
           <User size={16} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
           <input
             id={nameId}
+            name="name"
             type="text"
             required
-            maxLength={80}
+            maxLength={120}
             aria-invalid={validationError?.field === 'name'}
             aria-describedby={validationError?.field === 'name' ? nameErrId : undefined}
             className={`mgr-input mgr-input-with-icon !pl-10 text-xs w-full min-h-11${validationError?.field === 'name' ? ' mgr-input-error' : ''}`}
             placeholder={tManagerUi('field_full_name_placeholder')}
             value={name}
-            onChange={(e) => { setName(e.target.value.slice(0, 80)); onClearValidationError?.('name'); }}
+            onChange={(e) => { setName(e.target.value.slice(0, 120)); onClearValidationError?.('name'); }}
           />
         </div>
         {validationError?.field === 'name' && <p id={nameErrId} role="alert" className="text-danger-text text-xs mt-1">{validationError.message}</p>}
@@ -64,17 +65,17 @@ export function ManagerMembersAlumniAddFormFields({
           <Phone size={16} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" aria-hidden="true" />
           <input
             id={phoneId}
+            name="phone"
             type="tel"
-            inputMode="numeric"
+            inputMode="tel"
             required
-            maxLength={10}
-            pattern="[6-9][0-9]{9}"
+            maxLength={16}
             aria-invalid={validationError?.field === 'phone'}
             aria-describedby={validationError?.field === 'phone' ? phoneErrId : undefined}
             className={`mgr-input mgr-input-with-icon !pl-10 text-xs font-mono w-full min-h-11${validationError?.field === 'phone' ? ' mgr-input-error' : ''}`}
             placeholder={tManagerUi('field_phone_placeholder')}
             value={phone}
-            onChange={(e) => { setPhone(e.target.value.replace(/\D/g, '').slice(0, 10)); onClearValidationError?.('phone'); }}
+            onChange={(e) => { setPhone(e.target.value.replace(/\D/g, '').slice(0, 15)); onClearValidationError?.('phone'); }}
           />
         </div>
         {validationError?.field === 'phone' && <p id={phoneErrId} role="alert" className="text-danger-text text-xs mt-1">{validationError.message}</p>}
@@ -86,15 +87,16 @@ export function ManagerMembersAlumniAddFormFields({
           <Award size={16} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-success-text pointer-events-none" aria-hidden="true" />
           <input
             id={examId}
+            name="exam"
             type="text"
             required
-            maxLength={100}
+            maxLength={120}
             aria-invalid={validationError?.field === 'exam'}
             aria-describedby={validationError?.field === 'exam' ? examErrId : undefined}
             className={`mgr-input mgr-input-with-icon !pl-10 text-xs w-full min-h-11${validationError?.field === 'exam' ? ' mgr-input-error' : ''}`}
             placeholder={tManagerUi('field_exam_placeholder')}
             value={exam}
-            onChange={(e) => { setExam(e.target.value.slice(0, 100)); onClearValidationError?.('exam'); }}
+            onChange={(e) => { setExam(e.target.value.slice(0, 120)); onClearValidationError?.('exam'); }}
           />
         </div>
         {validationError?.field === 'exam' && <p id={examErrId} role="alert" className="text-danger-text text-xs mt-1">{validationError.message}</p>}
@@ -104,7 +106,7 @@ export function ManagerMembersAlumniAddFormFields({
         <label htmlFor={designationId} className="font-semibold text-text-primary block mb-1">{tManagerUi('field_designation_label')}</label>
         <div className="mgr-input-icon-wrap relative">
           <Briefcase size={16} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" aria-hidden="true" />
-          <input id={designationId} type="text" maxLength={80} className="mgr-input mgr-input-with-icon !pl-10 text-xs w-full min-h-11" placeholder={tManagerUi('field_designation_placeholder')} value={designation} onChange={(e) => setDesignation(e.target.value.slice(0, 80))} />
+          <input id={designationId} name="designation" type="text" maxLength={160} className="mgr-input mgr-input-with-icon !pl-10 text-xs w-full min-h-11" placeholder={tManagerUi('field_designation_placeholder')} value={designation} onChange={(e) => setDesignation(e.target.value.slice(0, 160))} />
         </div>
       </div>
 
@@ -112,7 +114,7 @@ export function ManagerMembersAlumniAddFormFields({
         <label htmlFor={statusId} className="font-semibold text-text-primary block mb-1">{tManagerUi('field_status_label')}</label>
         <div className="mgr-input-icon-wrap relative">
           <GraduationCap size={16} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-warning-text pointer-events-none" aria-hidden="true" />
-          <select id={statusId} className="mgr-select !pl-10 text-xs w-full min-h-11" value={currentStatus} onChange={(e) => setCurrentStatus(e.target.value as MembersAlumniRow['currentStatus'])}>
+          <select id={statusId} name="currentStatus" className="mgr-select !pl-10 text-xs w-full min-h-11" value={currentStatus} onChange={(e) => setCurrentStatus(e.target.value as MembersAlumniRow['currentStatus'])}>
             <option value="Cleared Exam">{tManagerUi('status_cleared_exam_option')}</option>
             <option value="Employed">{tManagerUi('status_employed_option')}</option>
             <option value="Higher Studies">{tManagerUi('status_higher_studies_option')}</option>
@@ -124,7 +126,7 @@ export function ManagerMembersAlumniAddFormFields({
         <label htmlFor={durationId} className="font-semibold text-text-primary block mb-1">{tManagerUi('field_duration_label')}</label>
         <div className="mgr-input-icon-wrap relative">
           <Clock size={16} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-warning-text pointer-events-none" aria-hidden="true" />
-          <input id={durationId} type="text" maxLength={40} className="mgr-input mgr-input-with-icon !pl-10 text-xs w-full min-h-11" placeholder={tManagerUi('field_duration_placeholder')} value={duration} onChange={(e) => setDuration(e.target.value.slice(0, 40))} />
+          <input id={durationId} name="duration" type="text" maxLength={64} className="mgr-input mgr-input-with-icon !pl-10 text-xs w-full min-h-11" placeholder={tManagerUi('field_duration_placeholder')} value={duration} onChange={(e) => setDuration(e.target.value.slice(0, 64))} />
         </div>
       </div>
 
@@ -132,7 +134,7 @@ export function ManagerMembersAlumniAddFormFields({
         <label htmlFor={leftDateId} className="font-semibold text-text-primary block mb-1">{tManagerUi('field_exit_date_label')}</label>
         <div className="mgr-input-icon-wrap relative">
           <Calendar size={16} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
-          <input id={leftDateId} type="date" className="mgr-input mgr-input-with-icon !pl-10 text-xs w-full min-h-11" value={leftDate} onChange={(e) => setLeftDate(e.target.value)} />
+          <input id={leftDateId} name="leftDate" type="date" className="mgr-input mgr-input-with-icon !pl-10 text-xs w-full min-h-11" value={leftDate} onChange={(e) => setLeftDate(e.target.value)} />
         </div>
       </div>
 
@@ -141,7 +143,7 @@ export function ManagerMembersAlumniAddFormFields({
           <Quote size={13} className="text-primary-text shrink-0" aria-hidden="true" />
           <span>{tManagerUi('field_testimonial_label')}</span>
         </label>
-        <textarea id={testimonialId} rows={2} maxLength={500} className="mgr-input text-xs resize-none w-full p-2.5" placeholder={tManagerUi('field_testimonial_placeholder')} value={testimonial} onChange={(e) => setTestimonial(e.target.value.slice(0, 500))} />
+        <textarea id={testimonialId} name="testimonial" rows={2} maxLength={1000} className="mgr-input text-xs resize-none w-full p-2.5" placeholder={tManagerUi('field_testimonial_placeholder')} value={testimonial} onChange={(e) => setTestimonial(e.target.value.slice(0, 1000))} />
       </div>
     </div>
   );

@@ -45,6 +45,7 @@ export function useAdminPlans(enabled = true) {
   const { scope, isSameScope } = usePlansTenantScope();
   return useQuery({
     queryKey: ADMIN_PLANS_QUERY_KEYS.list(scope),
+    // fetchAdminPlans performs bounded multi-page loading (limit: 100, maxPages: 50).
     queryFn: () => fetchAdminPlans({ limit: 100 }),
     placeholderData: (previousData) => (isSameScope ? previousData : undefined),
     enabled,

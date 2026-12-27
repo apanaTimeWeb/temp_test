@@ -6,7 +6,7 @@ import { Camera, Mail, Phone, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const ALLOWED_PHOTO_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
@@ -95,12 +95,12 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
             )}
           </div>
           <div className="flex-1 text-center sm:text-left">
-            <p className="text-sm font-semibold text-primary">Member Photo / Avatar</p>
+            <p className="text-sm font-semibold text-primary-text">Member Photo / Avatar</p>
             <p className="text-xs text-text-secondary mb-2">Upload a passport-size photo during registration (JPG, PNG, max 2MB)</p>
             <label className="mgr-btn-ghost mgr-btn-sm inline-flex items-center gap-2 cursor-pointer">
               <Camera size={14} />
               <span>{photoPreview ? 'Change Photo' : 'Upload Photo'}</span>
-              <input type="file" accept=".jpg,.jpeg,.png,.webp" className="sr-only" onChange={handlePhotoUpload} />
+              <input id="membersnewadmissionadmissionpersonalsect_input_1_1" name="input_1_1" type="file" accept=".jpg,.jpeg,.png,.webp" className="sr-only" onChange={handlePhotoUpload} />
             </label>
           </div>
         </div>
@@ -113,7 +113,7 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
             </label>
             <div className="mgr-input-icon-wrap">
               <User size={18} strokeWidth={2} className="mgr-input-icon" />
-              <input maxLength={100}
+              <input maxLength={120}
                 id="admission-full-name"
                 {...register('fullName')}
                 className={`mgr-input mgr-input-with-icon${errors.fullName ? ' mgr-input-error' : ''}`}
@@ -168,7 +168,7 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
             </label>
             <div className="mgr-input-icon-wrap">
               <Mail size={18} strokeWidth={2} className="mgr-input-icon" />
-              <input maxLength={160}
+              <input maxLength={254}
                 id="admission-email"
                 {...register('email')}
                 type="email"

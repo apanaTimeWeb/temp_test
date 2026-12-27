@@ -26,6 +26,7 @@ import type { ScanManagerQrAttendanceDto } from '@/backend-manager/manager-modul
 import type { ManagerQrScannerActorContext } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-types/manager-attendance-qr-scanner.types.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PRIVILEGED_SCAN_ROLES = new Set(['MANAGER', 'BRANCH_MANAGER', 'ADMIN', 'LIBRARY_OWNER', 'OWNER', 'SUPERADMIN']);
 
 function extractPgCode(err: unknown): string | undefined {
   if (!err || typeof err !== 'object') return undefined;
@@ -115,6 +116,15 @@ export class ManagerAttendanceQrScannerService {
     const validActorId = this.assertUuid(actor?.actorId, 'actorId');
     const validBranchId = this.resolveBranchId(dto.branchId, actor);
     const actorRole = actor?.actorRole?.trim().toUpperCase() || actor?.roles?.[0]?.toUpperCase() || 'MANAGER';
+    const isPrivileged = PRIVILEGED_SCAN_ROLES.has(actorRole) || Boolean(actor?.roles?.some((r) => PRIVILEGED_SCAN_ROLES.has(r.trim().toUpperCase())));
+    if (dto.overrideEarly && !isPrivileged) {
+      throw new ManagerAttendanceQrScannerForbiddenException('Early-shift override requires authorized manager/admin role.');
+    }
+    const isSignedQr = Boolean(dto.smartId?.trim().startsWith('idc1.'));
+    if (!isSignedQr && !isPrivileged) {
+      throw new ManagerAttendanceQrScannerForbiddenException('Signed idc1 QR token is required for non-manager check-in.');
+    }
+    const scanMethod = isSignedQr ? 'SIGNED_QR' : dto.memberId ? 'UUID' : 'MANUAL_CODE';
     const requestId = randomUUID();
     const ds = this.assertDb();
     try {
@@ -132,9 +142,10 @@ export class ManagerAttendanceQrScannerService {
             memberId: outcome.result.memberId,
             branchId: outcome.branchId,
             action: outcome.result.action,
+            scanMethod,
             overrideApplied: Boolean(outcome.result.overrideApplied),
           },
-          detail: `QR ${outcome.result.action} recorded for ${outcome.result.smartId}`,
+          detail: `QR ${outcome.result.action} (${scanMethod}) recorded for ${outcome.result.smartId}`,
         });
         return outcome.result;
       });

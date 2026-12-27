@@ -5,6 +5,7 @@ export interface ManagerMembersAlumniDomain {
   id: string;
   branchId: string;
   memberId: string;
+  memberCode?: string;
   name: string;
   phone: string;
   leftDate: string;

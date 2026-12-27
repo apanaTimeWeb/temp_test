@@ -12,15 +12,22 @@ import type {
   ManagerDailySettlementQueryScope,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 import { downloadServerSettlementCsv } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementExport';
-import { resolveSettlementErrorMessage } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementHelpers';
+import {
+  buildSettleShiftPayload,
+  resolveSettlementErrorMessage,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementHelpers';
 import { createIdempotencyKey } from '@/lib/api';
+import { toast } from '@/lib/toast';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
-import { toast } from 'sonner';
+
+import type { ManagerDailySettlementKpis } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/schemas/ManagerAccountsDailySettlementApiSchema';
 
 export interface SettleShiftOptions {
+  settlementDate?: string;
   actualHandoverCashMinor?: number;
+  retainedFloatMinor?: number;
   managerName?: string;
   managerNotes?: string;
   bankReferenceNumber?: string;
@@ -35,6 +42,7 @@ export function useManagerAccountsDailySettlementMutations(
   scope: ManagerDailySettlementQueryScope,
   settlementDate: string,
   entries: Entry[],
+  liveKpis?: ManagerDailySettlementKpis | null,
 ) {
   const tUi = useTranslations('manager.manager_daily_settlement.ui');
   const tErrors = useTranslations('manager.manager_daily_settlement.errors');
@@ -44,21 +52,14 @@ export function useManagerAccountsDailySettlementMutations(
   const settleMutation = useMutation({
     mutationFn: async (input: { shiftToSettle: string; options?: SettleShiftOptions }) => {
       const { shiftToSettle, options } = input;
-      const targetEntry = entries.find((e) => e.shift === shiftToSettle);
-      const branchId = targetEntry?.branchId ?? scope.branchId ?? undefined;
-      const expectedCash = Math.max(
-        0,
-        Math.round(Number(targetEntry?.closingBalance ?? targetEntry?.cashCollected ?? 0)),
-      );
-      const payload = {
-        branchId,
-        settlementDate: targetEntry?.settlementDate || settlementDate || new Intl.DateTimeFormat('en-CA').format(new Date()),
-        actualHandoverCashMinor: options?.actualHandoverCashMinor ?? expectedCash,
-        openingCashMinor: targetEntry?.openingBalance,
-        managerName: options?.managerName,
-        managerNotes: options?.managerNotes,
-        bankReferenceNumber: options?.bankReferenceNumber,
-      };
+      const payload = buildSettleShiftPayload({
+        shiftToSettle,
+        entries,
+        settlementDate,
+        scopeBranchId: scope.branchId ?? null,
+        liveKpis,
+        options,
+      });
       const fingerprint = JSON.stringify(payload);
       if (
         !settleKeyRef.current ||
@@ -96,6 +97,13 @@ export function useManagerAccountsDailySettlementMutations(
     },
     onSuccess: (data) => {
       downloadServerSettlementCsv(data.filename, data.csv);
+      if (data.truncated) {
+        toast.warning(
+          `${tUi('toast_export_success')} (${data.count}/${data.totalMatching ?? data.count})`,
+          { id: 'manager-settlement-export-csv' },
+        );
+        return;
+      }
       toast.success(tUi('toast_export_success'), { id: 'manager-settlement-export-csv' });
     },
     onError: (err) => {

@@ -1,10 +1,12 @@
 'use client';
 
 import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
-import { ChevronDown, RotateCcw, Search, X } from 'lucide-react';
+import { isLockerDateExpired } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementFormatting';
+import { RotateCcw, Search, X } from 'lucide-react';
 
 interface ManagerLockersManagementToolbarProps {
   lockers: Locker[];
+  isError?: boolean;
   statusFilter: string;
   setStatusFilter: (status: string) => void;
   mainTableSearch: string;
@@ -14,6 +16,7 @@ interface ManagerLockersManagementToolbarProps {
 
 export function ManagerLockersManagementToolbar({
   lockers,
+  isError = false,
   statusFilter,
   setStatusFilter,
   mainTableSearch,
@@ -23,7 +26,7 @@ export function ManagerLockersManagementToolbar({
   return (
     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-0.5">
       {/* Interactive Status KPI Counter Pills with Semantic Color Active States */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+      <div className="flex flex-wrap items-center gap-2 pb-1">
         {([
           {
             id: 'all',
@@ -62,7 +65,7 @@ export function ManagerLockersManagementToolbar({
               (l) =>
                 (l.status as string) === 'Expired' ||
                 (((l.status as string) === 'Occupied' || (l.status as string) === 'Expired') &&
-                  Boolean(l.expiryDate && new Date(l.expiryDate) < new Date()))
+                  isLockerDateExpired(l.expiryDate)),
             ).length,
             activeClass: 'bg-warning text-on-warning ring-1 ring-warning shadow-card hover:opacity-90',
             activeBadge: 'bg-card text-text-primary',
@@ -74,11 +77,11 @@ export function ManagerLockersManagementToolbar({
             id: 'Maintenance',
             label: tManagerUi('maintenance'),
             count: lockers.filter((l) => l.status === 'Maintenance').length,
-            activeClass: 'bg-warning text-on-warning ring-1 ring-warning shadow-card hover:opacity-90',
+            activeClass: 'bg-surface-highlight text-text-primary ring-1 ring-border shadow-card',
             activeBadge: 'bg-card text-text-primary',
-            inactiveClass: 'bg-surface border border-border text-text-secondary hover:text-warning hover:border-warning hover:bg-warning-bg',
-            inactiveBadge: 'bg-warning-bg text-warning',
-            dotColor: 'bg-warning',
+            inactiveClass: 'bg-surface border border-border text-text-secondary hover:text-text-primary hover:border-border hover:bg-surface-hover',
+            inactiveBadge: 'bg-surface-highlight text-text-secondary',
+            dotColor: 'bg-text-secondary',
           },
         ] as const).map((tab) => {
           const isActive = statusFilter === tab.id;
@@ -88,7 +91,7 @@ export function ManagerLockersManagementToolbar({
               type="button"
               onClick={() => setStatusFilter(tab.id)}
               aria-pressed={isActive}
-              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${isActive ? tab.activeClass : tab.inactiveClass
+              className={`inline-flex items-center gap-2 min-h-11 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${isActive ? tab.activeClass : tab.inactiveClass
                 }`}
             >
               {tab.dotColor && !isActive && (
@@ -99,7 +102,7 @@ export function ManagerLockersManagementToolbar({
                 className={`px-1.5 py-0.5 rounded-full text-xs font-bold ${isActive ? tab.activeBadge : tab.inactiveBadge
                   }`}
               >
-                {tab.count}
+                {isError ? '—' : tab.count}
               </span>
             </button>
           );
@@ -109,10 +112,13 @@ export function ManagerLockersManagementToolbar({
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="relative flex-1 sm:w-72 min-w-[220px]">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={100}
+          <input
+            id="lockers-search-input"
+            name="search"
+            maxLength={100}
             type="search"
             placeholder="Search locker ID, student name, or Smart ID..."
-            className="mgr-input !pl-10 !pr-9 text-xs w-full h-9 rounded-xl border border-border bg-surface text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="mgr-input !pl-10 !pr-9 text-xs w-full min-h-11 rounded-xl border border-border bg-surface text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
             value={mainTableSearch}
             onChange={(e) => setMainTableSearch(e.target.value)}
           />
@@ -120,27 +126,12 @@ export function ManagerLockersManagementToolbar({
             <button
               type="button"
               onClick={() => setMainTableSearch('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5 rounded cursor-pointer"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center text-text-secondary hover:text-text-primary p-0.5 rounded cursor-pointer"
               title="Clear search"
             >
               <X size={13} />
             </button>
           )}
-        </div>
-
-        <div className="relative w-36">
-          <select
-            aria-label={tManagerUi('filter_by_status')}
-            className="mgr-input text-xs w-full h-9 pr-8 appearance-none cursor-pointer rounded-xl bg-surface"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="all">{tManagerUi('all_statuses')}</option>
-            <option value="Free">{tManagerUi('free')}</option>
-            <option value="Occupied">{tManagerUi('occupied')}</option>
-            <option value="Maintenance">{tManagerUi('maintenance')}</option>
-          </select>
-          <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
         </div>
 
         {(statusFilter !== 'all' || mainTableSearch.trim() !== '') && (
@@ -150,7 +141,7 @@ export function ManagerLockersManagementToolbar({
               setStatusFilter('all');
               setMainTableSearch('');
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer h-9"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer min-h-11"
             title="Reset filters"
           >
             <RotateCcw size={13} />

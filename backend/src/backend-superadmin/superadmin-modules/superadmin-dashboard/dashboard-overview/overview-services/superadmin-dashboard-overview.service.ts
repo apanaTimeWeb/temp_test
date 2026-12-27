@@ -111,7 +111,7 @@ export class SuperadminDashboardOverviewService {
         role: l.role_name ? l.role_name.toUpperCase() : 'UNKNOWN',
         libraryName: l.library_name || 'Platform',
         ipAddress: l.ip_address || '—',
-        location: '—',
+        location: l.location?.trim() || '—',
         device: deviceParts.length > 0 ? deviceParts.join(' / ') : 'Web',
         timestamp: toIsoTimestamp(l.created_at),
         status: (l.status?.toUpperCase() === 'SUCCESS' ? 'success' : 'failed') as 'success' | 'mfa_verified' | 'failed',

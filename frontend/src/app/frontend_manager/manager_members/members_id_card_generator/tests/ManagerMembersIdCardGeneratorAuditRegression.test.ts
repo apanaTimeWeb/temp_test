@@ -20,13 +20,15 @@ const readSource = (relativePath: string) => {
 };
 
 describe('Manager Members ID Card Generator - Audit Regression Suite (Section G)', () => {
-  it('G-C1 & G-M3: sanitizes WhatsApp phone numbers to prevent double country code in URLs and toasts', () => {
+  it('G-C1 & G-M3: sanitizes WhatsApp phone numbers without hardcoded country code prefixes', () => {
     const clientSource = readSource('components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorIdCardClient.tsx');
-    expect(clientSource).toContain('digits.length > 10 && digits.startsWith(\'91\') ? digits.slice(2) : digits');
+    expect(clientSource).toContain('normalizeIdCardWhatsAppPhone');
     expect(clientSource).not.toContain('https://wa.me/91${selected.phone}');
+    expect(clientSource).not.toContain('`91${');
 
     const modalSource = readSource('components/manager_members_id_card_generator_sections/ManagerMembersIdCardBulkDispatchModal.tsx');
-    expect(modalSource).toContain('digits.length > 10 && digits.startsWith(\'91\') ? digits.slice(2) : digits');
+    expect(modalSource).toContain('normalizeIdCardWhatsAppPhone');
+    expect(modalSource).not.toContain('`91${');
     expect(modalSource).not.toContain('toast.success(`ID Card WhatsApp opened for ${student.name} (+91 ${cleanPhone})`)');
   });
 
@@ -78,8 +80,21 @@ describe('Manager Members ID Card Generator - Audit Regression Suite (Section G)
     expect(clientSource).toContain('data-testid="manager-id-card-shift-filter"');
     expect(clientSource).toContain('data-testid="manager-id-card-status-filter"');
     expect(clientSource).toContain('data-testid="manager-students-id-card-whatsapp-share"');
-    expect(clientSource).toContain('MANAGER_STUDENT_SHIFTS.map');
+    expect(clientSource).toContain('shiftOptions.map');
     expect(clientSource).toContain('MANAGER_STUDENT_STATUSES.map');
+    expect(ManagerStudentSchema.safeParse({
+      id: 'student-blk',
+      smartId: 'LIB-BLK',
+      name: 'Blocked Member',
+      phone: '',
+      shift: 'Morning',
+      seat: 'A-11',
+      status: 'Blocked',
+      plan: 'Monthly',
+      dueMinor: 0,
+      currency: 'INR',
+      joined: '2026-09-01',
+    }).success).toBe(true);
   });
 
   it('G-L4: guards progress calculation against divide-by-zero', () => {

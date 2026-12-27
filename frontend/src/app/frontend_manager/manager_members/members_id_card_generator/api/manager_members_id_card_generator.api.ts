@@ -9,8 +9,7 @@ import {
   IdCardRequestError,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/utils/ManagerMembersIdCardGeneratorCurrencyFormatting';
 import { apiFetch, type ApiResponse } from '@/lib/api';
-
-const HTTP_BAD_GATEWAY = 502;
+import { StatusCodes } from 'http-status-codes';
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
   if (!response.success) {
@@ -25,18 +24,27 @@ function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: 
 
 function normalizeCandidateRow(item: unknown): Record<string, unknown> {
   const r = (item ?? {}) as Record<string, unknown>;
-  const rawStatus = String(r.status ?? 'Active').toLowerCase();
+  const rawStatus = String(r.status ?? '').trim().toLowerCase();
   const status =
-    rawStatus === 'expired'
-      ? 'Expired'
-      : rawStatus === 'suspended'
-        ? 'Suspended'
-        : rawStatus === 'blocked'
-          ? 'Blocked'
-          : 'Active';
+    rawStatus === 'active'
+      ? 'Active'
+      : rawStatus === 'expired'
+        ? 'Expired'
+        : rawStatus === 'suspended'
+          ? 'Suspended'
+          : rawStatus === 'blocked' || rawStatus === 'blacklisted'
+            ? 'Blocked'
+            : rawStatus === 'pending'
+              ? 'Pending'
+              : 'Inactive';
   const optStr = (val: unknown) => (typeof val === 'string' && val.trim() ? val.trim() : undefined);
   const joinedVal = optStr(r.joined) ?? optStr(r.joinDate) ?? formatIdCardLocalIsoDate();
-  const phoneVal = optStr(r.phone) ?? 'Not set';
+  const phoneVal = optStr(r.phone) ?? '';
+  const rawPhotoUrl = optStr(r.photoUrl);
+  const rawAvatar = optStr(r.avatar) ?? rawPhotoUrl;
+  const avatarVal = rawAvatar && (/^https?:\/\//i.test(rawAvatar) || /^\/api\/v1\/manager\/members\/new-admission\/[0-9a-f-]+\/photo$/i.test(rawAvatar))
+    ? rawAvatar
+    : undefined;
   return {
     ...r,
     id: String(r.id ?? ''),
@@ -53,14 +61,20 @@ function normalizeCandidateRow(item: unknown): Record<string, unknown> {
     locker: optStr(r.locker),
     expiryDate: optStr(r.expiryDate),
     branch: optStr(r.branch),
+    brandName: optStr(r.brandName),
+    qrPayload: optStr(r.qrPayload),
+    cardStatus: optStr(r.cardStatus),
     college: optStr(r.college),
     wifiSsid: optStr(r.wifiSsid),
     wifiPassword: optStr(r.wifiPassword),
+    wifiConfigured: typeof r.wifiConfigured === 'boolean' ? r.wifiConfigured : undefined,
     helpdeskPhone: optStr(r.helpdeskPhone),
     emergencyPhone: optStr(r.emergencyPhone),
     cardId: optStr(r.cardId),
     cardNumber: optStr(r.cardNumber),
     printCount: typeof r.printCount === 'number' ? Math.trunc(r.printCount) : undefined,
+    photoUrl: rawPhotoUrl,
+    avatar: avatarVal,
   };
 }
 
@@ -77,7 +91,7 @@ export async function fetchManagerIdCardGenerator(): Promise<ManagerStudent[]> {
         : [];
     return ManagerMembersIdCardGeneratorListResponseSchema.parse(rawList.map(normalizeCandidateRow));
   }
-  throw new IdCardRequestError('Unable to load student records.', HTTP_BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
+  throw new IdCardRequestError('Unable to load student records.', StatusCodes.BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
 }
 
 export async function fetchManagerStudentById(id: string): Promise<ManagerStudent> {
@@ -88,7 +102,7 @@ export async function fetchManagerStudentById(id: string): Promise<ManagerStuden
     }
     return ManagerStudentDetailResponseSchema.parse(normalizeCandidateRow(response.data));
   }
-  throw new IdCardRequestError('Unable to load the selected student.', HTTP_BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
+  throw new IdCardRequestError('Unable to load the selected student.', StatusCodes.BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
 }
 
 export async function generateManagerIdCard(

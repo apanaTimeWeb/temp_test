@@ -52,6 +52,8 @@ export class ManagerFinanceSubscriptionsMapper {
       studentName: row.studentName,
       planId: row.planId ?? '',
       planName: row.planName,
+      planDurationDays: row.planDurationDays !== undefined && row.planDurationDays !== null ? Math.max(1, Number(row.planDurationDays) || 30) : 30,
+      planPriceMinor: row.planPriceMinorText !== undefined && row.planPriceMinorText !== null ? subMinorToSafeNumber(parseSafeSubMinor(row.planPriceMinorText, 'planPriceMinor'), 'planPriceMinor') : undefined,
       shiftName: row.shiftName,
       startDate: row.startDate,
       endDate: row.endDate,
@@ -62,6 +64,7 @@ export class ManagerFinanceSubscriptionsMapper {
       dueAmountMinor: subMinorToSafeNumber(parseSafeSubMinor(row.dueAmountMinorText, 'dueAmountMinor'), 'dueAmountMinor'),
       currency: row.currency || 'INR',
       status: row.status,
+      ...(row.memberStatus ? { memberStatus: row.memberStatus } : {}),
     };
   }
 }

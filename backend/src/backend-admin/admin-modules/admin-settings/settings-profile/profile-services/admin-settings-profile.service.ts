@@ -24,6 +24,7 @@ import {
 } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile-password.helper.js';
 import {
   AdminSettingsProfileChangePasswordDto,
+  AdminSettingsProfileUpdateAccountDto,
   AdminSettingsProfileUpdateRequestDto,
 } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-update-request.dto.js';
 import {
@@ -44,6 +45,7 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminSettingsProfileLoginHistoryDomain,
   AdminSettingsProfileSessionDomain,
+  AdminSettingsProfileSignedInAccountDomain,
   AdminSettingsProfileSubscriptionDomain,
 } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
 import type { AdminSettingsProfileResponseDto } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-response.dto.js';
@@ -128,13 +130,17 @@ export class AdminSettingsProfileService {
     });
   }
 
-  /** Fetches active tenant profile settings with library metadata fallback when uninitialized. */
-  async getProfile(libraryId?: string): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
+  /** Fetches active tenant profile settings with library metadata fallback and optional signed-in user identity. */
+  async getProfile(libraryId?: string, actor?: AdminSettingsProfileActor): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
     const validLibraryId = this.assertLibraryId(libraryId);
     const ds = this.assertDb();
     try {
       const domain = await this.readRepository.findByLibraryId(ds.manager, validLibraryId);
-      if (domain) return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.RETRIEVED, this.mapper.toResponseDto(domain));
+      const actorId = actor?.actorId?.trim();
+      const signedInAccount = actorId && ADMIN_SETTINGS_PROFILE_UUID_RE.test(actorId) && typeof this.readRepository.findSignedInAccount === 'function'
+        ? await this.readRepository.findSignedInAccount(ds.manager, actorId.toLowerCase(), actor?.actorRole)
+        : null;
+      if (domain) return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.RETRIEVED, { ...this.mapper.toResponseDto(domain), ...(signedInAccount ? { signedInAccount } : {}) });
       const lib = await this.readRepository.findLibraryFallback(ds.manager, validLibraryId);
       const libraryName = (lib?.name ?? 'Library Admin').trim() || 'Library Admin';
       return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.RETRIEVED, {
@@ -142,11 +148,9 @@ export class AdminSettingsProfileService {
         contactEmail: lib?.contact_email ?? '—', contactPhone: lib?.contact_phone ?? '—',
         businessTimezone: ADMIN_SETTINGS_PROFILE_DEFAULT_TIMEZONE, currencyCode: ADMIN_SETTINGS_PROFILE_DEFAULT_CURRENCY, logoUrl: null, bio: null, licenseKey: null,
         saasSubscriptionStatus: 'ACTIVE', saasPlanId: null, saasSubscriptionId: null,
-        platformConfigDefaultId: null, updatedAt: new Date().toISOString(),
+        platformConfigDefaultId: null, updatedAt: new Date().toISOString(), ...(signedInAccount ? { signedInAccount } : {}),
       });
-    } catch (err) {
-      this.mapPgError(err);
-    }
+    } catch (err) { this.mapPgError(err); }
   }
 
   /** Updates tenant profile settings atomically with FOR UPDATE lock, audit log, and outbox event. */
@@ -189,6 +193,47 @@ export class AdminSettingsProfileService {
         });
         return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.UPDATED, this.mapper.toResponseDto(updated), requestId);
       });
+    } catch (err) {
+      this.mapPgError(err);
+    }
+  }
+
+  /** Updates the signed-in admin's personal display name in MASTER_DB public.users (separate from library profile). */
+  async updateAccount(
+    actor: AdminSettingsProfileActor | undefined,
+    rawInput: unknown,
+    libraryId?: string,
+  ): Promise<ApiSuccess<AdminSettingsProfileSignedInAccountDomain>> {
+    const verifiedActor = this.assertActor(actor);
+    const dto = this.validateDto(AdminSettingsProfileUpdateAccountDto, rawInput, 'Invalid account update payload');
+    const displayName = dto.displayName.trim();
+    if (displayName.length < 2) {
+      throw new AdminSettingsProfileValidationException('Account name must be at least 2 characters', {
+        displayName: ['Account name must be at least 2 characters'],
+      });
+    }
+    const ds = this.assertDb();
+    const requestId = randomUUID();
+    const scopedLibraryId = this.optionalLibraryId(libraryId);
+    try {
+      const response = await ds.transaction(async (manager) => {
+        const updated = await this.writeRepository.updateUserDisplayName(manager, verifiedActor.actorId, displayName);
+        await this.recordMutation(manager, {
+          libraryId: scopedLibraryId, actor: verifiedActor, eventType: ADMIN_SETTINGS_PROFILE_EVENTS.ACCOUNT_UPDATED,
+          resourceType: 'users', resourceId: verifiedActor.actorId, requestId,
+          newValue: { displayName: updated.display_name ?? displayName },
+          payload: { userId: verifiedActor.actorId, libraryId: scopedLibraryId, displayName: updated.display_name ?? displayName, requestId },
+        });
+        return this.ok(ADMIN_SETTINGS_PROFILE_MESSAGES.ACCOUNT_UPDATED, {
+          id: updated.id,
+          displayName: updated.display_name ?? displayName,
+          email: updated.email ?? null,
+          username: updated.username ?? null,
+          role: verifiedActor.actorRole,
+        }, requestId);
+      });
+      await this.writeRepository.invalidateUserAuthCache?.(verifiedActor.actorId);
+      return response;
     } catch (err) {
       this.mapPgError(err);
     }

@@ -8,18 +8,19 @@ export interface DenominationCounts {
   coins: number;
 }
 
-export function formatInrRupees(rupees: number, locale = 'en-IN'): string {
+export function formatInrRupees(rupees: number, locale = 'en-IN', currencyCode = 'INR'): string {
   if (!Number.isFinite(rupees)) return '—';
   return new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency: 'INR',
+    currency: currencyCode,
     maximumFractionDigits: 0,
   }).format(rupees);
 }
 
-/** Converts minor-unit closing balance to whole major INR units for denomination counting. */
+/** Converts minor-unit closing balance to exact major units without premature integer rounding. */
 export function closingBalanceToMajorRupees(minorAmount?: number | null): number {
-  return minorAmount != null && Number.isFinite(minorAmount) ? Math.round(minorAmount / 100) : 0;
+  if (minorAmount == null || !Number.isFinite(minorAmount)) return 0;
+  return minorAmount / 100;
 }
 
 export const DENOMINATIONS = [

@@ -92,7 +92,11 @@ export async function insertBlacklistAndBlockMember(
         [input.libraryId, prevSeatId],
       );
       await manager.query(
-        `UPDATE public.manager_seat_allocation_history SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum, occupied_till = ${TENANT_TODAY_SQL}, updated_at = CURRENT_TIMESTAMP
+        `UPDATE public.manager_seat_allocation_history
+            SET status = 'RELEASED'::public.manager_seat_allocation_history_status_enum,
+                occupied_till = CASE WHEN (${TENANT_TODAY_SQL}) >= occupied_from THEN (${TENANT_TODAY_SQL}) ELSE NULL END,
+                duration_days = CASE WHEN (${TENANT_TODAY_SQL}) >= occupied_from THEN GREATEST(0, ((${TENANT_TODAY_SQL}) - occupied_from)) ELSE 0 END,
+                updated_at = CURRENT_TIMESTAMP
           WHERE library_id = $1::uuid AND member_id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND status::text = 'ACTIVE' AND deleted_at IS NULL`,
         [input.libraryId, input.memberId, input.branchId],
       );

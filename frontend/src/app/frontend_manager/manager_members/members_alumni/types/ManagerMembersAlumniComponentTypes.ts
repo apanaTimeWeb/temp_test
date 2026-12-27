@@ -25,6 +25,7 @@ export interface AlumniStudentOption {
   phone: string;
   seat?: string;
   securityDeposit?: number;
+  securityDepositMinor?: number;
   department?: string;
   preparationFor?: string;
   status: string;
@@ -33,6 +34,7 @@ export interface AlumniStudentOption {
 export type MembersAlumniRow = {
   id: string;
   memberId?: string;
+  smartId?: string;
   name: string;
   phone: string;
   leftDate: string;
@@ -43,6 +45,8 @@ export type MembersAlumniRow = {
   testimonial?: string;
   depositSettlementStatus?: MembersAlumniDepositStatus;
   depositAmount?: number;
+  depositAmountMinor?: number;
+  currency?: string;
 };
 
 export type ManagerMembersAlumniPageProps = {

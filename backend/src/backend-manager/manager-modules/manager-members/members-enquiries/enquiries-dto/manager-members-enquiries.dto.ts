@@ -34,6 +34,8 @@ export class ManagerEnquiriesListQueryDto extends PaginationQueryDto {
   @Transform(({ value }) => normalizeUpper(value)) @IsOptional() @IsIn([...MANAGER_MEMBERS_ENQUIRY_STATUSES, 'ALL']) status?: string;
   @ApiPropertyOptional({ maxLength: MANAGER_MEMBERS_ENQUIRIES_LIMITS.SEARCH_MAX })
   @Transform(({ value }) => sanitizeOptional(value)) @IsOptional() @IsString() @MaxLength(MANAGER_MEMBERS_ENQUIRIES_LIMITS.SEARCH_MAX) search?: string;
+  @ApiPropertyOptional({ description: 'Filter enquiries on or after YYYY-MM-DD' }) @IsOptional() @IsDateString() dateFrom?: string;
+  @ApiPropertyOptional({ description: 'Filter enquiries on or before YYYY-MM-DD' }) @IsOptional() @IsDateString() dateTo?: string;
   @ApiPropertyOptional({ enum: ['json', 'rag'] }) @IsOptional() @IsIn(['json', 'rag']) format?: 'json' | 'rag';
 }
 

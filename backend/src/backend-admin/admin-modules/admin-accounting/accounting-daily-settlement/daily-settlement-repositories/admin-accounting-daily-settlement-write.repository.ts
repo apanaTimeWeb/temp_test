@@ -163,7 +163,7 @@ export class AdminAccountingDailySettlementWriteRepository {
              discrepancy_reason = CASE WHEN $10::text = 'APPROVED' THEN NULL ELSE COALESCE($8, discrepancy_reason) END,
              actual_handover_cash_minor = COALESCE($9::bigint, actual_handover_cash_minor),
              difference_minor = CASE
-               WHEN $9::bigint IS NOT NULL THEN ($9::bigint - expected_closing_cash_minor)
+               WHEN $9::bigint IS NOT NULL THEN (($9::bigint + COALESCE(retained_float_minor, 0)) - expected_closing_cash_minor)
                ELSE difference_minor
              END,
              revision = revision + 1,

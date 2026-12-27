@@ -2,10 +2,9 @@
 
 import { ApiResponseError } from '@/lib/apiSchema';
 import { AdminMembersEnquiriesFollowUpTimeline } from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesFollowUpTimeline';
+import { AdminMembersEnquiriesStageControl } from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesStageControl';
 import { ADMIN_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
-import { ADMIN_ENQUIRIES_ENQUIRY_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_enquiries/constants/admin_members_enquiries.constants';
 import useAdminEnquiriesEnquiryDetailPage from '@/app/frontend_admin/admin_members/members_enquiries/hooks/useAdminMembersEnquiriesEnquiryDetailPage';
-import type { EnquiryStatus } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import type { AdminEnquiriesEnquiryDetailPageViewProps } from '@/app/frontend_admin/admin_members/members_enquiries/types/AdminMembersEnquiriesComponentTypes';
 import { formatAdminEnquiriesDate, getInitials, maskPhone } from '@/app/frontend_admin/admin_members/members_enquiries/utils/AdminMembersEnquiriesTextUtils';
 import { AlertCircle, ArrowLeft, Building2, CalendarDays, CheckCircle2, Clock, ExternalLink, Loader2, MessageSquare, Pencil, Phone, ShieldCheck, Tag, UserCheck, UserPlus } from 'lucide-react';
@@ -13,6 +12,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Toaster } from '@/lib/toast';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnquiriesEnquiryDetailPageViewProps) {
   const t = useTranslations('ADMIN_ENQUIRIES');
@@ -81,9 +81,10 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
     );
   }
 
-  const cleanPhoneDigits = enquiry.phone.replace(/\D/g, '');
+  const cleanPhoneDigits = (enquiry.phone ?? '').replace(/\D/g, '');
   const waPhone = cleanPhoneDigits.length === 10 ? `91${cleanPhoneDigits}` : cleanPhoneDigits.startsWith('0') ? `91${cleanPhoneDigits.slice(1)}` : cleanPhoneDigits;
-  const whatsappUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(`Hello ${enquiry.name}, greetings from Smart Library! We are following up regarding your enquiry.`)}`;
+  const whatsappMessage = `Hello ${enquiry.name}, greetings from Smart Library! We are following up regarding your enquiry.`;
+  const whatsappUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(whatsappMessage)}`;
 
   return (
     <div className="space-y-6">
@@ -117,7 +118,22 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
               {tOr('CONVERT_TO_MEMBER', 'Convert to Member')}
             </Link>
           )}
-          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-success bg-success-bg px-4 py-2.5 text-xs font-semibold text-success-text shadow-card motion-safe:transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              if (waPhone) {
+                recordAdminManualWhatsappDispatch({
+                  recipientPhone: waPhone,
+                  messageContent: whatsappMessage,
+                  messageType: 'enquiry_followup',
+                  branchId: enquiry.branchId,
+                });
+              }
+            }}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-success bg-success-bg px-4 py-2.5 text-xs font-semibold text-success-text shadow-card motion-safe:transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
             <MessageSquare size={15} strokeWidth={2} aria-hidden="true" />
             Quick WhatsApp
             <ExternalLink size={12} className="opacity-70" aria-hidden="true" />
@@ -164,6 +180,21 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
                 <p className="mt-0.5 text-xs text-text-secondary">Responsible branch staff</p>
               </div>
             </div>
+
+            <div className="mt-4 grid grid-cols-1 gap-3 border-t border-border pt-4 text-xs sm:grid-cols-3">
+              <div className="rounded-xl border border-border bg-surface-highlight p-3 sm:col-span-3" data-testid="admin_enquiries-detail-notes">
+                <span className="font-semibold uppercase tracking-wider text-text-secondary">{tOr('DETAIL_NOTES', 'Enquiry Notes')}</span>
+                <p className="mt-1 whitespace-pre-wrap text-text-primary">{enquiry.notes?.trim() || '—'}</p>
+              </div>
+              <div className="rounded-xl border border-border bg-surface-highlight p-3 sm:col-span-2" data-testid="admin_enquiries-detail-lost-reason">
+                <span className={`font-semibold uppercase tracking-wider ${enquiry.lostReason?.trim() ? 'text-danger-text' : 'text-text-secondary'}`}>{tOr('DETAIL_LOST_REASON', 'Lost Reason')}</span>
+                <p className={`mt-1 ${enquiry.lostReason?.trim() ? 'text-danger-text' : 'text-text-secondary'}`}>{enquiry.lostReason?.trim() || '—'}</p>
+              </div>
+              <div className="rounded-xl border border-border bg-surface-highlight p-3" data-testid="admin_enquiries-detail-converted-member">
+                <span className={`font-semibold uppercase tracking-wider ${enquiry.convertedMemberId?.trim() ? 'text-success-text' : 'text-text-secondary'}`}>{tOr('DETAIL_CONVERTED_MEMBER', 'Converted Member ID')}</span>
+                <p className={`mt-1 break-all font-mono ${enquiry.convertedMemberId?.trim() ? 'text-success-text' : 'text-text-secondary'}`}>{enquiry.convertedMemberId?.trim() || '—'}</p>
+              </div>
+            </div>
           </div>
 
           <AdminMembersEnquiriesFollowUpTimeline followUps={enquiry.followUps} locale={locale} />
@@ -178,29 +209,13 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
             <p className="text-xs text-text-secondary mt-1">{tOr('DETAIL_SLA_SUBTITLE', 'Operational follow-ups and admissions are executed by Branch Managers.')}</p>
 
             <div className="mt-5 space-y-4">
-              <div data-testid="admin_enquiries-AdminEnquiriesEnquiryDetailPageView-state-005" className="rounded-xl border border-border bg-surface-highlight p-4">
-                <label htmlFor="admin-enquiry-stage-select" className="text-xs font-semibold uppercase tracking-wider text-text-secondary block">
-                  {tOr('DETAIL_LIFECYCLE_STAGE', 'Current Lifecycle Stage')}
-                </label>
-                <div className="mt-2.5 flex items-center justify-between gap-2">
-                  <select
-                    id="admin-enquiry-stage-select"
-                    data-testid="admin_enquiries-AdminEnquiriesEnquiryDetailPageView-control-006"
-                    className="min-h-11 flex-1 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-text-primary focus:border-border-focus focus:outline-none"
-                    value={currentStatus}
-                    disabled={model.isUpdatingStatus}
-                    onChange={(e) => { void model.updateStatus(e.target.value as EnquiryStatus); }}
-                    aria-label={t('VIEW_CURRENT_STATUS')}
-                  >
-                    {ADMIN_ENQUIRIES_ENQUIRY_STATUS_VALUES.map((st) => (
-                      <option key={st} value={st} className="bg-card text-text-primary">{statusLabel(st)}</option>
-                    ))}
-                  </select>
-                  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${statusBadgeCls}`}>
-                    {model.isUpdatingStatus ? tOr('DETAIL_STAGE_SAVING', 'Saving...') : tOr('DETAIL_STAGE_BADGE', 'Stage')}
-                  </span>
-                </div>
-              </div>
+              <AdminMembersEnquiriesStageControl
+                currentStatus={currentStatus}
+                statusBadgeCls={statusBadgeCls}
+                isUpdatingStatus={model.isUpdatingStatus}
+                statusLabel={statusLabel}
+                onUpdateStatus={model.updateStatus}
+              />
 
               <div className="rounded-xl border border-border bg-surface-highlight p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">

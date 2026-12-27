@@ -9,8 +9,7 @@
     "RolesGuard",
     "ManagerTenantId",
     "IdempotencyInterceptor",
-    "PaginationQueryDto",
-    "buildPaginationMeta",
+    "CoreFeatureEntitlementGuard",
     "TypeORM DataSource"
   ],
   "contracts": [
@@ -18,9 +17,26 @@
     { "name": "RolesGuard", "source": "@/backend-manager/manager-core/manager-guards/manager-roles.guard.js", "required": true },
     { "name": "ManagerTenantId", "source": "@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js", "required": true },
     { "name": "IdempotencyInterceptor", "source": "@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js", "required": true },
-    { "name": "PaginationQueryDto", "source": "@/core/dto/pagination-query.dto.js", "required": true },
-    { "name": "buildPaginationMeta", "source": "@/core/utils/pagination.utils.js", "required": true },
+    { "name": "CoreFeatureEntitlementGuard", "source": "@/core/feature-governance/core-feature-entitlement.guard.js", "required": true },
     { "name": "TypeORM DataSource", "source": "typeorm", "required": true }
+  ],
+  "utilityImports": [
+    "PaginationQueryDto",
+    "buildPaginationMeta",
+    "computeMemberTrustScore"
+  ],
+  "sameDbReadTables": [
+    "branches",
+    "admin_members",
+    "admin_seats",
+    "admin_lockers",
+    "admin_security_deposits",
+    "admin_refunds",
+    "manager_member_subscriptions",
+    "manager_payment_promises",
+    "manager_member_trust_scores",
+    "manager_seat_allocation_history",
+    "ledger_entries"
   ],
   "emittedEvents": [
     "ADMIN.MEMBERS_DIRECTORY.UPDATED",

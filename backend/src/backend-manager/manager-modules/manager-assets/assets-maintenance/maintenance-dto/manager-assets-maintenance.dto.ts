@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Transform, Type } from 'class-transformer';
-import { IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -40,6 +40,25 @@ export class ManagerAssetsMaintenanceQueryDto extends PaginationQueryDto {
   @Transform(({ value }) => normalizeUpper(value))
   @IsIn(MANAGER_ASSET_MAINTENANCE_STATUSES)
   status?: ManagerAssetMaintenanceStatusInput;
+
+  @ApiPropertyOptional({ enum: ['ROUTINE', 'URGENT', 'EMERGENCY'] })
+  @IsOptional()
+  @Transform(({ value }) => normalizeUpper(value))
+  @IsIn(['ROUTINE', 'URGENT', 'EMERGENCY'])
+  priority?: 'ROUTINE' | 'URGENT' | 'EMERGENCY';
+
+  @ApiPropertyOptional({ enum: ['PREVENTIVE', 'BREAKDOWN', 'INSPECTION'] })
+  @IsOptional()
+  @Transform(({ value }) => normalizeUpper(value))
+  @IsIn(['PREVENTIVE', 'BREAKDOWN', 'INSPECTION'])
+  maintenanceType?: 'PREVENTIVE' | 'BREAKDOWN' | 'INSPECTION';
+
+  @ApiPropertyOptional({ maxLength: 100 })
+  @IsOptional()
+  @Transform(({ value }) => sanitizeText(value))
+  @IsString()
+  @MaxLength(100)
+  search?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
@@ -79,6 +98,29 @@ export class CreateManagerAssetMaintenanceDto {
   @Min(0)
   @Max(MANAGER_ASSETS_MAINTENANCE_MAX_COST_MINOR)
   costMinor?: number;
+
+  @ApiPropertyOptional({ enum: ['ROUTINE', 'URGENT', 'EMERGENCY'], default: 'ROUTINE' })
+  @IsOptional()
+  @Transform(({ value }) => normalizeUpper(value))
+  @IsIn(['ROUTINE', 'URGENT', 'EMERGENCY'])
+  priority?: 'ROUTINE' | 'URGENT' | 'EMERGENCY';
+
+  @ApiPropertyOptional({ enum: ['PREVENTIVE', 'BREAKDOWN', 'INSPECTION'], default: 'PREVENTIVE' })
+  @IsOptional()
+  @Transform(({ value }) => normalizeUpper(value))
+  @IsIn(['PREVENTIVE', 'BREAKDOWN', 'INSPECTION'])
+  maintenanceType?: 'PREVENTIVE' | 'BREAKDOWN' | 'INSPECTION';
+
+  @ApiPropertyOptional({ description: 'Persist whether completing this paid ticket should auto-create an expense voucher' })
+  @IsOptional()
+  @IsBoolean()
+  autoPostToExpenses?: boolean;
+
+  @ApiPropertyOptional({ enum: ['PETTY_CASH', 'BANK_DIRECT'], description: 'Preferred fund source persisted on the open ticket' })
+  @IsOptional()
+  @Transform(({ value }) => normalizeUpper(value))
+  @IsIn(['PETTY_CASH', 'BANK_DIRECT'])
+  expensePaymentSource?: 'PETTY_CASH' | 'BANK_DIRECT';
 }
 
 export class UpdateManagerAssetMaintenanceStatusDto {
@@ -95,9 +137,19 @@ export class UpdateManagerAssetMaintenanceStatusDto {
   @Max(MANAGER_ASSETS_MAINTENANCE_MAX_COST_MINOR)
   costMinor?: number;
 
-  @ApiPropertyOptional({ enum: MANAGER_ASSET_MAINTENANCE_EXPENSE_MODES, default: 'CASH', description: 'Payment mode for auto-generated maintenance expense when completing ticket' })
+  @ApiPropertyOptional({ enum: MANAGER_ASSET_MAINTENANCE_EXPENSE_MODES, description: 'Required payment mode for auto-generated maintenance expense when completing a paid ticket' })
   @IsOptional()
   @Transform(({ value }) => normalizeUpper(value))
   @IsIn(MANAGER_ASSET_MAINTENANCE_EXPENSE_MODES)
   mode?: ManagerAssetMaintenanceExpenseModeInput;
+
+  @ApiPropertyOptional({ description: 'When false, completing a paid ticket skips auto-creating an admin_expenses row (default true)' })
+  @IsOptional()
+  @IsBoolean()
+  autoPostToExpenses?: boolean;
+
+  @ApiPropertyOptional({ description: 'When true, flags the auto-created admin_expenses row as a petty cash request' })
+  @IsOptional()
+  @IsBoolean()
+  isPettyCashRequest?: boolean;
 }

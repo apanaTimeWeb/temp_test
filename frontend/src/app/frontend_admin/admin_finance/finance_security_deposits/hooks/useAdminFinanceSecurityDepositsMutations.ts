@@ -27,7 +27,8 @@ interface SettleDepositVars {
   backendId: string;
   body: {
     status: 'HELD' | 'REFUNDED' | 'FORFEITED';
-    deductionAmountMinor: number;
+    deductionAmountMinor?: number;
+    deductionDeltaMinor?: number;
     deductionReason?: string;
     refundedDate?: string;
     refundMode?: 'CASH' | 'UPI' | 'BANK' | 'BANK_TRANSFER';
@@ -103,12 +104,13 @@ export function useAdminFinanceSecurityDepositsMutations(
   ) => {
     if (settleMutation.isPending) return;
     const amt = Number(amountStr) || 0;
-    if (!Number.isFinite(amt) || amt <= 0) {
+    const deductionDeltaMinor = Math.round(amt * 100);
+    if (!Number.isFinite(amt) || amt <= 0 || !Number.isSafeInteger(deductionDeltaMinor) || deductionDeltaMinor <= 0) {
       toast.error(t('DEDUCTION_INVALID'), { id: 'security-deposit-deduction-error' });
       return;
     }
-    const newDeductionTotal = (target.deductionAmount || 0) + amt;
-    if (newDeductionTotal > target.depositAmount) {
+    const remaining = Math.max(0, target.depositAmount - (target.deductionAmount || 0));
+    if (amt > remaining) {
       toast.error(t('DEDUCTION_EXCEEDS'), { id: 'security-deposit-deduction-error' });
       return;
     }
@@ -118,17 +120,16 @@ export function useAdminFinanceSecurityDepositsMutations(
       return;
     }
     const reasonText = reasonStr.trim() || 'Penalty';
-    const nextStatus: 'HELD' | 'FORFEITED' = newDeductionTotal >= target.depositAmount ? 'FORFEITED' : 'HELD';
     const formattedAmt = formatAdminFinanceSecurityDepositsCurrency(amt, 0, target.currency ?? 'INR');
     const body: SettleDepositVars['body'] = {
-      status: nextStatus,
-      deductionAmountMinor: Math.max(0, Math.round(newDeductionTotal * 100)),
+      status: 'HELD',
+      deductionDeltaMinor,
       deductionReason: reasonText,
     };
     settleMutation.mutate({
       backendId,
       body,
-      idempotencyKey: getIntentKey(JSON.stringify({ op: nextStatus, backendId, body })),
+      idempotencyKey: getIntentKey(JSON.stringify({ op: 'DEDUCT_DELTA', backendId, body })),
       successMessage: t('DEDUCTION_SUCCESS', { amount: formattedAmt, name: target.studentName, reason: reasonText }),
       onDone,
     });

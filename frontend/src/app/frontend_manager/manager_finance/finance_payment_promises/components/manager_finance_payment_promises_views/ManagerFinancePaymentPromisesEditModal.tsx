@@ -138,7 +138,8 @@ export default function ManagerFinancePaymentPromisesEditModal({
                   id={amountId}
                   name="promisedAmount"
                   type="number"
-                  min="1"
+                  step="0.01"
+                  min="0.01"
                   required
                   aria-invalid={Boolean(fieldErrors.amount)}
                   aria-describedby={fieldErrors.amount ? amountErrId : undefined}
@@ -180,7 +181,7 @@ export default function ManagerFinancePaymentPromisesEditModal({
               <label htmlFor={remarksId} className="text-xs font-semibold text-text-primary block mb-1">
                 Remarks & Student Reason <span className="font-normal text-xs text-text-secondary">(Optional)</span>
               </label>
-              <textarea maxLength={1000}
+              <textarea maxLength={255}
                 id={remarksId}
                 name="remarks"
                 rows={2}

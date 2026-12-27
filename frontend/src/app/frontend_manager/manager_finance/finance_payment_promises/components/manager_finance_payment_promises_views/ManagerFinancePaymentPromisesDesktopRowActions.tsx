@@ -1,7 +1,7 @@
 'use client';
 
 import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
-import { formatPromiseInr, getPromiseMajorUnits } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
+import { formatPromiseInr, promiseMinorToMajor } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
 import { CheckCircle, Edit3, Eye, IndianRupee } from 'lucide-react';
 
 interface ManagerFinancePaymentPromisesDesktopRowActionsProps {
@@ -32,7 +32,7 @@ export function ManagerFinancePaymentPromisesDesktopRowActions({
             data-testid={`collect-amount-btn-${p.id}`}
             onClick={() => onCollectAmount(p)}
             className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-primary text-on-primary hover:opacity-90 shadow-sm motion-safe:transition-opacity cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
-            title={`Open Fee Counter pre-filled with ${p.studentName} and ${formatPromiseInr(getPromiseMajorUnits(p.promisedAmount))}`}
+            title={`Open Fee Counter pre-filled with ${p.studentName} and ${formatPromiseInr(promiseMinorToMajor(p.promisedAmount))}`}
           >
             <IndianRupee size={11} /> Collect
           </button>
@@ -45,14 +45,16 @@ export function ManagerFinancePaymentPromisesDesktopRowActions({
         >
           <CheckCircle size={11} /> Mark Paid
         </button>
-        <button
-          type="button"
-          onClick={() => onOpenEdit(p)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
-          title="Edit promise amount or expected date"
-        >
-          <Edit3 size={11} /> Edit
-        </button>
+        {p.status !== 'overdue' && p.status !== 'broken' && (
+          <button
+            type="button"
+            onClick={() => onOpenEdit(p)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
+            title="Edit promise amount or expected date"
+          >
+            <Edit3 size={11} /> Edit
+          </button>
+        )}
         <button
           type="button"
           onClick={() => onOpenView(p)}

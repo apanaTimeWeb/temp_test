@@ -30,4 +30,14 @@ export const MANAGER_ASSETS_REGISTER_QUERY_KEYS = {
       scope?.userId ?? 'unknown',
       'list',
     ] as const,
+  scopedKpis: (scope?: ManagerAssetsRegisterQueryTenantScope) =>
+    [
+      'manager',
+      'accounts_assets',
+      'assets_register',
+      scope?.tenantId ?? 'anon',
+      scope?.branchId ?? 'active',
+      scope?.userId ?? 'unknown',
+      'kpis',
+    ] as const,
 } as const;

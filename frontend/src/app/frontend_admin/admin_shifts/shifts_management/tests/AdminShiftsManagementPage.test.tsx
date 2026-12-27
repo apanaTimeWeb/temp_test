@@ -107,6 +107,20 @@ describe('AdminShiftsManagementPage', () => {
     expect(screen.getByText(/₹0\/mo/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Deactivate' }));
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(vi.mocked(updateAdminShift)).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Deactivate' }));
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy());
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(vi.mocked(updateAdminShift)).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Deactivate' }));
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy());
+    const dialogButtons = screen.getAllByRole('button', { name: 'Deactivate' });
+    fireEvent.click(dialogButtons[dialogButtons.length - 1]!);
     await waitFor(() => {
       expect(vi.mocked(updateAdminShift)).toHaveBeenCalledWith(
         '33333333-3333-4333-8333-333333333333',

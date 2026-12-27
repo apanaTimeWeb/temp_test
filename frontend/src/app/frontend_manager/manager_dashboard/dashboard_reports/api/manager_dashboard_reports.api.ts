@@ -1,5 +1,7 @@
 // RESPONSIBILITY: Typed API client for manager dashboard reports with Zod validation and safe error codes.
 
+import { StatusCodes } from 'http-status-codes';
+
 import { MANAGER_DASHBOARD_REPORTS_API } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/config/manager_dashboard_reports.url_config';
 import { managerReportsSchema } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/schemas/ManagerDashboardReportsSchema';
 import type {
@@ -10,7 +12,7 @@ import type {
 import { apiFetch } from '@/lib/api';
 
 const HTTP_STATUS = {
-  BAD_GATEWAY: 502,
+  BAD_GATEWAY: StatusCodes.BAD_GATEWAY,
 } as const;
 
 export class ManagerDashboardReportsContractBlockedError extends Error {

@@ -14,13 +14,13 @@ These choices are explicitly preserved to keep existing Frontend (`frontend_mana
 - **Decision:** Emit both `student` (legacy compatibility) and `studentName` (read by `manager_seats_matrix.api.ts`).
 - **Safeguard:** Both keys are stripped from `?format=rag` projections.
 
-## 3. `settings-branch-info` — `wifiPassword`
-- **Decision:** Keep `wifiPassword` on authenticated manager branch-info JSON response for the branch Wi-Fi QR card feature.
+## 3. `settings-branch-info` — `wifiPassword` *(Updated `2026-12-27`)*
+- **Decision:** Default `GET` and `PATCH /api/v1/manager/settings/branch-info` return **`wifiPassword: null`** + `hasWifiPassword: boolean`. Plaintext Wi-Fi password is served strictly via dedicated `GET /api/v1/manager/settings/branch-info/wifi-credentials` (`Cache-Control: no-store`, `Pragma: no-cache`).
 - **Safeguard:** Redacted from `public.audit_logs` (only `wifiPasswordChanged: boolean` stored), redacted from `public.outbox_events`, and stripped from `?format=rag`.
 
-## 4. `accounting-expenses` — `APPROVED` Expense Delete / Petty-Cash Rule
-- **Decision:** Preserve existing owner-aligned `admin_expenses` write contract (`status::text <> 'REJECTED'` reporting filter; soft-delete scoped by `library_id` + `branch_id`).
-- **Note:** Restricting deletion of `APPROVED` expenses (reversal-only workflow) remains a future product decision aligned with `backend-admin/admin-modules/admin-accounting/accounting-expenses`.
+## 4. `accounting-expenses` — `APPROVED` Expense Delete Guard *(Updated `2026-12-27`)*
+- **Decision:** Manager soft-delete (`DELETE /api/v1/manager/accounts/expenses/:id`) is allowed **ONLY** for `PENDING_APPROVAL` expenses (`FOR UPDATE`). Deleting `APPROVED` or `REJECTED` expenses returns **`409 Conflict`**, and a non-creator non-admin attempting to delete another user's `PENDING_APPROVAL` expense returns **`403 Forbidden`**.
+- **Note:** Reversal-only ledger adjustments for `APPROVED` expenses remain an Admin accounting workflow.
 
 ## 5. `manager-core` — `manager_idempotency_keys` Ownership Exception
 - **Decision:** `1796600000029-ManagerCoreIdempotency-CreateTable.ts` lives in `manager-core/manager-migrations/` as framework infrastructure DDL (mirroring `core/idempotency`).

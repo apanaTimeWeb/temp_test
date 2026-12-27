@@ -14,8 +14,19 @@ export interface ManagerComplaintActorContext {
 export interface ManagerComplaintListFilters {
   readonly branchId?: string;
   readonly status?: ManagerComplaintStatusInput;
+  readonly category?: string;
+  readonly search?: string;
   readonly page?: number;
   readonly limit?: number;
+}
+
+export interface ManagerComplaintKpisResult {
+  readonly totalCount: number;
+  readonly openCount: number;
+  readonly inProgressCount: number;
+  readonly resolvedCount: number;
+  readonly escalatedCount: number;
+  readonly urgentOpenCount: number;
 }
 
 export interface ManagerComplaintListResult {
@@ -42,4 +53,7 @@ export interface ManagerComplaintResolveOutcome {
   readonly previousResolvedBy?: string | null;
   readonly previousResolvedDate?: string | null;
   readonly previousResolvedNote?: string | null;
+  readonly internalStudentPhone?: string | null;
+  readonly internalStudentName?: string | null;
+  readonly internalMemberId?: string | null;
 }

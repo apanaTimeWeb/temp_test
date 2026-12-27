@@ -1,7 +1,7 @@
 'use client';
 
 import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
-import { formatPromiseInr, getPromiseMajorUnits } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
+import { formatPromiseInr, promiseMinorToMajor } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
 import { Calendar, Clock, Edit3 } from 'lucide-react';
 
 interface ManagerFinancePaymentPromisesEditDetailsViewProps {
@@ -29,7 +29,7 @@ export function ManagerFinancePaymentPromisesEditDetailsView({
           className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
             promise.status === 'fulfilled'
               ? 'bg-success-bg text-success-text border-success'
-              : promise.status === 'overdue'
+              : promise.status === 'overdue' || promise.status === 'broken'
               ? 'bg-danger-bg text-danger-text border-danger'
               : 'bg-warning-bg text-warning-text border-warning'
           }`}
@@ -38,6 +38,8 @@ export function ManagerFinancePaymentPromisesEditDetailsView({
             ? 'Fulfilled'
             : promise.status === 'overdue'
             ? 'Overdue'
+            : promise.status === 'broken'
+            ? 'Broken'
             : 'Pending'}
         </span>
       </div>
@@ -48,7 +50,7 @@ export function ManagerFinancePaymentPromisesEditDetailsView({
           <span className="text-sm font-bold text-text-primary mt-0.5 block">
             {formatCurrency
               ? formatCurrency(promise.promisedAmount)
-              : formatPromiseInr(getPromiseMajorUnits(promise.promisedAmount))}
+              : formatPromiseInr(promiseMinorToMajor(promise.promisedAmount))}
           </span>
         </div>
         <div className="p-3 bg-surface rounded-xl border border-border">

@@ -53,7 +53,7 @@ export function ManagerSeatsHistoryNativeTable<T extends object>({ rows, columns
                     scope="col"
                     key={`${column.headerName}-${index}`}
                     aria-sort={field && isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined}
-                    className="px-3.5 py-3 font-semibold whitespace-nowrap text-xs"
+                    className="px-2.5 py-2.5 font-semibold whitespace-nowrap text-xs"
                   >
                     {field ? (
                       <button
@@ -91,7 +91,7 @@ export function ManagerSeatsHistoryNativeTable<T extends object>({ rows, columns
                   let content: ReactNode = displayValue(value);
                   if (column.cellRenderer) content = createElement(column.cellRenderer, params);
                   else if (column.valueFormatter) content = column.valueFormatter(params);
-                  return <td key={`${column.headerName}-${columnIndex}`} className="px-3.5 py-2.5 align-middle text-xs">{content}</td>;
+                  return <td key={`${column.headerName}-${columnIndex}`} className="px-2.5 py-2.5 align-middle text-xs whitespace-nowrap">{content}</td>;
                 })}
               </tr>
             ))}
@@ -110,12 +110,13 @@ export function ManagerSeatsHistoryNativeTable<T extends object>({ rows, columns
             </label>
             <select
               id="rows-per-page-seats-history"
+              name="pageSize"
               value={pageSize}
               onChange={(e) => {
                 setPageSize(Number(e.target.value));
                 setPage(0);
               }}
-              className="rounded border border-border bg-surface px-2 py-1 text-xs text-text-primary"
+              className="rounded border border-border bg-surface px-2 min-h-11 text-xs text-text-primary"
             >
               <option value={10}>10</option>
               <option value={25}>25</option>

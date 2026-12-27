@@ -5,6 +5,7 @@ export interface ManagerDashboardReportsTenantScope {
   tenantId: string;
   branchId?: string | null;
   userId?: string;
+  enabled?: boolean;
 }
 
 export interface ManagerDashboardReportsQueryParams {
@@ -41,6 +42,7 @@ export interface ManagerDashboardReportsAbsenteeChartPoint {
   absences: number;
 }
 export interface ManagerDashboardReportsTableAbsenteeRow {
+  id?: string;
   name: string;
   smartId: string;
   shift: string;
@@ -65,10 +67,12 @@ export interface ManagerDashboardReportsLockerRow {
   pct: string;
 }
 export interface ManagerDashboardReportsMaintenanceRow {
+  id?: string;
   item: string;
   location: string;
   reported: string;
-  priority: 'High' | 'Medium' | 'Low';
+  status?: string;
+  priority?: 'High' | 'Medium' | 'Low' | null;
 }
 export interface ManagerDashboardReportsComplaintPoint {
   name: string;
@@ -78,10 +82,16 @@ export interface ManagerDashboardReportsShiftProfitabilityRow {
   shift: string;
   timing: string;
   studentsCount: number;
+  totalMembersCount?: number;
   monthlyRate: number;
+  monthlyRateMinor?: number;
   grossRevenue: number;
-  collectionRate: string;
-  marginRating: 'High' | 'Good' | 'Moderate';
+  grossRevenueMinor?: number;
+  activeCollectedMinor?: number;
+  inactiveCollectedMinor?: number;
+  currency?: string;
+  collectionRate: string | null;
+  marginRating: 'High' | 'Good' | 'Moderate' | null;
 }
 export interface ManagerDashboardReportsData {
   kpiCards: ManagerDashboardReportsKpiCard[];

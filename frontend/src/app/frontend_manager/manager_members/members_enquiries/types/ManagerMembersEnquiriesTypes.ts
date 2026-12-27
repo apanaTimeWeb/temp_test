@@ -41,6 +41,7 @@ export interface ManagerMembersEnquiriesApiEnquiry {
   status: ManagerMembersEnquiriesEnquiryStatus;
   source?: string | null;
   handledBy?: { name?: string | null } | null;
+  enquiryDate?: string | null;
   createdAt: string;
   preferredBranch?: string | null;
   followUps?: ManagerMembersEnquiriesFollowUp[] | null;

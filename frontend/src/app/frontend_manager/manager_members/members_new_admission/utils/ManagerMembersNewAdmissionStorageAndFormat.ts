@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import type { AdmittedStudentInfo } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_sections/ManagerMembersNewAdmissionSuccessBanner';
 
 const INR_RUPEES_FORMATTER = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
@@ -22,12 +23,12 @@ export function resolveAdmissionErrorKey(statusCode: number | undefined, errorCo
   if (code === 'QUOTA.LIMIT.EXCEEDED') return 'QUOTA_LIMIT_EXCEEDED';
   if (code === 'QUOTA.SUBSCRIPTION.SUSPENDED') return 'SUBSCRIPTION_SUSPENDED';
   if (code === 'QUOTA.SUBSCRIPTION.EXPIRED') return 'SUBSCRIPTION_EXPIRED';
-  if (statusCode === 401 || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
-  if (statusCode === 403 || code.includes('FORBIDDEN')) return 'FORBIDDEN';
-  if (statusCode === 404 || code.includes('NOT_FOUND')) return 'NOT_FOUND';
-  if (statusCode === 409 || code.includes('CONFLICT')) return 'CONFLICT';
-  if (statusCode === 429 || code.includes('RATE_LIMIT')) return 'RATE_LIMITED';
-  if (code.includes('DATABASE_UNAVAILABLE') || code.includes('TRANSACTION_FAILED') || (statusCode !== undefined && statusCode >= 500)) return 'SERVER_ERROR';
+  if (statusCode === StatusCodes.UNAUTHORIZED || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
+  if (statusCode === StatusCodes.FORBIDDEN || code.includes('FORBIDDEN')) return 'FORBIDDEN';
+  if (statusCode === StatusCodes.NOT_FOUND || code.includes('NOT_FOUND')) return 'NOT_FOUND';
+  if (statusCode === StatusCodes.CONFLICT || code.includes('CONFLICT')) return 'CONFLICT';
+  if (statusCode === StatusCodes.TOO_MANY_REQUESTS || code.includes('RATE_LIMIT')) return 'RATE_LIMITED';
+  if (code.includes('DATABASE_UNAVAILABLE') || code.includes('TRANSACTION_FAILED') || (statusCode !== undefined && statusCode >= StatusCodes.INTERNAL_SERVER_ERROR)) return 'SERVER_ERROR';
   return fallback;
 }
 

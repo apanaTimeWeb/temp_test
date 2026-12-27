@@ -11,11 +11,14 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { displayValue } from '@/lib/display_value';
+import { recordAdminManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import {
   Building2, CheckCircle2, Clock, CreditCard, ExternalLink, FileText,
   Printer, Receipt, Share2, Tag, User, X, XCircle,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useId, useState } from 'react';
+import { toast } from 'sonner';
 
 interface AdminAccountsExpenseVoucherModalProps {
   expense: AdminAccountingExpense | null;
@@ -34,6 +37,17 @@ export function AdminAccountsExpenseVoucherModal({
 }: AdminAccountsExpenseVoucherModalProps) {
   const locale = useLocale();
   const t = useTranslations('ADMIN_ACCOUNTING.EXPENSES');
+  const waPhoneInputId = useId();
+  const [showWhatsappPanel, setShowWhatsappPanel] = useState(false);
+  const [vendorPhone, setVendorPhone] = useState('');
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setShowWhatsappPanel(false);
+    setVendorPhone('');
+    setPhoneError(null);
+  }, [isOpen, expense?.id]);
+
   if (!isOpen || !expense) return null;
 
   const voucherNo = expense.voucherNo ?? `EXP-${String(expense.id).padStart(4, '0')}`;
@@ -60,12 +74,35 @@ export function AdminAccountsExpenseVoucherModal({
     }, 250);
   };
 
-  const handleShareWhatsApp = () => {
-    const text = encodeURIComponent(
-      `*Library Operational Expense Voucher*\nRef: ${voucherNo}\nBranch: ${displayValue(expense.branchName)}\nCategory: ${expense.category}\nVendor: ${vendor}\nItem: ${expense.description}\nAmount: ${formatAdminAccountingCurrency(expense.amount, locale, expense.currency ?? 'INR')}\nClaimed By: ${claimant}\nStatus: ${expense.status ?? 'APPROVED'}\nAuthorized By: ${displayValue(expense.approvedBy)}`
-    );
-    const popup = window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+  const buildWhatsappText = (): string =>
+    `*Library Operational Expense Voucher*\nRef: ${voucherNo}\nBranch: ${displayValue(expense.branchName)}\nCategory: ${expense.category}\nVendor: ${vendor}\nItem: ${expense.description}\nAmount: ${formatAdminAccountingCurrency(expense.amount, locale, expense.currency ?? 'INR')}\nClaimed By: ${claimant}\nStatus: ${expense.status ?? 'APPROVED'}\nAuthorized By: ${displayValue(expense.approvedBy)}`;
+
+  const handleSendLoggedWhatsApp = () => {
+    const digits = vendorPhone.replace(/\D/g, '').slice(-15);
+    if (digits.length < 7 || digits.length > 15) {
+      setPhoneError(t('VOUCHER_WA_PHONE_INVALID'));
+      return;
+    }
+    setPhoneError(null);
+    const rawText = buildWhatsappText();
+    const popup = window.open(`https://wa.me/${digits}?text=${encodeURIComponent(rawText)}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
+    recordAdminManualWhatsappDispatch({
+      recipientPhone: digits,
+      messageContent: rawText,
+      messageType: 'expense_voucher',
+      branchId: expense.branchId ?? undefined,
+    });
+    toast.success(t('VOUCHER_WA_LOGGED_TOAST'), { id: 'admin-expense-wa-logged' });
+    setShowWhatsappPanel(false);
+    setVendorPhone('');
+  };
+
+  const handleShareGenericWhatsApp = () => {
+    const rawText = buildWhatsappText();
+    const popup = window.open(`https://wa.me/?text=${encodeURIComponent(rawText)}`, '_blank', 'noopener,noreferrer');
+    if (popup) popup.opener = null;
+    toast.info(t('VOUCHER_WA_UNLOGGED_TOAST'), { id: 'admin-expense-wa-unlogged' });
   };
 
   return (
@@ -213,6 +250,61 @@ export function AdminAccountsExpenseVoucherModal({
           </div>
         </div>
 
+        {showWhatsappPanel && (
+          <div className="border-t border-border bg-card px-6 py-4 space-y-2.5" data-testid="admin-expense-voucher-wa-panel">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-text-primary">{t('VOUCHER_WA_PANEL_TITLE')}</span>
+              <button
+                type="button"
+                onClick={() => { setShowWhatsappPanel(false); setPhoneError(null); }}
+                aria-label={t('VOUCHER_CLOSE')}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div>
+              <label htmlFor={waPhoneInputId} className="block text-xs font-semibold text-text-secondary mb-1">
+                {t('VOUCHER_WA_PHONE_LABEL')}
+              </label>
+              <input
+                id={waPhoneInputId}
+                type="tel"
+                inputMode="tel"
+                maxLength={20}
+                value={vendorPhone}
+                onChange={(e) => { setVendorPhone(e.target.value); if (phoneError) setPhoneError(null); }}
+                placeholder={t('VOUCHER_WA_PHONE_PLACEHOLDER')}
+                aria-invalid={Boolean(phoneError)}
+                className="w-full min-h-11 rounded-lg border border-border bg-input px-3 text-xs text-text-primary font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              />
+              <p className="text-xs text-text-secondary mt-1">{t('VOUCHER_WA_PHONE_HINT')}</p>
+              {phoneError && (
+                <p role="alert" className="text-xs text-danger-text mt-1">{phoneError}</p>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={handleSendLoggedWhatsApp}
+                data-testid="admin-expense-voucher-wa-send-logged"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-success px-3 py-2 text-xs font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              >
+                <Share2 className="h-4 w-4" aria-hidden="true" />
+                {t('VOUCHER_WA_SEND_LOG')}
+              </button>
+              <button
+                type="button"
+                onClick={handleShareGenericWhatsApp}
+                data-testid="admin-expense-voucher-wa-share-unlogged"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              >
+                {t('VOUCHER_WA_SHARE_UNLOGGED')}
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-highlight px-6 py-4">
           <div className="flex items-center gap-2">
             <button
@@ -225,7 +317,8 @@ export function AdminAccountsExpenseVoucherModal({
             </button>
             <button
               type="button"
-              onClick={handleShareWhatsApp}
+              aria-expanded={showWhatsappPanel}
+              onClick={() => setShowWhatsappPanel((prev) => !prev)}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
             >
               <Share2 className="h-4 w-4" aria-hidden="true" />

@@ -45,6 +45,7 @@ export const MANAGER_COMPLAINTS_EVENTS = {
 
 export const MANAGER_COMPLAINTS_MESSAGES = {
   LISTED: 'Complaints loaded successfully.',
+  KPIS_RETRIEVED: 'Complaint KPIs loaded successfully.',
   MEMBER_OPTIONS_LISTED: 'Member options loaded successfully.',
   CREATED: 'Complaint submitted successfully.',
   UPDATED: 'Complaint status updated successfully.',

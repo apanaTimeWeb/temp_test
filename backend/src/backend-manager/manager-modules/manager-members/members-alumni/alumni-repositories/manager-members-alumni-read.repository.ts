@@ -9,8 +9,9 @@ import {
   ManagerMembersAlumniNotFoundException,
 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-exceptions/manager-members-alumni.exceptions.js';
 import {
+  alumniMinorToSafeNumber,
   ManagerMembersAlumniMapper,
-  minorToMajorRoundedBigInt,
+  parseSafeAlumniMinor,
 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-mappers/manager-members-alumni.mapper.js';
 import {
   ALUMNI_JOINS_SQL,
@@ -41,7 +42,16 @@ export class ManagerMembersAlumniReadRepository {
     manager: EntityManager,
     libraryId: string,
     filters: ManagerAlumniListFilters,
-  ): Promise<{ items: ManagerMembersAlumniDomain[]; total: number; page: number; limit: number }> {
+  ): Promise<{
+    items: ManagerMembersAlumniDomain[];
+    total: number;
+    page: number;
+    limit: number;
+    summary?: {
+      totalCount: number; examTotalCount: number; clearedCount: number; officersCount: number;
+      totalTenureMonths: number; successRatePct: number | null; officersPct: number; avgTenureMonths: number;
+    };
+  }> {
     const params: unknown[] = [libraryId];
     let where = `a.library_id = $1::uuid AND a.deleted_at IS NULL`;
     if (filters.branchId) {
@@ -49,16 +59,53 @@ export class ManagerMembersAlumniReadRepository {
       where += ` AND a.branch_id = $${params.length}::uuid`;
     }
     if (filters.search) {
-      params.push(`%${filters.search}%`);
-      where += ` AND (LOWER(m.name) LIKE LOWER($${params.length}) OR LOWER(COALESCE(a.exam_name, '')) LIKE LOWER($${params.length}) OR LOWER(COALESCE(a.designation, '')) LIKE LOWER($${params.length}))`;
+      const escaped = filters.search.replace(/[%_\\]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (LOWER(m.name) LIKE LOWER($${params.length}) ESCAPE '\\' OR LOWER(COALESCE(a.exam_name, '')) LIKE LOWER($${params.length}) ESCAPE '\\' OR LOWER(COALESCE(a.designation, '')) LIKE LOWER($${params.length}) ESCAPE '\\')`;
     }
+    if (filters.year) {
+      params.push(filters.year);
+      where += ` AND EXTRACT(YEAR FROM a.left_date)::int = $${params.length}::int`;
+    }
+    if (filters.status) {
+      params.push(filters.status);
+      where += ` AND a.current_status = $${params.length}::public.manager_alumni_records_current_status_enum`;
+    }
+    if (filters.examStatus === 'UPSC') where += ` AND LOWER(COALESCE(a.exam_name, '')) LIKE '%upsc%'`;
+    else if (filters.examStatus === 'Banking') where += ` AND LOWER(COALESCE(a.exam_name, '')) ~ '(sbi|rbi|ibps|bank)'`;
+    else if (filters.examStatus === 'CA') where += ` AND LOWER(COALESCE(a.exam_name, '')) ~ '(\\yca\\y|chartered)'`;
+    else if (filters.examStatus === 'PSC') where += ` AND LOWER(COALESCE(a.exam_name, '')) ~ '(psc|ssc)'`;
+    else if (filters.examStatus === 'Technical') where += ` AND LOWER(COALESCE(a.exam_name, '')) ~ '(gate|neet|jee)'`;
     const page = Math.max(1, filters.page ?? 1);
     const limit = Math.min(MANAGER_MEMBERS_ALUMNI_LIMITS.LIST_LIMIT_MAX, Math.max(1, filters.limit ?? 25));
 
-    const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total ${ALUMNI_JOINS_SQL} WHERE ${where}`,
+    const summaryRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total,
+              COUNT(*) FILTER (WHERE a.current_status::text <> 'OTHER' AND LOWER(BTRIM(COALESCE(a.exam_name, ''))) <> 'other')::int AS exam_total_count,
+              COUNT(*) FILTER (WHERE a.current_status::text = 'CLEARED_EXAM' AND LOWER(BTRIM(COALESCE(a.exam_name, ''))) <> 'other')::int AS cleared_count,
+              COUNT(*) FILTER (WHERE LOWER(COALESCE(a.designation, '')) ~ '(ias|ips|irs|ssc|bank|officer|rbi|inspector|govt|psu)' OR LOWER(COALESCE(a.exam_name, '')) ~ '(upsc|ssc|banking|state psc)')::int AS officers_count,
+              COALESCE(SUM(CASE
+                WHEN LOWER(COALESCE(a.duration_label, '')) ~ '([0-9]{1,4})\\s*(yr|year)' THEN (substring(LOWER(a.duration_label) FROM '([0-9]{1,4})\\s*(?:yr|year)'))::int * 12
+                WHEN LOWER(COALESCE(a.duration_label, '')) ~ '([0-9]{1,4})\\s*month' THEN (substring(LOWER(a.duration_label) FROM '([0-9]{1,4})\\s*month'))::int
+                ELSE 12
+              END), 0)::bigint::text AS total_tenure_months
+         ${ALUMNI_JOINS_SQL} WHERE ${where}`,
       params,
-    )) as Array<{ total: number | string }>;
+    )) as Array<{ total?: number | string; exam_total_count?: number | string; cleared_count?: number | string; officers_count?: number | string; total_tenure_months?: string }>;
+    const sr = summaryRows[0];
+    const totalCount = Number(sr?.total ?? 0);
+    const summary = sr && 'exam_total_count' in sr ? (() => {
+      const examTotalCount = Number(sr.exam_total_count ?? 0);
+      const clearedCount = Number(sr.cleared_count ?? 0);
+      const officersCount = Number(sr.officers_count ?? 0);
+      const totalTenureMonths = Number(sr.total_tenure_months ?? 0);
+      return {
+        totalCount, examTotalCount, clearedCount, officersCount, totalTenureMonths,
+        successRatePct: examTotalCount === 0 ? null : Math.round((clearedCount / examTotalCount) * 100),
+        officersPct: totalCount === 0 ? 0 : Math.round((officersCount / totalCount) * 100),
+        avgTenureMonths: totalCount === 0 ? 0 : Number((totalTenureMonths / totalCount).toFixed(1)),
+      };
+    })() : undefined;
 
     const rowParams = [...params, limit, (page - 1) * limit];
     const rows = (await manager.query(
@@ -69,12 +116,7 @@ export class ManagerMembersAlumniReadRepository {
       rowParams,
     )) as ManagerAlumniSqlRow[];
 
-    return {
-      items: rows.map((row) => ManagerMembersAlumniMapper.toDomain(row)),
-      total: Number(countRows[0]?.total ?? 0),
-      page,
-      limit,
-    };
+    return { items: rows.map((row) => ManagerMembersAlumniMapper.toDomain(row)), total: totalCount, page, limit, ...(summary ? { summary } : {}) };
   }
 
   async getById(
@@ -101,13 +143,23 @@ export class ManagerMembersAlumniReadRepository {
     manager: EntityManager,
     libraryId: string,
     branchId?: string,
+    opts?: { search?: string; page?: number; limit?: number },
   ): Promise<ManagerAlumniActiveMemberItem[]> {
     const params: unknown[] = [libraryId];
-    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status IN ('ACTIVE'::public.admin_members_status_enum, 'SUSPENDED'::public.admin_members_status_enum)`;
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE'::public.admin_members_status_enum`;
     if (branchId) {
       params.push(branchId);
       where += ` AND m.branch_id = $${params.length}::uuid`;
     }
+    if (opts?.search?.trim()) {
+      const escaped = opts.search.trim().replace(/[\\%_]/g, '\\$&');
+      params.push(`%${escaped}%`);
+      where += ` AND (LOWER(m.name) LIKE LOWER($${params.length}) ESCAPE '\\' OR LOWER(COALESCE(m.member_code, '')) LIKE LOWER($${params.length}) ESCAPE '\\' OR COALESCE(m.phone, '') LIKE $${params.length} ESCAPE '\\')`;
+    }
+    const page = Math.max(1, Number(opts?.page ?? 1));
+    const limit = Math.min(MANAGER_MEMBERS_ALUMNI_LIMITS.ACTIVE_MEMBERS_LIMIT, Math.max(1, Number(opts?.limit ?? MANAGER_MEMBERS_ALUMNI_LIMITS.ACTIVE_MEMBERS_LIMIT)));
+    const offset = (page - 1) * limit;
+    params.push(limit, offset);
     const rows = (await manager.query(
       `SELECT m.id, m.member_code AS "memberCode", m.name, m.phone, m.department, m.status::text AS status,
               s.seat_code AS seat,
@@ -122,19 +174,24 @@ export class ManagerMembersAlumniReadRepository {
            ON s.id = m.seat_id AND s.library_id = m.library_id AND s.branch_id = m.branch_id AND s.deleted_at IS NULL
         WHERE ${where}
         ORDER BY m.name ASC, m.id ASC
-        LIMIT ${MANAGER_MEMBERS_ALUMNI_LIMITS.ACTIVE_MEMBERS_LIMIT}`,
+        LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
       params,
     )) as ManagerAlumniActiveMemberRow[];
 
-    return rows.map((row) => ({
-      id: row.id,
-      memberCode: row.memberCode ?? '',
-      name: row.name,
-      phone: row.phone ?? '',
-      department: row.department,
-      status: row.status,
-      seat: row.seat,
-      securityDeposit: minorToMajorRoundedBigInt(row.heldDepositMinorText),
-    }));
+    return rows.map((row) => {
+      const minorBig = parseSafeAlumniMinor(row.heldDepositMinorText, 'heldDepositMinor');
+      const minorNum = alumniMinorToSafeNumber(minorBig, 'heldDepositMinor');
+      return {
+        id: row.id,
+        memberCode: row.memberCode ?? '',
+        name: row.name,
+        phone: row.phone ?? '',
+        department: row.department,
+        status: row.status,
+        seat: row.seat,
+        heldDepositMinor: minorNum,
+        securityDeposit: minorNum / 100,
+      };
+    });
   }
 }

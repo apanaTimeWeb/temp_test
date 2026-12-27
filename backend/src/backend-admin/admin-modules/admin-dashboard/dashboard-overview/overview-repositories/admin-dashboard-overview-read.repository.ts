@@ -32,10 +32,11 @@ export async function queryAdminDashboardOverview(
   actorId?: string,
 ): Promise<AdminDashboardOverviewDomain> {
   const params: unknown[] = [libraryId, ADMIN_DASHBOARD_DEFAULT_TIMEZONE, ADMIN_DASHBOARD_DEFAULT_CURRENCY];
-  let branchFilter = '';
+  const branchFilter = branchId ? ` AND branch_id = $4::uuid` : '';
+  const memberBranchFilter = branchId ? ` AND m.branch_id = $4::uuid` : '';
+  const promiseBranchFilter = branchId ? ` AND p.branch_id = $4::uuid` : '';
   if (branchId) {
     params.push(branchId);
-    branchFilter = ` AND branch_id = $${params.length}::uuid`;
   }
   const bindings = bindDashboardDateWindow(opts, params);
   const payDateFilter = buildDateWindowPredicate('payment_date', opts?.range, bindings);
@@ -62,6 +63,7 @@ export async function queryAdminDashboardOverview(
          (SELECT currency FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter} ORDER BY expense_date DESC, id DESC LIMIT 1),
          (SELECT currency FROM public.admin_staff_payrolls WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'DISBURSED'${branchFilter} ORDER BY COALESCE(disbursed_at, created_at) DESC, id DESC LIMIT 1),
          (SELECT currency FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL AND due_fee_minor > 0${branchFilter} ORDER BY id LIMIT 1),
+         (SELECT currency FROM public.manager_payment_promises WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PENDING', 'OVERDUE') AND promised_amount_minor > 0${branchFilter} ORDER BY id LIMIT 1),
          $3::text
        ) AS code
      )
@@ -82,7 +84,23 @@ export async function queryAdminDashboardOverview(
        (SELECT COUNT(*)::int FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'OCCUPIED'${branchFilter}) AS occupied_lockers,
        (SELECT (COALESCE((SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0)) FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = dashboard_currency.code AND status::text IN ('PAID', 'COMPLETED')${payDateFilter}${branchFilter}), 0) - COALESCE((SELECT SUM(refund_amount_minor) FROM public.admin_refunds WHERE library_id = $1::uuid AND deleted_at IS NULL AND security_deposit_id IS NULL AND currency = dashboard_currency.code AND status::text IN ('PROCESSED', 'DISBURSED') AND COALESCE(processed_date, (created_at AT TIME ZONE bounds.tz)::date) <= bounds.today${refDateFilter}${branchFilter}), 0))::text) AS monthly_revenue_minor,
        (SELECT (COALESCE((SELECT SUM(amount_minor) FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = dashboard_currency.code AND status::text = 'APPROVED'${expDateFilter}${branchFilter}), 0) + COALESCE((SELECT SUM(net_amount_minor) FROM public.admin_staff_payrolls WHERE library_id = $1::uuid AND deleted_at IS NULL AND currency = dashboard_currency.code AND status::text = 'DISBURSED'${payrollDateFilter}${branchFilter}), 0))::text) AS monthly_expense_minor,
-       (SELECT COALESCE(SUM(due_fee_minor), 0)::text FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL AND due_fee_minor > 0 AND currency = dashboard_currency.code${branchFilter}) AS pending_dues_minor,
+       (SELECT (
+         COALESCE((SELECT SUM(m.due_fee_minor) FROM public.admin_members m WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.due_fee_minor > 0 AND m.currency = dashboard_currency.code${memberBranchFilter}), 0)
+         + COALESCE((
+           SELECT SUM(GREATEST(0, p_open.promised_total - CASE WHEN m.currency = dashboard_currency.code THEN COALESCE(m.due_fee_minor, 0) ELSE 0 END))
+             FROM (
+               SELECT p.member_id, p.branch_id, SUM(p.promised_amount_minor) AS promised_total
+                 FROM public.manager_payment_promises p
+                WHERE p.library_id = $1::uuid AND p.deleted_at IS NULL
+                  AND p.status::text IN ('PENDING', 'OVERDUE')
+                  AND p.promised_amount_minor > 0
+                  AND p.currency = dashboard_currency.code${promiseBranchFilter}
+                GROUP BY p.member_id, p.branch_id
+             ) p_open
+             INNER JOIN public.admin_members m
+               ON m.id = p_open.member_id AND m.library_id = $1::uuid AND m.branch_id = p_open.branch_id AND m.deleted_at IS NULL
+         ), 0)
+       )::text) AS pending_dues_minor,
        (SELECT COUNT(*)::int FROM public.admin_complaints WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text <> 'RESOLVED'${branchFilter}) AS open_complaints,
        (SELECT COUNT(*)::int FROM public.admin_enquiries WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('NEW', 'FOLLOW_UP', 'VISITED')${branchFilter}) AS open_enquiries,
        ${notifUnreadSql},

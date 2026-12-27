@@ -21,10 +21,10 @@ import { logger } from '@/lib/logger';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export interface LiveAdmissionOptionsState {
-  plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number; durationLabel: string }>;
+  plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number; durationLabel: string; shiftRatesMinor?: Record<string, number> | null }>;
   shifts: Array<{ id: string; name: string; startTime: string; endTime: string; capacity: number; monthlyPriceMinor: number }>;
   availableSeats: Array<{ id: string; seatCode: string; zoneLabel?: string | null; shiftId?: string | null }>;
   availableLockers: Array<{ id: string; lockerCode: string; keyNumber?: string | null }>;
@@ -70,7 +70,7 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
         throw Object.assign(new Error('LOAD_FAILED'), { status: optRes.statusCode, code: optRes.errorCode });
       }
       return {
-        plans: optRes.data.plans, shifts: optRes.data.shifts, availableSeats: optRes.data.availableSeats,
+        plans: optRes.data.plans.map((p) => ({ ...p, shiftRatesMinor: p.shiftRatesMinor ?? null })), shifts: optRes.data.shifts, availableSeats: optRes.data.availableSeats,
         availableLockers: optRes.data.availableLockers, referrers: optRes.data.referrers ?? [],
         lockerPolicy: optRes.data.lockerPolicy ?? null, pricingRules: optRes.data.pricingRules ?? null,
       };
@@ -85,7 +85,14 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
       if (!res.success) throw Object.assign(new Error('SUBMIT_FAILED'), { status: res.statusCode, code: res.errorCode });
       return res.data;
     },
-    onSuccess: async () => { submitKeyRef.current = null; await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS.all(tenantScope) }); },
+    onSuccess: async () => {
+      submitKeyRef.current = null;
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS.all(tenantScope) }),
+        queryClient.invalidateQueries({ queryKey: ['manager', 'members', 'directory'] }),
+        queryClient.invalidateQueries({ queryKey: ['manager', 'members', 'enquiries'] }),
+      ]);
+    },
     onError: (err) => {
       const status = typeof err === 'object' && err !== null && 'status' in err && typeof err.status === 'number' ? err.status : undefined;
       const code = typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string' ? err.code : undefined;
@@ -99,12 +106,27 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
       { success: true; data: NewAdmissionCouponValidationPayload; message: string } | { success: false; message: string }
     > => {
       if (!liveBranchId) return { success: false, message: tErrors('OPTIONS_MISSING') };
-      const res = await validateManagerNewAdmissionCoupon({ branchId: liveBranchId, code: code.trim().toUpperCase(), amountMinor: Math.max(0, Math.round(amountMinor)) });
-      if (!res.success) {
-        logger.warn('Coupon validation failed', { status: res.statusCode, code: res.errorCode });
-        return { success: false, message: tErrors(resolveAdmissionErrorKey(res.statusCode, res.errorCode, 'SUBMIT_FAILED')) };
+      try {
+        const res = await validateManagerNewAdmissionCoupon({ branchId: liveBranchId, code: code.trim().toUpperCase(), amountMinor: Math.max(0, Math.round(amountMinor)) });
+        if (!res.success) {
+          logger.warn('Coupon validation failed', { status: res.statusCode, code: res.errorCode });
+          return { success: false, message: tErrors(resolveAdmissionErrorKey(res.statusCode, res.errorCode, 'SUBMIT_FAILED')) };
+        }
+        return { success: true, data: res.data, message: `Coupon ${res.data.code} validated.` };
+      } catch (err) {
+        const status = typeof err === 'object' && err !== null && 'statusCode' in err && typeof err.statusCode === 'number'
+          ? err.statusCode
+          : typeof err === 'object' && err !== null && 'status' in err && typeof err.status === 'number'
+            ? err.status
+            : undefined;
+        const errorCode = typeof err === 'object' && err !== null && 'errorCode' in err && typeof err.errorCode === 'string'
+          ? err.errorCode
+          : typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string'
+            ? err.code
+            : undefined;
+        logger.warn('Coupon validation request threw', { status, errorCode });
+        return { success: false, message: tErrors(resolveAdmissionErrorKey(status, errorCode, 'SUBMIT_FAILED')) };
       }
-      return { success: true, data: res.data, message: `Coupon ${res.data.code} validated.` };
     },
     [liveBranchId, tErrors],
   );
@@ -113,16 +135,22 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
     async (values: ManagerMembersNewAdmissionAdmissionFormValues, params: LiveAdmissionSubmitParams): Promise<AdmittedStudentInfo | null> => {
       const payload = buildLiveAdmissionPayload(liveBranchId, liveOptions, values, params);
       if (!payload) { toast.error(tErrors('OPTIONS_MISSING'), { id: 'new-admission-options-missing' }); return null; }
-      const data = await admitMutation.mutateAsync(payload).catch(() => null);
-      if (!data) return null;
-      return {
-        memberId: String(data.id ?? ''),
-        fullName: values.fullName, phone: values.phone, smartId: String(data.smartId ?? data.memberCode ?? data.id ?? ''),
-        seat: values.seat || 'General Study', shift: values.shift, plan: values.plan, paymentMode: values.paymentMode,
-        amountPaid: values.amountPaid, totalPayable: String(params.finalPayable), balanceDue: String(params.balanceDue),
-        isPartialPayment: params.isPartial, promiseDueDate: params.isPartial ? params.expectedDueDate : undefined,
-        securityDeposit: params.secDepositNum > 0 ? String(params.secDepositNum) : undefined,
-      };
+      try {
+        const data = await admitMutation.mutateAsync(payload);
+        return {
+          memberId: String(data.id ?? ''),
+          fullName: values.fullName, phone: values.phone, smartId: String(data.smartId ?? data.memberCode ?? data.id ?? ''),
+          seat: values.seat || 'General Study', shift: values.shift, plan: values.plan, paymentMode: values.paymentMode,
+          amountPaid: String(params.amountPaidNum), totalPayable: String(params.finalPayable), balanceDue: String(params.balanceDue),
+          isPartialPayment: params.isPartial, promiseDueDate: params.isPartial ? params.expectedDueDate : undefined,
+          securityDeposit: params.secDepositNum > 0 ? String(params.secDepositNum) : undefined,
+        };
+      } catch (err) {
+        const status = typeof err === 'object' && err !== null && 'status' in err && typeof err.status === 'number' ? err.status : undefined;
+        const code = typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string' ? err.code : undefined;
+        logger.warn('Admission submission rejected', { status, code });
+        return null;
+      }
     },
     [admitMutation, liveBranchId, liveOptions, tErrors],
   );

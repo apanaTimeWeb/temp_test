@@ -45,6 +45,7 @@ export interface DashboardLoginRow {
   ip_address?: string | null;
   device?: string | null;
   browser?: string | null;
+  location?: string | null;
   status: string;
   created_at: string;
 }

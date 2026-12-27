@@ -15,15 +15,19 @@ export type ManagerFinanceRenewalsRenewalFilter = 'expired' | 'expiring_7' | 'ex
 
 export interface RenewalListRecord {
   id: number | string;
+  branchId?: string;
   studentName: string;
   smartId: string;
   shift: string;
   plan: string;
   planId?: string;
+  planPriceMinor?: number;
   expiryDate: string;
   daysLeft: number;
   lastPaymentDate: string;
   due: number;
+  currency?: string;
+  status?: string;
   phone?: string;
   isSeatReleased?: boolean;
 }

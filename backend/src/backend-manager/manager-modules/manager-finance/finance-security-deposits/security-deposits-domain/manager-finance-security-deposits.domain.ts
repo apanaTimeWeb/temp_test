@@ -17,4 +17,5 @@ export interface ManagerFinanceSecurityDepositDomain {
   refundedDate: string | null;
   seatCode: string | null;
   status: string;
+  lostKeyFeeMinor?: number | null;
 }

@@ -62,15 +62,34 @@ export default function ManagerMembersIdCardGeneratorStudentIdCard({
   const validJoinDate = data.joinDate || '—';
   const validExpiryDate = data.expiryDate && !data.expiryDate.includes('unavailable') ? data.expiryDate : '—';
 
+  const brandName = (data.brandName ?? '').trim() || (data.branch ?? '').trim() || 'Library Branch';
+  const branchLabel = (data.branch ?? '').trim() || '—';
+
   const renderFrontCard = () => {
-    const vClass = data.status === 'Suspended' ? 'suspended' : data.status === 'Expired' ? 'expired' : '';
-    const vTitle = data.status === 'Suspended' ? 'Suspended' : data.status === 'Expired' ? 'Expired' : 'Verified Active';
+    const vClass =
+      data.status === 'Blocked'
+        ? 'blocked'
+        : data.status === 'Suspended'
+          ? 'suspended'
+          : data.status === 'Expired'
+            ? 'expired'
+            : '';
+    const vTitle =
+      data.status === 'Blocked'
+        ? 'Blocked'
+        : data.status === 'Suspended'
+          ? 'Suspended'
+          : data.status === 'Expired'
+            ? 'Expired'
+            : 'Verified Active';
     const vSub =
-      data.status === 'Suspended'
-        ? 'Under Review'
-        : data.status === 'Expired'
-          ? 'Renewal Required'
-          : 'Authorized Member';
+      data.status === 'Blocked'
+        ? 'Access Denied'
+        : data.status === 'Suspended'
+          ? 'Under Review'
+          : data.status === 'Expired'
+            ? 'Renewal Required'
+            : 'Authorized Member';
 
     return (
       <div
@@ -83,8 +102,8 @@ export default function ManagerMembersIdCardGeneratorStudentIdCard({
           <div className="card-brand">
             <div className="card-logo">📚</div>
             <div>
-              <div className="card-brand-name">STUDY LIB OS</div>
-              <div className="card-branch">📍 {data.branch || 'Central Library'}</div>
+              <div className="card-brand-name">{brandName}</div>
+              <div className="card-branch">📍 {branchLabel}</div>
             </div>
           </div>
           <div className="card-header-right">
@@ -111,7 +130,18 @@ export default function ManagerMembersIdCardGeneratorStudentIdCard({
 
         {/* Card Profile */}
         <div className="card-profile">
-          <div className="card-photo">{initials}</div>
+          <div className="card-photo">
+            {data.avatar ? (
+              <img
+                src={data.avatar}
+                alt={data.name}
+                className="w-full h-full object-cover rounded-[inherit]"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              initials
+            )}
+          </div>
           <div className="card-identity">
             <div className="card-name" title={data.name}>{data.name}</div>
             <span className="card-smartid" title={`Smart ID: ${data.smartId}`}>#{data.smartId}</span>
@@ -166,7 +196,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCard({
         {/* Card Bottom: QR, Barcode, Verification */}
         <div className="card-bottom">
           <div className="card-qr" title="Scan to Verify">
-            <ManagerMembersIdCardGeneratorQrSvg code={data.smartId} />
+            <ManagerMembersIdCardGeneratorQrSvg code={data.qrPayload || data.smartId} />
             <span className="sr-only">Scan to Verify</span>
           </div>
           <div className="card-barcode-wrap">
@@ -222,7 +252,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCard({
             <div className="side-label no-print">
               <span className="dot" />
               <span>Front Side</span>
-              <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">
+              <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary-text font-semibold ml-2 hidden sm:inline-block">
                 85.60 × 53.98 mm
               </span>
             </div>
@@ -234,7 +264,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCard({
             <div className="side-label no-print">
               <span className="dot dot--emerald" />
               <span>Back Side</span>
-              <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">
+              <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary-text font-semibold ml-2 hidden sm:inline-block">
                 85.60 × 53.98 mm
               </span>
             </div>

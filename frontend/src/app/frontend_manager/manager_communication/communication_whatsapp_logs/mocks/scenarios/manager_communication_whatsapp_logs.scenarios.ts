@@ -1,3 +1,5 @@
+import { MANAGER_WHATSAPP_LOGS_HTTP_STATUS } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/constants/ManagerCommunicationWhatsappLogsConstants';
+
 export const MANAGER_COMMUNICATION_WHATSAPP_LOGS_SCENARIOS = {
   empty: [],
   backendRows: [
@@ -23,7 +25,7 @@ export const MANAGER_COMMUNICATION_WHATSAPP_LOGS_SCENARIOS = {
     },
   ],
   ACTIVE_RECORDS: {
-    status: 200,
+    status: MANAGER_WHATSAPP_LOGS_HTTP_STATUS.OK,
     success: true,
     data: [
       {
@@ -38,8 +40,8 @@ export const MANAGER_COMMUNICATION_WHATSAPP_LOGS_SCENARIOS = {
       },
     ],
   },
-  EMPTY_DATA: { status: 200, success: true, data: [] },
-  SERVER_500_ERROR: { status: 500, success: false, errorCode: 'SERVER_ERROR', data: null },
-  NETWORK_TIMEOUT: { status: 504, success: false, errorCode: 'NETWORK_TIMEOUT', data: null },
-  UNAUTHORIZED_401: { status: 401, success: false, errorCode: 'UNAUTHORIZED', data: null },
+  EMPTY_DATA: { status: MANAGER_WHATSAPP_LOGS_HTTP_STATUS.OK, success: true, data: [] },
+  SERVER_500_ERROR: { status: MANAGER_WHATSAPP_LOGS_HTTP_STATUS.INTERNAL_SERVER_ERROR, success: false, error: 'INTERNAL_SERVER_ERROR', errorCode: 'SERVER_ERROR', data: null },
+  NETWORK_TIMEOUT: { status: MANAGER_WHATSAPP_LOGS_HTTP_STATUS.GATEWAY_TIMEOUT, success: false, error: 'GATEWAY_TIMEOUT', errorCode: 'NETWORK_TIMEOUT', data: null },
+  UNAUTHORIZED_401: { status: MANAGER_WHATSAPP_LOGS_HTTP_STATUS.UNAUTHORIZED, success: false, error: 'UNAUTHORIZED', errorCode: 'UNAUTHORIZED', data: null },
 } as const;

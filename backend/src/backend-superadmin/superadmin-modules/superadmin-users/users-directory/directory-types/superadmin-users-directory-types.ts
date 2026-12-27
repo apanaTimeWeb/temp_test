@@ -107,6 +107,7 @@ export interface DirectoryUserLoginAttemptItem {
   readonly ip: string;
   readonly device: string;
   readonly browser: string;
+  readonly location?: string;
   readonly status: 'SUCCESS' | 'FAILED';
   readonly failureReason?: string;
 }

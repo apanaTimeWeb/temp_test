@@ -2,9 +2,8 @@
 // FLOW: HTTP controllers -> ValidationPipe -> manager-settings-help-support.dto.ts -> service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-
 import { Transform } from 'class-transformer';
-import { IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import {
@@ -68,4 +67,20 @@ export class CreateManagerSupportTicketDto {
   @IsOptional()
   @IsIn(MANAGER_SUPPORT_TICKET_PRIORITIES)
   priority?: ManagerSupportTicketPriority;
+}
+
+export class ReplyManagerSupportTicketDto {
+  @ApiProperty({ minLength: 2, maxLength: 4000 })
+  @Transform(({ value }) => cleanSupportInput(value))
+  @IsString()
+  @MinLength(2)
+  @MaxLength(4000)
+  message!: string;
+}
+
+export class UpdateManagerSupportTicketStatusDto {
+  @ApiProperty({ enum: ['OPEN', 'CLOSED'] })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @IsIn(['OPEN', 'CLOSED'])
+  status!: 'OPEN' | 'CLOSED';
 }

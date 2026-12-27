@@ -117,5 +117,13 @@
   "TOAST_EXPORT_CSV": "{count} स्टाफ उपस्थिति रिकॉर्ड CSV में निर्यात किए गए",
   "TOAST_EXPORT_EXCEL": "{count} स्टाफ उपस्थिति रिकॉर्ड Excel (.xls) में निर्यात किए गए",
   "TOAST_EXPORT_MONTHLY_CSV": "मासिक उपस्थिति रजिस्टर ({count} पंक्तियाँ, {month}) CSV में निर्यात किया गया",
-  "TOAST_EXPORT_MONTHLY_EXCEL": "मासिक उपस्थिति रजिस्टर ({count} पंक्तियाँ, {month}) Excel (.xls) में निर्यात किया गया"
+  "TOAST_EXPORT_MONTHLY_EXCEL": "मासिक उपस्थिति रजिस्टर ({count} पंक्तियाँ, {month}) Excel (.xls) में निर्यात किया गया",
+  "CREATE_NO_SHIFTS_CONFIGURED": "सेटिंग्स में कोई सक्रिय शिफ्ट कॉन्फ़िगर नहीं है।",
+  "CREATE_NO_STAFF_AVAILABLE": "इस शाखा के लिए कोई सक्रिय कर्मचारी नहीं मिला।",
+  "CREATE_SEARCH_STAFF": "कर्मचारी खोजें...",
+  "CREATE_SELECT_STAFF": "कर्मचारी चुनें",
+  "CREATE_SELECT_SHIFT": "शिफ्ट चुनें (वैकल्पिक)",
+  "CREATE_SELECT_SHIFT_REQUIRED": "शिफ्ट चुनें",
+  "CREATE_LOADING_STAFF": "कर्मचारी लोड हो रहे हैं...",
+  "CREATE_LOADING_SHIFTS": "शिफ्ट लोड हो रही हैं..."
 }

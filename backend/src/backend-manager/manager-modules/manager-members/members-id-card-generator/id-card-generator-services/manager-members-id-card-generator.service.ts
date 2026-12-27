@@ -105,6 +105,7 @@ export class ManagerMembersIdCardGeneratorService {
     libraryId?: string,
     branchId?: string,
     actor: ManagerIdCardActorContext = {},
+    opts?: { page?: number; limit?: number },
   ): Promise<ApiSuccess<ManagerIdCardCandidateDto[]>> {
     const validLibraryId = assertCardUuid(libraryId, 'libraryId');
     const scopedBranchId = resolveScopedCardBranch(branchId, actor);
@@ -113,9 +114,11 @@ export class ManagerMembersIdCardGeneratorService {
       if (scopedBranchId && !(await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, scopedBranchId))) {
         throw new ManagerMembersIdCardNotFoundException('Branch not found');
       }
+      const { items, total, page, limit } = await this.repository.listCandidates(ds.manager, validLibraryId, scopedBranchId, opts);
       return {
         success: true, message: MANAGER_ID_CARD_MESSAGES.CANDIDATES_LISTED,
-        data: await this.repository.listCandidates(ds.manager, validLibraryId, scopedBranchId),
+        data: items,
+        meta: buildPaginationMeta(total, page, limit),
         requestId: resolveCardRequestId(actor), statusCode: HttpStatus.OK,
       };
     });

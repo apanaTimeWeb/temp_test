@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Safe CSV buffer parsing and normalization helper for bulk renewal imports.
+// RESPONSIBILITY: Safe CSV buffer parsing and strict row validation helper for bulk renewal imports.
 // FLOW: ManagerFinanceRenewalsService -> parseRenewalsCsvBuffer -> importRenewalsCsvTx
 
 import {
@@ -15,9 +15,29 @@ export interface ParsedRenewalCsvRow {
   readonly paymentMode: ManagerRenewalsPaymentMode;
   readonly expiryDate: string | null;
   readonly remark: string;
+  readonly validationError?: string;
 }
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const DECIMAL_MAJOR_RE = /^\d+(?:\.(\d{1,2}))?$/;
+
+function parseMajorDecimalToMinor(raw: string): number | null {
+  const cleaned = raw.trim();
+  const match = DECIMAL_MAJOR_RE.exec(cleaned);
+  if (!match) return null;
+  const [wholePart, fracPart = ''] = cleaned.split('.');
+  const minorBig = BigInt(wholePart) * 100n + BigInt(fracPart.padEnd(2, '0'));
+  if (minorBig < 0n || minorBig > BigInt(MANAGER_RENEWALS_LIMITS.MAX_AMOUNT_MINOR)) return null;
+  if (minorBig > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+  return Number(minorBig);
+}
+
+export function isValidIsoCalendarDate(value: string): boolean {
+  if (!ISO_DATE_RE.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
 
 function splitCsvLine(line: string): string[] {
   const out: string[] = [];
@@ -59,6 +79,12 @@ export function parseRenewalsCsvBuffer(buffer: Buffer | undefined): ParsedRenewa
   if (lines.length < 2) {
     throw new ManagerFinanceRenewalsValidationException('CSV must contain a header row and at least one data row');
   }
+  const dataLines = lines.slice(1);
+  if (dataLines.length > MANAGER_RENEWALS_LIMITS.IMPORT_MAX_ROWS) {
+    throw new ManagerFinanceRenewalsValidationException(
+      `CSV contains ${dataLines.length} rows; maximum allowed is ${MANAGER_RENEWALS_LIMITS.IMPORT_MAX_ROWS}`,
+    );
+  }
   const headers = splitCsvLine(lines[0]).map(normalizeHeader);
   const idx = (names: string[]) => headers.findIndex((h) => names.includes(h));
   const smartIdIdx = idx(['smartid', 'membercode', 'id', 'smartidcode']);
@@ -71,22 +97,60 @@ export function parseRenewalsCsvBuffer(buffer: Buffer | undefined): ParsedRenewa
   const expiryIdx = idx(['expirydate', 'newexpirydate', 'expiry']);
   const remarkIdx = idx(['remark', 'notes', 'note']);
 
-  return lines.slice(1, MANAGER_RENEWALS_LIMITS.IMPORT_MAX_ROWS + 1).map((line, i) => {
+  return dataLines.map((line, i) => {
     const cols = splitCsvLine(line);
     const smartId = (cols[smartIdIdx] ?? '').replace(/^[=+\-@\t\r]+/, '').trim();
-    const rawMinor = amountMinorIdx >= 0 ? cols[amountMinorIdx] : '';
-    const rawRupee = amountRupeeIdx >= 0 ? cols[amountRupeeIdx] : '';
+    const rawMinor = (amountMinorIdx >= 0 ? cols[amountMinorIdx] : '').trim();
+    const rawRupee = (amountRupeeIdx >= 0 ? cols[amountRupeeIdx] : '').trim();
+    const errors: string[] = [];
+
     let amountPaidMinor: number | null = null;
-    if (rawMinor && Number.isFinite(Number(rawMinor)) && Number(rawMinor) > 0) {
-      amountPaidMinor = Math.min(MANAGER_RENEWALS_LIMITS.MAX_AMOUNT_MINOR, Math.round(Number(rawMinor)));
-    } else if (rawRupee && Number.isFinite(Number(rawRupee)) && Number(rawRupee) > 0) {
-      amountPaidMinor = Math.min(MANAGER_RENEWALS_LIMITS.MAX_AMOUNT_MINOR, Math.round(Number(rawRupee) * 100));
+    if (rawMinor !== '') {
+      const parsed = Number(rawMinor);
+      if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 0 || parsed > MANAGER_RENEWALS_LIMITS.MAX_AMOUNT_MINOR) {
+        errors.push(`Invalid amountPaidMinor "${rawMinor}"`);
+      } else {
+        amountPaidMinor = parsed;
+      }
+    } else if (rawRupee !== '') {
+      const minor = parseMajorDecimalToMinor(rawRupee);
+      if (minor === null) {
+        errors.push(`Invalid amount "${rawRupee}"`);
+      } else {
+        amountPaidMinor = minor;
+      }
     }
+
     const modeKey = (modeIdx >= 0 ? (cols[modeIdx] ?? '') : '').trim().toUpperCase();
-    const paymentMode = MANAGER_RENEWALS_MODE_ALIASES[modeKey] ?? 'CASH';
+    let paymentMode: ManagerRenewalsPaymentMode = 'CASH';
+    if (modeKey !== '') {
+      const mapped = MANAGER_RENEWALS_MODE_ALIASES[modeKey];
+      if (!mapped) {
+        errors.push(`Unsupported payment mode "${modeKey}"`);
+      } else {
+        paymentMode = mapped;
+      }
+    }
+
     const rawExpiry = (expiryIdx >= 0 ? (cols[expiryIdx] ?? '') : '').trim();
-    const expiryDate = ISO_DATE_RE.test(rawExpiry) ? rawExpiry : null;
+    let expiryDate: string | null = null;
+    if (rawExpiry !== '') {
+      if (!isValidIsoCalendarDate(rawExpiry)) {
+        errors.push(`Invalid calendar expiryDate "${rawExpiry}"`);
+      } else {
+        expiryDate = rawExpiry;
+      }
+    }
+
     const remark = (remarkIdx >= 0 ? (cols[remarkIdx] ?? '') : '').replace(/^[=+\-@\t\r]+/, '').trim().slice(0, MANAGER_RENEWALS_LIMITS.REMARK_MAX) || 'Bulk CSV renewal import';
-    return { rowNumber: i + 2, smartId, amountPaidMinor, paymentMode, expiryDate, remark };
+    return {
+      rowNumber: i + 2,
+      smartId,
+      amountPaidMinor,
+      paymentMode,
+      expiryDate,
+      remark,
+      ...(errors.length > 0 ? { validationError: errors.join('; ') } : {}),
+    };
   });
 }

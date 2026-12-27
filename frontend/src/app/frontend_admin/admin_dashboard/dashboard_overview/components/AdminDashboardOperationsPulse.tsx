@@ -15,9 +15,23 @@ import { ArrowRight } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 
+function parseMinorBigInt(raw?: string): bigint {
+  if (!raw || !/^-?\d+$/.test(raw.trim())) return 0n;
+  try {
+    return BigInt(raw.trim());
+  } catch {
+    return 0n;
+  }
+}
+
+const NEUTRAL_BADGE_THEME = 'border-border bg-surface-highlight text-text-secondary';
+const SUCCESS_BADGE_THEME = 'border-success bg-success-bg text-success-text';
+const WARNING_BADGE_THEME = 'border-warning bg-warning-bg text-warning-text';
+const DANGER_BADGE_THEME = 'border-danger bg-danger-bg text-danger-text';
+
 /**
  * Displays real-time operational pulse cards with accurate sync status badge,
- * distinct badge/category labels, and CLS-stable loading skeletons.
+ * live data-driven card badges, and CLS-stable loading skeletons.
  */
 export function AdminDashboardOperationsPulse({
   remoteOverview,
@@ -26,6 +40,47 @@ export function AdminDashboardOperationsPulse({
 }: AdminDashboardOperationsPulseProps) {
   const t = useTranslations('ADMIN_DASHBOARD');
   const locale = useLocale();
+
+  const resolveCardBadge = (card: AdminDashboardOperationsPulseCard): { text: string; theme: string } => {
+    if (!remoteOverview) {
+      return { text: displayValue(null), theme: NEUTRAL_BADGE_THEME };
+    }
+    switch (card.id) {
+      case 'pulse-complaints': {
+        const count = remoteOverview.openComplaints ?? 0;
+        return count > 0
+          ? { text: t('PULSE_COMPLAINTS_BADGE_OPEN', { count }), theme: DANGER_BADGE_THEME }
+          : { text: t('PULSE_COMPLAINTS_BADGE_CLEAR'), theme: SUCCESS_BADGE_THEME };
+      }
+      case 'pulse-settlement': {
+        const hasDues = parseMinorBigInt(remoteOverview.pendingDuesMinor) > 0n;
+        return hasDues
+          ? { text: t('PULSE_SETTLEMENT_BADGE_DUE'), theme: WARNING_BADGE_THEME }
+          : { text: t('PULSE_SETTLEMENT_BADGE_SETTLED'), theme: SUCCESS_BADGE_THEME };
+      }
+      case 'pulse-renewals': {
+        const count = remoteOverview.expiringMembers ?? 0;
+        return count > 0
+          ? { text: t('PULSE_RENEWALS_BADGE_COUNT', { count }), theme: card.badgeTheme }
+          : { text: t('PULSE_RENEWALS_BADGE_CLEAR'), theme: SUCCESS_BADGE_THEME };
+      }
+      case 'pulse-facility': {
+        const total = remoteOverview.totalLockers ?? 0;
+        if (total <= 0) {
+          return { text: t('PULSE_FACILITY_BADGE_NONE'), theme: NEUTRAL_BADGE_THEME };
+        }
+        const occupied = remoteOverview.occupiedLockers ?? 0;
+        const percent = Math.round((occupied / total) * 100);
+        if (occupied >= total) {
+          return { text: t('PULSE_FACILITY_BADGE_FULL', { percent }), theme: DANGER_BADGE_THEME };
+        }
+        return {
+          text: t('PULSE_FACILITY_BADGE_USED', { percent }),
+          theme: percent >= 90 ? WARNING_BADGE_THEME : SUCCESS_BADGE_THEME,
+        };
+      }
+    }
+  };
 
   const resolveCardValue = (card: AdminDashboardOperationsPulseCard): string => {
     if (!remoteOverview) return displayValue(null);
@@ -112,6 +167,7 @@ export function AdminDashboardOperationsPulse({
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {ADMIN_OPERATIONS_PULSE_CARDS.map((card) => {
             const Icon = card.icon;
+            const badge = resolveCardBadge(card);
             return (
               <div
                 key={card.id}
@@ -123,9 +179,9 @@ export function AdminDashboardOperationsPulse({
                       <Icon size={18} strokeWidth={2} aria-hidden="true" />
                     </div>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-xs font-bold border tracking-wide ${card.badgeTheme}`}
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-bold border tracking-wide tabular-nums break-words ${badge.theme}`}
                     >
-                      {t(card.badgeKey)}
+                      {badge.text}
                     </span>
                   </div>
 

@@ -8,7 +8,9 @@ import {
   ConflictException,
   Inject,
   Injectable,
+  Logger,
   Optional,
+  ServiceUnavailableException,
   type CallHandler,
   type ExecutionContext,
   type NestInterceptor,
@@ -58,6 +60,7 @@ function canonicalJsonStringify(value: unknown): string {
  */
 @Injectable()
 export class IdempotencyInterceptor implements NestInterceptor {
+  private readonly logger = new Logger(IdempotencyInterceptor.name);
   private readonly offlineCache = new Map<string, CachedResponse>();
   private readonly inFlight = new Set<string>();
 
@@ -90,6 +93,7 @@ export class IdempotencyInterceptor implements NestInterceptor {
       method?: string;
       url?: string;
       body?: unknown;
+      file?: { buffer?: Buffer; originalname?: string; mimetype?: string; size?: number };
       headers?: Record<string, string | string[] | undefined>;
       tenantContext?: { libraryId?: string; branchId?: string; actorId?: string };
     }>();
@@ -113,9 +117,21 @@ export class IdempotencyInterceptor implements NestInterceptor {
     const tenantId = request?.tenantContext?.libraryId ?? 'anonymous';
     const branchId = request?.tenantContext?.branchId ?? 'all';
     const actorId = request?.tenantContext?.actorId ?? 'anonymous';
-    const endpoint = `${method}:${request.url ?? ''}`;
+    const rawUrl = request?.url ?? '';
+    const qIndex = rawUrl.indexOf('?');
+    const endpoint = `${method}:${qIndex >= 0 ? rawUrl.slice(0, qIndex) : rawUrl}`;
+    const sortedQueryEntries = qIndex >= 0
+      ? Array.from(new URLSearchParams(rawUrl.slice(qIndex + 1)).entries()).sort(([ak, av], [bk, bv]) =>
+          ak.localeCompare(bk) || av.localeCompare(bv),
+        )
+      : [];
     const cacheKey = `${tenantId}:${branchId}:${actorId}:${endpoint}:${trimmedKey}`;
-    const payloadHash = createHash('sha256').update(canonicalJsonStringify(request.body ?? {})).digest('hex');
+    const fileDigest = request.file?.buffer
+      ? { sha256: createHash('sha256').update(request.file.buffer).digest('hex'), size: request.file.size ?? request.file.buffer.length, mime: request.file.mimetype ?? '' }
+      : undefined;
+    const payloadHash = createHash('sha256')
+      .update(canonicalJsonStringify({ body: request.body ?? {}, query: sortedQueryEntries, ...(fileDigest ? { file: fileDigest } : {}) }))
+      .digest('hex');
 
     if (this.inFlight.has(cacheKey)) {
       throw new ConflictException({
@@ -126,6 +142,13 @@ export class IdempotencyInterceptor implements NestInterceptor {
     }
 
     const usePg = Boolean(this.dataSource?.isInitialized);
+    if (!usePg && process.env.NODE_ENV === 'production') {
+      throw new ServiceUnavailableException({
+        error: 'SERVICE_UNAVAILABLE',
+        errorCode: 'SYSTEM.DEPENDENCY.UNAVAILABLE',
+        message: 'IDEMPOTENCY.DATABASE_UNAVAILABLE',
+      });
+    }
     if (!usePg) {
       const memCached = this.offlineCache.get(cacheKey);
       if (memCached && memCached.expiresAt > Date.now()) {
@@ -162,7 +185,14 @@ export class IdempotencyInterceptor implements NestInterceptor {
             message: 'IDEMPOTENCY.REQUEST.IN_PROGRESS',
           });
         }
-        // Redis unavailable: PostgreSQL remains the durable idempotency authority.
+        if (process.env.NODE_ENV === 'production') {
+          throw new ServiceUnavailableException({
+            error: 'SERVICE_UNAVAILABLE',
+            errorCode: 'SYSTEM.DEPENDENCY.UNAVAILABLE',
+            message: 'IDEMPOTENCY.LEASE_UNAVAILABLE',
+          });
+        }
+        this.logger.warn({ event: 'IDEMPOTENCY.REDIS_LEASE_FALLBACK', endpoint });
       }
     };
 
@@ -191,7 +221,11 @@ export class IdempotencyInterceptor implements NestInterceptor {
         await this.dataSource.query(
           `INSERT INTO public.manager_idempotency_keys (cache_key, actor_id, library_id, branch_id, endpoint, idempotency_key, payload_hash, response_body, expires_at)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, NOW() + INTERVAL '24 hours')
-           ON CONFLICT (cache_key) DO NOTHING`,
+           ON CONFLICT (cache_key) DO UPDATE
+             SET payload_hash = EXCLUDED.payload_hash,
+                 response_body = EXCLUDED.response_body,
+                 expires_at = EXCLUDED.expires_at
+           WHERE public.manager_idempotency_keys.expires_at <= NOW()`,
           [cacheKey, actorId, tenantId, branchId === 'all' ? null : branchId, endpoint, trimmedKey, payloadHash, JSON.stringify(body ?? null)],
         );
       } else {
@@ -212,7 +246,11 @@ export class IdempotencyInterceptor implements NestInterceptor {
       catchError((err: unknown) => throwError(() => err)),
       finalize(() => {
         this.inFlight.delete(cacheKey);
-        if (activeLease) void activeLease.release().catch(() => undefined);
+        if (activeLease) {
+          void activeLease.release().catch((err: unknown) => {
+            this.logger.warn({ event: 'IDEMPOTENCY.REDIS_LEASE_RELEASE_FAILED', reason: err instanceof Error ? err.message : 'unknown' });
+          });
+        }
       }),
     );
   }

@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 
-/** Admission form state and validation only. No create mutation is available without an authoritative host contract. */
+/** Admission form state and RHF + Zod validation wired to the live POST new-admission API. */
 export function useManagerNewAdmissionAdmission() {
   const searchParams = useSearchParams();
   const defaultName = searchParams.get('name') ?? '';

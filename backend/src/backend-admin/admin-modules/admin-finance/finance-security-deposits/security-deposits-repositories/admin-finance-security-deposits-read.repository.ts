@@ -7,9 +7,14 @@ import {
 } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-mappers/admin-finance-security-deposits.mapper.js';
 
 import type { EntityManager } from 'typeorm';
-import type { AdminFinanceSecurityDepositDomain } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-domain/admin-finance-security-deposits.domain.js';
+import type {
+  AdminFinanceSecurityDepositDomain,
+  AdminFinanceSecurityDepositMemberOptionDomain,
+} from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-domain/admin-finance-security-deposits.domain.js';
 import type {
   DepositListFilter,
+  DepositMemberOptionSqlRow,
+  DepositMemberOptionsFilter,
   DepositSqlRow,
 } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-types/admin-finance-security-deposits.types.js';
 
@@ -19,10 +24,19 @@ const DEPOSIT_SELECT_COLS = `
   m.name AS student_name, m.member_code AS smart_id, m.phone AS student_phone,
   sd.deposit_amount_minor::text AS deposit_amount_minor,
   sd.deduction_amount_minor::text AS deduction_amount_minor,
-  sd.currency, sd.deduction_reason,
+  sd.currency, sd.mode, sd.deduction_reason,
   COALESCE(NULLIF(BTRIM(collector_u.display_name), ''), NULLIF(BTRIM(collector_u.email), ''), NULLIF(BTRIM(sd.collected_by), ''), 'Administrator') AS collected_by,
   sd.collected_date::text AS collected_date,
-  sd.refunded_date::text AS refunded_date, sd.seat_code, sd.status::text AS status, sd.created_at`;
+  sd.refunded_date::text AS refunded_date, sd.seat_code, sd.status::text AS status,
+  (SELECT lp.lost_key_fee_minor::bigint::text
+     FROM public.admin_locker_policies lp
+    WHERE lp.library_id = sd.library_id
+      AND (lp.branch_id = sd.branch_id OR lp.branch_id IS NULL)
+      AND lp.deleted_at IS NULL
+    ORDER BY (CASE WHEN lp.branch_id = sd.branch_id THEN 0 ELSE 1 END) ASC,
+             lp.updated_at DESC, lp.id DESC
+    LIMIT 1) AS lost_key_fee_minor,
+  sd.created_at`;
 
 const DEPOSIT_FROM_JOINS = `
   FROM public.admin_security_deposits sd
@@ -127,7 +141,7 @@ export async function lockDepositForUpdate(
     `SELECT sd.id::text AS id, sd.library_id::text AS library_id, sd.branch_id::text AS branch_id,
             sd.member_id::text AS member_id, sd.deposit_amount_minor::text AS deposit_amount_minor,
             sd.deduction_amount_minor::text AS deduction_amount_minor, sd.currency,
-            sd.deduction_reason, sd.collected_by, sd.collected_date::text AS collected_date, sd.refunded_date::text AS refunded_date,
+            sd.mode, sd.deduction_reason, sd.collected_by, sd.collected_date::text AS collected_date, sd.refunded_date::text AS refunded_date,
             sd.seat_code, sd.status::text AS status, sd.created_at
        FROM public.admin_security_deposits sd
       WHERE sd.library_id = $1::uuid
@@ -152,4 +166,42 @@ export async function findActorDisplayNameById(
     [actorId],
   )) as Array<{ display_name?: string }>;
   return String(rows[0]?.display_name ?? '').trim() || 'Administrator';
+}
+
+export async function queryDepositMemberOptions(
+  manager: EntityManager,
+  filter: DepositMemberOptionsFilter,
+): Promise<AdminFinanceSecurityDepositMemberOptionDomain[]> {
+  const params: unknown[] = [filter.libraryId];
+  let whereSql = `WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL`;
+  if (filter.branchId) {
+    params.push(filter.branchId);
+    whereSql += ` AND m.branch_id = $${params.length}::uuid`;
+  }
+  if (filter.search) {
+    params.push(`%${escapeDepositLikePattern(filter.search)}%`);
+    const idx = params.length;
+    whereSql += ` AND (COALESCE(m.name, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(m.member_code, '') ILIKE $${idx} ESCAPE '\\' OR COALESCE(m.phone, '') ILIKE $${idx} ESCAPE '\\')`;
+  }
+  const safeLimit = Math.min(Math.max(1, Math.trunc(filter.limit)), 50);
+  params.push(safeLimit);
+  const limitIdx = params.length;
+  const rows = (await manager.query(
+    `SELECT m.id::text AS id, m.branch_id::text AS branch_id, m.name, m.member_code, m.status::text AS status
+       FROM public.admin_members m
+       JOIN public.branches b
+         ON b.id = m.branch_id AND b.library_id = m.library_id AND b.deleted_at IS NULL
+      ${whereSql}
+      ORDER BY (CASE WHEN m.status = 'ACTIVE'::public.admin_members_status_enum THEN 0 ELSE 1 END) ASC,
+               m.name ASC, m.id ASC
+      LIMIT $${limitIdx}`,
+    params,
+  )) as DepositMemberOptionSqlRow[];
+  return rows.map((r) => ({
+    id: r.id,
+    branchId: r.branch_id,
+    name: r.name,
+    memberCode: r.member_code ?? null,
+    status: r.status,
+  }));
 }

@@ -2,7 +2,10 @@
 // FLOW: repositories | services | controllers -> manager-accounting-expenses.types.ts
 
 import type { ManagerAccountingExpenseDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-domain/manager-accounting-expenses.domain.js';
-import type { ManagerExpenseStatusFilter } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-constants/manager-accounting-expenses.constants.js';
+import type {
+  ManagerExpensePaymentMode,
+  ManagerExpenseStatusFilter,
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-constants/manager-accounting-expenses.constants.js';
 
 export interface ManagerExpenseRow {
   readonly id: string;
@@ -27,8 +30,18 @@ export interface ManagerExpenseRow {
 export interface ManagerExpensesListFilters {
   readonly branchId?: string;
   readonly status?: ManagerExpenseStatusFilter;
+  readonly mode?: ManagerExpensePaymentMode;
+  readonly category?: string;
+  readonly search?: string;
+  readonly dateFrom?: string;
+  readonly dateTo?: string;
   readonly page?: number;
   readonly limit?: number;
+}
+
+export interface ManagerExpenseCategoryItem {
+  readonly id: string;
+  readonly name: string;
 }
 
 export interface ManagerExpensesListResult {
@@ -49,6 +62,8 @@ export interface ManagerExpensesExportResult {
   readonly filename: string;
   readonly csv: string;
   readonly count: number;
+  readonly totalMatching?: number;
+  readonly truncated?: boolean;
 }
 
 export interface ManagerExpenseDeleteResult {

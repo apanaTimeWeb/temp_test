@@ -2,6 +2,7 @@
 // DATA FLOW: Verified session scope -> TanStack Query v5 maintenance logs & asset options -> backend.
 import {
   fetchManagerAssetsMaintenance,
+  fetchManagerAssetsMaintenanceKpis,
   fetchManagerMaintenanceAssets,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/api/manager_assets_maintenance.api';
 import {
@@ -30,27 +31,99 @@ function useMaintenanceSessionScope(libraryId?: string): ManagerAssetsMaintenanc
   }, [libraryId]);
 }
 
-export function useManagerAssetsMaintenanceData(libraryId?: string) {
+export interface UseManagerAssetsMaintenanceFilters {
+  search?: string;
+  status?: string;
+  priority?: string;
+  maintenanceType?: string;
+  category?: string;
+}
+
+const MAINT_STATUS_TO_BE: Record<string, string> = {
+  pending: 'PENDING',
+  'in-progress': 'IN_PROGRESS',
+  in_progress: 'IN_PROGRESS',
+  completed: 'COMPLETED',
+};
+
+export function useManagerAssetsMaintenanceData(libraryId?: string, filters?: UseManagerAssetsMaintenanceFilters) {
   const tErrors = useTranslations('manager.manager_assets_maintenance.errors');
   const sessionScope = useMaintenanceSessionScope(libraryId);
 
+  const normalizedFilters = useMemo(() => {
+    const rawStatus = filters?.status?.trim();
+    const mappedStatus =
+      rawStatus && rawStatus !== 'all'
+        ? MAINT_STATUS_TO_BE[rawStatus.toLowerCase()] ?? rawStatus.toUpperCase()
+        : undefined;
+    const rawPriority = filters?.priority?.trim();
+    const priority = rawPriority && rawPriority !== 'all' ? rawPriority.toUpperCase() : undefined;
+    const rawType = (filters?.maintenanceType ?? filters?.category)?.trim();
+    const maintenanceType = rawType && rawType !== 'all' ? rawType.toUpperCase() : undefined;
+    const search = filters?.search?.trim();
+    return {
+      ...(mappedStatus ? { status: mappedStatus } : {}),
+      ...(priority ? { priority } : {}),
+      ...(maintenanceType ? { maintenanceType } : {}),
+      ...(search ? { search } : {}),
+    };
+  }, [filters?.status, filters?.priority, filters?.maintenanceType, filters?.category, filters?.search]);
+
+  const hasFilters = Boolean(
+    normalizedFilters.status || normalizedFilters.priority || normalizedFilters.maintenanceType || normalizedFilters.search,
+  );
+
   const query = useQuery({
-    queryKey: MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS.scopedList(sessionScope),
+    queryKey: hasFilters
+      ? ([...MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS.scopedList(sessionScope), normalizedFilters] as const)
+      : MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS.scopedList(sessionScope),
     staleTime: 30_000,
-    queryFn: async (): Promise<MaintenanceLogItem[]> => {
-      const res = await fetchManagerAssetsMaintenance(sessionScope.branchId ? { branchId: sessionScope.branchId } : undefined);
+    queryFn: async (): Promise<{ items: MaintenanceLogItem[]; isTruncated: boolean; totalCount: number }> => {
+      const pageSize = 100;
+      const maxPages = 20;
+      const all: MaintenanceLogItem[] = [];
+      let totalCount = 0;
+      let isTruncated = false;
+      for (let page = 1; page <= maxPages; page += 1) {
+        const res = await fetchManagerAssetsMaintenance({
+          ...(sessionScope.branchId ? { branchId: sessionScope.branchId } : {}),
+          ...normalizedFilters,
+          page,
+          limit: pageSize,
+        });
+        if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
+        all.push(...res.data);
+        totalCount = Math.max(totalCount, res.meta?.total ?? all.length);
+        if (res.data.length < pageSize || all.length >= totalCount) break;
+        if (page === maxPages && all.length < totalCount) isTruncated = true;
+      }
+      return { items: all, isTruncated, totalCount };
+    },
+  });
+
+  const kpisQuery = useQuery({
+    queryKey: MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS.scopedKpis(sessionScope),
+    staleTime: 30_000,
+    queryFn: async () => {
+      const res = await fetchManagerAssetsMaintenanceKpis(sessionScope.branchId);
       if (!res.success) throw new MaintenanceDomainError(res.errorCode, res.statusCode);
       return res.data;
     },
   });
 
-  const logsList = query.data ?? [];
+  const logsList = query.data?.items ?? [];
+  const isListTruncated = query.data?.isTruncated ?? false;
+  const totalServerCount = query.data?.totalCount ?? logsList.length;
   const mutations = useManagerAssetsMaintenanceMutations({ sessionScope, logsList });
 
   return {
     logsList,
+    kpis: kpisQuery.data ?? null,
+    isTruncated: isListTruncated,
+    isListTruncated,
+    totalServerCount,
     ...mutations,
-    refetchLogs: query.refetch,
+    refetchLogs: () => Promise.all([query.refetch(), kpisQuery.refetch()]),
     isPending: query.isPending,
     isLoading: query.isPending,
     isFetching: query.isFetching,

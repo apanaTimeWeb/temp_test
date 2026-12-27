@@ -83,7 +83,7 @@ describe('communication_whatsapp_templates enhancements', () => {
     ).toBe('Safe fallback');
   });
 
-  it('renders HI localized EditModal validation and Card badges', () => {
+  it('renders HI localized EditModal validation and Card badges', async () => {
     render(
       <NextIntlClientProvider locale="hi" messages={tplHi}>
         <AdminCommunicationWhatsappTemplatesCard
@@ -129,7 +129,7 @@ describe('communication_whatsapp_templates enhancements', () => {
     expect(screen.getByText('1 टोकन')).toBeInTheDocument();
     expect(screen.getByText('WhatsApp टेम्पलेट बनाएं')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('admin_communication-wa-template-save-btn'));
-    expect(screen.getByText('टेम्पलेट शीर्षक आवश्यक है।')).toBeInTheDocument();
-    expect(screen.getByText('टेम्पलेट संदेश सामग्री आवश्यक है।')).toBeInTheDocument();
+    expect(await screen.findByText('टेम्पलेट शीर्षक आवश्यक है।')).toBeInTheDocument();
+    expect(await screen.findByText('टेम्पलेट संदेश सामग्री आवश्यक है।')).toBeInTheDocument();
   });
 });

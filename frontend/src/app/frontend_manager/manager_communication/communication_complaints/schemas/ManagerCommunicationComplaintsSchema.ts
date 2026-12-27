@@ -32,8 +32,21 @@ export const managerComplaintsComplaintResponseSchema = z.object({
   phone: z.string().optional().nullable(),
   seatTag: z.string().optional().nullable(),
   priority: z.enum(['Normal', 'Urgent']).optional().nullable(),
+  category: z.string().optional().nullable(),
+  anonymous: z.boolean().optional(),
+  isEscalatedToHq: z.boolean().optional(),
+  revision: z.coerce.number().int().min(0).optional(),
 });
 
 export const managerComplaintsComplaintResponseListSchema = z.array(
   managerComplaintsComplaintResponseSchema,
 );
+
+export const managerComplaintsKpisResponseSchema = z.object({
+  totalCount: z.coerce.number().int().min(0),
+  openCount: z.coerce.number().int().min(0),
+  inProgressCount: z.coerce.number().int().min(0),
+  resolvedCount: z.coerce.number().int().min(0),
+  escalatedCount: z.coerce.number().int().min(0).optional().default(0),
+  urgentOpenCount: z.coerce.number().int().min(0).optional().default(0),
+});

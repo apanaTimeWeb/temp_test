@@ -26,7 +26,7 @@ describe('manager_seats_history.api contract', () => {
 
     const rows = await fetchManagerSeatsHistory();
 
-    expect(mockApiFetch).toHaveBeenCalledWith(MANAGER_SEATS_HISTORY_API.HISTORY);
+    expect(mockApiFetch).toHaveBeenCalledWith(`${MANAGER_SEATS_HISTORY_API.HISTORY}?page=1&limit=100`);
     expect(rows).toHaveLength(2);
     expect(rows[0].seatNo).toBe('A-12');
     expect(rows[0].reason).toBe('Admission');
@@ -79,5 +79,24 @@ describe('manager_seats_history.api contract', () => {
     const rows = await fetchManagerSeatsHistory();
     expect(rows[0]?.reason).toBe('Admission');
     expect(rows[0]?.status).toBe('Active');
+  });
+
+  it('preserves COMPLETED and RELEASED distinctly instead of coercing to Expired', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      requestId: 'req_hist_statuses',
+      statusCode: 200,
+      message: 'ok',
+      data: [
+        { id: 'h-1', seatNo: 'A-1', studentName: 'A', smartId: '', shift: '', occupiedFrom: '2026-04-01', occupiedTill: '2026-04-01', duration: '0 days', reason: 'Seat Change', status: 'COMPLETED', isTransferred: true },
+        { id: 'h-2', seatNo: 'A-2', studentName: 'B', smartId: '', shift: '', occupiedFrom: '2026-04-01', occupiedTill: '2026-04-10', duration: '9 days', reason: 'Release', status: 'RELEASED', isDeleted: true },
+      ],
+    });
+    const rows = await fetchManagerSeatsHistory();
+    expect(rows[0]?.status).toBe('Completed');
+    expect(rows[0]?.duration).toBe('0 days');
+    expect(rows[0]?.isTransferred).toBe(true);
+    expect(rows[1]?.status).toBe('Released');
+    expect(rows[1]?.isDeleted).toBe(true);
   });
 });

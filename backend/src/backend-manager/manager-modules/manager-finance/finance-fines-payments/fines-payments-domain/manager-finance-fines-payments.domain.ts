@@ -18,10 +18,12 @@ export interface ManagerFinanceFineDomain {
   fineType: string;
   amountMinor: number;
   waivedMinor: number;
+  paidMinor: number;
   currency: string;
   daysOverdue: number;
   dueDate: string | null;
   waiveReason: string | null;
   status: string;
   paidAt: string | null;
+  addToRenewal?: boolean;
 }

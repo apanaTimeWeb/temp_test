@@ -9,8 +9,15 @@ import {
   MANAGER_EXPENSES_DEFAULT_CURRENCY,
   ManagerExpenseApprovalStatus,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-constants/manager-accounting-expenses.constants.js';
-import { ManagerAccountingExpensesNotFoundException } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-exceptions/manager-accounting-expenses.exceptions.js';
-import { ManagerAccountingExpensesMapper } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-mappers/manager-accounting-expenses.mapper.js';
+import {
+  ManagerAccountingExpensesConflictException,
+  ManagerAccountingExpensesForbiddenException,
+  ManagerAccountingExpensesNotFoundException,
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-exceptions/manager-accounting-expenses.exceptions.js';
+import {
+  ManagerAccountingExpensesMapper,
+  parseSafeMinorInt,
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-mappers/manager-accounting-expenses.mapper.js';
 import { EXPENSE_SELECT_COLS } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-repositories/manager-accounting-expenses-read.repository.js';
 
 import type { EntityManager } from 'typeorm';
@@ -42,6 +49,7 @@ export class ManagerAccountingExpensesRepository {
     requestedBy: string,
     dto: CreateManagerExpenseDto,
     authoritativeCategoryName?: string,
+    authoritativeCategoryId?: string | null,
   ): Promise<ManagerAccountingExpenseDomain> {
     const id = randomUUID();
     const compactDate = expenseDate.replaceAll('-', '').slice(0, 8);
@@ -63,7 +71,7 @@ export class ManagerAccountingExpensesRepository {
           libraryId,
           branchId,
           expenseDate,
-          dto.categoryId ?? null,
+          authoritativeCategoryId ?? dto.categoryId ?? null,
           (authoritativeCategoryName ?? dto.categoryName).trim(),
           dto.description.trim(),
           String(dto.amountMinor),
@@ -85,31 +93,64 @@ export class ManagerAccountingExpensesRepository {
   }
 
   /**
-   * Soft-deletes a non-deleted expense strictly scoped by libraryId and optional/forced branchId.
+   * Soft-deletes a PENDING_APPROVAL expense under FOR UPDATE lock; blocks deleting APPROVED/ledger-posted expenses with 409
+   * and blocks managers from deleting Admin-owned or another user's expense with 403 (MGR-26.3, U31-B01/B03/B04).
    */
   async softDeleteExpense(
     manager: EntityManager,
     libraryId: string,
     id: string,
     branchId?: string,
+    actor?: { actorId: string; isAdmin: boolean },
   ): Promise<ManagerExpenseSoftDeleteOutcome> {
+    const locked = (await manager.query(
+      `SELECT id::text AS id, branch_id::text AS "branchId", status::text AS status,
+              amount_minor::text AS "amountMinor", requested_by AS "requestedBy"
+         FROM public.admin_expenses
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+          AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, id, branchId ?? null],
+    )) as Array<{ id: string; branchId: string; status: string; amountMinor: string; requestedBy?: string | null }>;
+    const existing = locked[0];
+    if (!existing) {
+      throw new ManagerAccountingExpensesNotFoundException('Expense record not found.');
+    }
+    if (existing.status !== ManagerExpenseApprovalStatus.PENDING_APPROVAL) {
+      throw new ManagerAccountingExpensesConflictException(
+        `Cannot delete expense in ${existing.status} status; only PENDING_APPROVAL expenses may be deleted.`,
+      );
+    }
+    if (actor && !actor.isAdmin) {
+      const ownerId = existing.requestedBy?.trim().toLowerCase() ?? '';
+      if (!ownerId || ownerId !== actor.actorId.trim().toLowerCase()) {
+        throw new ManagerAccountingExpensesForbiddenException(
+          'Only the creator or an admin may delete this pending expense.',
+        );
+      }
+    }
+
     const rows = extractReturning<{ id: string; branchId: string; status: string; amountMinor: string }>(
       await manager.query(
         `UPDATE public.admin_expenses
             SET deleted_at = NOW(), revision = revision + 1, updated_at = NOW()
           WHERE library_id = $1::uuid AND id = $2::uuid
             AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+            AND status::text = 'PENDING_APPROVAL'
             AND deleted_at IS NULL
           RETURNING id::text AS id, branch_id::text AS "branchId", status::text AS status, amount_minor::text AS "amountMinor"`,
         [libraryId, id, branchId ?? null],
       ),
     );
-    if (!rows[0]) throw new ManagerAccountingExpensesNotFoundException('Expense record not found.');
+    if (!rows[0]) {
+      throw new ManagerAccountingExpensesConflictException('Expense status changed before deletion.');
+    }
     return {
       id: rows[0].id,
       branchId: rows[0].branchId,
       previousStatus: rows[0].status,
-      amountMinor: Number(BigInt(rows[0].amountMinor)),
+      amountMinor: parseSafeMinorInt(rows[0].amountMinor, 'amountMinor'),
     };
   }
 }

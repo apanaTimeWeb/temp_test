@@ -310,4 +310,42 @@ describe('AdminFinancePayments unit suite', () => {
     assert.equal(nullMapped.periodStart, null);
     assert.equal(nullMapped.periodEnd, null);
   });
+
+  it('auto-fulfills open manager_payment_promises FIFO when Admin collects a covering payment', async () => {
+    const PTP_1 = '77777777-7777-4777-8777-777777777777';
+    const PTP_2 = '88888888-8888-4888-8888-888888888888';
+    const executed: Array<{ sql: string; params: unknown[] }> = [];
+    const txManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        executed.push({ sql, params });
+        if (sql.includes('FROM public.users')) return [{ display_name: 'Admin User' }];
+        if (sql.includes('INSERT INTO public.admin_payments')) return [{ ...BASE_ROW, amount_minor: '100000' }];
+        if (sql.includes('FOR UPDATE OF m')) return [{ id: MEMBER_ID, currency: 'INR', due_fee_minor: '200000' }];
+        if (sql.includes('FROM public.manager_payment_promises') && sql.includes('FOR UPDATE')) {
+          return [
+            { id: PTP_1, promised_amount_minor: '60000' },
+            { id: PTP_2, promised_amount_minor: '80000' },
+          ];
+        }
+        if (sql.includes('COUNT(*)::int AS total')) {
+          return [{ total: 2, changed: 0, fulfilled: 1, broken: 0 }];
+        }
+        if (sql.includes('FROM public.admin_members')) return [{ id: MEMBER_ID }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = { isInitialized: true, manager: txManager, transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager) } as unknown as DataSource;
+    const service = new AdminFinancePaymentsService(ds, new AdminFinancePaymentsRepository(new AdminFinancePaymentsMapper()));
+
+    await service.createPayment(LIB_ID, { branchId: BRANCH_ID, memberId: MEMBER_ID, paymentDate: '2026-04-10', amountMinor: 100000, mode: 'UPI' }, ACTOR);
+    const ptpUpdates = executed.filter((q) => q.sql.includes('UPDATE public.manager_payment_promises'));
+    assert.equal(ptpUpdates.length, 1);
+    assert.equal(ptpUpdates[0]?.params[2], PTP_1);
+    assert.equal(ptpUpdates[0]?.params[3], '2026-04-10');
+    assert.match(ptpUpdates[0]?.sql ?? '', /'FULFILLED'::public\.manager_payment_promises_status_enum/);
+    const trustUpsert = executed.find((q) => q.sql.includes('INSERT INTO public.manager_member_trust_scores'));
+    assert.ok(trustUpsert);
+    assert.equal(trustUpsert.params[3], 100);
+    assert.equal(trustUpsert.params[7], 'RELIABLE');
+  });
 });

@@ -29,14 +29,14 @@ import type { ManagerPtpActorContext } from '@/backend-manager/manager-modules/m
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
-  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; roles?: string[] };
   readonly requestId?: string;
 }
 
 function extractVerifiedActor(req: AuthenticatedRequest): ManagerPtpActorContext {
   const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
   return {
-    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
     actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
     actorRole: roles[0],
     requestId: req.requestId,
@@ -79,7 +79,7 @@ export class ManagerFinancePaymentPromisesQueryController {
     @Query() query: ManagerPaymentPromisesQueryDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseCandidateDomain[]> | unknown> {
-    const result = await this.service.listMemberCandidates(libraryId, extractVerifiedActor(req));
+    const result = await this.service.listMemberCandidates(libraryId, extractVerifiedActor(req), query.search);
     return query.format === 'rag' ? mapManagerFinancePaymentPromisesListToRag(result) : result;
   }
 

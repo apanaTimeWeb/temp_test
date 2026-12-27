@@ -41,7 +41,7 @@ export function ManagerAttendanceQrKioskUnlockModal({
         className="w-full max-w-sm rounded-2xl bg-card border border-border p-5 shadow-dialog space-y-4"
       >
         <div className="flex items-center justify-between gap-2">
-          <h3 id="unlock-kiosk-title" className="text-sm font-bold text-primary flex items-center gap-2">
+          <h3 id="unlock-kiosk-title" className="text-sm font-bold text-text-primary flex items-center gap-2">
             <Lock size={16} className="text-success-text" aria-hidden="true" />
             <span>{tUi(hasSessionPin ? 'unlock_modal_title_pin' : 'unlock_modal_title_confirm')}</span>
           </h3>
@@ -49,7 +49,7 @@ export function ManagerAttendanceQrKioskUnlockModal({
             type="button"
             onClick={onClose}
             aria-label={tUi('close_modal')}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-primary hover:bg-surface-hover cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -67,6 +67,7 @@ export function ManagerAttendanceQrKioskUnlockModal({
             <input
               maxLength={MANAGER_ATTENDANCE_QR_SCANNER_LIMITS.SESSION_PIN_MAX}
               id="manager-kiosk-unlock-pin"
+              name="kioskUnlockPin"
               type="password"
               autoComplete="off"
               placeholder={tUi('unlock_pin_placeholder')}
@@ -78,7 +79,7 @@ export function ManagerAttendanceQrKioskUnlockModal({
                   onUnlockKiosk();
                 }
               }}
-              className="min-h-11 w-full text-center text-lg tracking-widest font-mono py-2 px-3 rounded-xl bg-surface-highlight border border-border text-primary outline-none focus:border-border-focus"
+              className="min-h-11 w-full text-center text-lg tracking-widest font-mono py-2 px-3 rounded-xl bg-surface-highlight border border-border text-text-primary outline-none focus:border-border-focus"
               autoFocus
             />
           </div>
@@ -88,7 +89,7 @@ export function ManagerAttendanceQrKioskUnlockModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 min-h-11 py-2 text-xs font-semibold rounded-xl bg-surface-highlight text-text-secondary hover:bg-surface-hover hover:text-primary cursor-pointer"
+            className="flex-1 min-h-11 py-2 text-xs font-semibold rounded-xl bg-surface-highlight text-text-secondary hover:bg-surface-hover hover:text-text-primary cursor-pointer"
           >
             {tUi('cancel')}
           </button>

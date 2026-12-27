@@ -1,11 +1,13 @@
-// RESPONSIBILITY: Validated DTOs for manager staff attendance punch/leave endpoints (S23 #1b).
-// FLOW: HTTP -> ValidationPipe -> ManagerAttendanceStaffCommandController
+// RESPONSIBILITY: Validated DTOs for manager staff attendance punch/leave endpoints with pagination and org-ADMIN branchId.
+// FLOW: HTTP -> ValidationPipe -> ManagerAttendanceStaffCommandController / QueryController
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsEnum, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 import {
   MANAGER_ATTENDANCE_STAFF_LEAVE_TYPES,
+  MANAGER_ATTENDANCE_STAFF_MAX_LEAVE_DAYS,
+  MANAGER_ATTENDANCE_STAFF_MAX_LIMIT,
   MANAGER_ATTENDANCE_STAFF_STATUSES,
   type ManagerStaffAttendanceStatus,
   type ManagerStaffLeaveType,
@@ -14,7 +16,34 @@ import {
 const trimStr = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
 
-export class ManagerStaffAttendanceQueryDto {
+export class ManagerStaffListQueryDto {
+  @ApiPropertyOptional({ format: 'uuid', description: 'Optional branch UUID (required only for org-level ADMIN without JWT branch)' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ minimum: 1, default: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  declare page?: number;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: MANAGER_ATTENDANCE_STAFF_MAX_LIMIT, default: 100 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(MANAGER_ATTENDANCE_STAFF_MAX_LIMIT)
+  declare limit?: number;
+
+  @ApiPropertyOptional({ enum: ['rag'], description: 'Set to rag for PII-redacted markdown output' })
+  @IsOptional()
+  @IsIn(['rag'])
+  declare format?: 'rag';
+}
+
+export class ManagerStaffAttendanceQueryDto extends ManagerStaffListQueryDto {
   @ApiPropertyOptional({ example: '2026-12-25' })
   @IsOptional()
   @Transform(trimStr)
@@ -24,6 +53,11 @@ export class ManagerStaffAttendanceQueryDto {
 }
 
 export class ManagerStaffPunchDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
   @ApiProperty({ format: 'uuid' })
   @IsUUID()
   declare staffId: string;
@@ -59,6 +93,11 @@ export class ManagerStaffPunchDto {
 }
 
 export class ManagerStaffLeaveCreateDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
   @ApiProperty({ format: 'uuid' })
   @IsUUID()
   declare staffId: string;
@@ -79,11 +118,13 @@ export class ManagerStaffLeaveCreateDto {
   @IsEnum(MANAGER_ATTENDANCE_STAFF_LEAVE_TYPES)
   declare leaveType: ManagerStaffLeaveType;
 
-  @ApiProperty({ minimum: 1, maximum: 60 })
+  @ApiPropertyOptional({ minimum: 1, maximum: MANAGER_ATTENDANCE_STAFF_MAX_LEAVE_DAYS, description: 'Computed server-side from fromDate..toDate' })
+  @IsOptional()
+  @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(60)
-  declare daysCount: number;
+  @Max(MANAGER_ATTENDANCE_STAFF_MAX_LEAVE_DAYS)
+  declare daysCount?: number;
 
   @ApiProperty({ minLength: 3, maxLength: 255 })
   @Transform(trimStr)

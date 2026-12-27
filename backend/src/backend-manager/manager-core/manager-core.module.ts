@@ -16,7 +16,7 @@ import { ManagerI18nService } from '@/backend-manager/manager-core/manager-servi
 import {
   MANAGER_SYSTEM_STATUS_PROBE,
   type ManagerSystemStatusProbePort,
-} from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-services/manager-settings-help-support.service.js';
+} from '@/backend-manager/manager-core/manager-ports/manager-system-status-probe.port.js';
 
 const CORE_PROVIDERS: Provider[] = [
   JwtAuthGuard,

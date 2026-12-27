@@ -1,3 +1,5 @@
+import { StatusCodes } from 'http-status-codes';
+import { parseAlumniRupeesToMinor } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniMoney';
 /** Formats a Date as local YYYY-MM-DD (avoiding UTC day-shift near midnight). */
 export function formatAlumniLocalIsoDate(date: Date = new Date()): string {
   const year = date.getFullYear();
@@ -24,12 +26,12 @@ export function resolveAlumniErrorKey(
   fallback: 'LOAD_FAILED' | 'CREATE_FAILED' | 'DELETE_FAILED',
 ): AlumniErrorKey {
   const code = (errorCode ?? '').toUpperCase();
-  if (statusCode === 401 || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
-  if (statusCode === 403 || code.includes('FORBIDDEN')) return 'FORBIDDEN';
-  if (statusCode === 404 || code.includes('NOT_FOUND')) return 'NOT_FOUND';
-  if (statusCode === 409 || code.includes('CONFLICT')) return 'CONFLICT';
-  if (statusCode === 429 || code.includes('RATE_LIMIT')) return 'RATE_LIMITED';
-  if (code.includes('DATABASE_UNAVAILABLE') || code.includes('TRANSACTION_FAILED') || (statusCode !== undefined && statusCode >= 500)) {
+  if (statusCode === StatusCodes.UNAUTHORIZED || code.includes('UNAUTHORIZED')) return 'UNAUTHORIZED';
+  if (statusCode === StatusCodes.FORBIDDEN || code.includes('FORBIDDEN')) return 'FORBIDDEN';
+  if (statusCode === StatusCodes.NOT_FOUND || code.includes('NOT_FOUND')) return 'NOT_FOUND';
+  if (statusCode === StatusCodes.CONFLICT || code.includes('CONFLICT')) return 'CONFLICT';
+  if (statusCode === StatusCodes.TOO_MANY_REQUESTS || code.includes('RATE_LIMIT')) return 'RATE_LIMITED';
+  if (code.includes('DATABASE_UNAVAILABLE') || code.includes('TRANSACTION_FAILED') || (statusCode !== undefined && statusCode >= StatusCodes.INTERNAL_SERVER_ERROR)) {
     return 'SERVER_ERROR';
   }
   return fallback;
@@ -76,12 +78,18 @@ export function parseAlumniArrayPayload(data: unknown): unknown[] {
   return [];
 }
 
-/** Builds the create payload with minor-unit deposit amount. */
+/** Builds the create payload with exact minor-unit deposit amount. */
 export function toAlumniCreatePayload(row: {
   id: string; memberId?: string; leftDate: string; duration: string; exam: string;
   currentStatus: string; designation?: string; testimonial?: string;
-  depositSettlementStatus?: string; depositAmount?: number;
+  depositSettlementStatus?: string; depositAmount?: number; depositAmountMinor?: number;
 }): Record<string, unknown> {
+  const minorUnits =
+    typeof row.depositAmountMinor === 'number' && Number.isFinite(row.depositAmountMinor) && row.depositAmountMinor > 0
+      ? Math.trunc(row.depositAmountMinor)
+      : typeof row.depositAmount === 'number' && row.depositAmount > 0
+        ? parseAlumniRupeesToMinor(row.depositAmount)
+        : undefined;
   return {
     memberId: row.memberId ?? row.id,
     leftDate: row.leftDate,
@@ -91,7 +99,7 @@ export function toAlumniCreatePayload(row: {
     ...(row.designation ? { designation: row.designation } : {}),
     ...(row.testimonial ? { testimonial: row.testimonial } : {}),
     ...(row.depositSettlementStatus ? { depositSettlementStatus: row.depositSettlementStatus } : {}),
-    ...(typeof row.depositAmount === 'number' && row.depositAmount > 0 ? { depositAmountMinor: Math.round(row.depositAmount * 100) } : {}),
+    ...(minorUnits !== undefined ? { depositAmountMinor: minorUnits } : {}),
   };
 }
 

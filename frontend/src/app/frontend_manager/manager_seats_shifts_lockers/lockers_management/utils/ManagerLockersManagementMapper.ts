@@ -37,7 +37,8 @@ export function mapManagerLockerRow(raw: unknown): Locker {
     lostKeyFine: typeof r.lostKeyFine === 'number'
       ? r.lostKeyFine
       : typeof r.lostKeyFineMinor === 'number'
-        ? Math.round(r.lostKeyFineMinor / 100)
+        ? r.lostKeyFineMinor / 100
         : undefined,
+    heldDepositMinor: typeof r.heldDepositMinor === 'number' ? r.heldDepositMinor : undefined,
   };
 }

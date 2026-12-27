@@ -12,6 +12,7 @@ import {
   type ManagerDepositRefundMode,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-constants/manager-finance-security-deposits.constants.js';
 import {
+  ManagerFinanceSecurityDepositsConflictException,
   ManagerFinanceSecurityDepositsDatabaseUnavailableException,
   ManagerFinanceSecurityDepositsForbiddenException,
   ManagerFinanceSecurityDepositsTransactionFailedException,
@@ -97,6 +98,14 @@ export async function runDepositsOp<T>(fn: () => Promise<T>): Promise<T> {
     return await fn();
   } catch (err) {
     if (err instanceof HttpException) throw err;
+    const pgCode = (err as { code?: unknown; driverError?: { code?: unknown } } | null)?.code
+      ?? (err as { driverError?: { code?: unknown } } | null)?.driverError?.code;
+    if (pgCode === '23505') {
+      throw new ManagerFinanceSecurityDepositsConflictException('Duplicate or conflicting security deposit record');
+    }
+    if (pgCode === '22P02') {
+      throw new ManagerFinanceSecurityDepositsValidationException('Invalid input format');
+    }
     throw new ManagerFinanceSecurityDepositsTransactionFailedException();
   }
 }

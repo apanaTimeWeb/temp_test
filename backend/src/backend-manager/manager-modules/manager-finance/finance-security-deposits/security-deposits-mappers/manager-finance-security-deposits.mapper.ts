@@ -43,6 +43,9 @@ export class ManagerFinanceSecurityDepositsMapper {
       refundedDate: row.refundedDate ?? null,
       seatCode: row.seatCode ?? null,
       status: row.status,
+      ...(row.lostKeyFeeMinorText !== undefined && row.lostKeyFeeMinorText !== null
+        ? { lostKeyFeeMinor: depositMinorToSafeNumber(parseSafeDepositMinor(row.lostKeyFeeMinorText, 'lostKeyFeeMinor'), 'lostKeyFeeMinor') }
+        : {}),
     };
   }
 }

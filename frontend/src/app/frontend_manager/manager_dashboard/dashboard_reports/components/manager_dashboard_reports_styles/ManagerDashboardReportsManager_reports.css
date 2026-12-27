@@ -53,7 +53,7 @@
   .mgr-reports-theme .mgr-chart-data-table td {
     padding: 8px;
     border-bottom: 1px solid var(--color-border);
-    text-align: left;
+    text-align: start;
   }
   .mgr-reports-theme .mgr-chart-data-table th {
     color: var(--color-text-primary);
@@ -94,7 +94,7 @@
 
 .mgr-grid-height-228 { max-height: 228px; overflow: auto; }
 .mgr-grid-height-260 { max-height: 260px; overflow: auto; }
-.mgr-grid-height-280 { max-height: 280px; overflow: auto; }
+.mgr-grid-height-280 { max-height: 420px; overflow: auto; }
 
 @layer components {
   .mgr-reports-theme.mgr-page,
@@ -200,7 +200,7 @@
     min-height: 44px;
     width: 100%;
     padding: 8px 12px;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-border-input);
     border-radius: var(--radius-md);
     background-color: var(--color-input);
     color: var(--color-text-primary);
@@ -272,9 +272,18 @@
   }
   .mgr-reports-theme button,
   .mgr-reports-no-print,
+  .mgr-header,
+  .mgr-sidebar,
+  #manager-navigation-sidebar,
   nav,
   aside {
     display: none !important;
+  }
+  .mgr-grid-height-228,
+  .mgr-grid-height-260,
+  .mgr-grid-height-280 {
+    max-height: none !important;
+    overflow: visible !important;
   }
   .mgr-reports-theme .mgr-card {
     border: 1px solid var(--color-border) !important;
@@ -282,6 +291,7 @@
     page-break-inside: avoid;
     break-inside: avoid;
     margin-bottom: 14px !important;
+    overflow: visible !important;
   }
   .mgr-reports-theme .mgr-chart-grid,
   .mgr-reports-theme .mgr-reports-table-grid {

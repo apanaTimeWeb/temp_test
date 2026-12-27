@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Responsive header & date filter bar for daily cash settlements.
 'use client';
 
-import { Building2, Calendar } from 'lucide-react';
+import { Building2, Calendar, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface AdminAccountsDailySettlementHeaderProps {
@@ -13,6 +13,7 @@ interface AdminAccountsDailySettlementHeaderProps {
   yesterdayStr: string;
   dateModeLabel: string;
   filteredCount: number;
+  onRecordSettlement?: () => void;
 }
 
 export function AdminAccountsDailySettlementHeader({
@@ -24,6 +25,7 @@ export function AdminAccountsDailySettlementHeader({
   yesterdayStr,
   dateModeLabel,
   filteredCount,
+  onRecordSettlement,
 }: AdminAccountsDailySettlementHeaderProps) {
   const t = useTranslations('ADMIN_ACCOUNTS_DAILY_SETTLEMENT');
 
@@ -89,6 +91,17 @@ export function AdminAccountsDailySettlementHeader({
             {dateModeLabel}
             <span className="ms-1.5 text-text-secondary">· {t('RECORDS_COUNT', { count: filteredCount })}</span>
           </div>
+          {onRecordSettlement ? (
+            <button
+              type="button"
+              data-testid="admin_accounts_daily_settlement-record-btn"
+              onClick={onRecordSettlement}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{typeof t.has === 'function' && t.has('RECORD_BTN') ? t('RECORD_BTN') : 'Record Settlement'}</span>
+            </button>
+          ) : null}
         </div>
       </div>
     </div>

@@ -13,6 +13,8 @@ export const SUB_SELECT_SQL = `
   sub.id, sub.branch_id AS "branchId", sub.member_id AS "memberId",
   m.member_code AS "smartId", m.name AS "studentName",
   sub.plan_id AS "planId", COALESCE(p.name, 'Standard') AS "planName",
+  COALESCE(p.duration_days, 30) AS "planDurationDays",
+  COALESCE(p.price_minor, 0)::bigint::text AS "planPriceMinorText",
   COALESCE(sh.name, 'Full Day') AS "shiftName",
   sub.start_date::text AS "startDate", sub.end_date::text AS "endDate",
   COALESCE(sub.base_amount_minor, 0)::bigint::text AS "baseAmountMinorText",
@@ -20,7 +22,7 @@ export const SUB_SELECT_SQL = `
   COALESCE(sub.total_amount_minor, 0)::bigint::text AS "totalAmountMinorText",
   COALESCE(sub.paid_amount_minor, 0)::bigint::text AS "paidAmountMinorText",
   COALESCE(sub.due_amount_minor, 0)::bigint::text AS "dueAmountMinorText",
-  sub.currency, sub.status::text AS status
+  sub.currency, sub.status::text AS status, m.status::text AS "memberStatus"
 `;
 
 export const SUB_JOINS_SQL = `
@@ -92,6 +94,8 @@ export async function insertSubscriptionPayment(
     readonly prefix: 'RCP-SUB' | 'RCP-UPG'; readonly businessDate: string; readonly amountMinorText: string;
     readonly currency: string; readonly mode: ManagerSubscriptionPaymentMode; readonly referenceNo: string | null;
     readonly receivedBy: string; readonly remark: string;
+    readonly planName?: string | null; readonly shiftName?: string | null;
+    readonly periodStart?: string | null; readonly periodEnd?: string | null;
   },
 ): Promise<{ paymentId: string; receiptNumber: string }> {
   const paymentId = randomUUID();
@@ -99,10 +103,16 @@ export async function insertSubscriptionPayment(
   await manager.query(
     `INSERT INTO public.admin_payments (
        id, library_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
-       late_fee_minor, currency, mode, txn_id, received_by, status, remark
+       late_fee_minor, currency, mode, txn_id, received_by, status, remark,
+       plan_name, shift_name, period_start, period_end
      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint, 0, $8,
-       $9::public.admin_payments_mode_enum, $10, $11, 'PAID'::public.admin_payments_status_enum, $12)`,
-    [paymentId, input.libraryId, input.branchId, receiptNumber, input.memberId, input.businessDate, input.amountMinorText, input.currency, input.mode, input.referenceNo, input.receivedBy, input.remark.slice(0, 255)],
+       $9::public.admin_payments_mode_enum, $10, $11, 'PAID'::public.admin_payments_status_enum, $12,
+       $13, $14, $15::date, $16::date)`,
+    [
+      paymentId, input.libraryId, input.branchId, receiptNumber, input.memberId, input.businessDate,
+      input.amountMinorText, input.currency, input.mode, input.referenceNo, input.receivedBy, input.remark.slice(0, 255),
+      input.planName ?? null, input.shiftName ?? null, input.periodStart ?? null, input.periodEnd ?? null,
+    ],
   );
   if (BigInt(input.amountMinorText) > 0n) {
     const assetAccount = SUBSCRIPTION_ASSET_ACCOUNTS[String(input.mode).toUpperCase()] ?? 'CASH_RECEIPTS';

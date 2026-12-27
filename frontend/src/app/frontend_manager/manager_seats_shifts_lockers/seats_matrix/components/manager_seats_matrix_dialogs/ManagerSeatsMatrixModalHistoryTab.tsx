@@ -2,10 +2,15 @@
 // RESPONSIBILITY: Render live PostgreSQL seat allocation history in the seat detail modal (zero hardcoded entries).
 
 import { fetchManagerSeatHistory } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/api/manager_seats_matrix.api';
-import { MANAGER_SEATS_MATRIX_QUERY_KEYS } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/api/manager_seats_matrix.query_keys';
+import {
+  MANAGER_SEATS_MATRIX_QUERY_KEYS,
+  type SeatMatrixQueryScope,
+} from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/api/manager_seats_matrix.query_keys';
 import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import { getCurrentUser } from '@/lib/auth';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
+import { useMemo } from 'react';
 
 interface ManagerSeatsMatrixModalHistoryTabProps {
   selectedSeat: SeatData;
@@ -17,8 +22,16 @@ export function ManagerSeatsMatrixModalHistoryTab({
   onBack,
 }: ManagerSeatsMatrixModalHistoryTabProps) {
   const seatUuid = selectedSeat.uuid;
+  const session = useMemo<SeatMatrixQueryScope>(() => {
+    const user = getCurrentUser('manager');
+    return {
+      libraryId: user?.libraryId ?? undefined,
+      branchId: user?.branchId ?? undefined,
+      userId: user?.id ?? undefined,
+    };
+  }, []);
   const historyQuery = useQuery({
-    queryKey: MANAGER_SEATS_MATRIX_QUERY_KEYS.seatHistoryBySeat(seatUuid ?? selectedSeat.id),
+    queryKey: MANAGER_SEATS_MATRIX_QUERY_KEYS.seatHistoryBySeat(seatUuid ?? selectedSeat.id, session),
     queryFn: () => fetchManagerSeatHistory(seatUuid as string),
     enabled: Boolean(seatUuid),
     staleTime: 30_000,

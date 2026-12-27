@@ -112,9 +112,15 @@ export interface AdminMemberDirectoryLiveOptions {
   lockers: Array<{ id: string; lockerCode: string }>;
 }
 
-export async function fetchAdminMembersDirectoryOptions(branchId?: string): Promise<AdminMemberDirectoryLiveOptions> {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const res = await apiFetch<AdminMemberDirectoryLiveOptions>(`${ADMIN_MEMBERS_DIRECTORY_API.OPTIONS}${qs}`, { method: 'GET' });
+export async function fetchAdminMembersDirectoryOptions(
+  branchId?: string,
+  includeMemberId?: string,
+): Promise<AdminMemberDirectoryLiveOptions> {
+  const params = new URLSearchParams();
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') params.set('branchId', branchId);
+  if (includeMemberId && includeMemberId.trim()) params.set('includeMemberId', includeMemberId.trim());
+  const qs = params.toString();
+  const res = await apiFetch<AdminMemberDirectoryLiveOptions>(`${ADMIN_MEMBERS_DIRECTORY_API.OPTIONS}${qs ? `?${qs}` : ''}`, { method: 'GET' });
   if (!res.success) {
     throw new ApiResponseError(res.message, {
       errorCode: res.errorCode,

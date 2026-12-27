@@ -16,6 +16,7 @@ import {
   reverseCouponAndLedger,
 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-repositories/admin-finance-payments-coupon.helper.js';
 import { postPaymentRevenueJournal } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-repositories/admin-finance-payments-journal.helper.js';
+import { syncPromisesAndTrustScoreTx } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-repositories/admin-finance-payments-promise-sync.helper.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -84,8 +85,13 @@ export async function insertPaymentAndSyncLedger(
   const couponCreditMinor = await redeemCouponAndComputeDiscount(manager, input, currentDueMinor);
   const totalMinor = BigInt(input.amountMinor) + BigInt(input.lateFeeMinor);
   const dueReductionMinor = BigInt(input.amountMinor) + couponCreditMinor;
+  const newDueMinor = currentDueMinor !== null ? (currentDueMinor > dueReductionMinor ? currentDueMinor - dueReductionMinor : 0n) : null;
   await manager.query(`UPDATE public.admin_members SET total_paid_minor = total_paid_minor + $3::bigint, due_fee_minor = GREATEST(0, due_fee_minor - $4::bigint), fee_status = (CASE WHEN GREATEST(0, due_fee_minor - $4::bigint) = 0 THEN 'PAID' ELSE 'DUE' END)::public.admin_members_fee_status_enum, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $5::uuid AND id = $2::uuid AND deleted_at IS NULL`, [input.libraryId, input.memberId, totalMinor.toString(), dueReductionMinor.toString(), input.branchId]);
   await manager.query(`UPDATE public.manager_member_subscriptions SET paid_amount_minor = paid_amount_minor + $3::bigint, discount_minor = discount_minor + $5::bigint, due_amount_minor = GREATEST(0, due_amount_minor - ($3::bigint + $5::bigint)), updated_at = CURRENT_TIMESTAMP WHERE library_id = $1::uuid AND branch_id = $4::uuid AND member_id = $2::uuid AND status::text = 'ACTIVE' AND deleted_at IS NULL`, [input.libraryId, input.memberId, String(input.amountMinor), input.branchId, couponCreditMinor.toString()]);
+
+  await syncPromisesAndTrustScoreTx(
+    manager, input.libraryId, input.branchId, input.memberId, input.paymentDate, dueReductionMinor, newDueMinor,
+  );
 
   await postPaymentRevenueJournal(manager, {
     libraryId: input.libraryId, branchId: input.branchId, paymentId: rows[0].id, paymentDate: input.paymentDate,

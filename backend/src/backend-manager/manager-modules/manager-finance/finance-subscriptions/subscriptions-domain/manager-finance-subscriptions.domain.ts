@@ -9,6 +9,8 @@ export interface ManagerFinanceSubscriptionDomain {
   studentName: string;
   planId: string;
   planName: string;
+  planDurationDays?: number;
+  planPriceMinor?: number;
   shiftName: string;
   startDate: string;
   endDate: string;
@@ -19,4 +21,5 @@ export interface ManagerFinanceSubscriptionDomain {
   dueAmountMinor: number;
   currency: string;
   status: string;
+  memberStatus?: string;
 }

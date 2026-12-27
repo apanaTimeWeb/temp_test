@@ -17,7 +17,7 @@ import {
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { Check, CheckCircle2, Coins, Copy, Loader2, Printer, Receipt, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export { DENOMINATIONS };
 export type { DenominationCounts };
@@ -26,16 +26,22 @@ export interface ManagerAccountsDailySettlementDenominationAndHandoverModalProps
   isOpen: boolean;
   onClose: () => void;
   entry?: Entry | null;
+  availableShifts?: readonly string[];
+  defaultSettlementDate?: string;
   branchLabel?: string;
   defaultManagerName?: string;
   formatCurrency?: (val: number) => string;
   onConfirmSettlement?: (data: HandoverConfirmationData) => Promise<boolean | void> | boolean | void;
 }
 
+const FALLBACK_SHIFTS = ['Morning', 'Afternoon', 'Evening', 'Full Day'] as const;
+
 export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
   isOpen,
   onClose,
   entry,
+  availableShifts,
+  defaultSettlementDate,
   branchLabel,
   defaultManagerName,
   onConfirmSettlement,
@@ -43,13 +49,30 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
   const tUi = useTranslations('manager.manager_daily_settlement.ui');
   const locale = useLocale();
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const shiftChoices = availableShifts && availableShifts.length > 0 ? availableShifts : FALLBACK_SHIFTS;
+  const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  const [selectedShift, setSelectedShift] = useState<string>(entry?.shift || shiftChoices[0] || 'Morning');
+  const [selectedDate, setSelectedDate] = useState<string>(entry?.settlementDate || defaultSettlementDate || todayIst);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setSelectedShift(entry?.shift || shiftChoices[0] || 'Morning');
+    setSelectedDate(entry?.settlementDate || defaultSettlementDate || todayIst);
+  }, [isOpen, entry?.shift, entry?.settlementDate, defaultSettlementDate, shiftChoices, todayIst]);
 
   const vm = useManagerAccountsDailySettlementHandoverForm({
     isOpen,
     entry,
     defaultManagerName,
     branchLabel,
-    onConfirmSettlement,
+    onConfirmSettlement: onConfirmSettlement
+      ? (payload) =>
+          onConfirmSettlement({
+            ...payload,
+            shiftName: entry?.shift || selectedShift,
+            settlementDate: entry?.settlementDate || selectedDate,
+          })
+      : undefined,
     onClose,
   });
 
@@ -85,7 +108,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
                   {tUi('denom_modal_title')}
                 </h2>
                 <span className="text-xs px-2 py-0.5 rounded-full font-bold uppercase bg-success-bg text-success-text border border-success">
-                  {entry?.shift || tUi('denom_default_shift')}
+                  {entry?.shift || selectedShift || tUi('denom_default_shift')}
                 </span>
               </div>
               <p className="text-xs text-text-secondary mt-0.5">{tUi('denom_modal_subtitle')}</p>
@@ -175,6 +198,41 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
                 </div>
               </div>
             ) : null}
+
+            {!entry && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-info bg-info-bg p-3.5">
+                <div>
+                  <label htmlFor="denom-shift-select" className="block text-xs font-semibold text-info-text mb-1">
+                    {tUi('shift')}
+                  </label>
+                  <select
+                    id="denom-shift-select"
+                    value={selectedShift}
+                    onChange={(e) => setSelectedShift(e.target.value)}
+                    className="w-full min-h-11 rounded-lg border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  >
+                    {shiftChoices.map((shiftName) => (
+                      <option key={shiftName} value={shiftName}>
+                        {shiftName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="denom-settlement-date" className="block text-xs font-semibold text-info-text mb-1">
+                    {tUi('date_label')}
+                  </label>
+                  <input
+                    id="denom-settlement-date"
+                    type="date"
+                    max={todayIst}
+                    value={selectedDate}
+                    onChange={(e) => setSelectedDate(e.target.value)}
+                    className="w-full min-h-11 rounded-lg border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  />
+                </div>
+              </div>
+            )}
 
             {vm.activeTab === 'counter' ? (
               <ManagerAccountsDailySettlementDenominationCounterTab

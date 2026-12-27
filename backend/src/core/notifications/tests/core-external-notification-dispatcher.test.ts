@@ -42,30 +42,32 @@ function makeLogger(): {
   };
 }
 
-test('unconfigured env fails closed with PROVIDER_NOT_CONFIGURED, zero fetch calls, and leaves WhatsApp log QUEUED', async () => {
+test('unconfigured env fails closed with PROVIDER_NOT_CONFIGURED, zero fetch calls, and marks WhatsApp log FAILED so rows never stick in QUEUED', async () => {
   let fetchCalled = false;
   const mockFetch: TransportFetchFn = async () => {
     fetchCalled = true;
     return new Response('{}', { status: 200 });
   };
-  const { dataSource, queries } = makeFakeDataSource(() => []);
+  const logId = randomUUID();
+  const libraryId = randomUUID();
+  const { dataSource, queries } = makeFakeDataSource(() => [[{ id: logId }], 1]);
   const { logger, logs, warnings } = makeLogger();
   const dispatcher = new CoreExternalNotificationDispatcherService({ logger });
 
-  const logId = randomUUID();
   const outcome = await dispatcher.dispatchEvent(
     'COMMUNICATION.WHATSAPP_LOG.DISPATCHED',
-    { logId, libraryId: randomUUID(), recipientPhone: '+919876543210', messageContent: 'Secret OTP 123456' },
+    { logId, libraryId, recipientPhone: '+919876543210', messageContent: 'Secret OTP 123456' },
     { env: {}, fetchFn: mockFetch, dataSource },
   );
 
   assert.equal(outcome.handled, true);
-  assert.deepEqual(outcome.readiness, { whatsappCloud: false, whatsappWebhook: false, sms: false, push: false });
+  assert.deepEqual(outcome.readiness, { whatsappCloud: false, whatsappWebhook: false, sms: false, push: false, email: false });
   assert.deepEqual(outcome.results, [
-    { channel: 'WHATSAPP', ok: false, status: 'PROVIDER_NOT_CONFIGURED', providerMessageId: null, logUpdated: false },
+    { channel: 'WHATSAPP', ok: false, status: 'PROVIDER_NOT_CONFIGURED', providerMessageId: null, logUpdated: true },
   ]);
   assert.equal(fetchCalled, false);
-  assert.equal(queries.length, 0);
+  assert.equal(queries.length, 1);
+  assert.deepEqual(queries[0].params, [logId, 'FAILED', null, 'PROVIDER_NOT_CONFIGURED', libraryId]);
   assert.equal(warnings.length, 0);
   const serializedLogs = JSON.stringify(logs);
   assert.equal(serializedLogs.includes('9876543210'), false);
@@ -189,7 +191,7 @@ test('multi-channel notice & notification events dispatch SMS + Push webhooks an
   );
 
   assert.equal(outcome.handled, true);
-  assert.deepEqual(outcome.readiness, { whatsappCloud: false, whatsappWebhook: false, sms: true, push: true });
+  assert.deepEqual(outcome.readiness, { whatsappCloud: false, whatsappWebhook: false, sms: true, push: true, email: false });
   assert.deepEqual(calls, ['https://sms.example.test/send', 'https://push.example.test/send']);
   assert.deepEqual(outcome.results, [
     { channel: 'SMS', ok: true, status: 'SENT', providerMessageId: 'sms-real-42' },
@@ -224,5 +226,32 @@ test('skips sending when masked WhatsApp log row is no longer QUEUED in DB', asy
   assert.equal(fetchCalled, false);
   assert.deepEqual(outcome.results, [
     { channel: 'WHATSAPP', ok: false, status: 'SKIPPED_NOT_QUEUED', providerMessageId: null, logUpdated: false },
+  ]);
+});
+
+test('multi-channel notification dispatches EMAIL webhook when configured and fails closed when unconfigured', async () => {
+  const { logger } = makeLogger();
+  const dispatcher = new CoreExternalNotificationDispatcherService({ logger });
+  const unconf = await dispatcher.dispatchEvent(
+    'COMMUNICATION.NOTIFICATION.CREATED',
+    { channels: ['EMAIL'], recipientEmail: 'member@example.com', title: 'Notice', body: 'Hello' },
+    { env: {} },
+  );
+  assert.deepEqual(unconf.results, [
+    { channel: 'EMAIL', ok: false, status: 'PROVIDER_NOT_CONFIGURED', providerMessageId: null },
+  ]);
+
+  const emailFetch: TransportFetchFn = async (url, init) => {
+    assert.equal(url, 'https://email.example.test/send');
+    assert.deepEqual(JSON.parse(String(init?.body)), { to: 'member@example.com', subject: 'Notice', text: 'Hello' });
+    return new Response(JSON.stringify({ id: 'mail-99' }), { status: 202 });
+  };
+  const ok = await dispatcher.dispatchEvent(
+    'COMMUNICATION.NOTIFICATION.CREATED',
+    { channels: ['EMAIL'], recipientEmail: 'member@example.com', title: 'Notice', body: 'Hello' },
+    { env: { EMAIL_WEBHOOK_URL: 'https://email.example.test/send', EMAIL_API_KEY: 'k' }, fetchFn: emailFetch },
+  );
+  assert.deepEqual(ok.results, [
+    { channel: 'EMAIL', ok: true, status: 'SENT', providerMessageId: 'mail-99' },
   ]);
 });

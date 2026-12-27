@@ -155,6 +155,7 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
     assert.equal(created.statusCode, 201);
     const insertCall = calls.find((c) => c.sql.includes('INSERT INTO public.admin_security_deposits'));
     assert.equal(insertCall?.params[6], 'Priya Admin');
+    assert.equal(insertCall?.params[9], 'CASH');
     assert.equal(insertCall?.sql.includes('public.admin_security_deposits.library_id'), true);
     const createLedgerCall = calls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
     assert.equal(createLedgerCall?.sql.includes("'SECURITY_DEPOSIT'"), true);
@@ -163,9 +164,28 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
     assert.equal(createLedgerCall?.params[6], BRANCH_ID);
     assert.equal(createLedgerCall?.params[7], DEPOSIT_ID);
     assert.equal(createLedgerCall?.params[8], '2026-04-01');
+    assert.equal(createLedgerCall?.params[9], 'CASH_RECEIPTS');
     assert.equal(calls.some((c) => c.sql.includes('SECURITY_DEPOSIT_LIABILITY')), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.audit_logs')), true);
     assert.equal(calls.some((c) => c.sql.includes('INSERT INTO public.outbox_events') && c.params.includes('FINANCE.SECURITY_DEPOSIT.CREATED') && c.params[5] === 1), true);
+
+    // MGR-27.1: Verify non-cash modes persist normalized mode and canonical clearing accounts
+    for (const [inputMode, expectedMode, expectedAcct] of [
+      ['UPI', 'UPI', 'UPI_CLEARING'],
+      ['CARD', 'CARD', 'CARD_SETTLEMENT'],
+      ['BANK_TRANSFER', 'BANK', 'BANK_SETTLEMENT'],
+    ] as const) {
+      calls.length = 0;
+      await service.createDeposit(
+        LIB_ID,
+        { branchId: BRANCH_ID, memberId: MEMBER_ID, depositAmountMinor: 100000, mode: inputMode, collectedDate: '2026-04-02' },
+        { actorId: ACTOR_ID, actorRole: 'ADMIN' },
+      );
+      const ins = calls.find((c) => c.sql.includes('INSERT INTO public.admin_security_deposits'));
+      const ldg = calls.find((c) => c.sql.includes('INSERT INTO public.ledger_entries'));
+      assert.equal(ins?.params[9], expectedMode);
+      assert.equal(ldg?.params[9], expectedAcct);
+    }
   });
 
   it('rejects duplicate active HELD deposit with 409 unless overrideReason is provided', async () => {
@@ -280,5 +300,60 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
     const badListDates = plainToInstance(AdminFinanceSecurityDepositsListQueryDto, { dateFrom: '2026-04-31', dateTo: '2026-00-10' });
     const listProps = validateSync(badListDates).map((e) => e.property);
     assert.ok(listProps.includes('dateFrom') && listProps.includes('dateTo'));
+
+    const goodDelta = plainToInstance(AdminFinanceSecurityDepositSettleDto, { status: 'HELD', deductionDeltaMinor: 15000 });
+    assert.equal(validateSync(goodDelta).length, 0);
+    const badDelta = plainToInstance(AdminFinanceSecurityDepositSettleDto, { status: 'HELD', deductionDeltaMinor: 0 });
+    assert.ok(validateSync(badDelta).some((e) => e.property === 'deductionDeltaMinor'));
+  });
+
+  it('supports atomic deductionDeltaMinor, reason appending, lost_key_fee_minor lookup, and member options endpoint', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = makeDs(async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('COUNT(*)')) return [{ total: '1' }];
+      if (sql.includes('FROM public.admin_security_deposits sd') && !sql.includes('FOR UPDATE OF sd')) {
+        return [sampleRow({ lost_key_fee_minor: '25000' })];
+      }
+      if (sql.includes('FOR UPDATE OF sd')) {
+        return [sampleRow({ status: 'HELD', deposit_amount_minor: '200000', deduction_amount_minor: '50000', deduction_reason: 'Locker Key Lost' })];
+      }
+      if (sql.includes('UPDATE public.admin_security_deposits')) {
+        return [[sampleRow({ status: String(params[2]), deduction_amount_minor: String(params[3]), deduction_reason: 'Locker Key Lost; Desk Damage' })], 1];
+      }
+      if (sql.includes('FROM public.admin_members m')) {
+        return [{ id: MEMBER_ID, branch_id: BRANCH_ID, name: 'Neha Gupta', member_code: 'SL-202', status: 'ACTIVE' }];
+      }
+      return [];
+    });
+    const service = new AdminFinanceSecurityDepositsService(ds, new AdminFinanceSecurityDepositsRepository());
+    const actor = { actorId: ACTOR_ID, actorRole: 'ADMIN' };
+
+    const listed = await service.listDeposits(LIB_ID, BRANCH_ID);
+    assert.equal(listed.data[0].lostKeyFeeMinor, '25000');
+    assert.ok(calls.some((c) => c.sql.includes('FROM public.admin_locker_policies lp')));
+
+    await assert.rejects(
+      () => service.settleDeposit(LIB_ID, DEPOSIT_ID, { status: 'HELD', deductionDeltaMinor: 1000, deductionAmountMinor: 1000 }, BRANCH_ID, actor),
+      AdminFinanceDepositsValidationException,
+    );
+    await assert.rejects(
+      () => service.settleDeposit(LIB_ID, DEPOSIT_ID, { status: 'HELD', deductionDeltaMinor: 160000 }, BRANCH_ID, actor),
+      AdminFinanceDepositsValidationException,
+    );
+
+    const deltaRes = await service.settleDeposit(LIB_ID, DEPOSIT_ID, { status: 'HELD', deductionDeltaMinor: 50000, deductionReason: 'Desk Damage' }, BRANCH_ID, actor);
+    assert.equal(deltaRes.data.deductionAmountMinor, '100000');
+    const upd = calls.find((c) => c.sql.includes('UPDATE public.admin_security_deposits'));
+    assert.equal(upd?.params[7], '50000');
+    assert.equal(upd?.params[8], true);
+
+    const forfeitRes = await service.settleDeposit(LIB_ID, DEPOSIT_ID, { status: 'HELD', deductionDeltaMinor: 150000, deductionReason: 'Full forfeit' }, BRANCH_ID, actor);
+    assert.equal(forfeitRes.data.status, 'FORFEITED');
+
+    const members = await service.listMemberOptions(LIB_ID, BRANCH_ID, '50%_neha', 10);
+    assert.equal(members.data.length, 1);
+    assert.equal(members.data[0].memberCode, 'SL-202');
+    assert.ok(calls.some((c) => c.sql.includes("ESCAPE '\\'") && c.params.includes('%50\\%\\_neha%')));
   });
 });

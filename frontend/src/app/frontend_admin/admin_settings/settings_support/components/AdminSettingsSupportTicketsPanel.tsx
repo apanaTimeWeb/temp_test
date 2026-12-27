@@ -14,7 +14,7 @@ import { resolveAdminSettingsSupportErrorMessage } from '@/app/frontend_admin/ad
 import { useAdminBranch } from '@/app/frontend_admin/lib/adminBranchContext';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { Clock, Eye, Mail, MessageSquare, PhoneCall, Plus, Search, Ticket } from 'lucide-react';
+import { Clock, Eye, Mail, MessageSquare, Plus, Search, Ticket } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -50,8 +50,8 @@ export default function AdminSupportTicketsPanel() {
   const { selectedBranchId } = useAdminBranch();
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [page, setPage] = useAdminApplicationInfrastructureUrlQueryState<number>('page', 0);
+  const [pageSize, setPageSize] = useAdminApplicationInfrastructureUrlQueryState<number>('pageSize', 10, { validValues: [10, 20, 50, 100] });
   const [urlSearchQuery, setUrlSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const [searchInput, setSearchInput] = useState(urlSearchQuery);
   const [debouncedSearch, setDebouncedSearch] = useState(urlSearchQuery);
@@ -93,7 +93,16 @@ export default function AdminSupportTicketsPanel() {
     );
   }, [tickets, debouncedSearch, statusFilter]);
 
-  useEffect(() => { setPage(0); }, [debouncedSearch, statusFilter, selectedBranchId]);
+  const prevFilterSigRef = useRef(`${debouncedSearch}|${statusFilter}|${selectedBranchId}`);
+  const pageRef = useRef(page);
+  pageRef.current = page;
+  useEffect(() => {
+    const nextSig = `${debouncedSearch}|${statusFilter}|${selectedBranchId}`;
+    if (prevFilterSigRef.current !== nextSig) {
+      prevFilterSigRef.current = nextSig;
+      if (pageRef.current !== 0) setPage(0);
+    }
+  }, [debouncedSearch, statusFilter, selectedBranchId, setPage]);
 
   const paginatedTickets = useMemo(() => filteredTickets.slice(page * pageSize, (page + 1) * pageSize), [filteredTickets, page, pageSize]);
   const activeDetailTicket = detailTicket ?? tickets.find((item) => item.id === selectedTicketId) ?? null;
@@ -263,7 +272,7 @@ export default function AdminSupportTicketsPanel() {
       <div className="rounded-2xl border border-border bg-card p-5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="h-11 w-11 rounded-2xl bg-primary-subtle border border-border-focus flex items-center justify-center text-primary-text shrink-0">
-            <PhoneCall size={20} aria-hidden="true" />
+            <Mail size={20} aria-hidden="true" />
           </div>
           <div>
             <h4 className="text-sm font-bold text-text-primary flex items-center gap-2">

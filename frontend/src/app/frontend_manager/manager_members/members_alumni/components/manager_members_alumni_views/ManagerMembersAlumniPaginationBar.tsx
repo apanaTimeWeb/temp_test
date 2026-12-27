@@ -39,7 +39,7 @@ export function ManagerMembersAlumniPaginationBar({
           <label htmlFor={rowsPerPageId} className="text-xs text-text-secondary whitespace-nowrap">
             {tManagerUi('rows_per_page_label')}
           </label>
-          <select
+          <select name="select_1_1"
             id={rowsPerPageId}
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}

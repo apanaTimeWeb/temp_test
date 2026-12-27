@@ -68,7 +68,7 @@ export function buildRefundDetailPrintHtml(refund: AdminFinanceRefund, labels?: 
       <body>
         <div class="header">
           <div>
-            <div class="logo">${esc(labels?.orgTitle ?? 'SMART LIBRARY NETWORK')}</div>
+            <div class="logo">${esc(labels?.orgTitle ?? 'LIBRARY MANAGEMENT')}</div>
             <div style="font-size: 11px; color: #64748b;">${esc(labels?.divisionLabel ?? 'Treasury Settlement Division')} · ${esc(refundTypeLabel)} · ${esc(labels?.branchPrefix ?? 'Branch')}: ${esc(refund.branchName || '—')}</div>
           </div>
           <div style="text-align: right;">

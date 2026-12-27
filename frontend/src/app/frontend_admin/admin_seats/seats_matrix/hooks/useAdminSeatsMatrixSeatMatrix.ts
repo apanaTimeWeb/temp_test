@@ -63,6 +63,8 @@ export function useAdminSeatMatrixSeatMatrix() {
           uuid: item.id !== undefined ? String(item.id) : undefined,
           id: item.seatNumber.replace(/^S-/, ''),
           status,
+          hardwareStatus: typeof record.hardwareStatus === 'string' ? record.hardwareStatus.trim().toUpperCase() : undefined,
+          zoneLabel: typeof item.zoneLabel === 'string' ? item.zoneLabel : (typeof record.zoneLabel === 'string' ? record.zoneLabel : undefined),
           student: typeof item.student === 'string' ? item.student : undefined,
           smartId: typeof item.smartId === 'string' ? item.smartId : undefined,
           phone: typeof item.phone === 'string' ? item.phone : undefined,

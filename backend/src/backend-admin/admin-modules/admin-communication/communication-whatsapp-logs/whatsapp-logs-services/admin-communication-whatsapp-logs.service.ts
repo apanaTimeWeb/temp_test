@@ -40,6 +40,7 @@ import type { DataSource, EntityManager } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminCommunicationWhatsappLogDomain,
+  AdminCommunicationWhatsappLogsSummaryDomain,
   AdminWhatsappDeliveryStatusType,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
 
@@ -144,6 +145,19 @@ export class AdminCommunicationWhatsappLogsService {
     } catch (err) { this.handleDbError(err); }
   }
 
+  async getSummary(
+    libraryId?: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<AdminCommunicationWhatsappLogsSummaryDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const summary = await this.repository.getSummary(ds.manager, validLibraryId, validBranchId);
+      return { success: true, message: ADMIN_WA_LOGS_MESSAGES.LISTED, data: summary, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) { this.handleDbError(err); }
+  }
+
   async createLog(libraryId: string | undefined, rawInput: unknown, actor?: AdminWhatsappLogActorMeta): Promise<ApiSuccess<AdminCommunicationWhatsappLogDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const trustedActor = this.assertActor(actor);
@@ -159,8 +173,12 @@ export class AdminCommunicationWhatsappLogsService {
     const requestId = randomUUID();
     try {
       const created = await this.runInTx(ds, async (manager) => {
-        const targetBranchId = dto.branchId.toLowerCase();
-        if (!(await this.repository.branchBelongsToLibrary(manager, validLibraryId, targetBranchId))) {
+        const requestedBranchId = dto.branchId?.toLowerCase();
+        const targetBranchId = requestedBranchId ?? (await this.repository.resolveDefaultBranchId(manager, validLibraryId));
+        if (!targetBranchId) {
+          throw new AdminWhatsappLogsNotFoundException('No active branch found for this library');
+        }
+        if (requestedBranchId && !(await this.repository.branchBelongsToLibrary(manager, validLibraryId, targetBranchId))) {
           throw new AdminWhatsappLogsNotFoundException('Referenced branch does not exist for this library');
         }
         const safeMemberId = dto.memberId?.toLowerCase() ?? null;

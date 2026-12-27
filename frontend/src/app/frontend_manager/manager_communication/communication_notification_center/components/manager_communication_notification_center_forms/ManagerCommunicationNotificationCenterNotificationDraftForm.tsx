@@ -2,6 +2,7 @@
 // RESPONSIBILITY: RHF + Zod notification composer with masked recipient phones, focus-on-error, and DTO limits.
 
 import { ManagerCommunicationNotificationCenterChannelPicker } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_forms/ManagerCommunicationNotificationCenterChannelPicker';
+import { ManagerCommunicationNotificationCenterManualContactFields } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_forms/ManagerCommunicationNotificationCenterManualContactFields';
 import { ManagerCommunicationNotificationCenterQuickTemplates } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_forms/ManagerCommunicationNotificationCenterQuickTemplates';
 import { ManagerCommunicationNotificationCenterFlyerModal } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_modals/ManagerCommunicationNotificationCenterFlyerModal';
 import { MANAGER_NOTIFICATION_CENTER_LIMITS } from '@/app/frontend_manager/manager_communication/communication_notification_center/constants/ManagerCommunicationNotificationCenterConstants';
@@ -19,22 +20,25 @@ import { maskNotificationPhone } from '@/app/frontend_manager/manager_communicat
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { scrollAndFocusElement } from '@/lib/formValidationFocus';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2, Layers, MessageSquare, Printer, RotateCcw, Send, Smartphone, User } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Layers, MessageSquare, Printer, RotateCcw, Send, Smartphone, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const DEFAULT_DRAFT: ManagerCommunicationNotificationCenterNotificationDraft = {
   recipient: '',
   type: 'Manual member notification',
   channel: 'Email',
   message: '',
+  recipientPhone: '',
+  recipientEmail: '',
 };
 
 export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
   const tUi = useTranslations('manager.manager_notification_center.ui');
-  const membersSource = useManagerNotificationMemberOptions();
+  const tErrors = useTranslations('manager.manager_notification_center.errors');
+  const { members: membersSource, isError: isMembersError, refetch: refetchMembers } = useManagerNotificationMemberOptions();
   const { templates: rawQuickTemplates, isLoading: isTemplatesLoading } = useManagerNotificationQuickTemplates();
   const sendMutation = useManagerSendNotificationMutation();
   const [draftFeedback, setDraftFeedback] = useState<string | null>(null);
@@ -48,33 +52,18 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
   const quickTemplates = useMemo<NotificationQuickTemplate[]>(
     () =>
       rawQuickTemplates.map((row) => {
-        const lowerCat = (row.category ?? '').toLowerCase();
-        const isDue = lowerCat.includes('due') || lowerCat.includes('fee');
-        const isRenew = lowerCat.includes('renew') || lowerCat.includes('expiry');
-        const type: NotificationQuickTemplate['type'] = isDue
-          ? 'Due reminder'
-          : isRenew
-            ? 'Membership expiry reminder'
-            : 'Manual member notification';
-        const iconKey: NotificationQuickTemplate['iconKey'] = isDue ? 'fee' : isRenew ? 'renewal' : 'announcement';
-        const badgeStyle = isDue
-          ? 'hover:border-warning hover:bg-warning-bg text-warning-text'
-          : isRenew
-            ? 'hover:border-success hover:bg-success-bg text-success-text'
-            : 'hover:border-info hover:bg-info-bg text-info-text';
-        return { id: row.id, name: row.title, iconKey, type, channel: 'WhatsApp', text: row.body, badgeStyle };
+    const lowerCat = (row.category ?? '').toLowerCase();
+    const isDue = lowerCat.includes('due') || lowerCat.includes('fee');
+    const isRenew = lowerCat.includes('renew') || lowerCat.includes('expiry');
+    const type: NotificationQuickTemplate['type'] = isDue ? 'Due reminder' : isRenew ? 'Membership expiry reminder' : 'Manual member notification';
+    const iconKey: NotificationQuickTemplate['iconKey'] = isDue ? 'fee' : isRenew ? 'renewal' : 'announcement';
+    const badgeStyle = isDue ? 'hover:border-warning hover:bg-warning-bg text-warning-text' : isRenew ? 'hover:border-success hover:bg-success-bg text-success-text' : 'hover:border-info hover:bg-info-bg text-info-text';
+    return { id: row.id, name: row.title, iconKey, type, channel: 'WhatsApp', text: row.body, badgeStyle };
       }),
     [rawQuickTemplates],
   );
 
-  const {
-    register,
-    control,
-    handleSubmit,
-    reset,
-    setValue,
-    formState: { errors },
-  } = useForm<ManagerCommunicationNotificationCenterNotificationDraft>({
+  const { register, control, handleSubmit, reset, setValue, formState: { errors } } = useForm<ManagerCommunicationNotificationCenterNotificationDraft>({
     resolver: zodResolver(managerCommunicationNotificationDraftSchema),
     mode: 'onBlur',
     reValidateMode: 'onChange',
@@ -84,28 +73,18 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
   const selectedChannel = useWatch({ control, name: 'channel' });
   const recipientValue = useWatch({ control, name: 'recipient' });
   const messageValue = useWatch({ control, name: 'message' }) ?? '';
-
-  const recipientOptions: ComboboxOption[] = useMemo(
-    () => [
-      {
-        value: 'ALL_STUDENTS',
-        label: tUi('broadcast_all_active_label'),
-        subLabel: tUi('broadcast_all_active_sublabel'),
-        badge: tUi('broadcast_badge'),
-      },
-      ...membersSource.map((s) => {
-        const masked = maskNotificationPhone(s.phone);
-        const parts = [s.seat ? `${tUi('seat_prefix')} ${s.seat}` : '', masked].filter(Boolean);
-        return {
-          value: s.id,
-          label: `${s.name} (${s.id})`,
-          subLabel: parts.join(' · ') || undefined,
-          badge: s.status,
-        };
-      }),
-    ],
-    [membersSource, tUi],
+  const selectedMember = useMemo(
+    () => (recipientValue === 'ALL_STUDENTS' ? undefined : membersSource.find((m) => m.id === recipientValue)),
+    [membersSource, recipientValue],
   );
+
+  const recipientOptions: ComboboxOption[] = useMemo(() => [
+    { value: 'ALL_STUDENTS', label: tUi('broadcast_all_active_label'), subLabel: tUi('broadcast_all_active_sublabel'), badge: tUi('broadcast_badge') },
+    ...membersSource.map((s) => {
+      const parts = [s.seat ? `${tUi('seat_prefix')} ${s.seat}` : '', maskNotificationPhone(s.phone)].filter(Boolean);
+      return { value: s.id, label: `${s.name} (${s.memberCode ?? s.id})`, subLabel: parts.join(' · ') || undefined, badge: s.status };
+    }),
+  ], [membersSource, tUi]);
 
   const onInvalid = () => {
     const first = Object.keys(errors)[0];
@@ -114,20 +93,22 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
   };
 
   const onSubmit = handleSubmit(async (data) => {
+    const manualPhone = data.recipientPhone?.trim() ?? '';
+    const manualEmail = data.recipientEmail?.trim() ?? '';
+    const rawPhone = manualPhone || (selectedMember?.phone?.trim() ?? '');
+    const rawEmail = manualEmail || (selectedMember?.email?.trim() ?? '');
+    const recipientPhone = rawPhone && !/[•*]/.test(rawPhone) && rawPhone.length <= 32 ? rawPhone : undefined;
+    const recipientEmail = rawEmail && !/[•*]/.test(rawEmail) && rawEmail.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail) ? rawEmail : undefined;
+    const { recipientPhone: _omitPhone, recipientEmail: _omitEmail, ...baseDraft } = data;
     try {
-      await sendMutation.mutateAsync(data);
-    } catch {
-      return;
-    }
+      await sendMutation.mutateAsync({ ...baseDraft, ...(recipientPhone ? { recipientPhone } : {}), ...(recipientEmail ? { recipientEmail } : {}) });
+    } catch { return; }
     const msg = tUi('toast_notification_sent', { recipient: data.recipient, channel: data.channel });
     toast.success(msg, { id: 'manager-notif-draft-submit' });
     setDraftFeedback(msg);
     reset(DEFAULT_DRAFT);
     if (draftTimerRef.current !== null) window.clearTimeout(draftTimerRef.current);
-    draftTimerRef.current = window.setTimeout(() => {
-      setDraftFeedback(null);
-      draftTimerRef.current = null;
-    }, 5000);
+    draftTimerRef.current = window.setTimeout(() => { setDraftFeedback(null); draftTimerRef.current = null; }, 5000);
   }, onInvalid);
 
   const fieldError = (field: keyof ManagerCommunicationNotificationCenterNotificationDraft) =>
@@ -166,16 +147,24 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
             <span className="text-danger-text font-bold" aria-hidden="true">*</span>
           </label>
           <SearchableCombobox
+            id="manager-notification-recipient"
             options={recipientOptions}
             value={recipientOptions.find((o) => o.label === recipientValue || o.value === recipientValue)?.value}
             onChange={(val) => {
-              const matched = recipientOptions.find((o) => o.value === val);
-              setValue('recipient', matched ? matched.label : val, { shouldDirty: true, shouldValidate: true });
+              setValue('recipient', val, { shouldDirty: true, shouldValidate: true });
             }}
             placeholder={tUi('recipient_search_placeholder')}
             searchPlaceholder={tUi('recipient_search_input_placeholder')}
             aria-label={tUi('recipient_member_id_or_name')}
           />
+          {isMembersError && (
+            <div role="alert" className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs text-danger-text">
+              <span className="flex items-center gap-1.5"><AlertCircle size={13} aria-hidden="true" />{tErrors('MEMBERS_LOAD_FAILED')}</span>
+              <button type="button" onClick={() => void refetchMembers()} className="min-h-11 px-3 rounded border border-border bg-card text-text-primary font-semibold cursor-pointer">
+                {tErrors('RETRY')}
+              </button>
+            </div>
+          )}
           {fieldError('recipient')}
         </div>
 
@@ -199,13 +188,15 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
           selectedChannel={selectedChannel}
           onSelectChannel={(ch) => setValue('channel', ch, { shouldValidate: true, shouldDirty: true })}
         />
-
-        <select id="manager-notification-channel" className="sr-only" tabIndex={-1} aria-hidden="true" {...register('channel')}>
-          <option value="Email">{tUi('email')}</option>
-          <option value="SMS">{tUi('sms')}</option>
-          <option value="WhatsApp">{tUi('whatsapp')}</option>
-        </select>
         {fieldError('channel')}
+
+        <ManagerCommunicationNotificationCenterManualContactFields
+          selectedChannel={selectedChannel}
+          recipientValue={recipientValue}
+          selectedMember={selectedMember}
+          register={register}
+          errors={errors}
+        />
 
         {selectedChannel === 'WhatsApp' && (
           <div className="p-3.5 bg-success-bg border border-success rounded-xl flex gap-3 text-success-text text-xs sm:text-sm">
@@ -242,17 +233,10 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
             }}
           />
 
-          <textarea
-            id="manager-notification-message"
-            required
-            rows={5}
-            maxLength={MANAGER_NOTIFICATION_CENTER_LIMITS.MESSAGE_MAX}
+          <textarea id="manager-notification-message" required rows={5} maxLength={MANAGER_NOTIFICATION_CENTER_LIMITS.MESSAGE_MAX}
             className="w-full min-h-11 px-3 rounded-xl border border-border bg-input text-text-primary outline-none focus:border-border-focus resize-none py-3 text-xs sm:text-sm leading-relaxed"
-            placeholder={tUi('type_your_message_here')}
-            {...register('message')}
-            aria-invalid={Boolean(errors.message)}
-            aria-describedby={errors.message ? 'manager-notification-message-error' : undefined}
-          />
+            placeholder={tUi('type_your_message_here')} {...register('message')}
+            aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'manager-notification-message-error' : undefined} />
           {fieldError('message')}
         </div>
 

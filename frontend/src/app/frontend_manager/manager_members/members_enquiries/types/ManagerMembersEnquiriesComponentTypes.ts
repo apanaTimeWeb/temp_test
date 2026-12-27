@@ -24,7 +24,7 @@ export interface ManagerMembersEnquiriesFollowUpFormPanelProps {
   nextFollowUpStatusClassName: string;
   editFollowUpLabel: string;
   onDirtyChange?: (dirty: boolean) => void;
-  onAddFollowUp?: (data: { date: string; remark: string }) => void;
+  onAddFollowUp?: (data: { date: string; remark: string }) => void | boolean | Promise<void | boolean>;
 }
 
 export interface ManagerMembersEnquiriesActivityTimelineProps {
@@ -80,6 +80,11 @@ export interface ManagerMembersEnquiriesTableProps {
   onToggleSelectAll?: () => void;
   onQuickWhatsApp?: (enquiry: ManagerMembersEnquiriesEnquiry) => void;
   onMarkLost?: (id: string, reason: string, notes?: string) => void;
+  serverTotal?: number;
+  serverPage?: number;
+  serverPageSize?: number;
+  onServerPageChange?: (nextPage: number) => void;
+  onServerPageSizeChange?: (nextSize: number) => void;
 }
 
 export type ManagerMembersEnquiriesAddPageRouteProps = {

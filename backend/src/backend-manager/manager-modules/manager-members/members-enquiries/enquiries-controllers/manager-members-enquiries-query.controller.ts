@@ -20,18 +20,19 @@ import { ManagerMembersEnquiriesService } from '@/backend-manager/manager-module
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerEnquiryDomain } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-domain/manager-members-enquiries.domain.js';
+import type { EnquiryBranchContextResult } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries-checks.helper.js';
 import type { ManagerEnquiryActorContext } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-types/manager-members-enquiries.types.js';
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
-  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; roles?: string[] };
   readonly requestId?: string;
 }
 
 function extractVerifiedActor(req: AuthenticatedRequest): ManagerEnquiryActorContext {
   const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
   return {
-    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
     actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
     actorRole: roles[0],
     requestId: req.requestId,
@@ -72,7 +73,7 @@ export class ManagerMembersEnquiriesQueryController {
   getBranchContext(
     @ManagerTenantId() libraryId: string | undefined,
     @Req() req: AuthenticatedRequest,
-  ): Promise<ApiSuccess<{ branchId: string | null }>> {
+  ): Promise<ApiSuccess<EnquiryBranchContextResult>> {
     return this.service.getBranchContext(libraryId, extractVerifiedActor(req));
   }
 

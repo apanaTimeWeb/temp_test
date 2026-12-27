@@ -72,6 +72,7 @@ export interface ManagerDailySettlementQueryScope {
 
 export interface ManagerDailySettlementListParams {
   date?: string;
+  allDates?: boolean;
   branchId?: string;
   status?: ManagerDailySettlementBackendStatus;
   page?: number;
@@ -82,6 +83,7 @@ export interface SettleShiftPayload {
   branchId?: string;
   settlementDate: string;
   actualHandoverCashMinor: number;
+  retainedFloatMinor?: number;
   openingCashMinor?: number;
   managerName?: string;
   managerNotes?: string;
@@ -95,6 +97,8 @@ export interface HandoverConfirmationData {
   discrepancy: number;
   ownerName: string;
   managerName: string;
+  shiftName?: string;
+  settlementDate?: string;
   bankReferenceNumber?: string;
   managerNotes?: string;
 }
@@ -107,9 +111,12 @@ export type Entry = {
   openingBalance: number;
   cashCollected: number;
   upiCollected: number;
+  cardCollected?: number;
+  bankCollected?: number;
   expenses: number;
   closingBalance: number;
   actualHandoverCashMinor?: number;
+  retainedFloatMinor?: number;
   differenceMinor?: number;
   currency?: string;
   bankDepositSlipUrl?: string | null;

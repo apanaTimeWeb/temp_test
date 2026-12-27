@@ -3,9 +3,11 @@ import { ManagerNavigationSidebarLogoutModal } from '@/app/frontend_manager/mana
 import messages from '@/app/frontend_manager/manager_navigation/navigation/locales/manager_navigation_navigation_domain_en.json';
 import { createManagerNavigationTestQueryClient } from '@/app/frontend_manager/manager_navigation/navigation/tests/harness/bootstrap';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
+
+import * as authLib from '@/lib/auth';
 
 describe('ManagerNavigationSidebarLogoutModal design and content parity contract', () => {
   it('renders centered modal matching admin structure with same size and content', () => {
@@ -39,10 +41,11 @@ describe('ManagerNavigationSidebarLogoutModal design and content parity contract
     expect(handleClose).toHaveBeenCalledTimes(1);
   });
 
-  it('renders en-dash fallback when userEmail is omitted and purges query cache on confirm', () => {
+  it('renders en-dash fallback when userEmail is omitted, awaits revoke, and purges query cache on confirm', async () => {
     const handleClose = vi.fn();
     const queryClient = createManagerNavigationTestQueryClient();
     const clearSpy = vi.spyOn(queryClient, 'clear');
+    const revokeSpy = vi.spyOn(authLib, 'revokeSessionBestEffort').mockResolvedValue(undefined);
 
     render(
       <QueryClientProvider client={queryClient}>
@@ -54,7 +57,11 @@ describe('ManagerNavigationSidebarLogoutModal design and content parity contract
 
     expect(screen.getByText('—')).toBeTruthy();
     fireEvent.click(screen.getByTestId('manager-logout-confirm'));
-    expect(clearSpy).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(revokeSpy).toHaveBeenCalledWith('manager');
+      expect(clearSpy).toHaveBeenCalledTimes(1);
+    });
+    revokeSpy.mockRestore();
   });
 
   it('closes logout dialog on Escape key press', () => {

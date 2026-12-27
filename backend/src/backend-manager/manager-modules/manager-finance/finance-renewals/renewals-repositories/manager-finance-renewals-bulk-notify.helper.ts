@@ -66,7 +66,23 @@ export async function dispatchRenewalsBulkNotifyTx(
     await manager.query(
       `INSERT INTO public.outbox_events (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status)
        VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, NOW(), 0, 'PENDING')`,
-      [randomUUID(), randomUUID(), MANAGER_RENEWALS_EVENTS.NOTIFICATION_CREATED, notifId, JSON.stringify({ libraryId, branchId: m.branch_id, memberId: m.id, channel: input.channel, category: `RENEWAL_${input.channel}` })],
+      [
+        randomUUID(),
+        randomUUID(),
+        MANAGER_RENEWALS_EVENTS.NOTIFICATION_CREATED,
+        notifId,
+        JSON.stringify({
+          libraryId,
+          branchId: m.branch_id,
+          memberId: m.id,
+          channel: input.channel,
+          category: `RENEWAL_${input.channel}`,
+          phone: input.channel === 'SMS' ? cleanPhone : undefined,
+          email: input.channel === 'EMAIL' ? cleanEmail : undefined,
+          title,
+          message: body.slice(0, 1000),
+        }),
+      ],
     );
     notificationIds.push(notifId);
   }

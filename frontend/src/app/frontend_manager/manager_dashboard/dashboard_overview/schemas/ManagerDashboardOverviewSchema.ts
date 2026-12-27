@@ -22,12 +22,12 @@ const ManagerDashboardOverviewKpiDataSchema = z
 
 const ManagerDashboardOverviewSeatDataSchema = z.object({
   id: z.string().trim().min(1),
-  status: z.enum(['available', 'occupied', 'expiring']),
+  status: z.enum(['available', 'occupied', 'expiring', 'maintenance', 'broken']),
 });
 
 const ManagerDashboardOverviewActionItemSchema = z
   .object({
-    title: z.enum(['Fees due today', 'Renewals due', 'New enquiries']),
+    title: z.enum(['Fees due today', 'Renewals due', 'New enquiries', 'Payment promises']),
     count: z.string().regex(/^\d+$/),
   })
   .transform((item) => {
@@ -47,6 +47,11 @@ const ManagerDashboardOverviewActionItemSchema = z
         showRenew: false,
         href: MANAGER_DASHBOARD_OVERVIEW_ROUTES.CRM_ENQUIRIES,
       },
+      'Payment promises': {
+        countClass: 'mgr-badge mgr-badge--warning',
+        showRenew: false,
+        href: MANAGER_DASHBOARD_OVERVIEW_ROUTES.FINANCE_PAYMENT_PROMISES,
+      },
     } as const;
     return { ...item, ...config[item.title] };
   });
@@ -61,11 +66,19 @@ const ManagerDashboardOverviewLiveShiftSchema = z.object({
   floorBreakdown: z.string().optional(),
 });
 
-const ManagerDashboardOverviewCashDrawerSchema = z.object({
-  cashInDrawerMinor: z.number().int().nonnegative(),
-  digitalCollectionsMinor: z.number().int().nonnegative(),
-  totalCollectionsMinor: z.number().int().nonnegative(),
+const ManagerDashboardOverviewCurrencyTotalSchema = z.object({
   currency: z.string().trim().length(3).default('INR'),
+  cashInDrawerMinor: z.number().int(),
+  digitalCollectionsMinor: z.number().int(),
+  totalCollectionsMinor: z.number().int(),
+});
+
+const ManagerDashboardOverviewCashDrawerSchema = z.object({
+  cashInDrawerMinor: z.number().int(),
+  digitalCollectionsMinor: z.number().int(),
+  totalCollectionsMinor: z.number().int(),
+  currency: z.string().trim().length(3).default('INR'),
+  currencyTotals: z.array(ManagerDashboardOverviewCurrencyTotalSchema).optional(),
   settlementStatus: z.enum(['pending', 'verified']),
 });
 
@@ -81,8 +94,8 @@ const ManagerDashboardOverviewBirthdayStudentSchema = z.object({
   smartId: z.string().trim().min(1),
   seat: z.string().trim().min(1),
   shift: z.string().trim().min(1),
-  branch: z.string().trim().min(1),
-  phone: z.string().trim().min(1),
+  branch: z.string().trim().default(''),
+  phone: z.string().trim().default(''),
   age: z.number().int().positive().optional(),
 });
 
@@ -95,6 +108,7 @@ export const ManagerDashboardOverviewDataSchema = z.object({
       name: z.string().trim().min(1),
       smartId: z.string().trim().min(1),
       shift: z.string().trim().min(1),
+      status: z.string().trim().optional(),
     }),
   ),
   recentEnquiries: z.array(

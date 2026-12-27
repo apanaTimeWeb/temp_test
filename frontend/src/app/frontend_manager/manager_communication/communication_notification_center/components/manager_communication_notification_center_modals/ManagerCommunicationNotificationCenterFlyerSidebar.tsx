@@ -45,7 +45,7 @@ export function ManagerCommunicationNotificationCenterFlyerSidebar({
   const tUi = useTranslations('manager.manager_notification_center.ui');
 
   return (
-    <div className="lg:col-span-5 space-y-4">
+    <div className="lg:col-span-5 space-y-4 print:hidden">
       <div className="space-y-1.5">
         <span className="text-xs font-bold uppercase tracking-wider text-text-secondary block">
           {tUi('flyer_select_template_heading')}
@@ -102,6 +102,7 @@ export function ManagerCommunicationNotificationCenterFlyerSidebar({
               </label>
               <input
                 id="flyer-notice-title"
+                name="flyerNoticeTitle"
                 maxLength={MANAGER_NOTIFICATION_CENTER_LIMITS.FLYER_FIELD_MAX}
                 type="text"
                 value={noticeTitle}
@@ -115,6 +116,7 @@ export function ManagerCommunicationNotificationCenterFlyerSidebar({
               </label>
               <input
                 id="flyer-notice-category"
+                name="flyerNoticeCategory"
                 maxLength={MANAGER_NOTIFICATION_CENTER_LIMITS.FLYER_FIELD_MAX}
                 type="text"
                 value={noticeCategory}
@@ -128,6 +130,7 @@ export function ManagerCommunicationNotificationCenterFlyerSidebar({
               </label>
               <input
                 id="flyer-effective-dates"
+                name="flyerEffectiveDates"
                 maxLength={MANAGER_NOTIFICATION_CENTER_LIMITS.FLYER_FIELD_MAX}
                 type="text"
                 value={effectiveDates}
@@ -141,6 +144,7 @@ export function ManagerCommunicationNotificationCenterFlyerSidebar({
               </label>
               <input
                 id="flyer-reopen-time"
+                name="flyerReopenTime"
                 maxLength={MANAGER_NOTIFICATION_CENTER_LIMITS.FLYER_FIELD_MAX}
                 type="text"
                 value={reopenTime}
@@ -154,6 +158,7 @@ export function ManagerCommunicationNotificationCenterFlyerSidebar({
               </label>
               <textarea
                 id="flyer-notice-body"
+                name="flyerNoticeBody"
                 maxLength={MANAGER_NOTIFICATION_CENTER_LIMITS.FLYER_BODY_MAX}
                 rows={3}
                 value={noticeBody}

@@ -3,6 +3,7 @@
 
 import { useManagerAssetsRegisterDialogA11y } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/useManagerAssetsRegisterDialogA11y';
 import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
+import { encodeAssetCode128B } from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterBarcode';
 import { displayValue } from '@/lib/display_value';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import {
@@ -11,8 +12,8 @@ import {
   CheckCircle2,
   MapPin,
   Package,
+  Pencil,
   Printer,
-  QrCode,
   Tag,
   Wrench,
   X,
@@ -27,6 +28,7 @@ interface ManagerAssetsRegisterDetailsModalProps {
   categoryLabel: (category: string) => string;
   statusLabel: (status: ManagerAssetsRegisterAsset['status']) => string;
   onClose: () => void;
+  onEditAsset?: (asset: ManagerAssetsRegisterAsset) => void;
   onScheduleMaintenance?: (asset: ManagerAssetsRegisterAsset) => void;
 }
 
@@ -37,6 +39,7 @@ export function ManagerAssetsRegisterDetailsModal({
   categoryLabel,
   statusLabel,
   onClose,
+  onEditAsset,
   onScheduleMaintenance,
 }: ManagerAssetsRegisterDetailsModalProps) {
   const tUi = useTranslations('manager.manager_assets_register.ui');
@@ -46,6 +49,8 @@ export function ManagerAssetsRegisterDetailsModal({
   useManagerAssetsRegisterDialogA11y(isOpen && Boolean(asset), dialogRef, onClose);
 
   if (!isOpen || !asset) return null;
+
+  const barcode = encodeAssetCode128B(asset.assetCode || String(asset.id));
 
   return (
     <div
@@ -69,7 +74,7 @@ export function ManagerAssetsRegisterDetailsModal({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-text-secondary">
-                  {tUi('asset_badge_id', { id: asset.id })}
+                  {displayValue(asset.assetCode)}
                 </span>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-surface-highlight border border-border text-text-secondary uppercase font-semibold">
                   {categoryLabel(asset.category)}
@@ -159,6 +164,13 @@ export function ManagerAssetsRegisterDetailsModal({
               <p className="font-semibold text-text-primary font-mono">{asset.serialNumber}</p>
             </div>
           )}
+
+          {asset.warrantyExpiryDate && (
+            <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
+              <span className="text-xs text-text-secondary font-medium">{tUi('field_warranty_expiry')}</span>
+              <p className="font-semibold text-text-primary font-mono">{asset.warrantyExpiryDate}</p>
+            </div>
+          )}
         </div>
 
         {asset.notes && (
@@ -171,16 +183,29 @@ export function ManagerAssetsRegisterDetailsModal({
         <div className="p-3.5 rounded-xl bg-surface-highlight border border-dashed border-border flex items-center justify-between gap-4">
           <div className="space-y-1 min-w-0">
             <span className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
-              <QrCode size={14} strokeWidth={2} className="text-text-primary" aria-hidden="true" />
+              <Tag size={14} strokeWidth={2} className="text-text-primary" aria-hidden="true" />
               {tUi('barcode_tag_title')}
             </span>
             <p className="text-xs font-mono text-text-primary font-bold">
-              LIB-AST-{String(asset.id).padStart(6, '0')}
+              {displayValue(asset.assetCode)}
             </p>
+            {asset.serialNumber && (
+              <p className="text-xs font-mono text-text-secondary">SN: {asset.serialNumber}</p>
+            )}
             <p className="text-xs text-text-secondary">{tUi('barcode_tag_hint')}</p>
           </div>
-          <div className="w-14 h-14 bg-card border border-border rounded-lg p-1.5 flex items-center justify-center shrink-0 shadow-card">
-            <QrCode size={42} strokeWidth={1.75} className="text-text-primary" aria-hidden="true" />
+          <div className="bg-card border border-border rounded-lg p-2 flex flex-col items-center justify-center shrink-0 shadow-card">
+            <svg
+              role="img"
+              aria-label={`${tUi('barcode_tag_title')}: ${asset.assetCode || String(asset.id)}`}
+              viewBox={`0 0 ${barcode.totalWidth} 38`}
+              className="w-36 h-10 bg-card text-text-primary"
+              preserveAspectRatio="xMidYMid meet"
+            >
+              {barcode.bars.map((bar) => (
+                <rect key={`${bar.x}-${bar.width}`} x={bar.x} y={2} width={bar.width} height={34} fill="currentColor" />
+              ))}
+            </svg>
           </div>
         </div>
 
@@ -188,17 +213,30 @@ export function ManagerAssetsRegisterDetailsModal({
           <button
             type="button"
             onClick={() => window.print()}
-            className="mgr-btn-ghost inline-flex min-h-11 items-center justify-center gap-1.5 text-xs font-semibold py-2 px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs font-semibold py-2 px-3 cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <Printer size={16} strokeWidth={2} aria-hidden="true" />
             <span>{tUi('print_asset_tag')}</span>
           </button>
 
-          <div className="flex items-center gap-2 justify-end">
+          <div className="flex flex-wrap items-center gap-2 justify-end">
+            {onEditAsset && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onEditAsset(asset);
+                }}
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-card text-text-primary hover:bg-surface-hover text-xs px-3.5 py-2 font-semibold cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              >
+                <Pencil size={15} strokeWidth={2} aria-hidden="true" />
+                <span>{tUi('action_edit')}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onClose}
-              className="mgr-btn-ghost min-h-11 text-xs px-3.5 py-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs px-3.5 py-2 font-medium cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               {tUi('close')}
             </button>

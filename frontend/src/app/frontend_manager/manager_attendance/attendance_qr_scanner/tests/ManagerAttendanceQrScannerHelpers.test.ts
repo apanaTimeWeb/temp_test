@@ -6,7 +6,18 @@ import {
 import { describe, expect, it } from 'vitest';
 
 describe('ManagerAttendanceQrScanner Helpers', () => {
-  it('parses structured early-shift conflict message accurately', () => {
+  it('parses structured early-shift JSON (pipe-safe) and legacy pipe conflict messages accurately', () => {
+    const jsonParsed = parseEarlyShiftError(
+      '[EARLY_SHIFT_JSON]{"studentName":"Rohan | Verma","smartId":"LIB-009","shiftName":"Morning | A","shiftWindow":"08:00 - 14:00","currentTimeStr":"06:00","hoursEarly":2}',
+    );
+    expect(jsonParsed).toEqual({
+      studentName: 'Rohan | Verma',
+      smartId: 'LIB-009',
+      shiftName: 'Morning | A',
+      shiftWindow: '08:00 - 14:00',
+      currentTimeStr: '06:00',
+      hoursEarly: 2,
+    });
     const parsed = parseEarlyShiftError('[EARLY_SHIFT]|Vikas|LIB-005|Evening|18:00 - 22:00|08:30 AM|9.5');
     expect(parsed).toEqual({
       studentName: 'Vikas',

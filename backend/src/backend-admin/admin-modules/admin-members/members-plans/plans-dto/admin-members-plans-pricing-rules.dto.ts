@@ -2,7 +2,7 @@
 // FLOW: command.controller | AdminMembersPlansService -> admin-members-plans-pricing-rules.dto.ts
 
 import { Type } from 'class-transformer';
-import { IsArray, IsInt, IsNumber, IsString, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
+import { IsArray, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
 
 export class AdminMembersShiftPriceRuleDto {
   @IsString()
@@ -94,4 +94,10 @@ export class AdminMembersPricingRulesUpsertDto {
   @Min(0)
   @Max(Number.MAX_SAFE_INTEGER)
   declare defaultSecurityDeposit: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(Number.MAX_SAFE_INTEGER)
+  declare defaultReferralBonus?: number;
 }

@@ -14,6 +14,7 @@ import {
   ManagerAttendanceMonthlyHistoryValidationException,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-exceptions/manager-attendance-monthly-history.exceptions.js';
 import {
+  buildMemberMonthlySummary,
   computeStudyHours,
   escapeCsvCell,
   mapMonthlyDayStatus,
@@ -42,20 +43,21 @@ describe('ManagerAttendanceMonthlyHistory behavioral unit suite', () => {
     assert.equal(Object.keys(MANAGERATTENDANCEMONTHLYHISTORY_8_STATES).length, 8);
     assert.equal(createManagerAttendanceMonthlyHistoryHarness().buildMeta(50, 2, 25).totalPages, 2);
     const rag = mapManagerAttendanceMonthlyHistoryListToRag([
-      { studentId: MEMBER_ID, studentName: 'Ananya', email: 'a@x.com', phone: '999', libraryId: LIB_ID, attendanceRate: 85 },
+      { studentId: MEMBER_ID, studentName: 'Ananya', email: 'a@x.com', phone: '999', libraryId: LIB_ID, branchId: BRANCH_ID, attendanceRate: 85 },
     ]) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag[0].source, 'manager-attendance-monthly-history');
-    assert.equal('email' in rag[0].metadata, false);
-    assert.equal('libraryId' in rag[0].metadata, false);
+    for (const k of ['email', 'libraryId', 'branchId', 'studentId']) assert.equal(k in rag[0].metadata, false);
   });
 
-  it('maps EXCUSED -> holiday (never present), computes strict HH:mm study hours, and sanitizes CSV/DTO', async () => {
-    assert.equal(mapMonthlyDayStatus('EXCUSED'), 'holiday');
-    assert.equal(mapMonthlyDayStatus('ON_LEAVE'), 'holiday');
+  it('maps EXCUSED -> leave (distinct from holiday), computes night-shift wrap hours, and sanitizes CSV/DTO', async () => {
+    assert.equal(mapMonthlyDayStatus('EXCUSED'), 'leave');
+    assert.equal(mapMonthlyDayStatus('ON_LEAVE'), 'leave');
+    assert.equal(mapMonthlyDayStatus('HOLIDAY'), 'holiday');
     assert.equal(mapMonthlyDayStatus('LATE'), 'late');
     assert.equal(mapMonthlyDayStatus('ABSENT'), 'absent');
     assert.equal(mapMonthlyDayStatus('PRESENT'), 'present');
     assert.equal(computeStudyHours('08:30', '14:00'), 5.5);
+    assert.equal(computeStudyHours('22:00', '06:00'), 8);
     assert.equal(computeStudyHours('—', '14:00'), 0);
     assert.equal(computeStudyHours('99:00', '14:00'), 0);
     assert.equal(escapeCsvCell('=EVIL()'), `"'=EVIL()"`);
@@ -102,11 +104,14 @@ describe('ManagerAttendanceMonthlyHistory behavioral unit suite', () => {
     );
   });
 
-  it('aggregates EXCUSED as holiday, calculates attendanceRate accurately, and exports bounded formula-safe CSV + RAG', async () => {
+  it('aggregates EXCUSED as leave, caps current-month denominator to businessDate, retains deleted members, and exports CSV with truncation metadata', async () => {
+    const memberSqls: string[] = [];
     const em = {
       query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-03', businessMonth: '2026-12' }];
         if (sql.includes('COUNT(*)')) return [{ total: 1 }];
         if (sql.includes('FROM public.admin_members m')) {
+          memberSqls.push(sql);
           return [{ id: MEMBER_ID, name: '=EVIL()', member_code: 'LIB-101', shift_name: 'Morning', seat_code: 'A-1' }];
         }
         if (sql.includes('FROM public.manager_member_attendances')) {
@@ -115,7 +120,7 @@ describe('ManagerAttendanceMonthlyHistory behavioral unit suite', () => {
           return [
             { member_id: MEMBER_ID, attendance_date: '2026-12-01', status: 'PRESENT', in_time: '08:00', out_time: '12:00', check_in_method: 'QR_SCANNER' },
             { member_id: MEMBER_ID, attendance_date: '2026-12-02', status: 'EXCUSED', in_time: null, out_time: null, check_in_method: 'MANUAL' },
-            { member_id: MEMBER_ID, attendance_date: '2026-12-03', status: 'LATE', in_time: '09:30', out_time: '11:30', check_in_method: 'MANUAL' },
+            { member_id: MEMBER_ID, attendance_date: '2026-12-03', status: 'LATE', in_time: '22:00', out_time: '06:00', check_in_method: 'MANUAL' },
           ];
         }
         return [];
@@ -126,18 +131,70 @@ describe('ManagerAttendanceMonthlyHistory behavioral unit suite', () => {
       LIB_ID,
       { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
       { month: '2026-12' },
-    )) as { data: Array<{ presentDays: number; lateDays: number; holidayDays: number; totalStudyHours: number }> };
+    )) as { data: Array<{ presentDays: number; lateDays: number; holidayDays: number; leaveDays: number; totalWorkingDays: number; attendanceRate: number; totalStudyHours: number }> };
     assert.equal(res.data[0].presentDays, 1);
     assert.equal(res.data[0].lateDays, 1);
-    // Dec 2026 has 4 Sundays (6, 13, 20, 27) + 1 EXCUSED (Dec 2) = 5 holidayDays
-    assert.equal(res.data[0].holidayDays, 5);
-    assert.equal(res.data[0].totalStudyHours, 6);
+    assert.equal(res.data[0].leaveDays, 1);
+    // Dec 2026 has 4 Sundays (6, 13, 20, 27) = 4 holidayDays; on Dec 3 elapsed working days = 3 - 1 leave = 2 -> 2/2 = 100%!
+    assert.equal(res.data[0].holidayDays, 4);
+    assert.equal(res.data[0].totalWorkingDays, 2);
+    assert.equal(res.data[0].attendanceRate, 100);
+    // 4h (Dec 1) + 8h night shift wrap (Dec 3) = 12h
+    assert.equal(res.data[0].totalStudyHours, 12);
+    assert.match(memberSqls[0], /OR EXISTS/);
 
-    const csv = (await ctrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, { month: '2026-12' })) as { data: { count: number; csv: string } };
+    const csv = (await ctrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, { month: '2026-12' })) as { data: { count: number; truncated: boolean; csv: string } };
     assert.equal(csv.data.count, 1);
+    assert.equal(csv.data.truncated, false);
     assert.equal(csv.data.csv.includes(`"'=EVIL()"`), true);
 
     const rag = (await ctrl.exportCsv(LIB_ID, { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } }, { month: '2026-12', format: 'rag' })) as { format: string };
     assert.equal(rag.format, 'rag');
+  });
+
+  it('clamps working-days denominator to member join_date so new admissions are not flagged dropout risk', () => {
+    const logs = new Map([
+      ['2026-12-26', { member_id: MEMBER_ID, attendance_date: '2026-12-26', status: 'PRESENT', in_time: '08:00', out_time: '12:00', check_in_method: 'MANUAL' }],
+    ]);
+    // Dec 25..27 (Dec 27 is Sunday) => only 2 eligible working days (Dec 25, Dec 26)
+    const summary = buildMemberMonthlySummary(
+      { id: MEMBER_ID, name: 'New Joiner', member_code: 'SM-NEW', shift_name: 'Morning Shift', seat_code: 'A-01', join_date: '2026-12-25' },
+      logs, '2026-12', 2026, 12, 31, 'December 2026', '2026-12-27',
+    );
+    assert.equal(summary.totalWorkingDays, 2);
+    assert.equal(summary.attendanceRate, 50);
+  });
+
+  it('queries public.admin_holidays and excludes declared branch/library holidays from working-days penalty (23.1)', async () => {
+    const em = {
+      query: async (sql: string) => {
+        if (sql.includes('businessDate')) return [{ businessDate: '2026-12-03', businessMonth: '2026-12' }];
+        if (sql.includes('COUNT(*)')) return [{ total: 1 }];
+        if (sql.includes('FROM public.admin_members m')) {
+          return [{ id: MEMBER_ID, name: 'Aarav', member_code: 'LIB-101', shift_name: 'Morning', seat_code: 'A-1' }];
+        }
+        if (sql.includes('FROM public.manager_member_attendances')) {
+          return [
+            { member_id: MEMBER_ID, attendance_date: '2026-12-01', status: 'PRESENT', in_time: '08:00', out_time: '12:00', check_in_method: 'QR_SCANNER' },
+            { member_id: MEMBER_ID, attendance_date: '2026-12-03', status: 'PRESENT', in_time: '08:00', out_time: '12:00', check_in_method: 'QR_SCANNER' },
+          ];
+        }
+        if (sql.includes('FROM public.admin_holidays')) {
+          return [{ holidayDate: '2026-12-02' }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ctrl = new ManagerAttendanceMonthlyHistoryQueryController(makeService(em));
+    const res = (await ctrl.getMonthlySummaries(
+      LIB_ID,
+      { tenantContext: { libraryId: LIB_ID, branchId: BRANCH_ID, actorId: ACTOR_ID, roles: ['MANAGER'] } },
+      { month: '2026-12' },
+    )) as { data: Array<{ presentDays: number; holidayDays: number; totalWorkingDays: number; attendanceRate: number }> };
+    assert.equal(res.data[0].presentDays, 2);
+    // 4 Sundays + Dec 2 holiday = 5 holidayDays; Dec 1..3 minus Dec 2 holiday = 2 working days -> 2/2 = 100%
+    assert.equal(res.data[0].holidayDays, 5);
+    assert.equal(res.data[0].totalWorkingDays, 2);
+    assert.equal(res.data[0].attendanceRate, 100);
   });
 });

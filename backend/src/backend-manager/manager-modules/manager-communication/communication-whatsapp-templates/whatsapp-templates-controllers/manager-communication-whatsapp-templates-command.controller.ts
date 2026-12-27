@@ -29,6 +29,7 @@ import { RequireFeature } from '@/core/feature-governance/core-require-feature.d
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
 import { MANAGER_WHATSAPP_TEMPLATES_RATE_TIERS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-constants/manager-communication-whatsapp-templates.constants.js';
 import {
+  ResetManagerWhatsappTemplateDto,
   SendTestManagerWhatsappTemplateDto,
   UpdateManagerWhatsappTemplateDto,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-dto/manager-communication-whatsapp-templates.dto.js';
@@ -43,14 +44,14 @@ import type {
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
-  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; roles?: string[] };
   readonly requestId?: string;
 }
 
 function extractVerifiedActor(req: AuthenticatedRequest): ManagerWhatsappTemplatesActorContext {
   const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
   return {
-    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
     actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
     actorRole: roles[0],
     requestId: req.requestId,
@@ -67,12 +68,12 @@ export class ManagerCommunicationWhatsappTemplatesCommandController {
   constructor(private readonly service: ManagerCommunicationWhatsappTemplatesService) {}
 
   @UseInterceptors(IdempotencyInterceptor)
-  @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN, ManagerRole.LIBRARY_OWNER, ManagerRole.OWNER)
+  @Roles(ManagerRole.ADMIN, ManagerRole.LIBRARY_OWNER, ManagerRole.OWNER)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_TEMPLATES_RATE_TIERS.WRITE)
-  @ApiOperation({ summary: 'Update a WhatsApp message template body and settings' })
+  @ApiOperation({ summary: 'Update a library-wide WhatsApp message template (Admin/Owner only)' })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Updated WhatsApp template envelope' })
   updateTemplate(
@@ -82,6 +83,24 @@ export class ManagerCommunicationWhatsappTemplatesCommandController {
     @Req() req: AuthenticatedRequest,
   ): Promise<ApiSuccess<ManagerWhatsappTemplateDomain>> {
     return this.service.updateTemplate(libraryId, id, dto, extractVerifiedActor(req));
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @Roles(ManagerRole.ADMIN, ManagerRole.LIBRARY_OWNER, ManagerRole.OWNER)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post(':id/reset-default')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_TEMPLATES_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Reset a library-wide WhatsApp message template to canonical default (Admin/Owner only)' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Reset WhatsApp template envelope' })
+  resetTemplateToDefault(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: ResetManagerWhatsappTemplateDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerWhatsappTemplateDomain>> {
+    return this.service.resetTemplateToDefault(libraryId, id, dto.expectedRevision, extractVerifiedActor(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)

@@ -1,7 +1,8 @@
 'use client';
 
 import type { MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
-import { formatAlumniInr, getDepositSettlementFinanceUrl } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
+import { maskAlumniPhoneForDisplay } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniCsv';
+import { formatAlumniCurrency, getDepositSettlementFinanceUrl } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { AlertTriangle, Award, Briefcase, Calendar, CheckCircle2, Clock, ExternalLink, GraduationCap, Phone, Quote, ShieldCheck, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -13,17 +14,17 @@ export function ManagerMembersAlumniTableRow({
   onDeleteAlumni?: (id: string) => void;
 }) {
   const tManagerUi = useTranslations('manager.manager_alumni.ui');
-  const cleanPhone = alumnus.phone.replace(/\D/g, '');
-  const formattedPhone = cleanPhone.length === 10 ? `+91 ${cleanPhone.slice(0, 5)} ${cleanPhone.slice(5)}` : alumnus.phone;
+  const maskedPhone = maskAlumniPhoneForDisplay(alumnus.phone);
+  const displayAlumniId = alumnus.smartId?.trim() || (alumnus.id.length > 16 ? `${alumnus.id.slice(0, 8)}…` : alumnus.id);
 
   return (
     <tr className="border-b border-border last:border-0 hover:bg-surface-hover motion-safe:transition-colors">
-      <td className="py-3 px-4 font-mono font-bold text-primary-text text-xs align-middle whitespace-nowrap">{alumnus.id}</td>
+      <td className="py-3 px-4 font-mono font-bold text-primary-text text-xs align-middle whitespace-nowrap" title={alumnus.id}>{displayAlumniId}</td>
       <td className="py-3 px-4 font-semibold text-text-primary text-xs align-middle whitespace-nowrap">{alumnus.name}</td>
       <td className="py-3 px-4 font-mono text-text-secondary text-xs align-middle whitespace-nowrap">
         <span className="inline-flex items-center gap-1.5">
           <Phone size={13} className="text-info-text shrink-0" aria-hidden="true" />
-          <span>{formattedPhone}</span>
+          <span>{maskedPhone}</span>
         </span>
       </td>
       <td className="py-3 px-4 align-middle whitespace-nowrap">
@@ -67,10 +68,10 @@ export function ManagerMembersAlumniTableRow({
           <div className="flex items-center gap-1.5">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning-text border border-warning">
               <AlertTriangle size={12} className="shrink-0 text-warning-text" aria-hidden="true" />
-              <span>{alumnus.depositAmount ? tManagerUi('deposit_held_badge', { amount: formatAlumniInr(alumnus.depositAmount) }) : 'Deposit Held'}</span>
+              <span>{alumnus.depositAmount ? tManagerUi('deposit_held_badge', { amount: formatAlumniCurrency(alumnus.depositAmount, alumnus.currency || 'INR') }) : 'Deposit Held'}</span>
             </span>
             <a
-              href={getDepositSettlementFinanceUrl(alumnus.name, alumnus.phone)}
+              href={getDepositSettlementFinanceUrl(alumnus.memberId || alumnus.id)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center gap-1 text-[11px] font-semibold text-warning-text hover:opacity-80 hover:underline px-2.5 py-1 rounded-lg bg-warning-bg border border-warning motion-safe:transition-colors"
@@ -83,7 +84,7 @@ export function ManagerMembersAlumniTableRow({
         ) : alumnus.depositSettlementStatus === 'Refunded' ? (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
             <CheckCircle2 size={12} className="shrink-0 text-success-text" aria-hidden="true" />
-            <span>{tManagerUi('deposit_refunded_badge', { amount: alumnus.depositAmount ? formatAlumniInr(alumnus.depositAmount) : '' })}</span>
+            <span>{tManagerUi('deposit_refunded_badge', { amount: alumnus.depositAmount ? formatAlumniCurrency(alumnus.depositAmount, alumnus.currency || 'INR') : '' })}</span>
           </span>
         ) : alumnus.depositSettlementStatus === 'Settled' ? (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">

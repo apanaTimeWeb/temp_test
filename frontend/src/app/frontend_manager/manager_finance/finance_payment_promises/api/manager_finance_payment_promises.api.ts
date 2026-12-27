@@ -12,7 +12,7 @@ import type {
 } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
 import { apiFetch, type ApiFailure, type ApiResponse } from '@/lib/api';
 
-const HTTP_BAD_GATEWAY = 502;
+import { StatusCodes } from 'http-status-codes';
 
 function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
   const failure: ApiFailure = {
@@ -20,7 +20,7 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
     data: null,
     message: 'Unexpected response format from payment promises service.',
     errorCode: 'INVALID_RESPONSE_SCHEMA',
-    statusCode: HTTP_BAD_GATEWAY,
+    statusCode: StatusCodes.BAD_GATEWAY,
     requestId,
   };
   return failure;
@@ -29,6 +29,8 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
 export interface FetchManagerPaymentPromisesParams {
   status?: string;
   search?: string;
+  page?: number;
+  limit?: number;
 }
 
 function buildQueryString(params?: FetchManagerPaymentPromisesParams): string {
@@ -36,6 +38,8 @@ function buildQueryString(params?: FetchManagerPaymentPromisesParams): string {
   const query = new URLSearchParams();
   if (params.status) query.set('status', params.status);
   if (params.search?.trim()) query.set('search', params.search.trim());
+  if (params.page !== undefined) query.set('page', String(params.page));
+  if (params.limit !== undefined) query.set('limit', String(params.limit));
   const qs = query.toString();
   return qs ? `?${qs}` : '';
 }
@@ -107,11 +111,12 @@ export async function updateManagerPaymentPromise(
 export async function markManagerPaymentPromisePaid(
   id: string,
   idempotencyKey: string,
+  body: { mode?: 'CASH' | 'UPI' | 'CARD' | 'BANK'; txnId?: string } = {},
 ): Promise<ApiResponse<ManagerFinancePaymentPromisesPaymentPromiseSample>> {
   const res = await apiFetch<unknown>(MANAGER_FINANCE_PAYMENT_PROMISES_API.MARK_PAID(id), {
     method: 'POST',
     idempotencyKey,
-    body: JSON.stringify({}),
+    body: JSON.stringify(body),
   });
   if (!res.success) return res;
   const parsed = ManagerFinancePaymentPromiseItemSchema.safeParse(res.data);

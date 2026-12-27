@@ -35,7 +35,7 @@ export function ManagerCommunicationWhatsappTemplatesCustomPersonaCard({
     { id: 'mwt-custom-duedate', key: 'duedate', label: `${tUi('persona_duedate_label')} {duedate}`, placeholder: 'e.g. 25-Apr-2026', icon: Calendar, iconClass: 'text-danger-text' },
     { id: 'mwt-custom-planname', key: 'planname', label: `${tUi('persona_plan_label')} {planname}`, placeholder: 'e.g. Morning Shift', icon: BookOpen, iconClass: 'text-text-primary' },
     { id: 'mwt-custom-seat', key: 'seat', label: `${tUi('persona_seat_label')} {seat}`, placeholder: 'e.g. Seat S-14 (Hall A)', icon: Armchair, iconClass: 'text-info-text' },
-    { id: 'mwt-custom-library', key: 'libraryname', label: `${tUi('persona_library_label')} {libraryname}`, placeholder: 'e.g. Central Study Hub', icon: MapPin, iconClass: 'text-text-primary' },
+    { id: 'mwt-custom-library', key: 'libraryname', label: `${tUi('persona_library_label')} {libraryname}`, placeholder: tUi('persona_library_placeholder'), icon: MapPin, iconClass: 'text-text-primary' },
   ];
 
   return (
@@ -66,6 +66,8 @@ export function ManagerCommunicationWhatsappTemplatesCustomPersonaCard({
               </label>
               <input
                 id={field.id}
+                name={String(field.key)}
+                data-testid={`manager_whatsapp_templates-persona-${String(field.key)}`}
                 maxLength={MANAGER_WHATSAPP_TEMPLATES_LIMITS.CUSTOM_FIELD_MAX}
                 type="text"
                 value={customProfile[field.key]}

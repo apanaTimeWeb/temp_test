@@ -125,7 +125,7 @@ suite0_describe("Consolidated: AdminSettingsProfileRegressionSuite", () => {
                 renderProfile('en');
                 suite0_fireEvent.click(suite0_screen.getByTestId('admin_profile-AdminProfilePage-navigation-edit'));
                 await suite0_waitFor(() => {
-                    const nameInput = suite0_screen.getByLabelText(/Full name/i) as HTMLInputElement;
+                    const nameInput = suite0_screen.getByLabelText(/Library Name/i) as HTMLInputElement;
                     suite0_expect(nameInput.value).toBe('Central Library');
                 });
                 const bioInput = suite0_screen.getByLabelText(/Bio \/ role description/i) as HTMLTextAreaElement;
@@ -149,7 +149,7 @@ suite0_describe("Consolidated: AdminSettingsProfileRegressionSuite", () => {
         suite0_describe('AdminProfile form schemas', () => {
             suite0_it('rejects invalid profile email and oversized values', () => {
                 suite0_expect(Suite0_AdminProfileEditSchema.safeParse({ fullName: 'Lee', phone: '123', email: 'not-an-email', bio: '' }).success).toBe(false);
-                suite0_expect(Suite0_AdminProfileEditSchema.safeParse({ fullName: 'Lee Admin', phone: '123', email: 'admin@example.com', bio: 'x'.repeat(501) }).success).toBe(false);
+                suite0_expect(Suite0_AdminProfileEditSchema.safeParse({ fullName: 'Lee Admin', phone: '123', email: 'admin@example.com', bio: 'x'.repeat(1001) }).success).toBe(false);
             });
             suite0_it('accepts formatted phone numbers with 8–15 digits and rejects arbitrary text', () => {
                 const base = { fullName: 'Lee Admin', email: 'admin@example.com', bio: '' };

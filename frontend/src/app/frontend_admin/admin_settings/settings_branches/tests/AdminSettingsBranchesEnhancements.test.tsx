@@ -32,6 +32,7 @@ vi.mock('sonner', () => ({
 vi.mock('@/app/frontend_admin/admin_settings/settings_branches/api/admin_settings_branches.api', () => ({
   fetchAdminSettingsBranchesEnvelope: (...args: unknown[]) => fetchMock(...args),
   fetchAdminSettingsBranchQuotaEnvelope: vi.fn(async () => ({ success: true, data: null, message: 'OK' })),
+  fetchAdminSettingsBranchManagerOptionsEnvelope: vi.fn(async () => ({ success: true, data: [], message: 'OK' })),
   createAdminSettingsBranchEnvelope: vi.fn(),
   upsertAdminSettingsBranchEnvelope: vi.fn(),
 }));

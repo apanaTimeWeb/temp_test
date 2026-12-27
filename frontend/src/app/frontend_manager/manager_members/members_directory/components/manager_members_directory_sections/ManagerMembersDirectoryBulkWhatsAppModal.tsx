@@ -2,28 +2,33 @@
 
 import { CheckCircle2,MessageSquare,Send,ShieldCheck,X } from 'lucide-react';
 import { useEffect,useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+import { maskManagerMemberPhone } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryPrivacy';
+import { normalizeDirectoryWhatsAppPhone } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMoneyAndPhone';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 
 interface ManagerMembersDirectoryBulkWhatsAppModalProps {
   isOpen: boolean;
   onClose: () => void;
   members: ManagerMembersDirectoryRecord[];
+  totalMatchingCount?: number;
+  isPageScoped?: boolean;
   onComplete: () => void;
 }
 
 const DIRECTORY_TEMPLATES = [
   {
     label: 'General Notice',
-    text: 'Hello {name}, this is an official announcement from Central Library. Please be informed that library hours will remain standard this week. Happy studying! — Central Library Administration',
+    text: 'Hello {name}, this is an official announcement from our library. Please be informed that library hours will remain standard this week. Happy studying!',
   },
   {
     label: 'Membership Status',
-    text: 'Hello {name}, your library membership ({type} plan) expires on {expiry}. Please ensure timely renewal to continue uninterrupted seat access. — Central Library Administration',
+    text: 'Hello {name}, your library membership ({id} • {type} plan) expires on {expiry}. Please ensure timely renewal to continue uninterrupted seat access.',
   },
   {
     label: 'Seat Allotment Update',
-    text: 'Hello {name}, your assigned study seat {seat} in {shift} is verified. Please carry your Smart ID card during visits. — Central Library Administration',
+    text: 'Hello {name}, your assigned study seat {seat} in {shift} is verified. Please carry your Smart ID card during visits.',
   },
 ];
 
@@ -31,6 +36,8 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
   isOpen,
   onClose,
   members,
+  totalMatchingCount,
+  isPageScoped = false,
   onComplete,
 }: ManagerMembersDirectoryBulkWhatsAppModalProps) {
   const [openedKeys, setOpenedKeys] = useState<Set<string>>(new Set());
@@ -48,28 +55,36 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
   if (!isOpen || members.length === 0) return null;
 
   const personalize = (template: string, member: ManagerMembersDirectoryRecord) => {
+    const displayId = member.smartId?.trim() || member.id;
     return template
       .replace(/{name}/gi, member.name)
-      .replace(/{id}/gi, member.id)
+      .replace(/{id}/gi, displayId)
       .replace(/{type}/gi, member.type)
-      .replace(/{seat}/gi, member.seat || 'S-01')
+      .replace(/{seat}/gi, member.seat || 'General Study')
       .replace(/{shift}/gi, member.shift || 'General Shift')
       .replace(/{expiry}/gi, member.expiryDate || 'N/A');
   };
 
   const handleSendSingle = (member: ManagerMembersDirectoryRecord) => {
-    let cleanPhone = member.phone.replace(/\D/g, '');
-    if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) {
-      cleanPhone = cleanPhone.slice(1);
+    const targetPhone = normalizeDirectoryWhatsAppPhone(member.phone);
+    if (!targetPhone) {
+      toast.error(`Valid phone number missing for ${member.name}.`, { id: `manager-members-bulk-wa-invalid-${member.id}` });
+      return;
     }
-    const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-    const body = encodeURIComponent(personalize(messageTemplate, member));
+    const rawMessage = personalize(messageTemplate, member);
+    const body = encodeURIComponent(rawMessage);
 
     const url = `https://wa.me/${targetPhone}?text=${body}`;
     const popup = window.open(url, '_blank', 'noopener,noreferrer');
     if (popup) {
       popup.opener = null;
     }
+    recordManualWhatsappDispatch({
+      recipientPhone: targetPhone,
+      messageContent: rawMessage,
+      messageType: 'notice',
+      memberId: member.id,
+    });
 
     setOpenedKeys((prev) => {
       const next = new Set(prev);
@@ -77,7 +92,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
       return next;
     });
 
-    toast.success(`WhatsApp message opened for ${member.name} (+91 ${cleanPhone})`, {
+    toast.success(`WhatsApp message opened for ${member.name} (+${targetPhone})`, {
       id: `manager-members-bulk-wa-single-${member.id}`,
     });
   };
@@ -106,13 +121,19 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
               <MessageSquare size={20} aria-hidden="true" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h2 id="bulk-members-whatsapp-title" className="text-base font-bold text-text-primary">Bulk WhatsApp Dispatch Queue</h2>
                 <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success text-on-success">
-                  {members.length} Members in Queue
+                  {isPageScoped && totalMatchingCount && totalMatchingCount > members.length
+                    ? `${members.length} Loaded of ${totalMatchingCount} Matching`
+                    : `${members.length} Members in Queue`}
                 </span>
               </div>
-              <p className="text-xs text-text-secondary mt-0.5">Safe semi-automated click-to-chat queue (avoids popup blockers &amp; spam flags)</p>
+              <p className="text-xs text-text-secondary mt-0.5">
+                {isPageScoped && totalMatchingCount && totalMatchingCount > members.length
+                  ? 'Scoped to loaded page rows. Increase Rows per page (up to 100) or select specific rows to expand queue.'
+                  : 'Safe semi-automated click-to-chat queue (avoids popup blockers & spam flags)'}
+              </p>
             </div>
           </div>
           <button
@@ -171,9 +192,9 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
           {/* Template Textarea */}
           <div>
             <label htmlFor="members-msg-template" className="text-xs font-semibold text-text-secondary block mb-1">
-              Message Template (supports <code className="text-primary">{'{name}'}</code>, <code className="text-primary">{'{id}'}</code>, <code className="text-primary">{'{expiry}'}</code>, <code className="text-primary">{'{seat}'}</code>):
+              Message Template (supports <code className="text-primary-text">{'{name}'}</code>, <code className="text-primary-text">{'{id}'}</code>, <code className="text-primary-text">{'{expiry}'}</code>, <code className="text-primary-text">{'{seat}'}</code>):
             </label>
-            <textarea maxLength={1000}
+            <textarea name="members_msg_template" maxLength={1000}
               id="members-msg-template"
               rows={3}
               value={messageTemplate}
@@ -196,7 +217,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
                       {m.name}
                     </p>
                     <p className="text-xs text-text-secondary mt-0.5">
-                      <span className="font-mono">{m.id}</span> • {m.type} • +91 {m.phone} • Status: {m.status}
+                      <span className="font-mono">{m.smartId?.trim() || (m.id.length > 16 ? `${m.id.slice(0, 8)}…` : m.id)}</span> • {m.type} • {maskManagerMemberPhone(m.phone)} • Status: {m.status}
                     </p>
                   </div>
 

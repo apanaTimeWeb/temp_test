@@ -37,16 +37,23 @@ describe('manager_seats_matrix.api contract', () => {
           smartId: 'STU-101',
           shift: 'Morning (6AM–2PM)',
           wing: 'AC Hall A',
+          shiftAllocations: {
+            Morning: { student: 'Aarav Sharma', smartId: 'STU-101', studentGender: 'Male', expiry: '2026-12-31', status: 'OCCUPIED' },
+            Evening: { invalidEntry: true },
+          },
         },
       ],
     });
 
     const rows = await fetchManagerSeatsMatrix();
 
-    expect(mockApiFetch).toHaveBeenCalledWith(MANAGER_SEATS_MATRIX_API.SEAT_MATRIX);
+    expect(mockApiFetch).toHaveBeenCalledWith(`${MANAGER_SEATS_MATRIX_API.SEAT_MATRIX}?page=1&limit=100`);
     expect(rows).toHaveLength(1);
-    expect(rows[0].id).toBe('1');
+    expect(rows[0].id).toBe('S-1');
     expect(rows[0].status).toBe('occupied');
+    expect(rows[0].shiftAllocations).toEqual({
+      Morning: { student: 'Aarav Sharma', smartId: 'STU-101', studentGender: 'Male', expiry: '2026-12-31', status: 'occupied' },
+    });
   });
 
   it('fetchManagerSeatsMatrix throws safe fallback without leaking internal backend message', async () => {
@@ -125,14 +132,14 @@ describe('manager_seats_matrix.api contract', () => {
 
     const candidates = await fetchManagerSeatMatrixCandidates();
 
-    expect(mockApiFetch).toHaveBeenCalledWith(MANAGER_SEATS_MATRIX_API.CANDIDATES);
+    expect(mockApiFetch).toHaveBeenCalledWith(`${MANAGER_SEATS_MATRIX_API.CANDIDATES}?page=1&limit=100`);
     expect(candidates).toHaveLength(1);
     expect(candidates[0]).toMatchObject({
       id: 'mem-uuid-1',
       name: 'Priya Sharma',
       smartId: 'LIB-102',
       gender: 'Female',
-      preferredShift: 'Evening',
+      preferredShift: 'Evening (04:00 PM - 08:00 PM)',
     });
   });
 

@@ -10,6 +10,7 @@ import {
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-constants/manager-communication-whatsapp-templates.constants.js';
 import { ManagerCommunicationWhatsappTemplatesReadRepository } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-repositories/manager-communication-whatsapp-templates-read.repository.js';
 import { ManagerCommunicationWhatsappTemplatesRepository } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-repositories/manager-communication-whatsapp-templates.repository.js';
+import { ManagerCommunicationWhatsappTemplatesValidationException } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.js';
 import {
   assertNonBlankTplText,
   assertTplDb,
@@ -94,6 +95,8 @@ export class ManagerCommunicationWhatsappTemplatesService {
         dueDate: sanitizeOptionalTplText(query.dueDate, 64),
         planName: sanitizeOptionalTplText(query.planName, MANAGER_WHATSAPP_TEMPLATES_LIMITS.TITLE_MAX),
         libraryName: sanitizeOptionalTplText(query.libraryName, MANAGER_WHATSAPP_TEMPLATES_LIMITS.TITLE_MAX),
+        seat: sanitizeOptionalTplText(query.seat, 64),
+        phone: sanitizeOptionalTplText(query.phone, 32),
       }),
       requestId: resolveTplRequestId(actor),
       statusCode: HttpStatus.OK,
@@ -110,6 +113,9 @@ export class ManagerCommunicationWhatsappTemplatesService {
     const validId = assertTplUuid(id, 'id');
     const body = assertNonBlankTplText(dto.body, 'body', MANAGER_WHATSAPP_TEMPLATES_LIMITS.BODY_MAX);
     const title = sanitizeOptionalTplText(dto.title, MANAGER_WHATSAPP_TEMPLATES_LIMITS.TITLE_MAX);
+    if (!Number.isInteger(dto.expectedRevision) || dto.expectedRevision < 0) {
+      throw new ManagerCommunicationWhatsappTemplatesValidationException('expectedRevision non-negative integer is required');
+    }
     const ds = assertTplDb(this.dataSource);
 
     return runTplOp(async () => ({
@@ -120,10 +126,32 @@ export class ManagerCommunicationWhatsappTemplatesService {
           em,
           validLibraryId,
           validId,
-          { body, title, dispatchMode: dto.dispatchMode, ...(dto.expectedRevision !== undefined ? { expectedRevision: dto.expectedRevision } : {}) },
+          { body, title, dispatchMode: dto.dispatchMode, expectedRevision: dto.expectedRevision },
           actor,
         ),
       ),
+      requestId: resolveTplRequestId(actor),
+      statusCode: HttpStatus.OK,
+    }));
+  }
+
+  async resetTemplateToDefault(
+    libraryId: string | undefined,
+    id: string,
+    expectedRevision: number,
+    actor: ManagerWhatsappTemplatesActorContext = {},
+  ): Promise<ApiSuccess<ManagerWhatsappTemplateDomain>> {
+    const validLibraryId = assertTplUuid(libraryId, 'libraryId');
+    const validId = assertTplUuid(id, 'id');
+    if (!Number.isInteger(expectedRevision) || expectedRevision < 0) {
+      throw new ManagerCommunicationWhatsappTemplatesValidationException('expectedRevision non-negative integer is required');
+    }
+    const ds = assertTplDb(this.dataSource);
+
+    return runTplOp(async () => ({
+      success: true,
+      message: MANAGER_WHATSAPP_TEMPLATES_MESSAGES.RESET,
+      data: await ds.transaction((em) => this.repository.resetTemplateToDefault(em, validLibraryId, validId, expectedRevision, actor)),
       requestId: resolveTplRequestId(actor),
       statusCode: HttpStatus.OK,
     }));
@@ -139,13 +167,12 @@ export class ManagerCommunicationWhatsappTemplatesService {
     const validId = assertTplUuid(id, 'id');
     const phone = assertValidIndianPhone(dto.phone);
     const scopedBranchId = resolveScopedTplBranch(dto.branchId, actor);
-    const renderedMessage = sanitizeOptionalTplText(dto.renderedMessage, MANAGER_WHATSAPP_TEMPLATES_LIMITS.RENDERED_MAX);
     const ds = assertTplDb(this.dataSource);
 
     return runTplOp(async () => {
       const data = await ds.transaction(async (em) => {
         const resolvedBranchId = await this.readRepository.resolveBranchId(em, validLibraryId, scopedBranchId);
-        return this.repository.sendTestMessage(em, validLibraryId, validId, { branchId: resolvedBranchId, phone, renderedMessage }, actor);
+        return this.repository.sendTestMessage(em, validLibraryId, validId, { branchId: resolvedBranchId, phone }, actor);
       });
       return {
         success: true,

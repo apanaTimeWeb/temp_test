@@ -30,10 +30,10 @@ export class ManagerAdmissionDocumentDto {
   @MaxLength(255)
   fileName!: string;
 
-  @ApiPropertyOptional({ enum: ['Verified', 'Pending', 'Rejected'] })
+  @ApiPropertyOptional({ enum: ['Pending'], default: 'Pending' })
   @IsOptional()
-  @IsIn(['Verified', 'Pending', 'Rejected'])
-  status?: 'Verified' | 'Pending' | 'Rejected';
+  @IsIn(['Pending'])
+  status?: 'Pending';
 
   @ApiProperty({ maxLength: 64 })
   @IsString()

@@ -93,6 +93,8 @@ export function ManagerAccountsDailySettlementTimeHorizonBar({
             className={isCustomActive ? 'text-warning-text ms-1.5 shrink-0' : 'text-text-secondary ms-1.5 shrink-0'}
           />
           <input
+            id="settlement-custom-date"
+            name="settlementDate"
             type="date"
             className="min-h-11 px-2 py-1 bg-input border border-border rounded-lg text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus cursor-pointer"
             value={settlementDate}

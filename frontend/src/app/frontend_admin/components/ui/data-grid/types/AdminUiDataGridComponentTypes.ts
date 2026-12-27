@@ -12,6 +12,7 @@ export interface DataGridColumn<TRow extends object = Record<string, unknown>> {
   flex?: number;
   minWidth?: number;
   sortable?: boolean;
+  pinned?: 'left' | 'right';
   cellClass?: string;
   valueFormatter?: (params: DataGridCellParams<TRow>) => ReactNode;
   cellRenderer?: (params: DataGridCellParams<TRow>) => ReactNode;

@@ -1,5 +1,7 @@
-// RESPONSIBILITY: AI/RAG structured projection mapper with recursive PII scrubbing for manager-dashboard-overview (Rule 117).
+// RESPONSIBILITY: AI/RAG structured projection mapper with recursive PII/UUID scrubbing and factual summary for manager-dashboard-overview (Rule 117).
 // FLOW: QueryController -> manager-dashboard-overview-rag.mapper.ts -> envelope-preserving RAG response
+
+import { isCanonicalRagPiiKey, scrubRagPayload } from '@/core/utils/rag-pii.utils.js';
 
 export interface ManagerDashboardOverviewRagDocument {
   readonly id: string;
@@ -10,24 +12,11 @@ export interface ManagerDashboardOverviewRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email',
-  'phone',
-  'mobile',
-  'name',
-  'smartId',
-  'studentName',
-  'parentPhone',
-  'parentEmail',
-  'libraryId',
-  'library_id',
-  'password',
-  'passwordHash',
-  'token',
-  'secret',
-  'otp',
-  'aadhaar',
-  'pan',
-  'address',
+  'id', 'userId', 'user_id', 'memberId', 'member_id', 'memberCode', 'member_code',
+  'smartId', 'smart_id', 'branchId', 'branch_id', 'tenantId', 'tenant_id', 'libraryId', 'library_id',
+  'email', 'phone', 'mobile', 'contact', 'phone_number', 'name', 'studentName',
+  'parentPhone', 'parent_phone', 'parentEmail', 'parent_email', 'dob', 'birthDate', 'birth_date',
+  'password', 'passwordHash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan', 'address',
 ]);
 
 function scrubPiiRecursive(value: unknown): unknown {
@@ -39,11 +28,35 @@ function scrubPiiRecursive(value: unknown): unknown {
   }
   const clean: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-    if (!PII_KEYS.has(k)) {
-      clean[k] = scrubPiiRecursive(v);
+    if (!PII_KEYS.has(k) && !isCanonicalRagPiiKey(k)) {
+      clean[k] = scrubRagPayload(scrubPiiRecursive(v));
     }
   }
   return clean;
+}
+
+function buildFactualSummary(rec: Record<string, unknown>, title: string): string {
+  const parts: string[] = [];
+  if (Array.isArray(rec.kpiData) && rec.kpiData.length > 0) {
+    const kpis = rec.kpiData
+      .filter((k): k is Record<string, unknown> => Boolean(k && typeof k === 'object'))
+      .map((k) => `${String(k.title ?? '')}: ${String(k.value ?? '')}`)
+      .filter((s) => !s.startsWith(':'));
+    if (kpis.length > 0) parts.push(kpis.join(', '));
+  }
+  if (Array.isArray(rec.seatData) && rec.seatData.length > 0) {
+    parts.push(`Seats tracked: ${String(rec.seatData.length)}`);
+  }
+  if (rec.operationalAlerts && typeof rec.operationalAlerts === 'object') {
+    const alerts = rec.operationalAlerts as Record<string, unknown>;
+    parts.push(
+      `Dropout risk: ${String(alerts.dropoutRiskCount ?? 0)}, Facility tickets: ${String(alerts.facilityTicketsCount ?? 0)}, Open enquiries: ${String(alerts.hotLeadsCount ?? 0)}`,
+    );
+  }
+  if (parts.length > 0) {
+    return parts.join(' | ');
+  }
+  return title;
 }
 
 export function mapManagerDashboardOverviewToRag(
@@ -52,9 +65,7 @@ export function mapManagerDashboardOverviewToRag(
 ): ManagerDashboardOverviewRagDocument {
   const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   const metadata = scrubPiiRecursive(rec) as Record<string, unknown>;
-  const id = typeof rec.id === 'string' && rec.id.trim()
-    ? rec.id
-    : `manager-dashboard-overview-${String(index)}`;
+  const id = `manager-dashboard-overview-${String(index)}`;
   const title =
     (typeof rec.title === 'string' && rec.title.trim()) ||
     'Dashboard Overview Summary';
@@ -62,7 +73,7 @@ export function mapManagerDashboardOverviewToRag(
     id,
     source: 'manager-dashboard-overview',
     title,
-    summary: `manager-dashboard-overview record ${title}`,
+    summary: buildFactualSummary(rec, title),
     metadata,
   };
 }

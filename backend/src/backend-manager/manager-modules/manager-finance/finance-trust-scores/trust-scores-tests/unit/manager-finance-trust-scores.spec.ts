@@ -20,6 +20,7 @@ import { ManagerFinanceTrustScoresRepository } from '@/backend-manager/manager-m
 import {
   escapeTrustCsvCell,
   normalizeTrustBadgeFilter,
+  runTrustOp,
   sanitizeTrustText,
 } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-services/manager-finance-trust-scores-guard.helper.js';
 import { ManagerFinanceTrustScoresService } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-services/manager-finance-trust-scores.service.js';
@@ -96,17 +97,38 @@ describe('ManagerFinanceTrustScores behavioral suite', () => {
     await assert.rejects(() => new ManagerFinanceTrustScoresService(makeDs(() => { throw new Error('pg err'); }), repo).listTrustScores(LIB_ID, {}), ManagerFinanceTrustScoresTransactionFailedException);
   });
 
-  it('enforces cross-branch 403 and 404 on getBySmartId with branch-scoped SQL joins', async () => {
+  it('enforces SQL branch_id before LIMIT 1, rejects wildcard smartId, escapes LIKE, and handles 403/404', async () => {
     const repo = new ManagerFinanceTrustScoresRepository();
-    const queries: string[] = [];
-    const dsOk = makeDs((sql) => { queries.push(sql); return [sampleRow({ branchId: BR_A })]; });
+    const queries: Array<{ sql: string; params?: unknown[] }> = [];
+    const dsOk = makeDs((sql, params) => { queries.push({ sql, params }); return [sampleRow({ branchId: BR_A })]; });
     const svcOk = new ManagerFinanceTrustScoresService(dsOk, repo);
     const detail = await svcOk.getBySmartId(LIB_ID, 'SM-77', { actorBranchId: BR_A });
     assert.equal(detail.data.badge, 'RELIABLE');
-    assert.ok(queries[0].includes('m.branch_id = t.branch_id') && queries[0].includes('sh.branch_id = t.branch_id'));
+    assert.ok(queries[0].sql.includes('t.branch_id = $3::uuid'));
+    assert.ok(queries[0].sql.includes('m.branch_id = t.branch_id') && queries[0].sql.includes('sh.branch_id = t.branch_id'));
+
+    // Escapes % and _ wildcards in LIKE search
+    queries.length = 0;
+    const dsSearch = makeDs((sql, params) => { queries.push({ sql, params }); return sql.includes('COUNT(*)') ? [{ total: 0 }] : []; });
+    await new ManagerFinanceTrustScoresService(dsSearch, repo).listTrustScores(LIB_ID, { search: '100%_A' });
+    assert.ok(queries.some((q) => q.sql.includes("ESCAPE '\\'") && q.params?.includes('%100\\%\\_A%')));
 
     await assert.rejects(() => svcOk.getBySmartId(LIB_ID, 'SM-77', { actorBranchId: BR_B }), ManagerFinanceTrustScoresForbiddenException);
     await assert.rejects(() => new ManagerFinanceTrustScoresService(makeDs(() => []), repo).getBySmartId(LIB_ID, 'MISSING'), ManagerFinanceTrustScoresNotFoundException);
     await assert.rejects(() => svcOk.getBySmartId(LIB_ID, '   '), ManagerFinanceTrustScoresValidationException);
+    await assert.rejects(() => svcOk.getBySmartId(LIB_ID, '%'), ManagerFinanceTrustScoresValidationException);
+    await assert.rejects(() => svcOk.getBySmartId(LIB_ID, '../admin'), ManagerFinanceTrustScoresValidationException);
+
+    // S17-B1: CTE derives 50 / MODERATE when fulfilled_count=0, changed_count=0, broken_count=0 even if legacy t row holds 100/RELIABLE.
+    queries.length = 0;
+    await new ManagerFinanceTrustScoresService(dsSearch, repo).listTrustScores(LIB_ID, {});
+    assert.ok(queries[0].sql.includes('COALESCE(dp.times_changed, t.times_changed, 0) + COALESCE(dp.broken_count, 0) + COALESCE(dp.fulfilled_count, t.fulfilled_count, 0)) = 0'));
+    assert.ok(queries[0].sql.includes('THEN 50'));
+
+    // runTrustOp maps PG 22P02 -> 400 Validation
+    await assert.rejects(
+      () => runTrustOp(async () => { throw Object.assign(new Error('bad uuid'), { driverError: { code: '22P02' } }); }),
+      ManagerFinanceTrustScoresValidationException,
+    );
   });
 });

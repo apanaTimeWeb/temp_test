@@ -1,9 +1,9 @@
 'use client';
 
 import type { ManagerReceiptRecord } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsFinesAndPaymentsPage';
-import { toast } from 'sonner';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
+import { toast } from '@/lib/toast';
 
-const DEFAULT_COUNTRY_CODE = '91';
 const LOCAL_PHONE_LEN = 10;
 const LEADING_ZERO_LEN = 11;
 
@@ -14,22 +14,29 @@ export function formatFinesLocalIsoDate(date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
-export function normalizeFinesPhone(rawPhone: string | null | undefined): string | null {
+export function formatFinesCsvMajorAmount(minorAmount: number): string {
+  if (!Number.isFinite(minorAmount)) return '0.00';
+  return (minorAmount / 100).toFixed(2);
+}
+
+export function normalizeFinesPhone(rawPhone: string | null | undefined, defaultCountryCode?: string): string | null {
   let digits = (rawPhone || '').replace(/\D/g, '');
   if (digits.length === LEADING_ZERO_LEN && digits.startsWith('0')) digits = digits.slice(1);
   if (digits.length < LOCAL_PHONE_LEN) return null;
-  return digits.length === LOCAL_PHONE_LEN ? `${DEFAULT_COUNTRY_CODE}${digits}` : digits;
+  const cc = (defaultCountryCode ?? '').replace(/\D/g, '');
+  return digits.length === LOCAL_PHONE_LEN && cc ? `${cc}${digits}` : digits;
 }
 
 export function escapeFinesCsvCell(val: unknown): string {
   const s = String(val ?? '');
   const isFiniteNumber = typeof val === 'number' && Number.isFinite(val);
-  const safe = !isFiniteNumber && /^[\u0000-\u0020]*[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  const safe = !isFiniteNumber && /^[\u0000-\u0020\uFEFF]*[=+\-@\t\r]/.test(s) ? `'${s}` : s;
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-function triggerCsvDownload(filename: string, content: string): void {
-  const blob = new Blob([`\uFEFF${content}`], { type: 'text/csv;charset=utf-8' });
+export function triggerFinesCsvDownload(filename: string, content: string): void {
+  const bomContent = content.startsWith('\uFEFF') ? content : `\uFEFF${content}`;
+  const blob = new Blob([bomContent], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = Object.assign(document.createElement('a'), { href: url, download: filename, hidden: true });
   document.body.appendChild(a);
@@ -39,37 +46,31 @@ function triggerCsvDownload(filename: string, content: string): void {
 }
 
 export function exportReceiptsLedgerCsv(rows: ManagerReceiptRecord[], timeHorizonLabel: string): void {
-  const headers = ['Transaction ID', 'Receipt Number', 'Member', 'Plan', 'Late Fee', 'Amount', 'Mode', 'Date', 'Collected By', 'Status']
+  const headers = ['Transaction ID', 'Receipt Number', 'Member', 'Plan', 'Late Fee (INR)', 'Amount (INR)', 'Mode', 'Date', 'Collected By', 'Status']
     .map(escapeFinesCsvCell)
     .join(',');
   const csvRows = rows
-    .map((r) => [r.txnId, r.receiptNumber, r.member, r.plan, r.lateFee, r.amount, r.mode, r.date, r.collectedBy, r.status].map(escapeFinesCsvCell).join(','))
+    .map((r) => [
+      r.txnId, r.receiptNumber, r.member, r.plan,
+      formatFinesCsvMajorAmount(r.lateFee), formatFinesCsvMajorAmount(r.amount),
+      r.mode, r.date, r.collectedBy, r.status,
+    ].map(escapeFinesCsvCell).join(','))
     .join('\r\n');
   const safeScope = timeHorizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-  triggerCsvDownload(`receipts_ledger_${safeScope}_${formatFinesLocalIsoDate()}.csv`, `${headers}\r\n${csvRows}`);
+  triggerFinesCsvDownload(`receipts_ledger_${safeScope}_${formatFinesLocalIsoDate()}.csv`, `${headers}\r\n${csvRows}`);
   toast.success('Receipts exported to CSV successfully', { id: 'fines-export-receipts' });
-}
-
-export function exportPendingFinesCsv(
-  rows: Array<{ id: string; member: string; type: string; amount: number; date: string; status: string }>,
-  activeTab: string,
-  timeHorizonLabel: string,
-): void {
-  const headers = ['Fine ID', 'Member', 'Type', 'Amount', 'Date', 'Status'].map(escapeFinesCsvCell).join(',');
-  const csvRows = rows.map((f) => [f.id, f.member, f.type, f.amount, f.date, f.status].map(escapeFinesCsvCell).join(',')).join('\r\n');
-  const safeScope = timeHorizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-  triggerCsvDownload(`fines_${activeTab}_${safeScope}_${formatFinesLocalIsoDate()}.csv`, `${headers}\r\n${csvRows}`);
-  toast.success(`Fines (${activeTab}) exported to CSV successfully`, { id: 'fines-export-pending' });
 }
 
 export function exportPaymentHistoryCsv(
   rows: Array<{ receipt?: string; member: string; type: string; amount: number; mode: string; date: string; collectedBy: string }>,
   timeHorizonLabel: string,
 ): void {
-  const headers = ['Receipt', 'Member', 'Fine Type', 'Amount', 'Payment Mode', 'Date Time', 'Collected By'].map(escapeFinesCsvCell).join(',');
-  const csvRows = rows.map((h) => [h.receipt || '', h.member, h.type, h.amount, h.mode, h.date, h.collectedBy].map(escapeFinesCsvCell).join(',')).join('\r\n');
+  const headers = ['Receipt', 'Member', 'Fine Type', 'Amount (INR)', 'Payment Mode', 'Date Time', 'Collected By'].map(escapeFinesCsvCell).join(',');
+  const csvRows = rows
+    .map((h) => [h.receipt || '', h.member, h.type, formatFinesCsvMajorAmount(h.amount), h.mode, h.date, h.collectedBy].map(escapeFinesCsvCell).join(','))
+    .join('\r\n');
   const safeScope = timeHorizonLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-  triggerCsvDownload(`payment_history_${safeScope}_${formatFinesLocalIsoDate()}.csv`, `${headers}\r\n${csvRows}`);
+  triggerFinesCsvDownload(`payment_history_${safeScope}_${formatFinesLocalIsoDate()}.csv`, `${headers}\r\n${csvRows}`);
   toast.success('Payment history exported to CSV successfully', { id: 'fines-export-history' });
 }
 
@@ -79,9 +80,19 @@ export function shareReceiptViaWhatsApp(r: ManagerReceiptRecord, formatCurrency:
     toast.error('Valid 10-digit phone number required for WhatsApp.', { id: 'fines-share-whatsapp-invalid' });
     return false;
   }
-  const text = encodeURIComponent(`Hello ${r.member}, your Library fee receipt #${r.receiptNumber} (${r.plan}) of ${formatCurrency(r.amount)} is confirmed. Txn ID: ${r.txnId}.`);
+  const rawText = `Hello ${r.member}, your Library fee receipt #${r.receiptNumber} (${r.plan}) of ${formatCurrency(r.amount)} is confirmed. Txn ID: ${r.txnId}.`;
+  const text = encodeURIComponent(rawText);
   const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
-  if (popup) popup.opener = null;
+  if (!popup) {
+    toast.error('Popup blocked. Please allow popups for WhatsApp.', { id: 'fines-share-whatsapp-blocked' });
+    return false;
+  }
+  popup.opener = null;
+  recordManualWhatsappDispatch({
+    recipientPhone: targetPhone,
+    messageContent: rawText,
+    messageType: 'receipt',
+  });
   toast.success(`WhatsApp receipt link opened for ${r.member}`, { id: 'fines-share-whatsapp' });
   return true;
 }

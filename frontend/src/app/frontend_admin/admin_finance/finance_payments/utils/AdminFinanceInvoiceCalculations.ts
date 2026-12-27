@@ -4,6 +4,8 @@ import type {
 } from '@/app/frontend_admin/admin_finance/finance_payments/types/AdminFinancePaymentsComponentTypes';
 import { minorToMajor } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsFormat';
 
+export const DEFAULT_ADMIN_FINANCE_GST_RATE_PERCENT = 18;
+
 export interface InvoiceCalculations {
   invoiceNumber: string;
   totalAmount: number;
@@ -11,6 +13,9 @@ export interface InvoiceCalculations {
   gstAmount: number;
   cgst: number;
   sgst: number;
+  gstRatePercent: number;
+  cgstRatePercent: number;
+  sgstRatePercent: number;
 }
 
 export function resolvePaymentMajorAmount(
@@ -25,19 +30,44 @@ export function resolvePaymentMajorAmount(
   return amount;
 }
 
-export function calculateInvoiceAmounts(payment: AdminFinancePayment): InvoiceCalculations {
+function resolveGstRatePercent(explicitRate?: number, paymentRate?: number): number {
+  const candidate = explicitRate ?? paymentRate ?? DEFAULT_ADMIN_FINANCE_GST_RATE_PERCENT;
+  if (!Number.isFinite(candidate) || candidate < 0 || candidate > 100) {
+    return DEFAULT_ADMIN_FINANCE_GST_RATE_PERCENT;
+  }
+  return candidate;
+}
+
+export function calculateInvoiceAmounts(
+  payment: AdminFinancePayment,
+  gstRatePercent?: number,
+): InvoiceCalculations {
   const invoiceNumber = `INV-${payment.receiptNumber.replace(/^(REC|RCP)-/, '')}`;
   const currencyCode = payment.currencyCode ?? 'INR';
   const totalAmount = resolvePaymentMajorAmount(payment.amount + (payment.lateFee ?? 0), currencyCode, payment.amountUnit ?? 'major');
   const fractionDigits =
     new Intl.NumberFormat('en-IN', { style: 'currency', currency: currencyCode }).resolvedOptions().maximumFractionDigits ?? 2;
   const scale = 10 ** fractionDigits;
-  const taxableAmount = Math.round((totalAmount / 1.18) * scale) / scale;
+  const resolvedGstRate = resolveGstRatePercent(gstRatePercent, payment.gstRatePercent);
+  const divisor = 1 + resolvedGstRate / 100;
+  const taxableAmount = resolvedGstRate === 0 ? Math.round(totalAmount * scale) / scale : Math.round((totalAmount / divisor) * scale) / scale;
   const gstAmount = Math.round((totalAmount - taxableAmount) * scale) / scale;
   const cgst = Math.floor((gstAmount * scale) / 2) / scale;
   const sgst = Math.round((gstAmount - cgst) * scale) / scale;
+  const cgstRatePercent = Math.round((resolvedGstRate / 2) * 100) / 100;
+  const sgstRatePercent = Math.round((resolvedGstRate - cgstRatePercent) * 100) / 100;
 
-  return { invoiceNumber, totalAmount, taxableAmount, gstAmount, cgst, sgst };
+  return {
+    invoiceNumber,
+    totalAmount,
+    taxableAmount,
+    gstAmount,
+    cgst,
+    sgst,
+    gstRatePercent: resolvedGstRate,
+    cgstRatePercent,
+    sgstRatePercent,
+  };
 }
 
 export const ADMIN_FINANCE_INVOICE_CSS = `

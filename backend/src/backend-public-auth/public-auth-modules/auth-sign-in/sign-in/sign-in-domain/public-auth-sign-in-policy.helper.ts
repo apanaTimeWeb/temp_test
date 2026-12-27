@@ -103,3 +103,64 @@ export function maskAttemptedEmail(email: string): string {
   const prefix = local.slice(0, Math.min(2, local.length));
   return `${prefix}***${domain}`;
 }
+
+/** Lightweight zero-dependency User-Agent parser returning safe browser and OS/device labels. */
+export function parseUserAgentMetadata(rawUserAgent?: string | null): { device: string; browser: string } {
+  const cleaned = (rawUserAgent ?? '').replaceAll(/[\u0000-\u001F\u007F]/g, '').trim();
+  if (!cleaned) return { device: 'Web Client', browser: 'Web Client' };
+  const ua = cleaned.toLowerCase();
+
+  let os = '';
+  if (ua.includes('iphone')) os = 'iOS';
+  else if (ua.includes('ipad')) os = 'iPadOS';
+  else if (ua.includes('android')) os = 'Android';
+  else if (ua.includes('windows')) os = 'Windows';
+  else if (ua.includes('mac os x') || ua.includes('macintosh')) os = 'macOS';
+  else if (ua.includes('cros')) os = 'ChromeOS';
+  else if (ua.includes('linux')) os = 'Linux';
+
+  let client = '';
+  if (ua.includes('edg/')) client = 'Edge';
+  else if (ua.includes('opr/') || ua.includes('opera/')) client = 'Opera';
+  else if (ua.includes('chrome/') || ua.includes('crios/')) client = 'Chrome';
+  else if (ua.includes('firefox/') || ua.includes('fxios/')) client = 'Firefox';
+  else if (ua.includes('safari/')) client = 'Safari';
+  else if (ua.includes('postmanruntime/')) client = 'Postman';
+  else if (ua.includes('curl/')) client = 'curl';
+
+  const device = os === 'iOS' ? 'iPhone / iOS' : os === 'iPadOS' ? 'iPad / iPadOS' : os === 'Android' ? 'Android Device' : os ? `${os} Desktop` : client || 'Web Client';
+  const browser = client && os ? `${client} / ${os}` : client || os || 'Web Client';
+  return { device: device.slice(0, 120), browser: browser.slice(0, 120) };
+}
+
+function isPrivateOrLoopbackIp(rawIp: string): boolean {
+  const ip = normalizeIp(rawIp).toLowerCase();
+  if (!ip) return false;
+  if (ip === '::1' || ip === 'localhost' || ip.startsWith('127.')) return true;
+  if (ip.startsWith('10.') || ip.startsWith('192.168.') || ip.startsWith('169.254.')) return true;
+  if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(ip)) return true;
+  if (ip.startsWith('fc') || ip.startsWith('fd') || ip.startsWith('fe80:')) return true;
+  return false;
+}
+
+function readHeaderValue(headers: Readonly<Record<string, string | string[] | undefined>> | undefined, name: string): string {
+  if (!headers) return '';
+  const raw = headers[name] ?? headers[name.toLowerCase()];
+  const value = typeof raw === 'string' ? raw : Array.isArray(raw) ? raw[0] : '';
+  return (value ?? '').replaceAll(/[\u0000-\u001F\u007F]/g, '').trim();
+}
+
+/** Resolves an honest client location from trusted proxy geo headers or private IP detection (never invents cities). */
+export function resolveSafeClientLocation(
+  ipAddress?: string | null,
+  headers?: Readonly<Record<string, string | string[] | undefined>>,
+): string | null {
+  const city = readHeaderValue(headers, 'cf-ipcity') || readHeaderValue(headers, 'x-vercel-ip-city') || readHeaderValue(headers, 'x-geo-city');
+  const region = readHeaderValue(headers, 'cf-region') || readHeaderValue(headers, 'x-vercel-ip-country-region');
+  const country = readHeaderValue(headers, 'cf-ipcountry') || readHeaderValue(headers, 'x-vercel-ip-country') || readHeaderValue(headers, 'x-geo-country');
+  const decodedCity = (() => { try { return city ? decodeURIComponent(city) : ''; } catch { return city; } })();
+  const parts = [decodedCity, country && country.toUpperCase() !== 'XX' ? country.toUpperCase() : region].filter(Boolean);
+  if (parts.length > 0) return parts.join(', ').slice(0, 120);
+  if (ipAddress && isPrivateOrLoopbackIp(ipAddress)) return 'Local Network';
+  return null;
+}

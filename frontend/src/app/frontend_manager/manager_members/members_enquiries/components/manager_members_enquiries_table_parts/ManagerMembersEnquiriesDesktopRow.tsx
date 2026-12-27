@@ -15,6 +15,8 @@ interface ManagerMembersEnquiriesDesktopRowProps {
   tManagerUi: (key: string) => string;
   shiftBadge: ReactNode;
   statusBadge: ReactNode;
+  isSelected?: boolean;
+  onToggleSelectOne?: (id: string) => void;
   onOpenDetails: (id: string) => void;
   onKeyDown: (e: KeyboardEvent<HTMLTableRowElement>, id: string) => void;
   onSendWhatsApp: (e: MouseEvent, enq: ManagerMembersEnquiriesEnquiry) => void;
@@ -29,12 +31,15 @@ export function ManagerMembersEnquiriesDesktopRow({
   tManagerUi,
   shiftBadge,
   statusBadge,
+  isSelected = false,
+  onToggleSelectOne,
   onOpenDetails,
   onKeyDown,
   onSendWhatsApp,
   onQuickConvert,
   onMarkLost,
 }: ManagerMembersEnquiriesDesktopRowProps) {
+  const isConvertDisabled = enq.status === 'Converted' || enq.status === 'Lost';
   return (
     <tr
       onClick={() => onOpenDetails(enq.id)}
@@ -44,10 +49,21 @@ export function ManagerMembersEnquiriesDesktopRow({
       aria-label={`${tManagerUi('view_details')}: ${enq.name}`}
       className="menq-table-body-row border-b last:border-0 h-14 cursor-pointer motion-safe:transition-colors text-text-primary"
     >
+      {onToggleSelectOne && (
+        <td className="p-3.5 w-10" onClick={(e) => e.stopPropagation()}>
+          <input
+            type="checkbox"
+            checked={isSelected}
+            onChange={() => onToggleSelectOne(enq.id)}
+            aria-label={`Select enquiry ${enq.name}`}
+            className="h-4 w-4 rounded border-border accent-primary cursor-pointer"
+          />
+        </td>
+      )}
       <td className="p-3.5 text-text-secondary font-semibold text-xs">{srNo}</td>
       <td className="p-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-primary-subtle border border-primary flex items-center justify-center text-xs font-bold text-primary shrink-0">
+          <div className="w-8 h-8 rounded-full bg-primary-subtle border border-primary flex items-center justify-center text-xs font-bold text-primary-text shrink-0">
             {enq.avatar}
           </div>
           <span className="font-semibold text-text-primary">{enq.name}</span>
@@ -58,7 +74,7 @@ export function ManagerMembersEnquiriesDesktopRow({
       <td className="p-3.5">{statusBadge}</td>
       <td className="p-3.5 text-text-secondary text-xs">
         <div className="inline-flex items-center gap-1.5">
-          <User size={13} className="text-primary" />
+          <User size={13} className="text-primary-text" />
           <span>{enq.handledBy === 'Unassigned' ? tManagerUi('unassigned') : enq.handledBy}</span>
         </div>
       </td>
@@ -86,7 +102,7 @@ export function ManagerMembersEnquiriesDesktopRow({
           </button>
           <button
             type="button"
-            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-info-bg text-info border border-info-border hover:opacity-90 hover:scale-105 active:scale-95 shadow-sm motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-info-bg text-info border border-info hover:opacity-90 hover:scale-105 active:scale-95 shadow-sm motion-safe:transition-all cursor-pointer"
             aria-label={tManagerUi('view_details')}
             title={tManagerUi('view_details')}
             onClick={(e) => {
@@ -98,9 +114,14 @@ export function ManagerMembersEnquiriesDesktopRow({
           </button>
           <button
             type="button"
-            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-subtle text-primary border border-primary hover:opacity-90 hover:scale-105 active:scale-95 shadow-sm motion-safe:transition-all cursor-pointer"
-            aria-label={tManagerUi('convert_to_admission')}
-            title={tManagerUi('convert_to_admission')}
+            disabled={isConvertDisabled}
+            className={`inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-subtle text-primary-text border border-primary shadow-sm motion-safe:transition-all ${
+              isConvertDisabled
+                ? 'opacity-40 cursor-not-allowed'
+                : 'hover:opacity-90 hover:scale-105 active:scale-95 cursor-pointer'
+            }`}
+            aria-label={enq.status === 'Converted' ? tManagerUi('already_converted') : enq.status === 'Lost' ? tManagerUi('already_marked_lost') : tManagerUi('convert_to_admission')}
+            title={enq.status === 'Converted' ? tManagerUi('already_converted') : enq.status === 'Lost' ? tManagerUi('already_marked_lost') : tManagerUi('convert_to_admission')}
             onClick={(e) => onQuickConvert(e, enq)}
           >
             <CheckCircle size={14} />

@@ -2,7 +2,10 @@
 // RESPONSIBILITY: Modal dialog using RHF v7 + Zod allowing manager to edit member attributes with unsaved-changes guard.
 
 import { ManagerMembersDirectoryEditFormTabs, type EditTab } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryEditFormTabs';
-import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+import type {
+  ManagerMembersDirectoryRecord,
+  ManagerMembersDirectoryTenantScope,
+} from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, Armchair, Check, CreditCard, GraduationCap, Loader2, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -28,11 +31,12 @@ type MemberEditCoreValues = z.infer<typeof memberEditSchema>;
 export interface ManagerMembersDirectoryEditModalProps {
   member: ManagerMembersDirectoryRecord;
   isOpen: boolean;
+  tenantScope?: ManagerMembersDirectoryTenantScope;
   onClose: () => void;
   onSave: (updated: ManagerMembersDirectoryRecord) => void | Promise<void>;
 }
 
-export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSave }: ManagerMembersDirectoryEditModalProps) {
+export function ManagerMembersDirectoryEditModal({ member, isOpen, tenantScope, onClose, onSave }: ManagerMembersDirectoryEditModalProps) {
   const tManagerUi = useTranslations('manager.manager_member_directory.ui');
   const [formData, setFormData] = useState<ManagerMembersDirectoryRecord>({ ...member });
   const [activeTab, setActiveTab] = useState<EditTab>('personal');
@@ -161,7 +165,7 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
             type="button"
             onClick={() => setActiveTab('personal')}
             className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 motion-safe:transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer ${
-              activeTab === 'personal' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-text-primary'
+              activeTab === 'personal' ? 'border-primary text-primary-text' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             <User size={18} strokeWidth={2} aria-hidden="true" /> Personal & Contact
@@ -170,7 +174,7 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
             type="button"
             onClick={() => setActiveTab('seat_locker')}
             className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 motion-safe:transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer ${
-              activeTab === 'seat_locker' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-text-primary'
+              activeTab === 'seat_locker' ? 'border-primary text-primary-text' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             <Armchair size={18} strokeWidth={2} aria-hidden="true" /> Seat & Locker
@@ -179,7 +183,7 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
             type="button"
             onClick={() => setActiveTab('guardian_goal')}
             className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 motion-safe:transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer ${
-              activeTab === 'guardian_goal' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-text-primary'
+              activeTab === 'guardian_goal' ? 'border-primary text-primary-text' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             <GraduationCap size={18} strokeWidth={2} aria-hidden="true" /> Guardian & Goals
@@ -188,7 +192,7 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
             type="button"
             onClick={() => setActiveTab('plan_status')}
             className={`flex items-center gap-2 py-3 px-3 text-xs font-semibold border-b-2 motion-safe:transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-focus-ring outline-none cursor-pointer ${
-              activeTab === 'plan_status' ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-text-primary'
+              activeTab === 'plan_status' ? 'border-primary text-primary-text' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             <CreditCard size={18} strokeWidth={2} aria-hidden="true" /> Plan & Validity
@@ -211,6 +215,7 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
           <ManagerMembersDirectoryEditFormTabs
             activeTab={activeTab}
             formData={formData}
+            tenantScope={tenantScope}
             onChange={handleChange}
             errorId={firstError ? 'manager-edit-member-error' : undefined}
           />

@@ -93,6 +93,29 @@ export class AdminSettingsProfileWriteRepository {
   }
 
   /**
+   * [Scope: MASTER_DB] Updates authenticated user's personal display_name strictly scoped to actorId.
+   */
+  async updateUserDisplayName(
+    manager: EntityManager,
+    userId: string,
+    displayName: string,
+  ): Promise<{ id: string; display_name: string | null; email: string | null; username: string | null }> {
+    const rows = extractReturningRows(await manager.query(
+      `UPDATE public.users
+          SET display_name = $1,
+              revision = revision + 1,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE id = $2::uuid AND deleted_at IS NULL
+        RETURNING id::text AS id, display_name, email, username`,
+      [displayName, userId],
+    )) as Array<{ id: string; display_name: string | null; email: string | null; username: string | null }>;
+    if (!rows[0]) {
+      throw new AdminSettingsProfileTransactionFailedException();
+    }
+    return rows[0];
+  }
+
+  /**
    * [Scope: MASTER_DB] Updates user password hash, clears temp flag, checks 0-row, and revokes other active sessions.
    */
   async updateUserPassword(manager: EntityManager, userId: string, passwordHash: string, exceptSessionId?: string): Promise<void> {

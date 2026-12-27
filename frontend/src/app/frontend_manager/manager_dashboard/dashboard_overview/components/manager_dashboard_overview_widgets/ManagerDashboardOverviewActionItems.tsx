@@ -22,6 +22,8 @@ export function ManagerDashboardOverviewActionItems({
         return tManagerUi('dashboard_action_renewals_due');
       case 'New enquiries':
         return tManagerUi('dashboard_action_new_enquiries');
+      case 'Payment promises':
+        return tManagerUi('dashboard_action_payment_promises');
       default:
         return title;
     }
@@ -51,6 +53,14 @@ export function ManagerDashboardOverviewActionItems({
           theme: 'bg-info-bg text-info-text border-border',
           badgeTheme: 'bg-info-bg text-info-text border-border',
           desc: tManagerUi('action_desc_enquiries'),
+          priority: tManagerUi('action_priority_follow_up'),
+        };
+      case 'Payment promises':
+        return {
+          icon: CreditCard,
+          theme: 'bg-warning-bg text-warning-text border-border',
+          badgeTheme: 'bg-warning-bg text-warning-text border-border',
+          desc: tManagerUi('action_desc_payment_promises'),
           priority: tManagerUi('action_priority_follow_up'),
         };
       default:
@@ -91,7 +101,7 @@ export function ManagerDashboardOverviewActionItems({
           </div>
           {items.length > 0 && (
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-badge font-semibold bg-warning-bg text-warning-text border border-border">
-              {items.length}
+              {items.reduce((sum, item) => sum + (Number.parseInt(item.count, 10) || 0), 0)}
             </span>
           )}
         </div>

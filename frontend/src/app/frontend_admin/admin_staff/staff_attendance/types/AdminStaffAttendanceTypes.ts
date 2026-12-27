@@ -37,6 +37,8 @@ export interface AdminStaffAttendanceModel {
   records: StaffAttendanceRecord[];
   rosterSlots: StaffRosterSlot[];
   leaveRequests: StaffLeaveRequest[];
+  shiftOptions?: Array<{ id: string; branchId: string; name: string; startTime: string; endTime: string; timing: string; active: boolean }>;
+  isLoadingShiftOptions?: boolean;
   inspectingRecord: StaffAttendanceRecord | null;
   setInspectingRecord: (record: StaffAttendanceRecord | null) => void;
   regularizingRecord: StaffAttendanceRecord | null;

@@ -1,10 +1,15 @@
 'use client';
 
+import { MANAGER_MEMBERS_NEW_ADMISSION_ROUTES } from '@/app/frontend_manager/manager_members/members_new_admission/config/manager_members_new_admission.url_config';
+import { useManagerNewAdmissionDialogFocus } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/ManagerMembersNewAdmissionDialogFocus';
+import { normalizeAdmissionWhatsAppPhone } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionMoneyAndPhone';
 import { formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
+import { getCurrentUser } from '@/lib/auth';
+import { toast } from '@/lib/toast';
+import { recordManualWhatsappDispatch } from '@/lib/whatsapp-log';
 import { AlertCircle, CheckCircle2, IdCard, MessageSquare, UserPlus } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { useRef, useState } from 'react';
 
 export interface AdmittedStudentInfo {
   memberId?: string;
@@ -34,29 +39,19 @@ export function ManagerMembersNewAdmissionSuccessBanner({
 }: ManagerMembersNewAdmissionSuccessBannerProps) {
   const [showWhatsAppConfirm, setShowWhatsAppConfirm] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
-  const openerRef = useRef<HTMLElement | null>(null);
-  const anyDialogOpen = showWhatsAppConfirm || showResetConfirm;
-
-  useEffect(() => {
-    if (!anyDialogOpen) return;
-    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setShowWhatsAppConfirm(false);
-        setShowResetConfirm(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      openerRef.current?.focus();
-    };
-  }, [anyDialogOpen]);
+  const waDialogRef = useRef<HTMLDivElement>(null);
+  const resetDialogRef = useRef<HTMLDivElement>(null);
+  useManagerNewAdmissionDialogFocus(waDialogRef, () => setShowWhatsAppConfirm(false), showWhatsAppConfirm);
+  useManagerNewAdmissionDialogFocus(resetDialogRef, () => setShowResetConfirm(false), showResetConfirm);
   let cleanPhone = student.phone.replace(/\D/g, '');
   if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.slice(1);
 
   const handleConfirmSendWhatsApp = () => {
     setShowWhatsAppConfirm(false);
+    if (!cleanPhone || cleanPhone.length < 7) {
+      toast.error('Cannot open WhatsApp: valid phone number is missing.', { id: 'admission-wa-missing-phone' });
+      return;
+    }
     const isPartial = student.isPartialPayment && Number(student.balanceDue) > 0;
     const depositText = student.securityDeposit && Number(student.securityDeposit) > 0
       ? `• Refundable Security Deposit: ${formatAdmissionInr(Number(student.securityDeposit))} (Held securely in student account)\n`
@@ -67,8 +62,10 @@ export function ManagerMembersNewAdmissionSuccessBanner({
         `• Remaining Balance Due: ${formatAdmissionInr(Number(student.balanceDue))}${student.promiseDueDate ? ` (Promised Due Date: ${student.promiseDueDate})` : ''}\n`
       : `• Total Fees Paid: ${formatAdmissionInr(Number(student.amountPaid))} (${student.paymentMode})\n`;
 
-    const text = encodeURIComponent(
-      `Hello ${student.fullName}, welcome to Central Library! 🎓\n\n` +
+    const sessionUser = getCurrentUser('manager');
+    const orgLabel = sessionUser?.libraryName?.trim() || sessionUser?.branchName?.trim() || 'Our Library';
+    const rawMessage =
+      `Hello ${student.fullName}, welcome to ${orgLabel}! 🎓\n\n` +
       `Your admission is successfully confirmed:\n` +
       `• Smart ID: ${student.smartId}\n` +
       `• Assigned Seat: ${student.seat || 'General Study'}\n` +
@@ -77,16 +74,26 @@ export function ManagerMembersNewAdmissionSuccessBanner({
       paymentBreakdown +
       depositText +
       `\nYour digital ID card has been generated. Please keep these details handy during your library visits.\n\n` +
-      `— Central Library Administration`
-    );
+      `— ${orgLabel} Administration`;
+    const text = encodeURIComponent(rawMessage);
 
-    const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+    const targetPhone = normalizeAdmissionWhatsAppPhone(cleanPhone);
+    if (!targetPhone) {
+      toast.error(`Valid phone number missing for ${student.fullName}.`, { id: 'admission-wa-invalid' });
+      return;
+    }
     const url = `https://wa.me/${targetPhone}?text=${text}`;
     const popup = window.open(url, '_blank', 'noopener,noreferrer');
     if (popup) {
       popup.opener = null;
     }
-    toast.success(`WhatsApp message opened for ${student.fullName} (+91 ${cleanPhone})`, { id: 'admission-wa-success' });
+    recordManualWhatsappDispatch({
+      recipientPhone: targetPhone,
+      messageContent: rawMessage,
+      messageType: 'welcome',
+      memberId: student.memberId,
+    });
+    toast.success(`WhatsApp message opened for ${student.fullName} (+${targetPhone})`, { id: 'admission-wa-success' });
   };
 
   const handleConfirmReset = () => {
@@ -114,8 +121,8 @@ export function ManagerMembersNewAdmissionSuccessBanner({
                 Smart ID: <strong className="text-text-primary font-mono">{student.smartId}</strong> • Seat: <strong className="text-text-primary">{student.seat || 'General'}</strong> • Shift: <strong className="text-text-primary">{student.shift}</strong> • Plan: <strong className="text-text-primary">{student.plan}</strong>
               </p>
               <div className="flex items-center gap-1.5 mt-1.5 text-xs font-semibold text-success-text">
-                <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
-                <span>System API: Auto-dispatched 1x Welcome SMS & Digital ID Link to +91 {cleanPhone}</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true" />
+                <span>Saved in PostgreSQL. Share welcome slip &amp; Digital ID manually via WhatsApp below.</span>
               </div>
             </div>
           </div>
@@ -124,18 +131,19 @@ export function ManagerMembersNewAdmissionSuccessBanner({
             {/* BUG-18 & BUG-19: Confirmation before WhatsApp with PII & accessible label */}
             <button
               type="button"
+              disabled={!cleanPhone || cleanPhone.length < 7}
               onClick={() => setShowWhatsAppConfirm(true)}
               aria-label="Send Welcome and ID Card via WhatsApp to student"
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer"
-              title="Resend ID Card via WhatsApp Web (Free • Zero API Cost)"
+              className="flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              title={cleanPhone && cleanPhone.length >= 7 ? 'Share ID Card via WhatsApp Web (Manual)' : 'Phone number missing'}
             >
               <MessageSquare size={15} />
-              <span>Resend via WhatsApp (Free)</span>
+              <span>Share via WhatsApp</span>
             </button>
 
             {/* BUG-21: Avoid passing PII (phone, name) in query parameters */}
             <Link
-              href={`/frontend_manager/manager_members/members_id_card_generator?id=${encodeURIComponent(student.smartId)}`}
+              href={MANAGER_MEMBERS_NEW_ADMISSION_ROUTES.ID_CARD_FOR_STUDENT(student.smartId)}
               aria-label="View digital ID card for student"
               className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-surface border border-border text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
             >
@@ -166,7 +174,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
               </span>
             </div>
             <Link
-              href={`/frontend_manager/manager_finance/finance_payment_promises?smartId=${encodeURIComponent(student.smartId)}`}
+              href={MANAGER_MEMBERS_NEW_ADMISSION_ROUTES.PAYMENT_PROMISES_FOR_STUDENT(student.smartId)}
               className="inline-flex items-center gap-1 font-bold text-warning-text hover:opacity-80 underline shrink-0"
             >
               View in Payment Promises →
@@ -176,7 +184,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
 
         {/* Refundable Security Deposit Tag */}
         {student.securityDeposit && Number(student.securityDeposit) > 0 && (
-          <div className="text-xs text-primary flex items-center gap-2 px-1">
+          <div className="text-xs text-primary-text flex items-center gap-2 px-1">
             <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
             <span>
               Refundable Security Deposit of <strong>{formatAdmissionInr(Number(student.securityDeposit))}</strong> recorded in Security Deposits ledger.
@@ -188,9 +196,9 @@ export function ManagerMembersNewAdmissionSuccessBanner({
       {/* WhatsApp Confirmation Dialog (BUG-18) */}
       {showWhatsAppConfirm && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" role="dialog" aria-modal="true" aria-labelledby="wa-confirm-title">
-          <div className="w-full max-w-md rounded-2xl bg-overlay border border-border p-6 shadow-dialog space-y-4">
+          <div ref={waDialogRef} tabIndex={-1} className="w-full max-w-md rounded-2xl bg-overlay border border-border p-6 shadow-dialog space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center text-primary">
+              <div className="w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center text-primary-text">
                 <MessageSquare size={20} />
               </div>
               <div>
@@ -201,7 +209,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
             <p className="text-xs text-text-secondary leading-relaxed">
               Are you sure you want to resend the digital admission slip and ID card (Free WhatsApp Web) to{' '}
               <strong className="text-text-primary">{student.fullName}</strong> at{' '}
-              <strong className="text-text-primary font-mono">+91 {cleanPhone}</strong>?
+              <strong className="text-text-primary font-mono">{cleanPhone.length === 10 ? `+91 ${cleanPhone}` : cleanPhone || '—'}</strong>?
             </p>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
@@ -226,7 +234,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
       {/* Reset Confirmation Dialog (BUG-20) */}
       {showResetConfirm && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-page/80 p-4" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title">
-          <div className="w-full max-w-md rounded-2xl bg-overlay border border-border p-6 shadow-dialog space-y-4">
+          <div ref={resetDialogRef} tabIndex={-1} className="w-full max-w-md rounded-2xl bg-overlay border border-border p-6 shadow-dialog space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-surface border border-warning text-warning flex items-center justify-center">
                 <AlertCircle size={20} />

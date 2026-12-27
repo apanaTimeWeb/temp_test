@@ -21,9 +21,11 @@ interface SubscriptionRow {
   readonly plan_name: string | null;
   readonly branch_limit: number | null;
   readonly member_limit: number | null;
+  readonly admin_limit: number | null;
   readonly staff_limit: number | null;
   readonly seat_limit: number | null;
   readonly locker_limit: number | null;
+  readonly storage_limit_bytes: string | number | null;
   readonly sms_credits: number | null;
   readonly whatsapp_credits: number | null;
   readonly support_level: string | null;
@@ -48,9 +50,25 @@ function buildQuotaMetric(used: number, rawLimit: number | null | undefined) {
   };
 }
 
+function buildStorageQuotaMetric(rawLimitBytes: string | number | null | undefined) {
+  const hasLimit = rawLimitBytes !== null && rawLimitBytes !== undefined && String(rawLimitBytes).trim() !== '';
+  const parsed = hasLimit ? Number(rawLimitBytes) : Number.NaN;
+  const limit = Number.isFinite(parsed) && parsed >= 0 ? Math.trunc(parsed) : null;
+  return {
+    used: null,
+    total: limit ?? 0,
+    limit,
+    isUnlimited: limit === null,
+    isExceeded: false,
+    overBy: 0,
+    isTracked: false,
+  };
+}
+
 interface QuotaCountsRow {
   readonly used_branches?: number | string | null;
   readonly used_members?: number | string | null;
+  readonly used_admins?: number | string | null;
   readonly used_seats?: number | string | null;
   readonly used_lockers?: number | string | null;
   readonly used_staff?: number | string | null;
@@ -72,8 +90,8 @@ export class AdminSettingsProfileSubscriptionRepository {
               sub.billing_cycle, sub.starts_at, sub.expires_at,
               sub.recurring_amount_minor::text AS recurring_amount_minor,
               sub.currency, sub.auto_renewal,
-              p.name AS plan_name, p.branch_limit, p.member_limit, p.staff_limit,
-              p.seat_limit, p.locker_limit,
+              p.name AS plan_name, p.branch_limit, p.member_limit, p.admin_limit, p.staff_limit,
+              p.seat_limit, p.locker_limit, p.storage_limit_bytes::text AS storage_limit_bytes,
               p.sms_credits, p.whatsapp_credits, p.support_level, p.api_access,
               p.export_access, p.advanced_reports, p.backup_policy
        FROM public.superadmin_saas_subscriptions sub
@@ -93,15 +111,25 @@ export class AdminSettingsProfileSubscriptionRepository {
       `SELECT
          (SELECT COUNT(*)::int FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL) AS used_branches,
          (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL) AS used_members,
+         (SELECT COUNT(DISTINCT rua.user_id)::int
+            FROM public.role_user_assignments rua
+            INNER JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL
+            INNER JOIN public.users u ON u.id = rua.user_id AND u.deleted_at IS NULL
+           WHERE rua.library_id = $1::uuid
+             AND rua.deleted_at IS NULL
+             AND (rua.expires_at IS NULL OR rua.expires_at > NOW())
+             AND UPPER(r.name) IN ('ADMIN', 'LIBRARY_OWNER')
+             AND UPPER(COALESCE(u.status, '')) = 'ACTIVE') AS used_admins,
          (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL) AS used_seats,
          (SELECT COUNT(*)::int FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL) AS used_lockers,
          (SELECT COUNT(*)::int FROM public.admin_staff WHERE library_id = $1::uuid AND deleted_at IS NULL) AS used_staff,
-         (SELECT COUNT(*)::int FROM public.admin_whatsapp_logs WHERE library_id = $1::uuid AND deleted_at IS NULL AND UPPER(status::text) IN ('SENT', 'DELIVERED', 'READ')) AS used_messages`,
+         (SELECT COUNT(*)::int FROM public.admin_whatsapp_logs WHERE library_id = $1::uuid AND deleted_at IS NULL AND UPPER(status::text) IN ('SENT', 'DELIVERED', 'READ') AND COALESCE(UPPER(dispatch_mode::text), '') <> 'MANUAL_FREE_WEB') AS used_messages`,
       [libraryId],
     )) as QuotaCountsRow[];
     const counts = countRows[0];
     const usedBranches = Number(counts?.used_branches ?? 0) || 0;
     const usedMembers = Number(counts?.used_members ?? 0) || 0;
+    const usedAdmins = Number(counts?.used_admins ?? 0) || 0;
     const usedSeats = Number(counts?.used_seats ?? 0) || 0;
     const usedLockers = Number(counts?.used_lockers ?? 0) || 0;
     const usedStaff = Number(counts?.used_staff ?? 0) || 0;
@@ -125,7 +153,7 @@ export class AdminSettingsProfileSubscriptionRepository {
 
     return {
       planName: sub?.plan_name ?? (profile?.saasPlanId ? `Plan (${profile.saasPlanId.slice(0, 8)})` : 'Library Subscription'),
-      provider: 'Smart Library Cloud Platform',
+      provider: sub ? 'Managed Subscription' : '—',
       billingCycle: sub?.billing_cycle ?? 'MONTHLY',
       status: sub?.status ?? profile?.saasSubscriptionStatus ?? 'NONE',
       subscriptionExpired: Boolean(sub?.is_expired),
@@ -146,6 +174,8 @@ export class AdminSettingsProfileSubscriptionRepository {
         lockers: buildQuotaMetric(usedLockers, sub?.locker_limit),
         messages: buildQuotaMetric(usedMessages, msgQuotaTotal),
         staff: buildQuotaMetric(usedStaff, sub?.staff_limit),
+        admins: buildQuotaMetric(usedAdmins, sub?.admin_limit),
+        storageBytes: buildStorageQuotaMetric(sub?.storage_limit_bytes),
       },
     };
   }

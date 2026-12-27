@@ -1,8 +1,9 @@
 // RESPONSIBILITY: Pure mapping, error typing, and phone normalization helpers for manager fee collection.
 
+import { StatusCodes } from 'http-status-codes';
+
 import type { ManagerFinanceCollectFeeStudent } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeTypes';
 
-const DEFAULT_COUNTRY_CODE = '91';
 const LOCAL_PHONE_LEN = 10;
 const LEADING_ZERO_LEN = 11;
 
@@ -38,20 +39,21 @@ export function resolveCollectFeeErrorKey(err: unknown, fallback: 'LOAD_FAILED' 
   if (!(err instanceof CollectFeeRequestError)) return fallback;
   const code = err.errorCode.toUpperCase();
   if (code in COLLECT_FEE_ERROR_MAP) return COLLECT_FEE_ERROR_MAP[code];
-  if (err.statusCode === 401) return 'UNAUTHORIZED';
-  if (err.statusCode === 403) return 'FORBIDDEN';
-  if (err.statusCode === 404) return 'NOT_FOUND';
-  if (err.statusCode === 409) return 'CONFLICT';
-  if (err.statusCode === 429) return 'RATE_LIMITED';
-  if (err.statusCode >= 500) return 'SERVER_ERROR';
+  if (err.statusCode === StatusCodes.UNAUTHORIZED) return 'UNAUTHORIZED';
+  if (err.statusCode === StatusCodes.FORBIDDEN) return 'FORBIDDEN';
+  if (err.statusCode === StatusCodes.NOT_FOUND) return 'NOT_FOUND';
+  if (err.statusCode === StatusCodes.CONFLICT) return 'CONFLICT';
+  if (err.statusCode === StatusCodes.TOO_MANY_REQUESTS) return 'RATE_LIMITED';
+  if (err.statusCode >= StatusCodes.INTERNAL_SERVER_ERROR) return 'SERVER_ERROR';
   return fallback;
 }
 
-export function normalizeCollectFeePhone(rawPhone: string | null | undefined): string | null {
+export function normalizeCollectFeePhone(rawPhone: string | null | undefined, defaultCountryCode?: string): string | null {
   let clean = (rawPhone || '').replace(/\D/g, '');
   if (clean.length === LEADING_ZERO_LEN && clean.startsWith('0')) clean = clean.slice(1);
   if (clean.length < LOCAL_PHONE_LEN) return null;
-  return clean.length === LOCAL_PHONE_LEN ? `${DEFAULT_COUNTRY_CODE}${clean}` : clean;
+  const cc = (defaultCountryCode ?? '').replace(/\D/g, '');
+  return clean.length === LOCAL_PHONE_LEN && cc ? `${cc}${clean}` : clean;
 }
 
 export function normalizeMemberStatus(raw: unknown): ManagerFinanceCollectFeeStudent['status'] {

@@ -86,7 +86,7 @@ export function printAdminEnquiriesRoster(records: readonly Enquiry[]): void {
   printWindow.opener = null;
   const dateStr = escapeEnquiriesHtml(new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
   const html = `
-    <!DOCTYPE html><html><head><title>Smart Library - Enquiries & CRM Pipeline</title>
+    <!DOCTYPE html><html><head><title>Library Management - Enquiries & CRM Pipeline</title>
       <style>
         @page { size: landscape; margin: 10mm; }
         body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; margin: 0; padding: 15px; }
@@ -102,7 +102,7 @@ export function printAdminEnquiriesRoster(records: readonly Enquiry[]): void {
       </style>
     </head>
     <body>
-      <div class="header"><div><div class="title">Smart Library Network · CRM Leads & Enquiries</div><div class="subtitle">Total Records: ${records.length}</div></div>
+      <div class="header"><div><div class="title">Library Management · CRM Leads & Enquiries</div><div class="subtitle">Total Records: ${records.length}</div></div>
       <div class="meta"><div><strong>Generated:</strong> ${dateStr}</div><div><strong>Confidential:</strong> Admin Authorized View</div></div></div>
       <table><thead><tr><th>ID</th><th>Lead Name</th><th>Phone</th><th>Shift</th><th>Status</th><th>Handled By</th><th>Source</th><th>Date Added</th></tr></thead>
       <tbody>${records.map((e) => `<tr><td style="font-family: monospace; font-weight: 600;">${escapeEnquiriesHtml(e.id)}</td><td><strong>${escapeEnquiriesHtml(e.name)}</strong></td><td>${escapeEnquiriesHtml(e.phone)}</td><td>${escapeEnquiriesHtml(e.shift || '—')}</td><td><span class="badge badge-${escapeEnquiriesHtml((e.status || 'new').toLowerCase())}">${escapeEnquiriesHtml(e.status)}</span></td><td>${escapeEnquiriesHtml(e.handledBy || '—')}</td><td>${escapeEnquiriesHtml(e.source || '—')}</td><td>${escapeEnquiriesHtml(e.addedDate || '—')}</td></tr>`).join('')}</tbody></table>

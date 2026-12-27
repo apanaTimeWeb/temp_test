@@ -1,6 +1,4 @@
-import {
-  MANAGER_MEMBERS_ENQUIRIES_API,
-} from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
+import { MANAGER_MEMBERS_ENQUIRIES_API } from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
 import {
   managerCrmEnquiryResponseSchema,
   managerCrmEnquirySchema,
@@ -10,8 +8,7 @@ import type { ManagerMembersEnquiriesEnquiry, ManagerMembersEnquiriesEnquiryStat
 import { normalizeManagerEnquiriesEnquiry } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
 import { EnquiriesRequestError } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesFormatting';
 import { apiFetch, type ApiResponse } from '@/lib/api';
-
-const HTTP_BAD_GATEWAY = 502;
+import { StatusCodes } from 'http-status-codes';
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
   if (!response.success) {
@@ -49,17 +46,63 @@ function preNormalizeEnquiryRow(row: unknown): unknown {
   return { ...r, status: st, handledBy: hb, followUps };
 }
 
-export async function fetchManagerMembersEnquiries(): Promise<ManagerMembersEnquiriesEnquiry[]> {
-  const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.LIST);
+export interface ManagerEnquiriesListQueryParams {
+  page?: number;
+  limit?: number;
+  status?: string;
+  search?: string;
+  dateFrom?: string;
+  dateTo?: string;
+}
+
+export interface ManagerEnquiriesBranchInfo {
+  branchId?: string | null;
+  branchName?: string | null;
+  address?: string | null;
+  phone?: string | null;
+  workingHours?: string | null;
+}
+
+export interface ManagerEnquiriesPageResult {
+  items: ManagerMembersEnquiriesEnquiry[];
+  meta: { total: number; page: number; limit: number; totalPages: number };
+}
+
+export async function fetchManagerMembersEnquiriesPage(
+  params?: ManagerEnquiriesListQueryParams,
+): Promise<ManagerEnquiriesPageResult> {
+  const qs = new URLSearchParams();
+  if (params?.page !== undefined) qs.set('page', String(params.page));
+  if (params?.limit !== undefined) qs.set('limit', String(params.limit));
+  if (params?.status) qs.set('status', params.status);
+  if (params?.search) qs.set('search', params.search);
+  if (params?.dateFrom) qs.set('dateFrom', params.dateFrom);
+  if (params?.dateTo) qs.set('dateTo', params.dateTo);
+  const queryStr = qs.toString();
+  const url = queryStr ? `${MANAGER_MEMBERS_ENQUIRIES_API.LIST}?${queryStr}` : MANAGER_MEMBERS_ENQUIRIES_API.LIST;
+  const response = await apiFetch<unknown>(url);
   if (response && typeof response === 'object' && 'success' in response) {
     if (!response.success) {
       unwrapManagerApiResponse(response, 'Unable to load CRM enquiries.');
+      throw new EnquiriesRequestError('Unable to load CRM enquiries.', StatusCodes.BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
     }
     const rawItems = Array.isArray(response.data) ? response.data : [];
     const preNormalized = rawItems.map((row) => preNormalizeEnquiryRow(row));
-    return managerCrmEnquiryResponseSchema.parse(preNormalized).map((item) => normalizeManagerEnquiriesEnquiry(item));
+    const items = managerCrmEnquiryResponseSchema.parse(preNormalized).map((item) => normalizeManagerEnquiriesEnquiry(item));
+    const m = response.meta as Partial<ManagerEnquiriesPageResult['meta']> | undefined;
+    const total = typeof m?.total === 'number' ? m.total : items.length;
+    const limit = typeof m?.limit === 'number' && m.limit > 0 ? m.limit : (params?.limit ?? 25);
+    const page = typeof m?.page === 'number' && m.page > 0 ? m.page : (params?.page ?? 1);
+    const totalPages = typeof m?.totalPages === 'number' ? m.totalPages : Math.max(0, Math.ceil(total / limit));
+    return { items, meta: { total, page, limit, totalPages } };
   }
-  throw new EnquiriesRequestError('Unable to load CRM enquiries.', HTTP_BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
+  throw new EnquiriesRequestError('Unable to load CRM enquiries.', StatusCodes.BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
+}
+
+export async function fetchManagerMembersEnquiries(
+  params?: ManagerEnquiriesListQueryParams,
+): Promise<ManagerMembersEnquiriesEnquiry[]> {
+  return (await fetchManagerMembersEnquiriesPage(params)).items;
 }
 
 export async function fetchManagerEnquiriesEnquiryById(id: string): Promise<ManagerMembersEnquiriesEnquiry> {
@@ -72,11 +115,11 @@ export async function fetchManagerEnquiriesEnquiryById(id: string): Promise<Mana
       (managerCrmEnquirySchema.or(managerCrmNormalizedEnquirySchema)).parse(preNormalizeEnquiryRow(response.data)),
     );
   }
-  throw new EnquiriesRequestError('Unable to load the selected CRM enquiry.', HTTP_BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
+  throw new EnquiriesRequestError('Unable to load the selected CRM enquiry.', StatusCodes.BAD_GATEWAY, 'INVALID_RESPONSE_SCHEMA');
 }
 
 export async function fetchManagerEnquiriesBranchInfo() {
-  return apiFetch<{ branchId?: string }>(MANAGER_MEMBERS_ENQUIRIES_API.BRANCH_INFO, { method: 'GET' });
+  return apiFetch<ManagerEnquiriesBranchInfo>(MANAGER_MEMBERS_ENQUIRIES_API.BRANCH_INFO, { method: 'GET' });
 }
 
 export async function createManagerEnquiriesEnquiry(

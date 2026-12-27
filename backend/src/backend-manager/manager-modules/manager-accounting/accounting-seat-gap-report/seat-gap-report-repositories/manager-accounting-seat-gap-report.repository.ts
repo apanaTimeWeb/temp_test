@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Concern-split transactional write repository toggling branch-scoped shift/seat maintenance status (Rules 7, 0G, 41, 95).
-// FLOW: ManagerAccountingSeatGapReportService -> ManagerAccountingSeatGapReportRepository -> PostgreSQL (admin_shifts, admin_seats)
+// RESPONSIBILITY: Concern-split transactional write repository toggling physical admin_seats maintenance status ONLY (NEVER disables admin_shifts).
+// FLOW: ManagerAccountingSeatGapReportService -> ManagerAccountingSeatGapReportRepository -> PostgreSQL (admin_seats)
 
 import { Injectable } from '@nestjs/common';
 
@@ -18,12 +18,13 @@ function extractReturning<T>(raw: unknown): T[] {
 }
 
 /**
- * [Scope: TENANT_DB] Transactional status toggle for admin_shifts or admin_seats (owners: admin-seats/admin-shifts).
+ * [Scope: TENANT_DB] Transactional status toggle strictly scoped to physical admin_seats (MGR-28.2 safety fix).
  */
 @Injectable()
 export class ManagerAccountingSeatGapReportRepository {
   /**
-   * Toggles vacant/maintenance status scoped by libraryId + optional/forced branchId; blocks overriding OCCUPIED/EXPIRING seats (409).
+   * Toggles vacant/maintenance status strictly on physical admin_seats; NEVER disables branch-wide admin_shifts.
+   * Blocks overriding OCCUPIED, EXPIRING, or BROKEN seats with 409 Conflict.
    */
   async updateStatus(
     manager: EntityManager,
@@ -32,33 +33,6 @@ export class ManagerAccountingSeatGapReportRepository {
     status: 'vacant' | 'maintenance',
     branchId?: string,
   ): Promise<ManagerSeatGapStatusUpdateOutcome> {
-    const existingShift = (await manager.query(
-      `SELECT id::text AS id, branch_id::text AS "branchId", COALESCE(active, true) AS active
-         FROM public.admin_shifts
-        WHERE library_id = $1::uuid AND id = $2::uuid
-          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
-          AND deleted_at IS NULL
-        FOR UPDATE`,
-      [libraryId, id, branchId ?? null],
-    )) as Array<{ id: string; branchId: string; active: boolean }>;
-
-    if (existingShift[0]) {
-      const prev = existingShift[0].active ? 'vacant' : 'maintenance';
-      await manager.query(
-        `UPDATE public.admin_shifts
-            SET active = $3, revision = revision + 1, updated_at = NOW()
-          WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $4::uuid AND deleted_at IS NULL`,
-        [libraryId, id, status === 'vacant', existingShift[0].branchId],
-      );
-      return {
-        id: existingShift[0].id,
-        branchId: existingShift[0].branchId,
-        resourceType: 'admin_shifts',
-        previousStatus: prev,
-        status,
-      };
-    }
-
     const existingSeat = (await manager.query(
       `SELECT id::text AS id, branch_id::text AS "branchId", status::text AS status
          FROM public.admin_seats
@@ -70,12 +44,16 @@ export class ManagerAccountingSeatGapReportRepository {
     )) as Array<{ id: string; branchId: string; status: string }>;
 
     if (!existingSeat[0]) {
-      throw new ManagerAccountingSeatGapNotFoundException('Shift or seat gap record not found.');
+      throw new ManagerAccountingSeatGapNotFoundException('Physical seat record not found.');
     }
-    if (existingSeat[0].status === 'OCCUPIED' || existingSeat[0].status === 'EXPIRING') {
+    if (
+      existingSeat[0].status === 'OCCUPIED' ||
+      existingSeat[0].status === 'EXPIRING' ||
+      existingSeat[0].status === 'BROKEN'
+    ) {
       throw new ManagerAccountingSeatGapConflictException(
         true,
-        'Occupied or expiring seat cannot be toggled via seat gap report.',
+        'Occupied, expiring, or broken seat cannot be toggled via seat gap report.',
       );
     }
 
@@ -89,7 +67,7 @@ export class ManagerAccountingSeatGapReportRepository {
                 revision = revision + 1,
                 updated_at = NOW()
           WHERE library_id = $1::uuid AND id = $2::uuid AND branch_id = $4::uuid
-            AND status::text NOT IN ('OCCUPIED', 'EXPIRING') AND deleted_at IS NULL
+            AND status::text NOT IN ('OCCUPIED', 'EXPIRING', 'BROKEN') AND deleted_at IS NULL
           RETURNING id::text AS id`,
         [libraryId, id, nextSeatStatus, existingSeat[0].branchId, businessDate],
       ),

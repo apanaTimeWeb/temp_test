@@ -22,6 +22,7 @@ export interface AdminStaffPayrollDomain {
   readonly staffId: string;
   readonly staffName: string | null;
   readonly staffCode: string | null;
+  readonly staffPhone?: string | null;
   readonly roleLabel: string | null;
   readonly bankDetails: { readonly accountNoMasked?: string; readonly ifsc?: string; readonly bankName?: string } | null;
   readonly payrollMonth: string;
@@ -40,4 +41,15 @@ export interface AdminStaffPayrollDomain {
   readonly revision: number;
   readonly createdAt: string;
   readonly updatedAt: string;
+}
+
+export interface AdminStaffPayrollStaffOptionDomain {
+  readonly id: string;
+  readonly branchId: string;
+  readonly name: string;
+  readonly staffCode: string | null;
+  readonly roleLabel: string | null;
+  readonly baseSalaryMinor: string;
+  readonly currency: string;
+  readonly phone: string | null;
 }

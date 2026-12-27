@@ -68,7 +68,7 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
         <div className="space-y-2">
           <label className="mgr-label mgr-label-required flex items-center justify-between">
             <span className="flex items-center gap-2">
-              <Clock size={16} className="text-primary" />
+              <Clock size={16} className="text-primary-text" />
               <span>Shift Selection (Multiple Allowed)</span>
             </span>
             <span className="text-xs text-text-secondary font-normal">
@@ -97,14 +97,14 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
                     }`}
                   >
                     <div className="flex items-center justify-between w-full mb-1">
-                      <span className="text-sm font-bold text-primary">{shift.name}</span>
+                      <span className="text-sm font-bold text-primary-text">{shift.name}</span>
                       {shift.monthlyPrice > 0 ? (
                         <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${isSelected ? 'bg-primary text-on-primary' : 'bg-floating text-text-secondary'}`}>
                           {isSelected ? <Check size={12} className="inline mr-0.5" /> : null}
                           {`${formatAdmissionInr(shift.monthlyPrice)}/mo`}
                         </span>
                       ) : isSelected ? (
-                        <Check size={14} className="text-primary shrink-0" />
+                        <Check size={14} className="text-primary-text shrink-0" />
                       ) : null}
                     </div>
                     <span className="text-xs text-text-secondary">{shift.hours}</span>
@@ -117,10 +117,10 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
           {selectedShifts.length > 0 && (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs min-w-0 w-full">
               <span className="text-text-secondary font-medium min-w-0 break-words">
-                Selected: <strong className="text-primary">{selectedShifts.join(' + ')}</strong>
+                Selected: <strong className="text-primary-text">{selectedShifts.join(' + ')}</strong>
               </span>
               {currentTotalMonthlyShiftRate > 0 ? (
-                <span className="font-bold text-primary flex items-center gap-1 shrink-0 self-start sm:self-auto">
+                <span className="font-bold text-primary-text flex items-center gap-1 shrink-0 self-start sm:self-auto">
                   <IndianRupee size={12} />
                   <span>{`Base: ${formatAdmissionInr(currentTotalMonthlyShiftRate)} / mo`}</span>
                 </span>
@@ -178,7 +178,7 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
             <label className="mgr-label" htmlFor="admission-shift-summary">Consolidated Shift</label>
             <div className="mgr-input-icon-wrap">
               <FileText size={18} strokeWidth={2} className="mgr-input-icon" />
-              <input maxLength={100}
+              <input name="admission_shift_summary" maxLength={100}
                 id="admission-shift-summary"
                 type="text"
                 readOnly

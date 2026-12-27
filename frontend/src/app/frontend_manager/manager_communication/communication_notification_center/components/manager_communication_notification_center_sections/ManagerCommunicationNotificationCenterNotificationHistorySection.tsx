@@ -14,16 +14,16 @@ import {
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterQueries';
 import type { ManagerCommunicationNotificationCenterNotificationHistoryRow } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
 import { exportNotificationHistoryCsv } from '@/app/frontend_manager/manager_communication/communication_notification_center/utils/ManagerCommunicationNotificationCenterHelpers';
-import { AlertCircle, Download, Printer } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Download, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type React from 'react';
 import { useCallback, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function ManagerCommunicationNotificationCenterNotificationHistorySection() {
   const tUi = useTranslations('manager.manager_notification_center.ui');
   const tErrors = useTranslations('manager.manager_notification_center.errors');
-  const { historyRows: historySource, isLoading, isError, errorKey, refetch } = useManagerNotificationHistoryData();
+  const { historyRows: historySource, isTruncated, totalCount, isLoading, isError, errorKey, refetch } = useManagerNotificationHistoryData();
   const resendMutation = useManagerSendNotificationMutation();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -72,14 +72,22 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
   const handleResend = useCallback(
     async (row: ManagerCommunicationNotificationCenterNotificationHistoryRow, e?: React.MouseEvent) => {
       e?.stopPropagation();
+      if (row.channel === 'In-App') {
+        toast.info(tUi('toast_inapp_resend_blocked'), {
+          id: `manager-notif-resend-inapp-${row.id}`,
+        });
+        return;
+      }
       try {
+        const channel = row.channel;
         await resendMutation.mutateAsync({
+          ...(row.branchId ? { branchId: row.branchId } : {}),
           recipient: row.recipient,
           type: row.type,
-          channel: row.channel,
+          channel,
           message: row.message || `${row.type} - ${row.recipient}`,
         });
-        toast.success(tUi('toast_notification_resent', { recipient: row.recipient, channel: row.channel }), {
+        toast.success(tUi('toast_notification_resent', { recipient: row.recipient, channel }), {
           id: `manager-notif-resend-${row.id}`,
         });
       } catch {
@@ -141,6 +149,18 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
         hasActiveFilters={hasActiveFilters}
         onResetFilters={handleResetFilters}
       />
+
+      {isTruncated && (
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="manager-notification-history-truncated-banner"
+          className="p-3 rounded-xl border border-warning bg-warning-bg flex items-center gap-2 text-xs text-warning-text font-medium"
+        >
+          <AlertTriangle size={15} className="shrink-0" aria-hidden="true" />
+          <span>{tUi('truncated_history_banner', { loaded: historySource.length, total: totalCount })}</span>
+        </div>
+      )}
 
       {isError ? (
         <div

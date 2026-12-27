@@ -16,6 +16,7 @@ export interface ManagerFinanceCollectFeeStudentInfoProps {
   onAutofillDue?: (dueAmountInMajorUnits: number) => void;
   onSelectCollectionType?: (type: ManagerFinanceCollectionType) => void;
   activeCollectionType?: ManagerFinanceCollectionType;
+  monthlyRate?: number;
 }
 
 export default function ManagerFinanceCollectFeeStudentInfo({
@@ -25,6 +26,7 @@ export default function ManagerFinanceCollectFeeStudentInfo({
   onAutofillDue,
   onSelectCollectionType,
   activeCollectionType,
+  monthlyRate = 0,
 }: ManagerFinanceCollectFeeStudentInfoProps) {
   if (!selectedStudent) return null;
 
@@ -51,7 +53,7 @@ export default function ManagerFinanceCollectFeeStudentInfo({
               </span>
             </div>
             <div className="fin-cell-subtext text-xs text-text-secondary mt-0.5">
-              +91-{maskManagerCollectFeePhone(selectedStudent.phone)} · {selectedStudent.plan} · {selectedStudent.shift} Shift (Seat:{' '}
+              {maskManagerCollectFeePhone(selectedStudent.phone)} · {selectedStudent.plan} · {selectedStudent.shift} Shift (Seat:{' '}
               {selectedStudent.seat})
             </div>
             <div className="text-xs text-text-secondary mt-0.5">
@@ -129,10 +131,10 @@ export default function ManagerFinanceCollectFeeStudentInfo({
                       ? 'bg-primary text-on-primary font-semibold shadow-sm'
                       : 'bg-card border border-border hover:bg-surface-hover text-text-primary'
                   }`}
-                  title={`Pay for next month renewal (${formatCollectFeeInr(1200)})`}
+                  title={monthlyRate > 0 ? `Pay for next month renewal (${formatCollectFeeInr(monthlyRate)})` : 'Pay for next month renewal'}
                 >
                   {activeCollectionType === 'monthly' && <Check size={12} />}
-                  <span>1-Month Renewal ({formatCollectFeeInr(1200)})</span>
+                  <span>{monthlyRate > 0 ? `1-Month Renewal (${formatCollectFeeInr(monthlyRate)})` : '1-Month Renewal'}</span>
                 </button>
               </>
             )}
@@ -161,7 +163,7 @@ export default function ManagerFinanceCollectFeeStudentInfo({
               onClick={() => onSelectCollectionType('monthly')}
               className="font-semibold underline cursor-pointer hover:opacity-80"
             >
-              Collect Monthly Renewal ({formatCollectFeeInr(1200)})
+              Collect Monthly Renewal{monthlyRate > 0 ? ` (${formatCollectFeeInr(monthlyRate)})` : ''}
             </button>
           )}
         </div>

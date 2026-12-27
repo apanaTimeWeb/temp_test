@@ -163,29 +163,36 @@ describe('Admin dashboard overview canonical route and behavior', () => {
     expect(formatAdminDashboardCurrency(1500, 'en', 'USD')).toContain('$1,500');
   });
 
-  it('renders distinct pulse badge labels and populated leaderboard rows with accessible progressbar', async () => {
+  it('renders live data-driven pulse badge labels and populated leaderboard rows with sticky bottleneck column', async () => {
     renderOverview('en');
 
     await waitFor(() => {
       expect(screen.getAllByText(/Central Study Branch 1/).length).toBeGreaterThan(0);
     });
-    expect(screen.getByText('Open Queue')).toBeTruthy();
-    expect(screen.getByText('Outstanding')).toBeTruthy();
+    expect(screen.getByText('5 Open')).toBeTruthy();
+    expect(screen.getByText('Due Now')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'View members' }).getAttribute('href')).toBe('/admin/admin_members/members_directory');
     expect(screen.getByRole('link', { name: 'Open locker matrix' }).getAttribute('href')).toBe('/admin/admin_lockers/lockers_matrix');
-    expect(screen.getByText('Upcoming')).toBeTruthy();
-    expect(screen.getByText('Status')).toBeTruthy();
+    expect(screen.getByText('19 Expiring')).toBeTruthy();
+    expect(screen.getByText('78% Used')).toBeTruthy();
     expect(screen.getAllByRole('progressbar').length).toBeGreaterThan(0);
+    const bottleneckHeader = screen.getByRole('columnheader', { name: en.ADMIN_DASHBOARD.LEADERBOARD_COL_BOTTLENECK_ALERT });
+    expect(bottleneckHeader.className).toContain('sticky');
+    expect(bottleneckHeader.className).toContain('end-0');
+    expect(bottleneckHeader.className).toContain('bg-surface-highlight');
   });
 
-  it('renders localized Hindi labels, bottleneck text, and sort aria labels cleanly', async () => {
+  it('renders localized Hindi labels, live pulse badges, bottleneck text, and sort aria labels cleanly', async () => {
     renderOverview('hi');
 
     expect(screen.getByRole('heading', { name: hi.ADMIN_DASHBOARD.LIBRARY_OVERVIEW_TITLE })).toBeTruthy();
     await waitFor(() => {
       expect(screen.getAllByText(/खुली शिकायत/).length).toBeGreaterThan(0);
     });
-    expect(screen.getByText(hi.ADMIN_DASHBOARD.PULSE_COMPLAINTS_BADGE)).toBeTruthy();
+    expect(screen.getByText(hi.ADMIN_DASHBOARD.PULSE_COMPLAINTS_BADGE_OPEN.replace('{count}', '5'))).toBeTruthy();
+    expect(screen.getByText(hi.ADMIN_DASHBOARD.PULSE_SETTLEMENT_BADGE_DUE)).toBeTruthy();
+    expect(screen.getByText(hi.ADMIN_DASHBOARD.PULSE_RENEWALS_BADGE_COUNT.replace('{count}', '19'))).toBeTruthy();
+    expect(screen.getByText(hi.ADMIN_DASHBOARD.PULSE_FACILITY_BADGE_USED.replace('{percent}', '78'))).toBeTruthy();
     expect(
       screen.getByRole('button', {
         name: hi.ADMIN_DASHBOARD.SORT_HEADER_ASC_ARIA.replace('{label}', hi.ADMIN_DASHBOARD.COL_BRANCH),
@@ -205,6 +212,10 @@ describe('Admin dashboard overview canonical route and behavior', () => {
     await waitFor(() => {
       expect(screen.getByText('No branch metrics found')).toBeTruthy();
     });
+    expect(screen.getByText('All Clear')).toBeTruthy();
+    expect(screen.getByText('Settled')).toBeTruthy();
+    expect(screen.getByText('Up to Date')).toBeTruthy();
+    expect(screen.getByText('No Lockers')).toBeTruthy();
     const kpis = within(screen.getByRole('region', { name: en.ADMIN_DASHBOARD.KPI_SECTION_LABEL }));
     expect(kpis.getAllByText('0')).toHaveLength(2);
     expect(kpis.getByText('0%')).toBeTruthy();

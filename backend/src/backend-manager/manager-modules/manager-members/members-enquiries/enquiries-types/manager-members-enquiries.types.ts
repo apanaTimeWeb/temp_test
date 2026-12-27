@@ -14,6 +14,8 @@ export interface ManagerEnquiryListFilters {
   readonly branchId?: string;
   readonly status?: ManagerEnquiryStatusValue;
   readonly search?: string;
+  readonly dateFrom?: string;
+  readonly dateTo?: string;
   readonly page?: number;
   readonly limit?: number;
 }

@@ -2,10 +2,15 @@ import { z } from 'zod';
 
 export const ManagerFinanceSubscriptionItemSchema = z.object({
   id: z.union([z.number(), z.string()]),
+  branchId: z.string().nullable().optional(),
+  memberId: z.string().nullable().optional(),
   studentName: z.string().nullable().optional(),
   smartId: z.string().nullable().optional(),
+  planId: z.string().nullable().optional(),
   plan: z.string().nullable().optional(),
   planName: z.string().nullable().optional(),
+  planDurationDays: z.coerce.number().optional(),
+  planPriceMinor: z.coerce.number().optional(),
   shift: z.string().nullable().optional(),
   shiftName: z.string().nullable().optional(),
   startDate: z.string().nullable().optional(),
@@ -21,10 +26,31 @@ export const ManagerFinanceSubscriptionItemSchema = z.object({
   paidAmountMinor: z.coerce.number().optional(),
   due: z.coerce.number().optional(),
   dueAmountMinor: z.coerce.number().optional(),
+  currency: z.string().nullable().optional(),
   status: z.string().nullable().optional(),
-}).passthrough();
+  memberStatus: z.string().nullable().optional(),
+}).strict();
 
 export const ManagerFinanceSubscriptionsListSchema = z.union([
   z.array(ManagerFinanceSubscriptionItemSchema),
-  z.object({ items: z.array(ManagerFinanceSubscriptionItemSchema) }).passthrough(),
+  z.object({ items: z.array(ManagerFinanceSubscriptionItemSchema) }).strict(),
 ]);
+
+export const ManagerFinanceSubscriptionOptionsSchema = z.object({
+  plans: z.array(z.object({
+    id: z.string(),
+    name: z.string(),
+    durationDays: z.coerce.number(),
+    priceMinor: z.coerce.number(),
+    currency: z.string(),
+    branchApplicability: z.string().nullable().optional(),
+    shiftRatesMinor: z.record(z.string(), z.coerce.number()).nullable().optional(),
+  }).strict()),
+  shifts: z.array(z.object({
+    id: z.string(),
+    name: z.string(),
+    monthlyPriceMinor: z.coerce.number().optional(),
+  }).strict()),
+}).strict();
+
+export type ManagerFinanceSubscriptionOptions = z.infer<typeof ManagerFinanceSubscriptionOptionsSchema>;

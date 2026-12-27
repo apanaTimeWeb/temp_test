@@ -7,8 +7,9 @@ import {
 } from '@/app/frontend_manager/manager_finance/finance_subscriptions/api/manager_finance_subscriptions.api';
 import { createIdempotencyKey } from '@/lib/api';
 import { Mail, Send, Smartphone, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -32,6 +33,7 @@ export function ManagerFinanceSubscriptionsBulkNotifyModal({
   onClose,
   onDispatched,
 }: ManagerFinanceSubscriptionsBulkNotifyModalProps) {
+  const tManagerUi = useTranslations('manager.manager_subscriptions.ui');
   const idempKeyRef = useRef<string | null>(null);
   const titleId = useId();
   const subjectId = useId();
@@ -66,7 +68,7 @@ export function ManagerFinanceSubscriptionsBulkNotifyModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (subscriptionIds.length === 0) {
-      toast.error('No synced subscriptions selected for dispatch.', { id: 'subs-bulk-notify-empty' });
+      toast.error(tManagerUi('bulk_notify_toast_empty'), { id: 'subs-bulk-notify-empty' });
       return;
     }
     if (!idempKeyRef.current) idempKeyRef.current = createIdempotencyKey();
@@ -82,7 +84,7 @@ export function ManagerFinanceSubscriptionsBulkNotifyModal({
         idempKeyRef.current,
       );
       if (!res.success) {
-        toast.error(res.message || `Failed to queue ${channel} notices.`, { id: 'subs-bulk-notify-error' });
+        toast.error(tManagerUi('bulk_notify_toast_error', { channel }), { id: 'subs-bulk-notify-error' });
         return;
       }
       idempKeyRef.current = null;
@@ -136,6 +138,7 @@ export function ManagerFinanceSubscriptionsBulkNotifyModal({
             </label>
             <input
               id={subjectId}
+              name="subject"
               type="text"
               maxLength={160}
               value={subject}
@@ -149,6 +152,7 @@ export function ManagerFinanceSubscriptionsBulkNotifyModal({
             </label>
             <textarea
               id={messageId}
+              name="message"
               rows={4}
               maxLength={1000}
               value={message}

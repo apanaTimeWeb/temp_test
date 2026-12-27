@@ -30,7 +30,7 @@ export function ManagerSeatsMatrixStudentPhotoLightbox({
           {photoUrl ? (
             <Image src={photoUrl} alt={studentName} fill unoptimized sizes="384px" className="object-cover" />
           ) : (
-            <div className="flex flex-col items-center gap-2 text-primary">
+            <div className="flex flex-col items-center gap-2 text-text-primary">
               <span className="text-4xl font-black tracking-wider">{initials}</span>
               <span className="text-xs text-text-secondary font-medium">No profile photo uploaded</span>
             </div>

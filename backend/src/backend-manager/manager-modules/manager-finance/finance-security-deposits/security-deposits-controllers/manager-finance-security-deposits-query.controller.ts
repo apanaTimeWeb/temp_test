@@ -22,18 +22,18 @@ import { ManagerFinanceSecurityDepositsService } from '@/backend-manager/manager
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceSecurityDepositDomain } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-domain/manager-finance-security-deposits.domain.js';
-import type { ManagerDepositActorContext } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-types/manager-finance-security-deposits.types.js';
+import type { ManagerDepositActorContext, ManagerDepositMemberOption } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-types/manager-finance-security-deposits.types.js';
 
 interface AuthenticatedRequest {
   readonly tenantContext?: ManagerTenantContext;
-  readonly user?: { actorId?: string; branchId?: string; roles?: string[] };
+  readonly user?: { actorId?: string; sub?: string; branchId?: string; roles?: string[] };
   readonly requestId?: string;
 }
 
 function extractVerifiedActor(req: AuthenticatedRequest): ManagerDepositActorContext {
   const roles = req.tenantContext?.roles ?? req.user?.roles ?? [];
   return {
-    actorId: req.tenantContext?.actorId ?? req.user?.actorId,
+    actorId: req.tenantContext?.actorId ?? req.user?.actorId ?? req.user?.sub,
     actorBranchId: req.tenantContext?.branchId ?? req.user?.branchId,
     actorRole: roles[0],
     requestId: req.requestId,
@@ -64,6 +64,20 @@ export class ManagerFinanceSecurityDepositsQueryController {
       return mapManagerFinanceSecurityDepositsListToRag(result);
     }
     return result;
+  }
+
+  @Get('members')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_SECURITY_DEPOSITS_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List active branch-scoped members for collecting a security deposit' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Member options envelope' })
+  listMembers(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query('search') search: string | undefined,
+    @Query('branchId') branchId: string | undefined,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiSuccess<ManagerDepositMemberOption[]>> {
+    return this.service.listMemberOptions(libraryId, search, branchId, extractVerifiedActor(req));
   }
 
   @Get('export-csv')

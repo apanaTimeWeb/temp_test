@@ -15,6 +15,7 @@ interface ManagerAttendanceDailyKpisProps {
   absent: number;
   late: number;
   marked: number;
+  isError?: boolean;
 }
 
 export function ManagerAttendanceDailyKpis({
@@ -26,13 +27,16 @@ export function ManagerAttendanceDailyKpis({
   absent,
   late,
   marked,
+  isError = false,
 }: ManagerAttendanceDailyKpisProps) {
   const tUi = useTranslations('manager.manager_attendance.ui');
   const overstayCount = filtered.filter((s) => s.isOverstay).length;
   const needAlerts = filtered.filter(
     (s) => s.consecutiveAbsent >= MANAGER_ATTENDANCE_DAILY_LIMITS.CONSECUTIVE_ABSENT_ALERT,
   ).length;
-  const rate = filtered.length ? Math.round((present / filtered.length) * 100) : 0;
+  const attendedCount = present + late;
+  const rate = filtered.length ? Math.round((attendedCount / filtered.length) * 100) : 0;
+  const kpiVal = (n: number) => (isError ? '—' : n);
 
   const cards = [
     {
@@ -41,7 +45,7 @@ export function ManagerAttendanceDailyKpis({
       tone: 'border-primary bg-primary-subtle text-primary-text',
       badge: tUi('kpi_enrolled_badge'),
       title: tUi('total_students'),
-      value: filtered.length,
+      value: kpiVal(filtered.length),
       valueTone: 'text-text-primary',
       sub: tUi('kpi_total_sub', { shift: shiftLabel(shift), date: dateLabel }),
       Icon: Users,
@@ -52,9 +56,9 @@ export function ManagerAttendanceDailyKpis({
       tone: 'border-success bg-success-bg text-success-text',
       badge: tUi('kpi_present_badge'),
       title: tUi('present'),
-      value: present,
+      value: kpiVal(present),
       valueTone: 'text-success-text',
-      sub: tUi('kpi_present_sub', { rate }),
+      sub: isError ? '—' : tUi('kpi_present_sub', { rate }),
       Icon: UserCheck,
     },
     {
@@ -63,9 +67,9 @@ export function ManagerAttendanceDailyKpis({
       tone: 'border-danger bg-danger-bg text-danger-text',
       badge: tUi('kpi_absent_badge'),
       title: tUi('absent'),
-      value: absent,
+      value: kpiVal(absent),
       valueTone: 'text-danger-text',
-      sub: `${needAlerts} ${tUi('need_alerts')}`,
+      sub: isError ? '—' : `${needAlerts} ${tUi('need_alerts')}`,
       Icon: UserX,
     },
     {
@@ -74,9 +78,9 @@ export function ManagerAttendanceDailyKpis({
       tone: 'border-warning bg-warning-bg text-warning-text',
       badge: tUi('kpi_late_badge'),
       title: tUi('late'),
-      value: late,
+      value: kpiVal(late),
       valueTone: 'text-warning-text',
-      sub: `${marked}/${filtered.length} ${tUi('marked')}`,
+      sub: isError ? '—' : `${marked}/${filtered.length} ${tUi('marked')}`,
       Icon: Clock,
     },
     {
@@ -85,9 +89,9 @@ export function ManagerAttendanceDailyKpis({
       tone: overstayCount > 0 ? 'border-danger bg-danger-bg text-danger-text' : 'border-primary bg-primary-subtle text-primary-text',
       badge: tUi('kpi_overstay_badge'),
       title: tUi('kpi_overstay_title'),
-      value: overstayCount,
+      value: kpiVal(overstayCount),
       valueTone: overstayCount > 0 ? 'text-danger-text' : 'text-primary-text',
-      sub: overstayCount > 0 ? tUi('kpi_overstay_active_sub') : tUi('kpi_overstay_clear_sub'),
+      sub: isError ? '—' : (overstayCount > 0 ? tUi('kpi_overstay_active_sub') : tUi('kpi_overstay_clear_sub')),
       Icon: AlertTriangle,
     },
   ];

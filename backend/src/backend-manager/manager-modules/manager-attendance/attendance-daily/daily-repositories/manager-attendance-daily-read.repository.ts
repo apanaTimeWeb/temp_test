@@ -23,7 +23,8 @@ const DAILY_SELECT_COLS = `
   a.in_time, a.out_time, a.check_in_method::text AS check_in_method,
   COALESCE(a.is_overstay, false) AS is_overstay, COALESCE(a.overstay_minutes, 0)::int AS overstay_minutes,
   COALESCE(a.excused, false) AS excused, a.leave_reason, m.phone,
-  COALESCE(m.consecutive_absent_days, 0)::int AS consecutive_absent_days`;
+  COALESCE(m.consecutive_absent_days, 0)::int AS consecutive_absent_days,
+  a.turnover_verified_at::text AS turnover_verified_at`;
 
 /**
  * [Scope: TENANT_DB] Read-only queries across admin_members, manager_member_attendances, admin_shifts, admin_seats, and libraries timezone.
@@ -41,9 +42,17 @@ export class ManagerAttendanceDailyReadRepository {
       [libraryId, MANAGER_ATTENDANCE_DAILY_DEFAULT_TIMEZONE],
     )) as Array<{ businessDate?: string; businessTime?: string }>;
     const now = new Date();
+    const tzTime = new Intl.DateTimeFormat('en-GB', {
+      timeZone: MANAGER_ATTENDANCE_DAILY_DEFAULT_TIMEZONE,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    })
+      .format(now)
+      .replace(/^24:/, '00:');
     return {
-      businessDate: rows[0]?.businessDate ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(now),
-      businessTime: rows[0]?.businessTime ?? now.toISOString().slice(11, 16),
+      businessDate: rows[0]?.businessDate ?? new Intl.DateTimeFormat('en-CA', { timeZone: MANAGER_ATTENDANCE_DAILY_DEFAULT_TIMEZONE }).format(now),
+      businessTime: rows[0]?.businessTime ?? tzTime,
     };
   }
 
@@ -56,7 +65,7 @@ export class ManagerAttendanceDailyReadRepository {
     query: ManagerAttendanceDailyListFilters,
   ): Promise<ManagerAttendanceDailyListResult> {
     const params: unknown[] = [libraryId, query.date];
-    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE'`;
+    let where = `m.library_id = $1::uuid AND ((m.deleted_at IS NULL AND m.status::text = 'ACTIVE') OR a.id IS NOT NULL)`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND m.branch_id = $${params.length}::uuid`;
@@ -132,10 +141,11 @@ export class ManagerAttendanceDailyReadRepository {
          a.in_time, a.out_time, a.check_in_method::text AS check_in_method,
          COALESCE(a.is_overstay, false) AS is_overstay, COALESCE(a.overstay_minutes, 0)::int AS overstay_minutes,
          COALESCE(a.excused, false) AS excused, a.leave_reason, m.phone,
-         COALESCE(m.consecutive_absent_days, 0)::int AS consecutive_absent_days
+         COALESCE(m.consecutive_absent_days, 0)::int AS consecutive_absent_days,
+         a.turnover_verified_at::text AS turnover_verified_at
        FROM public.manager_member_attendances a
        JOIN public.admin_members m
-         ON m.id = a.member_id AND m.library_id = a.library_id AND m.branch_id = a.branch_id AND m.deleted_at IS NULL
+         ON m.id = a.member_id AND m.library_id = a.library_id AND m.branch_id = a.branch_id
        LEFT JOIN public.admin_shifts sh
          ON sh.id = COALESCE(a.shift_id, m.shift_id) AND sh.library_id = a.library_id AND sh.branch_id = a.branch_id AND sh.deleted_at IS NULL
        LEFT JOIN public.admin_seats s

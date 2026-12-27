@@ -180,6 +180,7 @@ export default function ManagerCommunicationNotificationCenterNativeTable<T exte
             </label>
             <select
               id="mnc-rows-per-page"
+              name="rowsPerPage"
               value={pageSize}
               onChange={(e) => {
                 setPageSize(Number(e.target.value));

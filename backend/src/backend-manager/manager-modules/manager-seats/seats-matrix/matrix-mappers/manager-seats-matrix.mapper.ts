@@ -15,7 +15,9 @@ import type {
 export class ManagerSeatsMatrixMapper {
   static mapSeatStatus(raw: string, isExpiring: boolean): ManagerSeatMatrixStatus {
     const upper = raw.toUpperCase();
-    if (upper === 'MAINTENANCE' || upper === 'BROKEN') return 'maintenance';
+    if (upper === 'BROKEN') return 'broken';
+    if (upper === 'MAINTENANCE') return 'maintenance';
+    if (upper === 'RESERVED') return 'reserved';
     if (isExpiring || upper === 'EXPIRING') return 'expiring';
     if (upper === 'OCCUPIED' || upper === 'ALLOCATED') return 'occupied';
     return 'free';
@@ -52,6 +54,8 @@ export class ManagerSeatsMatrixMapper {
       ...(row.shift_name ? { shift: row.shift_name } : {}),
       ...(row.expiry_date ? { expiry: row.expiry_date } : {}),
       ...(row.zone_label ? { wing: row.zone_label } : {}),
+      ...(typeof row.socket_available === 'boolean' ? { socketAvailable: row.socket_available } : {}),
+      ...(row.maintenance_note ? { maintenanceNote: row.maintenance_note } : {}),
     };
   }
 

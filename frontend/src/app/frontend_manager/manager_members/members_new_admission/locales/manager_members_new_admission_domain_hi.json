@@ -16,7 +16,7 @@
         "new_student_admission": "नए छात्र का प्रवेश",
         "fill_all_mandatory_fields_accurately_smart_id_is_auto_ge_026bb4": "सभी अनिवार्य (*) फ़ील्ड सही-सही भरें। स्मार्ट ID अपने-आप जनरेट होगी।",
         "smart_id": "स्मार्ट ID",
-        "lib_new": "LIB-NEW",
+        "lib_new": "SM-AUTO",
         "assigned_on_save": "सहेजने पर आवंटित होगा",
         "fee_payment": "शुल्क और भुगतान",
         "subscription_plan": "सदस्यता योजना",
@@ -268,7 +268,10 @@
         "invalid_resource_title": "रिकॉर्ड आवश्यक है",
         "invalid_resource_description": "इस लिंक में मान्य रिकॉर्ड पहचानकर्ता नहीं है। सुविधा सूची पर लौटें और रिकॉर्ड फिर से खोलें।",
         "adjust_search_or_filters": "अपनी खोज या फ़िल्टर बदलकर देखें।",
-        "clear_filters": "फ़िल्टर हटाएँ"
+        "clear_filters": "फ़िल्टर हटाएँ",
+        "retry": "पुनः प्रयास करें",
+        "refundable_deposit_held": "वापसी योग्य सुरक्षा जमा (सुरक्षित)",
+        "total_to_collect_today": "आज कुल वसूली (शुल्क + सुरक्षा जमा)"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",

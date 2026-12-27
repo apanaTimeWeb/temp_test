@@ -10,14 +10,18 @@ import {
   type ManagerAccountsExpensesQueryTenantScope,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/api/manager_accounts_expenses.query_keys';
 import { useManagerExpensesCurrencyFormatter } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/hooks/ManagerAccountsExpensesFormattingHook';
-import type { CreateManagerExpensePayload, Expense } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
+import type {
+  CreateManagerExpensePayload,
+  Expense,
+  ManagerExpensesListQueryParams,
+} from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/types/ManagerAccountsExpensesComponentTypes';
 import { ExpensesDomainError, resolveExpensesErrorMessage } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesErrorHelpers';
 import { downloadServerExpensesCsv } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesHelpers';
 import { createIdempotencyKey } from '@/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface Params {
   sessionScope: ManagerAccountsExpensesQueryTenantScope;
@@ -35,6 +39,9 @@ function toCreatePayload(expense: Expense, branchId: string): CreateManagerExpen
     mode: String(expense.mode ?? 'cash').toUpperCase(),
     ...(expense.paidBy.trim() ? { paidBy: expense.paidBy.trim() } : {}),
     ...(expense.voucherNo?.trim() ? { voucherNo: expense.voucherNo.trim() } : {}),
+    ...(expense.vendorName?.trim() ? { vendorName: expense.vendorName.trim() } : {}),
+    ...(expense.receiptUrl?.trim() ? { receiptUrl: expense.receiptUrl.trim() } : {}),
+    ...(expense.notes?.trim() ? { notes: expense.notes.trim() } : {}),
     isPettyCashRequest: expense.source === 'petty_cash',
   };
 }
@@ -88,52 +95,43 @@ export function useManagerAccountsExpensesMutations({ sessionScope, liveBranchId
   });
 
   const exportCsvMutation = useMutation({
-    mutationFn: async () => {
-      const res = await exportManagerExpensesReport(liveBranchId ? { branchId: liveBranchId } : undefined);
+    mutationFn: async (filters?: ManagerExpensesListQueryParams) => {
+      const res = await exportManagerExpensesReport({
+        ...(liveBranchId ? { branchId: liveBranchId } : {}),
+        ...(filters ?? {}),
+      });
       if (!res.success) throw new ExpensesDomainError(res.errorCode, res.statusCode);
       downloadServerExpensesCsv(res.data.filename, res.data.csv);
       return res.data;
     },
     onSuccess: (exported) => {
-      toast.success(tUi('toast_server_csv_exported', { count: exported.count }), {
-        id: 'manager-expenses-export-server-csv',
-      });
+    if (exported.truncated) {
+      toast.warning(`${tUi('toast_server_csv_exported', { count: exported.count })} (${exported.count}/${exported.totalMatching ?? exported.count})`, { id: 'manager-expenses-export-server-csv' });
+      return;
+    }
+    toast.success(tUi('toast_server_csv_exported', { count: exported.count }), { id: 'manager-expenses-export-server-csv' });
     },
     onError: (err) => {
       toast.error(resolveExpensesErrorMessage(err, tErrors), { id: 'manager-expenses-export-server-csv-error' });
     },
   });
 
-  const addExpense = useCallback(
-    async (newExpense: Expense): Promise<boolean> => {
-      try {
-        await addMutation.mutateAsync(newExpense);
-        return true;
-      } catch (err) {
-        toast.error(resolveExpensesErrorMessage(err, tErrors), { id: 'manager-expenses-create-error' });
-        return false;
-      }
-    },
-    [addMutation, tErrors],
-  );
+  const addExpense = useCallback(async (newExpense: Expense): Promise<boolean> => {
+    try { await addMutation.mutateAsync(newExpense); return true; } catch (err) {
+      toast.error(resolveExpensesErrorMessage(err, tErrors), { id: 'manager-expenses-create-error' }); return false;
+    }
+  }, [addMutation, tErrors]);
 
-  const removeExpense = useCallback(
-    async (target: Expense | number): Promise<boolean> => {
-      const resolved = typeof target === 'number' ? expenses.find((e) => e.id === target) : target;
-      if (!resolved) return false;
-      try {
-        await deleteMutation.mutateAsync(resolved);
-        return true;
-      } catch (err) {
-        toast.error(resolveExpensesErrorMessage(err, tErrors), { id: 'manager-expenses-delete-error' });
-        return false;
-      }
-    },
-    [deleteMutation, expenses, tErrors],
-  );
+  const removeExpense = useCallback(async (target: Expense | number): Promise<boolean> => {
+    const resolved = typeof target === 'number' ? expenses.find((e) => e.id === target) : target;
+    if (!resolved) return false;
+    try { await deleteMutation.mutateAsync(resolved); return true; } catch (err) {
+      toast.error(resolveExpensesErrorMessage(err, tErrors), { id: 'manager-expenses-delete-error' }); return false;
+    }
+  }, [deleteMutation, expenses, tErrors]);
 
-  const exportServerCsv = useCallback(async (): Promise<boolean> => {
-    try { await exportCsvMutation.mutateAsync(); return true; } catch { return false; }
+  const exportServerCsv = useCallback(async (filters?: ManagerExpensesListQueryParams): Promise<boolean> => {
+    try { await exportCsvMutation.mutateAsync(filters); return true; } catch { return false; }
   }, [exportCsvMutation]);
 
   return { addExpense, removeExpense, exportServerCsv, isCreating: addMutation.isPending, isDeleting: deleteMutation.isPending, isExportingCsv: exportCsvMutation.isPending };

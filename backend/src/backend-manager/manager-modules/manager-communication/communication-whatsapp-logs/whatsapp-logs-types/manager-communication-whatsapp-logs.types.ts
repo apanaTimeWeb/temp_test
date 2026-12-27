@@ -13,6 +13,10 @@ export interface ManagerWhatsappLogsActorContext {
 export interface ManagerWhatsappLogsListFilters {
   readonly branchId?: string;
   readonly status?: ManagerWhatsappLogStatus;
+  readonly messageType?: string;
+  readonly dispatchMode?: string;
+  readonly dateFrom?: string;
+  readonly dateTo?: string;
   readonly search?: string;
   readonly page?: number;
   readonly limit?: number;
@@ -39,6 +43,8 @@ export interface ManagerWhatsappLogsCsvResult {
   readonly filename: string;
   readonly csv: string;
   readonly count: number;
+  readonly totalMatching?: number;
+  readonly truncated?: boolean;
 }
 
 export interface ManagerWhatsappLogSourceRow {

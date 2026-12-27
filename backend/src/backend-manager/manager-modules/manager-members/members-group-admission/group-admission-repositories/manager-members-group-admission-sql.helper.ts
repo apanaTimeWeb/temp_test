@@ -11,6 +11,26 @@ export async function assertGroupApplicantsNotBlacklisted(
   libraryId: string,
   branchId: string,
   members: ReadonlyArray<{ readonly phone: string }>,
+  coordinatorPhone?: string,
+): Promise<void> {
+  const phones = Array.from(
+    new Set(
+      [...members.map((m) => m.phone), ...(coordinatorPhone ? [coordinatorPhone] : [])]
+        .map((raw) => String(raw ?? '').replace(/\D/g, '').slice(-10))
+        .filter((digits) => digits.length >= 7),
+    ),
+  );
+  if (phones.length === 0) return;
+  const banRows = (await manager.query(SQL_CHECK_BLACKLIST_BATCH, [libraryId, branchId, phones])) as Array<{ id: string }>;
+  if (banRows[0]) {
+    throw new ManagerGroupAdmissionConflictException('One or more applicants or the coordinator are currently blacklisted');
+  }
+}
+
+export async function assertGroupPhonesNotActiveMembers(
+  manager: EntityManager,
+  libraryId: string,
+  members: ReadonlyArray<{ readonly phone: string }>,
 ): Promise<void> {
   const phones = Array.from(
     new Set(
@@ -20,13 +40,19 @@ export async function assertGroupApplicantsNotBlacklisted(
     ),
   );
   if (phones.length === 0) return;
-  const banRows = (await manager.query(SQL_CHECK_BLACKLIST_BATCH, [libraryId, branchId, phones])) as Array<{ id: string }>;
-  if (banRows[0]) {
-    throw new ManagerGroupAdmissionConflictException('One or more applicants are currently blacklisted and cannot be admitted');
+  const dupRows = (await manager.query(
+    `SELECT phone FROM public.admin_members
+      WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text = 'ACTIVE'
+        AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\\D', '', 'g'), 10) = ANY($2::text[])
+      LIMIT 1`,
+    [libraryId, phones],
+  )) as Array<{ phone: string }>;
+  if (dupRows[0]) {
+    throw new ManagerGroupAdmissionConflictException('One or more member phone numbers already belong to active members');
   }
 }
 
-export const buildSqlQuery1 = (branchFilter: string, limitParamIdx: number, offsetParamIdx: number): string =>
+export const buildSqlQuery1 = (whereExtra: string, limitParamIdx: number, offsetParamIdx: number): string =>
   `SELECT g.id, g.branch_id, g.group_name, g.organization_name, g.coordinator_name, g.coordinator_phone,
           g.plan_id, g.member_count, g.discount_minor::text, g.total_fee_minor::text, g.currency, g.status::text AS status,
           g.created_at::text,
@@ -40,6 +66,12 @@ export const buildSqlQuery1 = (branchFilter: string, limitParamIdx: number, offs
             ORDER BY am.created_at ASC, am.id ASC
             LIMIT 1) AS shift_name
      FROM public.manager_admission_groups g
-    WHERE g.library_id = $1::uuid AND g.deleted_at IS NULL${branchFilter.replaceAll(/\bbranch_id\b/g, 'g.branch_id')}
+    WHERE g.library_id = $1::uuid AND g.deleted_at IS NULL${whereExtra
+      .replaceAll(/\bbranch_id\b/g, 'g.branch_id')
+      .replaceAll(/\bgroup_name\b/g, 'g.group_name')
+      .replaceAll(/\borganization_name\b/g, 'g.organization_name')
+      .replaceAll(/\bcoordinator_name\b/g, 'g.coordinator_name')
+      .replaceAll(/\bcoordinator_phone\b/g, 'g.coordinator_phone')
+      .replaceAll(/\bid::text\b/g, 'g.id::text')}
     ORDER BY g.created_at DESC, g.id DESC
     LIMIT $${limitParamIdx} OFFSET $${offsetParamIdx}`;

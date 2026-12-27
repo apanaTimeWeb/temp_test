@@ -12,8 +12,10 @@ export interface ManagerFinanceRenewalsFilterBarProps {
   onSearchQueryChange: (q: string) => void;
   shiftFilter: string;
   onShiftFilterChange: (s: string) => void;
+  shiftOptions?: string[];
   planFilter: string;
   onPlanFilterChange: (p: string) => void;
+  planOptions?: string[];
   dueFilter: string;
   onDueFilterChange: (d: string) => void;
   onResetFilters: () => void;
@@ -30,8 +32,10 @@ export default function ManagerFinanceRenewalsFilterBar({
   onSearchQueryChange,
   shiftFilter,
   onShiftFilterChange,
+  shiftOptions = [],
   planFilter,
   onPlanFilterChange,
+  planOptions = [],
   dueFilter,
   onDueFilterChange,
   onResetFilters,
@@ -63,6 +67,7 @@ export default function ManagerFinanceRenewalsFilterBar({
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           <input maxLength={100}
             id={searchId}
+            name="searchQuery"
             type="text"
             aria-label="Search student, smart ID, or plan"
             aria-describedby={countId}
@@ -85,32 +90,36 @@ export default function ManagerFinanceRenewalsFilterBar({
         </div>
 
         <select
+          id="renewals-shift-filter"
+          name="shiftFilter"
           aria-label="Filter by Shift"
           value={shiftFilter}
           onChange={(e) => onShiftFilterChange(e.target.value)}
           className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[110px]"
         >
           <option value="all">All Shifts</option>
-          <option value="Morning">Morning</option>
-          <option value="Afternoon">Afternoon</option>
-          <option value="Evening">Evening</option>
-          <option value="Night">Night</option>
-          <option value="Full Day">Full Day</option>
+          {shiftOptions.map((opt) => (
+            <option key={opt} value={opt}>{opt}</option>
+          ))}
         </select>
 
         <select
+          id="renewals-plan-filter"
+          name="planFilter"
           aria-label="Filter by Plan"
           value={planFilter}
           onChange={(e) => onPlanFilterChange(e.target.value)}
           className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-sm cursor-pointer min-w-[110px]"
         >
           <option value="all">All Plans</option>
-          <option value="Basic">Basic</option>
-          <option value="Premium">Premium</option>
-          <option value="Elite">Elite</option>
+          {planOptions.map((opt) => (
+            <option key={opt} value={opt}>{opt}</option>
+          ))}
         </select>
 
         <select
+          id="renewals-due-filter"
+          name="dueFilter"
           aria-label="Filter by Balance Due"
           value={dueFilter}
           onChange={(e) => onDueFilterChange(e.target.value)}

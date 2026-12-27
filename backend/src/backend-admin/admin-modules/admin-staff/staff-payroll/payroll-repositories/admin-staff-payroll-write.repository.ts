@@ -81,6 +81,48 @@ export class AdminStaffPayrollWriteRepository {
     return rows[0] ? mapAdminPayrollRowToDomain(rows[0]) : null;
   }
 
+  /** Updates amounts on a PENDING payroll entry and increments revision. */
+  async updatePendingAmounts(
+    manager: EntityManager,
+    libraryId: string,
+    payrollId: string,
+    amounts: {
+      grossAmountMinor: string;
+      allowancesMinor: string;
+      deductionsMinor: string;
+      advanceSalaryDeductionMinor: string;
+      netAmountMinor: string;
+    },
+    branchId?: string,
+  ): Promise<AdminStaffPayrollDomain | null> {
+    const rows = extractReturningRows(await manager.query(
+      `UPDATE public.admin_staff_payrolls
+          SET gross_amount_minor = $3::bigint,
+              allowances_minor = $4::bigint,
+              deductions_minor = $5::bigint,
+              advance_salary_deduction_minor = $6::bigint,
+              net_amount_minor = $7::bigint,
+              updated_at = NOW(),
+              revision = revision + 1
+        WHERE library_id = $1::uuid AND id = $2::uuid
+          AND ($8::uuid IS NULL OR branch_id = $8::uuid)
+          AND status = 'PENDING'::public.admin_staff_payrolls_status_enum
+          AND deleted_at IS NULL
+        RETURNING ${PAYROLL_RETURNING}`,
+      [
+        libraryId,
+        payrollId,
+        amounts.grossAmountMinor,
+        amounts.allowancesMinor,
+        amounts.deductionsMinor,
+        amounts.advanceSalaryDeductionMinor,
+        amounts.netAmountMinor,
+        branchId ?? null,
+      ],
+    )) as AdminStaffPayrollSqlRow[];
+    return rows[0] ? mapAdminPayrollRowToDomain(rows[0]) : null;
+  }
+
   /** Transitions a payroll row strictly between PENDING and ON_HOLD, incrementing revision. */
   async updateStatus(
     manager: EntityManager,

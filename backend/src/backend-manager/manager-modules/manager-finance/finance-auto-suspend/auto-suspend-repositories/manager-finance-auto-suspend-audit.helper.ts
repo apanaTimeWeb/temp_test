@@ -29,12 +29,22 @@ export function buildAutoSuspendSelect(datePlaceholder: string, reasonExpr: stri
         THEN GREATEST(0, ${datePlaceholder}::date - m.expiry_date)::int
       ELSE COALESCE(m.consecutive_absent_days, 0)::int
     END AS "daysOverdue",
-    COALESCE(m.expiry_date::text, m.updated_at::date::text) AS "suspendedSince",
+    CASE
+      WHEN m.status::text = 'SUSPENDED'
+        THEN COALESCE(m.suspended_since::date::text, m.status_changed_at::date::text)
+      ELSE NULL
+    END AS "suspendedSince",
     m.status::text AS status,
     m.fee_status::text AS "feeStatus",
     COALESCE(m.due_fee_minor, 0)::bigint::text AS "dueFeeMinorText",
     COALESCE(m.consecutive_absent_days, 0)::int AS "consecutiveAbsentDays",
     m.expiry_date::text AS "expiryDate",
+    EXISTS (
+      SELECT 1 FROM public.manager_payment_promises pp
+       WHERE pp.library_id = m.library_id AND pp.branch_id = m.branch_id AND pp.member_id = m.id
+         AND pp.status::text IN ('PENDING', 'OVERDUE') AND pp.expected_date >= ${datePlaceholder}::date
+         AND pp.deleted_at IS NULL
+    ) AS "hasActivePaymentPromise",
     ${reasonExpr} AS reason
   `;
 }

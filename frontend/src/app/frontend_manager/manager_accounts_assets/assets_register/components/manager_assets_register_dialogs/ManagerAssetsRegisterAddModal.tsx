@@ -15,6 +15,7 @@ import {
 } from '@/app/frontend_manager/manager_accounts_assets/assets_register/schemas/ManagerAssetsRegisterAssetFormSchema';
 import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import { formatAssetsRegisterLocalIsoDate } from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterExportHelpers';
+import { parseManagerAssetsDecimalToMinor } from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterFormatting';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, Plus, ShieldCheck, X } from 'lucide-react';
@@ -37,7 +38,7 @@ const VALIDATION_KEYS = new Set([
 
 const DEFAULT_VALUES: () => ManagerAssetsRegisterAssetFormData = () => ({
   name: '',
-  category: 'Appliance',
+  category: 'AC_HVAC',
   purchaseValue: 0,
   location: '',
   purchaseDate: formatAssetsRegisterLocalIsoDate(new Date()),
@@ -64,7 +65,7 @@ export function ManagerAssetsRegisterAddModal({
 }: ManagerAssetsRegisterAddModalProps) {
   const tUi = useTranslations('manager.manager_assets_register.ui');
   const dialogRef = useRef<HTMLDivElement | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<CategoryType>('Appliance');
+  const [selectedCategory, setSelectedCategory] = useState<CategoryType>('AC_HVAC');
   const [selectedStatus, setSelectedStatus] = useState<StatusType>('active');
   const [showDiscardBanner, setShowDiscardBanner] = useState(false);
 
@@ -83,7 +84,7 @@ export function ManagerAssetsRegisterAddModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    setSelectedCategory('Appliance');
+    setSelectedCategory('AC_HVAC');
     setSelectedStatus('active');
     setShowDiscardBanner(false);
     reset(DEFAULT_VALUES());
@@ -120,7 +121,7 @@ export function ManagerAssetsRegisterAddModal({
   };
 
   const onValidSubmit = (data: ManagerAssetsRegisterAssetFormData) => {
-    const valInPaise = Math.round(Number(data.purchaseValue) * 100);
+    const valInPaise = parseManagerAssetsDecimalToMinor(data.purchaseValue, 2);
     onAddAsset({
       id: Date.now(),
       name: data.name.trim(),
@@ -135,8 +136,6 @@ export function ManagerAssetsRegisterAddModal({
       ...(data.notes?.trim() ? { notes: data.notes.trim() } : {}),
     });
     setShowDiscardBanner(false);
-    reset();
-    onClose();
   };
 
   return (

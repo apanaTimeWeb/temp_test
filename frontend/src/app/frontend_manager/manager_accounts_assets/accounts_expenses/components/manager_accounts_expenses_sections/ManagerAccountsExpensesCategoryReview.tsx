@@ -1,20 +1,42 @@
 'use client';
 // RESPONSIBILITY: Displays available expense categories in a dismissible panel.
+import { MANAGER_ACCOUNTING_EXPENSE_CATEGORIES } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/constants/ManagerAccountsExpensesConstants';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface ManagerAccountsExpensesCategoryReviewProps {
   isOpen: boolean;
   categories: readonly string[];
+  categoryBudgets?: Record<string, { budgetMinor: number; currency: string }>;
   onClose: () => void;
+}
+
+function formatCategoryBudget(entry?: { budgetMinor: number; currency: string }): string | null {
+  if (!entry || !Number.isFinite(entry.budgetMinor) || entry.budgetMinor <= 0) return null;
+  try {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: entry.currency || 'INR',
+      maximumFractionDigits: entry.budgetMinor % 100 === 0 ? 0 : 2,
+    }).format(entry.budgetMinor / 100);
+  } catch {
+    return null;
+  }
 }
 
 export function ManagerAccountsExpensesCategoryReview({
   isOpen,
   categories,
+  categoryBudgets,
   onClose,
 }: ManagerAccountsExpensesCategoryReviewProps) {
   const tUi = useTranslations('manager.manager_expenses.ui');
+  const formatCategory = (category: string) => {
+    const isKnown = (MANAGER_ACCOUNTING_EXPENSE_CATEGORIES as readonly string[]).some(
+      (k) => k.toLowerCase() === category.toLowerCase(),
+    );
+    return isKnown ? tUi(`category_${category.toLowerCase()}`) : category;
+  };
 
   if (!isOpen) return null;
 
@@ -40,17 +62,34 @@ export function ManagerAccountsExpensesCategoryReview({
       <p className="mt-2 text-xs text-text-secondary">
         {tUi('review_sample_budget_allocation_per_expense_category')}
       </p>
-      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-        {categories.map((category) => (
-          <div
-            key={category}
-            className="px-3 py-2.5 rounded-xl border border-border bg-surface-highlight text-xs font-semibold text-text-primary flex items-center gap-2"
-          >
-            <div className="w-2 h-2 rounded-full bg-primary shrink-0" aria-hidden="true" />
-            <span>{tUi(`category_${category.toLowerCase()}`)}</span>
-          </div>
-        ))}
-      </div>
+      {categories.length === 0 ? (
+        <div
+          role="status"
+          className="mt-4 rounded-xl border border-dashed border-border bg-surface-highlight px-4 py-6 text-center text-xs text-text-secondary"
+        >
+          {tUi('no_expense_categories_configured')}
+        </div>
+      ) : (
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          {categories.map((category) => {
+            const budgetLabel = formatCategoryBudget(categoryBudgets?.[category.trim().toLowerCase()]);
+            return (
+              <div
+                key={category}
+                className="px-3 py-2.5 rounded-xl border border-border bg-surface-highlight text-xs font-semibold text-text-primary flex items-center justify-between gap-2"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-primary shrink-0" aria-hidden="true" />
+                  <span className="truncate">{formatCategory(category)}</span>
+                </span>
+                {budgetLabel && (
+                  <span className="text-caption font-mono text-text-secondary shrink-0">{budgetLabel}</span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
       <div className="mt-5 flex justify-end">
         <button
           className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-xl border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
